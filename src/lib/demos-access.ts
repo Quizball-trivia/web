@@ -14,8 +14,11 @@ export function isGamePreviewPath(pathname: string): boolean {
   return GAME_PREVIEW_PATHS.some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
-/** The only sites that may show a game preview inside a frame: the CMS, where HQ lives. */
-export const HQ_FRAME_ORIGINS = ["https://cms.quizball.io", "https://staging-cms.quizball.io"] as const;
+/**
+ * The only sites that may show a game preview inside a frame: the CMS, where HQ lives. The production CMS answers on
+ * two addresses (its own domain and the Vercel one the team still opens), so both are listed.
+ */
+export const HQ_FRAME_ORIGINS = ["https://cms.quizball.io", "https://quizball-cms.vercel.app", "https://staging-cms.quizball.io"] as const;
 
 /**
  * Who may frame a page, as a CSP source list, or null when this is not a game preview on a host that serves them
