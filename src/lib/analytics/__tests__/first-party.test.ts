@@ -217,3 +217,21 @@ describe('mirrorCapture batching', () => {
     expect(() => flushMirror()).not.toThrow();
   });
 });
+
+describe('mirrorCapture request slots', () => {
+  it('keeps batches that find every request slot busy and sends them when one frees up', async () => {
+    resetMirrorForTests();
+    const resolvers: Array<(r: Response) => void> = [];
+    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => { resolvers.push(resolve); }));
+    vi.stubGlobal('fetch', fetchMock);
+    for (let i = 0; i < 150; i += 1) {
+      mirrorCapture({ uuid: `slot-${i}`, event: '$pageview', properties: { distinct_id: 'd-1' } } as CaptureResult);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    resolvers[0](new Response(null, { status: 202 }));
+    await Promise.resolve(); await Promise.resolve();
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    vi.unstubAllGlobals();
+    resetMirrorForTests();
+  });
+});

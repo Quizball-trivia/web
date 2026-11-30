@@ -124,18 +124,33 @@ let requestsInFlight = 0;
 const MAX_IN_FLIGHT = 4;
 const REQUEST_TIMEOUT_MS = 10_000;
 
+// Batches waiting for a free request slot; bounded so a dead connection can't grow memory.
+const MAX_WAITING = 16;
+let waiting: Array<{ body: string; size: number; retried: boolean }> = [];
+
+function drainWaiting(): void {
+  while (requestsInFlight < MAX_IN_FLIGHT && waiting.length > 0) {
+    const next = waiting.shift()!;
+    send(next.body, next.size, next.retried);
+  }
+}
+
 function send(body: string, size: number, retried: boolean): void {
-  if (requestsInFlight >= MAX_IN_FLIGHT) return;
+  if (requestsInFlight >= MAX_IN_FLIGHT) {
+    if (waiting.length < MAX_WAITING) waiting.push({ body, size, retried });
+    return;
+  }
   const keepalive = keepaliveInFlight + size <= KEEPALIVE_BUDGET_BYTES;
   if (keepalive) keepaliveInFlight += size;
   requestsInFlight += 1;
   // AbortController + timer rather than AbortSignal.timeout, which older browsers lack.
-  const controller = !keepalive && typeof AbortController === 'function' ? new AbortController() : null;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const deadline = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
   const settle = () => {
     if (deadline !== null) clearTimeout(deadline);
     if (keepalive) keepaliveInFlight -= size;
     requestsInFlight -= 1;
+    drainWaiting();
   };
   try {
     fetch(ENDPOINT, { method: 'POST', keepalive, headers: { 'content-type': 'application/json' }, body, signal: controller?.signal })
@@ -200,6 +215,8 @@ export function mirrorCapture(result: CaptureResult | null): void {
 }
 
 export function resetMirrorForTests(): void {
+  waiting = [];
+  requestsInFlight = 0;
   if (flushTimer !== null) clearTimeout(flushTimer);
   flushTimer = null;
   queue = [];
