@@ -10,6 +10,7 @@ vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string
 import { WordDailyLeaderboard } from "../WordDailyLeaderboard";
 import { wordLeaderboardTableCode } from "../WordDailyLeaderboardRows";
 import { nameChainDailyGame } from "../wordDaily.games";
+import { datoFalsoDailyGame } from "@/features/dato-falso/datoFalso.game";
 import { wordDailyCopy } from "../../copy";
 
 type TableProps = ComponentProps<typeof import("@/features/leaderboard/components/LeaderboardTable").LeaderboardTable>;
@@ -76,5 +77,21 @@ describe("word board conditional table loading", () => {
     await act(async () => next.resolve({ ...board([row("qa-new", 1)]), day: "2026-10-11" }));
     expect(await screen.findByTestId("table")).toHaveTextContent("QA qa-new");
     expect(screen.getByTestId("table")).not.toHaveTextContent("qa-old");
+  });
+});
+
+describe("word board on an open-ended calendar", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T15:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("asks the server for its default board (no day) and numbers it from the day the server answers", async () => {
+    const load = vi.fn().mockResolvedValue({ ...board(), day: "2026-12-08" });
+    render(<WordDailyLeaderboard game={datoFalsoDailyGame("en")} locale="en" load={load} />);
+    expect(load).toHaveBeenCalledWith("", "en");
+    // Dato Falso starts 2026-10-17: 2026-12-08 is board #53, past the old 50-day cap.
+    expect(await screen.findByText("#53")).toBeInTheDocument();
   });
 });
