@@ -38,7 +38,7 @@ describe("game previews inside HQ", () => {
     vi.stubEnv("NODE_ENV", "production");
     const response = await middleware(new NextRequest(`https://staging.quizball.io${path}`, { headers: { host: "staging.quizball.io" } }));
     expect(response.status).toBe(200);
-    expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'self' https://cms.quizball.io https://staging-cms.quizball.io;");
+    expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'self' https://cms.quizball.io https://quizball-cms.vercel.app https://staging-cms.quizball.io;");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
@@ -59,7 +59,7 @@ describe("game previews inside HQ", () => {
   });
 
   it("names local tools only in development", () => {
-    expect(gamePreviewFrameAncestors("/dev/games", "localhost:3000", "development")).toBe("'self' https://cms.quizball.io https://staging-cms.quizball.io http://localhost:* http://127.0.0.1:*");
+    expect(gamePreviewFrameAncestors("/dev/games", "localhost:3000", "development")).toBe("'self' https://cms.quizball.io https://quizball-cms.vercel.app https://staging-cms.quizball.io http://localhost:* http://127.0.0.1:*");
     expect(gamePreviewFrameAncestors("/dev/games", "localhost:3000", "production")).toBeNull();
     expect(gamePreviewFrameAncestors("/play", "staging.quizball.io", "production")).toBeNull();
     expect(isGamePreviewPath("/demos/auction")).toBe(true);
