@@ -129,13 +129,16 @@ function send(body: string, size: number, retried: boolean): void {
   const keepalive = keepaliveInFlight + size <= KEEPALIVE_BUDGET_BYTES;
   if (keepalive) keepaliveInFlight += size;
   requestsInFlight += 1;
+  // AbortController + timer rather than AbortSignal.timeout, which older browsers lack.
+  const controller = !keepalive && typeof AbortController === 'function' ? new AbortController() : null;
+  const deadline = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
   const settle = () => {
+    if (deadline !== null) clearTimeout(deadline);
     if (keepalive) keepaliveInFlight -= size;
     requestsInFlight -= 1;
   };
   try {
-    const signal = !keepalive && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(REQUEST_TIMEOUT_MS) : undefined;
-    fetch(ENDPOINT, { method: 'POST', keepalive, headers: { 'content-type': 'application/json' }, body, signal })
+    fetch(ENDPOINT, { method: 'POST', keepalive, headers: { 'content-type': 'application/json' }, body, signal: controller?.signal })
       .then(settle, () => {
         settle();
         if (!retried) setTimeout(() => send(body, size, true), RETRY_DELAY_MS);
