@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CaptureResult } from 'posthog-js';
-import { isLoopbackHost, preparePostHogCapture } from '../posthog-capture-policy';
+import { isLoopbackHost, preparePostHogCapture, routeCapture } from '../posthog-capture-policy';
 
 function webVitals(url?: string): CaptureResult {
   return {
@@ -127,4 +127,31 @@ it('keeps the first socket report per identity and UTC hour and samples eligible
     vi.useRealTimers();
     random.mockRestore();
   }
+});
+
+describe('routeCapture: our own events table keeps what PostHog skips', () => {
+  const capture = (event: string, properties: Record<string, unknown> = {}): CaptureResult => ({
+    uuid: '00000000-0000-4000-8000-000000000001',
+    event,
+    properties: { $current_url: 'https://quizball.io/play', distinct_id: 'anon-1', ...properties },
+  } as CaptureResult);
+
+  it('sends DB-duplicated gameplay events to the mirror only', () => {
+    for (const event of ['game_view', 'game_complete', 'lobby_joined', 'matchmaking_started']) {
+      const routed = routeCapture(capture(event));
+      expect(routed.posthog).toBeNull();
+      expect(routed.firstParty?.event).toBe(event);
+    }
+  });
+
+  it('drops dev-tool pages and off-SEO web vitals for both', () => {
+    expect(routeCapture(capture('game_view', { $current_url: 'https://quizball.io/dev/games/x' }))).toEqual({ posthog: null, firstParty: null });
+    expect(routeCapture(capture('$web_vitals'))).toEqual({ posthog: null, firstParty: null });
+  });
+
+  it('passes ordinary events to both', () => {
+    const routed = routeCapture(capture('signup_click'));
+    expect(routed.posthog?.event).toBe('signup_click');
+    expect(routed.firstParty).toBe(routed.posthog);
+  });
 });

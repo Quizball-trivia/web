@@ -1,6 +1,7 @@
 import posthog from 'posthog-js';
-import { isLoopbackHost, preparePostHogCapture } from '@/lib/analytics/posthog-capture-policy';
+import { isLoopbackHost, routeCapture } from '@/lib/analytics/posthog-capture-policy';
 import { partnerFromHost } from '@/features/partner/partnerHosts';
+import { mirrorCapture } from '@/lib/analytics/first-party';
 
 // PostHog runs on PROD ONLY: NEXT_PUBLIC_POSTHOG_KEY exists solely in the
 // Production Vercel env (staging's key removed 2026-08-19 — staging must send
@@ -52,7 +53,11 @@ if (
         web_vitals: true,
         web_vitals_allowed_metrics: ['LCP', 'CLS', 'FCP', 'INP'],
       },
-      before_send: preparePostHogCapture,
+      before_send: (result) => {
+        const { posthog: kept, firstParty } = routeCapture(result);
+        if (firstParty) mirrorCapture(firstParty);
+        return kept;
+      },
     });
     // identify() normally reloads flags automatically. Keep those reloads
     // paused globally; experiment helpers own their narrow manual reloads.
