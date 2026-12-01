@@ -88,13 +88,25 @@ function endedStateFor(message: EndMessage): EndedState {
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
+/** A two-letter country Vercel reported, or undefined ('XX' = unknown, T1 = Tor and anything else are dropped). */
+export function partnerCountry(raw: string | null | undefined): string | undefined {
+  const c = raw?.trim().toUpperCase();
+  return c && /^[A-Z]{2}$/.test(c) && c !== "XX" ? c : undefined;
+}
+
 export function PartnerSessionProvider({
   children,
   transport,
+  geoCountry,
 }: {
   children: React.ReactNode;
   /** Tests inject a transport; the app uses the mock or the real API from env. */
   transport?: PartnerTransport;
+  /**
+   * The player's country as Vercel's edge reports it. Sent once with the redeem so the API can fill the player's
+   * country: the partner starts sessions from its own servers and the API has no trusted country of its own.
+   */
+  geoCountry?: string | null;
 }) {
   const queryClient = useQueryClient();
   const { setLocale } = useLocale();
@@ -232,7 +244,7 @@ export function PartnerSessionProvider({
       for (let attempt = 1; ; attempt += 1) {
         if (!isLive() || overdue()) return;
         try {
-          const session = await api.redeem(token);
+          const session = await api.redeem(token, partnerCountry(geoCountry));
           if (!isLive() || overdue()) return;
           if (!acceptSession(session)) return;
           settle();
@@ -259,7 +271,7 @@ export function PartnerSessionProvider({
         }
       }
     },
-    [acceptSession, api, endSession, isLive, setLocale],
+    [acceptSession, api, endSession, geoCountry, isLive, setLocale],
   );
 
   useEffect(() => {

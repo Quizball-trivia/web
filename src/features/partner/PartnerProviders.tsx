@@ -13,7 +13,16 @@ import { PartnerSessionProvider } from "./PartnerSessionProvider";
  * Provider tree for partner hosts. Deliberately without PlayerProvider, AuthSessionBridge, PostHog page views
  * or the app shell: partner players are not Supabase users and must never touch Quizball auth or analytics.
  */
-export function PartnerProviders({ children, cspNonce }: { children: React.ReactNode; cspNonce?: string }) {
+export function PartnerProviders({
+  children,
+  cspNonce,
+  geoCountry,
+}: {
+  children: React.ReactNode;
+  cspNonce?: string;
+  /** Vercel's x-vercel-ip-country for this request (read in the root layout). */
+  geoCountry?: string | null;
+}) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -34,7 +43,7 @@ export function PartnerProviders({ children, cspNonce }: { children: React.React
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} nonce={cspNonce}>
         <LocaleProvider>
           <CspNonceProvider nonce={cspNonce}>
-            <PartnerSessionProvider>
+            <PartnerSessionProvider geoCountry={geoCountry}>
               {children}
               <Toaster />
             </PartnerSessionProvider>
