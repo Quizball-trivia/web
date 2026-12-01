@@ -59,7 +59,7 @@ export function RouteProviders({
   const [entryLocale] = useState(() => localeAssetSeed && initialLocale && initialLocale !== "en" ? initialLocale : null);
 
   if (partner) {
-    return <PartnerProviders cspNonce={cspNonce}>{children}</PartnerProviders>;
+    return <PartnerProviders cspNonce={cspNonce} geoCountry={geoCountry}>{children}</PartnerProviders>;
   }
 
   // Root layouts persist during App Router navigation. The server prop only

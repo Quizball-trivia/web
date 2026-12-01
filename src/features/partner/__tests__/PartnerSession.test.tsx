@@ -196,6 +196,31 @@ describe("partner session", () => {
     ]);
   });
 
+  it.each([
+    ["ge", { token: "launch-1", country: "GE" }],
+    ["XX", { token: "launch-1" }],
+    ["T1", { token: "launch-1" }],
+    [null, { token: "launch-1" }],
+  ])("sends Vercel's country %s with the redeem only when it is a real two-letter code", async (geo, body) => {
+    const bodies: unknown[] = [];
+    stubApi({
+      redeem: (init) => {
+        bodies.push(JSON.parse(String(init.body)));
+        return { status: 200, body: SESSION };
+      },
+      games: () => ({ status: 200, body: GAMES }),
+    });
+    render(
+      <PartnerProviders geoCountry={geo}>
+        <PartnerShell>
+          <PartnerHome />
+        </PartnerShell>
+      </PartnerProviders>,
+    );
+    expect(await screen.findByText("Ranked match")).toBeInTheDocument();
+    expect(bodies).toEqual([body]);
+  });
+
   it("opens in the player's language from redeem", async () => {
     stubApi({
       redeem: () => ({ status: 200, body: { ...SESSION, player: { ...SESSION.player, language: "ka" } } }),

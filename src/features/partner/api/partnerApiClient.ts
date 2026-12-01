@@ -102,7 +102,8 @@ function errorFrom({ status, body, retryAfterMs }: PartnerTransportResponse): Pa
 }
 
 export interface PartnerApiClient {
-  redeem(token: string): Promise<RedeemResponse>;
+  /** country: the player's two-letter country from Vercel's edge, when known. */
+  redeem(token: string, country?: string): Promise<RedeemResponse>;
   refresh(): Promise<RedeemResponse>;
   getMyGames(): Promise<MeGamesResponse>;
   /** A game's own endpoints: `/partner/v1/games/{gameId}/{path}`. */
@@ -163,7 +164,8 @@ export function createPartnerApiClient({
   }
 
   return {
-    redeem: (token) => send<RedeemResponse>("/partner/v1/sessions/redeem", "POST", { token }, false),
+    redeem: (token, country) =>
+      send<RedeemResponse>("/partner/v1/sessions/redeem", "POST", country ? { token, country } : { token }, false),
     refresh: () => send<RedeemResponse>("/partner/v1/sessions/refresh", "POST"),
     getMyGames: () => send<MeGamesResponse>("/partner/v1/me/games", "GET"),
     game: <T,>(gameId: PartnerGameId, path: string, method: "GET" | "POST", body?: unknown) =>
