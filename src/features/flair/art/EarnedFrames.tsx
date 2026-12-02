@@ -53,6 +53,12 @@ function MedalText({ kind, text, metal }: { kind: "wl" | "season"; text: string;
   );
 }
 
+/**
+ * A plate line's size in container units: at most `max`, smaller for a long line so it fits the plate's face (an
+ * uppercase Poppins letter is about 0.68 em wide).
+ */
+const fitCqw = (text: string, inset: number, max: number) => `${Math.min(max, ((1 - 2 * inset) * 100 - 6) / (Math.max(1, text.length) * 0.68)).toFixed(2)}cqw`;
+
 /** The engraved words on the plate, in container units so they scale with the card. Card sizes only. */
 export function StampWords({ kind, stamp, metal }: { kind: "wl" | "season"; stamp: StampText; metal: Metal }) {
   const { plate } = GEOMETRY[kind];
@@ -63,8 +69,8 @@ export function StampWords({ kind, stamp, metal }: { kind: "wl" | "season"; stam
       style={{ top: `${plate.top * 100}%`, height: `${plate.height * 100}%`, left: `${plate.inset * 100}%`, right: `${plate.inset * 100}%`, color: c.mid, textShadow: "0 1px 0 rgba(0,0,0,0.55)" }}
       data-flair-stamp
     >
-      <span className="max-w-full truncate font-bold tracking-[0.03em]" style={{ fontSize: "4.3cqw", color: c.light, opacity: 0.85 }}>{stamp.top}</span>
-      <span className="mt-[0.8cqw] max-w-full truncate font-black tracking-[0.03em]" style={{ fontSize: "6cqw" }}>{stamp.bottom}</span>
+      <span className="max-w-full truncate font-bold leading-[1.1] tracking-[0.02em]" style={{ fontSize: fitCqw(stamp.top, plate.inset, 3.6), color: c.light, opacity: 0.85 }}>{stamp.top}</span>
+      <span className="max-w-full truncate font-black leading-[1.1] tracking-[0.02em]" style={{ fontSize: fitCqw(stamp.bottom, plate.inset, 5) }}>{stamp.bottom}</span>
     </div>
   );
 }

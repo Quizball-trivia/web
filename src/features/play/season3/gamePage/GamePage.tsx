@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, CalendarDays, Check, ChevronRight, Play, Square, Swords, Users } from "lucide-react";
 
-import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
-import type { LeaderboardMode } from "@/features/leaderboard/boards";
+import { isGameBoard, type LeaderboardMode } from "@/features/leaderboard/boards";
+import { BoardSkeleton } from "@/features/leaderboard/components/BoardSkeleton";
+import { LeaderboardTable } from "@/features/leaderboard/components/LeaderboardTable";
+import { UserRankStrip } from "@/features/leaderboard/components/UserRankStrip";
 import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
-import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { guestCardHref } from "@/lib/seo/public-games";
 import { profileHandle } from "@/lib/hooks/useProfileNavigation";
 import { useBoard, useBoardRank } from "@/lib/queries/leaderboard.queries";
@@ -28,7 +29,6 @@ import { gameActions, gameBoard, type GameAction, type GameActionKind } from "./
 const WORLD = { kind: "global" } as const;
 const BOARD_SIZE = 5;
 const ICON: Record<GameActionKind, typeof Play> = { online: Swords, friends: Users, daily: CalendarDays, play: Play };
-const MEDAL = ["#FFD700", "#C7CBD1", "#CD7F32"];
 
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 12 },
@@ -126,7 +126,7 @@ function Snapshot({ card }: { card: Season3Card }) {
           </div>
         </div>
         <button type="button" onClick={toggle} aria-pressed={live} disabled={!!reduce} data-game-page-watch
-          className="flex h-11 w-full items-center gap-2.5 border-t border-white/[0.07] px-4 text-left font-poppins text-[14px] font-medium text-[#E6E9EF] transition-colors enabled:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 disabled:cursor-default">
+          className="flex h-11 w-full items-center gap-2.5 border-t border-white/[0.07] px-4 text-left font-poppins text-[14px] font-medium text-white/90 transition-colors enabled:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 disabled:cursor-default">
           {!reduce && (live ? <Square className="size-3.5 fill-current" /> : <Play className="size-4 fill-current" />)}
           <span className="min-w-0 flex-1 truncate">{reduce ? t("playSeason3.gamePage.previewLabel") : t(live ? "playSeason3.gamePage.pause" : "playSeason3.gamePage.watch")}</span>
           {!reduce && <span className="truncate text-[12px] text-white/50">{t("playSeason3.gamePage.previewLabel")}</span>}
@@ -188,24 +188,31 @@ function ActionButton({ action, primary }: { action: GameAction; primary: boolea
     <Link href={action.href} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} data-game-action={action.kind}
       className={cn(base, "active:scale-[0.99]", primary
         ? "h-[52px] bg-brand-yellow text-[16px] text-black hover:brightness-105 md:h-14"
-        : "min-h-12 bg-[#1B2630] py-2 text-center text-[14px] leading-tight text-white ring-1 ring-inset ring-[#343C49] hover:bg-[#222F3A]")}>
+        : action.kind === "friends"
+          ? "min-h-12 bg-brand-blue py-2 text-center text-[14px] leading-tight text-white hover:brightness-110"
+          : "min-h-12 bg-surface-input py-2 text-center text-[14px] leading-tight text-white ring-1 ring-inset ring-white/15 hover:bg-surface-card")}>
       <Icon className={cn("shrink-0", primary ? "size-5" : "size-4")} strokeWidth={2.25} />{label}
     </Link>
   );
 }
 
+/** The main Leaderboard's rows (Season 3 frames and figures): the top 5, your row highlighted in it or your strip under it. */
 function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
   const { t } = useLocale();
+  const router = useRouter();
   const { player } = usePlayer();
   const member = useAuthStore((state) => state.status) === "authenticated";
   const playerId = member ? player.id : undefined;
   const entries = useBoard(board, WORLD, playerId, undefined, true);
   const rank = useBoardRank(board, WORLD, playerId, undefined, member);
   const top = entries.data?.slice(0, BOARD_SIZE);
-  const isMe = (entry: LeaderboardEntry) => entry.isCurrentUser || entry.id === playerId;
-  const mineInTop = top?.some(isMe) ?? false;
+  const mineInTop = top?.some((entry) => entry.isCurrentUser || entry.id === playerId) ?? false;
   const mine = rank.data?.entry ?? null;
   const unit = board === "auction" ? t("leaderboard.colAP") : board === "ticTacToe" ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  const open = (userId: string) => {
+    const nickname = top?.find((entry) => entry.id === userId)?.username ?? (mine?.id === userId ? mine.username : undefined);
+    router.push(`/profile/${profileHandle(userId, nickname)}`);
+  };
   return (
     <section aria-labelledby="game-board-title" data-game-page-board={board}>
       <div className="mb-2 flex items-center justify-between gap-3 pl-1">
@@ -215,55 +222,31 @@ function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
           {t("playSeason3.gamePage.fullBoard")}<ChevronRight className="size-4" />
         </Link>
       </div>
-      <div className="overflow-hidden rounded-[18px] bg-surface-play-card ring-1 ring-white/[0.07]">
-        {!top && entries.isError ? (
-          <p className="px-5 py-8 text-center font-poppins text-[14px] text-white/55">{t("playSeason3.gamePage.boardError")}</p>
-        ) : !top ? (
-          <div aria-hidden>{Array.from({ length: BOARD_SIZE }, (_, index) => <div key={index} className={cn("h-14 animate-pulse bg-white/[0.02]", index > 0 && "border-t border-white/[0.05]")} />)}</div>
-        ) : top.length === 0 ? (
-          <p className="px-5 py-8 text-center font-poppins text-[14px] text-white/55">{t("playSeason3.gamePage.boardEmpty")}</p>
-        ) : (
-          <ol>
-            {top.map((entry, index) => <BoardRow key={entry.id} entry={entry} me={isMe(entry)} unit={unit} divider={index > 0} />)}
-            {member && !mineInTop && rank.isSuccess && (
-              mine
-                ? <BoardRow entry={mine} me unit={unit} divider gap />
-                : (
-                  <li className="flex items-center justify-between gap-3 border-t border-dashed border-white/[0.1] px-4 py-3.5 font-poppins text-[13px] md:px-5" data-game-page-unranked>
-                    <span className="font-semibold text-white/80">{t("playSeason3.gamePage.you")}</span>
-                    <span className="text-white/55">{t("playSeason3.gamePage.notRanked")}</span>
-                  </li>
-                )
+      {!top && entries.isError ? (
+        <div className="rounded-[10px] border-2 border-brand-red-soft/40 bg-brand-red-soft/10 px-4 py-6 text-center">
+          <p className="font-fun text-sm font-black uppercase tracking-wide text-brand-red-soft">{t("leaderboard.loadFailed")}</p>
+        </div>
+      ) : !top ? (
+        <BoardSkeleton withPodium={false} />
+      ) : top.length === 0 ? (
+        <div className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center">
+          <p className="font-fun text-sm font-black uppercase tracking-wide text-white/60">{t("leaderboard.boardEmpty")}</p>
+        </div>
+      ) : (
+        <LeaderboardTable entries={top} currentUserId={playerId} onEntryClick={open} pointsLabel={unit} />
+      )}
+      {member && !mineInTop && rank.isSuccess && (
+        <div className="mt-4 border-t border-dashed border-white/[0.12] pt-4" data-game-page-mine>
+          {mine
+            ? <UserRankStrip userEntry={mine} pointsUnit={unit} hideTier={board !== "ranked" && !isGameBoard(board)} />
+            : (
+              <div className="rounded-[10px] border-2 border-white/10 px-4 py-4 text-center" data-game-page-unranked>
+                <p className="font-fun text-xs font-black uppercase tracking-wide text-white/60">{t("playSeason3.gamePage.notRanked")}</p>
+              </div>
             )}
-          </ol>
-        )}
-      </div>
+        </div>
+      )}
     </section>
-  );
-}
-
-function BoardRow({ entry, me, unit, divider, gap = false }: { entry: LeaderboardEntry; me: boolean; unit: string; divider: boolean; gap?: boolean }) {
-  const { t } = useLocale();
-  const medal = MEDAL[entry.rank - 1];
-  const rankStyle: CSSProperties | undefined = medal ? { color: medal } : undefined;
-  return (
-    <li className={cn(divider && (gap ? "border-t border-dashed border-white/[0.12]" : "border-t border-white/[0.05]"))} data-game-page-row={me ? "me" : undefined}>
-      <Link href={`/profile/${profileHandle(entry.id, entry.username)}`}
-        className={cn("relative flex h-14 items-center gap-3 px-4 transition-colors md:gap-4 md:px-5",
-          me ? "bg-[#1A3324] hover:bg-[#1E3A29]" : "hover:bg-white/[0.04]")}>
-        {me && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-brand-green-light" />}
-        <span className="w-8 shrink-0 text-center font-poppins text-[15px] font-bold tabular-nums text-white/55" style={rankStyle}>{entry.rank}</span>
-        <AvatarDisplay customization={entry.avatarCustomization ?? { base: entry.avatar || "avatar-1" }} size="xs" className="shrink-0" />
-        <span className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="truncate font-poppins text-[14px] font-semibold text-white md:text-[15px]">{entry.username}</span>
-          {me && <span className="shrink-0 rounded-full bg-brand-green-light/20 px-2 py-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-brand-green-light">{t("playSeason3.gamePage.you")}</span>}
-        </span>
-        <span className="shrink-0 font-poppins text-[14px] font-semibold tabular-nums text-white md:text-[15px]">
-          {entry.pointsText ?? entry.rankPoints.toLocaleString()}
-          {!entry.pointsText && <span className="ml-1 text-[11px] font-medium text-[#A6AFBE]">{unit}</span>}
-        </span>
-      </Link>
-    </li>
   );
 }
 

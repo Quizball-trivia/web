@@ -11,7 +11,7 @@ import { useRankedProfile, useUserRanks } from "@/lib/queries/ranked.queries";
 import { cn } from "@/lib/utils";
 import { getNextTierBand, getRankedTierProgress } from "@/utils/rankedTier";
 import { getTierVisual } from "@/utils/tierVisuals";
-import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
+import { GameSnapshot } from "./GameSnapshot";
 import { KIND_COLOR, KIND_LABEL_KEY, kindOf } from "./gameKinds";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
@@ -79,7 +79,7 @@ export function GameDialog({ isOpen, onOpenChange, slug, title, description, onF
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="!flex w-[92vw] max-w-[440px] flex-col !gap-0 overflow-hidden rounded-[22px] border-0 bg-surface-deep p-0 ring-1 ring-white/10 [&>button]:hidden" data-game-dialog={slug}>
         <div className="relative">
-          <ArtPanel slug={slug} className="aspect-[16/8] w-full" artClassName="size-[62%]" sizes="440px" />
+          <GameSnapshot slug={slug} aspect={2} className="w-full" artClassName="size-[62%]" sizes="440px" />
           <button type="button" aria-label={t("common.close")} onClick={() => onOpenChange(false)}
             className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/60">
             <X className="size-4" />

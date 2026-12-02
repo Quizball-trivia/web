@@ -3207,11 +3207,8 @@
       "watch": "Bir tur izle",
       "pause": "Önizlemeyi durdur",
       "previewLabel": "Oyun önizlemesi",
-      "you": "Sen",
       "notRanked": "Henüz sıralamada değilsin. Tabloya girmek için bir oyun oyna.",
-      "boardEmpty": "Tabloda henüz kimse yok. İlk sen ol.",
-      "notFound": "Bu oyun kullanılamıyor.",
-      "boardError": "Liderlik tablosu yüklenemedi."
+      "notFound": "Bu oyun kullanılamıyor."
     }
   },
   "footballChess": {

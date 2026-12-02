@@ -33,6 +33,7 @@ import { FreeKicks, SNAPSHOT_AT as FreeKicks_AT } from "./snippets/FreeKicks";
 import { SquadSpin, SNAPSHOT_AT as SquadSpin_AT } from "./snippets/SquadSpin";
 import { Treble, SNAPSHOT_AT as Treble_AT } from "./snippets/Treble";
 import { FootballChess, SNAPSHOT_AT as FootballChess_AT } from "./snippets/FootballChess";
+import { Ultimo, SNAPSHOT_AT as Ultimo_AT } from "./snippets/Ultimo";
 
 /*
  * One short looping gameplay snippet per game (one file each in ./snippets), drawn on a fixed 320×200 stage and scaled to fit.
@@ -72,6 +73,7 @@ const SNIPPETS: Record<string, { Snip: () => React.ReactElement; at: number }> =
   "mini-squad-spin": { Snip: SquadSpin, at: SquadSpin_AT },
   "football-treble": { Snip: Treble, at: Treble_AT },
   "football-chess": { Snip: FootballChess, at: FootballChess_AT },
+  ultimo: { Snip: Ultimo, at: Ultimo_AT },
 };
 
 export const SNIPPET_SLUGS = Object.keys(SNIPPETS);
@@ -103,7 +105,7 @@ function FromFrame({ children }: { children: ReactNode }) {
 export function SnippetStage({ slug, className, glow, frame, at: atOverride }: { slug: string; className?: string; glow?: string; frame?: "still" | "resume"; at?: number }) {
   const [scale, setScale] = useState(0);
   const ref = useCallback((el: HTMLDivElement | null) => {
-    if (!el) return;
+    if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([e]) => setScale(e.contentRect.width / STAGE_W));
     ro.observe(el);
     return () => ro.disconnect();

@@ -8,7 +8,7 @@ import { ChevronDown, ChevronRight, ChevronUp, Flame } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { findDemoMode } from "@/features/demos/demoModes";
 import { playHref, useGameName } from "@/features/leaderboard/components/GameSelector";
-import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
+import { GameSnapshot } from "@/features/play/season3/GameSnapshot";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { COLLAPSED_MATCHES_COUNT, MAX_MATCHES_COUNT } from "@/lib/constants/matches";
@@ -33,7 +33,7 @@ export function Label({ children, right }: { children: React.ReactNode; right?: 
 }
 
 export function Thumb({ slug, className }: { slug: string; className?: string }) {
-  return <ArtPanel slug={slug} className={cn("shrink-0 rounded-[10px]", className)} artClassName="size-[78%]" sizes="64px" />;
+  return <GameSnapshot slug={slug} aspect={1} className={cn("shrink-0 rounded-[10px]", className)} sizes="64px" />;
 }
 
 export function TierTag({ tier, className, size = "size-4" }: { tier: string; className?: string; size?: string }) {

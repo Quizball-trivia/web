@@ -687,8 +687,9 @@ function laurels(m: Metal, B: number) {
 
 const EARNED_FIELD = field("#0B1830", "#15294C");
 
-function earnedRowPlate(m: Metal, top: number, h: number, cy: number) {
-  return `<rect x="18" y="${top * 320}" width="164" height="${h * 320}" rx="2.5" fill="${PLATE_NAVY}" stroke="${m.base}" stroke-width="4.4"/><circle cx="100" cy="${cy * 320}" r="18" fill="${m.base}" stroke="${INK}" stroke-width="2.6"/><circle cx="100" cy="${cy * 320}" r="9" fill="${PLATE_NAVY}"/>`;
+/** Rows: the medallion only. The stamp plate is words-only, and at row size the player needs that room more. */
+function earnedRowMedal(m: Metal, cy: number) {
+  return `<circle cx="100" cy="${cy * 320}" r="18" fill="${m.base}" stroke="${INK}" stroke-width="2.6"/><circle cx="100" cy="${cy * 320}" r="9" fill="${PLATE_NAVY}"/>`;
 }
 
 export function wlFrame(metal: MetalName, row: boolean) {
@@ -703,7 +704,7 @@ export function wlFrame(metal: MetalName, row: boolean) {
     keyline: m.dark,
     keyW: 2.4,
     over: row
-      ? earnedRowPlate(m, 0.708, 0.071, 0.877)
+      ? earnedRowMedal(m, 0.877)
       : `<path d="${starPath(100, 10, 7.4)}" fill="${m.light}" stroke="${INK}" stroke-width="1.4"/>` + plateAndMedal(m, { top: 0.708, height: 0.071, inset: 0.15 }, { cy: 0.877, d: 0.15 }),
   });
 }
@@ -726,7 +727,7 @@ export function seasonFrame(metal: MetalName, row: boolean) {
     keyline: m.dark,
     keyW: 2.6,
     over: row
-      ? earnedRowPlate(m, 0.699, 0.085, 0.889)
+      ? earnedRowMedal(m, 0.889)
       : stars + `<path d="${starPath(100, 9, 7.6)}" fill="${m.light}" stroke="${INK}" stroke-width="1.4"/>` + plateAndMedal(m, { top: 0.699, height: 0.085, inset: 0.13 }, { cy: 0.889, d: 0.15 }),
   });
 }

@@ -58,6 +58,9 @@ const STORE_FEET: Partial<Record<StoreFrameId, number>> = {
   frame_club_halves: 276,
 };
 
+const WL_FEET = 258;
+const SEASON_FEET = 262;
+
 export function frameWindow(frame: FrameRef | null): FrameWindow {
   switch (frame?.kind) {
     case undefined:
@@ -66,11 +69,11 @@ export function frameWindow(frame: FrameRef | null): FrameWindow {
       return { inset: 5, feet: VIEW_H };
     case "store":
       return { inset: ROW_BAND, feet: STORE_FEET[frame.id] ?? VIEW_H };
-    // Earned frames: above the stamp plate (Weekend League plate top 226.6, season 223.7).
+    // Earned frames: rows draw no stamp plate, only the medallion at the tip (top 262.6 Weekend League, 266.5 season).
     case "wl":
-      return { inset: ROW_BAND, feet: 221 };
+      return { inset: ROW_BAND, feet: WL_FEET };
     case "season":
-      return { inset: ROW_BAND, feet: 218 };
+      return { inset: ROW_BAND, feet: SEASON_FEET };
   }
 }
 
@@ -104,8 +107,8 @@ function outlineHalfWidth(y: number) {
   return 0;
 }
 
-/** Figure box (card units) for a window: height, top and left. The largest figure whose hair, elbows and boots fit. */
-export function figureBox(win: FrameWindow) {
+/** The tallest figure (card units) whose hair, elbows and boots fit the window, and the head line it hangs from. */
+function largestFit(win: FrameWindow) {
   const sx = (VIEW_W - 2 * win.inset) / VIEW_W;
   const sy = (VIEW_H - 2 * win.inset) / VIEW_H;
   // The crown's notches (y 11) are the opening's lowest points over the head.
@@ -123,7 +126,21 @@ export function figureBox(win: FrameWindow) {
     if (fits(mid)) lo = mid;
     else hi = mid;
   }
-  return { height: lo, top: head - HEAD * lo, left: VIEW_W / 2 - (lo * FIGURE_RATIO) / 2 };
+  return { height: lo, head };
+}
+
+/**
+ * One figure size for every frame, so a player looks the same size whatever they wear: the largest that fits the
+ * tightest banded frame. Roomier openings (the tier card) centre it between the head line and the lowest boots line.
+ */
+const SHARED_HEIGHT = Math.min(...[...Object.values(STORE_FEET), VIEW_H, WL_FEET, SEASON_FEET].map((feet) => largestFit({ inset: ROW_BAND, feet }).height));
+
+/** Figure box (card units) for a window: height, top and left. */
+export function figureBox(win: FrameWindow) {
+  const { height: fit, head } = largestFit(win);
+  const height = Math.min(fit, SHARED_HEIGHT);
+  const top = head - HEAD * height + ((BOOTS - HEAD) * (fit - height)) / 2;
+  return { height, top, left: VIEW_W / 2 - (height * FIGURE_RATIO) / 2 };
 }
 
 const masks = new Map<number, string>();

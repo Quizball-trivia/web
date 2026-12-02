@@ -8,15 +8,15 @@ import type { BoardParams } from "../boards";
 const block = "rounded-md bg-white/[0.07]";
 
 /** The Season 3 game strip's height, shared with GameSelector so nothing moves when it streams in. */
-export const GAME_SELECTOR_HEIGHT_CLASS = "h-[100px] sm:h-[112px]";
+export const GAME_SELECTOR_HEIGHT_CLASS = "h-[110px] sm:h-[126px]";
 
 /** The Season 3 game strip's tiles while it loads (GameSelector's tile and gap sizes). */
 export function GameStripSkeleton({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("-mx-4 flex gap-2.5 overflow-hidden px-4 pt-1 sm:-mx-6 sm:gap-3 sm:px-6", GAME_SELECTOR_HEIGHT_CLASS, className)} data-lb-games-skeleton>
       {Array.from({ length: 12 }, (_, tile) => (
-        <div key={tile} className="flex w-[64px] shrink-0 flex-col items-center sm:w-[76px]">
-          <div className="size-[60px] rounded-[14px] bg-white/[0.07] sm:size-[72px]" />
+        <div key={tile} className="flex w-[104px] shrink-0 flex-col items-center sm:w-[128px]">
+          <div className="aspect-[16/10] w-full rounded-[12px] bg-white/[0.07]" />
           <div className={cn(block, "mt-2 h-2 w-10")} />
         </div>
       ))}

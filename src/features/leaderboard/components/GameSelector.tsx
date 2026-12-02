@@ -8,7 +8,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { demoText, findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
 import type { Locale } from "@/lib/i18n/messages";
 import { playCardHref } from "@/features/play/playCards";
-import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
+import { GameSnapshot } from "@/features/play/season3/GameSnapshot";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { cn } from "@/lib/utils";
@@ -34,8 +34,9 @@ export function GameName({ slug }: { slug: string }) {
   return <>{useGameName()(slug)}</>;
 }
 
+/** A game's tile: its whole Play-page gameplay snapshot (landscape, uncropped). */
 function GameTile({ slug, className, sizes }: { slug: string; className?: string; sizes: string }) {
-  return <ArtPanel slug={slug} className={className} artClassName="size-[78%]" sizes={sizes} />;
+  return <GameSnapshot slug={slug} aspect={16 / 10} className={className} sizes={sizes} />;
 }
 
 const CATALOGUE_ORDER = LEADERBOARD_GAMES.map((game) => game.slug);
@@ -116,7 +117,7 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
   // Faded edges say there is more to scroll; a mask keeps the page background showing through.
   const fade = (on: boolean) => (on ? "transparent" : "#000");
   const mask = `linear-gradient(to right, ${fade(edges.start)} 0, #000 40px, #000 calc(100% - 40px), ${fade(edges.end)} 100%)`;
-  const arrow = "absolute top-[30px] z-10 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface-deep/90 text-white ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-surface-deep sm:top-[36px] md:flex";
+  const arrow = "absolute top-[37px] z-10 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface-deep/90 text-white ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-surface-deep sm:top-[44px] md:flex";
 
   return (
     <div className={cn("relative -mx-4 sm:-mx-6", GAME_SELECTOR_HEIGHT_CLASS)} data-lb-games>
@@ -141,13 +142,13 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
               tabIndex={on ? 0 : -1}
               data-lb-game={slug}
               onClick={() => onChange(slug)}
-              className="group flex w-[64px] shrink-0 flex-col items-center gap-1.5 rounded-[16px] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80 sm:w-[76px]"
+              className="group flex w-[104px] shrink-0 flex-col items-center gap-1.5 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80 sm:w-[128px]"
             >
               <GameTile
                 slug={slug}
-                sizes="72px"
+                sizes="128px"
                 className={cn(
-                  "size-[60px] shrink-0 rounded-[14px] ring-2 ring-offset-2 ring-offset-surface-page transition sm:size-[72px]",
+                  "w-full shrink-0 rounded-[12px] ring-2 ring-offset-2 ring-offset-surface-page transition",
                   on ? "ring-brand-yellow" : "opacity-55 ring-transparent group-hover:opacity-100",
                 )}
               />
@@ -201,7 +202,7 @@ export function GamePlayCta({ slug, soon = false }: { slug: string; soon?: boole
       className="flex items-center gap-3 rounded-[10px] border-2 border-brand-green px-3 py-3 sm:gap-4 sm:px-4 sm:py-3.5"
       data-lb-play-cta={slug}
     >
-      <GameTile slug={slug} sizes="56px" className="size-12 shrink-0 rounded-[12px] sm:size-14" />
+      <GameTile slug={slug} sizes="96px" className="w-20 shrink-0 rounded-[10px] sm:w-24" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black uppercase leading-tight tracking-wide text-white sm:text-base">{title}</p>
         <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/55 sm:text-[11px]">
