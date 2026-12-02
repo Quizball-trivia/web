@@ -628,7 +628,6 @@
       "standardPrices": "Voir mes prix"
     },
     "earn": {
-      "title": "À gagner",
       "allRounder": "Termine {n} jeux différents",
       "onFire": "Une série de {n} journées",
       "perfectMatch": "{n} matchs parfaits",
@@ -639,8 +638,6 @@
       "road": "Niveau de Route {n}",
       "seasonSetOrRoad": "Pack de saison ou niveau de Route {n}",
       "generic": "Se gagne en jouant",
-      "share": "{pct} % l’ont",
-      "shareBelow": "Moins de 0,1 % l’ont",
       "topFan": "Sois Fan n°1 d’un jeu pendant un mois",
       "rankedWins": "S3 · Gagne {n} matchs classés, tous jeux"
     },
@@ -3197,6 +3194,16 @@
     "chess": {
       "title": "Échecs du Foot",
       "description": "Tactique en 1v1 classé : prévois trois coups, réponds à une question. La bonne réponse la plus rapide joue en premier."
+    },
+    "gamePage": {
+      "online": "Jouer en ligne",
+      "friends": "Jouer entre amis",
+      "daily": "Défi du jour",
+      "play": "Jouer",
+      "doneToday": "Fait aujourd’hui",
+      "board": "Classement",
+      "fullBoard": "Classement complet",
+      "back": "Retour"
     }
   },
   "footballChess": {

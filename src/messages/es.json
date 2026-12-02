@@ -628,7 +628,6 @@
       "standardPrices": "Ver mis precios"
     },
     "earn": {
-      "title": "Gánalos",
       "allRounder": "Termina {n} juegos distintos",
       "onFire": "Una racha de {n} jornadas",
       "perfectMatch": "{n} partidos perfectos",
@@ -639,8 +638,6 @@
       "road": "Nivel del Camino {n}",
       "seasonSetOrRoad": "Set de temporada o nivel del Camino {n}",
       "generic": "Se gana jugando",
-      "share": "Lo tiene el {pct} %",
-      "shareBelow": "Lo tiene menos del 0,1 %",
       "topFan": "Sé Fan top de un juego durante un mes",
       "rankedWins": "S3 · Gana {n} partidas clasificatorias, cualquier juego"
     },
@@ -3197,6 +3194,16 @@
     "chess": {
       "title": "Ajedrez Futbolero",
       "description": "Táctica 1v1 clasificatoria: planea tres jugadas y responde una pregunta. La respuesta correcta más rápida mueve primero."
+    },
+    "gamePage": {
+      "online": "Jugar en línea",
+      "friends": "Jugar con amigos",
+      "daily": "Reto diario",
+      "play": "Jugar",
+      "doneToday": "Hecho hoy",
+      "board": "Clasificación",
+      "fullBoard": "Clasificación completa",
+      "back": "Volver"
     }
   },
   "footballChess": {

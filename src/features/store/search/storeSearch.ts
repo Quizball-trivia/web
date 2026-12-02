@@ -17,7 +17,6 @@ import {
 } from "@/features/play-redesign/helplines/locker";
 import { STADIUMS } from "@/features/stadiums/catalog";
 import type { ItemRarity } from "../rarity";
-import type { EarnItem, EarnSlot } from "../earn/api";
 
 /**
  * The Season 3 store's sections, keyed by the DOM id each one renders with. The chip bar lists the ones present in
@@ -120,33 +119,6 @@ export function avatarPartEntries(
   });
 }
 
-/** The store section each Earn row sits in. */
-export const EARN_SECTION: Record<EarnSlot, StoreSectionId> = {
-  ball: "balls",
-  celebration: "celebrations",
-  tifo: "tifos",
-  card_animation: "card-animations",
-  frame: "frames",
-  stadium: "stadiums",
-  jersey: "jerseys",
-  kit: "kit",
-};
-
-/** An Earn card's key in its section (its own, never a sold card's): its item's key under "earn:". */
-export const earnSearchKey = (item: Pick<EarnItem, "itemId" | "slot">) =>
-  `earn:${item.slot === "ball" || item.slot === "celebration" || item.slot === "tifo" ? quizMatchKey(item.slot, item.itemId) : item.itemId}`;
-
-/** Earn-only items (the Earn rows): their server name in the viewer's language and English, their tier. */
-export function earnEntries(items: readonly EarnItem[], slotOf: (item: EarnItem) => EarnSlot | null, tr: StoreTranslators, locale: string): StoreSearchEntry[] {
-  return items.flatMap((item) => {
-    const slot = slotOf(item);
-    if (!slot) return [];
-    const terms = [...new Set([item.name[locale], item.name.en].filter((name): name is string => !!name))];
-    const attrs = rarityWords(tr, item.rarity);
-    return [{ section: EARN_SECTION[slot], key: earnSearchKey(item), terms, ...(attrs.length ? { attrs } : {}) }];
-  });
-}
-
 export const CARD_ANIMATION_BUNDLE_KEY = "bundle";
 
 export function cardAnimationEntries(tr: StoreTranslators): StoreSearchEntry[] {
@@ -183,7 +155,7 @@ export function frameEntries(tr: StoreTranslators, locale = "en"): StoreSearchEn
   }));
 }
 
-/** Home stadiums (on sale; the earn-only ones are Earn cards): the shown English name; city, country and the ground's
+/** Home stadiums on sale (earn-only ones are never sold, so never searched): the shown English name; city, country and the ground's
  * everyday names come from their concept tags. Keyed `stadium:<id>` like their tags. */
 export function stadiumEntries(tr: StoreTranslators): StoreSearchEntry[] {
   return STADIUMS.filter((s) => s.price !== null).map((s) => ({

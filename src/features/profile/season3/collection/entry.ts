@@ -1,7 +1,7 @@
 import type { FlairCopy } from "@/features/flair/copy";
 import { badgeView, titleView } from "@/features/flair/display";
 import { SEASON_ROAD_ENABLED, seasonRoadHref } from "@/features/season-road/flag";
-import { earnLine } from "@/features/store/earn/EarnRow";
+import { earnLine } from "@/features/store/earn/earnLine";
 import type { EarnItem } from "@/features/store/earn/api";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { CollectionEntry } from "./api";

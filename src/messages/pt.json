@@ -628,7 +628,6 @@
       "standardPrices": "Ver meus preços"
     },
     "earn": {
-      "title": "Conquiste",
       "allRounder": "Termine {n} jogos diferentes",
       "onFire": "Uma sequência de {n} dias de jogo",
       "perfectMatch": "{n} partidas perfeitas",
@@ -639,8 +638,6 @@
       "road": "Nível da Estrada {n}",
       "seasonSetOrRoad": "Pacote da temporada ou nível da Estrada {n}",
       "generic": "Conquistado jogando",
-      "share": "{pct}% têm",
-      "shareBelow": "Menos de 0,1% têm",
       "topFan": "Seja Fã nº 1 de um jogo por um mês",
       "rankedWins": "S3 · Vença {n} partidas ranqueadas, qualquer jogo"
     },
@@ -3197,6 +3194,16 @@
     "chess": {
       "title": "Xadrez do Futebol",
       "description": "Tática 1v1 ranqueada: planeje três jogadas e responda uma pergunta. A resposta certa mais rápida joga primeiro."
+    },
+    "gamePage": {
+      "online": "Jogar online",
+      "friends": "Jogar com amigos",
+      "daily": "Desafio diário",
+      "play": "Jogar",
+      "doneToday": "Feito hoje",
+      "board": "Classificação",
+      "fullBoard": "Classificação completa",
+      "back": "Voltar"
     }
   },
   "footballChess": {

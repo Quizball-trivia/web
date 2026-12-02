@@ -79,8 +79,8 @@ export function stepOf(e: CollectionEntry): { step: number; label: string } {
   if (p?.source === "season_tier") return { step: tierIndex(p.tier ?? ""), label: tierName(p.tier ?? "") };
   if (p?.source === "event") return { step: 10 - (p.place ?? 9), label: p.event === "season_board" ? "No.1" : `#${p.place ?? "?"}` };
   if (p?.source === "badge") {
-    if (p.target) return { step: p.target, label: `${p.target}` };
-    return { step: p.grade ?? 0, label: GRADE[p.grade ?? 0] || "Feat" };
+    if (p.target && p.target > 1) return { step: p.target, label: `${p.target}` };
+    return { step: p.target ?? p.grade ?? 0, label: GRADE[p.grade ?? 0] || "Feat" };
   }
   if (e.badge) return { step: e.badge.grade, label: GRADE[e.badge.grade] || "Feat" };
   return { step: 0, label: "" };

@@ -11,6 +11,8 @@ import type { PlayerAlbum } from "@/features/profile/season3/collection/album";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { LockIcon } from "@/features/season-road/art/RoadArt";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useFlairCopy } from "@/features/flair/copy";
+import { badgeName } from "@/features/flair/display";
 import { GoldMark } from "@/features/flair/PlayerTitle";
 import { howLine } from "@/features/profile/season3/collection/entry";
 import { cn } from "@/lib/utils";
@@ -186,20 +188,44 @@ export function TierTag({ c, className }: { c: Collectible; className?: string }
   return <span className={cn("font-poppins text-[10px] font-bold uppercase tracking-[0.08em]", className)} style={{ color }}>{r}</span>;
 }
 
-/** A title's seal (titles are words: their art is the seal). */
+/** A title's seal, in its metal (dimmed until earned). */
 export function Seal({ c, size = 28 }: { c: Collectible; size?: number }) {
   const seal = c.entry.title?.seal ?? "bronze";
-  return <GoldMark size={size} metal={seal} className={c.owned ? undefined : "opacity-40 grayscale"} />;
+  return <GoldMark size={size} metal={seal} className={c.owned ? undefined : "opacity-45"} />;
 }
 
-/** "How to get it" (the shipped, localized line). */
+const GRADE_WORD = ["", "Bronze", "Silver", "Gold", "Hall of Fame"];
+
+/** How to get it: the shipped line for items; for titles and medals the honour behind it and its count. */
 export function useHow(): (c: Collectible) => string {
   const { t, locale } = useLocale();
-  return (c: Collectible) => howLine(c.entry, t, locale);
+  const { copy } = useFlairCopy();
+  return (c: Collectible) => {
+    if (c.entry.kind === "item") return howLine(c.entry, t, locale);
+    const p = c.entry.path;
+    if (p?.source === "event") return p.event === "season_board" ? "Finish No.1 on the season board" : `Weekend League · finish #${p.place ?? "?"}`;
+    const b = p?.source === "badge" ? p.badge : c.entry.badge?.badge;
+    if (!b) return howLine(c.entry, t, locale);
+    const name = badgeName({ badge: b, params: {} }, copy, locale);
+    const grade = p?.source === "badge" ? p.grade ?? 0 : c.entry.badge?.grade ?? 0;
+    const lead = name.toLowerCase() === c.name.toLowerCase() ? null : name;
+    return [lead, GRADE_WORD[grade] || null, p?.target && p.target > 1 ? `${p.target} to reach` : null].filter(Boolean).join(" · ") || "Feat";
+  };
 }
 
-/** Item art, or a title's seal for titles. */
+/** Item art; a title wears the medal it comes from with its seal on the corner. */
 export function Thing({ c, lock = "dim", sealSize = 28 }: { c: Collectible; lock?: LockLook; sealSize?: number }) {
-  if (c.entry.kind === "title") return <span className="flex size-full items-center justify-center"><Seal c={c} size={sealSize} /></span>;
-  return <Art c={c} lock={lock} />;
+  const p = c.entry.path;
+  const medal = useMemo<Collectible | null>(() => {
+    if (c.entry.kind !== "title" || p?.source !== "badge" || !p.badge) return null;
+    return { ...c, entry: { ...c.entry, kind: "badge", slot: "badge", badge: { ref: "", badge: p.badge, family: "", grade: Math.max(1, p.grade ?? 1), params: {} } } };
+  }, [c, p]);
+  if (c.entry.kind !== "title") return <Art c={c} lock={lock} />;
+  if (!medal) return <span className="flex size-full items-center justify-center"><Seal c={c} size={sealSize} /></span>;
+  return (
+    <span className="relative block size-full">
+      <Art c={medal} lock={lock} />
+      <span className="absolute bottom-[4%] right-[4%]"><Seal c={c} size={Math.max(12, Math.round(sealSize * 0.5))} /></span>
+    </span>
+  );
 }

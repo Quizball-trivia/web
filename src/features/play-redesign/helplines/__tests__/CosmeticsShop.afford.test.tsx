@@ -5,7 +5,6 @@ import type { CosmeticBundle, CosmeticItem, CosmeticKind } from "../locker";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/features/zone-match/zoneMatch3d.webgl", () => ({ useWebGL: () => false }));
-vi.mock("@/features/store/earn/api", async (original) => ({ ...(await original<object>()), useEarnItems: () => [] }));
 
 /** Every single ball costs 5,000 here: the old local sum (four balls less 25%) would say 15,000. */
 const ITEM_PRICE = 5000;

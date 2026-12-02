@@ -4,7 +4,7 @@ import { BundleCard, type BundleProps } from "./components/BundleCard";
 import { ItemCard } from "./components/ItemCard";
 import { FigureItemIcon } from "@/components/AvatarFigure";
 import { useAvatarKit } from "@/lib/avatars/kitContext";
-import { KIT_PARTS, KIT_STORE_PARTS, isKitSlot } from "@/lib/avatars/kit";
+import { KIT_STORE_PARTS, isKitSlot } from "@/lib/avatars/kit";
 import { PurchaseConfirmModal } from "./components/PurchaseConfirmModal";
 import { CoinIcon } from "./components/CoinIcon";
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -46,20 +46,14 @@ import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { CardAnimationsStoreSection } from "@/features/card-animations/CardAnimationsStore";
-import { CelebrationFigure, CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsShop";
+import { CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsShop";
 import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
 import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSection";
 import type { StoreSectionId } from "./search/storeSearch";
 import { SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
-import { EarnRow } from "./earn/EarnRow";
-import type { EarnItem } from "./earn/api";
 import { asItemRarity, type ItemRarity } from "./rarity";
-import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
-import { PREVIEW_PLAY_GAP_S, isCardAnimationId } from "@/features/card-animations/catalog";
-import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
-import { ROAD_BALL_LOOK_BY_ITEM_ID, roadBallImage } from "@/features/season-road/road";
 
 const STRIPE_PURCHASES_ENABLED = false;
 
@@ -701,10 +695,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     });
   };
 
-  const kitEarnArt = (item: EarnItem) => {
-    const part = KIT_PARTS.find((p) => p.id === item.itemId);
-    return part ? <FigureItemIcon garment={part.slot} colors={part.kit} className="max-h-[96px] w-[70%]" /> : null;
-  };
   const extraSection = (category: "headwear" | "accessories") => (
     <SearchSlot section={category}>
     <section id={category} hidden={!sectionShown(category)}>
@@ -726,13 +716,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       <SearchSlot section={id}>
         <section id={id} data-store-slot={id}>
           <CosmeticsSections only={kind} canvasHost={null} onError={(message) => message && toast.error(message)} />
-          {kind === "ball" && <EarnRow slot="ball" art={(item) => {
-            // A Road ball has a design of its own (not a match-ball style): its Road picture.
-            const roadLook = ROAD_BALL_LOOK_BY_ITEM_ID[item.itemId];
-            // eslint-disable-next-line @next/next/no-img-element -- the ball's static picture.
-            return <img src={roadLook ? roadBallImage(roadLook) : ballImage(item.itemId as BallStyle)} alt="" className="aspect-square w-[52%] max-w-[104px]" />;
-          }} />}
-          {kind === "celebration" && <EarnRow slot="celebration" art={(item) => <CelebrationFigure id={item.itemId} className="h-[96px] sm:h-[120px]" />} />}
         </section>
       </SearchSlot>
     );
@@ -787,7 +770,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
               </div>
             </motion.section>
           )}</>,
-    frames: searchEnabled && <SearchSlot section="frames"><FramesStoreSection /><EarnRow slot="frame" art={() => null} /></SearchSlot>,
+    frames: searchEnabled && <SearchSlot section="frames"><FramesStoreSection /></SearchSlot>,
     celebrations: cosmeticSlot("celebration"),
     tifos: cosmeticSlot("tifo"),
     balls: cosmeticSlot("ball"),
@@ -795,9 +778,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     "card-animations": searchEnabled && (
       <SearchSlot section="card-animations">
         <CardAnimationsStoreSection />
-        <EarnRow slot="card_animation" art={(item) => isCardAnimationId(item.itemId) ? (
-          <RankFrameCard tier="Academy" tierLabel="" customization={currentCustomization} animation={item.itemId} animationGap={PREVIEW_PLAY_GAP_S} className="w-[84px] sm:w-[100px]" sizes="100px" />
-        ) : null} />
       </SearchSlot>
     ),
     tickets: <>{!localPreview && !SEASON_3_ENABLED && <motion.section
@@ -878,7 +858,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 </SearchItem>
               ))}
             </div>
-            {searchEnabled && <EarnRow slot="jersey" art={() => null} />}
           </motion.section>
           </SearchSlot></>,
     kit: <>{showKit && kitForSale.length > 0 && <SearchSlot section="kit"><section id="kit" hidden={!sectionShown("kit")}>
@@ -897,7 +876,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 </SearchItem>
               ))}
             </div>
-            {searchEnabled && <EarnRow slot="kit" art={kitEarnArt} />}
           </section></SearchSlot>}</>,
     hair: <><SearchSlot section="hair">
           <motion.section id={searchEnabled ? "hair" : undefined} hidden={!sectionShown("hair")}

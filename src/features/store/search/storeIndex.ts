@@ -91,10 +91,8 @@ function dedupe(aliases: Alias[]): Alias[] {
 }
 
 /** What kind of item a key is, for "boots", "frame", "dance"…: its section, its slot, and "kit" for the outfit. */
-function kindsOf(section: StoreSectionId, entryKey: string): string[] {
+function kindsOf(section: StoreSectionId, key: string): string[] {
   const out = [`section:${section}`];
-  // An Earn card's key is its item's id under "earn:".
-  const key = entryKey.startsWith("earn:") ? entryKey.slice(5) : entryKey;
   const kit = /^(boots|shorts|socks)_/.exec(key)?.[1];
   if (section === "jerseys") out.push("type:jersey", "type:kit");
   else if (kit) out.push(`type:${kit}`, "type:kit");
@@ -134,9 +132,7 @@ export function buildStoreSearchIndex(
   const vocab = new Set<string>();
   for (const alias of aliases) for (const w of alias.words) vocab.add(w);
   const items = entries.map((entry, order): IndexedItem => {
-    // An Earn card is its item (its key is the item's id under "earn:"): the same tags and kit slot.
-    const itemKey = entry.key.startsWith("earn:") ? entry.key.slice(5) : entry.key;
-    const own = (ITEM_CONCEPTS[itemKey] ?? "").split(" ").filter(Boolean);
+    const own = (ITEM_CONCEPTS[entry.key] ?? "").split(" ").filter(Boolean);
     const tags = new Set([...own.filter((t) => !t.startsWith("~")), ...kindsOf(entry.section, entry.key)]);
     for (const tag of [...tags]) {
       const year = /^year:(\d{4})$/.exec(tag)?.[1];
@@ -146,7 +142,7 @@ export function buildStoreSearchIndex(
     const attrs = [...new Set((entry.attrs ?? []).flatMap(words))];
     for (const w of names) vocab.add(w);
     for (const w of attrs) vocab.add(w);
-    const kit = /^(boots|shorts|socks)_/.exec(itemKey)?.[1];
+    const kit = /^(boots|shorts|socks)_/.exec(entry.key)?.[1];
     const garment = entry.section === "kit" && (kit === "shorts" || kit === "socks") ? kit : null;
     return {
       section: entry.section,

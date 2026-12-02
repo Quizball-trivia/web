@@ -628,7 +628,6 @@
       "standardPrices": "Show my prices"
     },
     "earn": {
-      "title": "Earn",
       "allRounder": "Finish {n} different games",
       "onFire": "A {n}-day Matchday streak",
       "perfectMatch": "{n} perfect matches",
@@ -639,8 +638,6 @@
       "road": "Road level {n}",
       "seasonSetOrRoad": "Season Set, or Road level {n}",
       "generic": "Earned by playing",
-      "share": "{pct}% own this",
-      "shareBelow": "Under 0.1% own this",
       "topFan": "Be a Top Fan of a game for a month",
       "rankedWins": "S3 · Win {n} ranked matches, any game"
     },
@@ -3197,6 +3194,16 @@
     "chess": {
       "title": "Football Chess",
       "description": "Ranked 1v1 tactics: plan three moves, answer one question. The faster right answer moves first."
+    },
+    "gamePage": {
+      "online": "Play online",
+      "friends": "Play with friends",
+      "daily": "Play daily",
+      "play": "Play",
+      "doneToday": "Done today",
+      "board": "Leaderboard",
+      "fullBoard": "Full leaderboard",
+      "back": "Back"
     }
   },
   "footballChess": {

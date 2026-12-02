@@ -18,7 +18,8 @@ import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
 import { SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
 import { DailyDevResetButton } from "@/features/play/DailyDevResetButton";
-import { MODAL_SLUGS, MODAL_WHEN_COMPLETED, playCardHref, usePlayCardClick } from "@/features/play/playCards";
+import { MODAL_SLUGS, MODAL_WHEN_COMPLETED, playCardGroup, playCardHref, usePlayCardClick } from "@/features/play/playCards";
+import { gamePagePath } from "./gamePage/gameActions";
 import { KIND_COLOR, KIND_LABEL_KEY } from "./gameKinds";
 import type { OnlineModeId, Season3Card as CardData } from "./season3Cards";
 import { useCardTone, type CardArt } from "./cardArt";
@@ -184,6 +185,13 @@ export function useCardPlay(card: CardData, env: CardEnv): PlayAction | null {
   const href = mode ? playCardHref(mode, env.isGuest, locale) : null;
   // Season 3 games with their own landing page: a guest lands there (rules, Play now, ranked, top 10) instead of a
   // dialog or the sign-in prompt.
+  const memberPage = memberGamePage(card, env);
+  if (memberPage) {
+    return () => {
+      trackPlayCardClicked({ slug: card.slug, group: playCardGroup(card.slug), destination: "route" });
+      router.push(memberPage);
+    };
+  }
   const guestPage = env.isGuest && GUEST_PAGE_SLUGS.has(card.slug) ? guestCardHref({ slug: card.slug }, locale) : null;
   if (guestPage) {
     return () => {
@@ -212,6 +220,9 @@ export function useCardPlay(card: CardData, env: CardEnv): PlayAction | null {
 }
 
 const GUEST_PAGE_SLUGS = new Set(["match", "football-treble", "football-chess"]);
+
+/** Members open every game's own page (online, friends, daily and its leaderboard) instead of a dialog; not a preview. */
+const memberGamePage = (card: CardData, env: CardEnv): string | null => (env.isGuest || card.soon ? null : gamePagePath(card.slug));
 
 /** A page card's link: guests sign in first (the page needs an account), members go straight to the page. */
 function usePageCardClick() {
@@ -303,8 +314,16 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
   );
 
   let surface: ReactNode;
+  const memberPage = memberGamePage(card, env);
   const guestPage = env.isGuest && GUEST_PAGE_SLUGS.has(card.slug) ? guestCardHref({ slug: card.slug }, locale) : null;
-  if (guestPage) {
+  if (memberPage) {
+    surface = (
+      <Link href={memberPage} data-play-card={card.slug} onClick={() => trackPlayCardClicked({ slug: card.slug, group: playCardGroup(card.slug), destination: "route" })}
+        className={cn(SURFACE, tone)}>
+        {inner}
+      </Link>
+    );
+  } else if (guestPage) {
     // A real link for guests: the game's landing page (see useCardPlay).
     surface = (
       <Link href={guestPage} data-play-card={card.slug} onClick={() => trackPlayCardClicked({ slug: card.slug, group: "other", destination: "public_page" })}

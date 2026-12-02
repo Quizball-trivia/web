@@ -2,7 +2,7 @@
 
 import { StarIcon } from "@/features/season-road/art/RoadArt";
 import { cn } from "@/lib/utils";
-import { HONOUR_SLOTS, ITEM_SLOTS, SLOT_NAME, byClosest, bySlot, countOwned, type Collectible } from "./model";
+import { HONOUR_SLOTS, ITEM_SLOTS, SLOT_NAME, byClosest, bySlot, countOwned, rarityColor, type Collectible } from "./model";
 import { Art, Lock, Seal, StickerTap, albumCount, useLab, useOwnedStickers } from "./shared";
 import type { CollectionSlot } from "@/features/profile/season3/collection/api";
 
@@ -30,10 +30,11 @@ export function OptionCabinet() {
 
       {iconic.length > 0 && <IconicCase items={iconic} />}
 
-      <div className="mt-5 grid grid-cols-1 gap-4 md:mt-6 md:grid-cols-12 md:gap-5">
+      <div className="mt-5 flex flex-col gap-4 md:mt-6 md:flex-row md:flex-wrap md:gap-5">
         {slots.map((s) => {
           const list = bySlot(items, s).filter((c) => !c.iconic).sort(byClosest);
-          return <Case key={s} slot={s} items={list} className={span(list.length, s)} />;
+          const w = Math.min(10, WIDE.has(s) ? list.length * 1.7 : list.length);
+          return <Case key={s} slot={s} items={list} style={{ ["--case-flex" as string]: `${w} 1 ${Math.max(240, w * 118)}px` }} />;
         })}
         {data.album && <AlbumCase />}
         <HonourCase items={items.filter((c) => HONOUR_SLOTS.includes(c.slot))} />
@@ -43,18 +44,18 @@ export function OptionCabinet() {
 }
 
 const GOLD_SILHOUETTE = { filter: "brightness(0) drop-shadow(0 0 0.8px rgba(233,200,91,0.95)) drop-shadow(0 0 8px rgba(233,200,91,0.25))" } as const;
+/** A silhouette lit at the edge in its tier colour, so a locked shape still reads (and says how rare it is). */
+const rimmed = (c: Collectible) => ({
+  filter: `brightness(0.16) saturate(0) drop-shadow(0 0 1px ${rarityColor(c.entry.rarity)}) drop-shadow(0 0 6px ${rarityColor(c.entry.rarity)}40)`,
+});
 const WIDE: ReadonlySet<CollectionSlot> = new Set(["stadium", "tifo"]);
-function span(n: number, slot: CollectionSlot): string {
-  const w = WIDE.has(slot) ? n * 2 : n;
-  if (w >= 7) return "md:col-span-12";
-  if (w >= 4) return "md:col-span-6";
-  return "md:col-span-4";
-}
+/** Same-shaped items (frames, balls, pitches) read better dimmed than as identical silhouettes. */
+const DIM: ReadonlySet<CollectionSlot> = new Set(["frame", "ball", "stadium", "tifo", "card_animation"]);
 
 /** Glass: a dark case, a lamp strip on top, one diagonal reflection. */
-function Glass({ children, className, lamp = "rgba(255,240,200,0.55)" }: { children: React.ReactNode; className?: string; lamp?: string }) {
+function Glass({ children, className, style, lamp = "rgba(255,240,200,0.55)" }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; lamp?: string }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-[18px] border border-white/[0.07] bg-[linear-gradient(180deg,#10232B_0%,#0A161B_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-24px_rgba(0,0,0,0.9)]", className)}>
+    <div style={style} className={cn("relative overflow-hidden rounded-[18px] border border-white/[0.07] bg-[linear-gradient(180deg,#10232B_0%,#0A161B_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_40px_-24px_rgba(0,0,0,0.9)]", className)}>
       <span aria-hidden className="pointer-events-none absolute inset-x-[12%] top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${lamp}, transparent)` }} />
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28" style={{ background: "radial-gradient(60% 100% at 50% 0%, rgba(255,240,200,0.07), transparent 70%)" }} />
       {children}
@@ -76,14 +77,14 @@ function Plate({ name, have, total }: { name: string; have: number; total: numbe
 }
 
 /** One shelf cell: the item stands on its plank. */
-function Shelved({ c, tall }: { c: Collectible; tall?: boolean }) {
+function Shelved({ c, tall, card }: { c: Collectible; tall?: boolean; card?: boolean }) {
   const p = c.progress;
   return (
     <Tap c={c} className="flex flex-col items-stretch">
-      <div className={cn("relative mx-1.5 flex items-end justify-center", tall ? "h-[104px] md:h-[124px]" : "h-[92px] md:h-[112px]")}>
+      <div className={cn("relative mx-1.5 flex items-end justify-center", card ? "h-[120px] md:h-[172px]" : tall ? "h-[92px] md:h-[124px]" : "h-[76px] md:h-[112px]")}>
         {c.owned && <span aria-hidden className="absolute inset-x-[8%] bottom-0 h-8 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,236,180,0.32),transparent)]" />}
-        <div className={cn("relative h-full w-full transition-transform duration-300 group-hover:-translate-y-1", c.owned ? "drop-shadow-[0_8px_8px_rgba(0,0,0,0.55)]" : "")}>
-          <Art c={c} lock="silhouette" />
+        <div className={cn("relative h-full w-full overflow-hidden transition-transform duration-300 group-hover:-translate-y-1", c.owned ? "drop-shadow-[0_8px_8px_rgba(0,0,0,0.55)]" : "")}>
+          <Art c={c} lock="dim" lockStyle={DIM.has(c.slot) ? undefined : rimmed(c)} />
         </div>
       </div>
       <span aria-hidden className="block h-[7px] bg-[linear-gradient(180deg,rgba(255,255,255,0.16)_0,rgba(255,255,255,0.05)_1px,#0B1418_2px,#050B0D_100%)]" />
@@ -100,7 +101,7 @@ function Shelved({ c, tall }: { c: Collectible; tall?: boolean }) {
 function Tap({ c, className, children }: { c: Collectible; className?: string; children: React.ReactNode }) {
   const { open, setActive } = useLab();
   return (
-    <button type="button" onClick={() => open(c)} aria-label={c.name} data-collectible={c.key}
+    <button type="button" onClick={() => open(c)} aria-label={c.name} data-collectible={c.key} data-owned={c.owned || undefined}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setActive(c.key); }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setActive(null); }}
       className={cn("group rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-white/60", className)}>
@@ -109,13 +110,13 @@ function Tap({ c, className, children }: { c: Collectible; className?: string; c
   );
 }
 
-function Case({ slot, items, className }: { slot: CollectionSlot; items: Collectible[]; className?: string }) {
+function Case({ slot, items, style }: { slot: CollectionSlot; items: Collectible[]; style?: React.CSSProperties }) {
   const wide = WIDE.has(slot);
   return (
-    <Glass className={className}>
+    <Glass style={style} className="md:[flex:var(--case-flex)]">
       <Plate name={SLOT_NAME[slot]} have={countOwned(items)} total={items.length} />
-      <div className={cn("grid px-2 pb-1 pt-2 md:px-3", wide ? "grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]" : "grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]")}>
-        {items.map((c) => <Shelved key={c.key} c={c} tall={slot === "frame" || slot === "celebration"} />)}
+      <div className={cn("grid px-2 pb-1 pt-2 md:px-3", wide ? "grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]" : "grid-cols-4 md:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]")}>
+        {items.map((c) => <Shelved key={c.key} c={c} tall={slot === "frame" || slot === "celebration"} card={slot === "card_animation"} />)}
       </div>
     </Glass>
   );
@@ -131,9 +132,9 @@ function IconicCase({ items }: { items: Collectible[] }) {
         </span>
         <span className="font-poppins text-[11px] font-semibold text-[#E9C85B]/60">fewer than 1 in 1,000</span>
       </div>
-      <div className="flex gap-2 overflow-x-auto px-3 pb-2 pt-1 [scrollbar-width:none] md:grid md:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] md:gap-4 md:px-5">
+      <div className="flex gap-2 overflow-x-auto px-3 pb-2 pt-1 [scrollbar-width:none] md:justify-center md:gap-6 md:px-5">
         {items.map((c) => (
-          <Tap key={c.key} c={c} className="relative w-[150px] shrink-0 md:w-auto">
+          <Tap key={c.key} c={c} className="relative w-[150px] shrink-0 md:w-[220px]">
             <span aria-hidden className={cn("pointer-events-none absolute inset-x-[18%] top-0 h-full [clip-path:polygon(38%_0,62%_0,100%_100%,0_100%)]",
               c.owned ? "bg-[linear-gradient(180deg,rgba(255,236,170,0.28),rgba(255,236,170,0.04))]" : "bg-[linear-gradient(180deg,rgba(255,236,170,0.08),transparent)]")} />
             <div className="relative mx-auto flex h-[140px] items-end justify-center pt-4 md:h-[170px]">
@@ -159,7 +160,7 @@ function HonourCase({ items }: { items: Collectible[] }) {
   const titles = items.filter((c) => c.slot === "title").sort(byClosest);
   if (items.length === 0) return null;
   return (
-    <Glass className="md:col-span-12">
+    <Glass className="md:basis-full">
       <Plate name="Medals & titles" have={countOwned(items)} total={items.length} />
       <div className="grid gap-4 px-3 pb-4 pt-2 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:px-5">
         <div className="grid grid-cols-4 gap-1 sm:grid-cols-5 md:grid-cols-[repeat(auto-fill,minmax(76px,1fr))]">
@@ -192,7 +193,7 @@ function AlbumCase() {
   const c = albumCount(album);
   const missing = album.home.stickers.filter((s) => !album.owned.has(s.num)).slice(0, Math.max(0, 10 - shown.length));
   return (
-    <Glass className="md:col-span-12">
+    <Glass className="md:basis-full">
       <Plate name="Sticker album" have={c.have} total={c.total} />
       <div className="grid grid-cols-5 gap-x-2 gap-y-3 px-4 pb-1 pt-3 sm:grid-cols-10 md:px-6">
         {shown.map(({ page, sticker }, i) => (

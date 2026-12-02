@@ -10,16 +10,6 @@ import { Art, Bar, Lock, Ring, Sticker, StickerTap, Tap, Thing, TierTag, albumCo
 
 type CardId = CollectionSlot | "album" | "honours";
 
-/** Bento sizes on the 12-column desktop grid (6 on phones). */
-const SIZE: Partial<Record<CardId, string>> = {
-  frame: "col-span-6 lg:col-span-6 lg:row-span-2",
-  album: "col-span-6 lg:col-span-6 lg:row-span-2",
-  stadium: "col-span-6 lg:col-span-4",
-  tifo: "col-span-6 lg:col-span-4",
-  honours: "col-span-6 lg:col-span-8",
-};
-const DEFAULT_SIZE = "col-span-3 lg:col-span-2";
-
 /**
  * D · Bento dashboard. A hero with the overall ring, your rarest piece in the spotlight and the three closest to earn;
  * then one tile per slot (a mini grid of the items + its count). A tile opens in place to its full set.
@@ -33,6 +23,8 @@ export function OptionBento() {
   const next = nextUp(items, 3);
   const slots = (["frame", "jersey", "kit", "ball", "celebration", "card_animation", "stadium", "tifo"] as CollectionSlot[]).filter((s) => bySlot(items, s).length > 0);
   const honours = items.filter((c) => c.slot === "title" || c.slot === "badge");
+  const smalls = slots.filter((s) => s !== "frame" && s !== "stadium" && s !== "tifo");
+  const toggle = (id: CardId) => setOpen(open === id ? null : id);
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 pb-16 pt-6 md:px-8 md:pt-10">
@@ -55,12 +47,24 @@ export function OptionBento() {
         </div>
       </section>
 
-      <section className="mt-6 grid auto-rows-[minmax(150px,auto)] grid-cols-6 gap-3 lg:mt-8 lg:grid-cols-12 lg:gap-4" style={{ gridAutoFlow: "dense" }}>
-        {slots.map((s) => (
-          <SlotTile key={s} id={s} name={SLOT_NAME[s]} items={bySlot(items, s).sort(byClosest)} open={open === s} onToggle={() => setOpen(open === s ? null : s)} />
-        ))}
-        {data.album && <AlbumTile open={open === "album"} onToggle={() => setOpen(open === "album" ? null : "album")} />}
-        {honours.length > 0 && <SlotTile id="honours" name="Medals & titles" items={honours.sort(byClosest)} open={open === "honours"} onToggle={() => setOpen(open === "honours" ? null : "honours")} />}
+      <section className="mt-6 grid gap-3 lg:mt-8 lg:grid-cols-2 lg:gap-4">
+        <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+          {slots.includes("frame") && <SlotTile id="frame" name={SLOT_NAME.frame} items={bySlot(items, "frame").sort(byClosest)} open={open === "frame"} onToggle={() => toggle("frame")} />}
+          {data.album && <AlbumTile open={open === "album"} onToggle={() => toggle("album")} />}
+          {(["stadium", "tifo"] as const).filter((s) => slots.includes(s)).map((s) => (
+            <SlotTile key={s} id={s} name={SLOT_NAME[s]} items={bySlot(items, s).sort(byClosest)} open={open === s} onToggle={() => toggle(s)} />
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+          <div className="flex flex-wrap gap-3 lg:gap-4">
+            {smalls.map((s) => (
+              <SlotTile key={s} id={s} name={SLOT_NAME[s]} items={bySlot(items, s).sort(byClosest)} open={open === s} onToggle={() => toggle(s)}
+                className={open === s ? "basis-full" : "min-w-0 flex-[1_1_40%] lg:flex-[1_1_28%]"} />
+            ))}
+          </div>
+
+          {honours.length > 0 && <SlotTile id="honours" name="Medals & titles" items={honours.sort(byClosest)} open={open === "honours"} onToggle={() => toggle("honours")} />}
+        </div>
       </section>
     </div>
   );
@@ -113,31 +117,27 @@ function TileHead({ name, have, total, open, onToggle }: { name: string; have: n
   );
 }
 
-function SlotTile({ id, name, items, open, onToggle }: { id: CardId; name: string; items: Collectible[]; open: boolean; onToggle: () => void }) {
+function SlotTile({ id, name, items, open, onToggle, className }: { id: CardId; name: string; items: Collectible[]; open: boolean; onToggle: () => void; className?: string }) {
   const have = countOwned(items);
   const big = id === "frame" || id === "honours";
   const wide = id === "stadium" || id === "tifo";
-  const max = open ? items.length : big ? 12 : wide ? 3 : 4;
+  const max = open ? items.length : id === "frame" ? 14 : big ? 12 : wide ? 3 : 4;
   return (
-    <div className={cn("flex flex-col gap-3 rounded-[18px] bg-surface-play-card p-3.5 lg:p-4", open ? "col-span-6 lg:col-span-12" : SIZE[id] ?? DEFAULT_SIZE)} data-bento={id}>
+    <div className={cn("flex flex-col gap-3 rounded-[18px] bg-surface-play-card p-3.5 lg:p-4", className)} data-bento={id}>
       <TileHead name={name} have={have} total={items.length} open={open} onToggle={onToggle} />
       <Bar value={have} target={items.length} className="h-1" />
-      <div className={cn("grid flex-1 gap-1.5", open ? (wide ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-3 sm:grid-cols-4 lg:grid-cols-8")
-        : big ? "grid-cols-4 lg:grid-cols-6" : wide ? "grid-cols-3" : "grid-cols-2")}>
+      <div className={cn("grid gap-1.5", wide ? (open ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-3")
+        : id === "frame" ? "grid-cols-5 lg:grid-cols-7" : big || open ? "grid-cols-4 lg:grid-cols-6" : "grid-cols-2")}>
         {items.slice(0, max).map((c) => (
-          <Tap key={c.key} c={c} className={cn("relative rounded-[10px] bg-white/[0.035]", wide ? "aspect-[5/3]" : "aspect-square", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/60")}>
+          <Tap key={c.key} c={c} className={cn("relative overflow-hidden rounded-[10px] bg-white/[0.035]", wide ? "aspect-[5/3]" : "aspect-square", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/60")}>
             <span className="absolute inset-[6%]"><Thing c={c} sealSize={open ? 34 : 24} /></span>
             {!c.owned && <span className="absolute bottom-1 right-1"><Lock className="size-2.5 text-white/40" /></span>}
-            {open && (
-              <span className="absolute inset-x-1.5 bottom-1.5 flex items-center gap-1">
-                {c.progress && <Bar value={c.progress.value} target={c.progress.target} className="h-1 flex-1" />}
-              </span>
-            )}
+            {c.progress && c.progress.value > 0 && <Bar value={c.progress.value} target={c.progress.target} className="absolute bottom-1.5 left-1.5 right-5 h-1" />}
           </Tap>
         ))}
       </div>
       {!open && items.length > max && (
-        <button type="button" onClick={onToggle} className="self-start font-poppins text-[11px] font-bold text-white/45 hover:text-white">+{items.length - max} more</button>
+        <button type="button" onClick={onToggle} className="h-8 self-start rounded-full bg-white/[0.06] px-3.5 font-poppins text-[11.5px] font-bold text-white/75 hover:text-white">See all {items.length}</button>
       )}
     </div>
   );
@@ -149,12 +149,12 @@ function AlbumTile({ open, onToggle }: { open: boolean; onToggle: () => void }) 
   const a = albumCount(album);
   const fan = useOwnedStickers(album, 5);
   return (
-    <div className={cn("flex flex-col gap-3 overflow-hidden rounded-[18px] p-3.5 lg:p-4", open ? "col-span-6 lg:col-span-12" : SIZE.album)}
+    <div className="flex flex-col gap-3 overflow-hidden rounded-[18px] p-3.5 lg:p-4"
       style={{ background: "radial-gradient(80% 60% at 50% 70%, rgba(255,79,163,0.14), transparent 70%), hsl(var(--surface-play-card))" }} data-bento="album">
       <TileHead name="Sticker album" have={a.have} total={a.total} open={open} onToggle={onToggle} />
       <Bar value={a.have} target={a.total} color="#FF4FA3" className="h-1" />
       {open ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {album.pages.map((p) => {
             const pc = albumCount(album, [p]);
             return (
@@ -180,6 +180,18 @@ function AlbumTile({ open, onToggle }: { open: boolean; onToggle: () => void }) 
           })}
           {fan.length === 0 && <span className="font-poppins text-[12px] font-semibold text-white/40">Open a pack to start</span>}
         </button>
+      )}
+      {!open && (
+        <div className="flex flex-wrap gap-1.5">
+          {album.pages.map((p) => {
+            const pc = albumCount(album, [p]);
+            return (
+              <span key={p.code} className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 font-poppins text-[10.5px] font-bold text-white/60">
+                <span className="size-1.5 rounded-full" style={{ background: p.accent }} />{p.code}<span className="tabular-nums text-white/40">{pc.have}/{pc.total}</span>
+              </span>
+            );
+          })}
+        </div>
       )}
     </div>
   );

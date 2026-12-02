@@ -59,15 +59,15 @@ export function OptionBook() {
   const first = wide ? at - (at % 2) : at;
   const go = (d: number) => setAt((i) => Math.min(chapters.length - 1, Math.max(0, (wide ? i - (i % 2) : i) + d * step)));
   const showing = chapters.slice(first, first + step);
-  const totalItems = data.items.length + (data.album ? albumCount(data.album).total : 0);
-  const haveItems = countOwned(data.items) + (data.album ? albumCount(data.album).have : 0);
+  const albumC = data.album ? albumCount(data.album) : null;
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-6 md:px-8 md:pt-8">
       <header className="mb-4 flex items-end justify-between gap-4">
         <div>
           <div className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">My album · Season 3</div>
-          <div className="mt-1 font-poppins text-[30px] font-extrabold leading-none tabular-nums text-white md:text-[40px]">{haveItems}<span className="text-white/30"> / {totalItems}</span></div>
+          <div className="mt-1 font-poppins text-[30px] font-extrabold leading-none tabular-nums text-white md:text-[40px]">{countOwned(data.items)}<span className="text-white/30"> / {data.items.length}</span>
+            {albumC && <span className="mt-1.5 block font-poppins text-[12px] font-bold tabular-nums text-white/45 md:ml-3 md:mt-0 md:inline md:align-middle">+ stickers {albumC.have} / {albumC.total}</span>}</div>
         </div>
         <div className="flex items-center gap-2">
           <Flip dir="left" disabled={first === 0} onClick={() => go(-1)} />
@@ -76,7 +76,7 @@ export function OptionBook() {
         </div>
       </header>
 
-      <nav className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0" aria-label="Chapters">
+      <nav className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0" aria-label="Chapters">
         {chapters.map((ch, i) => {
           const on = i >= first && i < first + step;
           const c = ch.kind === "items" ? { have: countOwned(ch.items), total: ch.items.length } : albumCount(data.album!, [ch.page]);

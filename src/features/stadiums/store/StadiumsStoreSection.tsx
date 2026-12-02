@@ -3,8 +3,9 @@
 /**
  * Season 3 store: home stadiums (a profile cosmetic, one equipped at a time, shown behind the profile header). Each card
  * is the stadium's flat drawing; the confirm window previews it by day and by night. Owned → Equip (the identity
- * loadout) → Equipped. Earn-only stadiums are never on sale: they sit in the section's Earn row (how to get them,
- * progress). Hidden while there is nothing to sell, own or earn (the rows are seeded inactive until a release).
+ * loadout) → Equipped. Earn-only stadiums are never on sale and show no card until owned (the profile's Collection
+ * lists them; an owned one is equipped from this grid). Hidden while there is nothing to sell or own (the rows are
+ * seeded inactive until a release).
  */
 
 import { useMemo, useState, type CSSProperties } from "react";
@@ -16,8 +17,6 @@ import { useBuyProfileItem, useIdentityLoadout, useSetIdentityLoadout, type Iden
 import afford from "@/features/store/afford.module.css";
 import { BuyButton, TickIcon } from "@/features/store/components/BuyButton";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
-import { earnSlotOf, useEarnItems } from "@/features/store/earn/api";
-import { EarnRow } from "@/features/store/earn/EarnRow";
 import { RarityDot, isItemRarity, type ItemRarity } from "@/features/store/rarity";
 import { SearchItem } from "@/features/store/search/StoreSearchProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -85,13 +84,12 @@ export function StadiumsStoreSection() {
   const { data: wallet } = useStoreWallet({ enabled: signedIn });
   const [pending, setPending] = useState<{ id: HomeStadiumId; slug: string; price: number } | null>(null);
   const [night, setNight] = useState(false);
-  const earnable = useEarnItems().some((item) => earnSlotOf(item) === "stadium" && !item.owned);
 
   const mine = stadiumLoadout(loadout);
   const owned = new Set(mine.owned);
   // Sold ones (and any owned ones), in the catalogue's order: cheapest tier first.
   const stadiums = STADIUMS.filter((s) => owned.has(s.id) || catalogue[s.id]);
-  if (loadout?.enabled === false || (stadiums.length === 0 && !earnable)) return null;
+  if (loadout?.enabled === false || stadiums.length === 0) return null;
 
   const equip = async (id: HomeStadiumId) => {
     const result = await set({ stadium: id });
@@ -121,7 +119,7 @@ export function StadiumsStoreSection() {
         <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{t("store.stadiumsTitle")}</h3>
         <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER}>{t("store.stadiumsSubtitle")}</p>
       </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" hidden={stadiums.length === 0}>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {stadiums.map((def) => {
           const has = owned.has(def.id);
           const inUse = mine.equipped === def.id;
@@ -163,11 +161,6 @@ export function StadiumsStoreSection() {
           );
         })}
       </div>
-      <EarnRow slot="stadium" art={(item) => (isStadiumId(item.itemId) ? (
-        <div className="relative aspect-[400/240] w-full overflow-hidden rounded-[10px]">
-          <StadiumPicture id={item.itemId} title={item.name.en ?? STADIUM_BY_ID[item.itemId].name} />
-        </div>
-      ) : null)} />
       <PurchaseConfirmModal
         open={!!pending}
         onClose={() => {

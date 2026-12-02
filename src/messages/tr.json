@@ -628,7 +628,6 @@
       "standardPrices": "Fiyatlarımı göster"
     },
     "earn": {
-      "title": "Kazan",
       "allRounder": "{n} farklı oyunu bitir",
       "onFire": "{n} günlük maç günü serisi",
       "perfectMatch": "{n} kusursuz maç",
@@ -639,8 +638,6 @@
       "road": "Yol seviyesi {n}",
       "seasonSetOrRoad": "Sezon Seti ya da Yol seviyesi {n}",
       "generic": "Oynayarak kazanılır",
-      "share": "Oyuncuların %{pct}'inde var",
-      "shareBelow": "Oyuncuların %0,1'inden azında var",
       "topFan": "Bir ay boyunca bir oyunun Baş Taraftarı ol",
       "rankedWins": "S3 · {n} dereceli maç kazan, her oyunda"
     },
@@ -3197,6 +3194,16 @@
     "chess": {
       "title": "Futbol Satrancı",
       "description": "Dereceli 1v1 taktik: üç hamle planla, bir soru yanıtla. En hızlı doğru cevap önce oynar."
+    },
+    "gamePage": {
+      "online": "Çevrimiçi oyna",
+      "friends": "Arkadaşlarla oyna",
+      "daily": "Günlük oyun",
+      "play": "Oyna",
+      "doneToday": "Bugün tamamlandı",
+      "board": "Liderlik tablosu",
+      "fullBoard": "Tüm liderlik tablosu",
+      "back": "Geri"
     }
   },
   "footballChess": {

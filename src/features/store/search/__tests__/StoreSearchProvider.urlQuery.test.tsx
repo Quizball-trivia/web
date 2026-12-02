@@ -3,7 +3,6 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react";
 
 let q = "";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(q ? { q } : {}) }));
-vi.mock("../../earn/api", async (original) => ({ ...(await original<object>()), useEarnItems: () => [] }));
 
 import { StoreSearchProvider, useStoreSearchQuery } from "../StoreSearchProvider";
 import { StoreSearchHeader } from "../StoreSearchParts";

@@ -628,7 +628,6 @@
       "standardPrices": "Meine Preise zeigen"
     },
     "earn": {
-      "title": "Verdienen",
       "allRounder": "Beende {n} verschiedene Spiele",
       "onFire": "Eine Spieltagsserie über {n} Tage",
       "perfectMatch": "{n} perfekte Matches",
@@ -639,8 +638,6 @@
       "road": "Saisonweg-Stufe {n}",
       "seasonSetOrRoad": "Saison-Set oder Saisonweg-Stufe {n}",
       "generic": "Durch Spielen verdient",
-      "share": "{pct} % besitzen das",
-      "shareBelow": "Unter 0,1 % besitzen das",
       "topFan": "Einen Monat lang Top-Fan eines Spiels sein",
       "rankedWins": "S3 · Gewinne {n} Ranglistenspiele, jedes Spiel"
     },
@@ -3197,6 +3194,16 @@
     "chess": {
       "title": "Fußball-Schach",
       "description": "Taktik im Ranglisten-1v1: Plane drei Züge und beantworte eine Frage. Die schnellere richtige Antwort zieht zuerst."
+    },
+    "gamePage": {
+      "online": "Online spielen",
+      "friends": "Mit Freunden spielen",
+      "daily": "Tägliches Spiel",
+      "play": "Spielen",
+      "doneToday": "Heute erledigt",
+      "board": "Rangliste",
+      "fullBoard": "Ganze Rangliste",
+      "back": "Zurück"
     }
   },
   "footballChess": {

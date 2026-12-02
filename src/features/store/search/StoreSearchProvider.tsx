@@ -20,12 +20,10 @@ import { translate } from "@/lib/i18n/client-messages";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarPart } from "@/lib/avatars/parts";
 import { KIT_STORE_PARTS } from "@/lib/avatars/kit";
-import { earnSlotOf, useEarnItems } from "../earn/api";
 import type { ItemRarity } from "../rarity";
 import {
   avatarPartEntries,
   cardAnimationEntries,
-  earnEntries,
   frameEntries,
   stadiumEntries,
   quizMatchEntries,
@@ -185,8 +183,6 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, coins = 
     };
   }, [enabled, engine]);
 
-  // The Earn rows' items (the rows read the same query): each one's card is searched under its own key.
-  const earnItems = useEarnItems(enabled);
   const index = useMemo(() => {
     if (!enabled || !engine) return null;
     const tr = { t, en };
@@ -199,11 +195,10 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, coins = 
         ...cardAnimationEntries(tr),
         ...(Object.entries(parts) as [StoreSectionId, readonly AvatarPart[]][]).flatMap(([section, list]) => avatarPartEntries(section, list, tr, rarityOf)),
         ...avatarPartEntries("kit", KIT_STORE_PARTS.filter((part) => kitIds.split(",").includes(part.id)), tr, rarityOf),
-        ...earnEntries(earnItems, earnSlotOf, tr, locale),
       ],
       sectionTerms(tr),
     );
-  }, [enabled, engine, t, locale, parts, kitIds, rarities, earnItems]);
+  }, [enabled, engine, t, locale, parts, kitIds, rarities]);
 
   // Typing stays responsive: the field is the bar's own state, and the store follows in a deferred render.
   const deferred = useDeferredValue(applied);
@@ -284,9 +279,6 @@ function useSearchSelect<T>(select: (snapshot: SearchSnapshot, store: SearchStor
 
 /** The applied query, its setter and the hits (null outside an enabled provider). */
 export const useStoreSearchQuery = () => useSearchSelect((s) => s);
-
-/** "Can afford" is on (rows that sell nothing, like the Earn rows, step aside). */
-export const useAffordFilterOn = () => useSearchSelect((s) => s.afford !== null) === true;
 
 /** "hidden" while a search hits none of the keys (the section's cards on the page, without `keys`); else "shown". */
 const groupState = (s: SearchSnapshot, store: SearchStore, section: StoreSectionId, keys?: readonly string[], drawn = true) => {

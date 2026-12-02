@@ -79,7 +79,7 @@ describe.runIf(!SEASON_3)("StoreScreen with Season 3 off (the legacy store)", ()
     const { container } = renderStore();
     expect(container.querySelector("[data-store-search-slot]")).toBeNull();
     expect(container.querySelector("[data-season-road-entry]")).toBeNull();
-    expect(container.querySelector("#coins, #kit, #balls, #frames, [data-earn-row]")).toBeNull();
+    expect(container.querySelector("#coins, #kit, #balls, #frames")).toBeNull();
     expect(container.querySelector("[data-rarity-dot]")).toBeNull();
     expect(container.querySelector("[data-coins-short]")).toBeNull();
     expect(container.querySelector("[style*='--coins'], [style*='--price']")).toBeNull();

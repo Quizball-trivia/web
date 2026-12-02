@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, X } from "lucide-react";
 
@@ -9,25 +9,15 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { colors } from "@/lib/colors";
 import { useAuthStore } from "@/stores/auth.store";
-import { demoText, findDemoMode } from "@/features/demos/demoModes";
-import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
-import { SEASON_3_ENABLED } from "@/lib/config";
 import { PlayAnnouncements } from "@/features/play/PlayAnnouncements";
-import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 import { usePlayCardModals } from "@/features/play/PlayCardModals";
 import { useOnlineGameDialog } from "@/features/online-kit/OnlineGameDialog";
 import { usePlayModeFlows } from "@/features/play/usePlayModeFlows";
 import type { ModeSelectionScreenProps } from "@/features/play/ModeSelectionScreen";
-import {
-  DAILY_CHALLENGE_MODES,
-  PLAY_WITH_COINS_MODES,
-  inOrder,
-  matchesSearch,
-  useDailyCompletion,
-  useUnlockInLabel,
-} from "@/features/play/playCards";
+import { matchesSearch, useUnlockInLabel } from "@/features/play/playCards";
 import { GAME_KINDS, KIND_COLOR, KIND_LABEL_KEY, isQuick, isSolo, playsWithFriends, type GameKind } from "./gameKinds";
-import { buildSeason3Cards, coinsLeftToday, type OnlineCardInput, type OnlineModeId, type PageCardInput, type Season3Card } from "./season3Cards";
+import { coinsLeftToday, type OnlineModeId, type Season3Card } from "./season3Cards";
+import { useSeason3Cards } from "./useSeason3Cards";
 import { Season3GameCard, type CardEnv } from "./Season3Card";
 import { TodayBar } from "./TodayBar";
 import { HOT_ROW_SIZE, HotGames } from "./HotGames";
@@ -78,9 +68,9 @@ function Heading({ children, count, dot, right }: { children: ReactNode; count?:
 
 /** Season 3 Play page: today bar, search + kind filters, favourites, then every game grouped by kind. */
 export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptions }: ModeSelectionScreenProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const flows = usePlayModeFlows(flowOptions);
-  const { isGuest, dailyChallenges, completedByType, isDailyCompleted, dailyTotal, dailyDone } = useDailyCompletion();
+  const { cards, playOrder, isGuest, dailyChallenges, completedByType, dailyTotal, dailyDone } = useSeason3Cards();
   const unlockLabel = useUnlockInLabel();
   const { openMode, modals: cardModals } = usePlayCardModals({ completedByType, unlockLabel });
   const onlineDialog = useOnlineGameDialog();
@@ -93,35 +83,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const todayVariant = useTodayVariant();
   const { favs, toggle } = useFavourites();
   const art = useCardArt();
-  const playOrder = usePlayOrder();
 
-  const cards = useMemo(() => {
-    const codenames = findDemoMode("football-codenames");
-    const online: OnlineCardInput[] = [
-      { id: "ranked", title: t("playSeason3.quizMatch"), description: t("playSeason3.quizMatchDescription") },
-      ...(isTicTacToeEnabled ? [{ id: "grid" as const, title: t("play.footballGridTitle"), description: t("play.gridRulesDescription") }] : []),
-      { id: "codenames", title: t("play.codenamesTitle"), description: codenames ? demoText(codenames.description, locale) : t("play.codenamesSubtitle") },
-      ...(isAuctionCardEnabled ? [{ id: "auction" as const, title: t("play.auctionTitle"), description: t("play.auctionRulesDescription") }] : []),
-    ];
-    // Season 3's new games, both against the computer: Football Treble and Football Chess.
-    const pages: PageCardInput[] = SEASON_3_ENABLED ? [
-      { slug: "football-treble", title: t("playSeason3.treble.title"), description: t("playSeason3.treble.description"), href: "/football-treble" },
-      { slug: "football-chess", title: t("playSeason3.chess.title"), description: t("playSeason3.chess.description"), href: "/football-chess" },
-    ] : [];
-    const rewardByType = new Map(dailyChallenges.map((challenge) => [challenge.challengeType, challenge.coinReward]));
-    return buildSeason3Cards({
-      online,
-      pages,
-      dailyModes: inOrder(DAILY_CHALLENGE_MODES, playOrder.daily),
-      coinModes: inOrder(PLAY_WITH_COINS_MODES, playOrder.coins),
-      newSlugs: playOrder.newSlugs,
-      locale,
-      isDailyCompleted,
-      coinRewardFor: (mode) => (isGuest || !mode.dailyType ? undefined : rewardByType.get(mode.dailyType)),
-    });
-    // isDailyCompleted is rebuilt every render from completedByType.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, locale, playOrder, dailyChallenges, completedByType, isGuest]);
 
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);

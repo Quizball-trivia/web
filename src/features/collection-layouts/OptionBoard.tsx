@@ -96,12 +96,14 @@ function Group({ family, items }: { family: Family; items: Collectible[] }) {
   const f = FAMILY[family];
   const earned = items.filter((c) => c.owned).sort(byClosest);
   const locked = useMemo(() => items.filter((c) => !c.owned).sort(byClosest), [items]);
+  const [all, setAll] = useState(false);
+  const rows = all ? locked : locked.slice(0, 5);
   return (
     <section className="mb-8" data-board-family={family}>
       <header className="mb-2 flex items-center gap-3 border-b border-white/[0.06] pb-2.5">
         <span className="h-5 w-1 rounded-full" style={{ background: f.color }} />
         <h2 className="font-poppins text-[16px] font-bold uppercase text-white md:text-[18px]">{f.name}</h2>
-        <span className="font-poppins text-[12px] font-semibold text-white/40">{f.line}</span>
+        <span className="hidden font-poppins text-[12px] font-semibold text-white/40 sm:inline">{f.line}</span>
         <span className="ml-auto font-poppins text-[13px] font-bold tabular-nums text-white/70">{earned.length}<span className="text-white/35">/{items.length}</span></span>
       </header>
       {earned.length > 0 && (
@@ -115,8 +117,11 @@ function Group({ family, items }: { family: Family; items: Collectible[] }) {
         </div>
       )}
       <div className="divide-y divide-white/[0.04]">
-        {locked.map((c) => <Row key={c.key} c={c} color={f.color} />)}
+        {rows.map((c) => <Row key={c.key} c={c} color={f.color} />)}
       </div>
+      {locked.length > rows.length && (
+        <button type="button" onClick={() => setAll(true)} className="mt-1 h-9 rounded-full bg-white/[0.05] px-4 font-poppins text-[12px] font-bold text-white/70 hover:text-white">Show {locked.length - rows.length} more</button>
+      )}
     </section>
   );
 }
@@ -152,7 +157,7 @@ function AlbumGroup() {
       <header className="mb-2 flex items-center gap-3 border-b border-white/[0.06] pb-2.5">
         <span className="h-5 w-1 rounded-full bg-[#FF4FA3]" />
         <h2 className="font-poppins text-[16px] font-bold uppercase text-white md:text-[18px]">Sticker album</h2>
-        <span className="font-poppins text-[12px] font-semibold text-white/40">Fill a page per region</span>
+        <span className="hidden font-poppins text-[12px] font-semibold text-white/40 sm:inline">Fill a page per region</span>
         <span className="ml-auto font-poppins text-[13px] font-bold tabular-nums text-white/70">{a.have}<span className="text-white/35">/{a.total}</span></span>
       </header>
       <div className="divide-y divide-white/[0.04]">

@@ -10,7 +10,8 @@ import { isItemRarity, type ItemRarity } from "../rarity";
 
 /**
  * Season 3 earn-only items (GET /store/earn): the path, the viewer's progress (signed in) and the owned share. The
- * server hands over anything already earned when this is read, so the locker queries are refreshed after it.
+ * profile Collection reads them (the store shows none: earn-only items are never sold there). The server hands over
+ * anything already earned when this is read, so the locker queries are refreshed after it.
  */
 export interface EarnItem {
   slug: string;
@@ -28,15 +29,9 @@ export interface EarnItem {
   ownedShare: { pct: number; below: boolean } | null;
 }
 
-/** The Earn row's slot for a server item: cosmetics by their slot, kit (shorts, socks, boots) together. */
-export type EarnSlot = "ball" | "celebration" | "tifo" | "card_animation" | "frame" | "stadium" | "jersey" | "kit";
-const KIT = new Set(["shorts", "socks", "boots"]);
-export const earnSlotOf = (item: Pick<EarnItem, "slot">): EarnSlot | null =>
-  KIT.has(item.slot) ? "kit" : (["ball", "celebration", "tifo", "card_animation", "frame", "stadium", "jersey"] as const).find((s) => s === item.slot) ?? null;
-
 const NO_ITEMS: EarnItem[] = [];
 
-/** `enabled`: off where nothing reads them (the store's local preview). */
+/** `enabled`: off where nothing reads them. */
 export function useEarnItems(enabled = true) {
   const status = useAuthStore((s) => s.status);
   const userId = useAuthStore((s) => s.user?.id);
