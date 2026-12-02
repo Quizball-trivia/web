@@ -16,6 +16,8 @@ import { StatSniperLeaderboard } from "@/features/daily/StatSniperLeaderboard";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import type { StatSniperLeaderboard as StatSniperLeaderboardData, StatSniperQuestion, StatSniperSession } from "@/lib/domain/dailyChallenge";
 import { displayUnit } from "@/features/aproximado/aproximado.copy";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+import type { AttemptTransport } from "./verified/attemptApi";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
@@ -46,6 +48,7 @@ export function StatSniperGame({
   leaderboardFetcher,
   boardSlot,
   confirmQuit = true,
+  attemptTransport,
 }: {
   session: StatSniperSession;
   onBack: () => void;
@@ -62,15 +65,27 @@ export function StatSniperGame({
   boardSlot?: ReactNode;
   /** false = the back arrow leaves at once (public page: the quit dialog would open beneath its layer). */
   confirmQuit?: boolean;
+  /** A verified attempt played by a guest (the public page) goes through the guest API. */
+  attemptTransport?: AttemptTransport;
 }) {
   const { t, locale } = useLocale();
   const numberLocale = locale === "ka" ? "ka-GE" : locale === "es" ? "es-ES" : locale === "tr" ? "tr-TR" : locale === "ru" ? "ru-RU" : locale === "pt" ? "pt-BR" : locale === "de" ? "de-DE" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : "en-GB";
-  const questions = session.questions;
-  const [index, setIndex] = useState(0);
+  // Season 3: a server-verified attempt — each number is served when it opens and judged on the server; its value
+  // arrives with the result. Nothing opens before Start. null = legacy session.
+  const verified = useDailyAttempt(session, { transport: attemptTransport, autoOpenFirst: false });
+  const questions: StatSniperQuestion[] = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const view = verified.item<Omit<StatSniperQuestion, "value">>(i);
+      const reveal = verified.reveal<{ value: number }>(i);
+      return { ...(view ?? { id: `n-${i}`, difficulty: "easy", kind: "count", prompt: "", unit: "", min: 0, max: 100, step: 1 }), value: reveal?.value ?? Number.NaN } as StatSniperQuestion;
+    })
+    : session.questions;
+  const [index, setIndex] = useState(() => verified?.startIndex ?? 0);
   const [guess, setGuess] = useState(() => (questions[0] ? midpoint(questions[0]) : 0));
   const [phase, setPhase] = useState<"guessing" | "reveal">("guessing");
   const [timeLeft, setTimeLeft] = useState(session.secondsPerQuestion);
-  const [total, setTotal] = useState(0);
+  const [total, setTotal] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
+  const [pending, setPending] = useState(false);
   const [last, setLast] = useState<{ points: number; diff: number; guess: number; offPercent: number } | null>(null);
   // Explicit start: nothing ticks until the player has read the rules and tapped Start.
   const [started, setStarted] = useState(false);
@@ -85,14 +100,32 @@ export function StatSniperGame({
   const guessRef = useRef(guess);
   useEffect(() => { guessRef.current = guess; }, [guess]);
   const lockIn = useCallback(() => {
-    if (!q || phase !== "guessing") return;
+    if (!q || phase !== "guessing" || pending) return;
     const current = guessRef.current;
+    if (verified) {
+      setPending(true);
+      void verified.act<{ points: number; value: number; guess: number }, { value: number; guess: number | null; points: number }>(index, { type: "guess", value: current })
+        .then((step) => {
+          const value = step.feedback?.value ?? step.reveal?.value;
+          if (value === undefined) return;
+          const points = step.feedback?.points ?? step.reveal?.points ?? 0;
+          const locked = step.feedback?.guess ?? step.reveal?.guess ?? current;
+          const span = q.max - q.min;
+          playSfx(points >= 60 ? "dailyCorrect" : "wrongAnswer");
+          setLast({ points, diff: Math.abs(locked - value), guess: locked, offPercent: span > 0 ? Math.round((Math.abs(locked - value) / span) * 1000) / 10 : 0 });
+          setTotal((s) => s + points);
+          setPhase("reveal");
+        })
+        .catch(() => undefined)
+        .finally(() => setPending(false));
+      return;
+    }
     const points = sniperPoints(current, q);
     playSfx(points >= 60 ? "dailyCorrect" : "wrongAnswer");
     setLast({ points, diff: Math.abs(current - q.value), guess: current, offPercent: sniperOffPercent(current, q) });
     setTotal((s) => s + points);
     setPhase("reveal");
-  }, [phase, q]);
+  }, [phase, q, pending, verified, index]);
   const lockInRef = useRef(lockIn);
   useEffect(() => { lockInRef.current = lockIn; }, [lockIn]);
 
@@ -118,11 +151,23 @@ export function StatSniperGame({
       // Save first, then refresh the board and open the results with the fresh rank on it.
       setSaving(true);
       void (async () => {
-        try { await onSaveResult?.(accuracy); } catch { /* the page surfaced the failure; results still show */ }
+        try { await onSaveResult?.(verified?.attempt.result?.score ?? accuracy); } catch { /* the page surfaced the failure; results still show */ }
         setBoardKey((k) => k + 1);
         setSaving(false);
         setDone(true);
       })();
+      return;
+    }
+    if (verified) {
+      // The next number is served (and its clock started) only now.
+      void verified.open(index + 1).then((view) => {
+        const next = view.items[index + 1] as StatSniperQuestion | null;
+        setIndex((i) => i + 1);
+        if (next) setGuess(midpoint(next));
+        setPhase("guessing");
+        setLast(null);
+        setTimeLeft(session.secondsPerQuestion);
+      }).catch(() => undefined);
       return;
     }
     const next = questions[index + 1];
@@ -172,7 +217,15 @@ export function StatSniperGame({
                 <button
                   type="button"
                   autoFocus
-                  onClick={() => setStarted(true)}
+                  onClick={() => {
+                    if (!verified) { setStarted(true); return; }
+                    // Verified: the first number is served (and its clock started) on Start.
+                    void verified.open(index).then((view) => {
+                      const first = view.items[index] as StatSniperQuestion | null;
+                      if (first) setGuess(midpoint(first));
+                      setStarted(true);
+                    }).catch(() => undefined);
+                  }}
                   className="font-poppins mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep focus-visible:ring-2 focus-visible:ring-white/70"
                   style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)" }}
                 >

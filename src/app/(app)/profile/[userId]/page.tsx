@@ -7,6 +7,8 @@ import { usePublicProfile, useResolveNickname, useUserAchievements } from "@/lib
 import { useRecentMatches } from "@/lib/queries/stats.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { ProfileWeb, toProfileRecentMatch } from "@/features/profile/ProfileWeb";
+import { ProfileSeason3 } from "@/features/profile/season3/ProfileSeason3";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { MAX_MATCHES_COUNT } from "@/lib/constants/matches";
 import { ApiError } from "@/lib/api/api";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -165,6 +167,43 @@ function PublicProfileContent({ userId }: { userId: string }) {
   };
 
   const mappedMatches = recentMatches.map(toProfileRecentMatch);
+
+  const recentMatchesErrorMessage =
+    recentMatchesError instanceof Error && recentMatches.length === 0 ? recentMatchesError.message : null;
+
+  if (SEASON_3_ENABLED) {
+    return (
+      <div>
+        <div className="mx-auto max-w-6xl px-4 pt-4 md:px-6">
+          <button
+            onClick={() => router.back()}
+            className="flex items-center gap-2 font-poppins text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" />
+            {t("common.back")}
+          </button>
+        </div>
+        <ProfileSeason3
+          viewMode="other"
+          player={playerStats}
+          avatarUrl={profile.avatarUrl}
+          country={profile.country}
+          favoriteClub={profile.favoriteClub}
+          globalRank={profile.globalRank}
+          matchStatsSummary={matchStatsSummary}
+          rankedProfile={rankedProfile}
+          boards={profile.boards ?? null}
+          cardAnimation={profile.cardAnimation ?? null}
+          flair={profile.flair ?? null}
+          recentMatches={mappedMatches}
+          recentMatchesLoading={recentMatchesLoading}
+          recentMatchesError={recentMatchesErrorMessage}
+          headToHead={profile.headToHead}
+          previousNicknames={profile.previousNicknames}
+        />
+      </div>
+    );
+  }
 
   return (
     <div>

@@ -9,14 +9,20 @@
  * frame from the scene's per-fan state (CrowdDriver). The stands are one mesh of terrace steps.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CrowdDriver } from './crowdDriver';
-import { FAN_ATLAS, FAN_VARIANTS, buildFanAtlas } from './fanAtlas';
-import { PROP_FLAG, PROP_LINK, PROP_SCARF, PROP_TORCH, PROP_TWIRL, SHAPE_CARD } from './crowd/mechanics';
+import { FAN_ATLAS, FAN_VARIANTS, POSED_ATLAS, POSED_VARIANTS, buildFanAtlas, buildPosedFanAtlas } from './fanAtlas';
+import { ARMS_UP, PROP_ARMS, PROP_FLAG, PROP_LINK, PROP_SCARF, PROP_TORCH, PROP_TWIRL, SHAPE_CARD } from './crowd/mechanics';
+import { STANDS } from './crowd/seats';
 import type { CrowdScene } from './crowd/scenes';
-import { OFFSET_TO_WORLD, TERRACE, TRACK_W, deepestRow, placeFans, terracePoint, trackEdge } from './stadium3d.layout';
+import { DEFAULT_PROFILE, OFFSET_TO_WORLD, TERRACE, TRACK_W, deepestRow, isOpenEnd, placeFans, seatFillers, terracePoint, trackEdge, type TerraceProfile } from './stadium3d.layout';
+import type { TimeOfDay } from './timeOfDay';
+import { StadiumExterior, glowTexture, type ExteriorOptions } from './StadiumExterior';
+import { useCanvasFrameBudget } from './canvasFrameBudget';
+import { profileOf, type StadiumTheme, type ThemeDetail } from './theme';
+import { ThemeShell } from './ThemeShell';
 
 /** Seat spacing along a stand (world units) and between rows: the size a held-up card needs to tile a mosaic. */
 const CARD = { w: 0.72, h: 0.9, at: 0.7 };
@@ -29,7 +35,18 @@ type Part = (typeof PARTS)[number];
 
 /** Terrace steps all the way round (riser + tread per row), a back wall on top; sampled round the track's edge. */
 /** `skipNear`: leave out the stand on the camera's side (+z), which would only block the match's touchline shots. */
-function terraceGeometry(rows: number, skipNear = false): THREE.BufferGeometry {
+/** The stands' colours: the match's green concrete, or (`night`) blue seats with dark risers and a dark back wall. */
+const TERRACE_COLORS = {
+  day: { steps: ['#163a22', '#1b4529'], riser: '#0e2716', wall: '#0c1f13' },
+  night: { steps: ['#24427f', '#2a4b8e'], riser: '#111c36', wall: '#0e1529' },
+};
+
+/** A ground's theme: its own seat colours and stand shape (`band`: the balcony front between tiers). */
+type TerraceTheme = { seats: StadiumTheme['seats']; profile: TerraceProfile };
+
+function terraceGeometry(rows: number, skipNear = false, night = false, theme: TerraceTheme | null = null): THREE.BufferGeometry {
+  const palette = theme?.seats ?? TERRACE_COLORS[night ? 'night' : 'day'];
+  const profile = theme?.profile ?? DEFAULT_PROFILE;
   // Round the track's edge: a point far out in each direction, projected onto it.
   const samples: { ex: number; ez: number; nx: number; nz: number }[] = [];
   const N = 220;
@@ -41,8 +58,10 @@ function terraceGeometry(rows: number, skipNear = false): THREE.BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
-  const stepColors = [new THREE.Color('#163a22'), new THREE.Color('#1b4529')];
-  const riser = new THREE.Color('#0e2716');
+  const stepColors = palette.steps.map((c) => new THREE.Color(c));
+  const riser = new THREE.Color(palette.riser);
+  const wall = new THREE.Color(palette.wall);
+  const band = new THREE.Color(theme?.seats.band ?? palette.wall);
   let v = 0;
   const quad = (a: number[], b: number[], c: number[], d: number[], col: THREE.Color) => {
     positions.push(...a, ...b, ...c, ...d);
@@ -55,28 +74,33 @@ function terraceGeometry(rows: number, skipNear = false): THREE.BufferGeometry {
     const s0 = samples[i];
     const s1 = samples[(i + 1) % N];
     if (skipNear && (s0.nz > NEAR_NZ || s1.nz > NEAR_NZ)) continue;
+    if (isOpenEnd(profile, s0.nx) || isOpenEnd(profile, s1.nx)) continue;
     for (let row = 0; row <= rows; row += 1) {
       const d0 = row * step - step / 2;
       const d1 = d0 + step;
-      const [ax, ay, az] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, Math.max(0, d0));
-      const [bx, , bz] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, Math.max(0, d0));
-      const [cx2, , cz2] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, d1);
-      const [dx, , dz] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, d1);
+      const [ax, ay, az] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, Math.max(0, d0), profile);
+      const [bx, by, bz] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, Math.max(0, d0), profile);
+      const [cx2, , cz2] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, d1, profile);
+      const [dx, , dz] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, d1, profile);
       const y = ay - 0.02;
-      // Tread (flat), then the riser up to the next row.
-      quad([ax, y, az], [bx, y, bz], [cx2, y, cz2], [dx, y, dz], stepColors[row % 2]);
-      const yNext = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, d1)[1] - 0.02;
-      quad([dx, y, dz], [cx2, y, cz2], [cx2, yNext, cz2], [dx, yNext, dz], riser);
+      // Tread (flat), then the riser up to the next row. A steep far stand changes height along a segment.
+      const yb = profile === DEFAULT_PROFILE ? y : by - 0.02;
+      quad([ax, y, az], [bx, yb, bz], [cx2, yb, cz2], [dx, y, dz], stepColors[row % 2]);
+      const yNext = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, d1, profile)[1] - 0.02;
+      const yNextB = profile === DEFAULT_PROFILE ? yNext : terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, d1, profile)[1] - 0.02;
+      const balcony = profile.tiers.some((t) => d0 < t && d1 >= t);
+      quad([dx, y, dz], [cx2, yb, cz2], [cx2, yNextB, cz2], [dx, yNext, dz], balcony ? band : riser);
     }
     // The front wall below the first row, down to the track.
-    const [fx, fy, fz] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, 0);
-    const [gx, , gz] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, 0);
+    const [fx, fy, fz] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, 0, profile);
+    const [gx, , gz] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, 0, profile);
     quad([fx - s0.nx * 0.5, 0, fz - s0.nz * 0.5], [gx - s1.nx * 0.5, 0, gz - s1.nz * 0.5], [gx - s1.nx * 0.5, fy, gz - s1.nz * 0.5], [fx - s0.nx * 0.5, fy, fz - s0.nz * 0.5], riser);
     // The back wall and a roof lip over the top row.
     const top = (rows + 1) * step;
-    const [tx, ty, tz] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, top);
-    const [ux, , uz] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, top);
-    quad([tx, ty, tz], [ux, ty, uz], [ux, ty + 3.2, uz], [tx, ty + 3.2, tz], new THREE.Color('#0c1f13'));
+    const [tx, ty, tz] = terracePoint(s0.ex, s0.ez, s0.nx, s0.nz, top, profile);
+    const [ux, uy, uz] = terracePoint(s1.ex, s1.ez, s1.nx, s1.nz, top, profile);
+    const ty2 = profile === DEFAULT_PROFILE ? ty : uy;
+    quad([tx, ty, tz], [ux, ty2, uz], [ux, ty2 + 3.2, uz], [tx, ty + 3.2, tz], wall);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -172,19 +196,99 @@ const _e = new THREE.Euler();
 const _p = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+/** A slow device's crowd pass: at most ~30 a second, whatever the canvas's rate. */
+const SLOW_PASS_MS = 1000 / 30 - 4;
 const _c = new THREE.Color();
 const FULL = () => 1;
+/** Each fan's mark for taking his seat as the stands fill (0–1, scattered round the bowl); none arrived yet. */
+function newArrivals(seed: ArrayLike<number>) {
+  const at = new Float32Array(seed.length).fill(-1);
+  const mark = new Float32Array(seed.length);
+  for (let i = 0; i < mark.length; i += 1) {
+    const h = Math.sin(i * 12.9898 + seed[i] * 0.0007) * 43758.5453;
+    mark[i] = h - Math.floor(h);
+  }
+  return { at, mark, started: false };
+}
+/** The cutaway: fans and steps facing the camera this squarely are hidden. */
+const CUT_DOT = 0.62;
+/** Camera flashes in the crowd at once (at most). */
+const FLASHES = 14;
+/** A fan taking his seat: how long he walks in for (s) and from how far along the row (world units). */
+const ARRIVE_S = 1.1;
+const WALK_IN = 2.2;
 /** Seats and steps facing the pitch from the camera's side (their outward normal points at +z). */
 const NEAR_NZ = 0.45;
+/** The near stand drops out for a camera on its side closer than this to the centre and lower than this (the match's
+ * touchline shots; an aerial or outside view keeps the whole bowl); seats past this dot of direction drop out. */
+const NEAR_FADE_R = 70;
+const NEAR_FADE_Y = 24;
+const NEAR_CUT_DOT = 0.45;
+/** How strongly a team's colour replaces the atlas shirts (the rest of the avatar keeps its own colours). */
+const TEAM_MIX = 0.9;
+/** The mosaic stand (the 2D south stand): it stays with the stadium-wide scene while that is a tifo. */
+const FAR_STAND = STANDS.indexOf('south');
 
-export function Stadium3D({
+/**
+ * Home and away (Season 3 match): the stands split at the halfway line, each half in its team's two colours (shirts,
+ * scarves, flags), `yourEnd` the end (+1 = +x) whose half backs you.
+ */
+export interface StandTeams {
+  colors: { you: [string, string]; them: [string, string] };
+  yourEnd: 1 | -1;
+}
+
+/** A reaction one half of the stands plays over the stadium-wide scene; `key` restarts it. */
+export interface SideCue {
+  scene: CrowdScene;
+  key: string;
+  /** Brightness on that half (1.15: a little brighter while reacting, below 1: subdued). */
+  boost: number;
+  /** Leave the mosaic stand to the stadium-wide scene (a tifo is up). */
+  keepFar: boolean;
+}
+export type SideCues = { you: SideCue | null; them: SideCue | null };
+
+// Memoised: its parent screens re-render on their own clocks; the stands only need their props.
+export const Stadium3D = memo(function Stadium3D({
   scene,
   text = '',
   replay = 0,
   clock,
   hideNear = false,
   brightness = FULL,
+  fill,
+  exterior = false,
+  exteriorOptions,
+  glow,
+  cutaway = false,
+  teams = null,
+  sides,
+  theme = null,
+  detail = 'full',
+  time,
 }: {
+  /** A ground (features/stadiums themes): its seat colours, stand shape, roof, skin and signature pieces. Omitted:
+   * the default bowl, exactly as before. */
+  theme?: StadiumTheme | null;
+  /** How much of the theme to draw (the stage's quality tier): colours only, + shape, + signature pieces. */
+  detail?: ThemeDetail;
+  /** Day, dusk or night (sky, lights, lit skins); defaults to night with `exterior`, day without, as before. */
+  time?: TimeOfDay;
+  /** Home and away colours (and the poses the reactions need); omitted: one crowd in mixed colours, as before. */
+  teams?: StandTeams | null;
+  /** Each half's reaction this frame (read every frame; no React state per fan). */
+  sides?: () => SideCues;
+  /** Hide the stand between the camera and the pitch, wherever the camera goes. */
+  cutaway?: boolean;
+  /** How full the stands are, 0–1 (the search fills them as the wait goes on): each fan takes his seat once it
+   * passes his own mark, walking in along the row. Omitted: full. */
+  fill?: () => number;
+  /** The night outside: sky, roof, concourse and floodlights (StadiumExterior), `glow` their lamps' strength (1 =
+   * full); `exteriorOptions` tunes it for a camera (sky radius, which roof sectors hide, beam and pool strength). */
+  exterior?: boolean;
+  exteriorOptions?: ExteriorOptions;
+  glow?: () => number;
   scene: CrowdScene;
   text?: string;
   /** Bump to restart the scene. */
@@ -196,13 +300,80 @@ export function Stadium3D({
   brightness?: () => number;
 }) {
   const driver = useMemo(() => new CrowdDriver(), []);
-  const places = useMemo(() => placeFans(driver.crowd), [driver]);
+  const posed = teams !== null;
+  // The two halves' own reactions, each a driver of its own (made once; idle until a cue arrives).
+  const sideDrivers = useMemo(() => [new CrowdDriver(), new CrowdDriver()] as const, []);
+  const sideRun = useRef<{ key: (string | null)[]; tables: THREE.Color[][] }>({ key: [null, null], tables: [[], []] });
+  const profile = useMemo(() => profileOf(theme, detail), [theme, detail]);
+  const places = useMemo(() => placeFans(driver.crowd, profile), [driver, profile]);
+  const timeOfDay: TimeOfDay = time ?? (exterior ? 'night' : 'day');
+  const isNight = timeOfDay !== 'day';
+  // A ground is always the whole bowl; for a close camera on the near side (the match's touchline shots) the near
+  // stand drops out per frame instead of being left out of the geometry.
+  const nearFade = theme !== null && hideNear;
+  const skipNear = hideNear && !nearFade;
+  // Fans on an open end (no stand there) never show.
+  const gone = useMemo(() => {
+    const g = new Uint8Array(driver.crowd.count);
+    if (profile.openEnd) for (let i = 0; i < g.length; i += 1) g[i] = isOpenEnd(profile, places.nx[i]) ? 1 : 0;
+    return g;
+  }, [driver, places, profile]);
+  /** Which half each fan is in (0: yours, 1: theirs) and whether he is in the mosaic stand. */
+  const halves = useMemo(() => {
+    const side = new Uint8Array(driver.crowd.count);
+    const far = new Uint8Array(driver.crowd.count);
+    const end = teams?.yourEnd ?? 1;
+    for (let i = 0; i < side.length; i += 1) {
+      side[i] = Math.sign(places.x[i]) === end ? 0 : 1;
+      far[i] = driver.crowd.stand[i] === FAR_STAND ? 1 : 0;
+    }
+    return { side, far };
+  }, [driver, places, teams?.yourEnd]);
   const rows = useMemo(() => Math.ceil(deepestRow(driver.crowd) / (TERRACE.row / TERRACE.gain)) + 1, [driver]);
-  const terraces = useMemo(() => terraceGeometry(rows, hideNear), [rows, hideNear]);
+  const terraceTheme = useMemo(() => (theme ? { seats: theme.seats, profile } : null), [theme, profile]);
+  const terraces = useMemo(() => terraceGeometry(rows, skipNear, isNight, terraceTheme), [rows, skipNear, isNight, terraceTheme]);
+  const shaped = theme !== null && detail !== 'colors';
+  const outside = useMemo<ExteriorOptions | undefined>(
+    () => (shaped ? { ...exteriorOptions, profile, roof: theme.floodlights === 'masts' ? 'none' : 'lamps', time: timeOfDay } : time ? { ...exteriorOptions, time } : exteriorOptions),
+    [shaped, exteriorOptions, profile, theme, time, timeOfDay],
+  );
+  // Cut away on the camera's side (a floating camera, never a stand right in front of the lens): the steps through a
+  // shader test, the fans in the loop below.
+  const cut = useMemo(() => ({ value: new THREE.Vector3(0, 1, 2) }), []);
+  const terraceMaterial = useMemo(() => {
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+    if (!cutaway && !nearFade) return material;
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uCut = cut;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vWorldXZ;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vWorldXZ;\nuniform vec3 uCut;')
+        .replace('void main() {', 'void main() {\n  if (dot(normalize(vWorldXZ), uCut.xy) > uCut.z) discard;');
+    };
+    return material;
+  }, [cutaway, nearFade, cut]);
+  useEffect(() => () => terraceMaterial.dispose(), [terraceMaterial]);
+  const flashRef = useRef<THREE.InstancedMesh | null>(null);
+  const flashMap = useMemo(() => (exterior ? glowTexture() : null), [exterior]);
+  useEffect(() => () => flashMap?.dispose(), [flashMap]);
+  const flashes = useRef<{ fan: Int32Array; at: Float32Array } | null>(null);
   useEffect(() => () => terraces.dispose(), [terraces]);
   const meshes = useRef<Partial<Record<Part, THREE.InstancedMesh | null>>>({});
+  // Filling up: each fan's own mark (0–1, scattered round the bowl) and when he arrived (−1: not yet).
+  const arrivalsRef = useRef<{ at: Float32Array; mark: Float32Array; started: boolean } | null>(null);
   const tableColors = useRef<THREE.Color[]>([]);
   const last = useRef<number | null>(null);
+  // The fans are drawn once their avatar sheet is; with a fill, their props wait for them too (no floating scarves).
+  const atlasReady = useRef(false);
+  // On a slow device the crowd moves at ~30 fps (its matrices are most of a frame's script).
+  const slow = useCanvasFrameBudget();
+  const lastPass = useRef(-1);
+  /** The mesh each part's hidden flags describe (a re-render hands the ref null and then the same mesh). */
+  const knownMesh = useRef<Partial<Record<Part, THREE.InstancedMesh>>>({});
+  // Parts whose instance is already hidden (a zero matrix): a stand of fans without flags uploads no flag buffer.
+  const hiddenParts = useMemo(() => Object.fromEntries(PARTS.map((part) => [part, new Uint8Array(driver.crowd.count)])) as Record<Part, Uint8Array>, [driver]);
 
   useEffect(() => {
     driver.setScene(scene, text);
@@ -225,25 +396,55 @@ export function Stadium3D({
   useEffect(() => () => Object.values(geometries).forEach((g) => g.dispose()), [geometries]);
 
   // The avatar sheet; each fan shows one cell of it (aCell), lit by its instance colour (darkened in a blackout).
+  const teamMix = useMemo(() => ({ value: 0 }), []);
   const fanMaterial = useMemo(() => {
     const material = new THREE.MeshBasicMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false, transparent: false });
+    const { cols, rows } = posed ? POSED_ATLAS : FAN_ATLAS;
     material.onBeforeCompile = (shader) => {
+      if (!posed) {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nattribute float aCell;')
+          .replace(
+            '#include <uv_vertex>',
+            `#include <uv_vertex>
+            #ifdef USE_MAP
+              vMapUv = vec2((mod(aCell, ${cols}.0) + uv.x) / ${cols}.0, 1.0 - (floor(aCell / ${cols}.0) + 1.0 - uv.y) / ${rows}.0);
+            #endif`,
+          );
+        return;
+      }
+      // Posed sheet: the cell is the pose's block plus the avatar; shirts (alpha 1) take the fan's team colour.
+      shader.uniforms.uTeamMix = teamMix;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aCell;')
+        .replace('#include <common>', '#include <common>\nattribute float aCell;\nattribute float aPose;\nattribute vec3 aTeam;\nvarying vec3 vTeam;')
         .replace(
           '#include <uv_vertex>',
           `#include <uv_vertex>
+          vTeam = aTeam;
           #ifdef USE_MAP
-            vMapUv = vec2((mod(aCell, ${FAN_ATLAS.cols}.0) + uv.x) / ${FAN_ATLAS.cols}.0, 1.0 - (floor(aCell / ${FAN_ATLAS.cols}.0) + 1.0 - uv.y) / ${FAN_ATLAS.rows}.0);
+            float cell = aPose * ${POSED_VARIANTS}.0 + aCell;
+            vMapUv = vec2((mod(cell, ${cols}.0) + uv.x) / ${cols}.0, 1.0 - (floor(cell / ${cols}.0) + 1.0 - uv.y) / ${rows}.0);
+          #endif`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTeam;\nuniform float uTeamMix;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          #ifdef USE_MAP
+            float shirt = smoothstep(0.86, 0.96, sampledDiffuseColor.a);
+            float lum = dot(sampledDiffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vTeam * (0.5 + 0.75 * lum), shirt * uTeamMix);
           #endif`,
         );
     };
     return material;
-  }, []);
+  }, [posed, teamMix]);
   useEffect(() => {
     let cancelled = false;
     let texture: THREE.CanvasTexture | null = null;
-    void buildFanAtlas().then((canvas) => {
+    atlasReady.current = false;
+    void (posed ? buildPosedFanAtlas() : buildFanAtlas()).then((canvas) => {
       if (cancelled) return;
       texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -251,39 +452,158 @@ export function Stadium3D({
       fanMaterial.map = texture;
       fanMaterial.needsUpdate = true;
       if (meshes.current.fan) meshes.current.fan.visible = true;
+      if (fillerMesh.current) fillerMesh.current.visible = true;
+      atlasReady.current = true;
     });
     return () => {
       cancelled = true;
       texture?.dispose();
       fanMaterial.dispose();
     };
-  }, [fanMaterial]);
+  }, [fanMaterial, posed]);
   // Which avatar each fan is (spread so neighbours differ).
   const cells = useMemo(() => {
     const a = new Float32Array(n);
-    for (let i = 0; i < n; i += 1) a[i] = (driver.crowd.seed[i] * 7 + i * 13) % FAN_VARIANTS;
+    const variants = posed ? POSED_VARIANTS : FAN_VARIANTS;
+    for (let i = 0; i < n; i += 1) a[i] = (driver.crowd.seed[i] * 7 + i * 13) % variants;
     return a;
-  }, [driver, n]);
+  }, [driver, n, posed]);
+  // Posed crowd: each fan's arm pose (per frame) and shirt colour (his half's first colour, one in four the second).
+  const poses = useMemo(() => new Float32Array(n), [n]);
+  const shirts = useMemo(() => new Float32Array(n * 3), [n]);
+  useEffect(() => {
+    teamMix.value = teams ? TEAM_MIX : 0;
+    if (!teams) return;
+    const pair = [teams.colors.you, teams.colors.them].map((c) => c.map((hex) => new THREE.Color(hex)));
+    for (let i = 0; i < n; i += 1) {
+      const c = pair[halves.side[i]][driver.crowd.seed[i] % 4 === 0 ? 1 : 0];
+      shirts[i * 3] = c.r;
+      shirts[i * 3 + 1] = c.g;
+      shirts[i * 3 + 2] = c.b;
+    }
+    const attr = meshes.current.fan?.geometry.getAttribute('aTeam');
+    if (attr) attr.needsUpdate = true;
+  }, [teams, halves, n, driver, shirts, teamMix]);
+  // The fans' per-instance attributes (avatar cell, arm pose, shirt colour) on the shared fan geometry.
+  useLayoutEffect(() => {
+    const g = geometries.fan;
+    g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 1));
+    g.setAttribute('aPose', new THREE.InstancedBufferAttribute(poses, 1));
+    g.setAttribute('aTeam', new THREE.InstancedBufferAttribute(shirts, 3));
+  }, [geometries, cells, poses, shirts]);
+
+  // A ground's theme fills every empty seat (aisles, bare corners) with a still, seated fan from the same sheet.
+  const fillerMesh = useRef<THREE.InstancedMesh | null>(null);
+  const fillers = useMemo(() => (theme && !fill ? seatFillers(places, n, rows, profile) : null), [theme, fill, places, n, rows, profile]);
+  const fillerGeometry = useMemo(() => {
+    if (!fillers) return null;
+    const g = geometries.fan.clone();
+    const k = fillers.count;
+    const cell = new Float32Array(k);
+    const team = new Float32Array(k * 3).fill(1);
+    const variants = posed ? POSED_VARIANTS : FAN_VARIANTS;
+    for (let i = 0; i < k; i += 1) cell[i] = (i * 17 + 5) % variants;
+    if (teams) {
+      const pair = [teams.colors.you, teams.colors.them].map((c) => new THREE.Color(c[0]));
+      for (let i = 0; i < k; i += 1) {
+        const c = pair[Math.sign(fillers.x[i]) === teams.yourEnd ? 0 : 1];
+        team.set([c.r, c.g, c.b], i * 3);
+      }
+    }
+    g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 1));
+    g.setAttribute('aPose', new THREE.InstancedBufferAttribute(new Float32Array(k), 1));
+    g.setAttribute('aTeam', new THREE.InstancedBufferAttribute(team, 3));
+    return g;
+  }, [fillers, geometries, posed, teams]);
+  useEffect(() => () => fillerGeometry?.dispose(), [fillerGeometry]);
+  /** What the fillers were last placed for: the near stand out or in, and the crowd's brightness. */
+  const fillerState = useRef<{ mesh: THREE.InstancedMesh | null; near: boolean | null; lit: number }>({ mesh: null, near: null, lit: -1 });
 
   useFrame(({ camera }) => {
+    // Skipped frames only delay a pass: the scene's own clock (dt) still covers them, and the first pass always runs.
+    const wall = performance.now();
+    if (slow.current && lastPass.current >= 0 && wall - lastPass.current < SLOW_PASS_MS) return;
+    lastPass.current = wall;
     const now = clock();
     const bright = brightness();
     const dt = last.current === null ? 0 : Math.max(0, now - last.current);
     last.current = now;
     driver.advance(dt);
-    const st = driver.state;
-    const table = tableColors.current;
+    // Each half's reaction: a new cue restarts that half's driver.
+    const cues = sides?.() ?? null;
+    const run = sideRun.current;
+    const active: (SideCue | null)[] = [cues?.you ?? null, cues?.them ?? null];
+    for (let s = 0; s < 2; s += 1) {
+      const cue = active[s];
+      if (!cue) {
+        run.key[s] = null;
+        continue;
+      }
+      if (cue.key !== run.key[s]) {
+        run.key[s] = cue.key;
+        sideDrivers[s].setScene(cue.scene);
+        run.tables[s] = sideDrivers[s].colorTable.map((c) => new THREE.Color(c));
+      } else sideDrivers[s].advance(dt);
+    }
     const m = meshes.current;
-    const colour = (i: number) => table[driver.colorIndex(i)] ?? table[0];
-    const propColour = (i: number) => {
-      const pal = driver.palette;
-      return pal.length ? table[5 + (st.propColor[i] % pal.length) * 3 + 1] ?? table[0] : table[1];
+    const colour = (d: CrowdDriver, table: THREE.Color[], i: number) => table[d.colorIndex(i)] ?? table[0];
+    const propColour = (d: CrowdDriver, table: THREE.Color[], i: number) => {
+      const pal = d.palette;
+      return pal.length ? table[5 + (d.state.propColor[i] % pal.length) * 3 + 1] ?? table[0] : table[1];
     };
+    let posesChanged = false;
+    const dirty: Record<Part, boolean> = { fan: true, card: false, scarf: false, flag: false, stick: false, glow: false };
+    // Colours are written only with a shown instance (the stick has none of its own).
+    const coloured: Record<Part, boolean> = { fan: true, card: false, scarf: false, flag: false, stick: false, glow: false };
+    const place = (part: Exclude<Part, 'fan'>, i: number, matrix: THREE.Matrix4) => {
+      m[part]?.setMatrixAt(i, matrix);
+      hiddenParts[part][i] = 0;
+      dirty[part] = true;
+      if (part !== 'stick') coloured[part] = true;
+    };
+    const hide = (part: Exclude<Part, 'fan'>, i: number) => {
+      if (hiddenParts[part][i]) return;
+      m[part]?.setMatrixAt(i, ZERO);
+      hiddenParts[part][i] = 1;
+      dirty[part] = true;
+    };
+    const full = fill ? fill() : 1;
+    // The camera's side, for the cutaway (its direction from the centre, on the ground).
+    const camLen = Math.hypot(camera.position.x, camera.position.z) || 1;
+    const camX = camera.position.x / camLen;
+    const camZ = camera.position.z / camLen;
+    // The near stand drops out only while the camera is close in on its side (never for a wide or outside view).
+    const nearOn = nearFade && camera.position.z > 0 && camLen < NEAR_FADE_R && camera.position.y < NEAR_FADE_Y;
+    if (cutaway) cut.value.set(camX, camZ, CUT_DOT);
+    else cut.value.set(0, 1, nearOn ? NEAR_CUT_DOT : 2);
+    arrivalsRef.current ??= newArrivals(driver.crowd.seed);
+    const arrivals = arrivalsRef.current;
     for (let i = 0; i < n; i += 1) {
+      // This fan follows his half's reaction, or the stadium-wide scene.
+      const half = halves.side[i];
+      const cue = active[half];
+      const own = cue !== null && !(cue.keepFar && halves.far[i]);
+      const d = own ? sideDrivers[half] : driver;
+      const st = d.state;
+      const table = own ? run.tables[half] : tableColors.current;
+      const lit = own ? bright * cue.boost : bright;
       const scale = st.scale[i];
-      const hidden = scale <= 0.001 || (hideNear && places.nz[i] > NEAR_NZ);
-      const lift = Math.max(-0.4, -st.oy[i] * OFFSET_TO_WORLD.up);
-      const along = st.ox[i] * OFFSET_TO_WORLD.along;
+      // Not here yet, or still walking in along his row (a bob in his step) to his seat.
+      let walk = 0;
+      let bob = 0;
+      let seated = true;
+      if (fill) {
+        if (arrivals.at[i] < 0 && full >= arrivals.mark[i]) arrivals.at[i] = arrivals.started ? now : now - ARRIVE_S;
+        seated = arrivals.at[i] >= 0;
+        const u = seated ? Math.min(1, (now - arrivals.at[i]) / ARRIVE_S) : 1;
+        if (u < 1) {
+          walk = (1 - u) * (1 - u) * WALK_IN * (driver.crowd.seed[i] % 2 ? 1 : -1);
+          bob = 0.16 * Math.abs(Math.sin(u * Math.PI * 5)) * (1 - u);
+        }
+      }
+      const hidden = !seated || gone[i] === 1 || (!!fill && !atlasReady.current) || scale <= 0.001 || ((skipNear || nearOn) && places.nz[i] > NEAR_NZ) || (cutaway && -Math.sin(places.yaw[i]) * camX - Math.cos(places.yaw[i]) * camZ > CUT_DOT);
+      const lift = Math.max(-0.4, -st.oy[i] * OFFSET_TO_WORLD.up) + bob;
+      const along = st.ox[i] * OFFSET_TO_WORLD.along + walk;
       const x = places.x[i] + places.tx[i] * along;
       const z = places.z[i] + places.tz[i] * along;
       const y = places.y[i] + lift;
@@ -296,50 +616,105 @@ export function Stadium3D({
       _q.setFromEuler(_e.set(0, faceYaw, 0));
       _m.compose(_p.set(x, y - FAN.sink, z), _q, _s.setScalar(k));
       m.fan?.setMatrixAt(i, hidden ? ZERO : _m);
-      if (!hidden) m.fan?.setColorAt(i, _c.setScalar(bright * (0.86 + 0.14 * ((driver.crowd.seed[i] % 7) / 6))));
+      if (!hidden) m.fan?.setColorAt(i, _c.setScalar(lit * (0.86 + 0.14 * ((driver.crowd.seed[i] % 7) / 6))));
+      if (posed) {
+        const pose = hidden ? 0 : st.arms[i] || (st.prop[i] === PROP_ARMS && st.propA[i] > 0.45 ? ARMS_UP : 0);
+        if (poses[i] !== pose) {
+          poses[i] = pose;
+          posesChanged = true;
+        }
+      }
       // A card held up in front of the face (mosaics): facing the pitch, a little flutter.
       if (card && !hidden) {
         const flutter = 0.06 * Math.sin(now * 7 + driver.crowd.seed[i]);
         _q.setFromEuler(_e.set(-0.08 + flutter, yaw, 0));
         _m.compose(_p.set(x + Math.sin(yaw) * 0.12, places.y[i] + CARD.at + lift, z + Math.cos(yaw) * 0.12), _q, _s.set(1, 1, 1));
-        m.card?.setMatrixAt(i, _m);
-        m.card?.setColorAt(i, _c.copy(colour(i)).multiplyScalar(bright));
-      } else m.card?.setMatrixAt(i, ZERO);
+        place('card', i, _m);
+        m.card?.setColorAt(i, _c.copy(colour(d, table, i)).multiplyScalar(lit));
+      } else hide('card', i);
       // Props.
       const prop = hidden ? 0 : st.prop[i];
-      const pc = propColour(i);
+      const pc = propColour(d, table, i);
       if (prop === PROP_SCARF || prop === PROP_LINK || prop === PROP_TWIRL) {
         const twirl = prop === PROP_TWIRL ? st.propA[i] : 0;
         const high = prop === PROP_LINK ? FAN.hands - 0.25 : FAN.hands + 0.1;
         _q.setFromEuler(_e.set(0, yaw, twirl));
         _m.compose(_p.set(x, y + high, z), _q, _s.set(prop === PROP_LINK ? 1.3 : 1, 1, 1));
-        m.scarf?.setMatrixAt(i, _m);
+        place('scarf', i, _m);
         m.scarf?.setColorAt(i, pc);
-      } else m.scarf?.setMatrixAt(i, ZERO);
+      } else hide('scarf', i);
       if (prop === PROP_FLAG) {
         _q.setFromEuler(_e.set(0, yaw + 0.5 * Math.sin(st.propA[i] || now * 3 + i), 0));
         _m.compose(_p.set(x + 0.15, y + FAN.hands - 0.3, z), _q, _s.set(1, 1, 1));
-        m.stick?.setMatrixAt(i, _m);
+        place('stick', i, _m);
         _m.compose(_p.set(x + 0.15, y + FAN.hands + 0.45, z), _q, _s.set(1, 1, 1));
-        m.flag?.setMatrixAt(i, _m);
+        place('flag', i, _m);
         m.flag?.setColorAt(i, pc);
       } else {
-        m.stick?.setMatrixAt(i, ZERO);
-        m.flag?.setMatrixAt(i, ZERO);
+        hide('stick', i);
+        hide('flag', i);
       }
       if (prop === PROP_TORCH) {
-        const pulse = 0.75 + 0.35 * Math.sin(now * 5 + driver.crowd.seed[i]);
+        // A flare (propB) burns bigger than a phone.
+        const pulse = (0.75 + 0.35 * Math.sin(now * 5 + driver.crowd.seed[i])) * (1 + st.propB[i]);
         _q.setFromEuler(_e.set(0, yaw, 0));
         _m.compose(_p.set(x, y + FAN.hands + 0.15, z), _q, _s.setScalar(pulse));
-        m.glow?.setMatrixAt(i, _m);
+        place('glow', i, _m);
         m.glow?.setColorAt(i, pc);
-      } else m.glow?.setMatrixAt(i, ZERO);
+      } else hide('glow', i);
+    }
+    arrivals.started = true;
+    // Night: phone cameras flashing round the bowl (a fan in his seat, a blink, someone else a moment later).
+    const fm = flashRef.current;
+    if (fm && exterior) {
+      flashes.current ??= { fan: new Int32Array(FLASHES).fill(-1), at: new Float32Array(FLASHES).fill(-10) };
+      const fl = flashes.current;
+      for (let k = 0; k < FLASHES; k += 1) {
+        const age = now - fl.at[k];
+        if (age > 0.9 + (k % 5) * 0.55) {
+          const i = Math.floor(Math.random() * n);
+          const ok = (!fill || arrivals.at[i] >= 0) && !(cutaway && -Math.sin(places.yaw[i]) * camX - Math.cos(places.yaw[i]) * camZ > CUT_DOT);
+          fl.fan[k] = ok ? i : -1;
+          fl.at[k] = now + Math.random() * 0.6;
+        }
+        const i = fl.fan[k];
+        const a = now - fl.at[k];
+        if (i < 0 || a < 0 || a > 0.14) {
+          fm.setMatrixAt(k, ZERO);
+          continue;
+        }
+        _m.compose(_p.set(places.x[i], places.y[i] + FAN.hands + 0.25, places.z[i]), camera.quaternion, _s.setScalar(1.4 * (1 - a / 0.14) + 0.3));
+        fm.setMatrixAt(k, _m);
+      }
+      fm.instanceMatrix.needsUpdate = true;
+    }
+    const fm2 = fillerMesh.current;
+    const fs = fillerState.current;
+    if (fm2 && fillers && (fs.mesh !== fm2 || fs.near !== nearOn || cutaway)) {
+      fs.mesh = fm2;
+      fs.near = nearOn;
+      for (let i = 0; i < fillers.count; i += 1) {
+        const out = (nearOn && fillers.nz[i] > NEAR_NZ) || (cutaway && -Math.sin(fillers.yaw[i]) * camX - Math.cos(fillers.yaw[i]) * camZ > CUT_DOT);
+        _q.setFromEuler(_e.set(0, fillers.yaw[i], 0));
+        _m.compose(_p.set(fillers.x[i], fillers.y[i] - FAN.sink, fillers.z[i]), _q, _s.setScalar(0.92));
+        fm2.setMatrixAt(i, out ? ZERO : _m);
+      }
+      fm2.instanceMatrix.needsUpdate = true;
+    }
+    if (fm2 && fillers && Math.abs(fs.lit - bright) > 0.02) {
+      fs.lit = bright;
+      for (let i = 0; i < fillers.count; i += 1) fm2.setColorAt(i, _c.setScalar(bright * (0.84 + 0.12 * ((i % 7) / 6))));
+      if (fm2.instanceColor) fm2.instanceColor.needsUpdate = true;
+    }
+    if (posesChanged) {
+      const attr = m.fan?.geometry.getAttribute('aPose');
+      if (attr) attr.needsUpdate = true;
     }
     for (const part of PARTS) {
       const mesh = m[part];
-      if (!mesh) continue;
+      if (!mesh || !dirty[part]) continue;
       mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      if (mesh.instanceColor && coloured[part]) mesh.instanceColor.needsUpdate = true;
     }
   });
 
@@ -347,6 +722,11 @@ export function Stadium3D({
     <instancedMesh
       key={part}
       ref={(mesh) => {
+        // A new mesh starts with every instance shown (identity matrices).
+        if (mesh && knownMesh.current[part] !== mesh) {
+          knownMesh.current[part] = mesh;
+          if (part !== 'fan') hiddenParts[part].fill(0);
+        }
         meshes.current[part] = mesh;
         if (mesh && !mesh.instanceColor) {
           mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
@@ -361,16 +741,39 @@ export function Stadium3D({
 
   return (
     <group>
-      <mesh geometry={terraces} receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.95} />
-      </mesh>
+      <mesh geometry={terraces} material={terraceMaterial} receiveShadow />
+      {exterior && (
+        <instancedMesh
+          ref={(mesh) => {
+            flashRef.current = mesh;
+            if (mesh) mesh.frustumCulled = false;
+          }}
+          args={[geometries.glow, undefined, FLASHES]}
+        >
+          <meshBasicMaterial map={flashMap} color="#f4f8ff" transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </instancedMesh>
+      )}
       <LedBoards clock={clock} />
+      {exterior && <StadiumExterior rows={rows} glow={glow} options={outside} />}
+      {shaped && <ThemeShell theme={theme} detail={detail} rows={rows} profile={profile} night={isNight} hideNear={skipNear} cut={cutaway || nearFade ? cut : null} />}
+      {fillers && (
+        <instancedMesh
+          ref={(mesh) => {
+            fillerMesh.current = mesh;
+            if (mesh) {
+              mesh.frustumCulled = false;
+              if (atlasReady.current) mesh.visible = true;
+            }
+          }}
+          args={[fillerGeometry!, fanMaterial, fillers.count]}
+          visible={false}
+        />
+      )}
       <instancedMesh
         ref={(mesh) => {
           meshes.current.fan = mesh;
           if (mesh && !mesh.instanceColor) {
             mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
-            mesh.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 1));
             mesh.frustumCulled = false;
           }
         }}
@@ -385,4 +788,4 @@ export function Stadium3D({
       {instanced('glow', <meshBasicMaterial transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />)}
     </group>
   );
-}
+});

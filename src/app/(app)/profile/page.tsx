@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
+import { ProfileSeason3 } from "@/features/profile/season3/ProfileSeason3";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { getMe, updateMe } from "@/lib/api/endpoints";
 import { ApiError } from "@/lib/api/api";
@@ -216,6 +218,46 @@ export default function ProfilePage() {
       setIsUpdating(false);
     }
   };
+
+  if (SEASON_3_ENABLED) {
+    return (
+      <ProfileSeason3
+        viewMode="self"
+        player={{
+          ...player,
+          // The signed-in account, never the context's placeholder player.
+          id: authUser?.id ?? player.id,
+          username: authUser?.nickname ?? player.username,
+          level: authUser?.progression?.level ?? 0,
+          achievements,
+          badges: [],
+        }}
+        avatarUrl={authUser?.avatar_url ?? null}
+        country={authUser?.country ?? null}
+        favoriteClub={authUser?.favorite_club ?? null}
+        preferredLanguage={authUser?.preferred_language ?? null}
+        globalRank={userRanks?.globalRank ?? null}
+        matchStatsSummary={matchStatsSummary}
+        rankedProfile={rankedProfile ?? null}
+        rankedProfileLoading={rankedProfileLoading}
+        boards={ownPublicProfile?.boards ?? null}
+        cardAnimation={ownPublicProfile?.cardAnimation ?? null}
+        flair={ownPublicProfile?.flair ?? null}
+        recentMatches={recentMatches.map(toProfileRecentMatch)}
+        recentMatchesLoading={recentMatchesLoading}
+        recentMatchesError={recentMatchesError instanceof Error && recentMatches.length === 0 ? recentMatchesError.message : null}
+        previousNicknames={ownPublicProfile?.previousNicknames ?? []}
+        nicknameChangesRemaining={authUser?.nickname_changes_remaining}
+        nicknameChangesTotal={authUser?.nickname_changes_total}
+        nicknameNextChangeAt={authUser?.nickname_next_change_at ?? null}
+        onNameChange={handleNameChange}
+        onAvatarChange={handleAvatarChange}
+        onClubChange={handleClubChange}
+        onLanguageChange={handleLanguageChange}
+        isUpdating={isUpdating}
+      />
+    );
+  }
 
   return (
     <ProfileScreen

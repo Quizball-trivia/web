@@ -7,6 +7,7 @@ import { DailyChallengeHeader } from "./components/DailyChallengeHeader";
 import { DailyGameStage } from "./components/DailyGameStage";
 import { DailyChallengeCompleteModal } from "./components/DailyChallengeCompleteModal";
 import { PersonalBestNote } from "./components/PersonalBestNote";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import { Check, Lightbulb, ArrowRight, Send, X } from "lucide-react";
 import type { CountdownSession } from "@/lib/domain/dailyChallenge";
@@ -40,10 +41,12 @@ interface CountdownGameProps {
 export function CountdownGame({ session, onBack, onComplete, practice = false }: CountdownGameProps) {
   const { t } = useLocale();
   const TIME_PER_ROUND = session.secondsPerRound;
+  // Season 3: a server-verified attempt — guesses are judged on the server, a round's answers arrive once it is over.
+  const verified = useDailyAttempt(session);
   // Daily Countdown is exactly 2 rounds — cap here so it stays consistent even
   // if the backend config ever returns more.
-  const [questions] = useState<CountdownQuestion[]>(() =>
-    session.rounds.slice(0, 2).map((round) => ({
+  const [legacyQuestions] = useState<CountdownQuestion[]>(() =>
+    verified ? [] : session.rounds.slice(0, 2).map((round) => ({
       ...round,
       answerGroups: round.answerGroups.map((group) => ({
         display: group.display,
@@ -51,10 +54,22 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       })),
     }))
   );
-  const [currentRound, setCurrentRound] = useState(0);
-  const [timeRemaining, setTimeRemaining] = useState(TIME_PER_ROUND);
+  const questions: CountdownQuestion[] = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const item = verified.item<{ id: string; category: string; prompt: string }>(i);
+      const reveal = verified.reveal<{ answerGroups: Array<{ display: string }> }>(i);
+      return {
+        id: item?.id ?? `round-${i}`,
+        category: item?.category ?? "",
+        prompt: item?.prompt ?? "",
+        answerGroups: (reveal?.answerGroups ?? []).map((group) => ({ display: group.display, acceptedAnswers: [] })),
+      };
+    })
+    : legacyQuestions;
+  const [currentRound, setCurrentRound] = useState(() => verified?.startIndex ?? 0);
+  const [timeRemaining, setTimeRemaining] = useState(() => verified?.startSeconds(TIME_PER_ROUND) ?? TIME_PER_ROUND);
   const [inputValue, setInputValue] = useState("");
-  const [foundAnswers, setFoundAnswers] = useState<string[]>([]);
+  const [foundAnswers, setFoundAnswers] = useState<string[]>(() => (verified ? verified.item<{ found: string[] }>(verified.startIndex)?.found ?? [] : []));
   const [recentAnswer, setRecentAnswer] = useState<string | null>(null);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -66,7 +81,8 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   // pushing currentRound past questions.length and stranding the loading state.
   const advancedFromRoundRef = useRef(-1);
 
-  const currentQuestion = questions[currentRound];
+  // Verified: a round is playable once the server has served it.
+  const currentQuestion = verified && !verified.item(currentRound) ? undefined : questions[currentRound];
   const isGameActive =
     !finished && questions.length > 0 && currentRound < questions.length && timeRemaining > 0;
   const totalRounds = questions.length;
@@ -83,7 +99,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     if (advancedFromRoundRef.current === currentRound) return;
     advancedFromRoundRef.current = currentRound;
 
-    if (currentRound < questions.length - 1) {
+    const nextRound = () => {
       // No "round finished" overlay — go straight to the next question.
       setAllRoundAnswers((prev) => [...prev, foundAnswers]);
       setCurrentRound((prev) => prev + 1);
@@ -91,13 +107,26 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       setFoundAnswers([]);
       setInputValue("");
       setRecentAnswer(null);
-    } else {
+    };
+    const finish = () => {
       // Last round done — record the final tally and show the result screen
       // (like the other daily challenges) instead of leaving immediately.
       setAllRoundAnswers((prev) => [...prev, foundAnswers]);
       setFinished(true);
+    };
+    const last = currentRound >= questions.length - 1;
+    if (verified) {
+      // The round ends on the server too (its answers come back with it); then the next one is served.
+      const round = currentRound;
+      void verified.act(round, { type: "skip" }).catch(() => undefined)
+        .then(() => (last ? undefined : verified.open(round + 1)))
+        .catch(() => undefined)
+        .finally(() => (last ? finish() : nextRound()));
+      return;
     }
-  }, [TIME_PER_ROUND, currentRound, foundAnswers, questions]);
+    if (!last) nextRound();
+    else finish();
+  }, [TIME_PER_ROUND, currentRound, foundAnswers, questions, verified]);
 
   // Tick down once per second while the round is live.
   useEffect(() => {
@@ -129,6 +158,25 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       inputRef.current.focus();
     }
   }, [currentRound, finished]);
+
+  const handleRoundEndRef = useRef(handleRoundEnd);
+  useEffect(() => { handleRoundEndRef.current = handleRoundEnd; });
+  // Verified: the server judges each guess (one at a time, in order); a found answer comes back by name.
+  const checkVerified = useCallback(
+    async (answer: string): Promise<boolean> => {
+      if (!verified || !normalizeAnswer(answer)) return false;
+      const step = await verified.act<{ accepted: boolean; display?: string }>(currentRound, { type: "guess", text: answer.trim().slice(0, 80) })
+        .catch(() => null);
+      const display = step?.feedback?.accepted ? step.feedback.display : undefined;
+      if (!display) return false;
+      setFoundAnswers((prev) => (prev.includes(display) ? prev : [...prev, display]));
+      setRecentAnswer(display);
+      setTimeout(() => setRecentAnswer(null), 1500);
+      if (step?.resolved) handleRoundEndRef.current();
+      return true;
+    },
+    [verified, currentRound]
+  );
 
   const checkAnswer = useCallback(
     (answer: string) => {
@@ -170,22 +218,38 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     autoCheckDebounceRef.current = setTimeout(() => {
       autoCheckDebounceRef.current = null;
       lastAutoCheckedRef.current = trimmed.toLowerCase();
+      if (verified) {
+        void checkVerified(trimmed).then((ok) => {
+          // Clear only if the field still holds what was checked (the player may have typed on).
+          if (!ok) return;
+          playSfx("dailyCorrect");
+          setInputValue((current) => (current.trim() === trimmed ? "" : current));
+          lastAutoCheckedRef.current = "";
+        });
+        return;
+      }
       if (checkAnswer(trimmed)) {
         playSfx("dailyCorrect");
         setInputValue("");
         lastAutoCheckedRef.current = "";
       }
-    }, 150);
+    }, verified ? 300 : 150);
 
     return () => {
       if (autoCheckDebounceRef.current) clearTimeout(autoCheckDebounceRef.current);
     };
-  }, [inputValue, checkAnswer]);
+  }, [inputValue, checkAnswer, checkVerified, verified]);
 
   // Manual submit on Enter or the Send button. No answer suggestions are
   // ever shown (they'd leak the answers); a guess is only revealed once accepted.
   const submitInput = () => {
     if (inputValue.trim()) {
+      if (verified) {
+        const value = inputValue;
+        setInputValue("");
+        void checkVerified(value).then((ok) => playSfx(ok ? "dailyCorrect" : "wrongAnswer"));
+        return;
+      }
       playSfx(checkAnswer(inputValue) ? "dailyCorrect" : "wrongAnswer");
       setInputValue("");
     }
@@ -216,7 +280,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
           }
           // Score = raw answers found; the backend pays the per-answer coin
           // reward (COINS_PER_SCORE_POINT.countdown), so no client multiplier.
-          onDone={(nextPath) => onComplete(totalFound, nextPath)}
+          onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? totalFound, nextPath)}
         />
       </div>
     );

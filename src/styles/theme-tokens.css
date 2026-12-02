@@ -72,6 +72,8 @@
   --color-surface-tournament-panel-from: hsl(var(--surface-tournament-panel-from));
   --color-surface-tournament-panel-via: hsl(var(--surface-tournament-panel-via));
   --color-surface-auth-input: hsl(var(--surface-auth-input));
+  --color-surface-play-card: hsl(var(--surface-play-card));
+  --color-surface-play-card-hover: hsl(var(--surface-play-card-hover));
 
   /* Brand variants */
   --color-brand-green-deep: hsl(var(--brand-green-deep));
@@ -81,6 +83,9 @@
   --color-brand-red-light: hsl(var(--brand-red-light));
   --color-brand-red-deep: hsl(var(--brand-red-deep));
   --color-brand-cyan-deep: hsl(var(--brand-cyan-deep));
+  --color-brand-red-pale: hsl(var(--brand-red-pale));
+  --color-brand-blue-soft: hsl(var(--brand-blue-soft));
+  --color-brand-blue-light: hsl(var(--brand-blue-light));
 
   /* Brand accent variants */
   --color-brand-orange-light: hsl(var(--brand-orange-light));

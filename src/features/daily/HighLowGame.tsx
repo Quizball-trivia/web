@@ -11,6 +11,9 @@ import { DailyChallengeHeader } from "./components/DailyChallengeHeader";
 import { ResultSplash } from "./components/ResultSplash";
 import { useResultSplash } from "./components/useResultSplash";
 import { DailyChallengeCompleteModal } from "./components/DailyChallengeCompleteModal";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+
+type HighLowRound = HighLowSession["rounds"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
@@ -31,17 +34,22 @@ export function HighLowGame({
   session,
   onBack,
   onComplete, practice = false, }: HighLowGameProps) {
-  const [currentRoundIndex, setCurrentRoundIndex] = useState(0);
-  const [currentMatchupIndex, setCurrentMatchupIndex] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(session.secondsPerRound);
-  const [roundScore, setRoundScore] = useState(0);
+  // Season 3: a server-verified attempt — each pick is judged on the server, values arrive only once picked.
+  const verified = useDailyAttempt(session);
+  const [currentRoundIndex, setCurrentRoundIndex] = useState(() => verified?.startIndex ?? 0);
+  const [currentMatchupIndex, setCurrentMatchupIndex] = useState(() => (verified ? verified.item<{ matchupIndex: number }>(verified.startIndex)?.matchupIndex ?? 0 : 0));
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerRound) ?? session.secondsPerRound);
+  const [roundScore, setRoundScore] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
+  const [pending, setPending] = useState(false);
+  const [revealedValues, setRevealedValues] = useState<{ left: number; right: number } | null>(null);
   const [roundResolved, setRoundResolved] = useState(false);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const [finished, setFinished] = useState(false);
   const { splashProps, fire } = useResultSplash();
   const copy = getDailyChallengeCopy();
 
-  const currentRound = session.rounds[currentRoundIndex];
+  const roundCount = verified ? verified.attempt.itemCount : session.rounds.length;
+  const currentRound = verified ? verified.item<HighLowRound>(currentRoundIndex) ?? undefined : session.rounds[currentRoundIndex];
   const currentMatchup = currentRound?.matchups[currentMatchupIndex];
 
   // Randomize which option renders on the left so the higher value isn't always
@@ -51,7 +59,8 @@ export function HighLowGame({
     if (!currentMatchup) {
       return null;
     }
-    const swap = shuffleArray([false, true])[0];
+    // Verified: the server shuffled the sides once; they show as served.
+    const swap = verified ? false : shuffleArray([false, true])[0];
     const original = {
       left: { name: currentMatchup.leftName, value: currentMatchup.leftValue },
       right: { name: currentMatchup.rightName, value: currentMatchup.rightValue },
@@ -63,16 +72,22 @@ export function HighLowGame({
   }, [currentMatchup?.id]);
 
   const advanceRound = useCallback(() => {
-    if (currentRoundIndex >= session.rounds.length - 1) {
+    if (currentRoundIndex >= roundCount - 1) {
       setFinished(true);
       return;
     }
 
-    setCurrentRoundIndex((previous) => previous + 1);
-    setCurrentMatchupIndex(0);
-    setTimeLeft(session.secondsPerRound);
-    setRoundResolved(false);
-  }, [currentRoundIndex, session.rounds.length, session.secondsPerRound]);
+    const next = () => {
+      setCurrentRoundIndex((previous) => previous + 1);
+      setCurrentMatchupIndex(0);
+      setRevealedValues(null);
+      setTimeLeft(session.secondsPerRound);
+      setRoundResolved(false);
+    };
+    // Verified: the next round is served (and its clock started) only now.
+    if (verified) void verified.open(currentRoundIndex + 1).then(next, next);
+    else next();
+  }, [currentRoundIndex, roundCount, session.secondsPerRound, verified]);
 
   const resolveRound = useCallback(
     (passed: boolean) => {
@@ -90,7 +105,41 @@ export function HighLowGame({
   );
 
   const handlePick = (displaySide: "left" | "right") => {
-    if (!currentMatchup || !displaySides || roundResolved) {
+    if (!currentMatchup || !displaySides || roundResolved || pending) {
+      return;
+    }
+
+    if (verified) {
+      setPending(true);
+      const matchupIndex = currentMatchupIndex;
+      void verified.act<{ correct: boolean; leftValue: number; rightValue: number }, { cleared: boolean }>(currentRoundIndex, { type: "pick", matchupIndex, side: displaySide })
+        .then((step) => {
+          if (!step.feedback) {
+            // Stale (the round's time ran out first): show what the server recorded.
+            if (step.resolved) {
+              fire("wrong", "right");
+              resolveRound(Boolean(step.reveal?.cleared));
+            }
+            return;
+          }
+          const { correct, leftValue, rightValue } = step.feedback;
+          const higherDisplaySide = leftValue >= rightValue ? "left" : "right";
+          if (!correct) {
+            setRevealedValues({ left: leftValue, right: rightValue });
+            fire("wrong", higherDisplaySide);
+            resolveRound(false);
+            return;
+          }
+          if (step.resolved) {
+            setRevealedValues({ left: leftValue, right: rightValue });
+            fire("correct", higherDisplaySide);
+            resolveRound(true);
+            return;
+          }
+          setCurrentMatchupIndex((previous) => previous + 1);
+        })
+        .catch(() => undefined)
+        .finally(() => setPending(false));
       return;
     }
 
@@ -132,6 +181,8 @@ export function HighLowGame({
           window.setTimeout(() => {
             fire("wrong", "right");
             resolveRound(false);
+            // Verified: the round ends on the server too.
+            if (verified) void verified.act(currentRoundIndex, { type: "timeout" }).catch(() => undefined);
           }, 0);
           return 0;
         }
@@ -140,7 +191,7 @@ export function HighLowGame({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [currentRound, resolveRound, roundResolved, fire]);
+  }, [currentRound, resolveRound, roundResolved, fire, verified, currentRoundIndex]);
 
   useEffect(() => {
     if (!roundResolved) {
@@ -180,9 +231,10 @@ export function HighLowGame({
           matchupCount={currentRound.matchups.length}
           leftName={displaySides.left.name}
           rightName={displaySides.right.name}
-          disabled={roundResolved}
+          disabled={roundResolved || pending}
           onPick={handlePick}
           score={roundScore}
+          revealedValues={roundResolved ? revealedValues : null}
         />
       </DailyGameStage>
 
@@ -198,9 +250,9 @@ export function HighLowGame({
         practice={practice}
         open={finished}
         title={session.title}
-        correct={roundScore}
+        correct={verified?.attempt.result?.score ?? roundScore}
         total={session.roundCount}
-        onDone={(nextPath) => onComplete(roundScore, nextPath)}
+        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? roundScore, nextPath)}
       />
     </div>
   );

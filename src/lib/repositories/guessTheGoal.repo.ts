@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/config";
+import { notifyFinish } from "@/features/rewards/finishEvents";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { timeoutSignal } from "@/lib/timeoutSignal";
 import { GUEST_TOKEN_HEADER, forgetGuestToken, getGuestToken } from "@/lib/guest/guestSession";
@@ -224,16 +225,21 @@ export const guessTheGoalApi = {
     }
   },
 
-  guess(sessionId: string, optionId: string): Promise<GgtGuessOutcome> {
-    return call(`/api/v1/guess-the-goal/sessions/${sessionId}/guess`, "POST", {
+  async guess(sessionId: string, optionId: string): Promise<GgtGuessOutcome> {
+    const outcome = await call<GgtGuessOutcome>(`/api/v1/guess-the-goal/sessions/${sessionId}/guess`, "POST", {
       option_id: optionId,
     });
+    // The rewards sheet waits for a bonus question to be answered.
+    if (outcome.session_state === "complete") notifyFinish({ source: "ggt", ref: sessionId });
+    return outcome;
   },
 
-  bonus(sessionId: string, optionId: string): Promise<GgtBonusOutcome> {
-    return call(`/api/v1/guess-the-goal/sessions/${sessionId}/bonus`, "POST", {
+  async bonus(sessionId: string, optionId: string): Promise<GgtBonusOutcome> {
+    const outcome = await call<GgtBonusOutcome>(`/api/v1/guess-the-goal/sessions/${sessionId}/bonus`, "POST", {
       option_id: optionId,
     });
+    notifyFinish({ source: "ggt", ref: sessionId });
+    return outcome;
   },
 
   devResetToday(): Promise<{ removed: number }> {

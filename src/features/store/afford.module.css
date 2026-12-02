@@ -1,0 +1,14 @@
+/*
+ * Can't afford it yet: the card's art goes grey and its price dims, in CSS only. The store root sets --coins (signed in),
+ * each buyable card its own --price; nothing re-renders when the balance changes. No --coins (a guest): full colour.
+ */
+.card {
+  --short: clamp(0, calc(var(--price, 0) - var(--coins, 1e12)), 1);
+}
+.art {
+  filter: grayscale(var(--short)) brightness(calc(1 - 0.3 * var(--short)));
+  transition: filter 0.2s ease;
+}
+.price {
+  opacity: calc(1 - 0.4 * var(--short));
+}

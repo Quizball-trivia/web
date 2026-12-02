@@ -1,5 +1,10 @@
 "use client";
 
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
+import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
+import { RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
@@ -10,16 +15,17 @@ import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
 import { DuelAvatar, seatAvatar } from "@/features/duel/DuelAvatar";
+import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { useSecondsLeft } from "@/features/duel/useDuel";
 import { AproximadoBoard, AproximadoFrame, AproximadoIntro, AproximadoNotice, AproximadoPodium } from "./AproximadoRoom";
 import { AproximadoPartyResults } from "./AproximadoParty";
 import { aproximadoCopy } from "./aproximado.copy";
 import type { AproximadoRoomView, RoomSeatView } from "./aproximado.views";
 import { useRoom } from "./useRoom";
+import { RoomConnecting } from "@/features/room/RoomConnecting";
 import { MotionConfig } from "motion/react";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
-const LOADING_LIMIT_MS = 8_000;
 
 /** The server's per-viewer view (allow-listed: no value or exact window before a reveal). */
 type ServerView = Omit<AproximadoRoomView, "seats"> & {
@@ -36,7 +42,10 @@ export function toRoomView(snapshot: RoomStatePayload): AproximadoRoomView | nul
     ...view,
     seats: view.seats.map((s) => {
       const who = bySeat.get(s.seat);
-      return { ...s, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }) };
+      return {
+        ...s, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+        ...(who && who.flair !== undefined ? { flair: who.flair } : {}),
+      };
     }),
   };
 }
@@ -60,7 +69,10 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   const layout = useSearchParams().get("ui") === "classic" ? "classic" : "party";
   const { snapshot, error, fatal, clearError } = room;
   const lobby = useRealtimeMatchStore((state) => state.lobby);
-  const roomPath = snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : "/play/friend";
+  // A ranked table of the online queue (Season 3; no lobby behind it): back to this game's search.
+  const online = snapshot && snapshot.lobbyId === null ? onlineGameById(snapshot.game) : null;
+  const rank = useRankResult(snapshot?.matchId ?? "", Boolean(online) && snapshot?.status === "completed");
+  const roomPath = snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : online ? onlineQueuePath(online) : "/play/friend";
   const view = useMemo(() => (snapshot ? toRoomView(snapshot) : null), [snapshot]);
   // Out of a live match (left it, or left out at the gate): the room screen shows the room, not a "preparing" hand-off.
   const setSittingOut = useFriendRoomHandoffStore((state) => state.setSittingOut);
@@ -79,14 +91,6 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     return () => window.clearTimeout(id);
   }, [error, clearError, hasSnapshot]);
 
-  const [stalled, setStalled] = useState(false);
-  const loading = !hasSnapshot && !fatal;
-  useEffect(() => {
-    if (!loading) return;
-    const id = window.setTimeout(() => setStalled(true), LOADING_LIMIT_MS);
-    return () => window.clearTimeout(id);
-  }, [loading]);
-
   const [leavingGate, setLeavingGate] = useState(false);
   // An unconfirmed leave asks for the state (the confirming snapshot may have been lost), then frees the button.
   const { resync } = room;
@@ -103,7 +107,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
-  const exit = () => router.push("/play");
+  const exit = () => router.push(online?.home ?? "/play");
 
   let body: React.ReactNode;
   if (fatal && snapshot) {
@@ -115,19 +119,9 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
       </div>
     );
   } else if (!snapshot) {
-    const stuck = fatal ?? (error || stalled || room.guestStatus === "refused" ? error ?? "default" : null);
-    body = (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        {stuck ? <p className="text-white/80">{copy.errors[stuck] ?? copy.errors.default}</p> : <Loader2 className="size-8 animate-spin text-white/60" />}
-        {!stuck && <p className="text-sm text-white/60">{copy.connecting}</p>}
-        {stuck && (
-          <div className="flex gap-2">
-            <button type="button" onClick={() => (room.connected ? room.resync() : window.location.reload())} className="h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>{copy.retry}</button>
-            <button type="button" onClick={exit} className="h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>{copy.exit}</button>
-          </div>
-        )}
-      </div>
-    );
+    body = <RoomConnecting error={error} fatal={fatal} connected={room.connected} resync={room.resync} principal={room.principal} guestStatus={room.guestStatus} locale={locale} onExit={exit} />;
+  } else if (snapshot.status === "cancelled" && online) {
+    return <OnlineMatchEnded snapshot={snapshot} locale={locale} onFindNew={toRoom} onExit={exit} />;
   } else if (snapshot.status === "cancelled") {
     body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
@@ -143,8 +137,10 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} />;
   } else if (snapshot.status === "completed" && view) {
     // Its own full screen, outside AproximadoFrame: it needs the same reduced-motion policy.
-    if (layout === "party") return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
-    body = <AproximadoPodium view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} />;
+    // (A ranked 1v1 uses the podium with the rank panel; the party screen is for rooms.)
+    if (layout === "party" && !online) return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
+    body = <AproximadoPodium view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit}
+      extra={online ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" /> : null} roomLabel={online ? onlineCopy(locale).result.findNew : undefined} />;
   } else if (!snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
   } else if (view?.phase === "intro") {
@@ -176,10 +172,11 @@ function Gate({ snapshot, locale, secondsLeft, onLeave, leaving, error }: {
       <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
         {seats.map((s) => (
           <li key={s.userId} className={cn("flex min-w-0 flex-col items-center gap-1.5", !s.ready && "opacity-60")}>
-            <DuelAvatar size="md" customization={seatAvatar(s)} />
+            <SeatFlairAvatar customization={seatAvatar(s)} flair={s.flair} width={46} fallback={<DuelAvatar size="md" customization={seatAvatar(s)} />} />
             <span className={cn("w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight", s.userId === snapshot.me.userId && "text-brand-green-light")} style={poppins}>
               {s.userId === snapshot.me.userId ? copy.you : s.username}
             </span>
+            <SeatFlairTitle flair={s.flair} className="justify-center" />
             <span className={cn("flex items-center gap-1 text-[11px] font-bold", s.ready ? "text-brand-green-light" : "text-white/60")}>
               {s.ready ? <><Check className="size-3" aria-hidden />{copy.gateReady}</> : copy.gateWaiting}
             </span>

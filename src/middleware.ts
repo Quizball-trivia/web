@@ -94,8 +94,8 @@ function generateNonce(): string {
 function frameAncestors(pathname: string, partner: PartnerSlug | null, isDevelopment: boolean): string {
   // Only the partner host may be embedded, and only by the partner; next.config drops X-Frame-Options for the same hosts.
   if (partner) return `frame-ancestors ${partnerFrameAncestors().join(" ")}`;
-  // Local development only: the games playground frames its own preview page.
-  if (isDevelopment && pathname.startsWith("/dev/games/preview")) return "frame-ancestors 'self'";
+  // Local development only: the games playground and the Quiz Match storyboard frame their own pages.
+  if (isDevelopment && (pathname.startsWith("/dev/games/preview") || pathname.startsWith("/dev/quiz-match"))) return "frame-ancestors 'self'";
   return "frame-ancestors 'none'";
 }
 

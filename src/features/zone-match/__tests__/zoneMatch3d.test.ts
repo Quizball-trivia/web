@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { pitchColumn, resolveBattle, type AttackZone, type Possession, type ZoneSide } from '../zoneMatch.rules';
 import { GOAL_X, columnAt, duelSpots, keeperLocalToWorld, netPocket, pocketRigSide } from '../zoneMatch3d.layout';
-import { DuelDirector, blankPose, buildScript, clipPose, groundCutout, type DirectorInput } from '../zoneMatch3d.director';
+import { CELEBRATIONS, DuelDirector, GOAL_STYLES, TACKLE_STYLES, blankPose, buildScript, clipPose, groundCutout, type DirectorInput } from '../zoneMatch3d.director';
 import { NO_CARDS } from '../zoneMatch3d.fx';
 import { GLOVES_SAVE_NOTE } from '../zoneMatch.machine';
 
@@ -64,11 +64,40 @@ describe('cut-out poses', () => {
   });
 
   it('jumps and spins to celebrate', () => {
-    // Mid-air in the first jump (the lift follows the legs' time off the ground).
-    const party = clipPose(blankPose(), 'celebrate_siu', 0.45, 0, 10, 0);
+    // Mid-air in the leap, turning, with its own arms.
+    const party = clipPose(blankPose(), 'celebrate_siu', 1.0, 0, 10, 0);
     expect(party.y).toBeGreaterThan(0.5);
     expect(party.spin).toBeGreaterThan(0);
-    expect(party.party).toBeCloseTo(9.55);
+    expect(party.party).toBeCloseTo(9);
+    expect(party.body.arms).toBeDefined();
+    // The next clip takes the arms away again.
+    expect(clipPose(party, 'run', 0.2, 0, 10, 0).body.arms).toBeUndefined();
+  });
+});
+
+describe('outcome variety', () => {
+  const centre: Possession = { attacker: 'player', zone: 'centre' };
+  const onGoal: Possession = { attacker: 'player', zone: 'opponent' };
+
+  it('wins the ball four different ways, each ending settled with the ball off the runner', () => {
+    const outcome = resolveBattle(centre, 'opponent');
+    const scripts = TACKLE_STYLES.map((_, seed) => buildScript(centre, outcome, seed));
+    expect(new Set(scripts.map((script) => script.kind)).size).toBe(TACKLE_STYLES.length);
+    for (const script of scripts) {
+      expect(script.actor('player', script.end + 0.01).kind).toBe('settle');
+      expect(script.actor('opponent', script.end + 0.01).kind).toBe('settle');
+      expect(script.ball(script.end + 0.01).kind).toBe('loose');
+    }
+  });
+
+  it('scores four different ways, and a celebration for every goal of a match', () => {
+    const outcome = resolveBattle(onGoal, 'player');
+    const ballMid = GOAL_STYLES.map((_, seed) => {
+      const frame = buildScript(onGoal, outcome, seed).ball(1.1);
+      return frame.kind === 'at' ? `${frame.y.toFixed(2)},${frame.z.toFixed(2)}` : frame.kind;
+    });
+    expect(new Set(ballMid).size).toBe(GOAL_STYLES.length);
+    expect(new Set(CELEBRATIONS).size).toBeGreaterThanOrEqual(10);
   });
 });
 

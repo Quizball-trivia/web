@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 const EmptyCardArt = () => null;
-const DemoModeArt = dynamic(() => import("@/features/demos/DemoModeArt")
-  .then((module) => module.DemoModeArt)
+const PublicGameArt = dynamic(() => import("./PublicGameArt")
+  .then((module) => module.PublicGameArt)
   .catch((error: unknown) => {
     // Artwork is decorative. A failed code chunk must not break the card's
     // server-rendered label/link, or the rest of the game page.
@@ -35,7 +35,7 @@ export function DeferredCardArt({ slug, sizes, className }: { slug: string; size
 
   return (
     <div ref={container} className="size-full">
-      {nearViewport && <DemoModeArt slug={slug} sizes={sizes} className={className} />}
+      {nearViewport && <PublicGameArt slug={slug} sizes={sizes} className={className} />}
     </div>
   );
 }

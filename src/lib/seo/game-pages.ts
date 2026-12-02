@@ -1,6 +1,8 @@
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import { DAILY_CHALLENGE_SLUGS, dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import { PUBLIC_GAMES_FOLDER, DAILY_COLLECTION_SLUG } from "./game-page-paths";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { SEASON3_PAGE_COPY } from "./season3-game-pages";
 
 export { PUBLIC_GAMES_FOLDER, DAILY_COLLECTION_SLUG } from "./game-page-paths";
 
@@ -90,6 +92,10 @@ const LOCALIZED_SLUGS: Record<string, Partial<Record<Locale, string>>> = {
   "football-darts-501": { es: "dardos-futboleros-501", tr: "futbol-dart-oyunu", ru: "futbolnyy-darts-501", pt: "dardos-com-jogadores-de-futebol", de: "fussball-darts-501" , fr: "flechettes-foot-501", el: "podosfairika-velakia-501" },
   // Working names: the owner has not chosen the final ones. KA follows EN.
   "football-draft-game": { es: "draft-de-futbol", tr: "futbol-draft-oyunu", ru: "futbolnyy-draft", pt: "draft-de-futebol", de: "fussball-draft-spiel", fr: "draft-de-foot", el: "podosfairiko-draft" },
+  // Season 3 (pages only with the flag on). Working slugs from the in-game names; the owner has not chosen SEO names yet.
+  "quiz-match": { tr: "quiz-maci", ru: "kviz-match" },
+  "football-treble": { es: "triplete-futbolero", tr: "futbol-treble", ru: "futbolnyy-trebl", pt: "triplice-do-futebol", de: "fussball-triple", fr: "triple-du-foot", el: "podosfairiko-trempl" },
+  "football-chess": { es: "ajedrez-futbolero", tr: "futbol-satranci", ru: "futbolnye-shakhmaty", pt: "xadrez-do-futebol", de: "fussball-schach", fr: "echecs-du-foot", el: "podosfairiko-skaki" },
 };
 
 /** Earlier ES slugs; the middleware 308s them so indexed pages keep their ranking. */
@@ -161,7 +167,7 @@ function mode(
   };
 }
 
-export const GAME_PAGES: GamePageEntry[] = [
+const LIVE_GAME_PAGES: GamePageEntry[] = [
   daily("clues", {
     en: {
       metaTitle: "Who Am I? — Guess the Footballer (Who Are Ya style) Daily Game",
@@ -2753,6 +2759,15 @@ export const GAME_PAGES: GamePageEntry[] = [
     },
   }),
 ];
+
+/** Season 3 games: their pages exist only while SEASON_3_ENABLED is on (flag off = 404, no sitemap or hreflang entry). */
+export const SEASON3_GAME_PAGES: GamePageEntry[] = [
+  mode("quiz-match", "/ranked2", "match", SEASON3_PAGE_COPY["quiz-match"]),
+  mode("football-treble", "/football-treble", "football-treble", SEASON3_PAGE_COPY["football-treble"]),
+  mode("football-chess", "/football-chess", "football-chess", SEASON3_PAGE_COPY["football-chess"]),
+];
+
+export const GAME_PAGES: GamePageEntry[] = SEASON_3_ENABLED ? [...LIVE_GAME_PAGES, ...SEASON3_GAME_PAGES] : LIVE_GAME_PAGES;
 
 export function findGamePage(section: GamePageSection, slug: string): GamePageEntry | null {
   return GAME_PAGES.find((entry) => entry.section === section && entry.slug === slug) ?? null;

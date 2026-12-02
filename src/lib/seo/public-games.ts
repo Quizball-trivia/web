@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/i18n/locale";
 import { campaignHubPath, campaignPublicSlug, type CampaignQuizLocale } from "@/features/campaign-quiz/campaignQuiz.routes";
 import { GAME_PAGES, SEO_PAGE_LOCALES, dailyCollectionPath, gamePagePath, isSeoPageLocale, type GamePageEntry, type SeoPageLocale } from "./game-pages";
 import { GAME_PAGE_DETAILS } from "./game-page-details";
+import { SEASON_3_ENABLED } from "@/lib/config";
 export { engineEmitsEvents, FULL_GAME_DEMO_SLUGS, isFullGameDemo, SIGN_IN_PATH } from "./public-game-runtime";
 
 /**
@@ -15,7 +16,9 @@ export type GuestStrategy =
   /** The mode's client engine runs inline as a practice round: no account, no wallet, sample content. */
   | "demo"
   /** No guest engine yet: the card/page says "Account required" and opens the app sign-in. */
-  | "app";
+  | "app"
+  /** Guests play the real game from the page: a live queue on a guest session, or a local match against the computer. */
+  | "live";
 
 export type PublicGameGroup = "multiplayer" | "daily" | "coins" | "solo" | "competitive";
 
@@ -47,7 +50,7 @@ export interface PublicGameMeta {
   practiceLocales?: Locale[];
 }
 
-export const PUBLIC_GAME_META: PublicGameMeta[] = [
+const LIVE_GAME_META: PublicGameMeta[] = [
   { modeId: "grid", slug: "football-tic-tac-toe", group: "multiplayer", guest: "demo", demoSlug: "mini-football-grid", page: true, card: true, destination: { kind: "page" }, related: ["auction", "moneyDrop", "cardDetective"], order: 0, practiceLocales: ["en", "ka", "es", "tr"] },
   { modeId: "auction", slug: "auction", group: "multiplayer", guest: "demo", demoSlug: "auction", page: true, card: true, destination: { kind: "page" }, related: ["grid", "cardDetective", "moneyDrop"], order: 1, practiceLocales: ["en", "ka", "es", "tr"] },
   // Friendly rooms need a guest identity on the server (phase 3): card only, opens the app.
@@ -90,6 +93,24 @@ export const PUBLIC_GAME_META: PublicGameMeta[] = [
   { modeId: "roadToGoal", slug: "road-to-goal", group: "coins", guest: "demo", demoSlug: "mini-road-to-goal", page: true, card: true, destination: { kind: "page" }, related: ["freeKicks", "triviaMines", "squadSpin"], order: 2 },
   { modeId: "squadSpin", slug: "squad-spin", group: "coins", guest: "demo", demoSlug: "mini-squad-spin", page: true, card: true, destination: { kind: "page" }, related: ["triviaMines", "freeKicks", "grid"], order: 3 },
 ];
+
+/**
+ * Season 3 games, published only with SEASON_3_ENABLED (their copy joins game-pages.ts behind the same flag). No hub
+ * card: the Season 3 Play page has its own cards; these pages are reached from the sitemap, links and related games.
+ */
+const SEASON3_GAME_META: PublicGameMeta[] = [
+  { modeId: "quizMatch", slug: "quiz-match", group: "competitive", guest: "live", demoSlug: "match", page: true, card: true, destination: { kind: "page" }, related: ["treble", "chess", "grid"], order: 1 },
+  { modeId: "treble", slug: "football-treble", group: "multiplayer", guest: "live", demoSlug: "football-treble", page: true, card: true, destination: { kind: "page" }, related: ["chess", "quizMatch", "draft"], order: 3 },
+  { modeId: "chess", slug: "football-chess", group: "competitive", guest: "live", demoSlug: "football-chess", page: true, card: true, destination: { kind: "page" }, related: ["treble", "quizMatch", "grid"], order: 2 },
+];
+
+/**
+ * Season 3: a guest's tap on the Quiz Match card opens the Quiz Match page, not the old Ranked 1v1 page (which keeps its
+ * own page and links, it just no longer owns the card).
+ */
+const season3Live = (meta: PublicGameMeta): PublicGameMeta => (meta.modeId === "ranked" ? { ...meta, demoSlug: undefined, card: false } : meta);
+
+export const PUBLIC_GAME_META: PublicGameMeta[] = SEASON_3_ENABLED ? [...LIVE_GAME_META.map(season3Live), ...SEASON3_GAME_META] : LIVE_GAME_META;
 
 export type PublicGame = GamePageEntry & PublicGameMeta;
 

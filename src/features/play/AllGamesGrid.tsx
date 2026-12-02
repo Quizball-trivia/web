@@ -18,71 +18,35 @@
 import Image from "next/image";
 import Link from "next/link";
 import { trackPlayCardClicked } from "@/lib/analytics/game-events";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, Clock3, Play, RotateCcw, Search, User, Users, Wifi, X } from "lucide-react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { CheckCircle2, Clock3, Play, Search, User, Users, Wifi, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
 import { DemoModeArt } from "@/features/demos/DemoModeArt";
 import { CARD_WIDTH, CardScroller } from "@/features/play/CardScroller";
-import { ALL_DEMO_MODES, type DemoModeCard, demoText } from "@/features/demos/demoModes";
-import { useDailyChallenges, useResetDailyChallengeDev } from "@/lib/queries/dailyChallenges.queries";
-import { queryKeys } from "@/lib/queries/queryKeys";
+import { type DemoModeCard, demoText } from "@/features/demos/demoModes";
 import type { DailyChallengeType } from "@/lib/domain/dailyChallenge";
 import { useAuthStore } from "@/stores/auth.store";
-import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
-import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
-import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-games";
-import { trackGameCardClick } from "@/lib/analytics/public-games.analytics";
-import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import { useLocale } from "@/contexts/LocaleContext";
-import { useRouter } from "next/navigation";
-import { MissingXiModeModal } from "@/features/missing-xi/components/MissingXiModeModal";
-import { StatSniperModeModal } from "@/features/aproximado/StatSniperModeModal";
-import { ROOM_GAMES_ENABLED } from "@/lib/config";
-import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import type { Locale } from "@/lib/i18n/messages";
-import { isMiniGamesEnabled } from "@/lib/features/playModes";
-import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS } from "@/features/play/playCatalog";
+import { PLAY_WITH_COINS_SLUGS } from "@/features/play/playCatalog";
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
-
-/** Real in-app destinations for the modes that have shipped a page. */
-const REAL_ROUTES: Record<string, string> = {
-  minuto: "/minuto",
-  "shared-player": "/ortak-futbolcu",
-  "name-chain": "/son-harfle",
-  "football-horserace": "/horserace",
-  "football-codenames": "/codenames",
-  "dato-falso-futbolero": "/dato-falso-futbolero",
-  "conexiones-futboleras": "/conexiones-futboleras",
-  "football-darts-501": "/football-darts-501",
-  "football-draft": "/football-draft",
-  buscaminas: "/buscaminas",
-  pistas: "/pistas",
-  ultimo: "/ultimo",
-  tenable: "/football-tenable",
-  "mini-final-third": "/free-kicks",
-  "mini-road-to-goal": "/road-to-goal",
-  "mini-guess-the-goal": "/guess-the-goal",
-  "mini-trivia-mines": "/trivia-mines",
-  "mini-squad-spin": "/squad-spin",
-};
-
-/** Where a card links: the real daily route or game route. Only concept
- *  prototypes that have no shipped page fall back to their /demos preview.
- *  Guests get the same links; the click handler opens the sign-in dialog
- *  for anything that needs an account instead of detouring through demos. */
-function hrefFor(mode: DemoModeCard): string {
-  if (mode.dailyType) return dailyChallengePlayPath(mode.dailyType);
-  return REAL_ROUTES[mode.slug] ?? `/demos/${mode.slug}?from=/play`;
-}
-
-/** True when the destination is a shipped game (which also needs an account). */
-function hasRealRoute(mode: DemoModeCard): boolean {
-  return Boolean(mode.dailyType) || mode.slug in REAL_ROUTES;
-}
+import {
+  DAILY_CHALLENGE_MODES,
+  MODAL_SLUGS,
+  MODAL_WHEN_COMPLETED,
+  PLAY_WITH_COINS_MODES,
+  inOrder,
+  matchesQuery,
+  playCardHref,
+  useDailyCompletion,
+  useDailyResetCountdown,
+  usePlayCardClick,
+  useUnlockInLabel,
+} from "@/features/play/playCards";
+import { usePlayCardModals } from "@/features/play/PlayCardModals";
+import { DailyDevResetButton } from "@/features/play/DailyDevResetButton";
 
 /** Live matchmaking against a real opponent — the "online" badge (orange). */
 const LIVE_ONLINE_SLUGS = new Set(["match", "auction", "mini-football-grid", "weekend-league"]);
@@ -124,114 +88,17 @@ const ONLINE_SLUGS = new Set([
   "mini-football-grid",
 ]);
 
-const MODE_BY_SLUG = new Map(ALL_DEMO_MODES.map((mode) => [mode.slug, mode]));
-const resolveModes = (slugs: string[]): DemoModeCard[] =>
-  slugs
-    .map((slug) => MODE_BY_SLUG.get(slug))
-    .filter((mode): mode is DemoModeCard => Boolean(mode));
-
-// Prototype modes (no shipped route yet) stay listed — they are being turned
-// into real games — and open their /demos preview until their route lands.
-const DAILY_CHALLENGE_MODES = resolveModes(DAILY_CHALLENGE_SLUGS);
-const PLAY_WITH_COINS_MODES = isMiniGamesEnabled ? resolveModes(PLAY_WITH_COINS_SLUGS) : [];
-
-/** The row in the server's order; a game the server did not list keeps its hand-made place at the end. */
-function inOrder(modes: DemoModeCard[], order: string[] | null): DemoModeCard[] {
-  if (!order) return modes;
-  const place = new Map(order.map((slug, index) => [slug, index]));
-  return [...modes].sort((a, b) => (place.get(a.slug) ?? order.length) - (place.get(b.slug) ?? order.length));
-}
-
-const STAT_SNIPER_ROOMS = ROOM_GAMES_ENABLED.includes("aproximado");
-const MODAL_SLUGS = new Set(["lab-missing-xi", ...(STAT_SNIPER_ROOMS ? ["daily-statSniper"] : [])]);
-// Their dialog also offers a way to play once today's daily is done (Stat Sniper: friends), so the done tile opens it.
-const MODAL_WHEN_COMPLETED = new Set(STAT_SNIPER_ROOMS ? ["daily-statSniper"] : []);
-
-/** ms until the next 00:00 UTC — the daily-challenge reset boundary. */
-function msUntilUtcReset(): number {
-  const now = new Date();
-  const next = new Date(now);
-  next.setUTCHours(24, 0, 0, 0);
-  return Math.max(0, next.getTime() - now.getTime());
-}
-
-function formatCountdown(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const h = Math.floor(totalSeconds / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(h)}:${pad(m)}:${pad(s)}`;
-}
-
-/** Coarse "7h 23m" label until the daily reset, refreshed every 30s (drives the
- *  per-card "unlocks in" text; minute precision is plenty). Empty until mount. */
-function useUnlockInLabel(): string {
-  const [ms, setMs] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setMs(msUntilUtcReset());
-    tick();
-    const id = window.setInterval(tick, 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-  if (ms == null) return "";
-  const totalMinutes = Math.max(0, Math.floor(ms / 60_000));
-  const h = Math.floor(totalMinutes / 60);
-  const m = totalMinutes % 60;
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
-}
-
 /** Live HH:MM:SS to the daily reset, next to the Daily Challenges header. Own
  *  state/interval so its per-second re-render never touches the card list;
  *  renders nothing until mount (avoids a hydration mismatch). */
 function DailyResetTimer() {
-  const [text, setText] = useState<string | null>(null);
-  useEffect(() => {
-    const tick = () => setText(formatCountdown(msUntilUtcReset()));
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  const text = useDailyResetCountdown();
   if (!text) return null;
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 font-poppins text-[10px] font-bold uppercase leading-none tracking-wide tabular-nums text-white/80 md:text-xs">
       <Clock3 className="size-3 text-brand-yellow" />
       {text}
     </span>
-  );
-}
-
-/** Admin-only "play it again" control, restored from the retired daily hub
- *  (PR #488 replaced that page with a redirect and the button went with it).
- *  Clears today's completion so the challenge can be replayed immediately. */
-function DailyDevResetButton({ challengeType, title }: { challengeType: DailyChallengeType; title: string }) {
-  const { t } = useLocale();
-  const queryClient = useQueryClient();
-  const resetMutation = useResetDailyChallengeDev(challengeType);
-
-  const handleReset = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    // The card is a Link; never navigate when the reset is tapped.
-    event.preventDefault();
-    event.stopPropagation();
-    try {
-      await resetMutation.mutateAsync();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.dailyChallenges.all });
-      toast.success(t("dailyGames.hubResetSuccess", { title }));
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("dailyGames.hubResetError"));
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleReset}
-      disabled={resetMutation.isPending}
-      className="absolute right-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 font-poppins text-[8px] font-black uppercase tracking-wide text-white transition-colors hover:bg-black/80 disabled:opacity-50 md:right-2 md:top-2 md:rounded-lg md:px-2 md:py-1 md:text-[10px]"
-    >
-      <RotateCcw className="size-2.5 md:size-3" />
-      {resetMutation.isPending ? "…" : t("dailyGames.hubResetButton")}
-    </button>
   );
 }
 
@@ -270,13 +137,10 @@ function GameCard({
 }) {
   const { t, locale } = useLocale();
   const isGuest = useIsGuest();
-  const openAuthPrompt = useAuthPromptStore((state) => state.open);
+  const onCardClick = usePlayCardClick();
   const devReset = showDevReset && mode.dailyType
     ? <DailyDevResetButton challengeType={mode.dailyType as DailyChallengeType} title={demoText(mode.title, locale)} />
     : null;
-  // Signed-out visitors go to the public page (or owning quiz) for the mode.
-  const publicGame = findPublicGameForCard(mode);
-  const guestHref = isGuest ? guestCardHref(mode, locale) : null;
   const title = demoText(mode.title, locale);
   const description = demoText(mode.description, locale);
   const format = formatOf(mode.slug);
@@ -322,32 +186,9 @@ function GameCard({
     <div className={`relative flex ${CARD_WIDTH} shrink-0`}>
     {devReset}
     <Link
-      href={guestHref ?? hrefFor(mode)}
-      onClick={(event) => {
-        const group = PLAY_WITH_COINS_SLUGS.includes(mode.slug) ? "coins" : DAILY_CHALLENGE_SLUGS.includes(mode.slug) ? "daily" : "other";
-        if (isGuest) {
-          // Public page when the mode has one; otherwise the sign-in dialog
-          // (never a /demos preview, which production does not serve).
-          if (guestHref && publicGame) {
-            trackPlayCardClicked({ slug: mode.slug, group, destination: "public_page" });
-            trackGameCardClick({ modeId: publicGame.modeId, surface: "hub", group: publicGame.group, destination: publicGame.destination.kind });
-            return;
-          }
-          event.preventDefault();
-          trackPlayCardClicked({ slug: mode.slug, group, destination: "auth" });
-          trackGameCardClick({ modeId: publicGame?.modeId ?? mode.dailyType ?? mode.slug, surface: "hub", group: publicGame?.group ?? group, destination: "auth" });
-          rememberPostAuthRedirect(hasRealRoute(mode) ? hrefFor(mode) : null);
-          openAuthPrompt();
-          return;
-        }
-        if (onOpenMode) {
-          event.preventDefault();
-          trackPlayCardClicked({ slug: mode.slug, group, destination: "modal" });
-          onOpenMode(mode.slug);
-          return;
-        }
-        trackPlayCardClicked({ slug: mode.slug, group, destination: hasRealRoute(mode) ? "route" : "demo" });
-      }}
+      // Signed-out visitors go to the public page (or owning quiz) for the mode.
+      href={playCardHref(mode, isGuest, locale)}
+      onClick={(event) => onCardClick(event, mode, onOpenMode)}
       className={`group relative flex w-full animate-in fade-in slide-in-from-bottom-2 flex-col overflow-hidden rounded-xl bg-brand-blue duration-300 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60`}
       style={{ animationDelay: `${Math.min(index * 30, 420)}ms`, animationFillMode: "backwards" }}
     >
@@ -488,18 +329,6 @@ function matchesFilter(section: "daily" | "coins", filter: FinderFilter, isNew: 
   return section === filter;
 }
 
-// Accent- and case-insensitive so "Gol" finds "Golü" and "sut" finds "Şut" (Turkish ı folds to i).
-function searchKey(value: string): string {
-  return value.trim().toLowerCase().replace(/ς/g, "σ").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-
-function matchesQuery(mode: DemoModeCard, query: string): boolean {
-  const q = searchKey(query);
-  if (!q) return true;
-  return [mode.title, mode.description].flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.el ?? ""]).concat(mode.slug)
-    .some((text) => searchKey(text).includes(q));
-}
-
 /** Search icon that slides open into a field, plus the filter pills. */
 function GamesFinder({
   query,
@@ -595,37 +424,17 @@ function GamesFinder({
 /** Named AllGamesGrid for backwards-compat with its single import; renders the
  *  two curated horizontal-scroll sections rather than a searchable grid. */
 export function AllGamesGrid() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const isGuest = useIsGuest();
   // Admin-only replay control (hidden for everyone else, including in prod).
   const canUseDevReset = useAuthStore((state) => state.user?.role) === "admin";
-  const { data: dailyChallenges = [] } = useDailyChallenges();
+  const { completedByType, isDailyCompleted, dailyTotal, dailyDone } = useDailyCompletion();
   const unlockLabel = useUnlockInLabel();
-
-  const completedByType = new Map(
-    dailyChallenges.map((challenge) => [challenge.challengeType, challenge.completedToday]),
-  );
-  // A guest never has a completed daily (an account's cached list can outlive a logout).
-  const isDailyCompleted = (mode: DemoModeCard): boolean =>
-    !isGuest && mode.dailyType ? (completedByType.get(mode.dailyType) ?? false) : false;
-
-  // Completion is over the cards actually shown in this row, not the backend's
-  // active-challenge count (which is smaller — e.g. inactive/hidden types).
-  // Only cards with a daily type report completion (Minuto, Buscaminas… don't),
-  // so the rest stay out of the total or it could never be reached.
   // Completed cards keep their curated position (owner call — no re-sort).
-  const dailyTotal = DAILY_CHALLENGE_MODES.filter((mode) => mode.dailyType).length;
-  const dailyDone = DAILY_CHALLENGE_MODES.filter(isDailyCompleted).length;
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FinderFilter>("all");
-  const router = useRouter();
-  const [missingXiOpen, setMissingXiOpen] = useState(false);
-  const [statSniperOpen, setStatSniperOpen] = useState(false);
-  const openMode = useCallback((slug: string) => {
-    if (slug === "lab-missing-xi") setMissingXiOpen(true);
-    if (slug === "daily-statSniper") setStatSniperOpen(true);
-  }, []);
+  const { openMode, modals } = usePlayCardModals({ completedByType, unlockLabel });
   // Decided on the server (see playOrder.server.ts): the rows arrive already in order and nothing moves afterwards.
   const playOrder = usePlayOrder();
   const isNew = useCallback((mode: DemoModeCard) => playOrder.newSlugs.includes(mode.slug), [playOrder.newSlugs]);
@@ -651,30 +460,7 @@ export function AllGamesGrid() {
     <div className="space-y-6 md:space-y-8">
       <GamesFinder query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} counts={counts}
         hasNewGames={DAILY_CHALLENGE_MODES.some(isNew) || PLAY_WITH_COINS_MODES.some(isNew)} />
-      <MissingXiModeModal
-        isOpen={missingXiOpen}
-        onOpenChange={setMissingXiOpen}
-        onPlaySolo={() => {
-          setMissingXiOpen(false);
-          // Solo runs on the prototype until the real route ships.
-          router.push(dailyChallengePlayPath("missingXi"));
-        }}
-      />
-      {STAT_SNIPER_ROOMS && !isGuest && (
-        <StatSniperModeModal
-          isOpen={statSniperOpen}
-          onOpenChange={setStatSniperOpen}
-          completed={completedByType.get("statSniper") ?? false}
-          unlockLabel={unlockLabel}
-          onPlaySolo={() => { setStatSniperOpen(false); router.push(dailyChallengePlayPath("statSniper")); }}
-          onPlayWithFriends={() => {
-            setStatSniperOpen(false);
-            // App routes read the stored language: keep the room in the language the player is reading.
-            storage.set(STORAGE_KEYS.LOCALE, locale);
-            router.push("/friend/room/new?room=aproximado");
-          }}
-        />
-      )}
+      {modals}
       {nothing && (
         <p className="font-poppins text-sm text-white/55">{t("play.finderNoMatches")}</p>
       )}

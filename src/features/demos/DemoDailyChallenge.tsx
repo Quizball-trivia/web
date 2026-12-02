@@ -22,6 +22,7 @@ import type { DailyChallengeSession, DailyChallengeType, StatSniperLeaderboard }
 import { buildDemoDailySession, toSneakPeekSession } from "./data/demoDailySessions";
 import { DemoResultScreen } from "./DemoResultScreen";
 import { DemoBackButton } from "./DemoBackButton";
+import type { AttemptTransport } from "@/features/daily/verified/attemptApi";
 
 interface DemoDailyChallengeProps {
   type: DailyChallengeType;
@@ -41,6 +42,8 @@ interface DemoDailyChallengeProps {
   resultCta?: { modeId: string; returnTo: string; onBeforeLeave?: () => void; label?: string };
   /** Under the result's primary action (e.g. play it with friends). */
   resultExtra?: React.ReactNode;
+  /** A server-verified session played by a guest (the public Stat Sniper page) goes through the guest API. */
+  attemptTransport?: AttemptTransport;
   /** Guest play: Stat Sniper board from the public endpoint. */
   leaderboardFetcher?: () => Promise<StatSniperLeaderboard>;
   /** Stat Sniper: shown in place of the leaderboard. */
@@ -50,7 +53,7 @@ interface DemoDailyChallengeProps {
 }
 type ResolveLink = NonNullable<Parameters<typeof PassChainGame>[0]["resolveLink"]>;
 
-export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent, session: sessionOverride, onRemoteComplete, resolveLink, leaderboardFetcher, boardSlot, confirmQuit, peek = false, resultCta, resultExtra }: DemoDailyChallengeProps) {
+export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent, session: sessionOverride, onRemoteComplete, resolveLink, leaderboardFetcher, boardSlot, confirmQuit, peek = false, resultCta, resultExtra, attemptTransport }: DemoDailyChallengeProps) {
   const router = useRouter();
   const { locale } = useLocale();
   const [attempt, setAttempt] = useState(0);
@@ -145,6 +148,6 @@ export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent,
     case "passChain":
       return <PassChainGame key={attempt} session={session} resolveLink={resolveLink ?? resolveDemoPassChainLink} {...gameProps} />;
     case "statSniper":
-      return <StatSniperGame key={attempt} session={session} demo={!leaderboardFetcher} leaderboardFetcher={leaderboardFetcher} boardSlot={boardSlot} confirmQuit={confirmQuit} onSaveResult={onRemoteComplete ? submitOnce : undefined} {...gameProps} />;
+      return <StatSniperGame key={attempt} session={session} attemptTransport={attemptTransport} demo={!leaderboardFetcher} leaderboardFetcher={leaderboardFetcher} boardSlot={boardSlot} confirmQuit={confirmQuit} onSaveResult={onRemoteComplete ? submitOnce : undefined} {...gameProps} />;
   }
 }

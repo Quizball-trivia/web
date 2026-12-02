@@ -5,9 +5,61 @@ import { normalizeCountryCode } from "@/lib/geo/countryCode";
 /** Player totals per board stay hidden until the boards are bigger (owner, 2026-10-16). */
 export const SHOW_PLAYER_COUNTS = false;
 
-export type LeaderboardMode = "ranked" | "auction" | "ticTacToe";
+/** Boards of the Season 3 per-game rank layer (one per ranked game, read from /api/v1/rank). */
+export const GAME_BOARD_MODES = ["tenable", "shared_player", "draft", "darts501", "aproximado", "minuto", "buscaminas", "dato_falso", "name_chain", "conexiones", "football_race", "pistas", "ultimo"] as const;
+export type GameBoardMode = (typeof GAME_BOARD_MODES)[number];
+export const isGameBoard = (mode: string | null | undefined): mode is GameBoardMode => (GAME_BOARD_MODES as readonly string[]).includes(mode ?? "");
+
+export type LeaderboardMode = "ranked" | "auction" | "ticTacToe" | GameBoardMode;
 
 const MODES: readonly LeaderboardMode[] = ["ranked", "auction", "ticTacToe"];
+
+export interface LeaderboardGame {
+  /** Play-page slug: art, name and link. */
+  slug: string;
+  /** The table that exists today; null until the game's ranked table starts. */
+  board: LeaderboardMode | null;
+  /** A rank-layer table: shown only while the backend lists this game's ranked queue as open (its room game id). */
+  rankKey?: string;
+}
+
+/** Season 3 game selector: Quiz Match, then the ranked waves in rollout order, Auction (own points, not ranked) last. */
+export const LEADERBOARD_GAMES: readonly LeaderboardGame[] = [
+  { slug: "match", board: "ranked" },
+  { slug: "tenable", board: "tenable", rankKey: "tenable" },
+  { slug: "mini-football-grid", board: "ticTacToe" },
+  { slug: "shared-player", board: "shared_player", rankKey: "shared_player" },
+  { slug: "football-draft", board: "draft", rankKey: "draft" },
+  { slug: "football-darts-501", board: "darts501", rankKey: "darts501" },
+  { slug: "daily-statSniper", board: "aproximado", rankKey: "aproximado" },
+  { slug: "minuto", board: "minuto", rankKey: "minuto" },
+  { slug: "buscaminas", board: "buscaminas", rankKey: "buscaminas" },
+  { slug: "dato-falso-futbolero", board: "dato_falso", rankKey: "dato_falso" },
+  { slug: "name-chain", board: "name_chain", rankKey: "name_chain" },
+  { slug: "football-horserace", board: "football_race", rankKey: "football_race" },
+  { slug: "conexiones-futboleras", board: "conexiones", rankKey: "conexiones" },
+  { slug: "pistas", board: "pistas", rankKey: "pistas" },
+  { slug: "ultimo", board: "ultimo", rankKey: "ultimo" },
+  { slug: "auction", board: "auction" },
+];
+
+export const DEFAULT_LEADERBOARD_GAME = "match";
+
+export function leaderboardGame(slug: string | null | undefined): LeaderboardGame | null {
+  return LEADERBOARD_GAMES.find((game) => game.slug === slug) ?? null;
+}
+
+export function gameForMode(mode: LeaderboardMode): string {
+  return LEADERBOARD_GAMES.find((game) => game.board === mode)?.slug ?? DEFAULT_LEADERBOARD_GAME;
+}
+
+/** The game a link names: `?game=` first, then an older `?mode=` link; null when it names none. */
+export function parseGameParam(params: URLSearchParams): string | null {
+  const game = leaderboardGame(params.get("game"));
+  if (game) return game.slug;
+  const mode = params.get("mode");
+  return MODES.includes(mode as LeaderboardMode) ? gameForMode(mode as LeaderboardMode) : null;
+}
 
 const displayNames = new Map<string, Intl.DisplayNames | null>();
 
@@ -90,9 +142,11 @@ export function parseBoardParams(params: URLSearchParams): BoardParams {
   return { mode, scope, view: scope && scope.kind !== "global" ? view : "players" };
 }
 
-export function boardSearch({ mode, scope, view }: BoardParams): string {
+/** With a Season 3 `game`, the link names the game instead of the mode. */
+export function boardSearch({ mode, scope, view }: BoardParams, game?: string): string {
   const params = new URLSearchParams();
-  if (mode !== "ranked") params.set("mode", mode);
+  if (game) params.set("game", game);
+  else if (mode !== "ranked") params.set("mode", mode);
   if (scope && scope.kind !== "global") {
     params.set("board", scope.kind);
     if (scope.kind === "country") params.set("country", scope.country);

@@ -8,7 +8,8 @@ vi.mock('@/stores/auth.store', () => ({ useAuthStore: (selector: (value: typeof 
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ t: (key: string) => key }) }));
 const stopLoadedBgm = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/sounds/audioControl', () => ({ stopLoadedBgm }));
-vi.mock('@/lib/config', () => ({ GUEST_LOBBIES_ENABLED: true }));
+const flags = vi.hoisted(() => ({ season3: false }));
+vi.mock('@/lib/config', () => ({ GUEST_LOBBIES_ENABLED: true, get SEASON_3_ENABLED() { return flags.season3; } }));
 vi.mock('@/lib/realtime/realtime-principal', () => ({ useRealtimePrincipal: () => ({ kind: 'guest' }) }));
 vi.mock('@/features/auth/GuestAuthDialog', () => ({ GuestAuthDialog: () => {
   const open = useAuthPromptStore(value => value.isOpen);
@@ -25,7 +26,7 @@ import { STORAGE_KEYS } from '@/utils/storage';
 
 describe('guest sign-in navigation through the shared app gate', () => {
   beforeEach(() => {
-    state.pathname = '/auction'; state.status = 'anonymous'; state.user = null;
+    state.pathname = '/auction'; state.status = 'anonymous'; state.user = null; flags.season3 = false;
     vi.clearAllMocks(); localStorage.removeItem(STORAGE_KEYS.POST_AUTH_REDIRECT);
     useAuthPromptStore.setState({ isOpen: false });
   });
@@ -73,5 +74,41 @@ describe('guest sign-in navigation through the shared app gate', () => {
     expect(stopLoadedBgm).toHaveBeenCalledWith(0);
     expect(state.replace).toHaveBeenCalledWith('/play');
     expect(stopLoadedBgm.mock.invocationCallOrder[0]).toBeLessThan(state.replace.mock.invocationCallOrder[0]);
+  });
+  it('Season 3: a guest opening /store gets the sign-in prompt, and lands back on /store after signing in', async () => {
+    flags.season3 = true;
+    state.pathname = '/store';
+    const view = render(<AppAuthGate><div>Store</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledWith('/play');
+    expect(useAuthPromptStore.getState().isOpen).toBe(true);
+    expect(peekPostAuthRedirect()).toBe('/store');
+    // On Play (where the redirect lands) the prompt is up.
+    state.pathname = '/play';
+    view.rerender(<AppAuthGate><div>Play</div></AppAuthGate>);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    state.status = 'authenticated'; state.user = { onboarding_complete: true } as User;
+    view.rerender(<AppAuthGate><div>Store</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenLastCalledWith('/store');
+  });
+  it('flag off: a guest opening /store is sent to Play as before (no prompt, nothing remembered)', () => {
+    state.pathname = '/store';
+    render(<AppAuthGate><div>Store</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledWith('/play');
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+    expect(peekPostAuthRedirect()).toBeNull();
+  });
+  it.each(['/profile', '/settings', '/social'])('Season 3 keeps other private routes as they were (%s: to Play, no prompt)', (pathname) => {
+    flags.season3 = true;
+    state.pathname = pathname;
+    render(<AppAuthGate><div>Page</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledWith('/play');
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+  });
+  it.each(['/auction', '/ranked2', '/play'])('Season 3 leaves guest routes alone (%s)', (pathname) => {
+    flags.season3 = true;
+    state.pathname = pathname;
+    render(<AppAuthGate><div>Page</div></AppAuthGate>);
+    expect(state.replace).not.toHaveBeenCalled();
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
   });
 });

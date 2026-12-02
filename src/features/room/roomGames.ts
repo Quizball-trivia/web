@@ -5,10 +5,16 @@ import { d501RoomRules } from "@/features/darts501/d501.view";
 import { datoFalsoRoomRules } from "@/features/dato-falso/datoFalso.server";
 import { draftRoomRules } from "@/features/draft/draft.room";
 import { footballRaceRoomRules } from "@/features/football-race/race.server";
+import { buscaminasRoomRules } from "@/features/buscaminas/BuscaminasRanked";
+import { pistasRoomRules } from "@/features/pistas/PistasRanked";
+import { ultimoRoomRules } from "@/features/ultimo/UltimoRanked";
+import { minutoRoomRules } from "@/features/minuto/MinutoRanked";
 import { nameChainRoomRules } from "@/features/name-chain/nameChain.view";
 import { sharedPlayerRoomRules } from "@/features/shared-player/sharedPlayer.view";
 import { tenableRoomRules } from "@/features/tenable/tenable.view";
 import { zoneMatchRoomRules } from "@/features/zone-match/ZoneMatchRoom";
+import { zoneMatchRoomRules as legacyZoneMatchRoomRules } from "@/features/zone-match-legacy/ZoneMatchRoom";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { CLIENT_GAME_VERSIONS } from "@/lib/realtime/clientGames";
 import type { RoomClientRules } from "./useRoomConnection";
 
@@ -24,7 +30,17 @@ const RULES: Record<string, RoomClientRules<never>> = {
   conexiones: conexionesRoomRules as RoomClientRules<never>,
   darts501: d501RoomRules as RoomClientRules<never>,
   draft: draftRoomRules as RoomClientRules<never>,
-  zone_match: zoneMatchRoomRules as RoomClientRules<never>,
+  // Season 3 off: the Quiz Match exactly as before Season 3 (a frozen copy of main's).
+  zone_match: (SEASON_3_ENABLED ? zoneMatchRoomRules : legacyZoneMatchRoomRules) as RoomClientRules<never>,
+  // Online-only (Season 3 ranked tables of the duel games).
+  ...(SEASON_3_ENABLED
+    ? {
+        minuto: minutoRoomRules as RoomClientRules<never>,
+        buscaminas: buscaminasRoomRules as RoomClientRules<never>,
+        pistas: pistasRoomRules as RoomClientRules<never>,
+        ultimo: ultimoRoomRules as RoomClientRules<never>,
+      }
+    : {}),
 };
 
 export const roomClientRulesFor = (game: string): RoomClientRules<unknown> | null => (RULES[game] as RoomClientRules<unknown> | undefined) ?? null;

@@ -15,6 +15,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Crown } from 'lucide-react';
 
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { SeatFlairAvatar, SeatFlairTitle } from '@/features/flair/SeatFlair';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/contexts/LocaleContext';
 
@@ -87,11 +88,18 @@ export function PartyQuizStandingsSidebar({
                   data-party-score-anchor={player.userId}
                   data-party-score-anchor-placement="desktop"
                 >
-                  <AvatarDisplay
-                    customization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
-                    size="sm"
-                    shape="circle"
-                    className="bg-transparent"
+                  <SeatFlairAvatar
+                    customization={player.avatarCustomization}
+                    flair={player.flair}
+                    width={34}
+                    fallback={
+                      <AvatarDisplay
+                        customization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
+                        size="sm"
+                        shape="circle"
+                        className="bg-transparent"
+                      />
+                    }
                   />
                 </div>
 
@@ -106,6 +114,7 @@ export function PartyQuizStandingsSidebar({
                       </span>
                     )}
                   </div>
+                  <SeatFlairTitle flair={player.flair} className="mt-0.5" />
                 </div>
 
                 {/* Points */}

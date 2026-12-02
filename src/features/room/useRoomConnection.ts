@@ -294,5 +294,13 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     for (const entry of pending.current.values()) if (entry.slot === slot) return true;
     return false;
   }, []);
-  return { snapshot, error, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending };
+  /**
+   * This slot's command is out right now (sent, or taken and its state on the way). Held but not busy is a command
+   * whose answer never came: the input stays open, and a tap retries that same command (resendRetained).
+   */
+  const isSlotBusy = useCallback((slot: string) => {
+    for (const entry of pending.current.values()) if (entry.slot === slot && (entry.live || entry.waiting)) return true;
+    return false;
+  }, []);
+  return { snapshot, error, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending, isSlotBusy };
 }

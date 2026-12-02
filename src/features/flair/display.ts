@@ -1,0 +1,166 @@
+/**
+ * Server flair → what the screens draw: the frame (store, Weekend League or season, with its stamp words), the earned
+ * title's text and seal, and each badge's art, grade and name, all in the viewer's language.
+ */
+
+import { countryLabel } from "@/features/leaderboard/boards";
+import { getClub } from "@/lib/clubs";
+import { wlFramePlace } from "@/lib/avatars/frames";
+import type { AvatarCustomization } from "@/types/game";
+import type { BadgeSummary, ServerFrame, ServerTitle } from "./api";
+import type { BadgeArt, Grade } from "./BadgeMedal";
+import type { ClassicId, GlyphId } from "./art/BadgeIcons";
+import { STORE_FRAME_IDS, TIERS, type StoreFrameId, type Tier } from "./catalog";
+import { fill, type FlairCopy } from "./copy";
+import type { FrameRef, StampText } from "./FlairFrame";
+
+export type TitleSeal = ServerTitle["seal"];
+export interface TitleView {
+  text: string;
+  seal: TitleSeal;
+}
+
+const CLASSICS: readonly string[] = ["debut_match", "hat_trick_hero", "lightning_counter", "clean_sheet", "winning_streak", "multiplayer_master", "trophy_collector"];
+
+const GLYPH: Record<string, GlyphId> = {
+  wl: "wl",
+  world_cup: "worldcup",
+  season_board: "board",
+  perfect_match: "perfect",
+  comeback: "comeback",
+  specialist: "specialist",
+  professor: "professor",
+  on_fire: "onfire",
+  ever_present: "everpresent",
+  mastery: "mastery",
+  all_rounder: "allrounder",
+  title_contender: "contender",
+  promoted: "promoted",
+  cabinet: "cabinet",
+  utility_player: "utility",
+};
+
+/** Single badges (no grades) wear the metal of the title they give. */
+const SINGLE_METAL: Record<string, Grade> = { promoted: "bronze", title_contender: "silver", ever_present: "gold", utility_player: "gold", professor: "gold" };
+
+export function badgeArtOf(badge: string): BadgeArt | null {
+  if (CLASSICS.includes(badge)) return { classic: badge as ClassicId };
+  const glyph = GLYPH[badge];
+  return glyph ? { glyph } : null;
+}
+
+export function badgeGradeOf(badge: string, grade: number): Grade {
+  if (CLASSICS.includes(badge)) return "single";
+  if (SINGLE_METAL[badge]) return SINGLE_METAL[badge]!;
+  return grade >= 3 ? "gold" : grade === 2 ? "silver" : "bronze";
+}
+
+/** A game key's name in the viewer's language (the key itself when unknown). */
+export const gameName = (copy: FlairCopy, game: string) => (copy.games as Record<string, string>)[game] ?? game;
+
+function boardName(kind: string | undefined, key: string | undefined, locale: string): string {
+  if (!key) return "";
+  if (kind === "country") return countryLabel(key, locale);
+  return getClub(key)?.label ?? key;
+}
+
+/** Display params: category ids get their name, games their name, boards their country or club. */
+export function displayParams(params: Record<string, string>, copy: FlairCopy, locale: string): Record<string, string> {
+  const out: Record<string, string> = { ...params };
+  // A category not named by the server (off the draft list) leaves its slot out rather than show an id.
+  if (params.category) {
+    const name = params[`category_${locale}`] ?? params.category_en;
+    if (name) out.category = name;
+    else delete out.category;
+  }
+  if (params.game) out.game = gameName(copy, params.game);
+  if (params.key) out.board = boardName(params.board, params.key, locale);
+  return out;
+}
+
+/** A " · {param}" part left unfilled is dropped ("Specialist · {category}" → "Specialist"). */
+const dropUnfilled = (text: string) => text.replace(/\s*·\s*[^·{]*\{\w+\}[^·]*?(?=\s*·|$)/g, "").trim();
+
+export function titleView(title: { id: string; seal: TitleSeal; params: Record<string, string> }, copy: FlairCopy, locale: string): TitleView {
+  const template = (copy.titles as Record<string, string>)[title.id] ?? title.id;
+  return { text: dropUnfilled(fill(template, displayParams(title.params, copy, locale))), seal: title.seal };
+}
+
+export function badgeName(badge: { badge: string; params: Record<string, string> }, copy: FlairCopy, locale: string): string {
+  const template = (copy.badges as Record<string, string>)[badge.badge] ?? badge.badge;
+  return dropUnfilled(fill(template, displayParams(badge.params, copy, locale)));
+}
+
+export interface BadgeView {
+  ref: string;
+  art: BadgeArt;
+  grade: Grade;
+  name: string;
+}
+
+export function badgeView(summary: BadgeSummary, copy: FlairCopy, locale: string): BadgeView | null {
+  const art = badgeArtOf(summary.badge);
+  if (!art) return null;
+  return { ref: summary.ref, art, grade: badgeGradeOf(summary.badge, summary.grade), name: badgeName(summary, copy, locale) };
+}
+
+const isStoreFrameId = (id: string | null | undefined): id is StoreFrameId => !!id && (STORE_FRAME_IDS as readonly string[]).includes(id);
+
+const SEASON_TIER: Record<string, Tier> = Object.fromEntries(
+  TIERS.map((tier) => [tier.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), tier]),
+);
+
+function wlStamp(place: 1 | 2 | 3, params: Record<string, string | number> | null, copy: FlairCopy, locale: string): StampText {
+  const raw = params?.date ? String(params.date) : "";
+  const date = raw ? new Date(`${raw}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" }) : "";
+  return { top: date ? fill(copy.stamps.wl, { date }) : copy.badges.wl, bottom: copy.places[place] };
+}
+
+/** The server's frame (with its stamp) as a drawable frame. */
+export function frameRefOf(frame: ServerFrame, copy: FlairCopy, locale: string): FrameRef | null {
+  if (frame.kind === "store") return isStoreFrameId(frame.item) ? { kind: "store", id: frame.item } : null;
+  if (frame.kind === "wl") {
+    const place = wlFramePlace(frame.item);
+    return place ? { kind: "wl", place, stamp: wlStamp(place, frame.stamp?.params ?? null, copy, locale) } : null;
+  }
+  const tier = SEASON_TIER[frame.item.replace(/^frame_season_/, "")];
+  if (!tier) return null;
+  const p = frame.stamp?.params ?? {};
+  const season = Number(p.season) || 0;
+  return {
+    kind: "season",
+    tier,
+    season,
+    stamp: { top: dropUnfilled(fill(copy.stamps.season, { season: season || "", game: p.game ? gameName(copy, String(p.game)) : "" })), bottom: copy.tiers[tier] },
+  };
+}
+
+/**
+ * The frame a card shows. Where the surface carries flair (`flairFrame` not undefined) the server's answer is final:
+ * its frame (owned, gated, stamped), or the tier's card when it has none (a frame no longer owned, items switched off,
+ * a banned player). Without flair (friends list, own search card): a Weekend League frame in the avatar (as today),
+ * else a store frame while the server says items are on, else the tier's card.
+ */
+export function resolveFrame(opts: {
+  customization: AvatarCustomization | null | undefined;
+  /** undefined: this surface has no flair; null: it has, and no frame. */
+  flairFrame?: ServerFrame | null;
+  tier: Tier;
+  itemsEnabled: boolean;
+  copy: FlairCopy;
+  locale: string;
+}): FrameRef {
+  if (opts.flairFrame !== undefined) {
+    return (opts.flairFrame && frameRefOf(opts.flairFrame, opts.copy, opts.locale)) || { kind: "tier", tier: opts.tier };
+  }
+  const id = opts.customization?.frame;
+  const place = wlFramePlace(id);
+  if (place) return { kind: "wl", place, stamp: wlStamp(place, null, opts.copy, opts.locale) };
+  if (opts.itemsEnabled && isStoreFrameId(id)) return { kind: "store", id };
+  return { kind: "tier", tier: opts.tier };
+}
+
+/** A tier name from the server's tier string ("Starting11", "World-Class"); Academy when unknown. */
+export function tierOf(value: string | null | undefined): Tier {
+  return (TIERS as readonly string[]).includes(value ?? "") ? (value as Tier) : "Academy";
+}

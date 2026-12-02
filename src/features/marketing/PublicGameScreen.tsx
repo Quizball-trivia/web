@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { DemoModeArt } from "@/features/demos/DemoModeArt";
+import { PublicGameArt, type PanelLook } from "./public/PublicGameArt";
 import type { SeoPageLocale } from "@/lib/seo/game-pages";
 import { GAME_PAGE_DETAILS } from "@/lib/seo/game-page-details";
 import { HOME_COPY } from "@/lib/seo/home-copy";
@@ -12,6 +12,8 @@ import { BuscaminasBanner } from "./public/BuscaminasBanner";
 import { DeferredWordDailyBoard } from "./public/DeferredWordDailyBoard";
 import { SignInLink } from "./public/PublicLinks";
 import { PublicPageBoard } from "./public/PublicPageBoard";
+
+const HERO_PANEL: PanelLook = { className: "size-full", artClassName: "size-[82%]", sizes: "(min-width: 768px) 200px, calc((100vw - 32px) * 0.47)" };
 
 const L: Record<SeoPageLocale, { compete: string; competeText: string; howTo: string; details: string; related: string; all: string; account: string; accountText: string; start: string; note: string; exit: string; guest: string; guestDaily: string; startDaily: string; accountDaily: string; coinLabel: string; coinStart: string; coinNote: string; coinAccountText: string; member: string; english: string; noteDaily: string; loading: string; sampleFallback: string; accountTextDaily: string; playNow: string; playNowLabel: string; playNowNote: string; training: string; trainingText: string; ranked: string; rankedText: string; samePhone: string }> = {
   en: { compete: "Play online", competeText: "Sign up to play real opponents online, earn ranked points and get on the leaderboards.", howTo: "How to play", details: "Rules and details", related: "Related games", all: "All football games", account: "Play the real thing", accountText: "The practice round above is a sample. Sign in to play today's real game, keep your results and earn coins.", start: "Play training", note: "No account needed. Sample content, bot opponents where relevant, virtual points only, nothing is saved.", exit: "Exit practice", guest: "Guest practice", guestDaily: "Sneak peek", startDaily: "Try the game", accountDaily: "Play for coins", member: "Play", english: "The practice round is in English for now.", noteDaily: "A fixed sample round, the same every day. No account needed; your sample score isn't saved.", accountTextDaily: "Sign in to play today's real challenge for coins and keep your streak.", loading: "Loading today's set…", sampleFallback: "Sample round (today's set could not be loaded)" , coinLabel: "Sneak peek · 1,000 practice coins", coinStart: "Try the game", coinNote: "A fixed sample with sample odds and practice coins. No account rewards; nothing is saved.", coinAccountText: "Sign in to stake real coins from your wallet, with the live odds and the day's leaderboards.", playNow: "Play now", playNowLabel: "Quick match", playNowNote: "No account needed. Jump straight into a match; nothing counts toward the rankings.", training: "Play training", trainingText: "Learn the rules in a short guided round before you play.", ranked: "Play ranked", rankedText: "Sign up to earn ranked points and get on the leaderboard.", samePhone: "Two players on this phone" },
@@ -269,7 +271,7 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
         </div>
         <div className="md:col-start-2 md:row-span-2 md:row-start-1">
           <div className="overflow-hidden rounded-2xl bg-brand-blue">
-            <div className="aspect-video w-full"><DemoModeArt slug={game.artSlug} className="size-full" priority sizes="(min-width: 1024px) 436px, (min-width: 768px) calc((100vw - 64px) / 2.2), calc(100vw - 32px)" /></div>
+            <div className="aspect-video w-full"><PublicGameArt slug={game.artSlug} className="size-full" priority sizes="(min-width: 1024px) 436px, (min-width: 768px) calc((100vw - 64px) / 2.2), calc(100vw - 32px)" panel={HERO_PANEL} /></div>
           </div>
           {botPlay && (
             <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-brand-blue p-5">

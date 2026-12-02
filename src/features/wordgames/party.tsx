@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PartyResultsScreen, PartyScoreFlights, PartyStandingsPill, PartyStandingsSidebar, PARTY_SUCCESS_FLIGHT_MS, isUsableScoreAnchor, type PartyStandingViewModel, type ScoreFlight } from "@/features/party-kit";
 import type { MatchFinalResultsPayload, MatchParticipant } from "@/lib/realtime/socket.types";
+import type { Flair } from "@/features/flair/api";
 import type { AvatarCustomization } from "@/types/game";
 
 /**
@@ -12,7 +13,7 @@ import type { AvatarCustomization } from "@/types/game";
 const idOf = (seat: number) => `seat-${seat}`;
 
 /** A seat as the screens know it: who it is, and where it stands. */
-export interface WordSeat { seat: number; name: string; avatar: AvatarCustomization; status: "in" | "away" | "withdrawn"; score: number }
+export interface WordSeat { seat: number; name: string; avatar: AvatarCustomization; status: "in" | "away" | "withdrawn"; score: number; flair?: Flair | null }
 export interface WordStanding { seat: number; points: number; roundWins: number; place: number }
 
 /**
@@ -34,6 +35,7 @@ export function toPartyStandings({ seats, mySeat, answered, labels, hold, gains 
       userId: idOf(s.seat), username: s.name, avatarUrl: null, avatarCustomization: s.avatar, rank: rankOf(s), totalPoints: shown(s), answered: answered(s.seat),
       status: s.status === "in" ? "active" : "dropped", statusLabel: s.status === "withdrawn" ? labels.left : s.status === "away" ? labels.away : undefined,
       isLeader: !out(s) && top > 0 && shown(s) === top, isSelf: s.seat === mySeat, rankShift: 0, roundDelta: gains ? gains[s.seat] || null : null,
+      ...(s.flair !== undefined ? { flair: s.flair } : {}),
     }));
 }
 
@@ -95,6 +97,7 @@ export function PartyResults({ seats, standings, mySeat, headline, statLabel, de
   const participants: MatchParticipant[] = seats.map((s) => ({
     userId: idOf(s.seat), seat: s.seat, avatarUrl: null, avatarCustomization: s.avatar,
     username: s.status === "withdrawn" ? `${s.name} · ${leftLabel}` : s.name,
+    ...(s.flair !== undefined ? { flair: s.flair } : {}),
   }));
   const finalResults: MatchFinalResultsPayload = {
     matchId: "room", winnerId: firsts.length === 1 ? idOf(firsts[0].seat) : null, players: {},

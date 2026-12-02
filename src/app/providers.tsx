@@ -12,6 +12,13 @@ import { PostHogPageView } from "@/components/PostHogProvider";
 import { AuthSessionBridge } from "@/components/auth/AuthSessionBridge";
 import type { Locale } from "@/lib/i18n/messages";
 import type { MessageDictionary } from "@/lib/i18n/client-messages";
+import dynamic from "next/dynamic";
+import { SEASON_3_ENABLED } from "@/lib/config";
+
+/** Season 3 reward sheet after results; not loaded at all while Season 3 is off. */
+const RewardSheetHost = SEASON_3_ENABLED
+  ? dynamic(() => import("@/features/rewards/RewardSheetHost").then((module) => module.RewardSheetHost), { ssr: false })
+  : null;
 
 export type ProvidersProps = {
   children: React.ReactNode;
@@ -45,6 +52,7 @@ export function Providers({ children, initialLocale, initialMessages, geoCountry
               <PostHogPageView />
               {children}
               <Toaster />
+              {RewardSheetHost && <RewardSheetHost />}
             </PlayerProvider>
           </CspNonceProvider>
         </LocaleProvider>

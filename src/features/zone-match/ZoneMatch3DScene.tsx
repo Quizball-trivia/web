@@ -11,7 +11,9 @@
 import { Component, Suspense, memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Stadium3D } from '@/features/stadium/Stadium3D';
+import { Stadium3D, type SideCues, type StandTeams } from '@/features/stadium/Stadium3D';
+import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { findScene } from '@/features/stadium/crowd/scenes';
 import { usePitchTurf } from '@/features/mini-games/components/footballVisuals';
 import type { ZoneSide } from './zoneMatch.rules';
@@ -21,9 +23,10 @@ import { CutoutDriver, type CutoutRegistry } from './ZoneMatch3DCutouts';
 import type { CardFx } from './zoneMatch3d.fx';
 import { CardEffectsEngine } from './zoneMatch3d.effects';
 import { REAL_CLOCK, type SceneClock } from './zoneMatch3d.clock';
-import { makeBallMaterial, useBallStyle } from './zoneMatch3d.balls';
+import { makeMatchBallMaterial, useBallSkin } from './zoneMatch3d.balls';
 import { ClothGoal } from './ZoneMatchGoal3D';
 import { useZoneCopy } from './useZoneCopy';
+import { CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
 
 /**
  * Screen px covered by overlays on each edge of the full-screen view: the HUD on top, the question sheet and the hand
@@ -63,6 +66,9 @@ export interface ZoneMatch3DSceneProps {
   onFailure: () => void;
   /** Real time unless given (the dev animation lab's slow motion). */
   clock?: SceneClock;
+  /** Season 3: home and away halves and what the match says to them (zoneMatch.crowd); omitted: today's crowd. */
+  teams?: StandTeams | null;
+  crowd?: RefObject<CrowdInput | null>;
 }
 
 /** WebGL / three failures fall back to the 2D ball strip instead of crashing the match screen. */
@@ -257,13 +263,68 @@ const isDark = (fx: CardFx) => fx.dark !== null && Date.now() >= fx.dark.from &&
  * floodlights fail, a scarf wall for Home Advantage. The stand on the camera's side is left out (it would only block
  * the touchline shots). Home Advantage also tints the boards on the far side in the owner's colour.
  */
-function Stadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock }) {
+function Stadium({ fx, input, clock, director, teams, crowd }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams?: StandTeams | null; crowd?: RefObject<CrowdInput | null> }) {
+  if (teams && crowd) return <TeamStadium fx={fx} input={input} clock={clock} director={director} teams={teams} crowd={crowd} />;
+  return <MixedStadium fx={fx} input={input} clock={clock} />;
+}
+
+function HomeBoards({ fx }: { fx: RefObject<CardFx> }) {
+  const boards = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame((_, delta) => {
+    const home = fx.current.home;
+    if (!boards.current) return;
+    if (home) boards.current.color.set(SIDE_COLOR[home]);
+    boards.current.opacity = THREE.MathUtils.damp(boards.current.opacity, home ? 0.7 : 0, 5, Math.min(delta, 0.1));
+  });
+  return (
+    <mesh position={[0, 0.62, -PITCH_HALF_W - 3.2 + 0.14]}>
+      <planeGeometry args={[100, 0.92]} />
+      <meshBasicMaterial ref={boards} transparent opacity={0} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/**
+ * Season 3: home and away. Each half of the stands wears its player's colours and reacts to them (zoneMatch.crowd's
+ * CrowdDirector picks the scenes every frame; the fans themselves never touch React state). Your tifo can ask the
+ * camera for a short wide shot of the stand.
+ */
+function TeamStadium({ fx, input, clock, director, teams, crowd }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams: StandTeams; crowd: RefObject<CrowdInput | null> }) {
+  const [crowdDirector] = useState(() => new CrowdDirector(KICKOFF_TIFOS[Math.floor(Math.random() * KICKOFF_TIFOS.length)]));
+  const [base, setBase] = useState(() => findScene('idle'));
+  const frame = useRef<{ sides: SideCues; dim: number }>({ sides: { you: null, them: null }, dim: 1 });
+  const now = useMemo(() => () => clock.now(), [clock]);
+  const [lit] = useState(() => () => (isDark(fx.current) ? 0.22 : frame.current.dim));
+  const [lamps] = useState(() => () => (isDark(fx.current) ? 0.1 : 0.9));
+  const [sides] = useState(() => () => frame.current.sides);
+  // Before the stadium draws (lower priority runs first): the crowd's scenes for this frame.
+  useFrame(() => {
+    const c = crowd.current;
+    if (!c) return;
+    const f = crowdDirector.update(clock.now(), input.current, c, { dark: isDark(fx.current), home: fx.current.home });
+    frame.current.sides = f.sides;
+    frame.current.dim = f.dim;
+    director.setCrowdShot(f.shot);
+    if (f.base !== base) setBase(f.base);
+  }, -2);
+  return (
+    <>
+      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} />
+      <HomeBoards fx={fx} />
+    </>
+  );
+}
+
+/** Today's crowd: one mixed crowd for the whole bowl. */
+function MixedStadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock }) {
   const boards = useRef<THREE.MeshBasicMaterial>(null);
   const [sceneId, setSceneId] = useState(() => KICKOFF_TIFOS[Math.floor(Math.random() * KICKOFF_TIFOS.length)]);
   const crowd = useRef({ started: -1, holdUntil: 0, celebration: '' });
   const now = useMemo(() => () => clock.now(), [clock]);
   // Floodlight Failure: the crowd goes dark (their phone torches stay bright).
   const [lit] = useState(() => () => (isDark(fx.current) ? 0.22 : 1));
+  // The floodlight banks go down with them.
+  const [lamps] = useState(() => () => (isDark(fx.current) ? 0.1 : 0.9));
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
     const f = fx.current;
@@ -297,7 +358,9 @@ function Stadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefObject
   });
   return (
     <>
-      <Stadium3D scene={findScene(sceneId)} clock={now} brightness={lit} hideNear />
+      {/* Season 3: the night outside too (sky, roof, concourse, hanging floodlights) — tuned for the match's low,
+          close cameras: a sky inside their far plane, the near side's roof always out, faint beams, a soft pool. */}
+      <Stadium3D scene={findScene(sceneId)} clock={now} brightness={lit} hideNear exterior={SEASON_3_ENABLED} exteriorOptions={MATCH_EXTERIOR} glow={lamps} />
       <mesh position={[0, 0.62, -PITCH_HALF_W - 3.2 + 0.14]}>
         <planeGeometry args={[100, 0.92]} />
         <meshBasicMaterial ref={boards} transparent opacity={0} depthWrite={false} toneMapped={false} />
@@ -305,6 +368,8 @@ function Stadium({ fx, input, clock }: { fx: RefObject<CardFx>; input: RefObject
     </>
   );
 }
+
+const MATCH_EXTERIOR = { skyRadius: 125, cull: 'near', beams: 0.55, pool: 0.3 } as const;
 
 /** Kick-off tifos (one at random), and the crowd's goal celebrations (picked by the duel). */
 const KICKOFF_TIFOS = ['milan-devil', 'copenhagen-lion', 'celtic-lisbon', 'copenhagen-cannon', 'lens-giant-scarf', 'dortmund-binoculars'];
@@ -469,9 +534,9 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
 }
 
 function Ball({ director }: { director: DuelDirector }) {
-  const style = useBallStyle();
+  const style = useBallSkin();
   const geometry = useMemo(() => new THREE.SphereGeometry(BALL_R, 48, 32), []);
-  const material = useMemo(() => makeBallMaterial(style), [style]);
+  const material = useMemo(() => makeMatchBallMaterial(style), [style]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
   const shadow = useRef<THREE.Mesh>(null);
@@ -594,27 +659,43 @@ function CardEffects({ director, engine, fx, overlays, clock }: { director: Duel
   return <primitive object={engine.root} />;
 }
 
-function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK }: ZoneMatch3DSceneProps) {
+/** Fired on window once the match scene has drawn its first frame (the room keeps the coin toss up until then). */
+export const ZONE_3D_PAINTED = 'zm:3d-painted';
+
+function PaintSignal() {
+  const sent = useRef(false);
+  useFrame(() => {
+    if (sent.current) return;
+    sent.current = true;
+    // After this frame is presented.
+    requestAnimationFrame(() => window.dispatchEvent(new Event(ZONE_3D_PAINTED)));
+  });
+  return null;
+}
+
+function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd }: ZoneMatch3DSceneProps) {
   const director = useMemo(() => new DuelDirector(), []);
   const { c } = useZoneCopy();
   const engine = useMemo(() => new CardEffectsEngine(director, c.fx), [director, c.fx]);
   useEffect(() => () => engine.dispose(), [engine]);
   const [frameloop, setFrameloop] = useState<Frameloop>('demand');
+  const dpr = useCanvasDpr();
   return (
     <CanvasFailureBoundary onFailure={onFailure}>
       <Canvas
         className="!absolute inset-0"
         frameloop={frameloop}
-        dpr={[1, 1.5]}
+        dpr={dpr}
         shadows={{ type: THREE.PCFShadowMap }}
         camera={{ position: [0, 6, 14], fov: 36, near: 0.1, far: 140 }}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       >
         <color attach="background" args={['#07111d']} />
-        <fog attach="fog" args={['#07111d', 45, 90]} />
+        <fog attach="fog" args={['#07111d', SEASON_3_ENABLED ? 55 : 45, SEASON_3_ENABLED ? 118 : 90]} />
+        <PaintSignal />
         <Lights director={director} fx={fx} />
         <Suspense fallback={null}>
-          <Stadium fx={fx} input={input} clock={clock} />
+          <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} />
         </Suspense>
         <Pitch />
         <Zones director={director} />
@@ -630,6 +711,13 @@ function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapCol
         <DirectorLoop director={director} input={input} insets={insets} clock={clock} />
         <FrameDriver director={director} visible={visible} onFrameloop={setFrameloop} />
       </Canvas>
+      {/* Season 3: a soft vignette, darker at the top so the HUD over the sky always reads. */}
+      {SEASON_3_ENABLED && (
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'linear-gradient(180deg, rgba(4,8,18,0.6) 0%, rgba(4,8,18,0.18) 16%, transparent 30%), radial-gradient(130% 95% at 50% 50%, transparent 60%, rgba(3,6,14,0.45) 100%)' }}
+        />
+      )}
     </CanvasFailureBoundary>
   );
 }

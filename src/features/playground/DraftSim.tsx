@@ -86,8 +86,17 @@ export function rivalBoard(u: DraftUniverse, s: DraftState, name = "Vos"): Board
   return all.sort((a, b) => b.season.points - a.season.points).map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
+/** What a stage behind the screen plays out (features/stage): signings, the XI locked, goals, the table, the result. */
+export type DraftMoment =
+  | { kind: "pick"; seat: number }
+  | { kind: "xi"; seats: number }
+  | { kind: "kickoff" }
+  | { kind: "goal"; mine: boolean }
+  | { kind: "table"; played: number; w: number; d: number; l: number; points: number }
+  | { kind: "result"; winner: number | null; title: boolean };
+
 /** `data: "real"` plays the local private pack (public/dev-data, gitignored) when it is there; otherwise the invented universe. */
-export function DraftSim({ config, locale, log }: { config: DraftSimConfig; locale: string; log: Log }) {
+export function DraftSim({ config, locale, log, onMoment, clear = false }: { config: DraftSimConfig; locale: string; log: Log; onMoment?: (m: DraftMoment) => void; clear?: boolean }) {
   const [u, setU] = useState<DraftUniverse | null>(config.data === "real" ? null : UNIVERSE);
   useEffect(() => {
     if (config.data !== "real") return;
@@ -95,13 +104,16 @@ export function DraftSim({ config, locale, log }: { config: DraftSimConfig; loca
     fetch(REAL_PACK_URL).then((r) => (r.ok ? r.json() : null)).then((pack: RealPack | null) => { if (live) setU(pack ? realUniverse(pack) : UNIVERSE); }, () => { if (live) setU(UNIVERSE); });
     return () => { live = false; };
   }, [config.data]);
-  if (!u) return <Frame lang={locale}><p className="m-auto text-sm text-white/60">Loading squads…</p></Frame>;
+  if (!u) return <Frame lang={locale} clear={clear}><p className="m-auto text-sm text-white/60">Loading squads…</p></Frame>;
   const leagueId = u.leagues.some((l) => l.id === config.leagueId) ? config.leagueId : (u.leagues[1] ?? u.leagues[0]).id;
-  return <DraftSimInner config={{ ...config, leagueId }} locale={locale} log={log} u={u} />;
+  return <DraftSimInner config={{ ...config, leagueId }} locale={locale} log={log} u={u} onMoment={onMoment} clear={clear} />;
 }
 
-function DraftSimInner({ config, locale, log, u }: { config: DraftSimConfig; locale: string; log: Log; u: DraftUniverse }) {
+function DraftSimInner({ config, locale, log, u, onMoment, clear }: { config: DraftSimConfig; locale: string; log: Log; u: DraftUniverse; onMoment?: (m: DraftMoment) => void; clear: boolean }) {
   const c = draftCopy(locale);
+  const momentRef = useRef(onMoment);
+  useEffect(() => { momentRef.current = onMoment; });
+  const moment = useCallback((m: DraftMoment) => momentRef.current?.(m), []);
   const [setup, setSetup] = useState<DraftSetupValues>({ leagueId: config.leagueId, era: config.era, formation: config.formation, variant: config.variant, seats: 2 });
   const [setupFor, setSetupFor] = useState<"free" | "friends">("free");
   const make = (mode: DraftMode, o: { leagueId?: string; era?: Era; formation?: FormationId; variant?: Variant; seats?: number; target?: ChallengeTarget | null } = {}) => newDraft(u, {
@@ -159,9 +171,9 @@ function DraftSimInner({ config, locale, log, u }: { config: DraftSimConfig; loc
   useEffect(() => {
     if (screen !== "draft" || s.phase !== "picking" || spinning || armed) return;
     if (!s.seats[seat].bot) return;
-    const t = setTimeout(() => setS((x) => botPick(u, x, config.botSkill)), (900 + (seat * 137) % 600) / config.speed);
+    const t = setTimeout(() => { moment({ kind: "pick", seat }); setS((x) => botPick(u, x, config.botSkill)); }, (900 + (seat * 137) % 600) / config.speed);
     return () => clearTimeout(t);
-  }, [u, screen, s.phase, s.round, s.turn, seat, spinning, armed, config.botSkill, config.speed, s.seats]);
+  }, [u, screen, s.phase, s.round, s.turn, seat, spinning, armed, config.botSkill, config.speed, s.seats, moment]);
   useEffect(() => {
     if (!multi || screen !== "draft" || s.phase !== "picking" || s.seats[seat].bot || spinning) return;
     if (seconds <= 0) { setS((x) => botPick(u, x, 0.3)); return; }
@@ -170,7 +182,24 @@ function DraftSimInner({ config, locale, log, u }: { config: DraftSimConfig; loc
     return () => clearTimeout(t);
   }, [u, multi, screen, s.phase, s.seats, seat, seconds, clockKey, spinning, config.speed, sfx]);
 
-  const playOn = useCallback(() => { setS((x) => finish(u, x)); setUndoFrom(null); setUpTo(0); setScreen("season"); sfx("kickoff"); }, [u, sfx]);
+  const playOn = useCallback(() => { setS((x) => finish(u, x)); setUndoFrom(null); setUpTo(0); setScreen("season"); sfx("kickoff"); moment({ kind: "kickoff" }); }, [u, sfx, moment]);
+  useEffect(() => {
+    if (s.phase === "ready") moment({ kind: "xi", seats: s.seats.length });
+  }, [s.phase, s.seats.length, moment]);
+  useEffect(() => {
+    if (screen !== "season" || !s.seasons) return;
+    const played = s.seasons[0].matches.slice(0, upTo);
+    const w = played.filter((m) => m.gf > m.ga).length;
+    const d = played.filter((m) => m.gf === m.ga).length;
+    moment({ kind: "table", played: played.length, w, d, l: played.length - w - d, points: w * 3 + d });
+  }, [screen, upTo, s.seasons, moment]);
+  useEffect(() => {
+    if (screen !== "result" || !s.seasons || s.mode === "duel") return;
+    const winner = s.mode === "room" ? s.seasons.map((x, i) => ({ x, i })).sort((a, b) => rankKey(b.x) - rankKey(a.x))[0].i : null;
+    const f = s.seasons[0].finish;
+    const title = f === "champions" || f === "perfect";
+    moment({ kind: "result", winner: winner ?? (title ? 0 : null), title });
+  }, [screen, s.seasons, s.mode, moment]);
   // Shared drafts go straight to the season; a solo player sees the finished XI first and presses play.
   useEffect(() => {
     if (s.phase !== "ready" || !isShared(s.mode)) return;
@@ -260,7 +289,7 @@ function DraftSimInner({ config, locale, log, u }: { config: DraftSimConfig; loc
   const feedText = lastFeed ? c.signedFeed(lastFeed.seat === 0 ? c.you : s.seats[lastFeed.seat].name, lastFeed.name, lastFeed.club, lastFeed.season) : null;
 
   return (
-    <Frame lang={locale} wide>
+    <Frame lang={locale} wide clear={clear}>
       {screen === "intro" ? (
         <DraftIntro locale={locale} number={12} league={u.leagues.find((l) => l.id === dailyLeague(u.leagues, dailyKey())) ?? league} best={best?.rec ?? null} nextDaily={nextDaily} variant={variant} onVariant={setVariant} onExit={() => log("onExit")}
           onDaily={() => restart("daily")} onFree={() => openSetup("free")} onFriends={() => openSetup("friends")} />
@@ -277,6 +306,7 @@ function DraftSimInner({ config, locale, log, u }: { config: DraftSimConfig; loc
           undoName={undoFrom?.name ?? null} onUndo={undo}
           onPick={(playerId, slotId) => {
             log("onPick", playerId, slotId);
+            moment({ kind: "pick", seat: 0 });
             const signed = s.spin.players.find((p) => p.id === playerId);
             sfx(signed && s.variant !== "knowledge" && signed.rating >= 85 ? "signStar" : "sign");
             if (!multi) setUndoFrom({ state: s, name: signed?.name ?? "" });
@@ -291,11 +321,11 @@ function DraftSimInner({ config, locale, log, u }: { config: DraftSimConfig; loc
             setS(next);
           }} onExit={exit} />
       ) : screen === "season" && s.seasons ? (
-        <SeasonTicker locale={locale} seed={s.seed} season={s.seasons[0]} slots={slots} picks={s.seats[0].picks} variant={s.variant} upTo={upTo} matchTime={matchMs(s.seasons[0], upTo) / config.speed} holding={holding} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onSkip={() => setScreen("result")} />
+        <SeasonTicker locale={locale} seed={s.seed} season={s.seasons[0]} slots={slots} picks={s.seats[0].picks} variant={s.variant} upTo={upTo} matchTime={matchMs(s.seasons[0], upTo) / config.speed} holding={holding} onGoal={(mine) => { sfx(mine ? "goal" : "conceded"); moment({ kind: "goal", mine }); }} onSkip={() => setScreen("result")} />
       ) : screen === "versus" && versus ? (
         <MatchDayView key={versus.seed} locale={locale} match={versus.match} me={boardSeats(s)[0]} rival={versus.seat} slots={slots} seed={versus.seed} reveal={!seenVersus.includes(versus.seed)} onFinish={(won) => { if (!seenVersus.includes(versus.seed)) { sfx(won ? "matchWin" : "defeat"); setSeenVersus((x) => [...x, versus.seed]); } }} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onBack={() => setScreen("result")} onExit={exit} />
       ) : s.seasons && s.mode === "duel" && s.match ? (
-        <MatchDayView locale={locale} match={s.match} me={boardSeats(s)[0]} rival={boardSeats(s)[1]} slots={slots} seed={s.seed} reveal onFinish={(won) => sfx(won ? "matchWin" : "defeat")} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onAgain={() => restart()} onExit={exit} />
+        <MatchDayView locale={locale} match={s.match} me={boardSeats(s)[0]} rival={boardSeats(s)[1]} slots={slots} seed={s.seed} reveal onFinish={(won) => { sfx(won ? "matchWin" : "defeat"); moment({ kind: "result", winner: won ? 0 : 1, title: false }); }} onGoal={(mine) => { sfx(mine ? "goal" : "conceded"); moment({ kind: "goal", mine }); }} onAgain={() => restart()} onExit={exit} />
       ) : s.seasons && s.mode === "room" ? (
         <RoomTable locale={locale} slots={slots} onAgain={() => restart()} onExit={exit}
           rows={boardSeats(s).map((seatView, i) => ({ seat: seatView, season: s.seasons![i], team: lines(slots, seatView.picks).overall })).sort((a, b) => rankKey(b.season) - rankKey(a.season))} />

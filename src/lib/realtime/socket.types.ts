@@ -1,4 +1,5 @@
 import type { AvatarCustomization } from "@/types/game";
+import type { Flair } from '@/features/flair/api';
 import type { components } from "@/types/api.generated";
 
 /** Localized text map (e.g. { en, ka }) as served by the API/socket. */
@@ -61,6 +62,8 @@ export interface LobbyMember {
   isHost: boolean;
   /** Account-less guest (friend rooms only). */
   isGuest?: boolean;
+  /** Season 3: frame + stamp, earned title, pin 1 (absent: switched off). */
+  flair?: Flair | null;
 }
 
 export interface MatchParticipant {
@@ -72,6 +75,8 @@ export interface MatchParticipant {
   rankPoints?: number;
   country?: string;
   countryCode?: string;
+  /** Season 3 room games: frame + stamp, earned title, pin 1. */
+  flair?: Flair | null;
 }
 
 export interface LobbyState {
@@ -1132,15 +1137,63 @@ export interface FootballGridSubmitAnswerPayload extends FootballGridVersionedCo
   optionPlayerId?: string;
 }
 
+/** The ranked 1v1 queue of a room game: where this player's search stands. Never says what kind of player the opponent is. */
+export interface RoomSearchStatePayload {
+  state: 'idle' | 'searching' | 'found';
+  searchId: string | null;
+  game?: string;
+  createdAt?: string;
+  serverNow: string;
+  matchId?: string;
+  /** The other seat, for the found moment (Season 3: with its flair, absent when switched off or not read in time). */
+  opponent?: { userId: string; username: string; avatarUrl: string | null; avatarCustomization: AvatarCustomization | null; country: string | null; isGuest: boolean; flair?: Flair | null };
+  /** Season 3, with `opponent`: the searcher's own flair, from the same read. */
+  selfFlair?: Flair | null;
+  reason?: 'expired' | 'cancelled' | 'unavailable' | 'no_opponent' | 'offline' | 'claimed' | 'other_queue';
+}
+
+/** A rated match's result for the player asking: still being worked out, no contest, or the player's own change. */
+export interface RankResultPayload {
+  source: 'room' | 'grid' | 'zone';
+  matchId: string;
+  game: string;
+  state: 'pending' | 'no_contest' | 'settled' | 'unrated';
+  cause?: string;
+  result?: 'win' | 'loss' | 'draw';
+  forfeit?: boolean;
+  placement?: { played: number; needed: number };
+  placed?: boolean;
+  rp?: number;
+  deltaRp?: number;
+  tier?: string;
+  previousTier?: string;
+  coins?: number;
+  /** Why the result paid no coins ('daily_limit': the day's ranked coins are used up; the rank still counts). */
+  coinsNote?: 'daily_limit' | 'participation' | 'forfeit' | 'held' | 'voided' | 'refused';
+  /** With coinsNote 'held': coins decided and waiting for a check. */
+  pendingCoins?: number;
+  provisional?: boolean;
+  /** A guest: the coins signing up would pay (held from its ranked matches, capped). */
+  guestCoins?: number;
+  bands?: Array<{ tier: string; minRp: number }>;
+}
+
 /** Zone match (Ranked 2.0 beta) queue: searching -> matched (the match itself arrives as room:found). */
 export interface ZoneMatchSearchStatePayload {
   state: 'idle' | 'searching' | 'matched';
   searchId: string | null;
+  /** 'searching' (Season 3): the helplines this search takes into its match, as the server kept them (owned only). */
+  helplines?: string[];
   queuedAt?: string;
   fallbackAt?: string;
+  /** The start attempt this answers (a newer screen's own id): a screen acts only on its own attempt or search. */
+  attemptId?: string;
   matchId?: string;
   lobbyId?: string;
-  vsBot?: boolean;
+  /** 'searching' only: the searcher's last Quiz Match results (W/D/L, newest first; up to 3). */
+  form?: Array<'W' | 'D' | 'L'>;
+  /** 'searching' only: the searcher's favourite club (catalogue id), null when none. */
+  clubId?: string | null;
 }
 
 export interface FootballGridSearchStatePayload {
@@ -1747,6 +1800,12 @@ export interface RoomSeatPayload {
   admitted: boolean;
   /** False once the player left (at the gate or mid-match) or was withdrawn. */
   active: boolean;
+  /** Quiz Match only: the seat's last results (W/D/L, newest first; up to 3). */
+  form?: Array<'W' | 'D' | 'L'>;
+  /** Quiz Match only: the seat's favourite club (catalogue id, see getClub), null when none. */
+  clubId?: string | null;
+  /** Season 3: frame + stamp, earned title, pin 1 (absent: not read yet, or switched off). */
+  flair?: Flair | null;
 }
 
 export interface RoomStandingPayload { seat: number; userId: string; points: number; roundWins: number; place: number; withdrawn: boolean }
@@ -1867,9 +1926,20 @@ export interface ClientToServerEvents {
   'room:report': (data: { matchId: string; round: number; text: string }) => void;
   /** Where this player stands in their room's match: answered with room:active + room:sitting_out. */
   'room:pointer': () => void;
+  'room:search_start': (data: { game: string; searchId: string; locale?: string }) => void;
+  'room:search_cancel': (data: { searchId: string | null }) => void;
+  'room:search_sync': () => void;
+  'rank:result_get': (data: { source: 'room'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
-  'zone:search_start': () => void;
-  'zone:search_cancel': (data: { searchId: string }) => void;
+  /** `attemptId`: the screen's id for this start (older screens send nothing). */
+  /** `helplines`: Season 3 picks, sent only to a server whose zone:queue_info lists version 5. */
+  'zone:search_start': (data?: { attemptId: string; helplines?: string[] }) => void;
+  /** Which zone match versions the server's queue deals (answered with one zone:queue_info). */
+  'zone:queue_info': () => void;
+  /** `searchId` '*': whatever search the user has — or, with `attemptId`, only that attempt's. */
+  'zone:search_cancel': (data: { searchId: string; attemptId?: string }) => void;
+  /** A searching screen that reconnected: where its search stands (answered with one zone:search_state). */
+  'zone:search_sync': (data: { searchId?: string | null; attemptId?: string }) => void;
   /** Guest "Play now" (public Tic Tac Toe page): immediate bot pairing, no queue, no rewards. */
   'grid:practice_bot_start': (data?: FootballGridSearchStartPayload) => void;
   'grid:search_cancel': (data: { searchId: string }) => void;
@@ -2177,6 +2247,7 @@ export interface ServerToClientEvents {
   'grid:error': (data: ErrorPayload) => void;
   'grid:search_state': (data: FootballGridSearchStatePayload) => void;
   'zone:search_state': (data: ZoneMatchSearchStatePayload) => void;
+  'zone:queue_info': (data: { versions: number[] }) => void;
   'duel:found': (data: DuelFoundPayload) => void;
   /** Sent on every connect: the player's live duel, or null (a remembered duel has ended). */
   'duel:active': (data: DuelFoundPayload | null) => void;
@@ -2189,6 +2260,8 @@ export interface ServerToClientEvents {
   /** Sent on every connect: the live match of this player's room that they no longer play in, or null. */
   'room:sitting_out': (data: RoomSittingOutPayload | null, meta?: RoomPointerMeta) => void;
   'room:state': (data: RoomStatePayload) => void;
+  'room:search_state': (data: RoomSearchStatePayload) => void;
+  'rank:result': (data: RankResultPayload) => void;
   'room:command_result': (data: DuelCommandResultPayload) => void;
   'room:error': (data: ErrorPayload & { matchId?: string }) => void;
   'grid:match_found': (data: FootballGridMatchFoundPayload) => void;

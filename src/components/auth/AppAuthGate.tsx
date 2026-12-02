@@ -11,12 +11,16 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { stopLoadedBgm } from "@/lib/sounds/audioControl";
 import { isGuestAllowedPath } from "@/lib/routes/publicHub";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
+import { SEASON_3_ENABLED } from "@/lib/config";
 
 // A closed sign-in panel needs neither its form code nor its availability
 // requests. Keep it mounted after the first opening so closing the panel does
 // not discard auth notices, recovery state or a pending OAuth operation.
 const GuestAuthDialog = dynamic(() => import("@/features/auth/GuestAuthDialog").then((module) => module.GuestAuthDialog), { ssr: false });
 const LoadingScreen = dynamic(() => import("@/components/shared/LoadingScreen").then((module) => module.LoadingScreen), { ssr: false });
+
+/** Member-only pages a visitor reaches by link (the guest nav advertises them): opening one asks them to sign in. */
+const isSignInFirstPath = (pathname: string | null) => pathname === "/store" || pathname === "/store/";
 
 type AppAuthGateProps = {
   children: React.ReactNode;
@@ -31,6 +35,7 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
   const bootstrap = useAuthStore((state) => state.bootstrap);
   const isAuthPromptOpen = useAuthPromptStore((state) => state.isOpen);
   const closeAuthPrompt = useAuthPromptStore((state) => state.close);
+  const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const [hasOpenedAuthPrompt, setHasOpenedAuthPrompt] = useState(false);
   if (isAuthPromptOpen && !hasOpenedAuthPrompt) setHasOpenedAuthPrompt(true);
   const hasBootstrapped = useRef(false);
@@ -50,8 +55,11 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
       // The landing is retired — signed-out visitors land on the guest Play
       // page, where the header/nav offer the sign-in dialog.
       router.replace("/play");
+      // Season 3: the store asks a visitor to sign in straight away (and
+      // returns there after), instead of silently dropping them on the hub.
+      if (SEASON_3_ENABLED && isSignInFirstPath(pathname)) openAuthPrompt();
     }
-  }, [isDevelopmentDevRoute, pathname, status, router]);
+  }, [isDevelopmentDevRoute, pathname, status, router, openAuthPrompt]);
 
   useEffect(() => {
     if (isDevelopmentDevRoute) return;

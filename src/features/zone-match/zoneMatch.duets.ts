@@ -12,7 +12,7 @@
 import type { CardId } from './zoneMatch.cards';
 import { CHEST_CONTROL_CATCH, KICK_LONG_CONTACT, KICK_TWO_CONTACT, NUTMEGGED_BALL, type DuetMove } from './zoneMatch.duetMoves';
 import { BICYCLE_KICK_STRIKE, FIRST_TOUCH_CATCH, GOLDEN_BOOT_STRIKE, SECOND_BALL_CATCH } from './ZoneMatchFutReactions';
-import { NUTMEG, NUTMEG_POKE_POINT, PRESS, PRESS_NICK_POINT, SCREAM_BALL, SCREAM_CONTACT_AT, SUPER } from './zoneMatch.cardMoves';
+import { NUTMEG_CONTACT, NUTMEG_POKE_POINT, PRESS, PRESS_NICK_POINT, SCREAM_BALL, SCREAM_CONTACT_AT, SUPER } from './zoneMatch.cardMoves';
 
 /**
  * `ballFrom` / `ballUntil`: the card reaction's own ball shows only in that window (s into it) — a prop carries it
@@ -70,6 +70,10 @@ const NUTMEG_ROLL = 0.55;
 const SCREAM_FLIGHT = 0.6;
 /** Bicycle Kick: the volley's time in the air, from over his head to their chest. */
 const BK_FLIGHT = 0.6;
+/** A ball changes hands a beat before it moves, while both copies sit on the same spot: one ball, never two or none. */
+const HANDOVER_EARLY = 0.04;
+/** A caught ball's own ball shows a beat before the flight lands: a frame of overlap never shows, a gap does. */
+const CATCH_OVERLAP = 0.05;
 /** Golden Boot: the shot's time in the air, to their chest. */
 const GB_FLIGHT = 0.55;
 /** First Touch: the long ball's time in the air, timed so it lands on the boot as the catch comes. */
@@ -98,7 +102,7 @@ export const DUETS: Record<CardId, Duet> = {
   'golden-boot': {
     line: 'Your golden-boot shot flies across — they take it on the chest, kill it and put a boot on it.',
     owner: { card: 'golden-boot', at: 0, ballUntil: GOLDEN_BOOT_STRIKE.at },
-    rival: { move: 'chest-control', goldBall: true, at: GOLDEN_BOOT_STRIKE.at + GB_FLIGHT - CHEST_CONTROL_CATCH.at },
+    rival: { move: 'chest-control', goldBall: true, at: GOLDEN_BOOT_STRIKE.at + GB_FLIGHT - CHEST_CONTROL_CATCH.at - CATCH_OVERLAP },
     props: [{ kind: 'gold-ball', solid: true, at: GOLDEN_BOOT_STRIKE.at, dur: GB_FLIGHT, from: O(...GOLDEN_BOOT_STRIKE.ball), to: R(...CHEST_CONTROL_CATCH.point), arc: 120 }],
   },
   'captains-armband': {
@@ -216,21 +220,21 @@ export const DUETS: Record<CardId, Duet> = {
   },
   nutmeg: {
     line: 'He drags it left, then slips it through their legs — they turn to watch it go.',
-    owner: { card: 'nutmeg', at: 0, ballUntil: NUTMEG.poke },
-    rival: { move: 'nutmegged', at: NUTMEG.poke + NUTMEG_ROLL - NUTMEGGED_BALL.from },
-    props: [{ kind: 'ball', solid: true, at: NUTMEG.poke, dur: NUTMEG_ROLL, from: O(...NUTMEG_POKE_POINT), to: R(NUTMEGGED_BALL.enterX, FEET - 4) }],
+    owner: { card: 'nutmeg', at: 0, ballUntil: NUTMEG_CONTACT - HANDOVER_EARLY },
+    rival: { move: 'nutmegged', at: NUTMEG_CONTACT - HANDOVER_EARLY + NUTMEG_ROLL - NUTMEGGED_BALL.from },
+    props: [{ kind: 'ball', solid: true, at: NUTMEG_CONTACT - HANDOVER_EARLY, dur: NUTMEG_ROLL, from: O(...NUTMEG_POKE_POINT), to: R(NUTMEGGED_BALL.enterX, FEET - 4) }],
   },
 
 
   'bicycle-kick': {
     line: 'Up and over — your bicycle kick flies across; they take it on the chest, kill it and put a boot on it.',
     owner: { card: 'bicycle-kick', at: 0, ballUntil: BICYCLE_KICK_STRIKE.at },
-    rival: { move: 'chest-control', at: BICYCLE_KICK_STRIKE.at + BK_FLIGHT - CHEST_CONTROL_CATCH.at },
-    props: [{ kind: 'ball', solid: true, at: BICYCLE_KICK_STRIKE.at, dur: BK_FLIGHT, from: O(...BICYCLE_KICK_STRIKE.point), to: R(...CHEST_CONTROL_CATCH.point), arc: 70 }],
+    rival: { move: 'chest-control', at: BICYCLE_KICK_STRIKE.at + BK_FLIGHT - CHEST_CONTROL_CATCH.at - CATCH_OVERLAP },
+    props: [{ kind: 'ball', solid: true, at: BICYCLE_KICK_STRIKE.at, dur: BK_FLIGHT, from: O(...BICYCLE_KICK_STRIKE.point), to: R(...CHEST_CONTROL_CATCH.point), arc: 160 }],
   },
   'high-press': {
     line: 'You press them high — rushed, their touch runs away from them and you nick it.',
-    owner: { card: 'high-press', at: 0, ballFrom: PRESS.nick },
+    owner: { card: 'high-press', at: 0, ballFrom: PRESS.nick - HANDOVER_EARLY },
     rival: { move: 'crowded', at: 0.35 },
     props: [
       { kind: 'ball', solid: true, at: 0, dur: 0.6, from: R(FRONT_FOOT - 30, FEET + 6) },
@@ -248,7 +252,7 @@ export const DUETS: Record<CardId, Duet> = {
   'super-sub': {
     line: 'Your star is back on — hands on heads over there.',
     owner: { card: 'super-sub', at: 0 },
-    rival: { move: 'groan', at: SUPER.arrive },
+    rival: { move: 'groan', at: SUPER.jump[0] },
     props: [],
   },
 
@@ -264,8 +268,8 @@ export const DUETS: Record<CardId, Duet> = {
     owner: { card: 'screamer', at: 0, ballUntil: SCREAM_CONTACT_AT },
     rival: { move: 'dive-beaten', at: SCREAM_CONTACT_AT + SCREAM_FLIGHT - 0.85 },
     props: [
-      { kind: 'gold-ball', solid: true, at: SCREAM_CONTACT_AT, dur: SCREAM_FLIGHT, from: O(...SCREAM_BALL), to: R(46, -60), arc: 260 },
-      { kind: 'flash', at: SCREAM_CONTACT_AT + SCREAM_FLIGHT - 0.04, dur: 0.45, from: R(46, -60) },
+      { kind: 'gold-ball', solid: true, at: SCREAM_CONTACT_AT, dur: SCREAM_FLIGHT, from: O(...SCREAM_BALL), to: R(46, -88), arc: 120 },
+      { kind: 'flash', at: SCREAM_CONTACT_AT + SCREAM_FLIGHT - 0.04, dur: 0.45, from: R(46, -88) },
     ],
   },
 
@@ -278,6 +282,11 @@ export const DUETS: Record<CardId, Duet> = {
       { kind: 'icon', card: 'goalkeeper-gloves', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 },
     ],
   },
+  // Season 3 helplines: an icon over the owner, a hop from the rival (no duet of their own yet).
+  'ask-the-fans': { line: 'You turn to the stands — the crowd shouts its answer.', owner: { card: 'ask-the-fans', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'ask-the-fans', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
+  'freeze-frame': { line: 'You freeze the frame — five more seconds to think.', owner: { card: 'freeze-frame', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'freeze-frame', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
+  'crowd-noise': { line: 'The crowd roars — their answers shake.', owner: { card: 'crowd-noise', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'crowd-noise', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
+  'shuffle-press': { line: 'You press high — their next answers come scrambled.', owner: { card: 'shuffle-press', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'shuffle-press', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
 
 };
 

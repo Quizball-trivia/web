@@ -18,6 +18,9 @@ import { DailyChallengeHeader } from "./components/DailyChallengeHeader";
 import { EmbeddedCounterPill } from "./components/EmbeddedCounterPill";
 import { labelColon } from "@/lib/i18n/typography";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+
+type FootballLogicQuestion = FootballLogicSession["questions"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
@@ -43,35 +46,67 @@ export function FootballLogicGame({
   embedded,
   practice = false,
 }: FootballLogicGameProps) {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  // Season 3: a server-verified attempt (the answer arrives only once the guess is judged); null = legacy.
+  const verified = useDailyAttempt(session);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => verified?.startIndex ?? 0);
   const [answer, setAnswer] = useState("");
-  const [timeLeft, setTimeLeft] = useState(session.secondsPerQuestion);
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerQuestion) ?? session.secondsPerQuestion);
   const [resolved, setResolved] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
+  const [revealed, setRevealed] = useState<{ displayAnswer: string; explanation: string | null } | null>(null);
+  const [pending, setPending] = useState(false);
   const [lastWasCorrect, setLastWasCorrect] = useState(false);
   const [finished, setFinished] = useState(false);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const copy = getDailyChallengeCopy();
   const { locale } = useLocale();
 
-  const currentQuestion = session.questions[currentQuestionIndex];
+  const questionTotal = verified ? verified.attempt.itemCount : session.questions.length;
+  const currentQuestion: FootballLogicQuestion | null | undefined = verified
+    ? (() => {
+      const item = verified.item<Omit<FootballLogicQuestion, "displayAnswer" | "acceptedAnswers" | "explanation">>(currentQuestionIndex);
+      return item ? { ...item, displayAnswer: revealed?.displayAnswer ?? "", acceptedAnswers: [], explanation: revealed?.explanation ?? null } : null;
+    })()
+    : session.questions[currentQuestionIndex];
 
   const advance = useCallback(() => {
-    if (currentQuestionIndex >= session.questions.length - 1) {
+    if (currentQuestionIndex >= questionTotal - 1) {
       if (embedded) onComplete(correctCount);
       else setFinished(true);
       return;
     }
 
-    setCurrentQuestionIndex((previous) => previous + 1);
-    setAnswer("");
-    setTimeLeft(session.secondsPerQuestion);
-    setResolved(false);
-    setLastWasCorrect(false);
-  }, [correctCount, currentQuestionIndex, embedded, onComplete, session.questions.length, session.secondsPerQuestion]);
+    const next = () => {
+      setCurrentQuestionIndex((previous) => previous + 1);
+      setAnswer("");
+      setRevealed(null);
+      setTimeLeft(session.secondsPerQuestion);
+      setResolved(false);
+      setLastWasCorrect(false);
+    };
+    // Verified: the next puzzle is served (and its clock started) only now.
+    if (verified) void verified.open(currentQuestionIndex + 1).then(next, next);
+    else next();
+  }, [correctCount, currentQuestionIndex, embedded, onComplete, questionTotal, session.secondsPerQuestion, verified]);
 
   const submitAnswer = useCallback(() => {
-    if (resolved || !currentQuestion) {
+    if (resolved || !currentQuestion || pending) {
+      return;
+    }
+
+    if (verified) {
+      setPending(true);
+      void verified.act<unknown, { displayAnswer: string; explanation: string | null; correct: boolean }>(currentQuestionIndex, { type: "guess", text: answer.trim() || null })
+        .then((step) => {
+          if (!step.reveal) return;
+          setRevealed({ displayAnswer: step.reveal.displayAnswer, explanation: step.reveal.explanation });
+          playSfx(step.reveal.correct ? "dailyCorrect" : "wrongAnswer");
+          if (step.reveal.correct) setCorrectCount((previous) => previous + 1);
+          setLastWasCorrect(step.reveal.correct);
+          setResolved(true);
+        })
+        .catch(() => undefined)
+        .finally(() => setPending(false));
       return;
     }
 
@@ -84,7 +119,7 @@ export function FootballLogicGame({
 
     setLastWasCorrect(isCorrect);
     setResolved(true);
-  }, [answer, currentQuestion, resolved]);
+  }, [answer, currentQuestion, resolved, pending, verified, currentQuestionIndex]);
 
   useEffect(() => {
     if (resolved || !currentQuestion || embedded) {
@@ -192,7 +227,7 @@ export function FootballLogicGame({
           onSubmit={submitAnswer}
           placeholder={copy.typeYourAnswer}
           submitLabel={copy.submit}
-          disabled={resolved}
+          disabled={resolved || pending}
         />
 
         {/* OpenMoji icons are CC BY-SA 4.0 — attribution is a licence condition. */}
@@ -243,10 +278,10 @@ export function FootballLogicGame({
         practice={practice}
         open={finished}
         title={session.title}
-        correct={correctCount}
-        total={session.questions.length}
+        correct={verified?.attempt.result?.score ?? correctCount}
+        total={questionTotal}
         challengeType={session.challengeType}
-        onDone={(nextPath) => onComplete(correctCount, nextPath)}
+        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? correctCount, nextPath)}
       />
     </div>
   );

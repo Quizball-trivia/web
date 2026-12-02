@@ -2,6 +2,8 @@
 
 import { useId } from 'react';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { AvatarPreview } from '@/components/AvatarPreview';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 
@@ -116,9 +118,16 @@ export function WlFrameAvatar({ place, customization, size = 'lg' }: {
   return (
     <div className="relative shrink-0" style={{ width: s.width, height }}>
       <WlFrameArt place={place} width={s.width} />
-      <div className="absolute left-1/2 -translate-x-1/2" style={{ top: Math.round(height * 0.16) }}>
-        <AvatarDisplay customization={customization} size={s.avatar} />
-      </div>
+      {SEASON_3_ENABLED ? (
+        // Season 3: the whole figure, hair under the crest to boots on the title ribbon.
+        <div className="absolute left-1/2 -translate-x-1/2" style={{ top: Math.round(height * 0.03) }}>
+          <AvatarPreview customization={customization} width={Math.round(s.width * 0.56)} fullBody />
+        </div>
+      ) : (
+        <div className="absolute left-1/2 -translate-x-1/2" style={{ top: Math.round(height * 0.16) }}>
+          <AvatarDisplay customization={customization} size={s.avatar} />
+        </div>
+      )}
       {s.title && (
         <span
           className="absolute inset-x-0 overflow-hidden whitespace-nowrap text-center font-poppins font-black uppercase"

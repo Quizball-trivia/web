@@ -3,6 +3,8 @@
 import { motion } from "motion/react";
 import { Check, WifiOff, X } from "lucide-react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
+import type { Flair } from "@/features/flair/api";
+import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { GreenButton, QuietButton, SeatCard, Sheet, TimeBar, TopBar, poppins } from "@/features/wordgames/ui";
 import type { AvatarCustomization } from "@/types/game";
 import { cn } from "@/lib/utils";
@@ -11,7 +13,7 @@ import { DUEL_MISSES, NAME_MS, TURN_MS, namesOf, textIn, type CxDuelState, type 
 import { ConexionesGrid } from "./ConexionesBoard";
 
 /** `away`: disconnected right now (a room match); its own label says so to a screen reader. */
-export interface CxDuelSeat { name: string; avatar: AvatarCustomization; away?: string | null }
+export interface CxDuelSeat { name: string; avatar: AvatarCustomization; away?: string | null; flair?: Flair | null }
 
 function lastLine(c: ConexionesCopy, last: CxLast, who: string, mine: boolean) {
   if (mine && last.kind !== "repeat") return c.mine[last.kind];
@@ -52,8 +54,8 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
       <TopBar wrap brand={c.brand} seconds={live ? Math.ceil(msLeft / 1000) : null} exitLabel={c.leave} onExit={onExit}
         right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55 tabular-nums" style={poppins}>{c.boardOf(state.index + 1, state.boards.length)}</span>} />
       <div className="mt-3 flex gap-2">
-        <SeatCard name={c.you} avatar={seats[me].avatar} tone="you" active={live && myTurn} score={state.scores[me]} />
-        <SeatCard name={seats[rival].name} avatar={seats[rival].avatar} tone="rival" active={live && !myTurn} score={state.scores[rival]}
+        <SeatCard name={c.you} avatar={seats[me].avatar} flair={seats[me].flair} tone="you" active={live && myTurn} score={state.scores[me]} />
+        <SeatCard name={seats[rival].name} avatar={seats[rival].avatar} flair={seats[rival].flair} tone="rival" active={live && !myTurn} score={state.scores[rival]}
           marks={seats[rival].away ? <span role="img" aria-label={seats[rival].away} title={seats[rival].away} data-cx-rival="away" className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-red-soft/80"><WifiOff className="size-3.5 text-white" /></span> : undefined} />
       </div>
       {live && <TimeBar className="mt-2" share={msLeft / totalMs} urgent={msLeft <= 10_000} />}
@@ -140,8 +142,10 @@ function BoardSheet({ state, me, seats, locale, onNext }: { state: CxDuelState; 
   );
 }
 
-export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave }: {
+export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave, extra = null, roomLabel }: {
   locale: string; state: CxDuelState; me: CxSeat; seats: [CxDuelSeat, CxDuelSeat]; onRoom: () => void; onLeave: () => void;
+  /** Shown above the buttons (a ranked table's rank panel); the main button's label when it is not "back to the room". */
+  extra?: React.ReactNode; roomLabel?: string;
 }) {
   const c = conexionesCopy(locale);
   const rival: CxSeat = me === 0 ? 1 : 0;
@@ -157,8 +161,10 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
             <div key={seat} className="flex items-center gap-5">
               {i === 1 && <span className="text-2xl font-black text-white/50">–</span>}
               <div className="flex flex-col items-center gap-1.5">
-                <div className={cn("rounded-full p-0.5 ring-2", seat === me ? "ring-brand-green" : "ring-white/40")}><DuelAvatar customization={seats[seat].avatar} size="md" /></div>
+                <SeatFlairAvatar customization={seats[seat].avatar} flair={seats[seat].flair} width={48}
+                  fallback={<div className={cn("rounded-full p-0.5 ring-2", seat === me ? "ring-brand-green" : "ring-white/40")}><DuelAvatar customization={seats[seat].avatar} size="md" /></div>} />
                 <span className="max-w-24 truncate text-xs font-bold text-white/85">{seat === me ? c.you : seats[seat].name}</span>
+                <SeatFlairTitle flair={seats[seat].flair} className="max-w-28 justify-center" />
                 <span className="text-4xl font-black tabular-nums" style={poppins}>{state.scores[seat]}</span>
               </div>
             </div>
@@ -181,7 +187,8 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
         </div>
       </div>
       <div className="flex-1" />
-      <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+      {extra}
+      <GreenButton className="mt-6" onClick={onRoom}>{roomLabel ?? c.backToRoom}</GreenButton>
       <QuietButton className="mt-2" onClick={onLeave}>{c.leave}</QuietButton>
     </div>
   );

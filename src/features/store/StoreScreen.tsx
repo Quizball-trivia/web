@@ -2,9 +2,12 @@ import { FeaturedBundleCard } from "./components/FeaturedBundleCard";
 import { affordabilityAllowsConfirm, type BuyModalMode } from "./lib/modalAffordability";
 import { BundleCard, type BundleProps } from "./components/BundleCard";
 import { ItemCard } from "./components/ItemCard";
+import { FigureItemIcon } from "@/components/AvatarFigure";
+import { useAvatarKit } from "@/lib/avatars/kitContext";
+import { KIT_PARTS, KIT_STORE_PARTS, isKitSlot } from "@/lib/avatars/kit";
 import { PurchaseConfirmModal } from "./components/PurchaseConfirmModal";
 import { CoinIcon } from "./components/CoinIcon";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -41,8 +44,47 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { updateMe } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { CardAnimationsStoreSection } from "@/features/card-animations/CardAnimationsStore";
+import { CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsShop";
+import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
+import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSection";
+import type { StoreSectionId } from "./search/storeSearch";
+import { SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
+import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
+import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
+import { EarnRow } from "./earn/EarnRow";
+import type { EarnItem } from "./earn/api";
+import { asItemRarity, type ItemRarity } from "./rarity";
+import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
+import { PREVIEW_PLAY_GAP_S, isCardAnimationId } from "@/features/card-animations/catalog";
+import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
+import { ROAD_BALL_LOOK_BY_ITEM_ID, roadBallImage } from "@/features/season-road/road";
 
 const STRIPE_PURCHASES_ENABLED = false;
+
+type StoreBlockId =
+  | "new" | "seasonRoad" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
+  | "stadiums" | "card-animations" | "tickets" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
+
+/**
+ * The Season 3 store's order (owner 12-01, STORE-BROWSE-RESEARCH §7.4): the most-bought looks first, cash last. The chip
+ * bar follows the page. Positions 3–10 are re-ranked each season by buyers per slot: edit this array only. `new` holds
+ * its place until it has items; `seasonRoad` is the free Season Road's entry. Helplines are sold
+ * inside Quiz Match only, never here (owner 12-01).
+ */
+const STORE_ORDER: readonly StoreBlockId[] = [
+  "new", "seasonRoad",
+  "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
+  "glasses", "facialHair", "accessories", "headwear", "kit",
+  "coins",
+];
+
+/** The store without Season 3 (and the local preview): unchanged. */
+const LEGACY_ORDER: readonly StoreBlockId[] = [
+  "coins", "stripeFeatured", "stripeCoins", "frames", "celebrations", "tifos", "balls", "card-animations", "tickets",
+  "jerseys", "kit", "hair", "headwear", "accessories", "glasses", "facialHair",
+];
 
 function formatUsd(priceCents: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -248,13 +290,11 @@ export interface LocalStorePreview {
 export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview } = {}) {
   const { t, locale } = useLocale();
   const isLocalPreview = Boolean(localPreview);
+  const showKit = useAvatarKit() || isLocalPreview;
   const showCategory = (category: string) => !localPreview?.category || localPreview.category === "all" || localPreview.category === category;
   const normalizeSearch = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
   const matchesSearch = (part: AvatarPart) => !localPreview?.search || normalizeSearch(part.name).includes(normalizeSearch(localPreview.search.trim()));
   const translatePartName = (name: string) => translateSharedPartName(name, t);
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { data: productsData } = useStoreProducts(!localPreview);
   const { data: remoteWallet } = useStoreWallet({ enabled: !localPreview });
@@ -326,6 +366,46 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   };
 
   const canAffordPart = (part: AvatarPart) => canAffordCoins(partPriceCoins(part));
+  /** What buying the part costs now (null once owned): the store's "Can afford" filter and greyed cards read it. */
+  const buyPrice = (part: AvatarPart) => (ownedPartIds.has(part.id) ? null : partPriceCoins(part) ?? null);
+  // Season 3 only: the tier dot (kit and jerseys, by price band) and "N more coins" on the price pill.
+  const s3Coins = SEASON_3_ENABLED && !localPreview && !isUnlimited ? wallet?.coins ?? null : null;
+  const partRarity = (part: AvatarPart) =>
+    SEASON_3_ENABLED ? asItemRarity((productsBySlug.get(part.productSlug ?? "")?.metadata as { rarity?: string } | null)?.rarity) : null;
+
+  // Kit goes on sale with its catalogue products (seeded inactive), not with the web release.
+  const kitForSale = KIT_STORE_PARTS.filter((part) =>
+    isLocalPreview || ownedPartIds.has(part.id) || productsBySlug.has(part.productSlug ?? ""));
+
+  // Season 3 store search: filters every section client-side over what the page has already loaded.
+  const searchEnabled = SEASON_3_ENABLED && !localPreview;
+  const [storeRoot, setStoreRoot] = useState<HTMLDivElement | null>(null);
+  const partLists = useMemo(() => ({
+    jerseys: JERSEY_DESIGN_PARTS.filter((p) => isLocalPreview || !p.localOnly),
+    hair: HAIR_PARTS.filter((p) => !p.free && (isLocalPreview || !p.localOnly)),
+    headwear: EXTRA_PARTS.filter((part) => part.slot === "headwear"),
+    accessories: EXTRA_PARTS.filter((part) => part.slot !== "headwear"),
+    glasses: GLASSES_PARTS.filter((p) => isLocalPreview || !p.localOnly),
+    facialHair: FACIAL_HAIR_PARTS.filter((p) => isLocalPreview || !p.localOnly),
+  }), [isLocalPreview]);
+  const kitIds = kitForSale.map((part) => part.id).join();
+  // The tier the jersey and kit cards show (partRarity), for the search ("legendary jersey", "epic boots").
+  const partRarities = useMemo(() => {
+    const out = new Map<string, ItemRarity>();
+    if (!searchEnabled) return out;
+    for (const part of [...partLists.jerseys, ...KIT_STORE_PARTS]) {
+      const rarity = asItemRarity((productsBySlug.get(part.productSlug ?? "")?.metadata as { rarity?: string } | null)?.rarity);
+      if (rarity) out.set(part.id, rarity);
+    }
+    return out;
+  }, [searchEnabled, partLists, productsBySlug]);
+  const sectionShown = (section: StoreSectionId) => showCategory(section);
+  /** A section's parts: all of them (the search shows and hides their cards without re-rendering them), or the local preview's filter. */
+  const shownParts = <P extends AvatarPart>(list: readonly P[]): readonly P[] =>
+    localPreview ? list.filter(matchesSearch) : searchEnabled ? byPrice(list) : list;
+  /** Season 3: cheapest first inside a slot (owned items keep their price's place). */
+  const byPrice = <P extends AvatarPart>(list: readonly P[]): P[] =>
+    list.map((part, i) => ({ part, i, price: partPriceCoins(part) ?? Number.MAX_SAFE_INTEGER })).sort((a, b) => a.price - b.price || a.i - b.i).map(({ part }) => part);
 
   const featuredBundleSlug = useMemo(() => {
     if (productsBySlug.has("coin_pack_1200")) return "coin_pack_1200";
@@ -420,22 +500,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     if (!isLocalPreview) trackStoreViewed();
   }, [isLocalPreview]);
 
-  useEffect(() => {
-    const purchaseStatus = searchParams.get("purchase");
-    if (!purchaseStatus || isLocalPreview) return;
-    if (purchaseStatus === "success") {
-      toast.success(t("store.purchaseCompleted"));
-      void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
-    }
-    if (purchaseStatus === "cancelled") {
-      toast.message(t("store.purchaseCancelled"));
-    }
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("purchase");
-    const cleaned = params.toString();
-    router.replace(cleaned ? `?${cleaned}` : pathname, { scroll: false });
-  }, [searchParams, pathname, queryClient, router, isLocalPreview, t]);
 
   const coinBundles = useMemo<BundleProps[]>(() => {
     const config: Array<{ id: string; title: string; amount: number; bonus?: number; isPopular?: boolean; slug: string; imageSrc: string }> = [
@@ -637,12 +701,48 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     });
   };
 
-  return (
-    <div className="min-h-screen pb-20 flex flex-col">
-      <div className="flex-1 overflow-auto">
-        <div className="container mx-auto max-w-5xl py-8 space-y-14 px-4 md:px-0">
+  const kitEarnArt = (item: EarnItem) => {
+    const part = KIT_PARTS.find((p) => p.id === item.itemId);
+    return part ? <FigureItemIcon garment={part.slot} colors={part.kit} className="max-h-[96px] w-[70%]" /> : null;
+  };
+  const extraSection = (category: "headwear" | "accessories") => (
+    <SearchSlot section={category}>
+    <section id={category} hidden={!sectionShown(category)}>
+      <SectionHeader title={category === 'headwear' ? t('store.headwearTitle') : t('store.accessoriesTitle')} />
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {shownParts(partLists[category]).map(part => (
+          <SearchItem key={part.id} section={category} itemKey={part.id} price={buyPrice(part)}>
+            <ItemCard name={translatePartName(part.name)} asset={part.asset} price={(partPriceCoins(part) ?? 0).toLocaleString()} owned={ownedPartIds.has(part.id)} coins={s3Coins}
+              mannequinPart={part} onBuy={() => openAvatarPartModal(part)} />
+          </SearchItem>
+        ))}
+      </div>
+    </section>
+    </SearchSlot>
+  );
+  const cosmeticSlot = (kind: "celebration" | "tifo" | "ball") => {
+    const id = ({ celebration: "celebrations", tifo: "tifos", ball: "balls" } as const)[kind];
+    return searchEnabled && (
+      <SearchSlot section={id}>
+        <section id={id} data-store-slot={id}>
+          <CosmeticsSections only={kind} canvasHost={null} onError={(message) => message && toast.error(message)} />
+          {kind === "ball" && <EarnRow slot="ball" art={(item) => {
+            // A Road ball has a design of its own (not a match-ball style): its Road picture.
+            const roadLook = ROAD_BALL_LOOK_BY_ITEM_ID[item.itemId];
+            // eslint-disable-next-line @next/next/no-img-element -- the ball's static picture.
+            return <img src={roadLook ? roadBallImage(roadLook) : ballImage(item.itemId as BallStyle)} alt="" className="aspect-square w-[52%] max-w-[104px]" />;
+          }} />}
+        </section>
+      </SearchSlot>
+    );
+  };
 
-          {STRIPE_PURCHASES_ENABLED && (
+  /** Every block of the page by id; STORE_ORDER (Season 3) / LEGACY_ORDER place them. */
+  const sections: Record<StoreBlockId, ReactNode> = {
+    new: null,
+    seasonRoad: searchEnabled && <SeasonRoadEntry />,
+    coins: <>{searchEnabled && <SearchAwareCoins />}</>,
+    stripeFeatured: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -664,9 +764,8 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 }}
               />
             </motion.section>
-          )}
-
-          {STRIPE_PURCHASES_ENABLED && (
+          )}</>,
+    stripeCoins: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -686,10 +785,21 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 ))}
               </div>
             </motion.section>
-          )}
-
-
-          {!localPreview && <motion.section
+          )}</>,
+    frames: searchEnabled && <SearchSlot section="frames"><FramesStoreSection /><EarnRow slot="frame" art={() => null} /></SearchSlot>,
+    celebrations: cosmeticSlot("celebration"),
+    tifos: cosmeticSlot("tifo"),
+    balls: cosmeticSlot("ball"),
+    stadiums: searchEnabled && <SearchSlot section="stadiums"><StadiumsStoreSection /></SearchSlot>,
+    "card-animations": searchEnabled && (
+      <SearchSlot section="card-animations">
+        <CardAnimationsStoreSection />
+        <EarnRow slot="card_animation" art={(item) => isCardAnimationId(item.itemId) ? (
+          <RankFrameCard tier="Academy" tierLabel="" customization={currentCustomization} animation={item.itemId} animationGap={PREVIEW_PLAY_GAP_S} className="w-[84px] sm:w-[100px]" sizes="100px" />
+        ) : null} />
+      </SearchSlot>
+    ),
+    tickets: <>{!localPreview && !SEASON_3_ENABLED && <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.2 }}
@@ -739,19 +849,18 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 </motion.div>
               ))}
             </div>
-          </motion.section>}
-
-          {/* Kits are the headline items: straight after tickets, before the smaller cosmetics. */}
-          <motion.section hidden={!showCategory("jerseys")}
+          </motion.section>}</>,
+    jerseys: <><SearchSlot section="jerseys">
+          <motion.section id={searchEnabled ? "jerseys" : undefined} hidden={!sectionShown("jerseys")}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.25 }}
           >
             <SectionHeader title={t("store.jerseysTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {JERSEY_DESIGN_PARTS.filter((p) => localPreview || !p.localOnly).filter(matchesSearch).map((part, i) => (
+              {shownParts(partLists.jerseys).map((part, i) => (
+                <SearchItem key={part.id} section="jerseys" itemKey={part.id} price={buyPrice(part)}>
                 <motion.div
-                  key={part.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.25 + i * 0.04 }}
@@ -761,24 +870,45 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     asset={part.asset}
                     price={partPriceCoins(part) ? partPriceCoins(part)!.toLocaleString() : "—"}
                     imageSize="lg"
-                    owned={ownedPartIds.has(part.id)}
+                    owned={ownedPartIds.has(part.id)} rarity={partRarity(part)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
                 </motion.div>
+                </SearchItem>
               ))}
             </div>
+            {searchEnabled && <EarnRow slot="jersey" art={() => null} />}
           </motion.section>
-
-          <motion.section hidden={!showCategory("hair")}
+          </SearchSlot></>,
+    kit: <>{showKit && kitForSale.length > 0 && <SearchSlot section="kit"><section id="kit" hidden={!sectionShown("kit")}>
+            <SectionHeader title={t("store.kitTitle")} subtitle={t("store.kitSubtitle")} />
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              {shownParts(kitForSale).map((part) => (
+                <SearchItem key={part.id} section="kit" itemKey={part.id} price={buyPrice(part)}>
+                <ItemCard
+                  name={translatePartName(part.name)}
+                  asset={part.asset}
+                  art={<FigureItemIcon garment={part.slot} colors={part.kit} art={part.art} className="max-h-full w-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]" />}
+                  price={partPriceCoins(part) ? partPriceCoins(part)!.toLocaleString() : "—"}
+                  owned={ownedPartIds.has(part.id)} rarity={partRarity(part)} coins={s3Coins}
+                  onBuy={() => openAvatarPartModal(part)}
+                />
+                </SearchItem>
+              ))}
+            </div>
+            {searchEnabled && <EarnRow slot="kit" art={kitEarnArt} />}
+          </section></SearchSlot>}</>,
+    hair: <><SearchSlot section="hair">
+          <motion.section id={searchEnabled ? "hair" : undefined} hidden={!sectionShown("hair")}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.3 }}
           >
             <SectionHeader title={t("store.hairTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {HAIR_PARTS.filter((p) => !p.free && (localPreview || !p.localOnly)).filter(matchesSearch).map((part, i) => (
+              {shownParts(partLists.hair).map((part, i) => (
+                <SearchItem key={part.id} section="hair" itemKey={part.id} price={buyPrice(part)}>
                 <motion.div
-                  key={part.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.3 + i * 0.04 }}
@@ -788,36 +918,28 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     asset={part.asset}
                     price={partPriceCoins(part) ? partPriceCoins(part)!.toLocaleString() : "—"}
                     mannequinPart={part}
-                    owned={ownedPartIds.has(part.id)}
+                    owned={ownedPartIds.has(part.id)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
                 </motion.div>
+                </SearchItem>
               ))}
             </div>
           </motion.section>
-
-          {['headwear', 'accessories'].map(category => (
-            <section key={category} id={category} hidden={!showCategory(category)}>
-              <SectionHeader title={category === 'headwear' ? t('store.headwearTitle') : t('store.accessoriesTitle')} />
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-                {EXTRA_PARTS.filter(part => category === 'headwear' ? part.slot === 'headwear' : part.slot !== 'headwear').filter(matchesSearch).map(part => (
-                  <ItemCard key={part.id} name={translatePartName(part.name)} asset={part.asset} price={(partPriceCoins(part) ?? 0).toLocaleString()} owned={ownedPartIds.has(part.id)}
-                    mannequinPart={part} onBuy={() => openAvatarPartModal(part)} />
-                ))}
-              </div>
-            </section>
-          ))}
-
-          <motion.section hidden={!showCategory("glasses")}
+          </SearchSlot></>,
+    headwear: extraSection("headwear"),
+    accessories: extraSection("accessories"),
+    glasses: <><SearchSlot section="glasses">
+          <motion.section id={searchEnabled ? "glasses" : undefined} hidden={!sectionShown("glasses")}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.35 }}
           >
             <SectionHeader title={t("store.glassesTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {GLASSES_PARTS.filter((p) => localPreview || !p.localOnly).filter(matchesSearch).map((part, i) => (
+              {shownParts(partLists.glasses).map((part, i) => (
+                <SearchItem key={part.id} section="glasses" itemKey={part.id} price={buyPrice(part)}>
                 <motion.div
-                  key={part.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.35 + i * 0.04 }}
@@ -827,24 +949,26 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     asset={part.asset}
                     price={partPriceCoins(part) ? partPriceCoins(part)!.toLocaleString() : "—"}
                     mannequinPart={part}
-                    owned={ownedPartIds.has(part.id)}
+                    owned={ownedPartIds.has(part.id)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
                 </motion.div>
+                </SearchItem>
               ))}
             </div>
           </motion.section>
-
-          <motion.section hidden={!showCategory("facialHair")}
+          </SearchSlot></>,
+    facialHair: <><SearchSlot section="facialHair">
+          <motion.section id={searchEnabled ? "facialHair" : undefined} hidden={!sectionShown("facialHair")}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.4 }}
           >
             <SectionHeader title={t("store.facialHairTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {FACIAL_HAIR_PARTS.filter(p => localPreview || !p.localOnly).filter(matchesSearch).map((part, i) => (
+              {shownParts(partLists.facialHair).map((part, i) => (
+                <SearchItem key={part.id} section="facialHair" itemKey={part.id} price={buyPrice(part)}>
                 <motion.div
-                  key={part.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.4 + i * 0.04 }}
@@ -854,13 +978,29 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                     asset={part.asset}
                     price={partPriceCoins(part) ? partPriceCoins(part)!.toLocaleString() : "—"}
                     mannequinPart={part}
-                    owned={ownedPartIds.has(part.id)}
+                    owned={ownedPartIds.has(part.id)} coins={s3Coins}
                     onBuy={() => openAvatarPartModal(part)}
                   />
                 </motion.div>
+                </SearchItem>
               ))}
             </div>
           </motion.section>
+          </SearchSlot></>,
+  };
+
+  return (
+    <div className="min-h-screen pb-20 flex flex-col">
+      <div className="flex-1 overflow-auto">
+        {!isLocalPreview && <PurchaseReturn />}
+        <StoreSearchProvider enabled={searchEnabled} parts={partLists} kitIds={kitIds} rarities={partRarities} coins={s3Coins}>
+        {/* --coins: cards whose price is above it grey out in CSS (afford.module), with no re-render on a balance change. */}
+        <div ref={searchEnabled ? setStoreRoot : undefined} className={cn("container mx-auto max-w-5xl py-8 space-y-14 px-4 md:px-0", searchEnabled && "pt-3")}
+          style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>
+
+          {searchEnabled && <StoreSearchHeader root={storeRoot} />}
+
+          {(searchEnabled ? STORE_ORDER : LEGACY_ORDER).map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
 
           <PurchaseConfirmModal
             open={!!buyModal}
@@ -885,12 +1025,45 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             }
             priceInCoins={buyModal?.mode === "equip" ? false : buyModal?.priceInCoins ?? false}
             previewCustomization={buyModal?.previewCustomization}
+            fullBody={showKit && Boolean(buyModal?.avatarPart && (isKitSlot(buyModal.avatarPart.slot) || buyModal.avatarPart.slot === "jersey"))}
             confirmLabel={buyModal?.mode === "equip" ? t("store.equip") : undefined}
             affordable={modalCanConfirm}
           />
 
         </div>
+        </StoreSearchProvider>
       </div>
     </div>
   );
+}
+
+/**
+ * Back from checkout (`?purchase=`): says how it went and drops the param. Its own component so the URL (which the
+ * store search also writes, `?q=`) re-renders this, not the whole store.
+ */
+function PurchaseReturn() {
+  const { t } = useLocale();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const purchaseStatus = searchParams.get("purchase");
+    if (!purchaseStatus) return;
+    // Season 3 packs/chests come back with their session: CoinsSection waits for the payment before saying anything.
+    if (SEASON_3_ENABLED && purchaseStatus === "success" && searchParams.get("session")) return;
+    if (purchaseStatus === "success") {
+      toast.success(t("store.purchaseCompleted"));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
+    }
+    if (purchaseStatus === "cancelled") {
+      toast.message(t("store.purchaseCancelled"));
+    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("purchase");
+    const cleaned = params.toString();
+    router.replace(cleaned ? `?${cleaned}` : pathname, { scroll: false });
+  }, [searchParams, pathname, queryClient, router, t]);
+  return null;
 }

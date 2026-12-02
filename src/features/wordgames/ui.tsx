@@ -7,15 +7,18 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import { secondsShort } from "@/lib/i18n/secondsShort";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
+import type { Flair } from "@/features/flair/api";
+import { SeatFlairAvatar } from "@/features/flair/SeatFlair";
 import type { AvatarCustomization } from "@/types/game";
 
 /** Shared pieces of the word games (name chain, played for both), in the look of the other solo + duel games. */
 export const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** `lang` matters: upper-casing follows it, and Turkish turns i into İ. */
-export function Frame({ lang, wide = false, children }: { lang: string; wide?: boolean; children: ReactNode }) {
+/** `clear`: no background of its own, for a game scene drawn behind the screen (RoomGameScreens.backdrop). */
+export function Frame({ lang, wide = false, clear = false, children }: { lang: string; wide?: boolean; clear?: boolean; children: ReactNode }) {
   return (
-    <div lang={lang} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
+    <div lang={lang} className={cn("fixed inset-0 z-40 flex flex-col overflow-y-auto text-white", !clear && "bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center")}>
       <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", wide && "lg:max-w-5xl lg:px-8")}>{children}</div>
     </div>
   );
@@ -53,13 +56,15 @@ export function ClockPill({ seconds }: { seconds: number }) {
 }
 
 /** A seat: you are brand green, the rival brand blue; the active seat carries the ring. */
-export function SeatCard({ name, avatar, tone, active, score, unit, marks }: {
+export function SeatCard({ name, avatar, tone, active, score, unit, marks, flair }: {
   name: string; avatar: AvatarCustomization; tone: "you" | "rival"; active: boolean; score: number; unit?: string; marks?: ReactNode;
+  /** Season 3: the seat's frame (the title is left to the gate and the result: no room for it beside the marks). */
+  flair?: Flair | null;
 }) {
   const ring = tone === "you" ? "bg-brand-green/15 ring-2 ring-brand-green" : "bg-brand-blue/25 ring-2 ring-brand-blue";
   return (
     <div className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", active ? ring : "bg-white/[0.05]")}>
-      <DuelAvatar customization={avatar} size="xs" />
+      <SeatFlairAvatar customization={avatar} flair={flair} width={23} fallback={<DuelAvatar customization={avatar} size="xs" />} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-bold text-white/80">{name}</p>
         <p className="text-2xl font-black leading-none tabular-nums" style={poppins}>{score}{unit && <span className="ml-1 text-xs font-bold text-white/55">{unit}</span>}</p>

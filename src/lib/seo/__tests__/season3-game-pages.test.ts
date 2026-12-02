@@ -1,0 +1,99 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SEO_PAGE_LOCALES } from "@/lib/seo/game-pages";
+import { SEASON3_PAGE_COPY, SEASON3_PAGE_DETAILS, type Season3PageSlug } from "@/lib/seo/season3-game-pages";
+
+const SLUGS: Season3PageSlug[] = ["quiz-match", "football-treble", "football-chess"];
+const MODES = ["quizMatch", "treble", "chess"];
+
+async function load(flag: boolean) {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_SEASON_3", flag ? "1" : "");
+  const pages = await import("@/lib/seo/game-pages");
+  const games = await import("@/lib/seo/public-games");
+  const details = await import("@/lib/seo/game-page-details");
+  const hub = await import("@/lib/routes/publicHub");
+  return { pages, games, details, hub };
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
+
+describe("Season 3 game pages — flag off", () => {
+  it("publishes nothing new: no page, no body, no route for guests", async () => {
+    const { pages, games, details, hub } = await load(false);
+    expect(pages.GAME_PAGES).toHaveLength(35);
+    for (const modeId of MODES) expect(games.findPublicGameByModeId(modeId)).toBeNull();
+    for (const slug of SLUGS) {
+      expect(details.GAME_PAGE_DETAILS[slug]).toBeUndefined();
+      expect(games.findPublishedGame("en", "football-games", slug)).toBeNull();
+    }
+    expect(games.PUBLISHED_PUBLIC_GAMES.some((game) => MODES.includes(game.modeId))).toBe(false);
+    expect(hub.isGuestAllowedPath("/football-treble")).toBe(false);
+    expect(hub.isGuestAllowedPath("/football-chess")).toBe(false);
+  });
+});
+
+describe("Season 3 game pages — flag on", () => {
+  it("publishes Quiz Match, Football Treble and Football Chess in all nine locales", async () => {
+    const { games, pages } = await load(true);
+    for (const modeId of MODES) {
+      const game = games.findPublicGameByModeId(modeId)!;
+      expect(game.page).toBe(true);
+      // A guest's tap on the game's Play card opens this page.
+      expect(game.card).toBe(true);
+      expect(game.guest).toBe("live");
+      expect(games.publishedLocalesOf(game)).toEqual([...SEO_PAGE_LOCALES]);
+      expect(games.relatedPublishedGames(game)).toHaveLength(3);
+    }
+    expect(pages.gamePagePath(games.findPublicGameByModeId("quizMatch")!, "en")).toBe("/en/football-games/quiz-match");
+    // The Quiz Match card belongs to the Quiz Match page now, not the old Ranked 1v1 page.
+    expect(games.guestCardHref({ slug: "match" }, "en")).toContain("/football-games/quiz-match");
+    expect(games.guestCardHref({ slug: "football-treble" }, "en")).toContain("/football-games/football-treble");
+    expect(games.guestCardHref({ slug: "football-chess" }, "en")).toContain("/football-games/football-chess");
+    expect(pages.gamePagePath(games.findPublicGameByModeId("chess")!, "es")).toBe("/es/juegos-de-futbol/ajedrez-futbolero");
+    expect(pages.gamePagePath(games.findPublicGameByModeId("treble")!, "fr")).toBe("/fr/jeux-de-foot/triple-du-foot");
+    expect(games.findPublishedGame("tr", "futbol-oyunlari", "quiz-maci")?.modeId).toBe("quizMatch");
+    expect(games.findPublishedGame("es", "football-games", "football-chess")).toBeNull();
+  });
+
+  it("keeps every published path unique and out of the daily collection slug", async () => {
+    const { games, pages } = await load(true);
+    for (const locale of SEO_PAGE_LOCALES) {
+      const paths = games.PUBLISHED_PUBLIC_GAMES.map((game) => pages.gamePagePath(game, locale));
+      expect(new Set(paths).size, locale).toBe(paths.length);
+      for (const path of paths) expect(path.split("/")[3]).not.toBe(pages.DAILY_COLLECTION_SLUG[locale]);
+    }
+  });
+
+  it("lets guests open Treble and Chess (both play locally against the computer)", async () => {
+    const { hub } = await load(true);
+    expect(hub.isGuestAllowedPath("/football-treble")).toBe(true);
+    expect(hub.isGuestAllowedPath("/football-chess")).toBe(true);
+  });
+});
+
+describe("Season 3 page copy", () => {
+  it("has a title-led meta title, at least three steps and a body in every locale", () => {
+    for (const slug of SLUGS) {
+      for (const locale of SEO_PAGE_LOCALES) {
+        const copy = SEASON3_PAGE_COPY[slug][locale];
+        expect(copy.metaTitle.startsWith(copy.title), `${slug} ${locale}`).toBe(true);
+        expect(copy.howToPlay.length, `${slug} ${locale}`).toBeGreaterThanOrEqual(3);
+        expect(SEASON3_PAGE_DETAILS[slug][locale].length, `${slug} ${locale}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("follows French typography", () => {
+    for (const slug of SLUGS) {
+      const copy = SEASON3_PAGE_COPY[slug].fr;
+      for (const text of [copy.title, copy.metaTitle, copy.metaDescription, copy.intro, copy.reward, ...copy.howToPlay, ...SEASON3_PAGE_DETAILS[slug].fr]) {
+        expect(text, `${slug} straight apostrophe`).not.toMatch(/\p{L}'\p{L}/u);
+        expect(text, `${slug} plain space before mark`).not.toMatch(/ [;:!?»]|« /);
+        expect(text, `${slug} no space before mark`).not.toMatch(/[\p{L}\d][;!?](?:\s|$)|\p{L}:(?:\s|$)/u);
+      }
+    }
+  });
+});

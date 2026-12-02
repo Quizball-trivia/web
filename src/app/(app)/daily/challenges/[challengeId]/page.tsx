@@ -35,6 +35,7 @@ import {
   type DailyChallengeCompletionSuccess,
   isDailyChallengeAlreadyCompletedError,
 } from "@/lib/queries/dailyChallengeCompletion";
+import { attemptOf, finishedAttempts, memberAttemptTransport } from "@/features/daily/verified/attemptApi";
 
 
 export default function ChallengePage() {
@@ -101,6 +102,32 @@ export default function ChallengePage() {
       if (!challengeType) return Promise.resolve();
       if (persistRef.current) return persistRef.current;
       completeOnceRef.current = true;
+      // Season 3: a verified attempt was recorded by the server when its last item closed; nothing is sent from here.
+      const attempt = attemptOf(session);
+      if (attempt) {
+        const verifiedRun = (async () => {
+          const finished = finishedAttempts.get(attempt.id)
+            ?? (await memberAttemptTransport.get(attempt.id).then((r) => r.attempt).catch(() => null));
+          const completion = finished?.result?.completion;
+          if (completion) {
+            try {
+              trackDailyChallengeCompleted({ challengeType, score: finished?.result?.score ?? score, xpAwarded: completion.xpAwarded });
+            } catch (error) {
+              console.error('Analytics trackDailyChallengeCompleted failed', error);
+            }
+            try {
+              if (completion.xpAwarded > 0) addXP(completion.xpAwarded);
+            } catch (error) {
+              console.error('Applying XP reward failed', error);
+            }
+          }
+          await invalidateAfterComplete().catch((invalidateError) => {
+            console.error('Post-completion invalidation failed', invalidateError);
+          });
+        })();
+        persistRef.current = verifiedRun;
+        return verifiedRun;
+      }
       const run = (async () => {
         // Only a failed completion WRITE may surface the failure toast and
         // re-arm the once-guard; post-write side effects (analytics, local XP,
@@ -154,7 +181,7 @@ export default function ChallengePage() {
       persistRef.current = run;
       return run;
     },
-    [addXP, challengeType, completeMutation, invalidateAfterComplete, t]
+    [addXP, challengeType, completeMutation, invalidateAfterComplete, session, t]
   );
 
   const handleComplete = useCallback(

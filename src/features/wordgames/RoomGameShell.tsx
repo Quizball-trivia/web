@@ -1,16 +1,20 @@
 "use client";
 
+import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
+import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { useEffect, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
-import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { MotionConfig } from "motion/react";
 import { Check, Loader2 } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { AproximadoNotice } from "@/features/aproximado/AproximadoRoom";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { DuelAvatar, seatAvatar } from "@/features/duel/DuelAvatar";
+import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { useSecondsLeft } from "@/features/duel/useDuel";
 import type { useRoomConnection } from "@/features/room/useRoomConnection";
+import { RoomConnecting } from "@/features/room/RoomConnecting";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
@@ -25,7 +29,11 @@ export function wordSeats(snapshot: RoomStatePayload, seats: ReadonlyArray<{ sea
   const bySeat = new Map(snapshot.seats.filter((s) => s.seat !== null).map((s) => [s.seat!, s]));
   return seats.map((s) => {
     const who = bySeat.get(s.seat);
-    return { seat: s.seat, status: s.status, score: s.score, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }) };
+    return {
+      seat: s.seat, status: s.status, score: s.score, name: who?.username ?? "—",
+      avatar: seatAvatar(who ?? { userId: String(s.seat), avatarCustomization: null, avatarUrl: null, isGuest: true }),
+      ...(SEASON_3_ENABLED && who && who.flair !== undefined ? { flair: who.flair } : {}),
+    };
   });
 }
 
@@ -41,22 +49,53 @@ export interface RoomGameScreens<V, C> {
   clockless?: boolean;
   /** The game's own title and text for a cancelled match (null: the generic notice). */
   cancelled?: (view: V, locale: string) => readonly [string, string] | null;
+  /** The game's own ready gate (waiting for every seat to load); the generic one when absent. */
+  ReadyGate?: ComponentType<RoomReadyGateProps>;
+  /**
+   * A scene drawn behind the screens (a 3D stadium): one element, mounted from the first paint and never remounted
+   * while it shows, so connecting, the ready gate and the board's opening read as one scene. The frame over it is
+   * clear while `shows` says so (and the screens then draw only what goes on top); after that the scene is told it is
+   * no longer showing, to fade away over the screen that follows.
+   */
+  backdrop?: {
+    shows: (matchId: string | null, snapshot: RoomStatePayload | null, view: V | null) => boolean;
+    Scene: ComponentType<RoomBackdropProps<V>>;
+  };
 }
 
+/** Season 3 off: how long the plain "connecting" spinner waits before offering Retry (as before Season 3). */
 const LOADING_LIMIT_MS = 8_000;
+
+export interface RoomBackdropProps<V> {
+  matchId: string | null;
+  snapshot: RoomStatePayload | null;
+  view: V | null;
+  showing: boolean;
+}
+
+export interface RoomReadyGateProps {
+  snapshot: RoomStatePayload;
+  /** Seconds left before the gate closes (null: no deadline known). */
+  seconds: number | null;
+  error: string | null;
+  leaving: boolean;
+  onLeave: () => void;
+}
 
 /**
  * A room match of one of the word games: everything around the board (connecting, the ready gate, the notices for a
  * cancelled match, a seat that left or was left out, a match whose content is gone) is the same for every game.
  */
-export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>; screens: RoomGameScreens<V, C> }) {
+export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: RoomConnection<C>; screens: RoomGameScreens<V, C>; matchId?: string | null }) {
   const router = useRouter();
   const { locale } = useLocale();
   const copy = aproximadoCopy(locale);
   const { snapshot, error, fatal, clearError, resync } = room;
   const lobby = useRealtimeMatchStore((state) => state.lobby);
   // A queue match has no joinable friend room: its way back is the Ranked 2.0 queue — when the queue is on.
-  const fallbackPath = snapshot?.game === "zone_match" && RANKED_V2_ENABLED && ZONE_BOT_ENABLED ? "/ranked2" : "/play/friend";
+  // A ranked table of the online queue (Season 3; no lobby behind it): back to that game's search.
+  const online = SEASON_3_ENABLED && snapshot && snapshot.lobbyId === null ? onlineGameById(snapshot.game) : null;
+  const fallbackPath = online ? onlineQueuePath(online) : snapshot?.game === "zone_match" && RANKED_V2_ENABLED && ZONE_BOT_ENABLED ? "/ranked2" : "/play/friend";
   const roomPath = snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : fallbackPath;
   const view = (snapshot?.view ?? null) as V | null;
   // Out of a live match (left it, or left out at the gate): the room screen shows the room, not a "preparing" hand-off.
@@ -74,8 +113,9 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
     return () => window.clearTimeout(id);
   }, [error, clearError, hasSnapshot]);
 
+  // Season 3 off: the connecting screen as before (RoomConnecting is Season 3's).
   const [stalled, setStalled] = useState(false);
-  const loading = !hasSnapshot && !fatal;
+  const loading = !SEASON_3_ENABLED && !hasSnapshot && !fatal;
   useEffect(() => {
     if (!loading) return;
     const id = window.setTimeout(() => setStalled(true), LOADING_LIMIT_MS);
@@ -96,10 +136,14 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
-  const exit = () => router.push("/play");
+  const exit = () => router.push(online?.home ?? "/play");
   const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
 
+  const backdrop = screens.backdrop;
+  const sceneOn = !!backdrop && !fatal && backdrop.shows(matchId ?? snapshot?.matchId ?? null, snapshot, view);
+
   let body: React.ReactNode;
+  let results: React.ReactNode = null;
   let wide = false;
   if (fatal && snapshot) {
     body = (
@@ -108,7 +152,7 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
         <button type="button" onClick={toRoom} className={quiet} style={poppins}>{copy.backToRoom}</button>
       </div>
     );
-  } else if (!snapshot) {
+  } else if (!snapshot && !SEASON_3_ENABLED) {
     const stuck = fatal ?? (error || stalled || room.guestStatus === "refused" ? error ?? "default" : null);
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -122,10 +166,19 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
         )}
       </div>
     );
+  } else if (!snapshot) {
+    body = <RoomConnecting error={error} fatal={fatal} connected={room.connected} resync={resync} principal={room.principal} guestStatus={room.guestStatus} locale={locale} onExit={exit} overlay={sceneOn} />;
+  } else if (snapshot.status === "cancelled" && online) {
+    results = <OnlineMatchEnded snapshot={snapshot} locale={locale} onFindNew={toRoom} onExit={exit} />;
   } else if (snapshot.status === "cancelled") {
     body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} message={view && screens.cancelled ? screens.cancelled(view, locale) : null} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
+  } else if (snapshot.status === "ready" && screens.ReadyGate) {
+    body = (
+      <screens.ReadyGate snapshot={snapshot} seconds={screens.clockless ? null : gateSeconds} error={error ? copy.errors[error] ?? copy.errors.default : null}
+        leaving={leavingGate} onLeave={() => { clearError(); setLeavingGate(true); room.leave(); }} />
+    );
   } else if (snapshot.status === "ready") {
     const seats = snapshot.seats.filter((s) => s.active).sort((a, b) => a.slot - b.slot);
     body = (
@@ -137,10 +190,13 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
         <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
           {seats.map((s) => (
             <li key={s.userId} className={cn("flex min-w-0 flex-col items-center gap-1.5", !s.ready && "opacity-60")}>
-              <DuelAvatar size="md" customization={seatAvatar(s)} />
+              {SEASON_3_ENABLED
+                ? <SeatFlairAvatar customization={seatAvatar(s)} flair={s.flair} width={46} fallback={<DuelAvatar size="md" customization={seatAvatar(s)} />} />
+                : <DuelAvatar size="md" customization={seatAvatar(s)} />}
               <span className={cn("w-full break-words text-center text-xs font-black leading-tight [overflow-wrap:anywhere]", s.userId === snapshot.me.userId && "text-brand-green-light")} style={poppins}>
                 {s.userId === snapshot.me.userId ? copy.you : s.username}
               </span>
+              {SEASON_3_ENABLED && <SeatFlairTitle flair={s.flair} className="justify-center" />}
               <span className={cn("flex items-center gap-1 text-[11px] font-bold", s.ready ? "text-brand-green-light" : "text-white/60")}>
                 {s.ready ? <><Check className="size-3" aria-hidden />{copy.gateReady}</> : copy.gateWaiting}
               </span>
@@ -160,7 +216,7 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
   } else if (!snapshot.me.admitted && !snapshot.me.left) {
     body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} />;
   } else if (snapshot.status === "completed" && view) {
-    return <MotionConfig reducedMotion="user"><screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
+    results = <screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} />;
   } else if (!snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
   } else if (view) {
@@ -169,5 +225,10 @@ export function RoomGameShell<V, C>({ room, screens }: { room: RoomConnection<C>
   } else {
     body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/60" /></div>;
   }
-  return <MotionConfig reducedMotion="user"><Frame lang={locale} wide={wide}>{body}</Frame></MotionConfig>;
+  return (
+    <MotionConfig reducedMotion="user">
+      {backdrop && <backdrop.Scene matchId={matchId ?? snapshot?.matchId ?? null} snapshot={snapshot} view={view} showing={sceneOn} />}
+      {results ?? <Frame lang={locale} wide={wide} clear={sceneOn}>{body}</Frame>}
+    </MotionConfig>
+  );
 }

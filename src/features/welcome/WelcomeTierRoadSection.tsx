@@ -7,6 +7,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { RANKED_TIER_BANDS } from '@/utils/rankedTier';
 import { tierConfig, type TierName } from '@/utils/tierVisuals';
 import { AvatarPreview } from '@/components/AvatarPreview';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { DEFAULT_HAIR_ID, DEFAULT_SKIN_ID } from '@/lib/avatars/parts';
 import type { AvatarCustomization } from '@/types/game';
 import { useTierLabel } from '@/hooks/useTierLabel';
@@ -70,12 +71,18 @@ export function WelcomeTierRoadSection({ onStartClimbing }: WelcomeTierRoadSecti
                       className="w-full h-auto object-contain"
                     />
                     {/* Showcase avatar — centered in the card body, like the profile */}
-                    <span className="absolute inset-x-0 top-[12%] bottom-[12%] flex items-center justify-center overflow-hidden">
-                      <AvatarPreview
-                        customization={TIER_SHOWCASE_AVATAR}
-                        width={isTop ? 66 : 52}
-                      />
-                    </span>
+                    {SEASON_3_ENABLED ? (
+                      <span className="absolute inset-x-0 top-[10%] bottom-[12%] flex items-end justify-center">
+                        <AvatarPreview customization={TIER_SHOWCASE_AVATAR} width="60%" fullBody />
+                      </span>
+                    ) : (
+                      <span className="absolute inset-x-0 top-[12%] bottom-[12%] flex items-center justify-center overflow-hidden">
+                        <AvatarPreview
+                          customization={TIER_SHOWCASE_AVATAR}
+                          width={isTop ? 66 : 52}
+                        />
+                      </span>
+                    )}
                   </div>
 
                   <div className={`text-center font-black text-[9px] md:text-[11px] uppercase tracking-wide leading-tight ${

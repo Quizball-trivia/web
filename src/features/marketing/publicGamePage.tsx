@@ -8,6 +8,7 @@ import { COLLECTION_COPY, HOME_COPY } from "@/lib/seo/home-copy";
 import { PUBLISHED_PUBLIC_GAMES, findPublishedGame, homepageCards, publishedLocalesOf } from "@/lib/seo/public-games";
 import { buildGamesHomeStructuredData, buildPublicGameStructuredData, serializeJsonLd } from "@/lib/seo/structured-data";
 import { PublicGameScreen } from "./PublicGameScreen";
+import { SEASON3_LANDING_MODES, Season3GameScreen } from "./Season3GameScreen";
 import { DailyCollectionScreen } from "./DailyCollectionScreen";
 import { isWordGameLandingPath } from "@/lib/word-game-critical-assets";
 
@@ -71,7 +72,7 @@ export async function PublicGamePage({ folder, params }: { folder: string; param
   return (
     <>
       <JsonLd data={structuredData} />
-      <PublicGameScreen game={game} locale={locale} />
+      {SEASON3_LANDING_MODES.has(game.modeId) ? <Season3GameScreen game={game} locale={locale} /> : <PublicGameScreen game={game} locale={locale} />}
     </>
   );
 }

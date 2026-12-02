@@ -12,8 +12,8 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CARD_BY_ID, type CardId, type CardPhase } from './zoneMatch.cards';
-import { ATTACKS_EACH, attacksLeft, opponentPublicView, type MatchState } from './zoneMatch.machine';
+import { CARD_BY_ID, HELPLINE_COINS, type CardId, type CardPhase } from './zoneMatch.cards';
+import { ATTACKS_EACH, attacksLeft, cardPhase, opponentPublicView, type MatchState } from './zoneMatch.machine';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import { CardInspector, OpponentDeckSheet, handBlocker } from './ZoneMatchCards';
 import { PlaystyleBadge } from './ZoneMatchCardFace';
@@ -102,22 +102,53 @@ export function PlaystyleChoices({ state, onChoose }: { state: MatchState; onCho
 }
 
 /** During the question: the live cards you can play now, as chips; tap one, then confirm, and it fires. */
-export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (card: CardId) => void }) {
+/**
+ * What the helpline chips need from the room besides the match: the seat's coins (null = unknown yet; a guest has
+ * none and is asked to sign in) and whether the other side has already answered (Fog would be wasted).
+ */
+export interface HelplineWallet {
+  coins: number | null;
+  guest: boolean;
+  opponentAnswered: boolean;
+  /** Season 3 prototype: only these helplines are offered (the ones picked before the search); null = all. */
+  allowed?: readonly CardId[] | null;
+  /**
+   * Season 3 items (engine v5): the tray is your picks — each owned, used up from your bag when played (no coins);
+   * a used one stays in the tray greyed.
+   */
+  items?: boolean;
+}
+
+const COIN_ICON = '/assets/coin-1.png?v=2';
+
+export function LiveCardChips({ state, onPlay, wallet }: { state: MatchState; onPlay: (card: CardId) => void; wallet?: HelplineWallet }) {
   const { c } = useZoneCopy();
   const [armed, setArmed] = useState<{ key: number; id: CardId } | null>(null);
   const key = state.mcq?.key ?? -1;
-  const playable = state.deck.player.filter((id) => CARD_BY_ID[id].phase === 'live' && handBlocker(state, id, 'live') === null);
+  const attackWasted = (id: CardId) => (id === 'fog' || id === 'crowd-noise') && !!wallet?.opponentAnswered;
+  const usable = (id: CardId) => handBlocker(state, id, 'live') === null && !attackWasted(id) && (!wallet?.allowed || wallet.allowed.includes(id));
+  // Items: every pick shows (used or not usable now: greyed); otherwise only what can be played now.
+  const playable = state.deck.player.filter((id) => cardPhase(state, id) === 'live' && (wallet?.items || usable(id)));
   if (playable.length === 0) return null;
   const current = armed && armed.key === key ? armed.id : null;
+  // Prices only where helplines cost coins (the room passes a wallet then); a free match shows none.
+  // Season 3: one tap plays a helpline (the tray is already a deliberate choice; a confirm costs the question's seconds).
+  // The price stays on the chip while the server still charges coins on use (until helplines are consumed from the bag).
+  const priceOf = (id: CardId) => (wallet && !wallet.items ? HELPLINE_COINS[id] ?? 0 : 0);
+  // Unknown coins (still loading) don't block a tap: the server is the judge and refuses one it can't charge.
+  const affordable = (id: CardId) => !wallet || (!wallet.guest && (wallet.coins === null || wallet.coins >= priceOf(id)));
   return (
     <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-2.5" data-zm-live-chips>
       <span className="text-[10px] uppercase tracking-[0.12em] text-white/50" style={poppins}>{c.hand.liveCard}</span>
       {playable.map((id) => {
         const name = c.cards[id].name;
+        const price = priceOf(id);
         if (current === id) {
           return (
             <span key={id} className="flex items-center gap-1 rounded-full bg-brand-yellow/15 p-1 pl-2.5 ring-2 ring-brand-yellow">
-              <span className="text-[11px] uppercase text-white" style={poppins}>{fill(c.hand.playConfirm, { card: name })}</span>
+              <span className="text-[11px] uppercase text-white" style={poppins}>
+                {price > 0 ? fill(c.hand.helplineConfirm, { card: name, n: price }) : fill(c.hand.playConfirm, { card: name })}
+              </span>
               <button
                 type="button"
                 onClick={() => {
@@ -142,21 +173,39 @@ export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (c
             </span>
           );
         }
+        const used = state.used.player.includes(id);
+        const canPay = affordable(id) && (!wallet?.items || usable(id));
         return (
           <motion.button
             key={id}
             type="button"
-            onClick={() => setArmed({ key, id })}
-            whileTap={{ scale: 0.95 }}
-            className="flex h-11 items-center gap-1.5 rounded-full border-2 border-brand-yellow/60 bg-white/[0.06] py-1 pl-1 pr-3 text-[12px] uppercase text-white hover:bg-white/[0.12]"
+            disabled={!canPay}
+            data-zm-live-used={used || undefined}
+            // One tap uses an owned helpline (v5: the tray is already a deliberate choice); a coin-priced one asks first.
+            onClick={() => (wallet?.items ? onPlay(id) : setArmed({ key, id }))}
+            whileTap={canPay ? { scale: 0.95 } : undefined}
+            title={canPay ? undefined : used ? fill(c.hand.yourCardUsed, { card: name }) : wallet?.items ? undefined : wallet?.guest ? c.hand.signInForHelplines : c.hand.notEnoughCoins}
+            className="flex h-11 items-center gap-1.5 rounded-full border-2 border-brand-yellow/60 bg-white/[0.06] py-1 pl-1 pr-2 text-[12px] uppercase text-white hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:border-white/15 disabled:opacity-50 disabled:hover:bg-white/[0.06]"
             style={poppins}
             data-zm-live-chip={id}
           >
-            <PlaystyleBadge id={id} size={30} showName={false} showCost={false} playable />
-            {fill(c.common.playCard, { card: name })}
+            <PlaystyleBadge id={id} size={30} showName={false} showCost={false} playable={canPay} used={used} />
+            {name}
+            {price > 0 && (
+              <span className="ml-0.5 flex items-center gap-0.5 rounded-full bg-black/30 py-0.5 pl-0.5 pr-1.5 text-[11px] text-brand-yellow" aria-label={fill(c.hand.helplinePrice, { n: price })}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={COIN_ICON} alt="" className="size-4 object-contain" />
+                {price}
+              </span>
+            )}
           </motion.button>
         );
       })}
+      {wallet && !wallet.items && (wallet.guest || playable.some((id) => !affordable(id))) && (
+        <span className="w-full text-center text-[10px] text-white/50" style={poppins}>
+          {wallet.guest ? c.hand.signInForHelplines : c.hand.notEnoughCoins}
+        </span>
+      )}
     </div>
   );
 }
@@ -212,17 +261,20 @@ export function HudLoadouts({
   opponentName,
   phase,
   onPlay,
+  paid = false,
 }: {
   state: MatchState;
   opponentName: string;
   /** The window open now (the card can be played from its details), or null. */
   phase: CardPhase | null;
   onPlay: (card: CardId) => void;
+  /** Paid helplines: the details only describe them (the priced chips under the question are the one way to pay). */
+  paid?: boolean;
 }) {
   const [mine, setMine] = useState<CardId | null>(null);
   const [theirs, setTheirs] = useState(false);
   const them = opponentPublicView(state);
-  const blocker = mine ? handBlocker(state, mine, phase) : null;
+  const blocker = !mine ? null : paid ? (state.used.player.includes(mine) ? 'already-used' : 'use-below') : handBlocker(state, mine, phase);
   return (
     <>
       <div className="flex items-center justify-between gap-2 px-3 sm:px-6">
@@ -256,7 +308,7 @@ export function HudLoadouts({
  * Under a side's score: one ball per attack it gets. Spent attacks fade out, the attack being played pulses in the
  * side's colour, and the line under them says how many are left.
  */
-export function AttackCounter({ state, side }: { state: MatchState; side: 'player' | 'opponent' }) {
+export function AttackCounter({ state, side, name }: { state: MatchState; side: 'player' | 'opponent'; name?: string }) {
   const { c, locale } = useZoneCopy();
   const left = attacksLeft(state, side);
   const done = ATTACKS_EACH - left;
@@ -266,7 +318,7 @@ export function AttackCounter({ state, side }: { state: MatchState; side: 'playe
   const live = state.stage === 'play' && left > 0 && attacker === side && !(result && state.outcome?.roundOver);
   const label = left === 0 ? c.hand.noAttacksLeft : live ? (left === 1 ? c.hand.lastAttack : fill(c.hand.attackOf, { n: done + 1, total: ATTACKS_EACH })) : counted(locale, c.hand.attacksLeft, left);
   // Phones have under 50px beside the clock: the count only (the pulsing ball marks the attack under way).
-  const short = left === 0 ? c.hand.noneLeft : live && left === 1 ? c.hand.lastOne : fill(c.hand.nLeft, { n: left });
+  const short = left === 0 ? c.hand.noneLeft : live && left === 1 ? c.hand.lastOne : counted(locale, c.hand.attacksShort, left);
   const right = side === 'opponent';
   return (
     <div
@@ -275,6 +327,13 @@ export function AttackCounter({ state, side }: { state: MatchState; side: 'playe
       data-zm-attacks={side}
       data-zm-attacks-left={left}
     >
+      {/* Phones: the HUD hides the names, so they go here — with a ball by whoever is attacking now. */}
+      {name && (
+        <div className={cn('flex max-w-[84px] items-center gap-1 text-[9px] font-bold leading-none text-white/85 sm:hidden', right && 'flex-row-reverse')}>
+          {live && <span aria-label={c.hand.attacking}>⚽</span>}
+          <span className="truncate">{name}</span>
+        </div>
+      )}
       <div className={cn('flex items-center gap-[2px] sm:gap-1', right && 'flex-row-reverse')}>
         {Array.from({ length: ATTACKS_EACH }, (_, i) => {
           const spent = i < done;

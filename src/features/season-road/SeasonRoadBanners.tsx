@@ -1,0 +1,167 @@
+"use client";
+
+import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
+
+import { useFlairCopy } from "@/features/flair/copy";
+import { cn } from "@/lib/utils";
+import { fill, gamesText, useRoadCopy } from "./copy";
+import { MAX_GAMES_SHOWN, ROAD_LAST_LEVEL, gamesFor, levelCost, rewardsAt, type RoadReward } from "./road";
+import { RoadRewardArt, rewardName } from "./RoadRewardArt";
+import { useRoad } from "./useRoad";
+import { seasonRoadHref } from "./flag";
+
+/* The store's Season Road strip: a matchday ticket (owner 12-01 picked it from four directions). */
+
+export { SEASON_ROAD_ROUTE, seasonRoadHref } from "./flag";
+
+
+interface BannerData {
+  member: boolean;
+  level: number;
+  target: number;
+  reward: RoadReward | undefined;
+  name: string;
+  xpLeft: number;
+  xpText: string;
+  games: string | null;
+  fraction: number;
+  done: boolean;
+  road: string;
+  aria: string;
+}
+
+function useBannerData(previewGuest: boolean): BannerData & { loading: boolean } {
+  const road = useRoad();
+  const { copy, locale } = useRoadCopy();
+  const { copy: flair } = useFlairCopy();
+  const member = road.member && !previewGuest;
+  const p = road.progress;
+  const next = member ? p.nextItem : null;
+  const done = member && !next;
+  const target = !member ? 2 : (next?.level ?? p.nextLevel?.level ?? ROAD_LAST_LEVEL);
+  const reward: RoadReward | undefined = !member ? rewardsAt(2)[0] : next ? { kind: "item", item: next.item } : rewardsAt(ROAD_LAST_LEVEL)[0];
+  const xpLeft = !member ? levelCost(2) : (next?.xpLeft ?? p.nextLevel?.xpLeft ?? 0);
+  const g = gamesFor(xpLeft, road.xpPerGame);
+  const name = reward ? rewardName(reward, copy, flair, locale) : "";
+  const xpText = `${xpLeft.toLocaleString(locale)} XP`;
+  return {
+    loading: road.loading && !previewGuest,
+    member,
+    level: member ? p.level : 1,
+    target,
+    reward,
+    name,
+    xpLeft,
+    xpText,
+    games: member && g <= MAX_GAMES_SHOWN ? gamesText(copy, locale, g) : null,
+    fraction: member ? (next?.fraction ?? p.nextLevel?.fraction ?? 1) : 0,
+    done,
+    road: flair.badges.season_road,
+    aria: !member ? copy.guestPitch : done ? copy.roadComplete : fill(copy.nextItem, { item: name, level: target }) + ` · ${fill(copy.xpLeft, { n: xpLeft.toLocaleString(locale) })}`,
+  };
+}
+
+/** The reward's picture fitted in a square: wide art by width, cards and figures by height. */
+function Thumb({ reward, className }: { reward: RoadReward | undefined; className?: string }) {
+  if (!reward) return null;
+  const fit =
+    reward.kind !== "item"
+      ? "h-[62%]"
+      : reward.item.slot === "tifo" || reward.item.slot === "stadium"
+        ? "w-[92%] overflow-hidden rounded"
+        : reward.item.slot === "card_animation" || reward.item.slot === "frame" || reward.item.slot === "celebration"
+          ? "h-[94%]"
+          : reward.item.slot === "title"
+            ? "w-[92%]"
+            : "size-[78%]";
+  return (
+    <span className={cn("relative flex items-center justify-center", className)}>
+      <RoadRewardArt reward={reward} moving className={fit} />
+    </span>
+  );
+}
+
+function BannerLink({ href, label, className, style, children }: { href: string; label: string; className?: string; style?: CSSProperties; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      style={style}
+      className={cn("group relative block rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page", className)}
+      data-season-road-entry
+    >
+      {children}
+    </Link>
+  );
+}
+
+/* ── A · Matchday ticket ─────────────────────────────────────────────────── */
+
+const STUB_W = "var(--stub)";
+
+/** A: a matchday ticket — the next item on the stub as "admit one", the level as the seat, XP as a printed rule. */
+export function TicketBanner({ previewGuest = false, className }: { previewGuest?: boolean; className?: string }) {
+  const d = useBannerData(previewGuest);
+  const { copy } = useRoadCopy();
+  if (d.loading) return <Skeleton className={className} />;
+  const notch = `radial-gradient(circle 8px at calc(100% - ${STUB_W}) 0, transparent 98%, #000 100%) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - ${STUB_W}) 100%, transparent 98%, #000 100%) bottom / 100% 51% no-repeat`;
+  return (
+    <BannerLink href={seasonRoadHref(d.target)} label={d.aria} className={className}>
+      <div
+        className="flex h-[112px] overflow-hidden rounded-[14px] [--stub:112px] sm:h-[108px] sm:[--stub:204px]"
+        style={{ WebkitMask: notch, mask: notch }}
+        data-banner="a"
+      >
+        <div
+          className="relative flex min-w-0 flex-1 flex-col justify-between bg-[#0E1B3D] py-3.5 pl-4 pr-5 sm:py-4 sm:pl-6 sm:pr-7"
+          style={{ backgroundImage: "repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 7px)" }}
+        >
+          <div className="flex items-center gap-3 font-poppins text-[10px] font-bold uppercase tracking-[0.18em]">
+            <span className="text-brand-yellow">{copy.season}</span>
+            <span className="truncate text-white/55">{d.road}</span>
+          </div>
+          <p className="line-clamp-2 font-poppins text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[24px]">{d.member ? (d.done ? copy.roadComplete : d.name) : copy.guestPitch}</p>
+          <div className="flex items-center gap-3">
+            <div className="relative h-[2px] flex-1 rounded-full bg-white/15">
+              <span className="absolute inset-y-0 left-0 rounded-full bg-brand-yellow" style={{ width: `${Math.max(2, d.fraction * 100)}%` }} />
+            </div>
+            {d.member && !d.done && <span className="shrink-0 font-poppins text-[11px] font-semibold tabular-nums text-white/75">{d.xpText}{d.games && <span className="hidden text-white/45 sm:inline"> · {d.games}</span>}</span>}
+          </div>
+        </div>
+        <div className="relative w-[var(--stub)] shrink-0 bg-[#F2EAD3] text-[#0E1B3D]">
+          <span className="absolute inset-y-3 left-0 border-l-2 border-dashed border-[#0E1B3D]/30" aria-hidden />
+          <div className="flex h-full items-center gap-3 pl-3 pr-3 sm:pl-5 sm:pr-4">
+            <Thumb reward={d.reward} className="hidden size-[76px] shrink-0 rounded-[10px] bg-[#0E1B3D] sm:flex" />
+            <div className="flex min-w-0 flex-1 flex-col items-center gap-1 sm:items-start">
+              <Thumb reward={d.reward} className="size-[52px] rounded-[8px] bg-[#0E1B3D] sm:hidden" />
+              <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{d.done ? copy.complete : copy.admitOne}</span>
+              <span className="whitespace-nowrap font-poppins text-[14px] font-extrabold tabular-nums leading-none sm:text-[17px]">
+                {d.done ? fill(copy.lv, { n: d.level }) : <>{fill(copy.lv, { n: d.level })} <span className="text-[#C99A2E]">→</span> {fill(copy.lv, { n: d.target })}</>}
+              </span>
+              <Barcode level={d.level} className="mt-1 hidden h-[18px] w-full sm:block" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </BannerLink>
+  );
+}
+
+/** The whole Road as a barcode: one bar per level, the ones reached printed dark, item levels taller. */
+function Barcode({ level, className }: { level: number; className?: string }) {
+  const items = new Set([2, 4, 6, 8, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+  return (
+    <svg viewBox="0 0 100 14" preserveAspectRatio="none" className={className} aria-hidden>
+      {Array.from({ length: ROAD_LAST_LEVEL }, (_, i) => {
+        const l = i + 1;
+        const tall = items.has(l);
+        return <rect key={l} x={i * 2} y={tall ? 0 : 4} width={tall ? 1.3 : 0.8} height={tall ? 14 : 10} fill="#0E1B3D" opacity={l <= level ? 0.95 : 0.35} />;
+      })}
+    </svg>
+  );
+}
+
+function Skeleton({ className }: { className?: string }) {
+  return <div className={cn("h-[108px] animate-pulse rounded-[14px] bg-white/[0.04]", className)} aria-busy />;
+}

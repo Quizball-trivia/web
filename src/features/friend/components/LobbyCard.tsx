@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { PublicLobby } from "@/lib/domain/lobby";
 import { ArrowRight, Grid3X3, Loader2, Swords, Trophy, Users } from "lucide-react";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
+import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { useLocale } from "@/contexts/LocaleContext";
 import { DUEL_GAME_LABEL_KEYS } from "@/lib/lobby/lobbyModes";
 
@@ -42,9 +43,11 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
       <div className="flex items-center gap-4 p-4">
         {/* Host Avatar */}
         <div className="relative shrink-0">
-          <AvatarDisplay
-            customization={lobby.host.avatarCustomization ?? { base: lobby.host.avatarUrl }}
-            size="sm"
+          <SeatFlairAvatar
+            customization={lobby.host.avatarCustomization}
+            flair={lobby.host.flair}
+            width={34}
+            fallback={<AvatarDisplay customization={lobby.host.avatarCustomization ?? { base: lobby.host.avatarUrl }} size="sm" />}
           />
           <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-background border border-border shadow-sm">
             <Users className="size-3 text-muted-foreground" />
@@ -71,6 +74,7 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
                 </Badge>
              )}
            </div>
+           <SeatFlairTitle flair={lobby.host.flair} className="mb-1" />
 
            <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <span className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-xs">

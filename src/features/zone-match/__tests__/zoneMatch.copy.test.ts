@@ -40,7 +40,8 @@ describe('zone match copy', () => {
 
   it.each(translated)('%s has no empty strings and left nothing in English that should not be', (code) => {
     // Words that stay the same in a locale's football or game vocabulary.
-    const sharedSameAsEnglish = /^(brand\[0\]|cards\.(fifty-fifty|var-review|tiki-taka)\.name|notes\.first-touch)$/;
+    // The Season 3 helplines' names are product names, English in every locale (like the shop's).
+    const sharedSameAsEnglish = /^(brand\[0\]|cards\.(fifty-fifty|var-review|tiki-taka|ask-the-fans|freeze-frame|crowd-noise|shuffle-press)\.name|notes\.first-touch)$/;
     const same = leaves(ZONE_MATCH_COPY[code] as unknown as Tree).filter(([path, text]) => {
       expect(text.trim().length, `${code}.${path}`).toBeGreaterThan(0);
       return text === enByPath.get(path) && !sharedSameAsEnglish.test(path) && /[A-Za-z]{4}/.test(text);
@@ -105,11 +106,12 @@ describe('zone match copy', () => {
  * must be impersonal, as the English is. Side-dependent wording has its own keys (`mine` / `theirs`, `...You` / `...Them`).
  */
 const FOR_BOTH_SEATS = [
-  /^notes\./, /^reason\./, /^tikiZoneLeft$/,
-  /^stage\.(heldTitle|heldDetail|stolenTitle|goalTitle|bothWrong|countered|tookEffect|activated|beaten|cardBeaten|lastDuel|offCategory|numericTitle|lastRound|round|penaltyCounter|roundCounter|roundCounterDuel)$/,
+  // reason.answers / tiebreak*: worded from the reader's seat (each client describes its own duel result).
+  /^notes\./, /^reason\.(?!answers\.|tiebreakYours$|tiebreakTheirs$)/, /^tikiZoneLeft$/,
+  /^stage\.(heldTitle|heldDetail|stolenTitle|goalTitle|bothWrong|countered|tookEffect|activated|beaten|cardBeaten|lastDuel|numericTitle|lastRound|round|penaltyCounter|revealBothRight|revealBothMissed)$/,
   /^stage\.feed\.heldUp$/,
-  /^hand\.(noAttacksLeft|lastAttack|attackOf|attacksLeft|noneLeft|lastOne|nLeft)$/,
-  /^clash\.(cardsActivated|noCardsDuel|questionNext|cardsRevealed|choosing|noCard|lockedIn|blockedBy|cancelledBy|bluffBlockedBy|bluffCancelledBy|stampBluff|stampBlocked|stampCancelled)$/,
+  /^hand\.(noAttacksLeft|lastAttack|attackOf|attacksLeft|noneLeft|lastOne|attacksShort)$/,
+  /^clash\.(cardsInPlay|noCardsDuel|questionIn|choosing|noCard|lockedIn|blockedBy|cancelledBy|bluffBlockedBy|bluffCancelledBy|stampBluff|stampBlocked|stampCancelled)$/,
   /^shootout\.(goal|saved|missed|keeperWrong|shooterFaster|keeperFaster|deadLevel|bothWrong|shooterWrong|whoFaster|afterFullTime|penalties|shootsFirst)$/,
   /^sky\.(closer|faster|onlyAnswer|lucky|spotOn|off|answer|noAnswer)$/,
   /^fx\./,

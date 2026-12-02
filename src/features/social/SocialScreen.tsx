@@ -1,5 +1,6 @@
 "use client";
 
+import { useFrameResolver } from '@/features/flair/useCardFrame';
 import { wlFramePlace } from "@/lib/avatars/frames";
 import { WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
 import { useEffect, useState } from "react";
@@ -139,6 +140,8 @@ function CardShell({
 
 function CardAvatar({ player }: { player: SocialPlayer }) {
   const tier = player.ranked?.tier ?? 'Academy';
+  // Season 3: a store frame from the avatar while the server says items are on (no flair on this list).
+  const flairFrame = useFrameResolver()(player.avatarCustomization, undefined, tier);
   const framePlace = wlFramePlace(player.avatarCustomization?.frame);
   if (framePlace && player.avatarCustomization) {
     return (
@@ -154,6 +157,7 @@ function CardAvatar({ player }: { player: SocialPlayer }) {
         <TierFrameAvatar
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
+          flairFrame={flairFrame}
           size="sm"
         />
       </div>
@@ -161,6 +165,7 @@ function CardAvatar({ player }: { player: SocialPlayer }) {
         <TierFrameAvatar
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
+          flairFrame={flairFrame}
           size="md"
         />
       </div>

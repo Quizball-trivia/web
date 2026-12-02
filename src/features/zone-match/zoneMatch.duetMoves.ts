@@ -7,8 +7,10 @@
 import {
   GROUND_Y,
   STAND,
+  FOOT,
   bootPoint,
   celebratePose,
+  footAt,
   crouchPose,
   divePose,
   idlePose,
@@ -22,7 +24,7 @@ import {
   type FullBodyPose,
 } from './zoneMatch.fullBody';
 import { BALL_REST, SOLE_ON_BALL, keeperSave, slideTackleMove, type ReactionBall, type ReactionFrame } from './ZoneMatchFutReactions';
-import { ARMS_DOWN, ARMS_MID, PREP, REST_OUT, chain, fromRest } from './zoneMatch.cardMoves';
+import { ARMS_DOWN, ARMS_MID, PREP, REST_OUT, chain, fromRest, fromRestStaggered, toRest } from './zoneMatch.cardMoves';
 
 export type DuetMove =
   | 'kick-long'
@@ -58,7 +60,9 @@ export type DuetMove =
   | 'cheer'
   | 'chest-control'
   | 'kick-two'
-  | 'block-slide';
+  | 'block-slide'
+  | 'keepy-volley'
+  | 'rainbow-flick';
 
 /** Kick Long: when the boot meets the ball, and where the ball waits for it (art units, facing right). */
 const KICK_RATE = 1.05;
@@ -110,6 +114,8 @@ export const DUET_MOVE_S: Record<DuetMove, number> = {
   'chest-control': 2.6,
   'kick-two': 2.0,
   'block-slide': 2.0,
+  'keepy-volley': 2.5,
+  'rainbow-flick': 2.0,
 };
 
 /** Kick Two: one strike, a step, the second ball struck — when each meets the boot (same spot, art units). */
@@ -177,10 +183,11 @@ function rawFrame(move: DuetMove, t: number): ReactionFrame {
       const leap = keeperSave('leap', t, 0, 1);
       const sag = bell(t, 1.15, 1.95);
       const air = bell(t, 0.25, 1.15);
-      const reach: ArmPose = { L: seg(-132, -138, -138, 'open'), R: seg(35, 20, 20, 'open') };
+      const reach: ArmPose = { L: seg(-122, -162, -162, 'open'), R: seg(35, 20, 20, 'open') };
       // Up to full stretch, then down (never back up into fists after the ball's gone).
-      const arms = t < 0.7 ? fromRest(reach, smooth((t - 0.15) / 0.4)) : mixArms(reach, ARMS_DOWN_D, smooth((t - 0.9) / 0.4));
-      return { ...still({ ...mixPose(leap.body, { ...crouchPose(0.25), lean: 22 }, sag), arms }), lift: Math.min(leap.lift, 6), tilt: -8 * air, scale: leap.scale };
+      const handOnHead: ArmPose = { L: seg(-38, -160, -160, 'open'), R: seg(30, 18, 18, 'open') };
+      const arms = t < 0.7 ? fromRest(reach, smooth((t - 0.15) / 0.4)) : chain([[0.9, reach], [1.15, handOnHead], [1.45, ARMS_DOWN_D]], t);
+      return { ...still({ ...mixPose(leap.body, { ...crouchPose(0.25), lean: 22 }, sag), arms }), lift: Math.min(leap.lift, 3), tilt: -8 * air, scale: leap.scale };
     }
     case 'step-back': {
       // Taken aback: a step back, leaning away.
@@ -215,10 +222,10 @@ function rawFrame(move: DuetMove, t: number): ReactionFrame {
     case 'impatient': {
       // Hands on hips, taps a foot, then throws his arms out: get on with it.
       const tap = Math.max(0, Math.sin(t * 6.5)) * bell(t, 0, 1.4);
-      const body = { ...STAND, hipR: STAND.hipR + 28 * tap, kneeR: STAND.kneeR + 70 * tap, ankleR: STAND.ankleR - 80 * tap, bodyY: STAND.bodyY + 4 * tap };
+      const body = { ...STAND, hipR: STAND.hipR + 40 * tap, kneeR: STAND.kneeR + 90 * tap, ankleR: STAND.ankleR - 80 * tap, bodyY: STAND.bodyY + 4 * tap };
       const hips: ArmPose = { L: reachArm('L', 150, 520, -40, 'flat'), R: reachArm('R', 346, 520, 40, 'flat') };
-      const outArms: ArmPose = { L: seg(-35, -40, -40, 'open'), R: seg(35, 40, 40, 'open') };
-      const arms = t < 1.3 ? fromRest(hips, smooth(t / 0.3)) : mixArms(hips, outArms, bell(t, 1.3, 2.1));
+      const outArms: ArmPose = { L: seg(-48, -55, -55, 'open'), R: seg(48, 55, 55, 'open') };
+      const arms = t < 1.3 ? fromRestStaggered(hips, smooth(t / 0.4)) : mixArms(hips, outArms, bell(t, 1.3, 2.1));
       return { ...still({ ...mixPose(body, { ...crouchPose(0.1), lean: 10 }, bell(t, 1.3, 2.1)), arms }), tilt: 4 * Math.sin(t * 16) * bell(t, 1.4, 2.0) };
     }
     case 'halted': {
@@ -292,41 +299,45 @@ function rawFrame(move: DuetMove, t: number): ReactionFrame {
       // The ball (his frame): in from the front (the prop hands it over at x 430), through the gap, gone behind him.
       let ball: ReactionBall | undefined;
       const u = (t - NUTMEGGED_BALL.from) / NUTMEGGED_BALL.dur;
-      if (u >= 0 && u < 1) {
-        const x = 430 - 640 * u;
-        ball = { x, y: GROUND_Y - 46, rot: -u * 800, ring: 0, opacity: smooth((1 - u) / 0.25), behind: x < 400 };
+      const gone = NUTMEGGED_BALL.from + NUTMEGGED_BALL.dur + 0.5;
+      if (u >= 0 && t < gone) {
+        const k = Math.min(u, 1);
+        const x = 430 - 420 * (1 - (1 - k) ** 2);
+        ball = { x, y: GROUND_Y - 46, rot: -k * 800, ring: 0, opacity: smooth((gone - t) / 0.25), behind: x < 400 && u < 1 };
       }
       // Twists round after it (he's drawn facing us, so the look is a lean and a step back the way it went).
       const look = bell(t, 1.3, 2.0);
-      return { ...still({ ...body, lean: body.lean - 9 * look, arms }), ball, shift: -6 * bite - 4 * look, tilt: -3 * look };
+      return { ...still({ ...body, lean: body.lean - 14 * look, arms }), ball, shift: -6 * bite - 11 * look, tilt: -4 * look };
     }
     case 'sprint-at':
       // Sprints at the other card and back.
       return { ...still(runPose(t * 3.4, 1)), shift: 18 * bell(t, 0, 1.4) };
     case 'crowded': {
       // Hurried: a stumble backwards, ball lost.
-      // Rushed: a flinch (arms up), his touch runs away, he reaches after it and sags.
+      // Rushed: his touch runs away, he reaches after it and sags.
       const k = bell(t, 0.2, 1.6);
       // The heavy touch: his right boot pokes it too far as he's rushed.
       const touch = bell(t, 0.12, 0.42);
-      const flinch: ArmPose = { L: seg(-55, -160, -160, 'open'), R: seg(55, 160, 160, 'open') };
-      const reach: ArmPose = { L: seg(-20, -10, -10, 'open'), R: seg(55, 30, 30, 'open') };
-      const arms = t < 0.85 ? fromRest(flinch, smooth((t - 0.55) / 0.25)) : mixArms(flinch, reach, smooth((t - 0.85) / 0.3));
+      const reach: ArmPose = { L: seg(-20, -10, -10, 'open'), R: seg(135, 160, 160, 'open') };
+      const arms = t < 1.05 ? fromRestStaggered(reach, smooth((t - 0.45) / 0.35)) : mixArms(reach, ARMS_DOWN_D, smooth((t - 1.05) / 0.3));
       const base = mixPose(STAND, { ...crouchPose(0.3), lean: t < 0.6 ? -14 : 12 }, k);
       return { ...still({ ...base, hipR: base.hipR + 34 * touch, kneeR: base.kneeR - 10 * touch, arms }), shift: 4 * k, tilt: -3 * Math.sin(t * 12) * k };
     }
     case 'groan': {
       // Not him again: head back, then a slump, arms out low, palms up.
       const k = bell(t, 0.1, 1.45);
-      const palms: ArmPose = { L: seg(-28, -60, -60, 'open'), R: seg(28, 60, 60, 'open') };
-      return { ...still({ ...mixPose(STAND, { ...crouchPose(0.16), lean: (t < 0.6 ? -14 : 18) + 6 * Math.sin(t * 18) * bell(t, 1.3, 1.7) }, k), arms: fromRest(palms, smooth(t / 0.3) * (1 - smooth((t - 1.3) / 0.3))) }), lift: -2 * k };
+      const palms: ArmPose = { L: seg(-34, -68, -68, 'open'), R: seg(34, 68, 68, 'open') };
+      const arms = t < 1.25 ? fromRest(palms, smooth(t / 0.35)) : toRest(palms, t, 1.25, 1.8);
+      return { ...still({ ...mixPose(STAND, { ...crouchPose(0.26), lean: 26 + 4 * Math.sin(t * 18) * bell(t, 1.3, 1.7) }, k), arms }), lift: -2 * k };
     }
     case 'block-slide': {
       // Throws himself in front of the shot: a slide along the grass towards it (the slide tackle, no ball), then up.
       const f = slideTackleMove(Math.min(t, 1.25) + Math.max(0, t - 1.25) * 0.55);
       const arms: ArmPose = { L: seg(-60, -80, -80, 'flat'), R: seg(40, 60, 60, 'flat') };
       const down = bell(t, 0.3, 1.5);
-      return { ...f, ball: undefined, body: { ...f.body, arms: fromRest(arms, down) }, shift: 40 * smooth((t - 0.3) / 0.6) * (1 - smooth((t - 1.45) / 0.4)), scale: 1 - 0.12 * down };
+      const sliding = mixArms(ARMS_DOWN_D, arms, down);
+      const own = t < 1.6 ? fromRestStaggered(sliding, smooth(t / 0.25)) : toRest(ARMS_DOWN_D, t, 1.6, 2.0);
+      return { ...f, ball: undefined, body: { ...f.body, arms: own }, shift: 45 * smooth((t - 0.35) / 0.8) * (1 - smooth((t - 1.5) / 0.4)), scale: 1 - 0.12 * down };
     }
     case 'fake-shot': {
       // Winds up as if to shoot, stops, then a cheeky hop.
@@ -345,12 +356,12 @@ function rawFrame(move: DuetMove, t: number): ReactionFrame {
       const a = hold(0.1, 0.8);
       const b = 0.85 * hold(0.95, 1.5);
       const back = smooth((t - 1.5) / 0.3);
-      const body = mixPose(mixPose(STAND, { ...STAND, hipR: -52, kneeR: 80, ankleR: -10, lean: -12 }, Math.max(a, b)), { ...crouchPose(0.15), lean: 14 }, back);
+      const body = mixPose(mixPose(STAND, { ...STAND, hipL: STAND.hipL + 6, kneeL: 22, hipR: -70, kneeR: 112, ankleR: -14, lean: -14 }, Math.max(a, b)), { ...crouchPose(0.15), lean: 14 }, back);
       const balance: ArmPose = { L: seg(-30, -25, -25, 'open'), R: seg(28, 20, 20, 'open') };
       // Between the two: a step back and a shake of the head.
       const between = bell(t, 0.72, 1.0);
       // Backs off a step after each attempt and for good at the end, his ball going with him.
-      const shift = -12 * smooth((t - 0.8) / 0.2) - 12 * smooth((t - 1.5) / 0.2) - 4 * back;
+      const shift = (-22 * smooth((t - 0.8) / 0.2) - 22 * smooth((t - 1.5) / 0.2) - 4 * back) * (1 - smooth((t - 1.85) / 0.4));
       const ball: ReactionBall = { x: 360, y: GROUND_Y - 46, rot: 0, ring: 0, opacity: 1 - smooth((t - 1.85) / 0.12) };
       return { ...still({ ...body, arms: fromRest(mixArms(balance, ARMS_DOWN_D, back), smooth(t / 0.25)) }), shift, tilt: 4 * Math.sin(t * 22) * between, ball };
     }
@@ -360,6 +371,10 @@ function rawFrame(move: DuetMove, t: number): ReactionFrame {
       return { ...still(celebratePose(t * 1.2)), lift: hopLift(t, 0.4, 5) };
     case 'chest-control':
       return chestControl(t);
+    case 'keepy-volley':
+      return keepyVolley(t);
+    case 'rainbow-flick':
+      return rainbowFlick(t);
     case 'kick-two': {
       // Strikes the first, a skip back to the second (dragged into place), strikes that one too.
       if (t < KICK_TWO_SECOND - 0.1) return still(strikePose(t * KICK_TWO_RATE));
@@ -419,5 +434,109 @@ function chestControl(t: number): ReactionFrame {
       opacity: smooth((DUET_MOVE_S['chest-control'] - t) / 0.3),
     };
   }
-  return { ...still(body), ball };
+  // Arms out for balance from just before the ball arrives until his boot is on it.
+  const balance: ArmPose = { L: seg(-32, -58, -58, 'open'), R: seg(32, 58, 58, 'open') };
+  const arms = t < CHEST.stepOn ? fromRestStaggered(balance, smooth((t - CHEST.at + 0.3) / 0.25)) : toRest(balance, t, CHEST.stepOn, CHEST.stepOn + 0.6);
+  return { ...still({ ...body, arms }), ball };
+}
+
+/* ── Street tricks (the search screen's warm-up rally) ──────────────────── */
+
+const BALL_R = 46;
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+/** A leg lifted to tap the ball up, laces level (0 standing, 1 at the touch). */
+const juggleLift = (p: FullBodyPose, side: 'L' | 'R', a: number): FullBodyPose =>
+  side === 'R'
+    ? { ...p, hipR: p.hipR + 38 * a, kneeR: p.kneeR + 62 * a, ankleR: p.ankleR + 24 * a }
+    : { ...p, hipL: p.hipL + 38 * a, kneeL: p.kneeL + 62 * a, ankleL: p.ankleL + 24 * a };
+const JUGGLE_TOUCH = { R: bootPoint(juggleLift(STAND, 'R', 1), 'R', 54, -6 - BALL_R), L: bootPoint(juggleLift(STAND, 'L', 1), 'L', 54, -6 - BALL_R) };
+
+/**
+ * Keepy-ups, then a half-volley across: a toe-flick up, three touches (right, left, right — the last one high), and
+ * the strike as it drops (the same strike and spot as the long ball).
+ */
+const KEEPY = { flick: 0.12, touches: [0.34, 0.74, 1.14] as const, sides: ['R', 'L', 'R'] as const, rate: 1.3 };
+const KEEPY_STRIKE_FROM = KEEPY.touches[2] + 0.16;
+/** When the volley meets the ball, and where it is (art units, facing right), for the prop carrying it across. */
+export const KEEPY_VOLLEY_CONTACT = { at: KEEPY_STRIKE_FROM + STRIKE_CONTACT / KEEPY.rate, ball: KICK_LONG_CONTACT.ball };
+
+/** The ball on a hop from `a` to `b` over [t0, t1], `height` above the line between them. */
+function hop(t: number, t0: number, t1: number, a: [number, number], b: [number, number], height: number): [number, number] {
+  const u = clamp01((t - t0) / (t1 - t0));
+  return [lerp(a[0], b[0], u), lerp(a[1], b[1], u) - 4 * height * u * (1 - u)];
+}
+
+function keepyVolley(t: number): ReactionFrame {
+  const rest: [number, number] = [JUGGLE_TOUCH.R[0] + 18, GROUND_Y - BALL_R];
+  const touches = KEEPY.touches;
+  const lift = (side: 'L' | 'R') => Math.max(0, ...touches.map((c, i) => (KEEPY.sides[i] === side ? bell(t, c - 0.17, c + 0.17) : 0)));
+  // The toe gets under it first.
+  const flick = bell(t, 0.02, 0.3) * 0.5;
+  let body = juggleLift(juggleLift(STAND, 'R', Math.max(lift('R'), flick)), 'L', lift('L'));
+  body = { ...body, lean: -3 };
+  if (t >= KEEPY_STRIKE_FROM - 0.1) body = mixPose(body, strikePose(Math.max(0, t - KEEPY_STRIKE_FROM) * KEEPY.rate), smooth((t - KEEPY_STRIKE_FROM + 0.1) / 0.12));
+  let ball: ReactionBall | undefined;
+  const contact = KEEPY_VOLLEY_CONTACT.at;
+  if (t < contact) {
+    let p: [number, number];
+    if (t < KEEPY.flick) p = rest;
+    else if (t < touches[0]) p = hop(t, KEEPY.flick, touches[0], rest, JUGGLE_TOUCH.R, 120);
+    else if (t < touches[1]) p = hop(t, touches[0], touches[1], JUGGLE_TOUCH.R, JUGGLE_TOUCH.L, 150);
+    else if (t < touches[2]) p = hop(t, touches[1], touches[2], JUGGLE_TOUCH.L, JUGGLE_TOUCH.R, 150);
+    else p = hop(t, touches[2], contact, JUGGLE_TOUCH.R, KEEPY_VOLLEY_CONTACT.ball, 260);
+    const near = Math.min(...touches.map((c) => Math.abs(t - c)));
+    ball = { x: p[0], y: p[1], rot: t * 520, ring: near < 0.12 && t > touches[0] - 0.01 ? near / 0.12 : 0, opacity: 1 };
+  }
+  return { ...still(body), ball, tilt: -4 * bell(t, contact, contact + 0.5) };
+}
+
+/**
+ * The rainbow flick: the right sole drags the ball back between his feet, it rolls up the back of his left leg, and
+ * the left heel flicks it up over his head and on across (a little hop as it goes).
+ */
+const RAINBOW = { drag: [0.12, 0.55] as const, climb: [0.55, 0.8] as const, flick: 0.8, handoff: 1.28 };
+const RB_FRONT: [number, number] = [FOOT.R + 80, GROUND_Y - BALL_R];
+const RB_BEHIND: [number, number] = [FOOT.L - 34, GROUND_Y - BALL_R];
+const RB_CALF: [number, number] = [FOOT.L - 26, 640];
+/** Where the ball is as the flick hands it on (high over his head, out in front), and when, for the prop. */
+export const RAINBOW_HANDOFF = { at: RAINBOW.handoff, point: [470, -70] as [number, number] };
+const RB_CONTROL: [number, number] = [210, -470];
+
+function rainbowFlick(t: number): ReactionFrame {
+  const [d0, d1] = RAINBOW.drag;
+  const [c0, c1] = RAINBOW.climb;
+  // The ball first (the right sole follows it as it's dragged back).
+  let p: [number, number];
+  let behind = false;
+  if (t < d0) p = RB_FRONT;
+  else if (t < d1) {
+    const u = smooth((t - d0) / (d1 - d0));
+    p = [lerp(RB_FRONT[0], RB_BEHIND[0], u), RB_FRONT[1]];
+    behind = p[0] < FOOT.R + 20;
+  } else if (t < c1) {
+    const u = smooth((t - c0) / (c1 - c0));
+    p = [lerp(RB_BEHIND[0], RB_CALF[0], u), lerp(RB_BEHIND[1], RB_CALF[1], u)];
+    behind = true;
+  } else {
+    // Up over his head on a curve, out in front.
+    const u = clamp01((t - RAINBOW.flick) / (RAINBOW.handoff - RAINBOW.flick));
+    const k = 1 - u;
+    p = [k * k * RB_CALF[0] + 2 * k * u * RB_CONTROL[0] + u * u * RAINBOW_HANDOFF.point[0], k * k * RB_CALF[1] + 2 * k * u * RB_CONTROL[1] + u * u * RAINBOW_HANDOFF.point[1]];
+    behind = u < 0.25;
+  }
+  const bodyY = STAND.bodyY + 6 * bell(t, d0, c1);
+  // The right sole rides on top of the ball while it's dragged back, then steps down beside it.
+  const onBall = smooth((t - 0.02) / 0.12) * (1 - smooth((t - d1) / 0.15));
+  const sole = footAt('R', p[0] - 22, GROUND_Y - 2 * BALL_R - 33, 0, bodyY);
+  const planted = footAt('R', FOOT.R - 10, GROUND_Y - 37, 0, bodyY);
+  const r = t < d1 + 0.15 ? sole : planted;
+  const right = { hipR: lerp(STAND.hipR, r.hip, onBall), kneeR: lerp(STAND.kneeR, r.knee, onBall), ankleR: lerp(STAND.ankleR, r.ankle, onBall) };
+  // The left heel comes up behind him as the ball climbs, and snaps up for the flick.
+  const load = smooth((t - c0) / (c1 - c0)) * (1 - smooth((t - RAINBOW.flick - 0.25) / 0.3));
+  const snap = bell(t, RAINBOW.flick - 0.05, RAINBOW.flick + 0.35);
+  const left = { hipL: STAND.hipL - 8 * load - 18 * snap, kneeL: STAND.kneeL + 40 * load + 85 * snap, ankleL: STAND.ankleL - 10 * snap };
+  const body: FullBodyPose = { ...STAND, ...right, ...left, bodyY, lean: 6 * bell(t, d0, d1) + 10 * snap };
+  const lift = 5 * bell(t, RAINBOW.flick - 0.05, RAINBOW.flick + 0.4);
+  const ball: ReactionBall | undefined = t < RAINBOW.handoff ? { x: p[0], y: p[1] + (lift / 100) * 840, rot: t < d1 ? -(t - d0) * 600 : t * 700, ring: 0, opacity: 1, behind } : undefined;
+  return { ...still(body), ball, lift };
 }

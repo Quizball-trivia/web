@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { ArrowLeft, BookOpen, X } from "lucide-react";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { cn } from "@/lib/utils";
+import { INVENTED_CHESS_QUESTIONS } from "@/features/playground/fixtures/football-chess";
+import css from "./chess.module.css";
+import { AiClient } from "./engine/aiClient";
+import { FootballChessPreview } from "./FootballChessPreview";
+import { ChessController } from "./game/controller";
+import { makeCopy, type Copy } from "./game/copy";
+import { Board } from "./parts/Board";
+import { LineupPanel, MatchSide, MovePanel, Scorebug, poppins } from "./parts/Panels";
+import { QuizOverlay } from "./parts/QuizPanel";
+import { devPackSource, type ChessQuestion, type QuestionSource } from "./questions";
+
+/** Development plays the local private pack when it is there; everywhere else the invented set (the API comes later). */
+const defaultSource = (): QuestionSource => devPackSource(INVENTED_CHESS_QUESTIONS);
+
+/** Football Chess against the computer: line-up, then 20 rounds of plan three moves, answer one question, watch it play out. */
+export function FootballChessGame({ source }: { source?: QuestionSource }) {
+  const { t, locale } = useLocale();
+  const copy = useMemo(() => makeCopy(t, locale), [t, locale]);
+  const [questions, setQuestions] = useState<ChessQuestion[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (source ?? defaultSource()).load().then((qs) => { if (alive) setQuestions(qs.length ? qs : INVENTED_CHESS_QUESTIONS); });
+    return () => { alive = false; };
+  }, [source]);
+  if (!questions) return <Frame copy={copy}><p className="m-auto py-20 text-sm text-white/60">{copy.g("loading")}</p></Frame>;
+  return <Game questions={questions} copy={copy} />;
+}
+
+function Frame({ copy, onRules, children }: { copy: Copy; onRules?: () => void; children: React.ReactNode }) {
+  return (
+    <div className={cn(css.root, "min-h-dvh bg-surface-page pb-10 text-white")} style={poppins} data-football-chess-game>
+      <header className="mx-auto flex max-w-[1180px] items-center gap-3 px-4 pb-2.5 pt-3">
+        <Link href="/play" aria-label={copy.back} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-page-alt text-white/80 ring-1 ring-white/10 hover:text-white">
+          <ArrowLeft className="size-4" />
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-[17px] font-black uppercase tracking-wide">{copy.title}</h1>
+        {onRules && (
+          <button type="button" onClick={onRules} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white/75 ring-1 ring-white/15 hover:text-white" data-chess-rules>
+            <BookOpen className="size-4" />{copy.g("rules")}
+          </button>
+        )}
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function RulesSheet({ copy, onClose }: { copy: Copy; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={copy.g("rules")} className="fixed inset-0 z-[60] overflow-y-auto bg-surface-page text-white" data-chess-rules-sheet>
+      <div className="sticky top-0 z-10 flex items-center justify-between bg-surface-page/95 px-4 py-2.5 backdrop-blur">
+        <p className="text-sm font-black uppercase" style={poppins}>{copy.g("rules")}</p>
+        <button type="button" onClick={onClose} aria-label={copy.g("close")} className="flex size-9 items-center justify-center rounded-full bg-surface-page-alt hover:bg-white/5"><X className="size-4" /></button>
+      </div>
+      <div className="px-4 md:px-6">
+        <FootballChessPreview embedded />
+        <p className="mx-auto max-w-5xl pb-10 font-poppins text-[12.5px] leading-snug text-white/55">{copy.g("controls")}</p>
+      </div>
+    </div>
+  );
+}
+
+function Game({ questions, copy }: { questions: ChessQuestion[]; copy: Copy }) {
+  const [ctl] = useState(() => new ChessController(() => new AiClient(), copy, questions));
+  useSyncExternalStore(ctl.subscribe, ctl.getVersion, ctl.getVersion);
+  const desktop = useIsDesktop();
+  const [rules, setRules] = useState(false);
+  useEffect(() => { ctl.setCopy(copy); }, [ctl, copy]);
+  useEffect(() => () => ctl.dispose(), [ctl]);
+  useEffect(() => {
+    if (rules) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      ctl.onKey(e);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [ctl, rules]);
+
+  const lobby = ctl.mode === "lobby";
+  const movePanel = !lobby && <MovePanel ctl={ctl} copy={copy} docked={!desktop} />;
+  return (
+    <Frame copy={copy} onRules={() => setRules(true)}>
+      <main className="mx-auto grid max-w-[1180px] items-start justify-center gap-[18px] px-4 lg:grid-cols-[minmax(0,auto)_minmax(300px,380px)] lg:gap-[22px]">
+        <section className={css.arena} aria-label={copy.title}>
+          <Scorebug ctl={ctl} copy={copy} />
+          <Board ctl={ctl} copy={copy} />
+          {!desktop && movePanel}
+        </section>
+        <aside className="flex min-w-0 flex-col gap-3.5">
+          {lobby ? <LineupPanel ctl={ctl} copy={copy} onRules={() => setRules(true)} /> : <>{desktop && movePanel}<MatchSide ctl={ctl} copy={copy} /></>}
+        </aside>
+      </main>
+      <QuizOverlay ctl={ctl} copy={copy} />
+      {rules && <RulesSheet copy={copy} onClose={() => setRules(false)} />}
+    </Frame>
+  );
+}

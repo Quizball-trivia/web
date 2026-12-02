@@ -32,6 +32,10 @@ export interface AvatarCustomization extends StoredAvatarCustomization {
   armwear?: string;
   wristwear?: string;
   facePaint?: string;
+  /** Drawn below the waist, only in full-body views (see lib/avatars/kit). */
+  shorts?: string;
+  socks?: string;
+  boots?: string;
   /** Weekend League podium frame drawn around the avatar (see lib/avatars/frames). */
   frame?: string;
   hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";

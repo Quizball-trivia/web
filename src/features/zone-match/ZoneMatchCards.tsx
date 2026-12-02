@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowDown, Check, X, Zap } from 'lucide-react';
+import { Check, X, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { AvatarCustomization } from '@/types/game';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
@@ -18,10 +18,12 @@ import { cardBlocker, reactionBlocker, revealedCard, unusedCategories, type Matc
 import { CARD_TYPE_THEME, CardBack, CardFace, CardGlyph, PHASE_INFO, PlaystyleBadge, ROLE_INFO } from './ZoneMatchCardFace';
 import { FutCard, reactionFor, type FutReaction, type SlotBurst } from './ZoneMatchFutCard';
 import { PlaystyleRow } from './ZoneMatchPlaystyleRow';
+import { CategoryBanner } from './ZoneMatchCategories';
 import { revealSchedule } from './zoneMatch.reveal';
 import type { CardBlocker } from './zoneMatch.machine';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { useZoneTime } from './zoneMatch.clock';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 
@@ -60,7 +62,7 @@ const SIDES = ['player', 'opponent'] as const;
 /** Each side's column in the showdown grid (the VS sits in column 2). */
 const SIDE_COLUMN: Record<DuelSide, number> = { player: 1, opponent: 3 };
 /** When each side's panel and rows pop in (s): yours first, theirs a beat later. */
-const PANEL_DELAY: Record<DuelSide, number> = { player: 0.15, opponent: 0.45 };
+const PANEL_DELAY: Record<DuelSide, number> = { player: 0.1, opponent: 0.1 };
 /** The FUT cards' width range at the showdown (px), and the room kept under the screen when fitting them. */
 const REVEAL_CARD_MIN = 96;
 const REVEAL_CARD_MAX = 232;
@@ -124,7 +126,7 @@ export function DeckReveal({
   const desktop = useDesktop();
   const { rootRef, cellRef, width } = useRevealCardWidth(open !== null);
   const rows = Math.max(DECK_SIZE, decks.player.length, decks.opponent.length);
-  // One card at a time: yours, then theirs, each reaction played out, then time to read (zoneMatch.reveal).
+  // Pair by pair: your first with their first, each pair's reactions played out, then time to read (zoneMatch.reveal).
   const schedule = useMemo(() => revealSchedule(decks), [decks]);
   const [reading, setReading] = useState(false);
   useEffect(() => {
@@ -138,11 +140,11 @@ export function DeckReveal({
         <div className="text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">{c.common.showdown}</div>
         <h1 className="text-2xl uppercase leading-tight text-white sm:text-3xl" style={poppins}>{c.reveal.playstyles}</h1>
         <div className="mt-0.5 text-[11px] text-white/55 sm:text-xs">
-          {c.common.eachWorksOnce}<span className="max-sm:hidden"> · {c.reveal.tapTheirs}</span>
+          {fill(c.reveal.upToEach, { n: DECK_SIZE })}<span className="max-sm:hidden"> · {c.reveal.tapTheirs}</span>
         </div>
       </header>
 
-      {/* Both player cards facing off, the same size, their playstyles landing one by one once the phase curtain has lifted. */}
+      {/* Both player cards facing off, the same size, their playstyles landing pair by pair. */}
       <div ref={cellRef} className="flex justify-center" style={{ gridColumn: 1, gridRow: 2 }}>
         <RevealCard seat={seats.player} cards={decks.player} width={width} landAt={schedule.landAt.player} />
       </div>
@@ -188,6 +190,27 @@ export function DeckReveal({
               className={cn('relative min-w-0 px-1.5 sm:px-3', i === rows - 1 && 'pb-1.5 sm:pb-3')}
               style={{ gridColumn: SIDE_COLUMN[side], gridRow: 4 + i }}
             >
+              {/* Face down until its card lands: the side never reads as empty while the other is revealed. */}
+              {id && (
+                <motion.div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-1.5 inset-y-1 flex items-center justify-center rounded-2xl border border-dashed border-white/20 text-lg font-black text-white/25 sm:inset-x-3"
+                  initial={{ opacity: 1 }}
+                  animate={{ opacity: 0 }}
+                  transition={{ delay: (schedule.landAt[side][i] ?? 0) / 1000, duration: 0.2 }}
+                  style={poppins}
+                >
+                  ?
+                </motion.div>
+              )}
+              {!id && (
+                <div
+                  className="flex h-full min-h-[44px] items-center justify-center rounded-2xl border border-white/10 text-[11px] uppercase tracking-[0.1em] text-white/35"
+                  style={poppins}
+                >
+                  {c.reveal.emptySlot}
+                </div>
+              )}
               {id && (
                 <PlaystyleRow
                   id={id}
@@ -358,7 +381,8 @@ export function CardInspector({
   onClose,
 }: {
   id: CardId;
-  blocker: ReturnType<typeof handBlocker>;
+  /** 'use-below': a paid helpline, used only from the priced chips under the question. */
+  blocker: ReturnType<typeof handBlocker> | 'use-below';
   onPlay: () => void;
   onClose: () => void;
 }) {
@@ -482,7 +506,8 @@ export function CardClash({
   children,
 }: {
   state: MatchState;
-  now: number;
+  /** Omitted: the room's clock (ZoneClockContext). */
+  now?: number;
   opponentName: string;
   onNoCard: () => void;
   onReaction: (card: CardId) => void;
@@ -510,9 +535,16 @@ export function CardClash({
     player: state.cancelled.player ? reactionOf('opponent') : null,
     opponent: state.cancelled.opponent ? reactionOf('player') : null,
   };
-  const activating = revealed && state.advanceAt !== null && now >= state.advanceAt - ACTIVATE_LEAD_MS;
+  const advanceAt = state.advanceAt;
+  // Read from the clock only as whole seconds and the activation moment: the cards don't re-render on every tick.
+  const clock = useZoneTime((t) => ({
+    activating: revealed && advanceAt !== null && t >= advanceAt - ACTIVATE_LEAD_MS,
+    secondsLeft: advanceAt === null ? null : Math.ceil((advanceAt - t) / 1000),
+  }), now);
+  const activating = clock.activating;
   const reactions = (['shin-pads', 'var-review'] as const).filter((id) => state.deck.player.includes(id) && reactionBlocker(state, 'player', id) === null);
   const homePick = revealed && state.choice.player === 'home-advantage' && !state.cancelled.player;
+  const skipIn = !revealed && clock.secondsLeft !== null ? Math.max(0, clock.secondsLeft) : null;
   const [panelRef, panelWidth] = useElementWidth<HTMLDivElement>();
   const slotWidth = Math.max(84, Math.min(124, Math.round((panelWidth - 60) * 0.36)));
   // On a phone the panel can start under the docked hand: bring it up once per duel.
@@ -520,6 +552,8 @@ export function CardClash({
     panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [panelRef, state.duelNo]);
 
+  // The scoreboard clock is off here: nothing is draining yet, this is the wait for the question.
+  const questionIn = fill(cl.questionIn, { s: clock.secondsLeft === null ? 0 : Math.max(1, clock.secondsLeft) });
   let headline: { title: string; tone: string };
   let subtitle: string;
   if (cancelledBy.opponent && theirSeen) {
@@ -539,18 +573,34 @@ export function CardClash({
       : fill(cl.withCard, { card: c.cards[cancelledBy.player].name });
   } else if (activating) {
     const any = mineFace.kind === 'card' || theirFace.kind === 'card';
-    headline = { title: any ? cl.cardsActivated : cl.noCardsDuel, tone: 'text-brand-green' };
-    subtitle = cl.questionNext;
+    headline = { title: any ? cl.cardsInPlay : cl.noCardsDuel, tone: 'text-brand-green' };
+    subtitle = questionIn;
   } else if (revealed) {
-    headline = { title: cl.cardsRevealed, tone: 'text-white' };
-    subtitle = reactions.length > 0 ? cl.answerTheirCard : cl.questionNext;
+    headline = { title: cl.cardsInPlay, tone: 'text-white' };
+    subtitle = reactions.length > 0 ? `${cl.cancelOrLet} · ${questionIn}` : questionIn;
   } else {
     headline = { title: mine === undefined ? cl.usePlaystyle : cl.lockedIn, tone: 'text-white' };
     subtitle = mine === undefined ? cl.tapBelow : fill(cl.waitingFlip, { name: opponentName });
   }
 
+  // Once face up: what each card does to you, in words (a card's name alone told testers nothing).
+  const effects = revealed
+    ? [
+        mineFace.kind === 'card' && !cancelledBy.player ? { key: 'mine', who: c.common.you, tone: 'text-brand-blue', id: mineFace.id, text: c.impact[mineFace.id].mine } : null,
+        theirFace.kind === 'card' && !cancelledBy.opponent ? { key: 'theirs', who: opponentName, tone: 'text-brand-red-soft', id: theirFace.id, text: c.impact[theirFace.id].theirs } : null,
+      ].filter((effect) => effect !== null)
+    : [];
+  const topicName = state.roundCategory?.name ?? '';
+  const topicLabel = state.possession.attacker === 'player' ? c.banner.yourAttack : fill(c.banner.theirAttack, { name: opponentName });
+
   return (
-    <div ref={panelRef} className="rounded-[24px] p-3 [text-shadow:0_2px_6px_rgba(0,0,0,0.85)] sm:p-4" style={{ scrollMarginBottom: 'calc(var(--party-dock-height) + 12px)' }}>
+    // A dark panel like the question's: nothing in the card step is written straight on the pitch.
+    <div ref={panelRef} className="rounded-[24px] bg-surface-page/85 p-3 ring-1 ring-white/10 backdrop-blur-sm sm:p-4" style={{ scrollMarginBottom: 'calc(var(--party-dock-height) + 12px)' }}>
+      {topicName && (
+        <div className="mb-2 flex items-center justify-center rounded-[14px] bg-brand-blue px-3 py-1.5">
+          <CategoryBanner category={state.roundCategory} name={topicName} label={topicLabel} compact />
+        </div>
+      )}
       <div className="text-center">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -592,17 +642,32 @@ export function CardClash({
         />
       </div>
 
+      {effects.length > 0 && (
+        <div className="mt-2.5 flex flex-col gap-1.5" data-zm-card-effects>
+          {effects.map((effect) => (
+            <div key={effect.key} className="rounded-xl bg-white/[0.06] px-2.5 py-1.5 text-left" style={poppins}>
+              <div className={cn('truncate text-[10px] uppercase tracking-[0.08em]', effect.tone)}>
+                {effect.who} · {c.cards[effect.id].name}
+              </div>
+              <div className="text-[13px] leading-snug text-white">{effect.text}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {children}
 
       {!revealed && mine === undefined && (
-        <button
-          type="button"
-          onClick={onNoCard}
-          className="mt-2.5 h-10 w-full rounded-[16px] border-2 border-white/15 text-sm uppercase text-white/75 transition hover:border-white/30 hover:text-white"
-          style={poppins}
-        >
-          {cl.noPlaystyleDuel}
-        </button>
+        <div className="mt-2 flex justify-center">
+          <button
+            type="button"
+            onClick={onNoCard}
+            className="rounded-full px-4 py-2 text-xs uppercase tracking-[0.08em] text-white/60 underline-offset-4 transition hover:text-white hover:underline"
+            style={poppins}
+          >
+            {cl.skipNoCard}{skipIn !== null ? ` · ${fill(cl.autoIn, { s: skipIn })}` : ''}
+          </button>
+        </div>
       )}
 
       {revealed && reactions.length > 0 && (
@@ -678,13 +743,8 @@ function ClashSlot({
   switch (face.kind) {
     case 'pick':
       body = (
-        <div className="grid h-full w-full place-items-center rounded-[18px] border-2 border-dashed border-brand-yellow/50 text-center">
-          <div className="flex flex-col items-center gap-1 px-2 text-[10px] uppercase leading-tight text-brand-yellow" style={poppins}>
-            {c.common.pickPlaystyle}
-            <motion.span animate={{ y: [0, 5, 0] }} transition={{ duration: 1, repeat: Infinity }}>
-              <ArrowDown className="size-5" />
-            </motion.span>
-          </div>
+        <div className="grid h-full w-full place-items-center rounded-[18px] border-2 border-dashed border-brand-yellow/40 text-2xl font-black text-brand-yellow/50" style={poppins}>
+          ?
         </div>
       );
       break;
@@ -709,7 +769,7 @@ function ClashSlot({
       break;
     case 'card':
       body = <CardFace id={face.id} width={width} size="compact" showCost={false} />;
-      caption = c.cards[face.id].effect;
+      caption = activated ? null : <span className="font-semibold uppercase tracking-[0.04em] text-white/85">{c.cards[face.id].short}</span>;
       break;
   }
   if (canceller) {

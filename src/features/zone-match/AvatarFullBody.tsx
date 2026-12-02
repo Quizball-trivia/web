@@ -10,7 +10,7 @@
  * upper body leans / shifts with one CSS transform — animation never touches layout.
  */
 
-import { useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { memo, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { resolveAvatarCustomization } from '@/lib/avatars';
 import { getAvatarPart, getSkinPart } from '@/lib/avatars/parts';
@@ -211,7 +211,10 @@ export function applyFullBodyPose(els: FullBodyEls, pose: FullBodyPose) {
       g.fore?.setAttribute('transform', `translate(${elbow[0].toFixed(1)} ${elbow[1].toFixed(1)}) rotate(${(-a.fore).toFixed(1)})`);
       // (The hand art is drawn small: scaled up to the art's chunky hands.)
       g.hand?.setAttribute('transform', `translate(${wrist[0].toFixed(1)} ${wrist[1].toFixed(1)}) rotate(${(-a.hand).toFixed(1)}) scale(${side === 'R' ? -1.35 : 1.35} 1.35)`);
-      for (const [shape, el] of Object.entries(g.shapes)) el?.setAttribute('display', shape === a.shape ? 'inline' : 'none');
+      for (const [shape, el] of Object.entries(g.shapes)) {
+        const display = shape === a.shape ? 'inline' : 'none';
+        if (el && el.getAttribute('display') !== display) el.setAttribute('display', display);
+      }
     }
   }
   if (els.upper) {
@@ -258,7 +261,8 @@ function Boot({ x, c, tone }: { x: number; c: FullBodyColors; tone: (hex: string
   );
 }
 
-function Leg({ x, c, side, els, pad = false }: { x: number; c: FullBodyColors; side: 'L' | 'R'; els: FullBodyEls; pad?: boolean }) {
+// Memoised (and the upper art below): a parent re-rendering on a clock (a match room's, 10× a second) skips the legs.
+const Leg = memo(function Leg({ x, c, side, els, pad = false }: { x: number; c: FullBodyColors; side: 'L' | 'R'; els: FullBodyEls; pad?: boolean }) {
   const back = side === 'L';
   /** Outward, away from the other leg. */
   const o = back ? -1 : 1;
@@ -295,7 +299,7 @@ function Leg({ x, c, side, els, pad = false }: { x: number; c: FullBodyColors; s
       </g>
     </g>
   );
-}
+});
 
 function keepJoint(els: FullBodyEls, joint: Joint, el: SVGGElement | null) {
   els.joints[joint] = el;
@@ -367,7 +371,7 @@ export function KeeperGloves({ customization }: { customization: AvatarCustomiza
   );
 }
 
-const HAND_SHAPES: HandShape[] = ['open', 'flat', 'fist', 'point', 'thumb', 'shaka', 'heart', 'ok', 'glove', 'grip', 'flag'];
+const HAND_SHAPES: HandShape[] = ['open', 'flat', 'fist', 'point', 'thumb', 'shaka', 'heart', 'ok', 'glove', 'grip', 'flag', 'cornerflag'];
 
 /** The keeper gloves' colours (as Glove): blue backhand, lime finger pads, white wrist strap. */
 const GLOVE_BLUE = '#1645FF';
@@ -464,6 +468,18 @@ function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: stri
           {thumb(-95, 22)}
         </>
       );
+    case 'cornerflag':
+      // A fist round a short corner flag: a white pole with red bands, a plain yellow flag at its top.
+      return (
+        <>
+          <rect x={-5} y={-20} width={10} height={160} rx={5} fill="#F4F6F8" />
+          {[0, 1].map((i) => <rect key={i} x={-5} y={34 + i * 40} width={10} height={16} fill="#E5484D" />)}
+          <path d="M5 92 L70 108 L5 140Z" fill="#FFD400" stroke="#C99A00" strokeWidth={3} strokeLinejoin="round" />
+          {palm}
+          {curled}
+          {thumb(-95, 22)}
+        </>
+      );
     case 'grip':
       // The glove closed round the ball: the fingers curled over its top.
       return (
@@ -535,7 +551,8 @@ const ARM_W = 46;
  * and cuff band, sampled from its art) under a round shoulder cap, so it turns with the arm and never leaves a gap;
  * the forearm and the hand follow.
  */
-function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean }) {
+// Memoised: dozens of hand shapes, and a parent (a card in a search screen) can re-render several times a second.
+const MovingArms = memo(function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean }) {
   const arm = (side: 'L' | 'R') => (els.arms[side] ??= { upper: null, fore: null, hand: null, shapes: {} });
   const sleeve = useSleeveColors(jerseyUrl);
   const cloth = sleeve?.main ?? colors.shorts;
@@ -572,7 +589,11 @@ function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBody
       ))}
     </svg>
   );
-}
+});
+
+const UpperArt = memo(function UpperArt({ customization }: { customization: AvatarCustomization }) {
+  return <AvatarPreview customization={customization} width="100%" />;
+});
 
 export function AvatarFullBody({
   customization,
@@ -588,6 +609,7 @@ export function AvatarFullBody({
   shinPads = false,
   gloves = false,
   movingArms = false,
+  kit,
 }: {
   customization: AvatarCustomization | null;
   /** Picks the boots. */
@@ -613,12 +635,19 @@ export function AvatarFullBody({
   movingArms?: boolean | 'auto';
   /** Drawn behind the upper body and moving with it (a card held in the hand, gripped by the fingers). */
   upperUnderlay?: ReactNode;
+  /** The lower body's colours from elsewhere (a profile card's equipped shorts, socks and boots); keep it memoised. */
+  kit?: Partial<FullBodyColors>;
 }) {
+  // By value: callers often rebuild the same look every render, and the colours, legs and art below key on it.
+  // An explicitly empty slot (`hair: undefined`) is not the same look as a missing one (the default): kept in the key.
+  const lookKey = customization ? JSON.stringify(customization, (_, v: unknown) => (v === undefined ? '\u0000undefined' : v)) : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const look = useMemo(() => customization ?? FALLBACK, [lookKey]);
   // The same defaults AvatarPreview fills in (e.g. the default jersey), so the shorts match what is drawn.
-  const resolved = useMemo(() => resolveAvatarCustomization(customization ?? FALLBACK), [customization]);
+  const resolved = useMemo(() => resolveAvatarCustomization(look), [look]);
   const jerseyUrl = getAvatarPart(resolved.jersey)?.asset ?? null;
   const colors = useMemo(() => {
-    const base = fullBodyColors(resolved, seed);
+    const base = { ...fullBodyColors(resolved, seed), ...kit };
     if (!muddy) return base;
     return {
       ...base,
@@ -627,7 +656,7 @@ export function AvatarFullBody({
       sockShade: mixHex(base.sockShade, MUD, 0.55),
       sockBand: mixHex(base.sockBand, MUD, 0.35),
     };
-  }, [resolved, seed, muddy]);
+  }, [resolved, seed, muddy, kit]);
   const colorsL = useMemo(() => ({ ...colors, ...bootColors?.L }), [colors, bootColors?.L]);
   const colorsR = useMemo(() => ({ ...colors, ...bootColors?.R }), [colors, bootColors?.R]);
   const [els] = useState<FullBodyEls>(() => ({ upper: null, legs: null, joints: {}, shorts: null, folds: null, arms: {} }));
@@ -663,7 +692,7 @@ export function AvatarFullBody({
           data-clip-art={hemClip(resolved.jersey, false)}
           data-clip-arms={hemClip(resolved.jersey, true)}
         >
-          <AvatarPreview customization={customization ?? FALLBACK} width="100%" />
+          <UpperArt customization={look} />
         </div>
         {movingArms && <MovingArms colors={colors} els={els} jerseyUrl={jerseyUrl} auto={movingArms === 'auto'} />}
         {gloves && (

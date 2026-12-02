@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { getTierFrameSrc } from '@/utils/tierVisuals';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import type { AvatarCustomization } from '@/types/game';
 
 // Neutral default frame for players whose real tier isn't known yet on the
@@ -59,9 +60,15 @@ export function FramedAvatar({
         height={height}
         className="pointer-events-none absolute inset-0 z-0 h-full w-full object-contain"
       />
-      <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
-        <AvatarPreview customization={resolved} width={Math.round(width * AVATAR_WIDTH_FRACTION)} />
-      </div>
+      {SEASON_3_ENABLED ? (
+        <div className="absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center">
+          <AvatarPreview customization={resolved} width={Math.round(width * 0.6)} fullBody />
+        </div>
+      ) : (
+        <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
+          <AvatarPreview customization={resolved} width={Math.round(width * AVATAR_WIDTH_FRACTION)} />
+        </div>
+      )}
       {rp != null && (
         <div
           className="absolute left-[13%] top-[10%] z-20 text-center font-black leading-none text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"

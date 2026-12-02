@@ -13,12 +13,14 @@ import { PenaltyHUD } from '@/features/possession/components/PenaltyHUD';
 import { PenaltyMatchEndOverlay } from '@/features/possession/components/PenaltyMatchEndOverlay';
 import { cn } from '@/lib/utils';
 import { ZoneMatch3D } from './ZoneMatch3D';
+import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { McqPanel, type ZoneMatchSeat } from './ZoneMatchStage';
 import { MCQ_MS, SHOOTOUT_BATTLE_MS, type MatchState } from './zoneMatch.machine';
 import { answerPoints, isSuddenDeath, shootoutGoals } from './zoneMatch.shootout';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide as DuelSide } from './zoneMatch.rules';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { useZoneTime, ZoneNow, ZoneTime } from './zoneMatch.clock';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 800 } as const;
 /** Within the battle step: the answers show, then each side's time. */
@@ -45,21 +47,28 @@ export function ZoneMatchShootout({
   opponent,
   onAnswer,
   onQuit,
+  opponentAnswered = false,
 }: {
   state: MatchState;
-  now: number;
+  /** Omitted: the room's clock (ZoneClockContext), read only by the parts that count down. */
+  now?: number;
   player: ZoneMatchSeat;
   opponent: ZoneMatchSeat;
   onAnswer: (index: number, questionId: string) => void;
   onQuit: () => void;
+  /** Online: the other side has locked this kick's answer (the answer itself stays hidden until the reveal). */
+  opponentAnswered?: boolean;
 }) {
   const { c } = useZoneCopy();
   const so = state.shootout!;
+  const hudAvatars = useMemo(() => hudSeatAvatars({ player, opponent }), [player, opponent]);
+  const endAvatars = useMemo(() => hudSeatAvatars({ player, opponent }, 64), [player, opponent]);
   const mcq = state.mcq;
   const shooter = state.possession.attacker;
   const goals = shootoutGoals(so.kicks);
   const attempts = (side: DuelSide) => so.kicks.filter((k) => k.shooter === side).map((k) => (k.result === 'goal' ? ('goal' as const) : ('miss' as const)));
-  const timeLeft = state.advanceAt ? Math.max(0, Math.ceil((state.advanceAt - now) / 1000)) : 0;
+  const advanceAt = state.advanceAt;
+  const secondsLeft = (t: number) => (advanceAt ? Math.max(0, Math.ceil((advanceAt - t) / 1000)) : 0);
   const swap = shooter !== slotFor(so.goal);
   const scene = useMemo(() => sceneState(state, swap), [state, swap]);
 
@@ -70,7 +79,8 @@ export function ZoneMatchShootout({
     return { player: of('player'), opponent: of('opponent') };
   }, [mcq, so.step]);
   const battleAt = so.step === 'battle' && state.advanceAt !== null ? state.advanceAt - SHOOTOUT_BATTLE_MS : null;
-  const t = battleAt === null ? -1 : now - battleAt;
+  // 0: before the battle, 1: the answers show, 2: each side's time too.
+  const battle = useZoneTime((t) => (battleAt === null || t < battleAt ? 0 : t - battleAt >= TIMES_AT ? 2 : 1), now);
 
   const kickKey = mcq?.key ?? 0;
   // Each side's answer time (null: no answer).
@@ -100,28 +110,31 @@ export function ZoneMatchShootout({
       </div>
 
       <div className="absolute inset-x-0 top-0 z-20">
-        <PenaltyHUD
-          penaltyPlayerScore={goals.player}
-          penaltyOpponentScore={goals.opponent}
-          penaltyPlayerAttempts={attempts('player')}
-          penaltyOpponentAttempts={attempts('opponent')}
-          playerPoints={points?.player}
-          opponentPoints={points?.opponent}
-          penaltyRound={Math.floor(so.kicks.length / 2) + 1}
-          isPenaltySuddenDeath={isSuddenDeath(so.kicks)}
-          isPlayerShooter={youShoot}
-          playerName={player.name}
-          opponentName={opponent.name}
-          playerAvatarUrl=""
-          opponentAvatarUrl=""
-          playerAvatarCustomization={player.avatarCustomization}
-          opponentAvatarCustomization={opponent.avatarCustomization}
-          playerRankPoints={player.rankPoints}
-          opponentRankPoints={opponent.rankPoints}
-          timeRemaining={timeLeft}
-          phase={so.step === 'mcq' ? 'penalty-playing' : 'penalty-result'}
-          onQuit={onQuit}
-        />
+        <ZoneTime select={secondsLeft} now={now}>{(timeLeft) => (
+          <PenaltyHUD
+            penaltyPlayerScore={goals.player}
+            penaltyOpponentScore={goals.opponent}
+            penaltyPlayerAttempts={attempts('player')}
+            penaltyOpponentAttempts={attempts('opponent')}
+            playerPoints={points?.player}
+            opponentPoints={points?.opponent}
+            penaltyRound={Math.floor(so.kicks.length / 2) + 1}
+            isPenaltySuddenDeath={isSuddenDeath(so.kicks)}
+            isPlayerShooter={youShoot}
+            playerName={player.name}
+            opponentName={opponent.name}
+            playerAvatarUrl=""
+            opponentAvatarUrl=""
+            playerAvatarCustomization={player.avatarCustomization}
+            opponentAvatarCustomization={opponent.avatarCustomization}
+            playerRankPoints={player.rankPoints}
+            opponentRankPoints={opponent.rankPoints}
+            timeRemaining={timeLeft}
+            phase={so.step === 'mcq' ? 'penalty-playing' : 'penalty-result'}
+            onQuit={onQuit}
+            renderAvatar={hudAvatars}
+          />
+        )}</ZoneTime>
       </div>
 
       {/* Who's shooting this kick. */}
@@ -138,14 +151,16 @@ export function ZoneMatchShootout({
       {/* The question, then its answers revealed while the points fly. */}
       {showQuestion && (
         <div className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-xl px-3 pb-4">
-          <McqPanel state={state} mcq={mcq} now={now} revealed={so.step !== 'mcq'} timeLeft={timeLeft} onAnswer={onAnswer} />
+          <ZoneNow now={now}>
+            {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} />}
+          </ZoneNow>
         </div>
       )}
 
       {/* Who was faster: the answers, each side's time, the gap. */}
       <AnimatePresence>
-        {so.step === 'battle' && mcq && times && points && t >= 0 && (
-          <SpeedVerdict key={`speed-${kickKey}`} mcq={mcq} times={times} points={points} shooter={shooter} opponent={opponent} reveal={t >= TIMES_AT} />
+        {so.step === 'battle' && mcq && times && points && battle > 0 && (
+          <SpeedVerdict key={`speed-${kickKey}`} mcq={mcq} times={times} points={points} shooter={shooter} opponent={opponent} reveal={battle === 2} />
         )}
       </AnimatePresence>
 
@@ -168,7 +183,7 @@ export function ZoneMatchShootout({
       </AnimatePresence>
 
       <AnimatePresence>
-        {so.step === 'intro' && <ShootoutIntro key="intro" opponent={opponent} score={state.score.player} opener={so.opener} count={Math.max(1, timeLeft)} />}
+        {so.step === 'intro' && <ShootoutIntro key="intro" opponent={opponent} score={state.score.player} opener={so.opener} secondsLeft={secondsLeft} now={now} />}
       </AnimatePresence>
       <PenaltyMatchEndOverlay
         visible={so.step === 'done'}
@@ -181,6 +196,8 @@ export function ZoneMatchShootout({
         opponentAvatarCustomization={opponent.avatarCustomization}
         playerRankPoints={player.rankPoints}
         opponentRankPoints={opponent.rankPoints}
+        note={so.decidedBy ? `${c.shootout.levelAfterSuddenDeath} · ${so.decidedBy === 'coin' ? c.shootout.decidedOnCoin : c.shootout.decidedOnFaster}` : undefined}
+        renderAvatar={endAvatars}
       />
     </div>
   );
@@ -276,8 +293,9 @@ function SpeedVerdict({
 }
 
 /** Penalties begin: over the stadium, the title, how it works, who shoots first, a short countdown. */
-function ShootoutIntro({ opponent, score, opener, count }: { opponent: ZoneMatchSeat; score: number; opener: DuelSide; count: number }) {
+function ShootoutIntro({ opponent, score, opener, secondsLeft, now }: { opponent: ZoneMatchSeat; score: number; opener: DuelSide; secondsLeft: (now: number) => number; now?: number }) {
   const { c } = useZoneCopy();
+  const count = useZoneTime((t) => Math.max(1, secondsLeft(t)), now);
   const [rulesBefore, rulesAfter = ''] = c.shootout.rules.split('{faster}');
   const pips = (
     <div className="flex gap-1.5">

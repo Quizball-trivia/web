@@ -17,8 +17,8 @@ export const FULL_GROUND = 830 / FULL_H;
 
 /** A hand's shape: which fingers are out (drawn by AvatarFullBody). */
 /** Hand shapes for the moving arms; `glove` / `grip` are a goalkeeper's gloved hand, open and holding the ball; `flag` grips
- * the offside flag. */
-export type HandShape = 'open' | 'flat' | 'fist' | 'point' | 'thumb' | 'shaka' | 'heart' | 'ok' | 'glove' | 'grip' | 'flag';
+ * the offside flag, `cornerflag` a corner flag (the Corner Flag celebration). */
+export type HandShape = 'open' | 'flat' | 'fist' | 'point' | 'thumb' | 'shaka' | 'heart' | 'ok' | 'glove' | 'grip' | 'flag' | 'cornerflag';
 
 /**
  * One arm, as screen directions in degrees (0 = straight down, 90 = towards +x, 180 = straight up, −90 = towards −x):

@@ -1,4 +1,5 @@
 import { AvatarDisplay } from "@/components/AvatarDisplay";
+import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { DEFAULT_AVATAR_PRIMARY, DEFAULT_AVATAR_SECONDARY } from "@/lib/avatars";
 import type { HeadToHeadSummary } from "@/lib/domain";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
@@ -221,10 +222,17 @@ export function LobbyHeader({
               >
                 <div className="flex w-16 flex-col items-center">
                   <div className="relative mb-2">
-                    <AvatarDisplay
-                      customization={member.avatarCustomization ?? { base: avatarBase }}
-                      size="md"
-                      className="rounded-full"
+                    <SeatFlairAvatar
+                      customization={member.avatarCustomization}
+                      flair={member.flair}
+                      width={52}
+                      fallback={
+                        <AvatarDisplay
+                          customization={member.avatarCustomization ?? { base: avatarBase }}
+                          size="md"
+                          className="rounded-full"
+                        />
+                      }
                     />
                     {member.isReady ? (
                       <span
@@ -251,6 +259,7 @@ export function LobbyHeader({
                   >
                     {member.username}
                   </div>
+                  <SeatFlairTitle flair={member.flair} className="mt-0.5 justify-center" />
                   {member.isGuest && (
                     <div
                       className="mt-0.5 rounded-full bg-white/10 px-1.5 py-[1px] uppercase text-white/60"

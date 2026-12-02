@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS, RETIRED_PLAY_SLUGS, parsePlayPopularity, playOrderFrom, playPopularityKey } from "../playCatalog";
+import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS, RETIRED_PLAY_SLUGS, parsePlayPopularity, playOrderFrom, playPopularityKey, HOT_GAME_SLUGS } from "../playCatalog";
 import { createPlayOrderLoader } from "../playOrderLoader";
 
 const NOW = new Date("2026-10-11T12:00:00Z");
@@ -17,7 +17,7 @@ describe("playPopularityKey", () => {
 describe("playOrderFrom", () => {
   it("keeps the hand-made order when there are no numbers, and still marks new games", () => {
     for (const empty of [null, { generated_at: null, games: {} }]) {
-      expect(playOrderFrom(empty, NOW)).toEqual({ daily: null, coins: null, newSlugs: ["minuto", "shared-player", "name-chain", "buscaminas", "pistas"] });
+      expect(playOrderFrom(empty, NOW)).toEqual({ daily: null, coins: null, hot: null, newSlugs: ["minuto", "shared-player", "name-chain", "buscaminas", "pistas"] });
     }
   });
 
@@ -187,5 +187,26 @@ describe("createPlayOrderLoader", () => {
     now -= 60 * 60_000;
     await load();
     expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("hot games row", () => {
+  const stats = (games: Record<string, number>) => ({
+    generated_at: null,
+    games: Object.fromEntries(Object.entries(games).map(([key, n]) => [key, { players_7d: n, players_3d: 0 }])),
+  });
+
+  it("orders the hot games by players in the last 7 days, the most played first", () => {
+    const order = playOrderFrom(stats({ match: 300, auction: 900, "football-draft": 120, tenable: 450, "mini-football-grid": 600, minuto: 5000 }), NOW);
+    expect(order.hot).toEqual(["auction", "mini-football-grid", "tenable", "match", "football-draft"]);
+    expect(order.hot).toHaveLength(HOT_GAME_SLUGS.length);
+  });
+
+  it("keeps the hand-made order for games without numbers, after the counted ones", () => {
+    expect(playOrderFrom(stats({ tenable: 10 }), NOW).hot).toEqual(["tenable", "match", "auction", "football-draft", "mini-football-grid"]);
+  });
+
+  it("has no order when none of the hot games has numbers", () => {
+    expect(playOrderFrom(stats({ minuto: 50 }), NOW).hot).toBeNull();
   });
 });

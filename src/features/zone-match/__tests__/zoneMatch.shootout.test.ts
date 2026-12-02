@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerPoints, nextShooter, resolveKick, shootoutWinner, type Kick } from '../zoneMatch.shootout';
+import { answerPoints, nextShooter, resolveKick, SHOOTOUT_MAX_KICKS, shootoutTiebreak, shootoutWinner, type Kick } from '../zoneMatch.shootout';
 
 const kick = (shooter: Kick['shooter'], result: Kick['result']): Kick => ({ shooter, result, points: { player: 0, opponent: 0 } });
 
@@ -40,5 +40,20 @@ describe('penalty shootout', () => {
     expect(shootoutWinner(kicks, 'player')).toBe(null);
     kicks.push(kick('opponent', 'saved'));
     expect(shootoutWinner(kicks, 'player')).toBe('player');
+  });
+
+  it('caps sudden death at three pairs after the five each', () => {
+    expect(SHOOTOUT_MAX_KICKS).toBe(16);
+  });
+
+  it('breaks a level shootout on points across it, then on time, else leaves it to the caller', () => {
+    const k = (points: Kick['points'], timeMs: Kick['timeMs']): Kick => ({ shooter: 'player', result: 'saved', points, timeMs });
+    expect(shootoutTiebreak([k({ player: 120, opponent: 110 }, { player: 600, opponent: 1500 })])).toEqual({ winner: 'player', by: 'points' });
+    // Level points: less total time on right answers wins.
+    expect(shootoutTiebreak([k({ player: 120, opponent: 120 }, { player: 900, opponent: 600 })])).toEqual({ winner: 'opponent', by: 'time' });
+    // Nobody right at all: undecided (the coin).
+    expect(shootoutTiebreak([k({ player: 0, opponent: 0 }, { player: null, opponent: null })])).toBe(null);
+    // A right answer without a time (a kick from before times were kept): the time tier is not used.
+    expect(shootoutTiebreak([k({ player: 120, opponent: 120 }, { player: 900, opponent: 600 }), { shooter: 'opponent', result: 'saved', points: { player: 120, opponent: 120 } }])).toBe(null);
   });
 });

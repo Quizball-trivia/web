@@ -13,6 +13,9 @@ import { EmbeddedCounterPill } from "./components/EmbeddedCounterPill";
 import { ResultSplash } from "./components/ResultSplash";
 import { useResultSplash } from "./components/useResultSplash";
 import { DailyChallengeCompleteModal } from "./components/DailyChallengeCompleteModal";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+
+type ImposterQuestion = ImposterSession["questions"][number];
 import { labelColon } from "@/lib/i18n/typography";
 import { useLocale } from "@/contexts/LocaleContext";
 
@@ -45,17 +48,21 @@ export function ImposterGame({
   onComplete,
   autoComplete = false,
   embedded, practice = false, }: ImposterGameProps) {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  // Season 3: a server-verified attempt (the right options arrive only once a selection is judged); null = legacy.
+  const verified = useDailyAttempt(session);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => verified?.startIndex ?? 0);
+  const [revealedIds, setRevealedIds] = useState<string[] | null>(null);
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
-  const [timeLeft, setTimeLeft] = useState(session.secondsPerQuestion);
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerQuestion) ?? session.secondsPerQuestion);
   const [resolved, setResolved] = useState(false);
   const [revealing, setRevealing] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const [finished, setFinished] = useState(false);
   const { splashProps, fire } = useResultSplash();
   const copy = getDailyChallengeCopy();
   const { locale } = useLocale();
+  const questionTotal = verified ? verified.attempt.itemCount : session.questions.length;
 
   // Embedded flows: report completion immediately instead of holding on the
   // daily-challenge modal ("see you tomorrow" makes no sense there).
@@ -64,10 +71,16 @@ export function ImposterGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoComplete, finished]);
 
-  const currentQuestion = session.questions[currentQuestionIndex];
+  const currentQuestion: ImposterQuestion | null | undefined = verified
+    ? (() => {
+      const item = verified.item<Omit<ImposterQuestion, "correctOptionIds">>(currentQuestionIndex);
+      return item ? { ...item, correctOptionIds: revealedIds ?? [] } : null;
+    })()
+    : session.questions[currentQuestionIndex];
+  const correctIdsSource = currentQuestion?.correctOptionIds;
   const correctOptionIds = useMemo(
-    () => [...currentQuestion.correctOptionIds].sort(),
-    [currentQuestion.correctOptionIds]
+    () => [...(correctIdsSource ?? [])].sort(),
+    [correctIdsSource]
   );
 
   const isCorrectSelection = useMemo(() => {
@@ -79,17 +92,23 @@ export function ImposterGame({
   }, [correctOptionIds, selectedOptionIds]);
 
   const advance = useCallback(() => {
-    if (currentQuestionIndex >= session.questions.length - 1) {
+    if (currentQuestionIndex >= questionTotal - 1) {
       setFinished(true);
       return;
     }
 
-    setCurrentQuestionIndex((previous) => previous + 1);
-    setSelectedOptionIds([]);
-    setResolved(false);
-    setRevealing(false);
-    setTimeLeft(session.secondsPerQuestion);
-  }, [currentQuestionIndex, session.questions.length, session.secondsPerQuestion]);
+    const next = () => {
+      setCurrentQuestionIndex((previous) => previous + 1);
+      setSelectedOptionIds([]);
+      setRevealedIds(null);
+      setResolved(false);
+      setRevealing(false);
+      setTimeLeft(session.secondsPerQuestion);
+    };
+    // Verified: the next question is served (and its clock started) only now.
+    if (verified) void verified.open(currentQuestionIndex + 1).then(next, next);
+    else next();
+  }, [currentQuestionIndex, questionTotal, session.secondsPerQuestion, verified]);
 
   // Lock input and play the 2s reveal sting; the actual result flips after it.
   const handleResolve = useCallback(() => {
@@ -98,11 +117,31 @@ export function ImposterGame({
     }
     setRevealing(true);
     playSfx("imposterReveal");
-  }, [resolved, revealing]);
+    if (verified) {
+      // The server judges the selection while the sting plays.
+      void verified.act<unknown, { correctOptionIds: string[]; picked: string[] }>(currentQuestionIndex, {
+        type: "select",
+        optionIds: selectedOptionIds.length > 0 ? selectedOptionIds : null,
+      }).then((step) => {
+        if (!step.reveal) return;
+        if (step.stale) setSelectedOptionIds(step.reveal.picked ?? []);
+        setRevealedIds(step.reveal.correctOptionIds);
+      }).catch(() => {
+        // No verdict came back: once the server closes the question (its deadline), its answer can be read.
+        const index = currentQuestionIndex;
+        window.setTimeout(() => {
+          void verified.refresh().then((view) => {
+            const reveal = view.reveals[index] as { correctOptionIds: string[] } | null;
+            setRevealedIds(reveal?.correctOptionIds ?? []);
+          }).catch(() => setRevealedIds([]));
+        }, 2000);
+      });
+    }
+  }, [resolved, revealing, verified, currentQuestionIndex, selectedOptionIds]);
 
   // After the sting finishes, score and reveal.
   useEffect(() => {
-    if (!revealing || resolved) {
+    if (!revealing || resolved || (verified && !revealedIds)) {
       return;
     }
     const timeout = window.setTimeout(() => {
@@ -119,7 +158,7 @@ export function ImposterGame({
       setResolved(true);
     }, IMPOSTER_REVEAL_DELAY_MS);
     return () => window.clearTimeout(timeout);
-  }, [revealing, resolved, isCorrectSelection, fire]);
+  }, [revealing, resolved, isCorrectSelection, fire, verified, revealedIds]);
 
   useEffect(() => {
     if (resolved) {
@@ -216,9 +255,9 @@ export function ImposterGame({
         practice={practice}
         open={finished && !autoComplete}
         title={session.title}
-        correct={correctCount}
-        total={session.questionCount}
-        onDone={(nextPath) => onComplete(correctCount, nextPath)}
+        correct={verified?.attempt.result?.score ?? correctCount}
+        total={questionTotal}
+        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? correctCount, nextPath)}
       />
     </div>
   );

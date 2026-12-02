@@ -1,25 +1,13 @@
-import { GUEST_LOBBIES_ENABLED, RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ModeConfirmModal } from '@/components/shared/ModeConfirmModal';
-import { FriendPlayModal } from '@/components/shared/FriendPlayModal';
-import { TrainingOfferModal } from '@/features/training/components/TrainingOfferModal';
-import { AuctionModeModal } from '@/features/auction/components/AuctionModeModal';
-import { RankedModeModal } from '@/features/play/RankedModeModal';
-import { FootballGridModeModal } from '@/features/football-grid/components/FootballGridModeModal';
-import { CodenamesModeModal } from '@/features/codenames/CodenamesModeModal';
-import { setRoomPreset, writeBoard } from '@/features/codenames/codenames.board';
-import type { BoardKind } from '@/features/codenames/codenames.view';
 import { HomeRecentMatches } from '@/components/shared/HomeRecentMatches';
 import { AllGamesGrid } from '@/features/play/AllGamesGrid';
 import { PlayAnnouncements } from '@/features/play/PlayAnnouncements';
 import { useLocale } from '@/contexts/LocaleContext';
-import { storage, STORAGE_KEYS } from '@/utils/storage';
 import { useTierLabel } from '@/hooks/useTierLabel';
 import { getI18nText } from '@/lib/utils/i18n';
 import type { MatchStatsSummary } from '@/lib/domain';
@@ -36,14 +24,10 @@ import { trackWlBannerClicked, trackWlBannerViewed } from '@/lib/analytics/game-
 
 import { getNextTierBand } from '@/utils/rankedTier';
 import { footballGridAssetUrl } from '@/lib/football-grid/assets';
-import { useAuthPromptStore } from '@/stores/authPrompt.store';
-import { useDirectFriendRoom } from '@/features/friend/hooks/useDirectFriendRoom';
 import { useIsGuest } from '@/lib/auth/useIsGuest';
-import { useAuthStore } from '@/stores/auth.store';
-import { findPublicGameByModeId, publicGamePath as gamePagePath } from '@/lib/seo/public-games';
-import { PracticeDemo } from '@/features/marketing/public/PracticeLayer';
 import { WinRateStat } from './WinRateStat';
 import { CARD_WIDTH, CardScroller } from './CardScroller';
+import { usePlayModeFlows, type PlayModeFlowOptions } from './usePlayModeFlows';
 import { TrabzonsporQuizCard } from '@/features/campaigns/trabzonspor/TrabzonsporQuizCard';
 
 const PLAY_ENTRANCE_SESSION_KEY = 'quizball.playEntranceSeen';
@@ -334,36 +318,9 @@ function CompactModeCard({
   );
 }
 
-interface ModeSelectionScreenProps {
-  onSelectMode: (mode: 'ranked' | 'friendly' | 'solo') => void;
+export interface ModeSelectionScreenProps extends PlayModeFlowOptions {
   /** Optional experiment-owned content immediately below the Weekend League rail. */
   playHomeNotice?: React.ReactNode;
-  /** Opens the normal confirmation modal immediately for deep-linked flows. */
-  initialMode?: 'ranked' | 'friendly' | 'solo';
-  /** If provided, called when ranked card is clicked BEFORE the confirm modal opens.
-   *  Return `true` to prevent the confirm modal from showing (i.e. the caller handles it). */
-  onRankedIntercept?: () => boolean;
-  /** New-player training gate: when `shouldOffer` is true, tapping the ranked card
-   *  first offers a guided training match. Skip marks it seen and continues into
-   *  the normal ranked confirm flow. */
-  trainingOffer?: {
-    shouldOffer: boolean;
-    onPlayTraining: () => void;
-    onSkip: () => void;
-  };
-  /** Auction tutorial gate: offered before the first "Find opponents" in the Auction dialog; "Training" there starts it directly. */
-  auctionTraining?: {
-    shouldOffer: boolean;
-    onPlay: () => void;
-    onSkip: () => void;
-  };
-  /** Tic Tac Toe tutorial gate — same shape, offered before the first "Find opponent" in the Tic Tac Toe dialog. */
-  gridTraining?: {
-    shouldOffer: boolean;
-    onPlay: () => void;
-    onSkip: () => void;
-  };
-  ticketsRemaining?: number;
   matchStatsSummary?: MatchStatsSummary | null;
   rankedProfile: RankedProfileResponse | null;
   rankedProfileLoading?: boolean;
@@ -404,16 +361,9 @@ export function ModeSelectionScreen({
     trackWlBannerViewed();
   }, []);
   const { isEventMode } = useActiveEventMode();
-  // Ranked and Friendly open the shared confirmation modal. Daily and the
-  // optional modes navigate directly or open their own modal.
-  const [selectedMode, setSelectedMode] = useState<'ranked' | 'friendly' | 'solo' | null>(
-    initialMode ?? null,
-  );
-  const [auctionModalOpen, setAuctionModalOpen] = useState(false);
-  const [auctionOfferOpen, setAuctionOfferOpen] = useState(false);
-  // The pack chosen before the Tic Tac Toe offer interrupted "Find opponent" — skipping continues with it.
-  const [gridOffer, setGridOffer] = useState<{ pack: string } | null>(null);
-  const [gridModalOpen, setGridModalOpen] = useState(false);
+  const { openRankedFlow, openFriendly, openGridCard, openAuctionCard, openCodenamesCard, rankedDemoOpen, modals } = usePlayModeFlows({
+    onSelectMode, initialMode, onRankedIntercept, trainingOffer, auctionTraining, gridTraining, ticketsRemaining,
+  });
   // Seeded false so the server and the first client render agree; the
   // session check runs after hydration and only then triggers the entrance.
   const [playEntranceAnimation, setPlayEntranceAnimation] = useState(false);
@@ -421,19 +371,6 @@ export function ModeSelectionScreen({
     if (!shouldPlayEntranceAnimation()) return;
     queueMicrotask(() => setPlayEntranceAnimation(true));
   }, []);
-  const [trainingOfferOpen, setTrainingOfferOpen] = useState(false);
-
-  // Deep-linked flows (`/play?mode=ranked`) open the ranked confirm modal
-  // directly via `initialMode`, bypassing the card click. If the new-player
-  // training offer is due, swap the confirm modal for the offer. Render-phase
-  // state adjustment (React's recommended pattern) — the condition clears
-  // itself immediately, and skipping flips `shouldOffer` off before the
-  // confirm modal is restored.
-  if (trainingOffer?.shouldOffer && selectedMode === 'ranked') {
-    setSelectedMode(null);
-    setTrainingOfferOpen(true);
-  }
-
   // Ranked entry point shared by the hero card's click and keyboard handlers:
   // brand-new players get the training offer first; everyone else goes straight
   // to the confirm modal.
@@ -446,112 +383,8 @@ export function ModeSelectionScreen({
   const rankedGamesPlayed = matchStatsSummary?.ranked.gamesPlayed ?? 0;
   const nextTierBand = getNextTierBand(displayRp);
   const nextTierTargetRp = nextTierBand?.minRp ?? null;
-  const router = useRouter();
-  // Guest mode: signed-out visitors browse the Play page and try demos, but any
-  // action that needs an account opens the sign-in dialog instead.
+  // Guest mode: signed-out visitors browse the Play page; anything that needs an account asks them to sign in.
   const isGuest = useIsGuest();
-  // isGuest is also true while auth is still loading; only a settled anonymous
-  // visitor is routed to the public pages (a returning member keeps the modal).
-  const authStatus = useAuthStore((state) => state.status);
-  const settledGuest = isGuest && authStatus === 'anonymous';
-  const openAuthPrompt = useAuthPromptStore((state) => state.open);
-  // Auction / Tic Tac Toe "Play with friend": straight into a private room in that mode.
-  const { startFriendRoom } = useDirectFriendRoom({ onFallback: () => setSelectedMode('friendly') });
-  // Guest "vs AI" demo runs the practice engine in a full-screen layer; the
-  // /demos gallery is not served on production. Auction / Grid guests go to
-  // their public pages.
-  const [rankedDemoOpen, setRankedDemoOpen] = useState(false);
-  const publicPageFor = (modeId: string) => {
-    const game = findPublicGameByModeId(modeId);
-    return game?.page ? gamePagePath(game, locale) : undefined;
-  };
-  // Signed-out visitors go straight to the public Auction / Tic Tac Toe page
-  // (owner, 2026-09-16); the mode modal is for members. Ranked is untouched.
-  const openAuctionCard = () => {
-    if (settledGuest) {
-      const href = publicPageFor('auction');
-      if (href) { router.push(href); return; }
-    }
-    setAuctionModalOpen(true);
-  };
-  const openGridCard = () => {
-    if (settledGuest) {
-      const href = publicPageFor('grid');
-      if (href) { router.push(href); return; }
-    }
-    setGridModalOpen(true);
-  };
-  // The hero opens the ranked dialog for everyone (same shape as Auction).
-  // Codenames: guests read the public page (it hosts the daily, Words practice and the room link); members get the dialog.
-  const [codenamesModalOpen, setCodenamesModalOpen] = useState(false);
-  const openCodenamesCard = () => {
-    // App routes read the stored language: a player on a localized hub keeps reading in it.
-    storage.set(STORAGE_KEYS.LOCALE, locale);
-    if (settledGuest) {
-      const href = publicPageFor('codenames');
-      if (href) { router.push(href); return; }
-    }
-    setCodenamesModalOpen(true);
-  };
-  const codenamesRoom = (board: BoardKind) => {
-    setRoomPreset(board);
-    router.push('/friend/room/new?room=codenames');
-  };
-  const codenamesDaily = () => {
-    writeBoard('pictures');
-    router.push('/codenames');
-  };
-  const [rankedModalOpen, setRankedModalOpen] = useState(false);
-  const openRankedFlow = () => setRankedModalOpen(true);
-  // "Find opponents": guests sign in; brand-new members get the training offer first. Under the Ranked 2.0 beta,
-  // guests go straight to the queue instead — the beta is built for guest playtests (no RP, no tickets).
-  const findRankedOpponents = () => {
-    setRankedModalOpen(false);
-    if (isGuest) {
-      // Only a settled guest routes to the beta queue: isGuest is also true while auth is still loading, and a
-      // member mid-load must not be sent down the guest path.
-      if (settledGuest && RANKED_V2_ENABLED && ZONE_BOT_ENABLED && GUEST_LOBBIES_ENABLED) { router.push('/ranked2'); return; }
-      openAuthPrompt();
-      return;
-    }
-    if (onRankedIntercept?.()) return;
-    if (trainingOffer?.shouldOffer) {
-      setTrainingOfferOpen(true);
-      return;
-    }
-    setSelectedMode('ranked');
-  };
-  // Auction "Training": guests read the public Auction page (it hosts the same tutorial); members start it in place.
-  const startAuctionTraining = () => {
-    setAuctionModalOpen(false);
-    if (isGuest) {
-      const href = publicPageFor('auction');
-      if (href) router.push(href);
-      return;
-    }
-    auctionTraining?.onPlay();
-  };
-  const startGridTraining = () => {
-    setGridModalOpen(false);
-    if (isGuest) {
-      const href = publicPageFor('grid');
-      if (href) router.push(href);
-      return;
-    }
-    gridTraining?.onPlay();
-  };
-  // "Training": guests read the public Ranked page (it hosts the same match); members start it in place.
-  const startRankedTraining = () => {
-    setRankedModalOpen(false);
-    if (isGuest) {
-      const href = publicPageFor('ranked');
-      if (href) { router.push(href); return; }
-      setRankedDemoOpen(true);
-      return;
-    }
-    if (trainingOffer) { trainingOffer.onPlayTraining(); return; }
-    setRankedDemoOpen(true);
-  };
   const objectivesFeatureEnabled = useObjectivesEnabled();
   const objectivesEnabled = objectivesFeatureEnabled && !isGuest;
   const { data: objectivesData, isLoading: objectivesLoading } = useObjectives({ enabled: objectivesEnabled });
@@ -574,17 +407,6 @@ export function ModeSelectionScreen({
       // Session storage can be unavailable in private or restricted contexts.
     }
   }, [playEntranceAnimation]);
-
-  const handleConfirm = () => {
-    if (!selectedMode) return;
-    // Keep the modal OPEN: the PLAY button switches to its starting spinner
-    // while onSelectMode does its pre-navigation work (ranked refetches the
-    // live wallet before router.push) and the game route loads. Closing the
-    // modal here left the play screen with zero feedback for that window,
-    // which read as "the tap didn't register". The modal unmounts naturally
-    // with the page on navigation.
-    onSelectMode(selectedMode);
-  };
 
   const previewObjectives = [...(objectivesData?.daily.objectives ?? [])]
     .sort((a, b) => {
@@ -808,7 +630,7 @@ export function ModeSelectionScreen({
             subtitle={t('play.friendlySubtitle')}
             iconSrc="/assets/friendly_match-icon.webp"
             ctaLabel={t('common.play')}
-            onClick={() => (isGuest && !GUEST_LOBBIES_ENABLED ? openAuthPrompt() : setSelectedMode('friendly'))}
+            onClick={openFriendly}
             className="w-full"
           />
         </div>
@@ -1008,120 +830,7 @@ export function ModeSelectionScreen({
       {SHOW_RECENT_MATCHES && <HomeRecentMatches collapsedOnly />}
 
       {/* ─── 6. Modals ─── */}
-      <ModeConfirmModal
-        mode={selectedMode !== 'friendly' ? selectedMode : null}
-        isOpen={!!selectedMode && selectedMode !== 'friendly'}
-        onOpenChange={(open) => !open && setSelectedMode(null)}
-        onConfirm={handleConfirm}
-        ticketsRemaining={ticketsRemaining}
-      />
-      {/* Friendly opens the dedicated create/join-room modal (prod parity). */}
-      <FriendPlayModal
-        isOpen={selectedMode === 'friendly'}
-        onOpenChange={(open) => !open && setSelectedMode(null)}
-      />
-      {trainingOffer && (
-        <TrainingOfferModal
-          isOpen={trainingOfferOpen}
-          onOpenChange={setTrainingOfferOpen}
-          onPlayTraining={() => {
-            setTrainingOfferOpen(false);
-            trainingOffer.onPlayTraining();
-          }}
-          onSkip={() => {
-            setTrainingOfferOpen(false);
-            trainingOffer.onSkip();
-            setSelectedMode('ranked');
-          }}
-        />
-      )}
-      <AuctionModeModal
-        isOpen={auctionModalOpen}
-        onOpenChange={setAuctionModalOpen}
-        onCreateRoom={() => {}}
-        onFindOnline={() => {
-          setAuctionModalOpen(false);
-          if (isGuest) {
-            openAuthPrompt();
-            return;
-          }
-          if (auctionTraining?.shouldOffer) {
-            setAuctionOfferOpen(true);
-            return;
-          }
-          router.push('/auction');
-        }}
-        onTraining={startAuctionTraining}
-        onPlayWithFriend={isGuest && !GUEST_LOBBIES_ENABLED ? undefined : () => { setAuctionModalOpen(false); void startFriendRoom('auction'); }}
-      />
-      {auctionTraining && (
-        <TrainingOfferModal
-          game="auction"
-          isOpen={auctionOfferOpen}
-          onOpenChange={setAuctionOfferOpen}
-          onPlayTraining={() => {
-            setAuctionOfferOpen(false);
-            auctionTraining.onPlay();
-          }}
-          onSkip={() => {
-            setAuctionOfferOpen(false);
-            auctionTraining.onSkip();
-            router.push('/auction');
-          }}
-        />
-      )}
-      <CodenamesModeModal
-        isOpen={codenamesModalOpen}
-        onOpenChange={setCodenamesModalOpen}
-        onPlayWithFriend={(board) => { setCodenamesModalOpen(false); codenamesRoom(board); }}
-        onDaily={() => { setCodenamesModalOpen(false); codenamesDaily(); }}
-      />
-      <FootballGridModeModal
-        isOpen={gridModalOpen}
-        onOpenChange={setGridModalOpen}
-        onFindOnline={(pack) => {
-          setGridModalOpen(false);
-          if (isGuest) {
-            openAuthPrompt();
-            return;
-          }
-          if (gridTraining?.shouldOffer) {
-            setGridOffer({ pack });
-            return;
-          }
-          router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
-        }}
-        onTraining={startGridTraining}
-        onPlayWithFriend={isGuest && !GUEST_LOBBIES_ENABLED ? undefined : () => { setGridModalOpen(false); void startFriendRoom('football_grid'); }}
-        onSamePhone={() => { setGridModalOpen(false); router.push('/tic-tac-toe/local'); }}
-        onDailyGrid={() => { setGridModalOpen(false); router.push('/daily-grid'); }}
-      />
-      {gridTraining && (
-        <TrainingOfferModal
-          game="grid"
-          isOpen={gridOffer !== null}
-          onOpenChange={(open) => { if (!open) setGridOffer(null); }}
-          onPlayTraining={() => {
-            setGridOffer(null);
-            gridTraining.onPlay();
-          }}
-          onSkip={() => {
-            const pack = gridOffer?.pack ?? 'european';
-            setGridOffer(null);
-            gridTraining.onSkip();
-            router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
-          }}
-        />
-      )}
-      <RankedModeModal
-        isOpen={rankedModalOpen}
-        onOpenChange={setRankedModalOpen}
-        onFindOpponents={findRankedOpponents}
-        onTraining={startRankedTraining}
-      />
-      {rankedDemoOpen && (
-        <PracticeDemo slug="match" title={t('play.guestDemoCta')} locale={locale} backHref="/play" onExit={() => setRankedDemoOpen(false)} />
-      )}
+      {modals}
       {beforeFooter}
       {!rankedDemoOpen && adSlot}
       <SiteFooter />

@@ -16,6 +16,7 @@
  */
 
 import * as THREE from 'three';
+import { CELEBRATION_CYCLE, CELEBRATION_LIST, CLASSIC_CELEBRATION } from './zoneMatch.celebrations';
 import { bounceHeight, shotFlight } from '@/features/mini-games/lib/ballPhysics';
 import { sampleSavedBall, type KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
 import { GLOVES_SAVE_NOTE } from './zoneMatch.machine';
@@ -25,6 +26,7 @@ import {
   STAND,
   backpedalPose,
   celebratePose,
+  crouchPose,
   divePose,
   groundPoints,
   idlePose,
@@ -75,6 +77,9 @@ export interface DirectorInput {
   key: string;
   /** Picks the celebration. */
   seed: number;
+  /** A side's own goal celebration (zoneMatch.celebrations id: what that player equipped); a side without one gets the
+   * seed's. */
+  celebrations?: Partial<Record<ZoneSide, string>>;
   /** Cards that shape the outcome animation. */
   cards: ScriptCards;
   /** Snap everyone to the duel spots when this input starts (the dev animation lab's replay). */
@@ -171,13 +176,34 @@ const SPLIT_CLEAR = 0.25;
 const SPLIT_EDGE = 0.95;
 /** A card this wide (share of the half-width) or wider still leaves the figures this much room to fit into. */
 const SPLIT_MIN_ROOM = 0.12;
-export const CELEBRATIONS = ['celebrate_siu', 'celebrate_sky', 'celebrate_samba', 'celebrate', 'celebrate_fold'];
+/** A beaten player's arms: out low, palms up. */
+const GROAN_ARMS: ArmPose = {
+  L: { upper: -34, fore: -68, hand: -68, shape: 'open' },
+  R: { upper: 34, fore: 68, hand: 68, shape: 'open' },
+};
+/** Every goal gets the next of these (zoneMatch.celebrations), so a match doesn't repeat one. */
+export const CELEBRATIONS = CELEBRATION_CYCLE.map((c) => `celebrate_${c.id}`);
+const CELEBRATION_BY_CLIP = new Map([...CELEBRATION_LIST, CLASSIC_CELEBRATION].map((c) => [`celebrate_${c.id}`, c]));
+type Celebrations = DirectorInput['celebrations'];
+/** The scorer's own celebration if they have one, else the seed's turn in CELEBRATIONS. */
+export function celebrationClip(seed: number, scorer: ZoneSide, own?: Celebrations): string {
+  const clip = own?.[scorer] ? `celebrate_${own[scorer]}` : null;
+  return clip && CELEBRATION_BY_CLIP.has(clip) ? clip : CELEBRATIONS[Math.abs(seed) % CELEBRATIONS.length];
+}
+/** How a goal goes in: the seed cycles through them unless a card decides the shot. */
+export const GOAL_STYLES = ['drive', 'low', 'curl', 'chip'] as const;
+export type GoalStyle = (typeof GOAL_STYLES)[number];
+/** How the defender wins the ball away from goal, likewise. */
+export const TACKLE_STYLES = ['slide', 'poke', 'recovery', 'intercept'] as const;
+export type TackleStyle = (typeof TACKLE_STYLES)[number];
 /** Strike clips are sampled faster than authored; boot meets ball at clip time 0.8 (as in Road to Goal). */
 const STRIKE_RATE = 0.8 / 0.45;
 /** Sky shot: each player this far either side of the duel's ball, a step towards the camera. */
 const SKY_GAP = 2.3;
 const SKY_Z = 1.2;
 const STRIKE_CONTACT = 0.45;
+/** How far a curler swings out of line at the middle of its flight (world units). */
+const CURL_BEND = 3.6;
 
 function angleLerp(a: number, b: number, t: number): number {
   const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -367,6 +393,8 @@ interface ShotOpts {
   wall?: boolean;
   /** Goalkeeper Gloves make the save. */
   gloves?: boolean;
+  /** How an ordinary goal goes in (cards that decide the shot leave it at 'drive'). */
+  style?: GoalStyle;
 }
 
 /** A shot (or, from further out, a dribble then a long-range strike): goal, keeper save, parry or block. */
@@ -401,7 +429,7 @@ export function intoTheNet(out: THREE.Vector3, from: THREE.Vector3, contact: THR
   return out.set(contact.x - ux * back, y, contact.z - uz * back);
 }
 
-function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block', seed: number, opts: ShotOpts = {}): Script {
+function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block', seed: number, opts: ShotOpts = {}, own?: Celebrations): Script {
   const lead = opts.lead ?? 0;
   const A = from.attacker;
   const D = otherZoneSide(A);
@@ -417,14 +445,25 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
   const wallX = ballX0 + d * 3.6;
   // Keeper-local x: positive towards the net pocket's side (a beaten keeper dives the other way).
   const side = pocketRigSide(A);
+  const style: GoalStyle = result === 'goal' ? opts.style ?? 'drive' : 'drive';
+  const lofted = opts.lob || style === 'chip';
+  const beatenDive: Record<GoalStyle, [number, number]> = {
+    drive: [-1.8 * side, 1.3],
+    // The wrong way, along the grass.
+    low: [-1.5 * side, 0.3],
+    // The right way, but the bend takes it past his fingers.
+    curl: [1.25 * side, 1.25],
+    // Caught off his line, stretching up as it drops over him.
+    chip: [0.75 * side, 2.0],
+  };
   const keeperTarget: [number, number] =
-    result === 'goal' ? (opts.throughGloves ? [1.55 * side, 1.15] : [-1.8 * side, 1.3]) : result === 'save' ? [1.5 * side, 1.25] : [1.5 * side, 0.95];
+    result === 'goal' ? (opts.throughGloves ? [1.55 * side, 1.15] : beatenDive[style]) : result === 'save' ? [1.5 * side, 1.25] : [1.5 * side, 0.95];
   const saveStyle: KeeperSaveStyle = result === 'save' ? 'catch' : 'parry';
   const contactLocal = new THREE.Vector3(keeperTarget[0], keeperTarget[1], 0.42);
   const pocket = netPocket(A);
   const target =
     result === 'goal'
-      ? new THREE.Vector3(pocket.x, pocket.y, pocket.z)
+      ? new THREE.Vector3(pocket.x, style === 'low' ? 0.35 : style === 'chip' ? 1.5 : pocket.y, pocket.z)
       : result === 'block' && opts.wall
         ? new THREE.Vector3(wallX - d * 0.4, 1.1, ballZ0)
         : (() => {
@@ -432,10 +471,11 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
             return new THREE.Vector3(w.x, w.y, w.z);
           })();
   const dist = ball0.distanceTo(target);
-  const flight = opts.lob ? 1.7 : THREE.MathUtils.clamp(dist / 19, 0.35, 1.0);
+  const flight = opts.lob ? 1.7 : style === 'chip' ? 1.25 : style === 'curl' ? THREE.MathUtils.clamp(dist / 15, 0.55, 1.1) : THREE.MathUtils.clamp(dist / 19, 0.35, 1.0);
   const arrival = contactT + flight;
   // The keeper's clock: a save meets the ball at KEEPER_CONTACT_S; a beaten keeper commits a beat after the strike.
-  const keeperT0 = result === 'goal' && !opts.throughGloves ? contactT - 0.55 : arrival - KEEPER_CONTACT_S - (opts.throughGloves ? 0.08 : 0);
+  const keeperReacts = opts.throughGloves || style === 'curl' || style === 'chip';
+  const keeperT0 = result === 'goal' && !keeperReacts ? contactT - 0.55 : arrival - KEEPER_CONTACT_S - (keeperReacts ? 0.08 : 0);
   // Golden Boot through the gloves: the moment the ball passes the keeper's hands.
   const glovesTouch = arrival - flight * 0.12;
   const wallPass = contactT + flight * Math.min(1, 3.6 / Math.max(dist, 1));
@@ -444,7 +484,7 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
   const celebrateFrom = { x: ballX0 - d * 0.8, z: ballZ0 };
   const celebrateTo = keeper ? { x: ballX0 + d * 1.2, z: Math.min(PITCH_HALF_W - 3, ballZ0 + 5) } : { x: ballX0 + d * 4, z: Math.min(PITCH_HALF_W - 3, ballZ0 + 3) };
   const celebrateAt = strikeEnd + (keeper ? 0.75 : 0.45);
-  const celebration = CELEBRATIONS[Math.abs(seed) % CELEBRATIONS.length];
+  const celebration = celebrationClip(seed, A, own);
   const tmp = new THREE.Vector3();
   const reboundTo = { x: s0.ball.x, z: s0.ball.z };
   const end = result === 'goal' ? Infinity : (result === 'save' ? 2.75 : 2.5) + lead;
@@ -502,12 +542,17 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
       if (!keeper && !opts.lob && t < runEnd) return { kind: 'feet', side: A };
       if (t < contactT) return { kind: 'at', x: ballX0, y: BALL_R, z: ballZ0, glide: t < runEnd + 0.2 };
       if (t < arrival) {
-        if (opts.lob) {
+        if (lofted) {
           // A high lofted ball dropping in under the bar.
           const k = (t - contactT) / flight;
-          return { kind: 'at', x: lerp(ballX0, target.x, k), y: lerp(BALL_R, target.y, k) + 4 * 7 * k * (1 - k), z: lerp(ballZ0, target.z, k) };
+          return { kind: 'at', x: lerp(ballX0, target.x, k), y: lerp(BALL_R, target.y, k) + 4 * (opts.lob ? 7 : 3.4) * k * (1 - k), z: lerp(ballZ0, target.z, k) };
         }
         shotFlight(tmp, ball0, target, t - contactT, flight, result === 'goal' ? -d * 0.35 : 0);
+        if (style === 'curl') {
+          // Out wide of the keeper first, then bending back in towards the far corner.
+          const u = (t - contactT) / flight;
+          tmp.z += CURL_BEND * 4 * u * (1 - u);
+        }
         return { kind: 'at', x: tmp.x, y: tmp.y, z: tmp.z };
       }
       const after = t - arrival;
@@ -550,7 +595,7 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
       return fx({
         bus,
         goldBoots,
-        ballTrail: opts.golden && t > contactT && t < arrival + 0.5 ? 'gold' : opts.lob && t > contactT && t < arrival + 0.3 ? 'white' : null,
+        ballTrail: opts.golden && t > contactT && t < arrival + 0.5 ? 'gold' : (lofted || style !== 'drive') && t > contactT && t < arrival + 0.3 ? 'white' : null,
         gloves,
         trail: opts.sprint && t < runEnd + 0.1 ? [A] : [],
         rush: opts.sprint ? ramp(t, 0.1, runEnd + 0.1, 0.25, 0.3) : opts.golden ? 0.5 * ramp(t, contactT, arrival, 0.08, 0.2) : 0,
@@ -848,7 +893,7 @@ function offsideScript(from: Possession): Script {
  * A clean steal near the attacker's own goal: the slide tackle, then the tackler gets straight up, lines up the loose
  * ball and fires it into the net the attacker was defending; celebration while the tackled attacker gets up.
  */
-function stealScoreScript(from: Possession, seed: number): Script {
+function stealScoreScript(from: Possession, seed: number, own?: Celebrations): Script {
   const base = tackleScript(from);
   const tackle = base.tackle!;
   const A = from.attacker;
@@ -868,7 +913,7 @@ function stealScoreScript(from: Possession, seed: number): Script {
   const celebrateFrom = { x: ball0.x + d * 0.6, z: ball0.z };
   const celebrateTo = { x: ball0.x - d * 2.5, z: Math.min(PITCH_HALF_W - 3, ball0.z + 4) };
   const celebrateAt = strikeEnd + 0.4;
-  const celebration = CELEBRATIONS[Math.abs(seed) % CELEBRATIONS.length];
+  const celebration = celebrationClip(seed, D, own);
   const tmp = new THREE.Vector3();
   const tackleContact = tackle.start + TACKLE_CONTACT;
   return {
@@ -910,7 +955,105 @@ function stealScoreScript(from: Possession, seed: number): Script {
 /** Goalkeeper Gloves fires its card at the reveal and the save follows at once: let the card moment clear first. */
 const GLOVES_LEAD = 1.2;
 
-export function buildScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS): Script {
+/**
+ * The defender wins it on his feet, three ways, the two kept apart so the move can be read: a lunging toe-poke that
+ * knocks the ball clear; a recovery from behind, after the runner has gone past him; or the runner's heavy touch, which
+ * rolls straight to him. Then he carries it away past the runner, who stumbles and throws his hands up.
+ */
+function standingTackleScript(from: Possession, style: Exclude<TackleStyle, 'slide'>, opts: TackleOpts = { counter: false }): Script {
+  const A = from.attacker;
+  const D = otherZoneSide(A);
+  const s0 = duelSpots(from);
+  const d = s0.dir;
+  const a0 = { x: s0.attacker.x, z: s0.attacker.z };
+  const d0 = { x: s0.defender.x, z: s0.defender.z };
+  type Spot = { x: number; z: number };
+  const lerpSpot = (from_: Spot, to: Spot, k: number): Spot => ({ x: lerp(from_.x, to.x, k), z: lerp(from_.z, to.z, k) });
+  const plan: { contact: number; collect: number; runnerStop: Spot; winAt: Spot; tackleFrom: Spot; touch: number } =
+    style === 'poke'
+      ? { contact: 0.6, collect: 1.15, touch: 0, runnerStop: { x: a0.x + d * 1.0, z: a0.z }, tackleFrom: { x: d0.x - d * 1.0, z: d0.z }, winAt: { x: d0.x - d * 0.55, z: d0.z + 2.6 } }
+      : style === 'recovery'
+        ? { contact: 1.05, collect: 1.3, touch: 0, runnerStop: { x: a0.x + d * 4.6, z: a0.z + 0.5 }, tackleFrom: { x: a0.x + d * 3.1, z: a0.z - 0.7 }, winAt: { x: a0.x + d * 2.5, z: a0.z - 0.9 } }
+        : { contact: 0.95, collect: 1.0, touch: 0.32, runnerStop: { x: a0.x + d * 0.95, z: a0.z }, tackleFrom: { x: d0.x - d * 0.35, z: d0.z }, winAt: { x: d0.x - d * 0.35, z: d0.z } };
+  const { contact, collect, runnerStop, tackleFrom, winAt, touch } = plan;
+  // Past the runner on the camera's side of him: the one with the ball is never the one hidden.
+  const away: Spot = { x: winAt.x - d * 3.4, z: a0.z + 2.4 };
+  const carryEnd = 2.15;
+  const footOf = (spot: Spot) => ({ x: spot.x + d * 0.5, z: spot.z + 0.1 });
+  const ballAt = (t: number): BallFrame => {
+    if (style === 'intercept') {
+      // The heavy touch: off the runner's feet, rolling all the way to the defender's.
+      if (t < touch) return { kind: 'feet', side: A };
+      if (t < collect) {
+        const k = 1 - (1 - seg(t, touch, collect)) ** 2;
+        const from_ = { x: a0.x + d * 0.75, z: a0.z };
+        return { kind: 'at', x: lerp(from_.x, winAt.x, k), y: BALL_R, z: lerp(from_.z, winAt.z, k), glide: t < touch + 0.1 };
+      }
+      return t < carryEnd ? { kind: 'feet', side: D } : { kind: 'loose' };
+    }
+    if (t < contact) return { kind: 'feet', side: A };
+    if (t < collect) {
+      const k = seg(t, contact, collect);
+      const from_ = style === 'poke' ? footOf(runnerStop) : { x: tackleFrom.x + d * 1.0, z: tackleFrom.z + 0.4 };
+      const eased = 1 - (1 - k) ** 2;
+      return { kind: 'at', x: lerp(from_.x, winAt.x, eased), y: BALL_R + (style === 'poke' ? 1.3 : 1.1) * 4 * k * (1 - k), z: lerp(from_.z, winAt.z, eased), glide: t < contact + 0.06 };
+    }
+    return t < carryEnd ? { kind: 'feet', side: D } : { kind: 'loose' };
+  };
+  return {
+    kind: `tackle-${style}`,
+    end: 2.3,
+    actor(side, t) {
+      if (side === A) {
+        // Running at him (past him, on a recovery), carried on off balance, then hands up.
+        const runTo = style === 'intercept' ? touch + 0.45 : contact;
+        if (t < runTo) {
+          const k = style === 'recovery' ? seg(t, 0, runTo) : easeInOut(t / runTo);
+          const at = lerpSpot(a0, runnerStop, k);
+          return { kind: 'move', x: at.x, z: at.z, yaw: yawToward(d, 0), clip: 'run' };
+        }
+        if (t < runTo + 0.4) return { kind: 'move', x: runnerStop.x, z: runnerStop.z, yaw: yawToward(d, 0), clip: 'stumble', time: t - runTo };
+        if (t < carryEnd + 0.1) return { kind: 'move', x: runnerStop.x, z: runnerStop.z, yaw: yawToward(away.x - runnerStop.x, away.z - runnerStop.z), clip: 'groan', time: t - runTo - 0.4 };
+        return { kind: 'settle' };
+      }
+      if (t < contact) {
+        const k = easeInOut(t / contact);
+        if (style === 'recovery') {
+          // Beaten at first: a beat turning, then the chase.
+          const chase = seg(t, 0.3, contact);
+          const at = lerpSpot(d0, tackleFrom, chase);
+          return { kind: 'move', x: at.x, z: at.z, yaw: yawToward(d, 0), clip: t < 0.3 ? 'jockey' : 'run', time: t * 1.5 };
+        }
+        const at = lerpSpot(d0, tackleFrom, k);
+        if (style === 'poke' && t > contact - STRIKE_CONTACT) {
+          return { kind: 'move', x: at.x, z: at.z, yaw: yawToward(-d, 0), clip: 'strike', time: (t - (contact - STRIKE_CONTACT)) * STRIKE_RATE, loop: false, blend: 0.08 };
+        }
+        return { kind: 'move', x: at.x, z: at.z, yaw: yawToward(-d, 0), clip: 'jockey', time: t * 1.5 };
+      }
+      if (t < collect) {
+        const k = easeInOut(seg(t, contact, collect));
+        const at = lerpSpot(tackleFrom, winAt, k);
+        return { kind: 'move', x: at.x, z: at.z, yaw: yawToward(-d, 0), clip: style === 'recovery' ? 'strike' : 'run', time: style === 'recovery' ? 0.8 + (t - contact) * STRIKE_RATE : t * 1.4, loop: false };
+      }
+      if (t < carryEnd) {
+        const at = lerpSpot(winAt, away, easeInOut(seg(t, collect, carryEnd)));
+        return { kind: 'move', x: at.x, z: at.z, yaw: yawToward(away.x - winAt.x, away.z - winAt.z), clip: 'run' };
+      }
+      return { kind: 'settle' };
+    },
+    ball: ballAt,
+    lit: (t) => (t < contact ? A : D),
+    // A white trail shows the moment the ball leaves him: that is the tackle.
+    fx: (t) =>
+      fx({
+        ballTrail: t > (style === 'intercept' ? touch : contact) && t < collect + 0.1 ? 'white' : null,
+        trail: opts.counter && t > collect && t < 3.3 ? [D] : [],
+        rush: opts.counter ? 0.7 * ramp(t, collect, 3.1, 0.3, 0.6) : 0,
+      }),
+  };
+}
+
+export function buildScript(from: Possession, outcome: BattleOutcome, seed: number, cards: ScriptCards = NO_CARDS, own?: Celebrations): Script {
   const shot = from.zone === 'opponent';
   const A = from.attacker;
   const D = otherZoneSide(A);
@@ -924,7 +1067,7 @@ export function buildScript(from: Possession, outcome: BattleOutcome, seed: numb
         tiki: hasResult(cards, 'tiki-taka', A) !== null,
       });
     case 'goal': {
-      if (outcome.stolen) return stealScoreScript(from, seed);
+      if (outcome.stolen) return stealScoreScript(from, seed, own);
       const golden = hasResult(cards, 'golden-boot', A);
       return shotScript(from, 'goal', seed, {
         golden: golden !== null || cards.goldenBoot,
@@ -932,13 +1075,18 @@ export function buildScript(from: Possession, outcome: BattleOutcome, seed: numb
         throughGloves: (golden !== null || cards.goldenBoot) && cards.keeperGloves && shot,
         lob: cards.note === 'long-ball-lands',
         sprint: !shot && hasResult(cards, 'captains-armband', A) !== null,
-      });
+        style: golden === null && !cards.goldenBoot && cards.note !== 'Long Ball lands' ? GOAL_STYLES[Math.abs(seed) % GOAL_STYLES.length] : 'drive',
+      }, own);
     }
     case 'turnover':
       if (cards.note === 'offside-trap') return offsideScript(from);
       if (cards.note === 'long-ball-cut') return longBallScript(from, outcome.next, false);
       if (shot) return shotScript(from, 'save', seed, { lead: glovesSave ? GLOVES_LEAD : 0, gloves: glovesSave || cards.keeperGloves });
-      return tackleScript(from, { counter: hasResult(cards, 'counter-attack', D) !== null });
+      {
+        const counter = hasResult(cards, 'counter-attack', D) !== null;
+        const style = TACKLE_STYLES[Math.abs(seed) % TACKLE_STYLES.length];
+        return style === 'slide' ? tackleScript(from, { counter }) : standingTackleScript(from, style, { counter });
+      }
     case 'bothWrong':
       return shot ? shotScript(from, 'parry', seed) : looseBallScript(from);
     case 'held':
@@ -1007,6 +1155,8 @@ export function clipPose(out: CutoutPose, clip: string, time: number, yaw: numbe
   out.sy = 1;
   out.spin = 0;
   out.blur = 0;
+  // Only celebrations move the arms: the next clip's pose doesn't overwrite them by itself.
+  out.body.arms = undefined;
   if (clip === 'dribble' || clip === 'run') {
     // Alternating strides; the hips bob on the boots by themselves (runPose keeps a boot on the ground).
     const k = Math.min(1, speed / 9);
@@ -1023,6 +1173,23 @@ export function clipPose(out: CutoutPose, clip: string, time: number, yaw: numbe
   } else if (clip.startsWith('strike')) {
     // Plant, wind up, through the ball, follow through.
     Object.assign(out.body, strikePose(time));
+  } else if (clip === 'stumble') {
+    // Beaten: carried on by his own speed, off balance.
+    Object.assign(out.body, runPose(time * 1.5, 0.5));
+    lean(out, fx, fz, 0.42 * Math.sin(Math.PI * THREE.MathUtils.clamp(time / 0.4, 0, 1)));
+  } else if (clip === 'groan') {
+    // Slumps and throws his hands out: it's gone.
+    const k = THREE.MathUtils.smoothstep(time, 0, 0.3);
+    Object.assign(out.body, mixPose(idlePose(now, phase), { ...crouchPose(0.24), lean: 24 }, k));
+    out.body.arms = mixArms(ARMS_REST, GROAN_ARMS, k);
+  } else if (CELEBRATION_BY_CLIP.has(clip)) {
+    const c = CELEBRATION_BY_CLIP.get(clip)!;
+    const f = c.frame(Math.min(time, c.length));
+    Object.assign(out.body, f.body);
+    out.y = (f.lift / 100) * CUTOUT_H;
+    out.spin = (f.spin * Math.PI) / 180;
+    if (f.tilt) lean(out, 1, 0, (f.tilt * Math.PI) / 180);
+    out.party = now - time;
   } else if (clip.startsWith('celebrate')) {
     // Three jumps with the knees up (a spin on the first), the lift in step with the legs' time in the air; then
     // standing, weight shifting.
@@ -1165,6 +1332,11 @@ export class DuelDirector {
   /** Where the duel on screen is played (the duel just settled, during its result). */
   spots: DuelSpots = duelSpots({ attacker: 'player', zone: 'centre' });
   wantFps = 60;
+  /** The stadium asks for a wide shot of the far stand (a tifo going up); set every frame by the crowd. */
+  private crowdShot = false;
+  /** Until when the camera swings fast (into and out of the crowd shot). */
+  private swingUntil = 0;
+  private wasCrowdShot = false;
   /** Effects ask for full frame rate until this time (seconds, performance clock). */
   private busyUntil = 0;
   private rush = 0;
@@ -1243,7 +1415,7 @@ export class DuelDirector {
     if (input.key !== this.scriptKey) {
       const wasGoal = this.script?.kind === 'shot-goal' || this.script?.kind === 'steal-score';
       this.scriptKey = input.key;
-      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards) : null;
+      this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations) : null;
       this.scriptStart = now;
       if ((wasGoal && !this.script) || input.cut) this.needsCut = true;
       for (const a of Object.values(this.actors)) a.capture = { x: a.x, z: a.z, yaw: a.yaw };
@@ -1322,7 +1494,12 @@ export class DuelDirector {
       : input.mode !== 'outcome' && duel.keeper ? otherZoneSide(input.possession.attacker) : null;
     this.rush = THREE.MathUtils.damp(this.rush, this.scriptFx.rush, 6, dt);
     const framed = both && !active && input.mode !== 'outcome' ? this.bothCam() : null;
+    if (this.crowdShot !== this.wasCrowdShot) {
+      this.wasCrowdShot = this.crowdShot;
+      this.swingUntil = now + 1.1;
+    }
     const hint =
+      (this.crowdShot ? this.crowdCam(aspect, split > 0) : null) ??
       active?.cam?.(t) ??
       (input.mode === 'sky' ? this.skyCam(duel) : null) ??
       splitFit?.cam ??
@@ -1331,7 +1508,7 @@ export class DuelDirector {
     this.updateCamera(camera, aspect, dt, hint ?? this.defaultCam(), input.mode === 'bullet' && !active && !splitFit ? now - this.bulletStart : 0);
 
     const moving = Object.values(this.actors).some((a) => a.speed > 0.05 || a.recover !== null) || this.ballVel.lengthSq() > 0.01;
-    this.wantFps = input.mode !== 'idle' || active || moving || !this.camSettled || now < this.busyUntil ? 60 : 30;
+    this.wantFps = input.mode !== 'idle' || active || moving || this.crowdShot || !this.camSettled || now < this.busyUntil ? 60 : 30;
   }
 
   /* ── players ── */
@@ -1445,7 +1622,8 @@ export class DuelDirector {
     } else {
       this.pose(a, f.clip, f.time ?? now + a.phase, now);
     }
-    a.pose.body.arms = f.arms;
+    // A celebration's clip brings its own arms.
+    if (f.arms) a.pose.body.arms = f.arms;
   }
 
   /**
@@ -1780,8 +1958,29 @@ export class DuelDirector {
     const b = this.actors.opponent;
     const mx = ((a?.x ?? 0) + (b?.x ?? 0)) / 2;
     const mz = ((a?.z ?? 0) + (b?.z ?? 0)) / 2;
-    const span = Math.max(5.5, Math.hypot((a?.x ?? 0) - (b?.x ?? 0), (a?.z ?? 0) - (b?.z ?? 0)) + 2.6);
-    return { focus: { x: mx, z: mz * 0.6 }, span: Math.min(span, 16) };
+    const span = Math.max(5.5, Math.hypot((a?.x ?? 0) - (b?.x ?? 0), (a?.z ?? 0) - (b?.z ?? 0)) + 3.4);
+    // Both whole even when one is up by the goal (a keeper, a far attack): further out than the play camera goes.
+    return { focus: { x: mx, z: mz * 0.6 }, span: Math.min(span, 24) };
+  }
+
+  setCrowdShot(on: boolean) {
+    this.crowdShot = on;
+  }
+
+  /**
+   * The far stand, wide, from over the near touchline: as much of its width as the screen takes. `overCard`: desktop's
+   * step card floats mid-screen, so the stand is framed in the band above it.
+   */
+  private crowdCam(aspect: number, overCard: boolean): CamHint {
+    const tanV = Math.tan(THREE.MathUtils.degToRad(BASE_FOV) / 2);
+    const standZ = -PITCH_HALF_W - 12;
+    const standY = 4.5;
+    const camY = 7.5;
+    // Inside the bowl (the near stand is left out of the match): beyond it the exterior's structure would block the view.
+    const dist = THREE.MathUtils.clamp(31 / Math.max(tanV * aspect, 0.05), 30, 44);
+    // Over the card: look this far below the stand, so it sits in the top third of the open area.
+    const pitch = Math.atan2(standY - camY, dist) - (overCard ? Math.atan(tanV * 0.5) : 0);
+    return { focus: { x: 0, z: standZ }, span: 60, from: { x: 0, y: camY, z: standZ + dist }, lookY: camY + Math.tan(pitch) * dist };
   }
 
   private defaultCam(): CamHint {
@@ -1843,8 +2042,9 @@ export class DuelDirector {
       this.snapCamera = false;
     } else {
       // The desktop card-between-the-players framing swings in quickly, with the card fading in.
-      const kp = 1 - Math.exp(-(this.splitting ? 7 : hint.orbit !== undefined ? 2 : 2.6 + 3 * this.rush) * dt);
-      const kl = 1 - Math.exp(-(this.splitting ? 7 : 3.4) * dt);
+      const swing = this.lastNow < this.swingUntil;
+      const kp = 1 - Math.exp(-(this.splitting || swing ? 7 : hint.orbit !== undefined ? 2 : 2.6 + 3 * this.rush) * dt);
+      const kl = 1 - Math.exp(-(this.splitting || swing ? 7 : 3.4) * dt);
       this.camPos.lerp(target, kp);
       this.camLook.lerp(look, kl);
     }

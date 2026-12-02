@@ -13,6 +13,7 @@ import { wordDailyCopy } from "../copy";
 import { Brand, Frame, GreenButton, poppins } from "../ui";
 import { puzzleNumber } from "./wordDaily.logic";
 import { DailySignIn, YELLOW_PILL } from "./WordDailySignIn";
+import { PlayRankedLink } from "@/features/online-kit/PlayRankedLink";
 import type { WordDailyGame } from "./wordDaily.games";
 export { DailySignIn } from "./WordDailySignIn";
 export { WordDailyLeaderboard } from "./WordDailyLeaderboard";
@@ -86,6 +87,8 @@ export function DailyIntro({ game, locale, number, status, busy, notice, guestOn
       <div className="flex-1" />
       <GreenButton className="mt-6" disabled={busy} onClick={onStart}>{status === "done" ? c.seeResult : status === "started" ? c.resume : c.play}</GreenButton>
       {secondary && <div className="mt-3">{secondary}</div>}
+      {/* Season 3: the game's ranked 1v1 queue (draws nothing unless the flag and the backend's release state say so). */}
+      {!friends && game.roomGame && <PlayRankedLink roomGame={game.roomGame} locale={locale} className="mt-3" />}
       {friends ?? <PlayRoomWithFriends game={game} locale={locale} className="mt-3" />}
       {onArchive && <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
     </div>

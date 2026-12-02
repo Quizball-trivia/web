@@ -12,7 +12,7 @@ import { mirrorZone, otherZoneSide, pitchColumn, type AttackZone, type BattleOut
 export type Mark = 'right' | 'wrong' | null;
 
 export interface OutcomeReason {
-  /** e.g. "✓ vs ✗ — clean steal: +1 zone". */
+  /** e.g. "You got it, they missed — clean steal: +1 zone". */
   line: string;
   /** Who answered right / wrong (null: no question was played, e.g. a Goalkeeper Gloves save). */
   marks: Record<ZoneSide, Mark>;
@@ -76,8 +76,6 @@ export function describeOutcome(from: Possession, outcome: BattleOutcome, input:
 
   // Who gained: the scorer, the side that keeps going, or the side that takes over.
   const gainer: ZoneSide = outcome.kind === 'goal' ? outcome.scorer : outcome.kind === 'advance' || outcome.kind === 'held' ? attacker : outcome.next.attacker;
-  const loser = otherZoneSide(gainer);
-  const symbol = (mark: Mark) => (mark === 'right' ? '✓' : mark === 'wrong' ? '✗' : '');
 
   // The cause.
   let cause: string;
@@ -87,8 +85,8 @@ export function describeOutcome(from: Possession, outcome: BattleOutcome, input:
   else if (input.note === 'long-ball-lands') cause = r.longBallLands;
   else if (input.note === 'long-ball-cut') cause = r.longBallCut;
   else if (input.note === 'offside-trap') cause = r.offside;
-  else if (input.tiebreak) cause = r.tiebreakWon;
-  else if (marks[gainer] && marks[loser]) cause = fill(r.versus, { a: symbol(marks[gainer]), b: symbol(marks[loser]) });
+  else if (input.tiebreak) cause = gainer === 'player' ? r.tiebreakYours : r.tiebreakTheirs;
+  else if (marks.player && marks.opponent) cause = r.answers[`${marks.player}-${marks.opponent}`];
   else cause = r.duelWon;
 
   // The effect, and how far.
@@ -141,6 +139,8 @@ export function describeOutcome(from: Possession, outcome: BattleOutcome, input:
       if (has(card, gainer)) extras.push(fill(r.extra, { card: c.cards[card].name }));
     }
   }
-  const line = fill(extras.length ? r.lineExtras : r.line, { cause, effect, extras: extras.join(', ') });
+  // Both missed: the result card's title says that already, so the line only adds what it means.
+  const lead = outcome.kind === 'bothWrong' ? `${effect.charAt(0).toLocaleUpperCase(locale)}${effect.slice(1)}` : fill(r.line, { cause, effect });
+  const line = extras.length ? fill(r.withExtras, { line: lead, extras: extras.join(', ') }) : lead;
   return { line, marks, fromColumn, toColumn, side: gainer, kind, zones };
 }

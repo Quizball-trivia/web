@@ -3,11 +3,16 @@
 import { usePartTuning, tunedPosition, frontHairMask, partTransformStyle, tunedFrontHairPercent } from "@/lib/avatars/usePartTuning";
 import Image from "next/image";
 import { motion } from "motion/react";
+import type { CSSProperties, ReactNode } from "react";
 import { CoinIcon } from "./CoinIcon";
 import { AvatarPreview } from "@/components/AvatarPreview";
 import type { AvatarCustomization } from "@/types/game";
 import { type AvatarPart } from "@/lib/avatars/parts";
 import { useLocale } from "@/contexts/LocaleContext";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { RarityDot, type ItemRarity } from "../rarity";
+import afford from "../afford.module.css";
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
@@ -33,6 +38,12 @@ export interface ItemCardProps {
   previewCustomization?: AvatarCustomization;
   /** When provided, card renders a mannequin head with this part overlaid (for hair/glasses/facialHair). */
   mannequinPart?: AvatarPart;
+  /** Ready-made item picture (code-drawn kit), used instead of `asset`. */
+  art?: ReactNode;
+  /** Season 3: the item's tier (a dot in the corner); none for body parts. */
+  rarity?: ItemRarity | null;
+  /** Season 3: the buyer's coins; short of the price, the pill says how many more it takes. */
+  coins?: number | null;
 }
 
 const SIZE_PCT: Record<NonNullable<ItemCardProps["imageSize"]>, number> = {
@@ -136,30 +147,43 @@ export function ItemCard({
   owned,
   previewCustomization,
   mannequinPart,
+  art,
+  rarity,
+  coins,
 }: ItemCardProps) {
   const { t } = useLocale();
+  const priceValue = Number(price.replace(/[^\d]/g, ""));
+  const short = coins != null && priceValue > 0 && coins < priceValue ? priceValue - coins : null;
   return (
     <motion.div
       whileHover={{ scale: 1.02, y: -2 }}
       whileTap={{ scale: 0.98 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="relative flex flex-col"
+      // Season 3 only (flag off keeps today's card). Off screen the card skips style, layout and paint: the store is long, and repainting all of it made every
+      // animated frame on the page (its card animations) slow on weak phones. Its box keeps the card's own shape (the
+      // same ratio and minimum height), so a skipped card holds exactly its size; the clip margin keeps the image's soft
+      // shadow.
+      className={`relative flex flex-col${SEASON_3_ENABLED ? " aspect-[4/5] min-h-[218px] [content-visibility:auto] [overflow-clip-margin:16px] [contain-intrinsic-size:auto_225px] sm:min-h-[270px]" : ""}${coins != null && !owned ? ` ${afford.card}` : ""}`}
+      style={coins != null && !owned && priceValue > 0 ? ({ ["--price" as string]: priceValue } as CSSProperties) : undefined}
     >
       <div
         className="relative flex min-h-[218px] flex-col rounded-[16px] border-[3px] aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
         style={{ backgroundColor: CARD_BG, borderColor: PURPLE }}
       >
+        <RarityDot rarity={rarity} label={rarity ? t(`store.rarity.${rarity}` as MessageKey) : undefined} />
         {/* Title */}
         <div
-          className="line-clamp-2 min-h-[2.3em] min-w-0 break-words text-center text-[11px] uppercase leading-[1.15] text-white sm:text-[16px]"
+          className={`line-clamp-2 min-h-[2.3em] min-w-0 break-words text-center text-[11px] uppercase leading-[1.15] text-white sm:text-[16px]${rarity && rarity !== "starter" ? " px-2" : ""}`}
           style={poppins}
         >
           {name}
         </div>
 
         {/* Item image (or composite avatar preview / mannequin overlay) — centered, fills available space */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center py-1.5 sm:py-2">
-          {previewCustomization ? (
+        <div className={`relative flex min-h-0 flex-1 items-center justify-center py-1.5 sm:py-2${coins != null ? ` ${afford.art}` : ""}`}>
+          {art ? (
+            <div className="flex h-[clamp(84px,25vw,142px)] w-[85%] items-center justify-center">{art}</div>
+          ) : previewCustomization ? (
             <div className="flex size-[clamp(84px,25vw,142px)] items-center justify-center">
               <AvatarPreview customization={previewCustomization} width={104} className="max-h-full max-w-full" />
             </div>
@@ -198,11 +222,12 @@ export function ItemCard({
           <button
             type="button"
             onClick={onBuy}
-            aria-label={`${name} — ${price}`}
-            className="flex h-9 w-full items-center justify-center gap-1 rounded-[16px] text-[12px] uppercase text-white transition-transform active:translate-y-[2px] sm:h-[44px] sm:gap-2 sm:rounded-[20px] sm:text-[18px]"
-            style={{ ...poppins, backgroundColor: PURPLE }}
+            aria-label={short ? `${name} — ${price} · ${t("store.moreCoins", { n: short.toLocaleString() })}` : `${name} — ${price}`}
+            data-coins-short={short ?? undefined}
+            className={`${coins != null ? `${afford.price} ` : ""}flex h-9 w-full items-center justify-center gap-1 rounded-[16px] text-[12px] uppercase text-white transition-transform active:translate-y-[2px] sm:h-[44px] sm:gap-2 sm:rounded-[20px] sm:text-[18px]${short ? " border-2 text-white/75" : ""}`}
+            style={{ ...poppins, ...(short ? { borderColor: `${PURPLE}99` } : { backgroundColor: PURPLE }) }}
           >
-            <span className="tabular-nums">{price}</span>
+            <span className="tabular-nums">{short ? t("store.moreCoins", { n: short.toLocaleString() }) : price}</span>
             <CoinIcon size={22} />
           </button>
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DemoDailyChallenge } from "@/features/demos/DemoDailyChallenge";
 import { DemoBackButton } from "@/features/demos/DemoBackButton";
 import { PlayRoomWithFriendsButton } from "@/features/aproximado/PlayRoomWithFriendsButton";
@@ -9,6 +9,7 @@ import { guestFetch } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
 import type { DailyChallengeSession } from "@/lib/domain/dailyChallenge";
 import type { Locale } from "@/lib/i18n/locale";
+import { attemptOf, guestAttemptTransport } from "@/features/daily/verified/attemptApi";
 
 const COPY: Record<Locale, { resultCta: string; loadError: string; retry: string }> = {
   en: { resultCta: "Sign up to get on the leaderboard", loadError: "Today's game didn't load.", retry: "Try again" },
@@ -69,20 +70,23 @@ export function StatSniperPublicPlay({ locale, modeId, pagePath, playPath, onExi
     loadSession(locale, attempt)
       .then((value) => {
         if (!live) return;
-        if (value?.challengeType === "statSniper" && value.questions.length > 0) setSession(value);
+        if (value?.challengeType === "statSniper" && (attemptOf(value) || value.questions.length > 0)) setSession(value);
         else setFailed(true);
       })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [guest, locale, attempt]);
 
+  const transport = useMemo(() => guestAttemptTransport(locale), [locale]);
   const complete = useCallback(async (score: number) => {
+    // Season 3: a verified attempt was recorded by the server with its last answer.
+    if (attemptOf(session)) return;
     const save = () => guestFetch("/api/v1/guest/daily-challenges/statSniper/complete", { method: "POST", body: { score }, locale });
     try { return await save(); } catch {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       return save();
     }
-  }, [locale]);
+  }, [locale, session]);
   // "Play again" reloads the set: results left open past midnight must not replay yesterday's numbers as today's.
   const handleEvent = useCallback((event: "start" | "complete" | "replay", detail?: { score?: number }) => {
     onEvent(event, detail);
@@ -118,6 +122,7 @@ export function StatSniperPublicPlay({ locale, modeId, pagePath, playPath, onExi
       onExit={onExit}
       onEvent={handleEvent}
       onRemoteComplete={complete}
+      attemptTransport={transport}
       confirmQuit={false}
       boardSlot={<StatSniperPageBoard locale={locale} modeId={modeId} playPath={playPath} onSignUp={onLeaveToRealGame} className="mt-6 lg:mt-0" />}
       resultCta={{ modeId, returnTo: playPath, label: c.resultCta, ...leave }}

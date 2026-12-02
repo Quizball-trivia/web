@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -40,6 +41,10 @@ export interface PenaltyMatchEndOverlayProps {
   opponentCountryCode?: string | null;
   playerRankPoints?: number | null;
   opponentRankPoints?: number | null;
+  /** Replaces the "penalty shootout" label (e.g. how a level shootout was decided). */
+  note?: string;
+  /** Replaces each side's avatar circle (e.g. Quiz Match's full-body seat cards). */
+  renderAvatar?: (side: 'player' | 'opponent') => ReactNode;
 }
 
 export function PenaltyMatchEndOverlay({
@@ -58,6 +63,8 @@ export function PenaltyMatchEndOverlay({
   opponentCountryCode,
   playerRankPoints,
   opponentRankPoints,
+  note,
+  renderAvatar,
 }: PenaltyMatchEndOverlayProps) {
   const hideRank = useHideRank();
   const { t } = useLocale();
@@ -114,13 +121,15 @@ export function PenaltyMatchEndOverlay({
         <div className="flex items-center justify-center gap-4 sm:gap-6 w-full">
           {/* Player — avatar in a colored circle, name + RP to the side. */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: '#1645FF' }}>
-              <AvatarDisplay
-                customization={playerAvatarCustomization ?? { base: playerAvatarUrl }}
-                size="md"
-                countryCode={playerCountryCode}
-              />
-            </div>
+            {renderAvatar ? renderAvatar('player') : (
+              <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: '#1645FF' }}>
+                <AvatarDisplay
+                  customization={playerAvatarCustomization ?? { base: playerAvatarUrl }}
+                  size="md"
+                  countryCode={playerCountryCode}
+                />
+              </div>
+            )}
             <div className="hidden min-w-0 sm:block">
               <div className="max-w-[140px] truncate text-[13px] font-black uppercase text-white sm:text-sm">
                 {playerName}
@@ -149,14 +158,16 @@ export function PenaltyMatchEndOverlay({
 
           {/* Opponent — mirrored. */}
           <div className="flex flex-row-reverse items-center gap-3 min-w-0 flex-1">
-            <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: '#FF4B4B' }}>
-              <AvatarDisplay
-                customization={opponentAvatarCustomization ?? { base: opponentAvatarUrl }}
-                size="md"
-                countryCode={opponentCountryCode}
-                className="-scale-x-100"
-              />
-            </div>
+            {renderAvatar ? renderAvatar('opponent') : (
+              <div className="shrink-0 rounded-full p-3" style={{ backgroundColor: '#FF4B4B' }}>
+                <AvatarDisplay
+                  customization={opponentAvatarCustomization ?? { base: opponentAvatarUrl }}
+                  size="md"
+                  countryCode={opponentCountryCode}
+                  className="-scale-x-100"
+                />
+              </div>
+            )}
             <div className="hidden min-w-0 text-right sm:block">
               <div className="max-w-[140px] truncate text-[13px] font-black uppercase text-white sm:text-sm">
                 {opponentName}
@@ -175,7 +186,7 @@ export function PenaltyMatchEndOverlay({
 
         {/* Penalties label under the score */}
         <div className="mt-4 sm:mt-6 text-xs font-bold uppercase tracking-[0.25em] text-white/50">
-          {t('possession.penaltyShootout')}
+          {note ?? t('possession.penaltyShootout')}
         </div>
       </motion.div>
     </motion.div>

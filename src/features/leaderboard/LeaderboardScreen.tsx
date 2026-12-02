@@ -1,6 +1,8 @@
 "use client";
 
+import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Trophy } from "lucide-react";
 
@@ -25,9 +27,25 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { useAuthStore } from "@/stores/auth.store";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import type { StandingsApiResponse } from "@/lib/repositories/leaderboard.repo";
-import { boardSearch, clubOf, parseBoardParams, sameScope, type LeaderboardMode } from "./boards";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import {
+  DEFAULT_LEADERBOARD_GAME,
+  boardSearch,
+  clubOf,
+  leaderboardGame,
+  parseBoardParams,
+  parseGameParam,
+  sameScope,
+  type LeaderboardMode,
+} from "./boards";
 import { LeaderboardView } from "./LeaderboardView";
+import { useLeaderboardGameOrder } from "./useGameOrder";
 import type { LeaderboardSelectOption } from "./components/LeaderboardSelect";
+
+// Season 3 only: kept out of the page's bundle while the flag is off.
+const GameSelector = dynamic(() => import("./components/GameSelector").then((m) => m.GameSelector));
+const GamePlayCta = dynamic(() => import("./components/GameSelector").then((m) => m.GamePlayCta));
+const GameName = dynamic(() => import("./components/GameSelector").then((m) => m.GameName));
 
 interface LeaderboardScreenProps {
   currentPlayerId?: string;
@@ -35,6 +53,25 @@ interface LeaderboardScreenProps {
 
 /** Stands in for `seasonId === null` (the live season) inside the select. */
 const CURRENT_SEASON_VALUE = "current";
+
+/** Season 3: the game last picked in the selector, for a visit whose link names none. */
+const LAST_GAME_KEY = "quizball:leaderboard-game";
+
+function readLastGame(): string | null {
+  try {
+    return leaderboardGame(window.localStorage.getItem(LAST_GAME_KEY))?.slug ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLastGame(slug: string) {
+  try {
+    window.localStorage.setItem(LAST_GAME_KEY, slug);
+  } catch {
+    // Storage refused (private mode): the choice lasts for this visit only.
+  }
+}
 
 function toStandings(data: StandingsApiResponse | undefined): LeaderboardStanding[] {
   return (data?.standings ?? []).map((row) => ({ ...row, isMine: row.key === data?.viewer?.mine }));
@@ -53,7 +90,10 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
 
   // A shared link opens straight on its board; the URL then follows the screen.
   const [initial] = useState(() => parseBoardParams(new URLSearchParams(searchParams.toString())));
-  const [mode, setMode] = useState<LeaderboardMode>(initial.mode);
+  const [linkedGame] = useState(() => (SEASON_3_ENABLED ? parseGameParam(new URLSearchParams(searchParams.toString())) : null));
+  // Season 3: the selected game; its table (if any) is the mode. Null with the flag off.
+  const [game, setGame] = useState<string | null>(SEASON_3_ENABLED ? linkedGame ?? DEFAULT_LEADERBOARD_GAME : null);
+  const [mode, setMode] = useState<LeaderboardMode>(leaderboardGame(game)?.board ?? initial.mode);
   const [scope, setScope] = useState<BoardScope>(initial.scope ?? { kind: "global" });
   const [view, setView] = useState<BoardView>(initial.view);
   const [seasonId, setSeasonId] = useState<string | null>(null);
@@ -69,27 +109,53 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
     setSyncedSearch(search);
     const parsed = parseBoardParams(new URLSearchParams(search));
     const nextScope = parsed.scope ?? { kind: "global" as const };
-    if (parsed.mode !== mode) setMode(parsed.mode);
+    if (SEASON_3_ENABLED) {
+      // A bare /leaderboard link (the nav) opens the game picked last, as on arrival.
+      const target = parseGameParam(new URLSearchParams(search)) ?? readLastGame();
+      if (target && target !== game) selectGame(target, false);
+    } else if (parsed.mode !== mode) setMode(parsed.mode);
     if (!sameScope(nextScope, scope)) setScope(nextScope);
     if (parsed.view !== view) setView(parsed.view);
     if (nextScope.kind === "country") setCountryPick(nextScope.country);
     if (nextScope.kind === "club") setClubPick(nextScope.club);
   }
 
+  // A link that names no game opens the one picked last (read after hydration: the server has no storage).
+  // The URL waits for it, so it never flashes the default game and then reads that back.
+  const [gameSettled, setGameSettled] = useState(!SEASON_3_ENABLED || !!linkedGame);
   useEffect(() => {
-    const next = boardSearch({ mode, scope, view });
-    if (next.slice(1) !== search) router.replace(`${pathname}${next}`, { scroll: false });
+    if (gameSettled) return;
+    const last = readLastGame();
+    if (last && last !== game) selectGame(last, false);
+    setGameSettled(true);
+    // Runs once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!gameSettled) return;
+    const next = boardSearch({ mode, scope, view }, game ?? undefined);
+    if (next.slice(1) === search) return;
+    // Season 3 writes the URL in place: a router round trip per tile could land after a newer pick and undo it.
+    if (SEASON_3_ENABLED) window.history.replaceState(null, "", `${pathname}${next}`);
+    else router.replace(`${pathname}${next}`, { scroll: false });
     // Only the screen's own changes write the URL; URL changes arrive through `search` above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, scope, view]);
+  }, [mode, scope, view, game, gameSettled]);
 
+  // Season 3 games without a table yet show an empty board under the chosen filter and load no board data.
+  // Nothing loads until the remembered game is known, so a remembered table-less game never asks for Quiz Match's board.
+  // A rank-layer table (a ranked game of Season 3) exists only while the backend lists that game's ranked queue.
+  const openOnline = useOpenOnlineSlugs();
+  const selected = leaderboardGame(game);
+  const hasBoard = !SEASON_3_ENABLED || (gameSettled && !!selected?.board && (!selected.rankKey || openOnline.has(selected.slug)));
   const isRanked = mode === "ranked";
   const season = isRanked ? seasonId ?? undefined : undefined;
   const groupKind = scope.kind === "global" ? null : scope.kind;
   const showStandings = !!groupKind && view === "standings";
 
-  const countryStandings = useStandings(mode, "country", currentPlayerId, groupKind === "country" || pickerKind === "country");
-  const clubStandings = useStandings(mode, "club", currentPlayerId, !isGuest || groupKind === "club" || pickerKind === "club");
+  const countryStandings = useStandings(mode, "country", currentPlayerId, hasBoard && (groupKind === "country" || pickerKind === "country"));
+  const clubStandings = useStandings(mode, "club", currentPlayerId, hasBoard && (!isGuest || groupKind === "club" || pickerKind === "club"));
 
   const myCountry = isGuest ? null : normalizeCountryCode(authUser?.country)?.toUpperCase() ?? null;
   // The server's canonical club id wins; the catalogue lookup covers the first paint.
@@ -99,10 +165,12 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   const countryChoice = countryPick ?? myCountry;
   const clubChoice = clubPick ?? myClub;
 
-  const board = useBoard(mode, scope, currentPlayerId, season, !showStandings);
-  const rank = useBoardRank(mode, scope, currentPlayerId, season, !isGuest);
+  const gameOrder = useLeaderboardGameOrder(SEASON_3_ENABLED);
+  const board = useBoard(mode, scope, currentPlayerId, season, hasBoard && !showStandings);
+  const rank = useBoardRank(mode, scope, currentPlayerId, season, hasBoard && !isGuest);
 
-  const { data: seasonsData, isPending: seasonsPending } = useLeaderboardSeasons();
+  // Season 3: only Quiz Match's table has seasons.
+  const { data: seasonsData, isPending: seasonsPending } = useLeaderboardSeasons(!SEASON_3_ENABLED || (hasBoard && isRanked));
   const archivedSeasons = useMemo(() => seasonsData?.seasons ?? [], [seasonsData]);
   const currentSeasonNumber = seasonsData?.currentSeasonNumber ?? archivedSeasons.length + 1;
   const seasonOptions = useMemo<LeaderboardSelectOption<string>[]>(
@@ -117,8 +185,8 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
     [archivedSeasons, currentSeasonNumber, t],
   );
 
-  const entries = board.data;
-  const userEntry = entries?.find((entry) => entry.isCurrentUser || entry.id === currentPlayerId) ?? rank.data?.entry ?? null;
+  const entries = hasBoard ? board.data : undefined;
+  const userEntry = hasBoard ? entries?.find((entry) => entry.isCurrentUser || entry.id === currentPlayerId) ?? rank.data?.entry ?? null : null;
   // Until the session check ends nobody knows whether this is a member (rank strip) or a visitor (sign-in prompt).
   const viewerPending = authStatus === "loading" || (authStatus === "authenticated" && !!currentPlayerId && rank.isPending);
   const boardStanding: BoardStanding | null = rank.data
@@ -151,6 +219,16 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
     setPickerKind(null);
   };
 
+  function selectGame(slug: string, remember = true) {
+    const board = leaderboardGame(slug)?.board;
+    setGame(slug);
+    if (board) setMode(board);
+    // Archived seasons belong to Quiz Match's table.
+    if (board !== "ranked") setSeasonId(null);
+    setPickerKind(null);
+    if (remember) writeLastGame(slug);
+  }
+
   const handleEntryClick = (userId: string) => {
     if (isGuest) {
       openAuthPrompt();
@@ -182,9 +260,10 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
       pickerKind={pickerKind}
       onOpenPicker={setPickerKind}
       onClosePicker={() => setPickerKind(null)}
-      pickerStandings={toStandings(pickerStandings.data)}
-      standings={toStandings(activeStandings.data)}
-      standingsLoading={activeStandings.isLoading}
+      // A game without a table has no standings; the cache may still hold the previous game's.
+      pickerStandings={hasBoard ? toStandings(pickerStandings.data) : []}
+      standings={hasBoard ? toStandings(activeStandings.data) : []}
+      standingsLoading={hasBoard && activeStandings.isLoading}
       entries={entries}
       isError={board.isError}
       userEntry={userEntry}
@@ -195,6 +274,11 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
       onEntryClick={handleEntryClick}
       onSignIn={authStatus === "anonymous" ? openAuthPrompt : undefined}
       isEventMode={isEventMode}
+      modeTabs={game ? <GameSelector value={game} onChange={selectGame} games={gameOrder} /> : undefined}
+      subtitle={game ? <GameName slug={game} /> : undefined}
+      noBoard={!!game && gameSettled && !hasBoard}
+      // On a table, only once the viewer's rank lookup has come back empty (not failed), and not on a finished season.
+      playCta={game && gameSettled && (!hasBoard || (!rank.isError && seasonId === null)) ? <GamePlayCta slug={game} soon={!hasBoard} /> : undefined}
     />
   );
 }

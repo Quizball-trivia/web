@@ -2,7 +2,7 @@ import { SAMPLE_NUMERIC_QUESTIONS } from '@/features/numeric-question/sampleNume
 import { describe, expect, it } from 'vitest';
 import type { GameQuestion } from '@/lib/domain';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
-import { LOADOUT_BUDGET, deckCost, randomDeck, type CardId } from '../zoneMatch.cards';
+import { CARD_BY_ID, HELPLINE_COINS, HELPLINES, LOADOUT_BUDGET, deckCost, randomDeck, type CardId } from '../zoneMatch.cards';
 import { MATCH_ROUNDS, otherZoneSide, type BattleOutcome } from '../zoneMatch.rules';
 import {
   IDLE,
@@ -304,16 +304,24 @@ describe('leaving a match', () => {
 const RESTART_BASE = { type: 'RESTART', categoryPool: categories, windowMode: 'round', now: 0 } as const;
 
 describe('decks at the showdown', () => {
-  it('reveals both decks after the VS screen, then deals the categories', () => {
+  it('deals the categories straight after the VS screen (helplines are the same for everyone: no deck reveal)', () => {
     const mine: CardId[] = ['fifty-fifty', 'fog', 'tiki-taka'];
     let s = reducer(IDLE, { type: 'RESTART', categoryPool: categories, decks: { player: mine, opponent: randomDeck() }, windowMode: 'round', now: 0 });
     expect(s.stage).toBe('showdown');
-    s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
-    expect(s.stage).toBe('deckReveal');
     expect(s.deck.player).toEqual(mine);
     expect(deckCost(s.deck.opponent)).toBeLessThanOrEqual(LOADOUT_BUDGET);
     s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
     expect(s.stage).toBe('categories');
+    expect(s.categories.player).toHaveLength(5);
+  });
+
+  it('the three helplines are a legal hand, all played during the question', () => {
+    const s = reducer(IDLE, { ...RESTART_BASE, decks: { player: [...HELPLINES], opponent: [...HELPLINES] } });
+    expect(s.deck.player).toEqual([...HELPLINES]);
+    for (const id of HELPLINES) {
+      expect(CARD_BY_ID[id].phase).toBe('live');
+      expect(HELPLINE_COINS[id]).toBeGreaterThan(0);
+    }
   });
 
   it('never starts a match with an illegal deck', () => {
@@ -654,4 +662,25 @@ describe('penalty shootout', () => {
     expect(s.shootout?.winner).toBe('player');
     expect(s.shootout?.kicks).toHaveLength(12);
   });
+
+  it('still level after sudden death: the faster side across the shootout wins', () => {
+    let s = reducer(IDLE, { type: 'LAB_SHOOTOUT', categoryPool: categories, opener: 'player', now: 0 });
+    let now = 0;
+    for (let guard = 0; guard < 400 && s.stage === 'shootout'; guard += 1) {
+      now = (s.advanceAt ?? now) + 1;
+      if (s.shootout?.step === 'mcq' && s.mcq) {
+        // Both always right in the same points bucket (every kick saved), the opponent a little slower each time.
+        const right = s.mcq.question.correctIndex;
+        s = reducer(s, { type: 'ANSWER', side: 'player', index: right, now: s.mcq.startedAt + 600 });
+        s = reducer(s, { type: 'ANSWER', side: 'opponent', index: right, now: s.mcq!.startedAt + 900 });
+      }
+      s = reducer(s, { type: 'ADVANCE', content, now });
+    }
+    expect(s.stage).toBe('fulltime');
+    expect(s.shootout?.kicks).toHaveLength(16);
+    expect(s.shootout?.kicks.every((k) => k.result === 'saved')).toBe(true);
+    expect(s.shootout?.winner).toBe('player');
+    expect(s.shootout?.decidedBy).toBe('time');
+  });
 });
+

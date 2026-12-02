@@ -12,10 +12,14 @@ import { motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TierFrameAvatar } from '@/components/TierFrameAvatar';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { tierFromRp } from '@/utils/rankedTier';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { Category } from './zoneMatch.machine';
+import { MATCH_ROUNDS } from './zoneMatch.rules';
 import type { RevealSeat } from './ZoneMatchCards';
+import { FormPills, type FormResult } from './ZoneMatchFutCard';
+import { FutMini } from './ZoneMatchSeatBadge';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 
@@ -80,6 +84,29 @@ export function CategoryTile({
   );
 }
 
+/** A category's art or icon at a small fixed size, for the banner above each question and card step. */
+function CategoryMark({ category, size }: { category: Category | null; size: number }) {
+  return (
+    <span className="grid shrink-0 place-items-center overflow-hidden rounded-[8px] bg-black/25 leading-none" style={{ width: size, height: size, fontSize: size * 0.68 }}>
+      {category?.imageUrl ? <img src={category.imageUrl} alt="" className="size-full object-cover" draggable={false} /> : category?.icon ?? '⚽'}
+    </span>
+  );
+}
+
+/** "CATEGORY · World Cup", as the question's header (the pill) and over the card step: testers could not find it. */
+export function CategoryBanner({ category, name, label, compact = false }: { category: Category | null; name: string; label?: string; compact?: boolean }) {
+  const { c } = useZoneCopy();
+  return (
+    <span className="flex min-w-0 items-center justify-center gap-2" data-zm-category-banner>
+      <CategoryMark category={category} size={compact ? 26 : 28} />
+      <span className="min-w-0 text-left leading-none">
+        <span className="block truncate text-[9px] uppercase tracking-[0.1em] text-white/75" style={poppins}>{label ?? c.banner.category}</span>
+        <span className="mt-0.5 block truncate text-[15px] uppercase text-white sm:text-lg" style={poppins}>{name}</span>
+      </span>
+    </span>
+  );
+}
+
 /** One card of the pack: its back first, then it flips over to the category. */
 function FlipCard({ category, side, delay }: { category: Category; side: DuelSide; delay: number }) {
   return (
@@ -114,49 +141,69 @@ function FlipCard({ category, side, delay }: { category: Category; side: DuelSid
   );
 }
 
-function SeatHead({ seat, side }: { seat: RevealSeat; side: DuelSide }) {
+/** A seat as the match shows it; Season 3 adds their form (the FutCard's, oldest first). */
+type HeadSeat = RevealSeat & { form?: FormResult[] };
+
+function SeatHead({ seat, side }: { seat: HeadSeat; side: DuelSide }) {
   const { c } = useZoneCopy();
+  const name = (
+    <span className={cn('truncate text-lg uppercase', side === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+      {side === 'player' ? c.common.you : seat.name}
+    </span>
+  );
+  if (SEASON_3_ENABLED) {
+    // The seat's FutCard in small: the same tier card and full-body figure as on the search, VS and ready gate.
+    return (
+      <div className="flex min-w-0 items-center gap-3">
+        <FutMini seat={seat} width={44} mirror={side === 'opponent'} className="-my-1 drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]" />
+        <div className="flex min-w-0 flex-col items-start">
+          {name}
+          {seat.form?.length ? <FormPills form={seat.form} size={16} /> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex min-w-0 items-center gap-2">
       <TierFrameAvatar tier={tierFromRp(seat.rankPoints ?? 0)} avatarCustomization={seat.avatarCustomization ?? undefined} size="sm" mirrorAvatar={side === 'opponent'} />
-      <span className={cn('truncate text-lg uppercase', side === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
-        {side === 'player' ? c.common.you : seat.name}
-      </span>
+      {name}
     </div>
   );
 }
 
-/** Both sides' five categories, opened like packs: yours first, then theirs; then a 5-second countdown to kick-off. */
+/** Both sides' five categories, dealt together; then a short countdown to the coin toss. */
 export function CategoriesReveal({
   categories,
   seats,
   timeLeft,
+  chosen = false,
 }: {
   categories: Record<DuelSide, Category[]>;
-  seats: Record<DuelSide, RevealSeat>;
+  seats: Record<DuelSide, HeadSeat>;
   timeLeft: number | null;
+  /** Each player drafted their own five (engine v4) rather than being dealt them. */
+  chosen?: boolean;
 }) {
   const { c } = useZoneCopy();
-  // The packs open once the phase curtain has lifted.
-  const start = 2.8;
+  const start = 0.2;
   return (
     <div className="flex flex-col gap-4 pb-6" data-zm-categories>
       <div className="text-center">
         <div className="text-xs font-black uppercase tracking-[0.2em] text-brand-yellow">{c.common.yourCategories}</div>
-        <div className="text-3xl uppercase text-white" style={poppins}>{c.categories.fiveEach}</div>
+        <div className="text-3xl uppercase text-white" style={poppins}>{chosen ? c.categories.chosenTitle : c.categories.fiveEach}</div>
         <div className="mt-1 text-xs font-black uppercase tracking-wide text-white/50">
-          {c.categories.hint}
+          {fill(c.categories.hint, { rounds: MATCH_ROUNDS, attacks: MATCH_ROUNDS / 2 })}
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto_1fr] md:items-start">
-        {(['player', 'opponent'] as const).map((side, s) => (
+        {(['player', 'opponent'] as const).map((side) => (
           <section key={side} className={cn('rounded-[28px] bg-surface-page/90 p-3 ring-1 sm:p-4', side === 'player' ? 'ring-brand-blue/40 md:order-1' : 'ring-brand-red-soft/40 md:order-3')}>
             <div className="mb-3">
               <SeatHead seat={seats[side]} side={side} />
             </div>
             <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
               {categories[side].map((category, i) => (
-                <FlipCard key={category.id} category={category} side={side} delay={start + s * 1.6 + i * 0.22} />
+                <FlipCard key={category.id} category={category} side={side} delay={start + i * 0.16} />
               ))}
             </div>
           </section>
@@ -165,7 +212,7 @@ export function CategoriesReveal({
       </div>
       <div className="flex justify-center">
         <div className="rounded-full bg-white/[0.06] px-4 py-2 text-xs font-black uppercase tracking-wide text-white/75" style={poppins}>
-          {timeLeft !== null && timeLeft <= 5 ? fill(c.categories.kickOffIn, { s: timeLeft }) : c.categories.dealing}
+          {timeLeft !== null && timeLeft <= 3 ? fill(c.categories.coinTossIn, { s: timeLeft }) : chosen ? c.categories.drafted : c.categories.dealing}
         </div>
       </div>
     </div>

@@ -1,0 +1,90 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { FixedLocaleProvider } from "@/contexts/LocaleContext";
+import type { RoomStatePayload } from "@/lib/realtime/socket.types";
+import type { Flair } from "../api";
+
+vi.mock("@/lib/config", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
+vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => <div data-testid="plain-avatar" />, AvatarFlag: () => null }));
+vi.mock("@/components/AvatarPreview", () => ({ AvatarPreview: () => <div data-testid="figure" /> }));
+
+const { SeatFlairAvatar, SeatFlairTitle } = await import("../SeatFlair");
+const { wordSeats } = await import("@/features/wordgames/RoomGameShell");
+const { toPartyStandings } = await import("@/features/wordgames/party");
+const { PartyQuizResultsScreen } = await import("@/features/party/PartyQuizResultsScreen");
+const { ResultSeats } = await import("@/features/online-kit/ResultSeats");
+
+const LOOK = { skin: "s2", jersey: "j1" };
+const FRAMED: Flair = {
+  frame: { item: "frame_chalk", kind: "store", stamp: null },
+  title: { id: "hat_trick_hero", seal: "bronze", params: {}, validUntil: null },
+  pins: [],
+};
+const PLAIN: Flair = { frame: null, title: null, pins: [] };
+
+const wrap = (node: React.ReactNode) => render(<FixedLocaleProvider locale="en">{node}</FixedLocaleProvider>);
+
+describe("seat flair (Season 3 on)", () => {
+  afterEach(cleanup);
+
+  it("draws the frame and the title where the seat wears them, the surface's own avatar where it doesn't", () => {
+    wrap(
+      <>
+        <SeatFlairAvatar customization={LOOK} flair={FRAMED} width={46} fallback={<div data-testid="fallback" />} />
+        <SeatFlairTitle flair={FRAMED} />
+      </>,
+    );
+    expect(document.querySelector('[data-flair-frame="frame_chalk"]')).not.toBeNull();
+    expect(screen.queryByTestId("fallback")).toBeNull();
+    expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
+    cleanup();
+    wrap(
+      <>
+        <SeatFlairAvatar customization={LOOK} flair={PLAIN} width={46} fallback={<div data-testid="fallback" />} />
+        <SeatFlairTitle flair={PLAIN} />
+      </>,
+    );
+    expect(screen.getByTestId("fallback")).toBeInTheDocument();
+    expect(document.querySelector("[data-flair-frame]")).toBeNull();
+    expect(document.querySelector("[data-title-kind]")).toBeNull();
+  });
+
+  it("room seats carry their flair into the party standings and the results table", () => {
+    const seat = (n: number, flair?: Flair | null) => ({
+      seat: n, slot: n, userId: `u${n}`, username: `Player ${n}`, avatarUrl: null, avatarCustomization: LOOK, isGuest: false,
+      ready: true, connected: true, admitted: true, active: true, ...(flair !== undefined ? { flair } : {}),
+    });
+    const snapshot = { seats: [seat(0, FRAMED), seat(1, PLAIN), seat(2)] } as unknown as RoomStatePayload;
+    const seats = wordSeats(snapshot, [0, 1, 2].map((n) => ({ seat: n, status: "in" as const, score: 10 - n })));
+    expect(seats.map((s) => s.flair)).toEqual([FRAMED, PLAIN, undefined]);
+    const standings = toPartyStandings({ seats, mySeat: 1, answered: () => true, labels: { away: "away", left: "left" }, hold: null, gains: null });
+    expect(standings.find((s) => s.userId === "seat-0")?.flair).toEqual(FRAMED);
+    expect("flair" in standings.find((s) => s.userId === "seat-2")!).toBe(false);
+
+    wrap(
+      <PartyQuizResultsScreen
+        finalResults={{ matchId: "room", winnerId: "seat-0", players: {}, durationMs: 0, resultVersion: 1,
+          standings: seats.map((s, i) => ({ userId: `seat-${s.seat}`, rank: i + 1, totalPoints: s.score, correctAnswers: 0, avgTimeMs: null })) }}
+        participants={seats.map((s) => ({ userId: `seat-${s.seat}`, seat: s.seat, username: s.name, avatarUrl: null, avatarCustomization: s.avatar, ...(s.flair !== undefined ? { flair: s.flair } : {}) }))}
+        selfUserId="seat-1" onPlayAgain={() => {}} onMainMenu={() => {}} hideXp useGivenRanks
+      />,
+    );
+    // The podium draws each framed seat twice (phone and desktop sizes); the title once, in its block.
+    expect(document.querySelectorAll('[data-flair-frame="frame_chalk"]').length).toBe(2);
+    expect(screen.getAllByText("Hat-Trick Hero")).toHaveLength(1);
+  });
+
+  it("a 1v1 result names both players, each in their frame with their title", () => {
+    const seats = [
+      { seat: 0, name: "Player 0", avatar: LOOK, status: "in" as const, score: 3, flair: PLAIN },
+      { seat: 1, name: "Player 1", avatar: LOOK, status: "withdrawn" as const, score: 1, flair: FRAMED },
+    ];
+    wrap(<ResultSeats seats={seats} me={0} rival={1} youLabel="You" />);
+    expect(screen.getByText("You")).toBeInTheDocument();
+    expect(screen.getByText("Player 1")).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-flair-frame="frame_chalk"]')).toHaveLength(1);
+    expect(screen.getAllByTestId("plain-avatar")).toHaveLength(1);
+    expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
+  });
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   ArrowLeft,
   Calendar,
@@ -35,6 +35,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import type { PutInOrderSession } from "@/lib/domain/dailyChallenge";
 import { playSfx } from "@/lib/sounds/gameSounds";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
 
 interface PutInOrderGameProps {
   session: PutInOrderSession;
@@ -128,16 +129,37 @@ function SortableItem({
 
 export function PutInOrderGame({ session, onBack, onComplete, practice = false }: PutInOrderGameProps) {
   const { t } = useLocale();
-  const [currentRound, setCurrentRound] = useState(0);
-  const [userOrder, setUserOrder] = useState<RoundItem[]>(session.rounds[0]?.items ?? []);
+  // Season 3: a server-verified attempt — the right order arrives only once an order is submitted; null = legacy.
+  const verified = useDailyAttempt(session);
+  const verifiedRound = (index: number): Round | undefined => {
+    const item = verified?.item<Omit<Round, "items"> & { items: Array<Omit<RoundItem, "sortValue">> }>(index);
+    if (!item) return undefined;
+    const values = new Map((verified?.reveal<{ items: Array<{ id: string; sortValue: number }> }>(index)?.items ?? []).map((entry) => [entry.id, entry.sortValue]));
+    return {
+      ...item,
+      instruction: item.direction === "desc" ? "highest to lowest" : "lowest to highest",
+      items: item.items.map((entry) => ({ ...entry, sortValue: values.get(entry.id) as number })),
+    } as Round;
+  };
+  const roundAt = (index: number): Round | undefined => (verified ? verifiedRound(index) : session.rounds[index]);
+  const [currentRound, setCurrentRound] = useState(() => verified?.startIndex ?? 0);
+  const [userOrder, setUserOrder] = useState<RoundItem[]>(() => (verified ? [] : session.rounds[0]?.items ?? []));
   const [isRevealed, setIsRevealed] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(() => (verified ? verified.attempt.points.slice(0, verified.startIndex).filter((p) => (p ?? 0) > 0).length : 0));
+  const [pending, setPending] = useState(false);
   const [totalCoins, setTotalCoins] = useState(0);
   const [showResults, setShowResults] = useState(false);
   const [finished, setFinished] = useState(false);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
 
-  const round = session.rounds[currentRound];
+  const round = roundAt(currentRound);
+  // Verified: the round's items arrive when the server serves it.
+  const roundId = round?.id;
+  useEffect(() => {
+    if (verified && round && userOrder.length === 0) setUserOrder(round.items);
+    // Only when a new round arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roundId]);
   const roundInstruction = round ? getRoundInstruction(round, t('dailyGames.lowestToHighest')) : t('dailyGames.lowestToHighest');
   // sort_value represents rank/position (1 = first in correct order).
   const correctOrder = [...(round?.items ?? [])].sort((a, b) => a.sortValue - b.sortValue);
@@ -148,11 +170,16 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
   );
 
   const startRound = useCallback((roundIndex: number) => {
+    if (verified) {
+      setUserOrder([]);
+      setIsRevealed(false);
+      return;
+    }
     const nextRound = session.rounds[roundIndex];
     if (!nextRound) return;
     setUserOrder(nextRound.items);
     setIsRevealed(false);
-  }, [session.rounds]);
+  }, [session.rounds, verified]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -168,6 +195,25 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
   const isCurrentOrderCorrect = (itemId: string, index: number) => correctOrder[index]?.id === itemId;
 
   const checkOrder = () => {
+    if (verified) {
+      if (pending || isRevealed) return;
+      setPending(true);
+      void verified.act<unknown, { items: Array<{ id: string; sortValue: number }>; correct: boolean }>(currentRound, { type: "order", itemIds: userOrder.map((item) => item.id) })
+        .then((step) => {
+          if (!step.reveal) return;
+          const values = new Map(step.reveal.items.map((entry) => [entry.id, entry.sortValue]));
+          setUserOrder((items) => items.map((item) => ({ ...item, sortValue: values.get(item.id) as number })));
+          setIsRevealed(true);
+          playSfx(step.reveal.correct ? "dailyCorrect" : "wrongAnswer");
+          if (step.reveal.correct) {
+            setCorrectCount((prev) => prev + 1);
+            setTotalCoins((prev) => prev + 50);
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => setPending(false));
+      return;
+    }
     const isCorrect = userOrder.every((item, index) => item.id === correctOrder[index]?.id);
     setIsRevealed(true);
 
@@ -185,8 +231,13 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
     }
 
     const nextRoundIndex = currentRound + 1;
-    setCurrentRound(nextRoundIndex);
-    startRound(nextRoundIndex);
+    const go = () => {
+      setCurrentRound(nextRoundIndex);
+      startRound(nextRoundIndex);
+    };
+    // Verified: the next round is served only now.
+    if (verified) void verified.open(nextRoundIndex).then(go, go);
+    else go();
   };
 
   const handleComplete = () => {
@@ -203,7 +254,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
           correct={correctCount}
           total={session.roundCount}
           challengeType={session.challengeType}
-          onDone={(nextPath) => onComplete(correctCount * 100, nextPath)}
+          onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? correctCount * 100, nextPath)}
         />
   );
 

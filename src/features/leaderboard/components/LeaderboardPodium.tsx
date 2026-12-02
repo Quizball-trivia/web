@@ -1,4 +1,13 @@
-import { AvatarDisplay } from "@/components/AvatarDisplay";
+import { useMemo, useState } from "react";
+
+import { FlairFrame, type FrameRef } from "@/features/flair/FlairFrame";
+import { useFrameResolver } from "@/features/flair/useCardFrame";
+import { AvatarDisplay, AvatarFlag } from "@/components/AvatarDisplay";
+import { CardRig, headTopOf, type CardRigApi } from "@/features/card-animations/CardFigure";
+import { HOME_FACING, TURN_ORIGIN } from "../podiumPlay";
+import { PodiumRally } from "./PodiumRally";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { normalizeCountryCode } from "@/lib/geo/countryCode";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { useActiveEventMode } from "@/lib/hooks/useActiveEventMode";
@@ -101,7 +110,13 @@ const podiumConfig: Record<
 export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBadge }: LeaderboardPodiumProps) {
   const { isEventMode: regionEventMode } = useActiveEventMode();
   const tierLabelOf = useTierLabel();
+  const frameOf = useFrameResolver();
   const isEventMode = eventMode ?? regionEventMode;
+  const [rigs, setRigs] = useState<Partial<Record<PodiumRank, CardRigApi>>>({});
+  const onRig = useMemo(() => {
+    const set = (rank: PodiumRank) => (api: CardRigApi | null) => setRigs((prev) => (prev[rank] === (api ?? undefined) ? prev : { ...prev, [rank]: api ?? undefined }));
+    return { 1: set(1), 2: set(2), 3: set(3) } as Record<PodiumRank, (api: CardRigApi | null) => void>;
+  }, []);
 
   const [first, second, third] = [
     topThree.find((p) => p.rank === 1),
@@ -119,8 +134,8 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
 
   if (!isEventMode) {
     return (
-      <div className="overflow-visible px-4 pt-10 sm:px-6 sm:pt-14">
-        <div className="flex items-end justify-center gap-2 sm:gap-4 w-full max-w-md mx-auto">
+      <div className={`overflow-visible px-4 sm:px-6 ${SEASON_3_ENABLED ? "pt-4 sm:pt-6" : "pt-10 sm:pt-14"}`}>
+        <div className={`flex items-end justify-center gap-2 sm:gap-4 w-full max-w-md mx-auto ${SEASON_3_ENABLED ? "relative" : ""}`}>
           {players.map(({ entry, rank }) => {
             const config = podiumConfig[rank];
 
@@ -150,30 +165,39 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                   interactive ? "cursor-pointer active:translate-y-[2px] transition-transform" : ""
                 }`}
               >
-                {/* Avatar — floats well above the top of the bar */}
-                <div className="relative mb-3 sm:mb-4 z-10 shrink-0">
-                  <div className="hidden sm:block">
-                    <AvatarDisplay
-                      customization={entry.avatarCustomization ?? { base: entry.avatar || `avatar-${rank}` }}
-                      size="md"
-                      countryCode={entry.country}
-                    />
-                  </div>
-                  <div className="block sm:hidden">
-                    <AvatarDisplay
-                      customization={entry.avatarCustomization ?? { base: entry.avatar || `avatar-${rank}` }}
-                      size="sm"
-                      countryCode={entry.country}
-                    />
-                  </div>
-                </div>
-
-                {renderBadge && <div className="mb-2 flex justify-center">{renderBadge(rank)}</div>}
+                {SEASON_3_ENABLED ? (
+                  <>
+                    {renderBadge && <div className="mb-1 flex justify-center">{renderBadge(rank)}</div>}
+                    <PodiumFigure entry={entry} rank={rank} onRig={onRig[rank]} frame={frameOf(entry.avatarCustomization, entry.flair, entry.tier)} />
+                  </>
+                ) : (
+                  <>
+                    {/* Avatar — floats well above the top of the bar */}
+                    <div className="relative mb-3 sm:mb-4 z-10 shrink-0">
+                      <div className="hidden sm:block">
+                        <AvatarDisplay
+                          customization={entry.avatarCustomization ?? { base: entry.avatar || `avatar-${rank}` }}
+                          size="md"
+                          countryCode={entry.country}
+                        />
+                      </div>
+                      <div className="block sm:hidden">
+                        <AvatarDisplay
+                          customization={entry.avatarCustomization ?? { base: entry.avatar || `avatar-${rank}` }}
+                          size="sm"
+                          countryCode={entry.country}
+                        />
+                      </div>
+                    </div>
+                    {renderBadge && <div className="mb-2 flex justify-center">{renderBadge(rank)}</div>}
+                  </>
+                )}
 
                 {/* Bar */}
                 <div
-                  className={`relative w-full ${config.height} flex flex-col items-center justify-center gap-2 rounded-[10px] px-2 sm:px-3 overflow-hidden`}
+                  className={`relative w-full ${config.height} flex flex-col items-center justify-center gap-2 rounded-[10px] px-2 sm:px-3 overflow-hidden ${SEASON_3_ENABLED ? "z-30" : ""}`}
                   style={{ backgroundColor: config.bg }}
+                  data-podium-block={rank}
                 >
                   <span
                     className={`w-full text-[10px] sm:text-xs uppercase ${config.nameColor} text-center font-fun font-black leading-tight break-all line-clamp-2`}
@@ -187,10 +211,27 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                   >
                     {entry.rankPoints.toLocaleString()}
                   </span>
+                  {/* Season 3: an earned frame's stamp (the figure stands in front of the frame's own plate). */}
+                  {SEASON_3_ENABLED && (() => {
+                    const f = frameOf(entry.avatarCustomization, entry.flair, entry.tier);
+                    return f.kind === "wl" || f.kind === "season" ? (
+                      <span className={`flex w-full flex-col items-center text-center font-poppins text-[8px] font-extrabold uppercase leading-tight tracking-wide opacity-80 sm:text-[9px] ${config.nameColor}`} title={`${f.stamp.top} · ${f.stamp.bottom}`} data-podium-stamp>
+                        <span className="w-full truncate">{f.stamp.bottom}</span>
+                        <span className="w-full truncate font-semibold">{f.stamp.top}</span>
+                      </span>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             );
           })}
+          {SEASON_3_ENABLED && (
+            <PodiumRally
+              ranks={players.filter((player) => player.entry).map((player) => player.rank)}
+              rigs={rigs}
+              headTop={Object.fromEntries(players.flatMap(({ entry, rank }) => (entry ? [[rank, headTopOf(lookOf(entry, rank))]] : [])))}
+            />
+          )}
         </div>
       </div>
     );
@@ -284,6 +325,38 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** The figure's box dips ~3% of its height into the bar (its boots end that far above the box), so it stands on it. */
+const PODIUM_FIGURE = "w-11 -mb-[3px] sm:w-16 sm:-mb-1";
+
+const lookOf = (entry: LeaderboardEntry, rank: PodiumRank) => entry.avatarCustomization ?? { base: entry.avatar || `avatar-${rank}` };
+
+/**
+ * Season 3: the player, head to boots, standing on their podium block — the full-body rig in the still figure's box,
+ * posed by PodiumRally and turned (mirrored) to face the play. #2 and #3 face #1 at rest.
+ */
+function PodiumFigure({ entry, rank, onRig, frame }: { entry: LeaderboardEntry; rank: PodiumRank; onRig: (api: CardRigApi | null) => void; frame?: FrameRef | null }) {
+  const customization = lookOf(entry, rank);
+  const flag = normalizeCountryCode(entry.country);
+  const card = frame && frame.kind !== "tier" ? frame : null;
+  return (
+    <div className="relative z-10 shrink-0" data-podium-figure={rank}>
+      {/* Season 3: the player's frame (an earned one with its stamp) stands behind them on the block. */}
+      {card && (
+        <div className="pointer-events-none absolute bottom-[-6px] left-1/2 -z-10 aspect-[200/320] w-[88px] -translate-x-1/2 sm:w-[128px]" data-podium-frame>
+          <FlairFrame frame={card} labelled />
+        </div>
+      )}
+      <div className={PODIUM_FIGURE} data-podium-body>
+        <div data-podium-turn style={{ transformOrigin: `${(TURN_ORIGIN * 100).toFixed(2)}% 50%`, transform: HOME_FACING[rank] < 0 ? "scaleX(-1)" : undefined }}>
+          <CardRig customization={customization} onRig={onRig} withBall={false} />
+        </div>
+      </div>
+      {/* On the side it faces away from, clear of the ball it receives. */}
+      {flag && <AvatarFlag countryCode={flag} className={`bottom-[3%] size-5 border-2 sm:size-6 ${HOME_FACING[rank] < 0 ? "-right-4 sm:-right-5" : "-left-4 sm:-left-5"}`} />}
     </div>
   );
 }

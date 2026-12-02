@@ -24,6 +24,9 @@ const GRAVITY = -6;
 const DAMP = 0.99;
 const STEP = 1 / 120;
 const ITERATIONS = 8;
+/** At most a 30 fps frame's worth of steps per frame: on a slow device the net lags a little instead of each slow
+ * frame running more steps (and so getting slower still). */
+const MAX_CARRY = 4 * STEP;
 /** How close a particle may come to the ball's centre (the ball plus half a cell, so the strings between stay clear). */
 const BALL_REACH = 0.22;
 /** One mesh square of the drawn net, in metres. */
@@ -138,7 +141,7 @@ export class GoalNet {
     const near = ball !== null && ball.z < 0.6 && Math.abs(ball.x) < W + 0.6 && ball.y < H + 0.6;
     // Asleep once it has stopped moving and the ball is elsewhere.
     if (!near && this.calm > 1.5) return;
-    this.carry = Math.min(this.carry + dt, 0.1);
+    this.carry = Math.min(this.carry + dt, MAX_CARRY);
     let moved = 0;
     while (this.carry >= STEP) {
       this.carry -= STEP;

@@ -1,5 +1,6 @@
 
 import Image from 'next/image';
+import { memo, type CSSProperties } from 'react';
 import { AvatarCustomization } from '../types/game';
 import { AvatarLayers } from './AvatarLayers';
 import { resolveAvatarCustomization } from '@/lib/avatars';
@@ -47,7 +48,8 @@ const imageSizes: Record<NonNullable<AvatarDisplayProps['size']>, string> = {
   xxl: '(min-width: 768px) 115px, 103px',
 };
 
-export function AvatarDisplay({
+// Memoised: pure, and drawn in screens that re-render on a clock (a match room's, 10× a second).
+export const AvatarDisplay = memo(function AvatarDisplay({
   customization,
   size = 'md',
   className = '',
@@ -92,24 +94,46 @@ export function AvatarDisplay({
       </div>
 
       {normalizedCountryCode && (
-        <div
-          className={cn(
-            'absolute -bottom-[5%] -left-[5%] z-20 rounded-full overflow-hidden border-white shadow-sm flex items-center justify-center bg-white p-[1.5px]',
-            flagSizeClasses[size],
-          )}
-        >
-          <Image
-            src={assetResolver
-              ? resolveAsset(`/assets/football-grid/flags/${normalizedCountryCode}.svg`)
-              : `https://flagcdn.com/w80/${normalizedCountryCode}.png`}
-            alt={normalizedCountryCode}
-            width={40}
-            height={30}
-            unoptimized
-            className="w-full h-full object-contain rounded-full"
-          />
-        </div>
+        <AvatarFlag
+          countryCode={normalizedCountryCode}
+          assetResolver={assetResolver}
+          className={cn('-bottom-[5%] -left-[5%]', flagSizeClasses[size])}
+        />
       )}
+    </div>
+  );
+});
+
+/** The round country flag pinned to an avatar's corner; `className` places and sizes it. */
+export function AvatarFlag({
+  countryCode,
+  assetResolver,
+  className,
+  style,
+}: {
+  countryCode: string;
+  assetResolver?: (asset: string) => string;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <div
+      className={cn(
+        'absolute z-20 rounded-full overflow-hidden border-white shadow-sm flex items-center justify-center bg-white p-[1.5px]',
+        className,
+      )}
+      style={style}
+    >
+      <Image
+        src={assetResolver
+          ? assetResolver(`/assets/football-grid/flags/${countryCode}.svg`)
+          : `https://flagcdn.com/w80/${countryCode}.png`}
+        alt={countryCode}
+        width={40}
+        height={30}
+        unoptimized
+        className="w-full h-full object-contain rounded-full"
+      />
     </div>
   );
 }

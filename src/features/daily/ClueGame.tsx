@@ -17,6 +17,9 @@ import { calculateCluesDisplayPoints } from "@/utils/cluesScoring";
 import { useLocale } from "@/contexts/LocaleContext";
 import { fuzzyMatchesAnswer } from "@/lib/answerMatching";
 import { playSfx } from "@/lib/sounds/gameSounds";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+
+type CluesQuestion = CluesSession["questions"][number];
 
 interface ClueGameProps {
   session: CluesSession;
@@ -46,31 +49,66 @@ function getPoints(revealedClues: number): number {
 export function ClueGame({ session, onBack, onComplete, practice = false }: ClueGameProps) {
   const { t } = useLocale();
   const secondsPerClueStep = session.secondsPerClueStep;
-  const questions = session.questions;
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  // Season 3: a server-verified attempt — clues are served as they open, the player is named once the item closes.
+  const verified = useDailyAttempt(session);
+  const questions: Array<CluesQuestion | null> = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const item = verified.item<Omit<CluesQuestion, "displayAnswer" | "acceptedAnswers">>(i);
+      if (!item) return null;
+      const reveal = verified.reveal<{ displayAnswer: string; clues: CluesQuestion["clues"] }>(i);
+      return { ...item, displayAnswer: reveal?.displayAnswer ?? "", acceptedAnswers: [], clues: reveal?.clues ?? item.clues };
+    })
+    : session.questions;
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => verified?.startIndex ?? 0);
   const [userAnswer, setUserAnswer] = useState("");
-  const [score, setScore] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [score, setScore] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
+  const [correctCount, setCorrectCount] = useState(() => (verified ? verified.attempt.points.slice(0, verified.startIndex).filter((p) => (p ?? 0) > 0).length : 0));
+  const [pending, setPending] = useState(false);
   const [finished, setFinished] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
-  const [revealedClues, setRevealedClues] = useState(1);
+  const [revealedClues, setRevealedClues] = useState(() => (verified ? verified.item<{ revealedClues: number }>(verified.startIndex)?.revealedClues ?? 1 : 1));
   const [timeRemaining, setTimeRemaining] = useState(secondsPerClueStep);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const currentQuestion = questions[currentQuestionIndex];
+  const clueCount = currentQuestion?.clues.length ?? 0;
   const handleTimeOut = useCallback(() => {
-    if (revealedClues < currentQuestion.clues.length) {
+    if (revealedClues < clueCount) {
+      return;
+    }
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    if (verified) {
+      // The last clue's time ran out: the server closes the item and names the player.
+      void verified.act(currentQuestionIndex, { type: "timeout" }).catch(() => undefined).finally(() => {
+        setIsCorrect(false);
+        setShowResult(true);
+      });
       return;
     }
     setIsCorrect(false);
     setShowResult(true);
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-  }, [currentQuestion.clues.length, revealedClues]);
+  }, [clueCount, revealedClues, verified, currentQuestionIndex]);
+
+  // Verified: a clue the clock opened is fetched from the server (its text is not in the browser before).
+  const serverRevealed = verified ? (verified.item<{ revealedClues: number }>(currentQuestionIndex)?.revealedClues ?? 0) : revealedClues;
+  const verifiedRef = useRef(verified);
+  useEffect(() => { verifiedRef.current = verified; });
+  useEffect(() => {
+    if (!verified || showResult || serverRevealed >= revealedClues) return;
+    let tries = 0;
+    const id = window.setInterval(() => {
+      tries += 1;
+      if (tries > 6) window.clearInterval(id);
+      void verifiedRef.current?.refresh().catch(() => undefined);
+    }, 500);
+    void verifiedRef.current?.refresh().catch(() => undefined);
+    return () => window.clearInterval(id);
+  }, [verified !== null, serverRevealed, revealedClues, showResult]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (showResult && currentQuestionIndex === questions.length - 1) {
@@ -90,7 +128,7 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
     timerRef.current = setInterval(() => {
       setTimeRemaining((prev) => {
         if (prev <= 1) {
-          if (revealedClues < currentQuestion.clues.length) {
+          if (revealedClues < clueCount) {
             setRevealedClues((r) => r + 1);
             setHasSubmitted(false);
             return secondsPerClueStep;
@@ -108,10 +146,42 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
         clearInterval(timerRef.current);
       }
     };
-  }, [secondsPerClueStep, revealedClues, showResult, hasSubmitted, currentQuestion.clues.length, handleTimeOut]);
+  }, [secondsPerClueStep, revealedClues, showResult, hasSubmitted, clueCount, handleTimeOut]);
 
   const handleSubmit = () => {
-    if (!userAnswer.trim() || hasSubmitted) return;
+    if (!currentQuestion || !userAnswer.trim() || hasSubmitted || pending) return;
+
+    if (verified) {
+      setPending(true);
+      void verified.act<{ correct: boolean; points?: number; revealed?: number }>(currentQuestionIndex, { type: "guess", text: userAnswer.trim() })
+        .then((step) => {
+          const correct = step.feedback?.correct === true || (step.stale && Boolean((step.reveal as { solved?: boolean } | null)?.solved));
+          if (correct) {
+            playSfx("dailyCorrect");
+            setHasSubmitted(true);
+            setIsCorrect(true);
+            setShowResult(true);
+            setScore((prev) => prev + (step.feedback?.points ?? (step.reveal as { points?: number } | null)?.points ?? 0));
+            setCorrectCount((prev) => prev + 1);
+            if (timerRef.current) clearInterval(timerRef.current);
+          } else if (!step.resolved) {
+            setHasSubmitted(true);
+            setRevealedClues(step.feedback?.revealed ?? revealedClues + 1);
+            setUserAnswer("");
+            setTimeRemaining(secondsPerClueStep);
+            setTimeout(() => setHasSubmitted(false), 100);
+          } else {
+            playSfx("wrongAnswer");
+            setHasSubmitted(true);
+            setIsCorrect(false);
+            setShowResult(true);
+            if (timerRef.current) clearInterval(timerRef.current);
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => setPending(false));
+      return;
+    }
 
     const bestMatch = findBestMatch(userAnswer, currentQuestion.acceptedAnswers);
     const correct = bestMatch !== null;
@@ -154,13 +224,18 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
 
   const handleNext = () => {
     if (currentQuestionIndex < questions.length - 1) {
-      setRevealedClues(1);
-      setUserAnswer("");
-      setShowResult(false);
-      setIsCorrect(false);
-      setTimeRemaining(secondsPerClueStep);
-      setHasSubmitted(false);
-      setCurrentQuestionIndex((prev) => prev + 1);
+      const next = () => {
+        setRevealedClues(1);
+        setUserAnswer("");
+        setShowResult(false);
+        setIsCorrect(false);
+        setTimeRemaining(secondsPerClueStep);
+        setHasSubmitted(false);
+        setCurrentQuestionIndex((prev) => prev + 1);
+      };
+      // Verified: the next player is served (and its clock started) only now.
+      if (verified) void verified.open(currentQuestionIndex + 1).then(next, next);
+      else next();
     }
   };
 
@@ -201,7 +276,7 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
             guess={userAnswer}
             onGuessChange={setUserAnswer}
             onSubmit={handleSubmit}
-            inputLocked={hasSubmitted && !showResult}
+            inputLocked={(hasSubmitted && !showResult) || pending}
             displayAnswer={currentQuestion.displayAnswer}
             answeredCorrectly={isCorrect}
             earnedPoints={isCorrect ? getPoints(revealedClues) : null}
@@ -246,7 +321,7 @@ export function ClueGame({ session, onBack, onComplete, practice = false }: Clue
         correct={correctCount}
         total={questions.length}
         challengeType={session.challengeType}
-        onDone={(nextPath) => onComplete(score, nextPath)}
+        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? score, nextPath)}
       />
     </div>
   );

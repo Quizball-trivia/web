@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardSearch, parseBoardParams } from '../boards';
+import { LEADERBOARD_GAMES, boardSearch, parseBoardParams, parseGameParam } from '../boards';
 
 describe('board URLs', () => {
   it('round-trips a shared club standings link', () => {
@@ -19,5 +19,23 @@ describe('board URLs', () => {
     // A hidden duplicate opens the real club's board.
     expect(parseBoardParams(new URLSearchParams('board=club&club=wl-lyon')).scope).toEqual({ kind: 'club', club: 'olympique-lyonnais' });
     expect(parseBoardParams(new URLSearchParams('mode=poker&view=standings')).view).toBe('players');
+  });
+
+  it('names the Season 3 game in the link, and reads older mode links as their game', () => {
+    expect(parseGameParam(new URLSearchParams('game=tenable'))).toBe('tenable');
+    expect(parseGameParam(new URLSearchParams('mode=ticTacToe&board=country&country=GE'))).toBe('mini-football-grid');
+    expect(parseGameParam(new URLSearchParams('game=mini-football-grid&mode=auction'))).toBe('mini-football-grid');
+    expect(parseGameParam(new URLSearchParams('game=poker'))).toBeNull();
+    expect(parseGameParam(new URLSearchParams(''))).toBeNull();
+    expect(boardSearch({ mode: 'auction', scope: { kind: 'club', club: 'fc-barcelona' }, view: 'players' }, 'auction')).toBe('?game=auction&board=club&club=fc-barcelona');
+  });
+
+  it('orders the selector Quiz Match first and Auction last, with today\'s three tables', () => {
+    expect(LEADERBOARD_GAMES[0]).toEqual({ slug: 'match', board: 'ranked' });
+    expect(LEADERBOARD_GAMES.at(-1)).toEqual({ slug: 'auction', board: 'auction' });
+    expect(LEADERBOARD_GAMES.filter((game) => game.board && !game.rankKey).map((game) => game.slug)).toEqual(['match', 'mini-football-grid', 'auction']);
+    // Rank-layer tables (Season 3 ranked games): drawn only while the backend lists the game's ranked queue.
+    expect(LEADERBOARD_GAMES.filter((game) => game.rankKey).map((game) => game.slug).sort()).toEqual(['buscaminas', 'conexiones-futboleras', 'daily-statSniper', 'dato-falso-futbolero', 'football-darts-501', 'football-draft', 'football-horserace', 'minuto', 'name-chain', 'pistas', 'shared-player', 'tenable', 'ultimo']);
+    expect(new Set(LEADERBOARD_GAMES.map((game) => game.slug)).size).toBe(LEADERBOARD_GAMES.length);
   });
 });

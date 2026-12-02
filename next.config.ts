@@ -209,9 +209,12 @@ const nextConfig: NextConfig = {
       ...criticalAssets,
       ...avatarAssetHeaders,
       fontLicense,
-      // Local development only: the games playground shows its preview page in a same-origin iframe.
+      // Local development only: the games playground and the Quiz Match storyboard show pages in same-origin iframes.
       ...(process.env.NODE_ENV === "development"
-        ? [{ source: "/dev/games/preview", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] }]
+        ? [
+            { source: "/dev/games/preview", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+            { source: "/dev/quiz-match", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+          ]
         : []),
     ];
   },

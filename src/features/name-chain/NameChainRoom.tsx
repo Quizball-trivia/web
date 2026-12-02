@@ -12,6 +12,10 @@ import { AnswerBox, Chips, CountIn, Dots, Frame, GreenButton, QuietButton, Refus
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import type { NameChainCommand, NameChainView } from "./nameChain.view";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 import { chainLetters } from "./chainLetter";
 
 /** Milliseconds until `deadlineIso` on the server's clock, refreshed often enough for a smooth bar. */
@@ -217,8 +221,8 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
     <div className="flex flex-1 flex-col">
       {top}
       <div className="mt-3 flex gap-2">
-        {mine && <SeatCard name={c.you} avatar={mine.avatar} tone="you" active={myTurn} score={mine.score} marks={<Dots filled={Math.min(view.pointsToWin, mine.score)} total={view.pointsToWin} tone="you" />} />}
-        {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} tone="rival" active={view.phase === "turn" && view.turn === rival} score={theirs.score} marks={<Dots filled={Math.min(view.pointsToWin, theirs.score)} total={view.pointsToWin} tone="rival" />} />}
+        {mine && <SeatCard name={c.you} avatar={mine.avatar} flair={mine.flair} tone="you" active={myTurn} score={mine.score} marks={<Dots filled={Math.min(view.pointsToWin, mine.score)} total={view.pointsToWin} tone="you" />} />}
+        {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={view.phase === "turn" && view.turn === rival} score={theirs.score} marks={<Dots filled={Math.min(view.pointsToWin, theirs.score)} total={view.pointsToWin} tone="rival" />} />}
       </div>
       {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
       {nameCard}
@@ -255,6 +259,9 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: NameChainVi
   const me = view.mySeat;
   const own = table.find((r) => r.seat === me);
   const firsts = table.filter((r) => r.place === 1);
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   if (view.format === "party") {
     return (
       <PartyResults seats={seats} standings={table} mySeat={me} headline={own?.place === 1 ? (firsts.length > 1 ? c.tieFirst : c.youWon) : c.youPlace(own?.place ?? table.length)}
@@ -270,6 +277,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: NameChainVi
           <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
           <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm text-white/80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm text-white/80">{forfeitLine(rank, locale)}</p>}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
@@ -281,7 +289,8 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: NameChainVi
           ))}
         </div>
         <div className="flex-1" />
-        <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+        {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/son-harfle" />}
+        <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
       </div>
     </Frame>

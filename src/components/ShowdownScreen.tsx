@@ -16,6 +16,7 @@ import { getClub } from '@/lib/clubs';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { useIsMobile } from '@/hooks/useMobile';
 import { cn } from '@/lib/utils';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useHideRank } from '@/contexts/HideRankContext';
 
 // Standing avatar character displayed inside its tier rank frame. The frame IS
@@ -56,10 +57,12 @@ function FramedAvatar({
         className="absolute inset-0 z-0 h-full w-full object-contain pointer-events-none"
       />
       {/* Character — ON TOP of the frame, centered in the frame body */}
-      {renderCharacter ? (
+      {renderCharacter || SEASON_3_ENABLED ? (
         // A full-body character stands on the card's lower edge, head into the top.
         <div className={cn('absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
-          {renderCharacter(customization, Math.round(frameW * 0.6))}
+          {renderCharacter
+            ? renderCharacter(customization, Math.round(frameW * 0.6))
+            : <AvatarPreview customization={customization} width={Math.round(frameW * 0.6)} fullBody />}
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">

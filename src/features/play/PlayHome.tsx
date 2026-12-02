@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
-import { ModeSelectionScreen } from "@/features/play/ModeSelectionScreen";
+import { PlayModeScreen } from "@/features/play/PlayModeScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -244,7 +244,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
   return (
     <div className="relative min-h-full overflow-hidden">
       <div className="relative z-10">
-        <ModeSelectionScreen
+        <PlayModeScreen
           playHomeNotice={<MobileVerificationReminderExperiment />}
           initialMode={searchParams.get("mode") === "ranked" ? "ranked" : undefined}
           onSelectMode={(mode) => {

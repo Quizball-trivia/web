@@ -360,7 +360,11 @@ export function AproximadoIntro({ seats, mySeat, scoring, locale, secondsLeft }:
 }
 
 /** The end: a podium for the top three (two in a 1v1), then everyone with points, round wins and average error. */
-export function AproximadoPodium({ view, locale, onRoom, onExit }: { view: AproximadoRoomView; locale: string; onRoom: () => void; onExit: () => void }) {
+export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, roomLabel }: {
+  view: AproximadoRoomView; locale: string; onRoom: () => void; onExit: () => void;
+  /** Shown above the buttons (a ranked table's rank panel); the main button's label when it is not "back to the room". */
+  extra?: React.ReactNode; roomLabel?: string;
+}) {
   const copy = aproximadoCopy(locale);
   const table: Standing[] = view.standings ?? [];
   const seatOf = (n: number) => view.seats.find((s) => s.seat === n)!;
@@ -419,8 +423,9 @@ export function AproximadoPodium({ view, locale, onRoom, onExit }: { view: Aprox
           })}
         </tbody>
       </table>
+      {extra}
       <div className="mt-auto flex flex-col gap-2">
-        <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.backToRoom}</button>
+        <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
         <button type="button" onClick={onExit} className="h-11 rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15" style={poppins}>{copy.exit}</button>
       </div>
     </div>

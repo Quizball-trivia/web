@@ -9,6 +9,7 @@ import { CountryFlag } from '@/components/CountryFlag';
 import { getTierFrameSrc } from '@/utils/tierVisuals';
 import { getClub } from '@/lib/clubs';
 import { cn } from '@/lib/utils';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import type { AuctionPlayer } from '../types';
@@ -48,13 +49,19 @@ function FramedAvatar({
         height={frameH}
         className="absolute inset-0 z-0 h-full w-full object-contain pointer-events-none"
       />
-      <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
-        <AvatarPreview
-          customization={customization ?? { base: avatarSeed || 'avatar-1' }}
-          width={Math.round(frameW * 0.64)}
-          className={cn(mirror && '-scale-x-100')}
-        />
-      </div>
+      {SEASON_3_ENABLED ? (
+        <div className={cn('absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
+          <AvatarPreview customization={customization ?? { base: avatarSeed || 'avatar-1' }} width={Math.round(frameW * 0.6)} fullBody />
+        </div>
+      ) : (
+        <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
+          <AvatarPreview
+            customization={customization ?? { base: avatarSeed || 'avatar-1' }}
+            width={Math.round(frameW * 0.64)}
+            className={cn(mirror && '-scale-x-100')}
+          />
+        </div>
+      )}
 
       {/* Flag — top-left, plain rectangular chip */}
       {countryCode && (

@@ -20,6 +20,8 @@ interface BoardScopeBarProps {
   accentHex?: string;
   /** Rendered at the end of the view row (the season select). */
   trailing?: React.ReactNode;
+  /** A game without a table has no Players/Standings choice. */
+  hideViewToggle?: boolean;
   onSelectKind: (kind: BoardKind) => void;
   onOpenPicker: (kind: "country" | "club") => void;
   onViewChange: (view: BoardView) => void;
@@ -34,6 +36,7 @@ export function BoardScopeBar({
   pointsUnit,
   accentHex,
   trailing,
+  hideViewToggle = false,
   onSelectKind,
   onOpenPicker,
   onViewChange,
@@ -120,9 +123,9 @@ export function BoardScopeBar({
         </button>
       )}
 
-      {(groupKind || trailing) && (
+      {((groupKind && !hideViewToggle) || trailing) && (
         <div className="flex min-h-11 items-center justify-between gap-3">
-          {groupKind ? (
+          {groupKind && !hideViewToggle ? (
             <div role="tablist" aria-label={t("leaderboard.viewTablistAriaLabel")} className="inline-flex rounded-lg border border-white/10 bg-black/40 p-1">
               {(["players", "standings"] as const).map((value) => {
                 const active = view === value;

@@ -296,10 +296,12 @@ function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullab
   );
 }
 
-export function ZoneMatchAnimationLab() {
+/** `initialEntry`: open on that entry (the Quiz Match storyboard embeds the lab one animation per step). */
+export function ZoneMatchAnimationLab({ initialEntry }: { initialEntry?: string } = {}) {
   const [clock] = useState(() => new LabClock());
-  const [entryId, setEntryId] = useState(LAB_ENTRIES[0].id);
-  const [group, setGroup] = useState<LabGroup>(LAB_ENTRIES[0].group);
+  const first = LAB_ENTRIES.find((e) => e.id === initialEntry) ?? LAB_ENTRIES[0];
+  const [entryId, setEntryId] = useState(first.id);
+  const [group, setGroup] = useState<LabGroup>(first.group);
   const [attacker, setAttacker] = useState<ZoneSide>('player');
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
