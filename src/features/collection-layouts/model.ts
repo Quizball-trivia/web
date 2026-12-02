@@ -9,18 +9,19 @@ import { RARITY_DOT } from "@/features/store/rarity";
  * docs/season3/COLLECTIBLES-EARN-SYSTEM.md §1), where it sits on that path and the viewer's progress.
  */
 
-export type Family = "road" | "signature" | "mastery" | "goat" | "topfan" | "streak" | "feats";
-export const FAMILY_ORDER: readonly Family[] = ["road", "signature", "mastery", "goat", "topfan", "streak", "feats"];
+export type Family = "road" | "signature" | "mastery" | "goat" | "topfan" | "streak" | "league" | "feats";
+export const FAMILY_ORDER: readonly Family[] = ["road", "signature", "mastery", "goat", "topfan", "streak", "league", "feats"];
 
 /** Prototype English (dev page only). */
 export const FAMILY: Record<Family, { name: string; line: string; color: string }> = {
   road: { name: "Season Road", line: "Level up the free pass", color: "#FFE500" },
-  signature: { name: "Game signatures", line: "Win a game again and again", color: "#1CB0F6" },
-  mastery: { name: "Mastery", line: "Play a game on many days", color: "#58CC02" },
-  goat: { name: "GOAT", line: "Finish the season high", color: "#FFD23F" },
-  topfan: { name: "Top Fan", line: "Be your club's top fan", color: "#FF4B4B" },
-  streak: { name: "Streaks", line: "Show up day after day", color: "#FF9600" },
-  feats: { name: "Feats", line: "Feats, sets and events", color: "#CE82FF" },
+  signature: { name: "Game signatures", line: "Win a game again and again", color: "#5AA9FF" },
+  mastery: { name: "Mastery", line: "Play a game on many days", color: "#4CC38A" },
+  goat: { name: "GOAT", line: "Finish the season high", color: "#E9C85B" },
+  topfan: { name: "Top Fan", line: "Be your club's top fan", color: "#FF6B6B" },
+  streak: { name: "Streaks", line: "Show up day after day", color: "#FF8A3D" },
+  league: { name: "Weekend League", line: "Finish on the podium", color: "#5EC8D8" },
+  feats: { name: "Feats", line: "Feats and sets", color: "#B58CFF" },
 };
 
 export interface Collectible {
@@ -59,7 +60,7 @@ export function familyOf(e: CollectionEntry): Family {
   if (p?.source === "road") return "road";
   if (p?.source === "ranked_wins") return "signature";
   if (p?.source === "season_tier") return "goat";
-  if (p?.source === "event") return p.event === "season_board" ? "goat" : "feats";
+  if (p?.source === "event") return p.event === "season_board" ? "goat" : p.event === "weekend_league" ? "league" : "feats";
   const badge = p?.source === "badge" ? p.badge : e.badge?.badge;
   if (badge && BADGE_FAMILY[badge]) return BADGE_FAMILY[badge]!;
   const fam = e.badge?.family;
@@ -145,6 +146,11 @@ export function nextUp(items: readonly Collectible[], n: number): Collectible[] 
 
 export function rarestOwned(items: readonly Collectible[]): Collectible | null {
   const owned = items.filter((c) => c.owned && c.entry.kind === "item");
-  owned.sort((a, b) => rarityRank(b.entry.rarity) - rarityRank(a.entry.rarity));
-  return owned[0] ?? null;
+  owned.sort(byRarest);
+  // Only medals or titles so far: the first one still leads.
+  return owned[0] ?? items.find((c) => c.owned) ?? null;
 }
+
+const owners = (c: Collectible) => c.entry.ownedShare?.owners ?? Number.MAX_SAFE_INTEGER;
+/** Rarest first: the tier, then the fewest owners. */
+export const byRarest = (a: Collectible, b: Collectible) => rarityRank(b.entry.rarity) - rarityRank(a.entry.rarity) || owners(a) - owners(b);

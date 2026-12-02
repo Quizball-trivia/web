@@ -2,6 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element -- dev-data sticker art at many small sizes */
 
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -11,13 +13,14 @@ import type { PlayerAlbum } from "@/features/profile/season3/collection/album";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { LockIcon } from "@/features/season-road/art/RoadArt";
 import { useLocale } from "@/contexts/LocaleContext";
-import { useFlairCopy } from "@/features/flair/copy";
-import { badgeName } from "@/features/flair/display";
+import { fill, useFlairCopy } from "@/features/flair/copy";
+import { badgeName, displayParams } from "@/features/flair/display";
 import { GoldMark } from "@/features/flair/PlayerTitle";
 import { howLine } from "@/features/profile/season3/collection/entry";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import type { LayoutData } from "./data";
+import { allHref, type Group, type TabLayout } from "./preview";
 import type { Collectible } from "./model";
 
 export const POP = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -30,6 +33,8 @@ interface Lab {
   setActive: (key: string | null) => void;
   open: (c: Collectible) => void;
   openSticker: (page: PaniniPage, sticker: PaniniSticker) => void;
+  /** Inside the profile: the layout shown and whose profile it is (null: the viewer's own). */
+  nav?: { layout: TabLayout; owner: string | null };
 }
 
 export const LabContext = createContext<Lab | null>(null);
@@ -42,7 +47,7 @@ export function useLab(): Lab {
 export type LockLook = "dim" | "silhouette" | "ghost";
 
 const LOCK_FILTER: Record<LockLook, CSSProperties> = {
-  dim: { filter: "grayscale(0.85) brightness(0.55) contrast(1.05)" },
+  dim: { filter: "grayscale(0.8) brightness(0.72) contrast(1.05)" },
   silhouette: { filter: "brightness(0) drop-shadow(0 0 0.6px rgba(210,235,245,0.75)) drop-shadow(0 0 5px rgba(120,190,215,0.22))", opacity: 0.92 },
   ghost: { filter: "grayscale(1) brightness(1.4) contrast(0.7)", opacity: 0.2 },
 };
@@ -197,19 +202,38 @@ export function Seal({ c, size = 28 }: { c: Collectible; size?: number }) {
 const GRADE_WORD = ["", "Bronze", "Silver", "Gold", "Hall of Fame"];
 
 /** How to get it: the shipped line for items; for titles and medals the honour behind it and its count. */
-export function useHow(): (c: Collectible) => string {
+const PLACE = ["", "Win a Weekend League", "Finish 2nd in a Weekend League", "Finish 3rd in a Weekend League"];
+
+/**
+ * A badge rule names every step ("Different badges in your cabinet: 11 · 25 · 50 · 100.", "… Bronze 1 · Silver 5 ·
+ * Gold 25 wins."): keep only the one this collectible needs ("…: 25", "… 5 wins"). Prototype English.
+ */
+export function focusRule(rule: string, target: number | null | undefined): string {
+  if (!target || target <= 1) return rule;
+  const ladder = /((?:Bronze|Silver|Gold|Hall of Fame)\s+)?\d+(?:\s*·\s*(?:(?:Bronze|Silver|Gold|Hall of Fame)\s+)?\d+)+(\s+[a-z][a-z ]*)?\.?\s*$/;
+  if (!ladder.test(rule)) return rule;
+  return rule.replace(ladder, (_m, _g, unit: string | undefined) => `${target}${unit ?? ""}`).replace(/:\s*$/, "");
+}
+
+/** How to get it: the shipped line for items; for titles and medals the rule behind it at this step. `full` adds the badge and tier. */
+export function useHow(): (c: Collectible, full?: boolean) => string {
   const { t, locale } = useLocale();
   const { copy } = useFlairCopy();
-  return (c: Collectible) => {
-    if (c.entry.kind === "item") return howLine(c.entry, t, locale);
+  return (c: Collectible, full = false) => {
     const p = c.entry.path;
+    if (p?.source === "event" && p.event === "weekend_league" && PLACE[p.place ?? 0]) return PLACE[p.place!]!;
+    if (c.entry.kind === "item") return p?.source === "season_tier" ? `Finish a season at ${c.stepLabel} rank` : howLine(c.entry, t, locale);
     if (p?.source === "event") return p.event === "season_board" ? "Finish No.1 on the season board" : `Weekend League · finish #${p.place ?? "?"}`;
     const b = p?.source === "badge" ? p.badge : c.entry.badge?.badge;
     if (!b) return howLine(c.entry, t, locale);
     const name = badgeName({ badge: b, params: {} }, copy, locale);
     const grade = p?.source === "badge" ? p.grade ?? 0 : c.entry.badge?.grade ?? 0;
     const lead = name.toLowerCase() === c.name.toLowerCase() ? null : name;
-    return [lead, GRADE_WORD[grade] || null, p?.target && p.target > 1 ? `${p.target} to reach` : null].filter(Boolean).join(" · ") || "Feat";
+    const rule = (copy.badgeRules as Record<string, string>)[b];
+    const ruleText = rule ? focusRule(fill(rule, displayParams(c.entry.badge?.params ?? {}, copy, locale)), p?.source === "badge" ? p.target : null) : null;
+    const badgeWord = [lead ? `${lead} badge` : null, GRADE_WORD[grade] || null].filter(Boolean).join(", ");
+    if (ruleText) return full && badgeWord ? `${ruleText} · ${badgeWord}` : ruleText;
+    return badgeWord || howLine(c.entry, t, locale);
   };
 }
 
@@ -229,3 +253,32 @@ export function Thing({ c, lock = "dim", sealSize = 28 }: { c: Collectible; lock
     </span>
   );
 }
+
+/** Inside the profile the layouts sit in the tab panel (no page padding); on the lab page they bring their own. */
+export function Wrap({ children, className }: { children: ReactNode; className?: string }) {
+  const { nav } = useLab();
+  return <div className={cn(nav ? "w-full pb-24" : "mx-auto w-full max-w-[1240px] px-4 pb-16 pt-6 md:px-8 md:pt-10", className)}>{children}</div>;
+}
+
+/** Where "See all" goes: the full page (profile preview), or null on the lab page (opens in place). */
+export function useSeeAll(): (group?: Group, view?: "type" | "source", filter?: "locked") => string | null {
+  const { nav } = useLab();
+  return (group, view, filter) => (nav ? allHref(nav.layout, nav.owner, group, view, filter) : null);
+}
+
+/** "See all 14 ›": a link to the full page, or a button on the lab page. */
+export function SeeAll({ group, view, filter, label, onClick, className }: { group?: Group; view?: "type" | "source"; filter?: "locked"; label: string; onClick?: () => void; className?: string }) {
+  const href = useSeeAll()(group, view, filter);
+  const cls = cn("inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 font-poppins text-[12px] font-bold text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", className);
+  const body = <>{label}<ChevronRight className="size-3.5" aria-hidden /></>;
+  if (href) return <Link href={href} className={cls} data-see-all={group ?? "all"}>{body}</Link>;
+  return <button type="button" onClick={onClick} className={cls} data-see-all={group ?? "all"}>{body}</button>;
+}
+
+/** The kind of an honour, so a title and the badge it comes from never read as duplicates. */
+export function kindWord(c: Collectible): string | null {
+  return c.entry.kind === "title" ? "Title" : c.entry.kind === "badge" ? "Badge" : null;
+}
+
+/** The same piece drawn as if held: a goal or a sheet shows what it looks like; "not owned" is said in words. */
+export const litUp = (c: Collectible): Collectible => ({ ...c, owned: true, entry: { ...c.entry, owned: true } });

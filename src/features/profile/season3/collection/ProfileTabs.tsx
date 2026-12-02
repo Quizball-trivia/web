@@ -10,11 +10,15 @@ import type { AvatarCustomization } from "@/types/game";
 import { isProfileOff, useCollectionHead } from "./api";
 import { OwnerClubContext } from "./ItemThumb";
 import { AlbumStrip, usePlayerAlbum, type PlayerAlbum } from "./album";
+import { COLLECTION_LAYOUT_PREVIEW, asTabLayout } from "@/features/collection-layouts/preview";
 
 const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
 
 // Opened on demand: the profile's first paint carries neither.
 const CollectionTab = dynamic(() => import("./CollectionTab").then((m) => m.CollectionTab), { ssr: false, loading: () => <TabSkeleton /> });
+// Local preview of the candidate Collection layouts (`?collectionLayout=d|a`, dev builds with the Season 3 flag only).
+const CollectionPreview = dynamic(() => import("@/features/collection-layouts/ProfileCollectionPreview").then((m) => m.ProfileCollectionPreview), { ssr: false, loading: () => <TabSkeleton /> });
+const LayoutSwitcher = dynamic(() => import("@/features/collection-layouts/ProfileCollectionPreview").then((m) => m.LayoutSwitcher), { ssr: false });
 const PlayStatsTab = dynamic(() => import("./PlayStatsTab").then((m) => m.PlayStatsTab), { ssr: false, loading: () => <TabSkeleton /> });
 
 type Tab = "overview" | "collection" | "stats";
@@ -54,6 +58,7 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => asTab(params.get("tab")));
   const head = useCollectionHead(ownerId);
+  const layout = asTabLayout(params.get("collectionLayout"));
   const albumData = usePlayerAlbum(ownerId, ownerCountry);
   const off = head.isError && isProfileOff(head.error);
   if (off) return <div className="mt-6 lg:mt-8">{overview}</div>;
@@ -103,9 +108,12 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
       </div>
       <div role="tabpanel" id={`profile-tab-${tab}`} aria-labelledby={`profile-tabbtn-${tab}`} className="mt-5">
         {tab === "overview" && overview}
-        {tab === "collection" && <CollectionTab ownerId={ownerId} ownerName={ownerName} owner={owner} isSelf={isSelf} summary={head.data?.summary} headDenied={headDenied ? head.data!.visibility : null} album={album} />}
+        {tab === "collection" && (layout && !headDenied
+          ? <CollectionPreview layout={layout} owner={{ id: ownerId, name: ownerName, customization: owner, album, isSelf }} />
+          : <CollectionTab ownerId={ownerId} ownerName={ownerName} owner={owner} isSelf={isSelf} summary={head.data?.summary} headDenied={headDenied ? head.data!.visibility : null} album={album} />)}
         {tab === "stats" && <PlayStatsTab ownerId={ownerId} ownerName={ownerName} />}
       </div>
+      {COLLECTION_LAYOUT_PREVIEW && tab === "collection" && <LayoutSwitcher current={layout} />}
     </OwnerClubContext.Provider>
     </TabsContext.Provider>
   );

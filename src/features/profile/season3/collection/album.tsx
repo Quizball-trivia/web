@@ -164,7 +164,7 @@ function TinyRow({ album, pages, max = 6 }: { album: PlayerAlbum; pages: PaniniP
 }
 
 /** A region as a tile: name, "3 / 9", a mini bar and its page in miniature (3 × 3). */
-function RegionTile({ album, page, onOpen }: { album: PlayerAlbum; page: PaniniPage; onOpen: () => void }) {
+function RegionTile({ album, page, onOpen, hint }: { album: PlayerAlbum; page: PaniniPage; onOpen: () => void; hint?: string }) {
   const { locale } = useLocale();
   const c = countOf(album, [page]);
   return (
@@ -186,6 +186,7 @@ function RegionTile({ album, page, onOpen }: { album: PlayerAlbum; page: PaniniP
           </span>
         ))}
       </span>
+      {hint && <span className="font-poppins text-[11px] font-bold text-white/60">{hint} ›</span>}
     </button>
   );
 }
@@ -197,45 +198,53 @@ function RegionTile({ album, page, onOpen }: { album: PlayerAlbum; page: PaniniP
  */
 export function AlbumSection({ album }: { album: PlayerAlbum }) {
   const { t, locale } = useLocale();
-  const [page, setPage] = useState<PaniniPage | null>(null);
-  const [inspect, setInspect] = useState<number | null>(null);
   const total = countOf(album);
   return (
-    <>
-      <Collapsible id="album" title={t("profileCollection.album.title")} counts={{ owned: total.have, total: total.total }}
-        toGoLabel={(n) => t("profileCollection.collection.toGo", { n: n.toLocaleString(locale) })} completeLabel={t("profileCollection.collection.complete")}
-        preview={<TinyRow album={album} pages={album.pages} />}>
-        {page ? (
-          <div data-album-page={page.code}>
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setPage(null)} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.07] pl-2 pr-3 font-poppins text-[12px] font-bold uppercase text-white/80 hover:text-white" data-album-back>
-                <ChevronLeft className="size-4" aria-hidden />{t("profileCollection.album.regions")}
-              </button>
-              <span className="font-poppins text-[13px] font-bold uppercase text-white">
-                <span className="mr-1.5 inline-block size-2 rounded-full align-middle" style={{ background: page.accent }} aria-hidden />{page.name}
-              </span>
-              <span className="font-poppins text-[12px] font-semibold tabular-nums text-white/55">{countOf(album, [page]).have} / {page.stickers.length}</span>
-            </div>
-            <div className="grid max-w-[330px] grid-cols-3 gap-2.5 sm:max-w-none sm:grid-cols-[repeat(5,minmax(0,124px))] sm:gap-3">
-              {page.stickers.map((st, i) => (
-                <div key={st.num} className="min-w-0">
-                  {album.owned.has(st.num)
-                    ? <StickerCard sticker={st} accent={page.accent} onOpen={() => setInspect(i)} />
-                    : <EmptySlot sticker={st} onOpen={() => setInspect(i)} />}
-                </div>
-              ))}
-            </div>
+    <Collapsible id="album" title={t("profileCollection.album.title")} counts={{ owned: total.have, total: total.total }}
+      toGoLabel={(n) => t("profileCollection.collection.toGo", { n: n.toLocaleString(locale) })} completeLabel={t("profileCollection.collection.complete")}
+      preview={<TinyRow album={album} pages={album.pages} />}>
+      <AlbumBrowser album={album} />
+    </Collapsible>
+  );
+}
+
+/** The album's regions as tiles; a region opens its page of 9, a sticker the inspect view. `startAt` opens on one region. */
+export function AlbumBrowser({ album, startAt = null, regionHint, className }: { album: PlayerAlbum; startAt?: string | null; regionHint?: string; className?: string }) {
+  const { t } = useLocale();
+  const [page, setPage] = useState<PaniniPage | null>(() => album.pages.find((p) => p.code === startAt) ?? null);
+  const [inspect, setInspect] = useState<number | null>(null);
+  return (
+    <div className={className}>
+      {page ? (
+        <div data-album-page={page.code}>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setPage(null)} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.07] pl-2 pr-3 font-poppins text-[12px] font-bold uppercase text-white/80 hover:text-white" data-album-back>
+              <ChevronLeft className="size-4" aria-hidden />{t("profileCollection.album.regions")}
+            </button>
+            <span className="font-poppins text-[13px] font-bold uppercase text-white">
+              <span className="mr-1.5 inline-block size-2 rounded-full align-middle" style={{ background: page.accent }} aria-hidden />{page.name}
+            </span>
+            <span className="font-poppins text-[12px] font-semibold tabular-nums text-white/55">{countOf(album, [page]).have} / {page.stickers.length}</span>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" data-album-regions>
-            {album.pages.map((p) => <RegionTile key={p.code} album={album} page={p} onOpen={() => setPage(p)} />)}
+          <div className="grid max-w-[330px] grid-cols-3 gap-2.5 sm:max-w-none sm:grid-cols-[repeat(5,minmax(0,124px))] sm:gap-3">
+            {page.stickers.map((st, i) => (
+              <div key={st.num} className="min-w-0">
+                {album.owned.has(st.num)
+                  ? <StickerCard sticker={st} accent={page.accent} onOpen={() => setInspect(i)} />
+                  : <EmptySlot sticker={st} onOpen={() => setInspect(i)} />}
+              </div>
+            ))}
           </div>
-        )}
-      </Collapsible>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" data-album-regions>
+          {album.pages.map((p) => <RegionTile key={p.code} album={album} page={p} onOpen={() => setPage(p)} hint={regionHint} />)}
+        </div>
+      )}
       {page && inspect !== null && (
         <InspectView page={page} index={inspect} owned={album.owned} onIndex={setInspect} onClose={() => setInspect(null)} />
       )}
-    </>
+    </div>
   );
 }
 

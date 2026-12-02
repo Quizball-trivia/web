@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -8,6 +9,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useFlairCopy } from "@/features/flair/copy";
 import { RarityDot } from "@/features/store/rarity";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import type { CollectionEntry } from "./api";
 import { entryName, getItHref, howLine, ownedLine, serialLine } from "./entry";
@@ -20,12 +22,18 @@ const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing:
  * Tap any collection item: a bigger (moving) preview, name, tier, how many own it, its serial, how to get it, and
  * either "You own it too" or a "Get it" link (the store slot, the Season Road, the badge cabinet).
  */
-export function ItemSheet({ entry, owner, isSelf, progress = null, onClose }: {
+export function ItemSheet({ entry, owner, isSelf, progress = null, how = null, compactPreview = false, art = null, onClose }: {
   entry: CollectionEntry | null;
   owner: AvatarCustomization | null;
   isSelf: boolean;
   /** The viewer's progress toward it (not held yet). */
   progress?: Progress | null;
+  /** A more specific "how to get it" line than the default (the layout previews' rule for titles and badges). */
+  how?: string | null;
+  /** A shorter preview band (a title, whose name the sheet already shows). */
+  compactPreview?: boolean;
+  /** Art in place of the item's own picture (the layout previews: a title shows the medal it comes from). */
+  art?: ReactNode;
   onClose: () => void;
 }) {
   const { t, locale } = useLocale();
@@ -35,8 +43,8 @@ export function ItemSheet({ entry, owner, isSelf, progress = null, onClose }: {
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
       {entry && (
         <DialogContent className="max-h-[min(90dvh,640px)] gap-0 overflow-y-auto border-white/10 bg-surface-play-card p-0 text-white sm:max-w-[400px]" data-item-sheet={entry.key}>
-          <div className="relative flex h-[220px] items-center justify-center overflow-hidden rounded-t-2xl bg-white/[0.04] px-6 py-4">
-            <ItemThumb entry={entry} owner={owner} still={false} />
+          <div className={cn("relative flex items-center justify-center overflow-hidden rounded-t-2xl bg-white/[0.04] px-6 py-4", compactPreview ? "h-[110px]" : "h-[220px]")}>
+            {art ?? <ItemThumb entry={entry} owner={owner} still={false} />}
           </div>
           <div className="space-y-3 px-5 pb-5 pt-4">
             <div>
@@ -60,7 +68,7 @@ export function ItemSheet({ entry, owner, isSelf, progress = null, onClose }: {
             )}
             <div>
               <div className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/45">{t("profileCollection.collection.howToGet")}</div>
-              <DialogDescription className="mt-1 font-poppins text-[14px] leading-snug text-white/85">{howLine(entry, t, locale)}</DialogDescription>
+              <DialogDescription className="mt-1 font-poppins text-[14px] leading-snug text-white/85">{how ?? howLine(entry, t, locale)}</DialogDescription>
             </div>
             {!(isSelf ? entry.owned : entry.kind === "item" && entry.viewerOwns) && <ViewerProgress progress={progress} />}
             <SheetAction entry={entry} isSelf={isSelf} onClose={onClose} />

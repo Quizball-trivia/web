@@ -23,27 +23,39 @@ export interface LayoutData {
   album: PlayerAlbum | null;
   owner: AvatarCustomization | null;
   ownerName: string;
+  isSelf: boolean;
   roadLevel: number;
+}
+
+/** A profile's owner, when the layouts render inside that profile (else the signed-in player). */
+export interface ProfileOwner {
+  id: string;
+  name: string;
+  customization: AvatarCustomization | null;
+  album: PlayerAlbum | null;
 }
 
 /**
  * The signed-in player's own Collection (the same read as the profile's Collection tab, every page), the viewer's
  * progress and the Panini album; or the fixture catalogue (signed out, or `?data=fixture`).
  */
-export function useLayoutData(want: DataSource): LayoutData {
+export function useLayoutData(want: DataSource, profile?: ProfileOwner): LayoutData {
   const { locale } = useLocale();
   const { copy } = useFlairCopy();
   const user = useAuthStore((s) => s.user);
   const status = useAuthStore((s) => s.status);
-  const source: DataSource = want === "live" && status === "authenticated" && user?.id ? "live" : "fixture";
+  const ownerId = profile?.id ?? user?.id ?? "";
+  const isSelf = !profile || profile.id === user?.id;
+  const source: DataSource = want === "live" && status === "authenticated" && !!ownerId ? "live" : "fixture";
   const live = source === "live";
-  const query = useCollection(user?.id ?? "", "all", "all", null, live);
+  const query = useCollection(ownerId, "all", "all", null, live);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   useEffect(() => {
     if (live && hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [live, hasNextPage, isFetchingNextPage, fetchNextPage]);
   const progressOf = useViewerProgress(live);
-  const album = usePlayerAlbum(live ? user!.id : "fixture-player", live ? user?.country ?? null : "GE");
+  const ownAlbum = usePlayerAlbum(profile ? "" : live ? ownerId : "fixture-player", live ? user?.country ?? null : "GE");
+  const album = profile ? profile.album : ownAlbum;
   const road = useRoad();
 
   const items = useMemo(() => {
@@ -61,8 +73,9 @@ export function useLayoutData(want: DataSource): LayoutData {
     loading: live && (query.isLoading || !!hasNextPage),
     items,
     album,
-    owner: live ? ((user?.avatar_customization ?? {}) as AvatarCustomization) : ({} as AvatarCustomization),
-    ownerName: live ? user?.nickname ?? "You" : "Fixture player",
-    roadLevel: live ? Math.max(road.progress.level, roadFromItems) : FIXTURE_ROAD_LEVEL,
+    owner: profile ? profile.customization : live ? ((user?.avatar_customization ?? {}) as AvatarCustomization) : ({} as AvatarCustomization),
+    ownerName: profile ? profile.name : live ? user?.nickname ?? "You" : "Fixture player",
+    isSelf,
+    roadLevel: live ? (isSelf ? Math.max(road.progress.level, roadFromItems) : roadFromItems) : FIXTURE_ROAD_LEVEL,
   };
 }
