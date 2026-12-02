@@ -53,6 +53,8 @@ import {
   type PastSeason,
 } from "./sections";
 import { useNicknameQuota } from "./useNicknameQuota";
+import { PrivacyCard } from "./collection/PrivacyCard";
+import { ProfileTabs } from "./collection/ProfileTabs";
 
 export interface ProfileSeason3Props {
   viewMode: "self" | "other";
@@ -191,14 +193,17 @@ export function ProfileSeason3({
   };
 
   const preferences = isSelf ? (
-    <PreferencesCard
-      country={country}
-      favoriteClub={favoriteClub}
-      preferredLanguage={preferredLanguage}
-      onClubChange={onClubChange}
-      onLanguageChange={onLanguageChange}
-      isUpdating={isUpdating}
-    />
+    <>
+      <PreferencesCard
+        country={country}
+        favoriteClub={favoriteClub}
+        preferredLanguage={preferredLanguage}
+        onClubChange={onClubChange}
+        onLanguageChange={onLanguageChange}
+        isUpdating={isUpdating}
+      />
+      <PrivacyCard />
+    </>
   ) : null;
 
   const homeStadium = useHomeStadium(isSelf, flair);
@@ -275,7 +280,8 @@ export function ProfileSeason3({
       {/* Phone: the name column is too narrow for tier + game + place on one line, so the chip gets its own row. */}
       {bestChip && <div className="mt-3 md:hidden">{bestChip}</div>}
 
-      <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
+      <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} isSelf={isSelf} overview={
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
         <div className="space-y-6 lg:col-start-1 lg:row-start-1">
           {rankedProfileLoading ? (
             <div className={cn(card, "h-[160px] animate-pulse")} />
@@ -331,6 +337,7 @@ export function ProfileSeason3({
           {!isDesktop && preferences}
         </div>
       </div>
+      } />
 
       {isSelf && (
         <AvatarPicker open={pickerOpen} onOpenChange={setPickerOpen} currentCustomization={player.avatarCustomization ?? null} onSelect={handleAvatarSelect} isSaving={savingAvatar}

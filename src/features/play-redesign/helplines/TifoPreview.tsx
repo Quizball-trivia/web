@@ -28,9 +28,11 @@ export function useMyColors(): [string, string] {
   return useMemo(() => seatColors({ avatarCustomization: avatar, clubId: club }), [avatar, club]);
 }
 
-export function TifoPreview({ id, className, playing = true }: { id: string; className?: string; playing?: boolean }) {
+export function TifoPreview({ id, className, playing = true, colors: given }: { id: string; className?: string; playing?: boolean; colors?: [string, string] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const colors = useMyColors();
+  const mine = useMyColors();
+  // Someone else's profile: their colours, not the viewer's.
+  const colors = given ?? mine;
   const scenes = useMemo<CrowdScene[]>(() => (id === MATCHDAY_MIX ? MIX.map(findScene) : [tifoScene(id, colors) ?? findScene("idle")]), [id, colors]);
 
   useEffect(() => {

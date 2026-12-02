@@ -14501,10 +14501,643 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{userId}/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's Collection (what they own) and Showcase, when their visibility lets the caller see it */
+        get: {
+            parameters: {
+                query?: {
+                    slot?: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                    filter?: "all" | "rare" | "earned";
+                    offset?: number | null;
+                    limit?: number | null;
+                };
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Collection (visible: false = hidden by the owner) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            visibility: "everyone" | "friends" | "only_me";
+                            visible: boolean;
+                            summary: {
+                                items: number;
+                                earnedOnly: number;
+                                badges: number;
+                                bySlot: {
+                                    [key: string]: number;
+                                };
+                            } | null;
+                            showcase: {
+                                key: string;
+                                /** @enum {string} */
+                                kind: "item" | "title" | "badge";
+                                /** @enum {string} */
+                                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                                part?: string;
+                                itemId?: string;
+                                name?: {
+                                    [key: string]: string;
+                                };
+                                /** @enum {string|null} */
+                                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                                earnedOnly: boolean;
+                                /** @enum {string} */
+                                acquire?: "buy" | "earn" | "both";
+                                ownedShare?: {
+                                    pct: number;
+                                    below: boolean;
+                                    owners: number;
+                                } | null;
+                                serial?: {
+                                    no: number;
+                                    of: number | null;
+                                    season: number | null;
+                                } | null;
+                                path?: {
+                                    /** @enum {string} */
+                                    source: "badge" | "road" | "season_tier" | "event";
+                                    badge?: string;
+                                    grade?: number;
+                                    target: number | null;
+                                    level?: number;
+                                    season?: number;
+                                    tier?: string;
+                                    event?: string;
+                                    place?: number;
+                                } | null;
+                                price?: number | null;
+                                title?: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                };
+                                badge?: {
+                                    ref: string;
+                                    badge: string;
+                                    family: string;
+                                    grade: number;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                };
+                                viewerOwns?: boolean;
+                            }[];
+                            picked: string[] | null;
+                            items: {
+                                key: string;
+                                /** @enum {string} */
+                                kind: "item" | "title" | "badge";
+                                /** @enum {string} */
+                                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                                part?: string;
+                                itemId?: string;
+                                name?: {
+                                    [key: string]: string;
+                                };
+                                /** @enum {string|null} */
+                                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                                earnedOnly: boolean;
+                                /** @enum {string} */
+                                acquire?: "buy" | "earn" | "both";
+                                ownedShare?: {
+                                    pct: number;
+                                    below: boolean;
+                                    owners: number;
+                                } | null;
+                                serial?: {
+                                    no: number;
+                                    of: number | null;
+                                    season: number | null;
+                                } | null;
+                                path?: {
+                                    /** @enum {string} */
+                                    source: "badge" | "road" | "season_tier" | "event";
+                                    badge?: string;
+                                    grade?: number;
+                                    target: number | null;
+                                    level?: number;
+                                    season?: number;
+                                    tier?: string;
+                                    event?: string;
+                                    place?: number;
+                                } | null;
+                                price?: number | null;
+                                title?: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                };
+                                badge?: {
+                                    ref: string;
+                                    badge: string;
+                                    family: string;
+                                    grade: number;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                };
+                                viewerOwns?: boolean;
+                            }[];
+                            nextOffset: number | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such visible player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{userId}/play-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's hours per game (lifetime, last two weeks), plays, wins, best tier, when their visibility lets the caller see it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Play stats (visible: false = hidden by the owner) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            visibility: "everyone" | "friends" | "only_me";
+                            visible: boolean;
+                            rulesVersion?: number;
+                            computedAt?: string | null;
+                            pending?: boolean;
+                            since?: string | null;
+                            totals?: {
+                                ms: number;
+                                recentMs: number;
+                                plays: number;
+                            };
+                            mostPlayed?: string | null;
+                            games?: {
+                                game: string;
+                                ms: number;
+                                recentMs: number;
+                                plays: number;
+                                wins: number;
+                                decided: number;
+                                lastPlayedAt: string;
+                                bestTier: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such visible player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile-items/profile-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's Collection / Stats visibility and Showcase picks */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Settings */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            collectionVisibility: "everyone" | "friends" | "only_me";
+                            /** @enum {string} */
+                            statsVisibility: "everyone" | "friends" | "only_me";
+                            showcase: string[] | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Set Collection / Stats visibility (everyone | friends | only_me) and/or the Showcase (≤ 5 owned keys; null or [] = the rarest) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        collectionVisibility?: "everyone" | "friends" | "only_me";
+                        /** @enum {string} */
+                        statsVisibility?: "everyone" | "friends" | "only_me";
+                        showcase?: string[] | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Settings after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            collectionVisibility: "everyone" | "friends" | "only_me";
+                            /** @enum {string} */
+                            statsVisibility: "everyone" | "friends" | "only_me";
+                            showcase: string[] | null;
+                        };
+                    };
+                };
+                /** @description A showcase key not owned (not_owned) or repeated */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CollectionEntry: {
+            key: string;
+            /** @enum {string} */
+            kind: "item" | "title" | "badge";
+            /** @enum {string} */
+            slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+            part?: string;
+            itemId?: string;
+            name?: {
+                [key: string]: string;
+            };
+            /** @enum {string|null} */
+            rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+            earnedOnly: boolean;
+            /** @enum {string} */
+            acquire?: "buy" | "earn" | "both";
+            ownedShare?: {
+                pct: number;
+                below: boolean;
+                owners: number;
+            } | null;
+            serial?: {
+                no: number;
+                of: number | null;
+                season: number | null;
+            } | null;
+            path?: {
+                /** @enum {string} */
+                source: "badge" | "road" | "season_tier" | "event";
+                badge?: string;
+                grade?: number;
+                target: number | null;
+                level?: number;
+                season?: number;
+                tier?: string;
+                event?: string;
+                place?: number;
+            } | null;
+            price?: number | null;
+            title?: {
+                id: string;
+                /** @enum {string} */
+                seal: "bronze" | "silver" | "gold" | "animated";
+                params: {
+                    [key: string]: string;
+                };
+            };
+            badge?: {
+                ref: string;
+                badge: string;
+                family: string;
+                grade: number;
+                params: {
+                    [key: string]: string;
+                };
+            };
+            viewerOwns?: boolean;
+        };
+        CollectionResponse: {
+            /** @enum {string} */
+            visibility: "everyone" | "friends" | "only_me";
+            visible: boolean;
+            summary: {
+                items: number;
+                earnedOnly: number;
+                badges: number;
+                bySlot: {
+                    [key: string]: number;
+                };
+            } | null;
+            showcase: {
+                key: string;
+                /** @enum {string} */
+                kind: "item" | "title" | "badge";
+                /** @enum {string} */
+                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                part?: string;
+                itemId?: string;
+                name?: {
+                    [key: string]: string;
+                };
+                /** @enum {string|null} */
+                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                earnedOnly: boolean;
+                /** @enum {string} */
+                acquire?: "buy" | "earn" | "both";
+                ownedShare?: {
+                    pct: number;
+                    below: boolean;
+                    owners: number;
+                } | null;
+                serial?: {
+                    no: number;
+                    of: number | null;
+                    season: number | null;
+                } | null;
+                path?: {
+                    /** @enum {string} */
+                    source: "badge" | "road" | "season_tier" | "event";
+                    badge?: string;
+                    grade?: number;
+                    target: number | null;
+                    level?: number;
+                    season?: number;
+                    tier?: string;
+                    event?: string;
+                    place?: number;
+                } | null;
+                price?: number | null;
+                title?: {
+                    id: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                    params: {
+                        [key: string]: string;
+                    };
+                };
+                badge?: {
+                    ref: string;
+                    badge: string;
+                    family: string;
+                    grade: number;
+                    params: {
+                        [key: string]: string;
+                    };
+                };
+                viewerOwns?: boolean;
+            }[];
+            picked: string[] | null;
+            items: {
+                key: string;
+                /** @enum {string} */
+                kind: "item" | "title" | "badge";
+                /** @enum {string} */
+                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                part?: string;
+                itemId?: string;
+                name?: {
+                    [key: string]: string;
+                };
+                /** @enum {string|null} */
+                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                earnedOnly: boolean;
+                /** @enum {string} */
+                acquire?: "buy" | "earn" | "both";
+                ownedShare?: {
+                    pct: number;
+                    below: boolean;
+                    owners: number;
+                } | null;
+                serial?: {
+                    no: number;
+                    of: number | null;
+                    season: number | null;
+                } | null;
+                path?: {
+                    /** @enum {string} */
+                    source: "badge" | "road" | "season_tier" | "event";
+                    badge?: string;
+                    grade?: number;
+                    target: number | null;
+                    level?: number;
+                    season?: number;
+                    tier?: string;
+                    event?: string;
+                    place?: number;
+                } | null;
+                price?: number | null;
+                title?: {
+                    id: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                    params: {
+                        [key: string]: string;
+                    };
+                };
+                badge?: {
+                    ref: string;
+                    badge: string;
+                    family: string;
+                    grade: number;
+                    params: {
+                        [key: string]: string;
+                    };
+                };
+                viewerOwns?: boolean;
+            }[];
+            nextOffset: number | null;
+        };
+        PlayStatsResponse: {
+            /** @enum {string} */
+            visibility: "everyone" | "friends" | "only_me";
+            visible: boolean;
+            rulesVersion?: number;
+            computedAt?: string | null;
+            pending?: boolean;
+            since?: string | null;
+            totals?: {
+                ms: number;
+                recentMs: number;
+                plays: number;
+            };
+            mostPlayed?: string | null;
+            games?: {
+                game: string;
+                ms: number;
+                recentMs: number;
+                plays: number;
+                wins: number;
+                decided: number;
+                lastPlayedAt: string;
+                bestTier: string | null;
+            }[];
+        };
+        ProfileSettingsResponse: {
+            /** @enum {string} */
+            collectionVisibility: "everyone" | "friends" | "only_me";
+            /** @enum {string} */
+            statsVisibility: "everyone" | "friends" | "only_me";
+            showcase: string[] | null;
+        };
         ErrorResponse: {
             /** @example VALIDATION_ERROR */
             code: string;

@@ -1,0 +1,91 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
+import { useState, type ReactNode } from "react";
+
+import { useLocale } from "@/contexts/LocaleContext";
+import { cn } from "@/lib/utils";
+import type { AvatarCustomization } from "@/types/game";
+import { isProfileOff, useProfileShowcase } from "./api";
+import { OwnerClubContext } from "./ItemThumb";
+import { ShowcaseRow } from "./Showcase";
+
+const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
+
+// Opened on demand: the profile's first paint carries neither.
+const CollectionTab = dynamic(() => import("./CollectionTab").then((m) => m.CollectionTab), { ssr: false, loading: () => <TabSkeleton /> });
+const PlayStatsTab = dynamic(() => import("./PlayStatsTab").then((m) => m.PlayStatsTab), { ssr: false, loading: () => <TabSkeleton /> });
+
+type Tab = "overview" | "collection" | "stats";
+const TABS: readonly Tab[] = ["overview", "collection", "stats"];
+const asTab = (v: string | null): Tab => (TABS as readonly string[]).includes(v ?? "") ? (v as Tab) : "overview";
+
+function TabSkeleton() {
+  return <div className="h-[280px] animate-pulse rounded-[16px] bg-white/[0.04]" />;
+}
+
+/**
+ * Season 3 profile (changelog 4b27): the Showcase under the header, then Overview (today's profile) · Collection ·
+ * Stats. `?tab=collection|stats` opens one. With the server's Season 3 profile off, only the Overview shows, as before.
+ */
+export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, isSelf, overview }: {
+  ownerId: string;
+  ownerName: string;
+  owner: AvatarCustomization | null;
+  ownerClub?: string | null;
+  isSelf: boolean;
+  overview: ReactNode;
+}) {
+  const { t } = useLocale();
+  const params = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => asTab(params.get("tab")));
+  const head = useProfileShowcase(ownerId);
+  const off = head.isError && isProfileOff(head.error);
+  if (off) return <div className="mt-6 lg:mt-8">{overview}</div>;
+
+  const pick = (next: Tab) => {
+    setTab(next);
+    try {
+      const url = new URL(window.location.href);
+      if (next === "overview") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", next);
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      // The URL is a convenience (deep link); the tab works without it.
+    }
+  };
+
+  // The header's read refused (visibility changed): the Collection tab says so too, whatever it loaded before.
+  const headDenied = head.data ? !head.data.visible : false;
+  return (
+    <OwnerClubContext.Provider value={ownerClub}>
+      <ShowcaseRow data={head.data} ownerId={ownerId} owner={owner} isSelf={isSelf} />
+      <div className="mt-6 flex gap-1 border-b border-white/10 lg:mt-8" role="tablist" aria-label={t("profileCollection.tabs.label")} data-profile-tabs>
+        {TABS.map((id, i) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls={tab === id ? `profile-tab-${id}` : undefined} id={`profile-tabbtn-${id}`}
+            tabIndex={tab === id ? 0 : -1} onClick={() => pick(id)}
+            onKeyDown={(e) => {
+              const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              if (!step) return;
+              e.preventDefault();
+              const next = TABS[(i + step + TABS.length) % TABS.length];
+              pick(next);
+              document.getElementById(`profile-tabbtn-${next}`)?.focus();
+            }}
+            data-profile-tab={id}
+            className={cn("-mb-px h-11 border-b-2 px-3.5 text-[13px] uppercase transition-colors md:px-5 md:text-[14px]",
+              tab === id ? "border-brand-yellow text-white" : "border-transparent text-white/55 hover:text-white")}
+            style={H}>
+            {t(`profileCollection.tabs.${id}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`profile-tab-${tab}`} aria-labelledby={`profile-tabbtn-${tab}`} className="mt-5">
+        {tab === "overview" && overview}
+        {tab === "collection" && <CollectionTab ownerId={ownerId} ownerName={ownerName} owner={owner} isSelf={isSelf} summary={head.data?.summary} headDenied={headDenied ? head.data!.visibility : null} />}
+        {tab === "stats" && <PlayStatsTab ownerId={ownerId} ownerName={ownerName} />}
+      </div>
+    </OwnerClubContext.Provider>
+  );
+}

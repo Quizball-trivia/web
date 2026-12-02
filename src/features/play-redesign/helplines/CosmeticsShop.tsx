@@ -52,8 +52,10 @@ const STILL_AT: Record<string, number> = { classic: 0.45, heart: 1.5, aeroplane:
 /* ── previews ────────────────────────────────────────────────────────── */
 
 /** Your avatar doing a celebration: still on a telling frame, the whole move (looping) while `playing`. */
-export function CelebrationFigure({ id, playing = false, className }: { id: string; playing?: boolean; className?: string }) {
-  const customization = useAuthStore((s) => s.user?.avatar_customization ?? null) as AvatarCustomization | null;
+export function CelebrationFigure({ id, playing = false, className, customization: look }: { id: string; playing?: boolean; className?: string; customization?: AvatarCustomization | null }) {
+  const mine = useAuthStore((s) => s.user?.avatar_customization ?? null) as AvatarCustomization | null;
+  // Someone else's profile shows their look, not the viewer's.
+  const customization = look === undefined ? mine : look;
   const celebration = CELEBRATION_BY_ID.get(id) ?? CLASSIC_CELEBRATION;
   const [els, setEls] = useState<FullBodyEls | null>(null);
   const fig = useRef<HTMLDivElement>(null);
