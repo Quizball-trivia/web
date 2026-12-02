@@ -3203,7 +3203,15 @@
       "doneToday": "Hecho hoy",
       "board": "Clasificación",
       "fullBoard": "Clasificación completa",
-      "back": "Volver"
+      "back": "Volver",
+      "watch": "Ver una ronda",
+      "pause": "Detener vista previa",
+      "previewLabel": "Vista previa del juego",
+      "you": "Tú",
+      "notRanked": "Aún sin clasificar. Juega una partida para entrar en la tabla.",
+      "boardEmpty": "Aún no hay nadie en la tabla. Sé el primero.",
+      "notFound": "Este juego no está disponible.",
+      "boardError": "No se pudo cargar la clasificación."
     }
   },
   "footballChess": {

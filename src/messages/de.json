@@ -3203,7 +3203,15 @@
       "doneToday": "Heute erledigt",
       "board": "Rangliste",
       "fullBoard": "Ganze Rangliste",
-      "back": "Zurück"
+      "back": "Zurück",
+      "watch": "Eine Runde ansehen",
+      "pause": "Vorschau stoppen",
+      "previewLabel": "Spielvorschau",
+      "you": "Du",
+      "notRanked": "Noch nicht platziert. Spiel eine Runde, um in die Rangliste zu kommen.",
+      "boardEmpty": "Noch niemand in der Rangliste. Sei der Erste.",
+      "notFound": "Dieses Spiel ist nicht verfügbar.",
+      "boardError": "Rangliste konnte nicht geladen werden."
     }
   },
   "footballChess": {

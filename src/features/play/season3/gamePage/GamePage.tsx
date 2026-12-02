@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarDays, Check, ChevronRight, Play, Swords, Users } from "lucide-react";
+import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, CalendarDays, Check, ChevronRight, Play, Square, Swords, Users } from "lucide-react";
 
+import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
-import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
-import { LeaderboardTable } from "@/features/leaderboard/components/LeaderboardTable";
-import { UserRankStrip } from "@/features/leaderboard/components/UserRankStrip";
-import { isGameBoard, type LeaderboardMode } from "@/features/leaderboard/boards";
+import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
+import type { LeaderboardMode } from "@/features/leaderboard/boards";
 import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
+import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { guestCardHref } from "@/lib/seo/public-games";
 import { profileHandle } from "@/lib/hooks/useProfileNavigation";
 import { useBoard, useBoardRank } from "@/lib/queries/leaderboard.queries";
@@ -21,19 +23,24 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { KIND_COLOR, KIND_LABEL_KEY } from "../gameKinds";
 import type { Season3Card } from "../season3Cards";
 import { useSeason3Cards } from "../useSeason3Cards";
-import { GAME_PAGE_LAYOUTS, gameActions, gameBoard, gamePagePath, type GameAction, type GameActionKind, type GamePageLayout } from "./gameActions";
+import { gameActions, gameBoard, type GameAction, type GameActionKind } from "./gameActions";
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 const WORLD = { kind: "global" } as const;
-
+const BOARD_SIZE = 5;
 const ICON: Record<GameActionKind, typeof Play> = { online: Swords, friends: Users, daily: CalendarDays, play: Play };
+const MEDAL = ["#FFD700", "#C7CBD1", "#CD7F32"];
+
+const rise = (delay: number) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
+});
 
 /**
- * A game's own page for members (Season 3), opened from its Play card instead of a dialog: the game's art and name,
- * one button per way to play (online, with friends, today's daily or a solo game) and its leaderboard. Guests keep
- * the public page (or the Play page).
+ * A game's own page for members (Season 3), opened from its Play card: the game's live snapshot, its name and one
+ * line on how it plays, one button per way to play and the top of its leaderboard. Guests go to the public page.
  */
-export function Season3GamePage({ slug, layout = "card" }: { slug: string; layout?: GamePageLayout }) {
+export function Season3GamePage({ slug }: { slug: string }) {
   const router = useRouter();
   const { locale } = useLocale();
   const authStatus = useAuthStore((state) => state.status);
@@ -46,190 +53,121 @@ export function Season3GamePage({ slug, layout = "card" }: { slug: string; layou
     router.replace(guestCardHref({ slug }, locale) ?? "/play");
   }, [authStatus, slug, locale, router]);
 
-  if (!card) {
-    return <GameNotFound />;
-  }
-  const actions = gameActions(card, { openOnline });
+  // Until the session is known (and while a visitor is sent on) nothing playable shows.
+  if (authStatus !== "authenticated") return <GamePageSkeleton />;
+  if (!card) return <GameNotFound />;
+  const actions = orderActions(gameActions(card, { openOnline }));
   const board = gameBoard(card.slug, openOnline);
-  const View = LAYOUT_VIEW[layout];
+  const color = KIND_COLOR[card.kind];
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 pt-3 md:px-6 md:pt-6 xl:px-0" data-game-page={card.slug} data-game-page-layout={layout}>
-      <BackLink />
-      <View card={card} actions={actions} board={board} />
-      {process.env.NODE_ENV !== "production" && <LayoutSwitch slug={card.slug} layout={layout} />}
-    </div>
-  );
-}
-
-interface ViewProps {
-  card: Season3Card;
-  actions: GameAction[];
-  board: LeaderboardMode | null;
-}
-
-/** 1 · Card: the game card with stacked buttons, the table beside it. */
-function CardView({ card, actions, board }: ViewProps) {
-  return (
-    <div className={cn("mt-3 grid items-start gap-5 md:gap-6", board ? "md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]" : "mx-auto max-w-[560px]")}>
-      <GameHero card={card} actions={actions} />
-      {board && <GameBoard slug={card.slug} board={board} />}
-    </div>
-  );
-}
-
-/** 2 · Banner: a wide picture with the name on it, the buttons in one row under it, the table full width. */
-function BannerView({ card, actions, board }: ViewProps) {
-  const { t } = useLocale();
-  return (
-    <div className="mt-3">
-      <section className="relative overflow-hidden rounded-[22px] ring-1 ring-white/10" data-game-page-hero>
-        <ArtPanel slug={card.slug} className="aspect-[16/11] w-full md:aspect-[21/7]" artClassName="size-[50%] -translate-y-[16%] md:size-[78%] md:translate-x-[24%] md:translate-y-0" sizes="(min-width: 768px) 1100px, 100vw" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent md:bg-gradient-to-r md:from-black/70 md:via-black/20" />
-        <div className="absolute inset-x-0 bottom-0 p-5 md:inset-y-0 md:right-auto md:flex md:max-w-[55%] md:flex-col md:justify-end md:p-8">
-          <span className="font-poppins text-[10px] font-black uppercase tracking-[0.14em] md:text-[11px]" style={{ color: KIND_COLOR[card.kind] }}>{t(KIND_LABEL_KEY[card.kind])}</span>
-          <h1 className="mt-1 text-[30px] uppercase leading-none text-white [overflow-wrap:anywhere] md:text-[52px]" style={poppins}>{card.title}</h1>
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-[calc(100dvh-4rem)]" data-game-page={card.slug}>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page/[0.88] xl:-inset-6" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[560px] xl:-inset-x-6 xl:-top-6"
+          style={{ background: `radial-gradient(55% 60% at 24% 30%, ${color}24, transparent 72%)` }} />
+        <div className="relative mx-auto max-w-[1040px] px-4 pb-28 pt-3 md:px-6 md:pb-14 md:pt-6 xl:px-0">
+          <BackLink />
+          <section className="mt-1 grid items-center gap-5 md:mt-6 md:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] md:gap-10 lg:gap-12" data-game-page-hero>
+            <motion.div {...rise(0)} className="order-2 md:order-none"><Snapshot card={card} /></motion.div>
+            <div className="order-1 min-w-0 md:order-none">
+              <motion.div {...rise(0.06)}><GameHeading card={card} /></motion.div>
+              <motion.div {...rise(0.12)} className="mt-4 md:mt-7"><GameActions actions={actions} /></motion.div>
+            </div>
+          </section>
+          {board && (
+            <motion.div {...rise(0.2)} className="mt-5 md:mt-10">
+              <GameBoard slug={card.slug} board={board} />
+            </motion.div>
+          )}
         </div>
-      </section>
-      <div className="mt-4 grid gap-2 md:flex md:gap-3">
-        {actions.map((action, index) => (
-          <div key={action.kind} className="md:min-w-0 md:flex-1 md:[&>*]:h-14"><ActionButton action={action} primary={index === 0} /></div>
-        ))}
       </div>
-      {board && <div className="mt-8"><GameBoard slug={card.slug} board={board} /></div>}
-    </div>
+    </MotionConfig>
   );
 }
 
-const TILE: Record<GameActionKind, string> = {
-  online: "bg-brand-yellow text-black",
-  friends: "bg-brand-green text-white",
-  daily: "bg-brand-blue text-white",
-  play: "bg-brand-blue text-white",
-};
-
-/** 3 · Tiles: a small title row, one big coloured tile per way to play, the top 5 under them. */
-function TilesView({ card, actions, board }: ViewProps) {
-  const { t, locale } = useLocale();
-  return (
-    <div className="mx-auto mt-3 max-w-[880px]">
-      <header className="flex items-center gap-4" data-game-page-hero>
-        <ArtPanel slug={card.slug} className="size-[76px] shrink-0 overflow-hidden rounded-[18px] md:size-[96px]" artClassName="size-[82%]" sizes="96px" />
-        <div className="min-w-0">
-          <span className="font-poppins text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: KIND_COLOR[card.kind] }}>{t(KIND_LABEL_KEY[card.kind])}</span>
-          <h1 className="mt-1 text-[26px] uppercase leading-none text-white [overflow-wrap:anywhere] md:text-[38px]" style={poppins}>{card.title}</h1>
-        </div>
-      </header>
-      <div className={cn("mt-5 grid gap-3", actions.length > 1 && "grid-cols-2", actions.length > 2 && "md:grid-cols-3")}>
-        {actions.map((action, index) => {
-          const Icon = action.done ? Check : ICON[action.kind];
-          const label = action.done ? t("playSeason3.gamePage.doneToday") : t(`playSeason3.gamePage.${action.kind}` as const);
-          const body = (
-            <>
-              <Icon className="size-8 md:size-10" strokeWidth={action.done ? 3 : 2} />
-              <span className="text-center text-[13px] uppercase leading-tight tracking-wide md:text-[15px]" style={poppins}>{label}</span>
-            </>
-          );
-          const tile = cn("flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-[20px] px-3 md:aspect-[5/3]", actions.length % 2 === 1 && index === 0 && actions.length > 1 && "col-span-2 aspect-[8/3] md:col-span-1 md:aspect-[5/3]");
-          return action.done ? (
-            <span key={action.kind} className={cn(tile, "bg-white/[0.05] text-brand-green-light")} data-game-action={action.kind} data-done>{body}</span>
-          ) : (
-            <Link key={action.kind} href={action.href} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} data-game-action={action.kind}
-              className={cn(tile, TILE[action.kind], "transition-[filter] hover:brightness-110")}>{body}</Link>
-          );
-        })}
-      </div>
-      {board && <div className="mt-8"><GameBoard slug={card.slug} board={board} limit={5} /></div>}
-    </div>
-  );
-}
-
-/** 4 · Launcher: a tall picture with the name on it; beside it the ways to play as rows and a short table. */
-function LauncherView({ card, actions, board }: ViewProps) {
-  const { t, locale } = useLocale();
-  return (
-    <div className="mt-3 grid items-start gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-8">
-      <section className="relative overflow-hidden rounded-[22px] ring-1 ring-white/10" data-game-page-hero>
-        <ArtPanel slug={card.slug} className="aspect-[16/11] w-full md:aspect-[4/5]" artClassName="size-[50%] -translate-y-[16%] md:size-[62%] md:-translate-y-[8%]" sizes="(min-width: 768px) 480px, 100vw" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
-          <span className="font-poppins text-[10px] font-black uppercase tracking-[0.14em] md:text-[11px]" style={{ color: KIND_COLOR[card.kind] }}>{t(KIND_LABEL_KEY[card.kind])}</span>
-          <h1 className="mt-1 text-[30px] uppercase leading-none text-white [overflow-wrap:anywhere] md:text-[44px]" style={poppins}>{card.title}</h1>
-        </div>
-      </section>
-      <div className="min-w-0">
-        <div className="overflow-hidden rounded-[20px] bg-surface-deep ring-1 ring-white/10">
-          {actions.map((action, index) => {
-            const Icon = action.done ? Check : ICON[action.kind];
-            const label = action.done ? t("playSeason3.gamePage.doneToday") : t(`playSeason3.gamePage.${action.kind}` as const);
-            const row = cn("flex items-center gap-4 px-4 py-4 md:px-5 md:py-5", index > 0 && "border-t border-white/[0.06]");
-            const badge = (
-              <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[14px] md:size-12", action.done ? "bg-white/[0.06] text-brand-green-light" : TILE[action.kind])}>
-                <Icon className="size-5 md:size-6" strokeWidth={action.done ? 3 : 2} />
-              </span>
-            );
-            const text = <span className={cn("min-w-0 flex-1 truncate text-[15px] uppercase tracking-wide md:text-[17px]", action.done ? "text-white/50" : "text-white")} style={poppins}>{label}</span>;
-            return action.done ? (
-              <span key={action.kind} className={row} data-game-action={action.kind} data-done>{badge}{text}</span>
-            ) : (
-              <Link key={action.kind} href={action.href} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} data-game-action={action.kind}
-                className={cn(row, "transition-colors hover:bg-white/[0.05]")}>
-                {badge}{text}<ChevronRight className="size-5 text-white/40" />
-              </Link>
-            );
-          })}
-        </div>
-        {board && <div className="mt-6"><GameBoard slug={card.slug} board={board} limit={5} compact /></div>}
-      </div>
-    </div>
-  );
-}
-
-const LAYOUT_VIEW: Record<GamePageLayout, (props: ViewProps) => ReactNode> = { card: CardView, banner: BannerView, tiles: TilesView, launcher: LauncherView };
-
-/** Dev only: flip between the layouts (?layout=) to compare them. */
-function LayoutSwitch({ slug, layout }: { slug: string; layout: GamePageLayout }) {
-  return (
-    <div className="fixed bottom-20 right-3 z-40 flex items-center gap-1 rounded-full bg-black/80 p-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white ring-1 ring-white/20 backdrop-blur md:bottom-4" data-game-page-layouts>
-      <span className="px-2 text-white/60">Layout</span>
-      {GAME_PAGE_LAYOUTS.map((id, index) => (
-        <Link key={id} href={`${gamePagePath(slug)}?layout=${id}`} replace scroll={false}
-          className={cn("rounded-full px-2.5 py-1", id === layout ? "bg-brand-yellow text-black" : "hover:bg-white/10")}>{index + 1} {id}</Link>
-      ))}
-    </div>
-  );
+/** Playable ways first; a daily that is done moves to the end so it never takes the main button. */
+function orderActions(actions: GameAction[]): GameAction[] {
+  return [...actions.filter((action) => !action.done), ...actions.filter((action) => action.done)];
 }
 
 function BackLink() {
   const { t } = useLocale();
   return (
-    <Link href="/play" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.07] pl-2.5 pr-3.5 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/75 transition-colors hover:bg-white/[0.12] hover:text-white" data-game-page-back>
+    <Link href="/play" data-game-page-back
+      className="-ml-1 inline-flex h-9 items-center gap-1.5 rounded-full pl-1 pr-3 font-poppins text-[13px] font-semibold text-white/60 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
       <ArrowLeft className="size-4" />{t("playSeason3.gamePage.back")}
     </Link>
   );
 }
 
-function GameNotFound() {
+/** The Play card's picture at hero size: a still frame of the game; Watch (or resting the mouse on it) plays the clip. */
+function Snapshot({ card }: { card: Season3Card }) {
+  const { t } = useLocale();
+  const reduce = useReducedMotion();
+  // "auto": hovering plays it; a tap or the strip switches it on or off outright.
+  const [choice, setChoice] = useState<"auto" | "on" | "off">("auto");
+  const [hover, setHover] = useState(false);
+  const live = !reduce && (choice === "on" || (choice === "auto" && hover));
+  const toggle = () => setChoice(live ? "off" : "on");
+  const color = KIND_COLOR[card.kind];
+  const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6 md:px-6 xl:px-0">
-      <BackLink />
-      <div className="mt-6 h-64 animate-pulse rounded-[22px] bg-white/[0.04]" aria-hidden />
+    <div className="relative">
+      <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[40px] opacity-50 blur-3xl md:-inset-10"
+        style={{ background: `radial-gradient(closest-side, ${color}66, transparent)` }} />
+      <div className="relative overflow-hidden rounded-[20px] bg-surface-play-card shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.09]">
+        {/* A tap on the picture plays it too; the strip below is the control for keyboards and screen readers. */}
+        <div onPointerEnter={(event) => { if (event.pointerType === "mouse" && canHover()) { setHover(true); setChoice((value) => (value === "off" ? "auto" : value)); } }}
+          onPointerLeave={() => { setHover(false); setChoice((value) => (value === "off" ? "auto" : value)); }}
+          onClick={() => !reduce && toggle()} className={cn(!reduce && "cursor-pointer")}>
+          {/* The snippet draws buttons of its own: they are a picture here, never focus or click targets. */}
+          <div aria-hidden inert className="pointer-events-none">
+            <SnippetStage key={live ? "live" : "still"} slug={card.slug} glow={color} frame={live ? "resume" : "still"} />
+          </div>
+        </div>
+        <button type="button" onClick={toggle} aria-pressed={live} disabled={!!reduce} data-game-page-watch
+          className="flex h-11 w-full items-center gap-2.5 border-t border-white/[0.07] px-4 text-left font-poppins text-[14px] font-medium text-[#E6E9EF] transition-colors enabled:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 disabled:cursor-default">
+          {!reduce && (live ? <Square className="size-3.5 fill-current" /> : <Play className="size-4 fill-current" />)}
+          <span className="min-w-0 flex-1 truncate">{reduce ? t("playSeason3.gamePage.previewLabel") : t(live ? "playSeason3.gamePage.pause" : "playSeason3.gamePage.watch")}</span>
+          {!reduce && <span className="truncate text-[12px] text-white/50">{t("playSeason3.gamePage.previewLabel")}</span>}
+        </button>
+      </div>
     </div>
   );
 }
 
-function GameHero({ card, actions }: { card: Season3Card; actions: GameAction[] }) {
+function GameHeading({ card }: { card: Season3Card }) {
   const { t } = useLocale();
+  const color = KIND_COLOR[card.kind];
   return (
-    <section className="overflow-hidden rounded-[22px] bg-surface-deep ring-1 ring-white/10" data-game-page-hero>
-      <ArtPanel slug={card.slug} className="aspect-[16/9] w-full" artClassName="size-[64%]" sizes="(min-width: 768px) 520px, 100vw" />
-      <div className="p-5 md:p-6">
-        <span className="font-poppins text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: KIND_COLOR[card.kind] }}>{t(KIND_LABEL_KEY[card.kind])}</span>
-        <h1 className="mt-1 text-[28px] uppercase leading-none text-white [overflow-wrap:anywhere] md:text-[34px]" style={poppins}>{card.title}</h1>
-        <div className="mt-5 flex flex-col gap-2">
-          {actions.map((action, index) => <ActionButton key={action.kind} action={action} primary={index === 0} />)}
+    <header>
+      <span className="inline-flex items-center gap-2 font-poppins text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">
+        <span className="size-2 rounded-full" style={{ background: color }} />{t(KIND_LABEL_KEY[card.kind])}
+      </span>
+      <h1 className="mt-2 font-poppins text-[32px] font-bold leading-[1.05] tracking-[-0.02em] text-white [overflow-wrap:anywhere] md:text-[44px]">{card.title}</h1>
+      {card.description && <p className="mt-2 max-w-[44ch] font-poppins text-[15px] leading-[22px] text-white/70 md:mt-3 md:text-[16px] md:leading-[25px]">{card.description}</p>}
+      {card.dailyCoins != null && !card.dailyDone && (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 font-poppins text-[12px] font-semibold text-white/85">
+          <CoinIcon size={14} />{t("playSeason3.dailyReward", { count: card.dailyCoins })}
+        </p>
+      )}
+    </header>
+  );
+}
+
+function GameActions({ actions }: { actions: GameAction[] }) {
+  const [first, ...rest] = actions;
+  if (!first) return null;
+  const pair = rest.length === 2;
+  return (
+    <div className="flex flex-col gap-2">
+      <ActionButton action={first} primary={!first.done} />
+      {rest.length > 0 && (
+        <div className={cn("grid gap-2", pair && "grid-cols-[repeat(auto-fit,minmax(150px,1fr))]")}>
+          {rest.map((action) => <ActionButton key={action.kind} action={action} primary={false} />)}
         </div>
-      </div>
-    </section>
+      )}
+    </div>
   );
 }
 
@@ -237,48 +175,121 @@ function ActionButton({ action, primary }: { action: GameAction; primary: boolea
   const { t, locale } = useLocale();
   const Icon = action.done ? Check : ICON[action.kind];
   const label = action.done ? t("playSeason3.gamePage.doneToday") : t(`playSeason3.gamePage.${action.kind}` as const);
-  const tone = primary && !action.done ? "h-14 bg-brand-yellow text-[15px] text-black hover:brightness-105" : "h-12 bg-white/[0.08] text-[13px] text-white hover:bg-white/[0.12]";
-  const base = "flex w-full items-center justify-center gap-2 rounded-[14px] uppercase tracking-wide transition-[filter,background-color]";
+  const base = "flex w-full items-center justify-center gap-2 rounded-[14px] px-4 font-poppins font-semibold transition-[background-color,filter,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page";
   if (action.done) {
     return (
-      <span className={cn(base, "h-12 cursor-default bg-white/[0.05] text-[13px] text-brand-green-light")} style={poppins} data-game-action={action.kind} data-done>
+      <span className={cn(base, "min-h-12 cursor-default py-2 text-[14px] text-brand-green-light ring-1 ring-inset ring-brand-green-light/25")} data-game-action={action.kind} data-done>
         <Icon className="size-4" strokeWidth={3} />{label}
       </span>
     );
   }
   return (
     // App routes read the stored language: the game opens in the language the player is reading.
-    <Link href={action.href} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} className={cn(base, tone)} style={poppins} data-game-action={action.kind}>
-      <Icon className={primary ? "size-5" : "size-4"} />{label}
+    <Link href={action.href} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} data-game-action={action.kind}
+      className={cn(base, "active:scale-[0.99]", primary
+        ? "h-[52px] bg-brand-yellow text-[16px] text-black hover:brightness-105 md:h-14"
+        : "min-h-12 bg-[#1B2630] py-2 text-center text-[14px] leading-tight text-white ring-1 ring-inset ring-[#343C49] hover:bg-[#222F3A]")}>
+      <Icon className={cn("shrink-0", primary ? "size-5" : "size-4")} strokeWidth={2.25} />{label}
     </Link>
   );
 }
 
-function GameBoard({ slug, board, limit = 10, compact = false }: { slug: string; board: LeaderboardMode; limit?: number; compact?: boolean }) {
+function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
   const { t } = useLocale();
-  const router = useRouter();
   const { player } = usePlayer();
   const member = useAuthStore((state) => state.status) === "authenticated";
   const playerId = member ? player.id : undefined;
   const entries = useBoard(board, WORLD, playerId, undefined, true);
   const rank = useBoardRank(board, WORLD, playerId, undefined, member);
-  const top = entries.data?.slice(0, limit);
-  const mine = top?.find((entry) => entry.isCurrentUser || entry.id === playerId) ?? rank.data?.entry ?? null;
-  const pointsUnit = board === "auction" ? t("leaderboard.colAP") : board === "ticTacToe" ? t("leaderboard.colTP") : t("leaderboard.colRP");
-  const open = (userId: string) => {
-    const nickname = top?.find((entry) => entry.id === userId)?.username;
-    router.push(`/profile/${profileHandle(userId, nickname)}`);
-  };
+  const top = entries.data?.slice(0, BOARD_SIZE);
+  const isMe = (entry: LeaderboardEntry) => entry.isCurrentUser || entry.id === playerId;
+  const mineInTop = top?.some(isMe) ?? false;
+  const mine = rank.data?.entry ?? null;
+  const unit = board === "auction" ? t("leaderboard.colAP") : board === "ticTacToe" ? t("leaderboard.colTP") : t("leaderboard.colRP");
   return (
-    <section aria-label={t("playSeason3.gamePage.board")} data-game-page-board={board}>
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="text-[18px] uppercase text-white md:text-[20px]" style={poppins}>{t("playSeason3.gamePage.board")}</h2>
-        <Link href={`/leaderboard?game=${encodeURIComponent(slug)}`} className="inline-flex items-center font-poppins text-[11px] font-bold uppercase tracking-wide text-brand-yellow hover:underline">
-          {t("playSeason3.gamePage.fullBoard")}<ChevronRight className="size-3.5" />
+    <section aria-labelledby="game-board-title" data-game-page-board={board}>
+      <div className="mb-2 flex items-center justify-between gap-3 pl-1">
+        <h2 id="game-board-title" className="font-poppins text-[20px] font-bold tracking-[-0.01em] text-white md:text-[22px]">{t("playSeason3.gamePage.board")}</h2>
+        <Link href={`/leaderboard?game=${encodeURIComponent(slug)}`}
+          className="inline-flex h-11 shrink-0 items-center gap-0.5 font-poppins text-[13px] font-semibold text-white/60 transition-colors hover:text-white">
+          {t("playSeason3.gamePage.fullBoard")}<ChevronRight className="size-4" />
         </Link>
       </div>
-      {mine && <div className="mb-3"><UserRankStrip userEntry={mine} pointsUnit={pointsUnit} hideTier={board !== "ranked" && !isGameBoard(board)} /></div>}
-      {top ? <LeaderboardTable entries={top} currentUserId={playerId} onEntryClick={open} pointsLabel={pointsUnit} compact={compact} /> : <div className="h-80 animate-pulse rounded-[18px] bg-white/[0.04]" aria-hidden />}
+      <div className="overflow-hidden rounded-[18px] bg-surface-play-card ring-1 ring-white/[0.07]">
+        {!top && entries.isError ? (
+          <p className="px-5 py-8 text-center font-poppins text-[14px] text-white/55">{t("playSeason3.gamePage.boardError")}</p>
+        ) : !top ? (
+          <div aria-hidden>{Array.from({ length: BOARD_SIZE }, (_, index) => <div key={index} className={cn("h-14 animate-pulse bg-white/[0.02]", index > 0 && "border-t border-white/[0.05]")} />)}</div>
+        ) : top.length === 0 ? (
+          <p className="px-5 py-8 text-center font-poppins text-[14px] text-white/55">{t("playSeason3.gamePage.boardEmpty")}</p>
+        ) : (
+          <ol>
+            {top.map((entry, index) => <BoardRow key={entry.id} entry={entry} me={isMe(entry)} unit={unit} divider={index > 0} />)}
+            {member && !mineInTop && rank.isSuccess && (
+              mine
+                ? <BoardRow entry={mine} me unit={unit} divider gap />
+                : (
+                  <li className="flex items-center justify-between gap-3 border-t border-dashed border-white/[0.1] px-4 py-3.5 font-poppins text-[13px] md:px-5" data-game-page-unranked>
+                    <span className="font-semibold text-white/80">{t("playSeason3.gamePage.you")}</span>
+                    <span className="text-white/55">{t("playSeason3.gamePage.notRanked")}</span>
+                  </li>
+                )
+            )}
+          </ol>
+        )}
+      </div>
     </section>
+  );
+}
+
+function BoardRow({ entry, me, unit, divider, gap = false }: { entry: LeaderboardEntry; me: boolean; unit: string; divider: boolean; gap?: boolean }) {
+  const { t } = useLocale();
+  const medal = MEDAL[entry.rank - 1];
+  const rankStyle: CSSProperties | undefined = medal ? { color: medal } : undefined;
+  return (
+    <li className={cn(divider && (gap ? "border-t border-dashed border-white/[0.12]" : "border-t border-white/[0.05]"))} data-game-page-row={me ? "me" : undefined}>
+      <Link href={`/profile/${profileHandle(entry.id, entry.username)}`}
+        className={cn("relative flex h-14 items-center gap-3 px-4 transition-colors md:gap-4 md:px-5",
+          me ? "bg-[#1A3324] hover:bg-[#1E3A29]" : "hover:bg-white/[0.04]")}>
+        {me && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-brand-green-light" />}
+        <span className="w-8 shrink-0 text-center font-poppins text-[15px] font-bold tabular-nums text-white/55" style={rankStyle}>{entry.rank}</span>
+        <AvatarDisplay customization={entry.avatarCustomization ?? { base: entry.avatar || "avatar-1" }} size="xs" className="shrink-0" />
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="truncate font-poppins text-[14px] font-semibold text-white md:text-[15px]">{entry.username}</span>
+          {me && <span className="shrink-0 rounded-full bg-brand-green-light/20 px-2 py-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-brand-green-light">{t("playSeason3.gamePage.you")}</span>}
+        </span>
+        <span className="shrink-0 font-poppins text-[14px] font-semibold tabular-nums text-white md:text-[15px]">
+          {entry.pointsText ?? entry.rankPoints.toLocaleString()}
+          {!entry.pointsText && <span className="ml-1 text-[11px] font-medium text-[#A6AFBE]">{unit}</span>}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function GameNotFound() {
+  const { t } = useLocale();
+  return (
+    <div className="mx-auto max-w-[1040px] px-4 pt-3 md:px-6 md:pt-6 xl:px-0" data-game-page-missing>
+      <BackLink />
+      <p className="mt-10 text-center font-poppins text-[16px] text-white/70">{t("playSeason3.gamePage.notFound")}</p>
+    </div>
+  );
+}
+
+function GamePageSkeleton() {
+  return (
+    <div className="mx-auto max-w-[1040px] px-4 pt-3 md:px-6 md:pt-6 xl:px-0">
+      <BackLink />
+      <div aria-hidden className="mt-4 grid items-center gap-6 md:mt-6 md:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] md:gap-10 lg:gap-12">
+        <div className="aspect-[16/10] animate-pulse rounded-[20px] bg-white/[0.04]" />
+        <div className="space-y-3">
+          <div className="h-3 w-32 animate-pulse rounded bg-white/[0.06]" />
+          <div className="h-10 w-3/4 animate-pulse rounded bg-white/[0.06]" />
+          <div className="h-4 w-full animate-pulse rounded bg-white/[0.04]" />
+          <div className="mt-6 h-14 animate-pulse rounded-[14px] bg-white/[0.06]" />
+        </div>
+      </div>
+    </div>
   );
 }

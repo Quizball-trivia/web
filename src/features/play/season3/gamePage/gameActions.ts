@@ -80,7 +80,3 @@ export function gameBoard(slug: string, openOnline: ReadonlySet<string>): Leader
 }
 
 export const gamePagePath = (slug: string) => `/play/game/${encodeURIComponent(slug)}`;
-
-/** Prototype layouts of the game page (`?layout=`), for the owner to compare. */
-export type GamePageLayout = "card" | "banner" | "tiles" | "launcher";
-export const GAME_PAGE_LAYOUTS: readonly GamePageLayout[] = ["card", "banner", "tiles", "launcher"];

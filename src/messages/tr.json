@@ -3203,7 +3203,15 @@
       "doneToday": "Bugün tamamlandı",
       "board": "Liderlik tablosu",
       "fullBoard": "Tüm liderlik tablosu",
-      "back": "Geri"
+      "back": "Geri",
+      "watch": "Bir tur izle",
+      "pause": "Önizlemeyi durdur",
+      "previewLabel": "Oyun önizlemesi",
+      "you": "Sen",
+      "notRanked": "Henüz sıralamada değilsin. Tabloya girmek için bir oyun oyna.",
+      "boardEmpty": "Tabloda henüz kimse yok. İlk sen ol.",
+      "notFound": "Bu oyun kullanılamıyor.",
+      "boardError": "Liderlik tablosu yüklenemedi."
     }
   },
   "footballChess": {

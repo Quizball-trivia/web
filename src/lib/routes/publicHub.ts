@@ -64,6 +64,8 @@ export function isGuestAllowedPath(pathname: string | null | undefined): boolean
   if (pathname === "/leaderboard" || pathname === "/events" || pathname === "/orshabatoba" || pathname === "/weekend-league" || pathname === "/buscaminas" || pathname === "/pistas" || pathname === "/ultimo" || pathname === "/minuto" || pathname === "/ortak-futbolcu" || pathname === "/son-harfle" || pathname === "/daily-grid" || pathname === "/football-tenable" || pathname === "/horserace" || pathname === "/codenames" || pathname === "/dato-falso-futbolero" || pathname === "/conexiones-futboleras" || pathname === "/football-darts-501" || pathname === "/football-draft") return true;
   // Season 3: Football Treble and Football Chess are played in the browser against the computer (their public pages' Play now).
   if (SEASON_3_ENABLED && (pathname === "/football-treble" || pathname === "/football-chess")) return true;
+  // Season 3: a member's game page sends a visitor on to that game's public page (or the Play page) itself.
+  if (SEASON_3_ENABLED && pathname.startsWith("/play/game/")) return true;
   if (GUEST_LOBBIES_ENABLED && isGuestLobbyPath(pathname)) return true;
   return isHubPath(pathname) || isPublicGamePath(pathname);
 }

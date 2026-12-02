@@ -3203,7 +3203,15 @@
       "doneToday": "Done today",
       "board": "Leaderboard",
       "fullBoard": "Full leaderboard",
-      "back": "Back"
+      "back": "Back",
+      "watch": "Watch a round",
+      "pause": "Stop preview",
+      "previewLabel": "Gameplay preview",
+      "you": "You",
+      "notRanked": "Not ranked yet. Play a game to get on the board.",
+      "boardEmpty": "No one on the board yet. Be the first.",
+      "notFound": "This game isn’t available.",
+      "boardError": "Couldn’t load the leaderboard."
     }
   },
   "footballChess": {
