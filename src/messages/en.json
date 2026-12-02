@@ -641,7 +641,8 @@
       "generic": "Earned by playing",
       "share": "{pct}% own this",
       "shareBelow": "Under 0.1% own this",
-      "topFan": "Be a Top Fan of a game for a month"
+      "topFan": "Be a Top Fan of a game for a month",
+      "rankedWins": "S3 · Win {n} ranked matches, any game"
     },
     "rarity": {
       "common": "Common",
@@ -3876,26 +3877,8 @@
       "stats": "Stats",
       "label": "Profile sections"
     },
-    "showcase": {
-      "title": "Showcase",
-      "edit": "Edit",
-      "emptySelf": "Pick up to 5 items to show off first",
-      "pick": "Pick",
-      "pickTitle": "Your showcase",
-      "pickHint": "Up to {n} items, shown first on your profile. Tap to add or remove.",
-      "picked": "{n} of {max} picked",
-      "save": "Save",
-      "useRarest": "Show my rarest",
-      "saved": "Showcase saved",
-      "failed": "Couldn't save your showcase"
-    },
     "collection": {
-      "count": "{items} items · {earned} earned-only",
-      "badgesCount": "{n} badges",
       "filters": "Filters",
-      "filterAll": "All",
-      "filterRare": "Rare+",
-      "filterEarned": "Earned only",
       "slots": {
         "frame": "Frames",
         "jersey": "Jerseys",
@@ -3911,7 +3894,6 @@
       },
       "emptySelf": "Nothing here yet. Play, earn and shop to start your collection.",
       "emptyOther": "Nothing to show yet.",
-      "emptyFilter": "Nothing matches this filter.",
       "private": "{name} keeps their collection private.",
       "friendsOnly": "Only {name}'s friends can see this collection.",
       "failed": "Couldn't load the collection.",
@@ -3935,8 +3917,19 @@
       "badgeHow": "Earned by playing. Badges can't be bought.",
       "seeCabinet": "Open the badge cabinet",
       "close": "Close",
-      "title": "Title",
-      "badge": "Badge"
+      "show": "Show",
+      "scopeAll": "All",
+      "scopeOwned": "Owned",
+      "toGo": "{n} to go",
+      "complete": "complete",
+      "locked": "not owned yet",
+      "notOwned": "Not owned",
+      "yourProgress": "Your progress",
+      "inYourCollection": "In your collection",
+      "collectibles": "{owned} / {total} collectibles",
+      "toEarn": "{n} to earn",
+      "youOwnIt": "You own it",
+      "earned": "Earned"
     },
     "playStats": {
       "onRecord": "{time} on record",
@@ -3968,7 +3961,7 @@
     },
     "privacy": {
       "title": "Who sees what",
-      "collection": "Collection and showcase",
+      "collection": "Collection",
       "stats": "Play-time stats",
       "everyone": "Everyone",
       "friends": "Friends",
@@ -3976,6 +3969,17 @@
       "note": "Your rank, pinned badges and what you wear still show in matches and on leaderboards.",
       "saved": "Saved",
       "failed": "Couldn't save"
+    },
+    "album": {
+      "title": "Album",
+      "progress": "{owned} / {total} stickers",
+      "open": "Open album",
+      "missing": "missing",
+      "shiny": "Shiny",
+      "how": "Stickers come from free packs: one for each day you play, plus a bonus pack each week. Doubles turn into points, and 5 points pick a sticker you're missing.",
+      "regions": "Regions",
+      "previous": "Previous sticker",
+      "next": "Next sticker"
     }
   }
 }

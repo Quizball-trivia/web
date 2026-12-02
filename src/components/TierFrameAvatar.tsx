@@ -1,10 +1,9 @@
 import Image from 'next/image';
+import { CARD_ASPECT } from '@/features/flair/cardShape';
 import { FlairFrame, type FrameRef } from '@/features/flair/FlairFrame';
-import { AvatarDisplay, AvatarFlag } from '@/components/AvatarDisplay';
-import { AvatarPreview } from '@/components/AvatarPreview';
-import { FIGURE_RATIO } from '@/components/AvatarFigure';
+import { FrameWindowFigure } from '@/features/flair/FrameWindowFigure';
+import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { SEASON_3_ENABLED } from '@/lib/config';
-import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import type { AvatarCustomization } from '@/types/game';
 
 const TIER_FRAME_SLUGS: Record<string, string> = {
@@ -53,81 +52,58 @@ export function TierFrameAvatar({
   flairFrame = null,
   className,
 }: TierFrameAvatarProps) {
-  const flair = SEASON_3_ENABLED && flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;
   const slug = TIER_FRAME_SLUGS[tier] ?? 'academy';
   const { frame, avatarSize } = SIZES[size];
   const frameHeight = Math.round(frame * 1.4);
 
+  if (SEASON_3_ENABLED) {
+    const flair = flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;
+    // The card at its own shape (200:320), centred in the box.
+    const cardW = frameHeight / CARD_ASPECT;
+    return (
+      <div className={`relative shrink-0 ${className ?? ''}`} style={{ width: frame, height: frameHeight }}>
+        <div className="absolute top-0 h-full" style={{ left: (frame - cardW) / 2, width: cardW }}>
+          {flair ? (
+            <div className="pointer-events-none absolute inset-0"><FlairFrame frame={flair} size="row" /></div>
+          ) : (
+            <Image
+              src={`/assets/ranks/${slug}_frame.png`}
+              alt={frameAlt ?? tier}
+              width={Math.round(cardW)}
+              height={frameHeight}
+              className="pointer-events-none absolute inset-0 size-full object-fill"
+            />
+          )}
+          <FrameWindowFigure
+            frame={flair}
+            customization={avatarCustomization ?? { base: avatarFallback }}
+            cardWidth={cardW}
+            mirror={mirrorAvatar}
+            countryCode={countryCode}
+            flagSize={Math.round(frame * 0.3)}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`relative shrink-0 ${className ?? ''}`} style={{ width: frame, height: frameHeight }}>
       {/* Card frame — background */}
-      {flair ? (
-        <div className="pointer-events-none absolute inset-0"><FlairFrame frame={flair} size="row" /></div>
-      ) : (
-        <Image
-          src={`/assets/ranks/${slug}_frame.png`}
-          alt={frameAlt ?? tier}
-          width={frame}
-          height={frameHeight}
-          className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-        />
-      )}
-      {SEASON_3_ENABLED ? (
-        <FrameFigure
+      <Image
+        src={`/assets/ranks/${slug}_frame.png`}
+        alt={frameAlt ?? tier}
+        width={frame}
+        height={frameHeight}
+        className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+      />
+      <div className={`absolute left-1/2 -translate-x-1/2 top-[12%] z-10 ${mirrorAvatar ? '-scale-x-100' : ''}`}>
+        <AvatarDisplay
           customization={avatarCustomization ?? { base: avatarFallback }}
-          frameHeight={frameHeight}
-          flagSize={Math.round(frame * 0.36)}
+          size={avatarSize}
           countryCode={countryCode}
-          mirror={mirrorAvatar}
         />
-      ) : (
-        <div className={`absolute left-1/2 -translate-x-1/2 top-[12%] z-10 ${mirrorAvatar ? '-scale-x-100' : ''}`}>
-          <AvatarDisplay
-            customization={avatarCustomization ?? { base: avatarFallback }}
-            size={avatarSize}
-            countryCode={countryCode}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** The figure's box is as tall as the card, raised so its blank headroom sits above the card's top edge. */
-const FIGURE_TOP = -0.06;
-
-/** Season 3: the whole player, hair to boots, standing inside the card. */
-function FrameFigure({
-  customization,
-  frameHeight,
-  flagSize,
-  countryCode,
-  mirror,
-}: {
-  customization: AvatarCustomization;
-  frameHeight: number;
-  /** px: small enough to hang off the card's corner beside the left boot rather than over it. */
-  flagSize: number;
-  countryCode?: string | null;
-  mirror: boolean;
-}) {
-  const flag = normalizeCountryCode(countryCode);
-  return (
-    <>
-      <div
-        className={`absolute left-1/2 z-10 -translate-x-1/2 ${mirror ? '-scale-x-100' : ''}`}
-        style={{ top: Math.round(frameHeight * FIGURE_TOP) }}
-        data-frame-figure
-      >
-        <AvatarPreview customization={customization} width={Math.round(frameHeight * FIGURE_RATIO)} fullBody />
       </div>
-      {flag && (
-        <AvatarFlag
-          countryCode={flag}
-          className="-left-[6%] bottom-0 border-[1.5px]"
-          style={{ width: flagSize, height: flagSize }}
-        />
-      )}
-    </>
+    </div>
   );
 }

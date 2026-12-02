@@ -15,7 +15,7 @@ const OPTIONS: ReadonlyArray<{ value: Visibility; key: MessageKey }> = [
 ];
 
 /**
- * Own profile: who sees the Collection (with the Showcase) and the play-time Stats. Everyone is the default; the
+ * Own profile: who sees the Collection (with the album) and the play-time Stats. Everyone is the default; the
  * server enforces the choice on every read. Hidden when the server has the Season 3 profile off.
  */
 export function PrivacyCard() {

@@ -46,7 +46,7 @@ import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { CardAnimationsStoreSection } from "@/features/card-animations/CardAnimationsStore";
-import { CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsShop";
+import { CelebrationFigure, CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsShop";
 import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
 import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSection";
 import type { StoreSectionId } from "./search/storeSearch";
@@ -732,6 +732,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             // eslint-disable-next-line @next/next/no-img-element -- the ball's static picture.
             return <img src={roadLook ? roadBallImage(roadLook) : ballImage(item.itemId as BallStyle)} alt="" className="aspect-square w-[52%] max-w-[104px]" />;
           }} />}
+          {kind === "celebration" && <EarnRow slot="celebration" art={(item) => <CelebrationFigure id={item.itemId} className="h-[96px] sm:h-[120px]" />} />}
         </section>
       </SearchSlot>
     );

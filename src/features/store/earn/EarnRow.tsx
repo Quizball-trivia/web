@@ -31,6 +31,7 @@ export function earnLine(item: EarnItem, t: (key: MessageKey, params?: Record<st
   const n = item.path.target ?? 0;
   if (item.path.source === "road") return t(item.buyVia === "season_set" ? "store.earn.seasonSetOrRoad" : "store.earn.road", { n });
   if (item.path.source === "badge" && item.path.badge && BADGE_LINE[item.path.badge]) return t(BADGE_LINE[item.path.badge], { n });
+  if (item.path.source === "ranked_wins") return t("store.earn.rankedWins", { n });
   return t("store.earn.generic");
 }
 

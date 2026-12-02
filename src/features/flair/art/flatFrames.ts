@@ -38,7 +38,9 @@ interface O {
   moving: boolean;
   row: boolean;
 }
-const bandW = (o: O) => (o.row ? 27 : 21);
+/** The border band at row size (the row figure stands inside it: features/flair FrameWindowFigure). */
+export const ROW_BAND = 27;
+const bandW = (o: O) => (o.row ? ROW_BAND : 21);
 
 interface ShellOpts {
   o: O;
@@ -448,7 +450,7 @@ interface KitSpec {
   extra?: (o: O, B: number) => string;
 }
 
-const KIT_B = { card: 15, row: 27 };
+const KIT_B = { card: 15, row: ROW_BAND };
 const kitB = (o: O) => (o.row ? KIT_B.row : KIT_B.card);
 
 /** The pennant's outline: a rod across the top, a long triangle down to a point (tassel). */

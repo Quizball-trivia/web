@@ -7,7 +7,7 @@ import { getItHref, howLine, ownedLine, serialLine } from "../entry";
 import { formatPlayTime, playSlugOf, winRate } from "../playTime";
 
 const t = (key: MessageKey, params?: Record<string, string | number>) => translate("en", key, params);
-const item = (over: Partial<CollectionEntry> = {}): CollectionEntry => ({ key: "p:x", kind: "item", slot: "ball", itemId: "x", rarity: "rare", earnedOnly: false, ...over });
+const item = (over: Partial<CollectionEntry> = {}): CollectionEntry => ({ key: "p:x", kind: "item", slot: "ball", owned: true, itemId: "x", rarity: "rare", earnedOnly: false, ...over });
 
 describe("play time display", () => {
   it("minutes under an hour, hours and minutes under ten, one decimal above", () => {
@@ -23,6 +23,7 @@ describe("play time display", () => {
     expect(playSlugOf("quiz_match")).toBe("match");
     expect(playSlugOf("football_grid")).toBe("mini-football-grid");
     expect(playSlugOf("party_quiz")).toBeNull();
+    expect(playSlugOf("weekend_league")).toBe("weekend-league");
   });
 });
 
@@ -47,6 +48,7 @@ describe("collection item lines", () => {
     expect(getItHref(item({ price: null }))).toBeNull();
     expect(howLine(item({ earnedOnly: true, path: { source: "event", event: "weekend_league", place: 1, target: null } }), t, "en")).toBe("Finish on a Weekend League podium");
     expect(getItHref(item({ earnedOnly: true, path: { source: "badge", badge: "on_fire", grade: 1, target: 7 } }))).toBe("/badges");
-    expect(howLine({ key: "t:x|grant:1", kind: "title", slot: "title", rarity: null, earnedOnly: true }, t, "en")).toBe("Earned with a badge. Titles can't be bought.");
+    expect(getItHref(item({ earnedOnly: true, path: { source: "ranked_wins", wins: 50, target: 50 } }))).toBe("/play");
+    expect(howLine({ key: "t:x|grant:1", kind: "title", slot: "title", owned: true, rarity: null, earnedOnly: true }, t, "en")).toBe("Earned with a badge. Titles can't be bought.");
   });
 });

@@ -2,14 +2,14 @@
 
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
-import { isProfileOff, useProfileShowcase } from "./api";
+import { isProfileOff, useCollectionHead } from "./api";
 import { OwnerClubContext } from "./ItemThumb";
-import { ShowcaseRow } from "./Showcase";
+import { AlbumStrip, usePlayerAlbum, type PlayerAlbum } from "./album";
 
 const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
 
@@ -26,21 +26,35 @@ function TabSkeleton() {
 }
 
 /**
- * Season 3 profile (changelog 4b27): the Showcase under the header, then Overview (today's profile) · Collection ·
- * Stats. `?tab=collection|stats` opens one. With the server's Season 3 profile off, only the Overview shows, as before.
+ * Season 3 profile (changelog 4b27): Overview (today's profile) · Collection · Stats. `?tab=collection|stats` opens one. With the server's Season 3 profile off, only the Overview shows, as before.
  */
-export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, isSelf, overview }: {
+/** The profile's album and a way to the Collection's album (the Overview's strip reads it). */
+interface ProfileTabsApi {
+  album: PlayerAlbum | null;
+  openAlbum: () => void;
+}
+const TabsContext = createContext<ProfileTabsApi>({ album: null, openAlbum: () => undefined });
+
+/** The Overview's album strip (under the recent matches): only while the album is shown to this viewer. */
+export function ProfileAlbumStrip() {
+  const { album, openAlbum } = useContext(TabsContext);
+  return album ? <AlbumStrip album={album} onOpen={openAlbum} /> : null;
+}
+
+export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, ownerCountry = null, isSelf, overview }: {
   ownerId: string;
   ownerName: string;
   owner: AvatarCustomization | null;
   ownerClub?: string | null;
+  ownerCountry?: string | null;
   isSelf: boolean;
   overview: ReactNode;
 }) {
   const { t } = useLocale();
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => asTab(params.get("tab")));
-  const head = useProfileShowcase(ownerId);
+  const head = useCollectionHead(ownerId);
+  const albumData = usePlayerAlbum(ownerId, ownerCountry);
   const off = head.isError && isProfileOff(head.error);
   if (off) return <div className="mt-6 lg:mt-8">{overview}</div>;
 
@@ -56,11 +70,17 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, isSel
     }
   };
 
-  // The header's read refused (visibility changed): the Collection tab says so too, whatever it loaded before.
+  // The header read refused (visibility changed): the Collection tab says so too, whatever it loaded before.
   const headDenied = head.data ? !head.data.visible : false;
+  // The album follows the Collection's visibility.
+  const album = head.data?.visible ? albumData : null;
+  const openAlbum = () => {
+    pick("collection");
+    requestAnimationFrame(() => document.getElementById("profile-tabbtn-collection")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
   return (
+    <TabsContext.Provider value={{ album, openAlbum }}>
     <OwnerClubContext.Provider value={ownerClub}>
-      <ShowcaseRow data={head.data} ownerId={ownerId} owner={owner} isSelf={isSelf} />
       <div className="mt-6 flex gap-1 border-b border-white/10 lg:mt-8" role="tablist" aria-label={t("profileCollection.tabs.label")} data-profile-tabs>
         {TABS.map((id, i) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls={tab === id ? `profile-tab-${id}` : undefined} id={`profile-tabbtn-${id}`}
@@ -83,9 +103,10 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, isSel
       </div>
       <div role="tabpanel" id={`profile-tab-${tab}`} aria-labelledby={`profile-tabbtn-${tab}`} className="mt-5">
         {tab === "overview" && overview}
-        {tab === "collection" && <CollectionTab ownerId={ownerId} ownerName={ownerName} owner={owner} isSelf={isSelf} summary={head.data?.summary} headDenied={headDenied ? head.data!.visibility : null} />}
+        {tab === "collection" && <CollectionTab ownerId={ownerId} ownerName={ownerName} owner={owner} isSelf={isSelf} summary={head.data?.summary} headDenied={headDenied ? head.data!.visibility : null} album={album} />}
         {tab === "stats" && <PlayStatsTab ownerId={ownerId} ownerName={ownerName} />}
       </div>
     </OwnerClubContext.Provider>
+    </TabsContext.Provider>
   );
 }

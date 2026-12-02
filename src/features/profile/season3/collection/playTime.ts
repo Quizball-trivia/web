@@ -39,6 +39,7 @@ const SLUG: Readonly<Record<string, string>> = {
   ultimo: "ultimo",
   codenames: "football-codenames",
   guess_the_goal: "guess-the-goal",
+  weekend_league: "weekend-league",
 };
 
 export const playSlugOf = (game: string): string | null => SLUG[game] ?? null;

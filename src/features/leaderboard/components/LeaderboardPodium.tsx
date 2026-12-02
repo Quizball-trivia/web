@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
 
-import { FlairFrame, type FrameRef } from "@/features/flair/FlairFrame";
-import { useFrameResolver } from "@/features/flair/useCardFrame";
 import { AvatarDisplay, AvatarFlag } from "@/components/AvatarDisplay";
 import { CardRig, headTopOf, type CardRigApi } from "@/features/card-animations/CardFigure";
 import { HOME_FACING, TURN_ORIGIN } from "../podiumPlay";
@@ -110,7 +108,6 @@ const podiumConfig: Record<
 export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBadge }: LeaderboardPodiumProps) {
   const { isEventMode: regionEventMode } = useActiveEventMode();
   const tierLabelOf = useTierLabel();
-  const frameOf = useFrameResolver();
   const isEventMode = eventMode ?? regionEventMode;
   const [rigs, setRigs] = useState<Partial<Record<PodiumRank, CardRigApi>>>({});
   const onRig = useMemo(() => {
@@ -168,7 +165,7 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                 {SEASON_3_ENABLED ? (
                   <>
                     {renderBadge && <div className="mb-1 flex justify-center">{renderBadge(rank)}</div>}
-                    <PodiumFigure entry={entry} rank={rank} onRig={onRig[rank]} frame={frameOf(entry.avatarCustomization, entry.flair, entry.tier)} />
+                    <PodiumFigure entry={entry} rank={rank} onRig={onRig[rank]} />
                   </>
                 ) : (
                   <>
@@ -211,16 +208,6 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                   >
                     {entry.rankPoints.toLocaleString()}
                   </span>
-                  {/* Season 3: an earned frame's stamp (the figure stands in front of the frame's own plate). */}
-                  {SEASON_3_ENABLED && (() => {
-                    const f = frameOf(entry.avatarCustomization, entry.flair, entry.tier);
-                    return f.kind === "wl" || f.kind === "season" ? (
-                      <span className={`flex w-full flex-col items-center text-center font-poppins text-[8px] font-extrabold uppercase leading-tight tracking-wide opacity-80 sm:text-[9px] ${config.nameColor}`} title={`${f.stamp.top} · ${f.stamp.bottom}`} data-podium-stamp>
-                        <span className="w-full truncate">{f.stamp.bottom}</span>
-                        <span className="w-full truncate font-semibold">{f.stamp.top}</span>
-                      </span>
-                    ) : null;
-                  })()}
                 </div>
               </div>
             );
@@ -336,20 +323,14 @@ const lookOf = (entry: LeaderboardEntry, rank: PodiumRank) => entry.avatarCustom
 
 /**
  * Season 3: the player, head to boots, standing on their podium block — the full-body rig in the still figure's box,
- * posed by PodiumRally and turned (mirrored) to face the play. #2 and #3 face #1 at rest.
+ * posed by PodiumRally and turned (mirrored) to face the play. #2 and #3 face #1 at rest. No frame here (owner 12-02):
+ * frames show in the rows below.
  */
-function PodiumFigure({ entry, rank, onRig, frame }: { entry: LeaderboardEntry; rank: PodiumRank; onRig: (api: CardRigApi | null) => void; frame?: FrameRef | null }) {
+function PodiumFigure({ entry, rank, onRig }: { entry: LeaderboardEntry; rank: PodiumRank; onRig: (api: CardRigApi | null) => void }) {
   const customization = lookOf(entry, rank);
   const flag = normalizeCountryCode(entry.country);
-  const card = frame && frame.kind !== "tier" ? frame : null;
   return (
     <div className="relative z-10 shrink-0" data-podium-figure={rank}>
-      {/* Season 3: the player's frame (an earned one with its stamp) stands behind them on the block. */}
-      {card && (
-        <div className="pointer-events-none absolute bottom-[-6px] left-1/2 -z-10 aspect-[200/320] w-[88px] -translate-x-1/2 sm:w-[128px]" data-podium-frame>
-          <FlairFrame frame={card} labelled />
-        </div>
-      )}
       <div className={PODIUM_FIGURE} data-podium-body>
         <div data-podium-turn style={{ transformOrigin: `${(TURN_ORIGIN * 100).toFixed(2)}% 50%`, transform: HOME_FACING[rank] < 0 ? "scaleX(-1)" : undefined }}>
           <CardRig customization={customization} onRig={onRig} withBall={false} />

@@ -45,8 +45,8 @@ export const CELEBRATION_ITEMS: CosmeticItem[] = [
   { id: "sky", name: "To the Sky", rarity: "epic" },
   { id: "archer", name: "The Archer", rarity: "epic" },
   { id: "siu", name: "Leap and Spin", rarity: "legendary" },
-  // Earn-only candidate for the owner (ITEM-RARITY §4.1): on sale until an earn path is chosen.
-  { id: "cornerflag", name: "Corner Flag", rarity: "legendary" },
+  // Owner 12-02: earn-only, never sold (100 ranked wins in Season 3): the Celebrations Earn row until owned.
+  { id: "cornerflag", name: "Corner Flag", rarity: "legendary", earned: true },
 ];
 
 /** Ball skins (zoneMatch.ballSkin designs). Neutral names: no makers, trade names or tournament marks. */

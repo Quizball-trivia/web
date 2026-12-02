@@ -641,7 +641,8 @@
       "generic": "Se gana jugando",
       "share": "Lo tiene el {pct} %",
       "shareBelow": "Lo tiene menos del 0,1 %",
-      "topFan": "Sé Fan top de un juego durante un mes"
+      "topFan": "Sé Fan top de un juego durante un mes",
+      "rankedWins": "S3 · Gana {n} partidas clasificatorias, cualquier juego"
     },
     "rarity": {
       "common": "Común",
@@ -3876,26 +3877,8 @@
       "stats": "Estadísticas",
       "label": "Secciones del perfil"
     },
-    "showcase": {
-      "title": "Escaparate",
-      "edit": "Editar",
-      "emptySelf": "Elige hasta 5 objetos para lucirlos primero",
-      "pick": "Elegir",
-      "pickTitle": "Tu escaparate",
-      "pickHint": "Hasta {n} objetos, que aparecen primero en tu perfil. Toca para añadir o quitar.",
-      "picked": "{n} de {max} elegidos",
-      "save": "Guardar",
-      "useRarest": "Mostrar mis más raros",
-      "saved": "Escaparate guardado",
-      "failed": "No se pudo guardar tu escaparate"
-    },
     "collection": {
-      "count": "{items} objetos · {earned} solo jugando",
-      "badgesCount": "{n} insignias",
       "filters": "Filtros",
-      "filterAll": "Todos",
-      "filterRare": "Raro+",
-      "filterEarned": "Solo jugando",
       "slots": {
         "frame": "Marcos",
         "jersey": "Camisetas",
@@ -3911,7 +3894,6 @@
       },
       "emptySelf": "Aún no hay nada. Juega, gana y compra para empezar tu colección.",
       "emptyOther": "Aún no hay nada que mostrar.",
-      "emptyFilter": "Nada coincide con este filtro.",
       "private": "{name} mantiene su colección privada.",
       "friendsOnly": "Solo los amigos de {name} pueden ver esta colección.",
       "failed": "No se pudo cargar la colección.",
@@ -3935,8 +3917,19 @@
       "badgeHow": "Se gana jugando. Las insignias no se pueden comprar.",
       "seeCabinet": "Abrir la vitrina de insignias",
       "close": "Cerrar",
-      "title": "Título",
-      "badge": "Insignia"
+      "show": "Mostrar",
+      "scopeAll": "Todo",
+      "scopeOwned": "Conseguidos",
+      "toGo": "faltan {n}",
+      "complete": "completo",
+      "locked": "aún no lo tienes",
+      "notOwned": "No lo tienes",
+      "yourProgress": "Tu progreso",
+      "inYourCollection": "En tu colección",
+      "collectibles": "{owned} / {total} coleccionables",
+      "toEarn": "faltan {n} por ganar",
+      "youOwnIt": "Lo tienes",
+      "earned": "Ganado"
     },
     "playStats": {
       "onRecord": "{time} de juego",
@@ -3968,7 +3961,7 @@
     },
     "privacy": {
       "title": "Quién ve qué",
-      "collection": "Colección y escaparate",
+      "collection": "Colección",
       "stats": "Estadísticas de tiempo de juego",
       "everyone": "Todos",
       "friends": "Amigos",
@@ -3976,6 +3969,17 @@
       "note": "Tu rango, tus insignias fijadas y lo que llevas puesto se siguen mostrando en las partidas y en las clasificaciones.",
       "saved": "Guardado",
       "failed": "No se pudo guardar"
+    },
+    "album": {
+      "title": "Álbum",
+      "progress": "{owned} / {total} cromos",
+      "open": "Abrir álbum",
+      "missing": "falta",
+      "shiny": "Brillante",
+      "how": "Los cromos salen de sobres gratis: uno por cada día que juegas y un sobre extra cada semana. Los repetidos se convierten en puntos, y con 5 puntos eliges un cromo que te falta.",
+      "regions": "Regiones",
+      "previous": "Cromo anterior",
+      "next": "Cromo siguiente"
     }
   }
 }

@@ -38,6 +38,8 @@ interface RankFrameCardProps {
   animation?: CardAnimationId | null;
   /** Seconds between plays of the animation. */
   animationGap?: [number, number];
+  /** Hold the animation's key pose instead of playing it (collection grids: one plays at a time, on hover). */
+  animationStill?: boolean;
   /**
    * Season 3: the frame to draw (store, Weekend League or season, with its stamp), resolved by features/flair. A tier
    * frame or none keeps the tier art; `rewardFrame` is then ignored.
@@ -71,6 +73,7 @@ export function RankFrameCard({
   rewardFrame = false,
   animation = null,
   animationGap,
+  animationStill = false,
   flairFrame = null,
   className,
 }: RankFrameCardProps) {
@@ -138,7 +141,7 @@ export function RankFrameCard({
           )}
         >
           {SEASON_3_ENABLED && animation ? (
-            <CardFigure customization={customization} animation={animation} gap={animationGap} className={cn(mirrored && "-scale-x-100")} />
+            <CardFigure customization={customization} animation={animation} gap={animationGap} still={animationStill} className={cn(mirrored && "-scale-x-100")} />
           ) : (
             <AvatarPreview
               customization={customization}

@@ -12,6 +12,7 @@ import type { AvatarCustomization } from "@/types/game";
 import type { CollectionEntry } from "./api";
 import { entryName, getItHref, howLine, ownedLine, serialLine } from "./entry";
 import { ItemThumb } from "./ItemThumb";
+import type { Progress } from "./progress";
 
 const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1.1 } as const;
 
@@ -19,10 +20,12 @@ const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing:
  * Tap any collection item: a bigger (moving) preview, name, tier, how many own it, its serial, how to get it, and
  * either "You own it too" or a "Get it" link (the store slot, the Season Road, the badge cabinet).
  */
-export function ItemSheet({ entry, owner, isSelf, onClose }: {
+export function ItemSheet({ entry, owner, isSelf, progress = null, onClose }: {
   entry: CollectionEntry | null;
   owner: AvatarCustomization | null;
   isSelf: boolean;
+  /** The viewer's progress toward it (not held yet). */
+  progress?: Progress | null;
   onClose: () => void;
 }) {
   const { t, locale } = useLocale();
@@ -40,7 +43,7 @@ export function ItemSheet({ entry, owner, isSelf, onClose }: {
               <div className="flex items-center gap-2">
                 {entry.rarity && entry.rarity !== "starter" && <RarityDot rarity={entry.rarity} inline label={t(`store.rarity.${entry.rarity}` as MessageKey)} />}
                 <span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">
-                  {[entry.rarity && entry.rarity !== "starter" ? t(`store.rarity.${entry.rarity}` as MessageKey) : null, t(`profileCollection.collection.slots.${entry.slot}` as MessageKey), entry.earnedOnly && entry.kind === "item" ? t("profileCollection.collection.earnedOnly") : null].filter(Boolean).join(" · ")}
+                  {[entry.rarity && entry.rarity !== "starter" ? t(`store.rarity.${entry.rarity}` as MessageKey) : null, t(`profileCollection.collection.slots.${entry.slot}` as MessageKey), entry.earnedOnly && entry.kind === "item" ? t("profileCollection.collection.earnedOnly") : null, entry.owned ? null : t("profileCollection.collection.notOwned")].filter(Boolean).join(" · ")}
                 </span>
               </div>
               <DialogTitle className="mt-1.5 text-[20px] uppercase text-white" style={H}>{entryName(entry, copy, locale)}</DialogTitle>
@@ -59,6 +62,7 @@ export function ItemSheet({ entry, owner, isSelf, onClose }: {
               <div className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/45">{t("profileCollection.collection.howToGet")}</div>
               <DialogDescription className="mt-1 font-poppins text-[14px] leading-snug text-white/85">{howLine(entry, t, locale)}</DialogDescription>
             </div>
+            {!(isSelf ? entry.owned : entry.kind === "item" && entry.viewerOwns) && <ViewerProgress progress={progress} />}
             <SheetAction entry={entry} isSelf={isSelf} onClose={onClose} />
           </div>
         </DialogContent>
@@ -67,14 +71,35 @@ export function ItemSheet({ entry, owner, isSelf, onClose }: {
   );
 }
 
+/** The viewer's own progress toward an item, badge or title they don't hold yet ("37 / 100"). */
+function ViewerProgress({ progress }: { progress: Progress | null }) {
+  const { t, locale } = useLocale();
+  if (!progress || progress.target <= 0) return null;
+  const pct = Math.min(100, (100 * progress.value) / progress.target);
+  return (
+    <div data-item-progress>
+      <div className="flex items-baseline justify-between font-poppins text-[11px] font-bold uppercase tracking-wide text-white/45">
+        <span>{t("profileCollection.collection.yourProgress")}</span>
+        <span className="tabular-nums text-white/80">{progress.value.toLocaleString(locale)} / {progress.target.toLocaleString(locale)}</span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+        <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
 function SheetAction({ entry, isSelf, onClose }: { entry: CollectionEntry; isSelf: boolean; onClose: () => void }) {
   const { t } = useLocale();
-  if (entry.kind === "item" && (isSelf || entry.viewerOwns)) {
-    if (isSelf) return null;
+  // Held by the viewer: their own collection says "In your collection"; someone else's "You own it too" when the
+  // profile's owner has it as well, else "You own it".
+  const viewerHolds = entry.kind === "item" ? (isSelf ? entry.owned : entry.viewerOwns) : isSelf && entry.owned;
+  if (viewerHolds) {
+    const label = isSelf ? "profileCollection.collection.inYourCollection" : entry.owned ? "profileCollection.collection.youOwn" : "profileCollection.collection.youOwnIt";
     return (
       <div className="flex h-11 items-center justify-center gap-2 rounded-[12px] bg-brand-green/15 font-poppins text-[13px] font-bold uppercase text-brand-green" data-item-you-own>
         <Check className="size-4" aria-hidden />
-        {t("profileCollection.collection.youOwn")}
+        {t(label)}
       </div>
     );
   }

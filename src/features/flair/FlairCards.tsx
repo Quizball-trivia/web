@@ -2,12 +2,11 @@
 
 /**
  * The frame on its three surfaces: the profile card (RankFrameCard layout), the Quiz Match VS / full-time card
- * (FutCard layout: RP top left, name plate, title + one tiny badge) and the 44 px leaderboard / lobby avatar.
+ * (FutCard layout: RP top left, name plate, title + one tiny badge) and the 44 px lobby / friends avatar.
  * Earned frames lift the figure and the text above their stamp plate.
  */
 
 import { AvatarPreview } from "@/components/AvatarPreview";
-import { FIGURE_RATIO } from "@/components/AvatarFigure";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { getTierAccent } from "@/utils/tierVisuals";
@@ -15,6 +14,7 @@ import { BadgeMedal, type BadgeArt, type Grade } from "./BadgeMedal";
 import { CARD_ASPECT } from "./cardShape";
 import { tierLabel, type PlayerTitleValue, type Tier } from "./catalog";
 import { FlairFrame, isEarned, type FrameRef } from "./FlairFrame";
+import { FrameWindowFigure } from "./FrameWindowFigure";
 import { PlayerTitle } from "./PlayerTitle";
 
 const TEXT_SHADOW = "0 1px 2px rgba(0,0,0,0.6), 0 0 6px rgba(0,0,0,0.3)";
@@ -119,8 +119,8 @@ export function MatchFlairCard({ frame, tier, rp, name, title, badge, customizat
 }
 
 /**
- * The small framed avatar for leaderboard rows, lobby seats and friends: a 44×62 box (the row size), the card drawn
- * inside it, the whole figure standing in it. No motion and no stamp words here; an earned frame keeps its plate.
+ * The small framed avatar for lobby seats, friends and editor previews: a box 1.4× as tall as wide, the card drawn
+ * inside it, the player head to knees in the frame's opening (FrameWindowFigure). No motion and no stamp words here.
  */
 export function RowFlairAvatar({ frame, customization, width = 44, labelled = false, className }: {
   frame: FrameRef;
@@ -131,15 +131,11 @@ export function RowFlairAvatar({ frame, customization, width = 44, labelled = fa
 }) {
   const boxH = Math.round(width * 1.4);
   const cardW = Math.min(width, boxH / CARD_ASPECT);
-  const earned = isEarned(frame);
-  const figureH = boxH * (earned ? 0.78 : 1);
   return (
     <div className={cn("relative shrink-0", className)} style={{ width, height: boxH }} data-flair-card="row">
       <div className="absolute top-0 h-full" style={{ left: (width - cardW) / 2, width: cardW }}>
         <FlairFrame frame={frame} size="row" labelled={labelled} />
-      </div>
-      <div className="absolute left-1/2 z-10 -translate-x-1/2" style={{ top: Math.round(boxH * (earned ? -0.04 : -0.06)) }}>
-        <AvatarPreview customization={customization} width={Math.round(figureH * FIGURE_RATIO)} fullBody />
+        <FrameWindowFigure frame={frame.kind === "tier" ? null : frame} customization={customization} cardWidth={cardW} />
       </div>
     </div>
   );

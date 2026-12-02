@@ -40,7 +40,7 @@ export function howLine(entry: CollectionEntry, t: T, locale: string): string {
   const path = entry.path;
   if (path?.source === "season_tier") return t("profileCollection.collection.seasonTier");
   if (path?.source === "event") return t("profileCollection.collection.eventPodium");
-  if (path && (path.source === "badge" || path.source === "road")) {
+  if (path && (path.source === "badge" || path.source === "road" || path.source === "ranked_wins")) {
     return earnLine({ path: { ...path, source: path.source }, buyVia: null } as unknown as EarnItem, t);
   }
   if (entry.price) return t("profileCollection.collection.inStore", { price: entry.price.toLocaleString(locale) });
@@ -62,6 +62,7 @@ const STYLE_SECTION: Readonly<Record<string, string>> = { hair: "hair", glasses:
 /** Where "Get it" goes: the store slot while it's on sale, the Season Road for Road items, the badge cabinet. */
 export function getItHref(entry: CollectionEntry): string | null {
   if (entry.kind !== "item") return "/badges";
+  if (entry.path?.source === "ranked_wins") return "/play";
   if (entry.path?.source === "road") return SEASON_ROAD_ENABLED ? seasonRoadHref(entry.path.level) : null;
   if (entry.path?.source === "badge") return "/badges";
   if (!entry.price) return null;

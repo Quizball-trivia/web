@@ -7,7 +7,9 @@ import { FLAIR_COPY } from "../copy";
 import { frameSrc } from "../art/StoreFrames";
 import { seasonFrameUri, wlFrameUri } from "../art/flatFrames";
 import { MatchFlairCard, ProfileFlairCard, RowFlairAvatar } from "../FlairCards";
-import { FlairFrame } from "../FlairFrame";
+import { FlairFrame, type FrameRef } from "../FlairFrame";
+import { FIGURE_RATIO } from "@/components/AvatarFigure";
+import { figureBox, frameWindow } from "../FrameWindowFigure";
 import { PlayerTitle } from "../PlayerTitle";
 import { FlairLab } from "../proto/FlairLab";
 import { LOOKS, seasonFrame, wlFrame } from "../proto/fixtures";
@@ -111,6 +113,27 @@ describe("flair frames", () => {
     expect(row.container.querySelector("img")?.getAttribute("src")).toBe(frameSrc("frame_brazil", "row"));
     const card = render(<FlairFrame frame={{ kind: "store", id: "frame_brazil" }} />);
     expect(card.container.querySelector("img")?.getAttribute("src")).toBe(frameSrc("frame_brazil", "card"));
+  });
+
+  it("stands the whole row figure, hair to boots, inside every frame's opening and above its foot decoration", () => {
+    const frames: (FrameRef | null)[] = [null, ...STORE_FRAMES.map((f) => ({ kind: "store", id: f.id }) as FrameRef), wlFrame(1), seasonFrame("Captain")];
+    for (const frame of frames) {
+      const win = frameWindow(frame);
+      const box = figureBox(win);
+      const label = frame ? frame.kind + (frame.kind === "store" ? frame.id : "") : "tier";
+      const width = box.height * FIGURE_RATIO;
+      expect(box.height, label).toBeGreaterThan(150);
+      expect(box.left + (width * (1 - 680 / 744)) / 2, label).toBeGreaterThanOrEqual(win.inset);
+      expect(box.top + (175 / 1520) * box.height, label).toBeGreaterThan(win.inset);
+      expect(box.top + (1480 / 1520) * box.height, label).toBeLessThanOrEqual(win.feet + 0.01);
+    }
+  });
+
+  it("draws the figure in the opening of the frame it wears", () => {
+    const kit = render(<RowFlairAvatar frame={{ kind: "store", id: "frame_kit_peru" }} customization={LOOKS.green} />);
+    expect(kit.container.querySelector('[data-frame-figure="store"]')).not.toBeNull();
+    const earned = render(<RowFlairAvatar frame={wlFrame(1)} customization={LOOKS.green} />);
+    expect(earned.container.querySelector('[data-frame-figure="wl"]')).not.toBeNull();
   });
 
   it("stamps earned frames with where and what, at card size only", () => {

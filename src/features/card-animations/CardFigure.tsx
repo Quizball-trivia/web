@@ -219,6 +219,8 @@ interface CardFigureProps {
   speed?: number;
   /** Changing it plays the move from the start at once (dev: replay). */
   replay?: number;
+  /** Hold the move's own key pose (its middle) and don't play: a still that still tells the moves apart (collection grids). */
+  still?: boolean;
 }
 
 /** Idle between two plays at least this long (s). */
@@ -243,7 +245,7 @@ interface Playback {
  * still with reduced motion. Hovering it plays the move. Without an animation it is the plain AvatarPreview.
  * Inside a FigurePlayBudgetProvider (the store's grid) it plays only on its turn and holds a still pose otherwise.
  */
-export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S, className, style, speed = 1, replay }: CardFigureProps) {
+export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S, className, style, speed = 1, replay, still = false }: CardFigureProps) {
   const def = cardAnimation(animation);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [rig, setRig] = useState<CardRigApi | null>(null);
@@ -255,6 +257,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
   const budget = useFigurePlayBudget();
   const [turn, setTurn] = useState(false);
   const member = useRef<PlayMember | null>(null);
+  const wasStill = useRef(false);
 
   // A different move starts over (after a short idle).
   useEffect(() => {
@@ -310,6 +313,18 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
   const running = onScreen && (!budget || turn);
   useEffect(() => {
     if (!rig || !def) return;
+    if (still) {
+      const move = moveFor(def.id, headTop);
+      rig.apply(move.frame(move.duration * 0.5));
+      wasStill.current = true;
+      return;
+    }
+    if (wasStill.current) {
+      // Asked to play (hover, hold, focus): it starts now, not after the idle's random wait.
+      wasStill.current = false;
+      const pb = playback.current;
+      if (pb.start === null) pb.nextAt = pb.clock;
+    }
     if (reduce) {
       rig.apply(POSTER);
       return;
@@ -367,7 +382,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
     };
     // `gap` is read through gapKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rig, def, reduce, running, gapKey, speed, headTop, budget]);
+  }, [rig, def, reduce, running, gapKey, speed, headTop, budget, still]);
 
   useEffect(() => {
     if (replay === undefined) return;

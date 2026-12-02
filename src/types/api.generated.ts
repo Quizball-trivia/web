@@ -14508,12 +14508,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A player's Collection (what they own) and Showcase, when their visibility lets the caller see it */
+        /** A player's Collection (the catalogue with what they own marked), when their visibility lets the caller see it */
         get: {
             parameters: {
                 query?: {
                     slot?: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
                     filter?: "all" | "rare" | "earned";
+                    scope?: "all" | "owned";
                     offset?: number | null;
                     limit?: number | null;
                 };
@@ -14536,78 +14537,24 @@ export interface paths {
                             visibility: "everyone" | "friends" | "only_me";
                             visible: boolean;
                             summary: {
-                                items: number;
+                                owned: number;
+                                total: number;
                                 earnedOnly: number;
                                 badges: number;
                                 bySlot: {
-                                    [key: string]: number;
+                                    [key: string]: {
+                                        owned: number;
+                                        total: number;
+                                    };
                                 };
                             } | null;
-                            showcase: {
-                                key: string;
-                                /** @enum {string} */
-                                kind: "item" | "title" | "badge";
-                                /** @enum {string} */
-                                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
-                                part?: string;
-                                itemId?: string;
-                                name?: {
-                                    [key: string]: string;
-                                };
-                                /** @enum {string|null} */
-                                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
-                                earnedOnly: boolean;
-                                /** @enum {string} */
-                                acquire?: "buy" | "earn" | "both";
-                                ownedShare?: {
-                                    pct: number;
-                                    below: boolean;
-                                    owners: number;
-                                } | null;
-                                serial?: {
-                                    no: number;
-                                    of: number | null;
-                                    season: number | null;
-                                } | null;
-                                path?: {
-                                    /** @enum {string} */
-                                    source: "badge" | "road" | "season_tier" | "event";
-                                    badge?: string;
-                                    grade?: number;
-                                    target: number | null;
-                                    level?: number;
-                                    season?: number;
-                                    tier?: string;
-                                    event?: string;
-                                    place?: number;
-                                } | null;
-                                price?: number | null;
-                                title?: {
-                                    id: string;
-                                    /** @enum {string} */
-                                    seal: "bronze" | "silver" | "gold" | "animated";
-                                    params: {
-                                        [key: string]: string;
-                                    };
-                                };
-                                badge?: {
-                                    ref: string;
-                                    badge: string;
-                                    family: string;
-                                    grade: number;
-                                    params: {
-                                        [key: string]: string;
-                                    };
-                                };
-                                viewerOwns?: boolean;
-                            }[];
-                            picked: string[] | null;
                             items: {
                                 key: string;
                                 /** @enum {string} */
                                 kind: "item" | "title" | "badge";
                                 /** @enum {string} */
                                 slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                                owned: boolean;
                                 part?: string;
                                 itemId?: string;
                                 name?: {
@@ -14630,11 +14577,12 @@ export interface paths {
                                 } | null;
                                 path?: {
                                     /** @enum {string} */
-                                    source: "badge" | "road" | "season_tier" | "event";
+                                    source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
                                     badge?: string;
                                     grade?: number;
                                     target: number | null;
                                     level?: number;
+                                    wins?: number;
                                     season?: number;
                                     tier?: string;
                                     event?: string;
@@ -14797,7 +14745,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The caller's Collection / Stats visibility and Showcase picks */
+        /** The caller's Collection / Stats visibility */
         get: {
             parameters: {
                 query?: never;
@@ -14818,7 +14766,6 @@ export interface paths {
                             collectionVisibility: "everyone" | "friends" | "only_me";
                             /** @enum {string} */
                             statsVisibility: "everyone" | "friends" | "only_me";
-                            showcase: string[] | null;
                         };
                     };
                 };
@@ -14842,7 +14789,7 @@ export interface paths {
                 };
             };
         };
-        /** Set Collection / Stats visibility (everyone | friends | only_me) and/or the Showcase (≤ 5 owned keys; null or [] = the rarest) */
+        /** Set Collection / Stats visibility (everyone | friends | only_me) */
         put: {
             parameters: {
                 query?: never;
@@ -14857,7 +14804,6 @@ export interface paths {
                         collectionVisibility?: "everyone" | "friends" | "only_me";
                         /** @enum {string} */
                         statsVisibility?: "everyone" | "friends" | "only_me";
-                        showcase?: string[] | null;
                     };
                 };
             };
@@ -14873,11 +14819,10 @@ export interface paths {
                             collectionVisibility: "everyone" | "friends" | "only_me";
                             /** @enum {string} */
                             statsVisibility: "everyone" | "friends" | "only_me";
-                            showcase: string[] | null;
                         };
                     };
                 };
-                /** @description A showcase key not owned (not_owned) or repeated */
+                /** @description Invalid body */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -14923,6 +14868,7 @@ export interface components {
             kind: "item" | "title" | "badge";
             /** @enum {string} */
             slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+            owned: boolean;
             part?: string;
             itemId?: string;
             name?: {
@@ -14945,11 +14891,12 @@ export interface components {
             } | null;
             path?: {
                 /** @enum {string} */
-                source: "badge" | "road" | "season_tier" | "event";
+                source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
                 badge?: string;
                 grade?: number;
                 target: number | null;
                 level?: number;
+                wins?: number;
                 season?: number;
                 tier?: string;
                 event?: string;
@@ -14980,78 +14927,24 @@ export interface components {
             visibility: "everyone" | "friends" | "only_me";
             visible: boolean;
             summary: {
-                items: number;
+                owned: number;
+                total: number;
                 earnedOnly: number;
                 badges: number;
                 bySlot: {
-                    [key: string]: number;
+                    [key: string]: {
+                        owned: number;
+                        total: number;
+                    };
                 };
             } | null;
-            showcase: {
-                key: string;
-                /** @enum {string} */
-                kind: "item" | "title" | "badge";
-                /** @enum {string} */
-                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
-                part?: string;
-                itemId?: string;
-                name?: {
-                    [key: string]: string;
-                };
-                /** @enum {string|null} */
-                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
-                earnedOnly: boolean;
-                /** @enum {string} */
-                acquire?: "buy" | "earn" | "both";
-                ownedShare?: {
-                    pct: number;
-                    below: boolean;
-                    owners: number;
-                } | null;
-                serial?: {
-                    no: number;
-                    of: number | null;
-                    season: number | null;
-                } | null;
-                path?: {
-                    /** @enum {string} */
-                    source: "badge" | "road" | "season_tier" | "event";
-                    badge?: string;
-                    grade?: number;
-                    target: number | null;
-                    level?: number;
-                    season?: number;
-                    tier?: string;
-                    event?: string;
-                    place?: number;
-                } | null;
-                price?: number | null;
-                title?: {
-                    id: string;
-                    /** @enum {string} */
-                    seal: "bronze" | "silver" | "gold" | "animated";
-                    params: {
-                        [key: string]: string;
-                    };
-                };
-                badge?: {
-                    ref: string;
-                    badge: string;
-                    family: string;
-                    grade: number;
-                    params: {
-                        [key: string]: string;
-                    };
-                };
-                viewerOwns?: boolean;
-            }[];
-            picked: string[] | null;
             items: {
                 key: string;
                 /** @enum {string} */
                 kind: "item" | "title" | "badge";
                 /** @enum {string} */
                 slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                owned: boolean;
                 part?: string;
                 itemId?: string;
                 name?: {
@@ -15074,11 +14967,12 @@ export interface components {
                 } | null;
                 path?: {
                     /** @enum {string} */
-                    source: "badge" | "road" | "season_tier" | "event";
+                    source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
                     badge?: string;
                     grade?: number;
                     target: number | null;
                     level?: number;
+                    wins?: number;
                     season?: number;
                     tier?: string;
                     event?: string;
@@ -15136,7 +15030,6 @@ export interface components {
             collectionVisibility: "everyone" | "friends" | "only_me";
             /** @enum {string} */
             statsVisibility: "everyone" | "friends" | "only_me";
-            showcase: string[] | null;
         };
         ErrorResponse: {
             /** @example VALIDATION_ERROR */

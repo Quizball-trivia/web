@@ -22,7 +22,7 @@ export interface EarnItem {
   acquire: "buy" | "earn" | "both";
   buyVia: string | null;
   season: number | null;
-  path: { source: "badge" | "road" | "season_tier" | "event"; badge?: string; grade?: number; target: number | null; level?: number; season?: number };
+  path: { source: "badge" | "road" | "season_tier" | "event" | "ranked_wins"; badge?: string; grade?: number; target: number | null; level?: number; wins?: number; season?: number };
   owned: boolean;
   progress: { current: number; target: number } | null;
   ownedShare: { pct: number; below: boolean } | null;

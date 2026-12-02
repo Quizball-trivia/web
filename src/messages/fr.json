@@ -641,7 +641,8 @@
       "generic": "Se gagne en jouant",
       "share": "{pct} % l’ont",
       "shareBelow": "Moins de 0,1 % l’ont",
-      "topFan": "Sois Fan n°1 d’un jeu pendant un mois"
+      "topFan": "Sois Fan n°1 d’un jeu pendant un mois",
+      "rankedWins": "S3 · Gagne {n} matchs classés, tous jeux"
     },
     "rarity": {
       "common": "Commun",
@@ -3876,26 +3877,8 @@
       "stats": "Stats",
       "label": "Sections du profil"
     },
-    "showcase": {
-      "title": "Vitrine",
-      "edit": "Modifier",
-      "emptySelf": "Choisis jusqu’à 5 objets à mettre en avant",
-      "pick": "Choisir",
-      "pickTitle": "Ta vitrine",
-      "pickHint": "Jusqu’à {n} objets, affichés en premier sur ton profil. Touche pour ajouter ou retirer.",
-      "picked": "{n} sur {max} choisis",
-      "save": "Enregistrer",
-      "useRarest": "Montrer mes plus rares",
-      "saved": "Vitrine enregistrée",
-      "failed": "Impossible d’enregistrer ta vitrine"
-    },
     "collection": {
-      "count": "{items} objets · {earned} à gagner uniquement",
-      "badgesCount": "{n} badges",
       "filters": "Filtres",
-      "filterAll": "Tout",
-      "filterRare": "Rare+",
-      "filterEarned": "À gagner uniquement",
       "slots": {
         "frame": "Cadres",
         "jersey": "Maillots",
@@ -3911,7 +3894,6 @@
       },
       "emptySelf": "Rien ici pour l’instant. Joue, gagne et achète pour commencer ta collection.",
       "emptyOther": "Rien à montrer pour l’instant.",
-      "emptyFilter": "Aucun résultat pour ce filtre.",
       "private": "{name} garde sa collection privée.",
       "friendsOnly": "Seuls les amis de {name} peuvent voir cette collection.",
       "failed": "Impossible de charger la collection.",
@@ -3935,8 +3917,19 @@
       "badgeHow": "S’obtient en jouant. Les badges ne s’achètent pas.",
       "seeCabinet": "Ouvrir l’étagère à badges",
       "close": "Fermer",
-      "title": "Titre",
-      "badge": "Badge"
+      "show": "Afficher",
+      "scopeAll": "Tout",
+      "scopeOwned": "Possédés",
+      "toGo": "encore {n}",
+      "complete": "complet",
+      "locked": "pas encore obtenu",
+      "notOwned": "Pas obtenu",
+      "yourProgress": "Ta progression",
+      "inYourCollection": "Dans ta collection",
+      "collectibles": "{owned} / {total} objets de collection",
+      "toEarn": "encore {n} à gagner",
+      "youOwnIt": "Tu l'as",
+      "earned": "Gagné"
     },
     "playStats": {
       "onRecord": "{time} de jeu",
@@ -3968,7 +3961,7 @@
     },
     "privacy": {
       "title": "Qui voit quoi",
-      "collection": "Collection et vitrine",
+      "collection": "Collection",
       "stats": "Stats de temps de jeu",
       "everyone": "Tout le monde",
       "friends": "Amis",
@@ -3976,6 +3969,17 @@
       "note": "Ton rang, tes badges épinglés et ta tenue restent visibles dans les matchs et les classements.",
       "saved": "Enregistré",
       "failed": "Échec de l’enregistrement"
+    },
+    "album": {
+      "title": "Album",
+      "progress": "{owned} / {total} vignettes",
+      "open": "Ouvrir l'album",
+      "missing": "manquante",
+      "shiny": "Brillante",
+      "how": "Les vignettes viennent de pochettes gratuites : une par jour de jeu, plus une pochette bonus chaque semaine. Les doubles deviennent des points, et 5 points te donnent une vignette qui te manque.",
+      "regions": "Régions",
+      "previous": "Vignette précédente",
+      "next": "Vignette suivante"
     }
   }
 }

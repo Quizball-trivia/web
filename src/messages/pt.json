@@ -641,7 +641,8 @@
       "generic": "Conquistado jogando",
       "share": "{pct}% têm",
       "shareBelow": "Menos de 0,1% têm",
-      "topFan": "Seja Fã nº 1 de um jogo por um mês"
+      "topFan": "Seja Fã nº 1 de um jogo por um mês",
+      "rankedWins": "S3 · Vença {n} partidas ranqueadas, qualquer jogo"
     },
     "rarity": {
       "common": "Comum",
@@ -3876,26 +3877,8 @@
       "stats": "Estatísticas",
       "label": "Seções do perfil"
     },
-    "showcase": {
-      "title": "Vitrine",
-      "edit": "Editar",
-      "emptySelf": "Escolha até 5 itens para exibir primeiro",
-      "pick": "Escolher",
-      "pickTitle": "Sua vitrine",
-      "pickHint": "Até {n} itens, exibidos primeiro no seu perfil. Toque para adicionar ou remover.",
-      "picked": "{n} de {max} escolhidos",
-      "save": "Salvar",
-      "useRarest": "Mostrar meus mais raros",
-      "saved": "Vitrine salva",
-      "failed": "Não foi possível salvar sua vitrine"
-    },
     "collection": {
-      "count": "{items} itens · {earned} só jogando",
-      "badgesCount": "{n} insígnias",
       "filters": "Filtros",
-      "filterAll": "Todos",
-      "filterRare": "Raro+",
-      "filterEarned": "Só jogando",
       "slots": {
         "frame": "Molduras",
         "jersey": "Camisas",
@@ -3911,7 +3894,6 @@
       },
       "emptySelf": "Nada aqui ainda. Jogue, conquiste e compre para começar sua coleção.",
       "emptyOther": "Ainda não há nada para mostrar.",
-      "emptyFilter": "Nada corresponde a este filtro.",
       "private": "{name} mantém a coleção privada.",
       "friendsOnly": "Só os amigos de {name} podem ver esta coleção.",
       "failed": "Não foi possível carregar a coleção.",
@@ -3935,8 +3917,19 @@
       "badgeHow": "Conquiste jogando. Insígnias não podem ser compradas.",
       "seeCabinet": "Abrir a estante de insígnias",
       "close": "Fechar",
-      "title": "Título",
-      "badge": "Insígnia"
+      "show": "Mostrar",
+      "scopeAll": "Todos",
+      "scopeOwned": "Meus",
+      "toGo": "faltam {n}",
+      "complete": "completo",
+      "locked": "ainda não tem",
+      "notOwned": "Não tem",
+      "yourProgress": "Seu progresso",
+      "inYourCollection": "Na sua coleção",
+      "collectibles": "{owned} / {total} colecionáveis",
+      "toEarn": "faltam {n} para ganhar",
+      "youOwnIt": "Você tem",
+      "earned": "Conquistado"
     },
     "playStats": {
       "onRecord": "{time} de jogo",
@@ -3968,7 +3961,7 @@
     },
     "privacy": {
       "title": "Quem vê o quê",
-      "collection": "Coleção e vitrine",
+      "collection": "Coleção",
       "stats": "Estatísticas de tempo de jogo",
       "everyone": "Todos",
       "friends": "Amigos",
@@ -3976,6 +3969,17 @@
       "note": "Seu ranking, as insígnias fixadas e o que você veste continuam aparecendo nas partidas e nos rankings.",
       "saved": "Salvo",
       "failed": "Não foi possível salvar"
+    },
+    "album": {
+      "title": "Álbum",
+      "progress": "{owned} / {total} figurinhas",
+      "open": "Abrir álbum",
+      "missing": "falta",
+      "shiny": "Brilhante",
+      "how": "As figurinhas vêm de pacotes grátis: um para cada dia em que você joga, mais um pacote bônus por semana. As repetidas viram pontos, e com 5 pontos você escolhe uma figurinha que falta.",
+      "regions": "Regiões",
+      "previous": "Figurinha anterior",
+      "next": "Próxima figurinha"
     }
   }
 }

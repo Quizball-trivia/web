@@ -641,7 +641,8 @@
       "generic": "Oynayarak kazanılır",
       "share": "Oyuncuların %{pct}'inde var",
       "shareBelow": "Oyuncuların %0,1'inden azında var",
-      "topFan": "Bir ay boyunca bir oyunun Baş Taraftarı ol"
+      "topFan": "Bir ay boyunca bir oyunun Baş Taraftarı ol",
+      "rankedWins": "S3 · {n} dereceli maç kazan, her oyunda"
     },
     "rarity": {
       "common": "Yaygın",
@@ -3876,26 +3877,8 @@
       "stats": "İstatistikler",
       "label": "Profil bölümleri"
     },
-    "showcase": {
-      "title": "Vitrin",
-      "edit": "Düzenle",
-      "emptySelf": "En fazla 5 öğe seç, önce onlar görünsün",
-      "pick": "Seç",
-      "pickTitle": "Vitrinin",
-      "pickHint": "En fazla {n} öğe, profilinde ilk sırada görünür. Eklemek veya çıkarmak için dokun.",
-      "picked": "{n} / {max} seçildi",
-      "save": "Kaydet",
-      "useRarest": "En nadirlerimi göster",
-      "saved": "Vitrin kaydedildi",
-      "failed": "Vitrin kaydedilemedi"
-    },
     "collection": {
-      "count": "{items} öğe · {earned} yalnızca kazanılır",
-      "badgesCount": "{n} rozet",
       "filters": "Filtreler",
-      "filterAll": "Tümü",
-      "filterRare": "Nadir+",
-      "filterEarned": "Yalnızca kazanılır",
       "slots": {
         "frame": "Çerçeveler",
         "jersey": "Formalar",
@@ -3911,7 +3894,6 @@
       },
       "emptySelf": "Burada henüz bir şey yok. Oyna, kazan ve alışveriş yap, koleksiyonuna başla.",
       "emptyOther": "Henüz gösterilecek bir şey yok.",
-      "emptyFilter": "Bu filtreyle eşleşen bir şey yok.",
       "private": "{name} koleksiyonunu gizli tutuyor.",
       "friendsOnly": "Bu koleksiyonu yalnızca {name} kullanıcısının arkadaşları görebilir.",
       "failed": "Koleksiyon yüklenemedi.",
@@ -3935,8 +3917,19 @@
       "badgeHow": "Oynayarak kazanılır. Rozetler satın alınamaz.",
       "seeCabinet": "Rozet rafını aç",
       "close": "Kapat",
-      "title": "Unvan",
-      "badge": "Rozet"
+      "show": "Göster",
+      "scopeAll": "Tümü",
+      "scopeOwned": "Sahip olunan",
+      "toGo": "{n} kaldı",
+      "complete": "tamam",
+      "locked": "henüz yok",
+      "notOwned": "Henüz yok",
+      "yourProgress": "İlerlemen",
+      "inYourCollection": "Koleksiyonunda",
+      "collectibles": "{owned} / {total} koleksiyon",
+      "toEarn": "kazanılacak {n}",
+      "youOwnIt": "Sende var",
+      "earned": "Kazanıldı"
     },
     "playStats": {
       "onRecord": "{time} oynandı",
@@ -3968,7 +3961,7 @@
     },
     "privacy": {
       "title": "Kim neyi görür",
-      "collection": "Koleksiyon ve vitrin",
+      "collection": "Koleksiyon",
       "stats": "Oynama süresi istatistikleri",
       "everyone": "Herkes",
       "friends": "Arkadaşlar",
@@ -3976,6 +3969,17 @@
       "note": "Rütben, sabitlediğin rozetler ve üzerindeki kıyafetler maçlarda ve sıralamalarda yine de görünür.",
       "saved": "Kaydedildi",
       "failed": "Kaydedilemedi"
+    },
+    "album": {
+      "title": "Albüm",
+      "progress": "{owned} / {total} çıkartma",
+      "open": "Albümü aç",
+      "missing": "eksik",
+      "shiny": "Parlak",
+      "how": "Çıkartmalar ücretsiz paketlerden çıkar: oynadığın her gün için bir paket, her hafta da bir bonus paket. Çiftler puana dönüşür; 5 puanla eksik bir çıkartmayı seçersin.",
+      "regions": "Bölgeler",
+      "previous": "Önceki çıkartma",
+      "next": "Sonraki çıkartma"
     }
   }
 }

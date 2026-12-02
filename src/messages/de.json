@@ -641,7 +641,8 @@
       "generic": "Durch Spielen verdient",
       "share": "{pct} % besitzen das",
       "shareBelow": "Unter 0,1 % besitzen das",
-      "topFan": "Einen Monat lang Top-Fan eines Spiels sein"
+      "topFan": "Einen Monat lang Top-Fan eines Spiels sein",
+      "rankedWins": "S3 · Gewinne {n} Ranglistenspiele, jedes Spiel"
     },
     "rarity": {
       "common": "Gewöhnlich",
@@ -3876,26 +3877,8 @@
       "stats": "Statistiken",
       "label": "Profilbereiche"
     },
-    "showcase": {
-      "title": "Vitrine",
-      "edit": "Bearbeiten",
-      "emptySelf": "Wähle bis zu 5 Items, die zuerst zu sehen sind",
-      "pick": "Wählen",
-      "pickTitle": "Deine Vitrine",
-      "pickHint": "Bis zu {n} Items, die zuerst auf deinem Profil erscheinen. Tippe zum Hinzufügen oder Entfernen.",
-      "picked": "{n} von {max} gewählt",
-      "save": "Speichern",
-      "useRarest": "Meine seltensten zeigen",
-      "saved": "Vitrine gespeichert",
-      "failed": "Vitrine konnte nicht gespeichert werden"
-    },
     "collection": {
-      "count": "{items} Items · {earned} nur erspielbar",
-      "badgesCount": "{n} Abzeichen",
       "filters": "Filter",
-      "filterAll": "Alle",
-      "filterRare": "Selten+",
-      "filterEarned": "Nur erspielbar",
       "slots": {
         "frame": "Rahmen",
         "jersey": "Trikots",
@@ -3911,7 +3894,6 @@
       },
       "emptySelf": "Hier ist noch nichts. Spiele, verdiene und kaufe ein, um deine Sammlung zu starten.",
       "emptyOther": "Noch nichts zu zeigen.",
-      "emptyFilter": "Nichts passt zu diesem Filter.",
       "private": "{name} hält die Sammlung privat.",
       "friendsOnly": "Nur Freunde von {name} können diese Sammlung sehen.",
       "failed": "Sammlung konnte nicht geladen werden.",
@@ -3935,8 +3917,19 @@
       "badgeHow": "Gibt es nur durchs Spielen. Abzeichen kann man nicht kaufen.",
       "seeCabinet": "Abzeichen-Regal öffnen",
       "close": "Schließen",
-      "title": "Titel",
-      "badge": "Abzeichen"
+      "show": "Zeigen",
+      "scopeAll": "Alle",
+      "scopeOwned": "Im Besitz",
+      "toGo": "noch {n}",
+      "complete": "komplett",
+      "locked": "noch nicht im Besitz",
+      "notOwned": "Nicht im Besitz",
+      "yourProgress": "Dein Fortschritt",
+      "inYourCollection": "In deiner Sammlung",
+      "collectibles": "{owned} / {total} Sammelstücke",
+      "toEarn": "noch {n} zu verdienen",
+      "youOwnIt": "Du hast es",
+      "earned": "Verdient"
     },
     "playStats": {
       "onRecord": "{time} gespielt",
@@ -3968,7 +3961,7 @@
     },
     "privacy": {
       "title": "Wer was sieht",
-      "collection": "Sammlung und Vitrine",
+      "collection": "Sammlung",
       "stats": "Spielzeit-Statistiken",
       "everyone": "Alle",
       "friends": "Freunde",
@@ -3976,6 +3969,17 @@
       "note": "Dein Rang, angeheftete Abzeichen und dein Look werden weiterhin in Matches und Ranglisten angezeigt.",
       "saved": "Gespeichert",
       "failed": "Speichern fehlgeschlagen"
+    },
+    "album": {
+      "title": "Album",
+      "progress": "{owned} / {total} Sticker",
+      "open": "Album öffnen",
+      "missing": "fehlt",
+      "shiny": "Glitzer",
+      "how": "Sticker gibt es in Gratis-Päckchen: eins für jeden Tag, an dem du spielst, dazu ein Bonus-Päckchen pro Woche. Doppelte werden zu Punkten, und 5 Punkte holen dir einen fehlenden Sticker.",
+      "regions": "Regionen",
+      "previous": "Vorheriger Sticker",
+      "next": "Nächster Sticker"
     }
   }
 }

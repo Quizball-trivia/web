@@ -54,7 +54,7 @@ import {
 } from "./sections";
 import { useNicknameQuota } from "./useNicknameQuota";
 import { PrivacyCard } from "./collection/PrivacyCard";
-import { ProfileTabs } from "./collection/ProfileTabs";
+import { ProfileAlbumStrip, ProfileTabs } from "./collection/ProfileTabs";
 
 export interface ProfileSeason3Props {
   viewMode: "self" | "other";
@@ -280,7 +280,7 @@ export function ProfileSeason3({
       {/* Phone: the name column is too narrow for tier + game + place on one line, so the chip gets its own row. */}
       {bestChip && <div className="mt-3 md:hidden">{bestChip}</div>}
 
-      <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} isSelf={isSelf} overview={
+      <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} ownerCountry={country} isSelf={isSelf} overview={
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
         <div className="space-y-6 lg:col-start-1 lg:row-start-1">
           {rankedProfileLoading ? (
@@ -333,6 +333,7 @@ export function ProfileSeason3({
 
         <div className="space-y-6 lg:col-start-1 lg:row-start-2">
           <RecentMatchesSection matches={recentMatches} loading={recentMatchesLoading} error={recentMatchesError} isSelf={isSelf} />
+          <ProfileAlbumStrip />
           {/* Phone: settings come last, under the matches. */}
           {!isDesktop && preferences}
         </div>
