@@ -78,8 +78,12 @@ function Tile({ level, state, by, passLocked, current, selected, onSelect, label
   flip: { at: number; delay: number; kind: "pass" | "level" } | null;
 }) {
   const { copy: pass } = usePassCopy();
+  const { copy, locale } = useRoadCopy();
+  const { copy: flair } = useFlairCopy();
   const rewards = rewardsAt(level);
   const main = rewards[0];
+  // Every tile says what kind of reward it is, so a card animation (drawn on its card) never reads as a frame.
+  const type = !main ? null : main.kind === "item" ? copy.slots[main.item.slot] : rewardName(main, copy, flair, locale);
   return (
     <button
       type="button"
@@ -93,24 +97,29 @@ function Tile({ level, state, by, passLocked, current, selected, onSelect, label
       data-road-by={by ?? undefined}
       data-road-pass-locked={passLocked ? "" : undefined}
       className={cn(
-        "group relative flex h-[112px] w-[88px] shrink-0 snap-center flex-col overflow-hidden rounded-[12px] bg-transparent text-left ring-1 ring-white/10 transition-colors [perspective:600px] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[132px] sm:w-[148px]",
+        "group relative flex h-[112px] w-[100px] shrink-0 snap-center flex-col overflow-hidden rounded-[12px] bg-transparent text-left ring-1 ring-white/10 transition-colors [perspective:600px] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[132px] sm:w-[148px]",
         state === "next" && "ring-brand-yellow/70",
         by === "pass" && "ring-brand-yellow/30",
         selected && "ring-2 ring-white",
       )}
     >
       <TileFlip at={flip?.at ?? null} delay={flip?.delay ?? 0} kind={flip?.kind ?? "level"}>
-        <span className="relative flex min-h-0 flex-1 items-center justify-center px-2 pt-2.5">
+        <span className="flex h-4 items-center justify-between gap-1 px-2 pt-1.5 sm:h-5 sm:px-2.5 sm:pt-2">
+          <span className="min-w-0 truncate font-poppins text-[10px] font-semibold leading-none text-white/55 sm:text-[11px]" data-road-tile-type>
+            {type}
+          </span>
+          {(passLocked || by === "pass") && (
+            <PassGlyph lock={passLocked} className={cn("size-3.5 shrink-0 sm:size-4", passLocked ? "text-brand-yellow/80" : "text-brand-yellow")} />
+          )}
+        </span>
+        <span className="relative flex min-h-0 flex-1 items-center justify-center px-2 pt-1">
           {main ? (
             <RewardFit
               reward={main}
-              className={cn("size-[60px] transition-[filter,opacity] sm:size-[84px]", state === "locked" && (passLocked ? "opacity-70 grayscale-[0.85]" : "opacity-60"))}
+              className={cn("size-[52px] transition-[filter,opacity] sm:size-[76px]", state === "locked" && (passLocked ? "opacity-70 grayscale-[0.85]" : "opacity-60"))}
             />
           ) : (
             <KickOffIcon className="size-[34px] text-white/45" />
-          )}
-          {(passLocked || by === "pass") && (
-            <PassGlyph lock={passLocked} className={cn("absolute right-1.5 top-1.5 size-4", passLocked ? "text-brand-yellow/80" : "text-brand-yellow")} />
           )}
         </span>
         <span className="flex items-center justify-between gap-1 px-2.5 pb-2 pt-1">
@@ -119,10 +128,7 @@ function Tile({ level, state, by, passLocked, current, selected, onSelect, label
             {passLocked ? (
               <span className="truncate text-[10.5px] text-brand-yellow/85 sm:text-[12px]">{fill(pass.orLevel, { n: level })}</span>
             ) : (
-              <>
-                {level}
-                {main?.kind === "coins" && <span className="font-medium text-white/40">· {main.amount}</span>}
-              </>
+              level
             )}
           </span>
           {state === "owned" ? (
