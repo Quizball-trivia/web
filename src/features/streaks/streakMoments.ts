@@ -36,7 +36,7 @@ export function noticeFor(streak: StreakState): { key: string; data: StreakMomen
     return {
       key: `saved:${streak.saved.days.join(",")}`,
       data: {
-        kind: "saved", days: streak.days, rule: streak.rule, week: streak.week, freezes: streak.freezes, freezesMax: streak.freezesMax,
+        kind: "saved", days: streak.days, rule: streak.rule, week: streak.week, freezes: streak.freezes, freezesMax: streak.freezesMax, freezeCoins: streak.freezeCoins,
         revealDay: streak.saved.days[streak.saved.days.length - 1], savedCount: streak.saved.days.length,
       },
     };

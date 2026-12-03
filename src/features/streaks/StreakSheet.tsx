@@ -1,0 +1,84 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { X } from "lucide-react";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { StreakState } from "@/features/rewards/rewards.api";
+import { StreakPanel } from "./StreakPanel";
+import { closeStreakSheet, useStreakSheet, type StreakSheetMode } from "./streakSheetStore";
+
+/** The one "Your streak" sheet a page has; opened from anywhere with `openStreakSheet()`. */
+export function StreakSheetHost({ streak, coins }: { streak: StreakState; coins: number | null }) {
+  const sheet = useStreakSheet();
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <AnimatePresence>
+      {sheet && <StreakSheet key={sheet.id} streak={streak} coins={coins} mode={sheet.mode} returnTo={sheet.returnTo} onClose={closeStreakSheet} />}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
+/** Bottom sheet on phones, a centred dialog from 640px. Esc / X / the backdrop close; focus stays inside while open. */
+function StreakSheet({ streak, coins, mode, returnTo, onClose }: {
+  streak: StreakState;
+  coins: number | null;
+  mode: StreakSheetMode;
+  returnTo: HTMLElement | null;
+  onClose: () => void;
+}) {
+  const { t } = useLocale();
+  const tr = t as unknown as (key: string) => string;
+  const reduced = useReducedMotion() ?? false;
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    return () => { if (returnTo?.isConnected) returnTo.focus({ preventScroll: true }); };
+  }, [returnTo]);
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Escape") { event.stopPropagation(); onClose(); return; }
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])"));
+    if (focusable.length === 0) return;
+    const first = focusable[0]!;
+    const last = focusable[focusable.length - 1]!;
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[96] flex items-end justify-center bg-black/70 sm:items-center sm:p-4"
+      initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      // The purchase confirm is portalled from inside this tree, so its clicks bubble here: only a click on this backdrop closes.
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      data-streak-sheet={mode}
+    >
+      <motion.section
+        role="dialog" aria-modal="true" aria-labelledby="streak-sheet-title"
+        className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] border border-b-0 border-white/10 bg-surface-play-card px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-white sm:max-w-md sm:rounded-[24px] sm:border-b sm:px-5 sm:pb-5"
+        initial={reduced ? false : { y: 48, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: 48, opacity: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        onKeyDown={onKeyDown}
+      >
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden />
+        <header className="mb-3 flex items-center justify-between gap-3">
+          <h2 id="streak-sheet-title" className="font-poppins text-lg font-bold uppercase tracking-wide">{tr("streak.sheetTitle")}</h2>
+          <button
+            ref={closeRef} type="button" onClick={onClose} aria-label={tr("common.close")}
+            className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-white/65 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            data-streak-sheet-close
+          >
+            <X className="size-5" aria-hidden />
+          </button>
+        </header>
+        <StreakPanel streak={streak} coins={coins} openFreeze={mode === "freeze"} />
+      </motion.section>
+    </motion.div>
+  );
+}

@@ -6,6 +6,7 @@ import { notFound, useSearchParams } from "next/navigation";
 import { RoadBall3D } from "@/features/season-road/art/RoadBall3D";
 
 import { NextItemLine } from "@/features/season-road/NextItemLine";
+import { PassBandGallery } from "@/features/season-road/PassPanel";
 import { RoadDevPanel } from "@/features/season-road/RoadDevPanel";
 import { SeasonRoad } from "@/features/season-road/SeasonRoad";
 import { SeasonRoadEntry } from "@/features/season-road/SeasonRoadEntry";
@@ -59,11 +60,19 @@ function BannerPreview() {
   );
 }
 
+function BandGallery() {
+  const params = useSearchParams();
+  return params?.get("bands") === "1" ? <PassBandGallery /> : null;
+}
+
 export default function SeasonRoadDevPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
     <div className="min-h-screen pb-20">
       <div className="container mx-auto max-w-5xl space-y-10 px-4 py-8 md:px-0">
+        <Suspense>
+          <BandGallery />
+        </Suspense>
         <Suspense>
           <BallCaptures />
           <BannerPreview />

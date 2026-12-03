@@ -11,17 +11,41 @@ import { RewardChip, StreakFlame, TodayFacts, TodayTrigger, chipLabel, poppins, 
  * The Play page's one "Today" element: Matchday, streak, dailies and coins for new games in a single row, the next
  * reward up front, and the details on tap. Three designs for the owner to choose from (`?today=a|b|c`).
  */
-export function TodayStrip({ model, variant }: { model: TodayModel; variant: TodayVariant }) {
+export function TodayStrip({ model, variant, onStreak }: {
+  model: TodayModel;
+  variant: TodayVariant;
+  /** Opens the streak sheet (given only where one is mounted); `returnTo` gets focus back when it closes. */
+  onStreak?: (returnTo: HTMLElement | null) => void;
+}) {
   const countdown = useDailyResetCountdown();
   const View = variant === "a" ? TrackView : variant === "b" ? TicketView : RingView;
+  // A: the flame leads the row, so it can be its own button beside the details trigger (never one inside the other).
+  const flameOutside = variant === "a" && onStreak != null && model.streak != null;
   return (
-    <TodayTrigger model={model} variant={variant} countdown={countdown} countdownClassName={DETAILS_COUNTDOWN[variant]}>
-      <View model={model} countdown={countdown} />
+    <TodayTrigger
+      model={model} variant={variant} countdown={countdown} countdownClassName={DETAILS_COUNTDOWN[variant]} onStreak={onStreak}
+      lead={flameOutside ? <StreakLead model={model} onOpen={(el) => onStreak!(el)} /> : undefined}
+    >
+      <View model={model} countdown={countdown} flameOutside={flameOutside} />
     </TodayTrigger>
   );
 }
 
-type ViewProps = { model: TodayModel; countdown: string | null };
+function StreakLead({ model, onOpen }: { model: TodayModel; onOpen: (el: HTMLElement) => void }) {
+  const { t } = useLocale();
+  return (
+    <button
+      type="button" onClick={(e) => onOpen(e.currentTarget)}
+      className="flex shrink-0 items-center rounded-l-[12px] py-2.5 pl-3 outline-none transition-colors hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-yellow md:pl-4"
+      data-today-streak-open
+    >
+      <StreakFlame model={model} className="border-r border-white/10 pr-3 md:pr-4" />
+      <span className="sr-only">{t("streak.seeStreak" as never)}</span>
+    </button>
+  );
+}
+
+type ViewProps = { model: TodayModel; countdown: string | null; flameOutside?: boolean };
 
 /** The countdown shows once: the details hide theirs from the width where the strip's own `Countdown` appears. */
 const DETAILS_COUNTDOWN: Record<TodayVariant, string> = { a: "xl:hidden", b: "md:hidden", c: "md:hidden" };
@@ -61,13 +85,19 @@ function MatchdayTrack({ model, className }: { model: TodayModel; className?: st
 }
 
 /** A: a slim track. Streak · what to do + the reward chip · the 7-step track · today's facts. */
-function TrackView({ model, countdown }: ViewProps) {
+function TrackView({ model, countdown, flameOutside = false }: ViewProps) {
   const { t } = useLocale();
   const { lead, next } = useTodayText(model);
   const hasCalendar = model.steps.length > 0;
   return (
-    <span className="flex items-center gap-3 rounded-[12px] bg-white/[0.05] px-3 py-2.5 transition-colors group-hover:bg-white/[0.07] md:gap-4 md:px-4" data-today-a>
-      {model.streak != null && <StreakFlame model={model} className="border-r border-white/10 pr-3 md:pr-4" />}
+    <span
+      className={cn(
+        "flex items-center gap-3 px-3 py-2.5 transition-colors md:gap-4 md:px-4",
+        flameOutside ? "rounded-r-[12px] group-hover:bg-white/[0.02]" : "rounded-[12px] bg-white/[0.05] group-hover:bg-white/[0.07]",
+      )}
+      data-today-a
+    >
+      {model.streak != null && !flameOutside && <StreakFlame model={model} className="border-r border-white/10 pr-3 md:pr-4" />}
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-4">
         <span className="flex min-w-0 items-center gap-2 md:min-w-[12rem] md:flex-1 lg:flex-initial">
           {model.phase === "done" && <Check className="size-4 shrink-0 text-brand-green-light" aria-hidden />}

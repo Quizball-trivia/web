@@ -9,7 +9,9 @@ import { StreakMoment, type StreakMomentData, type StreakMomentKind } from "./St
 import { StreakFlame } from "./StreakFlame";
 import { StreakWeek } from "./StreakWeek";
 import { StreakRiskCard } from "./StreakNotices";
-import { StreakStoreView } from "./StreakStoreSection";
+import { StreakPanel } from "./StreakPanel";
+import { StreakSheetHost } from "./StreakSheet";
+import { openStreakSheet, useStreakSheet } from "./streakSheetStore";
 
 const MOMENTS: StreakMomentKind[] = ["extended", "milestone", "saved", "warning", "lost"];
 const STATES = [...MOMENTS, "week"] as const;
@@ -19,7 +21,8 @@ const MONDAY = "2026-11-30";
 const day = (i: number) => new Date(Date.parse(`${MONDAY}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10);
 const week = (states: StreakDayState[]) => states.map((state, i) => ({ day: day(i), state }));
 
-function fixture(kind: StreakMomentKind): StreakMomentData {
+/** `freezes`: what the saved / warning moments say is left (0 shows their "buy a freeze" button). */
+function fixture(kind: StreakMomentKind, freezes: number | null): StreakMomentData {
   const inHours = (h: number) => new Date(Date.now() + h * 3_600_000 + 12 * 60_000).toISOString();
   switch (kind) {
     case "extended":
@@ -27,9 +30,9 @@ function fixture(kind: StreakMomentKind): StreakMomentData {
     case "milestone":
       return { kind, days: 7, rule: "win", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: 300, helplines: 1, freeze: true } };
     case "saved":
-      return { kind, days: 9, rule: "win", week: week(["win", "win", "freeze", "today", "future", "future", "future"]), revealDay: day(2), freezes: 1, freezesMax: 3, savedCount: 1 };
+      return { kind, days: 9, rule: "win", week: week(["win", "win", "freeze", "today", "future", "future", "future"]), revealDay: day(2), freezes: freezes ?? 1, freezesMax: 3, freezeCoins: 500, savedCount: 1 };
     case "warning":
-      return { kind, days: 12, rule: "win", week: week(["win", "win", "win", "today", "future", "future", "future"]), freezes: 0, freezesMax: 3, until: inHours(3) };
+      return { kind, days: 12, rule: "win", week: week(["win", "win", "win", "today", "future", "future", "future"]), freezes: freezes ?? 0, freezesMax: 3, freezeCoins: 500, until: inHours(3) };
     case "lost":
       return { kind, days: 23, rule: "win", week: week(["win", "missed", "missed", "today", "future", "future", "future"]), freezes: 3, freezesMax: 3, until: inHours(30), lost: { canRepair: true, pending: false, repairCoins: 1000 } };
   }
@@ -42,15 +45,39 @@ const storeFixture = (): StreakState => ({
   milestones: [], every: { days: 30, coins: 1500 },
 });
 
-/** Dev only: every streak moment and surface on invented data, `?state=…&replay=1` loops the animation. */
+/**
+ * Dev only: every streak moment and surface on invented data, `?state=…&replay=1` loops the animation, `&freezes=0`
+ * shows the saved moment with none left (its buy button). `?state=week&sheet=view|freeze|full|repair` opens the sheet.
+ */
 export function StreakLab() {
   const params = useSearchParams();
   const router = useRouter();
   const state = (STATES as readonly string[]).includes(params.get("state") ?? "") ? (params.get("state") as LabState) : "extended";
   const replay = params.get("replay") === "1";
+  const freezesParam = params.get("freezes");
+  const freezes = freezesParam != null && Number.isFinite(Number(freezesParam)) ? Number(freezesParam) : null;
+  const [sheetStreak] = useState(storeFixture);
+  const [repairUntil] = useState(() => new Date(Date.now() + 30 * 3_600_000).toISOString());
+  const variants = useMemo(() => ({
+    view: { ...sheetStreak },
+    freeze: { ...sheetStreak, freezes: 0 },
+    full: { ...sheetStreak, freezes: 3 },
+    repair: { ...sheetStreak, days: 0, freezes: 3, lost: { days: 23, lostDay: day(1), canRepair: true, pending: false, repairCoins: 1000, repairUntil } },
+  }), [sheetStreak, repairUntil]);
+  const sheetParam = params.get("sheet");
+  const [sheetVariant, setSheetVariant] = useState<keyof typeof variants>(() => (sheetParam && ["view", "freeze", "full", "repair"].includes(sheetParam) ? sheetParam as keyof typeof variants : "view"));
+  const openSheet = (variant: keyof typeof variants) => {
+    setSheetVariant(variant);
+    openStreakSheet(variant === "freeze" ? "freeze" : "view");
+  };
+  // The evening card opens the freeze purchase itself: show it on the no-freeze streak that card stands for.
+  const liveSheet = useStreakSheet();
+  useEffect(() => {
+    if (state === "week" && sheetParam && sheetParam in variants) openStreakSheet(sheetParam === "freeze" ? "freeze" : "view");
+  }, [state, sheetParam]); // eslint-disable-line react-hooks/exhaustive-deps
   const [run, setRun] = useState(0);
   const [closed, setClosed] = useState(false);
-  const data = useMemo(() => (state === "week" ? null : fixture(state)), [state, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const data = useMemo(() => (state === "week" ? null : fixture(state, freezes)), [state, run, freezes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!replay || state === "week") return;
@@ -58,15 +85,24 @@ export function StreakLab() {
     return () => clearInterval(timer);
   }, [replay, state]);
 
-  const go = (next: LabState) => { setClosed(false); router.replace(`/dev/streak?state=${next}${replay ? "&replay=1" : ""}`); };
+  const go = (next: LabState) => {
+    setClosed(false);
+    router.replace(`/dev/streak?state=${next}${replay ? "&replay=1" : ""}${freezes != null ? `&freezes=${freezes}` : ""}`);
+  };
 
   return (
     <div className="min-h-dvh bg-surface-page text-white">
-      {state === "week" ? <Surfaces /> : (
+      {state === "week" ? <Surfaces streak={sheetStreak} onSheet={openSheet} /> : (
         <AnimatePresence mode="wait">
-          {data && !closed && <StreakMoment key={`${state}:${run}`} data={data} onClose={() => setClosed(true)} onRepair={() => setClosed(true)} onPlay={() => setClosed(true)} />}
+          {data && !closed && (
+            <StreakMoment
+              key={`${state}:${run}`} data={data} onClose={() => setClosed(true)} onRepair={() => setClosed(true)} onPlay={() => setClosed(true)}
+              onBuyFreeze={() => { setClosed(true); openSheet("freeze"); }}
+            />
+          )}
         </AnimatePresence>
       )}
+      <StreakSheetHost streak={liveSheet?.mode === "freeze" ? variants.freeze : variants[sheetVariant]} coins={1200} />
       {closed && (
         <div className="flex min-h-dvh items-center justify-center">
           <button type="button" className="rounded-full bg-white/10 px-5 py-2.5 font-poppins text-sm font-bold" onClick={() => { setRun((n) => n + 1); setClosed(false); }}>Replay</button>
@@ -82,11 +118,9 @@ export function StreakLab() {
   );
 }
 
-/** The quiet surfaces: flame moods, the form-guide week in every state, the evening card and the store slot. */
-function Surfaces() {
+/** The quiet surfaces: flame moods, the form-guide week in every state, the evening card and the streak panel / sheet. */
+function Surfaces({ streak, onSheet }: { streak: StreakState; onSheet: (variant: "view" | "freeze" | "full" | "repair") => void }) {
   const all: StreakDayState[] = ["win", "freeze", "repair", "missed", "pending", "today", "future"];
-  const [streak] = useState(storeFixture);
-  const [repairUntil] = useState(() => new Date(Date.now() + 30 * 3_600_000).toISOString());
   return (
     <div className="mx-auto max-w-4xl space-y-10 px-4 pb-24 pt-8">
       <section>
@@ -107,13 +141,20 @@ function Surfaces() {
       </section>
       <section>
         <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Evening card (Play page)</h2>
-        <div className="max-w-2xl space-y-2">
+        <div className="max-w-2xl space-y-2" data-streak-lab-risk>
           <StreakRiskCard streak={streak} />
           <StreakRiskCard streak={{ ...streak, freezes: 0 }} />
         </div>
       </section>
-      <StreakStoreView streak={{ ...streak, lost: null }} coins={1200} />
-      <StreakStoreView streak={{ ...streak, days: 0, freezes: 3, lost: { days: 23, lostDay: day(1), canRepair: true, pending: false, repairCoins: 1000, repairUntil } }} coins={1200} />
+      <section>
+        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Your streak (sheet from the Play page flame)</h2>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {(["view", "full", "repair", "freeze"] as const).map((v) => (
+            <button key={v} type="button" onClick={() => onSheet(v)} className="rounded-full bg-white/10 px-4 py-2 font-poppins text-[12px] font-bold uppercase" data-streak-lab-sheet={v}>Open sheet: {v}</button>
+          ))}
+        </div>
+        <div className="max-w-md rounded-[24px] border border-white/10 bg-surface-play-card p-4"><StreakPanel streak={streak} coins={1200} /></div>
+      </section>
     </div>
   );
 }

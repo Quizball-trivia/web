@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import type { RewardsState, StreakState } from "@/features/rewards/rewards.api";
 import { momentForFinish, noticeFor } from "../streakMoments";
 import { atRisk, timeLeft } from "../streakTime";
@@ -67,5 +67,89 @@ describe("StreakMoment", () => {
   it("nothing on screen says bot or opponent", () => {
     const { baseElement: container } = render(<StreakMoment data={{ kind: "milestone", days: 7, rule: "win", week, freezes: 3, freezesMax: 3, reward: { coins: 300, helplines: 1, freeze: true } }} onClose={() => undefined} />);
     expect(container.textContent).not.toMatch(/bot|opponent|computer/i);
+  });
+});
+
+describe("buying a freeze where it matters", () => {
+  const saved = { kind: "saved" as const, days: 9, rule: "win" as const, week, revealDay: null, freezes: 0, freezesMax: 3, freezeCoins: 500, savedCount: 1 };
+
+  it("saved with no freeze left offers another under Continue; with one left it does not", () => {
+    const onBuyFreeze = vi.fn();
+    const { baseElement, unmount } = render(<StreakMoment data={saved} onClose={() => undefined} onBuyFreeze={onBuyFreeze} />);
+    const buy = baseElement.querySelector("[data-streak-moment-buy-freeze]")!;
+    expect(buy.textContent).toMatch(/Get another freeze.*500/);
+    expect(baseElement.querySelector("[data-streak-continue]")!.compareDocumentPosition(buy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(buy);
+    expect(onBuyFreeze).toHaveBeenCalled();
+    unmount();
+    const { baseElement: one } = render(<StreakMoment data={{ ...saved, freezes: 1 }} onClose={() => undefined} onBuyFreeze={onBuyFreeze} />);
+    expect(one.querySelector("[data-streak-moment-buy-freeze]")).toBeNull();
+  });
+
+  it("warning with no freeze: Play online, Buy a freeze, Later", () => {
+    const { baseElement } = render(<StreakMoment data={{ ...saved, kind: "warning", until: new Date(Date.now() + 3_600_000).toISOString() }} onClose={() => undefined} onPlay={() => undefined} onBuyFreeze={() => undefined} />);
+    const labels = [...baseElement.querySelectorAll("[data-streak-moment] button")].map((b) => b.textContent);
+    expect(labels.slice(1)).toEqual(["Play online", "Buy a freeze500", "Later"]);
+  });
+
+  it("the evening card: Play is a link, the freeze is a sibling button that opens the purchase", async () => {
+    const { StreakRiskCard } = await import("../StreakNotices");
+    const store = await import("../streakSheetStore");
+    const now = Date.parse("2026-12-03T17:00:00Z");
+    const { container } = render(<StreakRiskCard streak={{ ...base, freezes: 0 }} now={now} />);
+    const link = container.querySelector("a[data-streak-risk-play]")!;
+    expect(link.querySelector("button")).toBeNull();
+    const buy = container.querySelector<HTMLButtonElement>("[data-streak-risk-freeze]")!;
+    expect(link.contains(buy)).toBe(false);
+    const seen: Array<string | undefined> = [];
+    const spy = vi.spyOn(store, "openStreakSheet").mockImplementation((mode) => { seen.push(mode); });
+    fireEvent.click(buy);
+    expect(seen).toEqual(["freeze"]);
+    spy.mockRestore();
+    const { container: covered } = render(<StreakRiskCard streak={base} now={now} />);
+    expect(covered.querySelector("[data-streak-risk-freeze]")).toBeNull();
+  });
+});
+
+describe("Your streak sheet", () => {
+  const host = async (streak: StreakState) => {
+    const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
+    const { StreakSheetHost } = await import("../StreakSheet");
+    return render(<QueryClientProvider client={new QueryClient()}><StreakSheetHost streak={streak} coins={1200} /></QueryClientProvider>);
+  };
+
+  it("opens from anywhere, shows the streak, the week and the freezes with Buy, and Esc closes it", async () => {
+    const { openStreakSheet, closeStreakSheet } = await import("../streakSheetStore");
+    const { baseElement } = await host(base);
+    expect(baseElement.querySelector("[data-streak-sheet]")).toBeNull();
+    act(() => openStreakSheet());
+    const sheet = baseElement.querySelector("[data-streak-sheet]")!;
+    expect(sheet.getAttribute("data-streak-sheet")).toBe("view");
+    expect(sheet.textContent).toContain("Your streak");
+    expect(sheet.querySelector("[data-streak-panel-days]")?.getAttribute("data-streak-panel-days")).toBe("4");
+    expect(sheet.querySelector("[data-streak-buy-freeze]")?.textContent).toMatch(/Buy.*500/);
+    expect(sheet.querySelector("[data-streak-panel-repair]")).toBeNull();
+    fireEvent.keyDown(sheet.querySelector("[role=dialog]")!, { key: "Escape" });
+    expect(baseElement.querySelector("[data-streak-sheet]")).toBeNull();
+    act(() => closeStreakSheet());
+  });
+
+  it("no Buy at the max; a repairable streak puts the repair first", async () => {
+    const { openStreakSheet, closeStreakSheet } = await import("../streakSheetStore");
+    const lost = { days: 23, lostDay: "2026-12-01", canRepair: true, pending: false, repairCoins: 1000, repairUntil: new Date(Date.now() + 3_600_000).toISOString() };
+    const { baseElement } = await host({ ...base, days: 0, freezes: 3, lost });
+    act(() => openStreakSheet());
+    const panel = baseElement.querySelector("[data-streak-panel]")!;
+    expect(panel.querySelector("[data-streak-buy-freeze]")).toBeNull();
+    expect(panel.firstElementChild?.hasAttribute("data-streak-panel-repair")).toBe(true);
+    act(() => closeStreakSheet());
+  });
+
+  it("freeze mode opens with the freeze purchase up", async () => {
+    const { openStreakSheet, closeStreakSheet } = await import("../streakSheetStore");
+    const { baseElement } = await host({ ...base, freezes: 0 });
+    act(() => openStreakSheet("freeze"));
+    await waitFor(() => expect(baseElement.querySelector('[data-streak-confirm="freeze"]')).not.toBeNull());
+    act(() => closeStreakSheet());
   });
 });

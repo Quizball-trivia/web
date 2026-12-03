@@ -27,6 +27,7 @@ import { useRewardsState } from "@/features/rewards/useRewards";
 import { MatchdayStrip } from "@/features/rewards/MatchdayStrip";
 import { TodayStrip } from "./today/TodayStrip";
 import { StreakNotices } from "@/features/streaks/StreakNotices";
+import { openStreakSheet } from "@/features/streaks/streakSheetStore";
 import { isStreakState } from "@/features/rewards/rewards.api";
 import { buildTodayModel } from "./today/todayModel";
 import { useTodayVariant } from "./today/useTodayVariant";
@@ -135,7 +136,11 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
       <PlayAnnouncements />
       <div className="mt-2">
         {todayVariant ? (
-          <TodayStrip variant={todayVariant} model={buildTodayModel({ isGuest, rewards, fallbackStreak: dailyStreak, dailyDone, dailyTotal })} />
+          <TodayStrip
+            variant={todayVariant}
+            model={buildTodayModel({ isGuest, rewards, fallbackStreak: dailyStreak, dailyDone, dailyTotal })}
+            onStreak={rewards && isStreakState(rewards.streak) ? (el) => openStreakSheet("view", el) : undefined}
+          />
         ) : (
           <>
             <TodayBar isGuest={isGuest} streak={streak} dailyDone={dailyDone} dailyTotal={dailyTotal} coinsLeft={isGuest || rewards ? null : coinsLeftToday(cards)} />

@@ -168,6 +168,19 @@ describe("Today strip", () => {
     expect(container.querySelector("[data-today-games]")?.textContent).toBe("First-play bonus 6/6");
   });
 
+  it("a: with a streak sheet, the flame is its own button beside the details trigger (not inside it)", async () => {
+    const { TodayStrip } = await import("../today/TodayStrip");
+    const onStreak = vi.fn();
+    const { container } = render(<TodayStrip variant="a" model={member(rewards({ matchdays: 2, counted: false, streak: 2, freezes: 1 }))} onStreak={onStreak} />);
+    const flame = container.querySelector<HTMLButtonElement>("button[data-today-streak-open]")!;
+    const trigger = container.querySelector("[data-today-open]")!;
+    expect(flame.querySelector("[data-today-streak]")).not.toBeNull();
+    expect(trigger.contains(flame) || flame.contains(trigger)).toBe(false);
+    expect(trigger.querySelector("button")).toBeNull();
+    fireEvent.click(flame);
+    expect(onStreak).toHaveBeenCalledWith(flame);
+  });
+
   it("streak 0 reads 'No streak yet' and shows no freeze", async () => {
     const { container } = await strip("c", member(rewards({ matchdays: 4, counted: false, streak: 0 })));
     expect(container.textContent).toContain("No streak yet");
@@ -198,6 +211,14 @@ describe("Today details", () => {
     expect(how.textContent).toContain("used automatically on a missed day");
     fireEvent.click(how.querySelector("summary")!);
     expect(how.open).toBe(true);
+  });
+
+  it("the streak row opens the streak sheet when one is mounted", async () => {
+    const { TodayDetails } = await import("../today/TodayParts");
+    const onStreak = vi.fn();
+    const { container } = render(<TodayDetails model={member(rewards({ matchdays: 2, counted: false, streak: 2, freezes: 1 }))} countdown="04:59:03" onStreak={onStreak} />);
+    fireEvent.click(container.querySelector('[data-today-row="streak"] button[data-today-streak-open]')!);
+    expect(onStreak).toHaveBeenCalled();
   });
 
   it("done today: the chip names tomorrow; the countdown hides where the strip shows it", async () => {

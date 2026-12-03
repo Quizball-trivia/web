@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { ChevronIcon } from "@/features/season-road/art/RoadArt";
-import { RoadDevPanel } from "@/features/season-road/RoadDevPanel";
 import { SeasonRoad } from "@/features/season-road/SeasonRoad";
 import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
 
@@ -23,7 +22,6 @@ export default function SeasonRoadPage() {
         <Suspense>
           <SeasonRoad />
         </Suspense>
-        <RoadDevPanel className="mt-10" />
       </div>
     </div>
   );

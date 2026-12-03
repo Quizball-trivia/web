@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Check, ChevronDown, LifeBuoy, Snowflake } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, ChevronRight, LifeBuoy, Snowflake } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
@@ -106,40 +106,58 @@ export function TodayFacts({ model, className }: { model: TodayModel; className?
   );
 }
 
-/** The whole element is one button; tapping it opens the details (one row per reward, "How it works" folded). */
-export function TodayTrigger({ model, variant, countdown, countdownClassName, className, children }: {
+/**
+ * The whole element is one button; tapping it opens the details (one row per reward, "How it works" folded).
+ * `lead`: a sibling control in front of it, on the same card (the streak flame, which opens the streak sheet).
+ */
+export function TodayTrigger({ model, variant, countdown, countdownClassName, className, lead, onStreak, children }: {
   model: TodayModel;
   variant: string;
   countdown: string | null;
   /** Hides the details' countdown at the widths where the strip already shows it. */
   countdownClassName?: string;
   className?: string;
+  lead?: ReactNode;
+  onStreak?: (returnTo: HTMLElement | null) => void;
   children: ReactNode;
 }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const toSheet = useRef(false);
+  const trigger = (
+    <PopoverTrigger asChild>
+      <button
+        ref={triggerRef}
+        type="button"
+        data-today-open
+        data-today-variant={variant}
+        data-today-phase={model.phase}
+        data-today-step={model.step}
+        className={cn("group text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", lead ? "min-w-0 flex-1 rounded-r-[12px]" : "block w-full", className)}
+      >
+        {children}
+        <span className="sr-only">{t("rewards.today.seeDetails")}</span>
+      </button>
+    </PopoverTrigger>
+  );
+  const openStreak = () => {
+    toSheet.current = true;
+    setOpen(false);
+    onStreak?.(triggerRef.current);
+  };
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          data-today-open
-          data-today-variant={variant}
-          data-today-phase={model.phase}
-          data-today-step={model.step}
-          className={cn("group block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", className)}
-        >
-          {children}
-          <span className="sr-only">{t("rewards.today.seeDetails")}</span>
-        </button>
-      </PopoverTrigger>
+      {lead ? <div className="flex items-stretch rounded-[12px] bg-white/[0.05]">{lead}{trigger}</div> : trigger}
       <PopoverContent
         align="end"
         sideOffset={8}
         collisionPadding={16}
+        // Closing towards the streak sheet: the sheet takes focus, so the popover must not hand it back to the strip.
+        onCloseAutoFocus={(event) => { if (toSheet.current) { toSheet.current = false; event.preventDefault(); } }}
         className="z-50 max-h-[min(80vh,var(--radix-popover-content-available-height))] w-[min(400px,calc(100vw-32px))] overflow-y-auto rounded-[16px] border-white/10 bg-surface-play-card p-0 text-white shadow-2xl"
       >
-        <TodayDetails model={model} countdown={countdown} countdownClassName={countdownClassName} />
+        <TodayDetails model={model} countdown={countdown} countdownClassName={countdownClassName} onStreak={onStreak ? openStreak : undefined} />
       </PopoverContent>
     </Popover>
   );
@@ -173,7 +191,7 @@ function Count({ children }: { children: ReactNode }) {
 }
 
 /** The details: one row per reward (progress + the single next reward), the reasons folded under "How it works". */
-export function TodayDetails({ model, countdown, countdownClassName }: { model: TodayModel; countdown: string | null; countdownClassName?: string }) {
+export function TodayDetails({ model, countdown, countdownClassName, onStreak }: { model: TodayModel; countdown: string | null; countdownClassName?: string; onStreak?: () => void }) {
   const { t } = useLocale();
   const guest = model.phase === "guest";
   const how = [
@@ -201,10 +219,22 @@ export function TodayDetails({ model, countdown, countdownClassName }: { model: 
 
         {model.streak != null && (
           <Row name="streak" right={model.nextBonus && <RewardChip reward={model.nextBonus} label={t("rewards.today.nextBonus", { days: model.nextBonus.days })} tone="muted" />}>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <FlameBall mood={stripMood(model)} size={16} play={false} />
-              {model.streak > 0 ? t("rewards.streak", { count: model.streak }) : t("rewards.today.noStreak")}
-            </span>
+            {onStreak ? (
+              <button
+                type="button" onClick={onStreak}
+                className="-mx-1.5 inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-1.5 outline-none hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-brand-yellow"
+                data-today-streak-open
+              >
+                <FlameBall mood={stripMood(model)} size={16} play={false} />
+                {model.streak > 0 ? t("rewards.streak", { count: model.streak }) : t("rewards.today.noStreak")}
+                <ChevronRight className="size-3.5 text-white/45" aria-hidden />
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <FlameBall mood={stripMood(model)} size={16} play={false} />
+                {model.streak > 0 ? t("rewards.streak", { count: model.streak }) : t("rewards.today.noStreak")}
+              </span>
+            )}
             {model.streakToday && model.streak != null && (
               <span className={cn("whitespace-nowrap text-[11px] font-bold uppercase tracking-wide", model.streakToday === "won" ? "text-brand-green-light" : "text-brand-orange")} data-today-streak-state={model.streakToday}>
                 {model.streakToday === "won" ? t("streak.wonToday" as never) : t((model.streakRule === "play" ? "streak.needPlay" : "streak.needWin") as never)}

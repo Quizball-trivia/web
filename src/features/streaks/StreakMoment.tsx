@@ -25,6 +25,8 @@ export interface StreakMomentData {
   revealDay?: string | null;
   freezes: number;
   freezesMax: number;
+  /** What a freeze costs (saved / warning offer one when none is left). */
+  freezeCoins?: number;
   /** milestone: what it paid. */
   reward?: { coins: number; helplines: number; freeze: boolean } | null;
   /** saved: how many freezes this gap used. */
@@ -79,11 +81,13 @@ function useClock(instant: boolean) {
  * warning (evening, today not won yet) and lost (with the repair offer). Skip / Esc close at once; a tap anywhere
  * jumps to the end; reduced motion shows the end with no motion. Actions are inert until they have appeared.
  */
-export function StreakMoment({ data, onClose, onRepair, onPlay, repairing = false }: {
+export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, repairing = false }: {
   data: StreakMomentData;
   onClose: () => void;
   onRepair?: () => void;
   onPlay?: () => void;
+  /** saved / warning with no freeze left: offer one (the caller closes the moment and opens the purchase). */
+  onBuyFreeze?: () => void;
   repairing?: boolean;
 }) {
   const { t } = useLocale();
@@ -92,11 +96,17 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, repairing = fals
   const [skipped, setSkipped] = useState(false);
   const instant = reduced || skipped;
   const skipRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
+    const root = rootRef.current;
     skipRef.current?.focus({ preventScroll: true });
-    return () => opener?.focus?.();
+    return () => {
+      // Unmounts after its exit fade: by then a sheet opened from here may hold focus, which must stay there.
+      const now = document.activeElement;
+      if (!now || now === document.body || root?.contains(now)) opener?.focus?.();
+    };
   }, []);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
@@ -119,6 +129,7 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, repairing = fals
   // On the body: a page's own stacking context (the Play page) must never put the app's bottom bar above the moment.
   return createPortal(
     <motion.div
+      ref={rootRef}
       className="fixed inset-0 z-[95] flex flex-col bg-surface-page text-white"
       role="dialog" aria-modal="true" aria-labelledby="streak-moment-title"
       initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}
@@ -143,7 +154,7 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, repairing = fals
       <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:flex-none md:pt-[8vh]">
         <Stage key={instant ? "final" : "play"} data={data} instant={instant} tr={tr} />
         <div className="mt-7" onClick={(e) => e.stopPropagation()}>
-          <Actions key={instant ? "final" : "play"} data={data} tr={tr} instant={instant} onClose={onClose} onRepair={onRepair} onPlay={onPlay} repairing={repairing} />
+          <Actions key={instant ? "final" : "play"} data={data} tr={tr} instant={instant} onClose={onClose} onRepair={onRepair} onPlay={onPlay} onBuyFreeze={onBuyFreeze} repairing={repairing} />
         </div>
       </div>
     </motion.div>,
@@ -293,9 +304,9 @@ function RiskRing({ until, protectedTonight }: { until: string; protectedTonight
   );
 }
 
-function Actions({ data, tr, instant, onClose, onRepair, onPlay, repairing }: {
+function Actions({ data, tr, instant, onClose, onRepair, onPlay, onBuyFreeze, repairing }: {
   data: StreakMomentData; tr: Tr; instant: boolean;
-  onClose: () => void; onRepair?: () => void; onPlay?: () => void; repairing: boolean;
+  onClose: () => void; onRepair?: () => void; onPlay?: () => void; onBuyFreeze?: () => void; repairing: boolean;
 }) {
   const at = useClock(instant);
   const shown = at(T[data.kind].actions);
@@ -303,6 +314,13 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, repairing }: {
   const primary = "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-poppins text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60";
   const quiet = "min-h-11 w-full rounded-full font-poppins text-[13px] font-bold uppercase tracking-wide text-white/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
   const green = "bg-brand-green text-surface-page hover:bg-brand-green-light";
+  const offerFreeze = onBuyFreeze && data.freezeCoins != null && data.freezes === 0 && data.freezesMax > 0;
+  const freezeButton = (label: string) => (
+    <button type="button" onClick={onBuyFreeze} disabled={!shown} className={cn(primary, "min-h-11 border border-brand-cyan/50 text-brand-cyan hover:bg-brand-cyan/10")} data-streak-moment-buy-freeze>
+      <Snowflake className="size-4" aria-hidden />{label}
+      <span className="inline-flex items-center gap-1 rounded-full bg-brand-cyan/15 px-2 py-0.5 normal-case text-white"><CoinIcon size={15} />{data.freezeCoins?.toLocaleString()}</span>
+    </button>
+  );
 
   let body: ReactNode;
   if (data.kind === "lost" && data.lost) {
@@ -328,15 +346,19 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, repairing }: {
     body = (
       <div className="flex flex-col gap-2">
         {onPlay && <button type="button" onClick={onPlay} disabled={!shown} className={cn(primary, green)} data-streak-play>{tr("streak.playOnline")}</button>}
+        {offerFreeze && freezeButton(tr("streak.buyAFreeze"))}
         <button type="button" onClick={onClose} disabled={!shown} className={quiet}>{tr("streak.later")}</button>
       </div>
     );
   } else {
-    body = (
+    const continueButton = (
       <button type="button" onClick={onClose} disabled={!shown} className={cn(primary, data.kind === "milestone" ? "bg-brand-gold text-black hover:bg-brand-yellow-deep" : green)} data-streak-continue>
         {tr("rewards.continue")}
       </button>
     );
+    body = data.kind === "saved" && offerFreeze
+      ? <div className="flex flex-col gap-2">{continueButton}{freezeButton(tr("streak.getAnotherFreeze"))}</div>
+      : continueButton;
   }
   return <motion.div {...appear} inert={!shown || undefined}>{body}</motion.div>;
 }
