@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, CalendarDays, Check, ChevronRight, Play, Square, Swords, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, ChevronRight, Play, Swords, Users } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
@@ -100,7 +100,7 @@ function BackLink() {
   );
 }
 
-/** The Play card's picture at hero size: a still frame of the game; Watch (or resting the mouse on it) plays the clip. */
+/** The Play card's picture at hero size: a still frame of the game that plays its clip on hover or tap. */
 function Snapshot({ card }: { card: Season3Card }) {
   const { t } = useLocale();
   const reduce = useReducedMotion();
@@ -115,22 +115,20 @@ function Snapshot({ card }: { card: Season3Card }) {
     <div className="relative">
       <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[40px] opacity-50 blur-3xl md:-inset-10"
         style={{ background: `radial-gradient(closest-side, ${color}66, transparent)` }} />
-      <div className="relative overflow-hidden rounded-[20px] bg-surface-play-card shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.09]">
-        {/* A tap on the picture plays it too; the strip below is the control for keyboards and screen readers. */}
-        <div onPointerEnter={(event) => { if (event.pointerType === "mouse" && canHover()) { setHover(true); setChoice((value) => (value === "off" ? "auto" : value)); } }}
+      <div className="relative overflow-hidden rounded-[20px] bg-surface-play-card shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] ring-2 ring-brand-blue">
+        {/* Resting the mouse on it plays the clip; a tap, Enter or Space switches it on or off. */}
+        <div role="button" tabIndex={reduce ? -1 : 0} aria-pressed={live} data-game-page-watch
+          aria-label={reduce ? t("playSeason3.gamePage.previewLabel") : t(live ? "playSeason3.gamePage.pause" : "playSeason3.gamePage.watch")}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse" && canHover()) { setHover(true); setChoice((value) => (value === "off" ? "auto" : value)); } }}
           onPointerLeave={() => { setHover(false); setChoice((value) => (value === "off" ? "auto" : value)); }}
-          onClick={() => !reduce && toggle()} className={cn(!reduce && "cursor-pointer")}>
+          onClick={() => !reduce && toggle()}
+          onKeyDown={(event) => { if (!reduce && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); toggle(); } }}
+          className={cn("focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60", !reduce && "cursor-pointer")}>
           {/* The snippet draws buttons of its own: they are a picture here, never focus or click targets. */}
           <div aria-hidden inert className="pointer-events-none">
             <SnippetStage key={live ? "live" : "still"} slug={card.slug} glow={color} frame={live ? "resume" : "still"} />
           </div>
         </div>
-        <button type="button" onClick={toggle} aria-pressed={live} disabled={!!reduce} data-game-page-watch
-          className="flex h-11 w-full items-center gap-2.5 border-t border-white/[0.07] px-4 text-left font-poppins text-[14px] font-medium text-white/90 transition-colors enabled:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 disabled:cursor-default">
-          {!reduce && (live ? <Square className="size-3.5 fill-current" /> : <Play className="size-4 fill-current" />)}
-          <span className="min-w-0 flex-1 truncate">{reduce ? t("playSeason3.gamePage.previewLabel") : t(live ? "playSeason3.gamePage.pause" : "playSeason3.gamePage.watch")}</span>
-          {!reduce && <span className="truncate text-[12px] text-white/50">{t("playSeason3.gamePage.previewLabel")}</span>}
-        </button>
       </div>
     </div>
   );
@@ -190,7 +188,7 @@ function ActionButton({ action, primary }: { action: GameAction; primary: boolea
         ? "h-[52px] bg-brand-yellow text-[16px] text-black hover:brightness-105 md:h-14"
         : action.kind === "friends"
           ? "min-h-12 bg-brand-blue py-2 text-center text-[14px] leading-tight text-white hover:brightness-110"
-          : "min-h-12 bg-surface-input py-2 text-center text-[14px] leading-tight text-white ring-1 ring-inset ring-white/15 hover:bg-surface-card")}>
+          : "min-h-12 bg-transparent py-2 text-center text-[14px] leading-tight text-white ring-1 ring-inset ring-white/25 hover:bg-white/[0.06]")}>
       <Icon className={cn("shrink-0", primary ? "size-5" : "size-4")} strokeWidth={2.25} />{label}
     </Link>
   );
