@@ -60,13 +60,9 @@ export function Season3GamePage({ slug }: { slug: string }) {
   if (!card) return <GameNotFound />;
   const actions = orderActions(gameActions(card, { openOnline }));
   const board = gameBoard(card.slug, openOnline);
-  const color = KIND_COLOR[card.kind];
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-[calc(100dvh-4rem)]" data-game-page={card.slug}>
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page/[0.88] xl:-inset-6" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[560px] xl:-inset-x-6 xl:-top-6"
-          style={{ background: `radial-gradient(55% 60% at 24% 30%, ${color}24, transparent 72%)` }} />
         <div className="relative mx-auto max-w-[1040px] px-4 pb-28 pt-3 md:px-6 md:pb-14 md:pt-6 xl:px-0">
           <BackLink />
           <section className="mt-1 grid items-center gap-5 md:mt-6 md:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] md:gap-10 lg:gap-12" data-game-page-hero>
