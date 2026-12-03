@@ -3,7 +3,8 @@
 import { BadgeUnlockStrip } from "@/features/flair/unlock/BadgeUnlockStrip";
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Award, Flame, LifeBuoy, Target, X } from "lucide-react";
+import { Award, Flame, LifeBuoy, Snowflake, Target, X } from "lucide-react";
+import { StreakFlame } from "@/features/streaks/StreakFlame";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
@@ -145,9 +146,19 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
         <BadgeUnlockStrip className="mt-3" />
 
         <div className="mt-4 flex items-center justify-between gap-3">
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-white/85">
-            <Flame className={cn("size-5", state.streak.days > 0 ? "fill-brand-orange text-brand-orange" : "text-white/40")} aria-hidden />
-            {tr("rewards.streak", { count: state.streak.days })}
+          <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-white/85" data-reward-streak={state.streak.days}>
+            <StreakFlame mood={state.streak.countedToday ? "lit" : state.streak.days > 0 ? "dim" : "out"} size={22} play={false} />
+            <span className="min-w-0">
+              <span className="block">{tr("rewards.streak", { count: state.streak.days })}</span>
+              <span className={cn("block text-[11px] font-bold uppercase tracking-wide", state.streak.countedToday ? "text-brand-green-light" : "text-white/45")}>
+                {state.streak.countedToday ? tr("streak.wonToday") : tr(state.streak.rule === "play" ? "streak.needPlay" : "streak.needWin")}
+              </span>
+            </span>
+            {state.streak.freezes > 0 && (
+              <span className="inline-flex items-center gap-0.5 font-poppins text-[12px] font-bold text-brand-cyan tabular-nums" title={tr("rewards.freezes", { count: state.streak.freezes, max: state.streak.freezesMax })}>
+                <Snowflake className="size-3.5" aria-hidden />{state.streak.freezes}
+              </span>
+            )}
           </span>
           {total > 0 && (
             <span className="flex items-center gap-1.5 font-poppins text-xl font-bold tabular-nums text-brand-yellow" data-reward-total={total}>

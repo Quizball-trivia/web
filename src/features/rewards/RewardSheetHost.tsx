@@ -11,6 +11,8 @@ import { GuestTraySheet } from "./GuestTraySheet";
 import { peekGuestToken } from "@/lib/guest/guestSession";
 import { RewardSheet } from "./RewardSheet";
 import { REWARDS_QUERY_KEY } from "./useRewards";
+import { StreakMoment } from "@/features/streaks/StreakMoment";
+import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
 
 /** Ask again while a finish is still being counted (a ranked settlement, a match persisted after its end). */
 const RETRY_MS = [0, 800, 1_500, 2_500, 4_000, 6_000];
@@ -37,6 +39,8 @@ export function RewardSheetHost() {
   const [queue, setQueue] = useState<RewardsState[]>([]);
   const sheet = queue[0] ?? null;
   const [tray, setTray] = useState<GuestTray | null>(null);
+  // The first online win of the day: its streak moment plays before that finish's sheet (once per finish).
+  const [momentDone, setMomentDone] = useState<Set<string>>(() => new Set());
   const shown = useRef(new Set<string>());
   const alive = useRef(true);
   const active = authStatus === "authenticated";
@@ -134,5 +138,16 @@ export function RewardSheetHost() {
   }, [active, queryClient]);
 
   if (tray && guest) return <AnimatePresence><GuestTraySheet key="tray" tray={tray} onClose={() => setTray(null)} /></AnimatePresence>;
-  return <AnimatePresence>{sheet && <RewardSheet key={`${sheet.finish?.source}:${sheet.finish?.ref}`} state={sheet} onClose={() => setQueue((list) => list.slice(1))} />}</AnimatePresence>;
+  const sheetKey = sheet ? `${sheet.finish?.source}:${sheet.finish?.ref}` : "";
+  const moment = sheet && !momentDone.has(sheetKey) && !seen(`finish:${sheetKey}`) ? momentForFinish(sheet) : null;
+  const closeMoment = () => {
+    markSeen(`finish:${sheetKey}`);
+    setMomentDone((done) => new Set(done).add(sheetKey));
+  };
+  return (
+    <AnimatePresence mode="wait">
+      {moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
+        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={() => setQueue((list) => list.slice(1))} />}
+    </AnimatePresence>
+  );
 }

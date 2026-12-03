@@ -1,13 +1,21 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, ChevronDown, Flame, LifeBuoy, Snowflake } from "lucide-react";
+import { Check, ChevronDown, LifeBuoy, Snowflake } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
 import { MATCHDAY_STEPS, NEW_GAME_COINS, type Reward, type TodayModel } from "./todayModel";
+import { StreakFlame as FlameBall, type FlameMood } from "@/features/streaks/StreakFlame";
+
+/** The flame-ball's mood in the strip: lit once today is won, dimmed while today still needs a win, out at 0. */
+export function stripMood(model: TodayModel): FlameMood {
+  if (!model.streak) return "out";
+  if (model.streakToday === "won") return "lit";
+  return model.streakToday === "open" ? "dim" : "lit";
+}
 
 export const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 
@@ -43,11 +51,11 @@ export function StreakFlame({ model, className }: { model: TodayModel; className
   const days = model.streak;
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1.5", className)} data-today-streak={days}>
-      <Flame className={cn("size-5", days > 0 ? "fill-brand-orange text-brand-orange" : "text-white/35")} aria-hidden />
+      <FlameBall mood={stripMood(model)} size={20} play={false} />
       <span className="text-lg leading-none text-white tabular-nums" style={poppins} aria-hidden>{days}</span>
       <span className="sr-only">{days > 0 ? t("rewards.streak", { count: days }) : t("rewards.today.noStreak")}</span>
       {model.freezes && model.freezes.count > 0 && (
-        <span className="inline-flex items-center gap-0.5 font-poppins text-[12px] font-bold text-brand-cyan tabular-nums" title={t("rewards.freezes", { count: model.freezes.count, max: model.freezes.max })} data-today-freezes={model.freezes.count}>
+        <span className="hidden items-center gap-0.5 font-poppins text-[12px] font-bold text-brand-cyan tabular-nums md:inline-flex" title={t("rewards.freezes", { count: model.freezes.count, max: model.freezes.max })} data-today-freezes={model.freezes.count}>
           <Snowflake className="size-3.5" aria-hidden />{model.freezes.count}
           <span className="sr-only">{t("rewards.freezes", { count: model.freezes.count, max: model.freezes.max })}</span>
         </span>
@@ -194,11 +202,16 @@ export function TodayDetails({ model, countdown, countdownClassName }: { model: 
         {model.streak != null && (
           <Row name="streak" right={model.nextBonus && <RewardChip reward={model.nextBonus} label={t("rewards.today.nextBonus", { days: model.nextBonus.days })} tone="muted" />}>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Flame className={cn("size-4", model.streak > 0 ? "fill-brand-orange text-brand-orange" : "text-white/35")} aria-hidden />
+              <FlameBall mood={stripMood(model)} size={16} play={false} />
               {model.streak > 0 ? t("rewards.streak", { count: model.streak }) : t("rewards.today.noStreak")}
             </span>
+            {model.streakToday && model.streak != null && (
+              <span className={cn("whitespace-nowrap text-[11px] font-bold uppercase tracking-wide", model.streakToday === "won" ? "text-brand-green-light" : "text-brand-orange")} data-today-streak-state={model.streakToday}>
+                {model.streakToday === "won" ? t("streak.wonToday" as never) : t((model.streakRule === "play" ? "streak.needPlay" : "streak.needWin") as never)}
+              </span>
+            )}
             {model.freezes && (
-              <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[12px] font-bold text-brand-cyan tabular-nums" title={t("rewards.freezes", { count: model.freezes.count, max: model.freezes.max })}>
+              <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[12px] font-bold text-brand-cyan tabular-nums" title={t("rewards.freezes", { count: model.freezes.count, max: model.freezes.max })} data-today-freezes={model.freezes.count}>
                 <Snowflake className="size-3.5" aria-hidden />
                 <span aria-hidden>{model.freezes.count}/{model.freezes.max}</span>
                 <span className="sr-only">{t("rewards.freezes", { count: model.freezes.count, max: model.freezes.max })}</span>

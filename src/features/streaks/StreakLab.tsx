@@ -1,0 +1,119 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AnimatePresence } from "motion/react";
+import { cn } from "@/lib/utils";
+import type { StreakDayState, StreakState } from "@/features/rewards/rewards.api";
+import { StreakMoment, type StreakMomentData, type StreakMomentKind } from "./StreakMoment";
+import { StreakFlame } from "./StreakFlame";
+import { StreakWeek } from "./StreakWeek";
+import { StreakRiskCard } from "./StreakNotices";
+import { StreakStoreView } from "./StreakStoreSection";
+
+const MOMENTS: StreakMomentKind[] = ["extended", "milestone", "saved", "warning", "lost"];
+const STATES = [...MOMENTS, "week"] as const;
+type LabState = (typeof STATES)[number];
+
+const MONDAY = "2026-11-30";
+const day = (i: number) => new Date(Date.parse(`${MONDAY}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10);
+const week = (states: StreakDayState[]) => states.map((state, i) => ({ day: day(i), state }));
+
+function fixture(kind: StreakMomentKind): StreakMomentData {
+  const inHours = (h: number) => new Date(Date.now() + h * 3_600_000 + 12 * 60_000).toISOString();
+  switch (kind) {
+    case "extended":
+      return { kind, days: 12, rule: "win", week: week(["win", "win", "freeze", "win", "win", "future", "future"]), revealDay: day(4), freezes: 2, freezesMax: 3 };
+    case "milestone":
+      return { kind, days: 7, rule: "win", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: 300, helplines: 1, freeze: true } };
+    case "saved":
+      return { kind, days: 9, rule: "win", week: week(["win", "win", "freeze", "today", "future", "future", "future"]), revealDay: day(2), freezes: 1, freezesMax: 3, savedCount: 1 };
+    case "warning":
+      return { kind, days: 12, rule: "win", week: week(["win", "win", "win", "today", "future", "future", "future"]), freezes: 0, freezesMax: 3, until: inHours(3) };
+    case "lost":
+      return { kind, days: 23, rule: "win", week: week(["win", "missed", "missed", "today", "future", "future", "future"]), freezes: 3, freezesMax: 3, until: inHours(30), lost: { canRepair: true, pending: false, repairCoins: 1000 } };
+  }
+}
+
+const storeFixture = (): StreakState => ({
+  rule: "win", days: 12, countedToday: false, best: 31, freezes: 2, freezesMax: 3, freezeCoins: 500,
+  todayEndsAt: new Date(Date.now() + 3 * 3_600_000 + 12 * 60_000).toISOString(),
+  week: week(["win", "win", "freeze", "win", "today", "future", "future"]), saved: null, lost: null, nextCelebration: 14,
+  milestones: [], every: { days: 30, coins: 1500 },
+});
+
+/** Dev only: every streak moment and surface on invented data, `?state=…&replay=1` loops the animation. */
+export function StreakLab() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const state = (STATES as readonly string[]).includes(params.get("state") ?? "") ? (params.get("state") as LabState) : "extended";
+  const replay = params.get("replay") === "1";
+  const [run, setRun] = useState(0);
+  const [closed, setClosed] = useState(false);
+  const data = useMemo(() => (state === "week" ? null : fixture(state)), [state, run]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!replay || state === "week") return;
+    const timer = setInterval(() => { setRun((n) => n + 1); setClosed(false); }, 5_500);
+    return () => clearInterval(timer);
+  }, [replay, state]);
+
+  const go = (next: LabState) => { setClosed(false); router.replace(`/dev/streak?state=${next}${replay ? "&replay=1" : ""}`); };
+
+  return (
+    <div className="min-h-dvh bg-surface-page text-white">
+      {state === "week" ? <Surfaces /> : (
+        <AnimatePresence mode="wait">
+          {data && !closed && <StreakMoment key={`${state}:${run}`} data={data} onClose={() => setClosed(true)} onRepair={() => setClosed(true)} onPlay={() => setClosed(true)} />}
+        </AnimatePresence>
+      )}
+      {closed && (
+        <div className="flex min-h-dvh items-center justify-center">
+          <button type="button" className="rounded-full bg-white/10 px-5 py-2.5 font-poppins text-sm font-bold" onClick={() => { setRun((n) => n + 1); setClosed(false); }}>Replay</button>
+        </div>
+      )}
+      <nav className="fixed left-1/2 top-12 z-[100] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-wrap justify-center gap-1 rounded-full bg-black/60 px-1.5 py-1 backdrop-blur" data-streak-lab-nav>
+        {STATES.map((s) => (
+          <button key={s} type="button" onClick={() => go(s)} className={cn("rounded-full px-2 py-0.5 font-poppins text-[10px] font-bold uppercase", s === state ? "bg-brand-yellow text-black" : "bg-white/10 text-white/70")}>{s}</button>
+        ))}
+        <button type="button" onClick={() => { setRun((n) => n + 1); setClosed(false); }} className="rounded-full bg-white/10 px-2 py-0.5 font-poppins text-[10px] font-bold uppercase text-white/70">↻</button>
+      </nav>
+    </div>
+  );
+}
+
+/** The quiet surfaces: flame moods, the form-guide week in every state, the evening card and the store slot. */
+function Surfaces() {
+  const all: StreakDayState[] = ["win", "freeze", "repair", "missed", "pending", "today", "future"];
+  const [streak] = useState(storeFixture);
+  const [repairUntil] = useState(() => new Date(Date.now() + 30 * 3_600_000).toISOString());
+  return (
+    <div className="mx-auto max-w-4xl space-y-10 px-4 pb-24 pt-8">
+      <section>
+        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Flame moods</h2>
+        <div className="flex flex-wrap items-end gap-8">
+          {(["lit", "dim", "frozen", "gold", "out"] as const).map((m) => (
+            <div key={m} className="flex flex-col items-center gap-2"><StreakFlame mood={m} size={72} /><span className="text-[11px] uppercase text-white/50">{m}</span></div>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Week (form guide)</h2>
+        <div className="space-y-4">
+          <StreakWeek week={week(all)} size="lg" />
+          <StreakWeek week={week(["win", "win", "win", "today", "future", "future", "future"])} atRisk />
+          <StreakWeek week={week(["before", "before", "win", "win", "freeze", "win", "today"])} size="sm" />
+        </div>
+      </section>
+      <section>
+        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Evening card (Play page)</h2>
+        <div className="max-w-2xl space-y-2">
+          <StreakRiskCard streak={streak} />
+          <StreakRiskCard streak={{ ...streak, freezes: 0 }} />
+        </div>
+      </section>
+      <StreakStoreView streak={{ ...streak, lost: null }} coins={1200} />
+      <StreakStoreView streak={{ ...streak, days: 0, freezes: 3, lost: { days: 23, lostDay: day(1), canRepair: true, pending: false, repairCoins: 1000, repairUntil } }} coins={1200} />
+    </div>
+  );
+}

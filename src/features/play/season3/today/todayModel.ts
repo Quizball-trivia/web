@@ -38,6 +38,9 @@ export interface TodayModel {
   /** Null for guests or until it loads. */
   streak: number | null;
   freezes: { count: number; max: number } | null;
+  /** The daily streak's own state today (it needs an online win; the Matchday doesn't): won, still open, or lost. */
+  streakToday: "won" | "open" | "lost" | null;
+  streakRule?: "win" | "play";
   /** This season's streak bonuses (members with rewards only). */
   milestones: Array<{ days: number; coins: number; helplines: number; paid: boolean }>;
   every: { days: number; coins: number } | null;
@@ -70,20 +73,21 @@ export function buildTodayModel(input: {
 
   if (isGuest) {
     const first = FRESH_CALENDAR[0];
-    return { phase: "guest", steps: FRESH_CALENDAR, ticked: 0, step: 1, reward: { coins: first.coins, helplines: first.helplines }, tomorrow: null, streak: null, freezes: null, milestones: [], every: null, nextBonus: null, dailies, games: null };
+    return { phase: "guest", steps: FRESH_CALENDAR, ticked: 0, step: 1, reward: { coins: first.coins, helplines: first.helplines }, tomorrow: null, streak: null, freezes: null, streakToday: null, milestones: [], every: null, nextBonus: null, dailies, games: null };
   }
   if (!rewards) {
-    return { phase: "basic", steps: [], ticked: 0, step: 0, reward: { coins: 0, helplines: 0 }, tomorrow: null, streak: input.fallbackStreak, freezes: null, milestones: [], every: null, nextBonus: null, dailies, games: null };
+    return { phase: "basic", steps: [], ticked: 0, step: 0, reward: { coins: 0, helplines: 0 }, tomorrow: null, streak: input.fallbackStreak, freezes: null, streakToday: null, milestones: [], every: null, nextBonus: null, dailies, games: null };
   }
 
   const steps = rewards.calendar.steps.map((s) => ({ step: s.step, coins: s.coins, helplines: s.helplines, done: s.done, today: s.today }));
   const ticked = steps.filter((s) => s.done).length;
   const streak = rewards.streak.days;
-  // Freezes still protect the streak on the server; the owner doesn't want them shown (profile 11-30, Play 12-01).
-  const freezes = null;
+  // Shown again now freezes are bought in the store (owner 12-03 reverses the 11-30 / 12-01 "don't show" call).
+  const freezes = { count: rewards.streak.freezes, max: rewards.streak.freezesMax };
+  const streakToday: TodayModel["streakToday"] = rewards.streak.countedToday ? "won" : rewards.streak.days > 0 ? "open" : rewards.streak.lost ? "lost" : "open";
   const games = { paid: rewards.today.gamesCounted, cap: rewards.today.gamesCap, allPaid: rewards.today.gamesCounted >= rewards.today.gamesCap };
   const nextBonus = nextStreakBonus(streak, rewards.streak.milestones, rewards.streak.every);
-  const base = { steps, ticked, streak, freezes, milestones: rewards.streak.milestones, every: rewards.streak.every, nextBonus, dailies, games };
+  const base = { steps, ticked, streak, freezes, streakToday, streakRule: rewards.streak.rule, milestones: rewards.streak.milestones, every: rewards.streak.every, nextBonus, dailies, games };
 
   if (!rewards.today.counted) {
     // The first unticked step; a finished cycle (all 7 ticked on an earlier day) starts again at 1.

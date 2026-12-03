@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useReducedMotion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -14,6 +15,7 @@ import { useFlairCopy } from "@/features/flair/copy";
 import { TickIcon } from "./art/RoadArt";
 import { fill, useRoadCopy } from "./copy";
 import { PASS_ITEMS } from "./pass";
+import type { RoadItemId } from "./road";
 import { usePassCopy } from "./passCopy";
 import { PassShowcase } from "./PassShowcase";
 import { RewardFit, itemName } from "./RoadRewardArt";
@@ -95,12 +97,17 @@ function mockOffer(): RealMoneyOffer {
   return { slug: "s3_season_pass", quote, quoteHash: "dev", standardPriceCents: PLACEHOLDER_PRICE_CENTS, storeValue: null, storeValueCents: null, limit: "season", claimed: false, claimRefunded: false, choices: null, contents: [] } as unknown as RealMoneyOffer;
 }
 
+/** Items with motion of their own (titles and the badge are still pictures). */
+const MOVES: ReadonlySet<RoadItemId> = new Set(PASS_ITEMS.map((r) => r.item.id).filter((id) => !["season-regular", "halfway-hero", "road-finisher", "road-badge"].includes(id)));
+
 /** What the sheet lists: every cosmetic Premium unlocks, floating on the sheet (no cells), then what stays with the level. */
 function SheetBody({ reached }: { reached: number }) {
   const { copy } = usePassCopy();
   const { copy: road } = useRoadCopy();
   const { copy: flair } = useFlairCopy();
   const ownedCount = PASS_ITEMS.filter((r) => r.level <= reached).length;
+  const reduce = useReducedMotion();
+  const [playing, setPlaying] = useState<RoadItemId | null>(null);
   return (
     <div className="mt-2">
       <p className="text-center font-poppins text-[12px] font-semibold text-brand-yellow">
@@ -109,10 +116,21 @@ function SheetBody({ reached }: { reached: number }) {
       <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 pb-2 sm:grid-cols-5 sm:gap-x-3" data-pass-sheet-items>
         {PASS_ITEMS.map(({ level, item }) => {
           const owned = level <= reached;
+          const moves = !reduce && MOVES.has(item.id);
+          const live = moves && playing === item.id;
           return (
-            <li key={item.id} className="flex flex-col items-center text-center">
-              {/* A wide box: tifos and the stadium get the column's width, balls and cards its height. */}
-              <RewardFit reward={{ kind: "item", item }} className="aspect-[4/3] w-full" />
+            <li
+              key={item.id}
+              className={cn("flex flex-col items-center rounded-[14px] text-center", moves && "cursor-pointer")}
+              onPointerEnter={(e) => moves && e.pointerType === "mouse" && setPlaying(item.id)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setPlaying((p) => (p === item.id ? null : p))}
+              onClick={() => moves && setPlaying((p) => (p === item.id ? null : item.id))}
+              data-pass-sheet-item={item.id}
+              data-playing={live || undefined}
+            >
+              {/* A wide box: tifos and the stadium get the column's width, balls and cards its height. Hover (tap on a
+                  phone) plays the item's own motion. */}
+              <RewardFit reward={{ kind: "item", item }} hero={live} moving={live} className="aspect-[4/3] w-full" />
               <span className="mt-1.5 line-clamp-2 h-[2.5em] font-poppins text-[12px] font-semibold leading-tight text-white/85">{itemName(item.id, road, flair)}</span>
               <span className={cn("mt-0.5 inline-flex items-center gap-1 font-poppins text-[12px] font-semibold tabular-nums", owned ? "text-brand-yellow" : "text-white/45")}>
                 {owned && <TickIcon className="size-2.5" />}

@@ -53,12 +53,13 @@ import type { StoreSectionId } from "./search/storeSearch";
 import { SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
+import { StreakStoreSection } from "@/features/streaks/StreakStoreSection";
 import { asItemRarity, type ItemRarity } from "./rarity";
 
 const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
-  | "new" | "seasonRoad" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
+  | "new" | "seasonRoad" | "streak" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
   | "stadiums" | "card-animations" | "tickets" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
@@ -68,7 +69,7 @@ type StoreBlockId =
  * inside Quiz Match only, never here (owner 12-01).
  */
 const STORE_ORDER: readonly StoreBlockId[] = [
-  "new", "seasonRoad",
+  "new", "seasonRoad", "streak",
   "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
   "glasses", "facialHair", "accessories", "headwear", "kit",
   "coins",
@@ -725,6 +726,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const sections: Record<StoreBlockId, ReactNode> = {
     new: null,
     seasonRoad: searchEnabled && <SeasonRoadEntry />,
+    streak: searchEnabled && <StreakStoreSection coins={s3Coins} />,
     coins: <>{searchEnabled && <SearchAwareCoins />}</>,
     stripeFeatured: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section

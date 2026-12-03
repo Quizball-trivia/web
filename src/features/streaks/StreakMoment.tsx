@@ -1,0 +1,342 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { LifeBuoy, Snowflake, X } from "lucide-react";
+import { useLocale } from "@/contexts/LocaleContext";
+import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { cn } from "@/lib/utils";
+import type { StreakDayState } from "@/features/rewards/rewards.api";
+import { ScoreboardNumber } from "./ScoreboardNumber";
+import { StreakFlame, type FlameMood } from "./StreakFlame";
+import { StreakWeek } from "./StreakWeek";
+import { timeLeft } from "./streakTime";
+
+export type StreakMomentKind = "extended" | "milestone" | "saved" | "warning" | "lost";
+
+export interface StreakMomentData {
+  kind: StreakMomentKind;
+  /** The streak now (extended / milestone: after the win; lost: the streak that ended). */
+  days: number;
+  rule: "win" | "play";
+  week: Array<{ day: string; state: StreakDayState }>;
+  /** The day whose box fills in (today's win, the frozen day). */
+  revealDay?: string | null;
+  freezes: number;
+  freezesMax: number;
+  /** milestone: what it paid. */
+  reward?: { coins: number; helplines: number; freeze: boolean } | null;
+  /** saved: how many freezes this gap used. */
+  savedCount?: number;
+  /** warning: when today ends. lost: until when a repair is open. */
+  until?: string | null;
+  lost?: { canRepair: boolean; pending: boolean; repairCoins: number } | null;
+}
+
+type Tr = (key: string, params?: Record<string, string | number>) => string;
+
+/** When each part lands (s). Extended: ignite → roll → today's box → words → actions, all inside 0.8 s. */
+const T = {
+  extended: { roll: 0.15, reveal: 0.25, title: 0.35, actions: 0.6 },
+  milestone: { roll: 0.2, gold: 0.55, ring: 0.5, reveal: 0.5, title: 0.85, actions: 1.05 },
+  saved: { roll: 0, reveal: 0.45, title: 0.45, actions: 0.7 },
+  warning: { roll: 0, reveal: 0.15, title: 0, actions: 0.2 },
+  lost: { roll: 0, out: 0.15, reveal: 0.3, title: 0.35, actions: 0.6 },
+} as const;
+
+const RING_C = 2 * Math.PI * 88;
+
+const BURST = Array.from({ length: 16 }, (_, i) => {
+  const angle = (i / 16) * Math.PI * 2 + (i % 2 ? 0.15 : -0.1);
+  const dist = 100 + (i % 4) * 26;
+  return {
+    x: Math.cos(angle) * dist, y: Math.sin(angle) * dist - 16, r: (i * 47) % 360,
+    shape: i % 3, tone: ["bg-brand-yellow", "bg-brand-orange", "bg-brand-gold", "bg-brand-cyan", "bg-brand-green-light"][i % 5],
+  };
+});
+
+/** One clock for a moment: true once `s` seconds have passed (all at once when skipped or under reduced motion). */
+function useClock(instant: boolean) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (instant) return;
+    const start = performance.now();
+    let frame = 0;
+    const tick = () => {
+      const s = (performance.now() - start) / 1000;
+      setElapsed(s);
+      if (s < 2) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [instant]);
+  return (s: number) => instant || elapsed >= s;
+}
+
+/**
+ * The streak's big moments, full screen: extended (first online win of the day), milestone, saved (a freeze held it),
+ * warning (evening, today not won yet) and lost (with the repair offer). Skip / Esc close at once; a tap anywhere
+ * jumps to the end; reduced motion shows the end with no motion. Actions are inert until they have appeared.
+ */
+export function StreakMoment({ data, onClose, onRepair, onPlay, repairing = false }: {
+  data: StreakMomentData;
+  onClose: () => void;
+  onRepair?: () => void;
+  onPlay?: () => void;
+  repairing?: boolean;
+}) {
+  const { t } = useLocale();
+  const tr = t as unknown as Tr;
+  const reduced = useReducedMotion() ?? false;
+  const [skipped, setSkipped] = useState(false);
+  const instant = reduced || skipped;
+  const skipRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    skipRef.current?.focus({ preventScroll: true });
+    return () => opener?.focus?.();
+  }, []);
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Escape") { event.stopPropagation(); onClose(); return; }
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])"));
+    if (focusable.length === 0) return;
+    const first = focusable[0]!;
+    const last = focusable[focusable.length - 1]!;
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
+
+  const glow = {
+    extended: "bg-brand-orange/25", milestone: "bg-brand-gold/15", saved: "bg-brand-cyan/25",
+    warning: data.freezes > 0 ? "bg-brand-cyan/15" : "bg-brand-orange/20", lost: "bg-brand-slate/25",
+  }[data.kind];
+
+  if (typeof document === "undefined") return null;
+  // On the body: a page's own stacking context (the Play page) must never put the app's bottom bar above the moment.
+  return createPortal(
+    <motion.div
+      className="fixed inset-0 z-[95] flex flex-col bg-surface-page text-white"
+      role="dialog" aria-modal="true" aria-labelledby="streak-moment-title"
+      initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}
+      onKeyDown={onKeyDown}
+      onClick={() => setSkipped(true)}
+      data-streak-moment={data.kind}
+    >
+      <div className={cn("pointer-events-none absolute left-1/2 top-[34%] size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]", glow)} aria-hidden />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[repeating-linear-gradient(90deg,transparent_0_46px,hsl(var(--brand-green)/0.045)_46px_92px)] [mask-image:linear-gradient(to_top,black,transparent)]" aria-hidden />
+
+      <header className="relative flex items-center justify-between pl-4 pr-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] md:pl-8 md:pr-5">
+        <span className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{tr("streak.kicker")}</span>
+        <button
+          ref={skipRef} type="button" onClick={(e) => { e.stopPropagation(); onClose(); }}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          data-streak-skip
+        >
+          {tr("streak.skip")}<X className="size-4" aria-hidden />
+        </button>
+      </header>
+
+      <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:flex-none md:pt-[8vh]">
+        <Stage key={instant ? "final" : "play"} data={data} instant={instant} tr={tr} />
+        <div className="mt-7" onClick={(e) => e.stopPropagation()}>
+          <Actions key={instant ? "final" : "play"} data={data} tr={tr} instant={instant} onClose={onClose} onRepair={onRepair} onPlay={onPlay} repairing={repairing} />
+        </div>
+      </div>
+    </motion.div>,
+    document.body,
+  );
+}
+
+function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean; tr: Tr }) {
+  const at = useClock(instant);
+  const { locale } = useLocale();
+  const { kind } = data;
+  const time = T[kind];
+  const rolls = kind === "extended" || kind === "milestone";
+  const protectedTonight = kind === "warning" && data.freezes > 0;
+  const mood: FlameMood =
+    kind === "lost" ? (at(T.lost.out) ? "out" : "dim")
+    : kind === "warning" ? (protectedTonight ? "frozen" : "dim")
+    : kind === "saved" ? "frozen"
+    : kind === "milestone" && at(T.milestone.gold) ? "gold"
+    : rolls && !at(0.12) ? "dim" : "lit";
+  const fade = (delay: number) => (instant ? { initial: false as const } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.25 } });
+  const playRule = data.rule === "play";
+  const coveredDay = data.revealDay ? new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(`${data.revealDay}T00:00:00Z`)) : "";
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (kind !== "warning") return;
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, [kind]);
+  const clock = data.until ? timeLeft(data.until, now) : null;
+
+  const title = {
+    extended: tr("streak.extendedTitle"),
+    milestone: data.days === 7 ? tr("streak.milestoneTitle7") : data.days === 30 ? tr("streak.milestoneTitle30") : tr("streak.milestoneTitle", { days: data.days }),
+    saved: tr("streak.savedTitle"),
+    warning: protectedTonight ? tr("streak.warningTitleFreeze") : tr(playRule ? "streak.warningTitlePlay" : "streak.warningTitle", { days: data.days }),
+    lost: tr("streak.lostTitle"),
+  }[kind];
+  const body = {
+    extended: tr(playRule ? "streak.extendedBodyPlay" : "streak.extendedBody", { next: data.days + 1 }),
+    milestone: tr(playRule ? "streak.milestoneBodyPlay" : "streak.milestoneBody", { days: data.days }),
+    saved: tr("streak.savedBody", { day: coveredDay }),
+    warning: protectedTonight ? tr("streak.warningBodyFreeze", { days: data.days }) : null,
+    lost: data.lost?.pending ? tr("streak.repairPending") : tr("streak.lostBody"),
+  }[kind];
+  const big = kind === "milestone" ? 96 : kind === "warning" ? 72 : 124;
+
+  return (
+    <main className="flex flex-col items-center text-center">
+      <div className={cn("relative flex items-center justify-center", kind === "milestone" && "size-[184px]", kind === "warning" && "size-[132px]")}>
+        {kind === "milestone" && !instant && BURST.map((b, i) => (
+          <motion.span
+            key={i}
+            className={cn("absolute left-1/2 top-1/2", b.tone, b.shape === 0 ? "h-3 w-1.5 rounded-[2px]" : b.shape === 1 ? "size-2.5 rounded-full" : "size-3 [clip-path:polygon(50%_0,100%_100%,0_100%)]")}
+            initial={{ x: 0, y: 0, opacity: 0, rotate: 0, scale: 0.4 }}
+            animate={{ x: b.x, y: [0, b.y, b.y + 50], opacity: [0, 1, 0], rotate: b.r + 180, scale: 1 }}
+            transition={{ delay: T.milestone.gold, duration: 1.3, ease: "easeOut", times: [0, 0.45, 1] }}
+            aria-hidden
+          />
+        ))}
+        {kind === "milestone" && (
+          <svg viewBox="0 0 184 184" className="absolute inset-0 size-full -rotate-90" aria-hidden>
+            <circle cx="92" cy="92" r="88" fill="none" strokeWidth="4" className="stroke-brand-gold/15" />
+            <motion.circle
+              cx="92" cy="92" r="88" fill="none" strokeWidth="4" strokeLinecap="round" className="stroke-brand-gold"
+              strokeDasharray={RING_C}
+              initial={instant ? false : { strokeDashoffset: RING_C }} animate={{ strokeDashoffset: 0 }}
+              transition={{ delay: T.milestone.ring, duration: 0.4, ease: "easeInOut" }}
+            />
+          </svg>
+        )}
+        {kind === "warning" && data.until && <RiskRing until={data.until} protectedTonight={protectedTonight} />}
+        <motion.div
+          initial={instant ? false : { scale: rolls ? 0.75 : 0.92, opacity: rolls ? 0.6 : 0 }}
+          animate={{ scale: rolls ? [0.75, 1.12, 1] : 1, opacity: 1 }}
+          transition={{ duration: rolls ? 0.45 : 0.25, times: rolls ? [0, 0.6, 1] : undefined, ease: "easeOut" }}
+        >
+          <StreakFlame mood={mood} size={big} play={!instant || kind === "warning"} />
+        </motion.div>
+      </div>
+
+      {kind === "warning" ? (
+        <div className="mt-3 flex flex-col items-center" data-streak-clock>
+          <span className={cn("font-poppins text-[40px] font-extrabold leading-none tabular-nums", protectedTonight ? "text-brand-cyan" : "text-brand-orange")}>
+            {tr("streak.clock", { time: clock ?? "0m" })}
+          </span>
+        </div>
+      ) : (
+        <div className={cn("flex flex-col items-center", kind === "milestone" ? "mt-4" : "mt-2")} aria-live="polite">
+          <ScoreboardNumber
+            key={`${kind}:${data.days}`}
+            from={rolls ? Math.max(0, data.days - 1) : data.days} to={data.days} delay={time.roll} play={!instant && rolls}
+            className={cn("font-poppins text-[80px] font-extrabold md:text-[92px]", kind === "milestone" ? "text-brand-gold" : kind === "lost" ? "text-brand-slate-light" : "text-white")}
+          />
+          <span className="mt-1 font-poppins text-[12px] font-bold uppercase tracking-[0.18em] text-white/55">{tr("streak.dayStreak")}</span>
+        </div>
+      )}
+
+      <motion.h2 id="streak-moment-title" className="mt-4 text-balance font-poppins text-[22px] font-bold leading-tight md:text-2xl" {...fade(time.title)}>{title}</motion.h2>
+      {body && <motion.p className="mt-1.5 text-balance text-[14px] leading-snug text-white/70" {...fade(time.title + 0.05)}>{body}</motion.p>}
+
+      {kind !== "lost" && (
+        <motion.div className="mt-5" {...fade(Math.max(0, time.reveal - 0.15))}>
+          <StreakWeek
+            week={data.week} today={rolls ? data.revealDay ?? undefined : undefined}
+            reveal={instant ? null : data.revealDay} revealDelay={time.reveal} atRisk={kind === "warning" && !protectedTonight} size="lg"
+          />
+        </motion.div>
+      )}
+
+      {kind === "milestone" && data.reward && (
+        <motion.ul className="mt-4 flex flex-nowrap items-center justify-center gap-1.5" {...fade(T.milestone.title)} data-streak-rewards>
+          {data.reward.coins > 0 && <Chip><CoinIcon size={14} />+{data.reward.coins.toLocaleString()}</Chip>}
+          {data.reward.helplines > 0 && <Chip tone="cyan"><LifeBuoy className="size-3.5" aria-hidden />{tr("rewards.helplines", { count: data.reward.helplines })}</Chip>}
+          {data.reward.freeze && <Chip tone="cyan"><Snowflake className="size-3.5" aria-hidden />{tr("streak.freezeEarned")}</Chip>}
+        </motion.ul>
+      )}
+      {kind === "saved" && (
+        <motion.p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-cyan/12 px-3 py-1 font-poppins text-[12px] font-bold text-brand-cyan" {...fade(T.saved.title + 0.1)}>
+          <Snowflake className="size-3.5" aria-hidden />{tr("streak.freezesLeft", { count: data.freezes })}
+        </motion.p>
+      )}
+    </main>
+  );
+}
+
+function Chip({ children, tone = "yellow" }: { children: ReactNode; tone?: "yellow" | "cyan" }) {
+  return (
+    <li className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-poppins text-[12px] font-bold tabular-nums", tone === "yellow" ? "bg-brand-yellow/15 text-brand-yellow" : "bg-brand-cyan/15 text-brand-cyan")}>
+      {children}
+    </li>
+  );
+}
+
+/** Warning: what is left of today as a ring at its real size (no drain: the clock under it says it in words). */
+function RiskRing({ until, protectedTonight }: { until: string; protectedTonight: boolean }) {
+  const [left] = useState(() => Math.max(0, Math.min(1, (Date.parse(until) - Date.now()) / 86_400_000)));
+  return (
+    <svg viewBox="0 0 184 184" className="absolute inset-0 size-full -rotate-90" aria-hidden>
+      <circle cx="92" cy="92" r="88" fill="none" strokeWidth="5" className="stroke-white/10" />
+      <circle
+        cx="92" cy="92" r="88" fill="none" strokeWidth="5" strokeLinecap="round"
+        className={protectedTonight ? "stroke-brand-cyan" : "stroke-brand-orange"}
+        strokeDasharray={RING_C} strokeDashoffset={RING_C * (1 - left)}
+      />
+    </svg>
+  );
+}
+
+function Actions({ data, tr, instant, onClose, onRepair, onPlay, repairing }: {
+  data: StreakMomentData; tr: Tr; instant: boolean;
+  onClose: () => void; onRepair?: () => void; onPlay?: () => void; repairing: boolean;
+}) {
+  const at = useClock(instant);
+  const shown = at(T[data.kind].actions);
+  const appear = instant ? { initial: false as const } : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: Math.max(0, T[data.kind].actions - 0.15), duration: 0.15 } };
+  const primary = "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-poppins text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60";
+  const quiet = "min-h-11 w-full rounded-full font-poppins text-[13px] font-bold uppercase tracking-wide text-white/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
+  const green = "bg-brand-green text-surface-page hover:bg-brand-green-light";
+
+  let body: ReactNode;
+  if (data.kind === "lost" && data.lost) {
+    const left = data.until ? timeLeft(data.until) : null;
+    const offer = data.lost.canRepair && onRepair;
+    body = (
+      <div className="flex flex-col gap-2">
+        {offer ? (
+          <div className="flex flex-col gap-2" data-streak-repair>
+            {left && <p className="text-center font-poppins text-[12px] font-bold text-white/70">{tr("streak.repairLeft", { time: left })}</p>}
+            <button type="button" onClick={onRepair} disabled={repairing || !shown} className={cn(primary, "bg-brand-yellow text-black hover:bg-brand-yellow-deep")} data-streak-repair-buy>
+              {tr("streak.repairRestore")}
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/10 px-2 py-0.5 normal-case"><CoinIcon size={15} />{data.lost.repairCoins.toLocaleString()}</span>
+            </button>
+          </div>
+        ) : null}
+        <button type="button" onClick={onClose} disabled={!shown} className={offer ? cn(primary, "border border-white/20 text-white hover:bg-white/[0.06]") : cn(primary, green)} data-streak-later>
+          {offer ? tr("streak.continueWithout") : tr("rewards.continue")}
+        </button>
+      </div>
+    );
+  } else if (data.kind === "warning") {
+    body = (
+      <div className="flex flex-col gap-2">
+        {onPlay && <button type="button" onClick={onPlay} disabled={!shown} className={cn(primary, green)} data-streak-play>{tr("streak.playOnline")}</button>}
+        <button type="button" onClick={onClose} disabled={!shown} className={quiet}>{tr("streak.later")}</button>
+      </div>
+    );
+  } else {
+    body = (
+      <button type="button" onClick={onClose} disabled={!shown} className={cn(primary, data.kind === "milestone" ? "bg-brand-gold text-black hover:bg-brand-yellow-deep" : green)} data-streak-continue>
+        {tr("rewards.continue")}
+      </button>
+    );
+  }
+  return <motion.div {...appear} inert={!shown || undefined}>{body}</motion.div>;
+}

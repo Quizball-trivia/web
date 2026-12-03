@@ -1,5 +1,7 @@
 "use client";
 
+import { useCallback, useRef, useState } from "react";
+
 import { useFlairCopy, type FlairCopy } from "@/features/flair/copy";
 import { PlayerTitle } from "@/features/flair/PlayerTitle";
 import { helplineArt } from "@/features/play-redesign/helplines/helplineDefs";
@@ -213,9 +215,22 @@ function CardMove({ id, playing, className }: { id: "rainbow-header" | "golden-j
   const customization = useCustomization();
   const card = useOwnCard();
   const gold = id === "golden-juggle";
+  const [k, setK] = useState(1);
+  const observer = useRef<ResizeObserver | null>(null);
+  const measure = useCallback((el: HTMLSpanElement | null) => {
+    observer.current?.disconnect();
+    if (!el) return;
+    observer.current = new ResizeObserver(([entry]) => entry && setK(entry.contentRect.width / 200));
+    observer.current.observe(el);
+  }, []);
   return (
     <div className={cn("relative aspect-[200/320]", gold && "drop-shadow-[0_0_10px_rgba(255,210,63,0.9)] drop-shadow-[0_0_28px_rgba(255,210,63,0.6)]", className)} data-road-card-move={id}>
-      <RankFrameCard tier={card.tier} tierLabel={card.label} rpLabel={card.rp} customization={customization} animation={playing ? id : null} animationGap={[0.4, 1]} sizes="240px" className="relative size-full" />
+      {/* The card lays itself out at its own size: a small box (the pass sheet's grid) gets it scaled down whole. */}
+      <span ref={measure} className="absolute inset-0 block">
+        <span className="absolute left-0 top-0 block h-[320px] w-[200px] origin-top-left" style={{ transform: `scale(${k})` }}>
+          <RankFrameCard tier={card.tier} tierLabel={card.label} rpLabel={card.rp} customization={customization} animation={playing ? id : null} animationGap={[0.4, 1]} sizes="400px" className="relative size-full" />
+        </span>
+      </span>
       {gold && playing && (
         <svg viewBox="0 0 200 320" className="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden>
           {Array.from({ length: 14 }, (_, i) => (

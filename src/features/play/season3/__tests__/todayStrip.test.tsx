@@ -23,7 +23,10 @@ function rewards({ matchdays, counted, streak = 0, freezes = 0, games = 0, goal 
     enabled: true, timeZone: "UTC", zoneSource: "browser", zoneChangeFrom: null,
     today: { day: "2026-11-30", counted, utcDay: "2026-11-30", gamesCounted: games, gamesCap: 6, dailiesCounted: 0, dailiesCap: 3, coins: 0 },
     calendar: { matchdays, steps: COINS.map((coins, i) => ({ step: i + 1, coins, helplines: i === 6 ? 1 : 0, done: i + 1 <= cycleDone, today: counted && i + 1 === lastStep })) },
-    streak: { days: streak, countedToday: counted, freezes, freezesMax: 2, milestones: [{ days: 3, coins: 100, helplines: 0, paid: false }], every: { days: 30, coins: 1500 } },
+    streak: {
+      rule: "win", days: streak, countedToday: counted, best: streak, freezes, freezesMax: 3, freezeCoins: 500, todayEndsAt: "2026-12-01T00:00:00Z",
+      week: [], saved: null, lost: null, nextCelebration: 3, milestones: [{ days: 3, coins: 100, helplines: 0, paid: false }], every: { days: 30, coins: 1500 },
+    },
     debut: { unlocked: true, at: null }, finish: null,
     nextGoal: goal ?? (counted
       ? { kind: "calendar", number: matchdays + 1, step: nextStep, coins: COINS[nextStep - 1], helplines: nextStep === 7 ? 1 : 0 }
@@ -35,7 +38,7 @@ const member = (state: RewardsState | null, dailyDone = 0) => buildTodayModel({ 
 describe("Today model", () => {
   it("not started today: the next step and what it pays", () => {
     const m = member(rewards({ matchdays: 2, counted: false, streak: 2, freezes: 1 }));
-    expect(m).toMatchObject({ phase: "open", step: 3, ticked: 2, reward: { coins: 100, helplines: 0 }, streak: 2, freezes: null, tomorrow: null });
+    expect(m).toMatchObject({ phase: "open", step: 3, ticked: 2, reward: { coins: 100, helplines: 0 }, streak: 2, freezes: { count: 1, max: 3 }, streakToday: "open", tomorrow: null });
   });
 
   it("today done: the step ticked today, and tomorrow's reward", () => {
@@ -58,8 +61,8 @@ describe("Today model", () => {
     expect(m).toMatchObject({ phase: "done", tomorrow: { kind: "streak", days: 7 }, reward: { coins: 300, helplines: 1 } });
   });
 
-  it("streak 0; freezes are never shown (owner 12-01)", () => {
-    expect(member(rewards({ matchdays: 4, counted: false, freezes: 2 }))).toMatchObject({ streak: 0, freezes: null });
+  it("streak 0; freezes are shown again now they are sold (owner 12-03)", () => {
+    expect(member(rewards({ matchdays: 4, counted: false, freezes: 2 }))).toMatchObject({ streak: 0, freezes: { count: 2, max: 3 } });
   });
 
   it("all dailies and new games done", () => {
@@ -184,15 +187,15 @@ describe("Today details", () => {
     expect(rows).toEqual(["matchday", "streak", "games", "dailies"]);
     const row = (name: string) => container.querySelector(`[data-today-row="${name}"]`)!.textContent;
     expect(row("matchday")).toMatch(/Matchday 2\/7.*Today.*\+100/);
-    expect(row("streak")).toMatch(/^2-day streak.*Next: 3 days.*\+100$/);
-    expect(container.querySelector("[data-today-freezes]")).toBeNull();
+    expect(row("streak")).toMatch(/^2-day streak.*1\/3.*Next: 3 days.*\+100$/);
+    expect(container.querySelector("[data-today-freezes]")).not.toBeNull();
     expect(row("games")).toMatch(/First-play bonus 0\/6.*\+75per new game/);
     expect(row("dailies")).toBe("Dailies 0/8");
     expect(container.querySelectorAll("[data-today-row] [data-today-reward]")).toHaveLength(2);
     const how = container.querySelector<HTMLDetailsElement>("details[data-today-how]")!;
     expect(how.open).toBe(false);
     expect(how.textContent).toContain("never sends you back to Matchday 1");
-    expect(how.textContent).not.toContain("used automatically on a missed day");
+    expect(how.textContent).toContain("used automatically on a missed day");
     fireEvent.click(how.querySelector("summary")!);
     expect(how.open).toBe(true);
   });

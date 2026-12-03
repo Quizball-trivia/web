@@ -13,6 +13,36 @@ export interface RewardReceipt {
   detail: { base?: number; bonus?: number; kind?: string; step?: number; number?: number; days?: number };
 }
 
+/** What one finish did for the daily streak (null: it did not count for it). */
+export interface FinishStreak { day: string; days: number; extended: boolean; milestone: number | null; freezeEarned: boolean }
+
+export type StreakDayState = "win" | "freeze" | "repair" | "missed" | "today" | "pending" | "future" | "before";
+
+/** The daily streak: one online win a day (or one online game, by the owner's switch). Backend `streak.service.ts`. */
+export interface StreakState {
+  rule: "win" | "play";
+  /** The player's streak day now (local date). */
+  today?: string;
+  days: number;
+  countedToday: boolean;
+  best: number;
+  freezes: number;
+  freezesMax: number;
+  freezeCoins: number;
+  todayEndsAt: string;
+  week: Array<{ day: string; state: StreakDayState }>;
+  saved: { days: string[]; freezesLeft: number } | null;
+  lost: { days: number; lostDay: string; canRepair: boolean; pending: boolean; repairCoins: number; repairUntil: string } | null;
+  nextCelebration: number;
+  milestones: Array<{ days: number; coins: number; helplines: number; paid: boolean }>;
+  every: { days: number; coins: number };
+}
+
+/** The daily-streak block as this client knows it (an older backend sends a smaller one: show nothing new then). */
+export function isStreakState(streak: Partial<StreakState> | null | undefined): streak is StreakState {
+  return Boolean(streak && Array.isArray(streak.week) && typeof streak.freezeCoins === "number" && typeof streak.todayEndsAt === "string");
+}
+
 export interface FinishRewards {
   source: string;
   ref: string;
@@ -21,6 +51,7 @@ export interface FinishRewards {
   reason: string | null;
   coins: number;
   matchday: { day: string; number: number; step: number; isNew: boolean } | null;
+  streak?: FinishStreak | null;
   receipts: RewardReceipt[];
 }
 
@@ -37,7 +68,7 @@ export interface RewardsState {
   zoneChangeFrom: string | null;
   today: { day: string; counted: boolean; utcDay: string; gamesCounted: number; gamesCap: number; dailiesCounted: number; dailiesCap: number; coins: number };
   calendar: { matchdays: number; steps: Array<{ step: number; coins: number; helplines: number; done: boolean; today: boolean }> };
-  streak: { days: number; countedToday: boolean; freezes: number; freezesMax: number; milestones: Array<{ days: number; coins: number; helplines: number; paid: boolean }>; every: { days: number; coins: number } };
+  streak: StreakState;
   debut: { unlocked: boolean; at: string | null };
   finish: FinishRewards | null;
   nextGoal: NextGoal;
@@ -79,6 +110,29 @@ export async function fetchGuestTray(guestToken: string): Promise<GuestTray | nu
   const tray = (await response.json().catch(() => null)) as GuestTray | { enabled: false } | null;
   return tray && "matchday" in tray ? tray : null;
 }
+
+export class StreakPurchaseError extends Error {
+  constructor(public readonly code: string) { super(code); }
+}
+
+async function purchase(path: string, body: Record<string, string>): Promise<{ state: StreakState; coins: number }> {
+  const token = await getSupabaseAccessToken().catch(() => null);
+  if (!token) throw new StreakPurchaseError("signed_out");
+  const response = await fetch(`${API_BASE_URL}/api/v1/rewards${path}`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+    signal: timeoutSignal(10_000),
+  });
+  const json = (await response.json().catch(() => null)) as { state?: StreakState; coins?: number; error?: { code?: string }; code?: string } | null;
+  if (!response.ok || !json?.state) throw new StreakPurchaseError(json?.error?.code ?? json?.code ?? "failed");
+  return { state: json.state, coins: json.coins ?? 0 };
+}
+
+/** Buys one streak freeze with coins. `requestId`: one per tap, so a retry never charges twice. */
+export const buyStreakFreeze = (requestId: string) => purchase("/streak/freeze", { requestId });
+/** Repairs the lost streak it was offered for. */
+export const repairStreak = (requestId: string, lostDay: string) => purchase("/streak/repair", { requestId, lostDay });
 
 /** Reports the browser's zone (the server takes the first one at once, then one change per 30 days). */
 export async function reportTimeZone(timeZone: string): Promise<void> {

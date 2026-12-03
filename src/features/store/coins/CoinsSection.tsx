@@ -196,10 +196,10 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
   return createPortal(
     <AnimatePresence>
       {pending && quote && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={cn("fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-4", pending?.kind === "pass" ? "bg-black/45" : "bg-black/75 backdrop-blur-sm")}
           onClick={() => !busy && onClose()}>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className={cn("relative max-h-[92vh] w-full overflow-y-auto rounded-t-[24px] border-[3px] border-b-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px] sm:border-b-[3px] sm:p-6", pass ? "max-w-[640px] border-white/10 bg-road-night" : "max-w-[460px] border-store-accent bg-store-card")}
+            className={cn("relative max-h-[92vh] w-full overflow-y-auto rounded-t-[24px] border-[3px] border-b-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px] sm:border-b-[3px] sm:p-6", pass ? "max-w-[640px] border-white/15 bg-road-night/45 backdrop-blur-2xl" : "max-w-[460px] border-store-accent bg-store-card")}
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" data-rm-confirm={quote.productSlug}>
             <ModalCloseButton onClose={() => !busy && onClose()} />
             <div className="flex flex-col items-center text-center">
@@ -233,7 +233,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
             </>)}
 
             {/* The pass's sheet scrolls its whole collection: the price stays in reach at the bottom. */}
-            <div className={cn(pass && "sticky -bottom-5 -mx-5 border-t border-white/10 bg-road-night px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:-bottom-6 sm:-mx-6 sm:px-6 sm:pb-6")}>
+            <div className={cn(pass && "sticky -bottom-5 -mx-5 border-t border-white/10 bg-road-night/70 backdrop-blur-xl px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:-bottom-6 sm:-mx-6 sm:px-6 sm:pb-6")}>
             {pass?.note && <p className="text-center font-poppins text-[12px] font-medium text-white/50">{pass.note}</p>}
             <button type="button" onClick={() => onConfirm(needsPick ? choice : null)} disabled={busy || (needsPick && !picked)}
               className={cn("flex h-12 w-full items-center justify-center gap-2 text-[15px] uppercase text-white transition-opacity disabled:opacity-50", pass ? "mt-3 rounded-full" : "mt-5 rounded-[16px]")}

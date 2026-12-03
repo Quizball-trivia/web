@@ -26,6 +26,8 @@ import { useDailyStreak } from "./dailyStreak";
 import { useRewardsState } from "@/features/rewards/useRewards";
 import { MatchdayStrip } from "@/features/rewards/MatchdayStrip";
 import { TodayStrip } from "./today/TodayStrip";
+import { StreakNotices } from "@/features/streaks/StreakNotices";
+import { isStreakState } from "@/features/rewards/rewards.api";
 import { buildTodayModel } from "./today/todayModel";
 import { useTodayVariant } from "./today/useTodayVariant";
 import { useFavourites } from "./useFavourites";
@@ -140,6 +142,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
             {rewards && <MatchdayStrip state={rewards} className="mt-2" />}
           </>
         )}
+        {rewards && isStreakState(rewards.streak) && <div className="mt-2 empty:hidden"><StreakNotices streak={rewards.streak} /></div>}
       </div>
 
       {/* Search icon that slides open, next to the filter chips; sticks under the top of the scroll area. */}
