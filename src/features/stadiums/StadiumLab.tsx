@@ -239,7 +239,7 @@ export function StadiumLab() {
             </div>
           </header>
 
-          <Section id="gallery" title="1 · The stadiums" note="Eighteen stadiums, drawn from the architecture of real stadiums and named by city and feature only: no club, sponsor or stadium names, no crests or lettering. Names, tiers and prices follow the rarity doc (ITEM-RARITY-AND-EARNING §4.2); three extras are marked. The free default, Quizball Park, is today's 3D ground and isn't drawn here. At night the windows light up and a floodlight haze hangs over the bowl. The haze is the only thing that moves: it breathes slowly and stops under reduced motion.">
+          <Section id="gallery" title="1 · The stadiums" note="Eighteen stadiums, drawn from the architecture of real stadiums and named by city and feature only: no club, sponsor or stadium names, no crests or lettering. Names, tiers and prices follow the rarity doc (ITEM-RARITY-AND-EARNING §4.2); three extras are marked. The free default, Quizball Park, is today's 3D ground and isn't drawn here. At night the windows and floodlights light up (no glow round them: owner 12-03).">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {STADIUMS.map((s) => <StadiumCard key={s.id} s={s} night={night} />)}
             </div>

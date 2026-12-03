@@ -57,7 +57,7 @@ export const FIXTURE_ENTRIES: CollectionEntry[] = [
   item("card_animation", "golden-juggle", "Golden Juggle", "epic", false, road(20), 28),
   item("celebration", "sky", "Sky Scissor", "legendary", false, road(30), 9),
   item("tifo", "torch-wave", "Floodlights On", "legendary", false, road(35), 6),
-  item("ball", "season3-road", "Season Road Ball · S3", "legendary", false, road(40), 4),
+  item("ball", "season3-road", "Season Pass Ball · S3", "legendary", false, road(40), 4),
   item("stadium", "road", "Season 3 Stadium", "legendary", false, road(45), 2),
   item("celebration", "archer", "Finisher's Lift", "iconic", false, road(50)),
   // (b) Game signatures

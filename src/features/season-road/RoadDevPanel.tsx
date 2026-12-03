@@ -20,7 +20,7 @@ export function RoadDevPanel({ className }: { className?: string }) {
     <div className={className} data-road-dev-panel>
       <div className="rounded-2xl border border-dashed border-white/20 bg-black/20 p-3 font-poppins text-[12px] text-white/75">
         <p className="mb-2 font-semibold text-white">
-          Placeholder Road XP (dev): {xp.toLocaleString("en")} XP · Road level {levelForXp(xp)}
+          Placeholder Season Pass XP (dev): {xp.toLocaleString("en")} XP · Level {levelForXp(xp)}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (

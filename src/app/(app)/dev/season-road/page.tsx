@@ -19,7 +19,7 @@ function LineMocks() {
       <div>
         <p className="mb-2 font-poppins text-[11px] uppercase tracking-wide text-white/40">Play strip (mock)</p>
         <div className="rounded-2xl bg-surface-play-card p-3 ring-1 ring-white/10">
-          <p className="font-poppins text-[12px] font-bold uppercase text-brand-yellow">Road level {progress.level}</p>
+          <p className="font-poppins text-[12px] font-bold uppercase text-brand-yellow">Level {progress.level}</p>
           <NextItemLine progress={progress} xpPerGame={xpPerGame} className="mt-1" />
         </div>
       </div>

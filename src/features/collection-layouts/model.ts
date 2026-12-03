@@ -14,7 +14,7 @@ export const FAMILY_ORDER: readonly Family[] = ["road", "signature", "mastery", 
 
 /** Prototype English (dev page only). */
 export const FAMILY: Record<Family, { name: string; line: string; color: string }> = {
-  road: { name: "Season Road", line: "Level up the free pass", color: "#FFE500" },
+  road: { name: "Season Pass", line: "Level up the Season Pass", color: "#FFE500" },
   signature: { name: "Game signatures", line: "Win a game again and again", color: "#5AA9FF" },
   mastery: { name: "Mastery", line: "Play a game on many days", color: "#4CC38A" },
   goat: { name: "GOAT", line: "Finish the season high", color: "#E9C85B" },

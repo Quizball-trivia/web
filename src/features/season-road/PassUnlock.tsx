@@ -1,31 +1,119 @@
 "use client";
 
-import { useCallback, useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-import { useLocale } from "@/contexts/LocaleContext";
-import type { MessageKey } from "@/lib/i18n/messages";
-import { PASS_H, PASS_W, PassArt, PassSeal } from "./art/PassArt";
-import { fill, useRoadCopy } from "./copy";
 import { useFlairCopy } from "@/features/flair/copy";
-import { PASS_ITEMS, passHighlights } from "./pass";
+import { fill, useRoadCopy } from "./copy";
+import { ItemBeat } from "./ItemBeat";
+import { PASS_ITEMS } from "./pass";
 import { usePassCopy } from "./passCopy";
-import { RewardFit, rewardName } from "./RoadRewardArt";
-import { rewardsAt } from "./road";
+import { RewardFit, itemName } from "./RoadRewardArt";
 import { setPassMoments, usePassMoments } from "./usePass";
+import s from "./passUnlock.module.css";
 
-const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 700, letterSpacing: "0", lineHeight: 1 } as const;
-const EASE = [0.22, 1, 0.36, 1] as const;
+const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, letterSpacing: "0", lineHeight: 1 } as const;
+const OUT = [0.16, 1, 0.3, 1] as const;
 
-/* Timeline of the unlock (seconds): the card arrives, the seal breaks, a light sweep turns it gold, a ring bursts and
-   the showpieces fly out of it, then the words. */
-const T = { card: 0, shackle: 0.75, split: 0.95, sweep: 1.0, gold: 1.15, ring: 1.3, items: 1.45, words: 1.95, go: 2.25 };
+/** Seconds: the stand raises its cards, then the cosmetics leave their seats for their slots in three waves, then the words. */
+const T = { items: 0.85, wave: 0.28, stagger: 0.04, flight: 0.55, words: 2.05 };
+const WAVE = (i: number) => (i < 5 ? 0 : i < 9 ? 1 : 2);
+const IN_WAVE = (i: number) => (i < 5 ? i : i < 9 ? i - 5 : i - 9);
+
+/* ── the signature: a stand raises the Premium tifo ───────────────────── */
+
+const COLS = 37;
+const ROWS = 11;
+const CW = 14;
+const CH = 18;
+const NAVY = ["#14275E", "#18306F"] as const;
+const GOLD = "#FFD23F";
+const WHITE = "#F7F9F8";
+const SKIN = ["#F2C9A0", "#D9A47A", "#B97E56", "#8C5A3C"] as const;
+
+/** "S3" drawn for the stand, 7 rows: an S with a stepped diagonal, so it never reads as a 5. */
+const GLYPHS = {
+  S: [".###.", "#...#", "#....", ".###.", "....#", "#...#", ".###."],
+  "3": ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
+} as const;
+const TEXT = ["S", "3"] as const;
+
+type Seat = { c: number; r: number; fill: string; skin: string; delay: number };
+
+const STAR_PTS = Array.from({ length: 10 }, (_, i) => {
+  const a = ((-90 + i * 36) * Math.PI) / 180;
+  const rr = i % 2 ? 1.9 : 4.4;
+  return [rr * Math.cos(a), rr * Math.sin(a)] as const;
+});
+function inStar(x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = STAR_PTS.length - 1; i < STAR_PTS.length; j = i++) {
+    const [xi, yi] = STAR_PTS[i]!;
+    const [xj, yj] = STAR_PTS[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 
 /**
- * The moment the pass is bought: the locked pass card breaks its seal, turns gold, and the season's showpieces fly out
- * of it; then every tile the pass unlocked flips over on the Road (TileFlip). Skippable at any point (button, Esc);
- * with reduced motion it shows the end state at once.
+ * Every seat: a fan (head) holding a card. The stand goes up in three sections (left, middle, right, a beat apart),
+ * each from its front row to its back row, the seats of a row a moment apart, like people.
+ */
+function seats(): Seat[] {
+  const textW = TEXT.length * 6 - 1;
+  const left = Math.floor((COLS - textW) / 2);
+  const top = Math.floor((ROWS - 7) / 2);
+  const starsAt = [left - 6, left + textW + 5];
+  const out: Seat[] = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const g = Math.floor((c - left) / 6);
+      const gc = (c - left) % 6;
+      const glyph = c >= left && g >= 0 && g < TEXT.length && gc < 5 ? GLYPHS[TEXT[g]!] : null;
+      const inText = glyph !== null && r >= top && r < top + 7 && glyph[r - top]![gc] === "#";
+      const star = starsAt.some((cx) => inStar(c - cx, r - (ROWS - 1) / 2));
+      const section = c < COLS / 3 ? 0 : c < (2 * COLS) / 3 ? 1 : 2;
+      out.push({
+        c,
+        r,
+        fill: inText ? GOLD : star ? WHITE : NAVY[(c + r) % 2]!,
+        skin: SKIN[(c * 7 + r * 3) % SKIN.length]!,
+        // Heads first (120 ms), then the three sections, front row to back.
+        delay: 120 + section * 120 + (ROWS - 1 - r) * 26 + ((c * 37) % 5) * 10,
+      });
+    }
+  }
+  return out;
+}
+
+const SEATS = seats();
+
+function Stand({ className }: { className?: string }) {
+  return (
+    <svg viewBox={`0 0 ${COLS * CW} ${ROWS * CH}`} className={className} aria-hidden data-pass-tifo>
+      <rect width={COLS * CW} height={ROWS * CH} rx={6} fill="#0B1533" />
+      {SEATS.map(({ c, r, fill: f, skin, delay }) => (
+        <g key={`${c}-${r}`}>
+          <circle cx={c * CW + CW / 2} cy={r * CH + CH * 0.4} r={CW * 0.27} fill={skin} opacity={0.9} />
+          <g className={s.card} style={{ "--d": `${delay}ms` } as CSSProperties}>
+            <rect x={c * CW + 1} y={r * CH + 1} width={CW - 2} height={CH - 4} rx={1.6} fill={f} />
+            {/* The hands holding it up. */}
+            <rect x={c * CW + 2} y={r * CH + CH - 4.4} width={3.4} height={3} rx={1.2} fill={skin} />
+            <rect x={c * CW + CW - 5.4} y={r * CH + CH - 4.4} width={3.4} height={3} rx={1.2} fill={skin} />
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/* ── the overlay ───────────────────────────────────────────────────────── */
+
+/**
+ * The purchase moment (about 2.5 s): a stand raises the Premium tifo, every cosmetic leaves it for its own level slot
+ * and arrives the way that kind of item does (ItemBeat), then the words. Skip (button, Esc) at any point; reduced motion
+ * shows the finished sheet. Closing runs the same beats on the Road's own tiles (`cascade`).
  */
 export function PassUnlock() {
   const { unlock } = usePassMoments();
@@ -39,217 +127,107 @@ export function PassUnlock() {
   }, [unlock, finish]);
   if (typeof document === "undefined") return null;
   return createPortal(
-    <AnimatePresence>{unlock !== null && <UnlockStage key={unlock} reduce={reduce} onDone={finish} />}</AnimatePresence>,
+    <AnimatePresence>{unlock !== null && <UnlockStage key={unlock} at={unlock} reduce={reduce} onDone={finish} />}</AnimatePresence>,
     document.body,
   );
 }
 
-function UnlockStage({ reduce, onDone }: { reduce: boolean; onDone: () => void }) {
+function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDone: () => void }) {
   const { copy } = usePassCopy();
-  const { t } = useLocale();
-  const at = (s: number) => (reduce ? 0 : s);
+  const { copy: road } = useRoadCopy();
+  const { copy: flair } = useFlairCopy();
+  const stand = useRef<HTMLDivElement>(null);
+  const slots = useRef<(HTMLLIElement | null)[]>([]);
+  const [from, setFrom] = useState<{ x: number; y: number }[] | null>(null);
+
+  // Where each cosmetic starts: a seat in the stand's front rows, spread along it in level order.
+  useLayoutEffect(() => {
+    const box = stand.current?.getBoundingClientRect();
+    if (!box) return;
+    const n = slots.current.length;
+    setFrom(slots.current.map((el, i) => {
+      const r = el?.getBoundingClientRect();
+      const sx = box.left + box.width * ((i + 0.5) / n);
+      const sy = box.top + box.height * (0.62 + 0.25 * ((i * 5) % 3) / 2);
+      return r ? { x: sx - (r.left + r.width / 2), y: sy - (r.top + r.height / 2) } : { x: 0, y: 0 };
+    }));
+  }, []);
+
+  const delayOf = (i: number) => (reduce ? 0 : T.items + WAVE(i) * T.wave + IN_WAVE(i) * T.stagger);
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.25 } }}
-      className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-hidden bg-road-deep/95 px-6 backdrop-blur-sm"
+      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+      transition={{ duration: 0.15 }}
+      className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-y-auto overflow-x-hidden bg-road-deep/[0.97] px-4 py-10"
       role="dialog"
       aria-modal="true"
       aria-label={copy.unlocked}
       data-pass-unlock
     >
-      <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(40% 36% at 50% 34%, rgba(255,210,63,0.16), rgba(255,210,63,0) 100%)" }} aria-hidden />
       <button
         type="button"
         onClick={onDone}
-        className="absolute right-4 top-4 rounded-full px-3 py-1.5 font-poppins text-[12px] font-semibold uppercase tracking-[0.08em] text-white/60 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
+        className="absolute right-2 top-2 flex h-11 min-w-11 items-center justify-center rounded-full px-4 font-poppins text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
         data-pass-skip
       >
         {copy.skip}
       </button>
 
-      <div className="relative w-[150px] sm:w-[190px]" style={{ aspectRatio: `${PASS_W} / ${PASS_H}`, perspective: 900 }}>
-        <motion.span
-          className="absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand-yellow"
-          initial={{ scale: 0.3, opacity: 0 }}
-          animate={reduce ? { opacity: 0 } : { scale: [0.3, 2.3], opacity: [0.9, 0] }}
-          transition={{ delay: at(T.ring), duration: 0.9, ease: "easeOut" }}
-          aria-hidden
-        />
-        <motion.div
-          className="relative size-full"
-          initial={reduce ? false : { scale: 0.55, rotateY: -35, y: 40, opacity: 0 }}
-          animate={{ scale: 1, rotateY: 0, y: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 140, damping: 16, delay: at(T.card) }}
-        >
-          <PassArt owned={false} seal={false} className="absolute inset-0 size-full" />
-          <motion.div className="absolute inset-0" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: at(T.gold), duration: 0.35 }}>
-            <PassArt owned className="size-full drop-shadow-[0_0_28px_rgba(255,210,63,0.45)]" />
-          </motion.div>
-          {!reduce && (
-            <span className="absolute inset-0 overflow-hidden rounded-[10%]" aria-hidden>
-              <motion.span
-                className="absolute inset-y-[-10%] w-[45%] -skew-x-12 bg-gradient-to-r from-transparent via-white/80 to-transparent"
-                initial={{ x: "-160%" }}
-                animate={{ x: "320%" }}
-                transition={{ delay: T.sweep, duration: 0.7, ease: EASE }}
-              />
-            </span>
-          )}
-          {!reduce && (
-            <svg viewBox={`0 0 ${PASS_W} ${PASS_H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden>
-              <motion.g style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }} initial={{ y: 0, opacity: 1 }} animate={{ y: [0, -7, -7], opacity: [1, 1, 0] }} transition={{ delay: T.shackle, duration: 0.45, times: [0, 0.5, 1] }}>
-                <PassSeal part="shackle" />
-              </motion.g>
-              <motion.g style={{ transformBox: "fill-box", transformOrigin: "100% 50%" }} initial={{ x: 0, rotate: 0, opacity: 1 }} animate={{ x: -34, rotate: -28, opacity: 0 }} transition={{ delay: T.split, duration: 0.5, ease: EASE }}>
-                <PassSeal part="left" />
-              </motion.g>
-              <motion.g style={{ transformBox: "fill-box", transformOrigin: "0% 50%" }} initial={{ x: 0, rotate: 0, opacity: 1 }} animate={{ x: 34, rotate: 28, opacity: 0 }} transition={{ delay: T.split, duration: 0.5, ease: EASE }}>
-                <PassSeal part="right" />
-              </motion.g>
-            </svg>
-          )}
-        </motion.div>
+      <div ref={stand} className="w-full max-w-[560px]">
+        <Stand className="block w-full" />
       </div>
 
-      <div className="relative mt-8 flex items-end gap-3 sm:gap-4">
-        {passHighlights(3).map(({ level, item }, i) => (
-          <motion.div
-            key={item.id}
-            className="flex w-[84px] flex-col items-center gap-1.5 sm:w-[104px]"
-            initial={reduce ? false : { opacity: 0, y: -150, scale: 0.35 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 180, damping: 17, delay: at(T.items + i * 0.12) }}
-            data-pass-unlock-item={level}
-          >
-            <span className="relative size-[76px] rounded-[14px] bg-white/[0.06] ring-1 ring-brand-yellow/40 sm:size-[96px]">
-              <RewardFit reward={{ kind: "item", item }} hero={false} className="absolute inset-2" />
-            </span>
-            <span className="text-center font-poppins text-[10px] font-semibold uppercase tracking-[0.06em] text-white/60">{item.rarity ? t(`store.rarity.${item.rarity}` as MessageKey) : ""}</span>
-          </motion.div>
-        ))}
-      </div>
+      <ol className="mt-8 grid w-full max-w-[1180px] grid-cols-5 gap-x-2 gap-y-3 sm:mt-12 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-x-3" data-pass-rail>
+        {PASS_ITEMS.map(({ level, item }, i) => {
+          const reward = { kind: "item" as const, item };
+          const late = item.slot === "frame" ? 0.22 : item.slot === "stadium" ? 0.32 : 0;
+          const start = from?.[i];
+          return (
+            <li key={item.id} ref={(el) => void (slots.current[i] = el)} className="flex flex-col items-center gap-1.5">
+              <motion.div
+                className="relative aspect-square w-full max-w-[88px]"
+                initial={reduce || !start ? false : { x: start.x, y: start.y, scale: 0.35, opacity: 0 }}
+                animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+                transition={{ delay: delayOf(i), duration: T.flight, ease: OUT, opacity: { delay: delayOf(i), duration: 0.12 } }}
+              >
+                <ItemBeat reward={reward} at={reduce ? null : at} delay={delayOf(i) + late} className="absolute inset-0">
+                  <RewardFit reward={reward} hero={false} className="size-full" />
+                </ItemBeat>
+              </motion.div>
+              <motion.span
+                className="font-poppins text-[12px] font-semibold tabular-nums text-white/50"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: delayOf(i) + T.flight, duration: 0.2 }}
+                title={itemName(item.id, road, flair)}
+              >
+                {fill(copy.level, { n: level })}
+              </motion.span>
+            </li>
+          );
+        })}
+      </ol>
 
       <motion.div
-        className="relative mt-7 text-center"
-        initial={reduce ? false : { opacity: 0, y: 12 }}
+        className="mt-7 text-center"
+        initial={reduce ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: at(T.words), duration: 0.4, ease: EASE }}
+        transition={{ delay: reduce ? 0 : T.words, duration: 0.3, ease: OUT }}
       >
-        <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{copy.tag}</p>
-        <h2 className="mt-3 text-[26px] uppercase text-white sm:text-[34px]" style={HEAD}>{copy.unlocked}</h2>
-        <p className="mt-2.5 font-poppins text-[13px] font-medium text-white/60">{fill(copy.rewardsUnlocked, { n: PASS_ITEMS.length })}</p>
+        <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{copy.name} · {copy.premium}</p>
+        <h2 className="mt-3 text-[28px] uppercase text-white sm:text-[40px]" style={HEAD}>{copy.unlocked}</h2>
+        <p className="mt-2 font-poppins text-[13px] font-medium text-white/55">{fill(copy.rewardsUnlocked, { n: PASS_ITEMS.length })}</p>
+        <button
+          type="button"
+          onClick={onDone}
+          className="mt-6 h-11 rounded-full bg-brand-yellow px-8 font-poppins text-[13px] font-bold uppercase tracking-[0.08em] text-road-ink transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-road-deep"
+          data-pass-go
+        >
+          {copy.go}
+        </button>
       </motion.div>
-      <motion.button
-        type="button"
-        onClick={onDone}
-        className="relative mt-7 h-11 rounded-full bg-brand-yellow px-8 font-poppins text-[13px] font-bold uppercase tracking-[0.08em] text-road-ink transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-road-deep"
-        initial={reduce ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: at(T.go), duration: 0.35 }}
-        data-pass-go
-      >
-        {copy.go}
-      </motion.button>
     </motion.div>
   );
 }
-
-/**
- * A tile turning over when it unlocks: after the pass (a cascade along the row, `delay` by place) or a level reached by
- * playing (`level`, with a gold ring). Keyed by the moment, so a replay plays again; still with reduced motion.
- */
-export function TileFlip({ at, delay, kind, children }: { at: number | null; delay: number; kind: "pass" | "level"; children: ReactNode }) {
-  const reduce = useReducedMotion() ?? false;
-  if (at === null || reduce) return <span className="flex min-h-0 flex-1 flex-col">{children}</span>;
-  return (
-    <>
-      <motion.span
-        key={at}
-        className="flex min-h-0 flex-1 flex-col"
-        style={{ transformOrigin: "50% 50%" }}
-        initial={{ rotateY: 90, opacity: 0.2 }}
-        animate={{ rotateY: 0, opacity: 1 }}
-        transition={{ delay, duration: 0.5, ease: EASE }}
-      >
-        {children}
-      </motion.span>
-      <span key={`sweep-${at}`} className="pointer-events-none absolute inset-0 overflow-hidden rounded-[12px]" aria-hidden>
-        <motion.span
-          className="absolute inset-y-0 w-[60%] -skew-x-12 bg-gradient-to-r from-transparent via-brand-yellow/45 to-transparent"
-          initial={{ x: "-180%" }}
-          animate={{ x: "260%" }}
-          transition={{ delay: delay + 0.25, duration: 0.65, ease: EASE }}
-        />
-        {kind === "level" && (
-          <motion.span
-            className="absolute inset-0 rounded-[12px] ring-2 ring-brand-yellow"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 0] }}
-            transition={{ delay: delay + 0.2, duration: 1.2 }}
-          />
-        )}
-      </span>
-    </>
-  );
-}
-
-/** A reward reached by playing: a small card slides up with the reward, its name and level, then leaves. */
-export function LevelUnlockToast() {
-  const { levelUp } = usePassMoments();
-  const { copy, locale } = useRoadCopy();
-  const { copy: flair } = useFlairCopy();
-  const { copy: pass } = usePassCopy();
-  const reduce = useReducedMotion() ?? false;
-  const level = levelUp ? levelUp.levels[levelUp.levels.length - 1] : null;
-  const reward = level ? rewardsAt(level)[0] : undefined;
-  useEffect(() => {
-    if (!levelUp) return;
-    const id = window.setTimeout(() => setPassMoments({ levelUp: null }), 3800);
-    return () => window.clearTimeout(id);
-  }, [levelUp]);
-  if (typeof document === "undefined") return null;
-  return createPortal(
-    <AnimatePresence>
-      {levelUp && reward && level && (
-        <motion.div
-          key={levelUp.at}
-          className="fixed inset-x-4 bottom-24 z-[85] mx-auto flex max-w-[360px] items-center gap-3 overflow-hidden rounded-[16px] bg-road-night px-3 py-2.5 ring-1 ring-brand-yellow/50 md:bottom-8"
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: reduce ? 0 : 20 }}
-          transition={{ type: "spring", stiffness: 260, damping: 24 }}
-          role="status"
-          data-level-unlock={level}
-        >
-          {!reduce && (
-            <motion.span
-              className="pointer-events-none absolute inset-y-0 w-[40%] -skew-x-12 bg-gradient-to-r from-transparent via-brand-yellow/25 to-transparent"
-              initial={{ x: "-150%" }}
-              animate={{ x: "350%" }}
-              transition={{ delay: 0.35, duration: 0.8, ease: EASE }}
-              aria-hidden
-            />
-          )}
-          <span className="relative size-[52px] shrink-0 rounded-[12px] bg-white/[0.06]">
-            <motion.span
-              className="absolute inset-0 rounded-[12px] ring-2 ring-brand-yellow"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={reduce ? { opacity: 0.6 } : { opacity: [0, 1, 0.5], scale: [0.8, 1.08, 1] }}
-              transition={{ delay: 0.15, duration: 0.7 }}
-              aria-hidden
-            />
-            <RewardFit reward={reward} className="absolute inset-1.5" />
-          </span>
-          <span className="relative min-w-0">
-            <span className="block font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-brand-yellow">{pass.itemUnlocked} · {fill(copy.roadLevel, { n: level })}</span>
-            <span className="mt-1 block truncate font-poppins text-[15px] font-bold text-white">{rewardName(reward, copy, flair, locale)}</span>
-          </span>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body,
-  );
-}
-

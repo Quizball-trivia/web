@@ -152,9 +152,13 @@ export function RoofRing({ cx = CX, y, rx, ry, n = 2, inner = 0.74, innerY = 1, 
   );
 }
 
+/** Off: the owner asked for no round glows over a ground (12-03). */
+const HAZE_ON = false;
+
 /** Floodlight haze over the bowl at night: the scene's one moving layer. */
 export function Haze({ m, cx = CX, cy, rx, ry, color = "#FFF6D6", className }: { m: Mode; cx?: number; cy: number; rx: number; ry: number; color?: string; className?: string }) {
-  if (!m.night) return null;
+  // Owner 12-03: no round light blobs over the grounds. Kept as a switch so a scene can bring a glow back on purpose.
+  if (!m.night || !HAZE_ON) return null;
   const g = m.id("haze");
   return (
     <g className={className}>
@@ -212,11 +216,10 @@ export function Mast({ x, y1, y2, b = 3, t = 1.4, fill, lattice = true }: { x: n
   );
 }
 
-/** A floodlight head: a small panel of lamps, glowing at night. */
+/** A floodlight head: a small panel of lamps, lit at night (owner 12-03: no round halo round the lamps). */
 export function LampHead({ m, x, y, w = 12, h = 6 }: { m: Mode; x: number; y: number; w?: number; h?: number }) {
   return (
     <g>
-      {m.night && <ellipse cx={x} cy={y} rx={w * 1.6} ry={h * 2.2} fill="#FFF6D6" opacity={0.18} />}
       <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={1} fill={pick(m, "#DDE3E8", "#FFF4C2")} stroke={INK} strokeWidth={1} />
       <path d={`M${x - w / 2 + w / 4} ${y - h / 2}V${y + h / 2}M${x} ${y - h / 2}V${y + h / 2}M${x + w / 4} ${y - h / 2}V${y + h / 2}`} stroke={INK} strokeWidth={0.5} strokeOpacity={0.5} />
     </g>

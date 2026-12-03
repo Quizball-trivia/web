@@ -50,7 +50,7 @@ export const STADIUMS: StadiumDef[] = [
   { id: "london", name: "London Arch Stadium", city: "London", country: "GB", story: "One white arch you can see from all over the city.", rarity: "legendary", price: P.legendary },
   { id: "desert", name: "Desert Lantern Stadium", city: "Desert", country: "", story: "A golden lantern on the sand that hosted a World Cup final. This season's showpiece.", rarity: "legendary", price: P.showpiece, showpiece: true },
   { id: "floodlit", name: "Floodlit Classic Stadium", city: "Anywhere", country: "", story: "Red brick, a roof on every stand and four old pylons. Earned, never sold.", rarity: "legendary", price: null, earn: "Earn: Mastery Silver in 3 games" },
-  { id: "road", name: "Season 3 Stadium", city: "Season Road", country: "", story: "Our own navy-and-gold bowl, only for those who reach the end of the Season Road.", rarity: "legendary", price: null, earn: "Earn: Season Road level 45" },
+  { id: "road", name: "Season 3 Stadium", city: "Season Pass", country: "", story: "Our own navy-and-gold bowl, for those who reach level 45 of the Season Pass, or take Premium.", rarity: "legendary", price: null, earn: "Season Pass level 45, or Premium" },
 ];
 
 export const STADIUM_BY_ID = Object.fromEntries(STADIUMS.map((s) => [s.id, s])) as Record<HomeStadiumId, StadiumDef>;

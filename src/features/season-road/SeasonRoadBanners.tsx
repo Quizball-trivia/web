@@ -9,7 +9,7 @@ import { fill, gamesText, useRoadCopy } from "./copy";
 import { MAX_GAMES_SHOWN, ROAD_LAST_LEVEL, gamesFor, levelCost, rewardsAt, type RoadReward } from "./road";
 import { RewardFit, rewardName } from "./RoadRewardArt";
 import { ChevronIcon } from "./art/RoadArt";
-import { PassArt } from "./art/PassArt";
+import { PassShowcase } from "./PassShowcase";
 import { PASS_ITEMS } from "./pass";
 import { usePassCopy } from "./passCopy";
 import { useSeasonPass } from "./usePass";
@@ -79,35 +79,45 @@ function Thumb({ reward, className }: { reward: RoadReward | undefined; classNam
 }
 
 /**
- * Under the ticket: the Season Pass in one line. Locked: what it unlocks and its price, into the Road's buy sheet;
- * owned: "active". Nothing while the pass isn't on sale to this account.
+ * Under the ticket: Premium in one row, its contents as the picture (three cards and a ball, still). Locked: what it
+ * gives and its price, into the Season Pass's buy sheet; owned: "Premium active". Nothing while it isn't on sale.
  */
 export function PassStrip({ className }: { className?: string }) {
   const { copy, locale } = usePassCopy();
   const pass = useSeasonPass();
+  const { progress, member } = useRoad();
+  const road = { level: member ? progress.level : 0 };
   if (pass.loading || (pass.state !== "locked" && pass.state !== "owned")) return null;
   const owned = pass.state === "owned";
+  // What Premium adds for this player: the cosmetics their level hasn't reached yet.
+  const n = PASS_ITEMS.filter((r) => r.level > road.level).length;
   return (
     <Link
       href={owned ? seasonRoadHref() : `${seasonRoadHref()}?pass=buy`}
       className={cn(
-        "group flex items-center gap-3 rounded-[12px] bg-road-night px-3.5 py-2.5 ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow sm:px-4",
-        owned ? "ring-brand-yellow/40" : "ring-white/10 hover:ring-brand-yellow/50",
+        "group flex items-end gap-3 overflow-hidden rounded-[12px] bg-road-night pl-2 pr-3 pt-1.5 transition-colors hover:bg-road-night/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow sm:pr-4",
         className,
       )}
       data-pass-strip={pass.state}
     >
-      <PassArt owned={owned} className="w-[22px] shrink-0 -rotate-6" />
-      <span className="min-w-0 flex-1 truncate font-poppins text-[12px] font-semibold text-white sm:text-[13px]">
-        <span className="text-brand-yellow">{owned ? copy.active : copy.name}</span>
-        <span className="text-white/70"> · {owned ? fill(copy.activeLine, { n: PASS_ITEMS.length }) : fill(copy.unlockAll, { n: PASS_ITEMS.length })}</span>
-      </span>
-      {!owned && (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-yellow px-3 py-1 font-poppins text-[12px] font-bold tabular-nums text-road-ink transition-[filter] group-hover:brightness-110">
-          {formatUsd(pass.priceCents, locale)}
-          <ChevronIcon dir="right" className="size-3" />
+      <PassShowcase layout="compact" className="w-[64px] shrink-0 sm:w-[72px]" />
+      <span className="min-w-0 flex-1 self-center pb-1.5">
+        <span className="block font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">
+          {copy.name} · <span className="text-brand-yellow">{copy.premium}</span>
         </span>
-      )}
+        <span className="mt-1 block truncate font-poppins text-[13px] font-semibold text-white sm:text-[14px]">
+          {owned ? copy.active : fill(copy.storeLine, { n })}
+        </span>
+      </span>
+      <span
+        className={cn(
+          "mb-2.5 inline-flex shrink-0 items-center gap-1 self-center rounded-full px-3 py-1.5 font-poppins text-[12px] font-bold tabular-nums transition-[filter] group-hover:brightness-110",
+          owned ? "text-white/70" : "bg-brand-yellow text-road-ink",
+        )}
+      >
+        {owned ? copy.open : formatUsd(pass.priceCents, locale)}
+        <ChevronIcon dir="right" className="size-3" />
+      </span>
     </Link>
   );
 }

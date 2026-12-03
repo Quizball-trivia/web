@@ -182,10 +182,9 @@ export function RoadBadge({ metal, className }: { metal: MetalGrade; className?:
 const BAND = 22;
 
 /** A floodlight panel on a shoulder of the card. */
-function Lamp({ x, y, rot, gold, glowClass }: { x: number; y: number; rot: number; gold: boolean; glowClass?: string }) {
+function Lamp({ x, y, rot, gold }: { x: number; y: number; rot: number; gold: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <ellipse rx="22" ry="14" fill="#FFF1C4" opacity="0.28" className={glowClass} />
       <rect x="-11" y="-7" width="22" height="14" rx="2" fill={gold ? NIGHT.goldHi : "#FFF4C2"} stroke={INK} strokeWidth="1.6" />
       <path d="M-11 0H11M-3.7 -7V7M3.7 -7V7" stroke={INK} strokeOpacity="0.5" strokeWidth="0.8" />
     </g>

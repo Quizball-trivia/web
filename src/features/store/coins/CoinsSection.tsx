@@ -50,7 +50,7 @@ const STANDARD_KEY = "qb.store.rm.standard";
 export type Pending =
   | { kind: "pack"; pack: CoinPackView; offer: RealMoneyOffer }
   | { kind: "chest"; chest: ChestView; offer: RealMoneyOffer }
-  | { kind: "pass"; offer: RealMoneyOffer; art: ReactNode; title: string; body: ReactNode; cta: string };
+  | { kind: "pass"; offer: RealMoneyOffer; art: ReactNode; title: string; body: ReactNode; note?: string; cta: string };
 
 export function errorCode(error: unknown): string | null {
   if (!(error instanceof ApiError) || typeof error.data !== "object" || error.data === null) return null;
@@ -199,12 +199,12 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => !busy && onClose()}>
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className={cn("relative max-h-[92vh] w-full max-w-[460px] overflow-y-auto rounded-t-[24px] border-[3px] border-b-0 bg-store-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px] sm:border-b-[3px] sm:p-6", pass ? "border-brand-yellow/70" : "border-store-accent")}
+            className={cn("relative max-h-[92vh] w-full overflow-y-auto rounded-t-[24px] border-[3px] border-b-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px] sm:border-b-[3px] sm:p-6", pass ? "max-w-[640px] border-white/10 bg-road-night" : "max-w-[460px] border-store-accent bg-store-card")}
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" data-rm-confirm={quote.productSlug}>
             <ModalCloseButton onClose={() => !busy && onClose()} />
             <div className="flex flex-col items-center text-center">
               {pass ? pass.art : chest ? <ChestArt tier={chest.tier} className="w-[88px]" /> : <CoinIcon size={64} />}
-              <div className="mt-3 text-[22px] uppercase text-white" style={H}>
+              <div className={cn("mt-3 text-[22px] uppercase text-white", pass && "px-12 leading-tight sm:px-0")} style={H}>
                 {pass ? pass.title : chest ? t(TIER_NAME_KEY[chest.tier]) : t("store.rm.coins", { count: quote.coins.toLocaleString() })}
               </div>
             </div>
@@ -232,11 +232,15 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
             )}
             </>)}
 
+            {/* The pass's sheet scrolls its whole collection: the price stays in reach at the bottom. */}
+            <div className={cn(pass && "sticky -bottom-5 -mx-5 border-t border-white/10 bg-road-night px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:-bottom-6 sm:-mx-6 sm:px-6 sm:pb-6")}>
+            {pass?.note && <p className="text-center font-poppins text-[12px] font-medium text-white/50">{pass.note}</p>}
             <button type="button" onClick={() => onConfirm(needsPick ? choice : null)} disabled={busy || (needsPick && !picked)}
-              className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] uppercase text-white transition-opacity disabled:opacity-50"
+              className={cn("flex h-12 w-full items-center justify-center gap-2 text-[15px] uppercase text-white transition-opacity disabled:opacity-50", pass ? "mt-3 rounded-full" : "mt-5 rounded-[16px]")}
               style={{ ...H, backgroundColor: pass ? "#FFD23F" : PURPLE, color: pass ? "#0A1433" : undefined }} data-rm-continue>
               {busy && <Loader2 className="size-4 animate-spin" />}{pass ? pass.cta : t("store.rm.continue")} · {formatUsd(quote.priceCents)}
             </button>
+            </div>
           </motion.div>
         </motion.div>
       )}

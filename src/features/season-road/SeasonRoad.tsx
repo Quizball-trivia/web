@@ -23,6 +23,7 @@ import {
   gamesFor,
   progressToward,
   rewardsAt,
+  roadProgress,
   tierState,
   xpForLevel,
   type RoadProgress,
@@ -36,7 +37,9 @@ import { ITEM_LEVEL_LIST } from "./road";
 import { inPass, passLevel, unlockedBy } from "./pass";
 import { usePassCopy } from "./passCopy";
 import { PassCheckout, PassPanel, openPassSheet } from "./PassPanel";
-import { LevelUnlockToast, PassUnlock, TileFlip } from "./PassUnlock";
+import { PassUnlock } from "./PassUnlock";
+import { ItemBeat } from "./ItemBeat";
+import { motion } from "motion/react";
 import { PassDevUrl } from "./PassDev";
 import { PASS_DEV, setPassMoments, usePassMoments } from "./usePass";
 
@@ -75,7 +78,8 @@ function Tile({ level, state, by, passLocked, current, selected, onSelect, label
   selected: boolean;
   onSelect: () => void;
   label: string;
-  flip: { at: number; delay: number; kind: "pass" | "level" } | null;
+  /** The tile's reward arriving (after Premium is bought, or a level reached): its own beat, ItemBeat. */
+  flip: { at: number; delay: number } | null;
 }) {
   const { copy: pass } = usePassCopy();
   const { copy, locale } = useRoadCopy();
@@ -103,7 +107,7 @@ function Tile({ level, state, by, passLocked, current, selected, onSelect, label
         selected && "ring-2 ring-white",
       )}
     >
-      <TileFlip at={flip?.at ?? null} delay={flip?.delay ?? 0} kind={flip?.kind ?? "level"}>
+      <span className="flex min-h-0 flex-1 flex-col">
         <span className="flex h-4 items-center justify-between gap-1 px-2 pt-1.5 sm:h-5 sm:px-2.5 sm:pt-2">
           <span className="min-w-0 truncate font-poppins text-[10px] font-semibold leading-none text-white/55 sm:text-[11px]" data-road-tile-type>
             {type}
@@ -114,10 +118,12 @@ function Tile({ level, state, by, passLocked, current, selected, onSelect, label
         </span>
         <span className="relative flex min-h-0 flex-1 items-center justify-center px-2 pt-1">
           {main ? (
-            <RewardFit
-              reward={main}
-              className={cn("size-[52px] transition-[filter,opacity] sm:size-[76px]", state === "locked" && (passLocked ? "opacity-70 grayscale-[0.85]" : "opacity-60"))}
-            />
+            <ItemBeat reward={main} at={flip?.at ?? null} delay={flip?.delay ?? 0}>
+              <RewardFit
+                reward={main}
+                className={cn("size-[52px] transition-[filter,opacity] sm:size-[76px]", state === "locked" && (passLocked ? "opacity-70 grayscale-[0.85]" : "opacity-60"))}
+              />
+            </ItemBeat>
           ) : (
             <KickOffIcon className="size-[34px] text-white/45" />
           )}
@@ -132,12 +138,21 @@ function Tile({ level, state, by, passLocked, current, selected, onSelect, label
             )}
           </span>
           {state === "owned" ? (
-            <TickIcon className={cn("size-3.5 shrink-0", by === "pass" ? "text-brand-yellow" : "text-white/55")} />
+            <motion.span
+              key={flip?.at ?? "still"}
+              className="inline-flex shrink-0"
+              // An arriving reward is ticked once it has landed.
+              initial={flip ? { opacity: 0, scale: 0.4 } : false}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: flip ? flip.delay + 0.7 : 0, duration: 0.18 }}
+            >
+              <TickIcon className={cn("size-3.5", by === "pass" ? "text-brand-yellow" : "text-white/55")} />
+            </motion.span>
           ) : state === "locked" && !passLocked ? (
             <LockIcon className="size-3 shrink-0 text-white/35" />
           ) : null}
         </span>
-      </TileFlip>
+      </span>
     </button>
   );
 }
@@ -196,7 +211,7 @@ function Pager({ chapter, last, progress, onChapter, copy }: { chapter: number; 
 
 /* ── hero ──────────────────────────────────────────────────────────────── */
 
-function Hero({ level, index, onIndex, progress, xpPerGame, member, passOwned, passOnSale }: {
+function Hero({ level, index, onIndex, progress, xpPerGame, member, passOwned, passOnSale, arrived, byLevel = false }: {
   level: number;
   index: number;
   onIndex: (i: number) => void;
@@ -206,6 +221,10 @@ function Hero({ level, index, onIndex, progress, xpPerGame, member, passOwned, p
   passOwned: boolean;
   /** The pass can be bought now: a locked skin offers it. */
   passOnSale: boolean;
+  /** This level was just reached by playing: its bar fills, the level is called, then the reward arrives. */
+  arrived: number | null;
+  /** The arrival is a level reached by playing (the bar and "Level N unlocked"), not Premium's. */
+  byLevel?: boolean;
 }) {
   const { copy: pass } = usePassCopy();
   const { copy, locale } = useRoadCopy();
@@ -238,14 +257,31 @@ function Hero({ level, index, onIndex, progress, xpPerGame, member, passOwned, p
   const rarity = reward?.kind === "item" ? reward.item.rarity : null;
 
   return (
-    <div data-road-hero={level} className="relative">
+    <div data-road-hero={level} className="relative scroll-mt-20">
       <NightBackdrop className="absolute inset-0 size-full" />
       <div className="relative h-[240px] sm:h-[320px]">
+        {arrived !== null && byLevel && (
+          <motion.div key={arrived} className="absolute inset-x-0 top-2 z-10 mx-auto flex w-full max-w-[260px] flex-col items-center gap-2.5" data-level-unlock={level}>
+            <span className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <motion.span className="block h-full rounded-full bg-brand-yellow" initial={{ width: "55%" }} animate={{ width: "100%" }} transition={{ duration: 0.4, ease: [0.3, 0, 0.2, 1] }} />
+            </span>
+            <motion.span
+              className="font-poppins text-[18px] font-extrabold uppercase leading-none tracking-[0.04em] text-brand-yellow sm:text-[20px]"
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.4, duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {fill(pass.levelUnlocked, { n: level })}
+            </motion.span>
+          </motion.div>
+        )}
         <div className="absolute inset-0 flex items-center justify-center px-6 pb-2 pt-8" key={`${level}-${index}`}>
           {reward?.kind === "item" && reward.item.slot === "title" ? (
             <RoadRewardArt reward={reward} hero />
           ) : reward ? (
-            <RewardFit reward={reward} hero scale={heroScale(reward)} className="absolute inset-x-6 bottom-2 top-8" />
+            <ItemBeat reward={reward} at={arrived} delay={0.4} className={cn("absolute inset-x-6 bottom-2", arrived !== null && byLevel ? "top-16" : "top-8")}>
+              <RewardFit reward={reward} hero scale={heroScale(reward)} className="size-full" />
+            </ItemBeat>
           ) : (
             <span className="font-poppins text-[40px] font-semibold uppercase tracking-[0.04em] text-white/70">{copy.start}</span>
           )}
@@ -310,13 +346,18 @@ function Hero({ level, index, onIndex, progress, xpPerGame, member, passOwned, p
         <div className="mt-6 w-full max-w-[340px]">
           {state === "owned" ? (
             reward && isEquippable(reward) ? (
-              <button
+              <motion.button
+                key={arrived ?? "still"}
+                // Just reached: Equip comes once the reward has landed.
+                initial={arrived !== null ? { opacity: 0, y: 6 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: arrived !== null ? 1.15 : 0, duration: 0.2 }}
                 type="button"
                 onClick={() => toast.message(copy.equipSoon)}
                 className="h-10 w-full rounded-full bg-white font-poppins text-[13px] font-semibold uppercase tracking-[0.08em] text-black transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
               >
                 {copy.equip}
-              </button>
+              </motion.button>
             ) : null
           ) : (
             <>
@@ -420,7 +461,7 @@ export function SeasonRoad({ className }: { className?: string }) {
     row?.querySelector<HTMLElement>(`[data-road-tile="${level}"]`)?.focus({ preventScroll: true });
   };
 
-  // Levels reached by playing while the Road is open: their tiles turn over and a small card names the reward.
+  // Levels reached by playing while the Season Pass is open: the hero shows the reward arriving, its tile too.
   const lastLevel_ = useRef<number | null>(null);
   useEffect(() => {
     const before = lastLevel_.current;
@@ -429,8 +470,34 @@ export function SeasonRoad({ className }: { className?: string }) {
     const levels = ITEM_LEVEL_LIST.filter((l) => l > before && l <= progress.level && !(passOwned && passLevel(l)));
     if (levels.length > 0) setPassMoments({ levelUp: { levels, at: Date.now() } });
   }, [progress.level, member, passOwned]);
-  // The cascade starts on the first reward the pass unlocked: the row and the hero go there, then the tiles turn over
-  // one after another along the row.
+  // The level just reached goes to the hero: its bar fills, the level is called, the reward arrives there.
+  const levelUpSeen = useRef<number | null>(null);
+  /** For the first beat of a level-up the header still reads the level before, then turns over with the bar. */
+  const [heldLevel, setHeldLevel] = useState<number | null>(null);
+  /** And the next-item line keeps pointing at the reward being won until the bar fills. */
+  const [heldNext, setHeldNext] = useState<number | null>(null);
+  useEffect(() => {
+    const up = moments.levelUp;
+    if (!up) return;
+    if (levelUpSeen.current !== up.at) {
+      levelUpSeen.current = up.at;
+      const reached = up.levels[up.levels.length - 1]!;
+      select(reached);
+      // The row is already on the level when the reveal starts (no scroll during it).
+      tapped.current = true;
+      scrollToLevel(reached, "center", false);
+      setHeldLevel(reached - 1);
+      setHeldNext(reached);
+      window.setTimeout(() => setHeldLevel(null), 400);
+      window.setTimeout(() => setHeldNext(null), 400);
+      document.querySelector("[data-road-hero]")?.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    const id = window.setTimeout(() => setPassMoments({ levelUp: null }), 4000);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per level-up
+  }, [moments.levelUp]);
+  // After Premium is bought the row goes to the first reward it unlocked, and each unlocked tile's reward arrives in
+  // turn along the row.
   const cascadeFrom = moments.cascade === null ? null : (ITEM_LEVEL_LIST.find((l) => l > progress.level && passLevel(l)) ?? null);
   const cascadeSeen = useRef<number | null>(null);
   useEffect(() => {
@@ -446,8 +513,8 @@ export function SeasonRoad({ className }: { className?: string }) {
   }, [moments.cascade]);
   const firstShown = cascadeFrom !== null ? Math.max(1, cascadeFrom - 2) : chapterLevels(chapter)[0]!;
   const flipOf = (level: number, by: "level" | "pass" | null) => {
-    if (moments.cascade !== null && by === "pass") return { at: moments.cascade, delay: 0.35 + Math.max(0, level - firstShown) * 0.07, kind: "pass" as const };
-    if (moments.levelUp && moments.levelUp.levels.includes(level)) return { at: moments.levelUp.at, delay: 0.05, kind: "level" as const };
+    if (moments.cascade !== null && by === "pass") return { at: moments.cascade, delay: 0.25 + Math.max(0, level - firstShown) * 0.06 };
+    if (moments.levelUp && moments.levelUp.levels.includes(level)) return { at: moments.levelUp.at, delay: 0.3 };
     return null;
   };
 
@@ -464,14 +531,14 @@ export function SeasonRoad({ className }: { className?: string }) {
     <div className={cn("text-white", className)} data-season-road data-road-level={progress.level}>
       <div className="mb-3">
         <p className="font-poppins text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
-          <span className="text-brand-yellow">{copy.season}</span> · {flair.badges.season_road} · {copy.free}
+          <span className="text-brand-yellow">{copy.season}</span> · {flair.badges.season_road}
         </p>
         <h2 className="mt-2 text-[26px] uppercase text-white sm:text-[30px]" style={HEAD}>
-          {fill(copy.roadLevel, { n: progress.level })}
+          {fill(copy.roadLevel, { n: heldLevel ?? progress.level })}
         </h2>
       </div>
       {member ? (
-        <NextItemLine progress={progress} xpPerGame={xpPerGame} className="mb-6 max-w-[560px]" />
+        <NextItemLine progress={heldNext !== null ? roadProgress(xpForLevel(heldNext) - 1) : progress} xpPerGame={xpPerGame} className="mb-6 max-w-[560px]" />
       ) : (
         <div className="mb-8 flex flex-wrap items-center gap-3">
           <p className="font-poppins text-[14px] font-semibold text-white/85">{copy.guestPitch}</p>
@@ -481,7 +548,8 @@ export function SeasonRoad({ className }: { className?: string }) {
         </div>
       )}
 
-      <PassPanel className="mb-8" />
+      {/* Out of the way while a reward just reached by playing has the stage. */}
+      {!moments.levelUp && <PassPanel className="mb-8" />}
 
       <Hero
         passOwned={passOwned}
@@ -492,6 +560,14 @@ export function SeasonRoad({ className }: { className?: string }) {
         progress={progress}
         xpPerGame={xpPerGame}
         member={member}
+        arrived={
+          moments.levelUp && moments.levelUp.levels.includes(selected.level)
+            ? moments.levelUp.at
+            : moments.cascade !== null && selected.level === cascadeFrom
+              ? moments.cascade
+              : null
+        }
+        byLevel={Boolean(moments.levelUp && moments.levelUp.levels.includes(selected.level))}
       />
 
       <div
@@ -524,7 +600,6 @@ export function SeasonRoad({ className }: { className?: string }) {
       <Pager chapter={chapter} last={last} progress={progress} onChapter={goChapter} copy={copy} />
       <PassCheckout />
       <PassUnlock />
-      <LevelUnlockToast />
       {PASS_DEV && <PassDevUrl />}
     </div>
   );
