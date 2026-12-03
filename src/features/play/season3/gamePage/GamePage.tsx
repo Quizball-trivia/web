@@ -11,7 +11,9 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
 import { isGameBoard, type LeaderboardMode } from "@/features/leaderboard/boards";
+import { BoardContext } from "@/features/leaderboard/components/BoardContext";
 import { BoardSkeleton } from "@/features/leaderboard/components/BoardSkeleton";
+import type { BoardStanding } from "@/lib/domain/leaderboard";
 import { LeaderboardTable } from "@/features/leaderboard/components/LeaderboardTable";
 import { UserRankStrip } from "@/features/leaderboard/components/UserRankStrip";
 import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
@@ -194,7 +196,7 @@ function ActionButton({ action, primary }: { action: GameAction; primary: boolea
   );
 }
 
-/** The main Leaderboard's rows (Season 3 frames and figures): the top 5, your row highlighted in it or your strip under it. */
+/** The main Leaderboard's rows (Season 3 frames and figures): the top 5, your own rank strip above it, as on the Leaderboard page. */
 function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
   const { t } = useLocale();
   const router = useRouter();
@@ -204,8 +206,10 @@ function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
   const entries = useBoard(board, WORLD, playerId, undefined, true);
   const rank = useBoardRank(board, WORLD, playerId, undefined, member);
   const top = entries.data?.slice(0, BOARD_SIZE);
-  const mineInTop = top?.some((entry) => entry.isCurrentUser || entry.id === playerId) ?? false;
   const mine = rank.data?.entry ?? null;
+  const standing: BoardStanding | null = rank.data
+    ? { rank: rank.data.entry.rank, total: rank.data.entry.total, nextTarget: rank.data.nextTarget, topTenSlot: null, topTenGap: null }
+    : null;
   const unit = board === "auction" ? t("leaderboard.colAP") : board === "ticTacToe" ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const open = (userId: string) => {
     const nickname = top?.find((entry) => entry.id === userId)?.username ?? (mine?.id === userId ? mine.username : undefined);
@@ -220,6 +224,22 @@ function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
           {t("playSeason3.gamePage.fullBoard")}<ChevronRight className="size-4" />
         </Link>
       </div>
+      {member && rank.isSuccess && (
+        <div className="mb-4 space-y-2" data-game-page-mine>
+          {mine
+            ? (
+              <>
+                <UserRankStrip userEntry={mine} pointsUnit={unit} hideTier={board !== "ranked" && !isGameBoard(board)} />
+                <BoardContext kind="global" value={null} standing={standing} pointsUnit={unit} />
+              </>
+            )
+            : (
+              <div className="rounded-[10px] border-2 border-white/10 px-4 py-4 text-center" data-game-page-unranked>
+                <p className="font-fun text-xs font-black uppercase tracking-wide text-white/60">{t("playSeason3.gamePage.notRanked")}</p>
+              </div>
+            )}
+        </div>
+      )}
       {!top && entries.isError ? (
         <div className="rounded-[10px] border-2 border-brand-red-soft/40 bg-brand-red-soft/10 px-4 py-6 text-center">
           <p className="font-fun text-sm font-black uppercase tracking-wide text-brand-red-soft">{t("leaderboard.loadFailed")}</p>
@@ -232,17 +252,6 @@ function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
         </div>
       ) : (
         <LeaderboardTable entries={top} currentUserId={playerId} onEntryClick={open} pointsLabel={unit} />
-      )}
-      {member && !mineInTop && rank.isSuccess && (
-        <div className="mt-4 border-t border-dashed border-white/[0.12] pt-4" data-game-page-mine>
-          {mine
-            ? <UserRankStrip userEntry={mine} pointsUnit={unit} hideTier={board !== "ranked" && !isGameBoard(board)} />
-            : (
-              <div className="rounded-[10px] border-2 border-white/10 px-4 py-4 text-center" data-game-page-unranked>
-                <p className="font-fun text-xs font-black uppercase tracking-wide text-white/60">{t("playSeason3.gamePage.notRanked")}</p>
-              </div>
-            )}
-        </div>
       )}
     </section>
   );
