@@ -7,7 +7,6 @@ import { CardFigure } from "@/features/card-animations/CardFigure";
 import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
-import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { AvatarFullBody } from "@/features/zone-match/AvatarFullBody";
 import { FULL_H, FULL_W } from "@/features/zone-match/zoneMatch.fullBody";
 import { cn } from "@/lib/utils";
@@ -19,11 +18,78 @@ import art from "./art/roadArt.module.css";
 import { RoadBall3D, roadBallImage } from "./art/RoadBall3D";
 import type { RoadBallLook } from "./art/roadBallMaterial";
 import { RoadStadiumArt } from "./art/RoadStadium";
-import { RoadTifo } from "./art/RoadTifo";
+import { RoadTifo, TIFO_ASPECT } from "./art/RoadTifo";
 import { RoadCelebrationFigure } from "./art/RoadCelebration";
 import { fill, useRoadCopy, type RoadCopy } from "./copy";
 import { useRoad } from "./useRoad";
 import { badgeGradeAt, type RoadItemId, type RoadReward } from "./road";
+
+const COIN_ART = "/assets/store/coin_handful.webp";
+
+/** The art's own width ÷ height; null: it fits itself to any box (a celebration scales to its whole move). */
+function artAspect(reward: RoadReward): number | null {
+  if (reward.kind !== "item") return 1;
+  switch (reward.item.id) {
+    case "road-finisher-celebration":
+    case "road-celebration":
+    case "road-celebration-live":
+      return null;
+    case "road-finisher-look":
+    case "road-frame":
+    case "road-card-move":
+    case "road-card-move-gold":
+      return 200 / 320;
+    case "road-tifo":
+    case "road-tifo-live":
+      return TIFO_ASPECT;
+    case "road-stadium":
+      return 5 / 3;
+    case "season-regular":
+    case "halfway-hero":
+    case "road-finisher":
+      return 80 / 48;
+    default:
+      return 1;
+  }
+}
+
+/**
+ * A solid disc (a coin, a helpline, a ball) reads much heavier than a card or a figure in the same box: drawn smaller so
+ * every reward looks about the same size on the row.
+ */
+const COIN_SCALE = 0.6;
+const ROUND_SCALE = 0.76;
+/** The Road badge's rays, ribbons and laurels reach past its 64-unit square. */
+const BADGE_SCALE = 0.8;
+
+function fitScale(reward: RoadReward): number {
+  if (reward.kind === "coins") return COIN_SCALE;
+  if (reward.kind === "helpline") return ROUND_SCALE;
+  if (reward.item.slot === "ball") return ROUND_SCALE;
+  if (reward.item.slot === "badge") return BADGE_SCALE;
+  return 1;
+}
+
+/**
+ * A reward fitted to its box (give the box a size): every type gets the same box, centred, kept to the art's own shape,
+ * and clipped to the box, so nothing (a jump, a raised cup, confetti) ever draws outside the tile or the hero.
+ * `scale` shrinks the art inside the box (the hero's smaller rewards).
+ */
+export function RewardFit({ reward, hero = false, moving, scale = 1, className }: { reward: RoadReward; hero?: boolean; moving?: boolean; scale?: number; className?: string }) {
+  const aspect = artAspect(reward);
+  const k = Math.min(1, fitScale(reward) * scale);
+  const pct = (100 * k).toFixed(2);
+  return (
+    <span className={cn("relative block overflow-hidden", className)} style={{ containerType: "size" }} data-reward-fit>
+      <span
+        className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2"
+        style={aspect === null ? { width: `${pct}%`, height: `${pct}%` } : { width: `min(${pct}cqw, ${(100 * k * aspect).toFixed(2)}cqh)`, aspectRatio: aspect }}
+      >
+        <RoadRewardArt reward={reward} hero={hero} moving={moving} className="size-full" />
+      </span>
+    </span>
+  );
+}
 
 export function rewardName(reward: RoadReward, copy: RoadCopy, flair: FlairCopy, locale: string): string {
   if (reward.kind === "coins") return fill(copy.coins, { n: reward.amount.toLocaleString(locale) });
@@ -81,7 +147,7 @@ function FramedCard({ look, stamp, celebrate = false, animate = false, className
       </svg>
       <div className="absolute inset-x-[10%] bottom-[12%] top-[14%] flex items-end justify-center">
         {celebrate ? (
-          <RoadCelebrationFigure id="iconic" playing={animate} className="h-[72%]" />
+          <RoadCelebrationFigure id="iconic" playing={animate} className="size-full" />
         ) : (
           <div className="h-[92%]" style={{ aspectRatio: `${FULL_W} / ${FULL_H}` }}>
             <AvatarFullBody customization={customization} seed={0} style={{ height: "100%" }} />
@@ -97,7 +163,7 @@ function FramedCard({ look, stamp, celebrate = false, animate = false, className
 /** Gold light rays turning slowly behind the Iconic card. */
 function RayBurst() {
   return (
-    <svg viewBox="-100 -100 200 200" className={cn("pointer-events-none absolute left-1/2 top-1/2 size-[190%] -translate-x-1/2 -translate-y-1/2", art.rays)} aria-hidden>
+    <svg viewBox="-100 -100 200 200" className={cn("pointer-events-none absolute left-1/2 top-1/2 size-[150%] -translate-x-1/2 -translate-y-1/2", art.rays)} aria-hidden>
       <defs>
         <radialGradient id="road-rays-fade">
           <stop offset="0.15" stopColor="#FFE58A" stopOpacity="0.55" />
@@ -127,7 +193,7 @@ function Confetti() {
           rx="1"
           fill={CONFETTI[i % CONFETTI.length]}
           className={art.confetti}
-          style={{ animationDelay: `${(i * 0.13) % 2.6}s`, ["--dx" as string]: `${(i % 2 ? 1 : -1) * (40 + ((i * 23) % 120))}px`, ["--dy" as string]: `${-(160 + ((i * 37) % 140))}px`, ["--rot" as string]: `${i % 3 ? 520 : -460}deg` }}
+          style={{ animationDelay: `${(i * 0.13) % 2.6}s`, ["--dx" as string]: `${(i % 2 ? 1 : -1) * (30 + ((i * 23) % 100))}px`, ["--dy" as string]: `${-(110 + ((i * 37) % 110))}px`, ["--rot" as string]: `${i % 3 ? 520 : -460}deg` }}
         />
       ))}
     </svg>
@@ -190,11 +256,8 @@ export function RoadRewardArt({ reward, hero = false, moving = hero, className }
   const { copy, locale } = useFlairCopy();
   const { copy: roadCopy } = useRoadCopy();
   if (reward.kind === "coins") {
-    return (
-      <span className={cn("flex items-center justify-center", className)}>
-        <CoinIcon size={hero ? 120 : 30} />
-      </span>
-    );
+    // eslint-disable-next-line @next/next/no-img-element -- the coin's own art, sized by its box
+    return <img src={COIN_ART} alt="" draggable={false} className={cn("aspect-square object-contain", className)} />;
   }
   if (reward.kind === "helpline") {
     // eslint-disable-next-line @next/next/no-img-element -- the helpline's own art
@@ -241,7 +304,7 @@ export function RoadRewardArt({ reward, hero = false, moving = hero, className }
       );
     case "road-stadium":
       return (
-        <div className={cn("relative aspect-[16/10]", className)}>
+        <div className={cn("relative aspect-[5/3]", className)}>
           <RoadStadiumArt animate={hero} />
         </div>
       );

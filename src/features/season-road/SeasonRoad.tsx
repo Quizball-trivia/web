@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { useFlairCopy } from "@/features/flair/copy";
 import { RarityDot } from "@/features/store/rarity";
-import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
+import { PassGlyph } from "./art/PassArt";
 import { ChevronIcon, InfoIcon, KickOffIcon, LockIcon, NightBackdrop, StarIcon, TickIcon } from "./art/RoadArt";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -29,55 +29,34 @@ import {
   type RoadReward,
   type TierState,
 } from "./road";
-import { RoadRewardArt, rewardName } from "./RoadRewardArt";
+import { RewardFit, RoadRewardArt, rewardName } from "./RoadRewardArt";
 import { useTileRow } from "./useTileRow";
 import { useRoad } from "./useRoad";
+import { ITEM_LEVEL_LIST } from "./road";
+import { inPass, passLevel, unlockedBy } from "./pass";
+import { usePassCopy } from "./passCopy";
+import { PassCheckout, PassPanel, openPassSheet } from "./PassPanel";
+import { LevelUnlockToast, PassUnlock, TileFlip } from "./PassUnlock";
+import { PassDevUrl } from "./PassDev";
+import { PASS_DEV, setPassMoments, usePassMoments } from "./usePass";
 
 const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 700, letterSpacing: "0", lineHeight: 1 } as const;
 
-/** Where a level's main reward sits in the hero, by slot (the art's own proportions). */
-function heroArtClass(reward: RoadReward): string {
-  if (reward.kind === "coins") return "";
-  if (reward.kind === "helpline") return "h-[46%]";
-  // The L50 pair: its celebration plays inside the Iconic frame, so it sits like the frame.
-  if (reward.item.id === "road-finisher-celebration" || reward.item.id === "road-finisher-look") return "h-[98%]";
+/** How much of the hero's box a reward fills (every reward is fitted to the same box, then drawn at this share). */
+function heroScale(reward: RoadReward): number {
+  if (reward.kind === "coins") return 0.7;
+  if (reward.kind === "helpline") return 0.62;
   switch (reward.item.slot) {
     case "ball":
-      return "size-[200px] sm:size-[250px]";
-    case "tifo":
-      return "w-[90%] max-w-[520px]";
-    case "celebration":
-      // Room above for the jumps (the figure lifts up to a third of its height).
-      return "h-[74%] self-end mb-3";
-    case "frame":
-      return "h-[94%]";
-    case "card_animation":
-      return "h-[94%]";
-    case "stadium":
-      return "h-[86%] w-auto max-w-[92%]";
+      return 1;
     case "badge":
-      return "h-[62%]";
-    case "title":
-      return "";
-  }
-}
-
-/** Tile art fits one square box (52 px on phones, 68 px wide): wide art by width, cards and figures by height. */
-function thumbClass(reward: RoadReward): string {
-  if (reward.kind !== "item") return "size-[80%]";
-  switch (reward.item.slot) {
+      return 0.72;
     case "tifo":
-      return "w-full overflow-hidden rounded-md";
+      return 0.94;
     case "stadium":
-      return "w-full";
-    case "celebration":
-    case "frame":
-    case "card_animation":
-      return "h-full";
-    case "title":
-      return "w-full";
+      return 0.92;
     default:
-      return "size-[92%]";
+      return 1;
   }
 }
 
@@ -85,14 +64,20 @@ const isEquippable = (reward: RoadReward) => reward.kind === "item" && reward.it
 
 /* ── tiles ─────────────────────────────────────────────────────────────── */
 
-function Tile({ level, state, current, selected, onSelect, label }: {
+function Tile({ level, state, by, passLocked, current, selected, onSelect, label, flip }: {
   level: number;
   state: TierState;
+  /** How an unlocked tile was unlocked: the Road level, or the Season Pass (a skin above the player's level). */
+  by: "level" | "pass" | null;
+  /** A skin the pass would unlock now (no pass yet): "Pass or L{n}". */
+  passLocked: boolean;
   current: boolean;
   selected: boolean;
   onSelect: () => void;
   label: string;
+  flip: { at: number; delay: number; kind: "pass" | "level" } | null;
 }) {
+  const { copy: pass } = usePassCopy();
   const rewards = rewardsAt(level);
   const main = rewards[0];
   return (
@@ -105,37 +90,48 @@ function Tile({ level, state, current, selected, onSelect, label }: {
       aria-label={label}
       data-road-tile={level}
       data-road-state={state}
+      data-road-by={by ?? undefined}
+      data-road-pass-locked={passLocked ? "" : undefined}
       className={cn(
-        "group relative flex h-[112px] w-[88px] shrink-0 snap-center flex-col overflow-hidden rounded-[12px] bg-transparent text-left ring-1 ring-white/10 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[132px] sm:w-[148px]",
+        "group relative flex h-[112px] w-[88px] shrink-0 snap-center flex-col overflow-hidden rounded-[12px] bg-transparent text-left ring-1 ring-white/10 transition-colors [perspective:600px] hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[132px] sm:w-[148px]",
         state === "next" && "ring-brand-yellow/70",
+        by === "pass" && "ring-brand-yellow/30",
         selected && "ring-2 ring-white",
       )}
     >
-      <span className={cn("relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-2 pt-3", state === "locked" && "opacity-60")}>
-        {main ? (
-          main.kind === "coins" ? (
-            <CoinIcon size={34} />
+      <TileFlip at={flip?.at ?? null} delay={flip?.delay ?? 0} kind={flip?.kind ?? "level"}>
+        <span className="relative flex min-h-0 flex-1 items-center justify-center px-2 pt-2.5">
+          {main ? (
+            <RewardFit
+              reward={main}
+              className={cn("size-[60px] transition-[filter,opacity] sm:size-[84px]", state === "locked" && (passLocked ? "opacity-70 grayscale-[0.85]" : "opacity-60"))}
+            />
           ) : (
-            <span className="flex size-[52px] items-center justify-center sm:size-[68px]">
-              <RoadRewardArt reward={main} className={thumbClass(main)} />
-            </span>
-          )
-        ) : (
-          <KickOffIcon className="size-[34px] text-white/45" />
-        )}
-      </span>
-      <span className="flex items-center justify-between gap-1 px-2.5 pb-2 pt-1">
-        <span className={cn("inline-flex items-center gap-1.5 font-poppins text-[12px] font-semibold tabular-nums", state === "next" ? "text-brand-yellow" : "text-white/60")}>
-          {current && <span className="size-1.5 rounded-full bg-brand-yellow" aria-hidden />}
-          {level}
-          {main?.kind === "coins" && <span className="font-medium text-white/40">· {main.amount}</span>}
+            <KickOffIcon className="size-[34px] text-white/45" />
+          )}
+          {(passLocked || by === "pass") && (
+            <PassGlyph lock={passLocked} className={cn("absolute right-1.5 top-1.5 size-4", passLocked ? "text-brand-yellow/80" : "text-brand-yellow")} />
+          )}
         </span>
-        {state === "owned" ? (
-          <TickIcon className="size-3.5 text-white/55" />
-        ) : state === "locked" ? (
-          <LockIcon className="size-3 text-white/35" />
-        ) : null}
-      </span>
+        <span className="flex items-center justify-between gap-1 px-2.5 pb-2 pt-1">
+          <span className={cn("inline-flex min-w-0 items-center gap-1.5 font-poppins text-[12px] font-semibold tabular-nums", state === "next" ? "text-brand-yellow" : "text-white/60")}>
+            {current && <span className="size-1.5 shrink-0 rounded-full bg-brand-yellow" aria-hidden />}
+            {passLocked ? (
+              <span className="truncate text-[10.5px] text-brand-yellow/85 sm:text-[12px]">{fill(pass.orLevel, { n: level })}</span>
+            ) : (
+              <>
+                {level}
+                {main?.kind === "coins" && <span className="font-medium text-white/40">· {main.amount}</span>}
+              </>
+            )}
+          </span>
+          {state === "owned" ? (
+            <TickIcon className={cn("size-3.5 shrink-0", by === "pass" ? "text-brand-yellow" : "text-white/55")} />
+          ) : state === "locked" && !passLocked ? (
+            <LockIcon className="size-3 shrink-0 text-white/35" />
+          ) : null}
+        </span>
+      </TileFlip>
     </button>
   );
 }
@@ -194,20 +190,26 @@ function Pager({ chapter, last, progress, onChapter, copy }: { chapter: number; 
 
 /* ── hero ──────────────────────────────────────────────────────────────── */
 
-function Hero({ level, index, onIndex, progress, xpPerGame, member }: {
+function Hero({ level, index, onIndex, progress, xpPerGame, member, passOwned, passOnSale }: {
   level: number;
   index: number;
   onIndex: (i: number) => void;
   progress: RoadProgress;
   xpPerGame: number;
   member: boolean;
+  passOwned: boolean;
+  /** The pass can be bought now: a locked skin offers it. */
+  passOnSale: boolean;
 }) {
+  const { copy: pass } = usePassCopy();
   const { copy, locale } = useRoadCopy();
   const { t } = useLocale();
   const { copy: flair } = useFlairCopy();
   const rewards = rewardsAt(level);
   const reward = rewards[Math.min(index, rewards.length - 1)];
-  const state = tierState(level, progress);
+  const byPass = passOwned && level > progress.level && inPass(reward);
+  const state = byPass ? "owned" : tierState(level, progress);
+  const offerPass = state !== "owned" && passOnSale && inPass(reward);
   const n = (v: number) => v.toLocaleString(locale);
   const name = reward ? rewardName(reward, copy, flair, locale) : copy.start;
   const need = xpForLevel(level);
@@ -234,8 +236,10 @@ function Hero({ level, index, onIndex, progress, xpPerGame, member }: {
       <NightBackdrop className="absolute inset-0 size-full" />
       <div className="relative h-[240px] sm:h-[320px]">
         <div className="absolute inset-0 flex items-center justify-center px-6 pb-2 pt-8" key={`${level}-${index}`}>
-          {reward ? (
-            <RoadRewardArt reward={reward} hero className={heroArtClass(reward)} />
+          {reward?.kind === "item" && reward.item.slot === "title" ? (
+            <RoadRewardArt reward={reward} hero />
+          ) : reward ? (
+            <RewardFit reward={reward} hero scale={heroScale(reward)} className="absolute inset-x-6 bottom-2 top-8" />
           ) : (
             <span className="font-poppins text-[40px] font-semibold uppercase tracking-[0.04em] text-white/70">{copy.start}</span>
           )}
@@ -247,7 +251,8 @@ function Hero({ level, index, onIndex, progress, xpPerGame, member }: {
         <p className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 font-poppins text-[12px] font-medium text-white/50">
           <span className="inline-flex items-center gap-1.5">
             {state !== "owned" && <LockIcon className="size-3" />}
-            {fill(copy.roadLevel, { n: level })}
+            {byPass ? <PassGlyph className="size-3.5 text-brand-yellow" /> : null}
+            {offerPass ? fill(pass.orLevel, { n: level }) : fill(copy.roadLevel, { n: level })}
           </span>
           {meta && (
             <>
@@ -323,6 +328,17 @@ function Hero({ level, index, onIndex, progress, xpPerGame, member }: {
               >
                 <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${Math.max(1.5, toward * 100)}%` }} />
               </div>
+              {offerPass && (
+                <button
+                  type="button"
+                  onClick={openPassSheet}
+                  className="mt-4 inline-flex items-center gap-2 rounded-full px-1 font-poppins text-[12px] font-semibold text-brand-yellow underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
+                  data-pass-hero-cta
+                >
+                  <PassGlyph lock className="size-4" />
+                  {pass.unlockNow}
+                </button>
+              )}
             </>
           )}
         </div>
@@ -350,7 +366,9 @@ interface Pick {
 export function SeasonRoad({ className }: { className?: string }) {
   const { copy, locale } = useRoadCopy();
   const { copy: flair } = useFlairCopy();
-  const { progress, xpPerGame, member, loading } = useRoad();
+  const { progress, xpPerGame, member, loading, pass, passOwned } = useRoad();
+  const moments = usePassMoments();
+  const passOnSale = pass === "locked";
   const params = useSearchParams();
   const linked = Number(params?.get("road"));
   const last = ROAD_CHAPTERS;
@@ -396,10 +414,41 @@ export function SeasonRoad({ className }: { className?: string }) {
     row?.querySelector<HTMLElement>(`[data-road-tile="${level}"]`)?.focus({ preventScroll: true });
   };
 
+  // Levels reached by playing while the Road is open: their tiles turn over and a small card names the reward.
+  const lastLevel_ = useRef<number | null>(null);
+  useEffect(() => {
+    const before = lastLevel_.current;
+    lastLevel_.current = member ? progress.level : null;
+    if (before === null || !member || progress.level <= before) return;
+    const levels = ITEM_LEVEL_LIST.filter((l) => l > before && l <= progress.level && !(passOwned && passLevel(l)));
+    if (levels.length > 0) setPassMoments({ levelUp: { levels, at: Date.now() } });
+  }, [progress.level, member, passOwned]);
+  // The cascade starts on the first reward the pass unlocked: the row and the hero go there, then the tiles turn over
+  // one after another along the row.
+  const cascadeFrom = moments.cascade === null ? null : (ITEM_LEVEL_LIST.find((l) => l > progress.level && passLevel(l)) ?? null);
+  const cascadeSeen = useRef<number | null>(null);
+  useEffect(() => {
+    if (moments.cascade === null) return;
+    if (cascadeSeen.current !== moments.cascade && cascadeFrom !== null) {
+      cascadeSeen.current = moments.cascade;
+      select(cascadeFrom);
+      row?.scrollIntoView({ block: "nearest", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    const id = window.setTimeout(() => setPassMoments({ cascade: null }), 6000);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per cascade
+  }, [moments.cascade]);
+  const firstShown = cascadeFrom !== null ? Math.max(1, cascadeFrom - 2) : chapterLevels(chapter)[0]!;
+  const flipOf = (level: number, by: "level" | "pass" | null) => {
+    if (moments.cascade !== null && by === "pass") return { at: moments.cascade, delay: 0.35 + Math.max(0, level - firstShown) * 0.07, kind: "pass" as const };
+    if (moments.levelUp && moments.levelUp.levels.includes(level)) return { at: moments.levelUp.at, delay: 0.05, kind: "level" as const };
+    return null;
+  };
+
   const tileLabel = (level: number) => {
     const rewards = rewardsAt(level);
     const names = rewards.length ? rewards.map((r) => rewardName(r, copy, flair, locale)).join(", ") : copy.start;
-    const state = tierState(level, progress);
+    const state = unlockedBy(level, progress.level, passOwned) ? "owned" : tierState(level, progress);
     return `${fill(copy.roadLevel, { n: level })}: ${names}${state === "owned" ? `, ${copy.unlocked}` : state === "locked" ? `, ${copy.locked}` : ""}`;
   };
 
@@ -416,7 +465,7 @@ export function SeasonRoad({ className }: { className?: string }) {
         </h2>
       </div>
       {member ? (
-        <NextItemLine progress={progress} xpPerGame={xpPerGame} className="mb-8 max-w-[560px]" />
+        <NextItemLine progress={progress} xpPerGame={xpPerGame} className="mb-6 max-w-[560px]" />
       ) : (
         <div className="mb-8 flex flex-wrap items-center gap-3">
           <p className="font-poppins text-[14px] font-semibold text-white/85">{copy.guestPitch}</p>
@@ -426,7 +475,11 @@ export function SeasonRoad({ className }: { className?: string }) {
         </div>
       )}
 
+      <PassPanel className="mb-8" />
+
       <Hero
+        passOwned={passOwned}
+        passOnSale={passOnSale}
         level={selected.level}
         index={selected.index}
         onIndex={(i) => select(selected.level, i)}
@@ -443,20 +496,30 @@ export function SeasonRoad({ className }: { className?: string }) {
         className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:cursor-grab sm:snap-none sm:gap-3 sm:px-1 sm:[mask-image:linear-gradient(90deg,transparent,#000_20px,#000_calc(100%-20px),transparent)]"
         data-road-tiles={chapter}
       >
-        {Array.from({ length: lastLevel }, (_, i) => i + 1).map((level) => (
+        {Array.from({ length: lastLevel }, (_, i) => i + 1).map((level) => {
+          const by = unlockedBy(level, progress.level, passOwned);
+          return (
           <Tile
             key={level}
             level={level}
-            state={tierState(level, progress)}
+            by={by}
+            passLocked={!by && passOnSale && passLevel(level)}
+            flip={flipOf(level, by)}
+            state={by ? "owned" : tierState(level, progress)}
             current={level === progress.level}
             selected={level === selected.level}
             onSelect={() => select(level, 0, true)}
             label={tileLabel(level)}
           />
-        ))}
+          );
+        })}
       </div>
 
       <Pager chapter={chapter} last={last} progress={progress} onChapter={goChapter} copy={copy} />
+      <PassCheckout />
+      <PassUnlock />
+      <LevelUnlockToast />
+      {PASS_DEV && <PassDevUrl />}
     </div>
   );
 }

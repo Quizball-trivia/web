@@ -100,6 +100,8 @@ const SCENES: Record<RoadTifoId, CrowdScene> = {
 };
 
 const COLS = 64;
+/** The canvas's width ÷ height (64 columns of 4 px over the stand's rows of 6 px, plus the roof and pitch strips). */
+export const TIFO_ASPECT = 256 / 100;
 const STAND = "#0e1a33";
 const PITCH = "#1f6b3a";
 
@@ -182,5 +184,5 @@ export function RoadTifo({ id, playing = true, className }: { id: RoadTifoId; pl
     };
   }, [scene, playing]);
 
-  return <canvas ref={canvas} className={cn("block w-full rounded-[8px] [image-rendering:pixelated]", className)} aria-hidden data-road-tifo={id} />;
+  return <canvas ref={canvas} className={cn("block w-full rounded-[8px] object-contain [image-rendering:pixelated]", className)} aria-hidden data-road-tifo={id} />;
 }

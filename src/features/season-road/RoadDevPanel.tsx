@@ -1,5 +1,6 @@
 "use client";
 
+import { PassDevControls } from "./PassDev";
 import { setPlaceholderXp, useRoadXp } from "./placeholderXp";
 import { levelForXp, xpForLevel } from "./road";
 
@@ -38,6 +39,7 @@ export function RoadDevPanel({ className }: { className?: string }) {
           className="mt-3 w-full accent-[#FFE500]"
           aria-label="Placeholder Road XP"
         />
+        <PassDevControls />
       </div>
     </div>
   );

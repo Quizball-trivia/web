@@ -7,7 +7,13 @@ import { useFlairCopy } from "@/features/flair/copy";
 import { cn } from "@/lib/utils";
 import { fill, gamesText, useRoadCopy } from "./copy";
 import { MAX_GAMES_SHOWN, ROAD_LAST_LEVEL, gamesFor, levelCost, rewardsAt, type RoadReward } from "./road";
-import { RoadRewardArt, rewardName } from "./RoadRewardArt";
+import { RewardFit, rewardName } from "./RoadRewardArt";
+import { ChevronIcon } from "./art/RoadArt";
+import { PassArt } from "./art/PassArt";
+import { PASS_ITEMS } from "./pass";
+import { usePassCopy } from "./passCopy";
+import { useSeasonPass } from "./usePass";
+import { formatUsd } from "@/features/store/coins/realMoney";
 import { useRoad } from "./useRoad";
 import { seasonRoadHref } from "./flag";
 
@@ -62,23 +68,47 @@ function useBannerData(previewGuest: boolean): BannerData & { loading: boolean }
   };
 }
 
-/** The reward's picture fitted in a square: wide art by width, cards and figures by height. */
+/** The reward fitted to the stub's square, the same way as the Road's tiles (whole animation inside, clipped). */
 function Thumb({ reward, className }: { reward: RoadReward | undefined; className?: string }) {
   if (!reward) return null;
-  const fit =
-    reward.kind !== "item"
-      ? "h-[62%]"
-      : reward.item.slot === "tifo" || reward.item.slot === "stadium"
-        ? "w-[92%] overflow-hidden rounded"
-        : reward.item.slot === "card_animation" || reward.item.slot === "frame" || reward.item.slot === "celebration"
-          ? "h-[94%]"
-          : reward.item.slot === "title"
-            ? "w-[92%]"
-            : "size-[78%]";
   return (
-    <span className={cn("relative flex items-center justify-center", className)}>
-      <RoadRewardArt reward={reward} moving className={fit} />
+    <span className={cn("relative", className)}>
+      <RewardFit reward={reward} moving className="absolute inset-[8%]" />
     </span>
+  );
+}
+
+/**
+ * Under the ticket: the Season Pass in one line. Locked: what it unlocks and its price, into the Road's buy sheet;
+ * owned: "active". Nothing while the pass isn't on sale to this account.
+ */
+export function PassStrip({ className }: { className?: string }) {
+  const { copy, locale } = usePassCopy();
+  const pass = useSeasonPass();
+  if (pass.loading || (pass.state !== "locked" && pass.state !== "owned")) return null;
+  const owned = pass.state === "owned";
+  return (
+    <Link
+      href={owned ? seasonRoadHref() : `${seasonRoadHref()}?pass=buy`}
+      className={cn(
+        "group flex items-center gap-3 rounded-[12px] bg-road-night px-3.5 py-2.5 ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow sm:px-4",
+        owned ? "ring-brand-yellow/40" : "ring-white/10 hover:ring-brand-yellow/50",
+        className,
+      )}
+      data-pass-strip={pass.state}
+    >
+      <PassArt owned={owned} className="w-[22px] shrink-0 -rotate-6" />
+      <span className="min-w-0 flex-1 truncate font-poppins text-[12px] font-semibold text-white sm:text-[13px]">
+        <span className="text-brand-yellow">{owned ? copy.active : copy.name}</span>
+        <span className="text-white/70"> · {owned ? fill(copy.activeLine, { n: PASS_ITEMS.length }) : fill(copy.unlockAll, { n: PASS_ITEMS.length })}</span>
+      </span>
+      {!owned && (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-yellow px-3 py-1 font-poppins text-[12px] font-bold tabular-nums text-road-ink transition-[filter] group-hover:brightness-110">
+          {formatUsd(pass.priceCents, locale)}
+          <ChevronIcon dir="right" className="size-3" />
+        </span>
+      )}
+    </Link>
   );
 }
 

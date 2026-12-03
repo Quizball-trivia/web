@@ -50,6 +50,10 @@
   /* Surface palette */
   --color-store-card: hsl(var(--store-card));
   --color-store-accent: hsl(var(--store-accent));
+  /* Season Road night palette (the Road set and the Season Pass) */
+  --color-road-night: #0E1B3D;
+  --color-road-ink: #0A1433;
+  --color-road-deep: #050B1F;
   --color-surface-page: hsl(var(--surface-page));
   --color-surface-page-alt: hsl(var(--surface-page-alt));
   --color-surface-page-deep: hsl(var(--surface-page-deep));

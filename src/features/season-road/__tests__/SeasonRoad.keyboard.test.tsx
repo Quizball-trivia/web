@@ -5,10 +5,11 @@ import { roadProgress } from "../road";
 
 let params = "";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(params) }));
-vi.mock("../RoadRewardArt", async (importOriginal) => ({ ...(await importOriginal<object>()), RoadRewardArt: () => null }));
+vi.mock("../RoadRewardArt", async (importOriginal) => ({ ...(await importOriginal<object>()), RoadRewardArt: () => null, RewardFit: () => null }));
 vi.mock("../useRoad", () => ({
-  useRoad: () => ({ progress: roadProgress(1410), xpPerGame: 85, member: true, loading: false }),
+  useRoad: () => ({ progress: roadProgress(1410), xpPerGame: 85, member: true, loading: false, pass: "locked", passOwned: false }),
 }));
+vi.mock("../PassPanel", () => ({ PassPanel: () => null, PassCheckout: () => null, openPassSheet: () => undefined }));
 
 import { SeasonRoad } from "../SeasonRoad";
 

@@ -2431,7 +2431,7 @@ export interface paths {
                                 /** @enum {number} */
                                 v: 2;
                                 /** @enum {string} */
-                                kind: "coin_pack" | "chest";
+                                kind: "coin_pack" | "chest" | "season_pass";
                                 productSlug: string;
                                 /** Format: uuid */
                                 productId: string;
@@ -2559,7 +2559,7 @@ export interface paths {
                                     /** @enum {number} */
                                     v: 2;
                                     /** @enum {string} */
-                                    kind: "coin_pack" | "chest";
+                                    kind: "coin_pack" | "chest" | "season_pass";
                                     productSlug: string;
                                     /** Format: uuid */
                                     productId: string;
@@ -2594,13 +2594,15 @@ export interface paths {
                                 /** @enum {string|null} */
                                 limit: "account" | "season" | null;
                                 claimed: boolean;
+                                /** @description The once-only purchase behind `claimed` was refunded in full (a refunded Season Pass is no longer held). */
+                                claimRefunded: boolean;
                                 choices: {
                                     slug: string;
                                     quote: {
                                         /** @enum {number} */
                                         v: 2;
                                         /** @enum {string} */
-                                        kind: "coin_pack" | "chest";
+                                        kind: "coin_pack" | "chest" | "season_pass";
                                         productSlug: string;
                                         /** Format: uuid */
                                         productId: string;
@@ -2719,7 +2721,7 @@ export interface paths {
                                 /** @enum {number} */
                                 v: 2;
                                 /** @enum {string} */
-                                kind: "coin_pack" | "chest";
+                                kind: "coin_pack" | "chest" | "season_pass";
                                 productSlug: string;
                                 /** Format: uuid */
                                 productId: string;
@@ -2767,6 +2769,8 @@ export interface paths {
                                 totalCoins: number;
                                 /** Format: uuid */
                                 duplicateOf?: string;
+                                /** @description Season Pass items the member already held when the payment landed (not granted twice). */
+                                skipped?: string[];
                             } | null;
                             voided: {
                                 /** @enum {string} */
@@ -15372,7 +15376,7 @@ export interface components {
                 /** @enum {number} */
                 v: 2;
                 /** @enum {string} */
-                kind: "coin_pack" | "chest";
+                kind: "coin_pack" | "chest" | "season_pass";
                 productSlug: string;
                 /** Format: uuid */
                 productId: string;

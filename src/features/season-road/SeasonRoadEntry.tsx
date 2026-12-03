@@ -1,6 +1,6 @@
 "use client";
 
-import { TicketBanner } from "./SeasonRoadBanners";
+import { PassStrip, TicketBanner } from "./SeasonRoadBanners";
 
 export { SEASON_ROAD_ROUTE, seasonRoadHref } from "./SeasonRoadBanners";
 
@@ -9,5 +9,10 @@ export { SEASON_ROAD_ROUTE, seasonRoadHref } from "./SeasonRoadBanners";
  * price: the Road is free and the season ends when the owner closes it.
  */
 export function SeasonRoadEntry({ className, previewGuest = false }: { className?: string; previewGuest?: boolean }) {
-  return <TicketBanner previewGuest={previewGuest} className={className} />;
+  return (
+    <div className={className} data-season-road-strip>
+      <TicketBanner previewGuest={previewGuest} />
+      {!previewGuest && <PassStrip className="mt-2" />}
+    </div>
+  );
 }
