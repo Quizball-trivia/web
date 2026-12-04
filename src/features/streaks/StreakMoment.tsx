@@ -333,7 +333,7 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, onBuyFreeze, re
             {left && <p className="text-center font-poppins text-[12px] font-bold text-white/70">{tr("streak.repairLeft", { time: left })}</p>}
             <button type="button" onClick={onRepair} disabled={repairing || !shown} className={cn(primary, "bg-brand-yellow text-black hover:bg-brand-yellow-deep")} data-streak-repair-buy>
               {tr("streak.repairRestore")}
-              <span className="inline-flex items-center gap-1 rounded-full bg-black/10 px-2 py-0.5 normal-case"><CoinIcon size={15} />{data.lost.repairCoins.toLocaleString()}</span>
+              <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={15} />{data.lost.repairCoins.toLocaleString()}</span>
             </button>
           </div>
         ) : null}

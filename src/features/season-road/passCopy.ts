@@ -12,6 +12,8 @@ export interface PassCopy {
   orFree: string;
   orFreeShort: string;
   get: string;
+  /** The ticket stub's button and the sheet's pay button (replaces "Get Premium", owner 12-03). */
+  unlock: string;
   active: string;
   activeLine: string;
   sheetTitle: string;
@@ -43,6 +45,7 @@ const en: PassCopy = {
   orFree: "Or earn them free, level by level.",
   orFreeShort: "Earn them free by level.",
   get: "Get Premium",
+  unlock: "Unlock all",
   active: "Premium active",
   activeLine: "All {n} cosmetics unlocked",
   sheetTitle: "All {n} Season 3 cosmetics",
@@ -74,6 +77,7 @@ const de: PassCopy = {
   orFree: "Oder gratis erspielen, Stufe für Stufe.",
   orFreeShort: "Oder gratis über die Stufe.",
   get: "Premium holen",
+  unlock: "Alles freischalten",
   active: "Premium aktiv",
   activeLine: "Alle {n} Kosmetik-Items freigeschaltet",
   sheetTitle: "Alle {n} Kosmetik-Items der Saison 3",
@@ -105,6 +109,7 @@ const el: PassCopy = {
   orFree: "Ή κέρδισέ τα δωρεάν, επίπεδο με επίπεδο.",
   orFreeShort: "Ή δωρεάν με το επίπεδο.",
   get: "Πάρε το Premium",
+  unlock: "Ξεκλείδωσε τα όλα",
   active: "Premium ενεργό",
   activeLine: "Και τα {n} διακοσμητικά ξεκλειδώθηκαν",
   sheetTitle: "Και τα {n} διακοσμητικά της Σεζόν 3",
@@ -136,6 +141,7 @@ const es: PassCopy = {
   orFree: "O gánalos gratis, nivel a nivel.",
   orFreeShort: "O gratis por nivel.",
   get: "Conseguir Premium",
+  unlock: "Desbloquear todo",
   active: "Premium activo",
   activeLine: "Los {n} cosméticos desbloqueados",
   sheetTitle: "Los {n} cosméticos de la Temporada 3",
@@ -167,6 +173,7 @@ const fr: PassCopy = {
   orFree: "Ou gagne-les gratuitement, niveau par niveau.",
   orFreeShort: "Ou gratuits par niveau.",
   get: "Prendre Premium",
+  unlock: "Tout débloquer",
   active: "Premium actif",
   activeLine: "Les {n} cosmétiques débloqués",
   sheetTitle: "Les {n} cosmétiques de la Saison 3",
@@ -198,6 +205,7 @@ const ka: PassCopy = {
   orFree: "ან მოიპოვე უფასოდ, დონე-დონე.",
   orFreeShort: "ან უფასოდ, დონით.",
   get: "აიღე პრემიუმი",
+  unlock: "გახსენი ყველა",
   active: "პრემიუმი აქტიურია",
   activeLine: "{n}-ვე კოსმეტიკა გახსნილია",
   sheetTitle: "სეზონი 3-ის {n}-ვე კოსმეტიკა",
@@ -229,6 +237,7 @@ const pt: PassCopy = {
   orFree: "Ou ganhe de graça, nível por nível.",
   orFreeShort: "Ou de graça por nível.",
   get: "Pegar Premium",
+  unlock: "Desbloquear tudo",
   active: "Premium ativo",
   activeLine: "Os {n} cosméticos desbloqueados",
   sheetTitle: "Os {n} cosméticos da Temporada 3",
@@ -260,6 +269,7 @@ const ru: PassCopy = {
   orFree: "Или получай их бесплатно, уровень за уровнем.",
   orFreeShort: "Или бесплатно по уровню.",
   get: "Взять Премиум",
+  unlock: "Открыть всё",
   active: "Премиум активен",
   activeLine: "Все {n} украшений открыты",
   sheetTitle: "Все {n} украшений Сезона 3",
@@ -291,6 +301,7 @@ const tr: PassCopy = {
   orFree: "Ya da seviye seviye ücretsiz kazan.",
   orFreeShort: "Ya da seviyeyle ücretsiz.",
   get: "Premium al",
+  unlock: "Hepsini aç",
   active: "Premium aktif",
   activeLine: "{n} kozmetiğin hepsi açıldı",
   sheetTitle: "Sezon 3’ün {n} kozmetiğinin hepsi",

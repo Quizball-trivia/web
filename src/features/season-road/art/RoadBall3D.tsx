@@ -17,6 +17,7 @@ function Ball({ look, spin }: { look: RoadBallLook; spin: boolean }) {
   const scene = useThree((s) => s.scene);
   const invalidate = useThree((s) => s.invalidate);
   const ball = useRef<ReturnType<typeof makeRoadBall> | null>(null);
+  const phase = useRef(0);
   useEffect(() => {
     const geometry = new THREE.SphereGeometry(1, 64, 48);
     const steps = createToonGradient();
@@ -36,7 +37,9 @@ function Ball({ look, spin }: { look: RoadBallLook; spin: boolean }) {
     };
   }, [scene, invalidate, look]);
 
-  useFrame(({ camera, size, clock }, dt) => {
+  useFrame(({ camera, size }, frameDt) => {
+    // On demand a still ball renders rarely, so the first delta after it starts spinning can be seconds long.
+    const dt = Math.min(frameDt, 1 / 30);
     if (size.width > 0 && camera instanceof THREE.OrthographicCamera) {
       const zoom = Math.min(size.width, size.height) / (2 * TOON_EXTENT);
       if (camera.zoom !== zoom) {
@@ -47,10 +50,12 @@ function Ball({ look, spin }: { look: RoadBallLook; spin: boolean }) {
     const b = ball.current;
     if (!b) return;
     if (spin) b.group.rotation.y += dt * 0.9;
-    if (look === "comet") {
-      b.pulse.value = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 2.2);
+    if (look === "comet" && spin) {
+      // The pulse starts from the still ball's look (no glow), so a ball that starts spinning doesn't flash.
+      phase.current += dt;
+      b.pulse.value = 0.5 - 0.5 * Math.cos(phase.current * 2.2);
       const rim = b.group.userData.rim as THREE.MeshBasicMaterial | undefined;
-      if (rim) rim.opacity = 0.3 + 0.6 * b.pulse.value;
+      if (rim) rim.opacity = 0.16 + 0.74 * b.pulse.value;
     }
   });
   return null;
@@ -69,7 +74,7 @@ export function RoadBall3D({ look, spin = true, capture = false, className }: { 
         orthographic
         flat
         camera={{ position: [0, 0, 5], near: 0.1, far: 20 }}
-        frameloop={spin || look === "comet" ? "always" : "demand"}
+        frameloop={spin ? "always" : "demand"}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: true, preserveDrawingBuffer: capture }}
         style={{ width: "100%", height: "100%" }}

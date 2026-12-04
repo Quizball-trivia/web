@@ -32,12 +32,14 @@ import type { PlayerStats } from "@/types/game";
 import { AvatarPicker } from "../components/AvatarPicker";
 import { RankFrameCard } from "../components/RankFrameCard";
 import { ProfileStadiumBackdrop, useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
+import { ProfileStadiumPicker } from "@/features/stadiums/ProfileStadiumPicker";
 import type { ProfileRecentMatch } from "../ProfileWeb";
 import { PreferencesCard } from "./PreferencesCard";
 import { profileRanks, type ProfileBoards } from "./rankRows";
 import { AchievementsBlock } from "./Achievements";
 import { useRewardsState } from "@/features/rewards/useRewards";
-import { MatchdayStreakCard } from "@/features/rewards/MatchdayStreakCard";
+import { isStreakState } from "@/features/rewards/rewards.api";
+import { ProfileStreakCard } from "@/features/streaks/ProfileStreakCard";
 import { seasonGames } from "./seasonGames";
 import {
   card,
@@ -45,7 +47,6 @@ import {
   poppins,
   RanksSection,
   RecentMatchesSection,
-  SeasonCard,
   StatGrid,
   StreakCard,
   Thumb,
@@ -149,7 +150,7 @@ export function ProfileSeason3({
   const past: PastSeason[] = isSelf
     ? archived.map((s, i) => {
         const result = i === 0 ? pastA : pastB;
-        return { id: s.id, number: s.seasonNumber, tier: result === undefined ? undefined : result?.tier || null };
+        return { id: s.id, number: s.seasonNumber, tier: result === undefined ? undefined : result?.tier || null, rank: result?.rank ?? null, rp: result?.rankPoints ?? null };
       })
     : [];
   const seasonRecord = matchStatsSummary?.rankedSeasons?.current ?? null;
@@ -241,6 +242,8 @@ export function ProfileSeason3({
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-3 font-poppins md:px-6 lg:pt-8" data-profile-s3={viewMode}>
+      <div className="relative">
+      {isSelf && <ProfileStadiumPicker className="absolute right-3 top-3 z-10 md:right-4 md:top-4" />}
       <ProfileStadiumBackdrop stadium={homeStadium}>
       <div className="flex items-center gap-4 md:gap-7">
         <div className="relative shrink-0" data-profile-card>
@@ -277,6 +280,7 @@ export function ProfileSeason3({
         </div>
       </div>
       </ProfileStadiumBackdrop>
+      </div>
       {/* Phone: the name column is too narrow for tier + game + place on one line, so the chip gets its own row. */}
       {bestChip && <div className="mt-3 md:hidden">{bestChip}</div>}
 
@@ -286,7 +290,7 @@ export function ProfileSeason3({
           {rankedProfileLoading ? (
             <div className={cn(card, "h-[160px] animate-pulse")} />
           ) : (
-            <RanksSection rows={ranks.rows} unranked={ranks.unranked} soon={ranks.soon} rankedCount={ranks.rankedCount} isSelf={isSelf} />
+            <RanksSection rows={ranks.rows} unranked={ranks.unranked} soon={ranks.soon} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
           {(eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>
@@ -294,11 +298,11 @@ export function ProfileSeason3({
               <div className="space-y-3">
                 {eventAwards!.map((award) => {
                   const trophy = parseBoardTrophySlug(award.eventSlug);
-                  if (trophy) return <BoardTrophyCard key={award.id} trophy={trophy} place={award.place} />;
+                  if (trophy) return <BoardTrophyCard key={award.id} trophy={trophy} place={award.place} flat />;
                   return isWlAwardSlug(award.eventSlug) ? (
-                    <WlChampionAchievementCard key={award.id} place={award.place} weekLabel={`Weekend League · ${wlAwardWeekLabel(award.eventSlug, locale) ?? ""}`} />
+                    <WlChampionAchievementCard key={award.id} place={award.place} weekLabel={`Weekend League · ${wlAwardWeekLabel(award.eventSlug, locale) ?? ""}`} flat />
                   ) : (
-                    <WorldCupAchievementCard key={award.id} place={award.place} />
+                    <WorldCupAchievementCard key={award.id} place={award.place} flat />
                   );
                 })}
               </div>
@@ -306,9 +310,8 @@ export function ProfileSeason3({
           )}
         </div>
 
-        <aside className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[34px]" data-profile-aside>
-          <SeasonCard seasonNumber={seasonNumber} season={season} past={past} />
-          {isSelf && rewards ? <MatchdayStreakCard state={rewards} /> : isSelf && streak !== null && <StreakCard days={streak} />}
+        <aside className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[27.5px]" data-profile-aside>
+          {isSelf && rewards && isStreakState(rewards.streak) ? <ProfileStreakCard streak={rewards.streak} /> : isSelf && streak !== null && <StreakCard days={streak} />}
           <StatGrid items={stats} />
           {!isSelf && headToHead && headToHead.total > 0 && (
             <section data-profile-h2h>

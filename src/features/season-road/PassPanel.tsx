@@ -1,24 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useReducedMotion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
-import { ConfirmSheet, errorCode, readStandard, usePurchaseReturn, type Pending } from "@/features/store/coins/CoinsSection";
+import { errorCode, readStandard, usePurchaseReturn } from "@/features/store/coins/CoinsSection";
 import { countryName, formatUsd, startRealMoneyCheckout, type RealMoneyOffer } from "@/features/store/coins/realMoney";
 import { cn } from "@/lib/utils";
-import { useFlairCopy } from "@/features/flair/copy";
-import { TickIcon } from "./art/RoadArt";
-import { fill, useRoadCopy } from "./copy";
+import { ChevronIcon } from "./art/RoadArt";
+import { fill } from "./copy";
 import { PASS_ITEMS } from "./pass";
 import type { RoadItemId } from "./road";
 import { usePassCopy } from "./passCopy";
 import { PassShowcase } from "./PassShowcase";
-import { RewardFit, itemName } from "./RoadRewardArt";
+import { PassSheet } from "./PassSheet";
+import { RewardFit } from "./RoadRewardArt";
+import { TICKET_STRIPES } from "./SeasonRoadBanners";
 import { useRoad } from "./useRoad";
 import { PASS_DEV, PLACEHOLDER_PRICE_CENTS, setPassMoments, usePassMoments, useSeasonPass } from "./usePass";
 
@@ -35,12 +35,9 @@ export const openPassSheet = () => setPassMoments({ sheet: Date.now() });
  * standing on the band's floor line), no lock art. Locked: what Premium is and one yellow action; owned: a slim
  * "Premium active" line, the free track carries on below.
  */
-export function PassPanel({ className, variant }: { className?: string; variant?: BandVariant }) {
+export function PassPanel({ className }: { className?: string }) {
   const { copy, locale } = usePassCopy();
   const pass = useSeasonPass();
-  const params = useSearchParams();
-  const asked = params?.get("band");
-  const devBand: BandVariant = PASS_DEV && BAND_VARIANTS.includes(asked as BandVariant) ? (asked as BandVariant) : "glass";
   if (pass.state === "unavailable" || pass.loading) return null;
   const n = PASS_ITEMS.length;
   if (pass.state === "refunded") {
@@ -52,7 +49,7 @@ export function PassPanel({ className, variant }: { className?: string; variant?
   }
   if (pass.state === "owned") {
     return (
-      <div className={cn("flex items-end gap-4 overflow-hidden rounded-[14px] bg-white/[0.04] pl-2 pr-4 pt-2 ring-1 ring-inset ring-white/10 backdrop-blur-md", className)} data-pass-panel="owned">
+      <div className={cn("flex items-end gap-4 overflow-hidden rounded-[14px] bg-[#0E1B3D] pl-2 pr-4 pt-2", className)} style={{ backgroundImage: TICKET_STRIPES }} data-pass-panel="owned">
         <PassShowcase layout="compact" className="w-[84px] shrink-0 sm:w-[96px]" />
         <div className="min-w-0 flex-1 self-center pb-2">
           <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">{copy.name}</p>
@@ -62,59 +59,46 @@ export function PassPanel({ className, variant }: { className?: string; variant?
       </div>
     );
   }
-  return <LockedBand variant={variant ?? devBand} price={formatUsd(pass.priceCents, locale)} className={className} />;
+  return <LockedBand price={formatUsd(pass.priceCents, locale)} className={className} />;
 }
 
-/** Premium band looks under review (owner 12-03: "make it transparent … give me a few variants with different buy buttons"). */
-export const BAND_VARIANTS = ["glass", "gold", "open", "blue"] as const;
-export type BandVariant = (typeof BAND_VARIANTS)[number];
+/**
+ * The Premium offer as a matchday ticket, like the Season Pass ticket above it (owner 12-03: no "Get Premium" pill): the
+ * price sits on the cream stub behind a perforation, and the whole stub is the button. The stub is the right end on a
+ * wide screen and the bottom strip on a phone; `--stub` is its width / height.
+ */
+const TICKET_NOTCHES =
+  "[mask:radial-gradient(circle_8px_at_0_calc(100%-var(--stub)),transparent_98%,#000_100%)_left/51%_100%_no-repeat,radial-gradient(circle_8px_at_100%_calc(100%-var(--stub)),transparent_98%,#000_100%)_right/51%_100%_no-repeat] " +
+  "sm:[mask:radial-gradient(circle_8px_at_calc(100%-var(--stub))_0,transparent_98%,#000_100%)_top/100%_51%_no-repeat,radial-gradient(circle_8px_at_calc(100%-var(--stub))_100%,transparent_98%,#000_100%)_bottom/100%_51%_no-repeat]";
 
-const BOX: Record<BandVariant, string> = {
-  glass: "rounded-[16px] bg-white/[0.04] ring-1 ring-inset ring-white/10 backdrop-blur-md",
-  gold: "rounded-[16px] bg-gradient-to-r from-brand-yellow/[0.10] via-white/[0.02] to-transparent ring-1 ring-inset ring-brand-yellow/35 backdrop-blur-md",
-  open: "",
-  blue: "rounded-[16px] bg-brand-blue/20 ring-1 ring-inset ring-brand-blue/60 backdrop-blur-md",
-};
-
-function BuyButton({ variant, label, price }: { variant: BandVariant; label: string; price: string }) {
-  const focus = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-  if (variant === "gold") {
-    return (
-      <button type="button" onClick={openPassSheet} className={cn("flex w-full flex-col items-center justify-center rounded-[14px] bg-brand-yellow px-7 py-2.5 text-road-ink transition-[filter] hover:brightness-110 sm:w-auto", focus)} data-pass-get>
-        <span className="font-poppins text-[11px] font-bold uppercase tracking-[0.1em]">{label}</span>
-        <span className="text-[24px] leading-none" style={HEAD}>{price}</span>
-      </button>
-    );
-  }
-  if (variant === "open") {
-    return (
-      <button type="button" onClick={openPassSheet} className={cn("inline-flex h-12 w-full items-center justify-between gap-3 rounded-full py-1 pl-6 pr-1 font-poppins text-[13px] font-bold uppercase tracking-[0.06em] text-brand-yellow ring-2 ring-inset ring-brand-yellow transition-colors hover:bg-brand-yellow/10 sm:w-auto", focus)} data-pass-get>
-        {label}
-        <span className="inline-flex h-10 items-center rounded-full bg-brand-yellow px-4 text-[14px] text-road-ink">{price}</span>
-      </button>
-    );
-  }
-  if (variant === "blue") {
-    return (
-      <button type="button" onClick={openPassSheet} className={cn("inline-flex h-12 w-full items-center justify-center gap-3 whitespace-nowrap rounded-full bg-white pl-6 pr-1.5 font-poppins text-[13px] font-bold uppercase tracking-[0.06em] text-road-ink transition-colors hover:bg-white/90 sm:w-auto", focus)} data-pass-get>
-        {label}
-        <span className="inline-flex h-9 items-center rounded-full bg-brand-blue px-3.5 text-[13px] text-white">{price}</span>
-      </button>
-    );
-  }
+function PriceStub({ price }: { price: string }) {
+  const { copy } = usePassCopy();
   return (
-    <button type="button" onClick={openPassSheet} className={cn("h-11 w-full whitespace-nowrap rounded-full bg-brand-yellow px-6 font-poppins text-[13px] font-bold uppercase tracking-[0.06em] text-road-ink transition-[filter] hover:brightness-110 sm:w-auto", focus)} data-pass-get>
-      {label} · {price}
+    <button
+      type="button"
+      onClick={openPassSheet}
+      className="group/stub relative flex h-[var(--stub)] shrink-0 items-center justify-between gap-3 bg-[#F2EAD3] px-5 text-[#0E1B3D] transition-colors hover:bg-[#F8F1DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue sm:h-auto sm:w-[var(--stub)] sm:flex-col sm:justify-center sm:gap-2.5 sm:px-4"
+      data-pass-get
+    >
+      <span className="absolute inset-x-3 top-0 border-t-2 border-dashed border-[#0E1B3D]/30 sm:inset-x-auto sm:inset-y-3 sm:left-0 sm:border-l-2 sm:border-t-0" aria-hidden />
+      <span className="flex flex-col items-start sm:items-center">
+        <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{copy.premium}</span>
+        <span className="text-[24px] leading-none sm:mt-1 sm:text-[32px]" style={HEAD}>{price}</span>
+      </span>
+      <span className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0E1B3D] pl-4 pr-3 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#F2EAD3] transition-colors group-hover/stub:bg-brand-blue">
+        {copy.unlock}
+        <ChevronIcon dir="right" className="size-3.5 transition-transform group-hover/stub:translate-x-0.5" />
+      </span>
     </button>
   );
 }
 
-function LockedBand({ variant, price, className }: { variant: BandVariant; price: string; className?: string }) {
+function LockedBand({ price, className }: { price: string; className?: string }) {
   const { copy } = usePassCopy();
   const n = PASS_ITEMS.length;
   return (
-    <div className={cn("relative overflow-hidden", BOX[variant], className)} data-pass-panel="locked" data-pass-band={variant}>
-      <div className={cn("relative grid grid-cols-[132px_minmax(0,1fr)] items-end gap-x-3 pt-3 sm:grid-cols-[300px_minmax(0,1fr)_auto] sm:gap-x-6 sm:py-3", variant === "open" ? "px-1" : "px-3 sm:px-5")}>
+    <div className={cn("relative flex flex-col overflow-hidden rounded-[14px] [--stub:68px] sm:flex-row sm:[--stub:210px]", TICKET_NOTCHES, className)} data-pass-panel="locked">
+      <div className="relative grid min-w-0 flex-1 grid-cols-[132px_minmax(0,1fr)] items-end gap-x-3 bg-[#0E1B3D] px-3 pt-3 sm:grid-cols-[300px_minmax(0,1fr)] sm:gap-x-6 sm:px-5 sm:py-3" style={{ backgroundImage: TICKET_STRIPES }}>
         <PassShowcase layout="trio" className="w-full sm:hidden" />
         <PassShowcase layout="lineup" className="hidden w-full sm:block" />
         <div className="self-center pb-3 sm:pb-2">
@@ -141,27 +125,8 @@ function LockedBand({ variant, price, className }: { variant: BandVariant; price
             </li>
           </ul>
         </div>
-        <div className="col-span-2 pb-3 pt-1 sm:col-span-1 sm:self-center sm:pb-2 sm:pt-0">
-          <BuyButton variant={variant} label={copy.get} price={price} />
-        </div>
       </div>
-    </div>
-  );
-}
-
-/** Dev: every band look stacked, labelled, for the owner to pick (`/dev/season-road?state=locked&bands=1`). */
-export function PassBandGallery() {
-  const pass = useSeasonPass();
-  const { locale } = usePassCopy();
-  if (pass.loading) return null;
-  return (
-    <div className="space-y-8" data-pass-band-gallery>
-      {BAND_VARIANTS.map((v, i) => (
-        <div key={v}>
-          <p className="mb-2 font-poppins text-[12px] font-bold uppercase tracking-[0.12em] text-white/60">{String.fromCharCode(65 + i)} · {v}</p>
-          <LockedBand variant={v} price={formatUsd(pass.priceCents, locale)} />
-        </div>
-      ))}
+      <PriceStub price={price} />
     </div>
   );
 }
@@ -172,55 +137,8 @@ function mockOffer(): RealMoneyOffer {
   return { slug: "s3_season_pass", quote, quoteHash: "dev", standardPriceCents: PLACEHOLDER_PRICE_CENTS, storeValue: null, storeValueCents: null, limit: "season", claimed: false, claimRefunded: false, choices: null, contents: [] } as unknown as RealMoneyOffer;
 }
 
-/** Items with motion of their own (titles and the badge are still pictures). */
-const MOVES: ReadonlySet<RoadItemId> = new Set(PASS_ITEMS.map((r) => r.item.id).filter((id) => !["season-regular", "halfway-hero", "road-finisher", "road-badge"].includes(id)));
-
-/** What the sheet lists: every cosmetic Premium unlocks, floating on the sheet (no cells), then what stays with the level. */
-function SheetBody({ reached }: { reached: number }) {
-  const { copy } = usePassCopy();
-  const { copy: road } = useRoadCopy();
-  const { copy: flair } = useFlairCopy();
-  const ownedCount = PASS_ITEMS.filter((r) => r.level <= reached).length;
-  const reduce = useReducedMotion();
-  const [playing, setPlaying] = useState<RoadItemId | null>(null);
-  return (
-    <div className="mt-2">
-      <p className="text-center font-poppins text-[12px] font-semibold text-brand-yellow">
-        {ownedCount > 0 ? fill(copy.ownedSplit, { owned: ownedCount, left: PASS_ITEMS.length - ownedCount }) : fill(copy.included, { n: PASS_ITEMS.length })}
-      </p>
-      <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 pb-2 sm:grid-cols-5 sm:gap-x-3" data-pass-sheet-items>
-        {PASS_ITEMS.map(({ level, item }) => {
-          const owned = level <= reached;
-          const moves = !reduce && MOVES.has(item.id);
-          const live = moves && playing === item.id;
-          return (
-            <li
-              key={item.id}
-              className={cn("flex flex-col items-center rounded-[14px] text-center", moves && "cursor-pointer")}
-              onPointerEnter={(e) => moves && e.pointerType === "mouse" && setPlaying(item.id)}
-              onPointerLeave={(e) => e.pointerType === "mouse" && setPlaying((p) => (p === item.id ? null : p))}
-              onClick={() => moves && setPlaying((p) => (p === item.id ? null : item.id))}
-              data-pass-sheet-item={item.id}
-              data-playing={live || undefined}
-            >
-              {/* A wide box: tifos and the stadium get the column's width, balls and cards its height. Hover (tap on a
-                  phone) plays the item's own motion. */}
-              <RewardFit reward={{ kind: "item", item }} hero={live} moving={live} className="aspect-[4/3] w-full" />
-              <span className="mt-1.5 line-clamp-2 h-[2.5em] font-poppins text-[12px] font-semibold leading-tight text-white/85">{itemName(item.id, road, flair)}</span>
-              <span className={cn("mt-0.5 inline-flex items-center gap-1 font-poppins text-[12px] font-semibold tabular-nums", owned ? "text-brand-yellow" : "text-white/70")}>
-                {owned && <TickIcon className="size-2.5" />}
-                {owned ? copy.owned : fill(copy.freeAt, { n: level })}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 /**
- * The pass's checkout on the Road page: the store's confirm sheet (same quote, same Stripe Checkout, no fine print),
+ * The pass's checkout on the Road page: its own buy window (PassSheet; the store's quote and Stripe Checkout),
  * the return from Stripe (waits for the payment, then plays the unlock), and, in dev, a simulated purchase.
  */
 export function PassCheckout() {
@@ -253,24 +171,6 @@ export function PassCheckout() {
       setPassMoments({ sheet: null });
     } else if (pass.state === "owned" && !mock) setPassMoments({ sheet: null });
   }, [open, signedIn, mock, pass.state, t]);
-
-  const pending = useMemo<Pending | null>(
-    () => (open && offer ? {
-      kind: "pass",
-      offer,
-      art: (
-        <div className="w-full">
-          <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">{copy.name} · <span className="text-brand-yellow">{copy.premium}</span></p>
-          <PassShowcase layout="lineup" className="mx-auto mt-1 hidden w-full max-w-[400px] sm:block" />
-        </div>
-      ),
-      title: fill(copy.sheetTitle, { n: PASS_ITEMS.length }),
-      body: <SheetBody reached={reached} />,
-      note: copy.keeps,
-      cta: copy.get,
-    } : null),
-    [open, offer, copy.name, copy.premium, copy.sheetTitle, copy.get, copy.keeps, reached],
-  );
 
   const close = () => setPassMoments({ sheet: null });
   const confirm = async () => {
@@ -315,7 +215,7 @@ export function PassCheckout() {
 
   return (
     <>
-      <ConfirmSheet pending={pending} onClose={close} onConfirm={() => void confirm()} busy={busy} choice={null} setChoice={() => undefined} />
+      {offer && <PassSheet open={open} price={formatUsd(offer.quote.priceCents, locale)} reached={reached} busy={busy} onClose={close} onConfirm={() => void confirm()} />}
       {back.sessionId && !(purchase?.status === "completed") && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-x-4 bottom-24 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-[16px] bg-road-night px-4 py-3 ring-1 ring-white/15 md:bottom-8" role="status" data-pass-processing>
           <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand-yellow" aria-hidden />

@@ -39,7 +39,7 @@ function TurnClock({ state, color }: { state: TttState; color: string }) {
     return () => window.clearInterval(id);
   }, []);
   const running = state.status === 'play' && !state.draw.pending && now >= state.lockedUntil;
-  const left = running ? Math.max(0, turnDeadline(state) - now) : TURN_MS;
+  const left = running ? Math.min(TURN_MS, Math.max(0, turnDeadline(state) - now)) : TURN_MS;
   const k = left / TURN_MS;
   const r = 15;
   const c = 2 * Math.PI * r;

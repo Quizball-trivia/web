@@ -1,0 +1,249 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { X } from "lucide-react";
+
+import type { AvatarCustomization } from "@/types/game";
+import { cn } from "@/lib/utils";
+import type { Collectible } from "@/features/collection-layouts/model";
+import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
+import { STADIUM_BY_ID, type HomeStadiumId } from "@/features/stadiums/catalog";
+import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
+import { TICKET_STRIPES } from "@/features/season-road/SeasonRoadBanners";
+
+type Rarity = NonNullable<Collectible["entry"]["rarity"]>;
+
+const NAVY = "#0E1B3D";
+
+/** One colour per rarity, as the Collection's tags (flat bands, never a glow: owner rule). */
+const RARITY: Record<Rarity, { color: string; label: string; wait: number; burst: boolean }> = {
+  starter: { color: "#AEB7C2", label: "Starter", wait: 0.45, burst: false },
+  common: { color: "#AEB7C2", label: "Common", wait: 0.5, burst: false },
+  rare: { color: "#7FB0FF", label: "Rare", wait: 0.7, burst: false },
+  epic: { color: "#C792FF", label: "Epic", wait: 1, burst: true },
+  legendary: { color: "#FFD23F", label: "Legendary", wait: 1.25, burst: true },
+  iconic: { color: "#E9C85B", label: "Iconic", wait: 1.4, burst: true },
+};
+
+/** The Collection draws items at grid size; scaled up to fill the card face. */
+const FACE_SCALE: Partial<Record<Collectible["slot"], number>> = { card_animation: 1.6, badge: 1.5, ball: 1.35, tifo: 1.1, kit: 1.6, jersey: 1.3, celebration: 0.82 };
+
+const KIND: Record<Collectible["slot"], string> = {
+  frame: "New frame",
+  jersey: "New jersey",
+  kit: "New kit",
+  ball: "New ball",
+  celebration: "New celebration",
+  card_animation: "New card move",
+  tifo: "New tifo",
+  stadium: "New stadium",
+  title: "New title",
+  badge: "New badge",
+  style: "New style",
+};
+
+export interface UnlockItem {
+  item: Collectible;
+  /** How it was earned: "100 ranked wins", "Season Pass L20". */
+  how: string;
+  /** Replaces "New frame" etc., e.g. "Duplicate" from a crate. */
+  kicker?: string;
+  /** Draws the item instead of the Collection thumb (store items). */
+  face?: ReactNode;
+}
+
+/**
+ * The shared unlock moment (owner 12-04: "one big shared unlock animation for all"): a face-down card in the item's
+ * rarity colour rises, waits longer the rarer it is, turns over to the item drawn as the Collection draws it (moving),
+ * then its type, name, rarity and how it was earned. Several unlocks play one after another.
+ */
+export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip }: {
+  queue: UnlockItem[];
+  owner: AvatarCustomization | null;
+  onDone: () => void;
+  onSee?: (item: Collectible) => void;
+  /** Equips in one tap; the button shows only where `canEquip` says yes. */
+  onEquip?: (item: Collectible) => Promise<boolean> | boolean;
+  canEquip?: (item: Collectible) => boolean;
+}) {
+  const [index, setIndex] = useState(0);
+  const open = queue.length > 0 && index < queue.length;
+  const next = useCallback(() => (index + 1 < queue.length ? setIndex(index + 1) : onDone()), [index, queue.length, onDone]);
+
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onDone();
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [open, onDone]);
+
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="unlock"
+          className="fixed inset-0 z-[95] flex items-center justify-center overflow-hidden bg-[#070D1F]/95 px-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={queue[index]!.kicker ?? KIND[queue[index]!.item.slot]}
+          data-unlock-moment
+        >
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: TICKET_STRIPES }} />
+          <button type="button" onClick={onDone} aria-label="Close" className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            <X className="size-4" strokeWidth={2.5} />
+          </button>
+          <Stage key={`${index}:${queue[index]!.item.key}`} entry={queue[index]!} owner={owner} position={queue.length > 1 ? `${index + 1} / ${queue.length}` : null} last={index + 1 >= queue.length} onNext={next} onSee={onSee} onEquip={onEquip && (!canEquip || canEquip(queue[index]!.item)) ? onEquip : undefined} />
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
+function Stage({ entry, owner, position, last, onNext, onSee, onEquip }: {
+  entry: UnlockItem;
+  owner: AvatarCustomization | null;
+  position: string | null;
+  last: boolean;
+  onNext: () => void;
+  onSee?: (item: Collectible) => void;
+  onEquip?: (item: Collectible) => Promise<boolean> | boolean;
+}) {
+  const { item, how, kicker, face } = entry;
+  const reduce = useReducedMotion();
+  const r = RARITY[item.entry.rarity ?? "common"] ?? RARITY.common;
+  const [shown, setShown] = useState(!!reduce);
+  const [equip, setEquip] = useState<"idle" | "busy" | "done">("idle");
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (reduce) return;
+    timer.current = window.setTimeout(() => setShown(true), (0.55 + r.wait) * 1000);
+    return () => { if (timer.current) window.clearTimeout(timer.current); };
+  }, [reduce, r.wait]);
+
+  const reveal = () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    setShown(true);
+  };
+
+  const doEquip = async () => {
+    if (!onEquip || equip !== "idle") return;
+    setEquip("busy");
+    setEquip((await onEquip(item)) ? "done" : "idle");
+  };
+
+  return (
+    <div className="relative flex w-full max-w-[360px] flex-col items-center" onClick={shown ? undefined : reveal} data-unlock-stage={shown ? "shown" : "back"} data-unlock-kind={item.slot} data-unlock-rarity={item.entry.rarity ?? "common"}>
+      <p className={cn("mb-4 font-poppins text-[11px] font-bold uppercase tracking-[0.22em] transition-opacity", shown ? "opacity-100" : "opacity-0")} style={{ color: r.color }}>
+        {kicker ?? KIND[item.slot]}
+        {position && <span className="ml-2 text-white/40">{position}</span>}
+      </p>
+
+      <div className="relative aspect-[5/7] w-[min(62vw,240px)] [perspective:1100px]">
+        {shown && r.burst && !reduce && <Shards color={r.color} />}
+        <motion.div
+          className="relative size-full [transform-style:preserve-3d]"
+          initial={reduce ? false : { y: 80, opacity: 0, rotateY: 0 }}
+          animate={
+            reduce
+              ? { opacity: 1 }
+              : shown
+                ? { y: 0, opacity: 1, rotateY: 180, rotateZ: 0 }
+                : { y: 0, opacity: 1, rotateY: 0, rotateZ: r.burst ? [0, 0, -3, 3, -2, 0] : 0 }
+          }
+          transition={
+            shown
+              ? { rotateY: { duration: 0.55, ease: [0.3, 0.7, 0.2, 1] }, default: { duration: 0.3 } }
+              : { y: { type: "spring", stiffness: 210, damping: 22 }, opacity: { duration: 0.25 }, rotateZ: { duration: r.wait, times: [0, 0.55, 0.68, 0.8, 0.9, 1] } }
+          }
+        >
+          {/* Back: the rarity band on the ticket navy. */}
+          <div className={cn("absolute inset-0 overflow-hidden rounded-[18px] ring-1 ring-white/15 [backface-visibility:hidden]", reduce && "hidden")} style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES }}>
+            <div className="absolute inset-x-0 top-1/2 h-14 -translate-y-1/2" style={{ backgroundColor: r.color }} />
+            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center font-poppins text-[13px] font-extrabold uppercase tracking-[0.24em]" style={{ color: NAVY }}>{r.label}</div>
+            <div className="absolute inset-3 rounded-[12px] border-2" style={{ borderColor: `${r.color}66` }} />
+          </div>
+          {/* Face: the item as the Collection draws it, moving. */}
+          <div className={cn("absolute inset-0 overflow-hidden rounded-[18px] bg-white/[0.04] ring-2 [backface-visibility:hidden]", !reduce && "[transform:rotateY(180deg)]")} style={{ ["--tw-ring-color" as string]: r.color }}>
+            {shown && face ? <div className="absolute inset-[9%] flex items-center justify-center">{face}</div> : shown && (item.slot === "stadium" && item.entry.itemId && item.entry.itemId in STADIUM_BY_ID ? (
+              // A wide picture on a tall card: full height, centred, sides cropped evenly.
+              <div className="absolute inset-y-0 left-1/2 aspect-[400/240] h-full -translate-x-1/2">
+                <StadiumPicture id={item.entry.itemId as HomeStadiumId} animate={!reduce} title={item.name} />
+              </div>
+            ) : (
+              <div className="absolute inset-[9%]" style={{ transform: `scale(${FACE_SCALE[item.slot] ?? 1})` }}>
+                <ItemThumb entry={item.entry} owner={owner} still={!!reduce} playing={!reduce} />
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      <AnimatePresence>
+        {shown && (
+          <motion.div className="mt-5 flex w-full flex-col items-center text-center" initial={reduce ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduce ? 0 : 0.35, duration: 0.3 }}>
+            <h2 className="font-poppins text-[24px] font-extrabold uppercase leading-tight text-white">{item.name}</h2>
+            <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: r.color }}>{r.label}</p>
+            {how && <p className="mt-2 max-w-[300px] font-poppins text-[13px] font-medium leading-snug text-white/65">{how}</p>}
+            <div className="mt-6 flex w-full flex-col gap-2">
+              {onEquip && (
+                <button type="button" onClick={() => void doEquip()} disabled={equip !== "idle"} className="h-12 w-full rounded-full bg-brand-yellow font-poppins text-[13px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70" data-unlock-equip>
+                  {equip === "done" ? "Equipped" : equip === "busy" ? "Equipping…" : "Equip"}
+                </button>
+              )}
+              <div className="flex gap-2">
+                {onSee && (
+                  <button type="button" onClick={() => onSee(item)} className="h-11 flex-1 rounded-full bg-white/10 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-white outline-none transition-colors hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-see>
+                    See in collection
+                  </button>
+                )}
+                <button type="button" onClick={onNext} autoFocus className={cn("h-11 flex-1 rounded-full font-poppins text-[12px] font-bold uppercase tracking-[0.08em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/60", onEquip ? "bg-white/10 text-white hover:bg-white/15" : "bg-brand-yellow text-[#0E1B3D] hover:opacity-90")} data-unlock-next>
+                  {last ? "Done" : "Next"}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {!shown && (
+        <button type="button" onClick={reveal} autoFocus className="mt-6 h-10 rounded-full px-5 font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-white/45 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-skip>
+          Tap to reveal
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Flat paper shards thrown out once from behind the card (epic and up). */
+function Shards({ color }: { color: string }) {
+  const bits = useMemo(
+    () =>
+      Array.from({ length: 22 }, (_, i) => {
+        const a = (i / 22) * Math.PI * 2 + (i % 3) * 0.21;
+        const d = 150 + ((i * 37) % 90);
+        return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.9, r: ((i * 53) % 180) - 90, w: 6 + (i % 3) * 3, light: i % 4 === 0 };
+      }),
+    [],
+  );
+  return (
+    <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-0">
+      {bits.map((b, i) => (
+        <motion.span
+          key={i}
+          className="absolute block h-2.5 rounded-[2px]"
+          style={{ width: b.w, backgroundColor: b.light ? "#FFFFFF" : color }}
+          initial={{ x: 0, y: 0, rotate: 0, opacity: 1, scale: 0.6 }}
+          animate={{ x: b.x, y: b.y + 40, rotate: b.r * 3, opacity: 0, scale: 1 }}
+          transition={{ duration: 1.1, ease: [0.15, 0.7, 0.3, 1] }}
+        />
+      ))}
+    </div>
+  );
+}

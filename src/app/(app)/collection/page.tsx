@@ -9,12 +9,12 @@ import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { COLLECTION_LAYOUT_PREVIEW } from "@/features/collection-layouts/preview";
+import { SEASON_3_ENABLED } from "@/lib/config";
 
 const AllCollectiblesPage = dynamic(() => import("@/features/collection-layouts/AllCollectibles").then((m) => m.AllCollectiblesPage), { ssr: false });
 
 export default function ProfileCollectionPage() {
-  if (!COLLECTION_LAYOUT_PREVIEW) notFound();
+  if (!SEASON_3_ENABLED) notFound();
   return (
     <Suspense fallback={null}>
       <AllCollectiblesPage />

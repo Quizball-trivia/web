@@ -35,11 +35,13 @@ interface WlChampionAchievementCardProps {
   /** e.g. "9 აგვისტო 2026" — which weekend this podium was earned. */
   weekLabel?: string;
   className?: string;
+  /** Season 3 profile (owner 12-04): no filled background or glow, a thin outline in the medal's colour. */
+  flat?: boolean;
 }
 
 /** Profile achievement row for Weekend League podium finishers — the exact
  *  visual language of the World Cup card, one row per earned weekend. */
-export function WlChampionAchievementCard({ place, weekLabel, className }: WlChampionAchievementCardProps) {
+export function WlChampionAchievementCard({ place, weekLabel, className, flat = false }: WlChampionAchievementCardProps) {
   const { t } = useLocale();
   const theme = THEMES[place];
   return (
@@ -47,14 +49,15 @@ export function WlChampionAchievementCard({ place, weekLabel, className }: WlCha
       className={cn(
         "relative flex items-center gap-3 overflow-hidden rounded-[14px] border-2 bg-surface-card px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3",
         theme.border,
-        theme.glow,
+        !flat && theme.glow,
+        flat && "border bg-transparent shadow-none",
         className,
       )}
     >
-      <div
+      {!flat && <div
         className="pointer-events-none absolute inset-0 opacity-[0.07]"
         style={{ background: "radial-gradient(circle at 12% 50%, currentColor 0%, transparent 55%)" }}
-      />
+      />}
       <WlChampionMedal place={place} className="w-11 shrink-0 sm:w-16" />
       <div className="min-w-0 flex-1">
         <div className={cn("font-poppins text-[12.5px] font-bold uppercase leading-tight sm:text-base", theme.title)}>

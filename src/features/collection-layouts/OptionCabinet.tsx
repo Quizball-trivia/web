@@ -34,7 +34,7 @@ export function OptionCabinet() {
       <Summary owned={owned} total={items.length} />
 
       <div className={cn("mt-4 grid gap-3 md:gap-4", self && goal && "lg:grid-cols-[minmax(0,1fr)_320px]")}>
-        <section className="min-w-0 overflow-hidden rounded-[18px] bg-surface-play-card" data-shelf="showcase">
+        <section className="min-w-0 overflow-hidden rounded-[18px] bg-white/[0.035]" data-shelf="showcase">
           <div className="flex items-center justify-between px-4 pt-3.5 md:px-5">
             <h3 className="font-poppins text-[12px] font-bold uppercase tracking-[0.12em] text-[#E9C85B]">{self ? "Your showcase" : `${data.ownerName}'s showcase`}</h3>
             <span className="font-poppins text-[11px] font-semibold text-white/40">Rarest earned{best.length > 2 && <span className="md:hidden"> · swipe</span>}</span>
@@ -56,7 +56,7 @@ export function OptionCabinet() {
           <span aria-hidden className="mx-4 block h-px bg-white/[0.08] md:mx-5" />
         </section>
         {self && goal && (
-          <section className="flex min-w-0 flex-col rounded-[18px] bg-surface-play-card px-3.5 pb-3 pt-2.5 md:px-4" data-shelf="next">
+          <section className="flex min-w-0 flex-col rounded-[18px] bg-white/[0.035] px-3.5 pb-3 pt-2.5 md:px-4" data-shelf="next">
             <div className="flex items-center justify-between">
               <h3 className="font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-brand-yellow">Next up</h3>
               <SeeAll view="source" filter="locked" label="Browse unlocks" className="-mr-2 h-7" />
@@ -113,12 +113,12 @@ function Case({ slot, wide, items, self }: { slot: CollectionSlot; wide?: boolea
   const rest = items.length - shown.length;
   const phoneRest = items.length - (wide ? shown.length : Math.min(2, shown.length));
   return (
-    <section className={cn("flex min-w-0 flex-col gap-1 rounded-[16px] bg-surface-play-card p-3 md:p-3.5", wide && "col-span-2 xl:col-span-1")} data-case={slot}>
+    <section className={cn("flex min-w-0 flex-col gap-1 rounded-[16px] bg-white/[0.035] p-3 md:p-3.5", wide && "col-span-2 xl:col-span-1")} data-case={slot}>
       <CaseHead group={slot} name={SLOT_NAME[slot]} have={earned.length} total={items.length} />
       {shown.length === 0 ? (
         <p className="flex min-h-[86px] items-center font-poppins text-[12px] text-white/40">None earned yet</p>
       ) : (
-        <div className={cn("mt-2 grid items-end gap-1.5", wide ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4")}>
+        <div className={cn("mt-2 grid items-start gap-1.5", wide ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4")}>
           {shown.map((c, i) => (
             <Tap key={c.key} c={c} className={cn("flex flex-col items-stretch", !wide && i >= 2 && "max-sm:hidden")}>
               <span className={cn("relative block", wide ? "aspect-[5/3]" : "aspect-square")}>
@@ -145,7 +145,7 @@ function HonourCase({ items, self }: { items: Collectible[]; self: boolean }) {
   const medals = list.filter((c) => c.slot === "badge").slice(0, 5);
   const have = countOwned(items);
   return (
-    <section className="col-span-2 flex min-w-0 flex-col gap-2.5 rounded-[16px] bg-surface-play-card p-3 md:p-3.5" data-case="honours">
+    <section className="col-span-2 flex min-w-0 flex-col gap-2.5 rounded-[16px] bg-white/[0.035] p-3 md:p-3.5" data-case="honours">
       <CaseHead group="honours" name="Medals & titles" have={have} total={items.length} />
       <div className="grid gap-2.5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center">
         <div className="grid grid-cols-5 gap-1.5">
@@ -177,7 +177,7 @@ function AlbumCase() {
   const a = albumCount(album);
   const shown = useOwnedStickers(album, 12);
   return (
-    <section className="col-span-2 flex min-w-0 flex-col gap-2.5 rounded-[16px] bg-surface-play-card p-3 md:p-3.5 xl:col-span-3" data-case="album">
+    <section className="col-span-2 flex min-w-0 scroll-mt-24 flex-col gap-2.5 rounded-[16px] bg-white/[0.035] p-3 md:p-3.5 xl:col-span-3" data-case="album">
       <CaseHead group="album" name="Sticker album" have={a.have} total={a.total} />
       <div className="grid grid-cols-6 gap-1.5 xl:grid-cols-12">
         {shown.map(({ page, sticker }, i) => (

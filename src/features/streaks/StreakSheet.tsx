@@ -52,7 +52,7 @@ function StreakSheet({ streak, coins, mode, returnTo, onClose }: {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[96] flex items-end justify-center bg-black/70 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[96] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-4"
       initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }}
       transition={{ duration: 0.18 }}
       // The purchase confirm is portalled from inside this tree, so its clicks bubble here: only a click on this backdrop closes.
@@ -61,20 +61,20 @@ function StreakSheet({ streak, coins, mode, returnTo, onClose }: {
     >
       <motion.section
         role="dialog" aria-modal="true" aria-labelledby="streak-sheet-title"
-        className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] border border-b-0 border-white/10 bg-surface-play-card px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-white sm:max-w-md sm:rounded-[24px] sm:border-b sm:px-5 sm:pb-5"
+        className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] border border-b-0 border-white/20 bg-brand-blue px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-white sm:max-w-md sm:rounded-[24px] sm:border-b sm:px-5 sm:pb-5"
         initial={reduced ? false : { y: 48, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: 48, opacity: 0 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
         onKeyDown={onKeyDown}
       >
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden />
         <header className="mb-3 flex items-center justify-between gap-3">
-          <h2 id="streak-sheet-title" className="font-poppins text-lg font-bold uppercase tracking-wide">{tr("streak.sheetTitle")}</h2>
+          <h2 id="streak-sheet-title" className="font-poppins text-[18px] font-extrabold uppercase leading-none">{tr("streak.sheetTitle")}</h2>
           <button
             ref={closeRef} type="button" onClick={onClose} aria-label={tr("common.close")}
-            className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-white/65 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="grid size-9 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             data-streak-sheet-close
           >
-            <X className="size-5" aria-hidden />
+            <X className="size-4" strokeWidth={2.5} aria-hidden />
           </button>
         </header>
         <StreakPanel streak={streak} coins={coins} openFreeze={mode === "freeze"} />

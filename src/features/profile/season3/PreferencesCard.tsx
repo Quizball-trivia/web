@@ -12,7 +12,7 @@ import ClubSelect from "@/features/onboarding/ClubSelect";
 import { countryLabel } from "@/features/leaderboard/boards";
 import { isSupportedLocale } from "@/lib/i18n/locale-config";
 import { cn } from "@/lib/utils";
-import { card, Label } from "./sections";
+import { card, FoldSection } from "./sections";
 
 /** Own profile: country (read-only), favourite club, language and the card animation. */
 export function PreferencesCard({
@@ -33,8 +33,7 @@ export function PreferencesCard({
   const { t, locale } = useLocale();
   const [editingClub, setEditingClub] = useState(false);
   return (
-    <section data-profile-preferences>
-      <Label>{t("profileScreen.preferences")}</Label>
+    <FoldSection title={t("profileScreen.preferences")} data-profile-preferences>
       <div className={cn(card, "divide-y divide-white/10 px-4")}>
         {country && (
           <div className="flex items-center justify-between gap-3 py-3">
@@ -100,6 +99,6 @@ export function PreferencesCard({
         </div>
         <CardAnimationControl />
       </div>
-    </section>
+    </FoldSection>
   );
 }

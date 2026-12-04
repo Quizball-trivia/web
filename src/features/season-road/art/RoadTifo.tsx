@@ -167,7 +167,9 @@ export function RoadTifo({ id, playing = true, className }: { id: RoadTifoId; pl
       const now = ms / 1000;
       const dt = last ? Math.min(0.05, now - last / 1000) : 0;
       last = ms;
-      if (!started || now - started > length) {
+      // The first play carries on from the still frame already drawn; later ones start the show over.
+      if (!started) started = now - scene.mechanic.stillAt;
+      else if (now - started > length) {
         driver.setScene(scene);
         started = now;
       }

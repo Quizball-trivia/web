@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, ChevronUp, Flame } from "lucide-react";
@@ -8,7 +8,7 @@ import { ChevronDown, ChevronRight, ChevronUp, Flame } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { findDemoMode } from "@/features/demos/demoModes";
 import { playHref, useGameName } from "@/features/leaderboard/components/GameSelector";
-import { GameSnapshot } from "@/features/play/season3/GameSnapshot";
+import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { COLLAPSED_MATCHES_COUNT, MAX_MATCHES_COUNT } from "@/lib/constants/matches";
@@ -21,7 +21,20 @@ import type { RankRow } from "./rankRows";
 import type { SeasonGame, SeasonGames } from "./seasonGames";
 
 export const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
-export const card = "rounded-[16px] bg-surface-play-card";
+export const card = "rounded-[16px] bg-white/[0.035]";
+
+/** A profile section that starts closed (owner 12-04: preferences and privacy "drop down, initially not shown"). */
+export function FoldSection({ title, children, ...rest }: { title: React.ReactNode; children: React.ReactNode } & Record<`data-${string}`, boolean>) {
+  return (
+    <details className="group" {...rest}>
+      <summary className="mb-2.5 flex cursor-pointer list-none items-center justify-between gap-3 rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-white/60 [&::-webkit-details-marker]:hidden">
+        <h2 className="text-[15px] uppercase text-white md:text-base" style={poppins}>{title}</h2>
+        <ChevronDown className="size-4 shrink-0 text-white/50 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      {children}
+    </details>
+  );
+}
 
 export function Label({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
@@ -33,7 +46,7 @@ export function Label({ children, right }: { children: React.ReactNode; right?: 
 }
 
 export function Thumb({ slug, className }: { slug: string; className?: string }) {
-  return <GameSnapshot slug={slug} aspect={1} className={cn("shrink-0 rounded-[10px]", className)} sizes="64px" />;
+  return <ArtPanel slug={slug} className={cn("shrink-0 rounded-[10px]", className)} artClassName="size-[78%]" sizes="64px" />;
 }
 
 export function TierTag({ tier, className, size = "size-4" }: { tier: string; className?: string; size?: string }) {
@@ -66,7 +79,7 @@ function useGameHref() {
   };
 }
 
-function RankRowView({ row }: { row: RankRow }) {
+function RankRowView({ row, open, onToggle, panel }: { row: RankRow; open?: boolean; onToggle?: () => void; panel?: ReactNode }) {
   const { t, locale } = useLocale();
   const gameName = useGameName();
   const tierLabel = useTierLabel();
@@ -106,6 +119,17 @@ function RankRowView({ row }: { row: RankRow }) {
     </>
   );
   const rowClass = "flex w-full items-center gap-3 rounded-[12px] px-2 py-2.5 text-left md:gap-4 md:px-3";
+  if (onToggle) {
+    return (
+      <div className={cn("rounded-[12px] transition-colors", open && "bg-white/[0.04]")} data-profile-rank={row.slug} data-open={open || undefined}>
+        <button type="button" onClick={onToggle} aria-expanded={open} className={cn(rowClass, "outline-none transition-colors hover:bg-white/[0.04] focus-visible:ring-2 focus-visible:ring-white/60")}>
+          {body}
+          <ChevronDown className={cn("size-4 shrink-0 text-white/35 transition-transform", open && "rotate-180 text-white/70")} aria-hidden />
+        </button>
+        {open && panel && <div className="px-2 pb-3 pt-1 md:pl-[76px] md:pr-3" data-profile-rank-detail>{panel}</div>}
+      </div>
+    );
+  }
   return href ? (
     <Link href={href} className={cn(rowClass, "transition-colors hover:bg-white/[0.04]")} data-profile-rank={row.slug}>{body}</Link>
   ) : (
@@ -152,8 +176,8 @@ function UnrankedGames({ unranked, soon, isSelf }: { unranked: string[]; soon: s
               <div key={slug} className="flex items-center gap-2.5 rounded-[10px] bg-white/[0.035] py-1.5 pl-1.5 pr-2" data-profile-play-cta={slug}>
                 <Thumb slug={slug} className="size-9 rounded-[8px]" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-poppins text-[11px] font-bold uppercase text-white">{isSoon ? gameName(slug) : t("leaderboard.playToRank", { game: gameName(slug) })}</span>
-                  {isSoon && <span className="block truncate font-poppins text-[9px] font-semibold uppercase tracking-wide text-white/40">{t("leaderboard.soonTitle")}</span>}
+                  <span className="block truncate font-poppins text-[12px] font-bold uppercase text-white">{gameName(slug)}</span>
+                  <span className="block truncate font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/40">{isSoon ? t("leaderboard.soonTitle") : t("profileScreen.unranked")}</span>
                 </span>
                 {href && (
                   <Link href={href} className="shrink-0 rounded-[8px] bg-brand-yellow px-2.5 py-1.5 font-poppins text-[10px] font-black uppercase text-black hover:opacity-90">
@@ -169,17 +193,104 @@ function UnrankedGames({ unranked, soon, isSelf }: { unranked: string[]; soon: s
   );
 }
 
-export function RanksSection({ rows, unranked, soon, rankedCount, isSelf }: { rows: RankRow[]; unranked: string[]; soon: string[]; rankedCount: number; isSelf: boolean }) {
-  const { t } = useLocale();
+/**
+ * My ranks (owner 12-04: "merge this and clean it up"): one card. A game with this season's record opens in place to its
+ * season detail (matches, W/D/L, past seasons, leaderboard); the rank, tier and RP stay on the row only.
+ */
+export function RanksSection({ rows, unranked, soon, rankedCount, isSelf, seasonNumber = null, season, past = [] }: {
+  rows: RankRow[];
+  unranked: string[];
+  soon: string[];
+  rankedCount: number;
+  isSelf: boolean;
+  seasonNumber?: number | null;
+  season?: SeasonGames;
+  past?: PastSeason[];
+}) {
+  const { t, locale } = useLocale();
+  const gameName = useGameName();
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  // Owner 12-04: switch the card between this season and the finished ones.
+  const [view, setView] = useState<number | null>(null);
+  const shownSeason = view ?? seasonNumber;
+  const pastShown = shownSeason !== seasonNumber ? past.find((p) => p.number === shownSeason) : undefined;
+  const switcher = seasonNumber !== null && past.length > 0 ? (
+    <div role="tablist" aria-label={t("profileS3.ranks")} className="-my-1 inline-flex self-center rounded-full bg-white/[0.06] p-0.5" data-ranks-season-switch>
+      {[seasonNumber, ...past.map((p) => p.number)].map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="tab"
+          aria-selected={n === shownSeason}
+          onClick={() => setView(n)}
+          className={cn(
+            "h-[22px] rounded-full px-2.5 font-poppins text-[10.5px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+            n === shownSeason ? "bg-white text-[#0E1B3D]" : "text-white/55 hover:text-white",
+          )}
+          data-season-tab={n}
+        >
+          {t("leaderboard.season", { n })}
+        </button>
+      ))}
+    </div>
+  ) : null;
+  const bySlug = new Map<string, SeasonGame>((season?.games ?? []).map((g) => [g.slug, g]));
+  // Until the player taps, the season's main game is open.
+  const openSlug = picked === undefined ? season?.defaultSlug ?? null : picked;
+  // Owner 12-04 ("how will it show if I have ranks in all of them"): the first five, plus the open game, then "Show N more".
+  const [allRows, setAllRows] = useState(false);
+  const CAP = 5;
+  const collapsed = rows.length > CAP + 1 ? rows.filter((r, i) => i < CAP || r.slug === openSlug) : rows;
+  const hiddenCount = rows.length - collapsed.length;
+  const shownRows = allRows ? rows : collapsed;
+  const count = rankedCount > 0 && !pastShown ? <span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/40">{t("profileS3.rankedCount", { count: rankedCount })}</span> : null;
   return (
     <section data-profile-ranks>
-      <Label right={rankedCount > 0 ? <span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/40">{t("profileS3.rankedCount", { count: rankedCount })}</span> : undefined}>
+      <Label right={switcher || count ? <span className="flex items-center gap-3">{count}{switcher}</span> : undefined}>
         {isSelf ? t("profileS3.myRanks") : t("profileS3.ranks")}
       </Label>
+      {pastShown ? (
+        <div className={cn(card, "p-1.5 md:p-2")} data-ranks-past={pastShown.number}>
+          <div className="flex items-center gap-3 px-2 py-2.5 md:gap-4 md:px-3">
+            <Thumb slug="match" className="size-12 md:size-14" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="truncate font-poppins text-[13px] font-bold uppercase text-white md:text-[14px]">{gameName("match")}</span>
+                {pastShown.rank != null && <span className="shrink-0 font-poppins text-[12px] font-black tabular-nums text-white">#{pastShown.rank.toLocaleString(locale)}</span>}
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                {pastShown.tier ? <TierTag tier={pastShown.tier} className="text-[10px] text-white/80" size="size-3.5" /> : <span className="font-poppins text-[10px] font-bold uppercase text-white/45">{t("profileScreen.unranked")}</span>}
+                {pastShown.rp != null && <span className="shrink-0 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 tabular-nums">{pastShown.rp.toLocaleString(locale)} RP</span>}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
       <div className={cn(card, "p-1.5 md:p-2")}>
-        {rows.map((row) => <RankRowView key={row.slug} row={row} />)}
+        {shownRows.map((row) => {
+          const game = seasonNumber !== null ? bySlug.get(row.slug) : undefined;
+          if (!game) return <RankRowView key={row.slug} row={row} />;
+          const open = openSlug === row.slug;
+          return (
+            <RankRowView
+              key={row.slug}
+              row={row}
+              open={open}
+              onToggle={() => setPicked(open ? null : row.slug)}
+              panel={<SeasonGamePanel game={game} past={game.kind === "tiered" ? past : []} compact />}
+            />
+          );
+        })}
+        {hiddenCount > 0 && (
+          <button type="button" onClick={() => setAllRows((v) => !v)} aria-expanded={allRows}
+            className="flex w-full items-center justify-center gap-1 rounded-[10px] py-2.5 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-ranks-more>
+            {allRows ? t("profileScreen.showLess") : t("profileScreen.showMore", { count: hiddenCount })}
+            <ChevronDown className={cn("size-3.5 transition-transform", allRows && "rotate-180")} aria-hidden />
+          </button>
+        )}
         <div className="p-1.5"><UnrankedGames unranked={unranked} soon={soon} isSelf={isSelf} /></div>
       </div>
+      )}
     </section>
   );
 }
@@ -300,6 +411,9 @@ export interface PastSeason {
   number: number;
   /** null: no rank that season; undefined: still loading. */
   tier: string | null | undefined;
+  /** Final place and RP that season (Quiz Match), when known. */
+  rank?: number | null;
+  rp?: number | null;
 }
 
 const smallLabel = "font-poppins text-[10px] font-bold uppercase tracking-wide text-white/60";
@@ -347,7 +461,7 @@ function SeasonGameTabs({ games, selected, onSelect, panelId }: { games: SeasonG
   );
 }
 
-function SeasonGamePanel({ game, past }: { game: SeasonGame; past: PastSeason[] }) {
+function SeasonGamePanel({ game, past, compact = false }: { game: SeasonGame; past: PastSeason[]; compact?: boolean }) {
   const { t, locale } = useLocale();
   const gameName = useGameName();
   const rankText = (rank: number | null) => (rank === null ? null : `#${rank.toLocaleString(locale)}`);
@@ -359,6 +473,14 @@ function SeasonGamePanel({ game, past }: { game: SeasonGame; past: PastSeason[] 
   );
 
   if (game.kind === "points") {
+    if (compact) {
+      return (
+        <>
+          <div className="rounded-[8px] bg-white/[0.04] px-2.5 py-2 font-poppins text-[11px] font-semibold text-white/60" data-season-alltime>{t("profileS3.allTimeBoard")}</div>
+          {leaderboard}
+        </>
+      );
+    }
     return (
       <>
         <div className="flex items-end justify-between gap-3">
@@ -379,8 +501,15 @@ function SeasonGamePanel({ game, past }: { game: SeasonGame; past: PastSeason[] 
   }
 
   const rp = game.rp === null ? null : `${game.rp.toLocaleString(locale)} RP`;
+  const played = game.record ? game.record.gamesPlayed.toLocaleString(locale) : "–";
   return (
     <>
+      {compact ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <div className={smallLabel}>{t("profileS3.seasonRanked")}</div>
+          <div className="text-[16px] leading-none tabular-nums text-white" style={poppins}>{played}</div>
+        </div>
+      ) : (
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className={smallLabel}>{t("profileS3.currentRank")}</div>
@@ -401,9 +530,10 @@ function SeasonGamePanel({ game, past }: { game: SeasonGame; past: PastSeason[] 
         </div>
         <div className="shrink-0 text-right">
           <div className={smallLabel}>{t("profileS3.seasonRanked")}</div>
-          <div className="mt-1 text-[18px] leading-none tabular-nums text-white" style={poppins}>{game.record ? game.record.gamesPlayed.toLocaleString(locale) : "–"}</div>
+          <div className="mt-1 text-[18px] leading-none tabular-nums text-white" style={poppins}>{played}</div>
         </div>
       </div>
+      )}
       {game.record && game.record.gamesPlayed > 0 && <div className="mt-3"><WdlBar stats={game.record} /></div>}
       {past.length > 0 && (
         <div className="mt-3 border-t border-white/[0.07] pt-3" data-season-past>

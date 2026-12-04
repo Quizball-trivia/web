@@ -139,6 +139,8 @@ function BannerLink({ href, label, className, style, children }: { href: string;
 /* ── A · Matchday ticket ─────────────────────────────────────────────────── */
 
 const STUB_W = "var(--stub)";
+/** The ticket's printed hatching (the Premium band and the pass sheet wear it too). */
+export const TICKET_STRIPES = "repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 7px)";
 
 /** A: a matchday ticket — the next item on the stub as "admit one", the level as the seat, XP as a printed rule. */
 export function TicketBanner({ previewGuest = false, className }: { previewGuest?: boolean; className?: string }) {
@@ -155,13 +157,13 @@ export function TicketBanner({ previewGuest = false, className }: { previewGuest
       >
         <div
           className="relative flex min-w-0 flex-1 flex-col justify-between bg-[#0E1B3D] py-3.5 pl-4 pr-5 sm:py-4 sm:pl-6 sm:pr-7"
-          style={{ backgroundImage: "repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 7px)" }}
+          style={{ backgroundImage: TICKET_STRIPES }}
         >
           <div className="flex items-center gap-3 font-poppins text-[10px] font-bold uppercase tracking-[0.18em]">
             <span className="text-brand-yellow">{copy.season}</span>
-            <span className="truncate text-white/55">{d.road}</span>
+            <span className="truncate text-white/55">{d.member && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.road}</span>
           </div>
-          <p className="line-clamp-2 font-poppins text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[24px]">{d.member ? (d.done ? copy.roadComplete : d.name) : copy.guestPitch}</p>
+          <p className="line-clamp-2 font-poppins text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[24px]">{d.member ? (d.done ? copy.roadComplete : copy.stamp) : copy.guestPitch}</p>
           <div className="flex items-center gap-3">
             <div className="relative h-[2px] flex-1 rounded-full bg-white/15">
               <span className="absolute inset-y-0 left-0 rounded-full bg-brand-yellow" style={{ width: `${Math.max(2, d.fraction * 100)}%` }} />

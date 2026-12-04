@@ -3807,7 +3807,13 @@
     "pastSeasonsOf": "Frühere Saisons · {game}",
     "allTimeBoard": "Ewige Tabelle: Dieses Spiel hat noch keine Saisons",
     "pinMoveEarlier": "{badge} eine Position nach vorne verschieben",
-    "pinMoveLater": "{badge} eine Position nach hinten verschieben"
+    "pinMoveLater": "{badge} eine Position nach hinten verschieben",
+    "stadiumButton": "Stadion",
+    "stadiumTitle": "Dein Heimstadion",
+    "stadiumHint": "Erscheint hinter deinem Profilkopf.",
+    "stadiumNone": "Kein Stadion",
+    "stadiumEmpty": "Du hast noch kein Stadion.",
+    "stadiumBrowse": "Stadien im Shop holen"
   },
   "rewards": {
     "sheetTitle": "Was heute zählte",
@@ -4020,6 +4026,7 @@
     "later": "Später",
     "wonToday": "Heute gewonnen",
     "needWin": "Heute online gewinnen",
+    "startHint": "Gewinne ein Online-Spiel, um eine Serie zu starten",
     "needPlay": "Heute online spielen",
     "repaired": "Serie repariert: {days} Tage",
     "notEnoughCoins": "Nicht genug Münzen",

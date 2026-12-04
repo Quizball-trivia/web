@@ -3807,7 +3807,13 @@
     "pastSeasonsOf": "Προηγούμενες σεζόν · {game}",
     "allTimeBoard": "Πίνακας όλων των εποχών: αυτό το παιχνίδι δεν έχει ακόμα σεζόν",
     "pinMoveEarlier": "Μετακίνηση μία θέση μπροστά: {badge}",
-    "pinMoveLater": "Μετακίνηση μία θέση πίσω: {badge}"
+    "pinMoveLater": "Μετακίνηση μία θέση πίσω: {badge}",
+    "stadiumButton": "Γήπεδο",
+    "stadiumTitle": "Το γήπεδό σου",
+    "stadiumHint": "Εμφανίζεται πίσω από την κεφαλίδα του προφίλ σου.",
+    "stadiumNone": "Χωρίς γήπεδο",
+    "stadiumEmpty": "Δεν έχεις ακόμη γήπεδο.",
+    "stadiumBrowse": "Βρες γήπεδα στο κατάστημα"
   },
   "rewards": {
     "sheetTitle": "Τι μετρήθηκε σήμερα",
@@ -4020,6 +4026,7 @@
     "later": "Αργότερα",
     "wonToday": "Νίκη σήμερα",
     "needWin": "Κέρδισε online σήμερα",
+    "startHint": "Κέρδισε ένα online παιχνίδι για να ξεκινήσεις σερί",
     "needPlay": "Παίξε online σήμερα",
     "repaired": "Το σερί επανήλθε: {days} ημέρες",
     "notEnoughCoins": "Δεν έχεις αρκετά νομίσματα",

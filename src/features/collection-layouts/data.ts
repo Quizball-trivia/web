@@ -13,6 +13,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { FIXTURE_ENTRIES, FIXTURE_ROAD_LEVEL, fixtureProgress } from "./fixture";
 import { toCollectible, type Collectible } from "./model";
+import { simShare, simulateAlbum, simulateOwned, useSimLevel } from "./simulate";
 
 export type DataSource = "live" | "fixture";
 
@@ -55,15 +56,26 @@ export function useLayoutData(want: DataSource, profile?: ProfileOwner): LayoutD
   }, [live, hasNextPage, isFetchingNextPage, fetchNextPage]);
   const progressOf = useViewerProgress(live);
   const ownAlbum = usePlayerAlbum(profile ? "" : live ? ownerId : "fixture-player", live ? user?.country ?? null : "GE");
-  const album = profile ? profile.album : ownAlbum;
+  const sim = useSimLevel();
+  const realAlbum = profile ? profile.album : ownAlbum;
+  const album = useMemo(() => (sim && realAlbum ? simulateAlbum(realAlbum, simShare(sim)) : realAlbum), [sim, realAlbum]);
   const road = useRoad();
 
   const items = useMemo(() => {
     const entries: CollectionEntry[] = live ? query.data?.pages.flatMap((p) => p.items) ?? [] : FIXTURE_ENTRIES;
-    return entries
-      .filter((e) => e.earnedOnly && e.acquire !== "buy")
-      .map((e) => toCollectible(e, live ? progressOf(e) : fixtureProgress(e), entryName(e, copy, locale)));
-  }, [live, query.data, progressOf, copy, locale]);
+    const make = (e: CollectionEntry) => toCollectible(e, live ? progressOf(e) : fixtureProgress(e), entryName(e, copy, locale));
+    const real = entries.filter((e) => e.earnedOnly && e.acquire !== "buy").map(make);
+    if (!sim) return real;
+    // Local preview: own the same share of every path, its earliest steps first.
+    const byFamily = new Map<string, Collectible[]>();
+    for (const c of real) byFamily.set(c.family, [...(byFamily.get(c.family) ?? []), c]);
+    const swapped = new Map<string, Collectible>();
+    for (const group of byFamily.values()) {
+      const ordered = [...group].sort((a, b) => a.step - b.step);
+      simulateOwned(ordered.map((c) => c.entry), simShare(sim)).forEach((e) => swapped.set(e.key, make(e)));
+    }
+    return real.map((c) => swapped.get(c.key) ?? c);
+  }, [live, query.data, progressOf, copy, locale, sim]);
 
   const roadItems = items.filter((c) => c.family === "road");
   const roadFromItems = roadItems.reduce((m, c) => Math.max(m, c.progress?.value ?? 0), 0);
@@ -76,6 +88,6 @@ export function useLayoutData(want: DataSource, profile?: ProfileOwner): LayoutD
     owner: profile ? profile.customization : live ? ((user?.avatar_customization ?? {}) as AvatarCustomization) : ({} as AvatarCustomization),
     ownerName: profile ? profile.name : live ? user?.nickname ?? "You" : "Fixture player",
     isSelf,
-    roadLevel: live ? (isSelf ? Math.max(road.progress.level, roadFromItems) : roadFromItems) : FIXTURE_ROAD_LEVEL,
+    roadLevel: sim ? Math.max(0, ...roadItems.filter((c) => c.owned).map((c) => c.step)) : live ? (isSelf ? Math.max(road.progress.level, roadFromItems) : roadFromItems) : FIXTURE_ROAD_LEVEL,
   };
 }

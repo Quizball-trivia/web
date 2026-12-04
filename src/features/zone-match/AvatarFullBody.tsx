@@ -371,7 +371,7 @@ export function KeeperGloves({ customization }: { customization: AvatarCustomiza
   );
 }
 
-const HAND_SHAPES: HandShape[] = ['open', 'flat', 'fist', 'point', 'thumb', 'shaka', 'heart', 'ok', 'glove', 'grip', 'flag', 'cornerflag'];
+const HAND_SHAPES: HandShape[] = ['open', 'flat', 'fist', 'point', 'thumb', 'shaka', 'heart', 'ok', 'glove', 'grip', 'flag', 'cornerflag', 'phone'];
 
 /** The keeper gloves' colours (as Glove): blue backhand, lime finger pads, white wrist strap. */
 const GLOVE_BLUE = '#1645FF';
@@ -466,6 +466,17 @@ function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: stri
           {palm}
           {curled}
           {thumb(-95, 22)}
+        </>
+      );
+    case 'phone':
+      // The phone sign: the three middle fingers folded into the fist, thumb and little finger stuck straight out to
+      // opposite sides, so held beside the face the thumb is at the ear and the little finger at the mouth.
+      return (
+        <>
+          <g transform="rotate(84 -14 26)">{finger(-14, 30, 'p')}</g>
+          {palm}
+          {curled.slice(1)}
+          {thumb(96, 34)}
         </>
       );
     case 'cornerflag':

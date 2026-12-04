@@ -81,7 +81,15 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
   const album = head.data?.visible ? albumData : null;
   const openAlbum = () => {
     pick("collection");
-    requestAnimationFrame(() => document.getElementById("profile-tabbtn-collection")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    // Owner 12-04: land on the album itself. The shelf renders after its data loads, so wait for it (up to ~3 s).
+    const started = performance.now();
+    const seek = () => {
+      const target = document.querySelector('[data-case="album"]') ?? document.querySelector("[data-collection-album]");
+      if (target) target.scrollIntoView({ block: "start", behavior: "smooth" });
+      else if (performance.now() - started < 3000) requestAnimationFrame(seek);
+      else document.getElementById("profile-tabbtn-collection")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+    requestAnimationFrame(seek);
   };
   return (
     <TabsContext.Provider value={{ album, openAlbum }}>
@@ -113,7 +121,7 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
           : <CollectionTab ownerId={ownerId} ownerName={ownerName} owner={owner} isSelf={isSelf} summary={head.data?.summary} headDenied={headDenied ? head.data!.visibility : null} album={album} />)}
         {tab === "stats" && <PlayStatsTab ownerId={ownerId} ownerName={ownerName} />}
       </div>
-      {COLLECTION_LAYOUT_PREVIEW && tab === "collection" && <LayoutSwitcher current={layout} />}
+      {COLLECTION_LAYOUT_PREVIEW && tab === "collection" && params.has("collectionLayout") && <LayoutSwitcher current={layout} />}
     </OwnerClubContext.Provider>
     </TabsContext.Provider>
   );

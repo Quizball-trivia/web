@@ -1,6 +1,6 @@
 "use client";
 
-import { PassStrip, TicketBanner } from "./SeasonRoadBanners";
+import { TicketBanner } from "./SeasonRoadBanners";
 
 export { SEASON_ROAD_ROUTE, seasonRoadHref } from "./SeasonRoadBanners";
 
@@ -12,7 +12,6 @@ export function SeasonRoadEntry({ className, previewGuest = false }: { className
   return (
     <div className={className} data-season-road-strip>
       <TicketBanner previewGuest={previewGuest} />
-      {!previewGuest && <PassStrip className="mt-2" />}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
-import { card, Label } from "../sections";
+import { card, FoldSection } from "../sections";
 import { isProfileOff, useProfileSettings, useSaveProfileSettings, type Visibility } from "./api";
 
 const OPTIONS: ReadonlyArray<{ value: Visibility; key: MessageKey }> = [
@@ -62,13 +62,12 @@ export function PrivacyCard() {
     </div>
   );
   return (
-    <section data-profile-privacy>
-      <Label>{t("profileCollection.privacy.title")}</Label>
+    <FoldSection title={t("profileCollection.privacy.title")} data-profile-privacy>
       <div className={cn(card, "divide-y divide-white/10 px-4")}>
         {row("collectionVisibility", "profileCollection.privacy.collection")}
         {row("statsVisibility", "profileCollection.privacy.stats")}
         <p className="py-3 font-poppins text-[11px] leading-snug text-white/45">{t("profileCollection.privacy.note")}</p>
       </div>
-    </section>
+    </FoldSection>
   );
 }

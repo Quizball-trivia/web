@@ -220,12 +220,14 @@ export function RoadCelebrationFigure({ id, playing = false, className }: { id: 
       }
     } else if (envelopes.get(key) !== env) setEnv(envelopes.get(key) ?? null);
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = id === "iconic" ? RAISE + 0.85 * 0.5 : id === "scissor" ? SCISSOR.run + SCISSOR.crouch + SCISSOR.air * 0.45 : RUN + INTO_SLIDE + 0.5;
     if (!playing || reduce) {
-      show(id === "iconic" ? RAISE + 0.85 * 0.5 : id === "scissor" ? SCISSOR.run + SCISSOR.crouch + SCISSOR.air * 0.45 : RUN + INTO_SLIDE + 0.5);
+      show(still);
       return;
     }
     let raf = 0;
-    const start = performance.now();
+    // Pick the move up at the still frame, so starting to play doesn't snap the figure back to its first pose.
+    const start = performance.now() - still * 1000;
     const loop = celebration.length + 0.6;
     const tick = () => {
       raf = requestAnimationFrame(tick);

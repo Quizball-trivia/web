@@ -77,7 +77,7 @@ function fitScale(reward: RoadReward): number {
  * and clipped to the box, so nothing (a jump, a raised cup, confetti) ever draws outside the tile or the hero.
  * `scale` shrinks the art inside the box (the hero's smaller rewards).
  */
-export function RewardFit({ reward, hero = false, moving, scale = 1, className }: { reward: RoadReward; hero?: boolean; moving?: boolean; scale?: number; className?: string }) {
+export function RewardFit({ reward, hero = false, moving, playing, scale = 1, className }: { reward: RoadReward; hero?: boolean; moving?: boolean; playing?: boolean; scale?: number; className?: string }) {
   const aspect = artAspect(reward);
   const k = Math.min(1, fitScale(reward) * scale);
   const pct = (100 * k).toFixed(2);
@@ -87,7 +87,7 @@ export function RewardFit({ reward, hero = false, moving, scale = 1, className }
         className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2"
         style={aspect === null ? { width: `${pct}%`, height: `${pct}%` } : { width: `min(${pct}cqw, ${(100 * k * aspect).toFixed(2)}cqh)`, aspectRatio: aspect }}
       >
-        <RoadRewardArt reward={reward} hero={hero} moving={moving} className="size-full" />
+        {playing === undefined ? <RoadRewardArt reward={reward} hero={hero} moving={moving} className="size-full" /> : <RoadRewardInPlace reward={reward} playing={playing} className="size-full" />}
       </span>
     </span>
   );
@@ -133,11 +133,11 @@ function useCustomization() {
 /**
  * The player's own card in a Road frame. The L50 pair plays the Finisher's Lift inside its Iconic frame, with confetti.
  */
-function FramedCard({ look, stamp, celebrate = false, animate = false, className }: { look: "road" | "finisher"; stamp: string; celebrate?: boolean; animate?: boolean; className?: string }) {
+function FramedCard({ look, stamp, celebrate = false, animate = false, effects = true, className }: { look: "road" | "finisher"; stamp: string; celebrate?: boolean; animate?: boolean; effects?: boolean; className?: string }) {
   const customization = useCustomization();
   return (
     <div className={cn("relative aspect-[200/320]", className)}>
-      {celebrate && animate && <RayBurst />}
+      {celebrate && animate && effects && <RayBurst />}
       <svg viewBox="0 0 200 320" className="absolute inset-0 size-full" aria-hidden>
         <defs>
           <radialGradient id="road-card-bg" cx="0.5" cy="0.32" r="0.8">
@@ -157,7 +157,7 @@ function FramedCard({ look, stamp, celebrate = false, animate = false, className
         )}
       </div>
       <RoadFrameArt look={look} stamp={stamp} animate={animate} />
-      {celebrate && animate && <Confetti />}
+      {celebrate && animate && effects && <Confetti />}
     </div>
   );
 }
@@ -211,7 +211,7 @@ function useOwnCard() {
 }
 
 /** A card animation on the player's own card; the gold move adds a gold glow and sparks rising round the card. */
-function CardMove({ id, playing, className }: { id: "rainbow-header" | "golden-juggle"; playing: boolean; className?: string }) {
+function CardMove({ id, playing, hold = false, className }: { id: "rainbow-header" | "golden-juggle"; playing: boolean; hold?: boolean; className?: string }) {
   const customization = useCustomization();
   const card = useOwnCard();
   const gold = id === "golden-juggle";
@@ -224,11 +224,11 @@ function CardMove({ id, playing, className }: { id: "rainbow-header" | "golden-j
     observer.current.observe(el);
   }, []);
   return (
-    <div className={cn("relative aspect-[200/320]", gold && "drop-shadow-[0_0_10px_rgba(255,210,63,0.9)] drop-shadow-[0_0_28px_rgba(255,210,63,0.6)]", className)} data-road-card-move={id}>
-      {/* The card lays itself out at its own size: a small box (the pass sheet's grid) gets it scaled down whole. */}
+    <div className={cn("relative aspect-[200/320]", gold && !hold && "drop-shadow-[0_0_10px_rgba(255,210,63,0.9)] drop-shadow-[0_0_28px_rgba(255,210,63,0.6)]", className)} data-road-card-move={id}>
+      {/* The card lays itself out at its own size: a small box (the pass sheet's grid) gets it scaled down whole. `sm:w-full` beats the card's own desktop width, which would shrink the frame under a full-height figure. */}
       <span ref={measure} className="absolute inset-0 block">
         <span className="absolute left-0 top-0 block h-[320px] w-[200px] origin-top-left" style={{ transform: `scale(${k})` }}>
-          <RankFrameCard tier={card.tier} tierLabel={card.label} rpLabel={card.rp} customization={customization} animation={playing ? id : null} animationGap={[0.4, 1]} sizes="400px" className="relative size-full" />
+          <RankFrameCard tier={card.tier} tierLabel={card.label} rpLabel={card.rp} customization={customization} animation={playing || hold ? id : null} animationHold={hold && !playing} animationGap={[0.4, 1]} sizes="400px" className="relative size-full sm:w-full" />
         </span>
       </span>
       {gold && playing && (
@@ -255,6 +255,47 @@ function CardMoveThumb({ gold, className }: { gold: boolean; className?: string 
       </div>
     </div>
   );
+}
+
+/**
+ * The same picture still or moving, so hovering a tile starts the motion from what was already on screen (the pass
+ * sheet). Items without motion fall back to the plain picture.
+ */
+function RoadRewardInPlace({ reward, playing, className }: { reward: RoadReward; playing: boolean; className?: string }) {
+  const { copy, locale } = useFlairCopy();
+  if (reward.kind !== "item") return <RoadRewardArt reward={reward} className={className} />;
+  switch (reward.item.id) {
+    case "road-ball":
+      return <RoadBall3D look="floodlight" spin={playing} className={className} />;
+    case "road-ball-live":
+      return <RoadBall3D look="comet" spin={playing} className={className} />;
+    case "season3-road":
+      return <RoadBall3D look="laurel" spin={playing} className={className} />;
+    case "road-tifo":
+      return <RoadTifo id="rising-star" playing={playing} className={className} />;
+    case "road-tifo-live":
+      return <RoadTifo id="floodlights-on" playing={playing} className={className} />;
+    case "road-celebration":
+      return <RoadCelebrationFigure id="slide" playing={playing} className={className} />;
+    case "road-celebration-live":
+      return <RoadCelebrationFigure id="scissor" playing={playing} className={className} />;
+    case "road-finisher-celebration":
+      return <RoadCelebrationFigure id="iconic" playing={playing} className={className} />;
+    case "road-card-move":
+      return <CardMove id="rainbow-header" playing={playing} hold className={className} />;
+    case "road-card-move-gold":
+      return <CardMove id="golden-juggle" playing={playing} hold className={className} />;
+    case "road-finisher-look":
+      return <FramedCard look="finisher" stamp={stampCase(copy.titles.road_finisher, locale)} celebrate animate={playing} effects={false} className={className} />;
+    case "road-stadium":
+      return (
+        <div className={cn("relative aspect-[5/3]", className)}>
+          <RoadStadiumArt animate={playing} />
+        </div>
+      );
+    default:
+      return <RoadRewardArt reward={reward} className={className} />;
+  }
 }
 
 /**

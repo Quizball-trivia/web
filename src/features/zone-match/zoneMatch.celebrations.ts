@@ -332,9 +332,9 @@ const phone: Celebration = {
     const RUN = 0.6;
     const nod = Math.sin(t * 5.2) * bell(t, 0.8, L - 0.35);
     const pulse = Math.max(0, Math.sin(t * 5.2)) * bell(t, 0.8, L - 0.35);
-    // The phone at the ear the art shows (his right, the viewer's left); the free hand points the way he faces.
+    // The phone against his cheek (thumb at the ear, little finger at the mouth; owner 12-04: never a lone raised finger); the free hand points the way he faces.
     const call: ArmPose = {
-      L: reachArm('L', 96, 262, -158, 'shaka'),
+      L: reachArm('L', 168, 244, -80, 'phone'),
       R: { upper: 104 + 18 * pulse, fore: 106 + 28 * pulse, hand: 110 + 28 * pulse, shape: 'point' },
     };
     if (t < RUN) {

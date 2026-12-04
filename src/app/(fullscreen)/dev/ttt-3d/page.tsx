@@ -42,8 +42,10 @@ function Lab() {
     demo: (q.get('demo') === '1' ? 'auto' : q.get('demo') === 'win' || q.get('demo') === 'lose' ? q.get('demo') : false) as TttDemo,
     reduced: q.get('reduced') === '1',
     panel: q.get('panel') === '1',
+    playground: q.get('play') === '1',
     items,
   };
   if (q.get('v') === 'flat') return <TttStagedLab {...props} flat />;
-  return q.get('v') === 'board' ? <Ttt3DLab {...props} /> : <TttStagedLab {...props} />;
+  const { playground, ...boardProps } = props;
+  return q.get('v') === 'board' ? <Ttt3DLab {...boardProps} /> : <TttStagedLab {...props} playground={playground} />;
 }

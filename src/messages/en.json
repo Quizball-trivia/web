@@ -3807,7 +3807,13 @@
     "pastSeasonsOf": "Past seasons · {game}",
     "allTimeBoard": "All-time table: this game has no seasons yet",
     "pinMoveEarlier": "Move {badge} one place earlier",
-    "pinMoveLater": "Move {badge} one place later"
+    "pinMoveLater": "Move {badge} one place later",
+    "stadiumButton": "Stadium",
+    "stadiumTitle": "Your home stadium",
+    "stadiumHint": "Shown behind your profile header.",
+    "stadiumNone": "No stadium",
+    "stadiumEmpty": "You don't own a stadium yet.",
+    "stadiumBrowse": "Get stadiums in the store"
   },
   "rewards": {
     "sheetTitle": "What counted today",
@@ -4020,6 +4026,7 @@
     "later": "Later",
     "wonToday": "Won today",
     "needWin": "Win online today",
+    "startHint": "Win one online game to start a streak",
     "needPlay": "Play online today",
     "repaired": "Streak repaired: {days} days",
     "notEnoughCoins": "Not enough coins",
@@ -4077,5 +4084,32 @@
     },
     "cancel": "Cancel",
     "repairConfirmBody": "Every missed day is covered and the streak goes on. Win online today to keep it going."
+  },
+  "crates": {
+    "title": "Crates",
+    "subtitle": "One random item · odds shown before you open",
+    "name": {
+      "kickoff": "Kickoff Crate",
+      "derby": "Derby Crate",
+      "final": "Final Crate"
+    },
+    "inside": "What might come up",
+    "duplicateRule": "Already own what you get? {coins} coins back.",
+    "duplicateChance": "{pct}% chance of something you already own",
+    "owned": "Owned",
+    "open": "Open",
+    "opening": "Opening the {name}",
+    "skip": "Skip",
+    "notEnough": "Not enough coins",
+    "unavailable": "Not available right now",
+    "changed": "This crate changed. Check its odds again.",
+    "failed": "Couldn't open the crate. Try again.",
+    "fromCrate": "From the {name}",
+    "duplicate": "Duplicate",
+    "duplicateHow": "Already yours: {back} coins back · crate cost you {net}",
+    "itemCount": "{count} items",
+    "containsOne": "Contains one of these {count} items",
+    "special": "★ Rare special item",
+    "specialHint": "Legendary · {pct}% · you only find out which when it drops"
   }
 }

@@ -3807,7 +3807,13 @@
     "pastSeasonsOf": "წინა სეზონები · {game}",
     "allTimeBoard": "ყველა დროის ცხრილი: ამ თამაშს სეზონები ჯერ არ აქვს",
     "pinMoveEarlier": "ერთი ადგილით წინ: {badge}",
-    "pinMoveLater": "ერთი ადგილით უკან: {badge}"
+    "pinMoveLater": "ერთი ადგილით უკან: {badge}",
+    "stadiumButton": "სტადიონი",
+    "stadiumTitle": "შენი საშინაო სტადიონი",
+    "stadiumHint": "ჩანს შენი პროფილის თავში.",
+    "stadiumNone": "სტადიონის გარეშე",
+    "stadiumEmpty": "ჯერ სტადიონი არ გაქვს.",
+    "stadiumBrowse": "სტადიონები მაღაზიაში"
   },
   "rewards": {
     "sheetTitle": "რა ჩაითვალა დღეს",
@@ -4020,6 +4026,7 @@
     "later": "მოგვიანებით",
     "wonToday": "დღეს მოიგე",
     "needWin": "მოიგე ონლაინ დღეს",
+    "startHint": "მოიგე ერთი ონლაინ თამაში და დაიწყე სერია",
     "needPlay": "ითამაშე ონლაინ დღეს",
     "repaired": "სერია აღდგა: {days} დღე",
     "notEnoughCoins": "მონეტები არ გყოფნის",

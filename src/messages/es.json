@@ -3807,7 +3807,13 @@
     "pastSeasonsOf": "Temporadas anteriores · {game}",
     "allTimeBoard": "Tabla histórica: este juego aún no tiene temporadas",
     "pinMoveEarlier": "Mover {badge} una posición hacia delante",
-    "pinMoveLater": "Mover {badge} una posición hacia atrás"
+    "pinMoveLater": "Mover {badge} una posición hacia atrás",
+    "stadiumButton": "Estadio",
+    "stadiumTitle": "Tu estadio",
+    "stadiumHint": "Se ve detrás de la cabecera de tu perfil.",
+    "stadiumNone": "Sin estadio",
+    "stadiumEmpty": "Todavía no tienes ningún estadio.",
+    "stadiumBrowse": "Consigue estadios en la tienda"
   },
   "rewards": {
     "sheetTitle": "Lo que contó hoy",
@@ -4020,6 +4026,7 @@
     "later": "Luego",
     "wonToday": "Ganado hoy",
     "needWin": "Gana online hoy",
+    "startHint": "Gana una partida online para empezar una racha",
     "needPlay": "Juega online hoy",
     "repaired": "Racha recuperada: {days} días",
     "notEnoughCoins": "No tienes monedas suficientes",

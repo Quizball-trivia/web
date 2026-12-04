@@ -13,6 +13,8 @@ import { CARD_PATH } from "../cardShape";
 import { BAND_LEN, alongBand, bandAt, insetTransform, place, stations } from "./band";
 
 export const INK = "#0A1620";
+/** The fine gold of the country frames' rim and flag plate. */
+const RIM = "#E9C85B";
 
 const uri = (body: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="320" viewBox="0 0 200 320" preserveAspectRatio="none">${body}</svg>`)}`;
@@ -56,16 +58,21 @@ interface ShellOpts {
   edgeW?: number;
   keyline?: string;
   keyW?: number;
+  /** A fine metal rim (owner 12-04 "polish them"): thin dark edge, a gold line just inside it and a gold keyline. */
+  rim?: string;
 }
 
-function shell({ o, border, field, over = "", defs = "", inset = bandW(o), edge = INK, edgeW = 3, keyline = INK, keyW = 2 }: ShellOpts) {
+function shell({ o, border, field, over = "", defs = "", inset = bandW(o), edge = INK, edgeW = 3, keyline = INK, keyW = 2, rim }: ShellOpts) {
   const ringMask = field ? "" : `<mask id="ring"><path d="${CARD_PATH}" fill="#fff"/>${innerPath(inset)} fill="#000"/></mask>`;
   return (
     `<defs><clipPath id="o"><path d="${CARD_PATH}"/></clipPath><clipPath id="i">${innerPath(inset)}/></clipPath>${ringMask}${defs}</defs>` +
     `<g clip-path="url(#o)"${field ? "" : ` mask="url(#ring)"`}>${border}</g>` +
     (field ? `<g clip-path="url(#i)">${field}</g>` : "") +
-    (keyW > 0 ? ringAt(inset, keyline, keyW) : "") +
-    `<path d="${CARD_PATH}" fill="none" stroke="${edge}" stroke-width="${edgeW}" stroke-linejoin="round"/>` +
+    (rim
+      ? ringAt(inset + 0.9, INK, 1, ` opacity="0.55"`) + ringAt(inset, rim, o.row ? 2 : 1.3) +
+        `<path d="${CARD_PATH}" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` + ringAt(1.9, rim, o.row ? 1.6 : 1.1)
+      : (keyW > 0 ? ringAt(inset, keyline, keyW) : "") +
+        `<path d="${CARD_PATH}" fill="none" stroke="${edge}" stroke-width="${edgeW}" stroke-linejoin="round"/>`) +
     over
   );
 }
@@ -103,10 +110,12 @@ function openingBottom(x: number, B = 21) {
   return best.y;
 }
 
-/** A small waving flag at the tip (no pole, no shield: a flag, not a crest). `body` is drawn in a 40×26 box. */
+/** The flag at the tip (no pole, no shield: a flag, not a crest), a straight plate with a fine gold rim. `body` is drawn
+ * in a 40×26 box. */
 const wavingFlag = (x: number, y: number, s: number, body: string) =>
-  `<g transform="translate(${x} ${y}) scale(${s}) rotate(-6)"><clipPath id="wf"><path d="M-20 -11 q10 -5 20 0 t20 0 V13 q-10 5 -20 0 t-20 0Z"/></clipPath>` +
-  `<g clip-path="url(#wf)">${body}</g><path d="M-20 -11 q10 -5 20 0 t20 0 V13 q-10 5 -20 0 t-20 0Z" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+  `<g transform="translate(${x} ${y}) scale(${s * 0.92})"><rect x="-21" y="-11.5" width="42" height="27" rx="3.2" fill="${INK}" opacity="0.45" transform="translate(0 1.6)"/>` +
+  `<clipPath id="wf"><rect x="-20" y="-13" width="40" height="26" rx="2.6"/></clipPath><g clip-path="url(#wf)">${body}</g>` +
+  `<rect x="-20" y="-13" width="40" height="26" rx="2.6" fill="none" stroke="${RIM}" stroke-width="1.5"/><rect x="-21.2" y="-14.2" width="42.4" height="28.4" rx="3.4" fill="none" stroke="${INK}" stroke-width="1"/></g>`;
 
 /* ───────────── Country frames ───────────── */
 
@@ -144,6 +153,7 @@ function georgia(o: O) {
     `<path d="M20 262 C50 250 70 276 100 262 C130 250 150 276 180 262" fill="none" stroke="#6B2340" stroke-width="2.4"/>`;
   return shell({
     o,
+    rim: RIM,
     border: fill("#F6F2EA") + `<path d="${vine}" fill="none" stroke="${red}" stroke-width="${o.row ? 3 : 1.6}" stroke-linecap="round"/>` + leaves,
     field: field("#220812", "#47162C", o.row ? "" : foot),
     keyline: red,
@@ -158,7 +168,7 @@ const TULIP =
 function turkey(o: O) {
   const B = bandW(o);
   const k = B / 16;
-  const tulips = stations(o.row ? 20 : 28, 0, { skipTip: 30 }).map((p) => `<g transform="${place(p, 0, k)}">${TULIP}</g>`).join("");
+  const tulips = stations(o.row ? 14 : 18, 0, { skipTip: 30 }).map((p) => `<g transform="${place(p, 0, k * 0.9)}">${TULIP}</g>`).join("");
   const moon = wavingFlag(
     100,
     292,
@@ -172,6 +182,7 @@ function turkey(o: O) {
     .join("");
   return shell({
     o,
+    rim: RIM,
     border: fill("#E30A17"),
     field: field("#33060E", "#5E0E1B", o.row ? "" : foot),
     keyline: "#fff",
@@ -202,6 +213,7 @@ function greece(o: O) {
     `<path d="${hwave(282, 3, 16)}" fill="none" stroke="#2F6FC0" stroke-width="2.2"/><path d="${hwave(292, 3, 16, -2)}" fill="none" stroke="#4E8DDA" stroke-width="2.2"/><path d="${hwave(302, 3, 16)}" fill="none" stroke="#7FB6F0" stroke-width="2.2"/>`;
   return shell({
     o,
+    rim: RIM,
     border: fill("#0D5EAF") + `<path d="${key}" fill="none" stroke="#fff" stroke-width="${o.row ? 3 : 2.1}" stroke-linecap="square" stroke-linejoin="miter"/>`,
     field: field("#072248", "#104079", o.row ? "" : sea),
     keyline: "#fff",
@@ -223,6 +235,7 @@ function brazil(o: O) {
     (o.moving ? "" : BR_STARS.map(([x, y, r]) => `<path d="${starPath(x, y, r)}" fill="#FFDF00"/>`).join(""));
   return shell({
     o,
+    rim: RIM,
     border: fill("#F6F1E4") + `<path d="${w1}${w2}" fill="none" stroke="#111" stroke-width="${o.row ? 3.6 : 2.8}" stroke-linecap="round"/>`,
     field: field("#04361D", "#0C5C33", o.row ? "" : promenade),
     edge: "#009C3B",
@@ -260,6 +273,7 @@ function argentina(o: O) {
   const stars = [-34, 34].map((dx) => `<path d="${starPath(100 + dx, 276, 4.6)}" fill="#F6B40E" stroke="${INK}" stroke-width="1.1"/>`).join("") + `<path d="${starPath(100, 254, 4.6)}" fill="#F6B40E" stroke="${INK}" stroke-width="1.1"/>`;
   return shell({
     o,
+    rim: RIM,
     border: fill("#74ACDF") + ringAt(B / 2, "#fff", B * 0.36),
     field: field("#0A2946", "#164A74", o.row ? "" : stars),
     keyline: "#fff",
@@ -295,6 +309,7 @@ function mexico(o: O) {
     `</g>`;
   return shell({
     o,
+    rim: RIM,
     border: fill("#00553A") + `<path d="${string}" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.8"/>` + (o.moving ? "" : mxFlags(o, "all")),
     field: field("#052A20", "#0C4836"),
     keyline: "#CE1126",
@@ -324,6 +339,7 @@ function spain(o: O) {
     .join("");
   return shell({
     o,
+    rim: RIM,
     border: fill("#1C4FA0") + tiles,
     field: field("#0C2048", "#183B82", o.row ? "" : floor),
     edge: "#C60B1E",
@@ -366,6 +382,7 @@ function england(o: O) {
     .join("");
   return shell({
     o,
+    rim: RIM,
     border: fill("#9E3B26") + `<path d="${courses}${joints}" fill="none" stroke="#6A2516" stroke-width="${o.row ? 1.6 : 1.1}"/>`,
     field: field("#0A1930", "#16335E", o.row ? "" : beams + houses),
     keyline: "#E9DCC2",
@@ -391,6 +408,7 @@ function france(o: O) {
   const sky = o.row ? "" : burst(46, 268, 11, "#FFD54A", 10) + burst(154, 266, 10, "#FF5A6E", 10) + burst(70, 40, 9, "#fff", 10);
   return shell({
     o,
+    rim: RIM,
     border: fill("#1D3C9E") + sparks,
     field: field("#090F3A", "#18246F", sky),
     edge: "#E1001A",
@@ -420,6 +438,7 @@ function world(o: O) {
   const lines = `<g fill="none" stroke="#1D5A61" stroke-width="1.6"><circle cx="100" cy="350" r="96"/><ellipse cx="100" cy="350" rx="44" ry="96"/><path d="M4 300 Q100 270 196 300 M4 328 Q100 300 196 328"/></g>`;
   return shell({
     o,
+    rim: RIM,
     border: fill("#C98B4E") + panels + `<path d="${seams}" fill="none" stroke="#7A4A20" stroke-width="0.8" opacity="0.6"/>` + stitches,
     field: field("#0A2629", "#13474E", o.row ? "" : lines),
     edge: "#4A2A10",

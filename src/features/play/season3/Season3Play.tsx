@@ -16,21 +16,17 @@ import { usePlayModeFlows } from "@/features/play/usePlayModeFlows";
 import type { ModeSelectionScreenProps } from "@/features/play/ModeSelectionScreen";
 import { matchesSearch, useUnlockInLabel } from "@/features/play/playCards";
 import { GAME_KINDS, KIND_COLOR, KIND_LABEL_KEY, isQuick, isSolo, playsWithFriends, type GameKind } from "./gameKinds";
-import { coinsLeftToday, type OnlineModeId, type Season3Card } from "./season3Cards";
+import { type OnlineModeId, type Season3Card } from "./season3Cards";
 import { useSeason3Cards } from "./useSeason3Cards";
 import { Season3GameCard, type CardEnv } from "./Season3Card";
-import { TodayBar } from "./TodayBar";
 import { HOT_ROW_SIZE, HotGames } from "./HotGames";
 import { HOT_GAME_SLUGS } from "@/features/play/playCatalog";
 import { useDailyStreak } from "./dailyStreak";
 import { useRewardsState } from "@/features/rewards/useRewards";
-import { MatchdayStrip } from "@/features/rewards/MatchdayStrip";
-import { TodayStrip } from "./today/TodayStrip";
+import { StreakStrip } from "./StreakStrip";
 import { StreakNotices } from "@/features/streaks/StreakNotices";
 import { openStreakSheet } from "@/features/streaks/streakSheetStore";
 import { isStreakState } from "@/features/rewards/rewards.api";
-import { buildTodayModel } from "./today/todayModel";
-import { useTodayVariant } from "./today/useTodayVariant";
 import { useFavourites } from "./useFavourites";
 import { setCardArt, useCardArt } from "./cardArt";
 
@@ -73,7 +69,7 @@ function Heading({ children, count, dot, right }: { children: ReactNode; count?:
 export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptions }: ModeSelectionScreenProps) {
   const { t } = useLocale();
   const flows = usePlayModeFlows(flowOptions);
-  const { cards, playOrder, isGuest, dailyChallenges, completedByType, dailyTotal, dailyDone } = useSeason3Cards();
+  const { cards, playOrder, isGuest, dailyChallenges, completedByType } = useSeason3Cards();
   const unlockLabel = useUnlockInLabel();
   const { openMode, modals: cardModals } = usePlayCardModals({ completedByType, unlockLabel });
   const onlineDialog = useOnlineGameDialog();
@@ -83,7 +79,6 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   // Season 3 rewards: one streak number everywhere (the Matchday streak); legacy daily coins are off with them.
   const rewards = useRewardsState();
   const streak = rewards ? rewards.streak.days : dailyStreak;
-  const todayVariant = useTodayVariant();
   const { favs, toggle } = useFavourites();
   const art = useCardArt();
 
@@ -135,18 +130,13 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
       {playHomeNotice}
       <PlayAnnouncements />
       <div className="mt-2">
-        {todayVariant ? (
-          <TodayStrip
-            variant={todayVariant}
-            model={buildTodayModel({ isGuest, rewards, fallbackStreak: dailyStreak, dailyDone, dailyTotal })}
-            onStreak={rewards && isStreakState(rewards.streak) ? (el) => openStreakSheet("view", el) : undefined}
-          />
-        ) : (
-          <>
-            <TodayBar isGuest={isGuest} streak={streak} dailyDone={dailyDone} dailyTotal={dailyTotal} coinsLeft={isGuest || rewards ? null : coinsLeftToday(cards)} />
-            {rewards && <MatchdayStrip state={rewards} className="mt-2" />}
-          </>
-        )}
+        {/* Only the streak and its one rule (owner 12-04): no Matchday calendar, dailies or first-play counts here. */}
+        <StreakStrip
+          days={isGuest ? 0 : streak ?? 0}
+          wonToday={!!rewards?.streak.countedToday}
+          rule={rewards?.streak.rule}
+          onOpen={rewards && isStreakState(rewards.streak) ? (el) => openStreakSheet("view", el) : undefined}
+        />
         {rewards && isStreakState(rewards.streak) && <div className="mt-2 empty:hidden"><StreakNotices streak={rewards.streak} /></div>}
       </div>
 

@@ -3807,7 +3807,13 @@
     "pastSeasonsOf": "Saisons précédentes · {game}",
     "allTimeBoard": "Classement de tous les temps : ce jeu n’a pas encore de saisons",
     "pinMoveEarlier": "Avancer {badge} d’une place",
-    "pinMoveLater": "Reculer {badge} d’une place"
+    "pinMoveLater": "Reculer {badge} d’une place",
+    "stadiumButton": "Stade",
+    "stadiumTitle": "Ton stade",
+    "stadiumHint": "Affiché derrière l'en-tête de ton profil.",
+    "stadiumNone": "Aucun stade",
+    "stadiumEmpty": "Tu n'as pas encore de stade.",
+    "stadiumBrowse": "Trouver des stades dans la boutique"
   },
   "rewards": {
     "sheetTitle": "Ce qui a compté aujourd’hui",
@@ -4020,6 +4026,7 @@
     "later": "Plus tard",
     "wonToday": "Gagné aujourd’hui",
     "needWin": "Gagne en ligne aujourd’hui",
+    "startHint": "Gagne une partie en ligne pour lancer une série",
     "needPlay": "Joue en ligne aujourd’hui",
     "repaired": "Série réparée : {days} jours",
     "notEnoughCoins": "Pas assez de pièces",

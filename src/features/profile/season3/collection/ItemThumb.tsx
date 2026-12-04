@@ -98,8 +98,10 @@ export function ItemThumb({ entry, owner, still = true, playing = false, classNa
       return (
         <div className={box}>
           {owner && isCardAnimationId(id) ? (
-            <RankFrameCard tier="Academy" tierLabel="" customization={owner} animation={id} animationStill={!moving} animationGap={PREVIEW_PLAY_GAP_S}
-              className={still ? "w-[58%] max-w-[110px]" : "w-[104px]"} sizes={still ? "110px" : "104px"} />
+            <div className={still ? "relative aspect-[5/7] h-[96%] max-h-[154px]" : "relative w-[104px]"}>
+              <RankFrameCard tier="Academy" tierLabel="" customization={owner} animation={id} animationStill={!moving} animationGap={PREVIEW_PLAY_GAP_S}
+                className="relative size-full sm:w-full" sizes={still ? "110px" : "104px"} />
+            </div>
           ) : fallback}
         </div>
       );

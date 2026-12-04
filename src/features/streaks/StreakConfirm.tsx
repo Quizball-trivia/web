@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Snowflake } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
@@ -60,29 +61,33 @@ export function StreakConfirm({ open, kind, title, body, action, coins, affordab
         >
           <motion.section
             role="dialog" aria-modal="true" aria-labelledby="streak-confirm-title"
-            className="w-full max-w-sm rounded-[24px] border border-white/10 bg-surface-play-card p-5 text-center text-white"
+            className="w-full max-w-sm rounded-[24px] border border-white/20 bg-brand-blue p-5 text-center text-white"
             initial={reduced ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: 24, opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={onKeyDown}
           >
-            <div className="flex justify-center"><StreakFlame mood={kind === "repair" ? "lit" : "frozen"} size={64} play={false} /></div>
-            <h2 id="streak-confirm-title" className="mt-3 font-poppins text-xl font-bold">{title}</h2>
-            <p className="mt-1 text-[14px] leading-snug text-white/70">{body}</p>
-            {!affordable && <p className="mt-3 rounded-[12px] bg-white/[0.06] px-3 py-2 text-[13px] text-white/75">{tr("streak.notEnoughCoins")}</p>}
+            <div className="flex justify-center">
+              {kind === "repair" ? <StreakFlame mood="lit" size={64} play={false} /> : (
+                <span className="grid size-16 place-items-center rounded-[16px] bg-white text-brand-blue" aria-hidden><Snowflake className="size-8" strokeWidth={2.5} /></span>
+              )}
+            </div>
+            <h2 id="streak-confirm-title" className="mt-4 font-poppins text-[20px] font-extrabold uppercase leading-tight">{title}</h2>
+            <p className="mt-1.5 font-poppins text-[14px] font-medium leading-snug text-white/85">{body}</p>
+            {!affordable && <p className="mt-3 rounded-[12px] bg-black/20 px-3 py-2 font-poppins text-[13px] font-semibold text-white">{tr("streak.notEnoughCoins")}</p>}
             <div className="mt-5 flex flex-col gap-2">
               <button
                 ref={confirmRef} type="button" onClick={onConfirm} disabled={pending || !affordable}
                 className={cn(
-                  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-poppins text-sm font-bold uppercase tracking-wide text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-50",
-                  kind === "repair" ? "bg-brand-yellow hover:bg-brand-yellow-deep" : "bg-brand-cyan hover:bg-brand-cyan-deep",
+                  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-poppins text-sm font-bold uppercase tracking-[0.08em] text-[#0E1B3D] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-50",
+                  "bg-brand-yellow",
                 )}
                 data-streak-confirm-buy
               >
                 {action}
-                <span className="inline-flex items-center gap-1 rounded-full bg-black/10 px-2 py-0.5 normal-case"><CoinIcon size={15} />{coins.toLocaleString()}</span>
+                <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={15} />{coins.toLocaleString()}</span>
               </button>
-              <button type="button" onClick={onClose} disabled={pending} className="min-h-11 w-full rounded-full font-poppins text-[13px] font-bold uppercase tracking-wide text-white/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+              <button type="button" onClick={onClose} disabled={pending} className="min-h-11 w-full rounded-full font-poppins text-[13px] font-bold uppercase tracking-wide text-white/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
                 {tr("streak.cancel")}
               </button>
             </div>

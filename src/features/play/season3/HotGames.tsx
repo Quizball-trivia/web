@@ -8,7 +8,6 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
 import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
-import { useCardTone } from "./cardArt";
 import { KIND_COLOR } from "./gameKinds";
 import { PreviewSheet, showsSnapshot, useCardPlay, type CardEnv } from "./Season3Card";
 import type { Season3Card } from "./season3Cards";
@@ -22,7 +21,6 @@ function HotCard({ card, env, rank }: { card: Season3Card; env: CardEnv; rank: n
   const play = useCardPlay(card, env);
   const fav = env.favs.includes(card.slug);
   const snapshot = showsSnapshot(card, env);
-  const blue = useCardTone() === "blue";
   const badge = card.isNew ? { text: t("play.newBadge"), tone: "bg-brand-red" } : rank === 0 ? { text: t("playSeason3.trending"), tone: "bg-brand-red" } : null;
   // Mouse: rest on the card and its picture turns into the game being played. Touch: ▶ Preview opens the sheet.
   const [playing, setPlaying] = useState(false);
@@ -38,7 +36,7 @@ function HotCard({ card, env, rank }: { card: Season3Card; env: CardEnv; rank: n
   return (
     <div className="relative w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto" data-play-hot={card.slug} onPointerEnter={enter} onPointerLeave={leave}>
       <button type="button" onClick={play ?? undefined} disabled={!play} aria-label={card.title}
-        className={cn("flex h-full w-full flex-col overflow-hidden rounded-[18px] bg-surface-deep text-center ring-1 ring-white/[0.08] transition-colors hover:bg-surface-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default", blue && "bg-brand-blue hover:bg-brand-blue-soft/90")}>
+        className={cn("flex h-full w-full flex-col overflow-hidden rounded-[18px] bg-brand-blue text-center ring-1 ring-white/[0.08] transition-colors hover:bg-brand-blue-soft/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default")}>
         <span className="relative block aspect-[16/10] w-full overflow-hidden">
           {snapshot
             ? <span className="absolute inset-0 flex items-center"><SnippetStage slug={card.slug} glow={KIND_COLOR[card.kind]} frame="still" /></span>
@@ -54,7 +52,7 @@ function HotCard({ card, env, rank }: { card: Season3Card; env: CardEnv; rank: n
         </span>
         <div className="flex flex-1 flex-col items-center px-4 pb-4 pt-3">
           <h3 className="line-clamp-2 text-[19px] uppercase leading-[1.08] text-white md:text-[22px]" style={poppins}>{card.title}</h3>
-          <p className={cn("mt-1.5 line-clamp-3 font-poppins text-[12px] leading-snug md:text-[13px]", blue ? "text-white/85" : "text-white/60")}>{card.description}</p>
+          <p className="mt-1.5 line-clamp-3 font-poppins text-[12px] leading-snug text-white/85 md:text-[13px]">{card.description}</p>
           <span className={cn("mt-auto inline-flex h-10 min-w-[112px] items-center justify-center gap-1.5 rounded-[10px] px-6 pt-0 text-[15px] uppercase tracking-wide",
             play ? "bg-brand-yellow text-black" : "bg-white/[0.08] text-white/60")} style={{ ...poppins, marginTop: 14 }}>
             {card.dailyDone && !play ? <><Check className="size-4" strokeWidth={3} />{t("play.completed")}</> : t("playSeason3.play")}

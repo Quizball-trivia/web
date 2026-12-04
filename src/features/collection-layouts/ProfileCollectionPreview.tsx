@@ -13,6 +13,7 @@ import type { Collectible } from "./model";
 import { OptionBento } from "./OptionBento";
 import { OptionCabinet } from "./OptionCabinet";
 import { TAB_LAYOUTS, type TabLayout } from "./preview";
+import { SIM_LEVELS, useSimLevel, type SimLevel } from "./simulate";
 import { LabContext, StickerSheet, Thing, litUp, useHow } from "./shared";
 
 export interface PreviewOwner {
@@ -80,7 +81,8 @@ export function LayoutSwitcher({ current }: { current: TabLayout | null }) {
   };
   const opts: { id: TabLayout | null; label: string }[] = [{ id: null, label: "Today" }, ...TAB_LAYOUTS.map((l) => ({ id: l.id, label: `${l.id.toUpperCase()} · ${l.name}` }))];
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[84px] z-40 flex justify-center px-4 xl:bottom-5 xl:left-[256px]" data-layout-switcher>
+    <div className="pointer-events-none fixed inset-x-0 bottom-[84px] z-40 flex flex-col items-center gap-2 px-4 xl:bottom-5 xl:left-[256px]" data-layout-switcher>
+      {current && <OwnSwitcher />}
       <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-[#0B171D]/95 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur [scrollbar-width:none]">
         <span className="shrink-0 pl-2.5 pr-1 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">Preview</span>
         {opts.map((o) => (
@@ -92,4 +94,34 @@ export function LayoutSwitcher({ current }: { current: TabLayout | null }) {
       </div>
     </div>
   );
+}
+
+/** Local preview: pretend the profile owns a share of everything (`?own=`), to see the layouts filled in. */
+export function OwnSwitcher({ floating = false }: { floating?: boolean }) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const sim = useSimLevel();
+  const pick = (id: SimLevel | "real") => {
+    const q = new URLSearchParams(params.toString());
+    q.set("own", id);
+    router.replace(`${pathname}?${q.toString()}`, { scroll: false });
+  };
+  const opts: { id: SimLevel | "real"; label: string }[] = [{ id: "real", label: "Real" }, ...SIM_LEVELS];
+  const bar = (
+    <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-[#0B171D]/95 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur [scrollbar-width:none]" data-own-switcher>
+      <span className="shrink-0 pl-2.5 pr-1 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">Owns</span>
+      {opts.map((o) => {
+        const on = (sim ?? "real") === o.id;
+        return (
+          <button key={o.id} type="button" onClick={() => pick(o.id)} aria-pressed={on} data-own={o.id}
+            className={cn("h-8 shrink-0 whitespace-nowrap rounded-full px-3 font-poppins text-[11.5px] font-bold transition-colors", on ? "bg-brand-yellow text-surface-page" : "text-white/65 hover:text-white")}>
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+  if (!floating) return bar;
+  return <div className="pointer-events-none fixed inset-x-0 bottom-[84px] z-40 flex justify-center px-4 xl:bottom-5 xl:left-[256px]">{bar}</div>;
 }

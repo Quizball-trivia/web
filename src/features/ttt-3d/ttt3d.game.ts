@@ -44,6 +44,8 @@ export interface TttTiming {
   claimLockMs: number;
   missLockMs: number;
   nextBoardMs: number;
+  /** Playground: no turn clock. */
+  clockless?: boolean;
 }
 export const BOARD_TIMING: TttTiming = { introMs: INTRO_MS, claimLockMs: CLAIM_LOCK_MS, missLockMs: MISS_LOCK_MS, nextBoardMs: NEXT_BOARD_MS };
 
@@ -73,7 +75,8 @@ export type TttAction =
   | { type: 'start'; now: number }
   | { type: 'answer'; cell: number; name: string; now: number }
   | { type: 'skip'; now: number }
-  | { type: 'timeout'; now: number }
+  /** `force`: the playground runs the clock out on a press. */
+  | { type: 'timeout'; now: number; force?: boolean }
   | { type: 'requestDraw'; now: number }
   | { type: 'answerDraw'; accept: boolean; now: number }
   | { type: 'next'; now: number }
@@ -82,7 +85,8 @@ export type TttAction =
   | { type: 'timing'; timing: TttTiming };
 
 export const boardOf = (s: Pick<TttState, 'boardNo'>): TttBoard => TTT_BOARDS[s.boardNo % TTT_BOARDS.length];
-export const turnDeadline = (s: TttState) => s.lockedUntil + TURN_MS;
+/** No deadline in the playground (`timing.clockless`): turns wait for a press. */
+export const turnDeadline = (s: TttState) => (s.timing.clockless ? Infinity : s.lockedUntil + TURN_MS);
 export const canAct = (s: TttState, now: number) => s.status === 'play' && now >= s.lockedUntil && !s.draw.pending;
 export const usedNames = (s: TttState) => new Set(s.cells.flatMap((c) => (c ? [c.name] : [])));
 
@@ -182,11 +186,11 @@ export function reduce(s: TttState, a: TttAction): TttState {
       if (!canAct(s, a.now)) return s;
       return { ...passTurn(s, a.now, 400), note: { text: s.turn === 'you' ? 'You skipped' : 'Rival skipped', tone: 'info', at: a.now } };
     case 'timeout':
-      if (!canAct(s, a.now) || a.now < turnDeadline(s)) return s;
+      if (!canAct(s, a.now) || (!a.force && a.now < turnDeadline(s))) return s;
       return { ...passTurn(emit(s, { kind: 'miss', by: s.turn, cell: null }), a.now, s.timing.missLockMs), note: { text: s.turn === 'you' ? "Time's up — turn passed" : 'Rival ran out of time', tone: s.turn === 'you' ? 'bad' : 'good', at: a.now } };
     case 'requestDraw':
       if (!canAct(s, a.now) || s.turn !== 'you' || s.turnNumber < s.draw.cooldownUntilTurn) return s;
-      return { ...s, draw: { ...s.draw, pending: 'you', left: Math.max(0, turnDeadline(s) - a.now) }, note: { text: 'Draw requested…', tone: 'info', at: a.now } };
+      return { ...s, draw: { ...s.draw, pending: 'you', left: Math.min(TURN_MS, Math.max(0, turnDeadline(s) - a.now)) }, note: { text: 'Draw requested…', tone: 'info', at: a.now } };
     case 'answerDraw': {
       if (!s.draw.pending) return s;
       if (a.accept) {

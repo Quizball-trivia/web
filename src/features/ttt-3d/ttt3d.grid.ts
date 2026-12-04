@@ -47,7 +47,7 @@ export function gridState(s: TttState, now: number): FootballGridState {
     claims: s.cells.flatMap((c, cellIndex) => (c ? [{ cellIndex, footballPlayerId: footballerId(c.name), displayName: c.name, imageUrl: null, claimantUserId: userOf(c.by), turnNumber: 0 }] : [])),
     phaseDeadlineAt: null,
     turnDeadlineAt: null,
-    turnRemainingMs: live ? Math.max(0, turnDeadline(s) - now) : TURN_MS,
+    turnRemainingMs: live ? Math.min(TURN_MS, Math.max(0, turnDeadline(s) - now)) : TURN_MS,
     pausedAt: null,
     reconnectDeadlineAt: null,
     completionReason: s.status === 'won' ? 'line' : s.status === 'drawn' ? (s.cells.every(Boolean) ? 'board_full' : 'draw_agreed') : null,

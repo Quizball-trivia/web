@@ -16,7 +16,8 @@ const step = (s: TttState, a: TttAction | { type: 'tick'; now: number }): TttSta
 /** Autopilot: off, a normal match, or a scripted one (you always right and the rival always wrong, or the reverse). */
 export type TttDemo = false | 'auto' | 'win' | 'lose';
 
-export function useTttGame(demo: TttDemo, timing: TttTiming = BOARD_TIMING) {
+/** `manual` (the playground): nobody moves on their own and nothing moves on; every beat waits for a press. */
+export function useTttGame(demo: TttDemo, timing: TttTiming = BOARD_TIMING, manual = false) {
   const [state, dispatch] = useReducer(step, undefined, () => initialState(performance.now(), 1, timing));
   // The time the screen was last brought up to date (input opens at a lock's end).
   const [clock, setClock] = useState(() => performance.now());
@@ -43,14 +44,14 @@ export function useTttGame(demo: TttDemo, timing: TttTiming = BOARD_TIMING) {
 
   // The turn clock running out.
   useEffect(() => {
-    if (!live) return;
+    if (!live || manual) return;
     const id = window.setTimeout(() => act({ type: 'timeout' }), Math.max(0, turnDeadline(state) - performance.now()) + 20);
     return () => window.clearTimeout(id);
-  }, [live, state, act]);
+  }, [live, manual, state, act]);
 
   // The rival's turn (and yours on autopilot): think, then answer.
   useEffect(() => {
-    if (!live) return;
+    if (!live || manual) return;
     if (state.turn === 'you' && !demo) return;
     const think = state.turn === 'rival' ? 1500 + Math.random() * 1700 : 900 + Math.random() * 1100;
     const id = window.setTimeout(() => {
@@ -60,21 +61,21 @@ export function useTttGame(demo: TttDemo, timing: TttTiming = BOARD_TIMING) {
       act({ type: 'answer', cell, name: pickName(state, cell, Math.random, accuracy) });
     }, think);
     return () => window.clearTimeout(id);
-  }, [live, state, demo, act]);
+  }, [live, manual, state, demo, act]);
 
   // Your draw offer: the rival answers.
   useEffect(() => {
-    if (state.draw.pending !== 'you') return;
+    if (state.draw.pending !== 'you' || manual) return;
     const id = window.setTimeout(() => act({ type: 'answerDraw', accept: rivalTakesDraw(state, Math.random) }), 1400);
     return () => window.clearTimeout(id);
-  }, [state, act]);
+  }, [state, manual, act]);
 
   // Autopilot: the next board once the celebration has played.
   useEffect(() => {
-    if (!demo || (state.status !== 'won' && state.status !== 'drawn')) return;
+    if (!demo || manual || (state.status !== 'won' && state.status !== 'drawn')) return;
     const id = window.setTimeout(() => act({ type: 'next' }), state.status === 'won' ? 11000 : 4500);
     return () => window.clearTimeout(id);
-  }, [demo, state.status, act]);
+  }, [demo, manual, state.status, act]);
 
   return { state, act, live };
 }

@@ -63,7 +63,7 @@ export function AchievementsSection({ achievements, isSelf, onOpen, className }:
       >
         {t("achievements.sectionTitle")}
       </Label>
-      <button type="button" onClick={(e) => onOpen(e.currentTarget)} className={cn(card, "block w-full p-4 text-left transition-colors hover:bg-surface-play-card-hover")} data-profile-achievements-open>
+      <button type="button" onClick={(e) => onOpen(e.currentTarget)} className={cn(card, "block w-full p-4 text-left transition-colors hover:bg-white/[0.06]")} data-profile-achievements-open>
         {earned.length > 0 ? (
           <div className="grid grid-cols-3 gap-x-2 gap-y-3">
             {earned.map((a) => (

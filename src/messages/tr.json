@@ -3807,7 +3807,13 @@
     "pastSeasonsOf": "Geçmiş sezonlar · {game}",
     "allTimeBoard": "Tüm zamanlar tablosu: bu oyunun henüz sezonu yok",
     "pinMoveEarlier": "{badge} rozetini bir sıra öne al",
-    "pinMoveLater": "{badge} rozetini bir sıra geri al"
+    "pinMoveLater": "{badge} rozetini bir sıra geri al",
+    "stadiumButton": "Stadyum",
+    "stadiumTitle": "İç saha stadyumun",
+    "stadiumHint": "Profil başlığının arkasında görünür.",
+    "stadiumNone": "Stadyum yok",
+    "stadiumEmpty": "Henüz bir stadyumun yok.",
+    "stadiumBrowse": "Mağazadan stadyum al"
   },
   "rewards": {
     "sheetTitle": "Bugün neler sayıldı",
@@ -4020,6 +4026,7 @@
     "later": "Sonra",
     "wonToday": "Bugün kazandın",
     "needWin": "Bugün online kazan",
+    "startHint": "Seri başlatmak için bir online maç kazan",
     "needPlay": "Bugün online oyna",
     "repaired": "Seri onarıldı: {days} gün",
     "notEnoughCoins": "Yeterli jeton yok",

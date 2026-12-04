@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -8,13 +9,13 @@ export type FlameMood = "lit" | "dim" | "frozen" | "out" | "gold";
 
 const OUTER = "M32 2C40 16 54 25 54 45C54 60 44 72 32 72C20 72 10 60 10 45C10 34 16 27 21 20C22 29 25 33 29 34C27 23 28 12 32 2Z";
 const INNER = "M33 26C38 34 44 39 44 49C44 58 39 64 32 64C25 64 20 58 20 50C20 44 24 40 27 35C28 41 30 43 32 43C31 37 31 31 33 26Z";
-const SHARDS = [
-  { d: "M8 30l5-9 5 9-5 9z", x: -10, y: -6, r: -18 },
-  { d: "M46 18l4-7 4 7-4 7z", x: 10, y: -10, r: 22 },
-  { d: "M52 46l4-6 4 6-4 6z", x: 12, y: 4, r: 30 },
-  { d: "M4 52l4-6 4 6-4 6z", x: -12, y: 6, r: -24 },
-  { d: "M28 0l3-5 3 5-3 5z", x: 0, y: -12, r: 0 },
+/** Frozen (owner 12-04): the same flame turned to ice, one highlight, a frost line on the ball. No extra shapes. */
+const ICE = { outer: "#3FA9F5", inner: "#DDF3FF", edge: "#1C6FC4" };
+const TWINKLES = [
+  { x: 9, y: 20, r: 5, d: 0.8 },
+  { x: 56, y: 30, r: 3.6, d: 1.1 },
 ];
+const twinkle = (r: number) => `M0 ${-r}Q${r * 0.18} ${-r * 0.18} ${r} 0Q${r * 0.18} ${r * 0.18} 0 ${r}Q${-r * 0.18} ${r * 0.18} ${-r} 0Q${-r * 0.18} ${-r * 0.18} 0 ${-r}Z`;
 
 const tone: Record<FlameMood, { outer: string; inner: string }> = {
   lit: { outer: "fill-brand-orange", inner: "fill-brand-yellow" },
@@ -35,6 +36,7 @@ export function StreakFlame({ mood = "lit", size = 48, play = true, className, t
   className?: string;
   title?: string;
 }) {
+  const uid = useId().replace(/:/g, "");
   const reduced = useReducedMotion() ?? false;
   const animate = play && !reduced;
   const c = tone[mood];
@@ -49,13 +51,28 @@ export function StreakFlame({ mood = "lit", size = 48, play = true, className, t
         initial={false}
         animate={mood === "out"
           ? { scaleY: 0.08, scaleX: 0.5, opacity: 0 }
-          : animate ? flicker : { scaleY: 1, scaleX: 1, opacity: 1 }}
+          : animate && mood !== "frozen" ? flicker : { scaleY: 1, scaleX: 1, opacity: 1 }}
         transition={mood === "out"
           ? { duration: animate ? 0.7 : 0, ease: [0.5, 0, 0.75, 0] }
           : { duration: mood === "dim" ? 1.1 : 1.8, repeat: Infinity, ease: "easeInOut" }}
       >
         <path d={OUTER} className={c.outer} />
         <path d={INNER} className={c.inner} />
+        {mood === "frozen" && (
+          <>
+            <defs>
+              {/* The ice climbs the flame from the ball up; the ball stays in front, as for the lit flame. */}
+              <clipPath id={`${uid}-c`}>
+                <motion.rect x="-6" width="76" height="96" initial={animate ? { y: 80 } : false} animate={{ y: -8 }} transition={{ duration: 0.7, ease: [0.3, 0.6, 0.3, 1] }} />
+              </clipPath>
+            </defs>
+            <g clipPath={`url(#${uid}-c)`}>
+              <path d={OUTER} fill={ICE.outer} stroke={ICE.edge} strokeWidth="1.6" strokeLinejoin="round" />
+              <path d={INNER} fill={ICE.inner} />
+              <path d="M22 30C19.5 36 18.6 42 19.6 48" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.85" />
+            </g>
+          </>
+        )}
       </motion.g>
 
       {mood === "out" && animate && [0, 1, 2].map((i) => (
@@ -80,16 +97,17 @@ export function StreakFlame({ mood = "lit", size = 48, play = true, className, t
 
       {mood === "frozen" && (
         <g>
-          <motion.circle
-            cx="32" cy="64" r="15" className="fill-brand-cyan/25 stroke-brand-cyan" strokeWidth="1.5"
-            initial={animate ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: animate ? 0.5 : 0 }}
+          <motion.path
+            d="M19.2 58.6A15 15 0 0 1 44.8 58.6" stroke={ICE.outer} strokeWidth="3.2" strokeLinecap="round" fill="none"
+            initial={animate ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 0.35, delay: animate ? 0.5 : 0 }}
           />
-          {SHARDS.map((s, i) => (
+          {TWINKLES.map((t, i) => (
             <motion.path
-              key={i} d={s.d} className="fill-brand-cyan"
-              initial={animate ? { opacity: 0, x: s.x * 3, y: s.y * 3, rotate: s.r * 2 } : false}
-              animate={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 380, damping: 22, delay: animate ? 0.15 + i * 0.07 : 0 }}
+              key={i} d={twinkle(t.r)} fill="#FFFFFF"
+              style={{ x: t.x, y: t.y }}
+              initial={animate ? { scale: 0, opacity: 0 } : false}
+              animate={animate ? { scale: [0, 1.2, 1], opacity: [0, 1, 1] } : { scale: 1, opacity: 1 }}
+              transition={animate ? { duration: 0.6, delay: t.d } : undefined}
             />
           ))}
         </g>

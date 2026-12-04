@@ -28,6 +28,7 @@ import type { Seat, SceneEvent, TttState, TttTiming } from './ttt3d.game';
 import { useTttGame, type TttDemo } from './useTttGame';
 import { INVENTED_ROSTER, RIVAL_INFO, SELF_ID, gridSeries, gridState } from './ttt3d.grid';
 import { Ttt3DLockerPanel, type TttItems } from './Ttt3DLockerPanel';
+import { TttPlayground } from './TttPlayground';
 
 /** The real game's beats: a claim hands the turn over at once (the board pops the claim; the stage hops). */
 const STAGED_TIMING: TttTiming = { introMs: 2_600, claimLockMs: 1_100, missLockMs: 900, nextBoardMs: 1_600 };
@@ -43,9 +44,17 @@ export interface TttStagedLabProps {
   panel?: boolean;
   /** The board flat in front of the stage instead of lying on the pitch. */
   flat?: boolean;
+  /** Step-through playground: no autoplay, no clock, every move a button. */
+  playground?: boolean;
 }
 
 const criterionText = (c: FootballGridCriterionView, locale: Locale) => localizedCriterionLabel(c, locale);
+
+/** Over the crowd the outline-only Skip / Draw buttons vanish: solid dark fills on the stage only. */
+const HUD_ON_STAGE_CSS = [
+  '[data-ttt-hud] [data-grid-anchor="hud-actions"] button { background-color: rgba(7,18,43,0.92); }',
+  '[data-ttt-hud] [data-grid-anchor="hud-actions"] button:disabled { opacity: 0.7; }',
+].join('\n');
 
 /** The HUD ticks on its own (the turn clock), so the board and the stage never re-render with it. */
 function TttHud({ state, act, look }: { state: TttState; act: ReturnType<typeof useTttGame>['act']; look: AvatarCustomization }) {
@@ -58,7 +67,8 @@ function TttHud({ state, act, look }: { state: TttState; act: ReturnType<typeof 
   }, []);
   const grid = gridState(state, now);
   return (
-    <div className="mx-auto w-full max-w-[28rem] px-3 pt-2">
+    <div className="mx-auto w-full max-w-[28rem] px-3 pt-2" data-ttt-hud>
+      <style>{HUD_ON_STAGE_CSS}</style>
       <GridHud
         state={grid}
         series={gridSeries(state)}
@@ -82,13 +92,13 @@ function TttHud({ state, act, look }: { state: TttState; act: ReturnType<typeof 
  * The match, its HUD and its board, playing its moments on `cue`: for the lab (HUD in the stage's header) and the
  * stage gallery (HUD at the top of the body). `you`: your look and items; `rivalCelebration`: the rival's.
  */
-export function useTttStaged({ cue, you, rivalCelebration, demo = false, reduced = false, kicking = false }: { cue: StageCue; you: { look: AvatarCustomization; celebration: string }; rivalCelebration: string; demo?: TttDemo; reduced?: boolean; kicking?: boolean }) {
+export function useTttStaged({ cue, you, rivalCelebration, demo = false, reduced = false, kicking = false, manual = false }: { cue: StageCue; you: { look: AvatarCustomization; celebration: string }; rivalCelebration: string; demo?: TttDemo; reduced?: boolean; kicking?: boolean; manual?: boolean }) {
   const { locale } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale] ?? FOOTBALL_GRID_COPY.en;
   const look = you.look;
   const items = { celebration: you.celebration };
-  const { state, act, live } = useTttGame(demo, STAGED_TIMING);
-  useEffect(() => act({ type: 'timing', timing: kicking ? KICKED_TIMING : STAGED_TIMING }), [act, kicking]);
+  const { state, act, live } = useTttGame(demo, STAGED_TIMING, manual);
+  useEffect(() => act({ type: 'timing', timing: { ...(kicking ? KICKED_TIMING : STAGED_TIMING), clockless: manual } }), [act, kicking, manual]);
 
   // With the board on the pitch, a claimed square shows once the kicked ball lands in it (and the line after that).
   const [landing, setLanding] = useState<Record<number, number>>({});
@@ -256,7 +266,7 @@ export function useTttStaged({ cue, you, rivalCelebration, demo = false, reduced
     )}
   </div>
   );
-  return { hud, board, body, act, state, uprights };
+  return { hud, board, body, act, state, uprights, live };
 }
 
 /**
@@ -294,7 +304,8 @@ const GROUND_CELLS_CSS = [
   '[data-ttt-felt] [data-grid-anchor^="cell-"] > span { color: rgba(255,255,255,0.35); }',
 ].join('\n');
 
-export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced = false, items: itemPreset, panel: panelPreset = false, flat = false }: TttStagedLabProps) {
+export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced = false, items: itemPreset, panel: panelPreset = false, flat = false, playground: playgroundPreset = false }: TttStagedLabProps) {
+  const [playground, setPlayground] = useState(playgroundPreset);
   const locker = useLocker();
   const [items, setItems] = useState<TttItems>(() => ({
     celebration: itemPreset?.celebration ?? locker.celebration,
@@ -312,7 +323,7 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
   const look = TTT_LOOKS.find((l) => l.id === items.look)?.look ?? TTT_LOOKS[0].look;
   const [mode, setMode] = useState<{ mode: 'ground' | 'wings' | 'band'; reduced: boolean }>({ mode: 'band', reduced });
   const onMode = useCallback((m: 'ground' | 'wings' | 'band', o: { reduced: boolean }) => setMode({ mode: m, reduced: o.reduced }), []);
-  const { hud, board, body, act, state, uprights } = useTttStaged({ cue, you: { look, celebration: items.celebration }, rivalCelebration: TTT_RIVAL.celebration, demo, reduced: mode.reduced, kicking: mode.mode === 'ground' && !mode.reduced && flat !== true });
+  const { hud, board, body, act, state, uprights, live } = useTttStaged({ cue, you: { look, celebration: items.celebration }, rivalCelebration: TTT_RIVAL.celebration, demo: playground ? false : demo, reduced: mode.reduced, kicking: mode.mode === 'ground' && !mode.reduced && flat !== true, manual: playground });
   const seats = useMemo<StageSeat[]>(
     () => [
       { name: 'You', look, items: { celebration: items.celebration, ball: items.ball, tifo: items.tifo } },
@@ -326,6 +337,9 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
       <span className="hidden rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/85 sm:inline">
         <StageReadout tier={shownTier} meter={shownTier && shownTier !== '2d' ? meter : null} />
       </span>
+      <button type="button" onClick={() => setPlayground((p) => !p)} aria-pressed={playground} className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${playground ? 'bg-brand-yellow text-black' : 'bg-black/55 text-white'}`} data-ttt-playground-toggle>
+        Playground
+      </button>
       <button type="button" onClick={() => setPanelOpen((o) => !o)} className="flex items-center gap-1 rounded-full bg-brand-blue p-2 text-[11px] font-extrabold uppercase text-white sm:px-3 sm:py-1" aria-label="Locker" aria-expanded={panelOpen} data-ttt-locker>
         <Shirt className="size-3.5" /><span className="hidden sm:inline">Locker</span>
       </button>
@@ -350,6 +364,7 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
 
   return (
     <div data-ttt3d-status={state.status}>
+      {playground && <TttPlayground state={state} live={live} act={act} onClose={() => setPlayground(false)} />}
       <MatchStage seats={seats} cue={cue} tier={choice} reduced={reduced} column={448} meter={meter} onTier={setShownTier} overlay={overlay} controls={controls} header={hud} ground={flat ? null : { board: <GroundFelt>{board}</GroundFelt>, width: phone ? 350 : 460, uprights }} onMode={onMode}>
         {flat && board}
         {body}

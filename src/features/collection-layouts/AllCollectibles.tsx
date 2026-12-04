@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { FAMILY, FAMILY_ORDER, SLOT_NAME, byClosest, countOwned, nextUp, type Collectible, type Family } from "./model";
-import { PreviewProvider } from "./ProfileCollectionPreview";
+import { OwnSwitcher, PreviewProvider } from "./ProfileCollectionPreview";
 import { asTabLayout, profileHref } from "./preview";
 import { Bar, Lock, Tap, Thing, TierTag, albumCount, kindWord, useHow, useLab } from "./shared";
 
@@ -48,6 +48,7 @@ export function AllCollectiblesPage() {
       {(data) => (
         <>
           <Catalogue back={profileHref(layout, isSelf ? null : ownerId)} loading={data.loading} />
+          <OwnSwitcher floating />
         </>
       )}
     </PreviewProvider>
@@ -182,7 +183,7 @@ function Spotlight({ c }: { c: Collectible }) {
   const how = useHow();
   const p = c.progress!;
   return (
-    <Tap c={c} className="flex w-full min-w-0 items-center gap-3 rounded-[14px] bg-surface-play-card p-3 transition-colors hover:bg-surface-play-card-hover md:flex-col md:items-stretch md:p-4">
+    <Tap c={c} className="flex w-full min-w-0 items-center gap-3 rounded-[14px] bg-white/[0.035] p-3 transition-colors hover:bg-white/[0.06] md:flex-col md:items-stretch md:p-4">
       <span className="relative size-[64px] shrink-0 overflow-hidden rounded-[10px] bg-white/[0.04] md:h-[110px] md:w-full"><span className="absolute inset-[6%]"><Thing c={c} sealSize={40} /></span></span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-poppins text-[14px] font-bold text-white">{c.name}</span>
@@ -237,7 +238,7 @@ function Group({ def, items, filter, preview, onAll, headed }: { def: GroupDef; 
 function EarnedRow({ c }: { c: Collectible }) {
   const kind = kindWord(c);
   return (
-    <Tap c={c} className="mb-3 flex w-full min-w-0 items-center gap-3 rounded-[12px] bg-surface-play-card p-2 pr-4 transition-colors hover:bg-surface-play-card-hover">
+    <Tap c={c} className="mb-3 flex w-full min-w-0 items-center gap-3 rounded-[12px] bg-white/[0.035] p-2 pr-4 transition-colors hover:bg-white/[0.06]">
       <span className="relative size-[60px] shrink-0 overflow-hidden rounded-[10px] bg-white/[0.04]"><span className="absolute inset-[6%]"><Thing c={c} sealSize={30} /></span></span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-poppins text-[13.5px] font-bold text-white">{c.name}</span>
@@ -251,7 +252,7 @@ function EarnedRow({ c }: { c: Collectible }) {
 function EarnedCard({ c, className }: { c: Collectible; className?: string }) {
   const kind = kindWord(c);
   return (
-    <Tap c={c} className={cn(className, "flex flex-col gap-1.5 rounded-[12px] bg-surface-play-card p-2 transition-colors hover:bg-surface-play-card-hover", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/50")}>
+    <Tap c={c} className={cn(className, "flex flex-col gap-1.5 rounded-[12px] bg-white/[0.035] p-2 transition-colors hover:bg-white/[0.06]", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/50")}>
       <span className="relative block aspect-square">
         <span className="absolute inset-[6%] overflow-hidden"><Thing c={c} sealSize={36} /></span>
         <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-brand-yellow text-surface-page"><TickIcon className="size-2.5" /></span>
