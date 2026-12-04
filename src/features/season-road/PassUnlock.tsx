@@ -7,9 +7,9 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useFlairCopy } from "@/features/flair/copy";
 import { fill, useRoadCopy } from "./copy";
 import { ItemBeat } from "./ItemBeat";
-import { PASS_ITEMS } from "./pass";
 import { usePassCopy } from "./passCopy";
-import { RewardFit, itemName } from "./RoadRewardArt";
+import { RewardFit, rewardName } from "./RoadRewardArt";
+import { useRoad } from "./useRoad";
 import { setPassMoments, usePassMoments } from "./usePass";
 import s from "./passUnlock.module.css";
 
@@ -134,8 +134,9 @@ export function PassUnlock() {
 
 function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDone: () => void }) {
   const { copy } = usePassCopy();
-  const { copy: road } = useRoadCopy();
+  const { copy: roadCopy, locale } = useRoadCopy();
   const { copy: flair } = useFlairCopy();
+  const passItems = useRoad().road?.passItems ?? [];
   const stand = useRef<HTMLDivElement>(null);
   const slots = useRef<(HTMLLIElement | null)[]>([]);
   const [from, setFrom] = useState<{ x: number; y: number }[] | null>(null);
@@ -180,12 +181,13 @@ function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDo
       </div>
 
       <ol className="mt-8 grid w-full max-w-[1180px] grid-cols-5 gap-x-2 gap-y-3 sm:mt-12 sm:grid-cols-[repeat(13,minmax(0,1fr))] sm:gap-x-3" data-pass-rail>
-        {PASS_ITEMS.map(({ level, item }, i) => {
-          const reward = { kind: "item" as const, item };
-          const late = item.slot === "frame" ? 0.22 : item.slot === "stadium" ? 0.32 : 0;
+        {passItems.map(({ level, entry }, i) => {
+          const reward = entry.reward;
+          const slot = reward.kind === "item" ? reward.item.slot : reward.kind === "unknown" ? reward.slot : null;
+          const late = slot === "frame" ? 0.22 : slot === "stadium" ? 0.32 : 0;
           const start = from?.[i];
           return (
-            <li key={item.id} ref={(el) => void (slots.current[i] = el)} className="flex flex-col items-center gap-1.5">
+            <li key={`${level}-${entry.server.key}`} ref={(el) => void (slots.current[i] = el)} className="flex flex-col items-center gap-1.5">
               <motion.div
                 className="relative aspect-square w-full max-w-[88px]"
                 initial={reduce || !start ? false : { x: start.x, y: start.y, scale: 0.35, opacity: 0 }}
@@ -201,7 +203,7 @@ function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDo
                 initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: delayOf(i) + T.flight, duration: 0.2 }}
-                title={itemName(item.id, road, flair)}
+                title={rewardName(reward, roadCopy, flair, locale)}
               >
                 {fill(copy.level, { n: level })}
               </motion.span>
@@ -218,7 +220,7 @@ function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDo
       >
         <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{copy.name} · {copy.premium}</p>
         <h2 className="mt-3 text-[28px] uppercase text-white sm:text-[40px]" style={HEAD}>{copy.unlocked}</h2>
-        <p className="mt-2 font-poppins text-[13px] font-medium text-white/55">{fill(copy.rewardsUnlocked, { n: PASS_ITEMS.length })}</p>
+        <p className="mt-2 font-poppins text-[13px] font-medium text-white/55">{fill(copy.rewardsUnlocked, { n: passItems.length })}</p>
         <button
           type="button"
           onClick={onDone}

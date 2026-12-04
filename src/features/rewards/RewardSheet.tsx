@@ -1,6 +1,7 @@
 "use client";
 
 import { BadgeUnlockStrip } from "@/features/flair/unlock/BadgeUnlockStrip";
+import { useUnlockFeedEnabled } from "@/features/unlock/useUnlockFeed";
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Award, Flame, LifeBuoy, Snowflake, Target, X } from "lucide-react";
@@ -56,6 +57,8 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
   const total = finish?.coins ?? 0;
   const note = finish ? outcomeNote(finish, tr) : null;
   const matchday = finish?.matchday ?? null;
+  // The server's unlock feed, when on, announces new badges itself (never both).
+  const unlockFeed = useUnlockFeedEnabled();
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -143,7 +146,7 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
 
         {note && <p className="mt-3 rounded-xl bg-white/[0.05] px-3 py-2 text-[13px] text-white/70" data-reward-note={finish?.reason ?? finish?.outcome}>{note}</p>}
 
-        <BadgeUnlockStrip className="mt-3" />
+        {unlockFeed === false && <BadgeUnlockStrip className="mt-3" />}
 
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-white/85" data-reward-streak={state.streak.days}>

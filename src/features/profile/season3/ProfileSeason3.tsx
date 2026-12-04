@@ -17,7 +17,8 @@ import { WorldCupAchievementCard } from "@/components/shared/WorldCupAchievement
 import { Input } from "@/components/ui/input";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useCardAnimationLocker } from "@/features/card-animations/api";
-import { isCardAnimationId, type CardAnimationId } from "@/features/card-animations/catalog";
+import { isCardMoveId, type CardMoveId } from "@/features/card-animations/catalog";
+import { RoadLevelLine } from "@/features/season-road/RoadLevelLine";
 import { countryLabel } from "@/features/leaderboard/boards";
 import { useGameName } from "@/features/leaderboard/components/GameSelector";
 import { useDailyStreak } from "@/features/play/season3/dailyStreak";
@@ -137,9 +138,9 @@ export function ProfileSeason3({
 
   // Own card: the locker answers at once after a change; others see what their public profile says.
   const { locker } = useCardAnimationLocker(isSelf);
-  const animation: CardAnimationId | null = isSelf && locker
+  const animation: CardMoveId | null = isSelf && locker
     ? (locker.enabled && locker.on ? locker.equipped : null)
-    : isCardAnimationId(cardAnimation) ? cardAnimation : null;
+    : isCardMoveId(cardAnimation) ? cardAnimation : null;
 
   // Season: the current season, plus (own profile) the two latest finished ones with their final tier.
   const { data: seasonsData } = useLeaderboardSeasons();
@@ -276,7 +277,7 @@ export function ProfileSeason3({
               </span>
             )}
             {favoriteClub && <span className="max-w-[200px] truncate">{favoriteClub}</span>}
-            {player.level > 0 && <span>{t("profileS3.level", { n: player.level })}</span>}
+            {isSelf && <RoadLevelLine />}
           </div>
           <ProfilePins flair={flair} isSelf={isSelf} userId={player.id} onPinBadges={() => { setPickerTab("badges"); setPickerOpen(true); }} />
           {bestChip && <div className="mt-3 hidden md:block">{bestChip}</div>}

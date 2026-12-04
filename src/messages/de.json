@@ -3816,7 +3816,8 @@
     "stadiumHint": "Erscheint hinter deinem Profilkopf.",
     "stadiumNone": "Kein Stadion",
     "stadiumEmpty": "Du hast noch kein Stadion.",
-    "stadiumBrowse": "Stadien im Shop holen"
+    "stadiumBrowse": "Stadien im Shop holen",
+    "roadLevel": "Road-Stufe {n}"
   },
   "rewards": {
     "sheetTitle": "Was heute zählte",
@@ -4087,5 +4088,53 @@
     },
     "cancel": "Abbrechen",
     "repairConfirmBody": "Jeder verpasste Tag wird abgedeckt und die Serie läuft weiter. Gewinne heute online, damit sie weiterläuft."
+  },
+  "crates": {
+    "title": "Kisten",
+    "subtitle": "Ein zufälliges Item · Chancen vor dem Öffnen sichtbar",
+    "name": {
+      "kickoff": "Anstoß-Kiste",
+      "derby": "Derby-Kiste",
+      "final": "Finale-Kiste"
+    },
+    "inside": "Was drin sein kann",
+    "duplicateRule": "Hast du es schon? {coins} Münzen zurück.",
+    "duplicateChance": "{pct}% Chance auf etwas, das du schon hast",
+    "owned": "Im Besitz",
+    "open": "Öffnen",
+    "opening": "{name} wird geöffnet",
+    "skip": "Überspringen",
+    "notEnough": "Nicht genug Münzen",
+    "unavailable": "Gerade nicht verfügbar",
+    "changed": "Diese Kiste hat sich geändert. Sieh dir die Chancen noch einmal an.",
+    "failed": "Die Kiste konnte nicht geöffnet werden. Versuch es noch einmal.",
+    "fromCrate": "Aus der {name}",
+    "duplicate": "Doppelt",
+    "duplicateHow": "Hast du schon: {back} Münzen zurück · die Kiste hat dich {net} gekostet",
+    "itemCount": "{count} Items",
+    "containsOne": "Enthält eines dieser {count} Items",
+    "special": "★ Seltenes Spezial-Item",
+    "specialHint": "Legendär · {pct}% · welches, erfährst du erst, wenn es kommt",
+    "duplicateHowDebt": "Hast du schon: {back} Münzen zurück · {debt} haben deine Münzschulden getilgt",
+    "countryBlocked": "Kisten sind in deinem Land nicht verfügbar.",
+    "history": {
+      "link": "Deine letzten Öffnungen",
+      "title": "Deine letzten Öffnungen",
+      "empty": "Du hast noch keine Kiste geöffnet.",
+      "failed": "Deine Öffnungen konnten nicht geladen werden. Versuch es noch einmal.",
+      "duplicateBack": "Doppelt · {back} Münzen zurück",
+      "toDebt": "{debt} an deine Münzschulden"
+    },
+    "sessionChanged": "Du bist jetzt mit einem anderen Konto angemeldet. Es wurde nichts geöffnet."
+  },
+  "seasonRoad": {
+    "equipped": "Ausgerüstet",
+    "equipFailed": "Ausrüsten fehlgeschlagen. Versuch es noch einmal.",
+    "notOwned": "Dieser Gegenstand ist noch nicht in deiner Sammlung",
+    "arriving": "Kommt bald",
+    "byPass": "Mit Premium freigeschaltet",
+    "unavailable": "Die Season Road ist gerade nicht geöffnet.",
+    "loadFailed": "Deine Season Road konnte nicht geladen werden.",
+    "retry": "Erneut versuchen"
   }
 }

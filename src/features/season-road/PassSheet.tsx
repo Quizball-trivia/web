@@ -9,18 +9,14 @@ import { useFlairCopy } from "@/features/flair/copy";
 import { cn } from "@/lib/utils";
 import { ChevronIcon, TickIcon } from "./art/RoadArt";
 import { fill, useRoadCopy } from "./copy";
-import { PASS_ITEMS } from "./pass";
+import type { RoadModel } from "./model";
 import { usePassCopy } from "./passCopy";
-import type { RoadItemId } from "./road";
-import { RewardFit, itemName } from "./RoadRewardArt";
+import { RewardFit, rewardName } from "./RoadRewardArt";
 import { TICKET_STRIPES } from "./SeasonRoadBanners";
 
 const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, letterSpacing: "0", lineHeight: 1 } as const;
 const NAVY = "#0E1B3D";
 const CREAM = "#F2EAD3";
-
-/** Items with motion of their own (titles and the badge are still pictures). */
-const MOVES: ReadonlySet<RoadItemId> = new Set(PASS_ITEMS.map((r) => r.item.id).filter((id) => !["season-regular", "halfway-hero", "road-finisher", "road-badge"].includes(id)));
 
 /** Notches where the cream stub tears off, like the Premium band's ticket. `--stub` is the stub's height. */
 const STUB_NOTCHES =
@@ -30,7 +26,7 @@ const STUB_NOTCHES =
  * The Season Pass buy window (owner 12-04: the ticket look with the spotlight layout): the Premium ticket opened up, one
  * item big and moving, every item as a picker beside it, and the cream stub as the pay strip.
  */
-export function PassSheet({ open, price, reached, busy, onClose, onConfirm }: { open: boolean; price: string; reached: number; busy: boolean; onClose: () => void; onConfirm: () => void }) {
+export function PassSheet({ open, road, price, busy, onClose, onConfirm }: { open: boolean; road: RoadModel; price: string; busy: boolean; onClose: () => void; onConfirm: () => void }) {
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
@@ -53,7 +49,7 @@ export function PassSheet({ open, price, reached, busy, onClose, onConfirm }: { 
             aria-modal="true"
             data-pass-sheet
           >
-            <SheetContent price={price} reached={reached} busy={busy} onClose={onClose} onConfirm={onConfirm} />
+            <SheetContent road={road} price={price} busy={busy} onClose={onClose} onConfirm={onConfirm} />
           </motion.div>
         </motion.div>
       )}
@@ -62,16 +58,25 @@ export function PassSheet({ open, price, reached, busy, onClose, onConfirm }: { 
   );
 }
 
-function SheetContent({ price, reached, busy, onClose, onConfirm }: { price: string; reached: number; busy: boolean; onClose: () => void; onConfirm: () => void }) {
+function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadModel; price: string; busy: boolean; onClose: () => void; onConfirm: () => void }) {
   const { copy } = usePassCopy();
-  const { copy: road } = useRoadCopy();
+  const { copy: roadCopy, locale } = useRoadCopy();
   const { copy: flair } = useFlairCopy();
   const reduce = useReducedMotion();
-  const rows = PASS_ITEMS.map(({ level, item }) => ({ level, item, owned: level <= reached, name: itemName(item.id, road, flair), moves: !reduce && MOVES.has(item.id) }));
+  const rows = road.passItems.map(({ level, entry }) => ({
+    level,
+    id: entry.server.key,
+    reward: entry.reward,
+    owned: entry.server.state !== "locked",
+    name: rewardName(entry.reward, roadCopy, flair, locale),
+    // Every skin moves; a reward this build has no art for is a still tile.
+    moves: !reduce && entry.reward.kind === "item",
+  }));
   const ownedCount = rows.filter((r) => r.owned).length;
   // Opens on the first item still to unlock: that is what the price buys.
-  const [pick, setPick] = useState<RoadItemId>(() => (rows.find((r) => !r.owned) ?? rows[rows.length - 1]).item.id);
-  const row = rows.find((r) => r.item.id === pick) ?? rows[0];
+  const [pick, setPick] = useState<string | undefined>(() => (rows.find((r) => !r.owned) ?? rows[rows.length - 1])?.id);
+  const row = rows.find((r) => r.id === pick) ?? rows[0];
+  if (!row) return null;
   return (
     <>
       <button
@@ -87,8 +92,8 @@ function SheetContent({ price, reached, busy, onClose, onConfirm }: { price: str
           <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
             {copy.name} · <span className="text-brand-yellow">{copy.premium}</span>
           </p>
-          <div className="relative mx-auto mt-3 aspect-[4/3] w-full max-w-[240px] sm:my-auto sm:max-w-none" data-pass-spotlight={row.item.id}>
-            <RewardFit key={row.item.id} reward={{ kind: "item", item: row.item }} playing={row.moves ? true : undefined} className="size-full" />
+          <div className="relative mx-auto mt-3 aspect-[4/3] w-full max-w-[240px] sm:my-auto sm:max-w-none" data-pass-spotlight={row.id}>
+            <RewardFit key={row.id} reward={row.reward} playing={row.moves ? true : undefined} className="size-full" />
           </div>
           <div className="mt-3 flex items-end justify-between gap-3">
             <p className="text-[18px] uppercase leading-tight text-white sm:text-[22px]" style={HEAD}>{row.name}</p>
@@ -105,16 +110,16 @@ function SheetContent({ price, reached, busy, onClose, onConfirm }: { price: str
           </p>
           <ul className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-4" data-pass-sheet-items>
             {rows.map((r) => (
-              <li key={r.item.id}>
+              <li key={`${r.level}-${r.id}`}>
                 <button
                   type="button"
-                  onClick={() => setPick(r.item.id)}
+                  onClick={() => setPick(r.id)}
                   aria-label={r.name}
-                  aria-pressed={r.item.id === pick}
-                  className={cn("relative block aspect-square w-full rounded-[12px] bg-white/[0.03] p-1 ring-inset transition-shadow", r.item.id === pick ? "ring-2 ring-brand-yellow" : "ring-1 ring-white/10 hover:ring-white/30")}
-                  data-pass-sheet-item={r.item.id}
+                  aria-pressed={r.id === row.id}
+                  className={cn("relative block aspect-square w-full rounded-[12px] bg-white/[0.03] p-1 ring-inset transition-shadow", r.id === row.id ? "ring-2 ring-brand-yellow" : "ring-1 ring-white/10 hover:ring-white/30")}
+                  data-pass-sheet-item={r.id}
                 >
-                  <RewardFit reward={{ kind: "item", item: r.item }} className={cn("size-full", r.owned && r.item.id !== pick && "opacity-60")} />
+                  <RewardFit reward={r.reward} className={cn("size-full", r.owned && r.id !== row.id && "opacity-60")} />
                   {r.owned && <TickIcon className="absolute right-1.5 top-1.5 size-2.5 text-brand-yellow" />}
                 </button>
               </li>

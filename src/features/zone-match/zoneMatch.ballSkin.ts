@@ -6,6 +6,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { SEASON_3_ENABLED } from '@/lib/config';
+import { useAuthStore } from '@/stores/auth.store';
 
 export type BallStyle =
   | 'classic'
@@ -53,7 +54,10 @@ export type BallStyle =
   | 'redstars08'
   | 'silverstars11'
   | 'laceup30'
-  | 'snoworange';
+  | 'snoworange'
+  | 'road-ball'
+  | 'road-ball-live'
+  | 'season3-road';
 
 /** Labels name the tournament a design recalls, never a maker or a ball's trade name. */
 export const BALL_STYLES: { id: BallStyle; label: string; famous?: boolean }[] = [
@@ -105,24 +109,62 @@ export const BALL_STYLES: { id: BallStyle; label: string; famous?: boolean }[] =
   { id: 'silverstars11', label: "Champions final '11", famous: true },
   { id: 'laceup30', label: "Uruguay '30 (laced leather)", famous: true },
   { id: 'snoworange', label: 'Snow orange (winter)' },
+  // Season Road rewards (earned by level or with the Season Pass; never sold): drawn by season-road/art/roadBallDesign.
+  { id: 'road-ball', label: 'Floodlight (Season Road)' },
+  { id: 'road-ball-live', label: 'Comet (Season Road)' },
+  { id: 'season3-road', label: 'Laurel (Season Road)' },
 ];
 
 /* ── the chosen design ───────────────────────────────────────────────── */
 
 const KEY = 'zm-ball-style';
+// A signed-in account keeps its own choice, so one account's ball never shows for the next on a shared browser.
+// Guests (and the moment before the session is known) keep the browser's, as before.
+const keyFor = (account: string | null) => (account ? `${KEY}:${account}` : KEY);
 const listeners = new Set<() => void>();
-let current: BallStyle = 'classic';
-try {
-  const saved = typeof window !== 'undefined' ? window.localStorage.getItem(KEY) : null;
-  if (saved && BALL_STYLES.some((b) => b.id === saved)) current = saved as BallStyle;
-} catch {
-  // Storage unavailable: the default design.
+let account: string | null = null;
+
+function readStyle(key: string): BallStyle {
+  try {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+    if (saved && BALL_STYLES.some((b) => b.id === saved)) return saved as BallStyle;
+  } catch {
+    // Storage unavailable: the default design.
+  }
+  return 'classic';
 }
 
-export function setBallStyle(style: BallStyle) {
+let current: BallStyle = readStyle(KEY);
+
+function bindAccount(next: string | null) {
+  if (next === account) return;
+  account = next;
+  current = readStyle(keyFor(account));
+  listeners.forEach((l) => l());
+}
+
+type AuthState = ReturnType<typeof useAuthStore.getState>;
+const accountOf = (s: AuthState) => (s.status === 'authenticated' ? s.user?.id ?? null : s.status === 'loading' ? undefined : null);
+try {
+  const initial = accountOf(useAuthStore.getState());
+  if (initial !== undefined) bindAccount(initial);
+  useAuthStore.subscribe((s: AuthState) => {
+    const next = accountOf(s);
+    if (next !== undefined) bindAccount(next);
+  });
+} catch {
+  // A stubbed auth store (tests): the browser's choice, as for a guest.
+}
+
+/**
+ * Sets this browser's ball for the signed-in account (a guest: the browser's). `forAccount`: the account the choice was
+ * made for; once another one is signed in it is dropped.
+ */
+export function setBallStyle(style: BallStyle, forAccount?: string | null) {
+  if (forAccount !== undefined && forAccount !== account) return;
   current = style;
   try {
-    window.localStorage.setItem(KEY, style);
+    window.localStorage.setItem(keyFor(account), style);
   } catch {
     // Not kept; still used this session.
   }

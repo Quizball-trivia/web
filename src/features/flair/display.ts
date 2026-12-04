@@ -116,8 +116,20 @@ function wlStamp(place: 1 | 2 | 3, params: Record<string, string | number> | nul
   return { top: date ? fill(copy.stamps.wl, { date }) : copy.badges.wl, bottom: copy.places[place] };
 }
 
+/** The Season Road's frames, whatever kind the server files them under (it sends "store"). */
+const ROAD_FRAMES: Readonly<Record<string, "road" | "finisher">> = { frame_road: "road", frame_road_finisher: "finisher" };
+const stampCase = (text: string, locale: string) => (locale === "ka" ? text : text.toLocaleUpperCase(locale));
+
+function roadFrame(id: string | null | undefined, copy: FlairCopy, locale: string): FrameRef | null {
+  const look = id ? ROAD_FRAMES[id] : undefined;
+  if (!look) return null;
+  return { kind: "road", look, stamp: stampCase(look === "finisher" ? copy.titles.road_finisher : copy.badges.season_road, locale) };
+}
+
 /** The server's frame (with its stamp) as a drawable frame. */
 export function frameRefOf(frame: ServerFrame, copy: FlairCopy, locale: string): FrameRef | null {
+  const road = roadFrame(frame.item, copy, locale);
+  if (road) return road;
   if (frame.kind === "store") return isStoreFrameId(frame.item) ? { kind: "store", id: frame.item } : null;
   if (frame.kind === "wl") {
     const place = wlFramePlace(frame.item);
@@ -157,7 +169,8 @@ export function resolveFrame(opts: {
   const place = wlFramePlace(id);
   if (place) return { kind: "wl", place, stamp: wlStamp(place, null, opts.copy, opts.locale) };
   if (opts.itemsEnabled && isStoreFrameId(id)) return { kind: "store", id };
-  return { kind: "tier", tier: opts.tier };
+  const road = opts.itemsEnabled ? roadFrame(id, opts.copy, opts.locale) : null;
+  return road ?? { kind: "tier", tier: opts.tier };
 }
 
 /** A tier name from the server's tier string ("Starting11", "World-Class"); Academy when unknown. */

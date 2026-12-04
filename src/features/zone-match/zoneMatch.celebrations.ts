@@ -26,6 +26,7 @@ import {
   type FullBodyPose,
   type HandShape,
 } from './zoneMatch.fullBody';
+import { ROAD_MATCH_CELEBRATIONS } from '@/features/season-road/art/roadCelebrations';
 
 export interface CelebrationFrame {
   body: FullBodyPose;
@@ -500,8 +501,8 @@ const cornerFlag: Celebration = {
 
 /** The match's own goal moves: a side without a celebration of its own (Season 3 off) gets the next of these. */
 export const CELEBRATION_CYCLE: Celebration[] = [siu, shaka, samba, sky, heart, folded, shush, zen, aeroplane, dab];
-/** Every celebration (the cycle + the store-only moves), looked up by id. */
-export const CELEBRATION_LIST: Celebration[] = [...CELEBRATION_CYCLE, phone, robot, cradle, ear, archer, cornerFlag];
+/** Every celebration (the cycle + the store-only moves + the Season Road's earned ones), looked up by id. */
+export const CELEBRATION_LIST: Celebration[] = [...CELEBRATION_CYCLE, phone, robot, cradle, ear, archer, cornerFlag, ...ROAD_MATCH_CELEBRATIONS];
 
 /* ── The free one everyone has: the match's own jump (the director's plain `celebrate` clip) ── */
 

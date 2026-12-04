@@ -3816,7 +3816,8 @@
     "stadiumHint": "Se ve detrás de la cabecera de tu perfil.",
     "stadiumNone": "Sin estadio",
     "stadiumEmpty": "Todavía no tienes ningún estadio.",
-    "stadiumBrowse": "Consigue estadios en la tienda"
+    "stadiumBrowse": "Consigue estadios en la tienda",
+    "roadLevel": "Nivel de Road {n}"
   },
   "rewards": {
     "sheetTitle": "Lo que contó hoy",
@@ -4087,5 +4088,53 @@
     },
     "cancel": "Cancelar",
     "repairConfirmBody": "Cada día perdido queda cubierto y la racha continúa. Gana online hoy para que siga."
+  },
+  "crates": {
+    "title": "Cajas",
+    "subtitle": "Un objeto al azar · probabilidades a la vista antes de abrir",
+    "name": {
+      "kickoff": "Caja del Saque Inicial",
+      "derby": "Caja del Derbi",
+      "final": "Caja de la Final"
+    },
+    "inside": "Qué puede salir",
+    "duplicateRule": "¿Ya lo tienes? Te devolvemos {coins} monedas.",
+    "duplicateChance": "{pct}% de probabilidad de algo que ya tienes",
+    "owned": "En propiedad",
+    "open": "Abrir",
+    "opening": "Abriendo: {name}",
+    "skip": "Saltar",
+    "notEnough": "No tienes suficientes monedas",
+    "unavailable": "No disponible ahora",
+    "changed": "Esta caja ha cambiado. Revisa de nuevo sus probabilidades.",
+    "failed": "No se pudo abrir la caja. Inténtalo de nuevo.",
+    "fromCrate": "De la {name}",
+    "duplicate": "Repetido",
+    "duplicateHow": "Ya lo tenías: {back} monedas de vuelta · la caja te costó {net}",
+    "itemCount": "{count} objetos",
+    "containsOne": "Contiene uno de estos {count} objetos",
+    "special": "★ Objeto especial raro",
+    "specialHint": "Legendario · {pct}% · solo sabrás cuál cuando salga",
+    "duplicateHowDebt": "Ya lo tenías: {back} monedas de vuelta · {debt} pagaron tu deuda de monedas",
+    "countryBlocked": "Las cajas no están disponibles en tu país.",
+    "history": {
+      "link": "Tus últimas aperturas",
+      "title": "Tus últimas aperturas",
+      "empty": "Aún no has abierto ninguna caja.",
+      "failed": "No se pudieron cargar tus aperturas. Inténtalo de nuevo.",
+      "duplicateBack": "Repetido · {back} monedas de vuelta",
+      "toDebt": "{debt} a tu deuda de monedas"
+    },
+    "sessionChanged": "Ahora tienes otra cuenta iniciada. No se abrió nada."
+  },
+  "seasonRoad": {
+    "equipped": "Equipado",
+    "equipFailed": "No se pudo equipar. Inténtalo de nuevo.",
+    "notOwned": "Ese objeto aún no está en tu colección",
+    "arriving": "Llega pronto",
+    "byPass": "Desbloqueado con Premium",
+    "unavailable": "El Season Road no está abierto ahora mismo.",
+    "loadFailed": "No se pudo cargar tu Season Road.",
+    "retry": "Reintentar"
   }
 }

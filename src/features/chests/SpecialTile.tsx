@@ -7,7 +7,7 @@ export function SpecialMark({ className }: { className?: string }) {
   return (
     <span className={cn("relative flex items-center justify-center", className)} aria-hidden>
       <Star className="size-[62%] fill-current" style={{ color: RARITY_COLOR.legendary }} strokeWidth={1.5} />
-      <span className="absolute font-poppins text-[0.9em] font-black text-[#3A2A00]" style={{ fontSize: "inherit" }}>?</span>
+      <span className="absolute font-poppins text-[0.9em] font-black" style={{ fontSize: "inherit", color: "#3A2A00" }}>?</span>
     </span>
   );
 }

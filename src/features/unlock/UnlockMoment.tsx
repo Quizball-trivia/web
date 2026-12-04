@@ -59,7 +59,7 @@ export interface UnlockItem {
  * rarity colour rises, waits longer the rarer it is, turns over to the item drawn as the Collection draws it (moving),
  * then its type, name, rarity and how it was earned. Several unlocks play one after another.
  */
-export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip }: {
+export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, onRevealed }: {
   queue: UnlockItem[];
   owner: AvatarCustomization | null;
   onDone: () => void;
@@ -67,17 +67,57 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip }:
   /** Equips in one tap; the button shows only where `canEquip` says yes. */
   onEquip?: (item: Collectible) => Promise<boolean> | boolean;
   canEquip?: (item: Collectible) => boolean;
+  /** The card at `index` turned face up (its prize is visible): only then may a caller count it as seen. */
+  onRevealed?: (index: number) => void;
 }) {
   const [index, setIndex] = useState(0);
   const open = queue.length > 0 && index < queue.length;
-  const next = useCallback(() => (index + 1 < queue.length ? setIndex(index + 1) : onDone()), [index, queue.length, onDone]);
+  // Closed (even while a flip is still turning): nothing after this counts as seen.
+  const closed = useRef(false);
+  const finish = useCallback(() => {
+    closed.current = true;
+    onDone();
+  }, [onDone]);
+  const next = useCallback(() => (index + 1 < queue.length ? setIndex(index + 1) : finish()), [index, queue.length, finish]);
+  const dialog = useRef<HTMLDivElement>(null);
+  const revealed = useRef(onRevealed);
+  useEffect(() => {
+    revealed.current = onRevealed;
+  });
+  const reveal = useCallback(() => {
+    if (!closed.current) revealed.current?.(index);
+  }, [index]);
+
+  // Focus returns to where it was when the moment closes.
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return () => before?.focus?.();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onDone();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        finish();
+        return;
+      }
+      // Tab stays inside the dialog.
+      const root = dialog.current;
+      if (e.key !== "Tab" || !root) return;
+      const nodes = [...root.querySelectorAll<HTMLElement>("button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])")];
+      if (nodes.length === 0) return;
+      const first = nodes[0]!;
+      const last = nodes[nodes.length - 1]!;
+      const active = document.activeElement;
+      if (!root.contains(active) || (e.shiftKey && active === first) || (!e.shiftKey && active === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [open, onDone]);
+  }, [open, finish]);
 
   if (typeof document === "undefined") return null;
   return createPortal(
@@ -85,6 +125,7 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip }:
       {open && (
         <motion.div
           key="unlock"
+          ref={dialog}
           className="fixed inset-0 z-[95] flex items-center justify-center overflow-hidden bg-[#070D1F]/95 px-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -95,10 +136,10 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip }:
           data-unlock-moment
         >
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: TICKET_STRIPES }} />
-          <button type="button" onClick={onDone} aria-label="Close" className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+          <button type="button" onClick={finish} aria-label="Close" className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
             <X className="size-4" strokeWidth={2.5} />
           </button>
-          <Stage key={`${index}:${queue[index]!.item.key}`} entry={queue[index]!} owner={owner} position={queue.length > 1 ? `${index + 1} / ${queue.length}` : null} last={index + 1 >= queue.length} onNext={next} onSee={onSee} onEquip={onEquip && (!canEquip || canEquip(queue[index]!.item)) ? onEquip : undefined} />
+          <Stage key={`${index}:${queue[index]!.item.key}`} entry={queue[index]!} owner={owner} position={queue.length > 1 ? `${index + 1} / ${queue.length}` : null} last={index + 1 >= queue.length} onNext={next} onSee={onSee} onEquip={onEquip && (!canEquip || canEquip(queue[index]!.item)) ? onEquip : undefined} onRevealed={reveal} />
         </motion.div>
       )}
     </AnimatePresence>,
@@ -106,7 +147,7 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip }:
   );
 }
 
-function Stage({ entry, owner, position, last, onNext, onSee, onEquip }: {
+function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onRevealed }: {
   entry: UnlockItem;
   owner: AvatarCustomization | null;
   position: string | null;
@@ -114,11 +155,27 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip }: {
   onNext: () => void;
   onSee?: (item: Collectible) => void;
   onEquip?: (item: Collectible) => Promise<boolean> | boolean;
+  onRevealed: () => void;
 }) {
   const { item, how, kicker, face } = entry;
   const reduce = useReducedMotion();
   const r = RARITY[item.entry.rarity ?? "common"] ?? RARITY.common;
   const [shown, setShown] = useState(!!reduce);
+  // Face up: the flip has finished (at once with reduced motion, which has no flip). Only then may Next move on.
+  const [up, setUp] = useState(!!reduce);
+  const reported = useRef(false);
+  const report = useCallback(() => {
+    if (reported.current) return;
+    reported.current = true;
+    onRevealed();
+  }, [onRevealed]);
+  useEffect(() => {
+    if (reduce) report();
+  }, [reduce, report]);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (up) nextButton.current?.focus();
+  }, [up]);
   const [equip, setEquip] = useState<"idle" | "busy" | "done">("idle");
   const timer = useRef<number | null>(null);
 
@@ -163,6 +220,12 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip }: {
               ? { rotateY: { duration: 0.55, ease: [0.3, 0.7, 0.2, 1] }, default: { duration: 0.3 } }
               : { y: { type: "spring", stiffness: 210, damping: 22 }, opacity: { duration: 0.25 }, rotateZ: { duration: r.wait, times: [0, 0.55, 0.68, 0.8, 0.9, 1] } }
           }
+          onAnimationComplete={(done) => {
+            if (!reduce && shown && typeof done === "object" && (done as { rotateY?: number }).rotateY === 180) {
+              setUp(true);
+              report();
+            }
+          }}
         >
           {/* Back: the rarity band on the ticket navy. */}
           <div className={cn("absolute inset-0 overflow-hidden rounded-[18px] ring-1 ring-white/15 [backface-visibility:hidden]", reduce && "hidden")} style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES }}>
@@ -188,7 +251,7 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip }: {
 
       <AnimatePresence>
         {shown && (
-          <motion.div className="mt-5 flex w-full flex-col items-center text-center" initial={reduce ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduce ? 0 : 0.35, duration: 0.3 }}>
+          <motion.div className="mt-5 flex w-full flex-col items-center text-center" aria-live="polite" initial={reduce ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduce ? 0 : 0.35, duration: 0.3 }}>
             <h2 className="font-poppins text-[24px] font-extrabold uppercase leading-tight text-white">{item.name}</h2>
             <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: r.color }}>{r.label}</p>
             {how && <p className="mt-2 max-w-[300px] font-poppins text-[13px] font-medium leading-snug text-white/65">{how}</p>}
@@ -204,7 +267,7 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip }: {
                     See in collection
                   </button>
                 )}
-                <button type="button" onClick={onNext} autoFocus className={cn("h-11 flex-1 rounded-full font-poppins text-[12px] font-bold uppercase tracking-[0.08em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/60", onEquip ? "bg-white/10 text-white hover:bg-white/15" : "bg-brand-yellow text-[#0E1B3D] hover:opacity-90")} data-unlock-next>
+                <button ref={nextButton} type="button" onClick={up ? onNext : undefined} disabled={!up} className={cn("h-11 flex-1 rounded-full font-poppins text-[12px] font-bold uppercase tracking-[0.08em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-60", onEquip ? "bg-white/10 text-white hover:bg-white/15" : "bg-brand-yellow text-[#0E1B3D] hover:opacity-90")} data-unlock-next>
                   {last ? "Done" : "Next"}
                 </button>
               </div>

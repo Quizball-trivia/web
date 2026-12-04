@@ -55,6 +55,7 @@ export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
   ...["es", "tr", "ka", "ru", "pt", "de", "fr", "el"].map((locale) => boundary("src/app/route-providers.tsx", `./locale-asset-providers.${locale}`, "pre-play", "Staging opt-in entry renders the same complete Providers tree; preserve all shell/auth/toast styles.")),
   boundary("src/app/route-providers.tsx", "@/features/partner/PartnerProviders", "other-host", "Partner hosts never render these Quizball word routes."),
   boundary("src/app/providers.tsx", "@/features/rewards/RewardSheetHost", "play-only", "Season 3 reward sheet: shown only after a game finishes (and not loaded while Season 3 is off)."),
+  boundary("src/app/providers.tsx", "@/features/unlock/UnlockHost", "play-only", "Season 3 unlock moment: shown only to signed-in members on Play, profile and store (and not loaded while Season 3 is off)."),
   ...["es", "ka", "tr", "ru", "pt", "de", "fr", "el"].map((locale) => boundary("src/lib/i18n/client-messages.ts", `@/messages/${locale}.json`, "data", "Translation data has no rendered component styles.")),
   boundary("src/components/auth/AppAuthGate.tsx", "@/features/auth/GuestAuthDialog", "pre-play", "Guest authentication can open before Play."),
   boundary("src/components/auth/AppAuthGate.tsx", "@/components/shared/LoadingScreen", "pre-play", "Retain all authentication loading states."),

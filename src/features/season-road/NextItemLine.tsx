@@ -4,7 +4,7 @@ import { useFlairCopy } from "@/features/flair/copy";
 import { cn } from "@/lib/utils";
 import { fill, gamesText, useRoadCopy } from "./copy";
 import { MAX_GAMES_SHOWN, gamesFor, type RoadProgress } from "./road";
-import { itemName } from "./RoadRewardArt";
+import { rewardName } from "./RoadRewardArt";
 
 /** The line's words, for places that lay it out themselves. */
 export function useNextItemText(progress: RoadProgress, xpPerGame: number): { lead: string; detail: string; fraction: number; complete?: boolean } {
@@ -19,7 +19,7 @@ export function useNextItemText(progress: RoadProgress, xpPerGame: number): { le
   const { nextItem, nextLevel } = progress;
   if (nextItem) {
     return {
-      lead: fill(copy.nextItem, { item: itemName(nextItem.item.id, copy, flair), level: nextItem.level }),
+      lead: fill(copy.nextItem, { item: rewardName(nextItem.reward, copy, flair, locale), level: nextItem.level }),
       detail: left(nextItem.xpLeft),
       fraction: nextItem.fraction,
     };

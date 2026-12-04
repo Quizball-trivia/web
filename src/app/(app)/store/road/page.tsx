@@ -9,6 +9,7 @@ import { ChevronIcon } from "@/features/season-road/art/RoadArt";
 import { SeasonRoad } from "@/features/season-road/SeasonRoad";
 import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
 
+/** The Season Road, and the Season Pass's Stripe return: exists whenever Season 3 is on (the pass can be sold). */
 export default function SeasonRoadPage() {
   const { t } = useLocale();
   if (!SEASON_ROAD_ENABLED) notFound();

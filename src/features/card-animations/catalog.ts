@@ -77,6 +77,27 @@ export function cardAnimation(id: string | null | undefined): CardAnimationDef |
 
 export const isCardAnimationId = (id: unknown): id is CardAnimationId => typeof id === "string" && BY_ID.has(id as CardAnimationId);
 
+/**
+ * Season Road card moves: earned, never sold, and their own items (owned, equipped and picked under these ids). Only
+ * playback borrows an existing trick (`playedCardAnimation`); names come from the Road's copy.
+ */
+export const EARNED_CARD_MOVES = {
+  "road-card-move": { plays: "rainbow-header", rarity: "rare" },
+  "road-card-move-gold": { plays: "golden-juggle", rarity: "epic" },
+} as const satisfies Record<string, { plays: CardAnimationId; rarity: CardAnimationRarity }>;
+export type EarnedCardMoveId = keyof typeof EARNED_CARD_MOVES;
+export const EARNED_CARD_MOVE_IDS = Object.keys(EARNED_CARD_MOVES) as EarnedCardMoveId[];
+export const isEarnedCardMove = (id: unknown): id is EarnedCardMoveId => typeof id === "string" && Object.hasOwn(EARNED_CARD_MOVES, id);
+
+/** Any card move a locker can hold: a catalogue animation or an earned Road move. */
+export type CardMoveId = CardAnimationId | EarnedCardMoveId;
+export const isCardMoveId = (id: unknown): id is CardMoveId => isCardAnimationId(id) || isEarnedCardMove(id);
+export const cardMoveRarity = (id: CardMoveId): CardAnimationRarity => (isEarnedCardMove(id) ? EARNED_CARD_MOVES[id].rarity : BY_ID.get(id)!.rarity);
+
+/** The trick a move plays on screen, or null when this build doesn't know it. */
+export const playedCardAnimation = (id: unknown): CardAnimationId | null =>
+  isCardAnimationId(id) ? id : isEarnedCardMove(id) ? EARNED_CARD_MOVES[id].plays : null;
+
 /** Store product slug of an animation. */
 export const cardAnimationSlug = (id: CardAnimationId) => `card_anim_${id.replaceAll("-", "_")}`;
 

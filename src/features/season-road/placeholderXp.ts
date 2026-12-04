@@ -1,26 +1,23 @@
 "use client";
 
 /**
- * PLACEHOLDER Road XP. Season XP isn't built yet (PROGRESSION §11, R2: a ledger on the server). Until it is, the Road
- * reads a local number: `?roadxp=1410` or `?roadlevel=9` in the URL (kept in this browser), else the last one set,
- * else the fixture below. Replace `useRoadXp` with the server's season XP and owned Road items; nothing else reads this.
+ * DEV ONLY placeholder Road XP for /dev/season-road (the live Road reads the server's Season XP): `?roadxp=1410` or
+ * `?roadlevel=9` in the URL (kept in this browser), else the last one set, else the fixture below.
  */
 
 import { useEffect, useSyncExternalStore } from "react";
 
-import { xpForLevel, type RoadItemId } from "./road";
+import { DEV_MAX_XP, devXpForLevel } from "./devRoad";
 
 /** The owner's example: Road level 8, 340 XP from the L10 celebration. */
 export const FIXTURE_XP = 1410;
-/** Rough XP a game earns (finish + good result + the day's bonuses averaged); the server will use the player's own pace. */
-export const PLACEHOLDER_XP_PER_GAME = 85;
 
 const KEY = "qb-road-xp-placeholder";
 /** Fabricated XP only outside production builds (dev and tests); a staging or production build reads 0. */
 const PLACEHOLDER = process.env.NODE_ENV !== "production";
 /** The URL and storage steer the placeholder (dev builds). */
 const STEERABLE = PLACEHOLDER;
-const MAX_XP = xpForLevel(50);
+const MAX_XP = DEV_MAX_XP;
 const listeners = new Set<() => void>();
 let current: number | null = null;
 
@@ -60,19 +57,14 @@ function fromUrl(): number | null {
   const xp = params.get("roadxp");
   if (xp !== null && Number.isFinite(Number(xp))) return Number(xp);
   const level = params.get("roadlevel");
-  if (level !== null && Number.isFinite(Number(level))) return xpForLevel(Math.max(1, Math.floor(Number(level))));
+  if (level !== null && Number.isFinite(Number(level))) return devXpForLevel(Math.max(1, Math.floor(Number(level))));
   return null;
 }
 
 export interface RoadXp {
   xp: number;
-  /** Road items owned another way. The placeholder has none. */
-  owned: ReadonlySet<RoadItemId>;
-  xpPerGame: number;
   placeholder: true;
 }
-
-const NONE: ReadonlySet<RoadItemId> = new Set();
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -88,5 +80,5 @@ export function useRoadXp(): RoadXp {
     if (linked !== null && clampXp(linked) !== current) setPlaceholderXp(linked);
   }, []);
   const xp = useSyncExternalStore(subscribe, read, () => (PLACEHOLDER ? FIXTURE_XP : 0));
-  return { xp, owned: NONE, xpPerGame: PLACEHOLDER_XP_PER_GAME, placeholder: true };
+  return { xp, placeholder: true };
 }

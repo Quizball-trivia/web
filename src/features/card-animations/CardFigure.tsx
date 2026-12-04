@@ -12,7 +12,7 @@ import { resolveAvatarCustomization } from "@/lib/avatars";
 import { kitColors } from "@/lib/avatars/kit";
 import { getAvatarPart } from "@/lib/avatars/parts";
 import type { AvatarCustomization } from "@/types/game";
-import { cardAnimation, PROFILE_PLAY_GAP_S, type CardAnimationId } from "./catalog";
+import { cardAnimation, playedCardAnimation, PROFILE_PLAY_GAP_S, type CardMoveId } from "./catalog";
 import { BALL_R, HEAD_TOP, idleFrame, moveFor, PIVOT, playFrame, POSTER, type CardFrame } from "./moves";
 import { useFigurePlayBudget, type PlayMember } from "./playBudget";
 import { RIG_BOTTOM, RIG_LEFT, RIG_WIDTH } from "./rigBox";
@@ -210,7 +210,8 @@ export function useOnScreen(el: HTMLElement | null): boolean {
 interface CardFigureProps {
   customization: AvatarCustomization;
   /** The move to play; null draws the still figure exactly as before. */
-  animation: CardAnimationId | null;
+  /** A catalogue animation or an earned Road move (which plays its borrowed trick). */
+  animation: CardMoveId | null;
   /** Seconds from one play's start to the next (never less than the move plus a beat of idle). */
   gap?: [number, number];
   className?: string;
@@ -248,7 +249,7 @@ interface Playback {
  * Inside a FigurePlayBudgetProvider (the store's grid) it plays only on its turn and holds a still pose otherwise.
  */
 export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S, className, style, speed = 1, replay, still = false, hold = false }: CardFigureProps) {
-  const def = cardAnimation(animation);
+  const def = cardAnimation(playedCardAnimation(animation));
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [rig, setRig] = useState<CardRigApi | null>(null);
   const reduce = usePrefersReducedMotion();

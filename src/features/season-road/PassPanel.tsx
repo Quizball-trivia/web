@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
@@ -12,15 +13,15 @@ import { countryName, formatUsd, startRealMoneyCheckout, type RealMoneyOffer } f
 import { cn } from "@/lib/utils";
 import { ChevronIcon } from "./art/RoadArt";
 import { fill } from "./copy";
-import { PASS_ITEMS } from "./pass";
 import type { RoadItemId } from "./road";
+import type { RoadModel } from "./model";
 import { usePassCopy } from "./passCopy";
 import { PassShowcase } from "./PassShowcase";
 import { PassSheet } from "./PassSheet";
 import { RewardFit } from "./RoadRewardArt";
 import { TICKET_STRIPES } from "./SeasonRoadBanners";
-import { useRoad } from "./useRoad";
-import { PASS_DEV, PLACEHOLDER_PRICE_CENTS, setPassMoments, usePassMoments, useSeasonPass } from "./usePass";
+import { ROAD_QUERY_KEY, accountChanged, useRoad } from "./useRoad";
+import { PLACEHOLDER_PRICE_CENTS, setPassMoments, usePassMoments, useSeasonPass } from "./usePass";
 
 const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, letterSpacing: "0", lineHeight: 1 } as const;
 
@@ -28,7 +29,10 @@ const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, letterSpaci
 const STRIP: readonly RoadItemId[] = ["road-ball", "road-tifo-live", "road-celebration-live", "road-stadium", "season3-road", "road-celebration"];
 
 /** Opens the Season Pass sheet from anywhere on the page (the panel, a locked tile's hero, `?pass=buy`). */
-export const openPassSheet = () => setPassMoments({ sheet: Date.now() });
+export const openPassSheet = () => {
+  const auth = useAuthStore.getState();
+  setPassMoments({ sheet: { at: Date.now(), owner: auth.status === "authenticated" ? auth.user?.id ?? null : null } });
+};
 
 /**
  * The Season Pass's Premium band, under the level header. The picture is the contents (PassShowcase: the real skins
@@ -38,8 +42,9 @@ export const openPassSheet = () => setPassMoments({ sheet: Date.now() });
 export function PassPanel({ className }: { className?: string }) {
   const { copy, locale } = usePassCopy();
   const pass = useSeasonPass();
-  if (pass.state === "unavailable" || pass.loading) return null;
-  const n = PASS_ITEMS.length;
+  const { road } = useRoad();
+  if (!road || road.passItems.length === 0 || pass.state === "unavailable" || pass.loading) return null;
+  const n = road.passItems.length;
   if (pass.state === "refunded") {
     return (
       <p className={cn("rounded-[14px] bg-white/[0.04] px-4 py-3 font-poppins text-[12px] font-medium text-white/60", className)} data-pass-panel="refunded">
@@ -59,7 +64,7 @@ export function PassPanel({ className }: { className?: string }) {
       </div>
     );
   }
-  return <LockedBand price={formatUsd(pass.priceCents, locale)} className={className} />;
+  return <LockedBand road={road} price={formatUsd(pass.priceCents, locale)} className={className} />;
 }
 
 /**
@@ -93,9 +98,10 @@ function PriceStub({ price }: { price: string }) {
   );
 }
 
-function LockedBand({ price, className }: { price: string; className?: string }) {
+function LockedBand({ road, price, className }: { road: RoadModel; price: string; className?: string }) {
   const { copy } = usePassCopy();
-  const n = PASS_ITEMS.length;
+  const n = road.passItems.length;
+  const strip = STRIP.flatMap((id) => road.passItems.filter((r) => r.entry.server.key === id).map((r) => ({ id, reward: r.entry.reward })));
   return (
     <div className={cn("relative flex flex-col overflow-hidden rounded-[14px] [--stub:68px] sm:flex-row sm:[--stub:210px]", TICKET_NOTCHES, className)} data-pass-panel="locked">
       <div className="relative grid min-w-0 flex-1 grid-cols-[132px_minmax(0,1fr)] items-end gap-x-3 bg-[#0E1B3D] px-3 pt-3 sm:grid-cols-[300px_minmax(0,1fr)] sm:gap-x-6 sm:px-5 sm:py-3" style={{ backgroundImage: TICKET_STRIPES }}>
@@ -114,15 +120,18 @@ function LockedBand({ price, className }: { price: string; className?: string })
             <span className="hidden sm:inline">{copy.orFree}</span>
           </p>
           <ul className="mt-3 flex items-center gap-1.5 sm:gap-2" aria-hidden>
-            {STRIP.map((id, i) => (
+            {strip.map(({ id, reward }, i) => (
               <li key={id} className={cn("size-8 shrink-0 rounded-[10px] bg-white/[0.07] p-1 ring-1 ring-inset ring-white/10 sm:size-10", i >= 4 && "hidden sm:block")}>
-                <RewardFit reward={{ kind: "item", item: PASS_ITEMS.find((r) => r.item.id === id)!.item }} className="size-full" />
+                <RewardFit reward={reward} className="size-full" />
               </li>
             ))}
-            <li className="pl-1 font-poppins text-[12px] font-semibold text-white/70">
-              <span className="sm:hidden">+{n - 4 - 3}</span>
-              <span className="hidden sm:inline">+{n - STRIP.length - 3}</span>
-            </li>
+            {/* The rest beyond the strip and the three cards in the picture. */}
+            {n - Math.min(4, strip.length) - 3 > 0 && (
+              <li className="pl-1 font-poppins text-[12px] font-semibold text-white/70">
+                <span className="sm:hidden">+{n - Math.min(4, strip.length) - 3}</span>
+                <span className="hidden sm:inline">+{Math.max(0, n - strip.length - 3)}</span>
+              </li>
+            )}
           </ul>
         </div>
       </div>
@@ -131,7 +140,7 @@ function LockedBand({ price, className }: { price: string; className?: string })
   );
 }
 
-/** A dev preview's stand-in offer (no server pass, or a forced state): paying is simulated. */
+/** A /dev preview's stand-in offer: paying is simulated. */
 function mockOffer(): RealMoneyOffer {
   const quote = { v: 2, kind: "season_pass", productSlug: "s3_season_pass", productId: "00000000-0000-0000-0000-000000000000", tier: "standard", priceCents: PLACEHOLDER_PRICE_CENTS, currency: "usd", coins: 0, choice: null, items: [], converted: [], totalCoins: 0 };
   return { slug: "s3_season_pass", quote, quoteHash: "dev", standardPriceCents: PLACEHOLDER_PRICE_CENTS, storeValue: null, storeValueCents: null, limit: "season", claimed: false, claimRefunded: false, choices: null, contents: [] } as unknown as RealMoneyOffer;
@@ -147,23 +156,41 @@ export function PassCheckout() {
   const pass = useSeasonPass();
   const moments = usePassMoments();
   const signedIn = useAuthStore((s) => s.status === "authenticated");
+  const viewer = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id : undefined));
   const params = useSearchParams();
   const [busy, setBusy] = useState(false);
   const back = usePurchaseReturn();
-  const { progress, member } = useRoad();
-  const reached = member ? progress.level : 0;
-  const mock = PASS_DEV && (pass.forced || !pass.offer);
-  const offer = pass.offer ?? (mock ? mockOffer() : null);
+  const queryClient = useQueryClient();
+  const { road } = useRoad();
+  const mock = pass.dev;
+  const offer = mock ? mockOffer() : pass.offer;
 
-  const linked = params?.get("pass") === "buy" || (PASS_DEV && params?.get("state") === "buy");
+  const linked = params?.get("pass") === "buy" || (mock && params?.get("state") === "buy");
   const linkOpened = useRef(false);
   useEffect(() => {
     if (!linked || linkOpened.current || pass.loading) return;
     linkOpened.current = true;
+    // The link opens the sheet once. It leaves this history entry before the sheet opens, synchronously (a router
+    // navigation could still be pending when the player leaves), so a remount or a return to it, maybe as another
+    // account, never opens it again. Next keeps useSearchParams in step with a native replaceState; its state object
+    // stays as it is.
+    if (params?.get("pass") === "buy") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("pass");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
     openPassSheet();
-  }, [linked, pass.loading]);
+  }, [linked, pass.loading, params]);
 
-  const open = moments.sheet !== null;
+  // The sheet is bought for the account that opened it (kept in the shared state, which outlives this page): under any
+  // other account it is closed, and checkout names that account.
+  const sheet = moments.sheet;
+  const owner = sheet?.owner ?? null;
+  const foreign = sheet !== null && !mock && owner !== (viewer ?? null);
+  const open = sheet !== null && !foreign;
+  useEffect(() => {
+    if (foreign) setPassMoments({ sheet: null });
+  }, [foreign]);
   useEffect(() => {
     if (!open) return;
     if (!signedIn && !mock) {
@@ -180,12 +207,27 @@ export function PassCheckout() {
       setPassMoments({ forced: "owned", unlock: Date.now() });
       return;
     }
+    const forAccount = owner;
+    if (!open || !forAccount || useAuthStore.getState().user?.id !== forAccount) {
+      close();
+      return;
+    }
     setBusy(true);
     try {
-      const { url } = await startRealMoneyCheckout({ productSlug: offer.slug, quoteHash: offer.quoteHash, standard: readStandard(), locale });
+      const { url } = await startRealMoneyCheckout({ productSlug: offer.slug, quoteHash: offer.quoteHash, standard: readStandard(), locale, expectedUser: forAccount });
+      // Another account signed in meanwhile: that checkout was the opener's, never carry the new one to it.
+      if (useAuthStore.getState().user?.id !== forAccount) {
+        setBusy(false);
+        close();
+        return;
+      }
       window.location.assign(url);
     } catch (error) {
       setBusy(false);
+      if (accountChanged(error)) {
+        close();
+        return;
+      }
       const code = errorCode(error);
       if (code === "price_changed") toast.error(t("store.rm.changed"));
       else if (code === "already_owned") toast.message(copy.allYours);
@@ -202,6 +244,8 @@ export function PassCheckout() {
   useEffect(() => {
     if (!back.sessionId || !purchase) return;
     if (purchase.status === "completed" && passReturn) {
+      // The Road reads the pass's skins as held from now on.
+      void queryClient.invalidateQueries({ queryKey: ROAD_QUERY_KEY });
       setPassMoments({ unlock: Date.now() });
       clear();
     } else if (purchase.voided) {
@@ -211,11 +255,11 @@ export function PassCheckout() {
       toast.message(copy.refunded);
       clear();
     }
-  }, [back.sessionId, purchase, passReturn, clear, t, locale, copy.refunded]);
+  }, [back.sessionId, purchase, passReturn, clear, t, locale, copy.refunded, queryClient]);
 
   return (
     <>
-      {offer && <PassSheet open={open} price={formatUsd(offer.quote.priceCents, locale)} reached={reached} busy={busy} onClose={close} onConfirm={() => void confirm()} />}
+      {offer && road && <PassSheet open={open} road={road} price={formatUsd(offer.quote.priceCents, locale)} busy={busy} onClose={close} onConfirm={() => void confirm()} />}
       {back.sessionId && !(purchase?.status === "completed") && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-x-4 bottom-24 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-[16px] bg-road-night px-4 py-3 ring-1 ring-white/15 md:bottom-8" role="status" data-pass-processing>
           <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand-yellow" aria-hidden />

@@ -3,18 +3,15 @@
 import { useSyncExternalStore } from "react";
 
 import { SEASON_3_ENABLED } from "@/lib/config";
-import { useAuthStore } from "@/stores/auth.store";
 import { readStandard } from "@/features/store/coins/CoinsSection";
 import { useRealMoneyOffers, type RealMoneyOffer } from "@/features/store/coins/realMoney";
 import type { PassState } from "./pass";
-
-/** Dev builds only: the pass state and its moments can be forced to watch them (?state=, the dev panel). */
-export const PASS_DEV = process.env.NODE_ENV !== "production";
+import { useRoad, useRoadFixture } from "./useRoad";
 
 /* ── a tiny store: the dev override and the moments the Road plays ────── */
 
 export interface PassMoments {
-  /** Dev: force the pass state (no purchase). */
+  /** Dev (/dev pages only): force the pass state (no purchase). */
   forced: Exclude<PassState, "unavailable" | "refunded"> | null;
   /** The pass was just bought (or a dev replay): the big unlock, then the tile cascade. */
   unlock: number | null;
@@ -22,8 +19,8 @@ export interface PassMoments {
   cascade: number | null;
   /** Levels just reached by playing: their tiles flip and a small card shows the reward. */
   levelUp: { levels: number[]; at: number } | null;
-  /** The buy sheet is open (since). */
-  sheet: number | null;
+  /** The buy sheet is open (since), for the account that opened it (null: a guest); another account sees it closed. */
+  sheet: { at: number; owner: string | null } | null;
 }
 
 let state: PassMoments = { forced: null, unlock: null, cascade: null, levelUp: null, sheet: null };
@@ -48,7 +45,7 @@ export function usePassMoments(): PassMoments {
 
 /* ── the pass ──────────────────────────────────────────────────────────── */
 
-/** Shown until the offer loads, and in a dev preview without one (the Season Set's numbers: the price is a placeholder). */
+/** A /dev preview's price (no offer behind it). */
 export const PLACEHOLDER_PRICE_CENTS = 799;
 
 export interface SeasonPass {
@@ -56,25 +53,35 @@ export interface SeasonPass {
   offer: RealMoneyOffer | null;
   priceCents: number;
   loading: boolean;
-  /** Dev-forced state: no real offer behind it. */
-  forced: boolean;
+  /** A /dev preview: no real offer behind it, paying is simulated. */
+  dev: boolean;
 }
 
 const isPassOffer = (offer: RealMoneyOffer) => offer.quote.kind === "season_pass";
 
+/**
+ * The Season Pass for this member: owned as the server's Road says (`passOwned`), else on sale while the store offers
+ * it. A guest sees it locked (buying asks them to sign in). On /dev pages its state can be forced.
+ */
 export function useSeasonPass(): SeasonPass {
-  const member = useAuthStore((s) => s.status === "authenticated");
+  const dev = useRoadFixture();
+  const { road, member } = useRoad();
   const moments = usePassMoments();
-  const query = useRealMoneyOffers(SEASON_3_ENABLED && member, typeof window !== "undefined" && readStandard());
-  const offer = query.data?.offers.find(isPassOffer) ?? null;
-  // A guest sees the pass locked (buying asks them to sign in); a member sees it only while it is on sale to them.
-  const real: PassState = !member ? "locked" : !offer ? "unavailable" : offer.claimRefunded ? "refunded" : offer.claimed ? "owned" : "locked";
-  const forced = PASS_DEV && moments.forced !== null;
-  return {
-    state: forced ? moments.forced! : real,
-    offer,
-    priceCents: offer?.quote.priceCents ?? PLACEHOLDER_PRICE_CENTS,
-    loading: member && query.isLoading,
-    forced,
-  };
+  const query = useRealMoneyOffers(SEASON_3_ENABLED && member && !dev, typeof window !== "undefined" && readStandard());
+  const offer = dev ? null : query.data?.offers.find(isPassOffer) ?? null;
+  if (dev) {
+    return { state: moments.forced ?? (road?.passOwned ? "owned" : "locked"), offer: null, priceCents: PLACEHOLDER_PRICE_CENTS, loading: false, dev: true };
+  }
+  const state: PassState = !member
+    ? "locked"
+    : road?.passOwned
+      ? "owned"
+      : !offer
+        ? "unavailable"
+        : offer.claimRefunded
+          ? "refunded"
+          : offer.claimed
+            ? "owned"
+            : "locked";
+  return { state, offer, priceCents: offer?.quote.priceCents ?? PLACEHOLDER_PRICE_CENTS, loading: member && query.isLoading, dev: false };
 }

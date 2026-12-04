@@ -34,6 +34,7 @@ import {
   PREVIEW_PLAY_GAP_S,
   type CardAnimationDef,
   type CardAnimationId,
+  type CardMoveId,
 } from "./catalog";
 import { FigurePlayBudgetProvider } from "./playBudget";
 
@@ -86,7 +87,7 @@ export function CardAnimationsStoreSection() {
   const [pending, setPending] = useState<Pending | null>(null);
   const bundleQuote = useCardAnimationQuote(catalogue.bundle?.slug ?? null);
 
-  const owned = useMemo(() => new Set<CardAnimationId>(["idle-bounce", ...(locker?.owned ?? [])]), [locker]);
+  const owned = useMemo(() => new Set<CardMoveId>(["idle-bounce", ...(locker?.owned ?? [])]), [locker]);
   // Cheapest first; the free default leads.
   const items = CARD_ANIMATIONS.filter((def) => def.rarity === "free" || owned.has(def.id) || catalogue.items[def.id])
     .map((def, i) => ({ def, i, price: def.rarity === "free" ? -1 : catalogue.items[def.id]?.price ?? def.price }))

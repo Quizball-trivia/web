@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { getTierFrameSrc } from "@/utils/tierVisuals";
 import { SeasonEarnedArt, WlEarnedArt, type StampText } from "./art/EarnedFrames";
 import { StoreFrameArt } from "./art/StoreFrames";
+import { RoadFrameArt } from "@/features/season-road/art/RoadArt";
 import { STORE_FRAME_BY_ID, type StoreFrameId, type Tier } from "./catalog";
 import m from "./flairMotion.module.css";
 
@@ -16,9 +17,11 @@ export type FrameRef =
   | { kind: "tier"; tier: Tier }
   | { kind: "store"; id: StoreFrameId }
   | { kind: "wl"; place: 1 | 2 | 3; stamp: StampText }
-  | { kind: "season"; tier: Tier; season: number; stamp: StampText };
+  | { kind: "season"; tier: Tier; season: number; stamp: StampText }
+  /** The Season Road's frames (frame_road, frame_road_finisher): earned on the Road or with the Season Pass. */
+  | { kind: "road"; look: "road" | "finisher"; stamp: string };
 
-export const isEarned = (frame: FrameRef) => frame.kind === "wl" || frame.kind === "season";
+export const isEarned = (frame: FrameRef) => frame.kind === "wl" || frame.kind === "season" || frame.kind === "road";
 
 /** What a frame is, for screen readers ("Season 3 Quiz Match frame, Starting 11"). */
 export function frameLabel(frame: FrameRef): string {
@@ -31,6 +34,8 @@ export function frameLabel(frame: FrameRef): string {
       return `Earned frame, ${frame.stamp.top}, ${frame.stamp.bottom}`;
     case "season":
       return `Earned frame, ${frame.stamp.top}, ${frame.stamp.bottom}`;
+    case "road":
+      return `Earned frame, ${frame.stamp}`;
   }
 }
 
@@ -44,6 +49,8 @@ export function frameKey(frame: FrameRef): string {
       return `wl:${frame.place}`;
     case "season":
       return `season:${frame.tier}`;
+    case "road":
+      return frame.look === "finisher" ? "frame_road_finisher" : "frame_road";
   }
 }
 
@@ -80,7 +87,7 @@ export function FlairFrame({ frame, animate = false, words = false, size = "card
   labelled?: boolean;
   className?: string;
 }) {
-  const moving = animate && size === "card" && frame.kind === "store" && STORE_FRAME_BY_ID[frame.id].animated;
+  const moving = animate && size === "card" && ((frame.kind === "store" && STORE_FRAME_BY_ID[frame.id].animated) || (frame.kind === "road" && frame.look === "finisher"));
   const ref = usePauseOffscreen(moving);
   return (
     <div
@@ -100,6 +107,7 @@ export function FlairFrame({ frame, animate = false, words = false, size = "card
       {frame.kind === "store" && <StoreFrameArt id={frame.id} animate={moving} size={size} />}
       {frame.kind === "wl" && <WlEarnedArt place={frame.place} size={size} stamp={words ? frame.stamp : undefined} />}
       {frame.kind === "season" && <SeasonEarnedArt tier={frame.tier} season={frame.season} size={size} stamp={words ? frame.stamp : undefined} />}
+      {frame.kind === "road" && <RoadFrameArt look={frame.look} animate={moving} stamp={words ? frame.stamp : undefined} />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "@/lib/config";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
+import { expectedUserHeaders, isAccountMismatch } from "@/lib/auth/expectedUser";
 import { timeoutSignal } from "@/lib/timeoutSignal";
 
 /** Season 3 Matchday and daily rewards (backend `src/modules/rewards`). Members only; `{ enabled: false }` while off. */
@@ -91,11 +92,28 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T | null> 
   return (await response.json()) as T;
 }
 
-/** The caller's rewards (null when off, signed out or unreachable); with `finish`, what that finish counted for. */
-export async function fetchRewards(finish?: FinishKey): Promise<RewardsState | null> {
+/** The answer when the signed-in session is not the account the rewards were asked for (never cached or shown). */
+export const ACCOUNT_MISMATCH = "account_mismatch" as const;
+
+/**
+ * `owner`'s rewards (null when off, signed out or unreachable); with `finish`, what that finish counted for. The server
+ * refuses (409) when the session signing the request is another account: two players of one match share the finish
+ * ref, so a reply for the other account must never be taken as this one's.
+ */
+export async function fetchRewards(finish: FinishKey | undefined, owner: string): Promise<RewardsState | null | typeof ACCOUNT_MISMATCH> {
   const query = finish ? `?source=${encodeURIComponent(finish.source)}&ref=${encodeURIComponent(finish.ref)}` : "";
-  const state = await call<RewardsState | { enabled: false }>(`/me${query}`);
-  return state && state.enabled ? state : null;
+  const token = await getSupabaseAccessToken().catch(() => null);
+  if (!token) return null;
+  const response = await fetch(`${API_BASE_URL}/api/v1/rewards/me${query}`, {
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...expectedUserHeaders(owner) },
+    signal: timeoutSignal(10_000),
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { code?: string; error?: { code?: string } } | null;
+    return isAccountMismatch(response.status, body?.error?.code ?? body?.code) ? ACCOUNT_MISMATCH : null;
+  }
+  const state = (await response.json()) as RewardsState | { enabled: false };
+  return state.enabled ? state : null;
 }
 
 export interface GuestTray { matchday: boolean; debut: boolean; coins: number; cap: number; claimed: boolean }

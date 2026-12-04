@@ -3816,7 +3816,8 @@
     "stadiumHint": "Profil başlığının arkasında görünür.",
     "stadiumNone": "Stadyum yok",
     "stadiumEmpty": "Henüz bir stadyumun yok.",
-    "stadiumBrowse": "Mağazadan stadyum al"
+    "stadiumBrowse": "Mağazadan stadyum al",
+    "roadLevel": "Road seviyesi {n}"
   },
   "rewards": {
     "sheetTitle": "Bugün neler sayıldı",
@@ -4087,5 +4088,53 @@
     },
     "cancel": "İptal",
     "repairConfirmBody": "Kaçırılan her gün kapatılır ve seri devam eder. Sürmesi için bugün online kazan."
+  },
+  "crates": {
+    "title": "Kasalar",
+    "subtitle": "Rastgele bir eşya · şanslar açmadan önce görünür",
+    "name": {
+      "kickoff": "Başlama Vuruşu Kasası",
+      "derby": "Derbi Kasası",
+      "final": "Final Kasası"
+    },
+    "inside": "Neler çıkabilir",
+    "duplicateRule": "Çıkan sende zaten var mı? {coins} jeton geri.",
+    "duplicateChance": "Zaten sahip olduğun bir şeyin çıkma şansı %{pct}",
+    "owned": "Sahip Olunan",
+    "open": "Aç",
+    "opening": "Açılıyor: {name}",
+    "skip": "Geç",
+    "notEnough": "Yeterli jeton yok",
+    "unavailable": "Şu anda kullanılamıyor",
+    "changed": "Bu kasa değişti. Şanslara yeniden bak.",
+    "failed": "Kasa açılamadı. Tekrar dene.",
+    "fromCrate": "Kaynak: {name}",
+    "duplicate": "Kopya",
+    "duplicateHow": "Zaten sende vardı: {back} jeton geri · kasa sana {net} jetona mal oldu",
+    "itemCount": "{count} eşya",
+    "containsOne": "Bu {count} eşyadan birini içerir",
+    "special": "★ Nadir özel eşya",
+    "specialHint": "Efsanevi · %{pct} · hangisi olduğunu ancak çıkınca öğrenirsin",
+    "duplicateHowDebt": "Zaten sende vardı: {back} jeton geri · {debt} jeton borcunu kapattı",
+    "countryBlocked": "Kasalar ülkende kullanılamıyor.",
+    "history": {
+      "link": "Son açtıkların",
+      "title": "Son açtıkların",
+      "empty": "Henüz hiç kasa açmadın.",
+      "failed": "Açtıkların yüklenemedi. Tekrar dene.",
+      "duplicateBack": "Kopya · {back} jeton geri",
+      "toDebt": "{debt} jeton borcuna gitti"
+    },
+    "sessionChanged": "Şu anda başka bir hesapla giriş yapmış durumdasın. Hiçbir şey açılmadı."
+  },
+  "seasonRoad": {
+    "equipped": "Kuşanıldı",
+    "equipFailed": "Kuşanılamadı. Tekrar dene.",
+    "notOwned": "Bu eşya henüz koleksiyonunda değil",
+    "arriving": "Yakında geliyor",
+    "byPass": "Premium ile açıldı",
+    "unavailable": "Season Road şu anda açık değil.",
+    "loadFailed": "Season Road yüklenemedi.",
+    "retry": "Tekrar dene"
   }
 }

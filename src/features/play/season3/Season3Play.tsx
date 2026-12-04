@@ -94,7 +94,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const onlineDialog = useOnlineGameDialog();
   const canUseDevReset = useAuthStore((state) => state.user?.role) === "admin";
   const rewards = useRewardsState();
-  const { favs, toggle } = useFavourites();
+  const { favs, toggle } = useFavourites(cards.map((card) => card.slug));
   const art = useCardArt();
 
 

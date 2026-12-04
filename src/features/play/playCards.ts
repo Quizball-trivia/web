@@ -5,19 +5,22 @@
  * search. Shared by today's AllGamesGrid and the Season 3 Play page so both behave the same.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { MouseEvent } from "react";
 import { ALL_DEMO_MODES, type DemoModeCard } from "@/features/demos/demoModes";
 import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS } from "@/features/play/playCatalog";
 import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-games";
 import { isMiniGamesEnabled } from "@/lib/features/playModes";
-import { ROOM_GAMES_ENABLED } from "@/lib/config";
+import { ROOM_GAMES_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
 import { trackPlayCardClicked } from "@/lib/analytics/game-events";
 import { trackGameCardClick } from "@/lib/analytics/public-games.analytics";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
+import { useAuthStore } from "@/stores/auth.store";
+import { DONE_TODAY_QUERY_KEY, fetchDoneToday, PlayApiError, type DoneToday } from "@/features/play/season3/playApi";
 import { useDailyChallenges } from "@/lib/queries/dailyChallenges.queries";
 import type { DailyChallengeSummary } from "@/lib/domain/dailyChallenge";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -217,19 +220,80 @@ export function usePlayCardClick() {
   }, [isGuest, locale, openAuthPrompt]);
 }
 
+/** The daily games kept as one run per member and day, which `/play/done-today` reports (backend `play.games.ts`). */
+export const DAILY_RUN_SLUGS: ReadonlySet<string> = new Set([
+  "tenable", "conexiones-futboleras", "football-darts-501", "mini-football-grid", "pistas", "shared-player",
+  "football-horserace", "football-codenames", "dato-falso-futbolero", "name-chain", "minuto", "ultimo", "buscaminas",
+  "football-draft",
+]);
+
+const releaseDayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" });
+const NO_GAMES: ReadonlySet<string> = new Set();
+
+/** The finished games of an answer, only while its day is still today's (Buenos Aires): a tab left open past midnight shows nothing done. */
+export function doneTodayGames(answer: DoneToday | undefined, now: Date = new Date()): ReadonlySet<string> {
+  return answer && answer.day === releaseDayFormat.format(now) ? new Set(answer.games) : NO_GAMES;
+}
+
+/** Milliseconds to the next Buenos Aires midnight (UTC-3, no daylight saving), when the daily games roll over. */
+export function msUntilNextReleaseDay(now: Date): number {
+  const [year, month, day] = releaseDayFormat.format(now).split("-").map(Number);
+  return Date.UTC(year!, month! - 1, day! + 1, 3) - now.getTime();
+}
+
+/** Done by either source: the classic daily summary by type, or a finished run of a run-table game. Guests: never. */
+export function isDailyDone(
+  mode: DemoModeCard,
+  input: { isGuest: boolean; completedByType: ReadonlyMap<string, boolean>; doneToday: ReadonlySet<string> },
+): boolean {
+  if (input.isGuest) return false;
+  return (mode.dailyType ? (input.completedByType.get(mode.dailyType) ?? false) : false) || input.doneToday.has(mode.slug);
+}
+
+/** Season 3, members: the run-table daily games finished today. A failed read keeps the last answer (or none). */
+export function useDoneToday(): ReadonlySet<string> {
+  const status = useAuthStore((state) => state.status);
+  const accountId = useAuthStore((state) => state.user?.id ?? null);
+  const queryClient = useQueryClient();
+  const enabled = SEASON_3_ENABLED && status === "authenticated" && accountId !== null;
+  const { data } = useQuery({
+    queryKey: [...DONE_TODAY_QUERY_KEY, accountId],
+    queryFn: () => fetchDoneToday(accountId!),
+    enabled,
+    staleTime: 30_000,
+    // Switched off (404), signed out or refused: no retry; the cards show the classic summary only.
+    retry: (count, error) => !(error instanceof PlayApiError && error.status < 500) && count < 2,
+    // Back on the page right after a finish elsewhere: read again rather than show the answer from before it.
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+  });
+  // Re-render at the day boundary, then read the new day's answer.
+  const [boundary, setBoundary] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = window.setTimeout(() => {
+      setBoundary((count) => count + 1);
+      void queryClient.invalidateQueries({ queryKey: DONE_TODAY_QUERY_KEY });
+    }, msUntilNextReleaseDay(new Date()) + 250);
+    return () => window.clearTimeout(timer);
+  }, [enabled, boundary, queryClient]);
+  const today = releaseDayFormat.format(new Date());
+  return useMemo(() => (data && data.day === today ? new Set(data.games) : NO_GAMES), [data, today]);
+}
+
 /** Today's daily state for the cards on the page. */
 export function useDailyCompletion() {
   const isGuest = useIsGuest();
   const { data: dailyChallenges = [] } = useDailyChallenges();
+  const doneToday = useDoneToday();
   const completedByType = new Map(dailyChallenges.map((challenge) => [challenge.challengeType, challenge.completedToday]));
   // A guest never has a completed daily (an account's cached list can outlive a logout).
-  const isDailyCompleted = (mode: DemoModeCard): boolean =>
-    !isGuest && mode.dailyType ? (completedByType.get(mode.dailyType) ?? false) : false;
+  const isDailyCompleted = (mode: DemoModeCard): boolean => isDailyDone(mode, { isGuest, completedByType, doneToday });
   // Completion is over the cards actually shown in this row, not the backend's
   // active-challenge count (which is smaller — e.g. inactive/hidden types).
-  // Only cards with a daily type report completion (Minuto, Buscaminas… don't),
-  // so the rest stay out of the total or it could never be reached.
-  const dailyTotal = DAILY_CHALLENGE_MODES.filter((mode) => mode.dailyType).length;
+  // Only cards that can report completion count (a daily type, or with Season 3 a run-table game), or the total
+  // could never be reached.
+  const dailyTotal = DAILY_CHALLENGE_MODES.filter((mode) => mode.dailyType || (SEASON_3_ENABLED && DAILY_RUN_SLUGS.has(mode.slug))).length;
   const dailyDone = DAILY_CHALLENGE_MODES.filter(isDailyCompleted).length;
   return { isGuest, dailyChallenges: dailyChallenges as DailyChallengeSummary[], completedByType, isDailyCompleted, dailyTotal, dailyDone };
 }

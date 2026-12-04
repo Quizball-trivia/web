@@ -5,11 +5,12 @@ import { notFound, useSearchParams } from "next/navigation";
 
 import { RoadBall3D } from "@/features/season-road/art/RoadBall3D";
 
-import { RoadDevPanel } from "@/features/season-road/RoadDevPanel";
+import { PassDevUrl } from "@/features/season-road/PassDev";
+import { RoadDevFixture, RoadDevPanel } from "@/features/season-road/RoadDevPanel";
 import { SeasonRoad } from "@/features/season-road/SeasonRoad";
 import { SeasonRoadEntry } from "@/features/season-road/SeasonRoadEntry";
 
-/** Dev: the Road with placeholder XP, the store strip, and the next-item line where Play and the reward sheet will use it. */
+/** Dev: the Road drawn from the dev fixture at placeholder XP (the live page reads the server), and the store strip. */
 
 /** `?capture=1`: still balls whose canvases a script saves as the tile pictures (public/assets/season-road). */
 function BallCaptures() {
@@ -39,17 +40,20 @@ function BannerPreview() {
 export default function SeasonRoadDevPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
-    <div className="min-h-screen pb-20">
-      <div className="container mx-auto max-w-5xl space-y-10 px-4 py-8 md:px-0">
-        <Suspense>
-          <BallCaptures />
-          <BannerPreview />
-        </Suspense>
-        <RoadDevPanel />
-        <Suspense>
-          <SeasonRoad />
-        </Suspense>
+    <RoadDevFixture>
+      <div className="min-h-screen pb-20">
+        <div className="container mx-auto max-w-5xl space-y-10 px-4 py-8 md:px-0">
+          <Suspense>
+            <BallCaptures />
+            <BannerPreview />
+          </Suspense>
+          <RoadDevPanel />
+          <Suspense>
+            <SeasonRoad />
+            <PassDevUrl />
+          </Suspense>
+        </div>
       </div>
-    </div>
+    </RoadDevFixture>
   );
 }

@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/api";
+import { expectedUserHeaders, isAccountMismatch } from "@/lib/auth/expectedUser";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useAuthStore } from "@/stores/auth.store";
@@ -32,7 +33,21 @@ export interface ZoneLocker {
   equipped: Record<CosmeticKind, string>;
 }
 
-const LOCKER_KEY = ["zone-match", "locker"] as const;
+/** Prefix of every account's locker: invalidate with it; read with `lockerKey(viewer)`. */
+export const LOCKER_KEY = ["zone-match", "locker"] as const;
+const lockerKey = (viewer: string) => [...LOCKER_KEY, viewer] as const;
+
+const signedInAs = () => {
+  const s = useAuthStore.getState();
+  return s.status === "authenticated" ? s.user?.id : undefined;
+};
+
+/** A request signed by another account than the one it was made for (the server's 409 account_mismatch). */
+const accountChanged = (error: unknown) => {
+  if (!(error instanceof ApiError)) return false;
+  const data = error.data as { code?: string; error?: { code?: string } } | null;
+  return isAccountMismatch(error.status, data?.code ?? data?.error?.code ?? null);
+};
 const CHANNEL = "qb-zone-items";
 /**
  * This tab's mark on its messages. A BroadcastChannel also delivers to the other channel objects of the same page (one
@@ -61,22 +76,27 @@ export function useZoneItemsSync(): () => void {
   }, [queryClient]);
 }
 
-/** The signed-in player's locker (null for a guest, while it loads, or with Season 3 off: nothing is read then). */
+/**
+ * The signed-in player's locker (null for a guest, while it loads, or with Season 3 off: nothing is read then). Cached
+ * per account, and each read names its account, so one account's locker (and ball) never lands on another's.
+ */
 export function useZoneLocker() {
   const signedIn = useAuthStore((s) => s.status === "authenticated");
+  const viewer = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id : undefined));
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: LOCKER_KEY,
-    enabled: signedIn && SEASON_3_ENABLED,
+    queryKey: lockerKey(viewer ?? ""),
+    enabled: signedIn && SEASON_3_ENABLED && !!viewer,
     staleTime: 30_000,
     // Every screen that shows it reads it fresh (a cancelled match may just have given items back).
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
-    // A refused read (a burst of 429s, a blip) is retried with backoff: until it lands nothing is shown as unowned.
-    retry: 3,
-    queryFn: async (): Promise<ZoneLocker> => {
-      const data = await apiFetch("get", "/api/v1/zone-match/locker");
+    // A refused read (a burst of 429s, a blip) is retried with backoff: until it lands nothing is shown as unowned. One
+    // signed by another account is dropped: that account's own read follows.
+    retry: (count, error) => !accountChanged(error) && count < 3,
+    queryFn: async ({ queryKey }): Promise<ZoneLocker> => {
+      const data = await apiFetch("get", "/api/v1/zone-match/locker", { headers: expectedUserHeaders(queryKey[2]) });
       return {
         enabled: data.enabled,
         helplines: { ...EMPTY_BAG, ...(data.helplines as Partial<Record<HelplineId, number>>) },
@@ -99,10 +119,10 @@ export function useZoneLocker() {
   // The equipped ball follows the account: the 3D ball and the shop read the local ball store.
   const ball = query.data?.equipped.ball;
   useEffect(() => {
-    if (ball && BALL_STYLES.some((b) => b.id === ball)) setBallStyle(ball as BallStyle);
-  }, [ball]);
+    if (viewer && ball && BALL_STYLES.some((b) => b.id === ball)) setBallStyle(ball as BallStyle, viewer);
+  }, [ball, viewer]);
   const on = signedIn && SEASON_3_ENABLED;
-  return { signedIn, locker: on ? query.data ?? null : null, loading: on && query.isLoading, failed: on && !query.data && query.isError };
+  return { signedIn, locker: on ? query.data ?? null : null, loading: on && query.isLoading, failed: on && !query.data && query.isError && !accountChanged(query.error) };
 }
 
 /** Catalogue prices per web id (from the store's products: slug zm_<kind>_<id>, the exact web id in the metadata). */
@@ -238,19 +258,21 @@ export function useEquipZoneItem() {
   const sync = useZoneItemsSync();
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: async ({ kind, id }: { kind: CosmeticKind; id: string }) =>
-      apiFetch("put", "/api/v1/zone-match/loadout", { body: { [kind]: id === FREE_DEFAULTS[kind] ? null : id } }),
-    onSuccess: (data) => {
-      queryClient.setQueryData(LOCKER_KEY, (old: ZoneLocker | undefined) => (old ? { ...old, equipped: data.equipped } : old));
+    mutationFn: async ({ kind, id, owner }: { kind: CosmeticKind; id: string; owner: string }) =>
+      apiFetch("put", "/api/v1/zone-match/loadout", { body: { [kind]: id === FREE_DEFAULTS[kind] ? null : id }, headers: expectedUserHeaders(owner) }),
+    onSuccess: (data, { owner }) => {
+      queryClient.setQueryData(lockerKey(owner), (old: ZoneLocker | undefined) => (old ? { ...old, equipped: data.equipped } : old));
     },
     onSettled: sync,
   });
   return {
     equip: useCallback(async (kind: CosmeticKind, id: string) => {
+      const owner = signedInAs();
+      if (!owner) return false;
       try {
-        const locker = await mutation.mutateAsync({ kind, id });
-        // The ball the pitch draws follows what the server confirmed.
-        if (kind === "ball" && BALL_STYLES.some((b) => b.id === locker.equipped.ball)) setBallStyle(locker.equipped.ball as BallStyle);
+        const locker = await mutation.mutateAsync({ kind, id, owner });
+        // The ball the pitch draws follows what the server confirmed (for this account only).
+        if (kind === "ball" && BALL_STYLES.some((b) => b.id === locker.equipped.ball)) setBallStyle(locker.equipped.ball as BallStyle, owner);
         return true;
       } catch {
         return false;

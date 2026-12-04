@@ -16,12 +16,12 @@ import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useStoreProducts } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
-import { CARD_ANIMATION_FREE_DEFAULT, isCardAnimationId, type CardAnimationId } from "./catalog";
+import { CARD_ANIMATION_FREE_DEFAULT, isCardAnimationId, isCardMoveId, type CardAnimationId, type CardMoveId } from "./catalog";
 
 export interface CardAnimationLocker {
   enabled: boolean;
-  owned: CardAnimationId[];
-  equipped: CardAnimationId;
+  owned: CardMoveId[];
+  equipped: CardMoveId;
   on: boolean;
 }
 
@@ -32,9 +32,9 @@ const QUOTE_KEY = ["profile-items", "quote"] as const;
 function toLocker(data: { enabled: boolean; owned: string[]; equipped: string; on: boolean }): CardAnimationLocker {
   return {
     enabled: data.enabled,
-    owned: data.owned.filter(isCardAnimationId),
+    owned: data.owned.filter(isCardMoveId),
     // An id this web build doesn't know yet plays the free default.
-    equipped: isCardAnimationId(data.equipped) ? data.equipped : CARD_ANIMATION_FREE_DEFAULT,
+    equipped: isCardMoveId(data.equipped) ? data.equipped : CARD_ANIMATION_FREE_DEFAULT,
     on: data.on,
   };
 }
@@ -207,7 +207,7 @@ export function useSetCardAnimation() {
   const pending = useIsMutating({ mutationKey }) > 0;
   const mutation = useMutation({
     mutationKey,
-    mutationFn: async (body: { animation?: CardAnimationId; on?: boolean }) =>
+    mutationFn: async (body: { animation?: CardMoveId; on?: boolean }) =>
       toLocker(
         await apiFetch("put", "/api/v1/profile-items/card-animations", {
           body: {
@@ -220,7 +220,7 @@ export function useSetCardAnimation() {
     onSettled: sync,
   });
   const set = useCallback(
-    async (body: { animation?: CardAnimationId; on?: boolean }): Promise<CardAnimationLocker | null> => {
+    async (body: { animation?: CardMoveId; on?: boolean }): Promise<CardAnimationLocker | null> => {
       try {
         return await mutation.mutateAsync(body);
       } catch {

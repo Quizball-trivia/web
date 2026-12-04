@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { CARD_PATH } from "@/features/flair/cardShape";
-import { RoadBadge, RoadFrameArt, TitleGlyph } from "./art/RoadArt";
+import { RoadBadge, RoadFrameArt, StarIcon, TitleGlyph } from "./art/RoadArt";
 import art from "./art/roadArt.module.css";
 import { RoadBall3D, roadBallImage } from "./art/RoadBall3D";
 import type { RoadBallLook } from "./art/roadBallMaterial";
@@ -23,8 +23,7 @@ import { RoadStadiumArt } from "./art/RoadStadium";
 import { RoadTifo, TIFO_ASPECT } from "./art/RoadTifo";
 import { RoadCelebrationFigure } from "./art/RoadCelebration";
 import { fill, useRoadCopy, type RoadCopy } from "./copy";
-import { useRoad } from "./useRoad";
-import { badgeGradeAt, type RoadItemId, type RoadReward } from "./road";
+import { badgeMetal, type RoadItemId, type RoadReward } from "./road";
 
 const COIN_ART = "/assets/store/coin_handful.webp";
 
@@ -67,6 +66,7 @@ const BADGE_SCALE = 0.8;
 function fitScale(reward: RoadReward): number {
   if (reward.kind === "coins") return COIN_SCALE;
   if (reward.kind === "helpline") return ROUND_SCALE;
+  if (reward.kind === "unknown") return 0.7;
   if (reward.item.slot === "ball") return ROUND_SCALE;
   if (reward.item.slot === "badge") return BADGE_SCALE;
   return 1;
@@ -96,6 +96,7 @@ export function RewardFit({ reward, hero = false, moving, playing, scale = 1, cl
 export function rewardName(reward: RoadReward, copy: RoadCopy, flair: FlairCopy, locale: string): string {
   if (reward.kind === "coins") return fill(copy.coins, { n: reward.amount.toLocaleString(locale) });
   if (reward.kind === "helpline") return copy.helplines[reward.id];
+  if (reward.kind === "unknown") return reward.slot ? copy.slots[reward.slot] : reward.key;
   return itemName(reward.item.id, copy, flair);
 }
 
@@ -115,10 +116,13 @@ export function itemName(id: RoadItemId, copy: RoadCopy, flair: FlairCopy): stri
 /** Engraved stamps are capitals, in the language's own rules; Georgian has no capitals in our font. */
 const stampCase = (text: string, locale: string) => (locale === "ka" ? text : text.toLocaleUpperCase(locale));
 
-/** The one Season Road badge, in the grade the player's Road level has reached. */
-function GradedBadge({ className }: { className?: string }) {
-  const { progress, member } = useRoad();
-  return <RoadBadge metal={badgeGradeAt(member ? progress.level : 1)} className={className} />;
+/** A reward this build has no art for (a newer server): a plain tile. */
+function UnknownArt({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex aspect-square items-center justify-center rounded-[18%] bg-white/[0.07] ring-1 ring-inset ring-white/15", className)} data-road-unknown-art>
+      <StarIcon filled={false} className="size-1/2 text-white/45" />
+    </span>
+  );
 }
 
 function BallPicture({ look, className }: { look: RoadBallLook; className?: string }) {
@@ -319,6 +323,7 @@ export function RoadRewardArt({ reward, hero = false, moving = hero, className }
     // eslint-disable-next-line @next/next/no-img-element -- the helpline's own art
     return <img src={helplineArt(reward.id)} alt="" draggable={false} className={cn("aspect-square object-contain", className)} />;
   }
+  if (reward.kind === "unknown") return <UnknownArt className={className} />;
   const { item } = reward;
   const stamp = `S3 · ${stampCase(copy.badges.season_road, locale)}`;
   switch (item.id) {
@@ -365,7 +370,7 @@ export function RoadRewardArt({ reward, hero = false, moving = hero, className }
         </div>
       );
     case "road-badge":
-      return <GradedBadge className={className} />;
+      return <RoadBadge metal={badgeMetal(item.grade)} className={className} />;
     case "season-regular":
     case "halfway-hero":
     case "road-finisher": {

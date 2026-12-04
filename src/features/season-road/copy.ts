@@ -1,7 +1,11 @@
 "use client";
 
+import { useCallback } from "react";
+
 import { useLocale } from "@/contexts/LocaleContext";
 import type { Locale } from "@/lib/i18n/locale-config";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { fill as fillText } from "@/features/flair/copy";
 import type { RoadHelpline, RoadItemId, RoadSlot } from "./road";
 
 /** Item names for the Road's own set; titles and badges take their names from the flair copy. */
@@ -547,3 +551,28 @@ export function useRoadCopy(): { copy: RoadCopy; locale: Locale } {
 }
 
 export { fill } from "@/features/flair/copy";
+
+/** Road strings in the shared message files (seasonRoad.*, profileS3.roadLevel); English until a locale carries them. */
+export const ROAD_TEXT_EN = {
+  "seasonRoad.equipped": "Equipped",
+  "seasonRoad.equipFailed": "Couldn't equip it. Try again.",
+  "seasonRoad.notOwned": "That item isn't in your collection yet",
+  "seasonRoad.arriving": "Arriving soon",
+  "seasonRoad.byPass": "Unlocked with Premium",
+  "seasonRoad.unavailable": "The Season Road isn't open right now.",
+  "seasonRoad.loadFailed": "Couldn't load your Season Road.",
+  "seasonRoad.retry": "Try again",
+  "profileS3.roadLevel": "Road level {n}",
+} as const;
+export type RoadTextKey = keyof typeof ROAD_TEXT_EN;
+
+export function useRoadText(): (key: RoadTextKey, params?: Record<string, string | number>) => string {
+  const { t } = useLocale();
+  return useCallback(
+    (key, params) => {
+      const text = t(key as MessageKey, params);
+      return text === key ? fillText(ROAD_TEXT_EN[key], params ?? {}) : text;
+    },
+    [t],
+  );
+}

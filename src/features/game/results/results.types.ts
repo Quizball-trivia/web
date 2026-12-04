@@ -49,6 +49,8 @@ export interface RealtimeResultsScreenProps {
   playAgainDisabled?: boolean;
   /** Optional helper text under the Play Again CTA (e.g. "not enough tickets"). */
   playAgainHint?: string | null;
+  /** Season 3 without tickets: no "ticket refunded" chip on a cancelled ranked match. */
+  ticketsOff?: boolean;
   /** Optional post-win streak cue shown above the Play Again CTA. */
   winStreakCount?: number | null;
   onPlayAgain: () => void | Promise<void>;

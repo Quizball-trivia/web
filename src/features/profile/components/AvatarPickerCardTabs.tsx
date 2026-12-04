@@ -12,11 +12,13 @@ import { CardFigure } from "@/features/card-animations/CardFigure";
 import {
   CARD_ANIMATIONS,
   CARD_ANIMATION_FREE_DEFAULT,
-  CARD_ANIMATION_NAME_KEY,
   CARD_ANIMATION_RARITY_KEY,
+  EARNED_CARD_MOVE_IDS,
   PREVIEW_PLAY_GAP_S,
-  type CardAnimationId,
+  cardMoveRarity,
+  type CardMoveId,
 } from "@/features/card-animations/catalog";
+import { useCardMoveName } from "@/features/card-animations/names";
 import { RARITY_TEXT } from "@/features/card-animations/RarityDot";
 import { WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
 import { WL_FRAME_PARTS, wlFramePlace, type WlFramePart } from "@/lib/avatars/frames";
@@ -184,6 +186,7 @@ export function AnimationTab({
   customization: AvatarCustomization;
 }) {
   const { t } = useLocale();
+  const nameOf = useCardMoveName();
   const { set, busy } = useSetCardAnimation();
   const catalogue = useCardAnimationCatalogue();
   const switchId = useId();
@@ -197,17 +200,19 @@ export function AnimationTab({
     );
   }
 
-  const owned = new Set<CardAnimationId>([CARD_ANIMATION_FREE_DEFAULT, ...locker.owned]);
-  const moves = CARD_ANIMATIONS.filter((def) => owned.has(def.id));
+  const owned = new Set<CardMoveId>([CARD_ANIMATION_FREE_DEFAULT, ...locker.owned]);
+  const moves = [...CARD_ANIMATIONS.map((def) => def.id), ...EARNED_CARD_MOVE_IDS]
+    .filter((id) => owned.has(id))
+    .map((id) => ({ id, rarity: cardMoveRarity(id) }));
   const anyForSale = Object.keys(catalogue.items).length > 0;
 
-  const save = async (body: { animation?: CardAnimationId; on?: boolean }, done: (name: string) => string) => {
+  const save = async (body: { animation?: CardMoveId; on?: boolean }, done: (name: string) => string) => {
     const next = await set(body);
     if (!next) {
       toast.error(t("cardAnimations.saveFailed"));
       return;
     }
-    toast.success(done(t(CARD_ANIMATION_NAME_KEY[next.equipped])));
+    toast.success(done(nameOf(next.equipped)));
   };
 
   return (
@@ -247,7 +252,7 @@ export function AnimationTab({
                 style={{ border: `2px solid ${inUse ? PURPLE : IDLE_BORDER}` }}
               >
                 <CardFigure customization={customization} animation={def.id} gap={PREVIEW_PLAY_GAP_S} className="w-[60px] sm:w-[68px]" />
-                <span className="mt-1 max-w-full px-1 text-center text-[10px] font-black uppercase leading-tight tracking-wider text-white/80">{t(CARD_ANIMATION_NAME_KEY[def.id])}</span>
+                <span className="mt-1 max-w-full px-1 text-center text-[10px] font-black uppercase leading-tight tracking-wider text-white/80">{nameOf(def.id)}</span>
                 <span className={cn("text-[9px] font-bold uppercase tracking-wide", RARITY_TEXT[def.rarity])}>{t(CARD_ANIMATION_RARITY_KEY[def.rarity])}</span>
                 {inUse && <Tick />}
               </button>

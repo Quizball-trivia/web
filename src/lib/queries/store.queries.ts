@@ -93,6 +93,7 @@ type CachedWallet = {
   coins: number;
   tickets: number;
   ticketPurchaseCooldown?: StoreWalletResponse["ticketPurchaseCooldown"];
+  ticketsEnabled?: false;
   updatedAt: number;
 };
 
@@ -114,6 +115,7 @@ function writeCachedWallet(wallet: StoreWalletResponse): void {
     coins: wallet.coins,
     tickets: wallet.tickets,
     ticketPurchaseCooldown: wallet.ticketPurchaseCooldown,
+    ...(wallet.ticketsEnabled === false ? { ticketsEnabled: false as const } : {}),
     updatedAt: Date.now(),
   } satisfies CachedWallet);
 }
@@ -169,6 +171,8 @@ export const getStoreWalletQuery = () => ({
               ? 0
               : 5,
       },
+      // Season 3 without tickets: kept so the first paint (from this cache) shows no ticket gate either.
+      ...(cached.ticketsEnabled === false ? { ticketsEnabled: false as const } : {}),
     };
   })(),
   initialDataUpdatedAt: readCachedWallet()?.updatedAt,

@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getSocket } from "@/lib/realtime/socket-client";
 import { useAuthStore } from "@/stores/auth.store";
 import { FINISH_EVENT } from "./finishEvents";
-import { fetchGuestTray, fetchRewards, reportTimeZone, type FinishKey, type GuestTray, type RewardsState } from "./rewards.api";
+import { ACCOUNT_MISMATCH, fetchGuestTray, fetchRewards, reportTimeZone, type FinishKey, type GuestTray, type RewardsState } from "./rewards.api";
 import { GuestTraySheet } from "./GuestTraySheet";
 import { peekGuestToken } from "@/lib/guest/guestSession";
 import { RewardSheet } from "./RewardSheet";
@@ -39,10 +39,13 @@ const signedInAccount = () => {
  */
 export function RewardSheetHost() {
   const authStatus = useAuthStore((state) => state.status);
+  const viewer = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
   const queryClient = useQueryClient();
-  // One sheet at a time: a second finish while one is open waits for it to close.
-  const [queue, setQueue] = useState<RewardsState[]>([]);
-  const sheet = queue[0] ?? null;
+  // One sheet at a time: a second finish while one is open waits for it to close. Each result is the account's that
+  // finished it: only the signed-in viewer's are shown, and a sign-out or another account clears the rest.
+  const [queue, setQueue] = useState<Array<{ owner: string; state: RewardsState }>>([]);
+  const entry = queue.find((e) => e.owner === viewer) ?? null;
+  const sheet = entry?.state ?? null;
   const [tray, setTray] = useState<GuestTray | null>(null);
   // The first online win of the day: its streak moment plays before that finish's sheet (once per finish).
   const [momentDone, setMomentDone] = useState<Set<string>>(() => new Set());
@@ -56,25 +59,33 @@ export function RewardSheetHost() {
     return () => { alive.current = false; };
   }, []);
 
-  const lookUp = useCallback(async (key: FinishKey) => {
-    const id = `${key.source}:${key.ref}`;
+  // Another account or signed out: the last one's results are dropped, not kept for later.
+  const [queueViewer, setQueueViewer] = useState(viewer);
+  if (queueViewer !== viewer) {
+    setQueueViewer(viewer);
+    setQueue((list) => list.filter((e) => e.owner === viewer));
+  }
+
+  /** `owner`: the account signed in when the finish was heard; every retry and the result stay that account's. */
+  const lookUp = useCallback(async (key: FinishKey, owner: string | undefined) => {
+    if (!owner) return;
+    const id = `${owner}:${key.source}:${key.ref}`;
     if (shown.current.has(id)) return;
     shown.current.add(id);
     for (const [i, wait] of RETRY_MS.entries()) {
       await new Promise((resolve) => setTimeout(resolve, i === 0 ? SHOW_AFTER_MS : wait));
-      if (!alive.current) return;
-      const owner = signedInAccount();
-      let state: RewardsState | null;
+      if (!alive.current || signedInAccount() !== owner) return; // signed out or another account: not its finish
+      let state: RewardsState | null | typeof ACCOUNT_MISMATCH;
       try {
-        state = await fetchRewards(key);
+        state = await fetchRewards(key, owner);
       } catch {
         continue; // a dropped request: ask again
       }
-      if (!state || !owner) return; // rewards off or signed out
+      if (!state || state === ACCOUNT_MISMATCH) return; // rewards off, signed out, or answered for another account
       if (signedInAccount() !== owner) return; // another account signed in meanwhile: not its finish
       if (state.finish) {
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
-        if (alive.current) setQueue((list) => [...list, state]);
+        if (alive.current) setQueue((list) => [...list, { owner, state }]);
         return;
       }
     }
@@ -109,13 +120,13 @@ export function RewardSheetHost() {
     if (!active) return;
     const onFinish = (event: Event) => {
       const key = (event as CustomEvent<FinishKey>).detail;
-      if (key?.source && key.ref) void lookUp(key);
+      if (key?.source && key.ref) void lookUp(key, signedInAccount());
     };
     window.addEventListener(FINISH_EVENT, onFinish);
     const socket = getSocket();
-    const onRank = (p: { source: string; matchId: string; state: string }) => { if (p.state === "settled") void lookUp({ source: `rank:${p.source}`, ref: p.matchId }); };
-    const onGrid = (p: { matchId: string }) => void lookUp({ source: "ttt", ref: p.matchId });
-    const onAuction = (p: { matchId: string }) => void lookUp({ source: "auction", ref: p.matchId });
+    const onRank = (p: { source: string; matchId: string; state: string }) => { if (p.state === "settled") void lookUp({ source: `rank:${p.source}`, ref: p.matchId }, signedInAccount()); };
+    const onGrid = (p: { matchId: string }) => void lookUp({ source: "ttt", ref: p.matchId }, signedInAccount());
+    const onAuction = (p: { matchId: string }) => void lookUp({ source: "auction", ref: p.matchId }, signedInAccount());
     socket.on("rank:result", onRank);
     socket.on("grid:completed", onGrid);
     socket.on("auction:match_finished", onAuction);
@@ -134,8 +145,10 @@ export function RewardSheetHost() {
     } catch { /* storage blocked: sync anyway */ }
     const zone = browserZone();
     if (!zone) return;
-    void fetchRewards().then(async (state) => {
-      if (!state) return; // off or unreachable: try again next load
+    const owner = signedInAccount();
+    if (!owner) return;
+    void fetchRewards(undefined, owner).then(async (state) => {
+      if (!state || state === ACCOUNT_MISMATCH) return; // off, unreachable or another account: try again next load
       const done = () => { try { sessionStorage.setItem(ZONE_SYNC_KEY, "1"); } catch { /* optional */ } };
       if ((state.timeZone === zone && state.zoneSource === "browser") || (state.zoneSource === "browser" && state.zoneChangeFrom)) { done(); return; }
       await reportTimeZone(zone);
@@ -151,10 +164,11 @@ export function RewardSheetHost() {
     markSeen(`finish:${sheetKey}`);
     setMomentDone((done) => new Set(done).add(sheetKey));
   };
+  // Keyed by viewer: on an account change the last account's sheet goes at once, without an exit animation.
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence key={viewer ?? "none"} mode="wait">
       {moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
-        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={() => setQueue((list) => list.slice(1))} />}
+        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={() => setQueue((list) => list.filter((e) => e !== entry))} />}
     </AnimatePresence>
   );
 }

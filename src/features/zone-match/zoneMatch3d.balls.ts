@@ -7,6 +7,8 @@
 
 import * as THREE from 'three';
 import type { BallStyle } from './zoneMatch.ballSkin';
+import { ROAD_BALL_LOOK_BY_ITEM_ID } from '@/features/season-road/roadBalls';
+import { roadBallShader } from '@/features/season-road/art/roadBallDesign';
 
 // The designs' list and the chosen one live in the light module (no three.js) the 2D balls and the store read.
 export { BALL_STYLES, ballImage, setBallStyle, useBallSkin, useBallStyle, type BallStyle } from './zoneMatch.ballSkin';
@@ -91,6 +93,10 @@ const LOOKS: Record<BallStyle, Look> = {
   laceup30: { base: '#8A5428', ink: '#2A160A', alt: '#F6EEDC', ink3: '#5E3517', seam: '#2E1A0C', style: 28, seamW: 0.03 },
   // The winter ball: hi-vis orange classic panels.
   snoworange: { base: '#FF6A13', ink: '#14161B', alt: '#FF6A13', seam: '#3A1A08', style: 0 },
+  // Season Road balls: the season3 panels under the Road's own design (roadBallShader replaces the colours and pattern).
+  'road-ball': { base: '#F6F7FA', ink: '#14275E', alt: '#FFC83A', seam: '#1B2A55', style: 20, seamW: 0.005, roughness: 0.32 },
+  'road-ball-live': { base: '#F6F7FA', ink: '#14275E', alt: '#FFC83A', seam: '#1B2A55', style: 20, seamW: 0.005, roughness: 0.32 },
+  'season3-road': { base: '#12224F', ink: '#0A1636', alt: '#FFC83A', seam: '#3B5196', style: 20, seamW: 0.005, roughness: 0.32 },
 };
 
 const PANELS = `
@@ -547,24 +553,28 @@ const TOON_HIGHLIGHT = `
  */
 export function makeToonBallMaterial(style: BallStyle, gradient: THREE.Texture): THREE.MeshToonMaterial {
   const material = new THREE.MeshToonMaterial({ gradientMap: gradient });
+  const road = ROAD_BALL_LOOK_BY_ITEM_ID[style];
   applyBallDesign(material, style, {
     seamScale: 1.8,
     toon: true,
     extend: (shader) => {
+      if (road) roadBallShader(road, { value: 0 })(shader);
       shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', TOON_HIGHLIGHT);
     },
   });
-  // One program for every design (the design is a uniform); each material keeps its own uniforms.
-  material.customProgramCacheKey = () => 'toon-ball';
+  // One program for every design (the design is a uniform); each material keeps its own uniforms. A Road design is
+  // shader code of its own, so it needs its own program.
+  material.customProgramCacheKey = () => (road ? `toon-ball-road-${road}` : 'toon-ball');
   return material;
 }
 
 export function makeBallMaterial(style: BallStyle): THREE.MeshStandardMaterial {
   const look = LOOKS[style];
   const material = new THREE.MeshStandardMaterial({ roughness: look.roughness ?? 0.4, metalness: look.metalness ?? 0.02 });
-  applyBallDesign(material, style);
+  const road = ROAD_BALL_LOOK_BY_ITEM_ID[style];
+  applyBallDesign(material, style, road ? { extend: roadBallShader(road, { value: 0 }) } : {});
   // One program for every design (the design is a uniform); each material keeps its own uniforms.
-  material.customProgramCacheKey = () => 'ball';
+  material.customProgramCacheKey = () => (road ? `ball-road-${road}` : 'ball');
   return material;
 }
 

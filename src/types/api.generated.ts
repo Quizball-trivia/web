@@ -2822,6 +2822,8 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
                             };
                         };
                     };
@@ -2903,6 +2905,8 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
                             };
                             receipt?: {
                                 /** Format: uuid */
@@ -2965,6 +2969,503 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/crates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Season 3 crates: what each can give and its tier odds, for this member
+         * @description Items are listed common to epic; the legendary tier is never named (special: its chance and count only). Where crates are refused (account or trusted request country blocked, or neither known) blocked is true and crates is empty.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Crates for this member */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            blocked: boolean;
+                            crates: {
+                                id: string;
+                                version: number;
+                                name: {
+                                    [key: string]: string;
+                                };
+                                price: number;
+                                odds: {
+                                    common: number;
+                                    rare: number;
+                                    epic: number;
+                                    legendary: number;
+                                };
+                                duplicateCoins: number;
+                                available: boolean;
+                                duplicateChance: number;
+                                items: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                                    part: string;
+                                    itemId: string;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string} */
+                                    rarity: "common" | "rare" | "epic" | "legendary";
+                                    /** @enum {boolean} */
+                                    earnedOnly: false;
+                                    /** @enum {string} */
+                                    acquire: "buy";
+                                    owned: boolean;
+                                    chance: number;
+                                }[];
+                                special: {
+                                    chance: number;
+                                    count: number;
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off: flag or runtime switch (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The member's own crate opens, newest first
+         * @description Readable while the runtime switch is off or the country is refused.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Receipts (prize as it was when opened) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            opens: {
+                                /** Format: uuid */
+                                requestId: string;
+                                crateId: string;
+                                version: number;
+                                prize: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                                    part: string;
+                                    itemId: string;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string} */
+                                    rarity: "common" | "rare" | "epic" | "legendary";
+                                    /** @enum {boolean} */
+                                    earnedOnly: false;
+                                    /** @enum {string} */
+                                    acquire: "buy";
+                                    owned: boolean;
+                                    chance: number;
+                                };
+                                duplicate: boolean;
+                                coinsSpent: number;
+                                coinsBack: number;
+                                coinsToDebt: number;
+                                /** Format: date-time */
+                                openedAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid limit (1-50) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The member's confirmed crate opens that have not settled
+         * @description For recovery after a lost reply. Readable while the runtime switch is off or the country is refused; an open of a pending intent is then refused (and the refusal stored), never charged.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pending intents, oldest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pending: {
+                                /** Format: uuid */
+                                requestId: string;
+                                crateId: string;
+                                version: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/{crateId}/intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a crate open: the requestId to open it with
+         * @description Returns the member's pending intent for this crate, or makes one (at most one pending per member and crate, served under the member's wallet lock, so every tab and device gets the same requestId). Same checks as an open except funds; no coins move. Once an open settles it (opened or refused), the next call makes a new one.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    crateId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description The pending intent */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            requestId: string;
+                            crateId: string;
+                            version: number;
+                            created: boolean;
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests cannot buy (CAPABILITY_REQUIRED); refused in this country (item_unavailable, details.reason country_blocked | country_unknown) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled), or no such crate */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Stale version (price_changed, details.version), crate unavailable (item_unavailable) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/{crateId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a crate for an intent (server-side draw, one charge per requestId)
+         * @description requestId must come from POST /intent for this crate. Each intent settles once, under the wallet lock: a retry returns the first receipt (replayed: true), even after the crate changed or was switched off, or the same refusal again (details.intent = 'refused'; that requestId is spent, get a new intent). The intent's version is the one opened. replayOnly: never runs a pending intent (409, details.reason intent_pending). An intent for a crate that no longer exists is refused (item_unavailable) on any call. coinsBack is what reached the wallet; coinsToDebt what repaid coin debt.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    crateId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        requestId: string;
+                        version: number;
+                        replayOnly?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The receipt and the wallet after it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            wallet: {
+                                coins: number;
+                                coinDebt?: number;
+                                tickets: number;
+                                ticketPurchaseCooldown: {
+                                    canBuy: boolean;
+                                    /** Format: date-time */
+                                    nextAvailableAt: string | null;
+                                    remainingSeconds: number;
+                                    ticketsRemainingInWindow: number;
+                                };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
+                            };
+                            receipt: {
+                                /** Format: uuid */
+                                requestId: string;
+                                crateId: string;
+                                version: number;
+                                prize: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                                    part: string;
+                                    itemId: string;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string} */
+                                    rarity: "common" | "rare" | "epic" | "legendary";
+                                    /** @enum {boolean} */
+                                    earnedOnly: false;
+                                    /** @enum {string} */
+                                    acquire: "buy";
+                                    owned: boolean;
+                                    chance: number;
+                                };
+                                duplicate: boolean;
+                                coinsSpent: number;
+                                coinsBack: number;
+                                coinsToDebt: number;
+                                replayed: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Not enough coins (not_enough_coins) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests cannot buy (CAPABILITY_REQUIRED); refused in this country (item_unavailable, details.reason country_blocked | country_unknown) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled), or no such crate */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unknown requestId (CONFLICT, details.reason intent_required), pending with replayOnly (CONFLICT, details.reason intent_pending), stale version (price_changed, details.version), crate unavailable (item_unavailable), or requestId used for another crate (request_id_reused) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/wallet": {
         parameters: {
             query?: never;
@@ -2999,6 +3500,8 @@ export interface paths {
                                 remainingSeconds: number;
                                 ticketsRemainingInWindow: number;
                             };
+                            /** @enum {boolean} */
+                            ticketsEnabled?: false;
                         };
                     };
                 };
@@ -3137,6 +3640,8 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
                             };
                         };
                     };
@@ -3226,6 +3731,8 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
                             };
                             inventoryApplied: {
                                 productSlug: string;
@@ -3647,6 +4154,508 @@ export interface paths {
                 };
                 /** @description Guests have no Season Road */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlocks/pending-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many unseen unlocks wait for the caller (capped at 20) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Count ({ enabled: false, count: 0 } while switched off) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            count: number;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests have no unlocks */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlocks/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claims up to `limit` (default 5) unseen unlocks for this device, oldest first; a claim older than 2 minutes may be taken again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        limit?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description The claimed unlocks with this claim's token and expiry ({ enabled: false, events: [] } while switched off) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            /** Format: uuid */
+                            claimToken: string | null;
+                            expiresAt: string | null;
+                            expiresInMs: number;
+                            events: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "item" | "badge" | "title";
+                                ref: string;
+                                createdAt: string;
+                                display: {
+                                    slug?: string;
+                                    slot?: string;
+                                    itemId?: string;
+                                    rarity?: string | null;
+                                    name?: {
+                                        [key: string]: string;
+                                    };
+                                    source?: string | null;
+                                    badge?: string;
+                                    grade?: number;
+                                    scope?: string;
+                                    titleId?: string;
+                                    titleRef?: string;
+                                };
+                                entry: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item" | "title" | "badge";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                                    owned: boolean;
+                                    part?: string;
+                                    itemId?: string;
+                                    name?: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string|null} */
+                                    rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                                    earnedOnly: boolean;
+                                    /** @enum {string} */
+                                    acquire?: "buy" | "earn" | "both";
+                                    path?: {
+                                        /** @enum {string} */
+                                        source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
+                                        badge?: string;
+                                        wins?: number;
+                                        grade?: number;
+                                        target: number | null;
+                                        level?: number;
+                                        season?: number;
+                                        tier?: string;
+                                        event?: string;
+                                        place?: number;
+                                    } | null;
+                                    title?: {
+                                        id: string;
+                                        /** @enum {string} */
+                                        seal: "bronze" | "silver" | "gold" | "animated";
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                    };
+                                    badge?: {
+                                        ref: string;
+                                        badge: string;
+                                        family: string;
+                                        grade: number;
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                    };
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests have no unlocks */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid body */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlocks/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks the caller's unlocks seen that this claim token still holds while its 2-minute lease runs (other members' ids, rows another device has claimed since and expired leases change nothing) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: string[];
+                        /** Format: uuid */
+                        claimToken: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description How many were marked now */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            seen: number;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests have no unlocks */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid body */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/play/favourites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's pinned Play page games, in order (updatedAt null until a list was first saved) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The list */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            games: string[];
+                            updatedAt: string | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests keep favourites in their browser */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description X-Expected-User names another account (account_mismatch) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Replaces the caller's pinned games (at most 30, each once, known Play page games only) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        games: string[];
+                        onlyIfNew?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The saved list */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            games: string[];
+                            updatedAt: string | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests keep favourites in their browser */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description onlyIfNew and the account already saved a list (CONFLICT), or account_mismatch */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid body: too many, a duplicate or an unknown game */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/play/done-today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The daily run games (Minuto, Pistas, Draft…) the caller finished on today's Buenos Aires day; classic Daily Challenges are not included */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Today and the finished games */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            day: string;
+                            games: string[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests keep favourites in their browser */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description X-Expected-User names another account (account_mismatch) */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -15442,6 +16451,8 @@ export interface components {
                 remainingSeconds: number;
                 ticketsRemainingInWindow: number;
             };
+            /** @enum {boolean} */
+            ticketsEnabled?: false;
         };
         StoreInventoryResponse: {
             items: {
@@ -15517,6 +16528,8 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
             };
             receipt?: {
                 /** Format: uuid */
@@ -15546,6 +16559,8 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
             };
             inventoryApplied: {
                 productSlug: string;
@@ -15629,6 +16644,148 @@ export interface components {
             total: number;
             totalPages: number;
         };
+        CratesListResponse: {
+            blocked: boolean;
+            crates: {
+                id: string;
+                version: number;
+                name: {
+                    [key: string]: string;
+                };
+                price: number;
+                odds: {
+                    common: number;
+                    rare: number;
+                    epic: number;
+                    legendary: number;
+                };
+                duplicateCoins: number;
+                available: boolean;
+                duplicateChance: number;
+                items: {
+                    key: string;
+                    /** @enum {string} */
+                    kind: "item";
+                    /** @enum {string} */
+                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                    part: string;
+                    itemId: string;
+                    name: {
+                        [key: string]: string;
+                    };
+                    /** @enum {string} */
+                    rarity: "common" | "rare" | "epic" | "legendary";
+                    /** @enum {boolean} */
+                    earnedOnly: false;
+                    /** @enum {string} */
+                    acquire: "buy";
+                    owned: boolean;
+                    chance: number;
+                }[];
+                special: {
+                    chance: number;
+                    count: number;
+                } | null;
+            }[];
+        };
+        OpenCrateResponse: {
+            wallet: {
+                coins: number;
+                coinDebt?: number;
+                tickets: number;
+                ticketPurchaseCooldown: {
+                    canBuy: boolean;
+                    /** Format: date-time */
+                    nextAvailableAt: string | null;
+                    remainingSeconds: number;
+                    ticketsRemainingInWindow: number;
+                };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
+            };
+            receipt: {
+                /** Format: uuid */
+                requestId: string;
+                crateId: string;
+                version: number;
+                prize: {
+                    key: string;
+                    /** @enum {string} */
+                    kind: "item";
+                    /** @enum {string} */
+                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                    part: string;
+                    itemId: string;
+                    name: {
+                        [key: string]: string;
+                    };
+                    /** @enum {string} */
+                    rarity: "common" | "rare" | "epic" | "legendary";
+                    /** @enum {boolean} */
+                    earnedOnly: false;
+                    /** @enum {string} */
+                    acquire: "buy";
+                    owned: boolean;
+                    chance: number;
+                };
+                duplicate: boolean;
+                coinsSpent: number;
+                coinsBack: number;
+                coinsToDebt: number;
+                replayed: boolean;
+            };
+        };
+        CrateHistoryResponse: {
+            opens: {
+                /** Format: uuid */
+                requestId: string;
+                crateId: string;
+                version: number;
+                prize: {
+                    key: string;
+                    /** @enum {string} */
+                    kind: "item";
+                    /** @enum {string} */
+                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                    part: string;
+                    itemId: string;
+                    name: {
+                        [key: string]: string;
+                    };
+                    /** @enum {string} */
+                    rarity: "common" | "rare" | "epic" | "legendary";
+                    /** @enum {boolean} */
+                    earnedOnly: false;
+                    /** @enum {string} */
+                    acquire: "buy";
+                    owned: boolean;
+                    chance: number;
+                };
+                duplicate: boolean;
+                coinsSpent: number;
+                coinsBack: number;
+                coinsToDebt: number;
+                /** Format: date-time */
+                openedAt: string;
+            }[];
+        };
+        CrateIntentResponse: {
+            /** Format: uuid */
+            requestId: string;
+            crateId: string;
+            version: number;
+            created: boolean;
+        };
+        CratePendingResponse: {
+            pending: {
+                /** Format: uuid */
+                requestId: string;
+                crateId: string;
+                version: number;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
         ResetTicketWindowResponse: {
             voided: number;
             wallet: {
@@ -15642,6 +16799,8 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
             };
         };
         GameStanding: {
@@ -15698,6 +16857,14 @@ export interface components {
                     minRp: number;
                 }[];
             }[];
+        };
+        PlayFavouritesResponse: {
+            games: string[];
+            updatedAt: string | null;
+        };
+        PlayDoneTodayResponse: {
+            day: string;
+            games: string[];
         };
         ZoneLockerResponse: {
             enabled: boolean;

@@ -60,6 +60,8 @@ const STORE_FEET: Partial<Record<StoreFrameId, number>> = {
 
 const WL_FEET = 258;
 const SEASON_FEET = 262;
+const ROAD_BAND = 22;
+const ROAD_FEET = 273;
 
 export function frameWindow(frame: FrameRef | null): FrameWindow {
   switch (frame?.kind) {
@@ -74,6 +76,9 @@ export function frameWindow(frame: FrameRef | null): FrameWindow {
       return { inset: ROW_BAND, feet: WL_FEET };
     case "season":
       return { inset: ROW_BAND, feet: SEASON_FEET };
+    // The Road frames' band (season-road/art/RoadArt BAND) and the top of their plate / banner.
+    case "road":
+      return { inset: ROAD_BAND, feet: ROAD_FEET };
   }
 }
 

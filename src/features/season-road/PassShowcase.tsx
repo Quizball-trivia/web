@@ -1,9 +1,9 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { PASS_ITEMS } from "./pass";
 import { RewardFit } from "./RoadRewardArt";
-import type { RoadItemId } from "./road";
+import type { RoadItemId, RoadReward } from "./road";
+import { useRoad } from "./useRoad";
 
 /**
  * The Premium contents as the picture itself, no lock art: the best skins standing together on transparent ground, the
@@ -42,14 +42,18 @@ const COMPACT: readonly Piece[] = [
   { id: "road-ball-live", x: 0.72, y: 1, h: 0.32, a: 1, z: 2 },
 ];
 
-const itemOf = (id: RoadItemId) => PASS_ITEMS.find((r) => r.item.id === id)!.item;
-
 const BOX: Record<"lineup" | "compact" | "trio", number> = { lineup: 1.5, compact: 4 / 3, trio: 1.3 };
 const LAYOUT = { lineup: LINEUP, compact: COMPACT, trio: TRIO } as const;
 const ASPECT_CLASS = { lineup: "aspect-[1.5]", compact: "aspect-[4/3]", trio: "aspect-[1.3]" } as const;
 
+/** Only skins the server's Road holds are drawn (a piece it doesn't send is left out). */
 export function PassShowcase({ layout = "lineup", moving = false, className }: { layout?: "lineup" | "compact" | "trio"; moving?: boolean; className?: string }) {
-  const pieces = LAYOUT[layout];
+  const { road } = useRoad();
+  const rewardOf = (id: RoadItemId): RoadReward | null => road?.passItems.find((r) => r.entry.server.key === id)?.entry.reward ?? null;
+  const pieces = LAYOUT[layout].flatMap((p) => {
+    const reward = rewardOf(p.id);
+    return reward ? [{ ...p, reward }] : [];
+  });
   return (
     <div className={cn("relative", ASPECT_CLASS[layout], className)} data-pass-showcase={layout}>
       {pieces.map((p) => (
@@ -67,7 +71,7 @@ export function PassShowcase({ layout = "lineup", moving = false, className }: {
           }}
           data-pass-piece={p.id}
         >
-          <RewardFit reward={{ kind: "item", item: itemOf(p.id) }} moving={moving} className="size-full" />
+          <RewardFit reward={p.reward} moving={moving} className="size-full" />
         </div>
       ))}
     </div>

@@ -1,14 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { roadProgress } from "../road";
-
 let params = "";
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(params) }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(params), usePathname: () => "/store/road", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("../RoadRewardArt", async (importOriginal) => ({ ...(await importOriginal<object>()), RoadRewardArt: () => null, RewardFit: () => null }));
-vi.mock("../useRoad", () => ({
-  useRoad: () => ({ progress: roadProgress(1410), xpPerGame: 85, member: true, loading: false, pass: "locked", passOwned: false }),
-}));
+vi.mock("../useRoad", async (orig) => {
+  const { toRoadModel, roadProgress } = await import("../model");
+  const { devRoadView } = await import("../devRoad");
+  const road = toRoadModel(devRoadView(1410))!;
+  const state = { road, progress: roadProgress(road), xpPerGame: 85, member: true, loading: false, off: false, failed: false, viewer: "member", retry: () => undefined };
+  return { ...(await orig<object>()), useRoad: () => state };
+});
+vi.mock("../usePass", async (orig) => ({ ...(await orig<object>()), useSeasonPass: () => ({ state: "locked", offer: null, priceCents: 799, loading: false, dev: false }) }));
 vi.mock("../PassPanel", () => ({ PassPanel: () => null, PassCheckout: () => null, openPassSheet: () => undefined }));
 
 import { SeasonRoad } from "../SeasonRoad";

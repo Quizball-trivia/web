@@ -3,7 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth.store";
-import { fetchRewards, type NextGoal, type RewardsState } from "./rewards.api";
+import { ACCOUNT_MISMATCH, fetchRewards, type NextGoal, type RewardsState } from "./rewards.api";
+
+/** Another account signed the request: nothing is cached for the viewer, and asking again cannot help. */
+class RewardsAccountMismatch extends Error {}
 
 /** Prefix of every account's rewards state: invalidate with it; read and write with `rewardsQueryKey(viewer)`. */
 export const REWARDS_QUERY_KEY = ["rewards", "me"] as const;
@@ -19,7 +22,12 @@ export function useRewardsState(): RewardsState | null {
   const viewer = useRewardsViewer();
   const { data } = useQuery({
     queryKey: rewardsQueryKey(viewer ?? ""),
-    queryFn: () => fetchRewards(),
+    queryFn: async () => {
+      const state = await fetchRewards(undefined, viewer ?? "");
+      if (state === ACCOUNT_MISMATCH) throw new RewardsAccountMismatch();
+      return state;
+    },
+    retry: (failures, error) => !(error instanceof RewardsAccountMismatch) && failures < 1,
     staleTime: 30_000,
     enabled: SEASON_3_ENABLED && viewer !== undefined,
   });

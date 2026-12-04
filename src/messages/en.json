@@ -3816,7 +3816,8 @@
     "stadiumHint": "Shown behind your profile header.",
     "stadiumNone": "No stadium",
     "stadiumEmpty": "You don't own a stadium yet.",
-    "stadiumBrowse": "Get stadiums in the store"
+    "stadiumBrowse": "Get stadiums in the store",
+    "roadLevel": "Road level {n}"
   },
   "rewards": {
     "sheetTitle": "What counted today",
@@ -4113,6 +4114,27 @@
     "itemCount": "{count} items",
     "containsOne": "Contains one of these {count} items",
     "special": "★ Rare special item",
-    "specialHint": "Legendary · {pct}% · you only find out which when it drops"
+    "specialHint": "Legendary · {pct}% · you only find out which when it drops",
+    "duplicateHowDebt": "Already yours: {back} coins back · {debt} paid off your coin debt",
+    "countryBlocked": "Crates aren't available in your country.",
+    "history": {
+      "link": "Your last opens",
+      "title": "Your last opens",
+      "empty": "You haven't opened a crate yet.",
+      "failed": "Couldn't load your opens. Try again.",
+      "duplicateBack": "Duplicate · {back} coins back",
+      "toDebt": "{debt} to your coin debt"
+    },
+    "sessionChanged": "You're signed in to another account now. Nothing was opened."
+  },
+  "seasonRoad": {
+    "equipped": "Equipped",
+    "equipFailed": "Couldn't equip it. Try again.",
+    "notOwned": "That item isn't in your collection yet",
+    "arriving": "Arriving soon",
+    "byPass": "Unlocked with Premium",
+    "unavailable": "The Season Road isn't open right now.",
+    "loadFailed": "Couldn't load your Season Road.",
+    "retry": "Try again"
   }
 }

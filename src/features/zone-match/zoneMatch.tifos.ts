@@ -6,6 +6,7 @@
 
 import { createContext } from 'react';
 import { findScene, recolorScene, type CrowdScene } from '@/features/stadium/crowd/scenes';
+import { roadTifoScene } from '@/features/season-road/art/roadTifoScenes';
 
 export type TifoRarity = 'free' | 'starter' | 'common' | 'rare' | 'epic' | 'legendary';
 
@@ -46,8 +47,11 @@ export const TIFOS: TifoDef[] = [
 
 export const findTifo = (id: string | null | undefined): TifoDef | undefined => TIFOS.find((t) => t.id === id);
 
-/** The scene a tifo plays, in `colors` when it is a team tifo (null: Matchday Mix / unknown). */
+/** The scene a tifo plays (a shop tifo or a Season Road one), in `colors` when it is a team tifo (null: Matchday Mix / unknown). */
 export function tifoScene(id: string | null | undefined, colors?: [string, string]): CrowdScene | null {
+  // Season Road tifos are earned, never in the shop's list: their own card mosaics.
+  const road = roadTifoScene(id);
+  if (road) return road;
   const def = findTifo(id);
   if (!def?.scene) return null;
   const scene = findScene(def.scene);

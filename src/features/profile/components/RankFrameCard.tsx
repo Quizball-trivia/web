@@ -12,7 +12,7 @@ import { getTierAccent, getTierFrameSrc } from "@/utils/tierVisuals";
 import type { AvatarCustomization } from "@/types/game";
 import { CardFigure } from "@/features/card-animations/CardFigure";
 import { FlairFrame, isEarned, type FrameRef } from "@/features/flair/FlairFrame";
-import type { CardAnimationId } from "@/features/card-animations/catalog";
+import type { CardMoveId } from "@/features/card-animations/catalog";
 
 interface RankFrameCardProps {
   /** Tier whose shield frame art is used as the backdrop. */
@@ -35,7 +35,7 @@ interface RankFrameCardProps {
   /** Tier glow halo (used for the GOAT max-rank card). */
   glow?: boolean;
   /** Season 3: the card animation the figure plays (null/omitted: still). */
-  animation?: CardAnimationId | null;
+  animation?: CardMoveId | null;
   /** Seconds between plays of the animation. */
   animationGap?: [number, number];
   /** Hold the animation's key pose instead of playing it (collection grids: one plays at a time, on hover). */

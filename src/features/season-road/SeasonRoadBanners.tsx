@@ -6,11 +6,11 @@ import type { CSSProperties, ReactNode } from "react";
 import { useFlairCopy } from "@/features/flair/copy";
 import { cn } from "@/lib/utils";
 import { fill, gamesText, useRoadCopy } from "./copy";
-import { MAX_GAMES_SHOWN, ROAD_LAST_LEVEL, gamesFor, levelCost, rewardsAt, type RoadReward } from "./road";
+import { MAX_GAMES_SHOWN, gamesFor, type RoadReward } from "./road";
+import { rewardsAt, type RoadModel } from "./model";
 import { RewardFit, rewardName } from "./RoadRewardArt";
 import { ChevronIcon } from "./art/RoadArt";
 import { PassShowcase } from "./PassShowcase";
-import { PASS_ITEMS } from "./pass";
 import { usePassCopy } from "./passCopy";
 import { useSeasonPass } from "./usePass";
 import { formatUsd } from "@/features/store/coins/realMoney";
@@ -24,6 +24,7 @@ export { SEASON_ROAD_ROUTE, seasonRoadHref } from "./flag";
 
 interface BannerData {
   member: boolean;
+  road: RoadModel | null;
   level: number;
   target: number;
   reward: RoadReward | undefined;
@@ -33,37 +34,41 @@ interface BannerData {
   games: string | null;
   fraction: number;
   done: boolean;
-  road: string;
+  title: string;
   aria: string;
 }
 
-function useBannerData(previewGuest: boolean): BannerData & { loading: boolean } {
-  const road = useRoad();
+function useBannerData(previewGuest: boolean): BannerData & { loading: boolean; hidden: boolean } {
+  const state = useRoad();
   const { copy, locale } = useRoadCopy();
   const { copy: flair } = useFlairCopy();
-  const member = road.member && !previewGuest;
-  const p = road.progress;
-  const next = member ? p.nextItem : null;
-  const done = member && !next;
-  const target = !member ? 2 : (next?.level ?? p.nextLevel?.level ?? ROAD_LAST_LEVEL);
-  const reward: RoadReward | undefined = !member ? rewardsAt(2)[0] : next ? { kind: "item", item: next.item } : rewardsAt(ROAD_LAST_LEVEL)[0];
-  const xpLeft = !member ? levelCost(2) : (next?.xpLeft ?? p.nextLevel?.xpLeft ?? 0);
-  const g = gamesFor(xpLeft, road.xpPerGame);
+  const member = state.member && !previewGuest;
+  const road = member ? state.road : null;
+  const p = member ? state.progress : null;
+  const next = p?.nextItem ?? null;
+  const done = Boolean(road && p && !next);
+  const target = road && p ? (next?.level ?? p.nextLevel?.level ?? road.lastLevel) : 1;
+  const reward: RoadReward | undefined = road ? (next?.reward ?? rewardsAt(road, road.lastLevel)[0]) : undefined;
+  const xpLeft = next?.xpLeft ?? p?.nextLevel?.xpLeft ?? 0;
+  const g = gamesFor(xpLeft, state.xpPerGame);
   const name = reward ? rewardName(reward, copy, flair, locale) : "";
   const xpText = `${xpLeft.toLocaleString(locale)} XP`;
   return {
-    loading: road.loading && !previewGuest,
+    loading: state.loading && !previewGuest,
+    // A member's Road switched off (or unreadable) shows no strip; a guest gets the sign-up pitch.
+    hidden: member && !road,
     member,
-    level: member ? p.level : 1,
+    road,
+    level: p?.level ?? 1,
     target,
     reward,
     name,
     xpLeft,
     xpText,
-    games: member && g <= MAX_GAMES_SHOWN ? gamesText(copy, locale, g) : null,
-    fraction: member ? (next?.fraction ?? p.nextLevel?.fraction ?? 1) : 0,
+    games: road && g <= MAX_GAMES_SHOWN ? gamesText(copy, locale, g) : null,
+    fraction: next?.fraction ?? p?.nextLevel?.fraction ?? (done ? 1 : 0),
     done,
-    road: flair.badges.season_road,
+    title: flair.badges.season_road,
     aria: !member ? copy.guestPitch : done ? copy.roadComplete : fill(copy.nextItem, { item: name, level: target }) + ` · ${fill(copy.xpLeft, { n: xpLeft.toLocaleString(locale) })}`,
   };
 }
@@ -85,12 +90,11 @@ function Thumb({ reward, className }: { reward: RoadReward | undefined; classNam
 export function PassStrip({ className }: { className?: string }) {
   const { copy, locale } = usePassCopy();
   const pass = useSeasonPass();
-  const { progress, member } = useRoad();
-  const road = { level: member ? progress.level : 0 };
-  if (pass.loading || (pass.state !== "locked" && pass.state !== "owned")) return null;
+  const { road } = useRoad();
+  if (!road || pass.loading || (pass.state !== "locked" && pass.state !== "owned")) return null;
   const owned = pass.state === "owned";
   // What Premium adds for this player: the cosmetics their level hasn't reached yet.
-  const n = PASS_ITEMS.filter((r) => r.level > road.level).length;
+  const n = road.passItems.filter((r) => r.entry.server.state === "locked").length;
   return (
     <Link
       href={owned ? seasonRoadHref() : `${seasonRoadHref()}?pass=buy`}
@@ -147,9 +151,10 @@ export function TicketBanner({ previewGuest = false, className }: { previewGuest
   const d = useBannerData(previewGuest);
   const { copy } = useRoadCopy();
   if (d.loading) return <Skeleton className={className} />;
+  if (d.hidden) return null;
   const notch = `radial-gradient(circle 8px at calc(100% - ${STUB_W}) 0, transparent 98%, #000 100%) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - ${STUB_W}) 100%, transparent 98%, #000 100%) bottom / 100% 51% no-repeat`;
   return (
-    <BannerLink href={seasonRoadHref(d.target)} label={d.aria} className={className}>
+    <BannerLink href={d.road ? seasonRoadHref(d.target) : seasonRoadHref()} label={d.aria} className={className}>
       <div
         className="flex h-[112px] overflow-hidden rounded-[14px] [--stub:112px] sm:h-[108px] sm:[--stub:204px]"
         style={{ WebkitMask: notch, mask: notch }}
@@ -161,14 +166,14 @@ export function TicketBanner({ previewGuest = false, className }: { previewGuest
         >
           <div className="flex items-center gap-3 font-poppins text-[10px] font-bold uppercase tracking-[0.18em]">
             <span className="text-brand-yellow">{copy.season}</span>
-            <span className="truncate text-white/55">{d.member && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.road}</span>
+            <span className="truncate text-white/55">{d.road && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.title}</span>
           </div>
           <p className="line-clamp-2 font-poppins text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[24px]">{d.member ? (d.done ? copy.roadComplete : copy.stamp) : copy.guestPitch}</p>
           <div className="flex items-center gap-3">
             <div className="relative h-[2px] flex-1 rounded-full bg-white/15">
               <span className="absolute inset-y-0 left-0 rounded-full bg-brand-yellow" style={{ width: `${Math.max(2, d.fraction * 100)}%` }} />
             </div>
-            {d.member && !d.done && <span className="shrink-0 font-poppins text-[11px] font-semibold tabular-nums text-white/75">{d.xpText}{d.games && <span className="hidden text-white/45 sm:inline"> · {d.games}</span>}</span>}
+            {d.road && !d.done && <span className="shrink-0 font-poppins text-[11px] font-semibold tabular-nums text-white/75">{d.xpText}{d.games && <span className="hidden text-white/45 sm:inline"> · {d.games}</span>}</span>}
           </div>
         </div>
         <div className="relative w-[var(--stub)] shrink-0 bg-[#F2EAD3] text-[#0E1B3D]">
@@ -179,9 +184,9 @@ export function TicketBanner({ previewGuest = false, className }: { previewGuest
               <Thumb reward={d.reward} className="size-[52px] rounded-[8px] bg-[#0E1B3D] sm:hidden" />
               <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{d.done ? copy.complete : copy.admitOne}</span>
               <span className="whitespace-nowrap font-poppins text-[14px] font-extrabold tabular-nums leading-none sm:text-[17px]">
-                {d.done ? fill(copy.lv, { n: d.level }) : <>{fill(copy.lv, { n: d.level })} <span className="text-[#C99A2E]">→</span> {fill(copy.lv, { n: d.target })}</>}
+                {!d.road ? copy.free : d.done ? fill(copy.lv, { n: d.level }) : <>{fill(copy.lv, { n: d.level })} <span className="text-[#C99A2E]">→</span> {fill(copy.lv, { n: d.target })}</>}
               </span>
-              <Barcode level={d.level} className="mt-1 hidden h-[18px] w-full sm:block" />
+              {d.road && <Barcode road={d.road} className="mt-1 hidden h-[18px] w-full sm:block" />}
             </div>
           </div>
         </div>
@@ -191,14 +196,15 @@ export function TicketBanner({ previewGuest = false, className }: { previewGuest
 }
 
 /** The whole Road as a barcode: one bar per level, the ones reached printed dark, item levels taller. */
-function Barcode({ level, className }: { level: number; className?: string }) {
-  const items = new Set([2, 4, 6, 8, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+function Barcode({ road, className }: { road: RoadModel; className?: string }) {
+  const items = new Set(road.itemLevels);
+  const w = 100 / road.lastLevel;
   return (
     <svg viewBox="0 0 100 14" preserveAspectRatio="none" className={className} aria-hidden>
-      {Array.from({ length: ROAD_LAST_LEVEL }, (_, i) => {
+      {Array.from({ length: road.lastLevel }, (_, i) => {
         const l = i + 1;
         const tall = items.has(l);
-        return <rect key={l} x={i * 2} y={tall ? 0 : 4} width={tall ? 1.3 : 0.8} height={tall ? 14 : 10} fill="#0E1B3D" opacity={l <= level ? 0.95 : 0.35} />;
+        return <rect key={l} x={i * w} y={tall ? 0 : 4} width={w * (tall ? 0.65 : 0.4)} height={tall ? 14 : 10} fill="#0E1B3D" opacity={l <= road.level ? 0.95 : 0.35} />;
       })}
     </svg>
   );

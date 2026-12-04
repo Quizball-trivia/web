@@ -4,6 +4,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { RewardsState } from "../rewards.api";
 import { useAuthStore } from "@/stores/auth.store";
+import { ACCOUNT_MISMATCH } from "../rewards.api";
 import { REWARDS_QUERY_KEY, rewardsQueryKey, useRewardsState } from "../useRewards";
 
 const api = vi.hoisted(() => ({ fetchRewards: vi.fn() }));
@@ -43,6 +44,18 @@ describe("useRewardsState is cached per account", () => {
     api.fetchRewards.mockResolvedValue(stateFor(9));
     signIn("user-a");
     expect(result.current?.streak.days).toBe(9);
+  });
+
+  it("asks for the viewer the query is keyed by; a reply for another account is never cached or retried", async () => {
+    api.fetchRewards.mockResolvedValue(ACCOUNT_MISMATCH);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 3, retryDelay: 1 } } });
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useRewardsState(), { wrapper });
+    await waitFor(() => expect(client.getQueryState(rewardsQueryKey("user-a"))?.status).toBe("error"));
+    expect(api.fetchRewards).toHaveBeenCalledTimes(1);
+    expect(api.fetchRewards).toHaveBeenCalledWith(undefined, "user-a");
+    expect(client.getQueryData(rewardsQueryKey("user-a"))).toBeUndefined();
+    expect(result.current).toBeNull();
   });
 
   it("signed out: nothing is served", async () => {

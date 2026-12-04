@@ -93,6 +93,22 @@ describe("daily challenge completion error policy", () => {
     expect(repoMocks.completeDailyChallenge).toHaveBeenCalledTimes(3);
   }, 5_000);
 
+  it("a finished daily also marks the Play page's done-today answer stale", async () => {
+    repoMocks.completeDailyChallenge.mockResolvedValueOnce(completionResult);
+    const client = createClient();
+    const doneKey = ["play", "done-today", "acc-1"];
+    client.setQueryData(doneKey, { day: "2026-12-04", games: [] });
+    const { result } = renderHook(() => useCompleteDailyChallenge("moneyDrop"), {
+      wrapper: createWrapper(client),
+    });
+
+    expect(client.getQueryState(doneKey)?.isInvalidated).toBe(false);
+    await act(async () => {
+      await result.current.mutateAsync(42);
+    });
+    expect(client.getQueryState(doneKey)?.isInvalidated).toBe(true);
+  });
+
   it("keeps optimistic completion for already-completed conflicts", async () => {
     repoMocks.completeDailyChallenge.mockRejectedValueOnce(
       new ApiError("Request failed", 409, {

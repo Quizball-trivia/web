@@ -50,6 +50,7 @@ export function RealtimeResultsScreen(props: RealtimeResultsScreenProps) {
     unlockedAchievements = [],
     playAgainDisabled = false,
     playAgainHint = null,
+    ticketsOff = false,
     winStreakCount = null,
     qpToastSlot,
     afterActionsSlot,
@@ -233,7 +234,7 @@ export function RealtimeResultsScreen(props: RealtimeResultsScreenProps) {
         rpChange={rpChange}
         coinsAwarded={coinsAwarded}
         qpAwarded={qpAwarded}
-        refundedTickets={refundedTickets}
+        refundedTickets={ticketsOff ? 0 : refundedTickets}
         oldRP={oldRP}
         newRP={newRP}
         rpTierInfo={rpTierInfo}

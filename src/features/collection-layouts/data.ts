@@ -88,6 +88,6 @@ export function useLayoutData(want: DataSource, profile?: ProfileOwner): LayoutD
     owner: profile ? profile.customization : live ? ((user?.avatar_customization ?? {}) as AvatarCustomization) : ({} as AvatarCustomization),
     ownerName: profile ? profile.name : live ? user?.nickname ?? "You" : "Fixture player",
     isSelf,
-    roadLevel: sim ? Math.max(0, ...roadItems.filter((c) => c.owned).map((c) => c.step)) : live ? (isSelf ? Math.max(road.progress.level, roadFromItems) : roadFromItems) : FIXTURE_ROAD_LEVEL,
+    roadLevel: sim ? Math.max(0, ...roadItems.filter((c) => c.owned).map((c) => c.step)) : live ? (isSelf ? Math.max(road.road?.level ?? 0, roadFromItems) : roadFromItems) : FIXTURE_ROAD_LEVEL,
   };
 }

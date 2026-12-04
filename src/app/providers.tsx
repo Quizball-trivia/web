@@ -20,6 +20,11 @@ const RewardSheetHost = SEASON_3_ENABLED
   ? dynamic(() => import("@/features/rewards/RewardSheetHost").then((module) => module.RewardSheetHost), { ssr: false })
   : null;
 
+/** Season 3 unlock moments from the server's feed (idle screens and after results); absent while Season 3 is off. */
+const UnlockHost = SEASON_3_ENABLED
+  ? dynamic(() => import("@/features/unlock/UnlockHost").then((module) => module.UnlockHost), { ssr: false })
+  : null;
+
 export type ProvidersProps = {
   children: React.ReactNode;
   initialLocale?: Locale;
@@ -53,6 +58,7 @@ export function Providers({ children, initialLocale, initialMessages, geoCountry
               {children}
               <Toaster />
               {RewardSheetHost && <RewardSheetHost />}
+              {UnlockHost && <UnlockHost />}
             </PlayerProvider>
           </CspNonceProvider>
         </LocaleProvider>

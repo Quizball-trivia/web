@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
@@ -16,8 +16,8 @@ import { entryName } from "@/features/profile/season3/collection/entry";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { useStoreSearchQuery } from "@/features/store/search/StoreSearchProvider";
-import { newRequestId } from "@/features/streaks/streakMoments";
 import { UnlockMoment, type UnlockItem } from "@/features/unlock/UnlockMoment";
+import { isAccountMismatch } from "@/lib/auth/expectedUser";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { queryKeys } from "@/lib/queries/queryKeys";
@@ -27,7 +27,9 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { CRATE_BAND, RARITIES, RARITY_COLOR } from "./chests";
 import { CrateArt } from "./CrateArt";
-import { CrateOpenError, fetchCrates, openCrate, type Crate, type CrateItem, type CrateReceipt } from "./crates.api";
+import { CRATE_HISTORY_QUERY_KEY, CrateHistory, useCrateHistory } from "./CrateHistory";
+import { CrateOpenError, fetchCrates, type Crate, type CrateItem, type CrateReceipt, type CratesState } from "./crates.api";
+import { confirmOpen, inFlightOpens, recoverOpens, revealedOpens, sentCrateOpens, signedInAccount, slotOf } from "./crateIntent";
 import { CrateReel } from "./CrateReel";
 import { SpecialMark } from "./SpecialTile";
 
@@ -35,32 +37,36 @@ const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpa
 export const CRATES_QUERY_KEY = ["store", "crates"] as const;
 
 const pct = (n: number): string => (n >= 10 || Number.isInteger(n) ? String(Math.round(n * 10) / 10) : n >= 1 ? n.toFixed(1) : String(Number(n.toPrecision(2))));
+const coinsText = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 /**
  * Store crates (owner 12-04, "build them in store with animation"): one random store item each, every possible item and
  * its chance shown before buying, the server draws and charges once, then the reel and the shared unlock moment.
- * Hidden unless Season 3 is on and the server has crates on (and not where they're blocked).
+ * The shelf shows only while Season 3 and the server's crates are on (and not where they're blocked). The server owns
+ * each confirmed open (one pending request id per member and crate); an open whose reply was lost is asked for again on
+ * the next visit and its prize revealed, even where the shelf is off (a never-paid one is then not run), and
+ * "Your last opens" stays reachable for members with receipts. Every piece of state belongs to the account it was
+ * made for and is dropped when another account signs in.
  */
 export function StoreCrates() {
   const { t, locale } = useLocale();
   const { copy } = useFlairCopy();
-  const status = useAuthStore((s) => s.status);
-  const user = useAuthStore((s) => s.user);
-  const owner = (user?.avatar_customization ?? null) as AvatarCustomization | null;
+  const account = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id ?? null : null));
+  const avatar = useAuthStore((s) => (s.user?.avatar_customization ?? null) as AvatarCustomization | null);
   const queryClient = useQueryClient();
   const router = useRouter();
   const reduce = useReducedMotion() ?? false;
-  const crates = useQuery({ queryKey: CRATES_QUERY_KEY, queryFn: fetchCrates, enabled: SEASON_3_ENABLED && status === "authenticated", staleTime: 60_000 });
+  const crates = useQuery({ queryKey: [...CRATES_QUERY_KEY, account], queryFn: () => fetchCrates(account!), enabled: SEASON_3_ENABLED && !!account, staleTime: 60_000 });
   const wallet = useStoreWallet({ enabled: SEASON_3_ENABLED });
   const coins = wallet.data?.coins ?? 0;
 
-  const [detail, setDetail] = useState<string | null>(null);
+  // Each piece of UI state names its account; another account signed in = it is simply not shown.
+  const [detail, setDetail] = useState<{ id: string; account: string } | null>(null);
   const [pending, setPending] = useState(false);
-  const [spin, setSpin] = useState<{ crate: Crate; receipt: CrateReceipt } | null>(null);
-  const [reveal, setReveal] = useState<UnlockItem[]>([]);
+  const [spin, setSpin] = useState<{ crate: Crate; receipt: CrateReceipt; account: string } | null>(null);
+  const [reveal, setReveal] = useState<{ items: UnlockItem[]; account: string } | null>(null);
   const [run, setRun] = useState(0);
-  // One purchase intent per confirm: a retry after a lost response reuses it, so the server never charges twice.
-  const intent = useRef<{ crateId: string; requestId: string } | null>(null);
+  const [historyFor, setHistoryFor] = useState<string | null>(null);
   const [artScope, animateArt] = useAnimate();
   const searching = Boolean(useStoreSearchQuery()?.applied);
 
@@ -70,34 +76,115 @@ export function StoreCrates() {
     const local = t(key);
     return local !== key ? local : c.name[locale] ?? c.name.en ?? c.id;
   }, [t, locale]);
+  const crateNameById = (id: string) => crateName({ id, name: crates.data?.crates.find((c) => c.id === id)?.name ?? {} });
+
+  const revealOf = useCallback((receipt: CrateReceipt, name: string): UnlockItem => {
+    const item = toCollectible(receipt.prize, null, nameOf(receipt.prize));
+    if (!receipt.duplicate) return { item, how: t("crates.fromCrate", { name }) };
+    return {
+      item,
+      kicker: t("crates.duplicate"),
+      how: receipt.coinsToDebt > 0
+        ? t("crates.duplicateHowDebt" as MessageKey, { back: coinsText(receipt.coinsBack), debt: coinsText(receipt.coinsToDebt) })
+        : t("crates.duplicateHow", { back: coinsText(receipt.coinsBack), net: coinsText(receipt.coinsSpent - receipt.coinsBack) }),
+    };
+  }, [nameOf, t]);
+
+  const refreshAfterOpen = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: CRATES_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: CRATE_HISTORY_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
+    void queryClient.invalidateQueries({ queryKey: ["profile-s3"] });
+  }, [queryClient]);
+
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  // Recovery: on mount (and per account signed in), once the shelf state is known. The server's pending opens run only
+  // where the shelf is usable; ids this browser sent are asked for their receipts. A paid one is revealed.
+  const recovered = useRef(new Set<string>());
+  const shelfKnown = crates.isFetched;
+  const shelfUsable = !!crates.data && !crates.data.blocked && crates.data.crates.length > 0;
+  useEffect(() => {
+    if (!SEASON_3_ENABLED || !account || !shelfKnown || recovered.current.has(account)) return;
+    recovered.current.add(account);
+    void (async () => {
+      const items: UnlockItem[] = [];
+      for (const { receipt, wallet: next } of await recoverOpens(account, shelfUsable)) {
+        if (signedInAccount() !== account) return;
+        if (revealedOpens.has(receipt.requestId)) continue;
+        revealedOpens.add(receipt.requestId);
+        queryClient.setQueryData(queryKeys.store.wallet(), next);
+        const listed = queryClient.getQueryData<CratesState | null>([...CRATES_QUERY_KEY, account])?.crates.find((c) => c.id === receipt.crateId);
+        items.push(revealOf(receipt, crateName({ id: receipt.crateId, name: listed?.name ?? {} })));
+      }
+      if (items.length > 0 && signedInAccount() === account && mounted.current) {
+        setReveal({ items, account });
+        setRun((n) => n + 1);
+        refreshAfterOpen();
+      }
+    })();
+  }, [account, shelfKnown, shelfUsable, queryClient, revealOf, refreshAfterOpen, crateName]);
 
   const state = crates.data;
-  // Hidden during a store search, but kept mounted while a spin or reveal is playing.
-  if (!SEASON_3_ENABLED || !state || state.blocked || state.crates.length === 0 || (searching && !spin && reveal.length === 0)) return null;
-  const picked = state.crates.find((c) => c.id === detail) ?? null;
+  const shelf = !!state && !state.blocked && state.crates.length > 0;
+  const history = useCrateHistory(account, SEASON_3_ENABLED && !shelf);
+  const revealing = !!reveal && reveal.account === account && reveal.items.length > 0;
+  const spinning = !!spin && spin.account === account;
+  if (!SEASON_3_ENABLED || !account) return null;
+  const showShelf = shelf && !(searching && !spinning && !revealing);
+  // Off, blocked or empty shelf: still the way to the member's receipts, when there are any.
+  const showHistoryOnly = !shelf && !searching && (history.data?.opens.length ?? 0) > 0;
+  const picked = detail && detail.account === account ? state?.crates.find((c) => c.id === detail.id) ?? null : null;
+  // An open of this crate sent from here without a seen outcome is always retryable: the server replays it if paid.
+  const retryable = (c: Crate) => sentCrateOpens(account).some((i) => i.crateId === c.id);
 
-  const open = async (crate: Crate) => {
+  const open = async (crate: Crate, owner: string) => {
     if (pending) return;
-    if (intent.current?.crateId !== crate.id) intent.current = { crateId: crate.id, requestId: newRequestId() };
+    if (signedInAccount() !== owner) {
+      setDetail(null);
+      toast.error(t("crates.sessionChanged" as MessageKey));
+      return;
+    }
+    if (inFlightOpens.has(slotOf(owner, crate.id))) return;
     setPending(true);
     try {
       const [{ receipt, wallet: next }] = await Promise.all([
-        openCrate(crate.id, crate.version, intent.current.requestId),
+        confirmOpen(owner, crate.id, crate.version),
         reduce || !artScope.current ? Promise.resolve() : animateArt(artScope.current, { rotate: [0, -4, 4, -3, 3, 0], y: [0, -6, 0] }, { duration: 0.5 }),
       ]);
-      intent.current = null;
+      // A reply that lands after another account signed in touches nothing of theirs.
+      if (signedInAccount() !== owner) return;
       queryClient.setQueryData(queryKeys.store.wallet(), next);
+      // Unmounted meanwhile: the next mount's recovery reveals it.
+      if (!mounted.current || revealedOpens.has(receipt.requestId)) return;
+      revealedOpens.add(receipt.requestId);
       setDetail(null);
-      setSpin({ crate, receipt });
+      setSpin({ crate, receipt, account: owner });
     } catch (error) {
-      const code = error instanceof CrateOpenError ? error.code : "";
-      // A definite refusal: nothing was charged, the next try is a new intent. A lost response keeps the intent.
-      if (error instanceof CrateOpenError && error.status < 500 && error.status !== 401) intent.current = null;
-      if (code === "price_changed" || code === "item_unavailable") void queryClient.invalidateQueries({ queryKey: CRATES_QUERY_KEY });
+      const e = error instanceof CrateOpenError ? error : null;
+      const code = e?.code ?? "";
+      if (e && isAccountMismatch(e.status, e.code)) {
+        setDetail(null);
+        toast.error(t("crates.sessionChanged" as MessageKey));
+        return;
+      }
+      if (signedInAccount() !== owner) return;
+      // No reply: the receipt (if it was paid) and the wallet may have moved.
+      if (!e) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+        void queryClient.invalidateQueries({ queryKey: CRATE_HISTORY_QUERY_KEY });
+      }
+      const country = e?.reason === "country_blocked" || e?.reason === "country_unknown";
+      if (code === "price_changed" || code === "item_unavailable" || code === "feature_disabled") void queryClient.invalidateQueries({ queryKey: CRATES_QUERY_KEY });
       toast.error(
-        code === "not_enough_coins" ? t("crates.notEnough")
+        country ? t("crates.countryBlocked" as MessageKey)
+          : code === "not_enough_coins" ? t("crates.notEnough")
           : code === "price_changed" ? t("crates.changed")
-          : code === "item_unavailable" ? t("crates.unavailable")
+          : code === "item_unavailable" || code === "feature_disabled" ? t("crates.unavailable")
           : t("crates.failed"),
       );
     } finally {
@@ -107,17 +194,41 @@ export function StoreCrates() {
 
   const spinDone = () => {
     if (!spin) return;
-    const { crate, receipt } = spin;
-    const item = toCollectible(receipt.prize, null, nameOf(receipt.prize));
-    setReveal([receipt.duplicate
-      ? { item, kicker: t("crates.duplicate"), how: t("crates.duplicateHow", { back: receipt.coinsBack.toLocaleString(), net: (receipt.coinsSpent - receipt.coinsBack).toLocaleString() }) }
-      : { item, how: t("crates.fromCrate", { name: crateName(crate) }) }]);
-    setRun((n) => n + 1);
+    const { crate, receipt, account: owner } = spin;
     setSpin(null);
-    void queryClient.invalidateQueries({ queryKey: CRATES_QUERY_KEY });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
-    void queryClient.invalidateQueries({ queryKey: ["profile-s3"] });
+    if (owner !== signedInAccount()) return;
+    setReveal({ items: [revealOf(receipt, crateName(crate))], account: owner });
+    setRun((n) => n + 1);
+    refreshAfterOpen();
   };
+
+  const historyLink = (
+    <button type="button" onClick={() => setHistoryFor(account)}
+      className="shrink-0 rounded-[8px] px-1 text-[13px] font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      data-crate-history-link>
+      {t("crates.history.link" as MessageKey)}
+    </button>
+  );
+
+  const overlays = (
+    <>
+      {spinning && spin && (
+        <CrateReel key={spin.receipt.requestId} crate={spin.crate} title={t("crates.opening", { name: crateName(spin.crate) })} prize={spin.receipt.prize}
+          nameOf={nameOf} owner={avatar} skipLabel={t("crates.skip")} specialLabel={t("crates.special")} onDone={spinDone} />
+      )}
+      <CrateHistory account={account} open={historyFor === account} onClose={() => setHistoryFor(null)} crateName={crateNameById} nameOf={nameOf} owner={avatar} />
+      <UnlockMoment key={`crate-${account}-${run}`} queue={revealing && reveal ? reveal.items : []} owner={avatar} onDone={() => setReveal(null)} onSee={() => { setReveal(null); router.push("/profile?tab=collection"); }} />
+    </>
+  );
+
+  if (!showShelf || !state) {
+    return (
+      <section id="crates" data-store-slot="crates" data-store-crates={showHistoryOnly ? "history-only" : "hidden"}>
+        {showHistoryOnly && <div className="mb-6 flex justify-end">{historyLink}</div>}
+        {overlays}
+      </section>
+    );
+  }
 
   return (
     <section id="crates" data-store-slot="crates" data-store-crates>
@@ -126,13 +237,14 @@ export function StoreCrates() {
           <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{t("crates.title")}</h3>
           <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER}>{t("crates.subtitle")}</p>
         </div>
+        {historyLink}
       </div>
       <div className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">
         {state.crates.map((c) => {
           const band = CRATE_BAND[c.id] ?? RARITY_COLOR.common;
           const teaser = c.items.slice(0, c.special ? 3 : 4);
           return (
-            <button key={c.id} type="button" onClick={() => setDetail(c.id)} disabled={!c.available}
+            <button key={c.id} type="button" onClick={() => setDetail({ id: c.id, account })} disabled={!c.available}
               className="group flex flex-col overflow-hidden rounded-[20px] bg-store-card text-left font-poppins text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-50"
               data-crate={c.id}>
               <span className="relative flex h-[168px] items-center justify-center bg-white/[0.03]">
@@ -154,7 +266,7 @@ export function StoreCrates() {
                     )}
                     {teaser.map((item) => (
                       <span key={item.key} className="relative h-12 overflow-hidden rounded-[8px] bg-white/[0.06]">
-                        <span className="absolute inset-1"><ItemThumb entry={item} owner={owner} still /></span>
+                        <span className="absolute inset-1"><ItemThumb entry={item} owner={avatar} still /></span>
                         <span className="absolute inset-x-0 bottom-0 h-[2px]" style={{ backgroundColor: RARITY_COLOR[item.rarity] }} />
                       </span>
                     ))}
@@ -171,7 +283,7 @@ export function StoreCrates() {
       </div>
 
       {typeof document !== "undefined" && createPortal(
-        <AnimatePresence>
+        <AnimatePresence key={account}>
           {picked && (
             <motion.div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-4"
               initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }}
@@ -209,7 +321,7 @@ export function StoreCrates() {
                           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                             {tier.map((item) => (
                               <li key={item.key} className="relative overflow-hidden rounded-[12px] bg-white/[0.05] pb-2.5" data-crate-item={item.key}>
-                                <div className="h-[92px] p-2"><ItemThumb entry={item} owner={owner} still /></div>
+                                <div className="h-[92px] p-2"><ItemThumb entry={item} owner={avatar} still /></div>
                                 <div className="line-clamp-1 px-2 text-center text-[11px] font-bold text-white/90">{nameOf(item)}</div>
                                 {r === "legendary" && <Star className="absolute left-2 top-2 size-3.5 fill-current" style={{ color }} aria-hidden />}
                                 {item.owned && (
@@ -233,11 +345,11 @@ export function StoreCrates() {
                     <div>{t("crates.duplicateRule", { coins: picked.duplicateCoins.toLocaleString() })}</div>
                     {picked.duplicateChance > 0 && <div data-crate-dup-chance>{t("crates.duplicateChance", { pct: pct(picked.duplicateChance) })}</div>}
                   </div>
-                  <button type="button" onClick={() => void open(picked)}
-                    disabled={pending || !picked.available || coins < picked.price}
+                  <button type="button" onClick={() => void open(picked, detail!.account)}
+                    disabled={pending || (!retryable(picked) && (!picked.available || coins < picked.price))}
                     className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-brand-yellow px-6 text-[15px] font-bold uppercase tracking-wide text-black transition-opacity hover:opacity-90 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                     data-crate-open>
-                    {coins < picked.price ? t("crates.notEnough")
+                    {coins < picked.price && !retryable(picked) ? t("crates.notEnough")
                       : <>{t("crates.open")}<span className="inline-flex items-center gap-1 tabular-nums"><CoinIcon size={18} />{picked.price.toLocaleString()}</span></>}
                   </button>
                 </div>
@@ -248,11 +360,7 @@ export function StoreCrates() {
         document.body,
       )}
 
-      {spin && (
-        <CrateReel key={spin.receipt.requestId} crate={spin.crate} title={t("crates.opening", { name: crateName(spin.crate) })} prize={spin.receipt.prize}
-          nameOf={nameOf} owner={owner} skipLabel={t("crates.skip")} specialLabel={t("crates.special")} onDone={spinDone} />
-      )}
-      <UnlockMoment key={`crate-${run}`} queue={reveal} owner={owner} onDone={() => setReveal([])} onSee={() => { setReveal([]); router.push("/profile?tab=collection"); }} />
+      {overlays}
     </section>
   );
 }

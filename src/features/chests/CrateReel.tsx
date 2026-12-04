@@ -18,6 +18,8 @@ const GAP = 8;
 const COUNT = 54;
 const WIN_AT = 46;
 const SPIN_S = 6.2;
+/** The reel's night backdrop (#070D1F), as RGB channels so it takes an alpha. */
+const NIGHT = "7 13 31";
 
 /**
  * The spin (owner 12-04, "same spinning kind of animation"): a strip of items slides past a centre marker and slows
@@ -75,12 +77,12 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, speci
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center bg-[#070D1F]/95 font-poppins text-white" style={{ backgroundImage: TICKET_STRIPES }} role="dialog" aria-modal="true" aria-label={title} data-crate-reel>
+    <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center font-poppins text-white" style={{ backgroundColor: `rgb(${NIGHT} / 0.95)`, backgroundImage: TICKET_STRIPES }} role="dialog" aria-modal="true" aria-label={title} data-crate-reel>
       <CrateArt id={crate.id} lidOpen={lid} className="mb-3 w-28" />
       <div className="mb-6 text-[12px] font-bold uppercase tracking-[0.24em] text-white/60">{title}</div>
       <div ref={frame} className="relative w-full max-w-[1100px] overflow-hidden py-3">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-[#070D1F] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-[#070D1F] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24" style={{ backgroundImage: `linear-gradient(to right, rgb(${NIGHT}), transparent)` }} />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24" style={{ backgroundImage: `linear-gradient(to left, rgb(${NIGHT}), transparent)` }} />
         {/* Centre marker */}
         <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-brand-yellow" />
         <div className="pointer-events-none absolute left-1/2 top-0 z-20 size-0 -translate-x-1/2 border-x-[9px] border-t-[11px] border-x-transparent border-t-brand-yellow" />

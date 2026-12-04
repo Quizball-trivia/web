@@ -16,7 +16,8 @@ import { Switch } from "@/components/ui/switch";
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { useCardAnimationCatalogue, useCardAnimationLocker, useSetCardAnimation } from "./api";
-import { CARD_ANIMATIONS, CARD_ANIMATION_NAME_KEY, CARD_ANIMATION_RARITY_KEY, type CardAnimationId } from "./catalog";
+import { CARD_ANIMATIONS, CARD_ANIMATION_RARITY_KEY, EARNED_CARD_MOVE_IDS, cardMoveRarity, type CardMoveId } from "./catalog";
+import { useCardMoveName } from "./names";
 import { RarityDot } from "./RarityDot";
 
 /**
@@ -25,6 +26,7 @@ import { RarityDot } from "./RarityDot";
  */
 export function CardAnimationControl({ className }: { className?: string }) {
   const { t } = useLocale();
+  const nameOf = useCardMoveName();
   const { locker, failed } = useCardAnimationLocker();
   const { set, busy } = useSetCardAnimation();
   const catalogue = useCardAnimationCatalogue();
@@ -44,16 +46,19 @@ export function CardAnimationControl({ className }: { className?: string }) {
     );
   }
 
-  const owned = new Set<CardAnimationId>(["idle-bounce", ...locker.owned]);
-  const moves = CARD_ANIMATIONS.filter((def) => owned.has(def.id));
+  const owned = new Set<CardMoveId>(["idle-bounce", ...locker.owned]);
+  // Earned Road moves are items of their own, listed beside the trick they borrow.
+  const moves = [...CARD_ANIMATIONS.map((def) => def.id), ...EARNED_CARD_MOVE_IDS]
+    .filter((id) => owned.has(id))
+    .map((id) => ({ id, rarity: cardMoveRarity(id) }));
 
-  const save = async (body: { animation?: CardAnimationId; on?: boolean }, done: (name: string) => string) => {
+  const save = async (body: { animation?: CardMoveId; on?: boolean }, done: (name: string) => string) => {
     const next = await set(body);
     if (!next) {
       toast.error(t("cardAnimations.saveFailed"));
       return;
     }
-    toast.success(done(t(CARD_ANIMATION_NAME_KEY[next.equipped])));
+    toast.success(done(nameOf(next.equipped)));
   };
 
   return (
@@ -67,14 +72,14 @@ export function CardAnimationControl({ className }: { className?: string }) {
               <button
                 type="button"
                 aria-disabled={busy || undefined}
-                aria-label={`${t("cardAnimations.pick")}: ${t(CARD_ANIMATION_NAME_KEY[locker.equipped])}`}
+                aria-label={`${t("cardAnimations.pick")}: ${nameOf(locker.equipped)}`}
                 data-card-anim-picker
                 className={cn(
                   "inline-flex h-8 min-w-0 items-center gap-1.5 rounded-[10px] bg-white/[0.06] pl-2.5 pr-2 font-poppins text-[12px] font-semibold text-white outline-none transition-colors hover:bg-white/[0.1] focus-visible:ring-2 focus-visible:ring-brand-yellow/60 aria-disabled:opacity-50 data-[state=open]:bg-white/[0.1]",
                   !locker.on && "text-white/55",
                 )}
               >
-                <span className="truncate">{t(CARD_ANIMATION_NAME_KEY[locker.equipped])}</span>
+                <span className="truncate">{nameOf(locker.equipped)}</span>
                 <ChevronDown className="size-3.5 shrink-0 text-white/50" aria-hidden />
               </button>
             </DropdownMenuTrigger>
@@ -100,7 +105,7 @@ export function CardAnimationControl({ className }: { className?: string }) {
                     className={cn("flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 text-white focus:bg-white/10 focus:text-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80", picked && "bg-white/[0.08]")}
                   >
                     <RarityDot rarity={def.rarity} />
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{t(CARD_ANIMATION_NAME_KEY[def.id])}</span>
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{nameOf(def.id)}</span>
                     <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide text-white/40">{t(CARD_ANIMATION_RARITY_KEY[def.rarity])}</span>
                     {picked && <Check className="size-4 shrink-0 text-brand-yellow" aria-hidden />}
                   </DropdownMenuItem>

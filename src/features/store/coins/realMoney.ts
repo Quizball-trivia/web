@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api/client";
+import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import type { paths } from "@/types/api.generated";
@@ -40,7 +41,8 @@ type CheckoutLocale = NonNullable<paths["/api/v1/store/checkout"]["post"]["reque
 const CHECKOUT_LOCALES: readonly CheckoutLocale[] = ["en", "de", "el", "es", "fr", "ka", "pt", "ru", "tr"];
 
 /** `locale` localises Stripe's page and the withdrawal-waiver line above its pay button (paying there is the consent). */
-export async function startRealMoneyCheckout(input: { productSlug: string; quoteHash: string; choice?: string; standard: boolean; locale: string }) {
+/** `expectedUser`: the account the checkout is for; the server refuses it (409 account_mismatch) if another one signs it. */
+export async function startRealMoneyCheckout(input: { productSlug: string; quoteHash: string; choice?: string; standard: boolean; locale: string; expectedUser?: string }) {
   const locale = CHECKOUT_LOCALES.find((l) => l === input.locale);
   return apiFetch("post", "/api/v1/store/checkout", {
     body: {
@@ -50,6 +52,7 @@ export async function startRealMoneyCheckout(input: { productSlug: string; quote
       ...(input.choice ? { choice: input.choice } : {}),
       ...(input.standard ? { tier: "standard" as const } : {}),
     },
+    headers: expectedUserHeaders(input.expectedUser),
   });
 }
 
