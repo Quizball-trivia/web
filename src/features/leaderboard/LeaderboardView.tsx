@@ -44,6 +44,8 @@ const MODE_TABS: { value: LeaderboardMode; labelKey: MessageKey }[] = [
 
 export interface LeaderboardViewProps {
   mode: LeaderboardMode;
+  /** Season 3: the rank layer's table stands in for this mode's legacy one (RP and tiers; Quiz Match keeps its past seasons). */
+  rankLayer?: boolean;
   onModeChange: (mode: LeaderboardMode) => void;
   seasonOptions: LeaderboardSelectOption<string>[];
   seasonValue: string;
@@ -96,7 +98,7 @@ export interface LeaderboardViewProps {
 
 export function LeaderboardView(props: LeaderboardViewProps) {
   const {
-    mode, onModeChange, seasonOptions, seasonValue, onSeasonChange, isArchivedView, seasonsPending = false,
+    mode, rankLayer = false, onModeChange, seasonOptions, seasonValue, onSeasonChange, isArchivedView, seasonsPending = false,
     scope, view, countryChoice, clubChoice, myCountry, myClub,
     onSelectKind, onSelectGroup, onViewChange, pickerKind, onOpenPicker, onClosePicker,
     pickerStandings, standings, standingsLoading,
@@ -106,10 +108,10 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   const { t, locale } = useLocale();
 
   const isAuction = mode === "auction";
-  const isTicTacToe = mode === "ticTacToe";
+  const isTicTacToe = mode === "ticTacToe" && !rankLayer;
   const isRanked = mode === "ranked";
   // A per-game ranked table (Season 3): RP and tiers like Quiz Match's, no season picker yet.
-  const isGame = isGameBoard(mode);
+  const isGame = rankLayer || isGameBoard(mode);
   const pointsUnit = isAuction ? t("leaderboard.colAP") : isTicTacToe ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const subtitle = subtitleOverride ?? (isAuction ? t("leaderboard.auctionSubtitle") : isTicTacToe ? t("leaderboard.ticTacToeSubtitle") : t("leaderboard.subtitle"));
   const accentHex = isEventMode ? "#FF6C0A" : undefined;
@@ -118,7 +120,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   const groupValue = scope.kind === "country" ? scope.country : scope.kind === "club" ? scope.club : null;
   const mine = groupKind === "country" ? myCountry : groupKind === "club" ? myClub : null;
   const isVisitor = !!groupKind && !!groupValue && groupValue !== mine;
-  const showStandings = !noBoard && !!groupKind && view === "standings";
+  const showStandings = !noBoard && !rankLayer && !!groupKind && view === "standings";
   const topThree = entries ? entries.slice(0, 3) : [];
   const seasonPicker = noBoard || !isRanked || showStandings
     ? undefined
@@ -206,7 +208,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
             standings={pickerStandingsFor(scope, standings)}
             pointsUnit={pointsUnit}
             trailing={seasonPicker}
-            hideViewToggle={noBoard}
+            hideViewToggle={noBoard || rankLayer}
             onSelectKind={onSelectKind}
             onOpenPicker={onOpenPicker}
             onViewChange={onViewChange}

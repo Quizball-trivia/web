@@ -5,18 +5,25 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth.store";
 import { fetchRewards, type NextGoal, type RewardsState } from "./rewards.api";
 
+/** Prefix of every account's rewards state: invalidate with it; read and write with `rewardsQueryKey(viewer)`. */
 export const REWARDS_QUERY_KEY = ["rewards", "me"] as const;
+export const rewardsQueryKey = (viewerId: string) => [...REWARDS_QUERY_KEY, viewerId] as const;
 
-/** The member's Matchday, calendar and streak (null for guests, while off, or until it loads). */
+/** The signed-in account whose rewards state is shown (undefined for guests and while signing in). */
+export function useRewardsViewer(): string | undefined {
+  return useAuthStore((state) => (state.status === "authenticated" ? state.user?.id : undefined));
+}
+
+/** The member's Matchday, calendar and streak (null for guests, while off, or until it loads). Cached per account. */
 export function useRewardsState(): RewardsState | null {
-  const authStatus = useAuthStore((state) => state.status);
+  const viewer = useRewardsViewer();
   const { data } = useQuery({
-    queryKey: REWARDS_QUERY_KEY,
+    queryKey: rewardsQueryKey(viewer ?? ""),
     queryFn: () => fetchRewards(),
     staleTime: 30_000,
-    enabled: SEASON_3_ENABLED && authStatus === "authenticated",
+    enabled: SEASON_3_ENABLED && viewer !== undefined,
   });
-  return SEASON_3_ENABLED && authStatus === "authenticated" ? data ?? null : null;
+  return SEASON_3_ENABLED && viewer !== undefined ? data ?? null : null;
 }
 
 type Translate = (key: never, params?: Record<string, string | number>) => string;

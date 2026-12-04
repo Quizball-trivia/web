@@ -660,7 +660,10 @@
     "stadiumsSubtitle": "Tu estadio, detrás de tu perfil",
     "stadiumDay": "Día",
     "stadiumNight": "Noche",
-    "homeStadium": "Estadio local"
+    "homeStadium": "Estadio local",
+    "alreadyOwned": "Ya lo tienes",
+    "priceChanged": "El precio ha cambiado. Revísalo e inténtalo de nuevo.",
+    "coinDebt": "Debes {coins} monedas por un reembolso"
   },
   "profileScreen": {
     "loadingProfile": "Cargando perfil...",

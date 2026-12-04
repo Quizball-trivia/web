@@ -1,6 +1,7 @@
 import type { BoardScope, BoardView } from "@/lib/domain/leaderboard";
 import { clubs, getClub, type Club } from "@/lib/clubs";
 import { normalizeCountryCode } from "@/lib/geo/countryCode";
+import { SEASON_3_ENABLED } from "@/lib/config";
 
 /** Player totals per board stay hidden until the boards are bigger (owner, 2026-10-16). */
 export const SHOW_PLAYER_COUNTS = false;
@@ -21,13 +22,18 @@ export interface LeaderboardGame {
   board: LeaderboardMode | null;
   /** A rank-layer table: shown only while the backend lists this game's ranked queue as open (its room game id). */
   rankKey?: string;
+  /** A legacy table the rank layer takes over: while the backend lists this game, its table replaces `board`'s. */
+  rankLayer?: RankLayerBoard;
 }
+
+/** Rank-layer games whose legacy table stays until their ranked queue opens: Quiz Match (zone match) and Tic Tac Toe (Grid). */
+export type RankLayerBoard = "zone_match" | "football_grid";
 
 /** Season 3 game selector: Quiz Match, then the ranked waves in rollout order, Auction (own points, not ranked) last. */
 export const LEADERBOARD_GAMES: readonly LeaderboardGame[] = [
-  { slug: "match", board: "ranked" },
+  { slug: "match", board: "ranked", rankLayer: "zone_match" },
   { slug: "tenable", board: "tenable", rankKey: "tenable" },
-  { slug: "mini-football-grid", board: "ticTacToe" },
+  { slug: "mini-football-grid", board: "ticTacToe", rankLayer: "football_grid" },
   { slug: "shared-player", board: "shared_player", rankKey: "shared_player" },
   { slug: "football-draft", board: "draft", rankKey: "draft" },
   { slug: "football-darts-501", board: "darts501", rankKey: "darts501" },
@@ -47,6 +53,20 @@ export const DEFAULT_LEADERBOARD_GAME = "match";
 
 export function leaderboardGame(slug: string | null | undefined): LeaderboardGame | null {
   return LEADERBOARD_GAMES.find((game) => game.slug === slug) ?? null;
+}
+
+/**
+ * The rank-layer table that replaces a game's legacy one now: only under the Season 3 flag, once the backend's rank state
+ * (`rankGames`, null until known) lists the game, and only for the live season (a finished season stays the legacy one).
+ */
+export function rankLayerBoardOf(game: LeaderboardGame | null, rankGames: readonly string[] | null, archivedSeason = false, season3 = SEASON_3_ENABLED): RankLayerBoard | null {
+  if (!season3 || !game?.rankLayer || archivedSeason || !rankGames) return null;
+  return rankGames.includes(game.rankLayer) ? game.rankLayer : null;
+}
+
+/** The play slug of a rank-layer game key (a room game's id, or a replacing table's key); null for a game not listed here. */
+export function slugOfRankKey(key: string): string | null {
+  return LEADERBOARD_GAMES.find((game) => game.rankKey === key || game.rankLayer === key)?.slug ?? null;
 }
 
 export function gameForMode(mode: LeaderboardMode): string {

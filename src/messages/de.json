@@ -660,7 +660,10 @@
     "stadiumsSubtitle": "Dein Heimstadion, hinter deinem Profil",
     "stadiumDay": "Tag",
     "stadiumNight": "Nacht",
-    "homeStadium": "Heimstadion"
+    "homeStadium": "Heimstadion",
+    "alreadyOwned": "Das besitzt du schon",
+    "priceChanged": "Der Preis hat sich geändert. Prüfe ihn und versuch es noch einmal.",
+    "coinDebt": "{coins} Münzen aus einer Rückerstattung offen"
   },
   "profileScreen": {
     "loadingProfile": "Profil wird geladen...",

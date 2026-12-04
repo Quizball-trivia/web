@@ -6,7 +6,8 @@ import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { useBoardRank } from "@/lib/queries/leaderboard.queries";
 import { useAuthStore } from "@/stores/auth.store";
-import { LEADERBOARD_GAMES, type LeaderboardMode } from "./boards";
+import { LEADERBOARD_GAMES, leaderboardGame, rankLayerBoardOf, type LeaderboardMode } from "./boards";
+import { useRankGames, useRankLayerBoardRank } from "./rankLayerBoards";
 import { orderLeaderboardGames, popularityOrder } from "./gameOrder";
 
 const WORLD = { kind: "global" } as const;
@@ -35,11 +36,18 @@ export function useLeaderboardGameOrder(enabled: boolean): string[] | null {
   const status = useAuthStore((state) => state.status);
   const userId = useAuthStore((state) => state.user?.id);
   const member = status === "authenticated" && !!userId;
-  const ranked = useBoardRank("ranked", WORLD, userId, undefined, enabled && member);
-  const ticTacToe = useBoardRank("ticTacToe", WORLD, userId, undefined, enabled && member);
+  // Quiz Match and Tic Tac Toe: the place on whichever table the leaderboard shows (the rank layer's once it is listed).
+  const rankGames = useRankGames();
+  const zone = rankLayerBoardOf(leaderboardGame("match"), rankGames);
+  const grid = rankLayerBoardOf(leaderboardGame("mini-football-grid"), rankGames);
+  const look = enabled && member && rankGames !== null;
+  const ranked = useBoardRank("ranked", WORLD, userId, undefined, look && !zone);
+  const zoneRank = useRankLayerBoardRank(zone, WORLD, userId, look && !!zone);
+  const ticTacToe = useBoardRank("ticTacToe", WORLD, userId, undefined, look && !grid);
+  const gridRank = useRankLayerBoardRank(grid, WORLD, userId, look && !!grid);
   const auction = useBoardRank("auction", WORLD, userId, undefined, enabled && member);
-  const lookups = [["ranked", ranked], ["ticTacToe", ticTacToe], ["auction", auction]] as const;
-  const ranksIn = lookups.every(([, query]) => settled(query));
+  const lookups = [["ranked", zone ? zoneRank : ranked], ["ticTacToe", grid ? gridRank : ticTacToe], ["auction", auction]] as const;
+  const ranksIn = rankGames !== null && lookups.every(([, query]) => settled(query));
 
   // What is being waited for: this member's lookups, or the session check. The deadline belongs to that wait only.
   const waitingFor = !enabled ? null : status === "loading" ? "session" : member && !ranksIn ? `ranks:${userId}` : null;

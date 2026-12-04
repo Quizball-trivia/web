@@ -6,12 +6,18 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { StreakState } from "@/features/rewards/rewards.api";
+import { useRewardsViewer } from "@/features/rewards/useRewards";
 import { StreakPanel } from "./StreakPanel";
 import { closeStreakSheet, useStreakSheet, type StreakSheetMode } from "./streakSheetStore";
 
-/** The one "Your streak" sheet a page has; opened from anywhere with `openStreakSheet()`. */
+/**
+ * The one "Your streak" sheet a page has; opened from anywhere with `openStreakSheet()`. A sheet opened by another
+ * account than the one now signed in is closed, never shown over this account's streak.
+ */
 export function StreakSheetHost({ streak, coins }: { streak: StreakState; coins: number | null }) {
-  const sheet = useStreakSheet();
+  const opened = useStreakSheet();
+  const viewer = useRewardsViewer();
+  const sheet = opened && opened.owner === viewer ? opened : null;
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>

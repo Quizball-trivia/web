@@ -294,6 +294,8 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const { data: productsData } = useStoreProducts(!localPreview);
   const { data: remoteWallet } = useStoreWallet({ enabled: !localPreview });
   const wallet = localPreview ? { coins: localPreview.coins, tickets: 0, ticketPurchaseCooldown: undefined } : remoteWallet;
+  // Coins still owed after a refund (Season 3 backends; older ones send none).
+  const coinDebt = remoteWallet?.coinDebt ?? 0;
   const { data: inventoryData } = useStoreInventory(!localPreview);
   const authUser = useAuthStore((state) => state.user);
   // Dev-allowlist accounts: the backend skips every store economy limit for
@@ -437,8 +439,9 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   });
 
   const coinPurchaseMutation = useMutation({
-    mutationFn: async (productSlug: string) => purchaseStoreWithCoins({ productSlug }),
-    onSuccess: (_data, productSlug) => {
+    mutationFn: async ({ productSlug, maxPrice }: { productSlug: string; maxPrice?: number }) =>
+      purchaseStoreWithCoins(maxPrice ? { productSlug, maxPrice } : { productSlug }),
+    onSuccess: (_data, { productSlug }) => {
       const product = productsBySlug.get(productSlug);
       const productName = product?.name?.en ?? product?.slug ?? productSlug;
       trackItemPurchased(productSlug, productName, product?.priceCents ?? 0, 'coins');
@@ -449,6 +452,18 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       if (error instanceof ApiError && error.status === 401) {
         toast.error(t("store.sessionExpired"));
         return;
+      }
+      if (error instanceof ApiError && error.status === 409) {
+        const errorCode = (error.data as { code?: unknown } | null)?.code;
+        if (errorCode === "already_owned") {
+          toast.error(t("store.alreadyOwned"));
+          return;
+        }
+        if (errorCode === "price_changed") {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.store.products() });
+          toast.error(t("store.priceChanged"));
+          return;
+        }
       }
       if (error instanceof ApiError && error.status === 400) {
         const errorCode =
@@ -683,7 +698,9 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       return;
     }
     const partToEquip = buyModal.avatarPart;
-    coinPurchaseMutation.mutate(buyModal.productSlug, {
+    // Season 3: the server refuses (409 price_changed) rather than charge more than the price shown here.
+    const maxPrice = SEASON_3_ENABLED && partToEquip && modalPriceCoins ? modalPriceCoins : undefined;
+    coinPurchaseMutation.mutate({ productSlug: buyModal.productSlug, maxPrice }, {
       onSuccess: async () => {
         if (partToEquip) {
           await persistCustomization({
@@ -980,6 +997,11 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
           style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>
 
           {searchEnabled && <StoreSearchHeader root={storeRoot} />}
+          {searchEnabled && coinDebt > 0 && (
+            <p className="font-poppins text-sm font-semibold text-white/70" data-store-coin-debt>
+              {t("store.coinDebt", { coins: coinDebt.toLocaleString(locale, { maximumFractionDigits: 2 }) })}
+            </p>
+          )}
 
           {(searchEnabled ? STORE_ORDER : LEGACY_ORDER).map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
 

@@ -233,7 +233,7 @@ describe('app-wide reward reveal', () => {
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     // An earlier visit left "no badges" in the cache; it is stale now.
-    client.setQueryData(queryKeys.eventAwards.mine(), [], { updatedAt: Date.now() - 60 * 60 * 1000 });
+    client.setQueryData([...queryKeys.eventAwards.mine(), 'alice'], [], { updatedAt: Date.now() - 60 * 60 * 1000 });
     render(
       <QueryClientProvider client={client}>
         <EventAwardCeremony />

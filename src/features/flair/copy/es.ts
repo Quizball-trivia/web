@@ -25,6 +25,7 @@ export const es: FlairCopy = {
     board_no_1: "N.º 1 · {board} · S{season}",
     season_1_champion: "Título Temporada 1",
     season_regular: "Regular de temporada",
+    halfway_hero: "Héroe del ecuador",
     road_finisher: "Pase completado",
     on_fire: "En llamas",
     unstoppable: "Imparable",

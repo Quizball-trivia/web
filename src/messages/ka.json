@@ -547,7 +547,10 @@
     "stadiumsSubtitle": "შენი სტადიონი, შენი პროფილის ფონზე",
     "stadiumDay": "დღე",
     "stadiumNight": "ღამე",
-    "homeStadium": "შინა სტადიონი"
+    "homeStadium": "შინა სტადიონი",
+    "alreadyOwned": "ეს უკვე გაქვს",
+    "priceChanged": "ფასი შეიცვალა. გადაამოწმე და სცადე თავიდან.",
+    "coinDebt": "თანხის დაბრუნების გამო {coins} მონეტა გაქვს დასაფარი"
   },
   "profileScreen": {
     "rp": "RP",

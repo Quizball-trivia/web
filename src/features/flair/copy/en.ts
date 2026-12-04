@@ -29,6 +29,7 @@ export const en = {
     board_no_1: "No.1 · {board} · S{season}",
     season_1_champion: "Season 1 Champion",
     season_regular: "Season Regular",
+    halfway_hero: "Halfway Hero",
     road_finisher: "Pass Finisher",
     on_fire: "On Fire",
     unstoppable: "Unstoppable",

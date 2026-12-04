@@ -660,7 +660,10 @@
     "stadiumsSubtitle": "Ton stade, derrière ton profil",
     "stadiumDay": "Jour",
     "stadiumNight": "Nuit",
-    "homeStadium": "Stade à domicile"
+    "homeStadium": "Stade à domicile",
+    "alreadyOwned": "Tu l’as déjà",
+    "priceChanged": "Le prix a changé. Vérifie-le et réessaie.",
+    "coinDebt": "{coins} pièces dues suite à un remboursement"
   },
   "profileScreen": {
     "loadingProfile": "Chargement du profil…",

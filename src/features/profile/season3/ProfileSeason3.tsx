@@ -3,9 +3,10 @@
 import type { Flair } from "@/features/flair/api";
 import { ProfilePins, ProfileTitle } from "@/features/flair/profile/ProfileIdentity";
 import { useCardFrame } from "@/features/flair/useCardFrame";
-import { useGameStandings } from "@/features/online-kit/useGameStandings";
+import { useProfileStandings } from "@/features/online-kit/useGameStandings";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Check, Lock, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -56,6 +57,8 @@ import {
 import { useNicknameQuota } from "./useNicknameQuota";
 import { PrivacyCard } from "./collection/PrivacyCard";
 import { ProfileAlbumStrip, ProfileTabs } from "./collection/ProfileTabs";
+
+const Hidden = dynamic(() => import("./collection/CollectionTab").then((m) => m.Hidden));
 
 export interface ProfileSeason3Props {
   viewMode: "self" | "other";
@@ -124,8 +127,8 @@ export function ProfileSeason3({
   const isSelf = viewMode === "self";
   // Preferences sit in the aside on desktop and under the matches on phones; one copy only, so an open picker menu never belongs to a hidden twin.
   const isDesktop = useIsDesktop();
-  // Season 3 per-game ranks (the player's own profile; other players' are not read yet).
-  const gameRanks = useGameStandings(isSelf);
+  // Season 3 per-game ranks; another player's only as far as their Stats visibility lets the viewer see them.
+  const { games: gameRanks, hidden: ranksHidden } = useProfileStandings(player.id, isSelf);
   const ranks = useMemo(() => profileRanks(rankedProfile, globalRank, boards, gameRanks), [rankedProfile, globalRank, boards, gameRanks]);
   const best = ranks.best;
   const customization = player.avatarCustomization ?? {};
@@ -289,6 +292,8 @@ export function ProfileSeason3({
         <div className="space-y-6 lg:col-start-1 lg:row-start-1">
           {rankedProfileLoading ? (
             <div className={cn(card, "h-[160px] animate-pulse")} />
+          ) : ranksHidden ? (
+            <section data-profile-ranks><Label>{t("profileS3.ranks")}</Label><Hidden visibility={ranksHidden} name={player.username} kind="stats" /></section>
           ) : (
             <RanksSection rows={ranks.rows} unranked={ranks.unranked} soon={ranks.soon} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}

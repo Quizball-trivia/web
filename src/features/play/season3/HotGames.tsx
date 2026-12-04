@@ -16,12 +16,19 @@ const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as cons
 /** How many of the hot games the row shows: the most played ones. */
 export { HOT_ROW_SIZE } from "../playCatalog";
 
-function HotCard({ card, env, rank }: { card: Season3Card; env: CardEnv; rank: number }) {
+/** New beats Trending; Trending only on the most played card, and only when the server sent popularity numbers. */
+export function hotBadgeKind(isNew: boolean, rank: number, trending: boolean): "new" | "trending" | null {
+  if (isNew) return "new";
+  return trending && rank === 0 ? "trending" : null;
+}
+
+function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEnv; rank: number; trending: boolean }) {
   const { t } = useLocale();
   const play = useCardPlay(card, env);
   const fav = env.favs.includes(card.slug);
   const snapshot = showsSnapshot(card, env);
-  const badge = card.isNew ? { text: t("play.newBadge"), tone: "bg-brand-red" } : rank === 0 ? { text: t("playSeason3.trending"), tone: "bg-brand-red" } : null;
+  const badgeKind = hotBadgeKind(card.isNew, rank, trending);
+  const badge = badgeKind ? { text: t(badgeKind === "new" ? "play.newBadge" : "playSeason3.trending"), tone: "bg-brand-red" } : null;
   // Mouse: rest on the card and its picture turns into the game being played. Touch: ▶ Preview opens the sheet.
   const [playing, setPlaying] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -82,8 +89,11 @@ function HotCard({ card, env, rank }: { card: Season3Card; env: CardEnv; rank: n
   );
 }
 
-/** The Season 3 "Hot games" row: the most played of the hot games, biggest cards on the page. */
-export function HotGames({ cards, env }: { cards: Season3Card[]; env: CardEnv }) {
+/**
+ * The Season 3 "Hot games" row: the most played of the hot games, biggest cards on the page. `trending`: the order
+ * comes from the server's popularity numbers (without them it is the hand-made order, so nothing is "Trending").
+ */
+export function HotGames({ cards, env, trending }: { cards: Season3Card[]; env: CardEnv; trending: boolean }) {
   const { t } = useLocale();
   if (cards.length === 0) return null;
   return (
@@ -92,7 +102,7 @@ export function HotGames({ cards, env }: { cards: Season3Card[]; env: CardEnv })
         <Flame className="size-5 fill-brand-orange text-brand-orange" />{t("playSeason3.hotGames")}
       </h2>
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0">
-        {cards.map((card, index) => <HotCard key={card.slug} card={card} env={env} rank={index} />)}
+        {cards.map((card, index) => <HotCard key={card.slug} card={card} env={env} rank={index} trending={trending} />)}
       </div>
     </section>
   );

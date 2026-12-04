@@ -660,7 +660,10 @@
     "stadiumsSubtitle": "Your home stadium, behind your profile",
     "stadiumDay": "Day",
     "stadiumNight": "Night",
-    "homeStadium": "Home stadium"
+    "homeStadium": "Home stadium",
+    "alreadyOwned": "You already own this",
+    "priceChanged": "The price changed. Check it and try again.",
+    "coinDebt": "{coins} coins owed from a refund"
   },
   "profileScreen": {
     "loadingProfile": "Loading profile...",

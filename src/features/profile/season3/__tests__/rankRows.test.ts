@@ -54,3 +54,38 @@ describe("profileRanks", () => {
     expect(rankedCount).toBe(2);
   });
 });
+
+describe("profileRanks with Quiz Match / Tic Tac Toe on the rank layer", () => {
+  const bands = [{ tier: "Academy", minRp: 0 }, { tier: "Reserve", minRp: 400 }, { tier: "Bench", minRp: 600 }, { tier: "Rotation", minRp: 800 }];
+  const tttBoard = { ticTacToe: { rank: 40, total: 300, points: 120 }, auction: null };
+
+  it("a Quiz Match standing replaces the legacy ranked row (one row, the rank layer's), and sets the best rank", () => {
+    const { rows, best } = profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, null, { match: { placed: true, placement: { played: 3, needed: 3 }, rp: 650, tier: "Bench", rank: 12, bands } });
+    expect(rows.filter((row) => row.slug === "match")).toEqual([{ kind: "tiered", slug: "match", tier: "Bench", rp: 650, rank: 12, progress: 25, next: { tier: "Rotation", rpToGo: 150 } }]);
+    expect(best).toEqual({ tier: "Bench", rp: 650, slug: "match", rank: 12 });
+  });
+
+  it("listed but not played yet: no legacy row, Quiz Match is unranked (not soon)", () => {
+    const { rows, unranked, soon, best } = profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, null, { match: null });
+    expect(rows).toEqual([]);
+    expect(best).toBeNull();
+    expect(unranked).toContain("match");
+    expect(soon).not.toContain("match");
+  });
+
+  it("placements on the rank layer replace a legacy placement", () => {
+    const { rows } = profileRanks(ranked({ placementStatus: "in_progress", placementPlayed: 1 }), null, null, { match: { placed: false, placement: { played: 2, needed: 3 }, bands } });
+    expect(rows).toEqual([{ kind: "placement", slug: "match", played: 2, required: 3 }]);
+  });
+
+  it("a Tic Tac Toe standing replaces the points row; not listed, the points row stays", () => {
+    const replaced = profileRanks(null, null, tttBoard, { "mini-football-grid": { placed: true, placement: { played: 3, needed: 3 }, rp: 420, tier: "Reserve", rank: 3, bands } });
+    expect(replaced.rows).toEqual([{ kind: "tiered", slug: "mini-football-grid", tier: "Reserve", rp: 420, rank: 3, progress: 10, next: { tier: "Bench", rpToGo: 180 } }]);
+    expect(profileRanks(null, null, tttBoard, { tenable: null }).rows).toEqual([{ kind: "points", slug: "mini-football-grid", points: 120, rank: 40 }]);
+  });
+
+  it("nothing listed: exactly today's legacy rows", () => {
+    expect(profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, tttBoard, {})).toEqual(profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, tttBoard));
+    expect(profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, tttBoard).rows.map((row) => row.slug)).toEqual(["match", "mini-football-grid"]);
+  });
+});

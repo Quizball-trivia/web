@@ -660,7 +660,10 @@
     "stadiumsSubtitle": "Твой домашний стадион за твоим профилем",
     "stadiumDay": "День",
     "stadiumNight": "Ночь",
-    "homeStadium": "Домашний стадион"
+    "homeStadium": "Домашний стадион",
+    "alreadyOwned": "У тебя это уже есть",
+    "priceChanged": "Цена изменилась. Проверь и попробуй ещё раз.",
+    "coinDebt": "Долг {coins} монет после возврата платежа"
   },
   "profileScreen": {
     "loadingProfile": "Загрузка профиля...",

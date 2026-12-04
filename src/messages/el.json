@@ -660,7 +660,10 @@
     "stadiumsSubtitle": "Το γήπεδό σου, πίσω από το προφίλ σου",
     "stadiumDay": "Μέρα",
     "stadiumNight": "Νύχτα",
-    "homeStadium": "Έδρα"
+    "homeStadium": "Έδρα",
+    "alreadyOwned": "Το έχεις ήδη",
+    "priceChanged": "Η τιμή άλλαξε. Δες την και δοκίμασε ξανά.",
+    "coinDebt": "Οφείλεις {coins} νομίσματα από επιστροφή χρημάτων"
   },
   "profileScreen": {
     "loadingProfile": "Φόρτωση προφίλ...",

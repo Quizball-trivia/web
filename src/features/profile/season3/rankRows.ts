@@ -42,6 +42,7 @@ export interface ProfileRanks {
 }
 
 const QUIZ_MATCH = "match";
+const TIC_TAC_TOE = "mini-football-grid";
 
 function nextBand(maxRpExclusive: number | null) {
   return maxRpExclusive === null ? null : RANKED_TIER_BANDS.find((band) => band.minRp === maxRpExclusive) ?? null;
@@ -60,29 +61,32 @@ export type ProfileGameRanks = Record<string, GameRankStanding | null>;
 
 /**
  * Only real places: Quiz Match from the ranked profile, the Tic Tac Toe and Auction boards, and the Season 3 per-game
- * ranks of the games whose ranked queue is open (`games`; a game missing from it has not started: "soon").
+ * ranks of the games whose ranked queue is open (`games`; a game missing from it has not started: "soon"). Once
+ * `games` has Quiz Match or Tic Tac Toe (their rank-layer queue is open), that standing replaces the legacy row.
  */
 export function profileRanks(ranked: RankedProfileResponse | null, globalRank: RankPosition | null, boards: ProfileBoards | null, games: ProfileGameRanks = {}): ProfileRanks {
   const rows: RankRow[] = [];
   let best: ProfileRanks["best"] = null;
-  if (ranked && ranked.placementStatus === "placed") {
-    const progress = getRankedTierProgress(ranked.rp);
+  // Quiz Match's legacy rank, unless the rank layer's standing replaces it (below, in the leaderboard's order).
+  const legacy = QUIZ_MATCH in games ? null : ranked;
+  if (legacy && legacy.placementStatus === "placed") {
+    const progress = getRankedTierProgress(legacy.rp);
     const next = nextBand(progress.maxRpExclusive);
     rows.push({
       kind: "tiered",
       slug: QUIZ_MATCH,
       tier: progress.tier,
-      rp: ranked.rp,
+      rp: legacy.rp,
       rank: globalRank?.rank ?? null,
       progress: Math.round(progress.progress),
-      next: next ? { tier: next.tier, rpToGo: Math.max(0, next.minRp - ranked.rp) } : null,
+      next: next ? { tier: next.tier, rpToGo: Math.max(0, next.minRp - legacy.rp) } : null,
     });
-    best = { tier: progress.tier, rp: ranked.rp, slug: QUIZ_MATCH, rank: globalRank?.rank ?? null };
-  } else if (ranked && ranked.placementPlayed > 0) {
-    rows.push({ kind: "placement", slug: QUIZ_MATCH, played: ranked.placementPlayed, required: Math.max(1, ranked.placementRequired) });
+    best = { tier: progress.tier, rp: legacy.rp, slug: QUIZ_MATCH, rank: globalRank?.rank ?? null };
+  } else if (legacy && legacy.placementPlayed > 0) {
+    rows.push({ kind: "placement", slug: QUIZ_MATCH, played: legacy.placementPlayed, required: Math.max(1, legacy.placementRequired) });
   }
   for (const game of LEADERBOARD_GAMES) {
-    const standing = game.rankKey ? games[game.slug] : undefined;
+    const standing = game.rankKey || game.rankLayer ? games[game.slug] : undefined;
     if (!standing) continue;
     if (standing.placed && standing.rp !== undefined && standing.tier) {
       const index = standing.bands.reduce((at, band, i) => (standing.rp! >= band.minRp ? i : at), 0);
@@ -102,7 +106,7 @@ export function profileRanks(ranked: RankedProfileResponse | null, globalRank: R
     }
   }
   const pointRows: RankRow[] = [];
-  if (boards?.ticTacToe) pointRows.push({ kind: "points", slug: "mini-football-grid", points: boards.ticTacToe.points, rank: boards.ticTacToe.rank });
+  if (boards?.ticTacToe && !(TIC_TAC_TOE in games)) pointRows.push({ kind: "points", slug: TIC_TAC_TOE, points: boards.ticTacToe.points, rank: boards.ticTacToe.rank });
   if (boards?.auction) pointRows.push({ kind: "points", slug: "auction", points: boards.auction.points, rank: boards.auction.rank });
   pointRows.sort((a, b) => (a.kind === "points" && b.kind === "points" ? a.rank - b.rank : 0));
   rows.push(...pointRows);

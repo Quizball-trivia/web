@@ -10,7 +10,7 @@ import { fetchGuestTray, fetchRewards, reportTimeZone, type FinishKey, type Gues
 import { GuestTraySheet } from "./GuestTraySheet";
 import { peekGuestToken } from "@/lib/guest/guestSession";
 import { RewardSheet } from "./RewardSheet";
-import { REWARDS_QUERY_KEY } from "./useRewards";
+import { REWARDS_QUERY_KEY, rewardsQueryKey } from "./useRewards";
 import { StreakMoment } from "@/features/streaks/StreakMoment";
 import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
 
@@ -27,6 +27,11 @@ function browserZone(): string | null {
     return null;
   }
 }
+
+const signedInAccount = () => {
+  const auth = useAuthStore.getState();
+  return auth.status === "authenticated" ? auth.user?.id : undefined;
+};
 
 /**
  * Mounted once (Season 3 only): hears finishes (API clients, ranked / Tic Tac Toe / Auction socket results), asks the
@@ -58,15 +63,17 @@ export function RewardSheetHost() {
     for (const [i, wait] of RETRY_MS.entries()) {
       await new Promise((resolve) => setTimeout(resolve, i === 0 ? SHOW_AFTER_MS : wait));
       if (!alive.current) return;
+      const owner = signedInAccount();
       let state: RewardsState | null;
       try {
         state = await fetchRewards(key);
       } catch {
         continue; // a dropped request: ask again
       }
-      if (!state) return; // rewards off or signed out
+      if (!state || !owner) return; // rewards off or signed out
+      if (signedInAccount() !== owner) return; // another account signed in meanwhile: not its finish
       if (state.finish) {
-        queryClient.setQueryData(REWARDS_QUERY_KEY, { ...state, finish: null });
+        queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
         if (alive.current) setQueue((list) => [...list, state]);
         return;
       }

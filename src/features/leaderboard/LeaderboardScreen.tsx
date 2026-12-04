@@ -35,9 +35,11 @@ import {
   leaderboardGame,
   parseBoardParams,
   parseGameParam,
+  rankLayerBoardOf,
   sameScope,
   type LeaderboardMode,
 } from "./boards";
+import { useRankGames, useRankLayerBoard, useRankLayerBoardRank } from "./rankLayerBoards";
 import { LeaderboardView } from "./LeaderboardView";
 import { useLeaderboardGameOrder } from "./useGameOrder";
 import type { LeaderboardSelectOption } from "./components/LeaderboardSelect";
@@ -73,6 +75,14 @@ function writeLastGame(slug: string) {
   }
 }
 
+/** Never a real search: forces the next render to read the URL again. */
+const POPPED = "\u0000popstate";
+
+/** The browser's current query, in the form `useSearchParams().toString()` gives. */
+function browserSearch(): string {
+  return typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).toString();
+}
+
 function toStandings(data: StandingsApiResponse | undefined): LeaderboardStanding[] {
   return (data?.standings ?? []).map((row) => ({ ...row, isMine: row.key === data?.viewer?.mine }));
 }
@@ -105,7 +115,13 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   // screen; when the URL is just echoing the screen, nothing changes.
   const search = searchParams.toString();
   const [syncedSearch, setSyncedSearch] = useState(search);
-  if (search !== syncedSearch) {
+  // Season 3: the screen writes the browser's URL in place and Next hands it back later, perhaps only the last of
+  // several. A search that is behind the browser's URL is such a late echo (an external link or back/forward moves the
+  // browser's URL first), and so is the screen's own last write: neither moves the screen. Anything else is navigation.
+  const [ownWrite] = useState(() => ({ last: null as string | null }));
+  const ownEcho = SEASON_3_ENABLED && search !== syncedSearch && (search === ownWrite.last || search !== browserSearch());
+  if (ownEcho) setSyncedSearch(search);
+  else if (search !== syncedSearch) {
     setSyncedSearch(search);
     const parsed = parseBoardParams(new URLSearchParams(search));
     const nextScope = parsed.scope ?? { kind: "global" as const };
@@ -132,17 +148,6 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (!gameSettled) return;
-    const next = boardSearch({ mode, scope, view }, game ?? undefined);
-    if (next.slice(1) === search) return;
-    // Season 3 writes the URL in place: a router round trip per tile could land after a newer pick and undo it.
-    if (SEASON_3_ENABLED) window.history.replaceState(null, "", `${pathname}${next}`);
-    else router.replace(`${pathname}${next}`, { scroll: false });
-    // Only the screen's own changes write the URL; URL changes arrive through `search` above.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, scope, view, game, gameSettled]);
-
   // Season 3 games without a table yet show an empty board under the chosen filter and load no board data.
   // Nothing loads until the remembered game is known, so a remembered table-less game never asks for Quiz Match's board.
   // A rank-layer table (a ranked game of Season 3) exists only while the backend lists that game's ranked queue.
@@ -152,10 +157,57 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   const isRanked = mode === "ranked";
   const season = isRanked ? seasonId ?? undefined : undefined;
   const groupKind = scope.kind === "global" ? null : scope.kind;
-  const showStandings = !!groupKind && view === "standings";
+  // Quiz Match and Tic Tac Toe: the rank layer's table replaces the legacy one while the backend lists the game (the live
+  // season only). Until the rank state is known neither loads, so the legacy rows never flash first.
+  const rankGames = useRankGames();
+  const layer = rankLayerBoardOf(selected, rankGames, seasonId !== null);
+  const layerKnown = !SEASON_3_ENABLED || !selected?.rankLayer || rankGames !== null;
+  const modeBoard = hasBoard && layerKnown && !layer;
+  // The rank layer has no nation or club standings: a standings view (or link) on its table is the players view.
+  if (layer && view === "standings") setView("players");
+  const showStandings = !!groupKind && view === "standings" && !layer;
+  // A standings link to a rank-layer table: the screen shows players, and the link must say so even when the screen's
+  // own state did not change (the same board was already open).
+  const standingsLinkOnLayer = !!layer && new URLSearchParams(search).get("view") === "standings";
 
-  const countryStandings = useStandings(mode, "country", currentPlayerId, hasBoard && (groupKind === "country" || pickerKind === "country"));
-  const clubStandings = useStandings(mode, "club", currentPlayerId, hasBoard && (!isGuest || groupKind === "club" || pickerKind === "club"));
+  // The URL always follows the screen's board, never the other way round.
+  useEffect(() => {
+    if (!gameSettled) return;
+    const next = boardSearch({ mode, scope, view }, game ?? undefined);
+    if (SEASON_3_ENABLED) {
+      // Season 3 writes the URL in place (a router round trip per tile could land after a newer pick and undo it), and
+      // compares with the browser's URL: `search` may still be the previous pick, not yet published by Next.
+      if (next.slice(1) === browserSearch()) return;
+      ownWrite.last = next.slice(1);
+      window.history.replaceState(null, "", `${pathname}${next}`);
+      return;
+    }
+    if (next.slice(1) === search) return;
+    router.replace(`${pathname}${next}`, { scroll: false });
+    // Only the screen's own changes (and an invalid incoming link) write the URL; other URL changes arrive through `search` above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, scope, view, game, gameSettled, standingsLinkOnLayer]);
+
+  // Next and the browser agree again: nothing of the screen's is still on its way.
+  useEffect(() => {
+    if (search === browserSearch()) ownWrite.last = null;
+  }, [search, ownWrite]);
+
+  // Back/forward is navigation even when it returns to the search Next last handed over (a write of the screen's
+  // that Next never published): the screen re-reads the URL.
+  useEffect(() => {
+    if (!SEASON_3_ENABLED) return;
+    const onPop = () => {
+      ownWrite.last = null;
+      setSyncedSearch(POPPED);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [ownWrite]);
+
+  // The rank layer has no nation or club standings yet (like the other per-game tables).
+  const countryStandings = useStandings(mode, "country", currentPlayerId, modeBoard && (groupKind === "country" || pickerKind === "country"));
+  const clubStandings = useStandings(mode, "club", currentPlayerId, modeBoard && (!isGuest || groupKind === "club" || pickerKind === "club"));
 
   const myCountry = isGuest ? null : normalizeCountryCode(authUser?.country)?.toUpperCase() ?? null;
   // The server's canonical club id wins; the catalogue lookup covers the first paint.
@@ -166,8 +218,12 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   const clubChoice = clubPick ?? myClub;
 
   const gameOrder = useLeaderboardGameOrder(SEASON_3_ENABLED);
-  const board = useBoard(mode, scope, currentPlayerId, season, hasBoard && !showStandings);
-  const rank = useBoardRank(mode, scope, currentPlayerId, season, hasBoard && !isGuest);
+  const legacyRows = useBoard(mode, scope, currentPlayerId, season, modeBoard && !showStandings);
+  const legacyRank = useBoardRank(mode, scope, currentPlayerId, season, modeBoard && !isGuest);
+  const layerRows = useRankLayerBoard(layer, scope, currentPlayerId, hasBoard && !showStandings);
+  const layerRank = useRankLayerBoardRank(layer, scope, currentPlayerId, hasBoard && !isGuest);
+  const board = layer ? layerRows : legacyRows;
+  const rank = layer ? layerRank : legacyRank;
 
   // Season 3: only Quiz Match's table has seasons.
   const { data: seasonsData, isPending: seasonsPending } = useLeaderboardSeasons(!SEASON_3_ENABLED || (hasBoard && isRanked));
@@ -242,6 +298,7 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   return (
     <LeaderboardView
       mode={mode}
+      rankLayer={!!layer}
       onModeChange={setMode}
       seasonOptions={seasonOptions}
       seasonValue={seasonId ?? CURRENT_SEASON_VALUE}
@@ -261,9 +318,9 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
       onOpenPicker={setPickerKind}
       onClosePicker={() => setPickerKind(null)}
       // A game without a table has no standings; the cache may still hold the previous game's.
-      pickerStandings={hasBoard ? toStandings(pickerStandings.data) : []}
-      standings={hasBoard ? toStandings(activeStandings.data) : []}
-      standingsLoading={hasBoard && activeStandings.isLoading}
+      pickerStandings={modeBoard ? toStandings(pickerStandings.data) : []}
+      standings={modeBoard ? toStandings(activeStandings.data) : []}
+      standingsLoading={modeBoard && activeStandings.isLoading}
       entries={entries}
       isError={board.isError}
       userEntry={userEntry}

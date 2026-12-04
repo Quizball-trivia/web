@@ -25,6 +25,7 @@ export const ka: FlairCopy = {
     board_no_1: "№1 · {board} · S{season}",
     season_1_champion: "სეზონი 1-ის ჩემპიონი",
     season_regular: "სეზონის მუდმივი",
+    halfway_hero: "ნახევარი გზის გმირი",
     road_finisher: "საშვის დამასრულებელი",
     on_fire: "ცეცხლზე",
     unstoppable: "შეუჩერებელი",

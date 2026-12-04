@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import type { StreakState } from "@/features/rewards/rewards.api";
+import { useRewardsViewer } from "@/features/rewards/useRewards";
 import { cn } from "@/lib/utils";
 import { StreakConfirm } from "./StreakConfirm";
 import { StreakFlame } from "./StreakFlame";
@@ -21,9 +22,17 @@ export function StreakPanel({ streak, coins, openFreeze = false }: { streak: Str
   const { t } = useLocale();
   const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
   const purchase = useStreakPurchase();
-  const [confirm, setConfirm] = useState<"freeze" | "repair" | null>(null);
-  // The repair a confirmation was opened for: if the offer changes while it is open, nothing is bought.
-  const [repairFor, setRepairFor] = useState<string | null>(null);
+  const viewer = useRewardsViewer();
+  // The account (and, for a repair, the lost day) a confirmation was opened for: it buys for that account and offer only.
+  const [open, setOpen] = useState<{ kind: "freeze" | "repair"; owner: string | undefined; lostDay: string | null } | null>(null);
+  const [openedAs, setOpenedAs] = useState(viewer);
+  if (openedAs !== viewer) {
+    setOpenedAs(viewer);
+    setOpen(null);
+  }
+  const confirm = open && open.owner === viewer ? open.kind : null;
+  const setConfirm = (kind: "freeze" | "repair" | null, lostDay: string | null = null) =>
+    setOpen(kind ? { kind, owner: viewer, lostDay } : null);
   const full = streak.freezes >= streak.freezesMax;
   const repairable = streak.lost?.canRepair ? streak.lost : null;
   const price = confirm === "repair" ? repairable?.repairCoins ?? 0 : streak.freezeCoins;
@@ -40,13 +49,14 @@ export function StreakPanel({ streak, coins, openFreeze = false }: { streak: Str
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onConfirm = async () => {
-    if (confirm === "repair" && (!repairable || repairable.lostDay !== repairFor)) {
+    if (!open) return;
+    if (open.kind === "repair" && (!repairable || repairable.lostDay !== open.lostDay)) {
       toast.error(tr("streak.offerEnded"));
       setConfirm(null);
       return;
     }
-    const ok = confirm === "repair" ? await purchase.repair(repairFor!) : await purchase.buyFreeze();
-    if (ok) toast.success(confirm === "repair" ? tr("streak.repaired", { days: repairable?.days ?? 0 }) : tr("streak.freezeBought"));
+    const ok = open.kind === "repair" ? await purchase.repair(open.lostDay!, open.owner) : await purchase.buyFreeze(open.owner);
+    if (ok) toast.success(open.kind === "repair" ? tr("streak.repaired", { days: repairable?.days ?? 0 }) : tr("streak.freezeBought"));
     else toast.error(tr(purchase.error === "not_enough_coins" ? "streak.notEnoughCoins" : purchase.error === "freezes_full" ? "streak.freezesFull" : "streak.buyFailed"));
     setConfirm(null);
   };
@@ -59,7 +69,7 @@ export function StreakPanel({ streak, coins, openFreeze = false }: { streak: Str
             <p className="font-poppins text-[13px] font-bold text-white">{tr("streak.repairTitle", { days: repairable.days })}</p>
             <p className="font-poppins text-[12px] font-bold text-brand-yellow">{timeLeft(repairable.repairUntil) ? tr("streak.repairLeft", { time: timeLeft(repairable.repairUntil)! }) : tr("streak.repairHow")}</p>
           </div>
-          <button type="button" onClick={() => { setRepairFor(repairable.lostDay); setConfirm("repair"); }} disabled={purchase.pending !== null}
+          <button type="button" onClick={() => setConfirm("repair", repairable.lostDay)} disabled={purchase.pending !== null}
             className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-yellow px-4 min-[400px]:w-auto font-poppins text-[12px] font-bold uppercase tracking-wide text-[#0E1B3D] hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             data-streak-panel-repair-buy>
             {tr("streak.repairStore")}

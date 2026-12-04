@@ -11,6 +11,7 @@ import { useStoreWallet } from "@/lib/queries/store.queries";
 import { StreakConfirm } from "./StreakConfirm";
 import { cn } from "@/lib/utils";
 import type { StreakState } from "@/features/rewards/rewards.api";
+import { useRewardsViewer } from "@/features/rewards/useRewards";
 import { StreakFlame } from "./StreakFlame";
 import { StreakMoment } from "./StreakMoment";
 import { StreakSheetHost } from "./StreakSheet";
@@ -30,7 +31,15 @@ export function StreakNotices({ streak }: { streak: StreakState | null }) {
   // Read from storage on the client only (the server treats every notice as seen, so nothing flashes on hydration).
   const alreadySeen = useSyncExternalStore(noSubscribe, () => (notice ? seen(notice.key) : true), () => true);
   const [closed, setClosed] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  // The repair confirm is for the account that opened it: another account signing in closes it.
+  const viewer = useRewardsViewer();
+  const [confirmFor, setConfirmFor] = useState<{ owner: string | undefined } | null>(null);
+  const [openedAs, setOpenedAs] = useState(viewer);
+  if (openedAs !== viewer) {
+    setOpenedAs(viewer);
+    setConfirmFor(null);
+  }
+  const confirming = confirmFor !== null && confirmFor.owner === viewer;
   const purchase = useStreakPurchase();
   const wallet = useStoreWallet({ enabled: streak != null });
   const { t } = useLocale();
@@ -49,9 +58,9 @@ export function StreakNotices({ streak }: { streak: StreakState | null }) {
   };
 
   const repair = async () => {
-    if (!streak?.lost) return;
-    const ok = await purchase.repair(streak.lost.lostDay);
-    setConfirming(false);
+    if (!streak?.lost || !confirmFor) return;
+    const ok = await purchase.repair(streak.lost.lostDay, confirmFor.owner);
+    setConfirmFor(null);
     if (ok) {
       toast.success(tr("streak.repaired", { days: streak.lost.days }));
       close();
@@ -64,7 +73,7 @@ export function StreakNotices({ streak }: { streak: StreakState | null }) {
     <>
       {streak && <StreakRiskCard streak={streak} />}
       <AnimatePresence>
-        {open && <StreakMoment key={open.key} data={open.data} onClose={close} onRepair={() => setConfirming(true)} onBuyFreeze={buyFreeze} repairing={purchase.pending === "repair"} />}
+        {open && <StreakMoment key={open.key} data={open.data} onClose={close} onRepair={() => setConfirmFor({ owner: viewer })} onBuyFreeze={buyFreeze} repairing={purchase.pending === "repair"} />}
       </AnimatePresence>
       {streak && <StreakSheetHost streak={streak} coins={wallet.data?.coins ?? null} />}
       {streak?.lost && (
@@ -73,7 +82,7 @@ export function StreakNotices({ streak }: { streak: StreakState | null }) {
           title={tr("streak.repairTitle", { days: streak.lost.days })} body={tr("streak.repairConfirmBody")}
           action={tr("streak.repairRestore")} coins={streak.lost.repairCoins}
           affordable pending={purchase.pending === "repair"}
-          onConfirm={() => void repair()} onClose={() => setConfirming(false)}
+          onConfirm={() => void repair()} onClose={() => setConfirmFor(null)}
         />
       )}
     </>

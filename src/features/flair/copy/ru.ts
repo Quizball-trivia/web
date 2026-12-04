@@ -25,6 +25,7 @@ export const ru: FlairCopy = {
     board_no_1: "№1 · {board} · S{season}",
     season_1_champion: "Чемпион 1 сезона",
     season_regular: "Весь сезон в игре",
+    halfway_hero: "Герой середины пути",
     road_finisher: "Пропуск пройден",
     on_fire: "В ударе",
     unstoppable: "Не остановить",

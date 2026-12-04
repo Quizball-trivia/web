@@ -112,7 +112,8 @@ export async function fetchGuestTray(guestToken: string): Promise<GuestTray | nu
 }
 
 export class StreakPurchaseError extends Error {
-  constructor(public readonly code: string) { super(code); }
+  /** `status`: the HTTP status, 0 when no response came back. */
+  constructor(public readonly code: string, public readonly status = 0) { super(code); }
 }
 
 async function purchase(path: string, body: Record<string, string>): Promise<{ state: StreakState; coins: number }> {
@@ -125,14 +126,15 @@ async function purchase(path: string, body: Record<string, string>): Promise<{ s
     signal: timeoutSignal(10_000),
   });
   const json = (await response.json().catch(() => null)) as { state?: StreakState; coins?: number; error?: { code?: string }; code?: string } | null;
-  if (!response.ok || !json?.state) throw new StreakPurchaseError(json?.error?.code ?? json?.code ?? "failed");
+  if (!response.ok || !json?.state) throw new StreakPurchaseError(json?.error?.code ?? json?.code ?? "failed", response.status);
   return { state: json.state, coins: json.coins ?? 0 };
 }
 
-/** Buys one streak freeze with coins. `requestId`: one per tap, so a retry never charges twice. */
-export const buyStreakFreeze = (requestId: string) => purchase("/streak/freeze", { requestId });
+/** Buys one streak freeze with coins. `requestId`: one per purchase intent, so a retry never charges twice. */
+/** `expectedUserId`: the account the intent belongs to; the server refuses (409 account_mismatch) if another is signed in. */
+export const buyStreakFreeze = (requestId: string, expectedUserId: string) => purchase("/streak/freeze", { requestId, expectedUserId });
 /** Repairs the lost streak it was offered for. */
-export const repairStreak = (requestId: string, lostDay: string) => purchase("/streak/repair", { requestId, lostDay });
+export const repairStreak = (requestId: string, lostDay: string, expectedUserId: string) => purchase("/streak/repair", { requestId, lostDay, expectedUserId });
 
 /** Reports the browser's zone (the server takes the first one at once, then one change per 30 days). */
 export async function reportTimeZone(timeZone: string): Promise<void> {

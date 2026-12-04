@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEADERBOARD_GAMES, boardSearch, parseBoardParams, parseGameParam } from '../boards';
+import { LEADERBOARD_GAMES, boardSearch, leaderboardGame, parseBoardParams, parseGameParam, rankLayerBoardOf, slugOfRankKey } from '../boards';
 
 describe('board URLs', () => {
   it('round-trips a shared club standings link', () => {
@@ -31,11 +31,51 @@ describe('board URLs', () => {
   });
 
   it('orders the selector Quiz Match first and Auction last, with today\'s three tables', () => {
-    expect(LEADERBOARD_GAMES[0]).toEqual({ slug: 'match', board: 'ranked' });
+    expect(LEADERBOARD_GAMES[0]).toEqual({ slug: 'match', board: 'ranked', rankLayer: 'zone_match' });
     expect(LEADERBOARD_GAMES.at(-1)).toEqual({ slug: 'auction', board: 'auction' });
     expect(LEADERBOARD_GAMES.filter((game) => game.board && !game.rankKey).map((game) => game.slug)).toEqual(['match', 'mini-football-grid', 'auction']);
     // Rank-layer tables (Season 3 ranked games): drawn only while the backend lists the game's ranked queue.
     expect(LEADERBOARD_GAMES.filter((game) => game.rankKey).map((game) => game.slug).sort()).toEqual(['buscaminas', 'conexiones-futboleras', 'daily-statSniper', 'dato-falso-futbolero', 'football-darts-501', 'football-draft', 'football-horserace', 'minuto', 'name-chain', 'pistas', 'shared-player', 'tenable', 'ultimo']);
     expect(new Set(LEADERBOARD_GAMES.map((game) => game.slug)).size).toBe(LEADERBOARD_GAMES.length);
+  });
+});
+
+describe('rank-layer tables replacing Quiz Match and Tic Tac Toe', () => {
+  const match = leaderboardGame('match');
+  const grid = leaderboardGame('mini-football-grid');
+
+  it('only the two legacy tables can be replaced, each by its own rank-layer game', () => {
+    expect(LEADERBOARD_GAMES.filter((game) => game.rankLayer).map((game) => [game.slug, game.board, game.rankLayer])).toEqual([
+      ['match', 'ranked', 'zone_match'],
+      ['mini-football-grid', 'ticTacToe', 'football_grid'],
+    ]);
+  });
+
+  it('active (listed by the rank state): the rank-layer table', () => {
+    expect(rankLayerBoardOf(match, ['tenable', 'zone_match'], false, true)).toBe('zone_match');
+    expect(rankLayerBoardOf(grid, ['football_grid'], false, true)).toBe('football_grid');
+  });
+
+  it('not listed, state unknown, a finished season, another game: the legacy table', () => {
+    expect(rankLayerBoardOf(match, ['tenable', 'football_grid'], false, true)).toBeNull();
+    expect(rankLayerBoardOf(match, [], false, true)).toBeNull();
+    expect(rankLayerBoardOf(match, null, false, true)).toBeNull();
+    expect(rankLayerBoardOf(match, ['zone_match'], true, true)).toBeNull();
+    expect(rankLayerBoardOf(leaderboardGame('auction'), ['zone_match', 'football_grid'], false, true)).toBeNull();
+    expect(rankLayerBoardOf(null, ['zone_match'], false, true)).toBeNull();
+  });
+
+  it('Season 3 flag off: always the legacy table', () => {
+    expect(rankLayerBoardOf(match, ['zone_match'], false, false)).toBeNull();
+    expect(rankLayerBoardOf(grid, ['football_grid'], false, false)).toBeNull();
+  });
+
+  it('maps rank-layer keys to play slugs (room games and the replacing tables); unknown keys to null', () => {
+    expect(slugOfRankKey('zone_match')).toBe('match');
+    expect(slugOfRankKey('football_grid')).toBe('mini-football-grid');
+    expect(slugOfRankKey('aproximado')).toBe('daily-statSniper');
+    expect(slugOfRankKey('tenable')).toBe('tenable');
+    expect(slugOfRankKey('ranked')).toBeNull();
+    expect(slugOfRankKey('not_a_game')).toBeNull();
   });
 });

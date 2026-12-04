@@ -21,12 +21,11 @@ import { useSeason3Cards } from "./useSeason3Cards";
 import { Season3GameCard, type CardEnv } from "./Season3Card";
 import { HOT_ROW_SIZE, HotGames } from "./HotGames";
 import { HOT_GAME_SLUGS } from "@/features/play/playCatalog";
-import { useDailyStreak } from "./dailyStreak";
 import { useRewardsState } from "@/features/rewards/useRewards";
 import { StreakStrip } from "./StreakStrip";
 import { StreakNotices } from "@/features/streaks/StreakNotices";
 import { openStreakSheet } from "@/features/streaks/streakSheetStore";
-import { isStreakState } from "@/features/rewards/rewards.api";
+import { isStreakState, type RewardsState } from "@/features/rewards/rewards.api";
 import { useFavourites } from "./useFavourites";
 import { setCardArt, useCardArt } from "./cardArt";
 
@@ -65,20 +64,36 @@ function Heading({ children, count, dot, right }: { children: ReactNode; count?:
   );
 }
 
+/**
+ * Only the streak and its one rule (owner 12-04): no Matchday calendar, dailies or first-play counts here. Without the
+ * rewards state (guests, rewards off, an error) there is no strip: the legacy daily streak never stands in for it.
+ */
+export function PlayStreak({ rewards }: { rewards: RewardsState | null }) {
+  if (!rewards) return null;
+  const full = isStreakState(rewards.streak);
+  return (
+    <>
+      <StreakStrip
+        days={rewards.streak.days}
+        wonToday={!!rewards.streak.countedToday}
+        rule={rewards.streak.rule}
+        onOpen={full ? (el) => openStreakSheet("view", el) : undefined}
+      />
+      {full && <div className="mt-2 empty:hidden"><StreakNotices streak={rewards.streak} /></div>}
+    </>
+  );
+}
+
 /** Season 3 Play page: today bar, search + kind filters, favourites, then every game grouped by kind. */
 export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptions }: ModeSelectionScreenProps) {
   const { t } = useLocale();
   const flows = usePlayModeFlows(flowOptions);
-  const { cards, playOrder, isGuest, dailyChallenges, completedByType } = useSeason3Cards();
+  const { cards, playOrder, isGuest, completedByType } = useSeason3Cards();
   const unlockLabel = useUnlockInLabel();
   const { openMode, modals: cardModals } = usePlayCardModals({ completedByType, unlockLabel });
   const onlineDialog = useOnlineGameDialog();
   const canUseDevReset = useAuthStore((state) => state.user?.role) === "admin";
-  const playedToday = isGuest || dailyChallenges.length === 0 ? null : dailyChallenges.some((challenge) => challenge.completedToday);
-  const dailyStreak = useDailyStreak(playedToday);
-  // Season 3 rewards: one streak number everywhere (the Matchday streak); legacy daily coins are off with them.
   const rewards = useRewardsState();
-  const streak = rewards ? rewards.streak.days : dailyStreak;
   const { favs, toggle } = useFavourites();
   const art = useCardArt();
 
@@ -130,14 +145,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
       {playHomeNotice}
       <PlayAnnouncements />
       <div className="mt-2">
-        {/* Only the streak and its one rule (owner 12-04): no Matchday calendar, dailies or first-play counts here. */}
-        <StreakStrip
-          days={isGuest ? 0 : streak ?? 0}
-          wonToday={!!rewards?.streak.countedToday}
-          rule={rewards?.streak.rule}
-          onOpen={rewards && isStreakState(rewards.streak) ? (el) => openStreakSheet("view", el) : undefined}
-        />
-        {rewards && isStreakState(rewards.streak) && <div className="mt-2 empty:hidden"><StreakNotices streak={rewards.streak} /></div>}
+        <PlayStreak rewards={rewards} />
       </div>
 
       {/* Search icon that slides open, next to the filter chips; sticks under the top of the scroll area. */}
@@ -191,7 +199,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
           </section>
         ) : (
           <>
-            <HotGames cards={hotCards} env={env} />
+            <HotGames cards={hotCards} env={env} trending={playOrder.hot !== null} />
             <section data-play-section="fav">
               <Heading right={<span className="shrink-0 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/40">{t("playSeason3.pinHint")}</span>}>
                 <span aria-hidden className="text-brand-yellow">★</span> {t("playSeason3.favourites")}

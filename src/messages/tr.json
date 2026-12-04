@@ -660,7 +660,10 @@
     "stadiumsSubtitle": "Profilinin arkasındaki stadyumun",
     "stadiumDay": "Gündüz",
     "stadiumNight": "Gece",
-    "homeStadium": "İç saha stadyumu"
+    "homeStadium": "İç saha stadyumu",
+    "alreadyOwned": "Buna zaten sahipsin",
+    "priceChanged": "Fiyat değişti. Kontrol edip tekrar dene.",
+    "coinDebt": "İade nedeniyle {coins} jeton borcun var"
   },
   "profileScreen": {
     "loadingProfile": "Profil yükleniyor...",

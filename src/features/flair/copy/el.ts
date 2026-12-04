@@ -25,6 +25,7 @@ export const el: FlairCopy = {
     board_no_1: "Νο.1 · {board} · S{season}",
     season_1_champion: "Τίτλος Σεζόν 1",
     season_regular: "Σταθερά στη σεζόν",
+    halfway_hero: "Ήρωας της μέσης",
     road_finisher: "Ολοκλήρωση πάσου",
     on_fire: "Παίρνει φωτιά",
     unstoppable: "Δεν σταματά",

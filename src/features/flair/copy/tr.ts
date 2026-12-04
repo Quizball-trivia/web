@@ -25,6 +25,7 @@ export const tr: FlairCopy = {
     board_no_1: "Bir Numara · {board} · S{season}",
     season_1_champion: "Sezon 1 Şampiyonu",
     season_regular: "Sezon Müdavimi",
+    halfway_hero: "Yarı Yol Kahramanı",
     road_finisher: "Kartı Bitiren",
     on_fire: "Ateş Gibi",
     unstoppable: "Durdurulamaz",

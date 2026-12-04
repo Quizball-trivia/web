@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * "Works in": where each slot shows and what each game makes of it (docs/season3/SHARED-LOCKER-PER-GAME.md §3–§4).
- * Lines are prototype English; the final per-game copy comes with each game's build. Each line has a tiny scene of
- * that game's own device (flights, silks, a pennant, a paddle…) drawn from the item, all static SVG/img.
+ * "Works in": where each slot shows today (the per-game plan is docs/season3/SHARED-LOCKER-PER-GAME.md §3–§4; a game
+ * gets its line when it really reads the loadout). Lines are prototype English. Each line has a tiny scene of that
+ * game's own device drawn from the item, all static SVG/img.
  */
 
 import { memo, useId, useMemo } from "react";
@@ -30,37 +30,10 @@ export interface WorksLine {
 const ART = (slug: string) => `/assets/play-redesign/art/${slug}.webp`;
 
 const LINES: Partial<Record<SlotId, WorksLine[]>> = {
-  balls: [
-    { game: "zone_match", art: ART("quiz-match"), how: "Every match ball in your view", device: "match-ball" },
-    { game: "darts501", art: ART("football-darts-501"), how: "Printed on your dart flights", device: "flights" },
-    { game: "football_race", art: ART("football-horserace"), how: "Your flag knocks it into the net at the finish", device: "net" },
-    { game: "draft", art: ART("football-draft"), how: "On your centre spot through the season", device: "centre-spot" },
-    { game: "Football Chess", art: ART("football-chess"), how: "The match ball, in your view", device: "match-ball" },
-    { game: "Stat Sniper", art: ART("closest-wins"), how: "Rolls along the slider to your guess", device: "slider" },
-    { game: "VS · lobby", art: ART("tenable"), how: "At your feet on your seat card", device: "feet" },
-  ],
-  entrances: [
-    { game: "zone_match", art: ART("quiz-match"), how: "Goes up on your half of the stadium", device: "stand" },
-    { game: "tenable", art: ART("tenable"), how: "Card stunt on the empty rows of a list you open", device: "stunt" },
-    { game: "darts501", art: ART("football-darts-501"), how: "Walk-on: your scoreboard row in your colours", device: "walk-on" },
-    { game: "football_race", art: ART("football-horserace"), how: "Becomes your racing silks", device: "silks" },
-    { game: "auction", art: ART("auction"), how: "Printed on your bidder's paddle", device: "paddle" },
-    { game: "football_grid", art: ART("mini-football-grid"), how: "Your captain's pennant in the corner", device: "pennant" },
-    { game: "VS · lobby", art: ART("tenable"), how: "A banner behind your card", device: "banner" },
-  ],
-  celebrations: [
-    { game: "zone_match", art: ART("quiz-match"), how: "Your scorer does it in the goal beat", device: "mark" },
-    { game: "tenable", art: ART("tenable"), how: "On your list-end tile when you find #10", device: "mark" },
-    { game: "darts501", art: ART("football-darts-501"), how: "Game shot: on the oche after a checkout", device: "mark" },
-    { game: "football_grid", art: ART("mini-football-grid"), how: "Your mark stamped on the winning line", device: "mark" },
-    { game: "auction", art: ART("auction"), how: "The gavel falls in your move's rhythm", device: "mark" },
-    { game: "football_race", art: ART("football-horserace"), how: "A lap of honour on the results", device: "mark" },
-    { game: "Every online game", art: ART("pistas"), how: "The winner's card on the result", device: "mark" },
-  ],
-  cardAnimations: [
-    { game: "Profile", art: ART("missing-xi"), how: "Your profile card, for every visitor", device: "surface" },
-    { game: "Search · lobby", art: ART("tenable"), how: "Plays while you wait; never inside a game", device: "surface" },
-  ],
+  balls: [{ game: "zone_match", art: ART("quiz-match"), how: "Every match ball in your view", device: "match-ball" }],
+  entrances: [{ game: "zone_match", art: ART("quiz-match"), how: "Goes up on your half of the stadium", device: "stand" }],
+  celebrations: [{ game: "zone_match", art: ART("quiz-match"), how: "Your scorer does it in the goal beat", device: "mark" }],
+  cardAnimations: [{ game: "Profile", art: ART("missing-xi"), how: "Your profile card, for every visitor", device: "surface" }],
   frames: [
     { game: "Profile · VS · results", art: ART("quiz-match"), how: "Around your card wherever it shows", device: "surface" },
     { game: "Leaderboards", art: ART("tenable"), how: "A ring around your avatar in rows", device: "surface" },
@@ -69,7 +42,7 @@ const LINES: Partial<Record<SlotId, WorksLine[]>> = {
     { game: "Seat cards · standings", art: ART("tenable"), how: "One line under your name", device: "surface" },
     { game: "Profile", art: ART("missing-xi"), how: "Under your name on your card", device: "surface" },
   ],
-  kit: [{ game: "Every game", art: ART("quiz-match"), how: "Your figure on every card, in every game", device: "surface" }],
+  kit: [{ game: "Profile · seat cards", art: ART("quiz-match"), how: "Your figure wherever your avatar shows", device: "surface" }],
   helplines: [{ game: "zone_match", art: ART("quiz-match"), how: "Picked before a match, up to 3; used up when played", device: "surface" }],
 };
 
