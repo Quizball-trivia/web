@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { MatchdayCalendar } from "./MatchdayCalendar";
 import type { RewardReceipt, RewardsState } from "./rewards.api";
 import { nextGoalText } from "./useRewards";
+import { useShowingMoment } from "@/stores/moment.store";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 
@@ -48,6 +49,7 @@ function outcomeNote(finish: NonNullable<RewardsState["finish"]>, tr: (key: stri
  * the calendar, and one next goal. Skippable; reduced motion respected.
  */
 export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: () => void }) {
+  const onTop = useShowingMoment("result");
   const { t } = useLocale();
   const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
   const reduced = useReducedMotion() ?? false;
@@ -66,8 +68,10 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
     return () => opener?.focus?.();
   }, []);
 
-  // Escape closes this sheet only; Tab stays inside it.
+  // Escape closes this sheet only, and only while it is the top layer (focus may stay here under another); Tab stays
+  // inside it.
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (!onTop()) return;
     if (event.key === "Escape") { event.stopPropagation(); onClose(); return; }
     if (event.key !== "Tab") return;
     const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])"));

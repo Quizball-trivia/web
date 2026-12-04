@@ -8,6 +8,7 @@ import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { BuyButton, TickIcon } from "@/features/store/components/BuyButton";
+import { TileName } from "@/features/store/components/TileName";
 import { RarityDot, asItemRarity } from "@/features/store/rarity";
 import afford from "@/features/store/afford.module.css";
 import { SearchGroup, SearchItem } from "@/features/store/search/StoreSearchProvider";
@@ -191,8 +192,8 @@ export function CardAnimationsStoreSection() {
               style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined} data-card-anim-item={def.id} data-figure-hover>
               <RarityDot rarity={asItemRarity(def.rarity)} label={t(CARD_ANIMATION_RARITY_KEY[def.rarity])} />
               <div className={afford.art}>{preview(def.id, "w-[112px] sm:w-[128px]")}</div>
-              <div className="mt-3 w-full text-center text-[14px] uppercase leading-tight text-white" style={HEADER}>{t(CARD_ANIMATION_NAME_KEY[def.id])}</div>
-              <div className={cn("mt-3 w-full", afford.price)}>
+              <TileName name={t(CARD_ANIMATION_NAME_KEY[def.id])} className="mt-3 text-[14px]" />
+              <div className={cn("mt-auto w-full pt-3", afford.price)}>
                 {inUse ? (
                   <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 text-[12px] font-bold uppercase text-brand-green-light">
                     <TickIcon />{t("cardAnimations.inUse")}

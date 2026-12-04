@@ -11,11 +11,11 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
-import { CountryFlag } from "@/components/CountryFlag";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useBuyProfileItem, useIdentityLoadout, useSetIdentityLoadout, type IdentityLoadout, type ProfileItemBuyFailure } from "@/features/flair/api";
 import afford from "@/features/store/afford.module.css";
 import { BuyButton, TickIcon } from "@/features/store/components/BuyButton";
+import { TileName } from "@/features/store/components/TileName";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
 import { RarityDot, isItemRarity, type ItemRarity } from "@/features/store/rarity";
 import { SearchItem } from "@/features/store/search/StoreSearchProvider";
@@ -70,9 +70,9 @@ export function useStadiumCatalogue(): Partial<Record<HomeStadiumId, StadiumProd
   }, [products.data]);
 }
 
-/** The stadium's name in the viewer's language (the server's product name), else the catalogue's English one. */
+/** The stadium's name in the viewer's language (the server's product name; an earn-only one's own), else in English. */
 export const stadiumName = (id: HomeStadiumId, locale: string, product?: { name: Record<string, string> } | null) =>
-  product?.name[locale] ?? product?.name.en ?? STADIUM_BY_ID[id].name;
+  product?.name[locale] ?? STADIUM_BY_ID[id].names?.[locale] ?? product?.name.en ?? STADIUM_BY_ID[id].name;
 
 export function StadiumsStoreSection() {
   const { t, locale } = useLocale();
@@ -137,11 +137,8 @@ export function StadiumsStoreSection() {
                 <div className={cn("relative aspect-[400/240] w-full overflow-hidden", afford.art)}>
                   <StadiumPicture id={def.id} title={name} />
                 </div>
-                <div className="mt-3 flex w-full items-center justify-center gap-1.5 px-3 text-center text-[13px] uppercase leading-tight text-white sm:text-[14px]" style={HEADER}>
-                  {def.country && <CountryFlag code={def.country} className="h-3 w-[18px] shrink-0 overflow-hidden rounded-[2px]" />}
-                  <span className="min-w-0 truncate">{name}</span>
-                </div>
-                <div className={cn("mt-3 w-full px-3", afford.price)}>
+                <TileName name={name} country={def.country} className="mt-3 px-3 text-[13px] sm:text-[14px]" />
+                <div className={cn("mt-auto w-full px-3 pt-3", afford.price)}>
                   {inUse ? (
                     <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 text-[12px] font-bold uppercase text-brand-green-light">
                       <TickIcon />{t("cosmetics.equipped")}

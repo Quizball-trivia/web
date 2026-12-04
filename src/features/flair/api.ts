@@ -11,6 +11,7 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/
 
 import { apiFetch } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/api";
+import { expectedUserHeaders, isAccountMismatch } from "@/lib/auth/expectedUser";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { queryKeys } from "@/lib/queries/queryKeys";
@@ -30,9 +31,23 @@ export type ServerTitle = NonNullable<Flair["title"]>;
 export type PublicBadges = components["schemas"]["PublicBadgesResponse"];
 
 export const loadoutKey = (userId: string | undefined) => ["profile-items", "loadout", userId ?? "anon"] as const;
-export const fetchLoadout = () => apiFetch("get", "/api/v1/profile-items/loadout");
+/** Reads the loadout of the account its query key names; signed by another account's session, the server refuses it. */
+export const fetchLoadout = ({ queryKey }: { queryKey: readonly unknown[] }) =>
+  apiFetch("get", "/api/v1/profile-items/loadout", { headers: expectedUserHeaders(queryKey[2] === "anon" ? null : (queryKey[2] as string)) });
+
+/** The server refused a request signed by another account than the one it was made for (409 account_mismatch). */
+export const accountMismatch = (error: unknown): boolean => {
+  if (!(error instanceof ApiError)) return false;
+  const data = error.data as { code?: string; error?: { code?: string } } | null;
+  return isAccountMismatch(error.status, data?.code ?? data?.error?.code ?? null);
+};
 const cabinetKey = (userId: string | undefined) => ["badges", "me", userId ?? "anon"] as const;
 const newKey = (userId: string | undefined) => ["badges", "new", userId ?? "anon"] as const;
+
+const signedInId = () => {
+  const s = useAuthStore.getState();
+  return s.status === "authenticated" ? s.user?.id : undefined;
+};
 
 function useMember() {
   const signedIn = useAuthStore((s) => s.status === "authenticated");
@@ -47,10 +62,11 @@ export function useIdentityLoadout(enabled = true) {
     queryKey: loadoutKey(userId),
     enabled: on && enabled,
     staleTime: 30_000,
-    retry: 2,
+    // Answered for another account: no data for this one (its own read follows when it is the signed-in one).
+    retry: (count, error) => !accountMismatch(error) && count < 2,
     queryFn: fetchLoadout,
   });
-  return { loadout: on && enabled ? query.data ?? null : null, failed: on && query.isError };
+  return { loadout: on && enabled ? query.data ?? null : null, failed: on && query.isError && !accountMismatch(query.error) };
 }
 
 export function useBadgeCabinet(enabled = true) {
@@ -107,14 +123,23 @@ export function useSetIdentityLoadout() {
   const busy = useIsMutating({ mutationKey }) > 0;
   const mutation = useMutation({
     mutationKey,
-    mutationFn: (body: LoadoutChange) => apiFetch("put", "/api/v1/profile-items/loadout", { body }),
-    onSuccess: (loadout) => queryClient.setQueryData(loadoutKey(userId), loadout),
+    mutationFn: ({ body, owner }: { body: LoadoutChange; owner?: string }) =>
+      apiFetch("put", "/api/v1/profile-items/loadout", { body, ...(owner ? { headers: expectedUserHeaders(owner) } : {}) }),
+    // A read sent before this write would put the old loadout back when it lands.
+    onSuccess: async (loadout, { owner }) => {
+      if (owner && signedInId() !== owner) return;
+      const key = loadoutKey(owner ?? userId);
+      await queryClient.cancelQueries({ queryKey: key, exact: true });
+      if (owner && signedInId() !== owner) return;
+      queryClient.setQueryData(key, loadout);
+    },
     onSettled: sync,
   });
+  /** `owner`: write for that account only (the server refuses it if another account's session signs it). */
   const set = useCallback(
-    async (body: LoadoutChange): Promise<{ ok: true; loadout: IdentityLoadout } | { ok: false; reason: LoadoutFailure }> => {
+    async (body: LoadoutChange, owner?: string): Promise<{ ok: true; loadout: IdentityLoadout } | { ok: false; reason: LoadoutFailure }> => {
       try {
-        return { ok: true, loadout: await mutation.mutateAsync(body) };
+        return { ok: true, loadout: await mutation.mutateAsync({ body, owner }) };
       } catch (error) {
         return { ok: false, reason: loadoutFailure(error) };
       }

@@ -95,15 +95,9 @@ export function starPath(cx: number, cy: number, r: number, inner = 0.45) {
   );
 }
 
-/** The calm night behind the hero: a dark field with one soft glow where the item stands. */
+/** The calm night behind the hero: a plain dark field (flat: no glow behind the item). */
 export function NightBackdrop({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn("pointer-events-none", className)}
-      style={{ background: "radial-gradient(34% 38% at 50% 32%, rgba(56,92,170,0.22), rgba(56,92,170,0) 100%)" }}
-      aria-hidden
-    />
-  );
+  return <div className={cn("pointer-events-none", className)} aria-hidden />;
 }
 
 /* ── badge (the cabinet's flat style) ───────────────────────────────────── */

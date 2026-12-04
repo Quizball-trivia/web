@@ -8,8 +8,9 @@ import { ApiError } from "@/lib/api/api";
 import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useAuthStore } from "@/stores/auth.store";
+import { cardAnimationLockerKey, toLocker, type CardAnimationLocker } from "@/features/card-animations/api";
 import { loadoutKey } from "@/features/flair/api";
-import { useZoneItemsSync } from "@/features/zone-match/api/zoneItems";
+import { lockerKey, toZoneLocker, useZoneItemsSync, type ZoneLocker } from "@/features/zone-match/api/zoneItems";
 import { BALL_STYLES, setBallStyle, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import type { paths } from "@/types/api.generated";
 import type { RoadEquip } from "./model";
@@ -32,9 +33,6 @@ export async function sendRoadEquip(equip: RoadEquip, owner: string): Promise<un
       return apiFetch("put", equip.path, { body: equip.body as PutBody<typeof equip.path>, headers });
   }
 }
-
-/** The card-animation locker's cache key (features/card-animations/api). */
-const cardAnimationsKey = (userId: string) => ["profile-items", "card-animations", userId] as const;
 
 /** `account_changed`: another account signed in meanwhile; nothing was written for it and nothing should be said. */
 export type RoadEquipFailure = "not_owned" | "disabled" | "failed" | "account_changed";
@@ -68,19 +66,37 @@ export function useRoadEquip() {
   const mutation = useMutation({
     mutationKey,
     mutationFn: ({ write, owner }: { write: RoadEquip; owner: string }) => sendRoadEquip(write, owner),
-    onSuccess: (data, { write, owner }) => {
+    // The write's answer is the whole locker as worn now: the cache shows it at once (the Road's Equipped reads it). A
+    // read still in flight was sent before the write and would put the old selection back (and offer Equip again).
+    onSuccess: async (data, { write, owner }) => {
       if (signedInAs() !== owner) return;
       if (write.path === "/api/v1/zone-match/loadout") {
-        const ball = (data as { equipped?: { ball?: string } } | undefined)?.equipped?.ball;
+        const key = lockerKey(owner);
+        await queryClient.cancelQueries({ queryKey: key, exact: true });
+        if (signedInAs() !== owner) return;
+        const answer = data as Partial<Parameters<typeof toZoneLocker>[0]> | undefined;
+        const equipped = answer?.equipped;
+        if (answer && answer.owned && equipped) queryClient.setQueryData<ZoneLocker>(key, toZoneLocker(answer as Parameters<typeof toZoneLocker>[0]));
+        else if (equipped) queryClient.setQueryData<ZoneLocker>(key, (old) => (old ? { ...old, equipped: { ...old.equipped, ...equipped } } : old));
+        const ball = equipped?.ball;
         if (ball && BALL_STYLES.some((b) => b.id === ball)) setBallStyle(ball as BallStyle, owner);
-      } else if (write.path === "/api/v1/profile-items/loadout") {
-        queryClient.setQueryData(loadoutKey(owner), data);
+      } else if (write.path === "/api/v1/profile-items/card-animations") {
+        const key = cardAnimationLockerKey(owner);
+        await queryClient.cancelQueries({ queryKey: key, exact: true });
+        if (signedInAs() !== owner) return;
+        const locker = data as Parameters<typeof toLocker>[0] | undefined;
+        if (locker && Array.isArray(locker.owned)) queryClient.setQueryData<CardAnimationLocker>(key, toLocker(locker));
+      } else {
+        const key = loadoutKey(owner);
+        await queryClient.cancelQueries({ queryKey: key, exact: true });
+        if (signedInAs() !== owner) return;
+        queryClient.setQueryData(key, data);
       }
     },
     onSettled: (_data, error, { write, owner }) => {
       if (accountChanged(error) || signedInAs() !== owner) return;
       if (write.path === "/api/v1/zone-match/loadout") syncZone();
-      else if (write.path === "/api/v1/profile-items/card-animations") void queryClient.invalidateQueries({ queryKey: cardAnimationsKey(owner) });
+      else if (write.path === "/api/v1/profile-items/card-animations") void queryClient.invalidateQueries({ queryKey: cardAnimationLockerKey(owner) });
       else void queryClient.invalidateQueries({ queryKey: loadoutKey(owner) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.users.publicProfile(owner) });
     },

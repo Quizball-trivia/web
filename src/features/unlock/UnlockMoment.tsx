@@ -12,54 +12,63 @@ import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
 import { STADIUM_BY_ID, type HomeStadiumId } from "@/features/stadiums/catalog";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { TICKET_STRIPES } from "@/features/season-road/SeasonRoadBanners";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useFlairCopy, type FlairCopy } from "@/features/flair/copy";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { useShowingMoment, type MomentKind } from "@/stores/moment.store";
 
 type Rarity = NonNullable<Collectible["entry"]["rarity"]>;
 
 const NAVY = "#0E1B3D";
 
 /** One colour per rarity, as the Collection's tags (flat bands, never a glow: owner rule). */
-const RARITY: Record<Rarity, { color: string; label: string; wait: number; burst: boolean }> = {
-  starter: { color: "#AEB7C2", label: "Starter", wait: 0.45, burst: false },
-  common: { color: "#AEB7C2", label: "Common", wait: 0.5, burst: false },
-  rare: { color: "#7FB0FF", label: "Rare", wait: 0.7, burst: false },
-  epic: { color: "#C792FF", label: "Epic", wait: 1, burst: true },
-  legendary: { color: "#FFD23F", label: "Legendary", wait: 1.25, burst: true },
-  iconic: { color: "#E9C85B", label: "Iconic", wait: 1.4, burst: true },
+const RARITY: Record<Rarity, { color: string; wait: number; burst: boolean }> = {
+  starter: { color: "#AEB7C2", wait: 0.45, burst: false },
+  common: { color: "#AEB7C2", wait: 0.5, burst: false },
+  rare: { color: "#7FB0FF", wait: 0.7, burst: false },
+  epic: { color: "#C792FF", wait: 1, burst: true },
+  legendary: { color: "#FFD23F", wait: 1.25, burst: true },
+  iconic: { color: "#E9C85B", wait: 1.4, burst: true },
+};
+
+/** The rarity names the Collection's tags and the store use (the Collection never tags a starter; here it is named). */
+const RARITY_LABEL: Record<Rarity, MessageKey> = {
+  starter: "cosmetics.rarity.starter",
+  common: "store.rarity.common",
+  rare: "store.rarity.rare",
+  epic: "store.rarity.epic",
+  legendary: "store.rarity.legendary",
+  iconic: "store.rarity.iconic",
 };
 
 /** The Collection draws items at grid size; scaled up to fill the card face. */
 const FACE_SCALE: Partial<Record<Collectible["slot"], number>> = { card_animation: 1.6, badge: 1.5, ball: 1.35, tifo: 1.1, kit: 1.6, jersey: 1.3, celebration: 0.82 };
 
-const KIND: Record<Collectible["slot"], string> = {
-  frame: "New frame",
-  jersey: "New jersey",
-  kit: "New kit",
-  ball: "New ball",
-  celebration: "New celebration",
-  card_animation: "New card move",
-  tifo: "New tifo",
-  stadium: "New stadium",
-  title: "New title",
-  badge: "New badge",
-  style: "New style",
-};
+/** "New frame" etc. by slot, in the member's language. */
+const kindLabel = (copy: FlairCopy, slot: Collectible["slot"]) => (slot === "badge" ? copy.ui.newBadge : copy.newItem[slot]);
 
 export interface UnlockItem {
   item: Collectible;
   /** How it was earned: "100 ranked wins", "Season Pass L20". */
   how: string;
-  /** Replaces "New frame" etc., e.g. "Duplicate" from a crate. */
+  /** Replaces "New frame" etc., e.g. "Duplicate" from a crate (already in the member's language). */
   kicker?: string;
   /** Draws the item instead of the Collection thumb (store items). */
   face?: ReactNode;
+  /** Its Equip as the caller keeps it (so it survives the moment closing and reopening); unset: kept by the card. */
+  equip?: EquipState;
+  /** Already turned over once (shown again after an interruption): drawn face up, no flip. */
+  faceUp?: boolean;
 }
+
+export type EquipState = "idle" | "busy" | "done";
 
 /**
  * The shared unlock moment (owner 12-04: "one big shared unlock animation for all"): a face-down card in the item's
  * rarity colour rises, waits longer the rarer it is, turns over to the item drawn as the Collection draws it (moving),
  * then its type, name, rarity and how it was earned. Several unlocks play one after another.
  */
-export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, onRevealed }: {
+export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, onRevealed, layer = "moment" }: {
   queue: UnlockItem[];
   owner: AvatarCustomization | null;
   onDone: () => void;
@@ -69,9 +78,14 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, o
   canEquip?: (item: Collectible) => boolean;
   /** The card at `index` turned face up (its prize is visible): only then may a caller count it as seen. */
   onRevealed?: (index: number) => void;
+  /** How it counts among the moments on screen: the unlock feed's own is "unlock". */
+  layer?: MomentKind;
 }) {
+  const { t } = useLocale();
+  const { copy } = useFlairCopy();
   const [index, setIndex] = useState(0);
   const open = queue.length > 0 && index < queue.length;
+  const onTop = useShowingMoment(layer, open);
   // Closed (even while a flip is still turning): nothing after this counts as seen.
   const closed = useRef(false);
   const finish = useCallback(() => {
@@ -98,6 +112,8 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, o
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
+      // Another moment opened over this one: the keys are its.
+      if (!onTop()) return;
       if (e.key === "Escape") {
         finish();
         return;
@@ -117,7 +133,7 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, o
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [open, finish]);
+  }, [open, finish, onTop]);
 
   if (typeof document === "undefined") return null;
   return createPortal(
@@ -132,11 +148,11 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, o
           exit={{ opacity: 0 }}
           role="dialog"
           aria-modal="true"
-          aria-label={queue[index]!.kicker ?? KIND[queue[index]!.item.slot]}
+          aria-label={queue[index]!.kicker ?? kindLabel(copy, queue[index]!.item.slot)}
           data-unlock-moment
         >
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: TICKET_STRIPES }} />
-          <button type="button" onClick={finish} aria-label="Close" className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+          <button type="button" onClick={finish} aria-label={t("common.close")} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
             <X className="size-4" strokeWidth={2.5} />
           </button>
           <Stage key={`${index}:${queue[index]!.item.key}`} entry={queue[index]!} owner={owner} position={queue.length > 1 ? `${index + 1} / ${queue.length}` : null} last={index + 1 >= queue.length} onNext={next} onSee={onSee} onEquip={onEquip && (!canEquip || canEquip(queue[index]!.item)) ? onEquip : undefined} onRevealed={reveal} />
@@ -157,12 +173,16 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
   onEquip?: (item: Collectible) => Promise<boolean> | boolean;
   onRevealed: () => void;
 }) {
-  const { item, how, kicker, face } = entry;
+  const { item, how, kicker, face, faceUp = false } = entry;
+  const { t } = useLocale();
+  const { copy } = useFlairCopy();
   const reduce = useReducedMotion();
-  const r = RARITY[item.entry.rarity ?? "common"] ?? RARITY.common;
-  const [shown, setShown] = useState(!!reduce);
+  const rarity: Rarity = item.entry.rarity && item.entry.rarity in RARITY ? item.entry.rarity : "common";
+  const r = RARITY[rarity];
+  const rarityLabel = t(RARITY_LABEL[rarity]);
+  const [shown, setShown] = useState(!!reduce || faceUp);
   // Face up: the flip has finished (at once with reduced motion, which has no flip). Only then may Next move on.
-  const [up, setUp] = useState(!!reduce);
+  const [up, setUp] = useState(!!reduce || faceUp);
   const reported = useRef(false);
   const report = useCallback(() => {
     if (reported.current) return;
@@ -170,20 +190,21 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
     onRevealed();
   }, [onRevealed]);
   useEffect(() => {
-    if (reduce) report();
-  }, [reduce, report]);
+    if (reduce || faceUp) report();
+  }, [reduce, faceUp, report]);
   const nextButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (up) nextButton.current?.focus();
   }, [up]);
-  const [equip, setEquip] = useState<"idle" | "busy" | "done">("idle");
+  const [ownEquip, setOwnEquip] = useState<EquipState>("idle");
+  const equip = entry.equip ?? ownEquip;
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || faceUp) return;
     timer.current = window.setTimeout(() => setShown(true), (0.55 + r.wait) * 1000);
     return () => { if (timer.current) window.clearTimeout(timer.current); };
-  }, [reduce, r.wait]);
+  }, [reduce, faceUp, r.wait]);
 
   const reveal = () => {
     if (timer.current) window.clearTimeout(timer.current);
@@ -192,14 +213,14 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
 
   const doEquip = async () => {
     if (!onEquip || equip !== "idle") return;
-    setEquip("busy");
-    setEquip((await onEquip(item)) ? "done" : "idle");
+    setOwnEquip("busy");
+    setOwnEquip((await onEquip(item)) ? "done" : "idle");
   };
 
   return (
     <div className="relative flex w-full max-w-[360px] flex-col items-center" onClick={shown ? undefined : reveal} data-unlock-stage={shown ? "shown" : "back"} data-unlock-kind={item.slot} data-unlock-rarity={item.entry.rarity ?? "common"}>
       <p className={cn("mb-4 font-poppins text-[11px] font-bold uppercase tracking-[0.22em] transition-opacity", shown ? "opacity-100" : "opacity-0")} style={{ color: r.color }}>
-        {kicker ?? KIND[item.slot]}
+        {kicker ?? kindLabel(copy, item.slot)}
         {position && <span className="ml-2 text-white/40">{position}</span>}
       </p>
 
@@ -207,7 +228,7 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
         {shown && r.burst && !reduce && <Shards color={r.color} />}
         <motion.div
           className="relative size-full [transform-style:preserve-3d]"
-          initial={reduce ? false : { y: 80, opacity: 0, rotateY: 0 }}
+          initial={reduce ? false : faceUp ? { y: 0, opacity: 1, rotateY: 180 } : { y: 80, opacity: 0, rotateY: 0 }}
           animate={
             reduce
               ? { opacity: 1 }
@@ -230,7 +251,7 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
           {/* Back: the rarity band on the ticket navy. */}
           <div className={cn("absolute inset-0 overflow-hidden rounded-[18px] ring-1 ring-white/15 [backface-visibility:hidden]", reduce && "hidden")} style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES }}>
             <div className="absolute inset-x-0 top-1/2 h-14 -translate-y-1/2" style={{ backgroundColor: r.color }} />
-            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center font-poppins text-[13px] font-extrabold uppercase tracking-[0.24em]" style={{ color: NAVY }}>{r.label}</div>
+            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center font-poppins text-[13px] font-extrabold uppercase tracking-[0.24em]" style={{ color: NAVY }}>{rarityLabel}</div>
             <div className="absolute inset-3 rounded-[12px] border-2" style={{ borderColor: `${r.color}66` }} />
           </div>
           {/* Face: the item as the Collection draws it, moving. */}
@@ -253,22 +274,22 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
         {shown && (
           <motion.div className="mt-5 flex w-full flex-col items-center text-center" aria-live="polite" initial={reduce ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduce ? 0 : 0.35, duration: 0.3 }}>
             <h2 className="font-poppins text-[24px] font-extrabold uppercase leading-tight text-white">{item.name}</h2>
-            <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: r.color }}>{r.label}</p>
+            <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: r.color }}>{rarityLabel}</p>
             {how && <p className="mt-2 max-w-[300px] font-poppins text-[13px] font-medium leading-snug text-white/65">{how}</p>}
             <div className="mt-6 flex w-full flex-col gap-2">
               {onEquip && (
-                <button type="button" onClick={() => void doEquip()} disabled={equip !== "idle"} className="h-12 w-full rounded-full bg-brand-yellow font-poppins text-[13px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70" data-unlock-equip>
-                  {equip === "done" ? "Equipped" : equip === "busy" ? "Equipping…" : "Equip"}
+                <button type="button" onClick={() => void doEquip()} disabled={equip !== "idle"} className="h-12 w-full rounded-full bg-brand-yellow font-poppins text-[13px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70" data-unlock-equip={equip}>
+                  {equip === "done" ? copy.ui.equipped : equip === "busy" ? t("wlRewards.equipping") : copy.ui.equip}
                 </button>
               )}
               <div className="flex gap-2">
                 {onSee && (
                   <button type="button" onClick={() => onSee(item)} className="h-11 flex-1 rounded-full bg-white/10 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-white outline-none transition-colors hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-see>
-                    See in collection
+                    {copy.ui.seeInCollection}
                   </button>
                 )}
                 <button ref={nextButton} type="button" onClick={up ? onNext : undefined} disabled={!up} className={cn("h-11 flex-1 rounded-full font-poppins text-[12px] font-bold uppercase tracking-[0.08em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-60", onEquip ? "bg-white/10 text-white hover:bg-white/15" : "bg-brand-yellow text-[#0E1B3D] hover:opacity-90")} data-unlock-next>
-                  {last ? "Done" : "Next"}
+                  {last ? t("wlRewards.done") : t("wlRewards.next")}
                 </button>
               </div>
             </div>
@@ -277,7 +298,7 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
       </AnimatePresence>
       {!shown && (
         <button type="button" onClick={reveal} autoFocus className="mt-6 h-10 rounded-full px-5 font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-white/45 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-skip>
-          Tap to reveal
+          {copy.ui.tapToReveal}
         </button>
       )}
     </div>

@@ -13,6 +13,7 @@ import { ru } from "./ru";
 import { tr } from "./tr";
 
 export type { FlairCopy };
+export { storeFrameName } from "./frameName";
 
 export const FLAIR_COPY: Record<Locale, FlairCopy> = { en, ka, es, tr, ru, pt, de, fr, el };
 

@@ -55,7 +55,7 @@ vi.mock("../crates.api", async (orig) => {
         server.hold = null;
         await h;
         // Settled meanwhile by another copy: replay it (the server's intent lock).
-        if (row.status === "opened") return receipt(row, true);
+        if ((row.status as string) === "opened") return receipt(row, true);
       }
       const coins = server.coins.get(owner) ?? 0;
       if (coins < 300) {
@@ -145,6 +145,21 @@ describe("crate opens with server-owned intents", () => {
     expect(server.charges).toBe(1);
     expect(server.rows).toHaveLength(1);
     expect(m.sentCrateOpens("user-a")).toEqual([]);
+  });
+
+  it("a receipt is kept for recovery until its card turns; a new open of that crate meanwhile is a new one", async () => {
+    const m = await tab();
+    const first = await m.confirmOpen("user-a", "kickoff", 2);
+    expect(m.sentCrateOpens("user-a")).toEqual([]);
+    vi.resetModules();
+    const later = await tab();
+    expect((await later.recoverOpens("user-a", false)).map((r) => r.receipt)).toEqual([expect.objectContaining({ requestId: first.receipt.requestId, replayed: true })]);
+    const second = await later.confirmOpen("user-a", "kickoff", 2);
+    expect(second.receipt).toMatchObject({ requestId: "id-2", replayed: false });
+    expect(server.charges).toBe(2);
+    later.markRevealed("user-a", "id-1");
+    later.markRevealed("user-a", "id-2");
+    expect(await later.recoverOpens("user-a", false)).toEqual([]);
   });
 
   it("storage that refuses writes: the note lives in memory, a retry in the same tab still replays", async () => {

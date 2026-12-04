@@ -87,6 +87,17 @@ describe("StoreBundles", () => {
     expect(sheet()).toBeNull();
   });
 
+  it("the sheet's layer lives with the sheet: leaving Store with it open releases it", async () => {
+    const { useMomentStore } = await import("@/stores/moment.store");
+    act(() => useMomentStore.setState({ layers: [] }));
+    const { view } = await mount();
+    openSheet(pair.slug);
+    await waitFor(() => expect(sheet()).not.toBeNull());
+    expect(useMomentStore.getState().layers).toHaveLength(1);
+    view.unmount();
+    expect(useMomentStore.getState().layers).toEqual([]);
+  });
+
   it("the pick: required, each option priced for this player, and the chosen price is the one sent", async () => {
     api.purchaseBundle.mockImplementation(async (_slug: string, input: { requestId: string }) => ({ wallet, receipt: receipt(input.requestId) }));
     await mount();
@@ -320,6 +331,29 @@ describe("StoreBundles", () => {
     fireEvent.click(confirmButton());
     await waitFor(() => expect(sheet()).toBeNull());
     expect(api.purchaseBundle.mock.calls[2]).toEqual(first);
+  });
+
+  it("while unresolved, the sheet and card show what was sent (not today's ownership) and say it is a check, not a new charge", async () => {
+    const { BundleError, rerender } = await mount();
+    // The debit committed, the reply was lost; the refetched list now says every line is owned and there is no price.
+    api.fetchBundles.mockResolvedValue({ bundles: [{ ...owned, slug: pair.slug, name: pair.name }, kit] });
+    await lost(BundleError, pair.slug);
+    await waitFor(() => expect(api.fetchBundles).toHaveBeenCalledTimes(2));
+    rerender();
+    await waitFor(() => expect(card(pair.slug).getAttribute("data-bundle-state")).toBe("unresolved"));
+    const lines = [...sheet()!.querySelectorAll("[data-bundle-line]")];
+    expect(lines.map((l) => [l.getAttribute("data-bundle-line"), l.getAttribute("data-owned")])).toEqual([["zz_ball_pebble", "true"], ["zz_cel_hop", null]]);
+    expect(document.querySelector("[data-bundle-total]")!.textContent).toContain("6,000");
+    expect(document.querySelector("[data-bundle-retry-note]")!.textContent).toBe("store.bundles.retryNote");
+    expect(confirmButton().textContent).toContain("store.bundles.retry");
+    // The card too: the snapshot's lines, not the live all-owned ones.
+    await closeSheet();
+    const icons = [...card(pair.slug).querySelectorAll("span.relative")].map((e) => e.className.includes("opacity-40"));
+    expect(icons).toEqual([true, false]);
+    // A fresh confirmation has no note.
+    api.fetchBundles.mockResolvedValue({ bundles: [pair, kit] });
+    openSheet(kit.slug);
+    expect(document.querySelector("[data-bundle-retry-note]")).toBeNull();
   });
 
   it("price changed: the sheet stays with the fresh price and the bundles are reloaded", async () => {

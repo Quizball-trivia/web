@@ -114,4 +114,31 @@ describe("UnlockMoment reveal", () => {
     expect(next.disabled).toBe(false);
     expect(document.activeElement).toBe(next);
   });
+  it("two moments open: Escape closes only the top-most one", async () => {
+    motion.reduce = true;
+    const under = vi.fn();
+    const over = vi.fn();
+    render(<UnlockMoment queue={[{ item: card("common"), how: "", face: <span>face</span> }]} owner={null} onDone={under} layer="unlock" />);
+    render(<UnlockMoment queue={[{ item: { ...card("legendary"), key: "p:crate" }, how: "", face: <span>face</span> }]} owner={null} onDone={over} />);
+    await act(async () => { fireEvent.keyDown(window, { key: "Escape" }); });
+    expect(over).toHaveBeenCalledTimes(1);
+    expect(under).not.toHaveBeenCalled();
+  });
+
+  it("a card shown again face up does not flip; its Equip follows the caller's state", async () => {
+    motion.reduce = false;
+    const onRevealed = vi.fn();
+    const onEquip = vi.fn(async () => true);
+    const { rerender } = render(<UnlockMoment queue={[{ item: card("legendary"), how: "", face: <span>face</span>, faceUp: true, equip: "busy" }]} owner={null} onDone={vi.fn()} onRevealed={onRevealed} onEquip={onEquip} />);
+    expect(stage()).toBe("shown");
+    expect(onRevealed).toHaveBeenCalledWith(0);
+    const button = () => document.querySelector<HTMLButtonElement>("[data-unlock-equip]")!;
+    await frames(600);
+    expect(button().disabled).toBe(true);
+    expect(button().textContent).toBe("Equipping…");
+    fireEvent.click(button());
+    expect(onEquip).not.toHaveBeenCalled();
+    rerender(<UnlockMoment queue={[{ item: card("legendary"), how: "", face: <span>face</span>, faceUp: true, equip: "done" }]} owner={null} onDone={vi.fn()} onRevealed={onRevealed} onEquip={onEquip} />);
+    expect(button().textContent).toBe("Equipped");
+  });
 });

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const api = vi.hoisted(() => ({ fetchCrates: vi.fn(), openCrate: vi.fn(), fetchCrateHistory: vi.fn(), createCrateIntent: vi.fn(), fetchPendingCrates: vi.fn() }));
 const auth = vi.hoisted(() => ({ state: { status: "authenticated", user: { id: "user-a", avatar_customization: null } as { id: string; avatar_customization: null } | null } }));
 const toastError = vi.hoisted(() => vi.fn());
+const search = vi.hoisted(() => ({ applied: "" }));
 
 vi.mock("../crates.api", async (orig) => ({ ...(await orig<typeof import("../crates.api")>()), ...api }));
 vi.mock("@/stores/auth.store", () => ({
@@ -17,19 +18,34 @@ vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: {} }) }))
 vi.mock("@/features/profile/season3/collection/entry", () => ({ entryName: (e: { name: Record<string, string> }) => e.name.en ?? "" }));
 vi.mock("@/features/profile/season3/collection/ItemThumb", () => ({ ItemThumb: () => null }));
 vi.mock("@/features/collection-layouts/model", () => ({ toCollectible: (_e: unknown, _p: unknown, name: string) => ({ name }) }));
-vi.mock("@/features/store/search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => null }));
+vi.mock("@/features/store/search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => (search.applied ? { applied: search.applied } : null) }));
 vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: { coins: 1000 } }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: { error: toastError } }));
 // Like the real one, it keeps showing the last items while its exit plays: only a remount clears them.
 vi.mock("@/features/unlock/UnlockMoment", () => ({
-  UnlockMoment: function Unlock({ queue }: { queue: Array<{ item: { name: string }; how?: string }> }) {
+  UnlockMoment: function Unlock({ queue, onRevealed, onDone }: { queue: Array<{ item: { name: string }; how?: string }>; onRevealed?: (i: number) => void; onDone: () => void }) {
     const last = useRef(queue);
     if (queue.length > 0) last.current = queue;
-    return <div data-testid="unlock">{last.current.map((q) => `${q.item.name}|${q.how ?? ""}`).join(",")}</div>;
+    return (
+      <>
+        <div data-testid="unlock">{last.current.map((q) => `${q.item.name}|${q.how ?? ""}`).join(",")}</div>
+        {queue.length > 0 && <button type="button" data-testid="turn" onClick={() => onRevealed?.(0)} />}
+        {queue.length > 0 && <button type="button" data-testid="done" onClick={onDone} />}
+      </>
+    );
   },
 }));
-vi.mock("../CrateReel", () => ({ CrateReel: ({ onDone }: { onDone: () => void }) => <button data-testid="reel" onClick={onDone} /> }));
+// The real reel registers its own layer (as here); its animation is not under test.
+vi.mock("../CrateReel", async () => {
+  const { useShowingMoment } = await import("@/stores/moment.store");
+  return {
+    CrateReel: function Reel({ onDone }: { onDone: () => void }) {
+      useShowingMoment("moment");
+      return <button data-testid="reel" onClick={onDone} />;
+    },
+  };
+});
 
 const prize = { key: "p:zz_pebble", kind: "item", slot: "ball", part: "ball", itemId: "zz_pebble", name: { en: "Pebble" }, rarity: "common", earnedOnly: false, acquire: "buy", owned: true, chance: 0 };
 const crate = { id: "kickoff", version: 2, name: { en: "Test" }, price: 300, odds: { common: 100, rare: 0, epic: 0, legendary: 0 }, duplicateCoins: 100, available: true, duplicateChance: 0, items: [{ ...prize, owned: false, chance: 100 }], special: null };
@@ -43,13 +59,14 @@ async function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   const view = render(<StoreCrates />, { wrapper });
-  return { view, client, intents, CrateOpenError, StoreCrates, remount: () => render(<StoreCrates />, { wrapper }) };
+  return { view, client, intents, CrateOpenError, StoreCrates, wrapper, remount: () => render(<StoreCrates />, { wrapper }) };
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.resetModules();
   window.localStorage.clear();
+  search.applied = "";
   auth.state = { status: "authenticated", user: { id: "user-a", avatar_customization: null } };
   api.fetchCrates.mockResolvedValue({ blocked: false, crates: [crate] });
   api.fetchCrateHistory.mockResolvedValue({ opens: [] });
@@ -90,6 +107,88 @@ describe("StoreCrates: server-owned opens, lost replies and accounts", () => {
     await waitFor(() => expect(screen.getByTestId("unlock").textContent).toContain("Pebble"));
     expect(api.openCrate).toHaveBeenCalledWith("kickoff", 2, ID, "user-a", {});
     expect(api.fetchPendingCrates).toHaveBeenCalledWith("user-a");
+  });
+
+  it("a recovered open that lands while the unlock feed's moment plays waits for it to end", async () => {
+    const { useMomentStore } = await import("@/stores/moment.store");
+    let feed = 0;
+    act(() => { feed = useMomentStore.getState().open("unlock"); });
+    api.fetchPendingCrates.mockResolvedValue([{ requestId: ID, crateId: "kickoff", version: 2 }]);
+    api.openCrate.mockResolvedValue({ wallet, receipt: receipt(ID, { replayed: false }) });
+    await mount();
+    await waitFor(() => expect(api.openCrate).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 200));
+    expect(screen.getByTestId("unlock").textContent).toBe("");
+    act(() => useMomentStore.getState().close(feed));
+    await waitFor(() => expect(screen.getByTestId("unlock").textContent).toContain("Pebble"));
+  });
+
+  it("a reveal still waiting for the feed when Store is left comes back next visit; once its card turns it is done", async () => {
+    const { useMomentStore } = await import("@/stores/moment.store");
+    let feed = 0;
+    act(() => { feed = useMomentStore.getState().open("unlock"); });
+    api.fetchPendingCrates.mockResolvedValueOnce([{ requestId: ID, crateId: "kickoff", version: 2 }]);
+    api.openCrate.mockResolvedValueOnce({ wallet, receipt: receipt(ID, { replayed: false }) });
+    api.openCrate.mockResolvedValue({ wallet, receipt: receipt(ID) });
+    const { view, remount } = await mount();
+    await waitFor(() => expect(api.openCrate).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(screen.getByTestId("unlock").textContent).toBe("");
+    view.unmount();
+    act(() => useMomentStore.getState().close(feed));
+    const again = remount();
+    await waitFor(() => expect(screen.getByTestId("unlock").textContent).toContain("Pebble"));
+    expect(api.openCrate).toHaveBeenLastCalledWith("kickoff", 2, ID, "user-a", { replayOnly: true });
+    // Closed without turning it: still the next visit's.
+    fireEvent.click(screen.getByTestId("done"));
+    again.unmount();
+    const third = remount();
+    await waitFor(() => expect(screen.getByTestId("unlock").textContent).toContain("Pebble"));
+    fireEvent.click(screen.getByTestId("turn"));
+    expect(JSON.parse(window.localStorage.getItem("qb.crate.sent.user-a") ?? "[]")).toEqual([]);
+    third.unmount();
+    const calls = api.openCrate.mock.calls.length;
+    remount();
+    await waitFor(() => expect(api.fetchPendingCrates).toHaveBeenCalledTimes(4));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(api.openCrate).toHaveBeenCalledTimes(calls);
+    expect(screen.getByTestId("unlock").textContent).toBe("");
+  });
+
+  it("the crate sheet and the reel count as moments on screen (the unlock feed waits for them)", async () => {
+    const { useMomentStore } = await import("@/stores/moment.store");
+    const { momentShowing } = await import("@/stores/moment.store");
+    await mount();
+    await waitFor(() => expect(document.querySelector('[data-crate="kickoff"]')).not.toBeNull());
+    expect(momentShowing(useMomentStore.getState())).toBe(false);
+    fireEvent.click(document.querySelector('[data-crate="kickoff"]')!);
+    await waitFor(() => expect(momentShowing(useMomentStore.getState())).toBe(true));
+    api.openCrate.mockResolvedValue({ wallet, receipt: receipt("44444444-4444-4444-8444-444444444444", { replayed: false }) });
+    await act(async () => { fireEvent.click(document.querySelector("[data-crate-open]")!); });
+    await waitFor(() => expect(screen.queryByTestId("reel")).not.toBeNull());
+    expect(momentShowing(useMomentStore.getState())).toBe(true);
+    act(() => { fireEvent.click(screen.getByTestId("reel")); });
+    // The reveal itself is the (mocked) UnlockMoment's own layer: the sheet and reel have let go.
+    await waitFor(() => expect(useMomentStore.getState().layers).toEqual([]));
+  });
+
+  it("the crate sheet's layer lives with the sheet: a search that hides it, or leaving Store, releases it", async () => {
+    const { useMomentStore } = await import("@/stores/moment.store");
+    const { view, StoreCrates } = await mount();
+    fireEvent.click(await screen.findByRole("button", { name: /^Test/ }));
+    await waitFor(() => expect(document.querySelector("[data-crate-detail]")).not.toBeNull());
+    expect(useMomentStore.getState().layers).toHaveLength(1);
+    // The debounced search applies with the sheet open: the shelf (and its sheet) leave the page.
+    search.applied = "zz";
+    view.rerender(<StoreCrates />);
+    await waitFor(() => expect(document.querySelector("[data-crate-detail]")).toBeNull());
+    await waitFor(() => expect(useMomentStore.getState().layers).toEqual([]));
+    search.applied = "";
+    view.rerender(<StoreCrates />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Test/ }));
+    await waitFor(() => expect(useMomentStore.getState().layers).toHaveLength(1));
+    view.unmount();
+    expect(useMomentStore.getState().layers).toEqual([]);
   });
 
   it("a recovered duplicate whose coins went to debt says so", async () => {

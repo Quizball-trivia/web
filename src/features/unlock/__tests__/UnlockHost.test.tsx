@@ -5,25 +5,39 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth.store";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useImmersiveStore } from "@/stores/immersive.store";
+import { useMomentStore, type MomentKind } from "@/stores/moment.store";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import type { UnlockClaim, UnlockEvent } from "../unlocks.api";
 
 const api = vi.hoisted(() => ({ fetchUnlockPending: vi.fn(), claimUnlocks: vi.fn(), markUnlocksSeen: vi.fn() }));
+const loadout = vi.hoisted(() => ({ set: vi.fn() }));
 const nav = vi.hoisted(() => ({ path: "/play", push: vi.fn() }));
 vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
 vi.mock("../unlocks.api", () => api);
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push }) }));
 vi.mock("@/features/collection-layouts/shared", () => ({ useHow: () => () => "how" }));
-vi.mock("@/features/flair/api", () => ({ useSetIdentityLoadout: () => ({ set: vi.fn(), busy: false }) }));
+vi.mock("@/features/flair/api", () => ({ useSetIdentityLoadout: () => ({ set: loadout.set, busy: false }) }));
 vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: { ui: { gradeUp: "Grade up" } }, locale: "en" }) }));
 vi.mock("@/features/profile/season3/collection/entry", () => ({ entryName: (e: { key: string }) => e.key }));
 // The moment's own reveal is tested in UnlockMoment.reveal.test.tsx; here a stand-in with a reveal button.
 vi.mock("../UnlockMoment", () => ({
-  UnlockMoment: function Moment({ queue, onDone, onRevealed }: { queue: Array<{ item: { key: string } }>; onDone: () => void; onRevealed?: (i: number) => void }) {
+  UnlockMoment: function Moment({ queue, onDone, onRevealed, canEquip, onEquip }: {
+    queue: Array<{ item: { key: string }; equip?: string; faceUp?: boolean }>;
+    onDone: () => void;
+    onRevealed?: (i: number) => void;
+    canEquip?: (item: never) => boolean;
+    onEquip?: (item: never) => Promise<boolean> | boolean;
+  }) {
     const [index, setIndex] = useState(0);
+    const [equip, setEquip] = useState("idle");
+    const item = queue[index]!.item as never;
     return (
-      <div role="dialog" aria-modal="true" data-moment={queue[index]!.item.key}>
+      <div role="dialog" aria-modal="true" data-moment={queue[index]!.item.key} data-face-up={queue[index]!.faceUp ? "" : undefined}>
         <button type="button" data-reveal onClick={() => onRevealed?.(index)}>reveal</button>
+        {onEquip && canEquip?.(item) && (
+          <button type="button" data-equip={queue[index]!.equip === "idle" && equip === "failed" ? "failed" : queue[index]!.equip ?? equip}
+            onClick={async () => setEquip((await onEquip(item)) ? "done" : "failed")}>equip</button>
+        )}
         <button type="button" data-next onClick={() => (index + 1 < queue.length ? setIndex(index + 1) : onDone())}>next</button>
         <button type="button" data-close onClick={onDone}>close</button>
       </div>
@@ -31,7 +45,7 @@ vi.mock("../UnlockMoment", () => ({
   },
 }));
 
-const { UnlockHost } = await import("../UnlockHost");
+const { UnlockHost, CLAIM_LEASE_MS } = await import("../UnlockHost");
 
 const ev = (id: string, slug: string): UnlockEvent => ({
   id, kind: "item", ref: `p-${id}`, createdAt: "2026-12-04T10:00:00Z",
@@ -45,11 +59,22 @@ const click = (what: "reveal" | "next" | "close") => fireEvent.click(document.qu
 const seenIds = () => api.markUnlocksSeen.mock.calls.flatMap((c) => c[2] as string[]);
 const signIn = (id: string) => act(() => { useAuthStore.setState({ status: "authenticated", user: { id } as never }); });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const addSheet = () => {
-  const sheet = document.createElement("div");
-  sheet.setAttribute("data-reward-sheet", "");
-  document.body.appendChild(sheet);
-  return sheet;
+/** A reward sheet or another moment on screen (they announce themselves through the moment store). */
+const showMoment = (kind: MomentKind = "result") => {
+  let id = 0;
+  act(() => { id = useMomentStore.getState().open(kind); });
+  let shown = true;
+  return { remove: () => { if (shown) act(() => useMomentStore.getState().close(id)); shown = false; } };
+};
+const addSheet = () => showMoment("result");
+/** Any other dialog (not one of the moments): found by its aria-modal. */
+const addDialog = () => {
+  const dialog = document.createElement("div");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("data-other-dialog", "");
+  document.body.appendChild(dialog);
+  return dialog;
 };
 
 function Harness({ children }: { children: ReactNode }) {
@@ -62,8 +87,9 @@ beforeEach(() => {
   nav.path = "/play";
   api.fetchUnlockPending.mockResolvedValue({ enabled: true, count: 2 });
   api.claimUnlocks.mockResolvedValue(claim([]));
-  api.markUnlocksSeen.mockResolvedValue(undefined);
+  api.markUnlocksSeen.mockImplementation(async (_o: string, _t: string, ids: string[]) => ({ ok: true, seen: ids.length }));
   act(() => {
+    useMomentStore.setState({ layers: [] });
     useImmersiveStore.setState({ count: 0 });
     useGameSessionStore.setState({ stage: "idle" });
     useRankedMatchmakingStore.setState({ rankedSearching: false });
@@ -71,7 +97,7 @@ beforeEach(() => {
   signIn("user-a");
 });
 afterEach(() => {
-  document.querySelectorAll("[data-reward-sheet]").forEach((n) => n.remove());
+  document.querySelectorAll("[data-other-dialog]").forEach((n) => n.remove());
 });
 
 describe("UnlockHost", () => {
@@ -240,6 +266,275 @@ describe("UnlockHost", () => {
     signIn("user-c");
     await waitFor(() => expect(moment()).toBeNull());
     expect(seenIds()).not.toContain("a1");
+  });
+
+  it("never claims while a streak moment shows (the lease would run out unseen); claims and plays once it closes", async () => {
+    const streak = showMoment("moment");
+    api.claimUnlocks.mockResolvedValueOnce(claim([ev("e1", "one")]));
+    mount();
+    await sleep(1300);
+    expect(api.claimUnlocks).not.toHaveBeenCalled();
+    expect(moment()).toBeNull();
+    streak.remove();
+    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 2500 });
+    expect(api.claimUnlocks).toHaveBeenCalledTimes(1);
+  });
+
+  it("never claims under another dialog either; claims once it closes", async () => {
+    const dialog = addDialog();
+    api.claimUnlocks.mockResolvedValueOnce(claim([ev("e1", "one")]));
+    mount();
+    await sleep(1300);
+    expect(api.claimUnlocks).not.toHaveBeenCalled();
+    dialog.remove();
+    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 2500 });
+  });
+
+  it("a moment opening over the unlock moment stops it unacknowledged; it plays again when that closes", async () => {
+    api.claimUnlocks.mockResolvedValueOnce(claim([ev("e1", "one"), ev("e2", "two")]));
+    mount();
+    await waitFor(() => expect(moment()).toBe("p:one"));
+    const streak = showMoment("moment");
+    await waitFor(() => expect(moment()).toBeNull());
+    await sleep(1200);
+    expect(moment()).toBeNull();
+    expect(api.markUnlocksSeen).not.toHaveBeenCalled();
+    streak.remove();
+    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 2500 });
+    expect(api.claimUnlocks).toHaveBeenCalledTimes(1);
+    click("reveal");
+    click("next");
+    click("reveal");
+    click("next");
+    await waitFor(() => expect(seenIds().sort()).toEqual(["e1", "e2"]), { timeout: 2500 });
+  });
+
+  it("a claim that lands as a dialog opens is held and played when the dialog closes, within the lease", async () => {
+    let resolve: (v: UnlockClaim) => void = () => undefined;
+    api.claimUnlocks.mockImplementationOnce(() => new Promise<UnlockClaim>((r) => { resolve = r; }));
+    mount();
+    await waitFor(() => expect(api.claimUnlocks).toHaveBeenCalledTimes(1));
+    const dialog = addDialog();
+    await act(async () => resolve(claim([ev("e1", "one")])));
+    await sleep(1200);
+    expect(moment()).toBeNull();
+    dialog.remove();
+    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 2500 });
+    expect(api.claimUnlocks).toHaveBeenCalledTimes(1);
+  });
+
+  it("a claim that runs out behind a dialog is not lost: once the server's lease ends it is claimed again and plays", async () => {
+    // The server: a 5.2 s lease (dropped here after 0.2 s, less the 5 s margin); until it ends nothing is pending or
+    // handed out again.
+    const LEASE = 5_200;
+    let claimedAt = 0;
+    const leased = () => claimedAt > 0 && Date.now() - claimedAt < LEASE;
+    api.fetchUnlockPending.mockImplementation(async () => ({ enabled: true, count: leased() ? 0 : 1 }));
+    let resolve: (v: UnlockClaim) => void = () => undefined;
+    api.claimUnlocks.mockImplementationOnce(() => {
+      claimedAt = Date.now();
+      return new Promise<UnlockClaim>((r) => { resolve = r; });
+    });
+    mount();
+    await waitFor(() => expect(api.claimUnlocks).toHaveBeenCalledTimes(1));
+    api.claimUnlocks.mockImplementation(async () => (leased() ? claim([]) : claim([ev("e1", "one")], "tok-again")));
+    const dialog = addDialog();
+    await act(async () => resolve(claim([ev("e1", "one")], "tok-short", LEASE)));
+    await sleep(1500);
+    dialog.remove();
+    await sleep(1500);
+    // Dropped: this device's claim ran out, and the server has not freed it yet.
+    expect(moment()).toBeNull();
+    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 5000 });
+    expect(api.claimUnlocks.mock.results.length).toBeGreaterThanOrEqual(2);
+    click("reveal");
+    await waitFor(() => expect(api.markUnlocksSeen).toHaveBeenCalledWith("user-a", "tok-again", ["e1"]), { timeout: 2500 });
+  }, 12_000);
+
+  /** A server whose lease starts when it stamps the claim (`stampAfter` after the request) and lasts `lease` + `slack`. */
+  const leaseServer = (lease: number, stampAfter: number, slack = 0) => {
+    let stampedAt = 0;
+    const leased = () => stampedAt > 0 && Date.now() - stampedAt < lease + slack;
+    api.fetchUnlockPending.mockImplementation(async () => ({ enabled: true, count: leased() ? 0 : 1 }));
+    let resolveFirst: () => void = () => undefined;
+    api.claimUnlocks.mockImplementationOnce(() => new Promise<UnlockClaim>((r) => {
+      resolveFirst = () => { stampedAt = Date.now(); r(claim([ev("e1", "one")], "tok-first", lease)); };
+      if (stampAfter >= 0) setTimeout(resolveFirst, stampAfter);
+    }));
+    return { leased, resolveFirst: () => resolveFirst(), thenServe: () => api.claimUnlocks.mockImplementation(async () => (leased() ? claim([]) : claim([ev("e1", "one")], "tok-again"))) };
+  };
+
+  it("a lease the server stamped after the request was sent is waited out, with retries while it still holds it", async () => {
+    // Stamped 0.8 s after the request (the reply comes then); the server frees it 1.5 s later than its lease says.
+    const server = leaseServer(5_200, 800, 1_500);
+    server.thenServe();
+    mount();
+    await waitFor(() => expect(api.claimUnlocks).toHaveBeenCalledTimes(1));
+    const blocker = addDialog();
+    await sleep(2500);
+    blocker.remove();
+    expect(moment()).toBeNull();
+    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 9000 });
+    expect(api.claimUnlocks.mock.calls.length).toBeGreaterThanOrEqual(2);
+    click("reveal");
+    await waitFor(() => expect(api.markUnlocksSeen).toHaveBeenCalledWith("user-a", "tok-again", ["e1"]), { timeout: 2500 });
+  }, 20_000);
+
+  it("a claim dropped because matchmaking started is claimed again after the match, once the server frees it", async () => {
+    const server = leaseServer(5_200, -1);
+    mount();
+    await waitFor(() => expect(api.claimUnlocks).toHaveBeenCalledTimes(1));
+    server.thenServe();
+    act(() => useGameSessionStore.setState({ stage: "matchmaking" }));
+    await act(async () => server.resolveFirst());
+    await sleep(300);
+    act(() => useGameSessionStore.setState({ stage: "idle" }));
+    await sleep(1200);
+    // Still the server's: nothing to claim yet.
+    expect(moment()).toBeNull();
+    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 8000 });
+    expect(api.markUnlocksSeen).not.toHaveBeenCalledWith("user-a", "tok-first", expect.anything());
+  }, 15_000);
+
+  it("a moment opening right after a card turned: that card is acknowledged at once and never turned again", async () => {
+    api.claimUnlocks.mockResolvedValueOnce(claim([ev("e1", "one"), ev("e2", "two")]));
+    mount();
+    await waitFor(() => expect(moment()).toBe("p:one"));
+    click("reveal");
+    const streak = showMoment("moment");
+    await waitFor(() => expect(moment()).toBeNull());
+    await waitFor(() => expect(seenIds()).toEqual(["e1"]));
+    streak.remove();
+    await waitFor(() => expect(moment()).toBe("p:two"), { timeout: 2500 });
+    click("reveal");
+    click("next");
+    await waitFor(() => expect(seenIds()).toEqual(["e1", "e2"]), { timeout: 2500 });
+  });
+
+  it("an Equip still running when a moment pauses the unlock: back face up, still busy, one write, then Equipped", async () => {
+    const frame = { ...ev("e1", "f"), entry: { key: "p:f", kind: "item", slot: "frame", itemId: "frame_x", owned: true, rarity: "rare", earnedOnly: true } as UnlockEvent["entry"] };
+    api.claimUnlocks.mockResolvedValueOnce(claim([frame, ev("e2", "two")]));
+    let finish: (v: unknown) => void = () => undefined;
+    loadout.set.mockImplementationOnce(() => new Promise((r) => { finish = r; }));
+    mount();
+    await waitFor(() => expect(moment()).toBe("p:f"));
+    click("reveal");
+    act(() => { fireEvent.click(document.querySelector("[data-equip]")!); });
+    await waitFor(() => expect(document.querySelector("[data-equip]")!.getAttribute("data-equip")).toBe("busy"));
+    const streak = showMoment("moment");
+    await waitFor(() => expect(moment()).toBeNull());
+    streak.remove();
+    await waitFor(() => expect(moment()).toBe("p:f"), { timeout: 2500 });
+    expect(document.querySelector("[data-moment]")!.hasAttribute("data-face-up")).toBe(true);
+    expect(document.querySelector("[data-equip]")!.getAttribute("data-equip")).toBe("busy");
+    await act(async () => { fireEvent.click(document.querySelector("[data-equip]")!); });
+    expect(loadout.set).toHaveBeenCalledTimes(1);
+    await act(async () => finish({ ok: true, loadout: {} }));
+    await waitFor(() => expect(document.querySelector("[data-equip]")!.getAttribute("data-equip")).toBe("done"));
+    expect(seenIds()).toEqual(["e1"]);
+    click("next");
+    expect(moment()).toBe("p:two");
+    expect(document.querySelector("[data-moment]")!.hasAttribute("data-face-up")).toBe(false);
+  });
+
+  it.each([
+    ["frame", { key: "p:frame-x", kind: "item", slot: "frame", itemId: "frame_x" }, { frame: "frame_x" }],
+    ["stadium", { key: "p:stadium-x", kind: "item", slot: "stadium", itemId: "arena_x" }, { stadium: "arena_x" }],
+    ["title", { key: "t:invented_title|grant:7", kind: "title", slot: "title" }, { title: { id: "invented_title", ref: "grant:7" } }],
+  ])("Equip on a %s: the loadout write, for the account that claimed it", async (_kind, entry, change) => {
+    const e = { ...ev("e1", "x"), entry: { owned: true, rarity: "rare", earnedOnly: true, ...entry } as UnlockEvent["entry"] };
+    api.claimUnlocks.mockResolvedValueOnce(claim([e]));
+    loadout.set.mockResolvedValueOnce({ ok: true, loadout: {} });
+    mount();
+    await waitFor(() => expect(document.querySelector("[data-equip]")).not.toBeNull());
+    await act(async () => { fireEvent.click(document.querySelector("[data-equip]")!); });
+    expect(loadout.set).toHaveBeenCalledWith(change, "user-a");
+    await waitFor(() => expect(document.querySelector("[data-equip]")!.getAttribute("data-equip")).toBe("done"));
+  });
+
+  it("Equip that the server refuses stays offered; balls and other items get no Equip", async () => {
+    const frame = { ...ev("e1", "f"), entry: { key: "p:f", kind: "item", slot: "frame", itemId: "frame_x", owned: true, rarity: "rare", earnedOnly: true } as UnlockEvent["entry"] };
+    api.claimUnlocks.mockResolvedValueOnce(claim([frame, ev("e2", "ball")]));
+    loadout.set.mockResolvedValueOnce({ ok: false, reason: "not_owned" });
+    mount();
+    await waitFor(() => expect(moment()).toBe("p:f"));
+    await act(async () => { fireEvent.click(document.querySelector("[data-equip]")!); });
+    await waitFor(() => expect(document.querySelector("[data-equip]")!.getAttribute("data-equip")).toBe("failed"));
+    click("next");
+    expect(moment()).toBe("p:ball");
+    expect(document.querySelector("[data-equip]")).toBeNull();
+  });
+
+  it("Equip after another account signed in writes nothing for it", async () => {
+    const frame = { ...ev("e1", "f"), entry: { key: "p:f", kind: "item", slot: "frame", itemId: "frame_x", owned: true, rarity: "rare", earnedOnly: true } as UnlockEvent["entry"] };
+    api.claimUnlocks.mockResolvedValueOnce(claim([frame]));
+    let finish: (v: unknown) => void = () => undefined;
+    loadout.set.mockImplementationOnce(() => new Promise((r) => { finish = r; }));
+    mount();
+    await waitFor(() => expect(document.querySelector("[data-equip]")).not.toBeNull());
+    const button = document.querySelector("[data-equip]")!;
+    act(() => { fireEvent.click(button); });
+    expect(loadout.set).toHaveBeenCalledWith({ frame: "frame_x" }, "user-a");
+    signIn("user-b");
+    await act(async () => finish({ ok: true, loadout: {} }));
+    expect(button.getAttribute("data-equip")).not.toBe("done");
+  });
+
+  it("a card turned in the last second of its claim is acknowledged at once; handed out again, it is acknowledged under the new claim and never flipped again", async () => {
+    // A 5.6 s lease: given up here 0.6 s after the request (the 5 s margin). The first /seen never answers.
+    api.claimUnlocks.mockResolvedValueOnce(claim([ev("e1", "one")], "tok-1", 5_600));
+    api.markUnlocksSeen.mockImplementationOnce(() => new Promise(() => undefined));
+    mount();
+    await waitFor(() => expect(moment()).toBe("p:one"));
+    click("reveal");
+    expect(api.markUnlocksSeen).toHaveBeenCalledWith("user-a", "tok-1", ["e1"]);
+    await sleep(900);
+    // Past the local deadline: a turned card is not taken away.
+    expect(moment()).toBe("p:one");
+    click("close");
+    await waitFor(() => expect(moment()).toBeNull());
+    api.claimUnlocks.mockResolvedValue(claim([ev("e1", "one")], "tok-2"));
+    nav.path = "/profile";
+    await waitFor(() => expect(api.markUnlocksSeen).toHaveBeenCalledWith("user-a", "tok-2", ["e1"]), { timeout: 3000 });
+    await sleep(300);
+    expect(moment()).toBeNull();
+  }, 10_000);
+
+  it("a /seen with no answer is sent again while the lease holds", async () => {
+    api.claimUnlocks.mockResolvedValueOnce(claim([ev("e1", "one")]));
+    api.markUnlocksSeen.mockResolvedValueOnce({ ok: false, retry: true });
+    mount();
+    await waitFor(() => expect(moment()).toBe("p:one"));
+    click("reveal");
+    expect(api.markUnlocksSeen).toHaveBeenCalledTimes(1);
+    click("close");
+    await waitFor(() => expect(api.markUnlocksSeen).toHaveBeenCalledTimes(2), { timeout: 3500 });
+    expect(api.markUnlocksSeen).toHaveBeenLastCalledWith("user-a", "tok-1", ["e1"]);
+    await sleep(500);
+    expect(api.markUnlocksSeen).toHaveBeenCalledTimes(2);
+  }, 8_000);
+
+  it("a claim whose reply was lost: nothing hammers the server, and the batch is claimed once the server's lease is over", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
+    try {
+      let claimedAt = 0;
+      const leased = () => claimedAt > 0 && Date.now() - claimedAt < CLAIM_LEASE_MS;
+      api.fetchUnlockPending.mockImplementation(async () => ({ enabled: true, count: leased() ? 0 : 1 }));
+      api.claimUnlocks.mockImplementationOnce(async () => {
+        claimedAt = Date.now();
+        return { ...claim([]), enabled: false, uncertain: true };
+      });
+      mount();
+      await waitFor(() => expect(api.claimUnlocks).toHaveBeenCalledTimes(1));
+      api.claimUnlocks.mockImplementation(async () => (leased() ? claim([]) : claim([ev("e1", "one")], "tok-again")));
+      await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+      expect(api.claimUnlocks).toHaveBeenCalledTimes(1);
+      expect(moment()).toBeNull();
+      await act(async () => { await vi.advanceTimersByTimeAsync(CLAIM_LEASE_MS); });
+      await waitFor(() => expect(moment()).toBe("p:one"));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("feed off: nothing is claimed", async () => {

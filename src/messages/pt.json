@@ -629,7 +629,7 @@
     },
     "earn": {
       "allRounder": "Termine {n} jogos diferentes",
-      "onFire": "Uma sequência de {n} dias de jogo",
+      "onFire": "{n} dias seguidos com uma vitória online",
       "perfectMatch": "{n} partidas perfeitas",
       "comeback": "{n} viradas",
       "cabinet": "{n} insígnias diferentes",
@@ -684,7 +684,8 @@
       "failed": "Não foi possível comprar este pacote. Tente de novo.",
       "bought": "{name}: está tudo na sua conta",
       "cashAdded": "Sua compra está na sua conta",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "retryNote": "Isto confere a compra que você já enviou. Se ela foi concluída, você não será cobrado de novo."
     }
   },
   "profileScreen": {

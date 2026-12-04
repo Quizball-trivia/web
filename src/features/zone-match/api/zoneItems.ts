@@ -35,7 +35,15 @@ export interface ZoneLocker {
 
 /** Prefix of every account's locker: invalidate with it; read with `lockerKey(viewer)`. */
 export const LOCKER_KEY = ["zone-match", "locker"] as const;
-const lockerKey = (viewer: string) => [...LOCKER_KEY, viewer] as const;
+export const lockerKey = (viewer: string) => [...LOCKER_KEY, viewer] as const;
+
+/** The locker as the server sends it (GET /locker, and the full answer of PUT /loadout), as this app keeps it. */
+export const toZoneLocker = (data: { enabled: boolean; helplines: Partial<Record<HelplineId, number>>; owned: ZoneLocker["owned"]; equipped: ZoneLocker["equipped"] }): ZoneLocker => ({
+  enabled: data.enabled,
+  helplines: { ...EMPTY_BAG, ...data.helplines },
+  owned: data.owned,
+  equipped: data.equipped,
+});
 
 const signedInAs = () => {
   const s = useAuthStore.getState();
@@ -80,13 +88,13 @@ export function useZoneItemsSync(): () => void {
  * The signed-in player's locker (null for a guest, while it loads, or with Season 3 off: nothing is read then). Cached
  * per account, and each read names its account, so one account's locker (and ball) never lands on another's.
  */
-export function useZoneLocker() {
+export function useZoneLocker(enabled = true) {
   const signedIn = useAuthStore((s) => s.status === "authenticated");
   const viewer = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id : undefined));
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: lockerKey(viewer ?? ""),
-    enabled: signedIn && SEASON_3_ENABLED && !!viewer,
+    enabled: enabled && signedIn && SEASON_3_ENABLED && !!viewer,
     staleTime: 30_000,
     // Every screen that shows it reads it fresh (a cancelled match may just have given items back).
     refetchOnMount: "always",
@@ -96,18 +104,12 @@ export function useZoneLocker() {
     // signed by another account is dropped: that account's own read follows.
     retry: (count, error) => !accountChanged(error) && count < 3,
     queryFn: async ({ queryKey }): Promise<ZoneLocker> => {
-      const data = await apiFetch("get", "/api/v1/zone-match/locker", { headers: expectedUserHeaders(queryKey[2]) });
-      return {
-        enabled: data.enabled,
-        helplines: { ...EMPTY_BAG, ...(data.helplines as Partial<Record<HelplineId, number>>) },
-        owned: data.owned,
-        equipped: data.equipped,
-      };
+      return toZoneLocker(await apiFetch("get", "/api/v1/zone-match/locker", { headers: expectedUserHeaders(queryKey[2]) }));
     },
   });
   // Another tab bought, equipped or played: refetch here too.
   useEffect(() => {
-    if (!signedIn || !SEASON_3_ENABLED || typeof BroadcastChannel === "undefined") return;
+    if (!enabled || !signedIn || !SEASON_3_ENABLED || typeof BroadcastChannel === "undefined") return;
     const channel = new BroadcastChannel(CHANNEL);
     channel.onmessage = (event: MessageEvent) => {
       if (!fromOtherTab(event.data)) return;
@@ -115,13 +117,13 @@ export function useZoneLocker() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
     };
     return () => channel.close();
-  }, [signedIn, queryClient]);
+  }, [enabled, signedIn, queryClient]);
   // The equipped ball follows the account: the 3D ball and the shop read the local ball store.
   const ball = query.data?.equipped.ball;
   useEffect(() => {
     if (viewer && ball && BALL_STYLES.some((b) => b.id === ball)) setBallStyle(ball as BallStyle, viewer);
   }, [ball, viewer]);
-  const on = signedIn && SEASON_3_ENABLED;
+  const on = enabled && signedIn && SEASON_3_ENABLED;
   return { signedIn, locker: on ? query.data ?? null : null, loading: on && query.isLoading, failed: on && !query.data && query.isError && !accountChanged(query.error) };
 }
 

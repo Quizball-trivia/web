@@ -23,7 +23,8 @@ export interface StadiumDef {
   /** Not in the rarity doc's list: for the owner to keep or drop. */
   extra?: boolean;
   /** The season's one big drop. */
-  showpiece?: boolean;
+  showpiece?: boolean;  /** Earn-only grounds are never in the store's catalogue (whose rows carry the names): their names in the other languages. */
+  names?: Partial<Record<string, string>>;
 }
 
 
@@ -46,11 +47,11 @@ export const STADIUMS: StadiumDef[] = [
   { id: "madrid", name: "Madrid White Stadium", city: "Madrid", country: "ES", story: "A steel ribbon skin, a roof that closes, and a screen all the way round.", rarity: "legendary", price: P.legendary },
   { id: "barcelona", name: "Barcelona Grand Stadium", city: "Barcelona", country: "ES", story: "Europe's biggest bowl: three tiers in blue and garnet, open to the sky.", rarity: "legendary", price: P.legendary },
   // Owner 12-02: the collectible no one can buy, earned by becoming a month's Top Fan.
-  { id: "rio", name: "Rio Ring Stadium", city: "Rio de Janeiro", country: "BR", story: "The ring by the sugarloaf hill, where two World Cup finals were played.", rarity: "iconic", price: null, earn: "Earn: be a Top Fan of a month" },
+  { id: "rio", name: "Rio Ring Stadium", city: "Rio de Janeiro", country: "BR", story: "The ring by the sugarloaf hill, where two World Cup finals were played.", rarity: "iconic", price: null, earn: "Earn: be a Top Fan of a month", names: { de: "Ringstadion Rio", el: "Στάδιο του Δαχτυλιδιού του Ρίο", es: "Estadio Anillo de Río", fr: "Stade Anneau de Rio", ka: "რიოს რგოლის სტადიონი", pt: "Estádio Anel do Rio", ru: "Стадион-кольцо Рио", tr: "Rio Halka Stadı" } },
   { id: "london", name: "London Arch Stadium", city: "London", country: "GB", story: "One white arch you can see from all over the city.", rarity: "legendary", price: P.legendary },
   { id: "desert", name: "Desert Lantern Stadium", city: "Desert", country: "", story: "A golden lantern on the sand that hosted a World Cup final. This season's showpiece.", rarity: "legendary", price: P.showpiece, showpiece: true },
-  { id: "floodlit", name: "Floodlit Classic Stadium", city: "Anywhere", country: "", story: "Red brick, a roof on every stand and four old pylons. Earned, never sold.", rarity: "legendary", price: null, earn: "Earn: Mastery Silver in 3 games" },
-  { id: "road", name: "Season 3 Stadium", city: "Season Pass", country: "", story: "Our own navy-and-gold bowl, for those who reach level 45 of the Season Pass, or take Premium.", rarity: "legendary", price: null, earn: "Season Pass level 45, or Premium" },
+  { id: "floodlit", name: "Floodlit Classic Stadium", city: "Anywhere", country: "", story: "Red brick, a roof on every stand and four old pylons. Earned, never sold.", rarity: "legendary", price: null, earn: "Earn: Mastery Silver in 3 games", names: { de: "Klassisches Flutlichtstadion", el: "Κλασικό Στάδιο με Προβολείς", es: "Estadio Clásico con Focos", fr: "Stade Classique sous les Projecteurs", ka: "კლასიკური პროჟექტორების სტადიონი", pt: "Estádio Clássico de Refletores", ru: "Классический стадион под прожекторами", tr: "Klasik Projektör Stadı" } },
+  { id: "road", name: "Season 3 Stadium", city: "Season Pass", country: "", story: "Our own navy-and-gold bowl, for those who reach level 45 of the Season Pass, or take Premium.", rarity: "legendary", price: null, earn: "Season Pass level 45, or Premium", names: { de: "Saison-3-Stadion", el: "Στάδιο Σεζόν 3", es: "Estadio Temporada 3", fr: "Stade Saison 3", ka: "მე-3 სეზონის სტადიონი", pt: "Estádio Temporada 3", ru: "Стадион 3-го сезона", tr: "3. Sezon Stadı" } },
 ];
 
 export const STADIUM_BY_ID = Object.fromEntries(STADIUMS.map((s) => [s.id, s])) as Record<HomeStadiumId, StadiumDef>;

@@ -22,7 +22,7 @@ export const RARITY_COLOR: Record<Rarity, string> = { free: "#9aa4b2", starter: 
 
 export interface CosmeticItem<Id extends string = string> {
   id: Id;
-  /** Product name: kept in English in every locale (like the helplines' names). */
+  /** English product name; the other languages' are in cosmeticNames.ts. */
   name: string;
   rarity: Rarity;
   /** Earned (or inside a cash product), never sold for coins: shown in the slot's Earn row until owned. */

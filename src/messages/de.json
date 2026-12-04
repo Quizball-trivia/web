@@ -629,7 +629,7 @@
     },
     "earn": {
       "allRounder": "Beende {n} verschiedene Spiele",
-      "onFire": "Eine Spieltagsserie über {n} Tage",
+      "onFire": "{n} Tage in Folge mit einem Online-Sieg",
       "perfectMatch": "{n} perfekte Matches",
       "comeback": "{n} Comeback-Siege",
       "cabinet": "{n} verschiedene Abzeichen",
@@ -684,7 +684,8 @@
       "failed": "Das Bundle konnte nicht gekauft werden. Versuch es noch einmal.",
       "bought": "{name}: alles ist in deinem Konto",
       "cashAdded": "Dein Kauf ist in deinem Konto",
-      "retry": "Nochmal versuchen"
+      "retry": "Nochmal versuchen",
+      "retryNote": "Damit wird dein schon gesendeter Kauf geprüft. Ist er durchgegangen, wird nichts noch einmal abgebucht."
     }
   },
   "profileScreen": {

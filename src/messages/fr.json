@@ -629,7 +629,7 @@
     },
     "earn": {
       "allRounder": "Termine {n} jeux différents",
-      "onFire": "Une série de {n} journées",
+      "onFire": "{n} jours d’affilée avec une victoire en ligne",
       "perfectMatch": "{n} matchs parfaits",
       "comeback": "{n} victoires renversantes",
       "cabinet": "{n} badges différents",
@@ -684,7 +684,8 @@
       "failed": "Impossible d’acheter ce pack. Réessaie.",
       "bought": "{name} : tout est sur ton compte",
       "cashAdded": "Ton achat est sur ton compte",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "retryNote": "Cela vérifie l’achat que tu as déjà envoyé. S’il est passé, tu ne seras pas débité une deuxième fois."
     }
   },
   "profileScreen": {

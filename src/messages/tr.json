@@ -629,7 +629,7 @@
     },
     "earn": {
       "allRounder": "{n} farklı oyunu bitir",
-      "onFire": "{n} günlük maç günü serisi",
+      "onFire": "Online galibiyetle üst üste {n} gün",
       "perfectMatch": "{n} kusursuz maç",
       "comeback": "{n} geri dönüş galibiyeti",
       "cabinet": "{n} farklı rozet",
@@ -684,7 +684,8 @@
       "failed": "Bu paket satın alınamadı. Tekrar dene.",
       "bought": "{name}: her şey hesabında",
       "cashAdded": "Satın aldığın hesabında",
-      "retry": "Tekrar dene"
+      "retry": "Tekrar dene",
+      "retryNote": "Bu, zaten gönderdiğin satın almayı kontrol eder. Gerçekleştiyse tekrar ücretlendirilmezsin."
     }
   },
   "profileScreen": {

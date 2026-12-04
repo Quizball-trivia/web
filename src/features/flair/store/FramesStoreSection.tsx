@@ -9,12 +9,12 @@
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
-import { CountryFlag } from "@/components/CountryFlag";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useGameStandings } from "@/features/online-kit/useGameStandings";
 import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { profileRanks } from "@/features/profile/season3/rankRows";
 import { BuyButton, TickIcon } from "@/features/store/components/BuyButton";
+import { TileName } from "@/features/store/components/TileName";
 import { RarityDot } from "@/features/store/rarity";
 import afford from "@/features/store/afford.module.css";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
@@ -27,7 +27,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { useBuyProfileItem, useFrameCatalogue, useIdentityLoadout, useSetIdentityLoadout, type ProfileItemBuyFailure } from "../api";
 import { STORE_FRAMES, type StoreFrameDef } from "../catalog";
-import { useFlairCopy } from "../copy";
+import { storeFrameName, useFlairCopy } from "../copy";
 
 const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
 const BUY = { backgroundColor: "#BA02E8" } as const;
@@ -102,10 +102,10 @@ export function FramesStoreSection() {
     setPending(null);
   };
   const affordable = !pending || wallet == null || wallet.coins >= pending.price;
-  // The Home Kit frames carry their name and line in every language; the earlier stories are English only.
+  // Every frame is named in every language; only the Home Kit frames' lines are, the earlier stories are English.
   const text = (def: StoreFrameDef) => {
     const local = (copy.kitFrames as Record<string, { name: string; idea: string } | undefined>)[def.id];
-    return local ? { ...local, lang: locale } : { name: def.name, idea: def.idea, lang: "en" };
+    return { name: storeFrameName(def.id, locale), idea: local?.idea ?? def.idea, ideaLang: local ? locale : "en" };
   };
 
   return (
@@ -134,12 +134,9 @@ export function FramesStoreSection() {
                   sizes="128px"
                 />
               </div>
-              <div className="mt-3 flex w-full items-center justify-center gap-1.5 text-center text-[14px] uppercase leading-tight text-white" style={HEADER}>
-                {def.country && <CountryFlag code={def.country} className="h-3 w-[18px] shrink-0 overflow-hidden rounded-[2px]" />}
-                <span className="min-w-0 truncate" lang={words.lang}>{words.name}</span>
-              </div>
-              <p className="mt-1.5 line-clamp-3 min-h-[3.6em] text-center font-poppins text-[11px] leading-[1.2] text-white/55" lang={words.lang}>{words.idea}</p>
-              <div className={`mt-3 w-full ${afford.price}`}>
+              <TileName name={words.name} country={def.country} className="mt-3 text-[14px]" />
+              <p className="mt-1.5 line-clamp-3 min-h-[3.6em] text-center font-poppins text-[11px] leading-[1.2] text-white/55" lang={words.ideaLang}>{words.idea}</p>
+              <div className={`mt-auto w-full pt-3 ${afford.price}`}>
                 {inUse ? (
                   <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 text-[12px] font-bold uppercase text-brand-green-light">
                     <TickIcon />{copy.ui.equipped}

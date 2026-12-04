@@ -9,6 +9,7 @@ import type { StreakState } from "@/features/rewards/rewards.api";
 import { useRewardsViewer } from "@/features/rewards/useRewards";
 import { StreakPanel } from "./StreakPanel";
 import { closeStreakSheet, useStreakSheet, type StreakSheetMode } from "./streakSheetStore";
+import { useShowingMoment } from "@/stores/moment.store";
 
 /**
  * The one "Your streak" sheet a page has; opened from anywhere with `openStreakSheet()`. A sheet opened by another
@@ -35,6 +36,7 @@ function StreakSheet({ streak, coins, mode, returnTo, onClose }: {
   returnTo: HTMLElement | null;
   onClose: () => void;
 }) {
+  useShowingMoment("moment");
   const { t } = useLocale();
   const tr = t as unknown as (key: string) => string;
   const reduced = useReducedMotion() ?? false;

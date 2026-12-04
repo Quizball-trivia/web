@@ -7,7 +7,9 @@ import { CLASSIC_IDS, GLYPH_IDS } from "../art/BadgeIcons";
 import { BADGE_ART_DIR, badgeArtImage, badgeImageFiles, NO_ART_YET } from "../art/badgeImages";
 import { BadgeMedal } from "../BadgeMedal";
 import { badgeImageFor } from "../badgeImage";
+import { FLAIR_COPY } from "../copy";
 import { en } from "../copy/en";
+import { badgeName } from "../display";
 
 /**
  * Every badge the server can send, with its number of grades: a mirror of the backend's `badges.definitions.ts`
@@ -27,11 +29,36 @@ const SERVER_BADGES: Readonly<Record<string, number>> = {
   time_on_the_ball: 3, season_road: 3, top_fan: 1, first_edition: 1, voice_of_the_fans: 1, bug_hunter: 3, old_guard: 1,
 };
 
+/**
+ * The backend's title-only badges (BADGE_DEFS with `titleOnly`) and the titles each grade carries (badges.titles.ts).
+ * They are never shown as a badge, so they have no badge name: every title they carry needs a name and its own rule.
+ */
+const TITLE_ONLY_BADGES: Readonly<Record<string, readonly string[]>> = {
+  road_title: ["season_regular", "halfway_hero", "road_finisher"],
+};
+
 const noArt = new Set<string>(NO_ART_YET);
 
 describe("badge art: the approved images", () => {
   it("mirrors the badge copy: every server badge has a name and every named badge is a server badge", () => {
     expect(Object.keys(SERVER_BADGES).sort()).toEqual(Object.keys(en.badges).sort());
+  });
+
+  it("names every server badge in every locale, and every title a title-only badge carries (never the raw key)", () => {
+    const missing: string[] = [];
+    for (const [locale, copy] of Object.entries(FLAIR_COPY)) {
+      for (const badge of Object.keys(SERVER_BADGES)) {
+        if (badgeName({ badge, params: {} }, copy, locale) === badge) missing.push(`${locale}:badges.${badge}`);
+      }
+      for (const [badge, titles] of Object.entries(TITLE_ONLY_BADGES)) {
+        if (Object.hasOwn(copy.badges, badge)) missing.push(`${locale}:badges.${badge} is title-only and must not be named as a badge`);
+        for (const title of titles) {
+          if (!(copy.titles as Record<string, string>)[title]) missing.push(`${locale}:titles.${title}`);
+          if (!(copy.titleRules as Record<string, string>)[title]) missing.push(`${locale}:titleRules.${title}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 
   it("every server badge × grade has an image, or is explicitly listed as having no art yet", () => {

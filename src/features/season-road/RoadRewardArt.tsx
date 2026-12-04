@@ -332,7 +332,6 @@ export function RoadRewardArt({ reward, hero = false, moving = hero, className }
     case "road-ball-live":
       return hero ? (
         <div className={cn("relative", className)}>
-          <div className={cn("absolute inset-[-14%] rounded-full bg-[radial-gradient(circle,rgba(255,210,63,0.55)_0%,rgba(255,210,63,0)_68%)]", art.flare)} aria-hidden />
           <RoadBall3D look="comet" className="relative size-full" />
         </div>
       ) : (

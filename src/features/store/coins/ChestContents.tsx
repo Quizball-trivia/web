@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { STORE_FRAME_BY_ID, type StoreFrameId } from "@/features/flair/catalog";
 import { frameSrc } from "@/features/flair/art/StoreFrames";
-import { BALL_ITEMS, CELEBRATION_ITEMS, RARITY_COLOR, TIFO_ITEMS, type Rarity } from "@/features/play-redesign/helplines/locker";
+import { RARITY_COLOR, type Rarity } from "@/features/play-redesign/helplines/locker";
+import { cosmeticName } from "@/features/play-redesign/helplines/cosmeticNames";
+import { storeFrameName } from "@/features/flair/copy";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { CARD_ANIMATION_NAME_KEY, isCardAnimationId } from "@/features/card-animations/catalog";
 import type { ChestLine, ChestTier } from "./realMoney";
@@ -23,8 +25,6 @@ export const TIER_COLOR: Record<ChestTier, { main: string; deep: string }> = {
 export const TIER_NAME_KEY: Record<ChestTier, MessageKey> = { starter_kit: "store.rm.starterKit", season_set: "store.rm.seasonSet" };
 
 const isFrameId = (id: string): id is StoreFrameId => id in STORE_FRAME_BY_ID;
-
-const COSMETIC_NAME = new Map([...BALL_ITEMS, ...CELEBRATION_ITEMS, ...TIFO_ITEMS].map((item) => [item.id, item.name]));
 
 /** A flat chest drawing in the tier's colours; `lidOpen` (0..1) swings the lid back for the opening. */
 export function ChestArt({ tier, className, lidOpen = 0 }: { tier: ChestTier; className?: string; lidOpen?: number }) {
@@ -121,10 +121,10 @@ export function useLineText() {
       case "coins":
         return { name: t("store.rm.coins", { count: line.coins.toLocaleString() }), kind: "" };
       case "frame":
-        return { name: isFrameId(line.itemId) ? STORE_FRAME_BY_ID[line.itemId].name : serverName(line), kind: t("store.rm.kindFrame") };
+        return { name: isFrameId(line.itemId) ? storeFrameName(line.itemId, locale) : serverName(line), kind: t("store.rm.kindFrame") };
       case "cosmetic":
         return {
-          name: COSMETIC_NAME.get(line.itemId) ?? serverName(line),
+          name: cosmeticName(line.slot, line.itemId, locale) ?? serverName(line),
           kind: t(line.slot === "ball" ? "store.rm.kindBall" : line.slot === "celebration" ? "store.rm.kindCelebration" : "store.rm.kindTifo"),
         };
       case "cardAnimation":

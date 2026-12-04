@@ -629,7 +629,7 @@
     },
     "earn": {
       "allRounder": "Finish {n} different games",
-      "onFire": "A {n}-day Matchday streak",
+      "onFire": "{n} days in a row with an online win",
       "perfectMatch": "{n} perfect matches",
       "comeback": "{n} comeback wins",
       "cabinet": "{n} different badges",
@@ -684,7 +684,8 @@
       "failed": "Couldn't buy this bundle. Try again.",
       "bought": "{name}: everything is in your account",
       "cashAdded": "Your purchase is in your account",
-      "retry": "Try again"
+      "retry": "Try again",
+      "retryNote": "This checks the purchase you already sent. If it went through, you won't be charged again."
     }
   },
   "profileScreen": {

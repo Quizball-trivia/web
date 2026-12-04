@@ -18,6 +18,7 @@ import { BALL_STYLES, ballImage, type BallStyle } from "@/features/zone-match/zo
 import { useWebGL } from "@/features/zone-match/zoneMatch3d.webgl";
 import { useBundleQuote } from "@/features/zone-match/api/zoneItems";
 import { BUY_ERROR, useQuizMatchItems, type QuizMatchItems } from "./quizMatchItems";
+import { cosmeticName } from "./cosmeticNames";
 import {
   BALL_ITEMS,
   BUNDLES,
@@ -25,6 +26,7 @@ import {
   CELEBRATION_ITEMS,
   TIFO_ITEMS,
   bundlePrice,
+  findItem,
   type CosmeticBundle,
   type CosmeticItem,
   type CosmeticKind,
@@ -33,6 +35,9 @@ import {
 import { GRID, H, PURPLE, PricePill, SectionHeader, StoreCard } from "./StoreHelplineOptions";
 import { SearchGroup, SearchItem } from "@/features/store/search/StoreSearchProvider";
 import { RarityDot, asItemRarity } from "@/features/store/rarity";
+import { ROAD_COPY } from "@/features/season-road/copy";
+import { ROAD_ITEM_ART, isRoadItemId } from "@/features/season-road/road";
+import type { Locale } from "@/lib/i18n/locale-config";
 
 /** The store search's section for each kind (the store sells them by slot). */
 const COSMETIC_SECTION = { celebration: "celebrations", tifo: "tifos", ball: "balls" } as const;
@@ -118,6 +123,9 @@ function SpinningBall({ id, className }: { id: BallStyle; className?: string }) 
 
 /* ── cards ───────────────────────────────────────────────────────────── */
 
+const itemName = (kind: CosmeticKind, item: CosmeticItem, locale: string) => cosmeticName(kind, item.id, locale) ?? item.name;
+const bundleName = (bundle: CosmeticBundle, locale: string) => cosmeticName("bundle", bundle.id, locale) ?? bundle.name;
+
 function RarityTag({ item }: { item: CosmeticItem }) {
   const { t } = useLocale();
   const rarity = asItemRarity(item.rarity);
@@ -159,20 +167,20 @@ function ItemAction({ kind, item, my, onBuy, items }: { kind: CosmeticKind; item
 }
 
 function BallCard({ item, my, onBuy, items }: { item: CosmeticItem<BallStyle>; my: Locker; onBuy: () => void; items: QuizMatchItems }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   return (
-    <StoreCard cost={my.owns("ball", item.id) ? null : items.itemPrice("ball", item)} data={`ball-${item.id}`} title={item.name} subtitle={t(`cosmetics.ball.${item.id}` as MessageKey)} price={items.itemPrice("ball", item) ?? 0} onBuy={onBuy}
+    <StoreCard cost={my.owns("ball", item.id) ? null : items.itemPrice("ball", item)} data={`ball-${item.id}`} title={itemName("ball", item, locale)} subtitle={t(`cosmetics.ball.${item.id}` as MessageKey)} price={items.itemPrice("ball", item) ?? 0} onBuy={onBuy}
       art={<SpinningBall id={item.id} className="w-[58%] max-w-[118px]" />} corner={<RarityTag item={item} />}
       action={<ItemAction kind="ball" item={item} my={my} onBuy={onBuy} items={items} />} />
   );
 }
 
 function CelebrationCard({ item, my, onBuy, items }: { item: CosmeticItem; my: Locker; onBuy: () => void; items: QuizMatchItems }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [playing, setPlaying] = useState(false);
   return (
     <div className="h-full" onPointerEnter={(e) => e.pointerType === "mouse" && setPlaying(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setPlaying(false)}>
-      <StoreCard cost={my.owns("celebration", item.id) ? null : items.itemPrice("celebration", item)} data={`celebration-${item.id}`} title={item.name} subtitle={t(`cosmetics.celebration.${item.id}` as MessageKey)} price={items.itemPrice("celebration", item) ?? 0} onBuy={onBuy}
+      <StoreCard cost={my.owns("celebration", item.id) ? null : items.itemPrice("celebration", item)} data={`celebration-${item.id}`} title={itemName("celebration", item, locale)} subtitle={t(`cosmetics.celebration.${item.id}` as MessageKey)} price={items.itemPrice("celebration", item) ?? 0} onBuy={onBuy}
         art={
           <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={t("cosmetics.tapToPlay")} aria-pressed={playing}
             className="flex h-full max-h-[150px] min-h-[96px] w-full items-end justify-center overflow-visible pt-4" data-celebration-preview={item.id}>
@@ -185,9 +193,9 @@ function CelebrationCard({ item, my, onBuy, items }: { item: CosmeticItem; my: L
 }
 
 function TifoCard({ item, my, onBuy, items }: { item: CosmeticItem; my: Locker; onBuy: () => void; items: QuizMatchItems }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   return (
-    <StoreCard cost={my.owns("tifo", item.id) ? null : items.itemPrice("tifo", item)} data={`tifo-${item.id}`} title={item.name} subtitle={t(`cosmetics.tifo.${item.id}` as MessageKey)} price={items.itemPrice("tifo", item) ?? 0} onBuy={onBuy}
+    <StoreCard cost={my.owns("tifo", item.id) ? null : items.itemPrice("tifo", item)} data={`tifo-${item.id}`} title={itemName("tifo", item, locale)} subtitle={t(`cosmetics.tifo.${item.id}` as MessageKey)} price={items.itemPrice("tifo", item) ?? 0} onBuy={onBuy}
       art={<div className="flex h-full w-full items-center justify-center pt-2"><TifoPreview id={item.id} className="max-w-[220px]" /></div>}
       corner={<RarityTag item={item} />} action={<ItemAction kind="tifo" item={item} my={my} onBuy={onBuy} items={items} />} />
   );
@@ -223,7 +231,7 @@ function BundleCell({ bundle, my, onBuy, items }: { bundle: CosmeticBundle; my: 
 }
 
 function BundleCard({ bundle, quoted, onBuy }: { bundle: CosmeticBundle; quoted: { price: number | null; missing: number }; onBuy: (price: number) => void }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { price, missing } = quoted;
   const [playing, setPlaying] = useState(false);
   const art =
@@ -242,9 +250,9 @@ function BundleCard({ bundle, quoted, onBuy }: { bundle: CosmeticBundle; quoted:
         {bundle.items.map((id) => <CelebrationFigure key={id} id={id} playing={playing} className="h-full" />)}
       </button>
     );
-  const names = bundle.items.map((id) => (bundle.kind === "ball" ? BALL_ITEMS : CELEBRATION_ITEMS).find((i) => i.id === id)!.name).join(" · ");
+  const names = bundle.items.map((id) => itemName(bundle.kind, (bundle.kind === "ball" ? BALL_ITEMS : CELEBRATION_ITEMS).find((i) => i.id === id)!, locale)).join(" · ");
   return (
-    <StoreCard data={`bundle-${bundle.id}`} title={bundle.name} subtitle={t(`cosmetics.bundle.${bundle.id}` as MessageKey)} price={price ?? 0} onBuy={() => { if (price !== null) onBuy(price); }} art={art}
+    <StoreCard data={`bundle-${bundle.id}`} title={bundleName(bundle, locale)} subtitle={t(`cosmetics.bundle.${bundle.id}` as MessageKey)} price={price ?? 0} onBuy={() => { if (price !== null) onBuy(price); }} art={art}
       note={
         <span className="flex flex-col items-center gap-1 text-center">
           <span className="line-clamp-2 text-[8px] uppercase leading-snug text-white/55 sm:text-[10px]" style={H}>{names}</span>
@@ -298,7 +306,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
   /** The store by slot: one kind only (its items, then its bundles). */
   only?: CosmeticKind;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const items = useQuizMatchItems();
   const { coins, my } = items;
   const [pending, setPending] = useState<Pending | null>(null);
@@ -415,7 +423,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
       </div>
       </div>
       <PurchaseConfirmModal open={!!pending} onClose={() => setPending(null)} onConfirm={confirm}
-        name={!pending ? "" : "bundle" in pending ? pending.bundle.name : pending.item.name}
+        name={!pending ? "" : "bundle" in pending ? bundleName(pending.bundle, locale) : itemName(pending.kind, pending.item, locale)}
         price={price.toLocaleString()} priceInCoins affordable={coins === null || coins >= price} preview={preview} />
     </SlotsContext.Provider>
   );
@@ -423,13 +431,31 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
 
 /* ── before kick-off ─────────────────────────────────────────────────── */
 
+/**
+ * The name of what the locker says is equipped, in the viewer's language: the shop's item, a Season Road item (its own
+ * earn-only set), or a ball the match draws. An id this build doesn't know gets its slot's word, never the
+ * name of a different item.
+ */
+export function equippedName(kind: CosmeticKind, id: string, locale: Locale): string {
+  const shop = findItem(kind, id);
+  if (shop) return itemName(kind, shop, locale);
+  const road = ROAD_COPY[locale] ?? ROAD_COPY.en;
+  if (isRoadItemId(id) && ROAD_ITEM_ART[id].slot === kind) {
+    const name = (road.items as Record<string, string>)[id];
+    if (name) return name;
+  }
+  const style = kind === "ball" ? BALL_STYLES.find((b) => b.id === id) : undefined;
+  return style?.label ?? road.slots[kind];
+}
+
 /** "Your ball · Your celebration" chips for the pick screen, each with a Change that opens the shop at its section. */
 export function LoadoutChips({ onChange }: { onChange: (section: "balls" | "celebrations" | "tifos") => void }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { my, ready } = useQuizMatchItems();
-  const ball = BALL_ITEMS.find((i) => i.id === my.ball) ?? { id: my.ball, name: BALL_STYLES.find((b) => b.id === my.ball)?.label ?? "Classic" };
-  const celebration = CELEBRATION_ITEMS.find((i) => i.id === my.celebration) ?? CELEBRATION_ITEMS[0];
-  const tifo = TIFO_ITEMS.find((i) => i.id === my.tifo) ?? TIFO_ITEMS[0];
+  const ball = { id: my.ball, name: equippedName("ball", my.ball, locale) };
+  const ballDrawn = BALL_STYLES.some((b) => b.id === my.ball);
+  const celebration = { name: equippedName("celebration", my.celebration, locale) };
+  const tifo = { name: equippedName("tifo", my.tifo, locale) };
   const chip = (label: string, name: string, icon: ReactNode, section: "balls" | "celebrations" | "tifos") => (
     <button type="button" onClick={() => onChange(section)} data-loadout-chip={section}
       className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] py-1 pl-1 pr-3 text-left transition-colors hover:bg-white/[0.12]">
@@ -447,7 +473,7 @@ export function LoadoutChips({ onChange }: { onChange: (section: "balls" | "cele
         t("cosmetics.yourBall"),
         ready ? ball.name : "…",
         // eslint-disable-next-line @next/next/no-img-element -- the ball's small picture.
-        <img src={ballImage(ready ? ball.id : "classic")} alt="" className="size-6" />,
+        <img src={ballImage(ready && ballDrawn ? (ball.id as BallStyle) : "classic")} alt="" className="size-6" />,
         "balls",
       )}
       {chip(t("cosmetics.yourCelebration"), ready ? celebration.name : "…", <PartyPopper className="size-4 text-brand-yellow" />, "celebrations")}

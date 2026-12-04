@@ -17,6 +17,8 @@ import { useActiveDuelStore } from '@/stores/activeDuel.store';
 import { useFriendRoomHandoffStore } from '@/stores/friendRoomHandoff.store';
 import { useQueryClient } from '@tanstack/react-query';
 import { logger } from '@/utils/logger';
+import { resetAccountScopeOnce } from '@/lib/auth/accountScope';
+import { SEASON_3_ENABLED } from '@/lib/config';
 
 interface RealtimeConnectionOptions {
   enabled: boolean;
@@ -91,7 +93,9 @@ export function useRealtimeConnection({ enabled, selfUserId }: RealtimeConnectio
         nextUserId: selfUserId,
       });
       clearIdentityScopedState();
-      queryClient.clear();
+      // Season 3 only for now: with the flag off this stays the plain clear it always was.
+      if (SEASON_3_ENABLED) resetAccountScopeOnce(queryClient, selfUserId);
+      else queryClient.clear();
       realtimeStore.setSelfUserId(selfUserId);
       connectedRealtimeUserId = selfUserId;
       lastConnectedIdentityUserId = selfUserId;

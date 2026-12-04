@@ -4,13 +4,15 @@ import { CrateOpenError, createCrateIntent, fetchPendingCrates, openCrate, type 
 /**
  * Crate opens. The server owns each confirmed open (POST /intent: one pending request id per member and crate, the
  * same for every tab and device; it settles once, opened or refused). This file only keeps, per tab, the open on the
- * wire, the receipts already revealed, and a best-effort note of the ids sent (so a paid open whose reply was lost can
- * still be revealed after a reload). The note is never needed for money: losing it loses at most that reveal ("Your
- * last opens" shows the receipt).
+ * wire, the receipts already revealed, and a best-effort note of the ids sent, kept until the prize's card has turned
+ * face up (so a paid open whose reply was lost, or whose reveal never showed, is still revealed on a later visit). The
+ * note is never needed for money: losing it loses at most that reveal ("Your last opens" shows the receipt).
  */
 
 const SENT = "qb.crate.sent.";
-const memory = new Map<string, CrateIntent[]>();
+/** `received`: paid, its receipt seen here, its reveal not yet face up. */
+type Note = CrateIntent & { received?: true };
+const memory = new Map<string, Note[]>();
 
 function storage(): Storage | null {
   try {
@@ -20,13 +22,13 @@ function storage(): Storage | null {
   }
 }
 
-function readSent(account: string): CrateIntent[] {
-  let stored: CrateIntent[] = [];
+function readSent(account: string): Note[] {
+  let stored: Note[] = [];
   try {
     const raw = storage()?.getItem(SENT + account);
     const v = raw ? (JSON.parse(raw) as unknown) : [];
     if (Array.isArray(v)) {
-      stored = v.filter((i): i is CrateIntent => !!i && typeof i.requestId === "string" && typeof i.crateId === "string" && typeof i.version === "number");
+      stored = v.filter((i): i is Note => !!i && typeof i.requestId === "string" && typeof i.crateId === "string" && typeof i.version === "number");
     }
   } catch {
     stored = [];
@@ -35,7 +37,7 @@ function readSent(account: string): CrateIntent[] {
   return [...stored, ...extra];
 }
 
-function writeSent(account: string, list: CrateIntent[]): void {
+function writeSent(account: string, list: Note[]): void {
   memory.set(account, list);
   try {
     storage()?.setItem(SENT + account, JSON.stringify(list.slice(-20)));
@@ -45,11 +47,16 @@ function writeSent(account: string, list: CrateIntent[]): void {
 }
 
 /** Ids this browser sent for this account whose outcome it has not seen. */
-export const sentCrateOpens = (account: string): CrateIntent[] => readSent(account);
+export const sentCrateOpens = (account: string): CrateIntent[] => readSent(account).filter((i) => !i.received);
 
 function noteSent(account: string, intent: CrateIntent): void {
   const list = readSent(account);
   if (!list.some((i) => i.requestId === intent.requestId)) writeSent(account, [...list, intent]);
+}
+
+function noteReceived(account: string, intent: CrateIntent): void {
+  const { requestId, crateId, version } = intent;
+  writeSent(account, [...readSent(account).filter((i) => i.requestId !== requestId), { requestId, crateId, version, received: true }]);
 }
 
 export function forgetSent(account: string, requestId: string): void {
@@ -72,6 +79,15 @@ export const slotOf = (account: string, crateId: string) => `${account}.${crateI
 
 /** Receipts already revealed on this page, so two mounted copies never reveal the same open twice. */
 export const revealedOpens = new Set<string>();
+/** Receipts a mounted copy has queued for its reveal; released by that copy when it goes without turning them. */
+export const showingOpens = new Set<string>();
+
+/** Its card turned face up: never revealed again, and nothing left to recover. */
+export function markRevealed(account: string, requestId: string): void {
+  revealedOpens.add(requestId);
+  showingOpens.delete(requestId);
+  forgetSent(account, requestId);
+}
 
 function track(account: string, crateId: string, run: () => Promise<OpenCrateResponse>): Promise<OpenCrateResponse> {
   const slot = slotOf(account, crateId);
@@ -88,7 +104,8 @@ async function send(account: string, intent: CrateIntent, replayOnly: boolean): 
   if (!replayOnly) noteSent(account, intent);
   try {
     const res = await openCrate(intent.crateId, intent.version, intent.requestId, account, replayOnly ? { replayOnly } : {});
-    forgetSent(account, intent.requestId);
+    if (revealedOpens.has(intent.requestId)) forgetSent(account, intent.requestId);
+    else noteReceived(account, intent);
     return res;
   } catch (error) {
     if (settlesId(error)) forgetSent(account, intent.requestId);
@@ -104,7 +121,7 @@ async function send(account: string, intent: CrateIntent, replayOnly: boolean): 
  */
 export function confirmOpen(account: string, crateId: string, version: number): Promise<OpenCrateResponse> {
   return track(account, crateId, async () => {
-    for (const earlier of readSent(account).filter((i) => i.crateId === crateId)) {
+    for (const earlier of sentCrateOpens(account).filter((i) => i.crateId === crateId)) {
       try {
         return await send(account, earlier, true);
       } catch (error) {

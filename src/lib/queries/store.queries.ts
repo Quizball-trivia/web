@@ -1,3 +1,4 @@
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { useQuery } from "@tanstack/react-query";
 import {
   getStoreInventory,
@@ -90,6 +91,7 @@ const STORE_WALLET_QUERY_OPTIONS = {
 } as const;
 
 type CachedWallet = {
+  ownerId?: string;
   coins: number;
   tickets: number;
   ticketPurchaseCooldown?: StoreWalletResponse["ticketPurchaseCooldown"];
@@ -107,11 +109,20 @@ function readCachedWallet(): CachedWallet | null {
   ) {
     return null;
   }
+  // One copy is shared by every tab and account of this browser: only the signed-in account's own balance may show.
+  if (!SEASON_3_ENABLED) return cached;
+  const ownerId = currentOwnerId();
+  if (!ownerId || cached.ownerId !== ownerId) return null;
   return cached;
 }
 
-function writeCachedWallet(wallet: StoreWalletResponse): void {
+function currentOwnerId(): string | null {
+  return useAuthStore.getState().user?.id ?? null;
+}
+
+function writeCachedWallet(wallet: StoreWalletResponse, ownerId?: string): void {
   storage.set(STORAGE_KEYS.STORE_WALLET, {
+    ...(ownerId ? { ownerId } : {}),
     coins: wallet.coins,
     tickets: wallet.tickets,
     ticketPurchaseCooldown: wallet.ticketPurchaseCooldown,
@@ -144,8 +155,11 @@ export function useStoreProducts(enabled = true) {
 export const getStoreWalletQuery = () => ({
   queryKey: queryKeys.store.wallet(),
   queryFn: async (): Promise<StoreWalletResponse> => {
+    const ownerId = currentOwnerId();
     const wallet = await getStoreWallet();
-    writeCachedWallet(wallet);
+    // A balance read for an account that has since signed out of this tab must not seed the next one.
+    if (!SEASON_3_ENABLED) writeCachedWallet(wallet);
+    else if (ownerId && currentOwnerId() === ownerId) writeCachedWallet(wallet, ownerId);
     return wallet;
   },
   initialData: ((): StoreWalletResponse | undefined => {

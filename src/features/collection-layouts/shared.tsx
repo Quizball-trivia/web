@@ -13,7 +13,7 @@ import type { PlayerAlbum } from "@/features/profile/season3/collection/album";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { LockIcon } from "@/features/season-road/art/RoadArt";
 import { useLocale } from "@/contexts/LocaleContext";
-import { fill, useFlairCopy } from "@/features/flair/copy";
+import { fill, useFlairCopy, type FlairCopy } from "@/features/flair/copy";
 import { badgeName, displayParams } from "@/features/flair/display";
 import { GoldMark } from "@/features/flair/PlayerTitle";
 import { howLine } from "@/features/profile/season3/collection/entry";
@@ -215,6 +215,12 @@ export function focusRule(rule: string, target: number | null | undefined): stri
   return rule.replace(ladder, (_m, _g, unit: string | undefined) => `${target}${unit ?? ""}`).replace(/:\s*$/, "");
 }
 
+/** A title's own rule ("Reach Season Pass level 6"), else just the word "Title": never a badge it doesn't have. */
+export function titleHow(c: Collectible, copy: FlairCopy): string {
+  const id = c.entry.title?.id;
+  return (id && (copy.titleRules as Record<string, string>)[id]) || copy.ui.title;
+}
+
 /** How to get it: the shipped line for items; for titles and medals the rule behind it at this step. `full` adds the badge and tier. */
 export function useHow(): (c: Collectible, full?: boolean) => string {
   const { t, locale } = useLocale();
@@ -226,6 +232,8 @@ export function useHow(): (c: Collectible, full?: boolean) => string {
     if (p?.source === "event") return p.event === "season_board" ? "Finish No.1 on the season board" : `Weekend League · finish #${p.place ?? "?"}`;
     const b = p?.source === "badge" ? p.badge : c.entry.badge?.badge;
     if (!b) return howLine(c.entry, t, locale);
+    // A title-only carrier (the Road's titles) has no badge of its own to name: the title's rule says how.
+    if (!Object.hasOwn(copy.badges, b)) return c.entry.kind === "title" ? titleHow(c, copy) : howLine(c.entry, t, locale);
     const name = badgeName({ badge: b, params: {} }, copy, locale);
     const grade = p?.source === "badge" ? p.grade ?? 0 : c.entry.badge?.grade ?? 0;
     const lead = name.toLowerCase() === c.name.toLowerCase() ? null : name;

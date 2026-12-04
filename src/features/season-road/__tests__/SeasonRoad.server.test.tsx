@@ -9,7 +9,35 @@ import { setPassMoments } from "../usePass";
 import { ZONE_EQUIP, serverRoad } from "./serverRoad.fixture";
 
 const api = vi.hoisted(() => ({ apiFetch: vi.fn() }));
-vi.mock("@/lib/api/client", () => api);
+/** What the player wears now, as the lockers report it (the Road response itself carries no "equipped"). */
+const worn = vi.hoisted(() => ({
+  zone: { ball: "classic", tifo: "matchday-mix", celebration: "classic" } as Record<string, string>,
+  frame: null as string | null,
+  title: null as { id: string; ref: string } | null,
+}));
+/** Holds the Quiz Match locker reads sent while it is set; each answers with what was worn when it was sent. */
+const gate = vi.hoisted(() => ({ zone: null as Promise<void> | null }));
+const LOCKER_READS: Record<string, () => unknown> = {
+  "/api/v1/zone-match/locker": () => ({ enabled: true, helplines: {}, owned: { ball: [], tifo: [], celebration: [] }, equipped: { ...worn.zone } }),
+  "/api/v1/profile-items/loadout": () => ({
+    enabled: true, badgesEnabled: true, pins: [], stadium: { equipped: null, owned: [] },
+    frame: { equipped: worn.frame ? { item: worn.frame, kind: "store", stampRef: null } : null, owned: [] },
+    title: { equipped: worn.title ? { ...worn.title, seal: "bronze", params: {}, validUntil: null } : null, owned: [] },
+  }),
+};
+vi.mock("@/lib/api/client", () => ({
+  apiFetch: async (method: string, path: string, ...rest: unknown[]) => {
+    if (method === "get" && LOCKER_READS[path]) {
+      const answer = LOCKER_READS[path]!();
+      if (path === "/api/v1/zone-match/locker" && gate.zone) await gate.zone;
+      return answer;
+    }
+    const answer = await api.apiFetch(method, path, ...rest);
+    // The server now wears what was written.
+    if (method === "put" && path === "/api/v1/zone-match/loadout") Object.assign(worn.zone, (rest[0] as { body: Record<string, string> }).body);
+    return answer;
+  },
+}));
 vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
 let params = "";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(params), usePathname: () => "/store/road", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -36,6 +64,10 @@ function show() {
 beforeEach(() => {
   vi.clearAllMocks();
   params = "";
+  worn.zone = { ball: "classic", tifo: "matchday-mix", celebration: "classic" };
+  worn.frame = null;
+  worn.title = null;
+  gate.zone = null;
   setPassMoments({ forced: null, unlock: null, cascade: null, levelUp: null, sheet: null });
   Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
   Element.prototype.scrollIntoView = vi.fn();
@@ -75,6 +107,65 @@ describe("Season Road page from the server's Road (invented data)", () => {
     expect(api.apiFetch).toHaveBeenCalledWith("put", "/api/v1/zone-match/loadout", { body: ZONE_EQUIP("tifo", "nebula-scarf").body, headers: { "X-Expected-User": useAuthStore.getState().user!.id } });
     await waitFor(() => expect(document.querySelector("[data-road-equip]")!.getAttribute("data-road-equip")).toBe("done"));
     expect(document.querySelector("[data-road-equip]")!.textContent).toBe("Equipped");
+  });
+
+  it("Equip while the first locker read is still out: the write's locker stands, the late read never offers Equip again", async () => {
+    params = "road=4";
+    let release!: () => void;
+    gate.zone = new Promise<void>((r) => { release = r; });
+    api.apiFetch.mockResolvedValue(serverRoad());
+    show();
+    await waitFor(() => expect(document.querySelector("[data-road-equip]")?.getAttribute("data-road-equip")).toBe("ready"));
+    const after = { enabled: true, helplines: {}, owned: { ball: [], tifo: ["nebula-scarf"], celebration: [] }, equipped: { ball: "classic", tifo: "nebula-scarf", celebration: "classic" } };
+    api.apiFetch.mockResolvedValueOnce(after);
+    await act(async () => { fireEvent.click(document.querySelector("[data-road-equip]")!); });
+    await waitFor(() => expect(document.querySelector("[data-road-equip]")!.getAttribute("data-road-equip")).toBe("done"));
+    gate.zone = null;
+    // The read sent before the write lands now, with the old tifo.
+    await act(async () => { release(); await new Promise((r) => setTimeout(r, 50)); });
+    expect(document.querySelector("[data-road-equip]")!.getAttribute("data-road-equip")).toBe("done");
+    expect(client.getQueryData<{ equipped: { tifo: string } }>(["zone-match", "locker", useAuthStore.getState().user!.id])?.equipped.tifo).toBe("nebula-scarf");
+    await act(async () => { fireEvent.click(document.querySelector("[data-road-equip]")!); });
+    expect(api.apiFetch.mock.calls.filter((c) => c[0] === "put")).toHaveLength(1);
+  });
+
+  it("after a reload, an item the Quiz Match locker already wears shows Equipped, not Equip", async () => {
+    params = "road=4";
+    worn.zone = { ball: "classic", tifo: "nebula-scarf", celebration: "classic" };
+    api.apiFetch.mockResolvedValue(serverRoad());
+    show();
+    await waitFor(() => expect(document.querySelector("[data-road-equip]")?.getAttribute("data-road-equip")).toBe("done"));
+    expect(document.querySelector("[data-road-equip]")!.textContent).toBe("Equipped");
+    expect(api.apiFetch).not.toHaveBeenCalledWith("put", expect.anything(), expect.anything());
+  });
+
+  it("equipped elsewhere: once the locker says another tifo is worn, the tile offers Equip again", async () => {
+    params = "road=4";
+    worn.zone = { ball: "classic", tifo: "nebula-scarf", celebration: "classic" };
+    api.apiFetch.mockResolvedValue(serverRoad());
+    show();
+    await waitFor(() => expect(document.querySelector("[data-road-equip]")?.getAttribute("data-road-equip")).toBe("done"));
+    worn.zone = { ball: "classic", tifo: "flag-wave", celebration: "classic" };
+    await act(async () => { await client.invalidateQueries({ queryKey: ["zone-match", "locker"] }); });
+    await waitFor(() => expect(document.querySelector("[data-road-equip]")!.getAttribute("data-road-equip")).toBe("ready"));
+    expect(document.querySelector("[data-road-equip]")!.textContent).toBe("Equip");
+  });
+
+  it("the write's answer shows Equipped at once; a newer selection seen on the refetch wins (nothing sticks)", async () => {
+    params = "road=4";
+    api.apiFetch.mockResolvedValue(serverRoad());
+    show();
+    await waitFor(() => expect(document.querySelector("[data-road-equip]")?.getAttribute("data-road-equip")).toBe("ready"));
+    await waitFor(() => expect(client.getQueryData(["zone-match", "locker", useAuthStore.getState().user!.id])).toBeTruthy());
+    let answer: (v: unknown) => void = () => undefined;
+    api.apiFetch.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
+    act(() => { fireEvent.click(document.querySelector("[data-road-equip]")!); });
+    // Equipped elsewhere meanwhile: the refetch after this write will say another tifo.
+    worn.zone.tifo = "flag-wave";
+    await act(async () => answer({ equipped: { ball: "classic", tifo: "nebula-scarf", celebration: "classic" } }));
+    worn.zone.tifo = "flag-wave";
+    await waitFor(() => expect(document.querySelector("[data-road-equip]")!.getAttribute("data-road-equip")).toBe("ready"));
+    expect(document.querySelector("[data-road-equip]")!.textContent).toBe("Equip");
   });
 
   it("an owed reward says it is arriving instead of Equip", async () => {

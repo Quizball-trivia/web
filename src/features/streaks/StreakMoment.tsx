@@ -12,6 +12,7 @@ import { ScoreboardNumber } from "./ScoreboardNumber";
 import { StreakFlame, type FlameMood } from "./StreakFlame";
 import { StreakWeek } from "./StreakWeek";
 import { timeLeft } from "./streakTime";
+import { useShowingMoment } from "@/stores/moment.store";
 
 export type StreakMomentKind = "extended" | "milestone" | "saved" | "warning" | "lost";
 
@@ -90,6 +91,7 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
   onBuyFreeze?: () => void;
   repairing?: boolean;
 }) {
+  const onTop = useShowingMoment("moment");
   const { t } = useLocale();
   const tr = t as unknown as Tr;
   const reduced = useReducedMotion() ?? false;
@@ -110,6 +112,8 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
   }, []);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    // Another layer opened over this one (focus may still be here): the keys are its.
+    if (!onTop()) return;
     if (event.key === "Escape") { event.stopPropagation(); onClose(); return; }
     if (event.key !== "Tab") return;
     const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])"));

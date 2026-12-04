@@ -91,6 +91,7 @@
 @source "../components/KitItemArt.tsx";
 @source "../components/PostHogProvider.tsx";
 @source "../components/TierFrameAvatar.tsx";
+@source "../components/auth/AccountScopeSync.tsx";
 @source "../components/auth/AppAuthGate.tsx";
 @source "../components/auth/AuthSessionBridge.tsx";
 @source "../components/i18n/LanguageSwitcher.tsx";
@@ -204,6 +205,7 @@
 @source "../features/flair/copy/en.ts";
 @source "../features/flair/copy/es.ts";
 @source "../features/flair/copy/fr.ts";
+@source "../features/flair/copy/frameName.ts";
 @source "../features/flair/copy/index.ts";
 @source "../features/flair/copy/ka.ts";
 @source "../features/flair/copy/pt.ts";
@@ -299,8 +301,10 @@
 @source "../lib/api/api.ts";
 @source "../lib/api/client.ts";
 @source "../lib/api/endpoints.ts";
+@source "../lib/auth/accountScope.ts";
 @source "../lib/auth/auth.service.ts";
 @source "../lib/auth/authRedirectUrl.ts";
+@source "../lib/auth/expectedUser.ts";
 @source "../lib/auth/google-identity.ts";
 @source "../lib/auth/in-app-browser.ts";
 @source "../lib/auth/normalizeEmail.ts";

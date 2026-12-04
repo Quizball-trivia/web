@@ -2,7 +2,7 @@
 
 /**
  * The badge cabinet. Own (`/badges`): every badge by family, earned first then locked with the rule and progress, the
- * cabinet tier and the next rung, current vs best Matchday streak, "Almost there", unseen dots, and pinning (up to 3,
+ * cabinet tier and the next rung, current vs best daily streak, "Almost there", unseen dots, and pinning (up to 3,
  * pin 1 on match cards). Someone else's (`/badges/<id>`): their earned badges and tier only.
  */
 

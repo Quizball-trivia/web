@@ -23,6 +23,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { BundleError, fetchBundles, purchaseBundle, type CoinBundle } from "./bundles.api";
 import { bundleName, bundleParts, bundleState, quoteFor, type BundleItem, type BundleParts } from "./model";
 import { refusalResolves, unresolvedBundles, useUnresolvedBundles, type BundleEntry, type UnresolvedBundle } from "./unresolved";
+import { MomentLayer } from "@/stores/moment.store";
 
 export const BUNDLES_QUERY_KEY = ["store", "bundles"] as const;
 
@@ -95,8 +96,11 @@ export function StoreBundles() {
   if (!SEASON_3_ENABLED || !account || (shown.length === 0 && pending.length === 0 && !sheet)) return null;
   const pendingFor = (slug: string) => pending.find((u) => u.slug === slug) ?? null;
   const openSheetFor = sheet && sheet.owner === account ? sheet : null;
-  const open = openSheetFor ? shown.find((entry) => entry.bundle.slug === openSheetFor.slug) ?? openSheetFor.snapshot : null;
   const locked = openSheetFor ? pendingFor(openSheetFor.slug) : null;
+  // While unresolved, the sheet shows what was sent (its lines as they were), never today's ownership or price.
+  const open = !openSheetFor ? null
+    : locked ? locked.snapshot
+      : shown.find((entry) => entry.bundle.slug === openSheetFor.slug) ?? openSheetFor.snapshot;
 
   const openSheet = (entry: Entry) => {
     const resume = pendingFor(entry.bundle.slug);
@@ -183,9 +187,11 @@ export function StoreBundles() {
             {unlisted.map((u) => (
               <BundleCard key={u.slug} bundle={u.snapshot.bundle} parts={u.snapshot.parts} unresolved unlisted onOpen={() => openSheet(u.snapshot)} />
             ))}
-            {shown.map((entry) => (
-              <BundleCard key={entry.bundle.slug} bundle={entry.bundle} parts={entry.parts} unresolved={pendingFor(entry.bundle.slug) !== null} onOpen={() => openSheet(entry)} />
-            ))}
+            {shown.map((entry) => {
+              const sent = pendingFor(entry.bundle.slug);
+              const drawn = sent?.snapshot ?? entry;
+              return <BundleCard key={entry.bundle.slug} bundle={drawn.bundle} parts={drawn.parts} unresolved={sent !== null} onOpen={() => openSheet(entry)} />;
+            })}
           </div>
         </section>
       )}
@@ -299,6 +305,7 @@ export function BundleSheet({ entry, sheet, unresolved, balance, busy, onPick, o
       {bundle && parts && sheet && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4" onClick={onClose}>
+          <MomentLayer kind="moment" />
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
             className="relative max-h-[92vh] w-full max-w-[460px] overflow-y-auto rounded-t-[24px] border-2 border-b-0 border-white/10 bg-store-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-[24px] sm:border-b-2 sm:p-6"
             onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" data-bundle-sheet={bundle.slug}>
@@ -351,6 +358,10 @@ export function BundleSheet({ entry, sheet, unresolved, balance, busy, onPick, o
                   <div className="mt-1 text-[11px] text-white/55" data-bundle-discount>{t(k("store.bundles.partOwned"), { list: coins(bundle.listPrice, locale) })}</div>
                 )}
               </div>
+            )}
+
+            {unresolved && (
+              <p className="mt-4 text-[12px] leading-snug text-white/70" data-bundle-retry-note>{t(k("store.bundles.retryNote"))}</p>
             )}
 
             <button type="button" onClick={onConfirm} disabled={busy || price === null || short}

@@ -12,6 +12,7 @@ import { RewardFit, rewardName } from "./RoadRewardArt";
 import { useRoad } from "./useRoad";
 import { setPassMoments, usePassMoments } from "./usePass";
 import s from "./passUnlock.module.css";
+import { useShowingMoment } from "@/stores/moment.store";
 
 const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, letterSpacing: "0", lineHeight: 1 } as const;
 const OUT = [0.16, 1, 0.3, 1] as const;
@@ -119,12 +120,13 @@ export function PassUnlock() {
   const { unlock } = usePassMoments();
   const reduce = useReducedMotion() ?? false;
   const finish = useCallback(() => setPassMoments({ unlock: null, cascade: Date.now() }), []);
+  const onTop = useShowingMoment("moment", unlock !== null);
   useEffect(() => {
     if (unlock === null) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && finish();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onTop() && finish();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [unlock, finish]);
+  }, [unlock, finish, onTop]);
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>{unlock !== null && <UnlockStage key={unlock} at={unlock} reduce={reduce} onDone={finish} />}</AnimatePresence>,

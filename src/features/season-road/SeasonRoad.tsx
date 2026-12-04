@@ -22,6 +22,7 @@ import { RewardFit, RoadRewardArt, rewardName } from "./RoadRewardArt";
 import { useTileRow } from "./useTileRow";
 import { useRoad } from "./useRoad";
 import { useRoadEquip } from "./useRoadEquip";
+import { useRoadEquipped } from "./useRoadEquipped";
 import { usePassCopy } from "./passCopy";
 import { PassCheckout, PassPanel, openPassSheet } from "./PassPanel";
 import { PassUnlock } from "./PassUnlock";
@@ -211,14 +212,14 @@ function HeldReward({ entry, byPass, arrived }: { entry: RoadEntry; byPass: bool
   const { copy } = useRoadCopy();
   const text = useRoadText();
   const { equip, busy } = useRoadEquip();
-  const [equipped, setEquipped] = useState(false);
   const { owed, equip: write } = entry.server;
+  // What the lockers say is worn (the write's answer goes straight into them).
+  const equipped = useRoadEquipped(write) === true;
   const note = owed ? text("seasonRoad.arriving") : byPass ? text("seasonRoad.byPass") : null;
   const onEquip = async () => {
     if (!write || busy) return;
     const result = await equip(write);
     if (result.ok) {
-      setEquipped(true);
       toast.success(text("seasonRoad.equipped"));
     } else if (result.reason !== "account_changed") toast.error(text(result.reason === "not_owned" ? "seasonRoad.notOwned" : "seasonRoad.equipFailed"));
   };

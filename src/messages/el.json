@@ -484,7 +484,7 @@
     "collection_jersey_retro_keeper": "Ρετρό τερματοφύλακα",
     "collection_jersey_neon_training": "Νέον προπόνησης",
     "collection_jersey_street_football": "Ποδόσφαιρο δρόμου",
-    "collection_jersey_gold_champion": "Χρυσός πρωταθλητή",
+    "collection_jersey_gold_champion": "Χρυσός πρωταθλητής",
     "collection_hair_ronaldinho": "Ροναλντίνιο",
     "collection_hair_neymar_mohawk": "Μοϊκάνα Νεϊμάρ",
     "collection_hair_zidane": "Ζιντάν",
@@ -629,7 +629,7 @@
     },
     "earn": {
       "allRounder": "Ολοκλήρωσε {n} διαφορετικά παιχνίδια",
-      "onFire": "Σερί αγωνιστικών {n} ημερών",
+      "onFire": "{n} ημέρες στη σειρά με νίκη online",
       "perfectMatch": "{n} τέλειοι αγώνες",
       "comeback": "{n} νίκες με ανατροπή",
       "cabinet": "{n} διαφορετικά εμβλήματα",
@@ -684,7 +684,8 @@
       "failed": "Δεν ήταν δυνατή η αγορά του πακέτου. Δοκίμασε ξανά.",
       "bought": "{name}: όλα είναι στον λογαριασμό σου",
       "cashAdded": "Η αγορά σου είναι στον λογαριασμό σου",
-      "retry": "Δοκίμασε ξανά"
+      "retry": "Δοκίμασε ξανά",
+      "retryNote": "Έτσι ελέγχεται η αγορά που έστειλες ήδη. Αν ολοκληρώθηκε, δεν θα χρεωθείς ξανά."
     }
   },
   "profileScreen": {

@@ -8,6 +8,7 @@ import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { TICKET_STRIPES } from "@/features/season-road/SeasonRoadBanners";
 import type { AvatarCustomization } from "@/types/game";
 import { cn } from "@/lib/utils";
+import { useShowingMoment } from "@/stores/moment.store";
 import { RARITY_COLOR, SPECIAL, fillerItem, type ReelTile } from "./chests";
 import { SpecialMark } from "./SpecialTile";
 import { CrateArt } from "./CrateArt";
@@ -36,6 +37,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, speci
   specialLabel: string;
   onDone: () => void;
 }) {
+  useShowingMoment("moment");
   const reduce = useReducedMotion() ?? false;
   const [scope, animate] = useAnimate();
   const [stopped, setStopped] = useState(false);

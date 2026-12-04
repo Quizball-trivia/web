@@ -189,7 +189,7 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, coins = 
     const rarityOf = (part: AvatarPart) => rarities?.get(part.id);
     return engine.buildStoreSearchIndex(
       [
-        ...quizMatchEntries(tr),
+        ...quizMatchEntries(tr, locale),
         ...frameEntries(tr, locale),
         ...stadiumEntries(tr),
         ...cardAnimationEntries(tr),

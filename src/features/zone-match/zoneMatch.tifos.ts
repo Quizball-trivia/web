@@ -12,7 +12,7 @@ export type TifoRarity = 'free' | 'starter' | 'common' | 'rare' | 'epic' | 'lege
 
 export interface TifoDef {
   id: string;
-  /** Shop name, the same in every language (like ball and celebration names). */
+  /** English shop name; the other languages' are in play-redesign/helplines/cosmeticNames.ts. */
   name: string;
   rarity: TifoRarity;
   /** The crowd scene it plays (null: Matchday Mix). */

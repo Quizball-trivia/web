@@ -33,7 +33,7 @@ describe("item rarity", () => {
 describe("Earn line", () => {
   it("one short line per path", () => {
     expect(earnLine(item({}), t as never)).toBe("Finish 5 different games");
-    expect(earnLine(item({ path: { source: "badge", badge: "on_fire", grade: 1, target: 7 } }), t as never)).toBe("A 7-day Matchday streak");
+    expect(earnLine(item({ path: { source: "badge", badge: "on_fire", grade: 1, target: 7 } }), t as never)).toBe("7 days in a row with an online win");
     expect(earnLine(item({ acquire: "both", buyVia: "season_set", path: { source: "road", level: 40, season: 3, target: 40 } }), t as never)).toBe("Season Set, or Season Pass level 40");
     expect(earnLine(item({ path: { source: "badge", badge: "unknown_badge", grade: 1, target: 1 } }), t as never)).toBe("Earned by playing");
   });

@@ -11,6 +11,8 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/
 
 import { apiFetch } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/api";
+import { expectedUserHeaders } from "@/lib/auth/expectedUser";
+import { accountMismatch } from "@/features/flair/api";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { queryKeys } from "@/lib/queries/queryKeys";
@@ -26,10 +28,11 @@ export interface CardAnimationLocker {
 }
 
 /** Per account: a late answer for one account never lands in another's cache. */
-const lockerKey = (userId: string | undefined) => ["profile-items", "card-animations", userId ?? "anon"] as const;
+export const cardAnimationLockerKey = (userId: string | undefined) => ["profile-items", "card-animations", userId ?? "anon"] as const;
+const lockerKey = cardAnimationLockerKey;
 const QUOTE_KEY = ["profile-items", "quote"] as const;
 
-function toLocker(data: { enabled: boolean; owned: string[]; equipped: string; on: boolean }): CardAnimationLocker {
+export function toLocker(data: { enabled: boolean; owned: string[]; equipped: string; on: boolean }): CardAnimationLocker {
   return {
     enabled: data.enabled,
     owned: data.owned.filter(isCardMoveId),
@@ -48,10 +51,11 @@ export function useCardAnimationLocker(enabled = true) {
     queryKey: lockerKey(userId),
     enabled: on,
     staleTime: 30_000,
-    retry: 3,
-    queryFn: async () => toLocker(await apiFetch("get", "/api/v1/profile-items/card-animations")),
+    // Answered for another account: no data for this one (its own read follows when it is the signed-in one).
+    retry: (count, error) => !accountMismatch(error) && count < 3,
+    queryFn: async ({ queryKey }) => toLocker(await apiFetch("get", "/api/v1/profile-items/card-animations", { headers: expectedUserHeaders(queryKey[2] === "anon" ? null : queryKey[2]) })),
   });
-  return { locker: on ? query.data ?? null : null, failed: on && !query.data && query.isError, signedIn };
+  return { locker: on ? query.data ?? null : null, failed: on && !query.data && query.isError && !accountMismatch(query.error), signedIn };
 }
 
 /** Catalogue: animation id → its product (slug + price) while on sale; plus the bundle. */

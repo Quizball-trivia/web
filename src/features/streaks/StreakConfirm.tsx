@@ -8,6 +8,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
 import { StreakFlame } from "./StreakFlame";
+import { useShowingMoment } from "@/stores/moment.store";
 
 /**
  * Confirm a streak purchase: the same label and colour as the button that opened it (yellow Restore, cyan Buy freeze),
@@ -29,6 +30,7 @@ export function StreakConfirm({ open, kind, title, body, action, coins, affordab
   const tr = t as unknown as (key: string) => string;
   const reduced = useReducedMotion() ?? false;
   const confirmRef = useRef<HTMLButtonElement>(null);
+  useShowingMoment("moment", open);
 
   useEffect(() => {
     if (!open) return;

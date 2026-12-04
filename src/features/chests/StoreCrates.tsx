@@ -24,12 +24,13 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import { useStoreWallet } from "@/lib/queries/store.queries";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
+import { MomentLayer, unlockShowing, useMomentStore } from "@/stores/moment.store";
 import type { AvatarCustomization } from "@/types/game";
 import { CRATE_BAND, RARITIES, RARITY_COLOR } from "./chests";
 import { CrateArt } from "./CrateArt";
 import { CRATE_HISTORY_QUERY_KEY, CrateHistory, useCrateHistory } from "./CrateHistory";
 import { CrateOpenError, fetchCrates, type Crate, type CrateItem, type CrateReceipt, type CratesState } from "./crates.api";
-import { confirmOpen, inFlightOpens, recoverOpens, revealedOpens, sentCrateOpens, signedInAccount, slotOf } from "./crateIntent";
+import { confirmOpen, inFlightOpens, markRevealed, recoverOpens, revealedOpens, sentCrateOpens, showingOpens, signedInAccount, slotOf } from "./crateIntent";
 import { CrateReel } from "./CrateReel";
 import { SpecialMark } from "./SpecialTile";
 
@@ -64,7 +65,7 @@ export function StoreCrates() {
   const [detail, setDetail] = useState<{ id: string; account: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [spin, setSpin] = useState<{ crate: Crate; receipt: CrateReceipt; account: string } | null>(null);
-  const [reveal, setReveal] = useState<{ items: UnlockItem[]; account: string } | null>(null);
+  const [reveal, setReveal] = useState<{ items: UnlockItem[]; ids: string[]; account: string } | null>(null);
   const [run, setRun] = useState(0);
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   const [artScope, animateArt] = useAnimate();
@@ -98,9 +99,26 @@ export function StoreCrates() {
   }, [queryClient]);
 
   const mounted = useRef(false);
+  /** Receipts this copy queued (reel or reveal) whose card has not turned yet: another visit recovers them. */
+  const holding = useRef(new Set<string>());
+  const hold = useCallback((id: string) => {
+    showingOpens.add(id);
+    holding.current.add(id);
+  }, []);
+  const release = useCallback((ids: Iterable<string>) => {
+    for (const id of [...ids]) {
+      showingOpens.delete(id);
+      holding.current.delete(id);
+    }
+  }, []);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    const held = holding.current;
+    return () => {
+      mounted.current = false;
+      for (const id of held) showingOpens.delete(id);
+      held.clear();
+    };
   }, []);
 
   // Recovery: on mount (and per account signed in), once the shelf state is known. The server's pending opens run only
@@ -113,26 +131,32 @@ export function StoreCrates() {
     recovered.current.add(account);
     void (async () => {
       const items: UnlockItem[] = [];
+      const ids: string[] = [];
       for (const { receipt, wallet: next } of await recoverOpens(account, shelfUsable)) {
-        if (signedInAccount() !== account) return;
-        if (revealedOpens.has(receipt.requestId)) continue;
-        revealedOpens.add(receipt.requestId);
+        if (signedInAccount() !== account || !mounted.current) return;
+        if (revealedOpens.has(receipt.requestId) || showingOpens.has(receipt.requestId)) continue;
         queryClient.setQueryData(queryKeys.store.wallet(), next);
         const listed = queryClient.getQueryData<CratesState | null>([...CRATES_QUERY_KEY, account])?.crates.find((c) => c.id === receipt.crateId);
+        hold(receipt.requestId);
+        ids.push(receipt.requestId);
         items.push(revealOf(receipt, crateName({ id: receipt.crateId, name: listed?.name ?? {} })));
       }
       if (items.length > 0 && signedInAccount() === account && mounted.current) {
-        setReveal({ items, account });
+        setReveal({ items, ids, account });
         setRun((n) => n + 1);
         refreshAfterOpen();
+      } else {
+        release(ids);
       }
     })();
-  }, [account, shelfKnown, shelfUsable, queryClient, revealOf, refreshAfterOpen, crateName]);
+  }, [account, shelfKnown, shelfUsable, queryClient, revealOf, refreshAfterOpen, crateName, hold, release]);
 
   const state = crates.data;
   const shelf = !!state && !state.blocked && state.crates.length > 0;
   const history = useCrateHistory(account, SEASON_3_ENABLED && !shelf);
-  const revealing = !!reveal && reveal.account === account && reveal.items.length > 0;
+  // A reveal (a recovered open, say) that lands while the unlock feed's moment plays waits for it to end.
+  const feedPlaying = useMomentStore(unlockShowing);
+  const revealing = !!reveal && reveal.account === account && reveal.items.length > 0 && !feedPlaying;
   const spinning = !!spin && spin.account === account;
   if (!SEASON_3_ENABLED || !account) return null;
   const showShelf = shelf && !(searching && !spinning && !revealing);
@@ -160,8 +184,8 @@ export function StoreCrates() {
       if (signedInAccount() !== owner) return;
       queryClient.setQueryData(queryKeys.store.wallet(), next);
       // Unmounted meanwhile: the next mount's recovery reveals it.
-      if (!mounted.current || revealedOpens.has(receipt.requestId)) return;
-      revealedOpens.add(receipt.requestId);
+      if (!mounted.current || revealedOpens.has(receipt.requestId) || showingOpens.has(receipt.requestId)) return;
+      hold(receipt.requestId);
       setDetail(null);
       setSpin({ crate, receipt, account: owner });
     } catch (error) {
@@ -196,10 +220,19 @@ export function StoreCrates() {
     if (!spin) return;
     const { crate, receipt, account: owner } = spin;
     setSpin(null);
-    if (owner !== signedInAccount()) return;
-    setReveal({ items: [revealOf(receipt, crateName(crate))], account: owner });
+    if (owner !== signedInAccount()) {
+      release([receipt.requestId]);
+      return;
+    }
+    setReveal({ items: [revealOf(receipt, crateName(crate))], ids: [receipt.requestId], account: owner });
     setRun((n) => n + 1);
     refreshAfterOpen();
+  };
+
+  // Closed with cards never turned: those stay recoverable for the next visit.
+  const endReveal = () => {
+    if (reveal) release(reveal.ids);
+    setReveal(null);
   };
 
   const historyLink = (
@@ -217,7 +250,15 @@ export function StoreCrates() {
           nameOf={nameOf} owner={avatar} skipLabel={t("crates.skip")} specialLabel={t("crates.special")} onDone={spinDone} />
       )}
       <CrateHistory account={account} open={historyFor === account} onClose={() => setHistoryFor(null)} crateName={crateNameById} nameOf={nameOf} owner={avatar} />
-      <UnlockMoment key={`crate-${account}-${run}`} queue={revealing && reveal ? reveal.items : []} owner={avatar} onDone={() => setReveal(null)} onSee={() => { setReveal(null); router.push("/profile?tab=collection"); }} />
+      <UnlockMoment key={`crate-${account}-${run}`} queue={revealing && reveal ? reveal.items : []} owner={avatar}
+        onRevealed={(i) => {
+          const id = reveal?.ids[i];
+          if (id && reveal.account === account) {
+            markRevealed(account, id);
+            holding.current.delete(id);
+          }
+        }}
+        onDone={endReveal} onSee={() => { endReveal(); router.push("/profile?tab=collection"); }} />
     </>
   );
 
@@ -288,6 +329,7 @@ export function StoreCrates() {
             <motion.div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-4"
               initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }}
               onClick={() => !pending && setDetail(null)}>
+              <MomentLayer kind="moment" />
               <motion.section role="dialog" aria-modal="true" aria-labelledby="crate-title"
                 className="relative flex max-h-[92vh] w-full max-w-[760px] flex-col overflow-hidden rounded-t-[24px] border-[3px] border-store-accent bg-store-card font-poppins text-white sm:rounded-[24px]"
                 initial={reduce ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? undefined : { y: 24, opacity: 0 }}

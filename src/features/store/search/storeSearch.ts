@@ -7,6 +7,8 @@ import {
   CARD_ANIMATION_RARITY_KEY,
 } from "@/features/card-animations/catalog";
 import { STORE_FRAMES } from "@/features/flair/catalog";
+import { storeFrameName } from "@/features/flair/copy/frameName";
+import { cosmeticName } from "@/features/play-redesign/helplines/cosmeticNames";
 import {
   BALL_ITEMS,
   BUNDLES,
@@ -150,7 +152,7 @@ export function frameEntries(tr: StoreTranslators, locale = "en"): StoreSearchEn
   return STORE_FRAMES.filter((f) => f.group !== "club").map((f) => ({
     section: "frames" as const,
     key: f.id,
-    terms: [f.name, ...(f.country ? countryNames(f.country, locale) : [])],
+    terms: [...new Set([storeFrameName(f.id, locale), f.name]), ...(f.country ? countryNames(f.country, locale) : [])],
     attrs: [...both(tr, "wlRewards.framesTab"), ...both(tr, `cosmetics.rarity.${f.rarity}` as MessageKey)],
   }));
 }
@@ -178,12 +180,14 @@ const COSMETIC_GROUP: Record<CosmeticKind, MessageKey> = {
 /** The store-by-slot section of each Quiz Match cosmetic kind (games sell consumables only). */
 const COSMETIC_SECTION: Record<CosmeticKind, StoreSectionId> = { celebration: "celebrations", tifo: "tifos", ball: "balls" };
 
-export function quizMatchEntries(tr: StoreTranslators): StoreSearchEntry[] {
+/** Names are matched in the viewer's language and in English. */
+const bothNames = (local: string | null, english: string) => (local && local !== english ? [local, english] : [english]);
+
+export function quizMatchEntries(tr: StoreTranslators, locale = "en"): StoreSearchEntry[] {
   const cosmetic = (kind: CosmeticKind, item: CosmeticItem): StoreSearchEntry => ({
     section: COSMETIC_SECTION[kind],
     key: quizMatchKey(kind, item.id),
-    // Cosmetic names stay English in every locale; their group and rarity are translated.
-    terms: [item.name],
+    terms: bothNames(cosmeticName(kind, item.id, locale), item.name),
     attrs: [...both(tr, COSMETIC_GROUP[kind]), ...both(tr, `cosmetics.rarity.${item.rarity}` as MessageKey)],
   });
   return [
@@ -193,7 +197,7 @@ export function quizMatchEntries(tr: StoreTranslators): StoreSearchEntry[] {
     ...BUNDLES.map((b) => ({
       section: COSMETIC_SECTION[b.kind],
       key: quizMatchKey("bundle", b.id),
-      terms: [b.name],
+      terms: bothNames(cosmeticName("bundle", b.id, locale), b.name),
       attrs: [...both(tr, "cosmetics.bundlesTitle"), ...both(tr, COSMETIC_GROUP[b.kind])],
     })),
   ];
