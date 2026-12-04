@@ -93,14 +93,14 @@ export function badgeName(badge: { badge: string; params: Record<string, string>
 
 export interface BadgeView {
   ref: string;
-  art: BadgeArt;
+  /** Null: a badge with no art yet, drawn as the generic medal. */
+  art: BadgeArt | null;
   grade: Grade;
   name: string;
 }
 
-export function badgeView(summary: BadgeSummary, copy: FlairCopy, locale: string): BadgeView | null {
-  const art = badgeArtOf(summary.badge);
-  if (!art) return null;
+export function badgeView(summary: BadgeSummary, copy: FlairCopy, locale: string): BadgeView {
+  const art = badgeArtOf(summary.badge) ?? null;
   return { ref: summary.ref, art, grade: badgeGradeOf(summary.badge, summary.grade), name: badgeName(summary, copy, locale) };
 }
 

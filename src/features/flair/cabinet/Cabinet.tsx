@@ -30,9 +30,7 @@ function rule(copy: FlairCopy, badge: string, params: Record<string, string>, lo
 }
 
 function Medal({ b, size }: { b: Pick<CabinetBadge, "badge" | "grade" | "locked">; size: number }) {
-  const art = badgeArtOf(b.badge);
-  if (!art) return null;
-  return <BadgeMedal art={art} grade={badgeGradeOf(b.badge, Math.max(1, b.grade))} size={size} locked={b.locked} />;
+  return <BadgeMedal art={badgeArtOf(b.badge)} grade={badgeGradeOf(b.badge, Math.max(1, b.grade))} size={size} locked={b.locked} />;
 }
 
 function Progress({ value, target }: { value: number; target: number }) {

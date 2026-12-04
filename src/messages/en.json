@@ -663,7 +663,29 @@
     "homeStadium": "Home stadium",
     "alreadyOwned": "You already own this",
     "priceChanged": "The price changed. Check it and try again.",
-    "coinDebt": "{coins} coins owed from a refund"
+    "coinDebt": "{coins} coins owed from a refund",
+    "bundles": {
+      "title": "Bundles",
+      "subtitle": "Pay only for what you don't have yet",
+      "buy": "Buy",
+      "pick": "Pick 1 of {count}",
+      "pickCount": "+ pick 1 of {count}",
+      "pickFirst": "Pick one first",
+      "youPay": "You pay",
+      "partOwned": "You already own part of it. Full price: {list}",
+      "alreadyYours": "Already yours",
+      "owned": "All yours",
+      "paymentOpen": "Payment open",
+      "notEnough": "Not enough coins",
+      "priceChanged": "The price changed. Check it and buy again.",
+      "noReply": "No answer from the store. Tap Buy again: you'll only be charged once.",
+      "sessionChanged": "You switched accounts. Open the bundle again.",
+      "allYours": "You already have everything in this bundle.",
+      "failed": "Couldn't buy this bundle. Try again.",
+      "bought": "{name}: everything is in your account",
+      "cashAdded": "Your purchase is in your account",
+      "retry": "Try again"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Loading profile...",

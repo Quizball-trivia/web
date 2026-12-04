@@ -663,7 +663,29 @@
     "homeStadium": "Stade à domicile",
     "alreadyOwned": "Tu l’as déjà",
     "priceChanged": "Le prix a changé. Vérifie-le et réessaie.",
-    "coinDebt": "{coins} pièces dues suite à un remboursement"
+    "coinDebt": "{coins} pièces dues suite à un remboursement",
+    "bundles": {
+      "title": "Packs",
+      "subtitle": "Tu ne paies que ce qui te manque",
+      "buy": "Acheter",
+      "pick": "Choisis 1 parmi {count}",
+      "pickCount": "+ 1 au choix parmi {count}",
+      "pickFirst": "Choisis d’abord",
+      "youPay": "Tu paies",
+      "partOwned": "Tu en as déjà une partie. Prix complet : {list}",
+      "alreadyYours": "Déjà à toi",
+      "owned": "Tout est à toi",
+      "paymentOpen": "Paiement en cours",
+      "notEnough": "Pas assez de pièces",
+      "priceChanged": "Le prix a changé. Vérifie-le et achète à nouveau.",
+      "noReply": "Pas de réponse de la boutique. Touche Acheter à nouveau : tu ne seras débité qu’une fois.",
+      "sessionChanged": "Tu as changé de compte. Rouvre le pack.",
+      "allYours": "Tu as déjà tout ce que contient ce pack.",
+      "failed": "Impossible d’acheter ce pack. Réessaie.",
+      "bought": "{name} : tout est sur ton compte",
+      "cashAdded": "Ton achat est sur ton compte",
+      "retry": "Réessayer"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Chargement du profil…",

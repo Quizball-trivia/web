@@ -663,7 +663,29 @@
     "homeStadium": "Estadio local",
     "alreadyOwned": "Ya lo tienes",
     "priceChanged": "El precio ha cambiado. Revísalo e inténtalo de nuevo.",
-    "coinDebt": "Debes {coins} monedas por un reembolso"
+    "coinDebt": "Debes {coins} monedas por un reembolso",
+    "bundles": {
+      "title": "Packs",
+      "subtitle": "Pagas solo lo que aún no tienes",
+      "buy": "Comprar",
+      "pick": "Elige 1 de {count}",
+      "pickCount": "+ elige 1 de {count}",
+      "pickFirst": "Elige uno primero",
+      "youPay": "Pagas",
+      "partOwned": "Ya tienes una parte. Precio completo: {list}",
+      "alreadyYours": "Ya es tuyo",
+      "owned": "Todo tuyo",
+      "paymentOpen": "Pago abierto",
+      "notEnough": "No tienes suficientes monedas",
+      "priceChanged": "El precio cambió. Revísalo y vuelve a comprar.",
+      "noReply": "La tienda no respondió. Toca Comprar otra vez: solo se cobra una vez.",
+      "sessionChanged": "Cambiaste de cuenta. Abre el pack de nuevo.",
+      "allYours": "Ya tienes todo lo de este pack.",
+      "failed": "No se pudo comprar este pack. Inténtalo de nuevo.",
+      "bought": "{name}: todo está en tu cuenta",
+      "cashAdded": "Tu compra está en tu cuenta",
+      "retry": "Reintentar"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Cargando perfil...",

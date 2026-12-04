@@ -235,8 +235,7 @@ export function IdentityBadgesTab() {
     void save({ pins: next });
   };
   const medal = (b: { badge: string; grade: number; params: Record<string, string> }, size: number, label?: string) => {
-    const art = badgeArtOf(b.badge);
-    return art ? <BadgeMedal art={art} grade={badgeGradeOf(b.badge, b.grade)} size={size} label={label} /> : null;
+    return <BadgeMedal art={badgeArtOf(b.badge)} grade={badgeGradeOf(b.badge, b.grade)} size={size} label={label} />;
   };
   return (
     <div className="space-y-5" data-identity-badges>

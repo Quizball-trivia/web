@@ -125,7 +125,9 @@ describe("the Season Pass sheet belongs to the account that opened it", () => {
     expect(checkout.start).toHaveBeenCalledWith(expect.objectContaining({ expectedUser: "member-b" }));
   });
 
-  it("?pass=buy leaves the URL before the sheet opens, in place (other params and Next's history state kept)", () => {
+  // The state is replaced with null so Next's replaceState wrapper (absent in jsdom) keeps its own state and brings
+  // useSearchParams in step; handing back Next's marked state would skip that and the link could reopen the sheet.
+  it("?pass=buy leaves the URL before the sheet opens, in place (other params kept, state left to Next)", () => {
     const nextState = { __NA: true, tree: "kept" };
     window.history.replaceState(nextState, "", "/store/road?pass=buy&road=7#top");
     const entries = window.history.length;
@@ -134,7 +136,7 @@ describe("the Season Pass sheet belongs to the account that opened it", () => {
     expect(seen.urls[0]).toBe("?road=7");
     expect(seen.urls.every((u) => !u.includes("pass=buy"))).toBe(true);
     expect(`${realLocation.pathname}${realLocation.search}${realLocation.hash}`).toBe("/store/road?road=7#top");
-    expect(window.history.state).toEqual(nextState);
+    expect(window.history.state).toBeNull();
     expect(window.history.length).toBe(entries);
     expect(nav.push).not.toHaveBeenCalled();
     expect(nav.replace).not.toHaveBeenCalled();

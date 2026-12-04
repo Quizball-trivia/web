@@ -179,14 +179,14 @@ describe("titles and badges", () => {
     const medal = container.querySelector('[data-badge-grade="gold"]');
     expect(medal?.getAttribute("data-locked")).toBe("true");
     expect(medal?.getAttribute("aria-label")).toBe("On Fire 100, gold, locked");
-    expect(medal?.querySelector("[data-pips]")?.getAttribute("data-pips")).toBe("1");
+    // Locked shows the bronze art in greys.
+    expect(medal?.querySelector("img")?.getAttribute("src")).toBe("/assets/flair/badge-art/onfire-bronze.webp");
     const gold = render(<BadgeMedal art={{ glyph: "perfect" }} grade="gold" size={64} />);
-    expect(gold.container.querySelector("[data-pips]")?.getAttribute("data-pips")).toBe("3");
+    expect(gold.container.querySelector("img")?.getAttribute("src")).toBe("/assets/flair/badge-art/perfect-gold.webp");
     const tiny = render(<BadgeMedal art={{ glyph: "comeback" }} grade="silver" size={18} tiny />);
-    expect(tiny.container.querySelector("svg")).not.toBeNull();
-    expect(tiny.container.querySelector("[data-pips]")).toBeNull();
+    expect(tiny.container.querySelector("img")?.getAttribute("sizes")).toBe("18px");
     const classic = render(<BadgeMedal art={{ classic: "clean_sheet" }} grade="single" />);
-    expect(classic.container.querySelector('[data-badge-art="clean_sheet"] svg')).not.toBeNull();
+    expect(classic.container.querySelector('[data-badge-art="clean_sheet"] img')?.getAttribute("src")).toBe("/assets/flair/badge-art/clean_sheet.webp");
     const card = render(
       <MatchFlairCard frame={seasonFrame("Captain")} tier="Captain" rp={1900} name="KAI" title={{ kind: "prestige", text: "Never Over" }} badge={{ art: { glyph: "comeback" }, grade: "silver", name: "Comeback" }} customization={LOOKS.blue} width={150} />,
     );

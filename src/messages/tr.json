@@ -663,7 +663,29 @@
     "homeStadium": "İç saha stadyumu",
     "alreadyOwned": "Buna zaten sahipsin",
     "priceChanged": "Fiyat değişti. Kontrol edip tekrar dene.",
-    "coinDebt": "İade nedeniyle {coins} jeton borcun var"
+    "coinDebt": "İade nedeniyle {coins} jeton borcun var",
+    "bundles": {
+      "title": "Paketler",
+      "subtitle": "Sadece henüz sahip olmadıkların için ödersin",
+      "buy": "Satın al",
+      "pick": "{count} seçenekten 1'ini seç",
+      "pickCount": "+ {count} seçenekten 1'i",
+      "pickFirst": "Önce birini seç",
+      "youPay": "Ödeyeceğin",
+      "partOwned": "Bir kısmına zaten sahipsin. Tam fiyat: {list}",
+      "alreadyYours": "Zaten senin",
+      "owned": "Hepsi senin",
+      "paymentOpen": "Ödeme açık",
+      "notEnough": "Yeterli jeton yok",
+      "priceChanged": "Fiyat değişti. Kontrol edip tekrar satın al.",
+      "noReply": "Mağazadan yanıt gelmedi. Tekrar Satın al'a dokun: yalnızca bir kez ücretlendirilirsin.",
+      "sessionChanged": "Hesap değiştirdin. Paketi tekrar aç.",
+      "allYours": "Bu paketteki her şeye zaten sahipsin.",
+      "failed": "Bu paket satın alınamadı. Tekrar dene.",
+      "bought": "{name}: her şey hesabında",
+      "cashAdded": "Satın aldığın hesabında",
+      "retry": "Tekrar dene"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Profil yükleniyor...",

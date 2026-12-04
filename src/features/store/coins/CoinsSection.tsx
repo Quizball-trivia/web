@@ -6,10 +6,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader2 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
+import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { ApiError } from "@/lib/api/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useStoreProducts } from "@/lib/queries/store.queries";
@@ -17,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { ChestArt, ChestContentsList, H, LineIcon, RarityChip, TIER_COLOR, TIER_NAME_KEY, useLineText } from "./ChestContents";
+import { ChestArt, ChestContentsList, H, LineIcon, RarityChip, TIER_NAME_KEY, useLineText } from "./ChestContents";
 import { ChestOpening, CoinRollUp, type RevealEntry } from "./Reveal";
 import {
   REAL_MONEY_OFFERS_KEY,
@@ -129,40 +132,6 @@ function PickRow({ chest, selected, owned, onPick, compact = false }: { chest: C
             </button>
           );
         })}
-      </div>
-    </div>
-  );
-}
-
-function BundleCard({ chest, offer, onBuy, buyLabel, disabled }: { chest: ChestView; offer: RealMoneyOffer | undefined; onBuy: () => void; buyLabel: string; disabled: boolean }) {
-  const { t } = useLocale();
-  const { main } = TIER_COLOR[chest.tier];
-  const owned = ownedConversions(offer?.quote);
-  const claimed = offer?.claimed === true;
-  return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-[16px] border-[3px] sm:rounded-[20px]" style={{ backgroundColor: CARD_BG, borderColor: main }} data-rm-chest={chest.slug}>
-      <div className="flex items-center gap-3 px-3 pb-2 pt-3 sm:px-4">
-        <ChestArt tier={chest.tier} className="w-[64px] shrink-0 sm:w-[76px]" />
-        <div className="min-w-0">
-          <div className="text-[18px] uppercase text-white sm:text-[20px]" style={H}>{t(TIER_NAME_KEY[chest.tier])}</div>
-          {offer?.storeValue != null && (
-            <div className="mt-1.5 text-[11px] uppercase tracking-[0.04em] text-white/55" style={H} data-rm-store-value>
-              {t("store.rm.storeValue", { count: offer.storeValue.toLocaleString() })}
-              {offer.storeValueCents != null && <span className="text-white/40"> ≈ {formatUsd(offer.storeValueCents)}</span>}
-            </div>
-          )}
-          {offer?.limit && (
-            <span className="mt-1.5 inline-block rounded-full border border-white/25 px-2 py-0.5 text-[10px] uppercase text-white/75" style={H} data-rm-once>{t(offer.limit === "season" ? "store.rm.onceSeasonTag" : "store.rm.onceTag")}</span>
-          )}
-        </div>
-      </div>
-      <div className={cn("flex-1 space-y-1.5 px-3 sm:px-4", claimed && "opacity-50")}>
-        <ChestContentsList lines={chest.lines.slice(0, 1)} owned={owned} compact />
-        <PickRow chest={chest} compact />
-        <ChestContentsList lines={chest.lines.slice(1)} owned={owned} compact />
-      </div>
-      <div className="px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
-        <PriceButton label={claimed ? t("store.rm.claimed") : buyLabel} onClick={onBuy} disabled={disabled || claimed} accent={main} dark />
       </div>
     </div>
   );
@@ -292,13 +261,12 @@ export function usePurchaseReturn() {
   };
 }
 
-/**
- * Cards off screen skip style, layout and paint, as the store's other grids do (StoreScreen ITEM_GRID). Not the packs:
- * their "Popular" badge sits above the card, and Safari has no overflow-clip-margin to keep it from being cut.
- */
-const OFF_SCREEN_SKIP = "[&>*]:[content-visibility:auto] [&>*]:[overflow-clip-margin:24px]";
+const PassStrip = dynamic(() => import("@/features/season-road/SeasonRoadBanners").then((m) => m.PassStrip), { ssr: false });
 
-/** Season 3 store top: the Starter Kit and Season Set, and the coin packs, for real money (Stripe Checkout). */
+/**
+ * Season 3 cash: the coin packs and the Season Pass (Stripe Checkout). The Starter Kit and Season Set are coin bundles
+ * now (StoreBundles); a cash checkout of one made before that still returns here.
+ */
 export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: boolean } = {}) {
   const { t, locale } = useLocale();
   const signedIn = useAuthStore((s) => s.status === "authenticated");
@@ -408,7 +376,9 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
     if (!result || !purchase) return;
     toast.success(paidChest
       ? t("store.rm.chestAdded", { name: t(TIER_NAME_KEY[paidChest.tier]) })
-      : t("store.rm.added", { count: result.totalCoins.toLocaleString() }));
+      : purchase.productType === "chest"
+        ? t("store.bundles.cashAdded" as MessageKey)
+        : t("store.rm.added", { count: result.totalCoins.toLocaleString() }));
     setRevealed(true);
     back.clear();
   };
@@ -445,7 +415,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   );
 
   // The paid-purchase return works even while a search hides the catalogue or the products went off sale.
-  if (catalogueHidden || (packs.length === 0 && chests.length === 0)) return overlays;
+  if (catalogueHidden || packs.length === 0) return overlays;
 
   return (
     <section id="coins" className="scroll-mt-44 space-y-5 md:scroll-mt-28" data-store-coins data-rm-tier={offers?.tier ?? ""}>
@@ -453,18 +423,6 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
         <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={H}>{t("store.rm.title")}</h3>
         <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={H}>{t("store.rm.subtitle")}</p>
       </div>
-
-      {chests.length > 0 && (
-        <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4", OFF_SCREEN_SKIP, "[&>*]:[contain-intrinsic-size:auto_300px]")}>
-          {chests.map((chest) => {
-            const offer = offerBySlug.get(chest.slug);
-            return (
-              <BundleCard key={chest.slug} chest={chest} offer={offer} buyLabel={buyLabel(chest.slug, chest.priceCents)} disabled={signedIn && !offer}
-                onBuy={() => open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null)} />
-            );
-          })}
-        </div>
-      )}
 
       <div className="grid grid-cols-3 gap-x-2 gap-y-5 pt-2 sm:gap-4">
         {packs.map((pack) => {
@@ -475,6 +433,8 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
           );
         })}
       </div>
+
+      {SEASON_ROAD_ENABLED && <PassStrip />}
 
       {overlays}
     </section>

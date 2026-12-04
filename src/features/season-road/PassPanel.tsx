@@ -172,12 +172,12 @@ export function PassCheckout() {
     linkOpened.current = true;
     // The link opens the sheet once. It leaves this history entry before the sheet opens, synchronously (a router
     // navigation could still be pending when the player leaves), so a remount or a return to it, maybe as another
-    // account, never opens it again. Next keeps useSearchParams in step with a native replaceState; its state object
-    // stays as it is.
+    // account, never opens it again. The state is passed as null on purpose: Next's replaceState wrapper then keeps its
+    // own state and brings useSearchParams in step; handing back history.state (Next's own marker) would skip that.
     if (params?.get("pass") === "buy") {
       const url = new URL(window.location.href);
       url.searchParams.delete("pass");
-      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     }
     openPassSheet();
   }, [linked, pass.loading, params]);

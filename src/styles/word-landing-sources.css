@@ -194,6 +194,7 @@
 @source "../features/flair/art/BadgeIcons.tsx";
 @source "../features/flair/art/EarnedFrames.tsx";
 @source "../features/flair/art/StoreFrames.tsx";
+@source "../features/flair/art/badgeImages.ts";
 @source "../features/flair/art/band.ts";
 @source "../features/flair/art/flatFrames.ts";
 @source "../features/flair/cardShape.ts";

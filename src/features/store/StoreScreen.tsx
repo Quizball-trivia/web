@@ -8,6 +8,7 @@ import { KIT_STORE_PARTS, isKitSlot } from "@/lib/avatars/kit";
 import { PurchaseConfirmModal } from "./components/PurchaseConfirmModal";
 import { CoinIcon } from "./components/CoinIcon";
 import { StoreCrates } from "@/features/chests/StoreCrates";
+import { StoreBundles } from "@/features/store/bundles/StoreBundles";
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -59,7 +60,7 @@ import { asItemRarity, type ItemRarity } from "./rarity";
 const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
-  | "new" | "seasonRoad" | "crates" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
+  | "new" | "seasonRoad" | "crates" | "bundles" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
   | "stadiums" | "card-animations" | "tickets" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
@@ -69,7 +70,7 @@ type StoreBlockId =
  * inside Quiz Match only, never here (owner 12-01).
  */
 const STORE_ORDER: readonly StoreBlockId[] = [
-  "new", "seasonRoad", "crates",
+  "new", "seasonRoad", "crates", "bundles",
   "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
   "glasses", "facialHair", "accessories", "headwear", "kit",
   "coins",
@@ -744,6 +745,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     new: null,
     seasonRoad: searchEnabled && <SeasonRoadEntry />,
     crates: searchEnabled && <StoreCrates />,
+    bundles: searchEnabled && <StoreBundles />,
     coins: <>{searchEnabled && <SearchAwareCoins />}</>,
     stripeFeatured: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section

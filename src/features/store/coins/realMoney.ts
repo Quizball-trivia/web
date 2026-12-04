@@ -137,7 +137,7 @@ export interface ChestView {
 const TIERS: readonly ChestTier[] = ["starter_kit", "season_set"];
 
 /** `unrated`: the tier to show when the line has none (the offer's lines may be unrated); none: not drawable. */
-function lineOf(slug: string, type: unknown, meta: Record<string, unknown>, name?: Record<string, string>, unrated?: Rarity): ItemLine | null {
+export function lineOf(slug: string, type: unknown, meta: Record<string, unknown>, name?: Record<string, string>, unrated?: Rarity): ItemLine | null {
   const rarity = typeof meta.rarity === "string" ? (meta.rarity as Rarity) : unrated;
   if (type !== "cosmetic" || typeof meta.itemId !== "string" || !rarity) return null;
   const base: ItemLineBase = { slug, itemId: meta.itemId, rarity, ...(name ? { name } : {}) };
