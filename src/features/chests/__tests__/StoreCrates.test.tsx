@@ -36,16 +36,6 @@ vi.mock("@/features/unlock/UnlockMoment", () => ({
     );
   },
 }));
-// The real reel registers its own layer (as here); its animation is not under test.
-vi.mock("../CrateReel", async () => {
-  const { useShowingMoment } = await import("@/stores/moment.store");
-  return {
-    CrateReel: function Reel({ onDone }: { onDone: () => void }) {
-      useShowingMoment("moment");
-      return <button data-testid="reel" onClick={onDone} />;
-    },
-  };
-});
 
 const prize = { key: "p:zz_pebble", kind: "item", slot: "ball", part: "ball", itemId: "zz_pebble", name: { en: "Pebble" }, rarity: "common", earnedOnly: false, acquire: "buy", owned: true, chance: 0 };
 const crate = { id: "kickoff", version: 2, name: { en: "Test" }, price: 300, odds: { common: 100, rare: 0, epic: 0, legendary: 0 }, duplicateCoins: 100, available: true, duplicateChance: 0, items: [{ ...prize, owned: false, chance: 100 }], special: null };
@@ -65,6 +55,17 @@ async function mount() {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.resetModules();
+  // The real reel registers its own layer (as here); its animation is not under test. Mocked after each reset so it
+  // uses the same moment store as the component under test.
+  vi.doMock("../CrateReel", async () => {
+    const { useShowingMoment } = await import("@/stores/moment.store");
+    return {
+      CrateReel: function Reel({ onDone }: { onDone: () => void }) {
+        useShowingMoment("moment");
+        return <button data-testid="reel" onClick={onDone} />;
+      },
+    };
+  });
   window.localStorage.clear();
   search.applied = "";
   auth.state = { status: "authenticated", user: { id: "user-a", avatar_customization: null } };

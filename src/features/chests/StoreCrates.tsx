@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Star } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -27,7 +27,6 @@ import { useAuthStore } from "@/stores/auth.store";
 import { MomentLayer, unlockShowing, useMomentStore } from "@/stores/moment.store";
 import type { AvatarCustomization } from "@/types/game";
 import { CRATE_BAND, RARITIES, RARITY_COLOR } from "./chests";
-import { CrateArt } from "./CrateArt";
 import { CRATE_HISTORY_QUERY_KEY, CrateHistory, useCrateHistory } from "./CrateHistory";
 import { CrateOpenError, fetchCrates, type Crate, type CrateItem, type CrateReceipt, type CratesState } from "./crates.api";
 import { confirmOpen, inFlightOpens, markRevealed, recoverOpens, revealedOpens, sentCrateOpens, showingOpens, signedInAccount, slotOf } from "./crateIntent";
@@ -68,7 +67,6 @@ export function StoreCrates() {
   const [reveal, setReveal] = useState<{ items: UnlockItem[]; ids: string[]; account: string } | null>(null);
   const [run, setRun] = useState(0);
   const [historyFor, setHistoryFor] = useState<string | null>(null);
-  const [artScope, animateArt] = useAnimate();
   const searching = Boolean(useStoreSearchQuery()?.applied);
 
   const nameOf = useCallback((item: CrateItem) => entryName(item, copy, locale), [copy, locale]);
@@ -176,10 +174,7 @@ export function StoreCrates() {
     if (inFlightOpens.has(slotOf(owner, crate.id))) return;
     setPending(true);
     try {
-      const [{ receipt, wallet: next }] = await Promise.all([
-        confirmOpen(owner, crate.id, crate.version),
-        reduce || !artScope.current ? Promise.resolve() : animateArt(artScope.current, { rotate: [0, -4, 4, -3, 3, 0], y: [0, -6, 0] }, { duration: 0.5 }),
-      ]);
+      const { receipt, wallet: next } = await confirmOpen(owner, crate.id, crate.version);
       // A reply that lands after another account signed in touches nothing of theirs.
       if (signedInAccount() !== owner) return;
       queryClient.setQueryData(queryKeys.store.wallet(), next);
@@ -288,10 +283,7 @@ export function StoreCrates() {
             <button key={c.id} type="button" onClick={() => setDetail({ id: c.id, account })} disabled={!c.available}
               className="group flex flex-col overflow-hidden rounded-[20px] bg-store-card text-left font-poppins text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-50"
               data-crate={c.id}>
-              <span className="relative flex h-[168px] items-center justify-center bg-white/[0.03]">
-                <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: band }} />
-                <CrateArt id={c.id} className="h-[136px] transition-transform duration-200 group-hover:-translate-y-1 group-disabled:translate-y-0" />
-              </span>
+              <span className="h-[3px] w-full shrink-0" style={{ backgroundColor: band }} />
               <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="text-[16px] uppercase leading-tight" style={HEADER}>{crateName(c)}</span>
@@ -382,7 +374,6 @@ export function StoreCrates() {
                 </div>
 
                 <div className="flex items-center gap-4 border-t border-white/[0.06] px-6 py-4 sm:px-8">
-                  <motion.div ref={artScope} className="w-16 shrink-0"><CrateArt id={picked.id} className="w-full" /></motion.div>
                   <div className="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-white/55">
                     <div>{t("crates.duplicateRule", { coins: picked.duplicateCoins.toLocaleString() })}</div>
                     {picked.duplicateChance > 0 && <div data-crate-dup-chance>{t("crates.duplicateChance", { pct: pct(picked.duplicateChance) })}</div>}

@@ -2319,7 +2319,7 @@ export interface paths {
                                 id: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -2751,7 +2751,7 @@ export interface paths {
                             status: "pending" | "completed" | "failed" | "refunded";
                             productSlug: string;
                             /** @enum {string} */
-                            productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                            productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                             quote: {
                                 /** @enum {number} */
                                 v: 2;
@@ -2915,7 +2915,7 @@ export interface paths {
                                 requestId: string;
                                 productSlug: string;
                                 /** @enum {string} */
-                                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                                 coinsSpent: number;
                                 granted: {
                                     [key: string]: number;
@@ -2953,240 +2953,6 @@ export interface paths {
                     };
                 };
                 /** @description Game items: already_owned, item_unavailable, price_changed (above maxPrice), request_id_reused. Season 3 avatar parts: already_owned, price_changed (above maxPrice) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/store/bundles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Season 3 coin bundles with this member's price
-         * @description Each bundle's list price, its lines (fixed, then the options on offer) with what the member owns, and the price for this member: floor(listPrice × value of the lines not owned / value of every line). A bundle with a pick has one quote per option (choices); quote is the option the member owns least of. price is null when every line is owned (not sold). claimed: a once-only bundle already had (cash or coins); checkoutOpen: a cash checkout of it is still open.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Coin bundles for this member */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            bundles: {
-                                slug: string;
-                                bundleId: string;
-                                name: {
-                                    [key: string]: string;
-                                };
-                                description: {
-                                    [key: string]: string;
-                                };
-                                listPrice: number;
-                                /** @enum {string|null} */
-                                limit: "account" | "season" | null;
-                                claimed: boolean;
-                                checkoutOpen: boolean;
-                                lines: {
-                                    slug: string;
-                                    /** @enum {string} */
-                                    line: "fixed" | "option";
-                                    type: string;
-                                    name: {
-                                        [key: string]: string;
-                                    };
-                                    game: string | null;
-                                    slot: string | null;
-                                    itemId: string | null;
-                                    rarity: string | null;
-                                    value: number;
-                                    owned: boolean;
-                                }[];
-                                choices: {
-                                    choice: string | null;
-                                    fullValue: number;
-                                    missingValue: number;
-                                    price: number | null;
-                                }[] | null;
-                                quote: {
-                                    choice: string | null;
-                                    fullValue: number;
-                                    missingValue: number;
-                                    price: number | null;
-                                };
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Season 3 items are off (feature_disabled) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Another account is signed in (account_mismatch) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/store/bundles/{slug}/purchase": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Buy a coin bundle (one charge per requestId)
-         * @description Under the member's wallet lock: a known requestId returns its first receipt (replayed: true; the same slug and choice only). Otherwise every check runs before anything is written, so a refusal charges nothing and the same requestId may be sent again. Only the lines not owned are charged and granted; coins are never paid out. Once-only bundles share their claim with the cash bundle of the same id.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        requestId: string;
-                        maxPrice: number;
-                        choice?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The receipt and the wallet after it */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            wallet: {
-                                coins: number;
-                                coinDebt?: number;
-                                tickets: number;
-                                ticketPurchaseCooldown: {
-                                    canBuy: boolean;
-                                    /** Format: date-time */
-                                    nextAvailableAt: string | null;
-                                    remainingSeconds: number;
-                                    ticketsRemainingInWindow: number;
-                                };
-                                /** @enum {boolean} */
-                                ticketsEnabled?: false;
-                            };
-                            receipt: {
-                                /** Format: uuid */
-                                purchaseId: string;
-                                /** Format: uuid */
-                                requestId: string;
-                                productSlug: string;
-                                /** @enum {string} */
-                                productType: "coin_bundle";
-                                choice: string | null;
-                                coinsSpent: number;
-                                granted: {
-                                    [key: string]: number;
-                                };
-                                replayed: boolean;
-                            };
-                        };
-                    };
-                };
-                /** @description Not enough coins (not_enough_coins); pick missing, not an option, or given for a bundle without one (VALIDATION_ERROR) */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Guests cannot buy (CAPABILITY_REQUIRED) */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Season 3 items are off (feature_disabled), or no such bundle */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Everything owned (already_owned), once-only bundle already had (already_claimed), a cash checkout of it still open (CONFLICT, details.reason checkout_open), price above maxPrice (price_changed, details.price), a line off sale (item_unavailable) or earned (earn_only), requestId used for another purchase (request_id_reused), another account signed in (account_mismatch) */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3789,7 +3555,7 @@ export interface paths {
                                 productId: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -5116,7 +4882,7 @@ export interface paths {
                         "application/json": {
                             slug: string;
                             /** @enum {string} */
-                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                             listPrice: number;
                             price: number;
                             worth: number;
@@ -5322,7 +5088,7 @@ export interface paths {
                         "application/json": {
                             slug: string;
                             /** @enum {string} */
-                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                             listPrice: number;
                             price: number;
                             worth: number;
@@ -16618,7 +16384,7 @@ export interface components {
                 id: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -16696,7 +16462,7 @@ export interface components {
                 productId: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -16772,7 +16538,7 @@ export interface components {
                 requestId: string;
                 productSlug: string;
                 /** @enum {string} */
-                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                 coinsSpent: number;
                 granted: {
                     [key: string]: number;
@@ -16877,81 +16643,6 @@ export interface components {
             limit: number;
             total: number;
             totalPages: number;
-        };
-        CoinBundlesResponse: {
-            bundles: {
-                slug: string;
-                bundleId: string;
-                name: {
-                    [key: string]: string;
-                };
-                description: {
-                    [key: string]: string;
-                };
-                listPrice: number;
-                /** @enum {string|null} */
-                limit: "account" | "season" | null;
-                claimed: boolean;
-                checkoutOpen: boolean;
-                lines: {
-                    slug: string;
-                    /** @enum {string} */
-                    line: "fixed" | "option";
-                    type: string;
-                    name: {
-                        [key: string]: string;
-                    };
-                    game: string | null;
-                    slot: string | null;
-                    itemId: string | null;
-                    rarity: string | null;
-                    value: number;
-                    owned: boolean;
-                }[];
-                choices: {
-                    choice: string | null;
-                    fullValue: number;
-                    missingValue: number;
-                    price: number | null;
-                }[] | null;
-                quote: {
-                    choice: string | null;
-                    fullValue: number;
-                    missingValue: number;
-                    price: number | null;
-                };
-            }[];
-        };
-        CoinBundlePurchaseResponse: {
-            wallet: {
-                coins: number;
-                coinDebt?: number;
-                tickets: number;
-                ticketPurchaseCooldown: {
-                    canBuy: boolean;
-                    /** Format: date-time */
-                    nextAvailableAt: string | null;
-                    remainingSeconds: number;
-                    ticketsRemainingInWindow: number;
-                };
-                /** @enum {boolean} */
-                ticketsEnabled?: false;
-            };
-            receipt: {
-                /** Format: uuid */
-                purchaseId: string;
-                /** Format: uuid */
-                requestId: string;
-                productSlug: string;
-                /** @enum {string} */
-                productType: "coin_bundle";
-                choice: string | null;
-                coinsSpent: number;
-                granted: {
-                    [key: string]: number;
-                };
-                replayed: boolean;
-            };
         };
         CratesListResponse: {
             blocked: boolean;
@@ -17207,7 +16898,7 @@ export interface components {
         ZoneQuoteResponse: {
             slug: string;
             /** @enum {string} */
-            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "coin_bundle";
+            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
             listPrice: number;
             price: number;
             worth: number;

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { animate as tween, useAnimate, useReducedMotion } from "motion/react";
+import { useAnimate, useReducedMotion } from "motion/react";
 
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { TICKET_STRIPES } from "@/features/season-road/SeasonRoadBanners";
@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { useShowingMoment } from "@/stores/moment.store";
 import { RARITY_COLOR, SPECIAL, fillerItem, type ReelTile } from "./chests";
 import { SpecialMark } from "./SpecialTile";
-import { CrateArt } from "./CrateArt";
 import type { Crate, CrateItem } from "./crates.api";
 
 const TILE = 132;
@@ -41,11 +40,6 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, speci
   const reduce = useReducedMotion() ?? false;
   const [scope, animate] = useAnimate();
   const [stopped, setStopped] = useState(false);
-  const [lid, setLid] = useState(0);
-  useEffect(() => {
-    const c = tween(0, 1, { duration: reduce ? 0 : 0.45, ease: "easeOut", onUpdate: setLid });
-    return () => c.stop();
-  }, [reduce]);
   const frame = useRef<HTMLDivElement>(null);
   const strip = useMemo(() => {
     // A legendary prize lands on the secret tier's ★ tile; the reveal says which item it was.
@@ -80,7 +74,6 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, speci
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center font-poppins text-white" style={{ backgroundColor: `rgb(${NIGHT} / 0.95)`, backgroundImage: TICKET_STRIPES }} role="dialog" aria-modal="true" aria-label={title} data-crate-reel>
-      <CrateArt id={crate.id} lidOpen={lid} className="mb-3 w-28" />
       <div className="mb-6 text-[12px] font-bold uppercase tracking-[0.24em] text-white/60">{title}</div>
       <div ref={frame} className="relative w-full max-w-[1100px] overflow-hidden py-3">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24" style={{ backgroundImage: `linear-gradient(to right, rgb(${NIGHT}), transparent)` }} />
