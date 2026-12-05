@@ -69,7 +69,6 @@ export function CrateHistory({ account, open, onClose, crateName, nameOf, owner 
                     <li key={o.requestId} className="flex items-center gap-3 px-3 py-2.5" data-crate-history-row={o.requestId}>
                       <span className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-white/[0.06]">
                         <span className="absolute inset-1"><ItemThumb entry={o.prize} owner={owner} still /></span>
-                        <span className="absolute inset-x-0 bottom-0 h-[2px]" style={{ backgroundColor: RARITY_COLOR[o.prize.rarity] }} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-1 text-[14px] font-bold">{nameOf(o.prize)}</span>

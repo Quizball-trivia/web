@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { MomentLayer, unlockShowing, useMomentStore } from "@/stores/moment.store";
 import type { AvatarCustomization } from "@/types/game";
-import { CRATE_BAND, RARITIES, RARITY_COLOR } from "./chests";
+import { RARITIES, RARITY_COLOR } from "./chests";
 import { CRATE_HISTORY_QUERY_KEY, CrateHistory, useCrateHistory } from "./CrateHistory";
 import { CrateOpenError, fetchCrates, type Crate, type CrateItem, type CrateReceipt, type CratesState } from "./crates.api";
 import { confirmOpen, inFlightOpens, markRevealed, recoverOpens, revealedOpens, sentCrateOpens, showingOpens, signedInAccount, slotOf } from "./crateIntent";
@@ -279,14 +279,12 @@ export function StoreCrates() {
       </div>
       <div className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">
         {state.crates.map((c) => {
-          const band = CRATE_BAND[c.id] ?? RARITY_COLOR.common;
           const teaser = c.items.slice(0, c.special ? 3 : 4);
           return (
             <button key={c.id} type="button" onClick={() => setDetail({ id: c.id, account })} disabled={!c.available}
               className="group flex flex-col overflow-hidden rounded-[20px] bg-store-card text-left font-poppins text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-50"
               data-crate={c.id}>
-              <span className="relative flex h-[150px] shrink-0 items-center justify-center bg-white/[0.03]">
-                <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: band }} />
+              <span className="flex h-[150px] shrink-0 items-center justify-center pt-3">
                 <DrawBowlArt id={c.id} className="h-[124px]" />
               </span>
               <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
@@ -299,13 +297,11 @@ export function StoreCrates() {
                     {c.special && (
                       <span className="relative h-12 overflow-hidden rounded-[8px] bg-white/[0.06]">
                         <SpecialMark className="absolute inset-0 text-[15px]" />
-                        <span className="absolute inset-x-0 bottom-0 h-[2px]" style={{ backgroundColor: RARITY_COLOR.legendary }} />
                       </span>
                     )}
                     {teaser.map((item) => (
                       <span key={item.key} className="relative h-12 overflow-hidden rounded-[8px] bg-white/[0.06]">
                         <span className="absolute inset-1"><ItemThumb entry={item} owner={avatar} still /></span>
-                        <span className="absolute inset-x-0 bottom-0 h-[2px]" style={{ backgroundColor: RARITY_COLOR[item.rarity] }} />
                       </span>
                     ))}
                   </span>
@@ -338,7 +334,7 @@ export function StoreCrates() {
 
                   <div className="mt-5 space-y-4" data-crate-possible>
                     {picked.special && (
-                      <div className="flex items-center gap-4 rounded-[14px] bg-white/[0.05] p-3 pr-4" style={{ boxShadow: `inset 0 -3px 0 ${RARITY_COLOR.legendary}` }} data-crate-special>
+                      <div className="flex items-center gap-4 rounded-[14px] bg-white/[0.05] p-3 pr-4" data-crate-special>
                         <SpecialMark className="size-16 shrink-0 text-[22px]" />
                         <div className="min-w-0">
                           <div className="text-[15px] font-bold" style={{ color: RARITY_COLOR.legendary }}>{t("crates.special")}</div>
@@ -368,7 +364,6 @@ export function StoreCrates() {
                                     <Check className="size-3" strokeWidth={3} />{t("crates.owned")}
                                   </span>
                                 )}
-                                <div className="absolute inset-x-0 bottom-0 h-[3px]" style={{ backgroundColor: color }} />
                               </li>
                             ))}
                           </ul>

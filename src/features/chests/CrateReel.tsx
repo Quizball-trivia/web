@@ -12,6 +12,7 @@ import { useShowingMoment } from "@/stores/moment.store";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { CRATE_BAND, RARITY_COLOR } from "./chests";
+import { BALL_R, BOWL, BOWL_BALLS, REACHABLE, innerSpan } from "./drawBowl";
 import type { Crate, CrateItem } from "./crates.api";
 
 /** The draw's night backdrop (#070D1F), as RGB channels so it takes an alpha. */
@@ -23,16 +24,6 @@ const ORDER: readonly Phase[] = ["enter", "shuffle", "reach", "grab", "lift", "p
 const LENGTH: Record<Phase, number> = { enter: 550, shuffle: 2600, reach: 450, grab: 300, lift: 750, present: 500, open: 500, slip: 1300 };
 const SHUFFLE_S = LENGTH.shuffle / 1000;
 
-const BOWL = { cx: 180, rim: 196, r: 128 };
-const BALL_R = 18;
-/** The balls in the bowl, back row first. */
-const BALLS: ReadonlyArray<readonly [number, number]> = [
-  [92, 232], [134, 236], [176, 238], [218, 236], [260, 232],
-  [106, 268], [146, 272], [188, 274], [228, 270], [262, 264],
-  [134, 302], [174, 306], [214, 302],
-];
-/** The hand may take any ball it can reach: the back two rows. */
-const REACHABLE = 10;
 const HELD = { x: 180, y: 78 };
 /** Where the hand stirs: a flat circle just under the rim. */
 const STIR = { x: 180, y: 236, rx: 58, ry: 14 };
@@ -42,16 +33,15 @@ const BALL_LAPS = 2;
 const STIR_LAPS = 3;
 
 const after = (p: Phase, q: Phase) => ORDER.indexOf(p) >= ORDER.indexOf(q);
-const halfWidth = (y: number) => Math.sqrt(Math.max(0, BOWL.r ** 2 - (y - BOWL.rim) ** 2)) - BALL_R - 2;
 
 /**
  * The shuffle: every ball rolls along its row inside the glass (rows turn opposite ways, as a stirring hand pushes
  * them), bouncing a little, and is back on its spot at the end. Offsets from the ball's own spot.
  */
 function shuffleOf(x: number, y: number, i: number): { x: number[]; y: number[] } {
-  const span = halfWidth(y);
+  const span = innerSpan(y);
   const start = Math.asin(Math.max(-1, Math.min(1, (x - BOWL.cx) / span)));
-  const way = Math.round((y - 232) / 36) % 2 === 0 ? 1 : -1;
+  const way = Math.round((y - BOWL_BALLS[0]![1]) / 32) % 2 === 0 ? 1 : -1;
   const xs: number[] = [];
   const ys: number[] = [];
   const last = STEPS * BALL_LAPS;
@@ -93,7 +83,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
     return () => clearTimeout(timer);
   }, [phase, onDone, reduce]);
 
-  const shuffles = useMemo(() => BALLS.map(([x, y], i) => shuffleOf(x, y, i)), []);
+  const shuffles = useMemo(() => BOWL_BALLS.map(([x, y], i) => shuffleOf(x, y, i)), []);
   const stirPath = useMemo(() => {
     const xs: number[] = [];
     const ys: number[] = [];
@@ -106,7 +96,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
   }, []);
   const shuffling = phase === "shuffle";
 
-  const [px, py] = BALLS[pick]!;
+  const [px, py] = BOWL_BALLS[pick]!;
   const hand = phase === "enter" ? { x: STIR.x + STIR.rx, y: STIR.y, opacity: 1 }
     : phase === "shuffle" ? { x: stirPath.x, y: stirPath.y, opacity: 1 }
     : phase === "reach" || phase === "grab" ? { x: px, y: py, opacity: 1 }
@@ -140,7 +130,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
             <ellipse cx={BOWL.cx} cy={BOWL.rim} rx={BOWL.r} ry="15" fill="none" stroke="#FFFFFF" strokeOpacity="0.18" strokeWidth="2" />
             {/* Balls: they roll round the bowl while it is stirred */}
             <g clipPath="url(#draw-bowl-inside)">
-              {BALLS.map(([x, y], i) => (
+              {BOWL_BALLS.map(([x, y], i) => (
                 <motion.g key={i} initial={false} animate={shuffling ? shuffles[i]! : { x: 0, y: 0 }}
                   transition={shuffling ? { duration: SHUFFLE_S, ease: "easeInOut" } : { duration: 0.25 }}>
                   {(i !== pick || phase === "enter" || phase === "shuffle") && <DrawBall x={x} y={y} shell={shell} />}
