@@ -52,7 +52,7 @@ import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
 import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSection";
 import type { StoreSectionId } from "./search/storeSearch";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
+import { SearchGroup, SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
 import { StoreLayout } from "./layouts/StoreLayouts";
@@ -757,7 +757,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     const kit = ["shorts", "socks", "boots"].includes(id);
     const section: StoreSectionId = kit ? "kit" : "accessories";
     return (
-      <SearchSlot section={section}>
+      <SearchGroup section={section} keys={(splitParts[id] ?? []).map((p) => p.id)} cardsRegister>
         <section data-store-split={id} hidden={!sectionShown(section)}>
           <SectionHeader title={t(SPLIT_TITLE[id]!)} />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
@@ -776,7 +776,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             ))}
           </div>
         </section>
-      </SearchSlot>
+      </SearchGroup>
     );
   };
 
@@ -1048,6 +1048,14 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
                 ...Object.fromEntries(Object.entries(splitParts).map(([k, v]) => [k, v.length])),
               }}
               customization={currentCustomization}
+              searchOnly={<>
+                <StoreSearchHeader root={storeRoot} chips={false} />
+                {coinDebt > 0 && (
+                  <p className="font-poppins text-sm font-semibold text-white/70" data-store-coin-debt>
+                    {t("store.coinDebt", { coins: coinDebt.toLocaleString(locale, { maximumFractionDigits: 2 }) })}
+                  </p>
+                )}
+              </>}
               header={<>
                 <StoreSearchHeader root={storeRoot} />
                 {coinDebt > 0 && (

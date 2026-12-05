@@ -314,10 +314,12 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   const offerBySlug = useMemo(() => new Map((offers?.offers ?? []).map((o) => [o.slug, o])), [offers]);
   const packs = useMemo(() => coinPacksFrom(products?.items ?? []), [products]);
   const chests = useMemo(() => chestsFrom(products?.items ?? [], offerBySlug), [products, offerBySlug]);
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [openSheet, setPending] = useState<Pending | null>(null);
   // The account the open sheet was opened for: a switch to another account (here or in another tab) closes it.
   const [pendingOwner, setPendingOwner] = useState<string | null>(null);
   const userId = useAuthStore((st) => st.user?.id ?? null);
+  // A sheet opened for another account (signed out or switched since) is closed: it never buys for the new one.
+  const pending = openSheet && userId === pendingOwner ? openSheet : null;
   const [choice, setChoice] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const back = usePurchaseReturn();
@@ -346,9 +348,6 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
     setPending(next);
   };
 
-  useEffect(() => {
-    if (pending && userId !== pendingOwner) setPending(null);
-  }, [pending, pendingOwner, userId]);
 
   const confirm = async (choice: string | null) => {
     if (!pending || starting) return;

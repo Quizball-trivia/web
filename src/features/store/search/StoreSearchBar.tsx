@@ -103,6 +103,8 @@ export interface StoreSearchBarProps {
   affordToggle?: { on: boolean; set: (on: boolean) => void } | null;
   /** The last search set from outside the bar (`?q=` changed); a new `seq` puts its query in the field. */
   external?: { query: string; seq: number };
+  /** The section chips beside the field; off where the page has its own section list (the Dressing room). */
+  chips?: boolean;
 }
 
 export interface StoreSearchBarHandle {
@@ -115,7 +117,7 @@ export interface StoreSearchBarHandle {
  * defeat `position: sticky` (on phones an `overflow-y-auto` column that doesn't itself scroll), so it pins itself
  * with `position: fixed` once its slot scrolls past the top.
  */
-export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarProps>(function StoreSearchBar({ root, sections, applied, onApply, affordToggle, external }, ref) {
+export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarProps>(function StoreSearchBar({ root, sections, applied, onApply, affordToggle, external, chips: showChips = true }, ref) {
   const { t } = useLocale();
   // What is typed lives here, so the store re-renders only when a search applies.
   const [value, setValue] = useState(applied);
@@ -529,7 +531,7 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
                 {t("store.canAfford")}
               </button>
             )}
-            <nav aria-label={t("store.search.sections")} className="min-w-0 flex-1">
+            {showChips && <nav aria-label={t("store.search.sections")} className="min-w-0 flex-1">
               <div
                 ref={chipRow}
                 className="flex gap-1.5 overflow-x-auto scroll-px-4 py-0.5 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -553,7 +555,7 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
                   );
                 })}
               </div>
-            </nav>
+            </nav>}
           </div>
         </div>
       </div>

@@ -16,6 +16,7 @@ import { DrawBowlArt } from "@/features/chests/DrawBowlArt";
 import { STORE_SECTION_TITLE, isStoreSectionId } from "../search/storeSearch";
 import css from "./storeLayouts.module.css";
 import { STORE_ICON } from "./StoreIcons";
+import { useStoreSearchQuery } from "../search/StoreSearchProvider";
 
 /**
  * Store layout prototypes (owner 12-05: "too much scrolling, give me 5 options"). Dev only: `?layout=` picks one, a
@@ -74,6 +75,8 @@ interface Props {
   customization: AvatarCustomization;
   /** The Dressing room's split sections that have items (shorts, socks, boots, earwear…). */
   split: readonly string[];
+  /** The search field and "Can afford" without section chips (the Dressing room has its own list). */
+  searchOnly: ReactNode;
 }
 
 export function useStoreLayout(): StoreLayoutId {
@@ -83,7 +86,7 @@ export function useStoreLayout(): StoreLayoutId {
   return STORE_LAYOUTS.some((l) => l.id === id) ? (id as StoreLayoutId) : "now";
 }
 
-export function StoreLayout({ order, sections, counts, header, customization, split }: Props) {
+export function StoreLayout({ order, sections, counts, header, customization, split, searchOnly }: Props) {
   const layout = useStoreLayout();
   const { t } = useLocale();
   const titleOf = (id: string) =>
@@ -92,7 +95,7 @@ export function StoreLayout({ order, sections, counts, header, customization, sp
     () => GROUPS.map((g) => ({ ...g, ids: order.filter((id) => (g.ids as readonly string[]).includes(id)) })).filter((g) => g.ids.length > 0),
     [order],
   );
-  const view = { order, sections, counts, header, customization, split, groups, titleOf };
+  const view = { order, sections, counts, header, customization, split, searchOnly, groups, titleOf };
   return (
     <div className="space-y-14" data-layout-root={layout}>
       {layout === "now" && <>{header}{order.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}</>}
@@ -284,7 +287,10 @@ function Tiles({ groups, sections, titleOf, counts }: View) {
  * player on a phone) and the one section you picked beside it.
  */
 function Locker(view: View) {
-  const { titleOf, counts, customization, sections, order, split } = view;
+  const { titleOf, counts, customization, sections, order, split, searchOnly } = view;
+  const search = useStoreSearchQuery();
+  // Searching (or "Can afford"): every section, each hiding itself unless it has a match, so results come from all.
+  const searching = Boolean(search && (search.applied !== "" || search.afford !== null));
   const present = new Set([...order, ...split]);
   const groups = DRESSING_GROUPS.map((g) => ({ ...g, ids: (g.ids as readonly string[]).filter((id) => present.has(id)) })).filter((g) => g.ids.length > 0);
   const all = groups.flatMap((g) => g.ids);
@@ -292,8 +298,9 @@ function Locker(view: View) {
   const choose = (id: string) => { setPick(id); toTop(); };
   return (
     <>
+      {searchOnly}
       {sections.seasonRoad}
-      <div className="md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room>
+      <div className="md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
         <aside>
           <div className="sticky top-4 flex flex-row items-center gap-4 rounded-[18px] bg-white/[0.05] p-4 md:max-h-[calc(100dvh-140px)] md:flex-col md:items-stretch md:overflow-y-auto md:[scrollbar-width:thin]">
             <div className="flex shrink-0 justify-center">
@@ -304,7 +311,7 @@ function Locker(view: View) {
               {groups.map((g) => (
                 <div key={g.id} className="pt-2">
                   {g.name && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{g.name}</div>}
-                  {g.ids.map((id) => <DressingRow key={id} id={id} active={id === pick} onClick={() => choose(id)} title={titleOf(id)} count={id === "crates" || id === "coins" ? undefined : counts[id]} />)}
+                  {g.ids.map((id) => <DressingRow key={id} id={id} active={!searching && id === pick} onClick={() => choose(id)} title={titleOf(id)} count={id === "crates" || id === "coins" ? undefined : counts[id]} />)}
                 </div>
               ))}
             </div>
@@ -314,7 +321,7 @@ function Locker(view: View) {
                 return (
                   <button key={id} type="button" onClick={() => choose(id)} data-layout-nav={id}
                     className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-poppins text-[13px] font-semibold",
-                      id === pick ? "bg-white text-black" : "border border-white/15 text-white/85 hover:bg-white/10")}>
+                      !searching && id === pick ? "bg-white text-black" : "border border-white/15 text-white/85 hover:bg-white/10")}>
                     {Icon && <Icon className="size-4" />}{titleOf(id)}
                   </button>
                 );
@@ -322,7 +329,9 @@ function Locker(view: View) {
             </div>
           </div>
         </aside>
-        <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3)}>{sections[pick]}</div>
+        <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3, searching && "space-y-12")}>
+          {searching ? all.filter((id) => id !== "crates").map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : sections[pick]}
+        </div>
       </div>
     </>
   );
