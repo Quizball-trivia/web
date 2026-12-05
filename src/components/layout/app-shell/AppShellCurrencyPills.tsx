@@ -21,7 +21,7 @@ interface AppShellCurrencyPillsProps {
   tickets: number;
 }
 
-/** Season 3: the coin pill opens the store's Coins section (buy coins), the last one; its "+" says so. */
+/** Season 3: the coin pill opens the store's Coins section (buy coins); its "+" says so. */
 const COINS_HREF = SEASON_3_ENABLED ? '/store#coins' : '/store';
 
 /** Our flat "+" (Season 3 only). */

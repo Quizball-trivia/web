@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { ChevronDown } from "lucide-react";
 
@@ -43,6 +43,28 @@ interface Props {
   customization: AvatarCustomization;
 }
 
+/** Old whole-group links land on a slot of the group. */
+const ALIAS: Record<string, string> = { kit: "boots", accessories: "earwear" };
+const HASH_EVENT = "dressing-room:hash";
+const subscribeHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange);
+  window.addEventListener(HASH_EVENT, onChange);
+  return () => {
+    window.removeEventListener("hashchange", onChange);
+    window.removeEventListener(HASH_EVENT, onChange);
+  };
+};
+const readHash = () => {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  return ALIAS[id] ?? id;
+};
+function writeHash(id: string) {
+  const url = new URL(window.location.href);
+  url.hash = id;
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  window.dispatchEvent(new Event(HASH_EVENT));
+}
+
 function toTop() {
   window.scrollTo({ top: 0 });
   for (let el = document.querySelector("[data-dressing-room]")?.parentElement; el; el = el.parentElement) if (el.scrollTop > 0) el.scrollTop = 0;
@@ -59,10 +81,33 @@ export function DressingRoom({ sections, present, counts, header, customization 
   const searching = Boolean(search && (search.applied !== "" || search.afford !== null));
   const groups = GROUPS.map((g) => ({ ...g, ids: g.ids.filter((id) => present.has(id)) })).filter((g) => g.ids.length > 0);
   const all = groups.flatMap((g) => g.ids);
-  const [pick, setPick] = useState(() => (all.includes("jerseys") ? "jerseys" : all[0] ?? "crates"));
-  const shown = all.includes(pick) ? pick : all[0];
+  // The open section lives in the address (`/store#coins`): the header's coin pill and links from the profile open it,
+  // and a reload stays on it.
+  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const shown = all.includes(hash) ? hash : all.includes("jerseys") ? "jerseys" : all[0];
   const [listOpen, setListOpen] = useState(false);
-  const choose = (id: string) => { setPick(id); setListOpen(false); toTop(); };
+  const choose = (id: string) => { writeHash(id); setListOpen(false); toTop(); };
+  const allKey = all.join();
+
+  // Same-page links to a section (`<Link href="/store#coins">` while on the Store): open it here instead of letting
+  // the router only change the address.
+  useEffect(() => {
+    const ids = allKey.split(",");
+    const onClick = (e: MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const url = new URL(link.href, window.location.href);
+      const raw = decodeURIComponent(url.hash.slice(1));
+      const id = ALIAS[raw] ?? raw;
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.search || !ids.includes(id)) return;
+      e.preventDefault();
+      writeHash(id);
+      toTop();
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [allKey]);
   const shownGroup = groups.find((g) => shown && g.ids.includes(shown));
   const ShownIcon = shown ? STORE_ICON[shown] : undefined;
   const titleOf = (id: string) =>
