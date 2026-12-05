@@ -31,6 +31,7 @@ import { CRATE_HISTORY_QUERY_KEY, CrateHistory, useCrateHistory } from "./CrateH
 import { CrateOpenError, fetchCrates, type Crate, type CrateItem, type CrateReceipt, type CratesState } from "./crates.api";
 import { confirmOpen, inFlightOpens, markRevealed, recoverOpens, revealedOpens, sentCrateOpens, showingOpens, signedInAccount, slotOf } from "./crateIntent";
 import { CrateReel } from "./CrateReel";
+import { DrawBowlArt } from "./DrawBowlArt";
 import { SpecialMark } from "./SpecialTile";
 
 const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
@@ -284,7 +285,10 @@ export function StoreCrates() {
             <button key={c.id} type="button" onClick={() => setDetail({ id: c.id, account })} disabled={!c.available}
               className="group flex flex-col overflow-hidden rounded-[20px] bg-store-card text-left font-poppins text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-50"
               data-crate={c.id}>
-              <span className="h-[3px] w-full shrink-0" style={{ backgroundColor: band }} />
+              <span className="relative flex h-[150px] shrink-0 items-center justify-center bg-white/[0.03]">
+                <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: band }} />
+                <DrawBowlArt id={c.id} className="h-[124px]" />
+              </span>
               <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="text-[16px] uppercase leading-tight" style={HEADER}>{crateName(c)}</span>

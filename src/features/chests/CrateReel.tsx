@@ -20,22 +20,26 @@ const NIGHT = "7 13 31";
 type Phase = "enter" | "shuffle" | "reach" | "grab" | "lift" | "present" | "open" | "slip";
 const ORDER: readonly Phase[] = ["enter", "shuffle", "reach", "grab", "lift", "present", "open", "slip"];
 /** How long each phase lasts before the next one starts (ms); `slip` holds before the unlock moment takes over. */
-const LENGTH: Record<Phase, number> = { enter: 550, shuffle: 1500, reach: 450, grab: 300, lift: 750, present: 500, open: 500, slip: 1300 };
+const LENGTH: Record<Phase, number> = { enter: 550, shuffle: 2600, reach: 450, grab: 300, lift: 750, present: 500, open: 500, slip: 1300 };
 const SHUFFLE_S = LENGTH.shuffle / 1000;
 
 const BOWL = { cx: 180, rim: 196, r: 128 };
 const BALL_R = 18;
-/** The balls in the bowl, back row first; `PICK` is the one the hand takes. */
+/** The balls in the bowl, back row first. */
 const BALLS: ReadonlyArray<readonly [number, number]> = [
   [92, 232], [134, 236], [176, 238], [218, 236], [260, 232],
   [106, 268], [146, 272], [188, 274], [228, 270], [262, 264],
   [134, 302], [174, 306], [214, 302],
 ];
-const PICK = 2;
+/** The hand may take any ball it can reach: the back two rows. */
+const REACHABLE = 10;
 const HELD = { x: 180, y: 78 };
 /** Where the hand stirs: a flat circle just under the rim. */
 const STIR = { x: 180, y: 236, rx: 58, ry: 14 };
 const STEPS = 12;
+/** Laps in one shuffle: the balls roll round twice, the hand stirs three times. */
+const BALL_LAPS = 2;
+const STIR_LAPS = 3;
 
 const after = (p: Phase, q: Phase) => ORDER.indexOf(p) >= ORDER.indexOf(q);
 const halfWidth = (y: number) => Math.sqrt(Math.max(0, BOWL.r ** 2 - (y - BOWL.rim) ** 2)) - BALL_R - 2;
@@ -50,10 +54,11 @@ function shuffleOf(x: number, y: number, i: number): { x: number[]; y: number[] 
   const way = Math.round((y - 232) / 36) % 2 === 0 ? 1 : -1;
   const xs: number[] = [];
   const ys: number[] = [];
-  for (let k = 0; k <= STEPS; k++) {
+  const last = STEPS * BALL_LAPS;
+  for (let k = 0; k <= last; k++) {
     const t = (k / STEPS) * Math.PI * 2;
     xs.push(BOWL.cx + span * Math.sin(start + way * t) - x);
-    ys.push(k === 0 || k === STEPS ? 0 : -Math.abs(Math.sin(t * 2 + i)) * 12);
+    ys.push(k === 0 || k === last ? 0 : -Math.abs(Math.sin(t * 2 + i)) * 12);
   }
   return { x: xs, y: ys };
 }
@@ -79,6 +84,8 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
   const [phase, setPhase] = useState<Phase>(reduce ? "slip" : "enter");
   const shell = CRATE_BAND[crate.id] ?? "#AEB7C2";
   const inside = RARITY_COLOR[prize.rarity];
+  // A different ball each draw (only the picture: the server already drew the prize).
+  const [pick] = useState(() => Math.floor(Math.random() * REACHABLE));
 
   useEffect(() => {
     const next = ORDER[ORDER.indexOf(phase) + 1];
@@ -90,7 +97,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
   const stirPath = useMemo(() => {
     const xs: number[] = [];
     const ys: number[] = [];
-    for (let k = 0; k <= STEPS * 2; k++) {
+    for (let k = 0; k <= STEPS * STIR_LAPS; k++) {
       const a = (k / STEPS) * Math.PI * 2;
       xs.push(STIR.x + STIR.rx * Math.cos(a));
       ys.push(STIR.y + STIR.ry * Math.sin(a));
@@ -99,7 +106,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
   }, []);
   const shuffling = phase === "shuffle";
 
-  const [px, py] = BALLS[PICK]!;
+  const [px, py] = BALLS[pick]!;
   const hand = phase === "enter" ? { x: STIR.x + STIR.rx, y: STIR.y, opacity: 1 }
     : phase === "shuffle" ? { x: stirPath.x, y: stirPath.y, opacity: 1 }
     : phase === "reach" || phase === "grab" ? { x: px, y: py, opacity: 1 }
@@ -136,7 +143,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
               {BALLS.map(([x, y], i) => (
                 <motion.g key={i} initial={false} animate={shuffling ? shuffles[i]! : { x: 0, y: 0 }}
                   transition={shuffling ? { duration: SHUFFLE_S, ease: "easeInOut" } : { duration: 0.25 }}>
-                  {(i !== PICK || phase === "enter" || phase === "shuffle") && <DrawBall x={x} y={y} shell={shell} />}
+                  {(i !== pick || phase === "enter" || phase === "shuffle") && <DrawBall x={x} y={y} shell={shell} />}
                 </motion.g>
               ))}
             </g>
