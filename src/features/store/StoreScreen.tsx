@@ -54,6 +54,7 @@ import type { StoreSectionId } from "./search/storeSearch";
 import { SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
+import { StoreLayout } from "./layouts/StoreLayouts";
 import { asItemRarity, type ItemRarity } from "./rarity";
 
 const STRIPE_PURCHASES_ENABLED = false;
@@ -996,14 +997,23 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
         <div ref={searchEnabled ? setStoreRoot : undefined} className={cn("container mx-auto max-w-5xl py-8 space-y-14 px-4 md:px-0", searchEnabled && "pt-3")}
           style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>
 
-          {searchEnabled && <StoreSearchHeader root={storeRoot} />}
-          {searchEnabled && coinDebt > 0 && (
-            <p className="font-poppins text-sm font-semibold text-white/70" data-store-coin-debt>
-              {t("store.coinDebt", { coins: coinDebt.toLocaleString(locale, { maximumFractionDigits: 2 }) })}
-            </p>
-          )}
-
-          {(searchEnabled ? STORE_ORDER : LEGACY_ORDER).map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
+          {searchEnabled ? (
+            <StoreLayout
+              order={STORE_ORDER.filter((id) => id !== "new" && (id !== "kit" || (showKit && kitForSale.length > 0))
+                && !(id in partLists && partLists[id as keyof typeof partLists].length === 0))}
+              sections={sections}
+              counts={{ ...Object.fromEntries(Object.entries(partLists).map(([k, v]) => [k, v.length])), kit: kitForSale.length }}
+              customization={currentCustomization}
+              header={<>
+                <StoreSearchHeader root={storeRoot} />
+                {coinDebt > 0 && (
+                  <p className="font-poppins text-sm font-semibold text-white/70" data-store-coin-debt>
+                    {t("store.coinDebt", { coins: coinDebt.toLocaleString(locale, { maximumFractionDigits: 2 }) })}
+                  </p>
+                )}
+              </>}
+            />
+          ) : LEGACY_ORDER.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}
 
           <PurchaseConfirmModal
             open={!!buyModal}
