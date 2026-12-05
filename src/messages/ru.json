@@ -663,7 +663,14 @@
     "homeStadium": "Домашний стадион",
     "alreadyOwned": "У тебя это уже есть",
     "priceChanged": "Цена изменилась. Проверь и попробуй ещё раз.",
-    "coinDebt": "Долг {coins} монет после возврата платежа"
+    "coinDebt": "Долг {coins} монет после возврата платежа",
+    "dressingRoom": {
+      "kitBag": "Сумка с формой",
+      "look": "Образ",
+      "playerCard": "Карточка игрока",
+      "matchDay": "День матча",
+      "sections": "Разделы магазина"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Загрузка профиля...",

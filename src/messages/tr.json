@@ -663,7 +663,14 @@
     "homeStadium": "İç saha stadyumu",
     "alreadyOwned": "Buna zaten sahipsin",
     "priceChanged": "Fiyat değişti. Kontrol edip tekrar dene.",
-    "coinDebt": "İade nedeniyle {coins} jeton borcun var"
+    "coinDebt": "İade nedeniyle {coins} jeton borcun var",
+    "dressingRoom": {
+      "kitBag": "Forma çantası",
+      "look": "Görünüm",
+      "playerCard": "Oyuncu kartı",
+      "matchDay": "Maç günü",
+      "sections": "Mağaza bölümleri"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Profil yükleniyor...",

@@ -663,7 +663,14 @@
     "homeStadium": "Estadio local",
     "alreadyOwned": "Ya lo tienes",
     "priceChanged": "El precio ha cambiado. Revísalo e inténtalo de nuevo.",
-    "coinDebt": "Debes {coins} monedas por un reembolso"
+    "coinDebt": "Debes {coins} monedas por un reembolso",
+    "dressingRoom": {
+      "kitBag": "Bolsa de equipación",
+      "look": "Estilo",
+      "playerCard": "Carta de jugador",
+      "matchDay": "Día de partido",
+      "sections": "Secciones de la tienda"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Cargando perfil...",

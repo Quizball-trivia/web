@@ -663,7 +663,14 @@
     "homeStadium": "Home stadium",
     "alreadyOwned": "You already own this",
     "priceChanged": "The price changed. Check it and try again.",
-    "coinDebt": "{coins} coins owed from a refund"
+    "coinDebt": "{coins} coins owed from a refund",
+    "dressingRoom": {
+      "kitBag": "Kit bag",
+      "look": "Look",
+      "playerCard": "Player card",
+      "matchDay": "Match day",
+      "sections": "Store sections"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Loading profile...",

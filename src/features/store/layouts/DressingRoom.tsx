@@ -1,0 +1,121 @@
+"use client";
+
+import { Fragment, useState, type ReactNode } from "react";
+
+import { AvatarPreview } from "@/components/AvatarPreview";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { cn } from "@/lib/utils";
+import type { AvatarCustomization } from "@/types/game";
+import { STORE_SECTION_TITLE, isStoreSectionId } from "../search/storeSearch";
+import { useStoreSearchQuery } from "../search/StoreSearchProvider";
+import css from "./dressingRoom.module.css";
+import { STORE_ICON } from "./StoreIcons";
+
+/** Titles of the split slots (Kit and Accessories, one section per slot). */
+const SPLIT_TITLE: Record<string, MessageKey> = {
+  shorts: "profile.avatarPicker.tabShorts", socks: "profile.avatarPicker.tabSocks", boots: "profile.avatarPicker.tabBoots",
+  earwear: "store.earringsTitle", armwear: "store.armbandsTitle", wristwear: "store.wristbandsTitle", facePaint: "store.facePaintTitle",
+};
+
+/** The list, in this order (owner 12-05): Cup Draw, four football groups, Coins. */
+const GROUPS: ReadonlyArray<{ id: string; title: MessageKey | null; ids: readonly string[] }> = [
+  { id: "draw", title: null, ids: ["crates"] },
+  { id: "kitBag", title: "store.dressingRoom.kitBag", ids: ["jerseys", "shorts", "socks", "boots"] },
+  { id: "look", title: "store.dressingRoom.look", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"] },
+  { id: "playerCard", title: "store.dressingRoom.playerCard", ids: ["frames", "card-animations"] },
+  { id: "matchDay", title: "store.dressingRoom.matchDay", ids: ["balls", "celebrations", "tifos", "stadiums"] },
+  { id: "coins", title: null, ids: ["coins"] },
+];
+
+interface Props {
+  /** Every block of the page by id (STORE_ORDER's and the split slots'). */
+  sections: Record<string, ReactNode>;
+  /** The ids that have something to show. */
+  present: ReadonlySet<string>;
+  /** Cards per section, where the page knows it up front. */
+  counts: Partial<Record<string, number>>;
+  /** Search field + "Can afford" (no chip row) and the coin-debt line. */
+  header: ReactNode;
+  customization: AvatarCustomization;
+}
+
+function toTop() {
+  window.scrollTo({ top: 0 });
+  for (let el = document.querySelector("[data-dressing-room]")?.parentElement; el; el = el.parentElement) if (el.scrollTop > 0) el.scrollTop = 0;
+}
+
+/**
+ * The Season 3 Store (owner 12-05, "Dressing room"): search on top, then Season Pass, then your player with a list of
+ * sections (left on a laptop, chips beside the player on a phone) and the one section you picked. While searching or
+ * "Can afford" is on, every section shows and each hides itself without a match.
+ */
+export function DressingRoom({ sections, present, counts, header, customization }: Props) {
+  const { t } = useLocale();
+  const search = useStoreSearchQuery();
+  const searching = Boolean(search && (search.applied !== "" || search.afford !== null));
+  const groups = GROUPS.map((g) => ({ ...g, ids: g.ids.filter((id) => present.has(id)) })).filter((g) => g.ids.length > 0);
+  const all = groups.flatMap((g) => g.ids);
+  const [pick, setPick] = useState(() => (all.includes("jerseys") ? "jerseys" : all[0] ?? "crates"));
+  const shown = all.includes(pick) ? pick : all[0];
+  const choose = (id: string) => { setPick(id); toTop(); };
+  const titleOf = (id: string) =>
+    id === "crates" ? t("crates.title") : SPLIT_TITLE[id] ? t(SPLIT_TITLE[id]) : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
+
+  return (
+    <>
+      {header}
+      {sections.seasonRoad}
+      <div className="md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
+        <aside>
+          <div className="sticky top-4 flex flex-row items-center gap-4 rounded-[18px] bg-white/[0.05] p-4 md:max-h-[calc(100dvh-140px)] md:flex-col md:items-stretch md:overflow-y-auto md:[scrollbar-width:thin]">
+            <div className="flex shrink-0 justify-center">
+              <AvatarPreview customization={customization} width={96} fullBody className="hidden md:block" />
+              <AvatarPreview customization={customization} width={84} className="md:hidden" />
+            </div>
+            <nav aria-label={t("store.dressingRoom.sections")} className="min-w-0 flex-1 max-md:hidden">
+              {groups.map((g) => (
+                <div key={g.id} className="pt-2">
+                  {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{t(g.title)}</div>}
+                  {g.ids.map((id) => (
+                    <Row key={id} id={id} active={!searching && id === shown} onClick={() => choose(id)} title={titleOf(id)}
+                      count={id === "crates" || id === "coins" ? undefined : counts[id]} />
+                  ))}
+                </div>
+              ))}
+            </nav>
+            <nav aria-label={t("store.dressingRoom.sections")} className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] md:hidden">
+              {all.map((id) => {
+                const Icon = STORE_ICON[id];
+                const on = !searching && id === shown;
+                return (
+                  <button key={id} type="button" onClick={() => choose(id)} data-dressing-nav={id} aria-current={on ? "true" : undefined}
+                    className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-poppins text-[13px] font-semibold",
+                      on ? "bg-white text-black" : "border border-white/15 text-white/85 hover:bg-white/10")}>
+                    {Icon && <Icon className="size-4" />}{titleOf(id)}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </aside>
+        <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3, searching && "space-y-12")} data-dressing-section={searching ? "search" : shown}>
+          {searching ? all.filter((id) => id !== "crates").map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Row({ id, active, onClick, title, count }: { id: string; active: boolean; onClick: () => void; title: string; count?: number }) {
+  const Icon = STORE_ICON[id];
+  return (
+    <button type="button" onClick={onClick} data-dressing-nav={id} aria-current={active ? "true" : undefined}
+      className={cn("flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-poppins text-[14px] font-semibold",
+        active ? "bg-white text-black" : "text-white/80 hover:bg-white/[0.06]")}>
+      {Icon && <Icon className="size-5 shrink-0" />}
+      <span className="flex-1 truncate">{title}</span>
+      {count ? <span className={cn("text-[12px]", active ? "text-black/55" : "text-white/45")}>{count}</span> : null}
+    </button>
+  );
+}

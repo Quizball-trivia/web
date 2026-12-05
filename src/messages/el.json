@@ -663,7 +663,14 @@
     "homeStadium": "Έδρα",
     "alreadyOwned": "Το έχεις ήδη",
     "priceChanged": "Η τιμή άλλαξε. Δες την και δοκίμασε ξανά.",
-    "coinDebt": "Οφείλεις {coins} νομίσματα από επιστροφή χρημάτων"
+    "coinDebt": "Οφείλεις {coins} νομίσματα από επιστροφή χρημάτων",
+    "dressingRoom": {
+      "kitBag": "Σάκος εμφάνισης",
+      "look": "Στυλ",
+      "playerCard": "Κάρτα παίκτη",
+      "matchDay": "Ημέρα αγώνα",
+      "sections": "Ενότητες καταστήματος"
+    }
   },
   "profileScreen": {
     "loadingProfile": "Φόρτωση προφίλ...",

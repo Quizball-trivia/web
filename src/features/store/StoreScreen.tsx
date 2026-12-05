@@ -55,7 +55,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { SearchGroup, SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
-import { StoreLayout } from "./layouts/StoreLayouts";
+import { DressingRoom } from "./layouts/DressingRoom";
 import { asItemRarity, type ItemRarity } from "./rarity";
 
 const STRIPE_PURCHASES_ENABLED = false;
@@ -65,10 +65,9 @@ type StoreBlockId =
   | "stadiums" | "card-animations" | "tickets" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
- * The Season 3 store's order (owner 12-01, STORE-BROWSE-RESEARCH §7.4): the most-bought looks first, cash last. The chip
- * bar follows the page. Positions 3–10 are re-ranked each season by buyers per slot: edit this array only. `new` holds
- * its place until it has items; `seasonRoad` is the free Season Road's entry. Helplines are sold
- * inside Quiz Match only, never here (owner 12-01).
+ * The Season 3 store's blocks. Since 12-05 the store is the Dressing room (layouts/DressingRoom.tsx), whose list sets
+ * the order; this array says which blocks exist (`kit` and `accessories` are shown split per slot there). Helplines are
+ * sold inside Quiz Match only, never here (owner 12-01).
  */
 const STORE_ORDER: readonly StoreBlockId[] = [
   "new", "seasonRoad", "crates",
@@ -742,7 +741,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   };
 
   /**
-   * The Dressing room's own sections (owner 12-05: no "Kit"/"Accessories" bags): one per kit slot and one per
+   * The Dressing room's split sections (owner 12-05: no "Kit"/"Accessories" bags): one per kit slot and one per
    * accessory slot, each with its own title. Search still files them under kit / accessories.
    */
   const SPLIT_TITLE: Record<string, MessageKey> = {
@@ -1038,26 +1037,20 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
           style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>
 
           {searchEnabled ? (
-            <StoreLayout
-              order={STORE_ORDER.filter((id) => id !== "new" && (id !== "kit" || (showKit && kitForSale.length > 0))
-                && !(id in partLists && partLists[id as keyof typeof partLists].length === 0))}
+            <DressingRoom
+              present={new Set([
+                ...STORE_ORDER.filter((id) => id !== "new" && id !== "kit" && id !== "accessories"
+                  && !(id in partLists && partLists[id as keyof typeof partLists].length === 0)),
+                ...Object.keys(splitParts).filter((id) => splitParts[id]!.length > 0),
+              ])}
               sections={{ ...sections, ...Object.fromEntries(Object.keys(splitParts).map((id) => [id, splitSection(id)])) }}
-              split={Object.keys(splitParts).filter((id) => splitParts[id]!.length > 0)}
               counts={{
-                ...Object.fromEntries(Object.entries(partLists).map(([k, v]) => [k, v.length])), kit: kitForSale.length,
+                ...Object.fromEntries(Object.entries(partLists).map(([k, v]) => [k, v.length])),
                 ...Object.fromEntries(Object.entries(splitParts).map(([k, v]) => [k, v.length])),
               }}
               customization={currentCustomization}
-              searchOnly={<>
-                <StoreSearchHeader root={storeRoot} chips={false} />
-                {coinDebt > 0 && (
-                  <p className="font-poppins text-sm font-semibold text-white/70" data-store-coin-debt>
-                    {t("store.coinDebt", { coins: coinDebt.toLocaleString(locale, { maximumFractionDigits: 2 }) })}
-                  </p>
-                )}
-              </>}
               header={<>
-                <StoreSearchHeader root={storeRoot} />
+                <StoreSearchHeader root={storeRoot} chips={false} />
                 {coinDebt > 0 && (
                   <p className="font-poppins text-sm font-semibold text-white/70" data-store-coin-debt>
                     {t("store.coinDebt", { coins: coinDebt.toLocaleString(locale, { maximumFractionDigits: 2 }) })}
