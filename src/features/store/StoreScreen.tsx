@@ -4,7 +4,7 @@ import { BundleCard, type BundleProps } from "./components/BundleCard";
 import { ItemCard } from "./components/ItemCard";
 import { FigureItemIcon } from "@/components/AvatarFigure";
 import { useAvatarKit } from "@/lib/avatars/kitContext";
-import { KIT_STORE_PARTS, isKitSlot } from "@/lib/avatars/kit";
+import { KIT_STORE_PARTS, isKitSlot, type KitSlot } from "@/lib/avatars/kit";
 import { PurchaseConfirmModal } from "./components/PurchaseConfirmModal";
 import { CoinIcon } from "./components/CoinIcon";
 import { StoreCrates } from "@/features/chests/StoreCrates";
@@ -51,6 +51,7 @@ import { CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsS
 import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
 import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSection";
 import type { StoreSectionId } from "./search/storeSearch";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
 import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
@@ -740,6 +741,45 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     );
   };
 
+  /**
+   * The Dressing room's own sections (owner 12-05: no "Kit"/"Accessories" bags): one per kit slot and one per
+   * accessory slot, each with its own title. Search still files them under kit / accessories.
+   */
+  const SPLIT_TITLE: Record<string, MessageKey> = {
+    shorts: "profile.avatarPicker.tabShorts", socks: "profile.avatarPicker.tabSocks", boots: "profile.avatarPicker.tabBoots",
+    earwear: "store.earringsTitle", armwear: "store.armbandsTitle", wristwear: "store.wristbandsTitle", facePaint: "store.facePaintTitle",
+  };
+  const splitParts: Record<string, typeof kitForSale | typeof partLists.accessories> = {
+    ...Object.fromEntries(["shorts", "socks", "boots"].map((slot) => [slot, showKit ? kitForSale.filter((p) => p.slot === slot) : []])),
+    ...Object.fromEntries(["earwear", "armwear", "wristwear", "facePaint"].map((slot) => [slot, partLists.accessories.filter((p) => p.slot === slot)])),
+  };
+  const splitSection = (id: string) => {
+    const kit = ["shorts", "socks", "boots"].includes(id);
+    const section: StoreSectionId = kit ? "kit" : "accessories";
+    return (
+      <SearchSlot section={section}>
+        <section data-store-split={id} hidden={!sectionShown(section)}>
+          <SectionHeader title={t(SPLIT_TITLE[id]!)} />
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {shownParts(splitParts[id] ?? []).map((part) => (
+              <SearchItem key={part.id} section={section} itemKey={part.id} price={buyPrice(part)}>
+                <ItemCard
+                  name={translatePartName(part.name)}
+                  asset={part.asset}
+                  art={kit && "kit" in part && part.kit ? <FigureItemIcon garment={part.slot as KitSlot} colors={part.kit} art={part.art} className="max-h-full w-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]" /> : undefined}
+                  mannequinPart={kit ? undefined : part}
+                  price={(partPriceCoins(part) ?? 0).toLocaleString()}
+                  owned={ownedPartIds.has(part.id)} rarity={kit ? partRarity(part) : undefined} coins={s3Coins}
+                  onBuy={() => openAvatarPartModal(part)}
+                />
+              </SearchItem>
+            ))}
+          </div>
+        </section>
+      </SearchSlot>
+    );
+  };
+
   /** Every block of the page by id; STORE_ORDER (Season 3) / LEGACY_ORDER place them. */
   const sections: Record<StoreBlockId, ReactNode> = {
     new: null,
@@ -1001,8 +1041,12 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <StoreLayout
               order={STORE_ORDER.filter((id) => id !== "new" && (id !== "kit" || (showKit && kitForSale.length > 0))
                 && !(id in partLists && partLists[id as keyof typeof partLists].length === 0))}
-              sections={sections}
-              counts={{ ...Object.fromEntries(Object.entries(partLists).map(([k, v]) => [k, v.length])), kit: kitForSale.length }}
+              sections={{ ...sections, ...Object.fromEntries(Object.keys(splitParts).map((id) => [id, splitSection(id)])) }}
+              split={Object.keys(splitParts).filter((id) => splitParts[id]!.length > 0)}
+              counts={{
+                ...Object.fromEntries(Object.entries(partLists).map(([k, v]) => [k, v.length])), kit: kitForSale.length,
+                ...Object.fromEntries(Object.entries(splitParts).map(([k, v]) => [k, v.length])),
+              }}
               customization={currentCustomization}
               header={<>
                 <StoreSearchHeader root={storeRoot} />

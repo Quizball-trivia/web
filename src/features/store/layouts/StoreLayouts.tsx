@@ -15,6 +15,7 @@ import { AvatarPreview } from "@/components/AvatarPreview";
 import { DrawBowlArt } from "@/features/chests/DrawBowlArt";
 import { STORE_SECTION_TITLE, isStoreSectionId } from "../search/storeSearch";
 import css from "./storeLayouts.module.css";
+import { STORE_ICON } from "./StoreIcons";
 
 /**
  * Store layout prototypes (owner 12-05: "too much scrolling, give me 5 options"). Dev only: `?layout=` picks one, a
@@ -31,6 +32,23 @@ export const STORE_LAYOUTS = [
 export type StoreLayoutId = (typeof STORE_LAYOUTS)[number]["id"];
 
 type Icon = ComponentType<LucideProps>;
+const SPLIT_LABEL: Record<string, MessageKey> = {
+  shorts: "profile.avatarPicker.tabShorts", socks: "profile.avatarPicker.tabSocks", boots: "profile.avatarPicker.tabBoots",
+  earwear: "store.earringsTitle", armwear: "store.armbandsTitle", wristwear: "store.wristbandsTitle", facePaint: "store.facePaintTitle",
+};
+
+/**
+ * The Dressing room's list (owner 12-05): Season Pass sits above everything, Cup Draw first, then football groups.
+ * Kit and Accessories are split into their own slots.
+ */
+const DRESSING_GROUPS = [
+  { id: "draw", name: "", ids: ["crates"] },
+  { id: "kitbag", name: "Kit bag", ids: ["jerseys", "shorts", "socks", "boots"] },
+  { id: "look", name: "Look", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"] },
+  { id: "card", name: "Player card", ids: ["frames", "card-animations"] },
+  { id: "matchday", name: "Match day", ids: ["balls", "celebrations", "tifos", "stadiums"] },
+  { id: "coins", name: "", ids: ["coins"] },
+] as const;
 const ICON: Record<string, Icon> = {
   seasonRoad: Ticket, jerseys: Shirt, hair: Scissors, glasses: Glasses, facialHair: UserRound, headwear: HardHat,
   accessories: Watch, kit: Footprints, frames: Frame, celebrations: PartyPopper, balls: CircleDot, tifos: Flag,
@@ -54,6 +72,8 @@ interface Props {
   /** Search bar + coin-debt line: shown by the layouts that still scroll one long page. */
   header: ReactNode;
   customization: AvatarCustomization;
+  /** The Dressing room's split sections that have items (shorts, socks, boots, earwear…). */
+  split: readonly string[];
 }
 
 export function useStoreLayout(): StoreLayoutId {
@@ -63,16 +83,16 @@ export function useStoreLayout(): StoreLayoutId {
   return STORE_LAYOUTS.some((l) => l.id === id) ? (id as StoreLayoutId) : "now";
 }
 
-export function StoreLayout({ order, sections, counts, header, customization }: Props) {
+export function StoreLayout({ order, sections, counts, header, customization, split }: Props) {
   const layout = useStoreLayout();
   const { t } = useLocale();
   const titleOf = (id: string) =>
-    id === "featured" ? "Featured" : id === "crates" ? t("crates.title") : id === "seasonRoad" ? "Season Pass" : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
+    SPLIT_LABEL[id] ? t(SPLIT_LABEL[id]) : id === "featured" ? "Featured" : id === "crates" ? t("crates.title") : id === "seasonRoad" ? "Season Pass" : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
   const groups = useMemo(
     () => GROUPS.map((g) => ({ ...g, ids: order.filter((id) => (g.ids as readonly string[]).includes(id)) })).filter((g) => g.ids.length > 0),
     [order],
   );
-  const view = { order, sections, counts, header, customization, groups, titleOf };
+  const view = { order, sections, counts, header, customization, split, groups, titleOf };
   return (
     <div className="space-y-14" data-layout-root={layout}>
       {layout === "now" && <>{header}{order.map((id) => <Fragment key={id}>{sections[id]}</Fragment>)}</>}
@@ -259,35 +279,65 @@ function Tiles({ groups, sections, titleOf, counts }: View) {
   );
 }
 
-/** 5 · Dressing room: your player stays on the left (on top on a phone); pick a section and its items show beside it. */
+/**
+ * 5 · Dressing room: Season Pass always on top; under it your player with the list (left on a laptop, chips under the
+ * player on a phone) and the one section you picked beside it.
+ */
 function Locker(view: View) {
-  const { groups, titleOf, counts, customization } = view;
-  const all = entriesOf(groups);
-  const [pick, setPick] = useState(all.find((id) => id === "jerseys") ?? all[0] ?? FEATURED);
+  const { titleOf, counts, customization, sections, order, split } = view;
+  const present = new Set([...order, ...split]);
+  const groups = DRESSING_GROUPS.map((g) => ({ ...g, ids: (g.ids as readonly string[]).filter((id) => present.has(id)) })).filter((g) => g.ids.length > 0);
+  const all = groups.flatMap((g) => g.ids);
+  const [pick, setPick] = useState(all.find((id) => id === "jerseys") ?? all[0] ?? "crates");
   const choose = (id: string) => { setPick(id); toTop(); };
   return (
-    <div className="md:grid md:grid-cols-[280px_1fr] md:gap-8">
-      <aside className="md:block">
-        <div className="sticky top-4 flex flex-row items-center gap-4 rounded-[18px] bg-white/[0.05] p-4 md:flex-col md:items-stretch">
-          <div className="flex shrink-0 justify-center md:py-2">
-            <AvatarPreview customization={customization} width={150} fullBody className="hidden md:block" />
-            <AvatarPreview customization={customization} width={84} className="md:hidden" />
+    <>
+      {sections.seasonRoad}
+      <div className="md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room>
+        <aside>
+          <div className="sticky top-4 flex flex-row items-center gap-4 rounded-[18px] bg-white/[0.05] p-4 md:max-h-[calc(100dvh-140px)] md:flex-col md:items-stretch md:overflow-y-auto md:[scrollbar-width:thin]">
+            <div className="flex shrink-0 justify-center">
+              <AvatarPreview customization={customization} width={96} fullBody className="hidden md:block" />
+              <AvatarPreview customization={customization} width={84} className="md:hidden" />
+            </div>
+            <div className="min-w-0 flex-1 max-md:hidden">
+              {groups.map((g) => (
+                <div key={g.id} className="pt-2">
+                  {g.name && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{g.name}</div>}
+                  {g.ids.map((id) => <DressingRow key={id} id={id} active={id === pick} onClick={() => choose(id)} title={titleOf(id)} count={id === "crates" || id === "coins" ? undefined : counts[id]} />)}
+                </div>
+              ))}
+            </div>
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] md:hidden">
+              {all.map((id) => {
+                const Icon = STORE_ICON[id];
+                return (
+                  <button key={id} type="button" onClick={() => choose(id)} data-layout-nav={id}
+                    className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-poppins text-[13px] font-semibold",
+                      id === pick ? "bg-white text-black" : "border border-white/15 text-white/85 hover:bg-white/10")}>
+                    {Icon && <Icon className="size-4" />}{titleOf(id)}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="min-w-0 flex-1 space-y-1 max-md:hidden">
-            {groups.map((g) => (
-              <div key={g.id} className="pt-2">
-                {g.id !== FEATURED && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{g.name}</div>}
-                {(g.id === FEATURED ? [FEATURED] : g.ids).map((id) => <NavRow key={id} id={id} active={id === pick} onClick={() => choose(id)} titleOf={titleOf} counts={counts} />)}
-              </div>
-            ))}
-          </div>
-          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] md:hidden">
-            {all.map((id) => <Chip key={id} label={titleOf(id)} active={id === pick} onClick={() => choose(id)} />)}
-          </div>
-        </div>
-      </aside>
-      <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3)}>{renderEntry(pick, view)}</div>
-    </div>
+        </aside>
+        <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3)}>{sections[pick]}</div>
+      </div>
+    </>
+  );
+}
+
+function DressingRow({ id, active, onClick, title, count }: { id: string; active: boolean; onClick: () => void; title: string; count?: number }) {
+  const Icon = STORE_ICON[id];
+  return (
+    <button type="button" onClick={onClick} data-layout-nav={id}
+      className={cn("flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-poppins text-[14px] font-semibold",
+        active ? "bg-white text-black" : "text-white/80 hover:bg-white/[0.06]")}>
+      {Icon && <Icon className="size-5 shrink-0" />}
+      <span className="flex-1 truncate">{title}</span>
+      {count ? <span className={cn("text-[12px]", active ? "text-black/55" : "text-white/45")}>{count}</span> : null}
+    </button>
   );
 }
 
