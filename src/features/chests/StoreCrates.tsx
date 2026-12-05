@@ -219,7 +219,8 @@ export function StoreCrates() {
       release([receipt.requestId]);
       return;
     }
-    setReveal({ items: [revealOf(receipt, crateName(crate))], ids: [receipt.requestId], account: owner });
+    // The draw's slip already showed the prize: the card opens face up (no second "tap to reveal").
+    setReveal({ items: [{ ...revealOf(receipt, crateName(crate)), faceUp: true }], ids: [receipt.requestId], account: owner });
     setRun((n) => n + 1);
     refreshAfterOpen();
   };
