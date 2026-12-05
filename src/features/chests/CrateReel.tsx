@@ -13,6 +13,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { CRATE_BAND, RARITY_COLOR } from "./chests";
 import { BALL_R, BOWL, BOWL_BALLS, REACHABLE, innerSpan } from "./drawBowl";
+import { BALL_WHITE, DrawBall } from "./DrawBowlArt";
 import type { Crate, CrateItem } from "./crates.api";
 
 /** The draw's night backdrop (#070D1F), as RGB channels so it takes an alpha. */
@@ -139,7 +140,6 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
             </g>
             {/* Glass, front: outline, one flat highlight, the coloured rim */}
             <path d={`M${BOWL.cx - BOWL.r} ${BOWL.rim} A${BOWL.r} ${BOWL.r} 0 0 0 ${BOWL.cx + BOWL.r} ${BOWL.rim}`} fill="none" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="2.5" />
-            <path d={`M${BOWL.cx - BOWL.r + 22} ${BOWL.rim + 30} A${BOWL.r - 24} ${BOWL.r - 24} 0 0 0 ${BOWL.cx - 40} ${BOWL.rim + BOWL.r - 16}`} fill="none" stroke="#FFFFFF" strokeOpacity="0.2" strokeWidth="5" strokeLinecap="round" />
             <path d={`M${BOWL.cx - BOWL.r} ${BOWL.rim} A${BOWL.r} 15 0 0 0 ${BOWL.cx + BOWL.r} ${BOWL.rim}`} fill="none" stroke={shell} strokeWidth="7" strokeLinecap="round" />
           </motion.g>
 
@@ -149,10 +149,9 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
               <circle r={BALL_R - 3} fill={inside} opacity={opened ? 1 : 0} />
               <motion.path d={`M${-BALL_R} 0 A${BALL_R} ${BALL_R} 0 0 1 ${BALL_R} 0 Z`} fill={shell} initial={false}
                 animate={opened ? { rotate: -35, y: -18, x: -6, opacity: 0 } : { rotate: 0, y: 0, x: 0, opacity: 1 }} transition={{ duration: 0.45 }} />
-              <motion.path d={`M${-BALL_R} 0 A${BALL_R} ${BALL_R} 0 0 0 ${BALL_R} 0 Z`} fill={shell} initial={false}
-                animate={opened ? { rotate: 20, y: 16, x: 4, opacity: 0 } : { rotate: 0, y: 0, x: 0, opacity: 1 }} transition={{ duration: 0.45 }} style={{ filter: "brightness(0.84)" }} />
-              {!opened && <line x1={-BALL_R} y1="0" x2={BALL_R} y2="0" stroke="#000" strokeOpacity="0.25" strokeWidth="1.5" />}
-              {!opened && <ellipse cx="-6" cy="-8" rx="5" ry="3" fill="#FFFFFF" opacity="0.45" />}
+              <motion.path d={`M${-BALL_R} 0 A${BALL_R} ${BALL_R} 0 0 0 ${BALL_R} 0 Z`} fill={BALL_WHITE} initial={false}
+                animate={opened ? { rotate: 20, y: 16, x: 4, opacity: 0 } : { rotate: 0, y: 0, x: 0, opacity: 1 }} transition={{ duration: 0.45 }} />
+              {!opened && <DrawBall x={0} y={0} shell={shell} />}
             </motion.g>
           )}
 
@@ -190,18 +189,6 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
       )}
     </div>,
     document.body,
-  );
-}
-
-/** A closed draw ball: two halves in the draw's colour with a seam and one flat highlight. */
-function DrawBall({ x, y, shell }: { x: number; y: number; shell: string }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle r={BALL_R} fill={shell} />
-      <path d={`M${-BALL_R} 0 A${BALL_R} ${BALL_R} 0 0 0 ${BALL_R} 0 Z`} fill="#000" opacity="0.16" />
-      <line x1={-BALL_R} y1="0" x2={BALL_R} y2="0" stroke="#000" strokeOpacity="0.25" strokeWidth="1.5" />
-      <ellipse cx="-6" cy="-8" rx="5" ry="3" fill="#FFFFFF" opacity="0.45" />
-    </g>
   );
 }
 
