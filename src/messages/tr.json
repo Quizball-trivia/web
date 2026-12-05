@@ -669,7 +669,8 @@
       "look": "Görünüm",
       "playerCard": "Oyuncu kartı",
       "matchDay": "Maç günü",
-      "sections": "Mağaza bölümleri"
+      "sections": "Mağaza bölümleri",
+      "more": "{count} bölümün tümü"
     }
   },
   "profileScreen": {

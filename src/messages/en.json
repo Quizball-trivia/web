@@ -669,7 +669,8 @@
       "look": "Look",
       "playerCard": "Player card",
       "matchDay": "Match day",
-      "sections": "Store sections"
+      "sections": "Store sections",
+      "more": "All {count} sections"
     }
   },
   "profileScreen": {

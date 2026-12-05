@@ -669,7 +669,8 @@
       "look": "Look",
       "playerCard": "Spielerkarte",
       "matchDay": "Spieltag",
-      "sections": "Shop-Bereiche"
+      "sections": "Shop-Bereiche",
+      "more": "Alle {count} Bereiche"
     }
   },
   "profileScreen": {

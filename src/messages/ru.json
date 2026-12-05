@@ -669,7 +669,8 @@
       "look": "Образ",
       "playerCard": "Карточка игрока",
       "matchDay": "День матча",
-      "sections": "Разделы магазина"
+      "sections": "Разделы магазина",
+      "more": "Все разделы: {count}"
     }
   },
   "profileScreen": {

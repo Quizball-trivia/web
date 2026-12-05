@@ -669,7 +669,8 @@
       "look": "Look",
       "playerCard": "Carte joueur",
       "matchDay": "Jour de match",
-      "sections": "Rayons de la boutique"
+      "sections": "Rayons de la boutique",
+      "more": "Les {count} rayons"
     }
   },
   "profileScreen": {
