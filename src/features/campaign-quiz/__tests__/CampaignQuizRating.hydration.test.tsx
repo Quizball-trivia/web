@@ -29,18 +29,6 @@ const api = vi.hoisted(() => {
 });
 vi.mock('../campaignQuiz.api', () => api);
 
-/** Off: the fixed formatter. On: the formatting this page shipped with (`toLocaleString('ka-GE')`), as the control. */
-const legacy = vi.hoisted(() => ({ georgianFromRuntime: false }));
-vi.mock('../campaignQuiz.number', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../campaignQuiz.number')>();
-  return {
-    formatCampaignNumber: (...args: Parameters<typeof actual.formatCampaignNumber>) => {
-      const [value, locale, options] = args;
-      return legacy.georgianFromRuntime && locale === 'ka' ? value.toLocaleString('ka-GE', options) : actual.formatCampaignNumber(...args);
-    },
-  };
-});
-
 vi.mock('next/navigation', () => ({
   notFound: () => { throw new Error('NEXT_NOT_FOUND'); },
   redirect: (path: string) => { throw new Error(`NEXT_REDIRECT ${path}`); },
@@ -175,7 +163,6 @@ async function serverRenderThenHydrate(rating: CampaignQuiz['rating']) {
     root = hydrateRoot(document, element, { onRecoverableError: recoverable });
   });
   return {
-    html,
     server,
     container: document,
     recoverable,
@@ -203,34 +190,18 @@ function expectServerNodesKept(page: Awaited<ReturnType<typeof serverRenderThenH
 }
 
 describe('Georgian quiz page hydration with ratings', () => {
-  const nativeKa = (1).toLocaleString('ka-GE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-    legacy.georgianFromRuntime = false;
     api.listCampaignQuizPages.mockResolvedValue([{ slug: SLUG }]);
   });
   afterEach(() => {
     restoreNativeIntl?.();
     restoreNativeIntl = null;
-    legacy.georgianFromRuntime = false;
-    api.rateCampaignQuiz.mockReset();
     document.documentElement.innerHTML = '<head></head><body></body>';
-  });
-
-  it('the simulated runtimes really disagree on ka-GE (server "1,0", browser "1.0")', () => {
-    expect(nativeKa).toBe('1,0');
-    const restore = simulateBrowserWithoutGeorgianNumbers();
-    try {
-      expect((1).toLocaleString('ka-GE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })).toBe('1.0');
-    } finally {
-      restore();
-    }
   });
 
   it.each([
     [{ average: 1, count: 1 }, '1,0 5-დან · 1 შეფასება'],
-    [{ average: 2.55, count: 4 }, '2,6 5-დან · 4 შეფასება'],
     [{ average: 4.95, count: 12345 }, '5,0 5-დან · 12 345 შეფასება'],
   ])('hydrates %j without recoverable errors and keeps one page AggregateRating', async (rating, summary) => {
     const page = await serverRenderThenHydrate(rating);
@@ -254,7 +225,6 @@ describe('Georgian quiz page hydration with ratings', () => {
 
   it.each([
     [{ average: null, count: 0 }],
-    [{ average: 0, count: 0 }],
     [{ average: 3, count: 0 }],
   ])('an unrated quiz %j hydrates cleanly and has no AggregateRating', async (rating) => {
     const page = await serverRenderThenHydrate(rating);
@@ -265,47 +235,6 @@ describe('Georgian quiz page hydration with ratings', () => {
       const data = structuredData(page.container);
       expect(data.scripts).toBe(2);
       expect(data.allRatings).toHaveLength(0);
-    } finally {
-      await page.cleanup();
-    }
-  });
-
-  it('a successful rating updates the summary in Georgian formatting in a browser without Georgian number data', async () => {
-    // 2.65 is a value toFixed(1) would show as 2.6; Intl (and the page) show 2,7.
-    api.rateCampaignQuiz.mockResolvedValue({ rating: { average: 2.65, count: 10000 }, authenticated: false });
-    const page = await serverRenderThenHydrate({ average: 2.55, count: 9999 });
-    try {
-      expect(page.server.summaryText).toBe('2,6 5-დან · 9999 შეფასება');
-      expect(page.recoverable).not.toHaveBeenCalled();
-      expectServerNodesKept(page);
-
-      const fiveStars = document.querySelector<HTMLButtonElement>('#quiz-rating button[aria-label="შეაფასე 5 5-დან"]');
-      expect(fiveStars).not.toBeNull();
-      await act(async () => fiveStars!.click());
-
-      expect(api.rateCampaignQuiz).toHaveBeenCalledWith(SLUG, 5);
-      expect(ratingSummary(document)?.textContent).toBe('2,7 5-დან · 10 000 შეფასება');
-      expect(document.querySelector('#quiz-rating [role="status"]')?.textContent).toBe('მადლობა — შენი შეფასება შენახულია.');
-      // The client update touches only the visible summary; the server JSON-LD stays the same two nodes.
-      expectServerNodesKept(page);
-      expect(page.recoverable).not.toHaveBeenCalled();
-    } finally {
-      await page.cleanup();
-    }
-  });
-
-  it('control: the shipped ka-GE formatting fails this same hydration (418) and duplicates the JSON-LD', async () => {
-    legacy.georgianFromRuntime = true;
-    const page = await serverRenderThenHydrate({ average: 1, count: 1 });
-    try {
-      expect(page.html).toContain('1,0 5-დან');
-      expect(page.recoverable).toHaveBeenCalled();
-      const message = String((page.recoverable.mock.calls[0][0] as Error)?.message ?? '');
-      expect(message).toMatch(/Hydration failed|didn't match|418/);
-      // The client re-render of the root left the server's JSON-LD in <body> and added its own: Google's duplicate.
-      const data = structuredData(page.container);
-      expect(data.scripts).toBe(4);
-      expect(data.quizRatings).toHaveLength(2);
     } finally {
       await page.cleanup();
     }

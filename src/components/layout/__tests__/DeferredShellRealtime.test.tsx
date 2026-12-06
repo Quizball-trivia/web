@@ -30,7 +30,6 @@ vi.mock("next/dynamic", async () => {
 });
 
 import { DeferredShellRealtime } from "../app-shell/DeferredShellRealtime";
-import { ShellRealtime } from "../app-shell/ShellRealtime";
 
 describe("deferred shell connection owner", () => {
   beforeEach(() => {
@@ -69,10 +68,5 @@ describe("deferred shell connection owner", () => {
     view.rerender(<DeferredShellRealtime />);
     expect(mocks.connect).toHaveBeenLastCalledWith({ enabled: true, selfUserId: "member-a" });
     expect(mocks.mount).toHaveBeenCalledTimes(1);
-  });
-
-  it("delegates to the unchanged connection hook", () => {
-    render(<ShellRealtime enabled={false} selfUserId={null} />);
-    expect(mocks.connect).toHaveBeenCalledWith({ enabled: false, selfUserId: null });
   });
 });

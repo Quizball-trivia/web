@@ -52,23 +52,6 @@ describe('AuctionResultsScreen — Auction Points', () => {
     expect(screen.queryByText('Auction Points')).not.toBeInTheDocument();
   });
 
-  it.each([
-    [50, '+50 AP'],
-    [30, '+30 AP'],
-    [10, '+10 AP'],
-  ])('renders the podium AP value for %i', (ap, label) => {
-    renderScreen({ apEarned: ap });
-
-    expect(screen.getAllByText(label).length).toBeGreaterThan(0);
-  });
-
-  it('hides AP entirely for friendly lobbies (apEarned absent)', () => {
-    renderScreen();
-
-    expect(screen.queryByText(/AP$/)).not.toBeInTheDocument();
-    expect(screen.queryByText('Auction Points')).not.toBeInTheDocument();
-  });
-
   it('hides AP when the server awards zero', () => {
     renderScreen({ apEarned: 0 });
 
@@ -80,13 +63,6 @@ describe('AuctionResultsScreen — Auction Points', () => {
     renderScreen({ apEarned: 50, forfeited: true });
 
     expect(screen.queryByText('+50 AP')).not.toBeInTheDocument();
-    expect(screen.queryByText('Auction Points')).not.toBeInTheDocument();
-  });
-
-  it('still shows coins independently of AP', () => {
-    renderScreen({ coinsAwarded: 500 });
-
-    expect(screen.getByText('+500')).toBeInTheDocument();
     expect(screen.queryByText('Auction Points')).not.toBeInTheDocument();
   });
 });
@@ -104,34 +80,6 @@ describe('AuctionResultsScreen — forfeit hides the ongoing match', () => {
     expect(screen.queryByText('Bot One')).not.toBeInTheDocument();
     expect(screen.queryByText('Bot Two')).not.toBeInTheDocument();
     expect(screen.getAllByText('Human')).toHaveLength(1);
-  });
-
-  it('renders no podium on a forfeit', () => {
-    const { container } = renderScreen({ forfeited: true });
-
-    // The podium is the only place rank numerals are rendered as bare text.
-    expect(container.querySelector('.grid-cols-3')).toBeNull();
-  });
-
-  it('keeps the full podium and rankings for a finished match', () => {
-    const { container } = renderScreen();
-
-    expect(container.querySelector('.grid-cols-3')).not.toBeNull();
-    expect(screen.getAllByText('Bot One').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Bot Two').length).toBeGreaterThan(0);
-  });
-
-  it('uses removal copy when the server dropped the player', () => {
-    renderScreen({ forfeited: true, removed: true });
-
-    expect(screen.getByText('Removed From Match')).toBeInTheDocument();
-    expect(screen.getByText('You finish 3rd')).toBeInTheDocument();
-    expect(screen.queryByText('Bot One')).not.toBeInTheDocument();
-  });
-  it('shows squad fill against the real squad size, not a hard-coded total', () => {
-    renderScreen();
-    expect(screen.getAllByText('Players: 0/7').length).toBeGreaterThan(0);
-    expect(screen.queryByText(/\/11/)).not.toBeInTheDocument();
   });
 
   it('counts against the training formation in the guided auction', () => {

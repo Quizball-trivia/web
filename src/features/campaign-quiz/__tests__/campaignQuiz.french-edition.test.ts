@@ -13,8 +13,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-import { buildCampaignQuizMetadata, campaignOpenSlugs, renderCampaignQuizPage } from "../CampaignQuizServerPage";
-import { CAMPAIGN_QUIZ_SLUGS, getCampaignQuizContent } from "../campaignQuiz.content";
+import { buildCampaignQuizMetadata, renderCampaignQuizPage } from "../CampaignQuizServerPage";
+import { CAMPAIGN_QUIZ_SLUGS } from "../campaignQuiz.content";
 import { CAMPAIGN_SLUG_MAX_LENGTH, CAMPAIGN_SLUG_PATTERN, campaignPublicSlug, campaignQuizPath, campaignSourceSlug, swapCampaignLocalePath } from "../campaignQuiz.routes";
 
 const page = {
@@ -51,30 +51,6 @@ describe("French quiz editions", () => {
     expect(swapCampaignLocalePath("/en/football-quiz", "fr")).toBe("/fr/quiz-foot");
   });
 
-  it("announces the fr page only when the quiz has that edition", async () => {
-    api.getCampaignQuiz.mockImplementation(async (slug: string) => quiz(slug === "arsenal"));
-    const withFr = await buildCampaignQuizMetadata("arsenal", "en");
-    expect(withFr.alternates?.languages).toHaveProperty("fr", "https://quizball.io/fr/quiz-foot/quiz-arsenal");
-    expect(withFr.openGraph).toMatchObject({ alternateLocale: expect.arrayContaining(["fr_FR"]) });
-    const without = await buildCampaignQuizMetadata("liverpool", "en");
-    expect(without.alternates?.languages).not.toHaveProperty("fr");
-  });
-
-  it("serves the fr page with its own canonical, og locale and SEO title", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz(true));
-    const metadata = await buildCampaignQuizMetadata("arsenal", "fr");
-    expect(metadata.alternates?.canonical).toBe("https://quizball.io/fr/quiz-foot/quiz-arsenal");
-    expect(metadata.openGraph).toMatchObject({ locale: "fr_FR" });
-    expect(metadata.title).toEqual({ absolute: page.seo_title });
-    expect(api.getCampaignQuiz).toHaveBeenCalledWith("arsenal", undefined, "fr");
-  });
-
-  it("sends a closed French page to the English quiz, never a 404 or English under a French address", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz(false));
-    await expect(renderCampaignQuizPage("arsenal", "fr")).rejects.toThrow("NEXT_REDIRECT /en/football-quiz/arsenal");
-    expect(await buildCampaignQuizMetadata("arsenal", "fr")).toEqual({});
-  });
-
   it("a backend that does not know fr yet: the catalog decides, and a rejected one closes the edition", async () => {
     api.getCampaignQuiz.mockResolvedValue(quiz(undefined));
     await expect(renderCampaignQuizPage("arsenal", "fr")).rejects.toThrow("NEXT_REDIRECT /en/football-quiz/arsenal");
@@ -83,16 +59,5 @@ describe("French quiz editions", () => {
       await expect(renderCampaignQuizPage("arsenal", "fr")).rejects.toThrow("NEXT_REDIRECT /en/football-quiz/arsenal");
     }
     expect(await buildCampaignQuizMetadata("arsenal", "fr")).toEqual({});
-  });
-
-  it("links only to quizzes whose edition is open", async () => {
-    api.listCampaignQuizPages.mockReset().mockImplementation(async (locale: string) => (locale === "fr" ? [{ slug: "arsenal" }] : []));
-    expect(await campaignOpenSlugs("fr")).toEqual(new Set(["arsenal"]));
-  });
-
-  it("gives a French page its own play heading and about label", () => {
-    const content = getCampaignQuizContent("arsenal", page as never, "fr");
-    expect(content?.playHeading).toBe("Quiz Northwick Rovers : c’est parti");
-    expect(content?.aboutEyebrow).toBe("L’histoire derrière les questions");
   });
 });

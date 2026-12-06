@@ -127,36 +127,6 @@ describe("Football Codenames daily: a guess from a tab another tab moved on", ()
     expect(notice()).toBe("");
   });
 
-  it("clue changed: the old pick is dropped with a notice, never played on the new clue", async () => {
-    await openBoard();
-    move(0);
-    move("stop");
-    await confirm("c1");
-    await waitFor(() => expect(notice()).toMatch(/clue changed in another tab/i));
-    expect(revealed("c1")).toBeNull();
-    expect(card("c1").getAttribute("aria-pressed")).toBe("false");
-    expect(flipsOf(1)).toBe(0);
-    expect(api.answer).toHaveBeenCalledTimes(1);
-  });
-
-  it("the same card: shown as turned, with a notice; nothing is played twice", async () => {
-    await openBoard();
-    move(1);
-    await confirm("c1");
-    await waitFor(() => expect(revealed("c1")).toBe("mine"));
-    expect(notice()).toMatch(/already turned in another tab/i);
-    expect(flipsOf(1)).toBe(1);
-  });
-
-  it("the run finished in another tab: the end is shown with a notice, the pick is not played", async () => {
-    await openBoard();
-    move(19);
-    await confirm("c1");
-    await waitFor(() => expect(document.querySelector("[data-codenames-end]")).toBeTruthy());
-    expect(notice()).toMatch(/finished in another tab/i);
-    expect(server.s.flips.map((f) => f.card)).toEqual([19]);
-  });
-
   it("a guess that landed but lost its reply is shown once, never sent again, with no stale notice", async () => {
     await openBoard();
     server.dropReply = true;

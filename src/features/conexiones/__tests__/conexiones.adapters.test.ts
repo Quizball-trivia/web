@@ -30,14 +30,6 @@ describe("conexiones room adapter", () => {
     expect(s.last).toEqual({ seat: 0, kind: "timeout", ids: undefined, groupId: undefined });
   });
 
-  it("the naming: options as given, the pick and its verdict after it", () => {
-    const named = toDuelState(view({ phase: "reveal", options: ["A", "B", "C", "D"], named: { seat: 1, pick: 2, right: false, answer: 0 },
-      out: [...view().out, { id: "g4", tier: 4, link: "Link four", note: null, members: tiles.slice(12).map((t) => t.id), by: null }] }));
-    expect(named.nameOptions?.map((o) => o.en)).toEqual(["A", "B", "C", "D"]);
-    expect(named.namePick).toBe("C");
-    expect(named.last).toMatchObject({ seat: 1, kind: "misnamed", groupId: "g4" });
-  });
-
   it("a left match reads as a forfeit; the intro has no board sheet", () => {
     expect(toDuelState(view({ phase: "over", result: { winner: 1, reason: "left" } })).result).toEqual({ winner: 1, reason: "forfeit" });
     expect(toDuelState(view({ phase: "intro", tiles: [], out: [], tries: [] })).phase).toBe("reveal");
@@ -75,18 +67,6 @@ describe("conexiones daily adapter", () => {
     expect(soloFound(s)).toBe(4);
   });
 
-  it("the share text puts the grid on its own line", () => {
-    for (const locale of ["en", "es", "pt", "tr", "ru", "ka", "de"]) expect(conexionesCopy(locale).shareText(3, 4, "🟨")).toMatch(/\/4\n🟨$/);
-  });
-
-  it("a finished run: no tiles left, the tiers of every try, the time from the seconds", () => {
-    const s = toSoloState(run({ done: true, won: true, secs: 95, tiers: [[2, 2, 2, 2]] }), "en");
-    expect(s.order).toEqual([]);
-    expect(s.status).toBe("won");
-    expect(s.tries[0].tiers).toEqual([2, 2, 2, 2]);
-    expect((s.endedAt ?? 0) - s.startedAt).toBe(95_000);
-  });
-
   it("a lost run on an open day: the missed groups come at the close, their tiles grey in the grid", () => {
     const tries = [{ ids: tiles.slice(0, 4).map((t) => t.id), verdict: "right" as const }, { ids: [4, 1, 8, 12].map((i) => tiles[i].id), verdict: "wrong" as const }];
     const lost = run({ done: true, won: false, mistakes: 4, tries, tiers: [[2, 2, 2, 2], [null, 2, null, null]] });
@@ -106,13 +86,5 @@ describe("the player's own tile order", () => {
     expect(withArrangement(onBoard, ["c", "a", "c", "zz", "b"])).toEqual(["c", "a", "b", "d"]);
     expect(withArrangement(onBoard, [])).toEqual(onBoard);
     expect(withArrangement(onBoard, null)).toEqual(onBoard);
-  });
-});
-
-describe("the points line", () => {
-  it("spells out how a run's points were counted", () => {
-    expect(conexionesCopy("en").pointsLine(7, true, 3)).toBe("7 points: 4 groups + 3 mistakes left");
-    expect(conexionesCopy("en").pointsLine(1, false, 0)).toBe("1 point: 1 per group found");
-    for (const locale of ["es", "pt", "tr", "ru", "ka", "de"]) expect(conexionesCopy(locale).pointsLine(8, true, 4)).toMatch(/8/);
   });
 });

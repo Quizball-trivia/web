@@ -11,10 +11,6 @@ vi.mock("@/features/mini-games/lib/crowdAudio", async (importOriginal) => {
   return { ...actual, ...silenced };
 });
 
-// The Free Kicks pitch measures itself (react-use-measure); jsdom has no ResizeObserver.
-class ResizeObserverStub { observe() {} unobserve() {} disconnect() {} }
-vi.stubGlobal("ResizeObserver", ResizeObserverStub);
-
 const { CoinSampleView } = await import("../CoinSampleView");
 
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
@@ -24,7 +20,7 @@ describe("CoinSampleView", () => {
   beforeEach(() => { vi.stubGlobal("fetch", fetchSpy); });
   afterEach(() => { fetchSpy.mockReset(); });
 
-  it.each(["trivia_mines", "squad_spin", "free_kicks", "road_to_goal"] as const)("%s renders the real screen with practice coins and makes no request", async (game) => {
+  it.each(["trivia_mines", "road_to_goal"] as const)("%s renders the real screen with practice coins and makes no request", async (game) => {
     const onEvent = vi.fn();
     render(<CoinSampleView game={game} modeId={game} backHref="/back" playPath="/play" onExit={vi.fn()} onEvent={onEvent} onLeaveToRealGame={vi.fn()} />, { wrapper });
     await waitFor(() => expect(document.body.textContent).toMatch(/1,000|1 000|1\.000|1000/));

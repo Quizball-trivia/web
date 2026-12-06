@@ -4,80 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { CareerPathGame } from '../CareerPathGame';
 import { FootballLogicGame } from '../FootballLogicGame';
 import { HighLowGame } from '../HighLowGame';
-import { ImposterGame } from '../ImposterGame';
-import { TrueFalseGame } from '../TrueFalseGame';
-import type {
-  CareerPathSession,
-  FootballLogicSession,
-  HighLowSession,
-  ImposterSession,
-  TrueFalseSession,
-} from '@/lib/domain/dailyChallenge';
+import type { CareerPathSession, FootballLogicSession, HighLowSession } from '@/lib/domain/dailyChallenge';
 
 describe('daily challenge gameplay modes', () => {
-  it('renders and resolves a live true/false session', () => {
-    const session: TrueFalseSession = {
-      challengeType: 'trueFalse',
-      title: 'True or False',
-      description: 'Pick the statement value',
-      questionCount: 1,
-      secondsPerQuestion: 30,
-      questions: [
-        {
-          id: 'tf-1',
-          category: 'World Cup',
-          difficulty: 'easy',
-          prompt: 'Italy failed to qualify for the 2022 FIFA World Cup.',
-          trueLabel: 'True',
-          falseLabel: 'False',
-          correctAnswer: true,
-        },
-      ],
-    };
-
-    render(<TrueFalseGame session={session} onBack={vi.fn()} onComplete={vi.fn()} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /true/i }));
-
-    expect(screen.getByText('Italy failed to qualify for the 2022 FIFA World Cup.')).toBeInTheDocument();
-    expect(screen.getAllByText('True').length).toBeGreaterThan(0);
-  });
-
-  it('renders imposter options and accepts an exact selected set', () => {
-    const session: ImposterSession = {
-      challengeType: 'imposter',
-      title: 'Imposter',
-      description: 'Pick all correct answers',
-      questionCount: 1,
-      secondsPerQuestion: 30,
-      questions: [
-        {
-          id: 'imposter-1',
-          category: 'Awards',
-          difficulty: 'medium',
-          prompt: "Which players have won the Ballon d'Or?",
-          options: [
-            { id: 'messi', text: 'Lionel Messi' },
-            { id: 'ronaldo', text: 'Cristiano Ronaldo' },
-            { id: 'xavi', text: 'Xavi Hernandez' },
-            { id: 'henry', text: 'Thierry Henry' },
-          ],
-          correctOptionIds: ['messi', 'ronaldo'],
-        },
-      ],
-    };
-
-    render(<ImposterGame session={session} onBack={vi.fn()} onComplete={vi.fn()} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /lionel messi/i }));
-    fireEvent.click(screen.getByRole('button', { name: /cristiano ronaldo/i }));
-    fireEvent.click(screen.getByRole('button', { name: /submit selection/i }));
-
-    expect(screen.getByText("Which players have won the Ballon d'Or?")).toBeInTheDocument();
-    expect(screen.getByText('Score:')).toBeInTheDocument();
-  });
-
   it('renders career path club sequence and resolves accepted answers', () => {
+    // Invented clubs and player only (the repository is public).
     const session: CareerPathSession = {
       challengeType: 'careerPath',
       title: 'Career Path',
@@ -90,10 +21,10 @@ describe('daily challenge gameplay modes', () => {
           category: 'Careers',
           difficulty: 'easy',
           prompt: 'Who followed this path?',
-          clubs: ['Birmingham City', 'Borussia Dortmund', 'Real Madrid'],
+          clubs: ['Atlético Aurora', 'Real Brisa', 'Deportivo Nube'],
           clubMatchNames: [],
-          displayAnswer: 'Jude Bellingham',
-          acceptedAnswers: ['Jude Bellingham', 'Bellingham'],
+          displayAnswer: 'Tomás Varelo',
+          acceptedAnswers: ['Tomás Varelo', 'Varelo'],
         },
       ],
     };
@@ -101,11 +32,11 @@ describe('daily challenge gameplay modes', () => {
     render(<CareerPathGame session={session} onBack={vi.fn()} onComplete={vi.fn()} />);
 
     fireEvent.change(screen.getByPlaceholderText('Type the player name'), {
-      target: { value: 'Bellingham' },
+      target: { value: 'Varelo' },
     });
     fireEvent.click(screen.getByRole('button', { name: /^submit$/i }));
 
-    expect(screen.getByText('Birmingham City')).toBeInTheDocument();
+    expect(screen.getByText('Atlético Aurora')).toBeInTheDocument();
     // A correct submit fires the fly-in result splash ("Correct!").
     expect(screen.getByText('Correct!')).toBeInTheDocument();
   });

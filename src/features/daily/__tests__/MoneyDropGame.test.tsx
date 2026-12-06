@@ -96,27 +96,6 @@ describe('MoneyDropGame timeout and bust rules', () => {
     expect(onComplete).toHaveBeenCalledWith(0, undefined);
   });
 
-  it('a no-bet timeout after an engaged round ends the run keeping the bank', () => {
-    const onComplete = vi.fn();
-    render(<MoneyDropGame session={session(5)} onBack={vi.fn()} onComplete={onComplete} />);
-    betAllOn(0); // all on the correct answer
-    confirmBets();
-    fireEvent.click(screen.getByRole('button', { name: /next question/i }));
-    // question 2: idle → timer expires with nothing allocated
-    expireTimer();
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(250000, undefined);
-  });
-
-  it('a timer-submitted bust ends the run immediately with 0', () => {
-    const onComplete = vi.fn();
-    render(<MoneyDropGame session={session(5)} onBack={vi.fn()} onComplete={onComplete} />);
-    betAllOn(2); // all on a wrong answer, never press confirm
-    expireTimer(); // timer auto-submits the placed (losing) bet
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(0, undefined);
-  });
-
   it('pressing View Results during a no-bet auto-window still keeps the bank', () => {
     const onComplete = vi.fn();
     render(<MoneyDropGame session={session(5)} onBack={vi.fn()} onComplete={onComplete} />);

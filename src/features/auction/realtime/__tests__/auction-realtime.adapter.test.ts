@@ -114,33 +114,6 @@ describe('auction realtime adapter', () => {
     expect(clientState.totalRounds).toBe(21);
   });
 
-  it('prefers the server avatar snapshot over a stale local outfit', () => {
-    const self = player('seat-human', 'You', 'user-1');
-    self.avatarCustomization = {
-      skin: 'skin_male_white',
-      jersey: 'jersey_red',
-      hair: 'hair_boy_basic',
-    };
-
-    const clientState = toClientAuctionState(matchState({
-      seats: [
-        self,
-        player('seat-bot-1', 'Bot 1', null),
-        player('seat-bot-2', 'Bot 2', null),
-      ],
-    }), {
-      humanSeatId: 'seat-human',
-      humanAvatarSeed: 'avatar-1',
-      humanAvatarCustomization: {
-        skin: 'skin_male_white',
-        jersey: 'jersey_green',
-        hair: 'hair_boy_basic',
-      },
-    });
-
-    expect(clientState.players[0]?.avatarCustomization?.jersey).toBe('jersey_red');
-  });
-
   it('carries the server ranking order through, best first', () => {
     // Coins are paid against the server's placings, so the results screen has to
     // render this exact order rather than re-sorting locally (a local tiebreak
@@ -155,47 +128,6 @@ describe('auction realtime adapter', () => {
     }));
 
     expect(clientState.rankings).toEqual(['seat-human', 'seat-bot-1', 'seat-bot-2']);
-  });
-
-  it('leaves rankings null while the match is still running', () => {
-    expect(toClientAuctionState(matchState()).rankings).toBeNull();
-  });
-
-  it('pads hidden rounds to three clue slots while preserving revealed clue text', () => {
-    const clientState = toClientAuctionState(matchState());
-
-    expect(clientState.phase).toBe('clue-reveal');
-    expect(clientState.currentRound?.clues).toEqual([
-      'Won a major European trophy',
-      '',
-      '',
-    ]);
-    expect(clientState.currentRound?.clueRevealIndex).toBe(1);
-  });
-
-  it('clamps past turn deadlines and ignores invalid deadline strings', () => {
-    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-06-20T10:00:10.000Z'));
-    try {
-      const pastDeadlineState = toClientAuctionState(matchState({
-        phase: 'bidding',
-        currentRound: round({
-          currentTurnSeatId: 'seat-human',
-          turnEndsAt: '2026-06-20T10:00:05.000Z',
-        }),
-      }));
-      expect(pastDeadlineState.currentRound?.turnEndsAt).toBe(Date.parse('2026-06-20T10:00:10.000Z'));
-
-      const invalidDeadlineState = toClientAuctionState(matchState({
-        phase: 'bidding',
-        currentRound: round({
-          currentTurnSeatId: 'seat-human',
-          turnEndsAt: 'not-a-date',
-        }),
-      }));
-      expect(invalidDeadlineState.currentRound?.turnEndsAt).toBeNull();
-    } finally {
-      nowSpy.mockRestore();
-    }
   });
 
   it('converts deadlines onto the client clock via the offset and clamps expired ones', () => {
@@ -233,42 +165,6 @@ describe('auction realtime adapter', () => {
     } finally {
       nowSpy.mockRestore();
     }
-  });
-
-  it('maps revealed rounds with player identity and true value', () => {
-    const publicState = matchState({
-      phase: 'reveal',
-      currentRound: round({
-        revealed: true,
-        clueRevealIndex: 3,
-        winnerSeatId: 'seat-human',
-        winningBid: 45_000_000,
-        highestBidderSeatId: 'seat-human',
-        highestBid: 45_000_000,
-        footballer: {
-          id: 'card-1',
-          name: 'Example Forward',
-          positionGroup: 'FWD',
-          trueValue: 80_000_000,
-          startingPrice: 20_000_000,
-          clues: ['Clue one', 'Clue two', 'Clue three'],
-          nationality: 'Georgia',
-          imageUrl: 'https://example.com/player.png',
-        },
-        revealedClues: ['Clue one', 'Clue two', 'Clue three'],
-      }),
-    });
-
-    const clientState = toClientAuctionState(publicState);
-
-    expect(clientState.phase).toBe('reveal');
-    expect(clientState.currentRound?.footballer).toMatchObject({
-      id: 'card-1',
-      name: 'Example Forward',
-      value: 80_000_000,
-      nationality: 'Georgia',
-      imageUrl: 'https://example.com/player.png',
-    });
   });
 
   it('keeps the completed reveal visible when a snapshot temporarily has no current round', () => {

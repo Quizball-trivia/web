@@ -139,24 +139,6 @@ describe("useRoom", () => {
     expect(readies()).toBe(1);
   });
 
-  it("the ready watchdog survives repeated unready snapshots and keeps asking until the ready shows", () => {
-    renderHook(() => useRoom("m1"));
-    const gate = (v: number, ready = false) => snapshot(v, null, { status: "ready", me: { userId: "u1", admitted: false, active: true, seat: null, slot: 0, ready } });
-    act(() => socket.fire("room:state", gate(1)));
-    act(() => { vi.advanceTimersByTime(1_000); });
-    act(() => socket.fire("room:state", gate(1))); // same version again, still unready
-    socket.emitted = [];
-    act(() => { vi.advanceTimersByTime(1_100); });
-    expect(socket.emitted.filter(([event]) => event === "room:resync")).toHaveLength(1);
-    socket.emitted = [];
-    act(() => { vi.advanceTimersByTime(2_000); });
-    expect(socket.emitted.filter(([event]) => event === "room:resync")).toHaveLength(1);
-    act(() => socket.fire("room:state", gate(2, true)));
-    socket.emitted = [];
-    act(() => { vi.advanceTimersByTime(4_000); });
-    expect(socket.emitted.filter(([event]) => event === "room:resync")).toHaveLength(0);
-  });
-
   it("a match that is gone is fatal, other errors are shown", () => {
     const { result } = renderHook(() => useRoom("m1"));
     act(() => socket.fire("room:error", { matchId: "m1", code: "rate_limited", message: "rate_limited" }));

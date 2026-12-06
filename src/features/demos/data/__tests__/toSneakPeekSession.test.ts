@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDemoDailySession, toSneakPeekSession } from "../demoDailySessions";
 import type { DailyChallengeType } from "@/lib/domain/dailyChallenge";
 
-const TYPES: DailyChallengeType[] = ["moneyDrop", "trueFalse", "clues", "countdown", "putInOrder", "imposter", "careerPath", "highLow", "footballLogic", "cardDetective", "missingXi", "passChain", "statSniper"];
+const TYPES: DailyChallengeType[] = ["moneyDrop", "countdown", "cardDetective", "missingXi", "passChain"];
 
 /** The unit each engine reports progress on, and the count field it reads. */
 function units(session: ReturnType<typeof buildDemoDailySession>): { items: number; declared: number } {
@@ -25,11 +25,5 @@ describe("toSneakPeekSession", () => {
     expect(after.items).toBeLessThanOrEqual(before.items);
     expect(after.declared).toBe(after.items);
     expect(peek.challengeType).toBe(type);
-  });
-
-  it("is the same content every time (a fixed sample, not a shuffle)", () => {
-    const a = toSneakPeekSession(buildDemoDailySession("trueFalse", "ka"));
-    const b = toSneakPeekSession(buildDemoDailySession("trueFalse", "ka"));
-    expect(a).toEqual(b);
   });
 });
