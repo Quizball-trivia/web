@@ -23,7 +23,7 @@ const SPLIT_TITLE: Record<string, MessageKey> = {
 
 /** The list, in this order (owner 12-05): Cup Draw, four football groups, Coins. */
 const GROUPS: ReadonlyArray<{ id: string; title: MessageKey | null; ids: readonly string[] }> = [
-  { id: "draw", title: null, ids: ["crates"] },
+  { id: "draw", title: null, ids: ["crates", "stickers"] },
   { id: "kitBag", title: "store.dressingRoom.kitBag", ids: ["jerseys", "shorts", "socks", "boots"] },
   { id: "look", title: "store.dressingRoom.look", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"] },
   { id: "playerCard", title: "store.dressingRoom.playerCard", ids: ["frames", "card-animations"] },
@@ -111,7 +111,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
   const shownGroup = groups.find((g) => shown && g.ids.includes(shown));
   const ShownIcon = shown ? STORE_ICON[shown] : undefined;
   const titleOf = (id: string) =>
-    id === "crates" ? t("crates.title") : SPLIT_TITLE[id] ? t(SPLIT_TITLE[id]) : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
+    id === "crates" ? t("crates.title") : id === "stickers" ? t("stickers.title") : SPLIT_TITLE[id] ? t(SPLIT_TITLE[id]) : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
 
   return (
     <>
@@ -130,7 +130,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
                   {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{t(g.title)}</div>}
                   {g.ids.map((id) => (
                     <Row key={id} id={id} active={!searching && id === shown} onClick={() => choose(id)} title={titleOf(id)}
-                      count={id === "crates" || id === "coins" ? undefined : counts[id]} />
+                      count={id === "crates" || id === "stickers" || id === "coins" ? undefined : counts[id]} />
                   ))}
                 </div>
               ))}
@@ -152,7 +152,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
           </div>
         </aside>
         <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3, searching && "space-y-12")} data-dressing-section={searching ? "search" : shown}>
-          {searching ? all.filter((id) => id !== "crates").map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
+          {searching ? all.filter((id) => id !== "crates" && id !== "stickers").map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
         </div>
       </div>
       <Sheet open={listOpen} onOpenChange={setListOpen}>
@@ -165,7 +165,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
                 {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{t(g.title)}</div>}
                 {g.ids.map((id) => (
                   <Row key={id} id={id} active={!searching && id === shown} onClick={() => choose(id)} title={titleOf(id)}
-                    count={id === "crates" || id === "coins" ? undefined : counts[id]} />
+                    count={id === "crates" || id === "stickers" || id === "coins" ? undefined : counts[id]} />
                 ))}
               </div>
             ))}

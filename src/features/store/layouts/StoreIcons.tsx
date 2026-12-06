@@ -143,8 +143,17 @@ export const CupDrawIcon = (p: P) => (
   </Svg>
 );
 
+/** A sticker packet with a corner peeled back. */
+export const StickerPackIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 3.5 H19 V15.5 L14.5 20.5 H5 Z" />
+    <path d="M19 15.5 H15.8 A1.3 1.3 0 0 0 14.5 16.8 V20.5" />
+    <path d="M8.2 7.5 H15.8 M8.2 10.5 H13" />
+  </Svg>
+);
+
 export const STORE_ICON: Record<string, (p: P) => React.JSX.Element> = {
-  crates: CupDrawIcon, jerseys: JerseyIcon, shorts: ShortsIcon, socks: SocksIcon, boots: BootsIcon, hair: HairIcon,
+  crates: CupDrawIcon, stickers: StickerPackIcon, jerseys: JerseyIcon, shorts: ShortsIcon, socks: SocksIcon, boots: BootsIcon, hair: HairIcon,
   facialHair: FacialHairIcon, glasses: GlassesIcon, headwear: CapIcon, earwear: EarringIcon, accessories: EarringIcon,
   armwear: ArmbandIcon, wristwear: WristbandIcon, facePaint: FacePaintIcon, frames: FrameIcon,
   "card-animations": CardMoveIcon, balls: BallIcon, celebrations: CelebrationIcon, tifos: TifoIcon, stadiums: StadiumIcon,
