@@ -125,6 +125,9 @@ describe('Delete Friend Feature', () => {
     await waitFor(() => {
       expect(deleteButton).toBeDisabled();
     });
+    await waitFor(() => {
+      expect(deleteButton).not.toBeDisabled();
+    });
   });
 
   it('emits lobby challenge instead of navigating to profile', () => {
