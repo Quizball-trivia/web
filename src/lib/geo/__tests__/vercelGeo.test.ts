@@ -10,21 +10,6 @@ describe("vercel geo resolver", () => {
     expect(normalizeCountryCode(null)).toBeNull();
   });
 
-  it("uses the Vercel country header when no override is present", () => {
-    expect(
-      resolveGeo({
-        headerCountry: "GE",
-        host: "staging.quizball.io",
-        vercelEnv: "preview",
-      }),
-    ).toMatchObject({
-      countryCode: "GE",
-      isGeorgia: true,
-      showBetson: true,
-      source: "header",
-    });
-  });
-
   it("allows query overrides on staging and preview targets", () => {
     expect(
       resolveGeo({

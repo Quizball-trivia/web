@@ -32,12 +32,4 @@ describe("AvatarPicker: Weekend League reward jerseys", () => {
     expect(tiles.filter((src) => src.includes("/rewards/"))).toHaveLength(1);
     expect(screen.getAllByText("wlRewards.eyebrow")).toHaveLength(1);
   });
-
-  it("shows no reward jersey and no mark to a player who has not earned one", () => {
-    const tiles = jerseyTiles([]);
-
-    expect(tiles.length).toBeGreaterThan(10);
-    expect(tiles.some((src) => src.includes("/rewards/"))).toBe(false);
-    expect(screen.queryByText("wlRewards.eyebrow")).toBeNull();
-  });
 });

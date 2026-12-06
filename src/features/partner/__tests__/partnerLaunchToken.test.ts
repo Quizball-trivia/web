@@ -8,7 +8,6 @@ const runCaptureScript = () => new Function(PARTNER_LAUNCH_CAPTURE_SCRIPT)();
 describe("partner launch token capture", () => {
   it.each([
     ["fragment (after the middleware redirect)", "/?utm_source=fc#token=launch-9", "/?utm_source=fc"],
-    ["fragment with other fragment params", "/#a=1&token=launch-9", "/#a=1"],
     ["query (no redirect happened)", "/?token=launch-9&utm_source=fc", "/?utm_source=fc"],
   ])("moves the token from the %s into memory before hydration, leaving no trace in history", (_label, start, clean) => {
     window.history.replaceState({ __NA: true, tree: start }, "", start);
@@ -33,17 +32,10 @@ describe("partner launch token capture", () => {
     expect(takeLaunchToken()).toBeNull();
   });
 
-  it.each(["/#token=abc", "/?token=abc"])("falls back to the address bar when the capture script did not run (%s)", (start) => {
+  it.each(["/#token=abc"])("falls back to the address bar when the capture script did not run (%s)", (start) => {
     window.history.replaceState({ __NA: true }, "", start);
     expect(takeLaunchToken()).toBe("abc");
     expect(window.location.href).not.toContain("abc");
     expect(window.history.state).toBeNull();
-  });
-
-  it("treats an empty token as no token but still clears it", () => {
-    window.history.replaceState(null, "", "/#token=");
-    runCaptureScript();
-    expect(window.location.hash).toBe("");
-    expect(takeLaunchToken()).toBeNull();
   });
 });

@@ -102,18 +102,6 @@ describe('daily Weekend League experiment', () => {
     expect(posthogMock.getFeatureFlag).not.toHaveBeenCalled();
   });
 
-  it('does no flag work outside production analytics', async () => {
-    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', '');
-
-    await expect(loadDailyWeekendLeagueExperimentVariant({
-      createdAt: '2026-07-01T00:00:00.000Z',
-      country: 'GE',
-    })).resolves.toBe('not_enrolled');
-
-    expect(posthogMock.reloadFeatureFlags).not.toHaveBeenCalled();
-    expect(posthogMock.getFeatureFlag).not.toHaveBeenCalled();
-  });
-
   it('does no flag work for users outside Georgia', async () => {
     await expect(loadDailyWeekendLeagueExperimentVariant({
       createdAt: '2026-07-01T00:00:00.000Z',

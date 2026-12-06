@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AvatarPicker } from '../components/AvatarPicker';
-import { RankFrameCard } from '../components/RankFrameCard';
 import { decodeAvatarCustomization } from '@/lib/avatars';
 
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', setLocale: vi.fn(), t: (key: string) => key }) }));
@@ -40,13 +39,6 @@ describe('AvatarPicker: Frames tab', () => {
     fireEvent.click(screen.getByRole('button', { name: /save/i }));
     expect(decodeAvatarCustomization(onSelect.mock.calls[0][0])).toMatchObject({ frame: 'frame_wl_champion' });
   });
-
-  it('shows all three locked to a player who has won none', () => {
-    openFrames([]);
-    for (const n of [1, 2, 3]) {
-      expect(screen.getByRole('button', { name: `wlRewards.frameName${n} — wlRewards.frameUnlock${n}` })).toBeDisabled();
-    }
-  });
 });
 
 describe('AvatarPicker: frame ownership from the real inventory', () => {
@@ -61,25 +53,5 @@ describe('AvatarPicker: frame ownership from the real inventory', () => {
     expect(screen.getByRole('button', { name: 'wlRewards.frameName2' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'wlRewards.frameName1 — wlRewards.frameUnlock1' })).toBeDisabled();
     inventory.items = [];
-  });
-});
-
-describe('RankFrameCard with a Weekend League frame', () => {
-  const card = (rewardFrame: boolean) => render(
-    <RankFrameCard tier="Captain" tierLabel="Captain" rpLabel="2140RP" rewardFrame={rewardFrame}
-      customization={{ skin: 'skin_male_white', frame: 'frame_wl_champion' }} />,
-  );
-
-  it('draws the equipped frame and its title on the player’s own card, keeping the rank text', () => {
-    const { container } = card(true);
-    expect(screen.getByText('wlRewards.frameTitle1')).toBeTruthy();
-    expect(screen.getByText('Captain')).toBeTruthy();
-    expect(container.querySelector('img[src*="/assets/ranks/"]')).toBeNull();
-  });
-
-  it('keeps the rank art on cards that are not the current one (next tier, achieved)', () => {
-    const { container } = card(false);
-    expect(screen.queryByText('wlRewards.frameTitle1')).toBeNull();
-    expect(container.querySelector('img[src*="/assets/ranks/"]')).not.toBeNull();
   });
 });

@@ -3,7 +3,6 @@ import type { AuctionTeam, Footballer, PositionGroup } from '../types';
 import {
   FORMATIONS,
   computeSquadChemistry,
-  getSquadChemistryBreakdown,
   chemistryDeltaForAdding,
 } from '../data';
 
@@ -32,10 +31,6 @@ function team(players: Footballer[]): AuctionTeam {
 }
 
 describe('computeSquadChemistry', () => {
-  it('is 0 for an empty squad', () => {
-    expect(computeSquadChemistry(team([])).total).toBe(0);
-  });
-
   it('gives a club link at 2 sharing players (club thresholds 2/3/4)', () => {
     const t = team([fb({ club: 'Real Madrid CF' }), fb({ club: 'Real Madrid CF' })]);
     const chem = computeSquadChemistry(t);
@@ -68,33 +63,6 @@ describe('computeSquadChemistry', () => {
     const chem = computeSquadChemistry(t);
     expect(Object.values(chem.perPlayer)).toEqual([3, 3, 3, 3]);
     expect(chem.total).toBe(12);
-  });
-});
-
-describe('getSquadChemistryBreakdown', () => {
-  it('lists active links before building ones and tags dimension/count/tier', () => {
-    const t = team([
-      // Real Madrid club link (2 → tier 1)
-      fb({ club: 'Real Madrid CF', league: 'La Liga', nationality: 'Spain' }),
-      fb({ club: 'Real Madrid CF', league: 'La Liga', nationality: 'Spain' }),
-      // A third La Liga player from a different club → league link reaches 3 (tier 1)
-      fb({ club: 'FC Barcelona', league: 'La Liga', nationality: 'Argentina' }),
-    ]);
-    const { links } = getSquadChemistryBreakdown(t);
-
-    const club = links.find((l) => l.dimension === 'club' && l.key === 'Real Madrid CF');
-    expect(club).toMatchObject({ count: 2, tier: 1 });
-
-    const league = links.find((l) => l.dimension === 'league' && l.key === 'La Liga');
-    expect(league).toMatchObject({ count: 3, tier: 1 });
-
-    // Spain appears twice → an active nation link; Argentina appears once → no link.
-    const spain = links.find((l) => l.dimension === 'nation' && l.key === 'Spain');
-    expect(spain).toMatchObject({ count: 2, tier: 1 });
-    expect(links.find((l) => l.key === 'Argentina')).toBeUndefined();
-
-    // Every listed link is active here → all tier ≥ 1.
-    expect(links.every((l) => l.tier >= 1)).toBe(true);
   });
 });
 

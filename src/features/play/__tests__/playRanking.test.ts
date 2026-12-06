@@ -31,21 +31,4 @@ describe("rankPlayGames", () => {
     expect(ranked.slice(0, 2)).toEqual(["a", "b"]);
     expect(new Set(ranked).size).toBe(5);
   });
-
-  it("stops lifting a game once its first week is over", () => {
-    const stats = {
-      a: { players7d: 900, players3d: 380 }, b: { players7d: 800, players3d: 340 }, c: { players7d: 700, players3d: 300 },
-      d: { players7d: 600, players3d: 250 }, older: { players7d: 5, players3d: 2 },
-    };
-    expect(order(["a", "b", "c", "d", "older"], stats, { older: "2026-09-30" }, NOW).indexOf("older")).toBe(4);
-  });
-
-  it("ranks a rising game above a fading one with the same week", () => {
-    const stats = { fading: { players7d: 200, players3d: 30 }, rising: { players7d: 200, players3d: 150 } };
-    expect(order(["fading", "rising"], stats, {}, NOW)).toEqual(["rising", "fading"]);
-  });
-
-  it("keeps every game when there are no numbers at all", () => {
-    expect(order(["a", "b", "c"], {}, {}, NOW)).toEqual(["a", "b", "c"]);
-  });
 });

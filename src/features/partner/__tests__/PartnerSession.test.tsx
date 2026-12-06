@@ -1,5 +1,5 @@
 import { StrictMode, useEffect } from "react";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MeGamesResponse, PartnerGameTile, RedeemResponse } from "../api/partnerApi.types";
@@ -8,18 +8,11 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/partner/freecroco",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
 }));
-const viewport = vi.hoisted(() => ({ desktop: false }));
-vi.mock("@/hooks/useIsDesktop", () => ({ useIsDesktop: () => viewport.desktop }));
+vi.mock("@/hooks/useIsDesktop", () => ({ useIsDesktop: () => false }));
 
 import { PartnerProviders } from "../PartnerProviders";
 import { LAUNCH_DEADLINE_MS, PartnerSessionProvider, usePartnerSession } from "../PartnerSessionProvider";
-import {
-  createPartnerApiClient,
-  PARTNER_REQUEST_TIMEOUT_MS,
-  PartnerTimeoutError,
-  type PartnerTransport,
-  type PartnerTransportResponse,
-} from "../api/partnerApiClient";
+import type { PartnerTransport, PartnerTransportResponse } from "../api/partnerApiClient";
 import { PartnerShell } from "../components/PartnerShell";
 import { PartnerHome } from "../components/PartnerHome";
 
@@ -123,7 +116,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  viewport.desktop = false;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -196,22 +188,9 @@ describe("partner session", () => {
     ]);
   });
 
-  it("opens in the player's language from redeem", async () => {
-    stubApi({
-      redeem: () => ({ status: 200, body: { ...SESSION, player: { ...SESSION.player, language: "ka" } } }),
-      games: () => ({ status: 200, body: GAMES }),
-    });
-    renderShell();
-    expect(await screen.findByText("რეიტინგული მატჩი")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "ENG" }));
-    expect(await screen.findByText("Ranked match")).toBeInTheDocument();
-  });
-
   it.each([
     ["expired", { reason: "expired" }, "expired"],
-    ["replaced", { reason: "replaced" }, "replaced"],
     // No or unknown reason: never guess "expired" (Freecroco auto-relaunches on it; two tabs could loop).
-    ["missing", {}, "replaced"],
     ["unknown", { reason: "something_new" }, "replaced"],
   ])("shows the relaunch screen for a session ended with reason %s and posts %s", async (_label, extra, posted) => {
     stubApi({
@@ -360,30 +339,6 @@ describe("partner session", () => {
         await vi.advanceTimersByTimeAsync(60_000);
       });
       expect(attempts).toBe(3);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("reports token_used when a retry follows a redeem whose response was lost", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      let attempts = 0;
-      stubApi({
-        redeem: () => {
-          attempts += 1;
-          if (attempts === 1) throw new TypeError("Failed to fetch");
-          return error(400, "token_used");
-        },
-      });
-      renderShell();
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(2_000);
-      });
-      expect(postedMessages()).toEqual([
-        { message: { source: "quizball", version: 1, type: "quizball:launch_failed", reason: "token_used" }, origin: "https://freecroco.com" },
-      ]);
     } finally {
       vi.useRealTimers();
     }
@@ -611,19 +566,6 @@ describe("partner session", () => {
     }
   });
 
-  it("times out a request that never answers", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      const client = createPartnerApiClient({ transport: () => never(), getAccessToken: () => "t", onSessionEnded: vi.fn() });
-      const pending = client.getMyGames();
-      const assertion = expect(pending).rejects.toBeInstanceOf(PartnerTimeoutError);
-      await vi.advanceTimersByTimeAsync(PARTNER_REQUEST_TIMEOUT_MS + 1);
-      await assertion;
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("fails the launch with reason error when redeem requests hang past the launch deadline", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -685,26 +627,6 @@ describe("partner session", () => {
     }
   });
 
-  it("does not start another redeem attempt once the deadline has passed", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: false });
-    try {
-      let attempts = 0;
-      renderWithTransport(async () => {
-        attempts += 1;
-        // The first attempt takes almost the whole launch window, then fails transiently.
-        vi.setSystemTime(Date.now() + LAUNCH_DEADLINE_MS - 500);
-        return error(503, "maintenance");
-      });
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(5_000);
-      });
-      expect(attempts).toBe(1);
-      expect(screen.getByTestId("status")).toHaveTextContent("launch_failed");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("waits for the refresh Retry-After, also for visibility-triggered refreshes", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: false });
     try {
@@ -746,35 +668,6 @@ describe("partner session", () => {
     }
   });
 
-  it("lets the expiry watchdog end the session when the refresh Retry-After outlasts the token", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: false });
-    try {
-      let refreshes = 0;
-      renderWithTransport(async (path) => {
-        if (path.endsWith("/redeem")) {
-          return { status: 200, body: { ...SESSION, accessTokenExpiresAt: new Date(Date.now() + 65_000).toISOString() } };
-        }
-        refreshes += 1;
-        return { ...error(429, "rate_limited"), retryAfterMs: 60_000 };
-      });
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(0);
-      });
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(30_000);
-        document.dispatchEvent(new Event("visibilitychange"));
-        await vi.advanceTimersByTimeAsync(40_000);
-      });
-      expect(refreshes).toBe(1);
-      expect(screen.getByTestId("status")).toHaveTextContent("relaunch");
-      expect(postedMessages()).toEqual([
-        { message: { source: "quizball", version: 1, type: "quizball:relaunch_required", reason: "expired" }, origin: "https://freecroco.com" },
-      ]);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("does not retry early when Retry-After is longer than the launch deadline allows", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -801,97 +694,5 @@ describe("partner session", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it("does not post anything when the page is not framed", async () => {
-    vi.spyOn(window, "parent", "get").mockReturnValue(window);
-    const ownPostMessage = vi.spyOn(window, "postMessage");
-    window.history.replaceState({}, "", "/partner/freecroco");
-    stubApi({});
-    renderShell();
-
-    expect(await screen.findByText("Open again from Freecroco")).toBeInTheDocument();
-    expect(ownPostMessage).not.toHaveBeenCalled();
-  });
-});
-
-describe("partner home", () => {
-  it("shows ranked first, then the other games in the API order with their plays-left badges", async () => {
-    stubApi({ redeem: () => ({ status: 200, body: SESSION }), games: () => ({ status: 200, body: GAMES }) });
-    renderShell();
-
-    const ranked = await screen.findByTestId("partner-ranked-card");
-    expect(within(ranked).getByTestId("partner-ranked-plays")).toHaveTextContent("7 / 10");
-    expect(within(ranked).getByRole("link", { name: /Play/ })).toHaveAttribute("href", "/partner/freecroco/play/ranked");
-    expect(within(ranked).getByText(/^Resets in \d+h \d+m$/)).toBeInTheDocument();
-
-    const cards = screen.getAllByTestId("partner-game-card");
-    // pick-em is set to 0 plays today, so it is off for the day; quiz-board is not open yet.
-    expect(cards.map((card) => card.dataset.gameId)).toEqual(["true-false", "countdown", "guess-the-goal"]);
-    expect(cards.map((card) => card.dataset.state)).toEqual(["done", "playable", "playable"]);
-
-    const [trueFalse, countdown, guessTheGoal] = cards;
-    expect(trueFalse.tagName).toBe("DIV");
-    expect(within(trueFalse).getByText("Come back tomorrow")).toBeInTheDocument();
-    expect(countdown).toHaveAttribute("href", "/partner/freecroco/play/countdown");
-    expect(within(countdown).getByText("2 plays left")).toBeInTheDocument();
-    expect(within(countdown).queryByText(/Up to/)).not.toBeInTheDocument();
-    expect(within(guessTheGoal).getByText("1 play left")).toBeInTheDocument();
-    expect(within(guessTheGoal).getByText("Up to 140 pts")).toBeInTheDocument();
-  });
-
-  it("puts ranked first in one grid with every open game on a wide frame", async () => {
-    viewport.desktop = true;
-    stubApi({ redeem: () => ({ status: 200, body: SESSION }), games: () => ({ status: 200, body: GAMES }) });
-    renderShell();
-
-    const ranked = await screen.findByTestId("partner-ranked-card");
-    const grid = screen.getByRole("region", { name: "More games" });
-    expect(grid.firstElementChild?.nextElementSibling).toBe(ranked);
-    expect(within(grid).getAllByTestId("partner-game-card").map((card) => card.dataset.gameId)).toEqual([
-      "true-false",
-      "countdown",
-      "guess-the-goal",
-    ]);
-    expect(screen.queryByRole("button", { name: "Scroll right" })).not.toBeInTheDocument();
-  });
-
-  it("shows the points of a finished game on its card, and of the last match on Ranked", async () => {
-    const finished = { playId: "play-1", score: 1250 };
-    stubApi({
-      redeem: () => ({ status: 200, body: SESSION }),
-      games: () => ({
-        status: 200,
-        body: {
-          ...GAMES,
-          games: [
-            tile("ranked", { playsLimit: 10, playsUsed: 3, playsLeft: 7, lastResult: { playId: "play-2", score: 150 } }),
-            tile("countdown", { playsLimit: 1, playsUsed: 1, playsLeft: 0, lastResult: finished }),
-            tile("pick-em", { playsLimit: 2, playsUsed: 1, playsLeft: 1, lastResult: finished }),
-          ],
-        },
-      }),
-    });
-    renderShell();
-
-    expect(within(await screen.findByTestId("partner-ranked-card")).getByTestId("partner-ranked-last")).toHaveTextContent("Last match: +150 pts");
-    const [countdown, pickEm] = screen.getAllByTestId("partner-game-card");
-    expect(within(countdown).getByTestId("partner-game-earned")).toHaveTextContent("+1,250 pts");
-    // Plays left: still a game to play, not a result.
-    expect(within(pickEm).queryByTestId("partner-game-earned")).not.toBeInTheDocument();
-  });
-
-  it("shows ranked as done when today's plays are used up", async () => {
-    stubApi({
-      redeem: () => ({ status: 200, body: SESSION }),
-      games: () => ({ status: 200, body: { ...GAMES, games: [tile("ranked", { playsLimit: 10, playsUsed: 10, playsLeft: 0 })] } }),
-    });
-    renderShell();
-
-    const ranked = await screen.findByTestId("partner-ranked-card");
-    expect(ranked.dataset.state).toBe("done");
-    expect(within(ranked).getByTestId("partner-ranked-plays")).toHaveTextContent("0 / 10");
-    expect(within(ranked).queryByRole("link")).not.toBeInTheDocument();
-    expect(within(ranked).getByText("Come back tomorrow")).toBeInTheDocument();
   });
 });

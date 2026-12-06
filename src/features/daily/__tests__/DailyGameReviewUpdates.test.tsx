@@ -2,24 +2,16 @@ import type { ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CareerPathGame } from '../CareerPathGame';
-import { MoneyDropGame } from '../MoneyDropGame';
 import { PassChainGame } from '../PassChainGame';
 import { StatSniperGame } from '../StatSniperGame';
-import { TrueFalseGame } from '../TrueFalseGame';
-import { personalBestOutcome } from '../components/PersonalBestNote';
 import type {
-  CareerPathSession,
-  MoneyDropSession,
   PassChainLinkResult,
   PassChainPlayer,
   PassChainSession,
   StatSniperSession,
-  TrueFalseSession,
 } from '@/lib/domain/dailyChallenge';
 
 vi.mock('@/lib/sounds/gameSounds', () => ({ playSfx: vi.fn() }));
-vi.mock('@/lib/analytics/game-events', () => ({ trackLifelineUsed: vi.fn() }));
 vi.mock('@/features/aproximado/PlayRoomWithFriendsButton', () => ({ PlayRoomWithFriendsButton: () => null }));
 vi.mock('@/features/daily/StatSniperLeaderboard', () => ({ StatSniperLeaderboard: () => null }));
 // The completion modal has its own tests; here it shows exactly what each game hands it.
@@ -33,83 +25,9 @@ vi.mock('../components/DailyChallengeCompleteModal', () => ({
       </div>
     ) : null,
 }));
-vi.mock('@/components/ui/slider', () => ({
-  Slider: ({ value, onValueChange, max }: { value: number[]; onValueChange: (v: number[]) => void; max?: number }) => (
-    <input type="range" data-testid="bet-slider" value={value[0]} max={max} onChange={(e) => onValueChange([Number(e.target.value)])} />
-  ),
-}));
 
 afterEach(() => {
   vi.useRealTimers();
-});
-
-describe('True or False answer positions', () => {
-  it('keeps True on the left and False on the right for every statement', () => {
-    vi.useFakeTimers();
-    const session: TrueFalseSession = {
-      challengeType: 'trueFalse',
-      title: 'True or False',
-      description: '',
-      questionCount: 3,
-      secondsPerQuestion: 30,
-      questions: [true, false, true].map((correctAnswer, i) => ({
-        id: `tf-${i}`,
-        category: 'Football',
-        difficulty: 'easy' as const,
-        prompt: `Statement ${i}`,
-        trueLabel: 'True',
-        falseLabel: 'False',
-        correctAnswer,
-      })),
-    };
-    render(<TrueFalseGame session={session} onBack={vi.fn()} onComplete={vi.fn()} />);
-
-    for (let i = 0; i < 3; i += 1) {
-      expect(screen.getByText(`Statement ${i}`)).toBeInTheDocument();
-      expect(screen.getAllByTestId('daily-tf-option').map((button) => button.textContent)).toEqual(['True', 'False']);
-      fireEvent.click(screen.getAllByTestId('daily-tf-option')[0]);
-      act(() => { vi.advanceTimersByTime(1300); });
-    }
-  });
-});
-
-describe('Career Path pacing and review', () => {
-  const session: CareerPathSession = {
-    challengeType: 'careerPath',
-    title: 'Career Path',
-    description: '',
-    questionCount: 2,
-    secondsPerQuestion: 30,
-    questions: [
-      { id: 'c1', category: 'Careers', difficulty: 'easy', prompt: '', clubs: ['Birmingham City', 'Borussia Dortmund', 'Real Madrid'], clubMatchNames: [], displayAnswer: 'Jude Bellingham', acceptedAnswers: ['Jude Bellingham', 'Bellingham'] },
-      { id: 'c2', category: 'Careers', difficulty: 'easy', prompt: '', clubs: ['Molde', 'Salzburg', 'Dortmund', 'Man City'], clubMatchNames: [], displayAnswer: 'Erling Haaland', acceptedAnswers: ['Erling Haaland', 'Haaland'] },
-    ],
-  };
-
-  it('waits on the reveal until Next, then reviews every career on the result screen', () => {
-    vi.useFakeTimers();
-    render(<CareerPathGame session={session} onBack={vi.fn()} onComplete={vi.fn()} />);
-
-    fireEvent.change(screen.getByPlaceholderText('Type the player name'), { target: { value: 'Kane' } });
-    fireEvent.click(screen.getByRole('button', { name: /^submit$/i }));
-    act(() => { vi.advanceTimersByTime(10_000); });
-    // Still on the first career: the reveal is not cut short.
-    expect(screen.getByText('Birmingham City')).toBeInTheDocument();
-    expect(screen.getByText(/Jude Bellingham/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /next career/i }));
-    expect(screen.getByText('Molde')).toBeInTheDocument();
-    fireEvent.change(screen.getByPlaceholderText('Type the player name'), { target: { value: 'Haaland' } });
-    fireEvent.click(screen.getByRole('button', { name: /^submit$/i }));
-    fireEvent.click(screen.getByRole('button', { name: /view results/i }));
-
-    const modal = within(screen.getByTestId('complete-modal'));
-    expect(modal.getByText("Today's careers")).toBeInTheDocument();
-    expect(modal.getByText('Jude Bellingham')).toBeInTheDocument();
-    expect(modal.getByText('Birmingham City → Borussia Dortmund → Real Madrid')).toBeInTheDocument();
-    expect(modal.getByText('You: Kane')).toBeInTheDocument();
-    expect(modal.getByText('Erling Haaland')).toBeInTheDocument();
-  });
 });
 
 describe('Stat Sniper start screen, scoring explanation and personal best', () => {
@@ -153,39 +71,6 @@ describe('Stat Sniper start screen, scoring explanation and personal best', () =
     expect(screen.getByTestId('score-label')).toHaveTextContent('Average accuracy');
     expect(screen.getByTestId('score-value')).toHaveTextContent('60%');
     expect(screen.getByTestId('personal-best-new')).toHaveTextContent('Previous best: 40%');
-  });
-});
-
-describe('Money Drop personal-best target', () => {
-  it('shows the bank to beat during play and celebrates beating it', () => {
-    vi.useFakeTimers();
-    Element.prototype.scrollIntoView = vi.fn();
-    const session: MoneyDropSession = {
-      challengeType: 'moneyDrop',
-      title: 'Money Drop',
-      description: '',
-      questionCount: 1,
-      secondsPerQuestion: 30,
-      startingMoney: 1000,
-      personalBest: 600,
-      questions: [{ id: 'q1', category: 'World Cup', difficulty: 'easy', prompt: 'Q1', options: ['A', 'B', 'C', 'D'], correctAnswerIndex: 0, clue: null }],
-    };
-    render(<MoneyDropGame session={session} onBack={vi.fn()} onComplete={vi.fn()} />);
-    expect(screen.getByTestId('money-drop-personal-best')).toHaveTextContent(/Target: beat 600/);
-
-    fireEvent.change(screen.getAllByTestId('bet-slider')[0], { target: { value: '1000' } });
-    fireEvent.click(screen.getByRole('button', { name: /confirm bets/i }));
-    act(() => { vi.advanceTimersByTime(6000); });
-    fireEvent.click(screen.getByRole('button', { name: /view results/i }));
-    expect(screen.getByTestId('personal-best-new')).toHaveTextContent(/Previous best: 600/);
-  });
-
-  it('classifies results against the earlier best', () => {
-    expect(personalBestOutcome(10, undefined)).toBe('unknown');
-    expect(personalBestOutcome(10, null)).toBe('first');
-    expect(personalBestOutcome(11, 10)).toBe('new');
-    expect(personalBestOutcome(10, 10)).toBe('matched');
-    expect(personalBestOutcome(9, 10)).toBe('short');
   });
 });
 

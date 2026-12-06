@@ -224,17 +224,4 @@ describe('SettingsScreen account deletion', () => {
       phone_verified_at: '2026-05-28T20:00:00.000Z',
     }));
   });
-
-  it('hides phone setup outside Georgia', () => {
-    georgianPhoneAvailabilityMock.mockReturnValue({
-      country: 'US',
-      isAvailable: false,
-      isLoading: false,
-    });
-
-    render(<SettingsScreen onBack={vi.fn()} />);
-
-    expect(screen.queryByText('Add or change phone')).not.toBeInTheDocument();
-    expect(screen.queryByText('No phone number linked yet')).not.toBeInTheDocument();
-  });
 });

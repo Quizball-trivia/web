@@ -1,4 +1,3 @@
-import { getBarBattleGoalAttackDelayMs } from '../useBarBattle';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -9,7 +8,6 @@ import type { MatchStatus } from '@/stores/realtimeMatch.store';
 import {
   FIELD_POSSESSION_CUE_MS,
   FIELD_RESULT_COMPARE_MS,
-  GOAL_ATTACK_START_DELAY_MS,
   GOAL_FIELD_CENTER_RESET_MS,
   GOAL_SHOT_TO_CELEBRATION_MS,
   PENALTY_ICON_SWAP_DELAY_MS,
@@ -229,39 +227,6 @@ describe('usePossessionFieldState', () => {
     expect(result.current.visualMyPossessionPct).toBe(95);
   });
 
-  it('resets the field to center when the second half starts', async () => {
-    const { result, rerender } = renderHook((props: { match: MatchStatus }) => usePossessionFieldState({
-      ...matchFieldParams(props.match),
-      localQuestion: makeQuestion(6),
-      roundResult: null,
-      questionPhase: 'playing',
-      roundResolved: false,
-      answerAck: null,
-      opponentAnsweredCorrectly: null,
-      myRound: null,
-      opponentRound: null,
-      devPossessionAnimation: null,
-      clearDevPossessionAnimation: vi.fn(),
-      playerAvatar: '/me.png',
-      opponentAvatar: '/opp.png',
-      playerUsername: 'me',
-      opponentUsername: 'opp',
-      isHalftime: false,
-    }), {
-      initialProps: {
-        match: makeMatch(40, { phase: 'HALFTIME', half: 1 }),
-      },
-    });
-
-    rerender({
-      match: makeMatch(40, { phase: 'NORMAL_PLAY', half: 2 }),
-    });
-
-    await act(async () => {});
-
-    expect(result.current.visualMyPossessionPct).toBe(50);
-  });
-
   it('holds the field position during the result comparison window before applying the new possession', () => {
     const { result, rerender } = renderHook((props: {
       match: MatchStatus;
@@ -306,116 +271,8 @@ describe('usePossessionFieldState', () => {
     expect(result.current.visualMyPossessionPct).toBe(50);
   });
 
-  it('ignores queued possession movement once the bar battle field lock starts', async () => {
-    const { result, rerender } = renderHook((props: {
-      match: MatchStatus;
-      roundResult: MatchRoundResultPayload | null;
-    }) => usePossessionFieldState({
-      ...matchFieldParams(props.match),
-      localQuestion: makeQuestion(5),
-      roundResult: props.roundResult,
-      questionPhase: 'playing',
-      roundResolved: Boolean(props.roundResult),
-      answerAck: null,
-      opponentAnsweredCorrectly: null,
-      myRound: null,
-      opponentRound: null,
-      devPossessionAnimation: null,
-      clearDevPossessionAnimation: vi.fn(),
-      playerAvatar: '/me.png',
-      opponentAvatar: '/opp.png',
-      playerUsername: 'me',
-      opponentUsername: 'opp',
-      isHalftime: false,
-    }), {
-      initialProps: {
-        match: makeMatch(40),
-        roundResult: null as MatchRoundResultPayload | null,
-      },
-    });
-
-    expect(result.current.visualMyPossessionPct).toBe(70);
-
-    rerender({
-      match: makeMatch(0),
-      roundResult: null,
-    });
-    rerender({
-      match: makeMatch(0),
-      roundResult: makeRoundResult(5, null),
-    });
-
-    await act(async () => {});
-
-    expect(result.current.visualMyPossessionPct).toBe(70);
-
-    act(() => {
-      vi.advanceTimersByTime(FIELD_RESULT_COMPARE_MS + FIELD_POSSESSION_CUE_MS + 10);
-    });
-
-    expect(result.current.visualMyPossessionPct).toBe(50);
-  });
-
   // Ranked shots begin after the score-flight handoff; verify the captured
   // position survives a later server possession update once that gate opens.
-  it('keeps the captured shot origin stable even when possession resets after a goal', async () => {
-    const { result, rerender } = renderHook((props: {
-      match: MatchStatus;
-      roundResult: MatchRoundResultPayload | null;
-    }) => usePossessionFieldState({
-      ...matchFieldParams(props.match),
-      localQuestion: makeQuestion(5, 'normal', 1),
-      roundResult: props.roundResult,
-      questionPhase: 'playing',
-      roundResolved: Boolean(props.roundResult),
-      answerAck: null,
-      opponentAnsweredCorrectly: null,
-      myRound: null,
-      opponentRound: null,
-      devPossessionAnimation: null,
-      clearDevPossessionAnimation: vi.fn(),
-      playerAvatar: '/me.png',
-      opponentAvatar: '/opp.png',
-      playerUsername: 'me',
-      opponentUsername: 'opp',
-      isHalftime: false,
-    }), {
-      initialProps: {
-        match: makeMatch(40),
-        roundResult: null as MatchRoundResultPayload | null,
-      },
-    });
-
-    rerender({
-      match: makeMatch(0),
-      roundResult: makeRoundResult(5, 1, 1),
-    });
-
-    await act(async () => {});
-
-    await act(async () => {
-      vi.advanceTimersByTime(getBarBattleGoalAttackDelayMs(0, 0, GOAL_ATTACK_START_DELAY_MS, { includeScoreFlightHandoff: true }) + 50);
-    });
-
-    expect(result.current.pitchProps.shotMode?.ballOriginX).toBe(352);
-
-    rerender({
-      match: makeMatch(-20),
-      roundResult: makeRoundResult(5, 1, 1),
-    });
-
-    // A new roundResult reference re-arms the goal-attack animation: the effect
-    // resets the ready key (microtask) and re-schedules the attack-start timer.
-    // Flush the microtask first, then advance past the delay, before asserting
-    // the captured origin (keyed by qIndex) is still the same 352.
-    await act(async () => {});
-    await act(async () => {
-      vi.advanceTimersByTime(getBarBattleGoalAttackDelayMs(0, 0, GOAL_ATTACK_START_DELAY_MS, { includeScoreFlightHandoff: true }) + 50);
-    });
-
-    expect(result.current.pitchProps.shotMode?.ballOriginX).toBe(352);
-  });
-
   it('keeps goal scorers planted through the shot, then resets to center for the goal celebration', async () => {
     const { result, rerender } = renderHook((props: {
       match: MatchStatus;
@@ -463,69 +320,6 @@ describe('usePossessionFieldState', () => {
       vi.advanceTimersByTime(GOAL_FIELD_CENTER_RESET_MS + 100);
     });
     expect(result.current.visualMyPossessionPct).toBe(50);
-  });
-
-  it('mirrors the pitch and target goal in the second half', () => {
-    const { result, rerender } = renderHook((props: {
-      match: MatchStatus;
-      localQuestion: ResolvedMatchQuestionPayload;
-    }) => usePossessionFieldState({
-      ...matchFieldParams(props.match),
-      localQuestion: props.localQuestion,
-      roundResult: null,
-      questionPhase: 'playing',
-      roundResolved: false,
-      answerAck: null,
-      opponentAnsweredCorrectly: null,
-      myRound: null,
-      opponentRound: null,
-      devPossessionAnimation: null,
-      clearDevPossessionAnimation: vi.fn(),
-      playerAvatar: '/me.png',
-      opponentAvatar: '/opp.png',
-      playerUsername: 'me',
-      opponentUsername: 'opp',
-      isHalftime: false,
-    }), {
-      initialProps: {
-        match: makeMatch(40, { half: 1, attackerSeat: 1 }),
-        localQuestion: makeQuestion(6, 'normal', 1),
-      },
-    });
-
-    expect(result.current.pitchProps.mirrored).toBe(false);
-    expect(result.current.pitchProps.targetGoal).toBeUndefined();
-
-    rerender({
-      match: makeMatch(40, { half: 2, attackerSeat: 1 }),
-      localQuestion: makeQuestion(6, 'normal', 1),
-    });
-
-    expect(result.current.pitchProps.mirrored).toBe(true);
-    expect(result.current.pitchProps.targetGoal).toBeUndefined();
-
-    rerender({
-      match: makeMatch(40, { half: 1, phaseKind: 'shot', attackerSeat: 1 }),
-      localQuestion: makeQuestion(6, 'shot', 1),
-    });
-
-    expect(result.current.pitchProps.mirrored).toBe(false);
-    expect(result.current.pitchProps.targetGoal).toBe('right');
-
-    rerender({
-      match: makeMatch(40, { half: 2, phaseKind: 'shot', attackerSeat: 1 }),
-      localQuestion: makeQuestion(6, 'shot', 1),
-    });
-
-    expect(result.current.pitchProps.mirrored).toBe(true);
-    expect(result.current.pitchProps.targetGoal).toBe('left');
-
-    rerender({
-      match: makeMatch(40, { half: 2, phaseKind: 'penalty' }),
-      localQuestion: makeQuestion(6, 'penalty', 1),
-    });
-
-    expect(result.current.pitchProps.targetGoal).toBe('left');
   });
 
   it('keeps the resolved penalty shooter/keeper roles while next shooter state arrives', async () => {

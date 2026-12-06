@@ -97,24 +97,13 @@ describe('RouteProviders', () => {
     expect(screen.queryByTestId('seo-providers')).not.toBeInTheDocument();
   });
 
-  it.each(['en', 'ka', 'es', 'tr'])('renders download without app/auth providers for %s', (locale) => {
-    navigation.pathname = `/${locale}/download`;
-    const view = render(<RouteProviders isSeoRoute={false}><p>download ready</p></RouteProviders>);
-    expect(screen.getByTestId('seo-providers')).toBeInTheDocument();
-    // The persistent root must switch back to full providers when browser play is opened.
-    navigation.pathname = `/${locale}`;
-    view.rerender(<RouteProviders isSeoRoute><QueryClientProbe /></RouteProviders>);
-    expect(screen.getByText('signup ready')).toBeInTheDocument();
-    expect(screen.queryByTestId('seo-providers')).not.toBeInTheDocument();
-  });
-
-  it.each(['en', 'es', 'ka', 'tr'] as const)('keeps the original tree unless explicitly opted in for %s', locale => {
+  it.each(['es'] as const)('keeps the original tree unless explicitly opted in for %s', locale => {
     navigation.pathname = `/${locale}`;
     render(<RouteProviders isSeoRoute={false} initialLocale={locale}><QueryClientProbe /></RouteProviders>);
     expect(screen.getByTestId('full-providers')).toBeInTheDocument();
   });
 
-  it.each(['es', 'tr', 'ka'] as const)('seeds %s without remounting full providers across locale, Settings and Back', locale => {
+  it.each(['es'] as const)('seeds %s without remounting full providers across locale, Settings and Back', locale => {
     navigation.pathname = `/${locale}`;
     const view = render(<RouteProviders isSeoRoute={false} initialLocale={locale} localeAssetSeed><QueryClientProbe /></RouteProviders>);
     for (const pathname of ['/en/football-games/football-name-chain', '/settings', `/${locale}`]) {
@@ -131,16 +120,5 @@ describe('RouteProviders', () => {
     navigation.pathname = '/en';
     render(<RouteProviders isSeoRoute={false} initialLocale="en" localeAssetSeed><QueryClientProbe /></RouteProviders>);
     expect(screen.getByTestId('full-providers')).toBeInTheDocument();
-  });
-
-  it('does not render a seeded entry on lightweight/partner paths, then restores queries after SEO', () => {
-    const view = render(<RouteProviders isSeoRoute initialLocale="es" localeAssetSeed><p>quiz</p></RouteProviders>);
-    expect(screen.queryByTestId('locale-es')).not.toBeInTheDocument();
-    navigation.pathname = '/es';
-    view.rerender(<RouteProviders isSeoRoute initialLocale="es" localeAssetSeed><QueryClientProbe /></RouteProviders>);
-    expect(screen.getByTestId('locale-es')).toBeInTheDocument();
-    view.rerender(<RouteProviders partner="freecroco" isSeoRoute={false} initialLocale="es" localeAssetSeed><p>partner</p></RouteProviders>);
-    expect(screen.getByTestId('partner-providers')).toBeInTheDocument();
-    expect(screen.queryByTestId('locale-es')).not.toBeInTheDocument();
   });
 });

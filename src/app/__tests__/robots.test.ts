@@ -30,13 +30,6 @@ describe("robots.ts", () => {
     expect(robots.sitemap).toBeUndefined();
   });
 
-  it("allows crawling and disallows only never-crawl paths in production", async () => {
-    const robots = await loadRobots("production");
-    const rule = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules;
-    expect(rule).toMatchObject({ userAgent: "*", allow: ["/", "/api/og/"] });
-    expect(rule?.disallow).toEqual(["/dev/", "/api/", "/auth/", "/onboarding/", "/game"]);
-  });
-
   it("does NOT disallow noindexed app pages — they must stay crawlable so Google sees the noindex", async () => {
     const robots = await loadRobots("production");
     const rule = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules;

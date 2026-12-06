@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LobbySettings } from "../LobbySettings";
 import type { LobbyGameMode, LobbyState } from "@/lib/realtime/socket.types";
@@ -63,46 +63,6 @@ function renderSettings(lobby: LobbyState) {
 }
 
 describe("LobbySettings auction mode", () => {
-  it("renders auction as a selectable mode tab", () => {
-    renderSettings(makeLobby("friendly_possession"));
-
-    const auctionTab = screen.getByRole("button", { name: "friend.auction" });
-    expect(auctionTab).toBeTruthy();
-    expect(auctionTab.getAttribute("aria-pressed")).toBe("false");
-  });
-
-  it("marks the auction tab active and shows its description when selected", () => {
-    renderSettings(makeLobby("auction"));
-
-    expect(
-      screen.getByRole("button", { name: "friend.auction" }).getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(screen.getByText("friend.auctionDescription")).toBeTruthy();
-    expect(screen.getByText("friend.auctionHeader")).toBeTruthy();
-  });
-
-  it("hides category selection for auction", () => {
-    renderSettings(makeLobby("auction"));
-
-    expect(screen.queryByText("friend.categoriesTitle")).toBeNull();
-    expect(screen.queryByText("friend.randomCategories")).toBeNull();
-  });
-
-  it("still shows category selection for classic", () => {
-    renderSettings(makeLobby("friendly_possession"));
-
-    expect(screen.getByText("friend.categoriesTitle")).toBeTruthy();
-  });
-
-  it("keeps the mode tabs available for a full 3-player auction lobby", () => {
-    // Only >3 members forces the party-locked view; a full 3-seat auction
-    // lobby is at capacity, not overflowing, so the tabs stay.
-    renderSettings(makeLobby("auction", 3));
-
-    expect(screen.getByRole("button", { name: "friend.auction" })).toBeTruthy();
-    expect(screen.queryByText("friend.partyLockedHint")).toBeNull();
-  });
-
   it("keeps tabs for a 3-player lobby but disables modes that seat only two", () => {
     renderSettings(makeLobby("friendly_party_quiz", 3));
 

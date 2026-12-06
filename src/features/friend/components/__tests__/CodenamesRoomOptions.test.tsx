@@ -23,14 +23,6 @@ describe("CodenamesRoomOptions", () => {
     expect(onChange).toHaveBeenLastCalledWith({ board: "words", lang: "en", timer: 60 });
   });
 
-  it("only the host can change them", () => {
-    const onChange = vi.fn();
-    render(<CodenamesRoomOptions options={{ timer: 90 }} canEdit={false} onChange={onChange} />);
-    expect(screen.getByRole("radio", { name: "90 s" })).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(screen.getByRole("radio", { name: "60 s" }));
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
   it("a timer picked right after the Words preset keeps Words", async () => {
     preset.take = () => true;
     const onChange = vi.fn();

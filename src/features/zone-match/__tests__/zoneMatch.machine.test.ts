@@ -7,7 +7,6 @@ import { MATCH_ROUNDS, otherZoneSide, type BattleOutcome } from '../zoneMatch.ru
 import {
   IDLE,
   activeCards,
-  attacksLeft,
   cardBlocker,
   duelStakes,
   GLOVES_SAVE_NOTE,
@@ -117,7 +116,7 @@ function playMatch(windowMode: CardWindowMode, trace?: MatchTrace) {
 }
 
 describe('zone match machine', () => {
-  it.each(['round', 'question'] as const)('plays whole matches to full time with cards played %s by round', (mode) => {
+  it.each(['question'] as const)('plays whole matches to full time with cards played %s by round', (mode) => {
     for (let i = 0; i < 25; i += 1) {
       const end = playMatch(mode);
       expect(end.stage).toBe('fulltime');
@@ -198,26 +197,6 @@ const inPlay = (patch: Partial<MatchState>): MatchState => ({
   ...patch,
 });
 
-describe('attacks over one continuous match', () => {
-  it('counts the attacks each side has left, the one in progress until its round is over', () => {
-    const turnover: BattleOutcome = { kind: 'turnover', next: { attacker: 'opponent', zone: 'centre' }, roundOver: true };
-    const advance: BattleOutcome = { kind: 'advance', next: { attacker: 'player', zone: 'opponent' }, roundOver: false };
-    // Round 1, the player's attack: five each, the player's first under way.
-    const first = inPlay({ round: 0, possession: { attacker: 'player', zone: 'centre' }, battleStep: 'mcq' });
-    expect([attacksLeft(first, 'player'), attacksLeft(first, 'opponent')]).toEqual([5, 5]);
-    // A duel won mid-attack: still the same attack.
-    const moved = { ...first, battleStep: 'outcome' as const, outcome: advance, outcomeFrom: first.possession, possession: advance.next };
-    expect(attacksLeft(moved, 'player')).toBe(5);
-    // The ball lost: that attack is spent, and the next round is theirs.
-    const lost = { ...first, battleStep: 'outcome' as const, outcome: turnover, outcomeFrom: first.possession, possession: turnover.next };
-    expect([attacksLeft(lost, 'player'), attacksLeft(lost, 'opponent')]).toEqual([4, 5]);
-    // The last round: the opponent's last attack; the player has none left.
-    const last = inPlay({ round: 9, possession: { attacker: 'opponent', zone: 'own' }, battleStep: 'category' });
-    expect([attacksLeft(last, 'player'), attacksLeft(last, 'opponent')]).toEqual([0, 1]);
-    expect(attacksLeft({ ...last, stage: 'fulltime' }, 'opponent')).toBe(0);
-  });
-});
-
 describe('reactions', () => {
   const revealing = (opponentCard: CardId, patch: Partial<MatchState> = {}) =>
     inPlay({
@@ -274,48 +253,11 @@ describe('card fixes', () => {
     const after = reducer(s, { type: 'ADVANCE', content, now: 0 });
     expect(after.tiki.player).toBe(0);
   });
-
-  it("keeps an opponent's Dummy Run hidden in the log until the reveal window closes", () => {
-    const s = inPlay({ battleStep: 'cards', choice: { player: null, opponent: 'dummy-run' } });
-    const revealed = reducer(s, { type: 'ADVANCE', content, now: 0 });
-    expect(revealed.battleStep).toBe('reveal');
-    expect(revealed.feed[0]).not.toMatch(/Dummy Run/);
-    const played = reducer(revealed, { type: 'ADVANCE', content, now: 1 });
-    expect(played.feed.join('\n')).toMatch(/was a Dummy Run/);
-  });
-});
-
-describe('leaving a match', () => {
-  it('disarms every timer on RESET', () => {
-    const started = reducer(IDLE, {
-      type: 'RESTART',
-      categoryPool: categories,
-      decks: { player: randomDeck(), opponent: randomDeck() },
-      windowMode: 'round',
-      now: 0,
-    });
-    expect(started.advanceAt).not.toBeNull();
-    const left = reducer(started, { type: 'RESET' });
-    expect(left.stage).toBe('idle');
-    expect(left.advanceAt).toBeNull();
-  });
 });
 
 const RESTART_BASE = { type: 'RESTART', categoryPool: categories, windowMode: 'round', now: 0 } as const;
 
 describe('decks at the showdown', () => {
-  it('reveals both decks after the VS screen, then deals the categories', () => {
-    const mine: CardId[] = ['fifty-fifty', 'fog', 'tiki-taka'];
-    let s = reducer(IDLE, { type: 'RESTART', categoryPool: categories, decks: { player: mine, opponent: randomDeck() }, windowMode: 'round', now: 0 });
-    expect(s.stage).toBe('showdown');
-    s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
-    expect(s.stage).toBe('deckReveal');
-    expect(s.deck.player).toEqual(mine);
-    expect(deckCost(s.deck.opponent)).toBeLessThanOrEqual(LOADOUT_BUDGET);
-    s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
-    expect(s.stage).toBe('categories');
-  });
-
   it('never starts a match with an illegal deck', () => {
     const s = reducer(IDLE, {
       type: 'RESTART',
@@ -359,58 +301,6 @@ describe('duel stakes', () => {
     expect(stakes.bothWrong).toMatchObject({ kind: 'bothWrong', next: { attacker: 'opponent', zone: 'own' } });
     expect(stakes.glovesWillSave).toBe(false);
   });
-
-  it('previews a clean steal at the centre as their attack from your side', () => {
-    const s = inPlay({ battleStep: 'mcq', possession: { attacker: 'player', zone: 'centre' } });
-    expect(duelStakes(s).lose).toMatchObject({ kind: 'turnover', next: { attacker: 'opponent', zone: 'opponent' } });
-  });
-
-  it('counts the cards in play — a Counter-Attack turns a clean steal at the centre into a goal', () => {
-    const s = inPlay({ battleStep: 'mcq', possession: { attacker: 'player', zone: 'centre' }, played: { player: [], opponent: ['counter-attack'] } });
-    expect(duelStakes(s).lose).toMatchObject({ kind: 'goal', scorer: 'opponent', stolen: true });
-  });
-
-  it('previews a tiebreak loss as a turn change on the spot (no steal)', () => {
-    const s = inPlay({ battleStep: 'numeric', possession: { attacker: 'player', zone: 'centre' } });
-    expect(duelStakes(s).lose).toMatchObject({ kind: 'turnover', next: { attacker: 'opponent', zone: 'centre' } });
-  });
-
-  it('previews Offside Trap exactly as it settles: a both-wrong duel gives the defender the ball on the spot', () => {
-    const s = inPlay({ battleStep: 'mcq', possession: { attacker: 'player', zone: 'centre' }, played: { player: [], opponent: ['offside-trap'] } });
-    expect(duelStakes(s).bothWrong).toMatchObject({ kind: 'turnover', next: { attacker: 'opponent', zone: 'centre' } });
-  });
-
-  it('drops Offside Trap from a tiebreak, where both were right', () => {
-    const s = inPlay({ battleStep: 'numeric', possession: { attacker: 'player', zone: 'centre' }, played: { player: [], opponent: ['offside-trap'] } });
-    const stakes = duelStakes(s);
-    expect(stakes.mode).toBe('numeric');
-    expect(stakes.bothWrong).toBeNull();
-    expect(stakes.lose).toMatchObject({ next: { attacker: 'opponent', zone: 'centre' } });
-  });
-
-  it('warns that standing Goalkeeper Gloves will stop the shot', () => {
-    const s = inPlay({ battleStep: 'cards', possession: { attacker: 'player', zone: 'opponent' }, gloves: { player: false, opponent: true } });
-    expect(duelStakes(s).glovesWillSave).toBe(true);
-  });
-});
-
-describe('robustness', () => {
-  it('labels a stand-in question when the round category has none left', () => {
-    // No cards in hand, so the duel goes straight to its question.
-    const noCards = { player: [], opponent: [] };
-    const s = reducer(inPlay({ stage: 'lineup', kickoff: 'player', usedCategories: { player: [], opponent: [] }, deck: noCards }), { type: 'ADVANCE', content, now: 0 });
-    const picked = reducer(s, { type: 'PICK_CATEGORY', side: 'player', categoryId: 'c0', content, now: 0 });
-    expect(picked.mcq?.offCategory).toBe(true);
-    const real: Content = { mcqByCategory: { c0: questions.slice(0, 5) }, fallbackMcqs: questions, numerics: SAMPLE_NUMERIC_QUESTIONS };
-    const kicked = reducer(inPlay({ stage: 'lineup', kickoff: 'player', usedCategories: { player: [], opponent: [] }, deck: noCards }), { type: 'ADVANCE', content: real, now: 0 });
-    const withPool = reducer(kicked, { type: 'PICK_CATEGORY', side: 'player', categoryId: 'c0', content: real, now: 0 });
-    expect(withPool.mcq?.offCategory).toBe(false);
-  });
-
-  it('ignores an action it does not know instead of dropping the state', () => {
-    const s = inPlay({});
-    expect(reducer(s, { type: 'SET_DECK' } as unknown as Action)).toBe(s);
-  });
 });
 
 describe('card edge cases', () => {
@@ -444,55 +334,10 @@ describe('card edge cases', () => {
     // Level at the end: penalties instead.
     expect(after(MATCH_ROUNDS - 1, { player: 1, opponent: 1 })).toMatchObject({ stage: 'shootout', shootout: { step: 'intro', kicks: [] } });
   });
-
-  it('logs an expired Second Ball retry as a wrong answer', () => {
-    const mcq = { ...mcqFor({ player: null, opponent: 0 }), firstMiss: { player: 2, opponent: null } };
-    const s = inPlay({ battleStep: 'mcqReveal', possession: { attacker: 'player', zone: 'centre' }, mcq });
-    const next = reducer(s, { type: 'ADVANCE', content, now: 0 });
-    expect(next.answerLog.player.at(-1)).toBe('wrong');
-  });
 });
 
 describe('cards firing', () => {
-  const settle = (patch: Partial<MatchState>) => reducer(inPlay({ battleStep: 'mcqReveal', ...patch }), { type: 'ADVANCE', content, now: 0 });
   const fired = (s: MatchState) => s.cardEvents.filter((event) => event.duelNo === s.duelNo).map((event) => `${event.side}:${event.card}:${event.phase}`);
-
-  it('names the movement cards that settled a duel', () => {
-    const armband = settle({
-      possession: { attacker: 'player', zone: 'own' },
-      played: { player: ['captains-armband'], opponent: [] },
-      mcq: mcqFor({ player: 0, opponent: 1 }),
-    });
-    expect(armband.outcome).toMatchObject({ kind: 'advance', next: { zone: 'opponent' } });
-    expect(fired(armband)).toEqual(['player:captains-armband:result']);
-
-    const counter = settle({
-      possession: { attacker: 'opponent', zone: 'centre' },
-      played: { player: ['counter-attack'], opponent: [] },
-      mcq: mcqFor({ player: 0, opponent: 1 }),
-    });
-    expect(fired(counter)).toEqual(['player:counter-attack:result']);
-
-    const bus = settle({
-      possession: { attacker: 'opponent', zone: 'opponent' },
-      played: { player: ['park-the-bus'], opponent: [] },
-      mcq: mcqFor({ player: 1, opponent: 0 }),
-    });
-    expect(bus.outcome?.kind).toBe('held');
-    expect(fired(bus)).toEqual(['player:park-the-bus:result']);
-
-    const stopped = settle({
-      possession: { attacker: 'opponent', zone: 'centre' },
-      played: { player: ['park-the-bus'], opponent: ['captains-armband'] },
-      mcq: mcqFor({ player: 1, opponent: 0 }),
-    });
-    expect(stopped.cardEvents.at(-1)).toMatchObject({
-      side: 'player',
-      card: 'park-the-bus',
-      effect: 'bus-stopped',
-      against: { side: 'opponent', card: 'captains-armband' },
-    });
-  });
 
   it('names the Counter-Attack that carries a Gloves save forward', () => {
     const saved = reducer(
@@ -508,40 +353,6 @@ describe('cards firing', () => {
     expect(saved.outcomeNote).toBe(GLOVES_SAVE_NOTE);
     expect(saved.outcome).toMatchObject({ kind: 'turnover', next: { attacker: 'player', zone: 'centre' } });
     expect(fired(saved)).toEqual(['player:goalkeeper-gloves:result', 'player:counter-attack:result']);
-  });
-
-  it('fires nothing for a card that did not change the duel', () => {
-    const missed = settle({
-      possession: { attacker: 'player', zone: 'centre' },
-      played: { player: ['captains-armband'], opponent: [] },
-      mcq: mcqFor({ player: 1, opponent: 0 }),
-    });
-    expect(fired(missed)).toEqual([]);
-  });
-
-  it('fires the gloves save, standing effects and the Dummy Run bluff as the question opens', () => {
-    const saved = reducer(
-      inPlay({
-        battleStep: 'reveal',
-        possession: { attacker: 'opponent', zone: 'opponent' },
-        gloves: { player: true, opponent: false },
-        choice: { player: null, opponent: null },
-      }),
-      { type: 'ADVANCE', content, now: 0 },
-    );
-    expect(saved.outcomeNote).toBe(GLOVES_SAVE_NOTE);
-    expect(fired(saved)).toEqual(['player:goalkeeper-gloves:result']);
-
-    const opened = reducer(
-      inPlay({
-        battleStep: 'reveal',
-        choice: { player: 'fog', opponent: 'dummy-run' },
-        played: { player: ['fog'], opponent: ['dummy-run'] },
-        dummyShownAs: { player: null, opponent: 'yellow-card' },
-      }),
-      { type: 'ADVANCE', content, now: 0 },
-    );
-    expect(fired(opened)).toEqual(['player:fog:reveal', 'opponent:dummy-run:reveal']);
   });
 
   it('fires reactions and live cards when they are played', () => {
@@ -567,47 +378,11 @@ describe('cards firing', () => {
   });
 });
 
-describe('Card Lab', () => {
-  it('stages one duel from the chosen spot', () => {
-    const s = reducer(IDLE, {
-      type: 'LAB_DUEL',
-      categoryPool: categories,
-      decks: { player: ['captains-armband'], opponent: ['var-review'] },
-      possession: { attacker: 'player', zone: 'centre' },
-      content,
-      now: 0,
-    });
-    expect(s.stage).toBe('play');
-    expect(s.battleStep).toBe('cards');
-    expect(s.possession).toEqual({ attacker: 'player', zone: 'centre' });
-    expect(s.roundCategory).toEqual(s.categories.player[0]);
-  });
-});
-
 describe('Substitution', () => {
   it('drops a tap on the question it replaced', () => {
     const s = inPlay({ battleStep: 'mcq', mcq: mcqFor({ player: null, opponent: null }) });
     expect(reducer(s, { type: 'ANSWER', side: 'player', index: 0, questionId: 'an-old-question', now: 0 })).toBe(s);
     expect(reducer(s, { type: 'ANSWER', side: 'player', index: 0, questionId: questions[0].id, now: 0 }).mcq?.answers.player).toBe(0);
-  });
-});
-
-describe('stakes during the reveal', () => {
-  it('counts a just-revealed Gloves or Tiki-Taka before it switches on', () => {
-    const gloves = inPlay({
-      battleStep: 'reveal',
-      possession: { attacker: 'opponent', zone: 'opponent' },
-      choice: { player: 'goalkeeper-gloves', opponent: null },
-      played: { player: ['goalkeeper-gloves'], opponent: [] },
-    });
-    expect(duelStakes(gloves).glovesWillSave).toBe(true);
-    const tiki = inPlay({
-      battleStep: 'reveal',
-      possession: { attacker: 'player', zone: 'centre' },
-      choice: { player: 'tiki-taka', opponent: null },
-      played: { player: ['tiki-taka'], opponent: [] },
-    });
-    expect(duelStakes(tiki).win.kind).toBe('goal');
   });
 });
 

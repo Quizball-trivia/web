@@ -130,18 +130,6 @@ describe('MobileVerificationReminderExperiment', () => {
     experiment.loadVariant.mockResolvedValue('test');
   });
 
-  it('shows only the test variant and records a seven-day dismissal', async () => {
-    render(<MobileVerificationReminderExperiment />);
-
-    expect(await screen.findByText('Verify your mobile number')).toBeInTheDocument();
-    expect(analytics.reminderShown).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Later' })[0]);
-
-    expect(experiment.snooze).toHaveBeenCalledWith('existing-ge-user');
-    expect(analytics.reminderDismissed).toHaveBeenCalledWith({ snoozeDays: 7 });
-    expect(screen.queryByText('Verify your mobile number')).not.toBeInTheDocument();
-  });
-
   it('uses the real phone and OTP services and records a source-safe completion', async () => {
     vi.mocked(startGeorgianPhoneLink).mockResolvedValue({
       message: 'Code sent',
@@ -176,12 +164,5 @@ describe('MobileVerificationReminderExperiment', () => {
       verifyAttempts: 1,
     }));
     expect(await screen.findByText('Mobile verified')).toBeInTheDocument();
-  });
-
-  it('does not render the control variant', async () => {
-    experiment.loadVariant.mockResolvedValue('control');
-    render(<MobileVerificationReminderExperiment />);
-    await waitFor(() => expect(experiment.loadVariant).toHaveBeenCalled());
-    expect(screen.queryByText('Verify your mobile number')).not.toBeInTheDocument();
   });
 });

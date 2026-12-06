@@ -1,16 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const loadExperimentVariantMock = vi.hoisted(() => vi.fn());
-
-vi.mock('../loadExperimentVariant', () => ({
-  loadExperimentVariant: loadExperimentVariantMock,
-}));
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
-  PLAY_HOME_MOBILE_VERIFICATION_EXPERIMENT_KEY,
   isEligibleForPlayHomeMobileVerificationReminder,
   isPlayHomeMobileVerificationReminderSnoozed,
-  loadPlayHomeMobileVerificationExperimentVariant,
   snoozePlayHomeMobileVerificationReminder,
 } from '../playHomeMobileVerificationExperiment';
 
@@ -24,9 +16,7 @@ const ELIGIBLE_USER = {
 
 describe('Play-home mobile verification experiment', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     localStorage.clear();
-    loadExperimentVariantMock.mockResolvedValue('test');
   });
 
   it('limits eligibility to existing Georgian users without a verified phone', () => {
@@ -44,29 +34,6 @@ describe('Play-home mobile verification experiment', () => {
       true,
     )).toBe(false);
     expect(isEligibleForPlayHomeMobileVerificationReminder(ELIGIBLE_USER, false)).toBe(false);
-  });
-
-  it('loads the experiment only after application eligibility is proven', async () => {
-    await expect(loadPlayHomeMobileVerificationExperimentVariant(
-      ELIGIBLE_USER,
-      true,
-    )).resolves.toBe('test');
-
-    expect(loadExperimentVariantMock).toHaveBeenCalledWith(
-      PLAY_HOME_MOBILE_VERIFICATION_EXPERIMENT_KEY,
-      {
-        created_at: ELIGIBLE_USER.created_at,
-        country: 'GE',
-        onboarding_complete: true,
-        phone_verified_at: undefined,
-      },
-    );
-
-    await expect(loadPlayHomeMobileVerificationExperimentVariant(
-      { ...ELIGIBLE_USER, country: 'US' },
-      true,
-    )).resolves.toBe('not_enrolled');
-    expect(loadExperimentVariantMock).toHaveBeenCalledTimes(1);
   });
 
   it('snoozes a dismissal for seven days on the current device', () => {

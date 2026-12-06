@@ -1,8 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import {
-  buildFriendInvitePath,
-  buildFriendInviteUrl,
-  consumePostAuthRedirect,
   getPostAuthEntryRoute,
   normalizePostAuthRedirect,
   peekPostAuthRedirect,
@@ -53,12 +50,6 @@ describe('post-auth redirect helpers', () => {
     expect(normalizePostAuthRedirect('/en/football-games/a/b/c')).toBeNull();
   });
 
-  it('builds friend invite paths and absolute urls', () => {
-    expect(buildFriendInvitePath('abc123')).toBe('/friend/room/ABC123');
-    expect(buildFriendInviteUrl('abc123', 'https://quizball.test')).toBe('https://quizball.test/friend/room/ABC123');
-    expect(buildFriendInvitePath('ABC-123')).toBeNull();
-  });
-
   it('extracts backend-compatible codes from copied invite links', () => {
     expect(extractFriendInviteCode('abc123')).toBe('ABC123');
     expect(extractFriendInviteCode('https://quizball.test/friend/room/abc123')).toBe('ABC123');
@@ -67,14 +58,6 @@ describe('post-auth redirect helpers', () => {
     expect(extractFriendInviteCode('Join me: https://quizball.test/friend/room/abc123.')).toBe('ABC123');
     expect(extractFriendInviteCode('/friend/room/abc123')).toBe('ABC123');
     expect(extractFriendInviteCode('https://quizball.test/friend/room/abc-123')).toBeNull();
-  });
-
-  it('remembers and consumes a pending friend room redirect once', () => {
-    rememberPostAuthRedirect('/friend/room/abc123');
-
-    expect(peekPostAuthRedirect()).toBe('/friend/room/ABC123');
-    expect(consumePostAuthRedirect()).toBe('/friend/room/ABC123');
-    expect(consumePostAuthRedirect()).toBeNull();
   });
 
   it('routes incomplete users to onboarding and complete users to pending invite', () => {

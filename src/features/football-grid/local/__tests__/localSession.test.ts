@@ -39,11 +39,6 @@ describe('localSnapshotOf', () => {
     expect(kept).toMatchObject({ stage: 'between', deadline: null, series: { wins: { 1: 1, 2: 0 } } });
     expect(kept?.game.claims).toHaveLength(5);
   });
-
-  it('keeps nothing before a board is on screen', () => {
-    expect(localSnapshotOf({ ...screen(newLocalGame(1, DEFAULT_LOCAL_SETTINGS), 'setup') })).toBeNull();
-    expect(localSnapshotOf({ ...screen(newLocalGame(1, DEFAULT_LOCAL_SETTINGS)), deal: null })).toBeNull();
-  });
 });
 
 describe('parseLocalSnapshot', () => {

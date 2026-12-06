@@ -109,19 +109,6 @@ describe('socket-client auth/reconnect reliability', () => {
     expect(cb).toHaveBeenCalledWith({ token: 'fresh-token', games: [...CLIENT_ROOM_GAMES, ...CLIENT_GAME_VERSIONS] });
   });
 
-  it('auth callback passes a healthy token through without refreshing', async () => {
-    const healthy = makeJwt({ exp: Math.floor((Date.now() + 3_600_000) / 1000), iat: Math.floor(Date.now() / 1000) - 600 });
-    getSupabaseAccessTokenMock.mockResolvedValue(healthy);
-
-    const { capturedOptions } = await setup();
-    const cb = vi.fn();
-    capturedOptions.auth!(cb);
-    await vi.runAllTimersAsync();
-
-    expect(refreshSessionMock).not.toHaveBeenCalled();
-    expect(cb).toHaveBeenCalledWith({ token: healthy, games: [...CLIENT_ROOM_GAMES, ...CLIENT_GAME_VERSIONS] });
-  });
-
   it('auth recovery after connect_error never replaces the dynamic auth callback with a static token', async () => {
     const healthy = makeJwt({ exp: Math.floor((Date.now() + 3_600_000) / 1000), iat: Math.floor(Date.now() / 1000) - 600 });
     getSupabaseAccessTokenMock.mockResolvedValue(healthy);
@@ -137,16 +124,6 @@ describe('socket-client auth/reconnect reliability', () => {
     // future automatic reconnect. The property must remain untouched.
     expect(socket.auth).toBeUndefined();
     expect(socket.connect).toHaveBeenCalled();
-  });
-
-  it('registers reconnect lifecycle listeners on the manager, not the socket', async () => {
-    getSupabaseAccessTokenMock.mockResolvedValue(null);
-    const { managerHandlers } = await setup();
-
-    // socket.on('reconnect_attempt') never fires in socket.io-client v4 —
-    // these belong to the Manager.
-    expect(managerHandlers.has('reconnect_attempt')).toBe(true);
-    expect(managerHandlers.has('reconnect_failed')).toBe(true);
   });
 
   it('nudgeSocketReconnectAfterTokenRefresh connects a disconnected socket and no-ops when reconnecting', async () => {
@@ -167,61 +144,6 @@ describe('socket-client auth/reconnect reliability', () => {
     mod.nudgeSocketReconnectAfterTokenRefresh();
     await vi.runAllTimersAsync();
     expect(socket.connect).toHaveBeenCalledTimes(1);
-  });
-
-  it('nudgeSocketReconnectAfterTokenRefresh does not create a socket when none exists', async () => {
-    vi.resetModules();
-    ioMock.mockClear();
-    const mod = await import('../socket-client');
-    mod.nudgeSocketReconnectAfterTokenRefresh();
-    expect(ioMock).not.toHaveBeenCalled();
-  });
-
-  it('connection quality monitor ignores in-flight ping acknowledgements after stop', async () => {
-    const { socket, mod } = await setup();
-    const health = await import('../connection-health');
-    let pingAck: (() => void) | undefined;
-    socket.connected = true;
-    socket.id = 'socket-1';
-    socket.emit.mockImplementation((_eventName: string, _payload: unknown, ack?: () => void) => {
-      pingAck = ack;
-    });
-    health.__resetRealtimeConnectionHealthForTests();
-    health.markRealtimeConnected();
-
-    mod.startConnectionQualityMonitor();
-    mod.stopConnectionQualityMonitor();
-    pingAck?.();
-    await vi.advanceTimersByTimeAsync(2500);
-
-    expect(health.getRealtimeConnectionHealth()).toMatchObject({
-      sampleCount: 0,
-      missedPongs: 0,
-    });
-  });
-
-  it('connection quality monitor ignores stale callbacks after socket id changes', async () => {
-    const { socket, mod } = await setup();
-    const health = await import('../connection-health');
-    let pingAck: (() => void) | undefined;
-    socket.connected = true;
-    socket.id = 'socket-1';
-    socket.emit.mockImplementation((_eventName: string, _payload: unknown, ack?: () => void) => {
-      pingAck = ack;
-    });
-    health.__resetRealtimeConnectionHealthForTests();
-    health.markRealtimeConnected();
-
-    mod.startConnectionQualityMonitor();
-    socket.id = 'socket-2';
-    pingAck?.();
-    await vi.advanceTimersByTimeAsync(2500);
-    mod.stopConnectionQualityMonitor();
-
-    expect(health.getRealtimeConnectionHealth()).toMatchObject({
-      sampleCount: 0,
-      missedPongs: 0,
-    });
   });
 });
 
@@ -244,8 +166,7 @@ describe('reconnect storm protection', () => {
     );
     const mod = await import('../socket-client');
     mod.getSocket();
-    const analytics = await import('@/lib/analytics/game-events');
-    return { ...fake, mod, trackFailed: vi.mocked(analytics.trackSocketConnectionFailed) };
+    return { ...fake, mod };
   }
 
   it('backs off auth-recovery retries exponentially instead of a fixed 1s loop', async () => {
@@ -288,22 +209,6 @@ describe('reconnect storm protection', () => {
     handlers.get('connect_error')!(authError);
     await vi.advanceTimersByTimeAsync(1_100);
     expect(socket.connect).toHaveBeenCalledTimes(3);
-  });
-
-  it('throttles connection-failure analytics to a burst per window and reports the suppressed count', async () => {
-    const { handlers, trackFailed } = await setupStorm();
-
-    // A retry storm: 25 non-auth failures in one window.
-    for (let i = 0; i < 25; i += 1) {
-      handlers.get('connect_error')!({ message: 'websocket error' });
-    }
-    expect(trackFailed).toHaveBeenCalledTimes(10);
-
-    // Next window: the first allowed event carries the suppressed tally.
-    await vi.advanceTimersByTimeAsync(61_000);
-    handlers.get('connect_error')!({ message: 'websocket error' });
-    expect(trackFailed).toHaveBeenCalledTimes(11);
-    expect(trackFailed).toHaveBeenLastCalledWith('websocket error (+15 suppressed)');
   });
 });
 

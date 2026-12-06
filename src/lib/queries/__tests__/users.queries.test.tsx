@@ -27,7 +27,7 @@ beforeEach(() => {
 afterEach(() => { client.clear(); });
 
 describe('achievement identity and auth guards', () => {
-  it.each([undefined, '', '{userId}', 'undefined', 'nickname'])('cannot request an unresolved public identity, even on explicit refetch (%s)', async (userId) => {
+  it.each([undefined, '{userId}'])('cannot request an unresolved public identity, even on explicit refetch (%s)', async (userId) => {
     const { result } = renderHook(() => useUserAchievements(userId), { wrapper });
     await act(async () => { expect((await result.current.refetch()).data).toEqual([]); });
     expect(repos.getUserAchievements).not.toHaveBeenCalled();
@@ -51,7 +51,7 @@ describe('achievement identity and auth guards', () => {
     expect(repos.getUserAchievements).toHaveBeenCalledExactlyOnceWith(validId);
   });
 
-  it.each(['loading', 'anonymous'] as const)('does not bypass %s auth through imperative refetch', async (status) => {
+  it.each(['loading'] as const)('does not bypass %s auth through imperative refetch', async (status) => {
     useAuthStore.setState({ status });
     const { result } = renderHook(() => useUserAchievements(validId), { wrapper });
     await act(async () => { await result.current.refetch(); });

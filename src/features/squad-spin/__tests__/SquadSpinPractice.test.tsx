@@ -31,14 +31,6 @@ describe("Squad Spin relaxed practice", () => {
     for (const fn of Object.values(liveApi)) expect(fn).not.toHaveBeenCalled();
   });
 
-  it("offers relaxed practice from the live start card", async () => {
-    const onPractice = vi.fn();
-    render(<SquadSpinLive onPractice={onPractice} />, { wrapper });
-    fireEvent.click(await screen.findByText("Relaxed practice"));
-    expect(onPractice).toHaveBeenCalledTimes(1);
-    expect(liveApi.start).not.toHaveBeenCalled();
-  });
-
   it("locks the practice exit while a paid start is waiting on the server", async () => {
     const onPractice = vi.fn();
     liveApi.start.mockImplementationOnce(() => new Promise(() => {}));

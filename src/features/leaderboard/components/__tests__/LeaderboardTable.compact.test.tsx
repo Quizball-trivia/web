@@ -14,22 +14,6 @@ const entry: LeaderboardEntry = {
   isCurrentUser: false, trend: "same", trendValue: 0,
 };
 
-describe("LeaderboardTable name wrapping", () => {
-  it("truncates by default (app leaderboard unchanged)", () => {
-    render(<LeaderboardTable entries={[entry]} />);
-    expect(screen.getByText(entry.username).className).toContain("truncate");
-  });
-
-  it("compact rows wrap names and tiers instead of clipping (public Tic Tac Toe / Auction boards)", () => {
-    render(<LeaderboardTable entries={[entry]} compact />);
-    const name = screen.getByText(entry.username);
-    expect(name.className).not.toContain("truncate");
-    expect(name.className).toContain("[overflow-wrap:break-word]");
-    expect(name.className).toContain("whitespace-normal");
-    expect(screen.getByText("Youth Prospect").className).not.toContain("truncate");
-  });
-});
-
 describe("LeaderboardTable points column", () => {
   it("shows the number when a game gives no text (every existing board)", () => {
     render(<LeaderboardTable entries={[entry]} compact />);

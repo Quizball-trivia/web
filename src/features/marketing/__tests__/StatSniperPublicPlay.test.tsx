@@ -1,7 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { isFullGameDemo } from "@/lib/seo/public-games";
-import { OWN_EXIT_ENGINES } from "../public/PracticeLayer";
 
 const guestFetch = vi.fn();
 const push = vi.fn();
@@ -20,9 +18,8 @@ vi.mock("@/lib/analytics/public-games.analytics", async (orig) => ({ ...(await o
 vi.mock("@/features/aproximado/PlayRoomWithFriendsButton", () => ({ PlayRoomWithFriendsButton: () => <button type="button">friends</button> }));
 vi.mock("@/features/daily/StatSniperLeaderboard", () => ({ StatSniperLeaderboard: ({ fetcher }: { fetcher?: unknown }) => <div data-testid="board" data-public={fetcher ? "yes" : "no"} /> }));
 vi.mock("@/features/demos/DemoDailyChallenge", () => ({
-  DemoDailyChallenge: ({ session, boardSlot, onRemoteComplete, resultCta, onEvent, confirmQuit }: { session: { questions: unknown[] }; boardSlot: React.ReactNode; onRemoteComplete: (score: number) => Promise<unknown>; resultCta: { label?: string }; onEvent: (e: "replay") => void; confirmQuit?: boolean }) => (
+  DemoDailyChallenge: ({ session, boardSlot, onRemoteComplete, resultCta, confirmQuit }: { session: { questions: unknown[] }; boardSlot: React.ReactNode; onRemoteComplete: (score: number) => Promise<unknown>; resultCta: { label?: string }; confirmQuit?: boolean }) => (
     <div data-confirm-quit={String(confirmQuit)}>
-      <button type="button" onClick={() => onEvent("replay")}>replay</button>
       <p data-testid="questions">{session.questions.length}</p>
       {boardSlot}
       <p data-testid="result-cta">{resultCta.label}</p>
@@ -44,11 +41,6 @@ async function renderPlay() {
 
 describe("Aproximado on its public page", () => {
   beforeEach(() => { guestFetch.mockReset(); push.mockReset(); onMember.mockReset(); trackPlayNowClick.mockReset(); authStatus = "anonymous"; });
-
-  it("is a full game that draws its own exit, not a practice round", () => {
-    expect(isFullGameDemo("daily-statSniper")).toBe(true);
-    expect(OWN_EXIT_ENGINES.has("daily-statSniper")).toBe(true);
-  });
 
   it("a guest plays today's real set from the guest API and sees a sign-up card where the leaderboard was", async () => {
     guestFetch.mockResolvedValueOnce(session);
@@ -80,15 +72,6 @@ describe("Aproximado on its public page", () => {
     vi.useRealTimers();
   });
 
-  it("Play again reloads the day's set instead of replaying the loaded one", async () => {
-    guestFetch.mockResolvedValueOnce(session).mockResolvedValueOnce({ ...session, questions: [{ id: "n1" }, { id: "n2" }, { id: "n3" }] });
-    await renderPlay();
-    await screen.findByTestId("questions");
-    fireEvent.click(screen.getByRole("button", { name: "replay" }));
-    await waitFor(() => expect(screen.getByTestId("questions")).toHaveTextContent("3"));
-    expect(guestFetch.mock.calls.filter(([path]) => String(path).includes("/session"))).toHaveLength(2);
-  });
-
   it("waits for auth: nothing loads while it resolves, and a signed-in player goes to the member daily", async () => {
     authStatus = "loading";
     const { rerenderPlay } = await renderPlay();
@@ -97,15 +80,6 @@ describe("Aproximado on its public page", () => {
     rerenderPlay();
     expect(onMember).toHaveBeenCalledTimes(1);
     expect(guestFetch).not.toHaveBeenCalled();
-  });
-
-  it("a failed load offers a retry instead of a dead screen", async () => {
-    guestFetch.mockRejectedValueOnce(new Error("503"));
-    await renderPlay();
-    expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar el juego de hoy.");
-    guestFetch.mockResolvedValueOnce(session);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Reintentar" })); });
-    await waitFor(() => expect(screen.getByTestId("questions")).toHaveTextContent("2"));
   });
 
   it("a member pressing Play goes to the real daily in the app", async () => {

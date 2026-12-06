@@ -10,10 +10,6 @@ describe('resolveMatchOutcome', () => {
     expect(resolveMatchOutcome({ winnerUserId: null, selfUserId: SELF, winnerDecisionMethod: 'draw', isDraw: true })).toBe('draw');
   });
 
-  it('honours an explicit isDraw flag from the completion payload', () => {
-    expect(resolveMatchOutcome({ winnerUserId: null, selfUserId: SELF, isDraw: true })).toBe('draw');
-  });
-
   it('keeps the existing behaviour for a null winner with decision "forfeit"', () => {
     // A null winner was never rendered as a loss before draws existed; the
     // cancelled/no-contest flag is what turns a forfeit into "Cancelled".

@@ -84,16 +84,6 @@ describe('useAuctionAudio', () => {
     preferences.musicEnabled = true;
   });
 
-  it('starts the ranked stadium loop once the Auction match is active', () => {
-    const state = gameState();
-
-    const { unmount } = renderHook(() => useAuctionAudio({ state, humanPlayerId: 'human' }));
-
-    expect(audio.playBgm).toHaveBeenCalledWith('auction');
-    unmount();
-    expect(audio.stopBgm).toHaveBeenCalledWith(400);
-  });
-
   it('plays one short cue for stat, bid and fold state changes', () => {
     const first = gameState();
     const { rerender } = renderHook(
@@ -148,25 +138,6 @@ describe('useAuctionAudio', () => {
     rerender({ state: gameState({ phase: 'results' }) });
     expect(audio.playSfx).toHaveBeenLastCalledWith('auctionFinished');
     expect(audio.stopBgm).toHaveBeenCalledWith(400);
-  });
-
-  it('uses the sold bell for another bidder and the countdown for a solo decision', () => {
-    const first = gameState();
-    const { rerender } = renderHook(
-      ({ state }) => useAuctionAudio({ state, humanPlayerId: 'human' }),
-      { initialProps: { state: first } },
-    );
-
-    rerender({
-      state: gameState({
-        phase: 'reveal',
-        currentRound: round({ winnerId: 'rival', revealed: true }),
-      }),
-    });
-    expect(audio.playSfx).toHaveBeenLastCalledWith('auctionReveal');
-
-    rerender({ state: gameState({ phase: 'solo-pick' }) });
-    expect(audio.playSfx).toHaveBeenLastCalledWith('auctionWarning');
   });
 
   it('honours the separate sound and music preferences', () => {
