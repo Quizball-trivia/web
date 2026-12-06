@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { demoText, findDemoMode } from "@/features/demos/demoModes";
-import { DAILY_CHALLENGE_MODES, PLAY_WITH_COINS_MODES, inOrder, useDailyCompletion } from "@/features/play/playCards";
+import { DAILY_CHALLENGE_MODES, inOrder, useDailyCompletion } from "@/features/play/playCards";
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
@@ -34,7 +34,8 @@ export function useSeason3Cards() {
       online,
       pages,
       dailyModes: inOrder(DAILY_CHALLENGE_MODES, playOrder.daily),
-      coinModes: inOrder(PLAY_WITH_COINS_MODES, playOrder.coins),
+      // Owner 12-06: the coin games (Free Kicks, Squad Spin) are out of Season 3; their pages still open by link.
+      coinModes: [],
       newSlugs: playOrder.newSlugs,
       locale,
       isDailyCompleted,
