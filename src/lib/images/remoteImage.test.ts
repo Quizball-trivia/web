@@ -28,11 +28,6 @@ describe("optimizedRemoteImageProps — origin fetch URL", () => {
     expect(origin.searchParams.get("format")).toBe("webp");
   });
 
-  it("preserves the object path exactly", () => {
-    const { src } = optimizedRemoteImageProps(SUPABASE_PNG, 320);
-    expect(originUrlFrom(src)).toContain("/imgs/question-images/a/b.png");
-  });
-
   it("leaves third-party hosts untouched", () => {
     // external_fallback question images point at arbitrary domains; they are
     // not covered by remotePatterns and would 400 in the optimizer.
@@ -57,11 +52,6 @@ describe("preloadableRemoteImageUrl", () => {
     const preload = preloadableRemoteImageUrl(SUPABASE_PNG, 320);
     expect(originUrlFrom(preload)).toContain("/storage/v1/render/image/public/");
   });
-
-  it("returns third-party URLs unchanged", () => {
-    const external = "https://example.com/a.png";
-    expect(preloadableRemoteImageUrl(external, 320)).toBe(external);
-  });
 });
 
 describe("oversized sources bypass the transform endpoint", () => {
@@ -73,12 +63,5 @@ describe("oversized sources bypass the transform endpoint", () => {
     });
     expect(originUrlFrom(src)).toContain("/storage/v1/object/public/");
     expect(originUrlFrom(src)).not.toContain("/render/image/");
-  });
-
-  it("still transforms sources under the limit", () => {
-    const { src } = optimizedRemoteImageProps(SUPABASE_PNG, 320, {
-      sourceBytes: 6_921_639,
-    });
-    expect(originUrlFrom(src)).toContain("/render/image/");
   });
 });

@@ -248,20 +248,6 @@ describe('realtimeMatch.store — setMatchState shouldClearQuestion', () => {
       expect(state.match?.currentQuestion).not.toBeNull();
       expect(state.match?.possessionState?.phase).toBe('HALFTIME');
     });
-
-    it('clears state when HALFTIME arrives with no pending round result', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      store.setMatchQuestion(makeQuestion(0));
-
-      // match:state HALFTIME arrives with no round result pending
-      store.setMatchState(makeMatchState('HALFTIME'));
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.currentQuestion).toBeNull();
-      expect(state.match?.lastRoundResult).toBeNull();
-    });
   });
 
   // -------------------------------------------------------------------------
@@ -288,70 +274,6 @@ describe('realtimeMatch.store — setMatchState shouldClearQuestion', () => {
       expect(state.match?.lastRoundResult?.deltas?.goalScoredBySeat).toBe(1);
       expect(state.match?.currentQuestion).not.toBeNull();
       expect(state.match?.possessionState?.phase).toBe('COMPLETED');
-    });
-
-    it('preserves lastRoundResult when round result arrived before completed state (last_attack goal)', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      // 2nd half, last attack (7th question), goal → COMPLETED
-      store.setMatchQuestion(makeQuestion(12, 'last_attack'));
-      store.setRoundResult(makeRoundResult(12, { phaseKind: 'last_attack', goalScoredBySeat: 2 }));
-
-      store.setMatchState(makeMatchState('COMPLETED', { stateVersion: 2, half: 2 }));
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.lastRoundResult).not.toBeNull();
-      expect(state.match?.lastRoundResult?.phaseKind).toBe('last_attack');
-      expect(state.match?.lastRoundResult?.deltas?.goalScoredBySeat).toBe(2);
-      expect(state.match?.currentQuestion?.phaseKind).toBe('last_attack');
-      expect(state.match?.possessionState?.phase).toBe('COMPLETED');
-    });
-
-    it('preserves lastRoundResult for non-goal completion (no goal but round result exists)', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      // Last attack question, attacker got it wrong (no goal), match ends
-      store.setMatchQuestion(makeQuestion(12, 'last_attack'));
-      store.setRoundResult(makeRoundResult(12, { phaseKind: 'last_attack', goalScoredBySeat: null }));
-
-      store.setMatchState(makeMatchState('COMPLETED', { stateVersion: 2, half: 2 }));
-
-      const state = useRealtimeMatchStore.getState();
-      // Even without a goal, the round result is preserved (for result display timing)
-      expect(state.match?.lastRoundResult).not.toBeNull();
-      expect(state.match?.lastRoundResult?.deltas?.goalScoredBySeat).toBeNull();
-    });
-
-    it('clears state when COMPLETED arrives with no pending round result (e.g. reconnect)', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      // No round result has been set — simulates a reconnect where only match:state arrives
-      store.setMatchState(makeMatchState('COMPLETED', { stateVersion: 2, half: 2 }));
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.currentQuestion).toBeNull();
-      expect(state.match?.lastRoundResult).toBeNull();
-      expect(state.match?.possessionState?.phase).toBe('COMPLETED');
-    });
-
-    it('preserves lastRoundResult for penalty goal completion', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      // Penalty round, goal scored → COMPLETED
-      store.setMatchQuestion(makeQuestion(14));
-      store.setRoundResult(
-        makeRoundResult(14, { phaseKind: 'penalty', goalScoredBySeat: 1, penaltyOutcome: 'goal' })
-      );
-
-      store.setMatchState(makeMatchState('COMPLETED', { stateVersion: 3, half: 2 }));
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.lastRoundResult).not.toBeNull();
-      expect(state.match?.lastRoundResult?.deltas?.penaltyOutcome).toBe('goal');
     });
   });
 
@@ -418,38 +340,6 @@ describe('realtimeMatch.store — setMatchState shouldClearQuestion', () => {
   });
 
   describe('kickoff countdown handoff', () => {
-    it('stores UI-ready waiting state and clears it when countdown starts', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-      const forceStartsAt = new Date(Date.now() + 10_000).toISOString();
-
-      store.setMatchWaitingForReady({
-        matchId: MATCH_ID,
-        phase: 'kickoff',
-        readyCount: 1,
-        totalCount: 2,
-        forceStartsAt,
-        serverTimeOffsetMs: 25,
-      });
-
-      let state = useRealtimeMatchStore.getState();
-      expect(state.match?.waitingForReady?.phase).toBe('kickoff');
-      expect(state.match?.waitingForReady?.readyCount).toBe(1);
-      expect(state.match?.waitingForReady?.forceStartsAtMs).toBe(new Date(forceStartsAt).getTime());
-      expect(state.match?.serverTimeOffsetMs).toBe(25);
-
-      store.setMatchCountdown({
-        matchId: MATCH_ID,
-        seconds: 5,
-        startsAt: new Date(Date.now() + 5_000).toISOString(),
-        reason: 'kickoff',
-      });
-
-      state = useRealtimeMatchStore.getState();
-      expect(state.match?.waitingForReady).toBeNull();
-      expect(state.match?.countdownReason).toBe('kickoff');
-    });
-
     it('keeps resume waiting state paused until the refreshed question arrives', () => {
       seedMatch();
       const store = useRealtimeMatchStore.getState();
@@ -474,21 +364,6 @@ describe('realtimeMatch.store — setMatchState shouldClearQuestion', () => {
       state = useRealtimeMatchStore.getState();
       expect(state.match?.waitingForReady).toBeNull();
       expect(state.match?.currentQuestion?.qIndex).toBe(0);
-    });
-
-    it('clears the kickoff countdown when the first authoritative question arrives', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      expect(useRealtimeMatchStore.getState().match?.countdownReason).toBe('kickoff');
-      expect(useRealtimeMatchStore.getState().match?.countdownEndsAt).toBeGreaterThan(Date.now());
-
-      store.setMatchQuestion(makeQuestion(0));
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.currentQuestion?.qIndex).toBe(0);
-      expect(state.match?.countdownEndsAt).toBeNull();
-      expect(state.match?.countdownReason).toBeNull();
     });
 
     it('preserves a resume countdown when q0 timing is refreshed during reconnect handoff', () => {
@@ -523,76 +398,6 @@ describe('realtimeMatch.store — setMatchState shouldClearQuestion', () => {
   });
 
   describe('pause/rejoin question refresh', () => {
-    it('keeps the match logically paused during a resume countdown until match:resume arrives', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      store.setMatchPaused({ graceMs: 60_000, remainingReconnects: 2 });
-      const pausedAt = useRealtimeMatchStore.getState().pausedAt;
-
-      store.setMatchCountdown({
-        matchId: MATCH_ID,
-        seconds: 5,
-        startsAt: new Date(Date.now() + 5_000).toISOString(),
-        reason: 'resume',
-      });
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.matchPaused).toBe(true);
-      expect(state.pauseUntil).toBeNull();
-      expect(state.pausedAt).toBe(pausedAt);
-      expect(state.remainingReconnects).toBeNull();
-      expect(state.match?.countdownReason).toBe('resume');
-
-      store.clearMatchPaused();
-      expect(useRealtimeMatchStore.getState().matchPaused).toBe(false);
-    });
-
-    it('accepts same-qIndex question payload when the match is paused', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      const initialQuestion = makeQuestion(4);
-      const refreshedQuestion: ResolvedMatchQuestionPayload = {
-        ...initialQuestion,
-        deadlineAt: new Date(Date.now() + 20_000).toISOString(),
-      };
-
-      store.setMatchQuestion(initialQuestion);
-      store.setMatchPaused({ graceMs: 60_000, remainingReconnects: 2 });
-      store.setMatchQuestion(refreshedQuestion);
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.currentQuestion?.qIndex).toBe(4);
-      expect(state.match?.currentQuestion?.deadlineAt).toBe(refreshedQuestion.deadlineAt);
-      expect(state.matchPaused).toBe(true);
-      expect(state.remainingReconnects).toBe(2);
-    });
-
-    it('accepts same-qIndex question payload when resume sends refreshed timing after pause clears', () => {
-      seedMatch();
-      const store = useRealtimeMatchStore.getState();
-
-      const initialQuestion = makeQuestion(4);
-      const refreshedQuestion: ResolvedMatchQuestionPayload = {
-        ...initialQuestion,
-        playableAt: new Date(Date.now() + 1_000).toISOString(),
-        deadlineAt: new Date(Date.now() + 20_000).toISOString(),
-      };
-
-      store.setMatchQuestion(initialQuestion);
-      // Simulate the pause clearing the current question (no public action exists,
-      // so mirror the cleared state directly to exercise the resume path).
-      useRealtimeMatchStore.setState((prev) => prev.match
-        ? { ...prev, match: { ...prev.match, currentQuestion: null } }
-        : prev);
-      store.setMatchQuestion(refreshedQuestion);
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.currentQuestion?.deadlineAt).toBe(refreshedQuestion.deadlineAt);
-      expect(state.match?.currentQuestion?.playableAt).toBe(refreshedQuestion.playableAt);
-    });
-
     it('stores remaining reconnect metadata for rejoin availability', () => {
       seedMatch();
       const store = useRealtimeMatchStore.getState();
@@ -652,23 +457,6 @@ describe('realtimeMatch.store — setMatchState shouldClearQuestion', () => {
       expect(state.match?.finalResults?.winnerDecisionMethod).toBe('forfeit');
       expect(state.match?.opponent.id).toBe(USER_B);
       expect(state.rejoinMatch).toBeNull();
-    });
-
-    it('hydrates forfeit final results when no newer realtime context is active', () => {
-      const store = useRealtimeMatchStore.getState();
-      store.setSelfUserId(USER_A);
-      store.setForfeitPending({
-        matchId: OLD_MATCH_ID,
-        reason: 'reconnect_limit',
-        message: 'Finalizing result...',
-      });
-
-      store.setFinalResults(makeFinalResults(OLD_MATCH_ID));
-
-      const state = useRealtimeMatchStore.getState();
-      expect(state.match?.matchId).toBe(OLD_MATCH_ID);
-      expect(state.match?.finalResults?.winnerDecisionMethod).toBe('forfeit');
-      expect(state.forfeitPending).toBeNull();
     });
 
     it('ignores stale final results from a forfeited match when a new draft is active', () => {

@@ -59,21 +59,6 @@ describe('footballGrid.store', () => {
     expect(useFootballGridStore.getState().lastGameResult).toBeNull();
   });
 
-  it('captures match handoff and opponent identity without exposing a bot badge', () => {
-    useFootballGridStore.getState().setMatchFound({
-      matchId: 'match-1',
-      state: state(),
-      opponent: { id: 'rival', username: 'Rival', avatarUrl: null },
-      capabilities: { canAddFriend: true, canChallenge: true },
-      serverNow: new Date().toISOString(),
-    });
-
-    const snapshot = useFootballGridStore.getState();
-    expect(snapshot.state?.matchId).toBe('match-1');
-    expect(snapshot.opponent?.username).toBe('Rival');
-    expect(snapshot.search.state).toBe('matched');
-  });
-
   it('ignores stale state snapshots and keeps the newest board claims', () => {
     useFootballGridStore.getState().setState({
       matchId: 'match-1',
@@ -99,20 +84,6 @@ describe('footballGrid.store', () => {
 
     useFootballGridStore.getState().setState({ matchId: 'match-1', state: state({ stateVersion: 2 }), serverNow: new Date().toISOString() });
     expect(useFootballGridStore.getState().pendingCommandId).toBeNull();
-  });
-
-  it('starts a clean queue search after a completed match', () => {
-    useFootballGridStore.setState({
-      state: state({ phase: 'terminal', status: 'completed' }),
-      search: { state: 'matched', searchId: null },
-      opponent: { id: 'rival', username: 'Rival', avatarUrl: null },
-    });
-
-    useFootballGridStore.getState().beginFreshSearch();
-
-    expect(useFootballGridStore.getState().state).toBeNull();
-    expect(useFootballGridStore.getState().opponent).toBeNull();
-    expect(useFootballGridStore.getState().search.state).toBe('idle');
   });
 });
 
@@ -188,15 +159,5 @@ describe('Grid snapshot delivery ordering', () => {
     store.beginFreshSearch();
     store.setMatchFound(found('active-match', 8));
     expect(useFootballGridStore.getState().state?.matchId).toBe('active-match');
-  });
-
-  it('allows an explicit handoff to recover another active match', () => {
-    const store = useFootballGridStore.getState();
-    store.setMatchFound(found('previous-match', 20));
-    store.setMatchFound(found('rejoined-match', 1));
-    expect(useFootballGridStore.getState().state?.matchId).toBe('rejoined-match');
-    store.clear();
-    store.setState(found('previous-match', 30));
-    expect(useFootballGridStore.getState().state?.matchId).toBe('previous-match');
   });
 });

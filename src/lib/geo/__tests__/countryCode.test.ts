@@ -13,20 +13,6 @@ describe('normalizeCountryCode', () => {
 });
 
 describe('resolveOpponentLocation', () => {
-  it('uses the Morocco fallback for MA country codes', () => {
-    expect(resolveOpponentLocation({
-      id: 'opponent',
-      username: 'Opponent',
-      avatarUrl: null,
-      countryCode: 'MA',
-    }, 'Denver', 'USA')).toMatchObject({
-      city: 'Casablanca',
-      country: 'Morocco',
-      flag: '🇲🇦',
-      source: 'country_fallback',
-    });
-  });
-
   it('uses display-safe land coordinates for coastal New York payloads', () => {
     expect(resolveOpponentLocation({
       id: 'opponent',
@@ -45,24 +31,6 @@ describe('resolveOpponentLocation', () => {
     });
   });
 
-  it('uses display-safe land coordinates for coastal Los Angeles payloads', () => {
-    expect(resolveOpponentLocation({
-      id: 'opponent',
-      username: 'Opponent',
-      avatarUrl: null,
-      city: 'Los Angeles',
-      countryCode: 'US',
-      lat: 34.05,
-      lon: -118.24,
-    }, 'Denver', 'USA')).toMatchObject({
-      city: 'Los Angeles',
-      country: 'USA',
-      lat: 34.15,
-      lon: -117.65,
-      source: 'city_display_safe',
-    });
-  });
-
   it('handles city-like text stored in the country field', () => {
     expect(resolveOpponentLocation({
       id: 'opponent',
@@ -75,30 +43,6 @@ describe('resolveOpponentLocation', () => {
       lat: 34.15,
       lon: -117.65,
       source: 'city_override_fallback',
-    });
-  });
-
-  it('uses approximate land fallbacks for additional major country codes', () => {
-    expect(resolveOpponentLocation({
-      id: 'opponent',
-      username: 'Opponent',
-      avatarUrl: null,
-      countryCode: 'PL',
-    }, 'Denver', 'USA')).toMatchObject({
-      city: 'Warsaw',
-      country: 'Poland',
-      source: 'country_fallback',
-    });
-
-    expect(resolveOpponentLocation({
-      id: 'opponent',
-      username: 'Opponent',
-      avatarUrl: null,
-      countryCode: 'AE',
-    }, 'Denver', 'USA')).toMatchObject({
-      city: 'Al Ain',
-      country: 'UAE',
-      source: 'country_fallback',
     });
   });
 

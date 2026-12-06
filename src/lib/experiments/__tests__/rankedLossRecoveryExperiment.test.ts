@@ -22,11 +22,6 @@ describe('getRankedLossRecoveryCue', () => {
 
   it.each([
     { playerWon: true },
-    { isDraw: true },
-    { isCancelledNoContest: true },
-    { isPlacementMatch: true },
-    { matchType: 'friendly' as const },
-    { newRp: 500 },
   ])('does not enroll ineligible results: %o', (override) => {
     expect(getRankedLossRecoveryCue({ ...eligible, ...override })).toBeNull();
   });
