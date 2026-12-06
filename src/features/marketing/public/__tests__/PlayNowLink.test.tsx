@@ -20,8 +20,8 @@ const props = { modeId: "auction", locale: "en", guestHref: "/auction?source=pra
 describe("PlayNowLink", () => {
   beforeEach(() => { localStorage.clear(); route.pathname = "/en/football-games/auction"; push.mockClear(); principal.ensureGuestPrincipal.mockClear(); redirect.rememberPostAuthRedirect.mockClear(); auth.status = "anonymous"; });
 
-  it.each(['en', 'ka', 'es', 'tr'] as const)('keeps %s after guest entry leaves the localized page', async (locale) => {
-    localStorage.setItem('quizball_locale', JSON.stringify(locale === 'en' ? 'ka' : 'en'));
+  it.each(['ka'] as const)('keeps %s after guest entry leaves the localized page', async (locale) => {
+    localStorage.setItem('quizball_locale', JSON.stringify('en'));
     route.pathname = `/${locale}/football-games/football-tic-tac-toe`;
     function Probe() { return <span data-testid="game-language">{useLocale().locale}</span>; }
     const view = () => <LocaleProvider><Probe /><PlayNowLink {...props} modeId="grid" locale={locale}

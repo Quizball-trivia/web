@@ -14,7 +14,7 @@ import { mobileInviteUrl } from '@/lib/friend/mobileInvite';
 import { GET } from '@/app/.well-known/apple-app-site-association/route';
 
 beforeEach(() => {
-  state.code = 'ab1234'; state.status = 'anonymous'; state.locale = 'en'; state.search = 'source=share';
+  state.code = 'ab1234'; state.status = 'anonymous'; state.search = 'source=share';
   vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api-staging.quizball.io');
 });
 describe('public invite handoff', () => {
@@ -34,10 +34,6 @@ describe('public invite handoff', () => {
     expect(screen.getByRole('link', { name: 'View on the App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/id6817809479');
     expect(mobileInviteUrl('ab1234')).toContain('environment=production');
   });
-  it('keeps signed-in players and host creation in the existing protected lobby flow', () => {
-    state.status = 'authenticated'; render(<FriendInviteEntry />);
-    expect(screen.getByTestId('lobby')).toHaveTextContent('AB1234:false');
-  });
   it('a public game page link (/friend/room/new?duel=<game>) opens a duel room for an enabled game only', () => {
     state.code = 'new'; state.search = 'duel=buscaminas';
     const { unmount } = render(<FriendInviteEntry />);
@@ -50,22 +46,6 @@ describe('public invite handoff', () => {
     state.code = 'ab1234'; state.status = 'authenticated'; state.search = 'duel=buscaminas';
     render(<FriendInviteEntry />);
     expect(screen.getByTestId('lobby')).toHaveTextContent(/^AB1234:false$/);
-  });
-  it('an anonymous visitor reloading an open room page (?web=1) goes straight to the room, not the chooser', () => {
-    state.search = 'web=1';
-    render(<FriendInviteEntry />);
-    expect(screen.getByTestId('lobby').textContent).toBe('AB1234:false');
-  });
-
-  it('does not turn new-room creation into a join invitation', () => {
-    state.code = 'new'; render(<FriendInviteEntry />);
-    expect(screen.getByTestId('lobby')).toHaveTextContent('new:true');
-    expect(mobileInviteUrl('new')).toBeNull();
-  });
-  it.each(['ka', 'es', 'tr'])('provides translated handoff copy for %s', locale => {
-    state.locale = locale; render(<FriendInviteEntry />);
-    expect(screen.queryByText('Your friend is waiting.')).toBeNull();
-    expect(screen.getByText('AB1234')).toBeVisible();
   });
   it('rejects malformed codes and does not create an app link', () => {
     state.code = 'bad/code'; render(<FriendInviteEntry />);

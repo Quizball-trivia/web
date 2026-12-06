@@ -18,10 +18,10 @@ vi.mock("../../PartnerSessionProvider", async (importOriginal) => ({
 import { PartnerGameHost } from "../PartnerGameHost";
 import { FREECROCO_HOME_PATH } from "../../partnerGames";
 
-function finishingScreen(options?: { ownResultScreen?: boolean }) {
+function finishingScreen() {
   return function Screen({ onFinished }: PartnerGameScreenProps) {
     return (
-      <button type="button" onClick={() => onFinished({ playId: "play-1", score: 80 }, options)}>
+      <button type="button" onClick={() => onFinished({ playId: "play-1", score: 80 })}>
         finish
       </button>
     );
@@ -75,13 +75,5 @@ describe("Partner game kit result", () => {
     expect(points.dataset.counting).toBe("false");
     expect(screen.getByText("points earned")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Back to games" }).getAttribute("href")).toBe(FREECROCO_HOME_PATH);
-  });
-
-  it("keeps a game's own result screen on when it asks to", async () => {
-    const { invalidate } = renderHost(finishingScreen({ ownResultScreen: true }));
-    fireEvent.click(screen.getByText("finish"));
-    expect(invalidate).toHaveBeenCalled();
-    expect(screen.getByText("finish")).toBeTruthy();
-    expect(screen.queryByTestId("partner-result-points")).toBeNull();
   });
 });

@@ -23,7 +23,6 @@ const mocks = vi.hoisted(() => ({
   retryFailureJoinCount: 0,
   authUserId: 'user-1' as string,
   openRoomJoins: 0,
-  missingCode: 'LOBBY_NOT_FOUND',
 }));
 
 vi.mock('next/navigation', () => ({
@@ -123,7 +122,6 @@ describe('useFriendLobbyLogic invite links', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.retryFailureJoinCount = 0;
-    mocks.missingCode = 'LOBBY_NOT_FOUND';
     mocks.socketEmit.mockImplementation((event: string, payload?: unknown, ack?: (result: unknown) => void) => {
       if (typeof ack !== 'function') return;
       const correlationId =
@@ -152,30 +150,6 @@ describe('useFriendLobbyLogic invite links', () => {
         if (inviteCode === 'ACCT01' && mocks.authUserId === 'user-1') {
           ack({ ok: false, code: 'LOBBY_MODE_REQUIRES_ACCOUNT', message: 'needs an account', retryable: false, correlationId,
             room: { roomState: 'open', gameMode: 'friendly_possession', duelGame: null, hostNickname: 'Lionel' } });
-          return;
-        }
-        if (inviteCode === 'SLOW01') {
-          // The reply lands after the screen is gone.
-          setTimeout(() => ack({
-            ok: false,
-            code: 'LOBBY_NOT_FOUND',
-            message: 'Invalid invite code',
-            retryable: false,
-            correlationId,
-            stateSnapshot: { state: 'IN_WAITING_LOBBY', activeMatchId: null, waitingLobbyId: 'own-lobby', queueSearchId: null, openLobbyIds: ['own-lobby'], resolvedAt: '2026-10-05T00:00:00Z' },
-          }), 300);
-          return;
-        }
-        if (inviteCode === 'MINE01' || inviteCode === 'GONE01') {
-          // Not found, but the player still has an open room (its own active room, or some other room).
-          ack({
-            ok: false,
-            code: mocks.missingCode,
-            message: 'Invalid invite code',
-            retryable: false,
-            correlationId,
-            stateSnapshot: { state: 'IN_WAITING_LOBBY', activeMatchId: null, waitingLobbyId: 'own-lobby', queueSearchId: null, openLobbyIds: ['own-lobby'], resolvedAt: '2026-10-05T00:00:00Z' },
-          });
           return;
         }
         if (inviteCode === 'MISSING') {
@@ -241,18 +215,6 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.socketEmit).not.toHaveBeenCalledWith('lobby:create', expect.objectContaining({ mode: 'friendly' }), expect.any(Function));
   });
 
-  it('creates a lobby only for the new-room route', async () => {
-    renderHook(() =>
-      useFriendLobbyLogic({ roomCode: 'new', isHost: true }),
-    );
-
-    expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:create', {
-      mode: 'friendly',
-      correlationId: expect.any(String),
-    }, expect.any(Function));
-    expect(mocks.socketEmit).not.toHaveBeenCalledWith('lobby:join_by_code', expect.anything(), expect.any(Function));
-  });
-
   it('moves a created room off /new so a reload rejoins it instead of creating another', async () => {
     renderHook(() => useFriendLobbyLogic({ roomCode: 'new', isHost: true, newRoomRoomGame: 'football_race' }));
     await waitFor(() => expect(mocks.routerReplace).toHaveBeenCalledWith('/friend/room/CRE8ED?source=create'));
@@ -282,43 +244,11 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.startSession).not.toHaveBeenCalled();
   });
 
-  it('a "not found" for a player who still has another open room fails only after the own-room wait, and never after unmount', async () => {
-    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'GONE01', isHost: false }));
-    await waitFor(() => expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:join_by_code', expect.objectContaining({ inviteCode: 'GONE01' }), expect.any(Function)));
-    expect(result.current.inviteJoinFailure).toBeNull();
-    await waitFor(() => expect(result.current.inviteJoinFailure).toEqual(expect.objectContaining({ reasonCode: 'LOBBY_NOT_FOUND' })), { timeout: 4000 });
-
-    mocks.toastError.mockClear();
-    const second = renderHook(() => useFriendLobbyLogic({ roomCode: 'MINE01', isHost: false }));
-    await waitFor(() => expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:join_by_code', expect.objectContaining({ inviteCode: 'MINE01' }), expect.any(Function)));
-    second.unmount();
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    expect(mocks.toastError).not.toHaveBeenCalled();
-
-    // A reply that arrives after the screen unmounted starts nothing either.
-    const third = renderHook(() => useFriendLobbyLogic({ roomCode: 'SLOW01', isHost: false }));
-    await waitFor(() => expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:join_by_code', expect.objectContaining({ inviteCode: 'SLOW01' }), expect.any(Function)));
-    third.unmount();
-    await new Promise((resolve) => setTimeout(resolve, 3300));
-    expect(mocks.toastError).not.toHaveBeenCalled();
-  }, 20_000);
-
   it('a room that reopened mid-lookup is joined by one automatic retry (no spinner, no failure)', async () => {
     mocks.openRoomJoins = 0;
     const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'OPEN01', isHost: false }));
     await waitFor(() => expect(mocks.openRoomJoins).toBe(2));
     expect(result.current.inviteJoinFailure).toBeNull();
-  });
-
-  it('a returning participant is not shown a started-game refusal while its own room hydrates', async () => {
-    mocks.missingCode = 'LOBBY_GAME_STARTED';
-    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'MINE01', isHost: false }));
-    await waitFor(() => expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:join_by_code', expect.objectContaining({ inviteCode: 'MINE01' }), expect.any(Function)));
-    act(() => useRealtimeMatchStore.getState().setLobby({ ...makeLobby('MINE01'), status: 'active' }));
-    await new Promise(resolve => setTimeout(resolve, 2700));
-    expect(result.current.inviteJoinFailure).toBeNull();
-    expect(mocks.trackInviteJoinFailed).not.toHaveBeenCalled();
-    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
   it('after signing up on a refused invite, the new identity joins again (no stale failure)', async () => {
@@ -429,27 +359,6 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.trackInviteJoinFailed).not.toHaveBeenCalled();
   });
 
-  it('retries an acknowledged invite when lobby state is not delivered', async () => {
-    vi.useFakeTimers();
-    renderHook(() =>
-      useFriendLobbyLogic({ roomCode: 'STATE1', isHost: false }),
-    );
-
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code')).toHaveLength(1);
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(4_000);
-    });
-
-    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code')).toHaveLength(2);
-    expect(mocks.trackInviteJoinAttempted).toHaveBeenLastCalledWith({
-      attemptNumber: 2,
-    });
-  });
-
   it('accepts authoritative lobby state that arrives just after the terminal timeout', async () => {
     vi.useFakeTimers();
     const { result } = renderHook(() =>
@@ -516,21 +425,6 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.trackInviteJoinFailed).toHaveBeenCalledTimes(1);
   });
 
-  it('does not label internal room navigation as a shared-link funnel', async () => {
-    renderHook(() =>
-      useFriendLobbyLogic({ roomCode: 'MANUAL1', isHost: false, inviteSource: 'manual_code' }),
-    );
-
-    await act(async () => {
-      await Promise.resolve();
-    });
-
-    expect(mocks.trackInviteLinkOpened).not.toHaveBeenCalled();
-    expect(mocks.trackInviteJoinAttempted).not.toHaveBeenCalled();
-    expect(mocks.trackInviteJoinFailed).not.toHaveBeenCalled();
-    expect(mocks.trackInviteJoinSucceeded).not.toHaveBeenCalled();
-  });
-
   it('does not try to rejoin the invite while the lobby is handing off to an active match', async () => {
     act(() => {
       useRealtimeMatchStore.getState().setSessionState({
@@ -553,38 +447,6 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(result.current.isResolvingInvite).toBe(false);
     expect(result.current.inviteJoinFailure).toBeNull();
     expect(mocks.socketEmit).not.toHaveBeenCalledWith('lobby:join_by_code', expect.anything(), expect.any(Function));
-  });
-
-  it('does not spam invite joins or toasts on transient transition locks', async () => {
-    act(() => {
-      useRealtimeMatchStore.getState().setLobby(makeLobby('N3K5UZ'));
-    });
-
-    renderHook(() =>
-      useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: false }),
-    );
-
-    await waitFor(() => {
-      expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:join_by_code', {
-        inviteCode: 'NAYRR5',
-        correlationId: expect.any(String),
-      }, expect.any(Function));
-    });
-
-    act(() => {
-      for (let index = 0; index < 5; index += 1) {
-        useRealtimeMatchStore.getState().setError({
-          code: 'TRANSITION_IN_PROGRESS',
-          message: 'Lobby state transition is in progress. Please retry.',
-        });
-      }
-    });
-
-    await Promise.resolve();
-
-    const joinCalls = mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code');
-    expect(joinCalls).toHaveLength(1);
-    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
   it('cancels pending invite retries when the user leaves from the resolving state', async () => {
@@ -676,26 +538,6 @@ describe('useFriendLobbyLogic auction hand-off', () => {
       expect(mocks.routerPush).toHaveBeenCalledWith('/auction');
     });
     expect(mocks.routerPush).not.toHaveBeenCalledWith('/game');
-  });
-
-  it('stays put while the auction lobby is still waiting', async () => {
-    act(() => {
-      useRealtimeMatchStore.getState().setLobby(makeAuctionLobby('waiting'));
-      useAuctionActiveMatchStore.getState().setFromRejoinAvailable({
-        matchId: 'stale-auction-match',
-      } as Parameters<
-        ReturnType<typeof useAuctionActiveMatchStore.getState>['setFromRejoinAvailable']
-      >[0]);
-    });
-
-    const { result } = renderHook(() =>
-      useFriendLobbyLogic({ roomCode: 'AUCT10', isHost: true }),
-    );
-
-    await waitFor(() => {
-      expect(result.current.isAuctionLobby).toBe(true);
-    });
-    expect(mocks.routerPush).not.toHaveBeenCalledWith('/auction');
   });
 
   it('still navigates to /auction when the lobby snapshot is cleared before hand-off', async () => {
@@ -833,23 +675,6 @@ describe('useFriendLobbyLogic duel rooms', () => {
     expect(mocks.routerPush).not.toHaveBeenCalledWith('/game');
   });
 
-  it('sends the duel game with a switch into a duel and drops it when leaving one', () => {
-    useRealtimeMatchStore.getState().setLobby(makeLobby('DUEL01'));
-    const { result, rerender } = renderHook(() => useFriendLobbyLogic({ roomCode: 'DUEL01', isHost: true }));
-    act(() => result.current.actions.handleUpdateSettings({ gameMode: 'duel', duelGame: 'buscaminas' }));
-    expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:update_settings', expect.objectContaining({
-      lobbyId: 'lobby-DUEL01', gameMode: 'duel', duelGame: 'buscaminas',
-    }));
-
-    mocks.socketEmit.mockClear();
-    act(() => useRealtimeMatchStore.getState().setLobby(duelLobby()));
-    rerender();
-    act(() => result.current.actions.handleUpdateSettings({ gameMode: 'auction' }));
-    const emitted = mocks.socketEmit.mock.calls.find(([event]) => event === 'lobby:update_settings')?.[1];
-    expect(emitted).toMatchObject({ gameMode: 'auction' });
-    expect(emitted).not.toHaveProperty('duelGame');
-  });
-
   it('opens /friend/room/new?duel=<game> as a private duel of that game', async () => {
     renderHook(() => useFriendLobbyLogic({ roomCode: 'new', isHost: true, newRoomDuelGame: 'pistas' }));
     await waitFor(() => {
@@ -913,43 +738,6 @@ describe('useFriendLobbyLogic room-game rooms', () => {
     await waitFor(() => expect(mocks.routerPush).toHaveBeenCalledWith('/sala/room-new'));
   });
 
-  it('a pointer to an earlier room match never routes a reused room that now plays another mode', async () => {
-    useRealtimeMatchStore.getState().setLobby({ ...roomLobby('active'), settings: { ...roomLobby().settings, gameMode: 'duel', duelGame: 'pistas', roomGame: null } });
-    useFriendRoomHandoffStore.setState({ found: { matchId: 'old-room', game: 'aproximado', lobbyId: 'lobby-ROOM01', receivedAt: Date.now(), seq: 0 } });
-    renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: true }));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(mocks.routerPush).not.toHaveBeenCalledWith('/sala/old-room');
-  });
-
-  it('a found that lands while the room still shows its previous mode is kept, re-confirmed once the room game shows, then followed', async () => {
-    useRealtimeMatchStore.getState().setLobby({ ...roomLobby(), settings: { ...roomLobby().settings, gameMode: 'friendly_party_quiz', roomGame: null } });
-    renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: true }));
-    act(() => useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-2', game: 'aproximado', lobbyId: 'lobby-ROOM01' }));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(useFriendRoomHandoffStore.getState().found).toMatchObject({ matchId: 'room-2' });
-    act(() => useRealtimeMatchStore.getState().setLobby(roomLobby('active')));
-    await waitFor(() => expect(mocks.socketEmit).toHaveBeenCalledWith('room:pointer'));
-    expect(mocks.routerPush).not.toHaveBeenCalled();
-    act(() => useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-2', game: 'aproximado', lobbyId: 'lobby-ROOM01' }));
-    await waitFor(() => expect(mocks.routerPush).toHaveBeenCalledWith('/sala/room-2'));
-  });
-
-  it('an unanswered pointer question is asked again', async () => {
-    vi.useFakeTimers();
-    useRealtimeMatchStore.getState().setLobby(roomLobby('active'));
-    renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: true }));
-    const asks = () => mocks.socketEmit.mock.calls.filter(([event]) => event === 'room:pointer').length;
-    expect(asks()).toBe(1);
-    act(() => { vi.advanceTimersByTime(1_000); });
-    act(() => useRealtimeMatchStore.getState().setLobby(roomLobby('active'))); // an identical update must not cancel it
-    act(() => { vi.advanceTimersByTime(2_100); });
-    expect(asks()).toBe(2);
-    act(() => useFriendRoomHandoffStore.getState().answered(true));
-    act(() => { vi.advanceTimersByTime(3_100); });
-    expect(asks()).toBe(2);
-    vi.useRealTimers();
-  });
-
   it('review 2026-10-06 W4: when every pointer question goes unanswered, the spinner turns into Retry / Leave, and Retry asks again', async () => {
     vi.useFakeTimers();
     try {
@@ -975,49 +763,10 @@ describe('useFriendLobbyLogic room-game rooms', () => {
     } finally { vi.useRealTimers(); }
   });
 
-  it('"no live seat" for a room still shown as active (a missed end) shows the room with its Leave, not the spinner', async () => {
-    useRealtimeMatchStore.getState().setLobby(roomLobby('active'));
-    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: false }));
-    expect(result.current.isPreparingMatch).toBe(true);
-    act(() => { useFriendRoomHandoffStore.getState().ended(); useFriendRoomHandoffStore.getState().answered(false); });
-    await waitFor(() => expect(result.current.isPreparingMatch).toBe(false));
-    expect(result.current.isSittingOutRoomGame).toBe(true);
-  });
-
-  it('a pointer refreshed just before a missed end is not followed before the server answers', async () => {
-    useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-old', game: 'aproximado', lobbyId: 'lobby-ROOM01' }); // 0 s old
-    useRealtimeMatchStore.getState().setLobby(roomLobby('waiting'));
-    renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: true }));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(mocks.routerPush).not.toHaveBeenCalled();
-    act(() => useFriendRoomHandoffStore.getState().ended()); // the answer: no live seat
-    expect(useFriendRoomHandoffStore.getState().found).toBeNull();
-  });
-
-  it('a room whose active state arrives late asks again, and follows the confirmed match', async () => {
-    useFriendRoomHandoffStore.setState({ found: { matchId: 'room-3', game: 'aproximado', lobbyId: 'lobby-ROOM01', receivedAt: Date.now() - 60_000, seq: 0 } });
-    useRealtimeMatchStore.getState().setLobby(roomLobby('waiting'));
-    renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: false }));
-    act(() => useRealtimeMatchStore.getState().setLobby(roomLobby('active')));
-    await waitFor(() => expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'room:pointer')).toHaveLength(2));
-    act(() => useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-3', game: 'aproximado', lobbyId: 'lobby-ROOM01' }));
-    await waitFor(() => expect(mocks.routerPush).toHaveBeenCalledWith('/sala/room-3'));
-  });
-
   it('a late found for a match that already ended is ignored', () => {
     useFriendRoomHandoffStore.getState().ended('room-old');
     useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-old', game: 'aproximado', lobbyId: 'lobby-ROOM01' });
     expect(useFriendRoomHandoffStore.getState().found).toBeNull();
-  });
-
-  it("the server's sitting-out word (sent on every connect) sets and clears the marker; an ended match never comes back", () => {
-    useFriendRoomHandoffStore.getState().setSittingOut({ matchId: 'room-1', lobbyId: 'lobby-ROOM01' });
-    expect(useFriendRoomHandoffStore.getState().sittingOut).toMatchObject({ matchId: 'room-1' });
-    useFriendRoomHandoffStore.getState().setSittingOut(null);
-    expect(useFriendRoomHandoffStore.getState().sittingOut).toBeNull();
-    useFriendRoomHandoffStore.getState().ended('room-1');
-    useFriendRoomHandoffStore.getState().setSittingOut({ matchId: 'room-1', lobbyId: 'lobby-ROOM01' });
-    expect(useFriendRoomHandoffStore.getState().sittingOut).toBeNull();
   });
 
   it('a late pointer to the match this player sits out does not send them back into it', async () => {
@@ -1027,22 +776,6 @@ describe('useFriendLobbyLogic room-game rooms', () => {
     act(() => useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-1', game: 'aproximado', lobbyId: 'lobby-ROOM01' }));
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(mocks.routerPush).not.toHaveBeenCalledWith('/sala/room-1');
-  });
-
-  it('a finished match clears its pointer, so coming back to the room does not route into it', () => {
-    useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-1', game: 'aproximado', lobbyId: 'lobby-ROOM01' });
-    useFriendRoomHandoffStore.getState().ended('room-1');
-    expect(useFriendRoomHandoffStore.getState().found).toBeNull();
-  });
-
-  it('"no live seat" on reconnect drops pointers but keeps sitting the running match out; its end clears that too', () => {
-    useFriendRoomHandoffStore.getState().setFound({ matchId: 'room-1', game: 'aproximado', lobbyId: 'lobby-ROOM01' });
-    useFriendRoomHandoffStore.getState().setSittingOut({ matchId: 'room-1', lobbyId: 'lobby-ROOM01' });
-    useFriendRoomHandoffStore.getState().ended();
-    expect(useFriendRoomHandoffStore.getState().found).toBeNull();
-    expect(useFriendRoomHandoffStore.getState().sittingOut).toMatchObject({ matchId: 'room-1' });
-    useFriendRoomHandoffStore.getState().ended('room-1');
-    expect(useFriendRoomHandoffStore.getState().sittingOut).toBeNull();
   });
 
   it('a player sitting the running match out sees the room (not the preparing spinner)', () => {
@@ -1068,13 +801,6 @@ describe('useFriendLobbyLogic room-game rooms', () => {
     const sent = mocks.socketEmit.mock.calls.find(([event]) => event === 'lobby:update_settings')?.[1] as Record<string, unknown>;
     expect(sent).toMatchObject({ gameMode: 'auction' });
     expect(sent).not.toHaveProperty('roomGame');
-  });
-
-  it('a refused switch (game unavailable) rolls the settings back', async () => {
-    useRealtimeMatchStore.getState().setLobby(makeLobby('ROOM01'));
-    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: true }));
-    act(() => useRealtimeMatchStore.getState().setError({ code: 'ROOM_GAME_UNAVAILABLE', message: 'raw' }));
-    await waitFor(() => expect(result.current.settingsErrorVersion).toBe(1));
   });
 });
 

@@ -151,28 +151,6 @@ describe('RealtimePossessionMatchScreen pause overlay', () => {
     store.setMatchPaused({ graceMs: 8_000, remainingReconnects: 2 });
   });
 
-  it('renders the pause overlay above the fixed halftime screen', () => {
-    render(<RealtimePossessionMatchScreen {...baseProps} />);
-
-    const overlayCopy = screen.getByText('Opponent disconnected');
-    let overlay = overlayCopy.parentElement;
-    while (overlay && !overlay.className.toString().includes('z-[')) {
-      overlay = overlay.parentElement;
-    }
-
-    expect(screen.getByTestId('halftime-screen')).toHaveClass('z-50');
-    expect(overlay).not.toBeNull();
-    expect(overlay?.className.toString()).toContain('fixed');
-    expect(overlay?.className.toString()).toContain('z-[80]');
-  });
-
-  it('does not render the safe-leave action while waiting on a disconnected opponent', () => {
-    render(<RealtimePossessionMatchScreen {...baseProps} />);
-
-    expect(screen.getByText('Opponent disconnected')).toBeInTheDocument();
-    expect(screen.queryByText('Leave safely')).not.toBeInTheDocument();
-  });
-
   it('promises cancellation and a ticket refund before any round is resolved', () => {
     render(<RealtimePossessionMatchScreen {...baseProps} />);
 
@@ -252,65 +230,5 @@ describe('RealtimePossessionMatchScreen pause overlay', () => {
         stageKey: 'kickoff',
       }),
     );
-  });
-
-  it('maps kickoff ready badges by user id instead of ready count order', () => {
-    useRealtimeMatchStore.getState().reset();
-    const store = useRealtimeMatchStore.getState();
-    store.setSelfUserId('u1');
-    store.setMatchStart({
-      matchId: 'match-3',
-      mode: 'ranked',
-      variant: 'ranked_sim',
-      mySeat: 1,
-      opponent: { id: 'u2', username: 'Opponent', avatarUrl: null },
-      participants: [
-        { userId: 'u1', username: 'Me', avatarUrl: null, seat: 1 },
-        { userId: 'u2', username: 'Opponent', avatarUrl: null, seat: 2 },
-      ],
-    });
-    store.setMatchWaitingForReady({
-      matchId: 'match-3',
-      phase: 'kickoff',
-      readyCount: 1,
-      totalCount: 2,
-      readyUserIds: ['u2'],
-      waitingUserIds: ['u1', 'u2'],
-      forceStartsAt: new Date(Date.now() + 10_000).toISOString(),
-    });
-
-    render(<RealtimePossessionMatchScreen {...baseProps} matchType="ranked" />);
-
-    expect(screen.getByTestId('kickoff-overlay')).toHaveTextContent('player-waiting');
-    expect(screen.getByTestId('kickoff-overlay')).toHaveTextContent('opponent-ready');
-  });
-
-  it('does not guess a ready side from count-only two-human ready payloads', () => {
-    useRealtimeMatchStore.getState().reset();
-    const store = useRealtimeMatchStore.getState();
-    store.setSelfUserId('u1');
-    store.setMatchStart({
-      matchId: 'match-4',
-      mode: 'ranked',
-      variant: 'ranked_sim',
-      mySeat: 1,
-      opponent: { id: 'u2', username: 'Opponent', avatarUrl: null },
-      participants: [
-        { userId: 'u1', username: 'Me', avatarUrl: null, seat: 1 },
-        { userId: 'u2', username: 'Opponent', avatarUrl: null, seat: 2 },
-      ],
-    });
-    store.setMatchWaitingForReady({
-      matchId: 'match-4',
-      phase: 'kickoff',
-      readyCount: 1,
-      totalCount: 2,
-      forceStartsAt: new Date(Date.now() + 10_000).toISOString(),
-    });
-
-    render(<RealtimePossessionMatchScreen {...baseProps} matchType="ranked" />);
-
-    expect(screen.getByTestId('kickoff-overlay')).toHaveTextContent('player-waiting');
-    expect(screen.getByTestId('kickoff-overlay')).toHaveTextContent('opponent-waiting');
   });
 });

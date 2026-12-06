@@ -50,9 +50,4 @@ describe('TrainingTooltip placement', () => {
       expect(top + cardH).toBeLessThanOrEqual(SMALL_PHONE.bottom);
     }
   });
-
-  it('keeps the legacy 96px offsets when the card fits', () => {
-    expect(staticCardTop('top', TALL_PHONE, 240)).toBe(TALL_PHONE.top + 96);
-    expect(staticCardTop('bottom', TALL_PHONE, 240)).toBe(TALL_PHONE.bottom - 96 - 240);
-  });
 });

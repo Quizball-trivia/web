@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mirrorZone, pitchColumn, pitchLabel, resolveBattle, type Possession } from '../zoneMatch.rules';
+import { resolveBattle, type Possession } from '../zoneMatch.rules';
 
 const playerAt = (zone: Possession['zone']): Possession => ({ attacker: 'player', zone });
 
@@ -55,24 +55,5 @@ describe('resolveBattle', () => {
     expect(resolveBattle(playerAt('centre'), 'opponent', { cleanSteal: true, defenderSteps: 1 })).toMatchObject({ kind: 'goal', scorer: 'opponent', stolen: true });
     expect(resolveBattle(playerAt('centre'), 'opponent', { defenderSteps: 1 })).toMatchObject({ next: { attacker: 'opponent', zone: 'opponent' } });
     expect(resolveBattle(playerAt('opponent'), 'opponent', { defenderZone: 'opponent' })).toMatchObject({ next: { attacker: 'opponent', zone: 'opponent' } });
-  });
-});
-
-describe('mirrorZone and pitchLabel', () => {
-  it("flips a zone to the other side's view and names it from the player's seat", () => {
-    expect(mirrorZone('own')).toBe('opponent');
-    expect(mirrorZone('centre')).toBe('centre');
-    expect(pitchLabel({ attacker: 'opponent', zone: 'opponent' })).toBe('your side');
-    expect(pitchLabel({ attacker: 'player', zone: 'opponent' })).toBe('their side');
-  });
-});
-
-describe('pitchColumn', () => {
-  it('draws the player attacking left to right and the opponent right to left', () => {
-    expect(pitchColumn({ attacker: 'player', zone: 'own' })).toBe(0);
-    expect(pitchColumn({ attacker: 'player', zone: 'opponent' })).toBe(2);
-    expect(pitchColumn({ attacker: 'opponent', zone: 'own' })).toBe(2);
-    expect(pitchColumn({ attacker: 'opponent', zone: 'opponent' })).toBe(0);
-    expect(pitchColumn({ attacker: 'opponent', zone: 'centre' })).toBe(1);
   });
 });

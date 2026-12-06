@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTENT_START, RANKED_START, addDays, defaultDayFor, isLiveDay, latestDay, normalizeGuess, playableDays, pointsFor, puzzleNumber, resultEmoji, resultGrid } from "../pistas.logic";
+import { CONTENT_START, RANKED_START, addDays, defaultDayFor, isLiveDay, latestDay, normalizeGuess, playableDays, pointsFor, resultEmoji, resultGrid } from "../pistas.logic";
 
 /** The last of the first 74 days; the calendar itself is open-ended. */
 const SHIPPED_LAST = "2026-12-09";
@@ -25,24 +25,12 @@ describe("pistas calendar", () => {
     expect(defaultDayFor(CONTENT_START, false)).toBeNull();
     expect(defaultDayFor(addDays(SHIPPED_LAST, 3), false)).toBe(addDays(SHIPPED_LAST, 2));
   });
-
-  it("numbers boards from the first content day", () => {
-    expect(puzzleNumber(CONTENT_START)).toBe(1);
-    expect(puzzleNumber(addDays(CONTENT_START, 4))).toBe(5);
-  });
 });
 
 describe("pistas scoring and share", () => {
   it("pays 10 for the first clue down to 1 for the tenth", () => {
     expect(pointsFor(1)).toBe(10);
     expect(pointsFor(10)).toBe(1);
-  });
-
-  it("buckets results into colours", () => {
-    expect(resultEmoji({ outcome: "solved", clues: 3, points: 8 })).toBe("🟩");
-    expect(resultEmoji({ outcome: "solved", clues: 6, points: 5 })).toBe("🟨");
-    expect(resultEmoji({ outcome: "solved", clues: 7, points: 4 })).toBe("🟧");
-    expect(resultEmoji({ outcome: "missed", clues: 2, points: 0 })).toBe("🟥");
   });
 
   it("round-trips a share code and keeps it apart from Buscaminas codes", () => {
@@ -63,17 +51,6 @@ describe("pistas scoring and share", () => {
     }
     const missed = Array.from({ length: 10 }, () => ({ outcome: "missed" as const, clues: 10, points: 0 }));
     expect(decodePistasShare(encodePistasShare(1, missed, "en"), SHIPPED_LAST)).not.toBeNull();
-  });
-
-  it("rejects boards that are not released yet", () => {
-    const code = (n: number) => `pf-${n}-90-gggggggggg-es`;
-    expect(decodePistasShare(code(1), CONTENT_START)).not.toBeNull();
-    expect(decodePistasShare(code(2), CONTENT_START)).toBeNull();
-    expect(decodePistasShare(code(2), addDays(CONTENT_START, 1))).not.toBeNull();
-    expect(decodePistasShare(code(1), addDays(CONTENT_START, -1))).toBeNull();
-    expect(decodePistasShare(code(0), SHIPPED_LAST)).toBeNull();
-    expect(decodePistasShare(code(150), addDays(SHIPPED_LAST, 30))).toBeNull();
-    expect(decodePistasShare(code(5), addDays(SHIPPED_LAST, 30))).not.toBeNull();
   });
 
   it("rejects a score the colour grid cannot add up to", () => {

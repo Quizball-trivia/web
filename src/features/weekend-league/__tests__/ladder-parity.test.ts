@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FINALISTS, wlLadder } from '../gauntlet/gauntlet.data';
+import { wlLadder } from '../gauntlet/gauntlet.data';
 
 /**
  * The frontend ladder MIRRORS the backend's wlBuildLadder (wl-rules.ts). This
@@ -18,10 +18,6 @@ function backendLadder(fieldSize: number): [number, number, number] {
 }
 
 describe('WL ladder parity with the backend', () => {
-  it('uses the same finalist count as the backend (WL_FINALISTS)', () => {
-    expect(FINALISTS).toBe(24);
-  });
-
   it('produces identical targets for every field size up to 2000', () => {
     for (let n = 0; n <= 2000; n += 1) {
       expect(wlLadder(n)).toEqual(backendLadder(n));

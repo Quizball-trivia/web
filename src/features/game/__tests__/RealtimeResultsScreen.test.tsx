@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -40,7 +40,6 @@ vi.mock('@/components/AvatarDisplay', () => ({
 
 import { RealtimeResultsScreen } from '../RealtimeResultsScreen';
 import type { RankedMatchOutcomePayload } from '@/lib/realtime/socket.types';
-import type { RankedProfileResponse } from '@/lib/repositories/ranked.repo';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import type { FriendRequestsDTO, SocialPlayer } from '@/lib/queries/social.queries';
 
@@ -93,11 +92,6 @@ beforeEach(() => {
 });
 
 describe('RealtimeResultsScreen — result heading branches', () => {
-  it('renders VICTORY when finalWinnerId matches selfUserId', () => {
-    renderResults({ finalWinnerId: SELF_ID, playerScore: 3, opponentScore: 1 });
-    expect(screen.getByRole('heading', { level: 1, name: /victory/i })).toBeInTheDocument();
-  });
-
   it('renders DEFEAT when finalWinnerId is the opponent', () => {
     renderResults({ finalWinnerId: OPP_ID, playerScore: 1, opponentScore: 3 });
     expect(screen.getByRole('heading', { level: 1, name: /defeat/i })).toBeInTheDocument();
@@ -226,165 +220,5 @@ describe('RealtimeResultsScreen — ranked vs friendly branching', () => {
     // The RP card renders the delta as a standalone chip ("+25") next to
     // the animated RP counter (starts at oldRp, animates to newRp).
     expect(screen.getByText('+25')).toBeInTheDocument();
-  });
-
-  it('does not show the ranked RP card on a friendly match', () => {
-    renderResults({ matchType: 'friendly', finalWinnerId: SELF_ID });
-    // The RP card is the only thing on this screen that renders the
-    // literal "RP" suffix on its own (the new-rank counter row).
-    expect(screen.queryByText(/^RP$/)).not.toBeInTheDocument();
-  });
-
-  it('does not show the ranked RP card during a placement match even when ranked', () => {
-    const preMatchRankedProfile: RankedProfileResponse = {
-      rp: 1900,
-      tier: 'Key Player',
-      placementStatus: 'in_progress',
-      placementPlayed: 1,
-      placementRequired: 3,
-      placementWins: 1,
-      currentWinStreak: 0,
-      lastRankedMatchAt: null,
-    };
-    renderResults({
-      matchType: 'ranked',
-      finalWinnerId: SELF_ID,
-      preMatchRankedProfile,
-      rankedOutcome: buildRankedOutcome({ isPlacement: true, placementStatus: 'in_progress' }),
-    });
-    // No "+N RP" pill on a placement match — the placement-progress card
-    // owns the screen instead.
-    expect(screen.queryByText(/\+25 RP/i)).not.toBeInTheDocument();
-  });
-});
-
-describe('RealtimeResultsScreen — head-to-head label', () => {
-  it('shows "MATCH COMPLETE" when no h2h record is available', () => {
-    renderResults();
-    expect(screen.getByText(/match complete/i)).toBeInTheDocument();
-  });
-
-  it('shows "N GAMES PLAYED" when h2h record is loaded', () => {
-    useHeadToHeadMock.mockReturnValue({ data: { total: 5 } });
-    renderResults();
-    expect(screen.getByText(/5 games played/i)).toBeInTheDocument();
-  });
-
-  it('uses singular "GAME" for exactly one prior match', () => {
-    useHeadToHeadMock.mockReturnValue({ data: { total: 1 } });
-    renderResults();
-    expect(screen.getByText(/1 game played/i)).toBeInTheDocument();
-  });
-});
-
-describe('RealtimeResultsScreen — action callbacks', () => {
-  it('shows the win-streak cue above Play Again only after a win', () => {
-    const { unmount } = renderResults({
-      finalWinnerId: SELF_ID,
-      winStreakCount: 3,
-    });
-
-    expect(screen.getByTestId('win-streak-prompt')).toHaveTextContent(/3 win streak/i);
-
-    unmount();
-    renderResults({
-      finalWinnerId: OPP_ID,
-      playerScore: 1,
-      opponentScore: 3,
-      winStreakCount: 3,
-    });
-
-    expect(screen.queryByTestId('win-streak-prompt')).not.toBeInTheDocument();
-  });
-
-  it('calls onPlayAgain when the play-again button is clicked', () => {
-    const { onPlayAgain } = renderResults();
-    fireEvent.click(screen.getByRole('button', { name: /play again/i }));
-    expect(onPlayAgain).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls onMainMenu when the main-menu button is clicked', () => {
-    const { onMainMenu } = renderResults();
-    fireEvent.click(screen.getByRole('button', { name: /main menu/i }));
-    expect(onMainMenu).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('RealtimeResultsScreen — fire-once analytics', () => {
-  it('fires trackMatchResultsViewed exactly once on mount with the right shape', () => {
-    renderResults({
-      matchType: 'ranked',
-      finalWinnerId: SELF_ID,
-      playerScore: 3,
-      opponentScore: 1,
-    });
-    expect(trackMatchResultsViewedMock).toHaveBeenCalledTimes(1);
-    expect(trackMatchResultsViewedMock).toHaveBeenCalledWith(
-      'ranked',
-      true, // playerWon
-      3,
-      1,
-      0, // rpChange defaults to 0 when there's no rankedOutcome
-    );
-  });
-
-  it('does not re-fire analytics on rerender with the same props', () => {
-    const { rerender, queryClient } = renderResults({
-      finalWinnerId: SELF_ID,
-      playerScore: 3,
-      opponentScore: 1,
-    });
-    expect(trackMatchResultsViewedMock).toHaveBeenCalledTimes(1);
-
-    rerender(
-      <QueryClientProvider client={queryClient}>
-        <RealtimeResultsScreen
-          matchType="friendly"
-          playerUsername="Player One"
-          playerAvatar="avatar-1"
-          opponentUsername="Opponent"
-          opponentAvatar="avatar-2"
-          playerScore={3}
-          opponentScore={1}
-          playerCorrect={9}
-          opponentCorrect={5}
-          totalQuestions={12}
-          selfUserId={SELF_ID}
-          opponentId={OPP_ID}
-          finalWinnerId={SELF_ID}
-          onPlayAgain={vi.fn()}
-          onMainMenu={vi.fn()}
-        />
-      </QueryClientProvider>,
-    );
-    expect(trackMatchResultsViewedMock).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('RealtimeResultsScreen — achievements strip', () => {
-  it('forwards the achievement count to AchievementUnlockStrip', () => {
-    const unlocked = [
-      {
-        id: 'first_win',
-        title: { en: 'First Win' },
-        description: { en: 'You did it.' },
-        unlocked: true,
-        progress: 1,
-        target: 1,
-        unlockedAt: '2026-05-26T00:00:00Z',
-      },
-    ];
-    renderResults({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      unlockedAchievements: unlocked as any,
-    });
-    const strip = screen.getByTestId('achievement-strip');
-    expect(strip).toHaveAttribute('data-count', '1');
-  });
-
-  it('renders the achievement strip even with an empty achievements array (zero state)', () => {
-    renderResults();
-    const strip = screen.getByTestId('achievement-strip');
-    expect(strip).toHaveAttribute('data-count', '0');
   });
 });

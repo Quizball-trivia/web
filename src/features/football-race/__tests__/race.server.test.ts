@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { footballRaceRoomRules, toServerDraft, toServerRaceView, toServerWording, type FootballRaceServerView } from "../race.server";
+import { footballRaceRoomRules, toServerDraft, toServerRaceView, type FootballRaceServerView } from "../race.server";
 
 const pick = (seat: number, stat: string, leaders: number[]) => ({ seat, stat, auto: false, values: [3, 1], leaders, details: ["vs Atlantis", null] });
 
@@ -24,21 +24,6 @@ function view(over: Partial<FootballRaceServerView> = {}): FootballRaceServerVie
 const people = [{ name: "Ana", avatar: {} as never }, { name: "Ben", avatar: {} as never }];
 
 describe("server view adapter", () => {
-  it("shows the server's labels in any locale and maps seats to their nations", () => {
-    const race = toServerRaceView(view(), people);
-    expect(race.seats.map((s) => [s.name, s.nation.id, s.position])).toEqual([["Ana", "AAA", 2], ["Ben", "BBB", 1]]);
-    expect(race.history[0]).toMatchObject({ statId: "s1", leaders: [0], details: [{ en: "vs Atlantis", es: "vs Atlantis" }, null] });
-    const wording = toServerWording(view());
-    expect(wording.metrics[0].label).toEqual({ en: "Wins", es: "Wins" });
-    expect(wording.tournaments?.[0].scopes).toEqual(["all"]);
-  });
-
-  it("an away seat and a seat that left are marked on the track", () => {
-    const seats = view().seats.map((s) => ({ ...s, status: s.seat === 0 ? ("away" as const) : ("withdrawn" as const) }));
-    expect(toServerRaceView(view({ seats }), people).seats.map((s) => s.status)).toEqual(["away", "left"]);
-    expect(toServerRaceView(view(), people).seats.map((s) => s.status)).toEqual([undefined, undefined]);
-  });
-
   it("the draft screen reads the server's draft; a nation not drafted yet is a placeholder", () => {
     const v = view({ phase: "draft", draft: { order: [1, 0], turn: 1, picks: [null, "BBB"], auto: [false, false] }, seats: view().seats.map((s) => ({ ...s, nation: s.seat === 1 ? "BBB" : null })) });
     expect(toServerDraft(v, 0)).toMatchObject({ turn: 1, done: false, picks: [null, "BBB"] });

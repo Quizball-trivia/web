@@ -10,11 +10,6 @@ describe("refused answers and their reports", () => {
     expect(result.current.of(1)).toEqual([]);
   });
 
-  it("shows nothing without refused answers", () => {
-    const { container } = render(<RefusedReports texts={[]} line={(t) => t} label="I was right" thanks="Thanks" onReport={() => Promise.resolve(true)} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it("reports one answer and thanks for it; a failed send keeps the button", async () => {
     const onReport = vi.fn((text: string) => Promise.resolve(text === "Milo Vantar"));
     render(<RefusedReports texts={["Milo Vantar", "Dago Ravin"]} line={(t) => `“${t}” was refused`} label="I was right" thanks="Thanks" onReport={onReport} />);

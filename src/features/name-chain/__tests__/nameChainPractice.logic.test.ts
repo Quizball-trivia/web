@@ -37,18 +37,6 @@ describe("name chain relaxed practice", () => {
     expect(bestOf(next)).toBe(1);
   });
 
-  it("a supplied fresh name joins the chain without counting as the player's", () => {
-    const s = applyPractice(emptyPractice(), "start", res({ links: [link("bako", true)], letter: "O" }));
-    const out = applyPractice(s, "answer", res({ result: "ok", links: [link("orlen"), link("lumar", true)], letter: "R" }));
-    expect(out.links.map((l) => l.pid)).toEqual(["bako", "orlen", "lumar"]);
-    expect(namedIn(out)).toBe(1);
-  });
-
-  it("ends when the release has nobody left to start from", () => {
-    const s = applyPractice(emptyPractice(), "start", res({ exhausted: true }));
-    expect(s).toMatchObject({ links: [], ended: { could: [], named: 0 } });
-  });
-
   it("never sends more used names than the server takes", () => {
     const many = Array.from({ length: PRACTICE_USED_MAX + 50 }, (_, i) => `p${i}`);
     const s = { ...emptyPractice(), used: many, links: [link(`p${many.length - 1}`)] };

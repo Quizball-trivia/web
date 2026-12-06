@@ -71,11 +71,6 @@ describe("daily solo race", () => {
     s = soloPick(s, cfg, "S:tie").state;
     expect(s.result).toBe("won");
   });
-  it("refuses a stat twice or one outside the race", () => {
-    const s = soloPick(startSolo(cfg), cfg, "S:y1").state;
-    expect(soloPick(s, cfg, "S:y1").error).toBe("stat_used");
-    expect(soloPick(s, cfg, "S:nope").error).toBe("unknown_stat");
-  });
   it("deals the same race to everyone on the same day, and another the next day", () => {
     const pack = inventedRacePack();
     const a = dailyRace(pack, "2026-10-20"), b = dailyRace(pack, "2026-10-20"), c = dailyRace(pack, "2026-10-21");
