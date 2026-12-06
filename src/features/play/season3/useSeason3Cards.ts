@@ -10,6 +10,9 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { buildSeason3Cards, type OnlineCardInput, type PageCardInput } from "./season3Cards";
 
+/** Off the Season 3 Play page (owner 12-06; may come back). Their pages still open by link. */
+const SEASON_3_CUT = new Set(["daily-trueFalse"]);
+
 /** Every Season 3 game card, in the Play page's order (the server's order where a PlayOrderProvider gives one). */
 export function useSeason3Cards() {
   const { t, locale } = useLocale();
@@ -33,7 +36,7 @@ export function useSeason3Cards() {
     return buildSeason3Cards({
       online,
       pages,
-      dailyModes: inOrder(DAILY_CHALLENGE_MODES, playOrder.daily),
+      dailyModes: inOrder(DAILY_CHALLENGE_MODES.filter((mode) => !SEASON_3_CUT.has(mode.slug)), playOrder.daily),
       // Owner 12-06: the coin games (Free Kicks, Squad Spin) are out of Season 3; their pages still open by link.
       coinModes: [],
       newSlugs: playOrder.newSlugs,

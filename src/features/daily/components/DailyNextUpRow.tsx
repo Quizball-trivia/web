@@ -85,8 +85,8 @@ function NextUpSuggestions({
 
   const suggestions = useMemo(
     () =>
-      // Season 3 has no coin games (owner 12-06), so it never suggests Free Kicks.
-      NEXT_UP_SLUGS.filter((slug) => !(SEASON_3_ENABLED && slug === "mini-final-third")).map((slug) => MODE_BY_SLUG.get(slug))
+      // Season 3 drops the coin games and True or False (owner 12-06), so it never suggests them.
+      NEXT_UP_SLUGS.filter((slug) => !(SEASON_3_ENABLED && (slug === "mini-final-third" || slug === "daily-trueFalse"))).map((slug) => MODE_BY_SLUG.get(slug))
         .filter((mode): mode is DemoModeCard => Boolean(mode))
         // Never recommend the challenge just played, or anything already
         // finished today — every card here must be startable right now.
