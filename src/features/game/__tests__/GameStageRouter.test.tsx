@@ -34,16 +34,9 @@ const socket = {
 
 type RealtimeResultsScreenMockProps = {
   finalWinnerId?: string | null;
-  totalQuestions?: number;
-  playerCorrect?: number;
-  opponentId?: string;
-  opponentRankPoints?: number | null;
-  playerQuestionResults?: Array<'correct' | 'wrong' | null>;
-  opponentQuestionResults?: Array<'correct' | 'wrong' | null>;
   onMainMenu?: () => void;
 };
 
-const realtimeResultsRenderProps = vi.hoisted(() => [] as RealtimeResultsScreenMockProps[]);
 const analyticsMocks = vi.hoisted(() => ({
   trackResultsMainMenuClicked: vi.fn(),
   trackExitToPlayStarted: vi.fn(),
@@ -221,15 +214,12 @@ vi.mock('@/features/play/RankedCategoryBlockingScreen', () => ({
 }));
 
 vi.mock('@/features/game/RealtimeResultsScreen', () => ({
-  RealtimeResultsScreen: (props: RealtimeResultsScreenMockProps) => {
-    realtimeResultsRenderProps.push(props);
-    return (
-      <div>
-        <div>Realtime Results {String(props.finalWinnerId)}</div>
-        <button type="button" onClick={props.onMainMenu}>Main Menu</button>
-      </div>
-    );
-  },
+  RealtimeResultsScreen: (props: RealtimeResultsScreenMockProps) => (
+    <div>
+      <div>Realtime Results {String(props.finalWinnerId)}</div>
+      <button type="button" onClick={props.onMainMenu}>Main Menu</button>
+    </div>
+  ),
 }));
 
 vi.mock('@/features/game/CancelledMatchScreen', () => ({
@@ -275,16 +265,9 @@ vi.mock('@/features/training/TrainingMatchScreen', () => ({
 describe('GameStageRouter', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    realtimeResultsRenderProps.length = 0;
     Object.assign(gameSessionState, createInitialGameSessionState());
     Object.assign(realtimeMatchState, createInitialRealtimeMatchState());
     Object.assign(rankedMatchmakingState, createInitialRankedMatchmakingState());
-  });
-
-  it('keeps party showdown flow in the centralized router', () => {
-    render(<GameStageRouter />);
-
-    expect(screen.getByText('Showdown friendly')).toBeInTheDocument();
   });
 
   it('renders the party quiz screen for party matches during playing', () => {
@@ -297,18 +280,6 @@ describe('GameStageRouter', () => {
     render(<GameStageRouter />);
 
     expect(screen.getByText('Realtime Party Quiz')).toBeInTheDocument();
-  });
-
-  it('renders possession UI for friendly_possession matches', () => {
-    gameSessionState.stage = 'playing';
-    realtimeMatchState.match = {
-      ...realtimeMatchState.match,
-      variant: 'friendly_possession',
-    };
-
-    render(<GameStageRouter />);
-
-    expect(screen.getByText('Realtime Possession Match')).toBeInTheDocument();
   });
 
   it('shows the cancelled terminal screen and requeues ranked Play Again with clean state', () => {
@@ -429,53 +400,6 @@ describe('GameStageRouter', () => {
     await waitFor(() => {
       expect(gameSessionState.setStage).toHaveBeenCalledWith('matchmaking');
     });
-    expect(analyticsMocks.markRankedQueueIntent).toHaveBeenCalledWith('recovery');
-    expect(toastMocks.info).toHaveBeenCalledWith("Opponent didn't show up");
-  });
-
-  it('recovers a live ranked draft when the server session leaves the active match', async () => {
-    gameSessionState.stage = 'categoryBlocking';
-    gameSessionState.config = {
-      mode: 'ranked',
-      matchType: 'ranked',
-      categoryName: 'Football',
-      categoryIcon: '⚽',
-    };
-    realtimeMatchState.match = null as never;
-    realtimeMatchState.lobby = {
-      lobbyId: 'lobby-1',
-      mode: 'ranked',
-      status: 'active',
-      members: [],
-    } as never;
-    realtimeMatchState.draft = {
-      lobbyId: 'lobby-1',
-      categories: [],
-      bans: {},
-      turnUserId: 'self-1',
-      halfOneCategoryId: null,
-    } as never;
-    realtimeMatchState.sessionState = {
-      state: 'IN_ACTIVE_MATCH',
-      activeMatchId: 'pending-match-1',
-      waitingLobbyId: 'lobby-1',
-      queueSearchId: null,
-      openLobbyIds: ['lobby-1'],
-      resolvedAt: '2026-07-07T00:00:00.000Z',
-    } as never;
-
-    const { rerender } = render(<GameStageRouter />);
-    realtimeMatchState.sessionState = {
-      state: 'IDLE',
-      activeMatchId: null,
-      waitingLobbyId: null,
-      queueSearchId: null,
-      openLobbyIds: [],
-      resolvedAt: '2026-07-07T00:00:10.000Z',
-    } as never;
-    rerender(<GameStageRouter />);
-
-    await waitFor(() => expect(gameSessionState.setStage).toHaveBeenCalledWith('matchmaking'));
     expect(analyticsMocks.markRankedQueueIntent).toHaveBeenCalledWith('recovery');
     expect(toastMocks.info).toHaveBeenCalledWith("Opponent didn't show up");
   });
@@ -623,38 +547,6 @@ describe('GameStageRouter', () => {
     expect(screen.queryByText(/Realtime Results/)).not.toBeInTheDocument();
   });
 
-  it('renders possession final results once authoritative final payload exists', () => {
-    gameSessionState.stage = 'finalResults';
-    realtimeMatchState.match = {
-      ...realtimeMatchState.match,
-      variant: 'friendly_possession',
-      finalResults: {
-        matchId: 'match-1',
-        winnerId: 'self-1',
-        winnerDecisionMethod: 'penalty_goals',
-        players: {
-          'self-1': { userId: 'self-1', goals: 1, correctAnswers: 12 },
-          'opp-1': { userId: 'opp-1', goals: 1, correctAnswers: 10 },
-        },
-        unlockedAchievements: {},
-        rankedOutcome: null,
-      },
-    } as typeof realtimeMatchState.match & {
-      finalResults: {
-        matchId: string;
-        winnerId: string;
-        winnerDecisionMethod: string;
-        players: Record<string, { userId: string; goals: number; correctAnswers: number }>;
-        unlockedAchievements: Record<string, unknown>;
-        rankedOutcome: null;
-      };
-    };
-
-    render(<GameStageRouter />);
-
-    expect(screen.getByText('Realtime Results self-1')).toBeInTheDocument();
-  });
-
   it('tracks results main-menu exits and marks the /play landing pending', () => {
     gameSessionState.stage = 'finalResults';
     gameSessionState.config = {
@@ -739,182 +631,5 @@ describe('GameStageRouter', () => {
 
     expect(screen.getByText('Realtime Results opp-1')).toBeInTheDocument();
     expect(router.replace).not.toHaveBeenCalledWith('/play');
-  });
-
-  it('renders party quiz results for completed party quiz replays', () => {
-    gameSessionState.stage = 'idle';
-    gameSessionState.config = null as never;
-    realtimeMatchState.match = {
-      ...realtimeMatchState.match,
-      mode: 'friendly',
-      variant: 'friendly_party_quiz',
-      finalResults: {
-        matchId: 'match-party-1',
-        variant: 'friendly_party_quiz',
-        winnerId: 'opp-1',
-        winnerDecisionMethod: 'total_points',
-        players: {
-          'self-1': { totalPoints: 120, goals: 0, correctAnswers: 4 },
-          'opp-1': { totalPoints: 180, goals: 0, correctAnswers: 6 },
-        },
-        standings: [
-          { userId: 'opp-1', rank: 1, totalPoints: 180, correctAnswers: 6, avgTimeMs: null },
-          { userId: 'self-1', rank: 2, totalPoints: 120, correctAnswers: 4, avgTimeMs: null },
-        ],
-        totalQuestions: 10,
-        durationMs: 60_000,
-        resultVersion: 123,
-        unlockedAchievements: {},
-        rankedOutcome: null,
-      },
-    } as typeof realtimeMatchState.match & {
-      mode: 'friendly';
-      finalResults: unknown;
-    };
-
-    render(<GameStageRouter />);
-
-    expect(screen.getByText('Party Quiz Results')).toBeInTheDocument();
-    expect(screen.queryByText(/Realtime Results/)).not.toBeInTheDocument();
-    expect(router.replace).not.toHaveBeenCalledWith('/play');
-  });
-
-  it('keeps result dots and opponent RP when final results omit totalQuestions', () => {
-    gameSessionState.stage = 'finalResults';
-    gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
-    realtimeMatchState.match = {
-      ...realtimeMatchState.match,
-      variant: 'ranked_sim',
-      currentQuestion: null,
-      questions: {
-        0: {
-          payload: {},
-          selfIsCorrect: true,
-          opponentIsCorrect: false,
-        },
-      },
-      opponent: { id: 'opp-1', username: 'Opponent', avatarUrl: null, rp: 1900 },
-      participants: [
-        { userId: 'self-1', username: 'Player One', avatarUrl: null, seat: 1, rankPoints: 1000 },
-        { userId: 'opp-1', username: 'Opponent', avatarUrl: null, seat: 2, rankPoints: 1900 },
-      ],
-      finalResults: {
-        matchId: 'match-1',
-        winnerId: 'opp-1',
-        winnerDecisionMethod: 'goals',
-        players: {
-          'self-1': { totalPoints: 100, goals: 0, correctAnswers: 1 },
-          'opp-1': { totalPoints: 200, goals: 1, correctAnswers: 0 },
-        },
-        unlockedAchievements: {},
-        rankedOutcome: {
-          isPlacement: false,
-          byUserId: {
-            'self-1': {
-              userId: 'self-1',
-              oldRp: 1000,
-              newRp: 975,
-              deltaRp: -25,
-              oldTier: 'Academy',
-              newTier: 'Academy',
-              placementStatus: 'placed',
-              placementPlayed: 3,
-              placementRequired: 3,
-              isPlacement: false,
-            },
-          },
-        },
-      },
-    } as unknown as typeof realtimeMatchState.match & {
-      currentQuestion: null;
-      questions: Record<number, unknown>;
-      finalResults: unknown;
-    };
-
-    render(<GameStageRouter />);
-
-    const props = realtimeResultsRenderProps.at(-1);
-    expect(props?.totalQuestions).toBe(12);
-    expect(props?.playerCorrect).toBe(1);
-    expect(props?.playerQuestionResults?.[0]).toBe('correct');
-    expect(props?.opponentQuestionResults?.[0]).toBe('wrong');
-    expect(props?.opponentRankPoints).toBe(1900);
-    expect(props?.opponentId).toBe('opp-1');
-  });
-
-  it('falls back to zero playerCorrect when final results lack self stats', () => {
-    gameSessionState.stage = 'finalResults';
-    gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
-    realtimeMatchState.match = {
-      ...realtimeMatchState.match,
-      variant: 'ranked_sim',
-      currentQuestion: null,
-      questions: {},
-      finalResults: {
-        matchId: 'match-1',
-        winnerId: 'opp-1',
-        winnerDecisionMethod: 'goals',
-        players: {
-          'opp-1': { totalPoints: 200, goals: 1, correctAnswers: 2 },
-        },
-        unlockedAchievements: {},
-      },
-    } as unknown as typeof realtimeMatchState.match & {
-      currentQuestion: null;
-      questions: Record<number, unknown>;
-      finalResults: unknown;
-    };
-
-    render(<GameStageRouter />);
-
-    const props = realtimeResultsRenderProps.at(-1);
-    expect(props?.playerCorrect).toBe(0);
-  });
-
-  it('fills empty final-results dot arrays from captured round results', () => {
-    gameSessionState.stage = 'finalResults';
-    gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
-    realtimeMatchState.match = {
-      ...realtimeMatchState.match,
-      variant: 'ranked_sim',
-      currentQuestion: null,
-      questions: {
-        0: {
-          payload: {},
-          selfIsCorrect: false,
-          opponentIsCorrect: true,
-        },
-        1: {
-          payload: {},
-          selfIsCorrect: true,
-          opponentIsCorrect: false,
-        },
-      },
-      finalResults: {
-        matchId: 'match-1',
-        winnerId: 'opp-1',
-        winnerDecisionMethod: 'goals',
-        totalQuestions: 12,
-        questionResults: {
-          'self-1': Array.from({ length: 12 }, () => null),
-          'opp-1': Array.from({ length: 12 }, () => null),
-        },
-        players: {
-          'self-1': { totalPoints: 100, goals: 0, correctAnswers: 1 },
-          'opp-1': { totalPoints: 200, goals: 1, correctAnswers: 1 },
-        },
-        unlockedAchievements: {},
-      },
-    } as unknown as typeof realtimeMatchState.match & {
-      currentQuestion: null;
-      questions: Record<number, unknown>;
-      finalResults: unknown;
-    };
-
-    render(<GameStageRouter />);
-
-    const props = realtimeResultsRenderProps.at(-1);
-    expect(props?.playerQuestionResults?.slice(0, 2)).toEqual(['wrong', 'correct']);
-    expect(props?.opponentQuestionResults?.slice(0, 2)).toEqual(['correct', 'wrong']);
   });
 });

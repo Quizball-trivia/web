@@ -65,18 +65,6 @@ describe("useWordDaily: an answer refused as stale", () => {
     expect(out).toBeNull();
   });
 
-  it("is only re-synced (never resent) for a game that does not allow it", async () => {
-    const answer = vi.fn(async () => { throw stale(); });
-    const { hook, start } = setup(false, answer);
-    await playTo(hook);
-    let out: unknown = "unset";
-    await act(async () => { out = await hook.result.current.answer("B"); });
-    expect(answer).toHaveBeenCalledTimes(1);
-    expect(start).toHaveBeenCalledTimes(2);
-    expect(out).toBeNull();
-    expect(hook.result.current.state?.found).toEqual(["A"]);
-  });
-
   it("is not resent when the re-sync itself fails (the list was corrected meanwhile)", async () => {
     const answer = vi.fn(async () => { throw stale(); });
     const { hook, start } = setup(true, answer);

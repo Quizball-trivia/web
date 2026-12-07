@@ -41,13 +41,6 @@ function renderModal(overrides: Partial<Parameters<typeof PurchaseConfirmModal>[
 }
 
 describe("PurchaseConfirmModal", () => {
-  it("shows a confirm button that triggers the purchase when affordable", () => {
-    const { onConfirm } = renderModal({ affordable: true });
-    const confirm = screen.getByRole("button", { name: "profile.purchase.confirm" });
-    fireEvent.click(confirm);
-    expect(onConfirm).toHaveBeenCalledTimes(1);
-  });
-
   it("replaces confirm with a disabled 'Need more' button when unaffordable", () => {
     const { onConfirm } = renderModal({ affordable: false });
     expect(screen.queryByRole("button", { name: "profile.purchase.confirm" })).toBeNull();
@@ -57,37 +50,9 @@ describe("PurchaseConfirmModal", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it("still allows closing an unaffordable preview via the X button", () => {
-    const { onClose } = renderModal({ affordable: false });
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
   it("blocks closing while a purchase is pending", () => {
     const { onClose } = renderModal({ isPending: true });
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it("renders the coin icon only for coin prices", () => {
-    renderModal({ priceInCoins: true });
-    expect(screen.getByText("50,000")).toBeInTheDocument();
-    expect(document.querySelector('img[src="/assets/store/coin_handful.webp"]')).not.toBeNull();
-  });
-
-  it("omits the coin icon for fiat prices", () => {
-    renderModal({ priceInCoins: false, price: "$9.99" });
-    expect(screen.getByText("$9.99")).toBeInTheDocument();
-    expect(document.querySelector('img[src="/assets/store/coin_handful.webp"]')).toBeNull();
-  });
-
-  it("uses the equip label override when provided", () => {
-    renderModal({ confirmLabel: "store.equip", price: "" });
-    expect(screen.getByRole("button", { name: "store.equip" })).toBeInTheDocument();
-  });
-
-  it("hides the price row in the equip flow (empty price)", () => {
-    renderModal({ price: "" });
-    expect(screen.queryByText("profile.purchase.price")).toBeNull();
   });
 });

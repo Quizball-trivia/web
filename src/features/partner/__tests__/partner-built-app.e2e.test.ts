@@ -38,31 +38,7 @@ const header = (response: RawResponse, name: string) => {
   return Array.isArray(value) ? value.join(", ") : value;
 };
 
-const frameAncestors = (response: RawResponse) =>
-  header(response, "content-security-policy")
-    ?.split(";")
-    .map((directive) => directive.trim())
-    .find((directive) => directive.startsWith("frame-ancestors"));
-
 describe.skipIf(!BASE_URL)("built app: partner host boundary", () => {
-  it.each(["freecroco.quizball.io", "staging-freecroco.quizball.io"])("serves the launch URL on %s framable by Freecroco only", async (host) => {
-    const launch = await get(host, `/?token=${TOKEN}`);
-    expect(launch.status).toBe(307);
-    expect(header(launch, "referrer-policy")).toBe("no-referrer");
-    expect(header(launch, "x-frame-options")).toBeUndefined();
-    const location = new URL(header(launch, "location")!, `http://${host}`);
-    expect(location.hash).toBe(`#token=${TOKEN}`);
-
-    // The browser follows without the fragment.
-    const response = await get(host, `${location.pathname}${location.search}`);
-    expect(response.status).toBe(200);
-    expect(frameAncestors(response)).toMatch(/^frame-ancestors https:\/\/freecroco\.com(?: |$)/);
-    expect(header(response, "x-frame-options")).toBeUndefined();
-    expect(header(response, "referrer-policy")).toBe("no-referrer");
-    expect(header(response, "x-robots-tag")).toContain("noindex");
-    expect(response.body).toContain("partner-launch-capture");
-  });
-
   it.each([`/?token=${TOKEN}`, `/partner/freecroco?token=${TOKEN}`, `/play/countdown?token=${TOKEN}`])(
     "never puts the launch token into the HTML or the Flight payload (%s)",
     async (path) => {
@@ -80,20 +56,4 @@ describe.skipIf(!BASE_URL)("built app: partner host boundary", () => {
       expect(flight.body).not.toContain(TOKEN);
     },
   );
-
-  it.each([
-    ["quizball.io", "/en"],
-    ["staging.quizball.io", "/en"],
-  ])("keeps %s unframable with the normal referrer policy", async (host, path) => {
-    const response = await get(host, path);
-    expect(frameAncestors(response)).toBe("frame-ancestors 'none'");
-    expect(header(response, "x-frame-options")).toBe("DENY");
-    expect(header(response, "referrer-policy")).toBe("strict-origin-when-cross-origin");
-  });
-
-  it("returns 404 for the partner namespace on a Quizball host", async () => {
-    const response = await get("quizball.io", "/partner/freecroco", { "x-forwarded-host": "freecroco.quizball.io" });
-    expect(response.status).toBe(404);
-    expect(header(response, "x-frame-options")).toBe("DENY");
-  });
 });

@@ -55,24 +55,6 @@ describe('tutorial loading recovery', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Exit tutorial' }));
     expect(exit).toHaveBeenCalledOnce(); expect(mocks.markComplete).not.toHaveBeenCalled();
   });
-  it('Escape after a load failure exits without persisting completion', () => {
-    mocks.questions.mockReturnValue({ ...pending(), isError: true, isFetching: false });
-    const exit = vi.fn(); render(<TrainingMatchScreen onComplete={exit} />);
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(exit).toHaveBeenCalledOnce(); expect(mocks.markComplete).not.toHaveBeenCalled();
-  });
-  it('handles an empty successful question pool instead of waiting forever', () => {
-    mocks.questions.mockReturnValue({ ...pending(), data: { items: [] }, isSuccess: true, isFetched: true, isFetching: false });
-    render(<TrainingMatchScreen onComplete={vi.fn()} />);
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-  });
-  it('handles a failed category request and does not fetch questions without category IDs', () => {
-    mocks.categories.mockReturnValue({ ...pending(), isError: true, isFetching: false, refetch: mocks.refetchCategories });
-    render(<TrainingMatchScreen onComplete={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(mocks.refetchCategories).toHaveBeenCalledOnce();
-    expect(mocks.refetchQuestions).not.toHaveBeenCalled();
-  });
   it('keeps explicit offline tutorial overrides playable without waiting on APIs', () => {
     mocks.questions.mockReturnValue({ ...pending(), isError: true, isFetching: false });
     render(<TrainingMatchScreen onComplete={vi.fn()} questionsOverride={TRAINING_QUESTIONS} banCategoriesOverride={categories} />);

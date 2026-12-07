@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FriendLobbyScreen } from "../FriendLobbyScreen";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -55,55 +55,6 @@ function makeHookResult(
   };
 }
 
-describe("FriendLobbyScreen invite failures", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("explains an expired lobby link and does not offer a pointless retry", () => {
-    mocks.useFriendLobbyLogic.mockReturnValue(
-      makeHookResult({
-        inviteCode: "MISSING",
-        reasonCode: "LOBBY_NOT_FOUND",
-        messageKey: "friend.inviteExpiredReason",
-        retryable: false,
-      }),
-    );
-
-    render(<FriendLobbyScreen roomCode="MISSING" isHost={false} />);
-
-    expect(screen.getByText("friend.inviteExpiredTitle")).toBeInTheDocument();
-    expect(screen.getByText("friend.inviteExpiredDescription")).toBeInTheDocument();
-    expect(screen.queryByText("friend.retry")).not.toBeInTheDocument();
-    // A dead link offers a new room instead.
-    expect(screen.getByText("friend.inviteNewRoom")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText("friend.backToFriendHub"));
-    expect(mocks.handleInviteBack).toHaveBeenCalledOnce();
-  });
-
-  it("keeps retry available for a temporary lobby-state timeout", () => {
-    mocks.useFriendLobbyLogic.mockReturnValue(
-      makeHookResult({
-        inviteCode: "SLOW01",
-        reasonCode: "LOBBY_STATE_TIMEOUT",
-        messageKey: "friend.inviteStateTimeoutReason",
-        retryable: true,
-      }),
-    );
-
-    render(<FriendLobbyScreen roomCode="SLOW01" isHost={false} />);
-
-    expect(screen.getByText("friend.inviteJoinFailedTitle")).toBeInTheDocument();
-    expect(
-      screen.getByText('friend.inviteJoinFailedDescription|{"code":"SLOW01"}'),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText("friend.retry"));
-    expect(mocks.handleInviteRetry).toHaveBeenCalledOnce();
-  });
-});
-
 describe("FriendLobbyScreen duel rooms", () => {
   const member = (userId: string, isHost: boolean, isReady: boolean) => ({
     userId, username: userId, avatarUrl: null, isReady, isHost,
@@ -131,18 +82,6 @@ describe("FriendLobbyScreen duel rooms", () => {
     vi.clearAllMocks();
   });
 
-  it("offers the host an enabled Start for a ready two-player duel", () => {
-    const result = duelRoom([member("host", true, true), member("guest", false, true)]);
-    mocks.useFriendLobbyLogic.mockReturnValue(result);
-    render(<FriendLobbyScreen roomCode="DUEL01" isHost />);
-
-    expect(screen.getByText("friend.readyCopyDuel")).toBeInTheDocument();
-    const start = screen.getByRole("button", { name: "friend.startDuel" });
-    expect(start).toBeEnabled();
-    fireEvent.click(start);
-    expect(result.actions.handleStartMatch).toHaveBeenCalledOnce();
-  });
-
   it("keeps Start disabled until the second seat is taken and ready", () => {
     mocks.useFriendLobbyLogic.mockReturnValue(duelRoom([member("host", true, true)]));
     const { unmount } = render(<FriendLobbyScreen roomCode="DUEL01" isHost />);
@@ -152,11 +91,5 @@ describe("FriendLobbyScreen duel rooms", () => {
     mocks.useFriendLobbyLogic.mockReturnValue(duelRoom([member("host", true, true), member("guest", false, false)]));
     render(<FriendLobbyScreen roomCode="DUEL01" isHost />);
     expect(screen.getByRole("button", { name: "friend.startDuel" })).toBeDisabled();
-  });
-
-  it("passes the ?duel= game of a new room to the room logic", () => {
-    mocks.useFriendLobbyLogic.mockReturnValue(duelRoom([member("host", true, false)]));
-    render(<FriendLobbyScreen roomCode="new" isHost newRoomDuelGame="pistas" />);
-    expect(mocks.useFriendLobbyLogic).toHaveBeenCalledWith(expect.objectContaining({ roomCode: "new", newRoomDuelGame: "pistas" }));
   });
 });

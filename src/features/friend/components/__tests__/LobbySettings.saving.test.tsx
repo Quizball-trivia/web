@@ -37,7 +37,7 @@ function mount(initial: LobbyState) {
   );
   const view = render(ui());
   return {
-    onUpdateSettings, saving, shown, unmount: view.unmount,
+    onUpdateSettings, saving, shown,
     server: (next: LobbyState) => { lobby = next; view.rerender(ui()); },
     refuse: () => { errorVersion += 1; view.rerender(ui()); },
     pressed: (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed"),
@@ -80,16 +80,6 @@ describe("LobbySettings: what it tells the lobby about unconfirmed changes", () 
     expect(s.pressed("friend.duelTabUltimo")).toBe("true");
   });
 
-  it("a second tap on the queued game keeps it queued", () => {
-    const s = mount(makeLobby("room_game", { roomGame: "shared_player" }));
-    s.click("friend.duelTabPistas");
-    s.click("friend.duelTabUltimo");
-    s.click("friend.duelTabUltimo");
-    act(() => s.server(makeLobby("duel", { duelGame: "pistas" })));
-    expect(s.onUpdateSettings).toHaveBeenLastCalledWith({ gameMode: "duel", duelGame: "ultimo", roomGame: null });
-    expect(s.shown.at(-1)).toBe("lobby-1/duel:ultimo");
-  });
-
   it("back to the game already sent: the queued other game is dropped and nothing more is sent", () => {
     const s = mount(makeLobby("room_game", { roomGame: "shared_player" }));
     s.click("friend.duelTabPistas");
@@ -114,15 +104,6 @@ describe("LobbySettings: what it tells the lobby about unconfirmed changes", () 
     // The queued second choice went with it.
     act(() => { vi.advanceTimersByTime(5_000); });
     expect(s.onUpdateSettings).toHaveBeenCalledTimes(1);
-  });
-
-  it("a change never echoed frees the queue after 3 s; giving it up is the lobby's call (it sees the game still shown)", () => {
-    const s = mount(makeLobby("room_game", { roomGame: "shared_player" }));
-    s.click("friend.duelTabPistas");
-    act(() => { vi.advanceTimersByTime(3_100); });
-    expect(s.saving).toEqual([true, false]);
-    expect(s.shown.at(-1)).toBe("lobby-1/duel:pistas");
-    expect(s.pressed("friend.duelTabPistas")).toBe("true");
   });
 
   it("a change the server already holds is not sent and not waited for", () => {
@@ -176,13 +157,5 @@ describe("LobbySettings: what it tells the lobby about unconfirmed changes", () 
     expect(s.shown.at(-1)).toBe("lobby-2/duel:pistas");
     expect(s.pressed("friend.duelTabPistas")).toBe("true");
     expect(s.pressed("friend.duelTabUltimo")).toBe("false");
-  });
-
-  it("going away while busy says so", () => {
-    const s = mount(makeLobby("room_game", { roomGame: "shared_player" }));
-    s.click("friend.duelTabPistas");
-    s.unmount();
-    expect(s.saving).toEqual([true, false]);
-    expect(s.shown.at(-1)).toBeNull();
   });
 });

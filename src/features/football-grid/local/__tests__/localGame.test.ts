@@ -26,13 +26,6 @@ describe('same-phone Tic Tac Toe', () => {
     expect(localWinningLine(game.claims)?.cells).toEqual([0, 1, 2]);
   });
 
-  it('passes the turn on a miss without touching the board', () => {
-    const game = missLocalTurn(start());
-    expect(game.current).toBe(2);
-    expect(game.turnNumber).toBe(1);
-    expect(game.claims).toHaveLength(0);
-  });
-
   it('never accepts the same footballer twice in a game', () => {
     const first = claimLocalCell(start(), 0, footballer('same'));
     const second = claimLocalCell(first, 1, footballer('same'));

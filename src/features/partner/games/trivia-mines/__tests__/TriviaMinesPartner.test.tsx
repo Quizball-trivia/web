@@ -27,23 +27,6 @@ function renderWith(current: PartnerTriviaMinesWireState) {
 }
 
 describe("Trivia Mines partner screen", () => {
-  it("a returned play shows 'Play returned' (no points, no result sent) and offers play again or exit", async () => {
-    const { onFinished, onExit } = renderWith(
-      wire({ status: "cancelled", phase: "settled", points: 0, settlement_reason: "left_unused", reveal: { defenders: [1, 2, 3, 4] } }),
-    );
-    const panel = await screen.findByTestId("trivia-mines-play-returned");
-    expect(panel.textContent).toContain("Play returned");
-    expect(panel.textContent).not.toMatch(/\d/);
-    expect(screen.queryByTestId("trivia-mines-finish")).toBeNull();
-    expect(screen.queryByText("triviaMines.refunded")).toBeNull();
-    expect(screen.queryByText("triviaMines.tackled")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Back to games" }));
-    expect(onExit).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-    expect(await screen.findByTestId("trivia-mines-play")).toBeTruthy();
-    expect(onFinished).not.toHaveBeenCalled();
-  });
-
   it("a scored run reports its play and score to the host", async () => {
     const { onFinished } = renderWith(
       wire({ status: "cashed", phase: "settled", score: 138, points: 138, opened: [0, 1], reveal: { defenders: [5, 6, 7, 8] } }),

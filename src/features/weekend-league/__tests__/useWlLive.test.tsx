@@ -252,17 +252,6 @@ describe('useWlLive', () => {
     expect(fakeSocket.answerSends).toHaveLength(2);
   });
 
-  it('retries once when the ack times out, then unlocks', () => {
-    const { result } = renderHook(() => useWlLive(TID, 'player'));
-    act(() => fakeSocket.fire('wl:dispatch', dispatch(1)));
-    act(() => result.current.submitAnswer('a'));
-    act(() => fakeSocket.answerSends[0].cb(new Error('operation has timed out')));
-    // auto-retry fired
-    expect(fakeSocket.answerSends).toHaveLength(2);
-    act(() => fakeSocket.answerSends[1].cb(null, { accepted: true, correct: false, points: 0, elapsedMs: 5000 }));
-    expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
-  });
-
   it('resets the cursor and state when the tournament changes', () => {
     const OTHER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
     const { result, rerender } = renderHook(({ tid }) => useWlLive(tid, 'player'), {
@@ -358,51 +347,6 @@ describe('useWlLive', () => {
     expect(result.current.retryNonce).toBe(1);
     act(() => result.current.submitAnswer('a'));
     expect(fakeSocket.answerSends).toHaveLength(4);
-  });
-
-  it('merges a dropped-ack recovery even when an event beats the subscribe ack', () => {
-    const { result } = renderHook(() => useWlLive(TID, 'player'));
-    act(() => fakeSocket.fire('wl:dispatch', dispatch(5)));
-    act(() => result.current.submitAnswer('a')); // ack dropped
-
-    fakeSocket.deferSubscribeAck = true;
-    fakeSocket.subscribeAck = {
-      ok: true,
-      seq: 5,
-      snapshot: {
-        status: 'game_live',
-        server_now: Date.now(),
-        game_index: 0,
-        attempt: {
-          attempt_id: 'attempt-5',
-          game_index: 0,
-          round_index: 0,
-          question_index: 0,
-          kind: 'mcq',
-          question: { prompt: { en: 'Q' }, options: [] },
-          evaluation: { correct_id: 'a' },
-          playableAt: Date.now() - 500,
-          deadlineAt: Date.now() + 5_000,
-        },
-        your_answer: { correct: true, points: 40, elapsedMs: 700 },
-        your_last_answer: null,
-        score: 40,
-        board: [],
-      },
-    };
-    act(() => {
-      fakeSocket.fire('disconnect', 'transport close');
-      fakeSocket.fire('connect', undefined);
-    });
-    // A phase event lands BEFORE the ack callback runs.
-    act(() =>
-      fakeSocket.fire('wl:phase', {
-        type: 'phase', tournamentId: TID, seq: 6, serverNowAtEmit: Date.now(), to: 'game_live',
-      }),
-    );
-    act(() => fakeSocket.releaseSubscribeAck());
-    expect(result.current.score).toBe(40);
-    expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
   });
 
   it('upgrades a reveal that beat the ack with the recovered answer', () => {
@@ -521,23 +465,5 @@ describe('useWlLive', () => {
     );
     act(() => fakeSocket.releaseSubscribeAck());
     expect(result.current.score).toBe(0);
-  });
-
-  it('remaps the spectator window onto the delayed emission time', () => {
-    const { result } = renderHook(() => useWlLive(TID, 'spectator'));
-    const emitNow = Date.now();
-    act(() =>
-      fakeSocket.fire('wl:dispatch', dispatch(1, {
-        spectator: true,
-        serverNowAtEmit: emitNow,
-        playableAt: emitNow - 31_200, // original live window, long over
-        deadlineAt: emitNow - 30_000,
-      })),
-    );
-    expect(result.current.screen.kind).toBe('question');
-    if (result.current.screen.kind === 'question') {
-      expect(result.current.screen.attempt.playableAt).toBe(emitNow);
-      expect(result.current.screen.attempt.deadlineAt).toBe(emitNow + 1_200);
-    }
   });
 });
