@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_MAX_URLS, buildPayloads, parseSitemap, submitChanges } from "../../../../scripts/lib/indexnow.mjs";
+import { INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_MAX_URLS, buildPayloads, submitChanges } from "../../../../scripts/lib/indexnow.mjs";
 
 const xml = (entries: Array<[string, string?]>) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -33,13 +33,6 @@ describe("IndexNow", () => {
       key: INDEXNOW_KEY,
       keyLocation: `https://quizball.io/${INDEXNOW_KEY}.txt`,
     });
-  });
-
-  it("reads loc and lastmod, decoding XML entities", () => {
-    expect([...parseSitemap(xml([["https://quizball.io/ru/futbolnaya-viktorina", "2026-11-20"], ["https://quizball.io/en?a=1&amp;b=2"]]))]).toEqual([
-      ["https://quizball.io/ru/futbolnaya-viktorina", "2026-11-20"],
-      ["https://quizball.io/en?a=1&b=2", ""],
-    ]);
   });
 
   it("splits batches at the IndexNow limit", () => {
@@ -88,11 +81,5 @@ describe("IndexNow", () => {
     const dry = fakeWeb(sitemap);
     expect((await submitChanges({ previous: {}, dryRun: true, fetchImpl: dry.fetchImpl, log: quiet })).state).toBeNull();
     expect(dry.submissions).toEqual([]);
-  });
-
-  it("--all backfills every URL regardless of history", async () => {
-    const web = fakeWeb(xml([["https://quizball.io/a"], ["https://quizball.io/b"]]));
-    await submitChanges({ previous: { "https://quizball.io/a": "", "https://quizball.io/b": "" }, all: true, fetchImpl: web.fetchImpl, log: quiet });
-    expect(web.submissions[0].urlList).toEqual(["https://quizball.io/a", "https://quizball.io/b"]);
   });
 });

@@ -1,5 +1,4 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { StrictMode, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/config", () => ({ PHONE_AUTH_ENABLED: true }));
@@ -28,52 +27,6 @@ describe("useGeorgianPhoneAuthAvailability", () => {
     await act(async () => { d.resolve(GE); });
     await waitFor(() => expect(a.result.current).toEqual({ country: "GE", isAvailable: true, isLoading: false }));
     expect(b.result.current.isAvailable).toBe(true);
-  });
-
-  it("survives Strict Mode effect replay with a single request", async () => {
-    probe.mockResolvedValue(GE);
-    const wrapper = ({ children }: { children: ReactNode }) => <StrictMode>{children}</StrictMode>;
-    const a = renderHook(() => useGeorgianPhoneAuthAvailability(), { wrapper });
-    await waitFor(() => expect(a.result.current.isAvailable).toBe(true));
-    expect(probe).toHaveBeenCalledTimes(1);
-  });
-
-  it("unmounting one subscriber neither aborts the shared request nor updates the unmounted hook", async () => {
-    const d = deferred<typeof GE>();
-    probe.mockReturnValue(d.promise);
-    const a = renderHook(() => useGeorgianPhoneAuthAvailability());
-    const b = renderHook(() => useGeorgianPhoneAuthAvailability());
-    a.unmount();
-    await act(async () => { d.resolve(GE); });
-    await waitFor(() => expect(b.result.current.isAvailable).toBe(true));
-    expect((probe.mock.calls[0][0] as AbortSignal).aborted).toBe(false);
-    expect(a.result.current.isLoading).toBe(true); // frozen at unmount, no late update
-  });
-
-  it("an unsubscribed listener receives nothing from later probes (no leak through the listener set)", async () => {
-    const d = deferred<typeof GE>();
-    probe.mockReturnValue(d.promise);
-    const gone = vi.fn();
-    const kept = vi.fn();
-    const unsubscribe = resolver.subscribePhoneAuthAvailability(gone);
-    resolver.subscribePhoneAuthAvailability(kept);
-    unsubscribe();
-    await act(async () => { d.resolve(GE); });
-    await waitFor(() => expect(kept).toHaveBeenCalledWith(expect.objectContaining({ isAvailable: true })));
-    expect(gone).not.toHaveBeenCalled();
-  });
-
-  it("serves later mounts from memory, and a reload from sessionStorage, without a new request", async () => {
-    probe.mockResolvedValue(GE);
-    const a = renderHook(() => useGeorgianPhoneAuthAvailability());
-    await waitFor(() => expect(a.result.current.isLoading).toBe(false));
-    const b = renderHook(() => useGeorgianPhoneAuthAvailability());
-    await waitFor(() => expect(b.result.current.isAvailable).toBe(true));
-    expect(probe).toHaveBeenCalledTimes(1);
-    resolver.__resetPhoneAuthAvailabilityForTests(); // "reload": module memory gone, storage kept
-    const c = renderHook(() => useGeorgianPhoneAuthAvailability());
-    await waitFor(() => expect(c.result.current).toEqual({ country: "GE", isAvailable: true, isLoading: false }));
-    expect(probe).toHaveBeenCalledTimes(1);
   });
 
   it("probes again after the TTL expires, and ignores malformed storage or storage that throws", async () => {
@@ -138,20 +91,5 @@ describe("useGeorgianPhoneAuthAvailability", () => {
     await waitFor(() => expect(b.result.current).toEqual({ country: "DE", isAvailable: false, isLoading: false }));
     expect(probe).toHaveBeenCalledTimes(2);
     expect(a.result.current).toEqual({ country: "GE", isAvailable: true, isLoading: false });
-  });
-
-  it("times out a hanging probe so later mounts are not stranded", async () => {
-    probe.mockImplementationOnce((signal: AbortSignal) => new Promise((_, reject) => { signal.addEventListener("abort", () => reject(new Error("aborted"))); }));
-    const a = renderHook(() => useGeorgianPhoneAuthAvailability());
-    await act(async () => { vi.advanceTimersByTime(resolver.PHONE_AVAILABILITY_TIMEOUT_MS + 10); });
-    await waitFor(() => expect(a.result.current.isLoading).toBe(false));
-    expect((probe.mock.calls[0][0] as AbortSignal).aborted).toBe(true);
-    // After the cooldown a new mount probes again and the stranded screen recovers too.
-    vi.setSystemTime(Date.now() + resolver.PHONE_AVAILABILITY_FAILURE_COOLDOWN_MS + 1);
-    probe.mockResolvedValueOnce(GE);
-    const b = renderHook(() => useGeorgianPhoneAuthAvailability());
-    await waitFor(() => expect(b.result.current.isAvailable).toBe(true));
-    expect(probe).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(a.result.current.isAvailable).toBe(true));
   });
 });

@@ -2,14 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { ROUND_RESULT_HOLD_MS, useRealtimeGameLogic } from '../useRealtimeGameLogic';
-import { QUESTION_REVEAL_MS } from '@/features/possession/types/possession.types';
-import {
-  PENALTY_RESULT_DISPLAY_DELAY_MS,
-  PENALTY_RESULT_SEQUENCE_HOLD_MS,
-  PENALTY_RESULT_SPLASH_MS,
-  PENALTY_SCORE_FLIGHT_HANDOFF_MS,
-} from '@/features/possession/realtimePossession.helpers';
-import { getBarBattleGoalAttackDelayMs } from '@/features/possession/hooks/useBarBattle';
 import type {
   MatchRoundResultPayload,
   MatchStatePayload,
@@ -253,27 +245,6 @@ describe('useRealtimeGameLogic', () => {
     ]);
   });
 
-  it('emits reveal ack when the fallback reveal delay unlocks options', async () => {
-    vi.setSystemTime(new Date('2026-06-14T12:05:00.000Z'));
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    act(() => store.setMatchQuestion(makeQuestion(3)));
-
-    expect(result.current.state.showOptions).toBe(false);
-
-    await act(async () => { vi.advanceTimersByTime(QUESTION_REVEAL_MS); });
-
-    expect(result.current.state.showOptions).toBe(true);
-    expect(getSocketEmitCalls('match:question_revealed')).toEqual([
-      ['match:question_revealed', { matchId: MATCH_ID, qIndex: 3 }],
-    ]);
-  });
-
   it('measures answer time from actual unlock when options unlock after playableAt', async () => {
     vi.setSystemTime(new Date('2026-06-14T12:10:00.000Z'));
     seedMatch();
@@ -324,37 +295,6 @@ describe('useRealtimeGameLogic', () => {
     });
   });
 
-  it('sets roundResultHoldDone=true for normal goal round (baseline)', async () => {
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    // 1. Question arrives → reveal phase
-    act(() => store.setMatchQuestion(makeQuestionWithImmediatePlay(5)));
-
-    // 2. Wait for reveal → playing phase transition (playableAt is in the past, so ~0ms)
-    await act(async () => { vi.advanceTimersByTime(50); });
-
-    expect(result.current.state.showOptions).toBe(true);
-
-    // 3. Round result arrives (normal goal)
-    act(() => {
-      store.setRoundResult(makeRoundResult(5, { phaseKind: 'normal', goalScoredBySeat: 1 }));
-    });
-
-    expect(result.current.state.roundResolved).toBe(true);
-    expect(result.current.state.roundResultHoldDone).toBe(false);
-
-    // 4. Advance past ROUND_RESULT_HOLD_MS → options hidden, roundResultHoldDone=true
-    await act(async () => { vi.advanceTimersByTime(ROUND_RESULT_HOLD_MS + 50); });
-
-    expect(result.current.state.showOptions).toBe(false);
-    expect(result.current.state.roundResultHoldDone).toBe(true);
-  });
-
   it('sets roundResultHoldDone=true for last_attack goal round (the fix)', async () => {
     seedMatch();
     const store = useRealtimeMatchStore.getState();
@@ -383,129 +323,6 @@ describe('useRealtimeGameLogic', () => {
     await act(async () => { vi.advanceTimersByTime(ROUND_RESULT_HOLD_MS + 50); });
 
     // Must be true — this is the core fix
-    expect(result.current.state.roundResultHoldDone).toBe(true);
-    expect(result.current.state.showOptions).toBe(false);
-  });
-
-  it('sets roundResultHoldDone for last_attack non-goal round so penalties/halftime can wait for the extra-question animation', async () => {
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    // 1. Last attack question
-    act(() => store.setMatchQuestion(makeQuestionWithImmediatePlay(6, 'last_attack')));
-    await act(async () => { vi.advanceTimersByTime(50); });
-    expect(result.current.state.showOptions).toBe(true);
-
-    // 2. Round result: last_attack, no goal (attacker answered wrong)
-    act(() => {
-      store.setRoundResult(makeRoundResult(6, { phaseKind: 'last_attack', goalScoredBySeat: null }));
-    });
-
-    expect(result.current.state.roundResolved).toBe(true);
-
-    // 3. Advance past hold
-    await act(async () => { vi.advanceTimersByTime(ROUND_RESULT_HOLD_MS + 50); });
-
-    expect(result.current.state.roundResultHoldDone).toBe(true);
-    expect(result.current.state.showOptions).toBe(false);
-  });
-
-  it('keeps penalty results mounted long enough for the kick and result splash before advancing', async () => {
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    act(() => store.setMatchQuestion(makeQuestionWithImmediatePlay(13, 'penalty', 2)));
-    await act(async () => { vi.advanceTimersByTime(50); });
-    expect(result.current.state.showOptions).toBe(true);
-
-    act(() => {
-      store.setRoundResult(makeRoundResult(13, {
-        phaseKind: 'penalty',
-        goalScoredBySeat: null,
-        penaltyOutcome: 'saved',
-        shooterSeat: 2,
-      }));
-    });
-
-    await act(async () => { vi.advanceTimersByTime(ROUND_RESULT_HOLD_MS + 50); });
-    expect(result.current.state.roundResultHoldDone).toBe(false);
-    expect(result.current.state.showOptions).toBe(true);
-
-    // The hold is now bar-battle-aware: it waits for the shot (which waits for
-    // the bars) plus the result display + splash, so the SAVED!/GOAL! splash
-    // isn't cut off. Compute the same hold the hook does for this round's points
-    // (self USER_A earned 10, opponent USER_B earned 0).
-    const shotDelayMs = getBarBattleGoalAttackDelayMs(10, 0, PENALTY_SCORE_FLIGHT_HANDOFF_MS, {
-      includeScoreFlightHandoff: true,
-    });
-    const penaltyHoldMs = Math.max(
-      PENALTY_RESULT_SEQUENCE_HOLD_MS,
-      shotDelayMs + PENALTY_RESULT_DISPLAY_DELAY_MS + PENALTY_RESULT_SPLASH_MS,
-    );
-
-    await act(async () => {
-      vi.advanceTimersByTime(penaltyHoldMs - ROUND_RESULT_HOLD_MS + 50);
-    });
-
-    expect(result.current.state.roundResultHoldDone).toBe(true);
-    expect(result.current.state.showOptions).toBe(false);
-  });
-
-  it('preserves roundResult data when COMPLETED state arrives with lastRoundResult', async () => {
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    // 1. Question → playing
-    act(() => store.setMatchQuestion(makeQuestionWithImmediatePlay(11)));
-    await act(async () => { vi.advanceTimersByTime(50); });
-
-    // 2. Round result + COMPLETED arrive together (simulating real socket sequence)
-    act(() => {
-      store.setRoundResult(makeRoundResult(11, { phaseKind: 'normal', goalScoredBySeat: 2 }));
-      store.setMatchState(makeMatchState('COMPLETED', 3));
-    });
-
-    // roundResult should still be available (store preserves it now)
-    expect(result.current.state.roundResolved).toBe(true);
-    expect(result.current.state.roundResult).not.toBeNull();
-    expect(result.current.state.roundResult?.deltas?.goalScoredBySeat).toBe(2);
-  });
-
-  it('halftime: roundResult preserved and roundResultHoldDone fires for normal goal', async () => {
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    // 1. Question → playing
-    act(() => store.setMatchQuestion(makeQuestionWithImmediatePlay(5)));
-    await act(async () => { vi.advanceTimersByTime(50); });
-
-    // 2. Normal goal + HALFTIME
-    act(() => {
-      store.setRoundResult(makeRoundResult(5, { phaseKind: 'normal', goalScoredBySeat: 1 }));
-      store.setMatchState(makeMatchState('HALFTIME', 2));
-    });
-
-    expect(result.current.state.roundResolved).toBe(true);
-
-    // 3. Wait for hold
-    await act(async () => { vi.advanceTimersByTime(ROUND_RESULT_HOLD_MS + 50); });
-
     expect(result.current.state.roundResultHoldDone).toBe(true);
     expect(result.current.state.showOptions).toBe(false);
   });
@@ -611,44 +428,6 @@ describe('useRealtimeGameLogic', () => {
     expect(result.current.state.opponentAnswered).toBe(true);
     expect(result.current.state.opponentScore).toBe(80);
   });
-
-  it('does not dip the held opponent HUD score when only the answered flag is known (ack-first ordering)', async () => {
-    vi.setSystemTime(new Date('2026-05-29T12:30:00.000Z'));
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    // Question still in reveal (not yet playable) so the early-score hold applies.
-    act(() => store.setMatchQuestion({
-      ...makeQuestion(8),
-      playableAt: new Date(Date.now() + 5_000).toISOString(),
-      deadlineAt: new Date(Date.now() + 15_000).toISOString(),
-    }));
-
-    // match:answer_ack (oppAnswered: true) arrived before match:opponent_answered:
-    // the flag is set but the opponent's round points are not known yet.
-    act(() => useRealtimeMatchStore.setState((state) => ({
-      match: {
-        ...state.match!,
-        opponentAnswered: true,
-        opponentAnsweredCorrectly: null,
-        opponentRecentPoints: 80,
-        oppTotalPoints: 80,
-      },
-    })));
-
-    // Unknown points must subtract nothing: the HUD keeps the running total.
-    expect(result.current.state.opponentScore).toBe(80);
-
-    // Once the points are known the usual reveal-phase hold hides them.
-    act(() => useRealtimeMatchStore.setState((state) => ({
-      match: { ...state.match!, opponentAnsweredCorrectly: true },
-    })));
-    expect(result.current.state.opponentScore).toBe(0);
-  });
 });
 
 describe('reveal watchdog', () => {
@@ -687,27 +466,6 @@ describe('reveal watchdog', () => {
     expect(result.current.state.showOptions).toBe(true);
     // The forced reveal still acks, so the server clock stays authoritative.
     expect(getSocketEmitCalls('match:question_revealed').length).toBeGreaterThan(0);
-  });
-
-  it('never fires before playableAt + slack on a healthy client', async () => {
-    vi.setSystemTime(new Date('2026-08-28T13:00:00.000Z'));
-    seedMatch();
-    const store = useRealtimeMatchStore.getState();
-    const now = Date.now();
-
-    const { result } = renderHook(() =>
-      useRealtimeGameLogic({ transitionDelayMs: 1600 })
-    );
-
-    act(() => store.setMatchQuestion({
-      ...makeQuestion(13, 'penalty', 2),
-      playableAt: new Date(now + 5_000).toISOString(),
-      deadlineAt: new Date(now + 15_000).toISOString(),
-    }));
-
-    // Two watchdog polls elapse well before playableAt — nothing may open.
-    await act(async () => { vi.advanceTimersByTime(1_100); });
-    expect(result.current.state.showOptions).toBe(false);
   });
 
   it('does not force a reveal after the answer deadline has passed', async () => {

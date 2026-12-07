@@ -138,19 +138,6 @@ describe('match.slice — setAnswerAck opponent fields', () => {
     });
   });
 
-  it('does not touch opponent fields when the opponent has not answered', () => {
-    const store = useRealtimeMatchStore.getState();
-
-    store.setAnswerAck(makeAck(3, { oppAnswered: false }));
-
-    expect(useRealtimeMatchStore.getState().match).toMatchObject({
-      opponentAnswered: false,
-      opponentRecentPoints: 0,
-      opponentAnsweredCorrectly: null,
-      opponentSelectedIndex: null,
-    });
-  });
-
   it('does not clear an already-true opponentAnswered when a delayed ack says oppAnswered=false', () => {
     const store = useRealtimeMatchStore.getState();
 

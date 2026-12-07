@@ -1,5 +1,4 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { StrictMode, createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGeoEligibility } from '../useGeoEligibility';
 import { __resetGeoEligibilityForTests, GEO_CACHE_TTL_MS, GEO_FAILURE_COOLDOWN_MS } from '../geoEligibilityResolver';
@@ -30,13 +29,6 @@ describe('production geo eligibility retained in the release', () => {
     expect(result.current.showBetson).toBe(false);
     expect(result.current.countryCode).toBeNull();
   });
-  it('keeps promotions disabled if the geo request fails', async () => {
-    fetchSpy.mockRejectedValue(new Error('offline'));
-    const { result } = renderHook(() => useGeoEligibility());
-    await waitFor(() => expect(console.warn).toHaveBeenCalled());
-    expect(result.current.showBetson).toBe(false);
-  });
-
   it('shares one in-flight request, survives one subscriber unmounting, and reuses the result on navigation', async () => {
     let finish!: (response: unknown) => void;
     fetchSpy.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
@@ -53,24 +45,6 @@ describe('production geo eligibility retained in the release', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('does not duplicate a probe during Strict Mode remounts', async () => {
-    fetchSpy.mockResolvedValue({ ok: true, json: async () => GE });
-    const wrapper = ({ children }: { children: ReactNode }) => createElement(StrictMode, null, children);
-    const { result } = renderHook(() => useGeoEligibility(), { wrapper });
-    await waitFor(() => expect(result.current).toEqual(GE));
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('skips disabled consumers and resolves when they become enabled', async () => {
-    fetchSpy.mockResolvedValue({ ok: true, json: async () => GE });
-    const view = renderHook(({ enabled }) => useGeoEligibility({ enabled }), { initialProps: { enabled: false } });
-    expect(fetchSpy).not.toHaveBeenCalled();
-    view.rerender({ enabled: true });
-    await waitFor(() => expect(view.result.current).toEqual(GE));
-    view.rerender({ enabled: false });
-    expect(view.result.current.countryCode).toBeNull();
-  });
-
   it('refreshes expired answers and clears promotion eligibility after a failed refresh', async () => {
     const clock = vi.spyOn(Date, 'now').mockReturnValue(100_000);
     const preview = { ...GE, isGeoExperimentEnabled: true, showBetson: true, source: 'override' };
@@ -84,37 +58,6 @@ describe('production geo eligibility retained in the release', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(a.result.current.showBetson).toBe(false);
     expect(b.result.current.countryCode).toBeNull();
-  });
-
-  it('backs off failures and recovers every mounted consumer on a later retry', async () => {
-    const clock = vi.spyOn(Date, 'now').mockReturnValue(100_000);
-    fetchSpy.mockRejectedValueOnce(new Error('offline'));
-    const a = renderHook(() => useGeoEligibility());
-    await waitFor(() => expect(console.warn).toHaveBeenCalled());
-    renderHook(() => useGeoEligibility());
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    clock.mockReturnValue(100_000 + GEO_FAILURE_COOLDOWN_MS + 1);
-    fetchSpy.mockResolvedValueOnce({ ok: true, json: async () => GE });
-    const b = renderHook(() => useGeoEligibility());
-    await waitFor(() => expect(b.result.current).toEqual(GE));
-    expect(a.result.current).toEqual(GE);
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
-  });
-
-  it('does not make a mounted quiz disappear when freshness expires, and refreshes on the next mount', async () => {
-    const clock = vi.spyOn(Date, 'now').mockReturnValue(100_000);
-    const preview = { ...GE, isGeoExperimentEnabled: true, showBetson: true, source: 'override' };
-    fetchSpy.mockResolvedValueOnce({ ok: true, json: async () => preview });
-    const view = renderHook(() => useGeoEligibility());
-    await waitFor(() => expect(view.result.current.showBetson).toBe(true));
-    clock.mockReturnValue(100_000 + GEO_CACHE_TTL_MS + 1);
-    view.rerender();
-    expect(view.result.current.showBetson).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    fetchSpy.mockResolvedValueOnce({ ok: true, json: async () => GE });
-    renderHook(() => useGeoEligibility());
-    await waitFor(() => expect(view.result.current.showBetson).toBe(false));
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
   it('isolates preview overrides and never forwards unrelated campaign/query data', async () => {

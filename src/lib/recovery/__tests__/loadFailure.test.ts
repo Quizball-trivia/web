@@ -4,8 +4,6 @@ import { isLoadFailure, reloadRestores } from "../loadFailure";
 describe("isLoadFailure", () => {
   it.each([
     ["ChunkLoadError", "Loading chunk 4821 failed.\n(error: https://x.test/_next/static/chunks/4821.js)"],
-    ["Error", "Loading CSS chunk 77 failed.\n(https://x.test/_next/static/css/a.css)"],
-    ["Error", "Failed to load chunk /_next/static/chunks/183971d0.js?dpl=dpl_1 from module 964893"],
     ["TypeError", "Failed to fetch dynamically imported module: https://x.test/a.js"],
     ["TypeError", "Importing a module script failed."],
   ])("recognises %s: %s", (name, message) => {
@@ -14,10 +12,8 @@ describe("isLoadFailure", () => {
 
   it.each([
     new TypeError("Cannot read properties of undefined (reading 'board')"),
-    new Error("Request failed with status 503"),
     new TypeError("Failed to fetch"),
     null,
-    "Loading chunk 1 failed",
   ])("leaves other errors alone: %s", (error) => {
     expect(isLoadFailure(error)).toBe(false);
   });

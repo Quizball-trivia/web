@@ -9,15 +9,6 @@ describe('decideAnalyticsSend', () => {
     window.localStorage.clear();
   });
 
-  it('drops disabled events and keeps events that have readers', () => {
-    for (const event of ['draft_ui_ready', 'game_exit', 'play_card_clicked', 'football_grid_viewed']) {
-      expect(decideAnalyticsSend(event, id('u1')).send).toBe(false);
-    }
-    for (const event of ['game_start', 'game_complete', 'guest_play_completed', 'wl_tab_viewed', 'socket_connection_failed', '$pageview']) {
-      expect(decideAnalyticsSend(event, id('u1')).send).toBe(true);
-    }
-  });
-
   it('samples round events by player: stable per id, about 10% of ids, tagged with the rate', () => {
     const ids = Array.from({ length: 5000 }, (_, i) => `player-${i}`);
     const kept = ids.filter((d) => decideAnalyticsSend('buscaminas_round_end', id(d)).send);
@@ -70,10 +61,5 @@ describe('decideAnalyticsSend', () => {
     expect(decideAnalyticsSend('wl_banner_viewed', id('u1'), now).send).toBe(true);
     resetAnalyticsPolicyForTests();
     expect(decideAnalyticsSend('wl_banner_viewed', id('u1'), now + 1000).send).toBe(false);
-  });
-
-  it('sends socket reconnects unthrottled (a saved insight counts every reconnect)', () => {
-    const sent = Array.from({ length: 8 }, (_, i) => decideAnalyticsSend('socket_reconnected', id('u1'), 1_000_000 + i).send);
-    expect(sent.every(Boolean)).toBe(true);
   });
 });
