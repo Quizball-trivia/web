@@ -256,7 +256,12 @@ export function Auction2TournamentScreen({
 /** The game the viewer is not watching, as a live score line. */
 function OtherMatch({ state, fixture, minute, score }: { state: Auction2State; fixture: Auction2Fixture; minute: number; score: { home: number; away: number } }) {
   const { t } = useLocale();
-  const last = [...fixture.goals].reverse().find((goal) => goal.minute <= minute);
+  // The scorer shown is the latest goal already counted in the score, so the two never disagree.
+  void minute;
+  const counted = score.home + score.away;
+  const last = counted > 0
+    ? [...fixture.goals].sort((a, b) => a.minute - b.minute)[Math.min(counted, fixture.goals.length) - 1]
+    : undefined;
   const dot = (seatId: string) => <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seatId) }} aria-hidden="true" />;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white" style={poppins}>
