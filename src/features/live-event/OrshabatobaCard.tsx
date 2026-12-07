@@ -157,7 +157,7 @@ export function EventLobby({
         {next && !live && <OrshabatobaNextLine next={next} />}
         {registered != null && (
           <p className="mt-2 inline-flex items-center gap-1.5 font-poppins text-[13px] font-semibold text-white/55">
-            <Users className="size-4" aria-hidden /> {copy.registered(registered + 150)}
+            <Users className="size-4" aria-hidden /> {copy.registered(registered)}
           </p>
         )}
 
