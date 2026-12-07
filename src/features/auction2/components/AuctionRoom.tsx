@@ -1,0 +1,366 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Crown } from 'lucide-react';
+import { useLocale } from '@/contexts/LocaleContext';
+import type { AvatarCustomization } from '@/types/game';
+import { formatMoney } from '@/features/auction/data';
+import { poppins } from '@/features/auction/constants/auction.constants';
+import { randomBotAvatar } from '@/features/auction/data/botAvatars';
+import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
+import { ARM, FULL_GROUND, FULL_H, FULL_W, armJoints, idlePose, mixArms, type ArmPose } from '@/features/zone-match/zoneMatch.fullBody';
+import { Howl } from 'howler';
+import { useUserPreferences } from '@/lib/preferences/userPreferences';
+import { useGameSounds } from '@/lib/sounds/useGameSounds';
+import { squadCount } from '../logic';
+import type { Auction2Lot, Auction2State } from '../types';
+import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
+import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type RoomLayout, type RoomStage, type WallRect } from './AuctionRoomScene';
+import { TEAM_COLORS } from './MatchPitch';
+
+const AuctionRoomScene = dynamic(() => import('./AuctionRoomScene'), { ssr: false, loading: () => null });
+
+/** The avatar is laid out at this width and scaled to its place in the room. */
+const BASE_W = 200;
+const BASE_H = (BASE_W * FULL_H) / FULL_W;
+const DISPLAY_W = 480;
+const DISPLAY_H = 300;
+/** The squad board on the wall is laid out at this width. */
+export const WALL_SQUAD_W = 380;
+
+// Arms as directions in degrees: 0 hangs straight down, 180 points straight up, 90 is towards the viewer's right.
+export const ARMS_DOWN: ArmPose = {
+  L: { upper: -9, fore: -3, hand: 0, shape: 'open' },
+  // The paddle rests against the hip, face out.
+  R: { upper: 8, fore: 42, hand: 108, shape: 'fist' },
+};
+const ARMS_BID: ArmPose = {
+  L: { upper: -9, fore: -3, hand: 0, shape: 'open' },
+  R: { upper: 152, fore: 174, hand: 180, shape: 'fist' },
+};
+const ARMS_WON: ArmPose = {
+  L: { upper: -150, fore: -172, hand: 180, shape: 'fist' },
+  R: { upper: 150, fore: 172, hand: 180, shape: 'fist' },
+};
+const easeOutBack = (k: number) => { const c = Math.max(0, Math.min(1, k)) - 1; return 1 + 2.4 * c * c * c + 1.4 * c * c; };
+const smooth = (k: number) => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
+
+/** How high the paddle is (0–1), `t` seconds after a bid: up fast, held, back down. The leader keeps it at his chest. */
+export function paddleRaise(t: number, leading: boolean): number {
+  const held = leading ? 0.3 : 0;
+  if (t < 0) return held;
+  if (t < 0.28) return held + (1 - held) * easeOutBack(t / 0.28);
+  if (t < 1.35) return 1;
+  return held + (1 - held) * (1 - smooth((t - 1.35) / 0.45));
+}
+
+/** The bidding paddle, drawn in the upper body's own coordinates and moved with the right hand every frame. */
+function Paddle({ number, color, keep }: { number: number; color: string; keep: (el: SVGGElement | null, text: SVGGElement | null) => void }) {
+  const text = useRef<SVGGElement | null>(null);
+  return (
+    <svg className="pointer-events-none absolute inset-x-0 top-0 overflow-visible" style={{ aspectRatio: '496 / 543' }} viewBox="0 0 496 543" aria-hidden>
+      <g ref={(el) => keep(el, text.current)}>
+        <rect x={-9} y={-20} width={18} height={150} rx={8} fill="#8a5a2b" stroke="#2a170b" strokeWidth={5} />
+        <g transform="translate(0 196)">
+          <circle r={84} fill="#f6efe2" stroke="#2a170b" strokeWidth={7} />
+          <circle r={68} fill="none" stroke={color} strokeWidth={10} />
+          <g ref={text}>
+            <text textAnchor="middle" dominantBaseline="central" fontSize={92} fontWeight={800} fill="#1b1f23" fontFamily="system-ui, sans-serif">{number}</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+interface AuctionRoomProps {
+  state: Auction2State;
+  lot: Auction2Lot | null;
+  selfSeatId: string | null;
+  selfCustomization?: AvatarCustomization | null;
+  viewSeatId: string | null;
+  onView: (seatId: string) => void;
+  /** Fill the parent instead of sitting in a framed strip. */
+  fill?: boolean;
+  /** Screen space covered on the right and at the bottom; the room is framed in the rest. */
+  insetRight?: number;
+  insetBottom?: number;
+  /** The lot's picture in its frame: where the signed player's flight to the squad starts. */
+  photoRef?: RefObject<HTMLDivElement | null>;
+  photoGone?: boolean;
+  /** Hung on the wall beside the lot when the screen is wide enough: the squad. */
+  wallSquad?: ReactNode;
+  /** Told whenever the room starts or stops having space for the squad on the wall. */
+  onWallSquadShown?: (shown: boolean) => void;
+}
+
+/** The auction house: the four managers in the room, bidding with their paddles; the hammer falls on a sale. */
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, photoRef, photoGone = false, wallSquad, onWallSquadShown }: AuctionRoomProps) {
+  const wallShown = useRef<boolean | null>(null);
+  const tellWall = useRef(onWallSquadShown);
+  useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
+  const { t } = useLocale();
+  const { playSfx } = useGameSounds();
+  const seats = state.seats.slice(0, ROOM_SPOTS.length);
+  const colors = useMemo(() => seats.map((_, index) => TEAM_COLORS[index % TEAM_COLORS.length]), [seats]);
+  const customizations = useMemo(() => seats.map((seat) => (
+    (seat.avatarCustomization as AvatarCustomization | null)
+      ?? (seat.seatId === selfSeatId ? selfCustomization ?? null : null)
+      ?? randomBotAvatar(seat.seatId)
+    // A seat's look never changes during a match.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  )), [seats.map((seat) => seat.seatId).join('|'), selfSeatId, selfCustomization]);
+
+  const figures = useRef<(HTMLDivElement | null)[]>([]);
+  const labels = useRef<(HTMLDivElement | null)[]>([]);
+  const bubbles = useRef<(HTMLDivElement | null)[]>([]);
+  const display = useRef<HTMLDivElement | null>(null);
+  const squadBoard = useRef<HTMLDivElement | null>(null);
+  const els = useRef<(FullBodyEls | null)[]>([]);
+  const paddles = useRef<({ group: SVGGElement | null; text: SVGGElement | null } | null)[]>([]);
+  const bidTimes = useRef<number[]>([]);
+  const stage = useRef<RoomStage>({ colors: [...TEAM_COLORS], insetRight, insetBottom, leader: -1, out: [], bidIndex: -1, bidAt: 0, soldAt: 0, onFrame: () => {} });
+  const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, forfeited: [] as boolean[] });
+
+  const indexOf = (seatId: string | null | undefined) => seats.findIndex((seat) => seat.seatId === seatId);
+  const leader = lot && lot.resolution === null ? indexOf(lot.highestBidderSeatId) : -1;
+  const winner = lot && lot.resolution !== null && lot.resolution !== 'unsold' ? indexOf(lot.winnerSeatId) : -1;
+  const lastBid = lot && lot.bids.length > 0 ? lot.bids[lot.bids.length - 1] : null;
+  const bidCount = lot?.bids.length ?? 0;
+  const lotId = lot?.lotId ?? null;
+  const resolution = lot?.resolution ?? null;
+
+  useEffect(() => {
+    const out = seats.map((seat) => Boolean(lot && lot.resolution === null && (lot.outSeatIds.includes(seat.seatId) || !lot.eligibleSeatIds.includes(seat.seatId))));
+    live.current = { leader, out, winner, forfeited: seats.map((seat) => seat.forfeited) };
+    stage.current.leader = winner >= 0 ? winner : leader;
+    stage.current.out = out.map((value, index) => value || seats[index].forfeited);
+    stage.current.colors = colors;
+    stage.current.insetRight = insetRight;
+    stage.current.insetBottom = insetBottom;
+  });
+
+  // The murmur of the room, looping quietly under everything while the auction is on screen.
+  const { soundEnabled } = useUserPreferences();
+  useEffect(() => {
+    if (!soundEnabled) return;
+    const murmur = new Howl({ src: ['/sounds/auction/elevenlabs/room-crowd.mp3'], loop: true, volume: 0 });
+    murmur.play();
+    murmur.fade(0, 0.14, 800);
+    // Silent while the tab is in the background, like the game's own music.
+    const onVisibility = () => { if (document.hidden) murmur.pause(); else if (!murmur.playing()) murmur.play(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      murmur.fade(murmur.volume(), 0, 300);
+      window.setTimeout(() => murmur.unload(), 350);
+    };
+  }, [soundEnabled]);
+
+  // A new bid: that manager's paddle goes up.
+  const lastBidSeatId = lastBid?.seatId ?? null;
+  useEffect(() => {
+    if (!lotId || bidCount === 0 || !lastBidSeatId) return;
+    const index = seats.findIndex((seat) => seat.seatId === lastBidSeatId);
+    if (index < 0) return;
+    const now = performance.now();
+    bidTimes.current[index] = now;
+    stage.current.bidIndex = index;
+    stage.current.bidAt = now;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lotId, bidCount, lastBidSeatId]);
+
+  // Sold: the hammer comes down twice.
+  useEffect(() => {
+    if (!lotId || (resolution !== 'sold' && resolution !== 'assigned')) { stage.current.soldAt = 0; return; }
+    stage.current.soldAt = performance.now();
+    const knocks = [160, 500].map((ms) => window.setTimeout(() => playSfx('auctionGavel'), ms));
+    // The room reacts once the hammer has landed.
+    knocks.push(window.setTimeout(() => playSfx('auctionCrowd'), 700));
+    return () => knocks.forEach((id) => window.clearTimeout(id));
+  }, [lotId, playSfx, resolution]);
+
+  const onFrame = useCallback((project: Project, spots: [number, number][], now: number, layout: RoomLayout) => {
+    const seconds = now / 1000;
+    spots.forEach(([x, z], index) => {
+      const figure = figures.current[index];
+      if (!figure) return;
+      const feet = project(x, 0, z);
+      const head = project(x, ROOM_AVATAR_HEIGHT, z);
+      const scale = (feet.y - head.y) / (BASE_H * FULL_GROUND);
+      const won = live.current.winner === index;
+      const hop = won ? Math.abs(Math.sin(seconds * 7)) * 0.09 * (feet.y - head.y) : 0;
+      figure.style.transform = `translate3d(${(feet.x - (BASE_W * scale) / 2).toFixed(1)}px, ${(feet.y - BASE_H * FULL_GROUND * scale - hop).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      figure.style.opacity = live.current.forfeited[index] ? '0.25' : live.current.out[index] ? '0.55' : '1';
+      figure.style.zIndex = String(10 + Math.round(z * 10));
+
+      const since = bidTimes.current[index] ? (now - bidTimes.current[index]) / 1000 : -1;
+      const raise = paddleRaise(since, live.current.leader === index);
+      const arms = won ? mixArms(ARMS_WON, ARMS_BID, 0.5 + 0.5 * Math.sin(seconds * 9)) : mixArms(ARMS_DOWN, ARMS_BID, raise);
+      const parts = els.current[index];
+      if (parts) {
+        const pose = idlePose(seconds, index * 1.7);
+        applyFullBodyPose(parts, { ...pose, bodyY: pose.bodyY - 6 * Math.max(0, raise - 0.6), lean: pose.lean + (raise > 0.3 ? -2 : 0), arms });
+      }
+      const paddle = paddles.current[index];
+      if (paddle?.group) {
+        const { wrist } = armJoints('R', arms.R);
+        const along = arms.R.hand;
+        const rad = (along * Math.PI) / 180;
+        // Gripped in the fist, a little way up the handle.
+        paddle.group.setAttribute('transform', `translate(${(wrist[0] + Math.sin(rad) * ARM.hand * 0.45).toFixed(1)} ${(wrist[1] + Math.cos(rad) * ARM.hand * 0.45).toFixed(1)}) rotate(${(-along).toFixed(1)})`);
+        paddle.text?.setAttribute('transform', `rotate(${along.toFixed(1)})`);
+      }
+
+      const label = labels.current[index];
+      if (label) label.style.transform = `translate3d(${feet.x.toFixed(1)}px, ${(feet.y + 4).toFixed(1)}px, 0) translateX(-50%)`;
+      const bubble = bubbles.current[index];
+      // Beside the bidder's head, clear of the boards on the wall.
+      if (bubble) {
+        bubble.style.transform = layout.squad
+          ? `translate3d(${(head.x - (feet.y - head.y) * 0.22).toFixed(1)}px, ${(head.y + (feet.y - head.y) * 0.1).toFixed(1)}px, 0) translate(-100%, -50%)`
+          // Shoulder to shoulder on a phone: there is only room above the paddle.
+          : `translate3d(${head.x.toFixed(1)}px, ${(head.y - (feet.y - head.y) * 0.62).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      }
+    });
+    const hang = (el: HTMLDivElement | null, rect: WallRect | null, width: number) => {
+      if (!el) return;
+      el.style.display = rect ? '' : 'none';
+      if (!rect) return;
+      const left = project(rect.x - rect.width / 2, rect.y + rect.height / 2, ROOM_WALL_Z);
+      const right = project(rect.x + rect.width / 2, rect.y + rect.height / 2, ROOM_WALL_Z);
+      el.style.transform = `translate3d(${left.x.toFixed(1)}px, ${left.y.toFixed(1)}px, 0) scale(${((right.x - left.x) / width).toFixed(4)})`;
+    };
+    hang(display.current, layout.display, DISPLAY_W);
+    hang(squadBoard.current, layout.squad, WALL_SQUAD_W);
+    const shown = Boolean(layout.squad);
+    if (wallShown.current !== shown) {
+      wallShown.current = shown;
+      tellWall.current?.(shown);
+    }
+  }, []);
+  useEffect(() => { stage.current.onFrame = onFrame; }, [onFrame]);
+
+  const footballer = lot?.footballer ?? null;
+  return (
+    <div className={fill ? 'absolute inset-0 isolate overflow-hidden bg-[#0c1a17]' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0c1a17] sm:aspect-[16/7]'}>
+      <AuctionRoomScene stage={stage} />
+
+      {/* The lot, hanging in its frame on the back wall. */}
+      <div ref={display} className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: DISPLAY_W, height: DISPLAY_H }}>
+        {footballer && (
+          <motion.div key={lot?.lotId} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex size-full items-center gap-5 px-6">
+            <div className="relative shrink-0">
+              <div ref={photoRef} className={`rounded-full transition-opacity duration-200 ${photoGone ? 'opacity-20' : ''}`}>
+                <FootballerPhoto footballer={footballer} size={248} className="border-4 border-[#d7a53a]" />
+              </div>
+              <span className="absolute -bottom-1 -right-2 origin-bottom-right scale-125">
+                {typeof footballer.rating === 'number'
+                  ? <RatingChip rating={footballer.rating} size="xl" />
+                  : <span className="inline-flex size-12 items-center justify-center rounded-xl bg-white/15 text-2xl text-white/80" style={poppins} aria-label={t('auction2.ratingHidden')}>?</span>}
+              </span>
+            </div>
+            <div className="min-w-0 flex-1 text-left">
+              <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-widest text-[#d7a53a]" style={poppins}>
+                {lot?.positionGroup}
+                <VersionTag version={footballer.version} size="lg" />
+              </p>
+              <p className="text-[30px] leading-tight text-white" style={poppins}>{footballer.name}</p>
+              {lot && lot.highestBid > 0 && <p className="mt-2 text-[34px] tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
+            </div>
+          </motion.div>
+        )}
+      </div>
+
+      {wallSquad && (
+        <div ref={squadBoard} className="absolute left-0 top-0 origin-top-left" style={{ width: WALL_SQUAD_W, display: 'none' }}>
+          {wallSquad}
+        </div>
+      )}
+
+      {seats.map((seat, index) => (
+        <div
+          key={seat.seatId}
+          ref={(el) => { figures.current[index] = el; }}
+          className="pointer-events-none absolute left-0 top-0 origin-top-left transition-opacity duration-300 will-change-transform"
+          style={{ width: BASE_W }}
+        >
+          <AvatarFullBody
+            customization={customizations[index]}
+            seed={index}
+            movingArms
+            onEls={(parts) => { els.current[index] = parts; }}
+            upperUnderlay={<Paddle number={index + 1} color={colors[index]} keep={(group, text) => { paddles.current[index] = { group, text }; }} />}
+          />
+        </div>
+      ))}
+
+      {seats.map((seat, index) => {
+        const mine = seat.seatId === selfSeatId;
+        const leading = leader === index || winner === index;
+        return (
+          <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="absolute left-0 top-0 z-30">
+            <button
+              type="button"
+              onClick={() => onView(seat.seatId)}
+              aria-pressed={viewSeatId === seat.seatId}
+              className={`flex flex-col items-center rounded-xl border px-2 py-0.5 text-center backdrop-blur-sm ${leading ? 'border-brand-yellow bg-black/80' : viewSeatId === seat.seatId ? 'border-white/60 bg-black/70' : 'border-white/15 bg-black/60'}`}
+            >
+              <span className={`flex max-w-24 items-center gap-1 truncate text-[10px] @2xl:max-w-32 @2xl:text-xs ${mine ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
+                {leading && <Crown className="size-3 shrink-0 text-brand-yellow" aria-hidden="true" />}
+                <span className="truncate">{seat.displayName}</span>
+              </span>
+              <span className="text-[9px] tabular-nums text-white/70 @2xl:text-[11px]" style={poppins}>
+                {seat.forfeited ? t('auction2.left') : `${formatMoney(seat.budget)} · ${squadCount(seat)}/11`}
+              </span>
+            </button>
+          </div>
+        );
+      })}
+
+      {/* The bid, called out over the bidder's head. */}
+      {seats.map((seat, index) => (
+        <div key={seat.seatId} ref={(el) => { bubbles.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-40">
+          <AnimatePresence>
+            {lastBid && lot?.resolution === null && lastBid.seatId === seat.seatId && (
+              <motion.div
+                key={`${lot.lotId}-${bidCount}`}
+                initial={{ opacity: 0, y: 14, scale: 0.5 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                className="whitespace-nowrap rounded-xl px-2.5 py-1 text-sm tabular-nums text-black shadow-lg @2xl:text-lg"
+                style={{ ...poppins, backgroundColor: colors[index] }}
+              >
+                {formatMoney(lastBid.amount)}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      ))}
+
+      <AnimatePresence>
+        {lot && lot.resolution !== null && (
+          <motion.div
+            key={`${lot.lotId}-stamp`}
+            initial={{ opacity: 0, scale: 2.6, rotate: -18 }}
+            animate={{ opacity: 1, scale: 1, rotate: -8 }}
+            exit={{ opacity: 0 }}
+            transition={{ delay: lot.resolution === 'unsold' ? 0 : 0.7, type: 'spring', stiffness: 520, damping: 22 }}
+            className="pointer-events-none absolute inset-x-0 top-[44%] z-40 flex justify-center"
+            style={{ paddingRight: insetRight }}
+          >
+            <span
+              className={`rounded-2xl border-4 px-5 py-1 text-3xl uppercase tracking-widest @2xl:text-5xl ${lot.resolution === 'unsold' ? 'border-white/60 text-white/70' : 'border-brand-yellow text-brand-yellow'}`}
+              style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.55)' }}
+            >
+              {lot.resolution === 'unsold' ? t('auction2.unsold') : lot.resolution === 'sold' ? t('auction2.sold') : t('auction2.assigned')}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -1,0 +1,339 @@
+'use client';
+
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { Check, Shield, Swords, Scale } from 'lucide-react';
+import { useLocale } from '@/contexts/LocaleContext';
+import { poppins } from '@/features/auction/constants/auction.constants';
+import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
+import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
+import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
+import type { Auction2Footballer, Auction2FormationName, Auction2Seat, Auction2Tactic, PositionGroup } from '../types';
+import { useServerNow } from '../useAuction2Match';
+import { FootballerPhoto, PositionBadge, RatingChip, VersionMark, VersionTag } from './Auction2Bits';
+
+export const AUCTION2_FORMATION_SHAPES: Record<Auction2FormationName, Record<PositionGroup, number>> = {
+  '4-3-3': { GK: 1, DEF: 4, MID: 3, FWD: 3 },
+  '4-4-2': { GK: 1, DEF: 4, MID: 4, FWD: 2 },
+  '3-5-2': { GK: 1, DEF: 3, MID: 5, FWD: 2 },
+};
+const FORMATIONS = Object.keys(AUCTION2_FORMATION_SHAPES) as Auction2FormationName[];
+/** Top of the pitch first. */
+const ROWS: PositionGroup[] = ['FWD', 'MID', 'DEF', 'GK'];
+const DOT: Record<PositionGroup, string> = { GK: '#FFC800', DEF: '#1CB0F6', MID: '#58CC02', FWD: '#FF4B4B' };
+
+function Clock({ endsAtMs, serverOffsetMs, totalMs }: { endsAtMs: number | null; serverOffsetMs: number; totalMs: number }) {
+  const { t } = useLocale();
+  const now = useServerNow(serverOffsetMs, 200);
+  if (endsAtMs === null) return null;
+  const left = Math.max(0, endsAtMs - now);
+  return (
+    <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
+      <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer" suppressHydrationWarning>
+        {t('auction2.startsIn', { seconds: Math.ceil(left / 1000) })}
+      </p>
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+        <div suppressHydrationWarning className={`h-full rounded-full transition-[width] duration-200 ${left < 5000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (left / totalMs) * 100)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function PitchLines() {
+  return (
+    <>
+      <div className="absolute inset-x-0 top-1/2 h-px bg-white/25" />
+      <div className="absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25" style={{ aspectRatio: '1' }} />
+      <div className="absolute inset-x-[28%] bottom-0 h-[14%] border border-b-0 border-white/25" />
+      <div className="absolute inset-x-[28%] top-0 h-[14%] border border-t-0 border-white/25" />
+    </>
+  );
+}
+
+/** Before the first lot: three shapes, one tap. The choice decides which positions the manager has to buy. */
+export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, initial = '4-3-3' }: {
+  /** The shape already chosen, when the screen is reopened after a reconnect. */
+  initial?: Auction2FormationName;
+  /** The pack this match drew, revealed here. */
+  packTitle?: string | null;
+  endsAtMs: number | null;
+  serverOffsetMs: number;
+  onPick: (formation: Auction2FormationName) => void;
+}) {
+  const { t } = useLocale();
+  const [picked, setPicked] = useState<Auction2FormationName>(initial);
+  return (
+    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
+      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
+        {packTitle && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.7, rotateX: 70 }}
+            animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+            transition={{ type: 'spring', stiffness: 180, damping: 14 }}
+            className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-2 overflow-hidden rounded-3xl border border-brand-yellow/50 bg-gradient-to-b from-[#3a2f08] to-black/60 px-4 py-4 text-center shadow-[0_0_60px_rgba(255,200,0,0.18)]"
+          >
+            <motion.span
+              className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+              initial={{ left: '-40%' }}
+              animate={{ left: '120%' }}
+              transition={{ duration: 1.6, delay: 0.5, repeat: Infinity, repeatDelay: 2.4 }}
+              aria-hidden="true"
+            />
+            <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow" style={poppins}>{t('auction2.packLabel')}</p>
+            <p className="text-3xl uppercase leading-tight text-white sm:text-4xl" style={poppins}>{packTitle}</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-white/75 sm:text-xs" style={poppins}>
+              <span className="flex items-center gap-1.5"><VersionTag version="prime" size="sm" />{t('auction2.packLegendPrime')}</span>
+              <span className="flex items-center gap-1.5"><VersionTag version="today" size="sm" />{t('auction2.packLegendToday')}</span>
+            </div>
+          </motion.div>
+        )}
+        <div className="text-center">
+          <h1 className="text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>{t('auction2.chooseFormation')}</h1>
+          <p className="mt-1 text-sm text-white/60" style={poppins}>{t('auction2.formationHint')}</p>
+        </div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-4" role="radiogroup" aria-label={t('auction2.chooseFormation')}>
+          {FORMATIONS.map((name, index) => {
+            const shape = AUCTION2_FORMATION_SHAPES[name];
+            const active = name === picked;
+            return (
+              <motion.button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0, scale: active ? 1.03 : 1 }}
+                transition={{ delay: index * 0.08 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => { setPicked(name); onPick(name); }}
+                className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-2 sm:p-4 ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+              >
+                <span className="flex items-center gap-1.5 text-lg tabular-nums text-white sm:text-2xl" style={poppins}>
+                  {name}
+                  {active && <Check className="size-4 text-brand-yellow sm:size-5" aria-hidden="true" />}
+                </span>
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#2A8334]">
+                  <PitchLines />
+                  <div className="absolute inset-0 flex flex-col justify-around py-[7%]">
+                    {ROWS.map((position) => (
+                      <div key={position} className="flex justify-around px-[6%]">
+                        {Array.from({ length: shape[position] }, (_, at) => (
+                          <motion.span
+                            key={at}
+                            layout
+                            className="size-3 rounded-full ring-2 ring-white/90 sm:size-4"
+                            style={{ backgroundColor: DOT[position] }}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <span className="flex flex-wrap justify-center gap-1 text-[10px] tabular-nums text-white/70 sm:text-xs" style={poppins}>
+                  {(['DEF', 'MID', 'FWD'] as PositionGroup[]).map((position) => (
+                    <span key={position} className="flex items-center gap-1">{shape[position]}<PositionBadge position={position} small /></span>
+                  ))}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+        <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={15_000} />
+      </div>
+    </AuctionScreen>
+  );
+}
+
+function PitchCard({ footballer, delay, pending, fresh, price }: {
+  footballer: Auction2Footballer | null;
+  delay: number;
+  /** Signed, but still on his way from the auction block: the slot waits for him. */
+  pending: boolean;
+  /** He has just landed. */
+  fresh: boolean;
+  price?: string;
+}) {
+  const shown = pending ? null : footballer;
+  const short = shown ? (shown.name.includes(' ') ? shown.name.slice(shown.name.lastIndexOf(' ') + 1) : shown.name) : '';
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -26, scale: 0.6 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ delay, type: 'spring', stiffness: 320, damping: 22 }}
+      className="flex w-[19%] max-w-20 flex-col items-center"
+    >
+      <div className="relative flex size-11 items-center justify-center" data-squad-slot={footballer?.id}>
+        {shown ? (
+          <motion.div
+            key={shown.id}
+            initial={fresh ? { scale: 1.45 } : false}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 14 }}
+            className="relative"
+          >
+            <FootballerPhoto footballer={shown} size={44} className="ring-2 ring-white/90" />
+            {typeof shown.rating === 'number' && (
+              <span className="absolute -bottom-1 -right-2"><RatingChip rating={shown.rating} size="sm" /></span>
+            )}
+            <span className="absolute -left-1.5 -top-1"><VersionMark version={shown.version} /></span>
+            {fresh && (
+              <motion.span
+                initial={{ opacity: 0.9, scale: 0.8 }}
+                animate={{ opacity: 0, scale: 2.4 }}
+                transition={{ duration: 0.9, ease: 'easeOut' }}
+                className="pointer-events-none absolute inset-0 rounded-full border-4 border-brand-yellow"
+              />
+            )}
+          </motion.div>
+        ) : (
+          <motion.div
+            animate={pending ? { scale: [1, 1.18, 1], borderColor: ['rgba(255,255,255,0.4)', '#FFC800', 'rgba(255,255,255,0.4)'] } : { scale: 1 }}
+            transition={pending ? { duration: 0.8, repeat: Infinity } : undefined}
+            className="size-11 rounded-full border-2 border-dashed border-white/40"
+          />
+        )}
+      </div>
+      <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-[10px] text-white" style={poppins}>{short || '\u00a0'}</span>
+      {price !== undefined && <span className="h-3 text-[9px] tabular-nums text-white/70" style={poppins}>{shown ? price : ''}</span>}
+    </motion.div>
+  );
+}
+
+/** A seat's eleven laid out in its formation. Empty slots wait for the players still to be bought. */
+export function SquadOnPitch({ seat, required, pendingId = null, freshId = null, priceOf, wide = false }: {
+  /** A wider, squarer pitch, so the names have room. */
+  wide?: boolean;
+  seat: Auction2Seat;
+  required: Record<PositionGroup, number>;
+  pendingId?: string | null;
+  freshId?: string | null;
+  priceOf?: (footballer: Auction2Footballer) => string;
+}) {
+  let order = 0;
+  return (
+    <div className={`relative w-full overflow-hidden rounded-3xl bg-[#2A8334] shadow-inner ${wide ? 'aspect-[23/20]' : 'aspect-[4/5]'}`}>
+      <div className="absolute inset-0" style={{ background: 'repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 12.5%, transparent 12.5% 25%)' }} />
+      <PitchLines />
+      <div className="absolute inset-0 flex flex-col justify-around py-[4%]">
+        {ROWS.map((position) => (
+          <div key={position} className="flex items-start justify-around px-[2%]">
+            {Array.from({ length: required[position] }, (_, at) => {
+              const footballer = seat.squad[position][at] ?? null;
+              return (
+                <PitchCard
+                  key={at}
+                  footballer={footballer}
+                  delay={0.04 * order++}
+                  pending={footballer !== null && footballer.id === pendingId}
+                  fresh={footballer !== null && footballer.id === freshId}
+                  price={priceOf ? (footballer ? priceOf(footballer) : '') : undefined}
+                />
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const TACTICS: { id: Auction2Tactic; icon: typeof Scale; title: 'auction2.tacticBalanced' | 'auction2.tacticCounter' | 'auction2.tacticAggressive'; body: 'auction2.tacticBalancedDesc' | 'auction2.tacticCounterDesc' | 'auction2.tacticAggressiveDesc' }[] = [
+  { id: 'balanced', icon: Scale, title: 'auction2.tacticBalanced', body: 'auction2.tacticBalancedDesc' },
+  { id: 'counter', icon: Shield, title: 'auction2.tacticCounter', body: 'auction2.tacticCounterDesc' },
+  { id: 'aggressive', icon: Swords, title: 'auction2.tacticAggressive', body: 'auction2.tacticAggressiveDesc' },
+];
+
+/** After the last lot: the finished eleven on the pitch, and how it will play. */
+export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, serverOffsetMs, onTactic, initialTactic = 'balanced', initialReady = false }: {
+  /** What the server already holds for this manager, when the screen is reopened after a reconnect. */
+  initialTactic?: Auction2Tactic;
+  initialReady?: boolean;
+  seat: Auction2Seat | null;
+  /** The other managers: their squads are shown, their tactics are not. */
+  rivals?: Auction2Seat[];
+  required: Record<PositionGroup, number>;
+  endsAtMs: number | null;
+  serverOffsetMs: number;
+  onTactic: (tactic: Auction2Tactic, ready: boolean) => void;
+}) {
+  const { t } = useLocale();
+  const [tactic, setTactic] = useState<Auction2Tactic>(initialTactic);
+  const [ready, setReady] = useState(initialReady);
+  const line = (position: PositionGroup) => {
+    const ratings = (seat?.squad[position] ?? []).map((footballer) => footballer.rating).filter((rating): rating is number => typeof rating === 'number');
+    return ratings.length ? Math.round(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) : null;
+  };
+  return (
+    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8">
+        <div className="text-center">
+          <h1 className="text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>{t('auction2.tacticsTitle')}</h1>
+          <p className="mt-1 text-xs text-white/60 sm:text-sm" style={poppins}>{t('auction2.tacticsHint')}</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-2">
+            {seat && <SquadOnPitch seat={seat} required={required} />}
+            <div className="flex justify-around rounded-2xl border border-white/10 bg-black/30 px-2 py-2">
+              {(['GK', 'DEF', 'MID', 'FWD'] as PositionGroup[]).map((position) => {
+                const value = line(position);
+                return (
+                  <span key={position} className="flex items-center gap-1.5">
+                    <PositionBadge position={position} small />
+                    {value !== null && <RatingChip rating={value} size="sm" />}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('auction2.tacticsTitle')}>
+              {TACTICS.map((entry) => {
+                const active = entry.id === tactic;
+                const Icon = entry.icon;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    disabled={ready}
+                    onClick={() => { setTactic(entry.id); onTactic(entry.id, false); }}
+                    className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+                  >
+                    <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white'}`}>
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm uppercase text-white sm:text-base" style={poppins}>{t(entry.title)}</span>
+                      <span className="block text-[11px] leading-snug text-white/60 sm:text-xs" style={poppins}>{t(entry.body)}</span>
+                    </span>
+                    {active && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+            {ready ? (
+              <p className="py-3 text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
+            ) : (
+              <AuctionPrimaryButton onClick={() => { setReady(true); onTactic(tactic, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
+            )}
+            <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={45_000} />
+          </div>
+        </div>
+        {rivals.length > 0 && (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {rivals.map((rival) => (
+              <div key={rival.seatId} className="flex flex-col gap-2 rounded-3xl border border-white/10 bg-black/30 p-3">
+                <p className="flex items-center justify-between gap-2 px-1 text-sm text-white" style={poppins}>
+                  <span className="truncate">{rival.displayName}</span>
+                  <span className="shrink-0 text-[11px] text-white/60">{rival.formation ?? ''}</span>
+                </p>
+                <SquadOnPitch seat={rival} required={rival.required ?? required} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </AuctionScreen>
+  );
+}
