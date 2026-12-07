@@ -3015,7 +3015,7 @@
     "rematchDecider": "Решающий матч",
     "firstMeeting": "Первая встреча",
     "finalOnTheLine": "На кону место в финале",
-    "winsInARow": "{name}: {count} победы подряд",
+    "winsInARow": "{name} · побед подряд: {count}",
     "goalOfTournament": "Гол турнира",
     "form": "Форма",
     "packLabel": "Набор этого матча",

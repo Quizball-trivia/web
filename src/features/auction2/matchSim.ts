@@ -107,7 +107,8 @@ export function buildMatchScript(fixture: Auction2Fixture, teams: [SimTeam, SimT
   const shown = new Map(highlights.map((entry) => [entry.event, entry.startMs + entry.buildMs + entry.shotMs + (underReview(entry.event) ? entry.afterMs * VAR_VERDICT : 0)]));
   const timeline = events.map((event) => ({
     event,
-    atMs: shown.get(event) ?? (event.minute / 90) * fillerMs + highlights.filter((entry) => entry.event.minute < event.minute).reduce((sum, entry) => sum + entry.buildMs + entry.shotMs + entry.afterMs, 0),
+    // Placed by its full match position (minute, then added time), so it never jumps ahead of a highlight that came before it.
+    atMs: shown.get(event) ?? (event.minute / 90) * fillerMs + highlights.filter((entry) => entry.event.minute < event.minute || (entry.event.minute === event.minute && (entry.event.extra ?? 0) < (event.extra ?? 0))).reduce((sum, entry) => sum + entry.buildMs + entry.shotMs + entry.afterMs, 0),
   })).sort((a, b) => a.atMs - b.atMs);
   const reds = timeline.filter((entry) => entry.event.type === 'red').map((entry) => {
     const side: 0 | 1 = entry.event.seatId === fixture.homeSeatId ? 0 : 1;
@@ -549,7 +550,8 @@ function highlightFrame(script: MatchScript, spots: { u: number; y: number }[][]
   const edge = Math.min(smooth(into / 450), smooth((entry.buildMs + entry.shotMs + entry.afterMs - into) / 450));
   return {
     dots, ball, focus: dotIndex >= 0 ? dotIndex : null, drama: edge,
-    goalSide: event.type === 'goal' && phase === 2 ? side : null,
+    // A goal under review looks the same as one about to be ruled out until the verdict: no lit net, no celebration.
+    goalSide: event.type === 'goal' && phase === 2 && (!underReview(event) || after >= VAR_VERDICT) ? side : null,
     strike: into > entry.buildMs - 260 && into < entry.buildMs + entry.shotMs * 0.7
       ? {
         kind: event.style === 'bicycle' ? 'bicycle' : event.style === 'header' ? 'head' : 'foot',

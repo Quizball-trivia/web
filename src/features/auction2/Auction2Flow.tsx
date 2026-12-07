@@ -79,6 +79,8 @@ export function Auction2Flow({
     isEliminated: false,
   })), [selfCustomization, selfSeatId, state.formation, state.required, state.seats]);
 
+  const ownFormation = match.own && match.own.formation in AUCTION2_FORMATION_SHAPES ? (match.own.formation as Auction2FormationName) : null;
+
   const quitModal = (
     <QuitMatchModal
       open={showQuit}
@@ -122,7 +124,9 @@ export function Auction2Flow({
           endsAtMs={state.firstLotAt ? Date.parse(state.firstLotAt) : null}
           serverOffsetMs={match.serverOffsetMs}
           packTitle={state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null}
-          initial={match.own && match.own.formation in AUCTION2_FORMATION_SHAPES ? (match.own.formation as Auction2FormationName) : undefined}
+          // Remounted when the server's answer arrives, so the screen starts from what the server holds.
+          key={ownFormation ? 'synced' : 'fresh'}
+          initial={ownFormation ?? undefined}
           onPick={(formation) => { setPickedFormation(formation); match.setFormation(formation); }}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
@@ -137,9 +141,10 @@ export function Auction2Flow({
         <Auction2TacticsScreen
           seat={match.selfSeat}
           rivals={state.seats.filter((seat) => seat.seatId !== match.selfSeat?.seatId)}
-          required={match.selfSeat?.required ?? AUCTION2_FORMATION_SHAPES[pickedFormation]}
+          required={match.selfSeat?.required ?? AUCTION2_FORMATION_SHAPES[ownFormation ?? pickedFormation]}
           endsAtMs={state.tacticsEndsAt ? Date.parse(state.tacticsEndsAt) : null}
           serverOffsetMs={match.serverOffsetMs}
+          key={match.own ? 'synced' : 'fresh'}
           initialTactic={match.own?.tactic ?? undefined}
           initialReady={match.own?.tacticReady ?? false}
           onTactic={match.setTactic}

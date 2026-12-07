@@ -34,8 +34,7 @@ export function myLotStatus(seat: Auction2Seat | null, lot: Auction2Lot | null):
 
 /**
  * The raise buttons: the minimum, then round jumps above it, never past what
- * the seat may spend. Always ends with the seat's maximum ("all in") when that
- * is not already listed.
+ * the seat may spend. "All in" is a button of its own, not part of this list.
  */
 export function quickBids(lot: Auction2Lot, seat: Auction2Seat, step: number): number[] {
   const floor = lot.minBid;
@@ -177,10 +176,10 @@ export function firstMeetingOf(tournament: Auction2Tournament, fixture: Auction2
 }
 
 /** On the last matchday: one side is in the top two, the other can still take its place by winning. */
-export function finalOnTheLine(tournament: Auction2Tournament, fixture: Auction2Fixture): boolean {
+export function finalOnTheLine(tournament: Auction2Tournament, fixture: Auction2Fixture, quit: ReadonlySet<string> = new Set()): boolean {
   const last = leagueMatchdays(tournament);
   if (fixture.stage !== 'league' || fixture.matchday !== last) return false;
-  const table = tableAfter(tournament, last - 1);
+  const table = tableAfter(tournament, last - 1, [], quit);
   const a = table.find((row) => row.seatId === fixture.homeSeatId);
   const b = table.find((row) => row.seatId === fixture.awaySeatId);
   if (!a || !b) return false;
@@ -205,8 +204,10 @@ export function goalOfTournament(tournament: Auction2Tournament): { fixture: Auc
       if (isHome) home++; else away++;
       if (event.ownGoal || event.how === 'penalty' || !event.playerId) continue;
       const lead = isHome ? home - away : away - home;
+      // A late goal earns its bonus only if it stood up: his side did not go on to lose.
+      const notLost = isHome ? fixture.homeGoals >= fixture.awayGoals : fixture.awayGoals >= fixture.homeGoals;
       const points = (event.keeperUp ? 10 : event.style && SPECTACULAR_STYLES.includes(event.style) ? 5 : event.how === 'long_shot' || event.how === 'free_kick' ? 3 : event.style === 'header' ? 1 : 0)
-        + (event.minute >= 88 && (lead === 1 || lead === 0) ? 3 : 0)
+        + (event.minute >= 88 && (lead === 1 || lead === 0) && notLost ? 3 : 0)
         + (fixture.stage === 'final' ? 2 : 0);
       if (!best || points > best.points) best = { fixture, goal: event, points };
     }

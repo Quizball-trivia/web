@@ -69,7 +69,7 @@ export function MatchCountdown({ players, endsAtMs, onComplete }: MatchCountdown
         </div>
 
         {/* Matched players — three equal, reserved slots */}
-        <div className="flex items-start justify-center gap-3">
+        <div className={`flex items-start justify-center ${slots.length > 3 ? 'gap-2 max-[420px]:[zoom:0.74]' : 'gap-3'}`}>
           {slots.map((p, i) => (
             <div key={p?.id ?? `slot-${i}`} className="flex flex-col items-center">
               <div style={{ width: LINEUP_CARD_WIDTH, height: cardHeight }}>

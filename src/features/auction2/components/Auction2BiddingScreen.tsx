@@ -516,7 +516,7 @@ function LotPanel({
             </div>
 
             {status === 'can_bid' && selfSeat ? (
-              <BidControls lot={lot} seat={selfSeat} step={state.rules.bidStep} onBid={onBid} onOut={onOut} />
+              <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} onBid={onBid} onOut={onOut} />
             ) : (
               <p className="rounded-2xl bg-white/5 px-4 py-4 text-sm text-white/80" style={poppins}>
                 {status === 'leading' && t('auction2.youLead')}
@@ -719,7 +719,8 @@ export function SquadPanel({
   const { t } = useLocale();
   const average = squadAverage(seat);
   const total = POSITIONS.reduce((sum, position) => sum + required[position], 0);
-  const arriving = pendingId ? 1 : 0;
+  // Only this squad's own signing is still on its way: another manager's must not change this count.
+  const arriving = pendingId && POSITIONS.some((position) => seat.squad[position].some((footballer) => footballer.id === pendingId)) ? 1 : 0;
   return (
     <aside className="rounded-3xl border border-white/10 bg-black/30 p-3 backdrop-blur-sm">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">

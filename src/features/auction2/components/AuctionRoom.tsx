@@ -149,7 +149,14 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     const murmur = new Howl({ src: ['/sounds/auction/elevenlabs/room-crowd.mp3'], loop: true, volume: 0 });
     murmur.play();
     murmur.fade(0, 0.14, 800);
-    return () => { murmur.fade(murmur.volume(), 0, 300); window.setTimeout(() => murmur.unload(), 350); };
+    // Silent while the tab is in the background, like the game's own music.
+    const onVisibility = () => { if (document.hidden) murmur.pause(); else if (!murmur.playing()) murmur.play(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      murmur.fade(murmur.volume(), 0, 300);
+      window.setTimeout(() => murmur.unload(), 350);
+    };
   }, [soundEnabled]);
 
   // A new bid: that manager's paddle goes up.

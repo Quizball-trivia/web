@@ -349,12 +349,12 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
         </div>
       )}
 
-      {!pens && <MatchSummary fixture={fixture} shown={shown.map((entry) => entry.event)} minute={clock.fullTime ? 90 : clock.minute} />}
+      {!pens && <MatchSummary fixture={fixture} shown={shown.map((entry) => entry.event)} minute={clock.fullTime ? 90 : clock.minute} fullTime={clock.fullTime} />}
 
       {fixture.odds && !pens && <OddsStrip odds={fixture.odds} home={home?.displayName ?? ''} away={away?.displayName ?? ''} />}
 
       {fixture.stats && !pens && (
-        <StatsSheet home={fixture.stats.home} away={fixture.stats.away} minute={clock.fullTime ? 90 : clock.minute} colors={colors} shown={shown.map((entry) => entry.event)} fixture={fixture} />
+        <StatsSheet home={fixture.stats.home} away={fixture.stats.away} minute={clock.fullTime ? 90 : clock.minute} fullTime={clock.fullTime} colors={colors} shown={shown.map((entry) => entry.event)} fixture={fixture} />
       )}
 
       <ul className="flex max-h-28 flex-col-reverse gap-0.5 overflow-hidden rounded-2xl border border-white/10 bg-black/30 px-3 py-2" aria-label={t('auction2.commentary')}>
@@ -371,7 +371,7 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
 }
 
 /** The match so far the way a live-score app lists it: goals with the running score and the cards, by minute, each on its team's side. */
-function MatchSummary({ fixture, shown, minute }: { fixture: Auction2Fixture; shown: Auction2MatchEvent[]; minute: number }) {
+function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2Fixture; shown: Auction2MatchEvent[]; minute: number; /** The replay has reached the final whistle (not merely the 90th minute: stoppage time is still play). */ fullTime: boolean }) {
   const { t } = useLocale();
   const key = shown.filter((event) => event.type === 'goal' || event.type === 'yellow' || event.type === 'disallowed' || event.type === 'red')
     .sort((a, b) => a.minute - b.minute || (a.extra ?? 0) - (b.extra ?? 0));
@@ -435,7 +435,7 @@ function MatchSummary({ fixture, shown, minute }: { fixture: Auction2Fixture; sh
           </li>
         )}
         {second.map(line)}
-        {minute >= 90 && (
+        {fullTime && (
           <li className="flex items-center gap-2 text-[10px] uppercase text-white/50">
             <span className="h-px flex-1 bg-white/10" />
             {t('auction2.fullTime')} · <span className="tabular-nums text-white/80">{home} – {away}</span>
@@ -473,7 +473,8 @@ function OddsStrip({ odds, home, away }: { odds: Auction2Odds; home: string; awa
   );
 }
 
-function StatsSheet({ home, away, minute, colors, shown, fixture }: {
+function StatsSheet({ home, away, minute, fullTime, colors, shown, fixture }: {
+  fullTime: boolean;
   home: Auction2MatchStats;
   away: Auction2MatchStats;
   minute: number;
@@ -521,7 +522,7 @@ function StatsSheet({ home, away, minute, colors, shown, fixture }: {
       {home.passAccuracy !== undefined && away.passAccuracy !== undefined && row(t('auction2.statPassAccuracy'), home.passAccuracy, away.passAccuracy, '%')}
       {home.tackles !== undefined && away.tackles !== undefined && row(t('auction2.statTackles'), live(home.tackles, 0), live(away.tackles, 0))}
       {row(t('auction2.statOffsides'), live(home.offsides, seen(h, ['offside'])), live(away.offsides, seen(a, ['offside'])))}
-      {row(t('auction2.statYellowCards'), seen(h, ['yellow']) + (minute >= 90 ? home.yellowCards - seen(h, ['yellow']) : 0), seen(a, ['yellow']) + (minute >= 90 ? away.yellowCards - seen(a, ['yellow']) : 0))}
+      {row(t('auction2.statYellowCards'), seen(h, ['yellow']) + (fullTime ? home.yellowCards - seen(h, ['yellow']) : 0), seen(a, ['yellow']) + (fullTime ? away.yellowCards - seen(a, ['yellow']) : 0))}
       {((home.redCards ?? 0) + (away.redCards ?? 0) > 0) && row(t('auction2.statRedCards'), seen(h, ['red']), seen(a, ['red']))}
     </ul>
   );

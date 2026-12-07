@@ -171,6 +171,8 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
     [selfUserId, state],
   );
 
+  // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
+  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, bid, out, setFormation, setTactic, forfeit, reset, own: null, lost: false };
   return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, forfeit, reset, own, lost };
 }
 

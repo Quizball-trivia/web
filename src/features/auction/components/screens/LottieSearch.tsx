@@ -258,7 +258,7 @@ export function LottieSearch({
 
         {/* Seats — three equal slots; rivals fill in as they join (matches the
             countdown screen's sizing so the lineup doesn't resize on handoff). */}
-        <div className={`mt-6 flex items-start justify-center ${total > 3 ? 'gap-2' : 'gap-3'}`}>
+        <div className={`mt-6 flex items-start justify-center ${total > 3 ? 'gap-2 max-[420px]:[zoom:0.74]' : 'gap-3'}`}>
           {Array.from({ length: total }, (_, index) => {
             const slot = slots[index];
             return (

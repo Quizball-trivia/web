@@ -178,7 +178,7 @@ export function Auction2TournamentScreen({
                   now={now}
                   serverOffsetMs={serverOffsetMs}
                   selfSeatId={self}
-                  note={<MatchNote state={state} tournament={tournament} fixture={mine} />}
+                  note={<MatchNote state={state} tournament={tournament} fixture={mine} quit={quit} />}
                   onScore={(home, away) => setLiveScore((old) => (old && old.fixtureId === mine.fixtureId && old.home === home && old.away === away ? old : { fixtureId: mine.fixtureId, home, away }))}
                 />
               </div>
@@ -275,15 +275,15 @@ function OtherMatch({ state, fixture, minute, score }: { state: Auction2State; f
 }
 
 /** What is riding on a league match: the first meeting's score and who wants revenge, or a place in the final. */
-function MatchNote({ state, tournament, fixture }: { state: Auction2State; tournament: Auction2Tournament; fixture: Auction2Fixture }) {
+function MatchNote({ state, tournament, fixture, quit }: { state: Auction2State; tournament: Auction2Tournament; fixture: Auction2Fixture; quit: ReadonlySet<string> }) {
   const { t } = useLocale();
   const first = firstMeetingOf(tournament, fixture);
   const name = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
   const loser = first && first.winnerSeatId ? (first.winnerSeatId === first.homeSeatId ? first.awaySeatId : first.homeSeatId) : null;
-  if (!first && !finalOnTheLine(tournament, fixture)) return null;
+  if (!first && !finalOnTheLine(tournament, fixture, quit)) return null;
   return (
     <>
-      {finalOnTheLine(tournament, fixture) && <span className="block uppercase">{t('auction2.finalOnTheLine')}</span>}
+      {finalOnTheLine(tournament, fixture, quit) && <span className="block uppercase">{t('auction2.finalOnTheLine')}</span>}
       {first && (
         <span className="block">
           {loser ? t('auction2.rematchRevenge', { name: name(loser) }) : t('auction2.rematchDecider')}
