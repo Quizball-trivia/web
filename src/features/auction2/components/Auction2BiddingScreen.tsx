@@ -118,7 +118,6 @@ export function Auction2BiddingScreen({
   const squadPanel = viewedSeat && (
     <SquadPanel
       onStep={stepSquad}
-      key={viewedSeat.seatId}
       seat={viewedSeat}
       required={viewedSeat.required ?? state.required}
       isSelf={viewedSeat.seatId === selfSeat?.seatId}
@@ -162,7 +161,6 @@ export function Auction2BiddingScreen({
             <SquadPanel
               wide
               onStep={stepSquad}
-              key={viewedSeat.seatId}
               seat={viewedSeat}
               required={viewedSeat.required ?? state.required}
               isSelf={viewedSeat.seatId === selfSeat?.seatId}

@@ -292,7 +292,7 @@ function OtherMatch({ state, fixture, score, script, elapsedMs, stageStartedAt, 
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white" style={poppins}>
       <span className="flex w-full items-center justify-between text-[10px] uppercase text-white/50">
         <span>{t('auction2.otherMatch')}</span>
-        {clock && <span className="tabular-nums">{clock.fullTime ? t('auction2.fullTime') : clock.extra ? `${clock.minute}+${clock.extra}'` : `${clock.minute}'`}</span>}
+        {clock && <span className="tabular-nums">{clock.fullTime ? t('auction2.fullTime') : clock.extra ? `${Math.floor(clock.minute)}+${clock.extra}'` : `${Math.floor(clock.minute)}'`}</span>}
       </span>
       <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5"><span className="truncate">{seatOf(state, fixture.homeSeatId)?.displayName}</span>{dot(fixture.homeSeatId)}</span>
       <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
