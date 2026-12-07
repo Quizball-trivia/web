@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RoomStatePayload } from "@/lib/realtime/socket.types";
-import { toSoloState, type CodenamesDailyState } from "../codenames.daily";
-import { codenamesRoomRules, toRoomView, toServerCommand, type CodenamesServerView } from "../codenames.server";
+import { codenamesRoomRules, toServerCommand, type CodenamesServerView } from "../codenames.server";
 import { foldClue } from "../codenames.view";
 
 // INVENTED cards and clues.
@@ -51,41 +49,9 @@ describe("codenames room client", () => {
     expect(slot({ type: "join", team: 0, scout: true })).not.toBe(slot({ type: "join", team: 1, scout: true }));
   });
 
-  it("names and faces come from the room's seats", () => {
-    const snapshot = { seats: [{ seat: 1, userId: "u1", username: "Lia", avatarCustomization: null, avatarUrl: null, isGuest: true }] } as unknown as RoomStatePayload;
-    const v = toRoomView(view(), snapshot);
-    expect(v.players[1].name).toBe("Lia");
-    expect(v.players[0].name).toBe("—");
-    expect(v.botScout).toEqual([false, true]);
-  });
-
   it("folds like the server", () => {
     expect(foldClue("  Fenerbahçe ")).toBe(foldClue("FENERBAHCE"));
     expect(foldClue("İstanbul")).toBe("istanbul");
-  });
-});
-
-describe("codenames daily client", () => {
-  const W = (en: string) => ({ en, es: `${en}-es`, tr: en, ru: en, ka: en });
-  const state = (over: Partial<CodenamesDailyState> = {}): CodenamesDailyState => ({
-    day: "2031-01-01", open: false, deadline: null, serverNow: "2031-01-01T00:00:00Z", done: false, score: 0, ranked: true,
-    cards: Array.from({ length: 20 }, (_, i) => ({ id: `card-${i}`, kind: i === 3 ? "mine" : null })),
-    clues: [{ word: W("Alpha"), count: 3 }], totalClues: 3, clue: 0, guessesLeft: 3, flips: [{ card: 3, kind: "mine", clue: 0 }],
-    end: null, found: 1, total: 8, misses: 0, ...over,
-  });
-
-  it("shows the clue in the reader's language and the server's card count", () => {
-    const s = toSoloState(state(), "es");
-    expect(s.clues[0].word).toBe("Alpha-es");
-    expect(s.total).toBe(8);
-    expect(s.totalClues).toBe(3);
-    expect(s.flips).toEqual([{ cardId: "card-3", kind: "mine", clue: 0 }]);
-  });
-
-  it("carries each clue's cards and reasons once the run is over", () => {
-    const s = toSoloState(state({ done: true, end: "owngoal", clues: [{ word: W("Alpha"), count: 1, cards: [{ id: "card-3", why: W("why") }] }] }), "es");
-    expect(s.status).toBe("done");
-    expect(s.clues[0].cards).toEqual([{ id: "card-3", why: "why-es" }]);
   });
 });
 

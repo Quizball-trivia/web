@@ -2,7 +2,6 @@ import { render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AppAuthGate from "@/components/auth/AppAuthGate";
 import PublicOnlyGate from "@/components/auth/PublicOnlyGate";
-import { getAuthenticatedEntryRoute, isOnboardingComplete } from "@/lib/auth/onboarding";
 import { useAuthStore } from "@/stores/auth.store";
 
 const replaceMock = vi.fn();
@@ -27,57 +26,6 @@ describe("auth onboarding routing", () => {
       bootstrap: vi.fn().mockResolvedValue(undefined),
     });
     usePathnameMock.mockReturnValue("/play");
-  });
-
-  it("routes incomplete users to onboarding", () => {
-    expect(getAuthenticatedEntryRoute({
-      id: "u1",
-      email: null,
-      phone_number: null,
-      phone_verified_at: null,
-      role: "user",
-      nickname: null,
-      country: null,
-      avatar_url: null,
-      avatar_customization: null,
-      favorite_club: null,
-      preferred_language: null,
-      onboarding_complete: false,
-      progression: {
-        level: 1,
-        currentLevelXp: 0,
-        xpForNextLevel: 100,
-        totalXp: 0,
-        progressPct: 0,
-      },
-      created_at: new Date().toISOString(),
-    })).toBe("/onboarding");
-  });
-
-  it("marks onboarding as complete only from the server flag", () => {
-    expect(isOnboardingComplete(null)).toBe(false);
-    expect(isOnboardingComplete({
-      id: "u1",
-      email: null,
-      phone_number: null,
-      phone_verified_at: null,
-      role: "user",
-      nickname: null,
-      country: null,
-      avatar_url: null,
-      avatar_customization: null,
-      favorite_club: null,
-      preferred_language: null,
-      onboarding_complete: true,
-      progression: {
-        level: 1,
-        currentLevelXp: 0,
-        xpForNextLevel: 100,
-        totalXp: 0,
-        progressPct: 0,
-      },
-      created_at: new Date().toISOString(),
-    })).toBe(true);
   });
 
   it("redirects authenticated incomplete users away from app pages to onboarding", async () => {

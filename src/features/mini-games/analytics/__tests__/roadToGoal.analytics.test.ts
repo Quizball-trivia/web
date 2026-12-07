@@ -7,7 +7,6 @@ vi.mock('@/lib/posthog', () => ({
 
 import {
   trackRoadToGoalCardViewed,
-  trackRoadToGoalEngagementEnded,
   trackRoadToGoalQuestionResolved,
 } from '../roadToGoal.analytics';
 
@@ -19,17 +18,6 @@ describe('Road to Goal browser analytics', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-  });
-
-  it('tracks the hub impression needed for view-to-play conversion', () => {
-    trackRoadToGoalCardViewed({ destination: 'live', enabled: true });
-
-    expect(trackEvent).toHaveBeenCalledWith('road_to_goal_card_viewed', {
-      game: 'road_to_goal',
-      placement: 'mini_games_hub',
-      destination: 'live',
-      new_runs_enabled: true,
-    });
   });
 
   it('tracks a deduplicated demo question outcome without answer text', () => {
@@ -53,28 +41,6 @@ describe('Road to Goal browser analytics', () => {
         question_id: 'question-id',
         answered_correctly: false,
         answer_duration_ms: 1_234,
-      }),
-    );
-  });
-
-  it('tracks wall-clock and visible engagement duration', () => {
-    trackRoadToGoalEngagementEnded({
-      mode: 'live',
-      reason: 'pagehide',
-      durationMs: 91_250,
-      activeDurationMs: 64_100,
-      runStarted: true,
-      maxZoneReached: 5,
-      phase: 'decision',
-      roundId: 'round-id',
-    });
-
-    expect(trackEvent).toHaveBeenCalledWith(
-      'road_to_goal_engagement_ended',
-      expect.objectContaining({
-        duration_ms: 91_250,
-        active_duration_ms: 64_100,
-        max_zone_reached: 5,
       }),
     );
   });

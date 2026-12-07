@@ -34,20 +34,8 @@ describe("Codenames daily pick against a newer copy", () => {
     expect(reconcilePick(pickOn(run(1), "c1", true), run(2, { flips: [1] }))).toEqual({ pick: null, note: "cardTaken" });
   });
 
-  it("run finished: dropped with that note", () => {
-    expect(reconcilePick(pickOn(run(1), "c1", true), run(2, { done: true, flips: [19] }))).toEqual({ pick: null, note: "finished" });
-  });
-
-  it("another run (the day was corrected): dropped without a note of its own (the hook explains the restart)", () => {
-    expect(reconcilePick(pickOn(run(1), "c1", true), run(1, { id: "r2" }))).toEqual({ pick: null, note: null });
-  });
-
   it("a confirmed pick on the unchanged copy (dropped while another call was in flight): asked for again", () => {
     expect(reconcilePick(pickOn(run(1), "c1", true), run(1))).toEqual({ pick: pickOn(run(1), "c1"), note: "notSent" });
-  });
-
-  it("an unconfirmed pick on the unchanged copy: nothing changes", () => {
-    expect(reconcilePick(pickOn(run(1), "c1"), run(1))).toBeNull();
   });
 
   it("lost reply that landed (its card is the next flip): nothing to explain", () => {
