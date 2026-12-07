@@ -14,6 +14,8 @@ export interface PackSticker {
   accent: string;
   finish: Finish;
   isNew: boolean;
+  /** The real picture, when the sticker has one (else the flat drawing for `art`). */
+  img?: string | null;
 }
 
 type PoolSticker = Omit<PackSticker, "isNew">;

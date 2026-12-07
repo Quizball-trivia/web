@@ -3,6 +3,7 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, type TargetAndTransition, type Transition } from "motion/react";
 
+import type { PackKind } from "../PackFront";
 import type { PackSticker } from "./fixtures";
 import { StickerBack, StickerFace } from "./StickerFace";
 import { PackLabelsContext } from "./labels";
@@ -15,6 +16,8 @@ export type Place = "top" | "center" | "bottom";
 
 export interface PlayProps {
   pack: PackSticker[];
+  /** The wrapper the pack came in. */
+  kind?: PackKind;
   size: Size;
   slots: Slot[];
   onDone: () => void;

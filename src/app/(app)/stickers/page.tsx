@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-import { AlbumScreen } from "@/features/stickers/AlbumScreen";
+import { PaniniAlbumPage } from "@/features/stickers/PaniniAlbumPage";
 import { SEASON_3_ENABLED } from "@/lib/config";
 
 export default function StickersPage() {
@@ -11,5 +11,5 @@ export default function StickersPage() {
   useEffect(() => {
     if (!SEASON_3_ENABLED) router.replace("/store");
   }, [router]);
-  return SEASON_3_ENABLED ? <AlbumScreen /> : null;
+  return SEASON_3_ENABLED ? <PaniniAlbumPage /> : null;
 }

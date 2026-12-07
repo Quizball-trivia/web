@@ -4,13 +4,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Repeat2, X } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { artUrl, usePaniniData, type PaniniData, type PaniniPage, type PaniniSticker } from "@/features/flair/proto/panini/data";
+import { PackArt } from "@/features/stickers/PackArt";
+import { packKindOf } from "@/features/stickers/PackFront";
+import { PackOpening } from "@/features/stickers/PackOpening";
+import { SwapDesk } from "@/features/stickers/SwapDesk";
+import { useStickerAlbum, type StickerAlbum, type StickerGrant } from "@/features/stickers/stickers.api";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth.store";
 import { Collapsible } from "./Collapsible";
 
 /**
@@ -45,24 +51,58 @@ function fixtureOwned(userId: string, data: PaniniData, home: PaniniPage): Set<s
   return owned;
 }
 
+/** The viewer's own album from the server: which cards they hold and how many of each, packs waiting, the swap price. */
+export interface LiveAlbum {
+  data: StickerAlbum;
+  /** Album number ("GEO 01", "GEO ★") → server sticker id. */
+  idByNum: Map<string, string>;
+  copies: Map<string, number>;
+}
+
 export interface PlayerAlbum {
   pages: PaniniPage[];
   home: PaniniPage;
   owned: Set<string>;
+  live: LiveAlbum | null;
+}
+
+const EXTRA_PAGE = "XTR";
+const GOLD = "#E2B53A";
+const isExtra = (s: PaniniSticker) => s.num.endsWith("★");
+
+/** Extra · Gold: a gold copy of each region's shiny, outside the 108. */
+function extrasPage(pages: PaniniPage[], name: string): PaniniPage {
+  const stickers = pages.flatMap((p, i) => {
+    const shiny = p.stickers.find((s) => s.rarity === "shiny");
+    return shiny ? [{ ...shiny, num: `${p.code} ★`, slot: i + 1 }] : [];
+  });
+  return { code: EXTRA_PAGE, name, title: name, accent: GOLD, stickers };
 }
 
 export function usePlayerAlbum(userId: string, country: string | null): PlayerAlbum | null {
+  const { t } = useLocale();
   const { source, data } = usePaniniData();
+  const viewer = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id ?? null : null));
+  const self = !!userId && userId === viewer;
+  const server = useStickerAlbum(PROFILE_ALBUM_ENABLED && self);
+  const liveData = self ? server.data ?? null : null;
+  const waiting = self && server.isLoading;
+  const extraName = t("stickers.extraPage");
   return useMemo(() => {
-    if (!PROFILE_ALBUM_ENABLED || source === "loading" || !userId || data.pages.length === 0) return null;
+    if (!PROFILE_ALBUM_ENABLED || source === "loading" || waiting || !userId || data.pages.length === 0) return null;
     const wanted = PAGE_BY_COUNTRY[(country ?? "").toUpperCase()] ?? "WLD";
     const home = data.pages.find((p) => p.code === wanted) ?? data.pages.find((p) => p.code === data.demo.home) ?? data.pages[0]!;
     // Home page first, then the album's order.
-    return { pages: [home, ...data.pages.filter((p) => p !== home)], home, owned: fixtureOwned(userId, data, home) };
-  }, [source, data, userId, country]);
+    const pages = [home, ...data.pages.filter((p) => p !== home)];
+    if (!liveData) return { pages, home, owned: fixtureOwned(userId, data, home), live: null };
+    const idByNum = new Map(liveData.stickers.map((s) => [s.code, s.id]));
+    const copies = new Map<string, number>();
+    for (const s of liveData.stickers) if ((liveData.owned[s.id] ?? 0) > 0) copies.set(s.code, liveData.owned[s.id]!);
+    return { pages: [...pages, extrasPage(data.pages, extraName)], home, owned: new Set(copies.keys()), live: { data: liveData, idByNum, copies } };
+  }, [source, data, userId, country, liveData, waiting, extraName]);
 }
 
-const countOf = (album: PlayerAlbum, pages = album.pages) => {
+const countOf = (album: PlayerAlbum, pages = album.pages.filter((p) => p.code !== EXTRA_PAGE)) => {
   let have = 0;
   let total = 0;
   for (const p of pages) for (const s of p.stickers) { total += 1; if (album.owned.has(s.num)) have += 1; }
@@ -70,17 +110,24 @@ const countOf = (album: PlayerAlbum, pages = album.pages) => {
 };
 
 /** A sticker in the album: its art, or until art exists an album-style card (region colour, number, short title); thin white border. */
-function StickerCard({ sticker, accent, onOpen, size = "grid" }: { sticker: PaniniSticker; accent: string; onOpen?: () => void; size?: "grid" | "strip" }) {
+function StickerCard({ sticker, accent, onOpen, size = "grid", copies = 1 }: { sticker: PaniniSticker; accent: string; onOpen?: () => void; size?: "grid" | "strip"; copies?: number }) {
   const src = artUrl(sticker, "thumb");
   const shiny = sticker.rarity === "shiny";
   const body = (
-    <span className={cn("@container relative block aspect-[5/7] overflow-hidden bg-[#0d1b21] shadow-[0_2px_6px_rgba(0,0,0,0.35)]", size === "strip" ? "rounded-[3px] border" : "rounded-[5px] border-2", "border-white")}
+    <span className="relative block">
+    <span className={cn("@container relative block aspect-[5/7] overflow-hidden bg-[#0d1b21] shadow-[0_2px_6px_rgba(0,0,0,0.35)]", size === "strip" ? "rounded-[3px] border" : "rounded-[5px] border-2", isExtra(sticker) ? "border-[#E2B53A]" : "border-white")}
       data-sticker={sticker.num} data-art={src ? "real" : "placeholder"}>
       {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 size-full object-cover" /> : <PlaceholderFace sticker={sticker} accent={accent} title={size === "grid"} />}
       {shiny && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,0.28)_48%,rgba(255,240,200,0.18)_52%,transparent_65%)] mix-blend-screen" />}
       {size === "grid" && src && (
         <span className="absolute left-[5%] top-[4%] rounded-[3px] bg-black/55 px-1 py-px font-poppins text-[8px] font-bold leading-none text-white/90">{sticker.slot}</span>
       )}
+    </span>
+    {size === "grid" && copies > 1 && (
+      <span className="absolute -right-1.5 -top-1.5 min-w-[26px] rounded-full bg-brand-yellow px-1.5 py-0.5 text-center font-poppins text-[12px] font-extrabold leading-none tabular-nums text-black" data-copies={copies}>
+        ×{copies}
+      </span>
+    )}
     </span>
   );
   if (!onOpen) return body;
@@ -109,12 +156,17 @@ function PlaceholderFace({ sticker, accent, title }: { sticker: PaniniSticker; a
 }
 
 /** A missing sticker: a quiet outline with its number. */
-function EmptySlot({ sticker, onOpen, size = "grid" }: { sticker: PaniniSticker; onOpen?: () => void; size?: "grid" | "strip" }) {
+function EmptySlot({ sticker, onOpen, size = "grid", canSwap = false }: { sticker: PaniniSticker; onOpen?: () => void; size?: "grid" | "strip"; canSwap?: boolean }) {
   const { t } = useLocale();
   const body = (
-    <span className={cn("flex aspect-[5/7] items-center justify-center border border-dashed border-white/15 font-poppins font-bold text-white/30", size === "strip" ? "rounded-[3px] text-[8px]" : "rounded-[5px] text-[11px]")}
-      data-sticker-empty={sticker.num}>
+    <span className={cn("relative flex aspect-[5/7] flex-col items-center justify-center gap-1.5 border border-dashed font-poppins font-bold", canSwap ? "border-brand-yellow/50 text-white/45" : "border-white/15 text-white/30", size === "strip" ? "rounded-[3px] text-[8px]" : "rounded-[5px] text-[11px]")}
+      data-sticker-empty={sticker.num} data-can-swap={canSwap || undefined}>
       {sticker.slot}
+      {canSwap && size === "grid" && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase text-black">
+          <Repeat2 className="size-3" aria-hidden />{t("stickers.swap")}
+        </span>
+      )}
     </span>
   );
   if (!onOpen) return body;
@@ -126,7 +178,7 @@ function EmptySlot({ sticker, onOpen, size = "grid" }: { sticker: PaniniSticker;
 }
 
 /** One line: "Album · 9 / 108 · 99 to go" and a thin bar. */
-function AlbumHeader({ album, as: Tag = "h3", right }: { album: PlayerAlbum; as?: "h2" | "h3"; right?: React.ReactNode }) {
+export function AlbumHeader({ album, as: Tag = "h3", right }: { album: PlayerAlbum; as?: "h2" | "h3"; right?: React.ReactNode }) {
   const { t, locale } = useLocale();
   const { have, total } = countOf(album);
   return (
@@ -213,8 +265,16 @@ export function AlbumBrowser({ album, startAt = null, regionHint, className }: {
   const { t } = useLocale();
   const [page, setPage] = useState<PaniniPage | null>(() => album.pages.find((p) => p.code === startAt) ?? null);
   const [inspect, setInspect] = useState<number | null>(null);
+  const copiesOf = (num: string) => album.live?.copies.get(num) ?? 1;
+  // undefined: closed; null: open on the list; an id: open on that card.
+  const [desk, setDesk] = useState<string | null | undefined>(undefined);
+  const live = album.live;
+  const canSwap = (st: PaniniSticker) =>
+    !!live && !isExtra(st) && live.idByNum.has(st.num) && live.data.spares >= (st.rarity === "shiny" ? live.data.swapCost.shiny : live.data.swapCost.base);
   return (
     <div className={className}>
+      {album.live && <PacksWaiting unopened={album.live.data.unopened} />}
+      {album.live && <SwapBar live={album.live} onOpen={() => setDesk(null)} />}
       {page ? (
         <div data-album-page={page.code}>
           <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -230,8 +290,8 @@ export function AlbumBrowser({ album, startAt = null, regionHint, className }: {
             {page.stickers.map((st, i) => (
               <div key={st.num} className="min-w-0">
                 {album.owned.has(st.num)
-                  ? <StickerCard sticker={st} accent={page.accent} onOpen={() => setInspect(i)} />
-                  : <EmptySlot sticker={st} onOpen={() => setInspect(i)} />}
+                  ? <StickerCard sticker={st} accent={page.accent} onOpen={() => setInspect(i)} copies={copiesOf(st.num)} />
+                  : <EmptySlot sticker={st} onOpen={() => (canSwap(st) ? setDesk(live!.idByNum.get(st.num)!) : setInspect(i))} canSwap={canSwap(st)} />}
               </div>
             ))}
           </div>
@@ -241,9 +301,70 @@ export function AlbumBrowser({ album, startAt = null, regionHint, className }: {
           {album.pages.map((p) => <RegionTile key={p.code} album={album} page={p} onOpen={() => setPage(p)} hint={regionHint} />)}
         </div>
       )}
+      {live && desk !== undefined && <SwapDesk data={live.data} startWith={desk} onClose={() => setDesk(undefined)} />}
       {page && inspect !== null && (
-        <InspectView page={page} index={inspect} owned={album.owned} onIndex={setInspect} onClose={() => setInspect(null)} />
+        <InspectView page={page} index={inspect} owned={album.owned} live={album.live} onIndex={setInspect} onClose={() => setInspect(null)} onSwap={(id) => { setInspect(null); setDesk(id); }} />
       )}
+    </div>
+  );
+}
+
+/** "2 packs to open" over the album, opening them one after another. */
+function PacksWaiting({ unopened }: { unopened: StickerGrant[] }) {
+  const { t } = useLocale();
+  const [opening, setOpening] = useState<StickerGrant[] | null>(null);
+  return (
+    <>
+      {unopened.length > 0 && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-[14px] border border-brand-yellow/30 bg-brand-yellow/[0.07] p-3" data-unopened={unopened.length}>
+          <span className="flex items-center gap-3">
+            <PackArt kind={packKindOf(unopened[0]?.source)} className="h-11 w-8 shrink-0" />
+            <span className="font-poppins text-[14px] font-bold text-white">{t("stickers.packsWaiting", { count: String(unopened.length) })}</span>
+          </span>
+          <button type="button" data-open-packs onClick={() => setOpening(unopened)}
+            className="h-9 shrink-0 rounded-[10px] bg-brand-yellow px-5 font-poppins text-[14px] font-bold text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            {t("stickers.open")}
+          </button>
+        </div>
+      )}
+      {opening && opening[0] && <PackOpening key={opening[0].id} grant={opening[0]} queue={opening.slice(1)} onClose={() => setOpening(null)} />}
+    </>
+  );
+}
+
+/** A missing card: open the Swap Desk on it (or say how many spares it still needs). */
+function SwapFor({ live, sticker, onSwap }: { live: LiveAlbum; sticker: PaniniSticker; onSwap: (id: string) => void }) {
+  const { t } = useLocale();
+  const id = live.idByNum.get(sticker.num);
+  if (!id || isExtra(sticker)) return null;
+  const cost = sticker.rarity === "shiny" ? live.data.swapCost.shiny : live.data.swapCost.base;
+  const spares = live.data.spares;
+  if (spares < cost) {
+    return <p className="mt-3 font-poppins text-[12px] font-semibold text-white/55" data-swap-short>{t("stickers.swapShort", { have: String(spares), cost: String(cost) })}</p>;
+  }
+  return (
+    <button type="button" onClick={() => onSwap(id)} data-swap={sticker.num}
+      className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-brand-yellow px-5 font-poppins text-[13px] font-bold text-black hover:bg-brand-yellow-deep">
+      <Repeat2 className="size-4" aria-hidden />{t("stickers.swapFor", { count: String(cost) })}
+    </button>
+  );
+}
+
+/** "Spares: 12 · Swap": the way into the Swap Desk. */
+function SwapBar({ live, onOpen }: { live: LiveAlbum; onOpen: () => void }) {
+  const { t } = useLocale();
+  const { spares, swapCost } = live.data;
+  const ready = spares >= swapCost.base;
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3 rounded-[14px] bg-white/[0.05] p-3" data-swap-bar={spares}>
+      <span className="font-poppins text-[13px] font-semibold text-white/80">
+        <span className="font-extrabold text-white">{t("stickers.sparesCount", { count: String(spares) })}</span>
+        <span className="text-white/55"> · {t("stickers.swapBarHint", { base: String(swapCost.base), shiny: String(swapCost.shiny) })}</span>
+      </span>
+      <button type="button" disabled={!ready} onClick={onOpen} data-open-swap
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-brand-yellow px-4 font-poppins text-[13px] font-bold text-black hover:bg-brand-yellow-deep disabled:bg-white/10 disabled:text-white/40">
+        <Repeat2 className="size-4" aria-hidden />{t("stickers.swap")}
+      </button>
     </div>
   );
 }
@@ -256,10 +377,12 @@ const MAX_TILT = 18;
  * release. Arrows or a quick swipe go to the next / previous sticker of the page; Esc, X or a tap outside close it.
  * Still with reduced motion.
  */
-function InspectView({ page, index, owned, onIndex, onClose }: {
+function InspectView({ page, index, owned, live, onIndex, onClose, onSwap }: {
   page: PaniniPage;
   index: number;
   owned: Set<string>;
+  live: LiveAlbum | null;
+  onSwap: (id: string) => void;
   onIndex: (i: number) => void;
   onClose: () => void;
 }) {
@@ -331,7 +454,7 @@ function InspectView({ page, index, owned, onIndex, onClose }: {
           onPointerCancel={rest}
           data-inspect-card
         >
-          <span className="@container relative block aspect-[5/7] overflow-hidden rounded-[14px] border-[5px] border-white bg-[#0d1b21] shadow-[0_18px_50px_rgba(0,0,0,0.6)]">
+          <span className={cn("@container relative block aspect-[5/7] overflow-hidden rounded-[14px] border-[5px] bg-[#0d1b21]", isExtra(sticker) ? "border-[#E2B53A]" : "border-white", "shadow-[0_18px_50px_rgba(0,0,0,0.6)]")}>
             {have ? (
               full ? <img src={full} alt="" draggable={false} className="absolute inset-0 size-full object-cover" /> : <PlaceholderFace sticker={sticker} accent={page.accent} title />
             ) : (
@@ -355,7 +478,13 @@ function InspectView({ page, index, owned, onIndex, onClose }: {
         </div>
         <div className="mt-1 font-poppins text-[18px] font-bold uppercase leading-tight text-white">{sticker.title}</div>
         <div className="mt-1 font-poppins text-[12px] font-semibold text-white/55">{sticker.fact}</div>
-        <p className="mt-2 font-poppins text-[13px] leading-snug text-white/75">{have ? sticker.caption : t("profileCollection.album.how")}</p>
+        <p className="mt-2 font-poppins text-[13px] leading-snug text-white/75">{have ? sticker.caption : t("profileCollection.album.how", { base: String(live?.data.swapCost.base ?? 7), shiny: String(live?.data.swapCost.shiny ?? 20) })}</p>
+        {have && live && (
+          <p className="mt-2 font-poppins text-[13px] font-bold text-brand-yellow" data-have-copies={live.copies.get(sticker.num) ?? 1}>
+            {t("stickers.haveCopies", { count: String(live.copies.get(sticker.num) ?? 1) })}
+          </p>
+        )}
+        {!have && live && <SwapFor live={live} sticker={sticker} onSwap={onSwap} />}
         <div className="mt-3 flex justify-center gap-2 sm:hidden">
           <button type="button" onClick={() => go(-1)} aria-label={t("profileCollection.album.previous")} className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white"><ChevronLeft className="size-4" aria-hidden /></button>
           <span className="self-center font-poppins text-[12px] font-semibold tabular-nums text-white/50">{index + 1} / {n}</span>

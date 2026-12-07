@@ -12,6 +12,7 @@ import { peekGuestToken } from "@/lib/guest/guestSession";
 import { RewardSheet } from "./RewardSheet";
 import { REWARDS_QUERY_KEY, rewardsQueryKey } from "./useRewards";
 import { StreakMoment } from "@/features/streaks/StreakMoment";
+import { PaniniMoment } from "@/features/stickers/PaniniMoment";
 import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
 
 /** Ask again while a finish is still being counted (a ranked settlement, a match persisted after its end). */
@@ -49,6 +50,8 @@ export function RewardSheetHost() {
   const [tray, setTray] = useState<GuestTray | null>(null);
   // The first online win of the day: its streak moment plays before that finish's sheet (once per finish).
   const [momentDone, setMomentDone] = useState<Set<string>>(() => new Set());
+  // Then the Panini cards and packs that finish brought (nothing new: it closes at once).
+  const [paniniDone, setPaniniDone] = useState<Set<string>>(() => new Set());
   const shown = useRef(new Set<string>());
   const alive = useRef(true);
   const active = authStatus === "authenticated";
@@ -168,6 +171,7 @@ export function RewardSheetHost() {
   return (
     <AnimatePresence key={viewer ?? "none"} mode="wait">
       {moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
+        : sheet && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => setPaniniDone((done) => new Set(done).add(sheetKey))} />
         : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={() => setQueue((list) => list.filter((e) => e !== entry))} />}
     </AnimatePresence>
   );

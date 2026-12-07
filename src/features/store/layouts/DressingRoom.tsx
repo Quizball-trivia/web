@@ -111,7 +111,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
   const shownGroup = groups.find((g) => shown && g.ids.includes(shown));
   const ShownIcon = shown ? STORE_ICON[shown] : undefined;
   const titleOf = (id: string) =>
-    id === "crates" ? t("crates.title") : id === "stickers" ? t("stickers.title") : SPLIT_TITLE[id] ? t(SPLIT_TITLE[id]) : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
+    id === "crates" ? t("crates.title") : id === "stickers" ? t("stickers.storeTitle") : SPLIT_TITLE[id] ? t(SPLIT_TITLE[id]) : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
 
   return (
     <>

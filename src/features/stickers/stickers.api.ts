@@ -36,7 +36,7 @@ export interface StickerGrant {
   id: string;
   kind: "pack" | "single" | "swap";
   source: GrantSource;
-  detail: { level?: number; game?: string; tier?: string };
+  detail: { level?: number; game?: string; tier?: string; firstWin?: number };
   createdAt: string;
   opened: boolean;
   contents: OpenedSticker[] | null;
@@ -156,5 +156,5 @@ export function useNewStickers(enabled: boolean) {
     if (!owner || ids.length === 0) return;
     await call<void>("/me/seen", owner, { method: "POST", body: JSON.stringify({ ids }) }).catch(() => undefined);
   }, [owner]);
-  return { grants: query.data?.grants ?? [], stickers: query.data?.stickers ?? [], markSeen };
+  return { grants: query.data?.grants ?? [], stickers: query.data?.stickers ?? [], markSeen, ready: query.isFetched && !query.isFetching };
 }

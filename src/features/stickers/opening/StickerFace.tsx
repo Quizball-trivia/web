@@ -31,15 +31,20 @@ const SUB: Record<Finish, (s: PackSticker, l: { shiny: string; extra: string }) 
 const fill = { containerType: "inline-size" } as CSSProperties;
 
 /** The front of a sticker: edge in its finish, the code top-left, a flat picture, a name strip. */
-export function StickerFace({ s, sweepDelay }: { s: PackSticker; sweepDelay?: number }) {
+export function StickerFace({ s, sweepDelay, shine = false }: { s: PackSticker; sweepDelay?: number; shine?: boolean }) {
   const labels = useContext(PackLabelsContext);
   const foil = FOIL[s.finish];
   return (
     <div className="relative size-full" style={fill}>
     <div className="relative size-full select-none rounded-[6cqw] p-[3.2cqw]" style={{ background: EDGE[s.finish] }}>
       <div className="relative size-full overflow-hidden rounded-[3.5cqw] bg-[#0F1420]">
-        <div className="absolute inset-x-0 top-0 h-[77%]">
-          <StickerArt kind={s.art} accent={s.accent} />
+        <div className="absolute inset-x-0 top-0 h-[72%]">
+          {s.img ? (
+            // eslint-disable-next-line @next/next/no-img-element -- generated sticker art, fixed small sizes
+            <img src={s.img} alt="" draggable={false} decoding="async" className="absolute inset-0 size-full object-cover" />
+          ) : (
+            <StickerArt kind={s.art} accent={s.accent} />
+          )}
           {foil && <div className="absolute inset-0" style={{ background: foil }} />}
         </div>
         <span
@@ -53,13 +58,13 @@ export function StickerFace({ s, sweepDelay }: { s: PackSticker; sweepDelay?: nu
             Extra
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 flex h-[23%] flex-col justify-center gap-[1.6cqw] border-t-[1.1cqw] px-[5cqw]" style={{ borderColor: s.accent }}>
-          <div className="truncate font-poppins text-[9.6cqw] font-extrabold leading-none text-white">{s.name}</div>
+        <div className="absolute inset-x-0 bottom-0 flex h-[28%] flex-col justify-center gap-[1.8cqw] border-t-[1.1cqw] px-[5cqw]" style={{ borderColor: s.accent }}>
+          <div className={`line-clamp-2 font-poppins font-extrabold leading-[1.08] text-white ${s.name.length > 18 ? "text-[7.6cqw]" : "text-[9.2cqw]"}`}>{s.name}</div>
           <div className="truncate font-poppins text-[6.6cqw] font-semibold uppercase leading-none tracking-[0.08em]" style={{ color: s.finish === "base" ? "rgba(255,255,255,0.5)" : s.finish === "extra" ? "#F4D77C" : "#C9D6E2" }}>
             {SUB[s.finish](s, labels)}
           </div>
         </div>
-        {foil && sweepDelay !== undefined && (
+        {(foil || shine) && sweepDelay !== undefined && (
           <motion.div
             className="pointer-events-none absolute inset-y-0 left-0 w-[70%]"
             style={{ background: "linear-gradient(105deg,transparent 0%,rgba(255,255,255,0.5) 50%,transparent 100%)" }}
@@ -82,7 +87,7 @@ export function StickerBack() {
       <div className="relative flex size-full flex-col items-center justify-center gap-[3cqw] overflow-hidden rounded-[3.5cqw] bg-[#14224A]">
         <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(135deg,rgba(255,229,0,0.09) 0 5cqw,transparent 5cqw 10cqw)" }} />
         <div className="relative flex size-[32cqw] items-center justify-center rounded-full border-[1.8cqw] border-brand-yellow bg-[#0B1430] font-poppins text-[12cqw] font-extrabold text-brand-yellow">S3</div>
-        <div className="relative font-poppins text-[6.6cqw] font-extrabold uppercase tracking-[0.22em] text-white/75">Stickers</div>
+        <div className="relative font-poppins text-[6.6cqw] font-extrabold uppercase tracking-[0.22em] text-white/75">Panini</div>
       </div>
     </div>
     </div>

@@ -11,6 +11,7 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import { PackOpening } from "./PackOpening";
 import { PackArt } from "./PackArt";
+import { packKindOf } from "./PackFront";
 import { StickerError, useStickerActions, useStickerAlbum, type PackOfferId, type StickerGrant } from "./stickers.api";
 
 const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
@@ -27,7 +28,6 @@ export function StoreStickers() {
   const data = album.data;
   if (!data) return null;
   const coins = wallet.data?.coins ?? 0;
-  const pct = data.total ? Math.round((100 * data.have) / data.total) : 0;
 
   const onBuy = async (offer: PackOfferId) => {
     if (armed !== offer) {
@@ -52,8 +52,8 @@ export function StoreStickers() {
     <section className="mb-10" data-store-stickers>
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{t("stickers.title")}</h3>
-          <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER}>{t("stickers.subtitle")}</p>
+          <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{t("stickers.storeTitle")}</h3>
+          <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER} data-album-progress>{t("stickers.albumProgress", { have: String(data.have), total: String(data.total) })}</p>
         </div>
         <Link href="/stickers" data-album-link
           className="shrink-0 rounded-[8px] px-1 text-[13px] font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
@@ -61,20 +61,10 @@ export function StoreStickers() {
         </Link>
       </div>
 
-      <Link href="/stickers" className="mb-4 block rounded-[16px] bg-store-card p-4 font-poppins text-white hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-album-progress>
-        <div className="flex items-baseline justify-between gap-3 text-[14px] font-bold">
-          <span>{t("stickers.albumProgress", { have: String(data.have), total: String(data.total) })}</span>
-          <span className="text-[12px] font-semibold text-white/55">{t("stickers.sparesCount", { count: String(data.spares) })}</span>
-        </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${pct}%` }} />
-        </div>
-      </Link>
-
       {data.unopened.length > 0 && (
         <div className="mb-4 flex items-center justify-between gap-3 rounded-[16px] border border-brand-yellow/30 bg-brand-yellow/[0.07] p-4 font-poppins text-white" data-unopened={data.unopened.length}>
           <span className="flex items-center gap-3">
-            <PackArt className="h-12 w-9 shrink-0" />
+            <PackArt kind={packKindOf(data.unopened[0]?.source)} className="h-12 w-[34px] shrink-0" />
             <span className="text-[14px] font-bold">{t("stickers.packsWaiting", { count: String(data.unopened.length) })}</span>
           </span>
           <button type="button" data-open-packs onClick={() => setOpening({ grant: data.unopened[0]!, queue: data.unopened.slice(1) })}
@@ -90,9 +80,9 @@ export function StoreStickers() {
           const confirming = armed === offer.id;
           return (
             <div key={offer.id} className="flex items-center gap-4 rounded-[20px] bg-store-card p-4 font-poppins text-white" data-sticker-offer={offer.id}>
-              <span className="relative flex h-[96px] w-[86px] shrink-0 items-center justify-center">
+              <span className="relative flex h-[140px] w-[118px] shrink-0 items-center justify-center">
                 {Array.from({ length: offer.packs }, (_, i) => (
-                  <PackArt key={i} className="absolute h-[88px] w-[64px]" style={{ transform: `translateX(${(i - (offer.packs - 1) / 2) * 12}px) rotate(${(i - (offer.packs - 1) / 2) * 7}deg)` }} />
+                  <PackArt key={i} className="absolute h-[134px] w-[96px]" style={{ transform: `translateX(${(i - (offer.packs - 1) / 2) * 14}px) rotate(${(i - (offer.packs - 1) / 2) * 7}deg)` }} />
                 ))}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-2">

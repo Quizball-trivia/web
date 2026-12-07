@@ -10,6 +10,7 @@ import { TICKET_STRIPES } from "@/features/season-road/SeasonRoadBanners";
 import { BowlDraw } from "./opening/BowlDraw";
 import { EnvelopeScene, EnvelopeSheet } from "./opening/EnvelopeSheet";
 import { PacketTear } from "./opening/PacketTear";
+import { packKindOf } from "./PackFront";
 import { PackLabelsContext, Spread, spreadSlots, type Place, type PlayProps, type Size } from "./opening/shared";
 import { TunnelScene, TunnelWalkout } from "./opening/TunnelWalkout";
 import type { PackSticker } from "./opening/fixtures";
@@ -24,8 +25,8 @@ const STYLES: Record<Style, { place: Place; Play: ComponentType<PlayProps> }> = 
   envelope: { place: "top", Play: EnvelopeSheet },
 };
 
-/** The wrapper says where a pack came from: bought = a packet, rank-up = the team sheet, Road = the walk-out, welcome = the bowl. */
-export const STYLE_BY_SOURCE: Record<GrantSource, Style> = { buy: "packet", tier: "envelope", road: "tunnel", welcome: "bowl", drop: "bowl", swap: "bowl" };
+/** Every pack is torn open (its wrapper says where it came from: Matchday, Road, Rank); single cards come from the bowl. */
+export const STYLE_BY_SOURCE: Record<GrantSource, Style> = { buy: "packet", tier: "packet", road: "packet", welcome: "packet", drop: "bowl", swap: "bowl" };
 
 type Stage = "loading" | "play" | "done" | "skipped" | "failed";
 
@@ -118,7 +119,7 @@ export function PackOpening({ grant, queue = [], onClose }: { grant: StickerGran
           style={{ backgroundColor: "#070D1F", backgroundImage: TICKET_STRIPES }} data-stage>
           {stage === "failed" && <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white/70">{t("stickers.openFailed")}</p>}
           {size && pack && slots.length > 0 && (stage === "play" ? (
-            <Play key={current.id} pack={pack} size={size} slots={slots} onDone={onDone} />
+            <Play key={current.id} pack={pack} kind={packKindOf(current.source)} size={size} slots={slots} onDone={onDone} />
           ) : stage === "done" || stage === "skipped" ? (
             <>
               {STYLE_BY_SOURCE[current.source] === "tunnel" && <TunnelScene size={size} slots={slots} live={false} />}
