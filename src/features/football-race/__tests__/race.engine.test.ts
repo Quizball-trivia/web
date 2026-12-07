@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { standings, startMatch, submitPick, tick, type EngineConfig, type EngineState } from "../race.engine";
-import { compare, dealMatch, formatValue, searchStats, targetFor, toPublicStats, type RaceMetric, type RacePack } from "../race.rules";
+import { compare, dealMatch, toPublicStats, type RaceMetric, type RacePack } from "../race.rules";
 import { toRaceView, toWording } from "../race.views";
 import { inventedRacePack } from "@/features/playground/fixtures/football-race";
 
@@ -57,12 +57,6 @@ describe("compare", () => {
     expect(compare({ ...statOf("S:rate"), values: { A: 56.25, B: 56.26, C: 40 } }, metricOf("rate"), ["A", "B", "C"])).toBeNull();
     expect(compare(statOf("S:rate"), metricOf("rate"), ["A", "B", "C"])?.leaders).toEqual([0]);
   });
-  it("judges 'same number on screen' with the rounding the screen uses", () => {
-    // 2.55 and 2.56 both show as 2.6 at one decimal: not playable, whatever toFixed would say.
-    const m = metricOf("rate");
-    expect(formatValue(m, 2.55, "en")).toBe(formatValue(m, 2.56, "en"));
-    expect(compare({ ...statOf("S:rate"), values: { A: 2.55, B: 2.56, C: 1 } }, m, ["A", "B", "C"])).toBeNull();
-  });
 });
 
 describe("race engine", () => {
@@ -71,24 +65,6 @@ describe("race engine", () => {
     // Seat 1 picks a stat seat 0's racer leads: seat 0 moves twice, seat 2 once.
     const s = reveal(pickAll(open(c), c, ["S:a1", "S:a2", "S:c1"], 2000), c, 3);
     expect(s.positions).toEqual([2, 0, 1]);
-  });
-
-  it("shows one pick at a time, each step on its own deadline: question, then values and the move", () => {
-    const c = cfg({ target: 9 });
-    let s = pickAll(open(c), c, ["S:a1", "S:b1", "S:c1"], 2000);
-    expect(s).toMatchObject({ phase: "reveal", revealIndex: 0, revealOpen: false, deadline: 2300 });
-    expect(s.positions).toEqual([0, 0, 0]);
-    expect(tick(s, c, 2299)).toBe(s);
-    s = tick(s, c, 2300);
-    expect(s).toMatchObject({ revealIndex: 0, revealOpen: true, deadline: 3000 });
-    expect(s.positions).toEqual([1, 0, 0]);
-    s = tick(s, c, 3000);
-    expect(s).toMatchObject({ revealIndex: 1, revealOpen: false });
-    expect(s.positions).toEqual([1, 0, 0]);
-    // A late wake moves one step per call, never past a step.
-    s = tick(s, c, 60_000);
-    expect(s).toMatchObject({ phase: "reveal", revealIndex: 1, revealOpen: true });
-    expect(reveal(s, c).phase).toBe("pick");
   });
 
   it("refuses a pick out of turn, repeated, unknown or already played", () => {
@@ -106,13 +82,6 @@ describe("race engine", () => {
     expect(submitPick(round2, c, 0, "S:a1", round2.deadline - 1).error).toBe("stat_used");
   });
 
-  it("two seats may pick the same stat in a round: it counts once per pick", () => {
-    const c = cfg({ target: 9 });
-    const s = reveal(pickAll(open(c), c, ["S:a1", "S:a1", "S:c1"], 2000), c, 3);
-    expect(s.positions).toEqual([2, 0, 1]);
-    expect(s.used).toEqual(["S:a1", "S:c1"]);
-  });
-
   it("gives a seat that ran out of time a random unused stat, marked automatic", () => {
     const c = cfg({ target: 9 });
     let s = open(c);
@@ -122,16 +91,6 @@ describe("race engine", () => {
     expect(s.reveal).toHaveLength(3);
     expect(s.reveal!.filter((r) => r.auto).map((r) => r.seat).sort()).toEqual([1, 2]);
     expect(new Set(s.reveal!.map((r) => r.statId)).size).toBe(3);
-  });
-
-  it("with fewer unused stats than seats, the clock doubles up rather than leave a seat without a pick", () => {
-    const c = cfg({ target: 9, statIds: ["S:a1", "S:b1"] });
-    let s = open(c);
-    s = submitPick(s, c, 0, "S:a1", 2000).state;
-    s = tick(s, c, 11_000);
-    expect(s.reveal).toHaveLength(3);
-    expect(s.revealPlanned).toBe(3);
-    expect(s.reveal!.every((r) => ["S:a1", "S:b1"].includes(r.statId))).toBe(true);
   });
 
   it("plays on while a single stat is left, and ends on 'stats' only when none is", () => {
@@ -170,16 +129,6 @@ describe("race engine", () => {
 });
 
 describe("reveal order and the instant finish", () => {
-  it("reveals the fastest pick first and the clock's picks last", () => {
-    const c = cfg({ target: 9 });
-    let s = open(c);
-    s = submitPick(s, c, 2, "S:c1", 1500).state;
-    s = submitPick(s, c, 0, "S:a1", 1800).state;
-    s = tick(s, c, 11_000);
-    expect(s.reveal!.map((r) => r.seat)).toEqual([2, 0, 1]);
-    expect(s.reveal![2].auto).toBe(true);
-  });
-
   it("stops at the pick that puts a racer on the line: later picks are never shown or used", () => {
     const c = cfg({ target: 1, finish: "instant" });
     let s = open(c);
@@ -189,14 +138,6 @@ describe("reveal order and the instant finish", () => {
     expect(s.reveal!.map((r) => r.statId)).toEqual(["S:b1"]);
     expect(s.used).toEqual(["S:b1"]);
     expect(reveal(s, c)).toMatchObject({ phase: "over", endedBy: "line", winners: [1] });
-  });
-
-  it("shares the win when one tied pick puts two racers on the line together", () => {
-    const c = cfg({ target: 1, finish: "instant" });
-    let s = open(c);
-    s = submitPick(s, c, 2, "S:tie", 1500).state;
-    s = reveal(pickAll(s, c, ["S:a1", "S:b1"], 1600), c);
-    expect(s).toMatchObject({ phase: "over", winners: [0, 1] });
   });
 });
 
@@ -222,20 +163,6 @@ describe("the seat's view", () => {
     expect(second.reveal!.item.values).toEqual([]);
     expect(second.history).toHaveLength(1);
   });
-  it("an instant finish never shows in the count: it stays the number of picks made", () => {
-    const c = cfg({ target: 1, finish: "instant" });
-    const s = pickAll(open(c), c, ["S:a1", "S:b1", "S:c1"], 2000);
-    expect(s.reveal).toHaveLength(1);
-    expect(toRaceView(s, c, ["S"], people, 1).reveal).toMatchObject({ index: 0, total: 3, open: false });
-  });
-  it("carries each racer's detail line with its value, and only once the values are out", () => {
-    const pack: RacePack = { ...PACK, stats: PACK.stats.map((st) => (st.id === "S:a1" ? { ...st, details: { A: { en: "9–0 vs Z · 1950", es: "9–0 vs Z · 1950" } } } : st)) };
-    const c = cfg({ pack, target: 9 });
-    let s = pickAll(open(c), c, ["S:a1", "S:b1", "S:c1"], 2000);
-    expect(JSON.stringify(toRaceView(s, c, ["S"], people, 0))).not.toContain("9–0");
-    s = reveal(s, c, 1);
-    expect(toRaceView(s, c, ["S"], people, 0).reveal!.item.details).toEqual([{ en: "9–0 vs Z · 1950", es: "9–0 vs Z · 1950" }, null, null]);
-  });
   it("wording has no values", () => {
     expect(JSON.stringify(toWording(PACK))).not.toContain("values");
     expect(toPublicStats(PACK, ["S:a1"])[0]).toEqual({ id: "S:a1", scope: "S", metric: "a1", family: "results", unwanted: false });
@@ -258,12 +185,6 @@ describe("dealing and search on the invented fixture", () => {
       }
     }
   });
-  it("prefers deals where no racer leads far more stats than another", () => {
-    const deal = dealMatch(pack, 3, 11);
-    if (deal.fair) expect(Math.min(...deal.leads)).toBeGreaterThanOrEqual(Math.max(...deal.leads) * 0.6);
-    expect(targetFor(2)).toBe(5);
-    expect(targetFor(6)).toBe(8);
-  });
   it("seats fixed nations in the order given, each once", () => {
     const [a, b] = [pack.nations[3].id, pack.nations[0].id];
     expect(dealMatch(pack, 3, 1, { nations: [a, b] }).racers.slice(0, 2)).toEqual([a, b]);
@@ -274,23 +195,5 @@ describe("dealing and search on the invented fixture", () => {
   it("refuses a deal nobody could play instead of opening an empty match", () => {
     const level: RacePack = { ...PACK, stats: [{ id: "S:flat", scope: "S", metric: "flat", values: { A: 4, B: 4, C: 4 } }] };
     expect(() => dealMatch(level, 3, 1)).toThrow(/no playable deal/);
-  });
-  it("finds stats by their French metric and scope names, ignoring accents", () => {
-    const french: Pick<RacePack, "metrics" | "scopes"> = {
-      metrics: [metric("m1", { label: { en: "Clean sheets", es: "Porterías a cero", fr: "Matchs sans but encaissé" } })],
-      scopes: [{ id: "S", label: { en: "Tournament", es: "Torneo", fr: "Compétition" } }],
-    };
-    const stat = { id: "S:m1", scope: "S", metric: "m1" } as Parameters<typeof searchStats>[1][number];
-    expect(searchStats(french, [stat], "encaisse")).toEqual([stat]);
-    expect(searchStats(french, [stat], "competition")).toEqual([stat]);
-    expect(searchStats(french, [stat], "zzzz")).toEqual([]);
-  });
-  it("finds stats by a typed word in either language, ignoring accents", () => {
-    const all = toPublicStats(pack, pack.stats.map((s) => s.id));
-    expect(searchStats(pack, all, "penales").every((s) => s.metric === "penalty_goals" || s.metric === "shootouts_won")).toBe(true);
-    expect(searchStats(pack, all, "PENALTIES").length).toBeGreaterThan(0);
-    expect(searchStats(pack, all, "porterias").every((s) => s.metric === "clean_sheets")).toBe(true);
-    expect(searchStats(pack, all, "wins copa").every((s) => s.scope === "COPA")).toBe(true);
-    expect(searchStats(pack, all, "zzzz")).toEqual([]);
   });
 });

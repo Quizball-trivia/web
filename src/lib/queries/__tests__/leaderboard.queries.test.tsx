@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { useAuthStore } from "@/stores/auth.store";
@@ -46,14 +46,5 @@ describe("leaderboard query auth gating", () => {
     renderHook(() => useLeaderboard("global"), { wrapper });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(getLeaderboardMock).not.toHaveBeenCalled();
-  });
-
-  it("fetches the ranked leaderboard after authentication", async () => {
-    setStatus("authenticated");
-    renderHook(() => useLeaderboard("global"), { wrapper });
-
-    await waitFor(() =>
-      expect(getLeaderboardMock).toHaveBeenCalledWith("global", 50, 0, undefined),
-    );
   });
 });

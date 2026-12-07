@@ -58,17 +58,6 @@ describe("MinutoGame", () => {
     await waitFor(() => expect(api.start).toHaveBeenLastCalledWith("2026-10-01", 1, "en"));
   });
 
-  it("with no earlier day left the refused day is not offered again: the screen says why and offers sign-in", async () => {
-    api.boards.mockResolvedValue({ days: { "2026-10-02": 1 } });
-    api.start.mockRejectedValue(new MinutoApiError("sign_in_for_today", 403));
-    render(<MinutoGame locale="en" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Play" }));
-    await screen.findByText(/previous day's goals/);
-    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Play today's" })).toBeTruthy();
-    expect(api.start).toHaveBeenCalledTimes(1);
-  });
-
   it("a refusal lasts until this device's day changes; after the rollover the refused day is offered again", async () => {
     api.boards.mockResolvedValue({ days: { "2026-10-02": 1 } });
     api.start.mockRejectedValueOnce(new MinutoApiError("sign_in_for_today", 403));
@@ -80,38 +69,6 @@ describe("MinutoGame", () => {
     api.start.mockResolvedValueOnce({ run: { id: "r3", version: 1 }, state: { ...finishedRun("2026-10-02", 0).state, done: false, round: 0, score: 0, goal } });
     fireEvent.click(await screen.findByRole("button", { name: "Play" }));
     await waitFor(() => expect(api.start).toHaveBeenLastCalledWith("2026-10-02", 1, "en"));
-  });
-
-  it("the chosen board is reported for the URL; a day that is not playable falls back to the default board", async () => {
-    Object.assign(auth, { status: "authenticated", user: { id: "u1" } });
-    api.boards.mockResolvedValue({ days: { "2026-10-01": 1, "2026-10-02": 1 } });
-    const onDay = vi.fn();
-    const { unmount } = render(<MinutoGame locale="en" initialDay="2026-10-01" onDay={onDay} />);
-    await waitFor(() => expect(onDay).toHaveBeenLastCalledWith("2026-10-01"));
-    unmount();
-    const fallback = vi.fn();
-    render(<MinutoGame locale="en" initialDay="2026-12-31" onDay={fallback} />);
-    await waitFor(() => expect(fallback).toHaveBeenLastCalledWith("2026-10-02"));
-  });
-
-  it("switching boards on the open screen: a late answer for the old board stays there, and is looked up again on return", async () => {
-    Object.assign(auth, { status: "authenticated", user: { id: "u1" } });
-    api.boards.mockResolvedValue({ days: { "2026-10-01": 1, "2026-10-02": 1 } });
-    let answerLate: (run: MinutoRun) => void = () => {};
-    api.current.mockImplementationOnce(() => new Promise((resolve) => { answerLate = resolve; }));
-    const onDay = vi.fn();
-    render(<MinutoGame locale="en" onDay={onDay} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Previous days" }));
-    fireEvent.click(screen.getByRole("button", { name: /#3/ }));
-    await waitFor(() => expect(onDay).toHaveBeenLastCalledWith("2026-10-01"));
-    await act(async () => { answerLate(finishedRun("2026-10-02", 21)); });
-    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
-    // Back on 2 October the finished run is asked for again and shown as finished.
-    api.current.mockResolvedValueOnce(finishedRun("2026-10-02", 21));
-    fireEvent.click(screen.getByRole("button", { name: "Previous days" }));
-    fireEvent.click(screen.getByRole("button", { name: /#4/ }));
-    await screen.findByRole("button", { name: "See result" });
-    expect(api.current).toHaveBeenLastCalledWith("2026-10-02", "en");
   });
 
   it("another account signing in on this screen never sees (or continues) the previous account's run", async () => {

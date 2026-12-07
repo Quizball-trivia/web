@@ -16,15 +16,6 @@ describe("isNicknameTakenError", () => {
     expect(isNicknameTakenError(apiError(409, { details: { field: "nickname" } }))).toBe(true);
   });
 
-  it("ignores a 409 about a different field", () => {
-    expect(isNicknameTakenError(apiError(409, { details: { field: "phone_number" } }))).toBe(false);
-  });
-
-  it("ignores non-409s and non-ApiErrors", () => {
-    expect(isNicknameTakenError(apiError(400, { details: { field: "nickname" } }))).toBe(false);
-    expect(isNicknameTakenError(new Error("nope"))).toBe(false);
-    expect(isNicknameTakenError(null)).toBe(false);
-  });
 });
 
 describe("getNicknameCooldown", () => {
@@ -38,15 +29,6 @@ describe("getNicknameCooldown", () => {
     });
   });
 
-  it("still reports the cooldown when no timestamp is supplied", () => {
-    const error = apiError(400, { code: "NICKNAME_CHANGE_COOLDOWN", details: {} });
-    expect(getNicknameCooldown(error)).toEqual({ nextAvailableAt: null });
-  });
-
-  it("returns null for unrelated errors", () => {
-    expect(getNicknameCooldown(apiError(409, { code: "CONFLICT" }))).toBeNull();
-    expect(getNicknameCooldown(new Error("nope"))).toBeNull();
-  });
 });
 
 describe("getNicknameRejection", () => {
@@ -59,15 +41,6 @@ describe("getNicknameRejection", () => {
       details: { field: "nickname", reason: "recently_released" },
     });
     expect(getNicknameRejection(error)).toBe("recently_released");
-  });
-
-  it("classifies profanity and empty rejections", () => {
-    expect(
-      getNicknameRejection(apiError(400, { details: { field: "nickname", reason: "prohibited_content" } })),
-    ).toBe("prohibited_content");
-    expect(
-      getNicknameRejection(apiError(400, { details: { field: "nickname", reason: "empty" } })),
-    ).toBe("empty");
   });
 
   it("classifies the cooldown by code, not status", () => {

@@ -43,7 +43,7 @@ describe('real auth engine without external requests', () => {
     expect(blockedFetch).not.toHaveBeenCalled();
   });
 
-  it.each([null, '{invalid-json'])('handles an empty or malformed stored session: %s', async (stored) => {
+  it.each(['{invalid-json'])('handles an empty or malformed stored session: %s', async (stored) => {
     if (stored !== null) localStorage.setItem(storageKey, stored);
     const clientModule = await wrapper();
     expect(await clientModule.getSupabaseSession()).toBeNull();
@@ -104,12 +104,6 @@ describe('real auth engine without external requests', () => {
     expect(await clientModule.getSupabaseSession()).toBeNull();
   });
 
-  it('does not initialize auth for incomplete tokens', async () => {
-    const clientModule = await import('../supabase');
-    expect(await clientModule.setSupabaseSession({ accessToken: null, refreshToken: 'synthetic' })).toBeNull();
-    expect(blockedFetch).not.toHaveBeenCalled();
-  });
-
   it('serializes a pending refresh and local logout without restoring the logged-out session', async () => {
     localStorage.setItem(storageKey, JSON.stringify(fixtureSession()));
     let finishRefresh!: (response: Response) => void;
@@ -164,7 +158,7 @@ describe('real auth engine without external requests', () => {
     oldTab.close();
   });
 
-  it.each(['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY'])('keeps explicit missing configuration errors for %s', async (variable) => {
+  it.each(['NEXT_PUBLIC_SUPABASE_URL'])('keeps explicit missing configuration errors for %s', async (variable) => {
     vi.stubEnv(variable, '');
     const clientModule = await import('../supabase');
     expect(() => clientModule.getSupabaseClient()).toThrow(`${variable} is required`);

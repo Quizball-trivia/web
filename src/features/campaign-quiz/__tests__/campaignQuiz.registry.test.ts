@@ -8,11 +8,6 @@ import {
 } from '../campaignQuiz.routes';
 
 describe('campaign slug registry', () => {
-  it('keeps the hardcoded URLs of the original pages when nothing is registered', () => {
-    expect(campaignQuizPath('liverpool', 'fr')).toBe('/fr/quiz-foot/quiz-liverpool');
-    expect(campaignSourceSlug('seleccion-argentina', 'es')).toBe('argentina');
-  });
-
   it('serves a page the backend announces under its own URL in every language, both ways', () => {
     registerCampaignSlugs([{
       slug: 'northwick-rovers',

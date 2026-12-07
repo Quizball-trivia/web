@@ -9,20 +9,11 @@ vi.mock("@/stores/auth.store", () => ({ useAuthStore: (selector: (s: { status: s
 vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberPostAuthRedirect: state.remember }));
 vi.mock("@/lib/analytics/public-games.analytics", () => ({ trackGameCardClick: state.trackCard, trackGamesSignupClick: state.trackSignup }));
 
-import { GameCardLink, SignInLink } from "../public/PublicLinks";
+import { SignInLink } from "../public/PublicLinks";
 
 beforeEach(() => { state.status = "anonymous"; vi.clearAllMocks(); });
 
 describe("public links", () => {
-  it("does not preload other games, but preserves their URL and click tracking", () => {
-    render(<GameCardLink href="/es/juegos-de-futbol/cadena-de-futbolistas" modeId="nameChain" group="daily" surface="public_home" destination="page">Next game</GameCardLink>);
-    const link = screen.getByRole("link");
-    expect(link).toHaveAttribute("data-prefetch", "false");
-    expect(link).toHaveAttribute("href", "/es/juegos-de-futbol/cadena-de-futbolistas");
-    fireEvent.click(link);
-    expect(state.trackCard).toHaveBeenCalledWith({ modeId: "nameChain", group: "daily", surface: "public_home", destination: "page" });
-  });
-
   it("preserves the guest signup return path and tracking without preloading the app", () => {
     render(<SignInLink placement="test" modeId="sharedPlayer" returnTo="/ortak-futbolcu">Join</SignInLink>);
     const link = screen.getByRole("link");

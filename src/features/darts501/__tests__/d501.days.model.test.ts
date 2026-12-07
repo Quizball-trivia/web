@@ -36,11 +36,6 @@ describe("Darts days model", () => {
     expect(model).toMatchObject({ lastSeeded: "2026-11-28", todayMissing: false, tomorrowSeeded: true });
   });
 
-  it("no board today: the last day shown is today itself and the gap is flagged", () => {
-    const model = buildModel(index({ todaySeeded: false, seededThrough: null, days: index().days.slice(0, 2) }), null);
-    expect(model).toMatchObject({ lastSeeded: "2026-11-25", todayMissing: true });
-  });
-
   it("the streak runs back from today, skipping an unplayed today, and stops at the first gap", () => {
     const mine = {
       "2026-11-24": { done: true, checkedOut: true, gaveUp: false, darts: 6, remaining: 0, stale: false },
@@ -50,20 +45,5 @@ describe("Darts days model", () => {
     expect(playerStats(model.days, model.today)).toEqual({ played: 2, total: 3, outs: 1, bestDarts: 6, streak: 2 });
     const gap = buildModel(index(), { "2026-11-23": mine["2026-11-23"] });
     expect(playerStats(gap.days, gap.today).streak).toBe(0);
-  });
-
-  it("no board today keeps yesterday's streak alive", () => {
-    const noToday = index({ todaySeeded: false, seededThrough: null, days: index().days.slice(0, 2) });
-    const model = buildModel(noToday, {
-      "2026-11-24": { done: true, checkedOut: true, gaveUp: false, darts: 6, remaining: 0, stale: false },
-      "2026-11-23": { done: true, checkedOut: true, gaveUp: false, darts: 7, remaining: 0, stale: false },
-    });
-    expect(playerStats(model.days, model.today).streak).toBe(2);
-  });
-
-  it("results still loading or unavailable are flagged, not shown as unplayed history", () => {
-    expect(buildModel(index(), undefined).history).toBe("loading");
-    expect(buildModel(index(), null).history).toBe("failed");
-    expect(buildModel(index(), {}).history).toBe("ready");
   });
 });

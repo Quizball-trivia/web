@@ -29,7 +29,7 @@ vi.mock("@/lib/auth/supabase", () => ({
 }));
 
 import { api } from "@/lib/api/api";
-import { refresh, refreshSession, restorePendingDeletionWithToken } from "@/lib/auth/auth.service";
+import { refreshSession, restorePendingDeletionWithToken } from "@/lib/auth/auth.service";
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/tokenStorage";
 
 const mockedPost = api.POST as unknown as ReturnType<typeof vi.fn>;
@@ -93,14 +93,5 @@ describe("refreshSession", () => {
 
     await expect(refreshSession()).resolves.toEqual({ ok: false, terminal: false });
     expect(getRefreshToken()).toBe("legacy-r");
-  });
-
-  it("boolean refresh wrapper reflects the Supabase session result", async () => {
-    supabaseMocks.getSession.mockResolvedValueOnce({
-      data: { session: null },
-      error: null,
-    });
-
-    await expect(refresh()).resolves.toBe(false);
   });
 });

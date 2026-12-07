@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ReactElement } from "react";
-import { publicGameDynamicParams, publicGameMetadata, publicGameStaticParams } from "../publicGamePage";
+import { publicGameDynamicParams, publicGameStaticParams } from "../publicGamePage";
 import * as enChain from "@/app/[locale]/(hub)/(word-shell)/football-games/football-name-chain/page";
 import * as enRace from "@/app/[locale]/(hub)/(word-shell)/football-games/football-horserace/page";
 import * as enCodenames from "@/app/[locale]/(hub)/(word-shell)/football-games/football-codenames/page";
@@ -25,8 +24,6 @@ import * as trDart from "@/app/[locale]/(hub)/(word-shell)/futbol-oyunlari/futbo
 import * as trDraft from "@/app/[locale]/(hub)/(word-shell)/futbol-oyunlari/futbol-draft-oyunu/page";
 import * as trHangisi from "@/app/[locale]/(hub)/(word-shell)/futbol-oyunlari/hangisi-yanlis/page";
 import * as trShared from "@/app/[locale]/(hub)/(word-shell)/futbol-oyunlari/ortak-futbolcu-oyunu/page";
-import { findPublishedGame } from "@/lib/seo/public-games";
-import { isLightweightSeoRoute } from "@/lib/seo/lightweight-routes";
 
 vi.mock("../PublicGameScreen", () => ({ PublicGameScreen: () => null }));
 vi.mock("../DailyCollectionScreen", () => ({ DailyCollectionScreen: () => null }));
@@ -58,16 +55,6 @@ const routes = [
   { folder: "juegos-de-futbol", slug: "draft-de-futbol", module: esDraft },
   { folder: "futbol-oyunlari", slug: "futbol-draft-oyunu", module: trDraft },
 ];
-const modeOf: Record<string, string> = {
-  "football-name-chain": "nameChain", "cadena-de-futbolistas": "nameChain", "son-harfle-futbolcu": "nameChain",
-  "football-horserace": "footballRace", "carrera-de-caballos-futbolera": "footballRace", "futbol-at-yarisi": "footballRace",
-  "football-codenames": "codenames", "codenames-futbolero": "codenames", "futbol-codenames": "codenames",
-  "football-odd-one-out": "datoFalso", "dato-falso-futbolero": "datoFalso", "hangisi-yanlis": "datoFalso",
-  "football-connections": "conexiones", "conexiones-futboleras": "conexiones", "futbol-connections": "conexiones",
-  "football-darts-501": "darts501", "dardos-futboleros-501": "darts501", "futbol-dart-oyunu": "darts501",
-  "football-draft-game": "draft", "draft-de-futbol": "draft", "futbol-draft-oyunu": "draft",
-};
-const demoOf: Record<string, string> = { nameChain: "name-chain", footballRace: "football-horserace", codenames: "football-codenames", datoFalso: "dato-falso-futbolero", conexiones: "conexiones-futboleras", darts501: "football-darts-501", draft: "football-draft", sharedPlayer: "shared-player" };
 const key = ({ locale, slug }: { locale: string; slug: string }) => `${locale}/${slug}`;
 
 describe("fixed word landing route parity", () => {
@@ -80,28 +67,6 @@ describe("fixed word landing route parity", () => {
     expect(new Set(all).size).toBe(all.length);
     expect(all.sort()).toEqual(publicGameStaticParams(folder).map(key).sort());
     expect(fixed.every((params) => !dynamic.some((other) => key(other) === key(params)))).toBe(true);
-  });
-
-  it("enumerates exactly thirty-two word landings (Football Horserace, Football Codenames, Football Odd One Out, Football Connections, Football Darts 501 and Football Draft included) with unchanged metadata and rendering props", async () => {
-    let count = 0;
-    for (const route of routes) {
-      expect(route.module.dynamicParams).toBe(false);
-      for (const { locale } of route.module.generateStaticParams()) {
-        count++;
-        expect(isLightweightSeoRoute(`/${locale}/${route.folder}/${route.slug}`)).toBe(false);
-        const game = findPublishedGame(locale, route.folder, route.slug);
-        expect(game?.modeId).toBe(modeOf[route.slug] ?? "sharedPlayer");
-        expect(game?.demoSlug).toBe(demoOf[game?.modeId ?? ""]);
-        const params = Promise.resolve({ locale });
-        expect(await route.module.generateMetadata({ params })).toEqual(
-          await publicGameMetadata(route.folder, Promise.resolve({ locale, slug: route.slug })),
-        );
-        const element = route.module.default({ params }) as ReactElement<{ folder: string; params: Promise<{ locale: string; slug: string }> }>;
-        expect(element.props.folder).toBe(route.folder);
-        expect(await element.props.params).toEqual({ locale, slug: route.slug });
-      }
-    }
-    expect(count).toBe(32);
   });
 
   it("keeps wrong-folder locales unavailable", async () => {

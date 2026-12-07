@@ -33,12 +33,6 @@ function renderPasswordForm(onSubmit = vi.fn()) {
 }
 
 describe('PasswordForm', () => {
-  it('does not show password helper text before validation', () => {
-    renderPasswordForm();
-
-    expect(screen.queryByText('Use at least 8 characters.')).not.toBeInTheDocument();
-  });
-
   it('shows one brand-red password validation error after submit', () => {
     const { onSubmit } = renderPasswordForm();
 

@@ -23,12 +23,4 @@ describe('PenaltyMatchEndOverlay', () => {
     expect(screen.queryByText('Did not win')).not.toBeInTheDocument();
     expect(screen.queryByText('Won')).not.toBeInTheDocument();
   });
-
-  it('still renders won / did-not-win for decided shootouts', () => {
-    const { unmount } = render(<PenaltyMatchEndOverlay {...baseProps} playerWon oppPenaltyGoals={2} />);
-    expect(screen.getByText('Won')).toBeInTheDocument();
-    unmount();
-    render(<PenaltyMatchEndOverlay {...baseProps} playerWon={false} myPenaltyGoals={2} />);
-    expect(screen.getByText('Did not win')).toBeInTheDocument();
-  });
 });

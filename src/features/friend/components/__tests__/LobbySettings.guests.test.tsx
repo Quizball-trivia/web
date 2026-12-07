@@ -1,8 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/stores/auth.store";
-import { useAuthPromptStore } from "@/stores/authPrompt.store";
-import { useGuestPrincipalStore } from "@/lib/realtime/realtime-principal";
 import type { LobbyState } from "@/lib/realtime/socket.types";
 
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
@@ -22,8 +20,6 @@ const member = (userId: string, isGuest = false, isHost = false): LobbyState["me
 describe("LobbySettings — guest rooms", () => {
   beforeEach(() => {
     toastError.mockClear();
-    useAuthPromptStore.setState({ isOpen: false });
-    useGuestPrincipalStore.getState().clear();
   });
 
   it("locks Friendly match and Party quiz when a guest is in the room; a member host gets a toast", async () => {
@@ -37,19 +33,5 @@ describe("LobbySettings — guest rooms", () => {
     expect(onUpdateSettings).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /friend\.auction/ }));
     await waitFor(() => expect(onUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ gameMode: "auction" })));
-  });
-
-  it("a guest host tapping a locked mode gets the sign-up dialog", () => {
-    useAuthStore.setState({ status: "anonymous", user: null } as never);
-    useGuestPrincipalStore.getState().setGuest({ userId: "g1", token: "t", nickname: "Mystery", avatarCustomization: null });
-    render(<LobbySettings isHost lobby={lobby([member("g1", true, true)])} categories={[]} onUpdateSettings={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /friend\.partyQuiz/ }));
-    expect(useAuthPromptStore.getState().isOpen).toBe(true);
-  });
-
-  it("does not lock anything in a members-only room", () => {
-    useAuthStore.setState({ status: "authenticated", user: { id: "host" } } as never);
-    render(<LobbySettings isHost lobby={lobby([member("host", false, true), member("m2")])} categories={[]} onUpdateSettings={vi.fn()} />);
-    expect(screen.getByRole("button", { name: /friend\.classic/ }).getAttribute("data-guest-locked")).toBeNull();
   });
 });

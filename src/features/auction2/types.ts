@@ -1,0 +1,302 @@
+/**
+ * Auction 2.0 wire types. They mirror the backend's public projection
+ * (quizball-backend: src/modules/auction/v2/auction2.public.ts) one to one.
+ *
+ * Two things are never on the wire by design: a footballer's rating before he
+ * is sold, and anything that would tell a bot seat from a human one.
+ */
+
+export type PositionGroup = 'GK' | 'DEF' | 'MID' | 'FWD';
+export type Auction2Phase = 'created' | 'bidding' | 'lot_result' | 'tactics' | 'tournament' | 'finished';
+export type Auction2FormationName = '4-3-3' | '4-4-2' | '3-5-2';
+export type Auction2Tactic = 'balanced' | 'counter' | 'aggressive';
+export type Auction2LotResolution = 'sold' | 'assigned' | 'unsold';
+
+export interface Auction2Footballer {
+  id: string;
+  name: string;
+  positionGroup: PositionGroup;
+  imageUrl: string | null;
+  currentClub: string | null;
+  nationality: string | null;
+  league: string | null;
+  /** Which version of the player the card is: at his peak, or as he is today. */
+  version?: 'prime' | 'today' | null;
+  /** Present only once the player is sold. */
+  rating?: number;
+  academy?: boolean;
+}
+
+export interface Auction2Seat {
+  seatId: string;
+  userId: string | null;
+  displayName: string;
+  avatarUrl: string | null;
+  avatarCustomization: unknown | null;
+  tier: string | null;
+  rp: number | null;
+  budget: number;
+  maxBid: number;
+  emptySlots: number;
+  forfeited: boolean;
+  /** The shape this manager is buying for; the default for everyone until the first lot opens. */
+  formation?: string;
+  required?: Record<PositionGroup, number>;
+  /** Null until the league starts. */
+  tactic?: Auction2Tactic | null;
+  tacticReady?: boolean;
+  squad: Record<PositionGroup, Auction2Footballer[]>;
+  paid: Record<string, number>;
+}
+
+export interface Auction2Lot {
+  lotId: string;
+  lotIndex: number;
+  positionGroup: PositionGroup;
+  footballer: Auction2Footballer;
+  eligibleSeatIds: string[];
+  outSeatIds: string[];
+  bids: { seatId: string; amount: number }[];
+  highestBidderSeatId: string | null;
+  highestBid: number;
+  minBid: number;
+  clockEndsAt: string | null;
+  resolution: Auction2LotResolution | null;
+  winnerSeatId: string | null;
+  winningBid: number;
+  penalties: { seatId: string; amount: number }[];
+}
+
+export interface Auction2Goal {
+  minute: number;
+  seatId: string;
+  footballerId: string | null;
+  scorerName: string;
+  how?: 'open_play' | 'penalty' | 'free_kick' | 'corner' | 'long_shot';
+  assistId?: string | null;
+  assistName?: string | null;
+}
+
+export type Auction2GoalStyle = 'bicycle' | 'solo' | 'chip' | 'screamer' | 'header' | 'keeper_error' | 'scramble';
+
+export interface Auction2MatchEvent {
+  minute: number;
+  seatId: string;
+  /** 'disallowed': the ball went in and the video review ruled it out; it never counts. */
+  type: 'goal' | 'save' | 'miss' | 'block' | 'woodwork' | 'corner' | 'offside' | 'yellow' | 'disallowed' | 'red';
+  /** A red card that was a second yellow. */
+  second?: boolean;
+  /** Minutes into added time, when `minute` is 45 or 90. */
+  extra?: number;
+  /** Put in by a player of the conceding side; `seatId` is still the side that gets the goal. */
+  ownGoal?: boolean;
+  deflected?: boolean;
+  style?: Auction2GoalStyle;
+  reason?: 'offside' | 'handball' | 'foul';
+  /** A goal that went to a video review and stood. */
+  var?: boolean;
+  /** A goalkeeper who came up late and scored. */
+  keeperUp?: boolean;
+  how?: 'open_play' | 'penalty' | 'free_kick' | 'corner' | 'long_shot';
+  playerId: string | null;
+  playerName: string;
+  /** The assist for a goal; the goalkeeper for a save. */
+  otherId?: string | null;
+  otherName?: string;
+}
+
+export interface Auction2MatchStats {
+  possession: number;
+  shots: number;
+  shotsOnTarget: number;
+  corners: number;
+  fouls: number;
+  yellowCards: number;
+  offsides: number;
+  saves: number;
+  expectedGoals?: number;
+  bigChances?: number;
+  passes?: number;
+  passAccuracy?: number;
+  tackles?: number;
+  redCards?: number;
+}
+
+/** Bookmaker-style decimal prices worked out before the match: for show only. */
+export interface Auction2Odds {
+  home: number;
+  draw: number;
+  away: number;
+  bothScore: number;
+  bothScoreNo: number;
+}
+
+export interface Auction2PlayerMatch {
+  seatId: string;
+  footballerId: string;
+  name: string;
+  positionGroup: PositionGroup;
+  rating: number;
+  goals: number;
+  assists: number;
+  saves: number;
+  cleanSheet: boolean;
+}
+
+export interface Auction2ShootoutKick {
+  round: number;
+  seatId: string;
+  playerId: string | null;
+  playerName: string;
+  scored: boolean;
+}
+
+export interface Auction2AwardRow {
+  seatId: string;
+  footballerId: string;
+  name: string;
+  positionGroup: PositionGroup;
+  games: number;
+  goals: number;
+  assists: number;
+  saves: number;
+  cleanSheets: number;
+  averageRating: number;
+}
+
+export interface Auction2Awards {
+  mvp: Auction2AwardRow | null;
+  topScorer: Auction2AwardRow | null;
+  topAssister: Auction2AwardRow | null;
+  goldenGlove: Auction2AwardRow | null;
+  players: Auction2AwardRow[];
+}
+
+export interface Auction2Fixture {
+  fixtureId: string;
+  stage: 'league' | 'final';
+  matchday: number;
+  homeSeatId: string;
+  awaySeatId: string;
+  homeGoals: number;
+  awayGoals: number;
+  goals: Auction2Goal[];
+  penalties: { home: number; away: number } | null;
+  winnerSeatId: string | null;
+  events?: Auction2MatchEvent[];
+  stats?: { home: Auction2MatchStats; away: Auction2MatchStats };
+  odds?: Auction2Odds;
+  /** Added time shown at the end of each half. */
+  addedTime?: [number, number];
+  /** Footballers who scored in their side's previous match. */
+  inForm?: string[];
+  players?: Auction2PlayerMatch[];
+  manOfTheMatchId?: string | null;
+  shootout?: Auction2ShootoutKick[];
+}
+
+export interface Auction2TableRow {
+  seatId: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  points: number;
+  position: number;
+}
+
+export interface Auction2TeamStrength {
+  seatId: string;
+  gk: number;
+  def: number;
+  mid: number;
+  att: number;
+  overall: number;
+}
+
+export interface Auction2Tournament {
+  seed: string;
+  teams: Auction2TeamStrength[];
+  league: Auction2Fixture[];
+  table: Auction2TableRow[];
+  final: Auction2Fixture;
+  championSeatId: string;
+  awards?: Auction2Awards;
+}
+
+export interface Auction2Ranking {
+  seatId: string;
+  userId: string | null;
+  displayName: string;
+  rank: number;
+  leaguePosition: number;
+  points: number;
+  teamOverall: number;
+  budgetRemaining: number;
+  forfeited: boolean;
+}
+
+export interface Auction2Timeline {
+  introMs: number;
+  matchdayMs: number;
+  tableMs: number;
+  finalMs: number;
+  /** Added only when the final goes to penalties. */
+  shootoutMs?: number;
+  awardsMs?: number;
+}
+
+export interface Auction2State {
+  matchId: string;
+  version: number;
+  phase: Auction2Phase;
+  formation: string;
+  required: Record<PositionGroup, number>;
+  category: { id: string; slug: string; title: Record<string, string> } | null;
+  rules: { minBid: number; bidStep: number; bidClockMs: number };
+  seats: Auction2Seat[];
+  currentLot: Auction2Lot | null;
+  lotsPlayed: number;
+  lotsRemaining: number;
+  firstLotAt: string | null;
+  /** While `phase` is 'tactics': when the league starts regardless. */
+  tacticsEndsAt?: string | null;
+  tournament: Auction2Tournament | null;
+  tournamentStartedAt: string | null;
+  tournamentTimeline: Auction2Timeline;
+  rankings: Auction2Ranking[] | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type Auction2StateEvent =
+  | { type: 'match_started' }
+  | { type: 'sync' }
+  | { type: 'lot_opened' }
+  | { type: 'bid'; seatId: string; amount: number }
+  | { type: 'out'; seatId: string }
+  | { type: 'lot_settled'; resolution: Auction2LotResolution }
+  | { type: 'forfeit'; seatId: string }
+  | { type: 'tournament_started' }
+  | { type: 'finished' };
+
+export interface Auction2StatePayload {
+  matchId: string;
+  state: Auction2State;
+  stateVersion: number;
+  serverNow: string;
+  event: Auction2StateEvent;
+  /** Only when the server answers this screen's own sync: this manager's choices, hidden from the table until revealed. */
+  own?: { formation: string; tactic: Auction2Tactic | null; tacticReady: boolean };
+}
+
+export interface Auction2FinishedPayload {
+  matchId: string;
+  rank: number;
+  coins: number;
+  auctionPoints: number | null;
+}
+
+export const POSITIONS: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];

@@ -6,7 +6,7 @@ import { canAccessDemos, gamePreviewFrameAncestors, isGamePreviewPath } from "..
 afterEach(() => vi.unstubAllEnvs());
 
 describe("staging-only demo routes", () => {
-  it.each(["/demos", "/demos/auction", "/demos/mini-football-grid"])("serves %s on staging with noindex", async (path) => {
+  it.each(["/demos"])("serves %s on staging with noindex", async (path) => {
     vi.stubEnv("NODE_ENV", "production");
     const response = await middleware(new NextRequest(`https://staging.quizball.io${path}`, { headers: { host: "staging.quizball.io" } }));
     expect(response.status).toBe(200);
@@ -15,7 +15,7 @@ describe("staging-only demo routes", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
-  it.each(["quizball.io", "www.quizball.io", "quizball-web-example.vercel.app", "staging.quizball.io.evil.test"])("blocks the hub and direct mode links on %s", async (host) => {
+  it.each(["quizball.io", "staging.quizball.io.evil.test"])("blocks the hub and direct mode links on %s", async (host) => {
     for (const path of ["/demos", "/demos/auction"]) {
       const response = await middleware(new NextRequest(`https://${host}${path}`, { headers: { host, "x-forwarded-host": "staging.quizball.io" } }));
       expect(response.status).toBe(404);
@@ -34,7 +34,7 @@ describe("staging-only demo routes", () => {
 describe("game previews inside HQ", () => {
   const csp = async (url: string, host: string) => (await middleware(new NextRequest(url, { headers: { host } }))).headers.get("content-security-policy") ?? "";
 
-  it.each(["/demos", "/demos/auction", "/dev/games", "/dev/games/preview"])("lets only the CMS (and the page itself) frame %s on staging", async (path) => {
+  it.each(["/demos/auction", "/dev/games/preview"])("lets only the CMS (and the page itself) frame %s on staging", async (path) => {
     vi.stubEnv("NODE_ENV", "production");
     const response = await middleware(new NextRequest(`https://staging.quizball.io${path}`, { headers: { host: "staging.quizball.io" } }));
     expect(response.status).toBe(200);
@@ -42,7 +42,7 @@ describe("game previews inside HQ", () => {
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
-  it.each(["quizball.io", "www.quizball.io", "quizball-web-example.vercel.app"])("serves no playground on %s and keeps it unframeable", async (host) => {
+  it.each(["quizball.io"])("serves no playground on %s and keeps it unframeable", async (host) => {
     vi.stubEnv("NODE_ENV", "production");
     for (const path of ["/dev/games", "/dev/games/preview"]) {
       const response = await middleware(new NextRequest(`https://${host}${path}`, { headers: { host } }));

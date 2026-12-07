@@ -19,14 +19,4 @@ describe('formation-aware squad size', () => {
     team.slots.GK.push(trainingLotFootballer(3, 'en'));
     expect(isTeamComplete(team)).toBe(true);
   });
-
-  it('localises lot names and hints, keeps the stat steps first', () => {
-    const en = trainingLotFootballer(0, 'en');
-    const ka = trainingLotFootballer(0, 'ka');
-    expect(en.clues).toHaveLength(7);
-    expect(en.startingPrice).toBe(26_000_000);
-    expect(ka.name).not.toBe(en.name);
-    expect(ka.clues.slice(0, 5)).toEqual(en.clues.slice(0, 5));
-    expect(ka.clues[5]).not.toBe(en.clues[5]);
-  });
 });

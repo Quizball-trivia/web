@@ -4,7 +4,6 @@ How Quizball behaves when the public landing page is opened inside a social
 app's built-in browser, such as Messenger, Facebook, or Instagram.
 
 Relevant files:
-- [`src/features/welcome/WelcomeScreen.tsx`](../src/features/welcome/WelcomeScreen.tsx)
 - [`src/features/welcome/useWelcomeAuthController.ts`](../src/features/welcome/useWelcomeAuthController.ts)
 - [`src/features/welcome/WelcomeOpenInBrowserModal.tsx`](../src/features/welcome/WelcomeOpenInBrowserModal.tsx)
 - [`src/features/welcome/InAppBrowserInstructions.tsx`](../src/features/welcome/InAppBrowserInstructions.tsx)

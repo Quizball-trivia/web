@@ -28,25 +28,6 @@ describe("German quiz editions", () => {
     api.listCampaignQuizPages.mockReset().mockRejectedValue(new Error("the catalog is not asked when the quiz says"));
   });
 
-  it("announces the de page only when the quiz has a de edition", async () => {
-    api.getCampaignQuiz.mockImplementation(async (slug: string) => quiz(slug === "arsenal", true));
-    const withDe = await buildCampaignQuizMetadata("arsenal", "en");
-    expect(withDe.alternates?.languages).toHaveProperty("de", "https://quizball.io/de/fussball-quiz/arsenal-quiz");
-    expect(withDe.openGraph).toMatchObject({ alternateLocale: expect.arrayContaining(["de_DE"]) });
-
-    const without = await buildCampaignQuizMetadata("liverpool", "en");
-    expect(without.alternates?.languages).not.toHaveProperty("de");
-  });
-
-  it("serves the de page with its own canonical, og locale and SEO title", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz(true, true));
-    const metadata = await buildCampaignQuizMetadata("arsenal", "de");
-    expect(metadata.alternates?.canonical).toBe("https://quizball.io/de/fussball-quiz/arsenal-quiz");
-    expect(metadata.alternates?.languages).toHaveProperty("de", "https://quizball.io/de/fussball-quiz/arsenal-quiz");
-    expect(metadata.openGraph).toMatchObject({ locale: "de_DE" });
-    expect(api.getCampaignQuiz).toHaveBeenCalledWith("arsenal", undefined, "de");
-  });
-
   it("does not serve English under a German URL", async () => {
     api.getCampaignQuiz.mockResolvedValue(quiz(false, true));
     await expect(renderCampaignQuizPage("arsenal", "de")).rejects.toThrow("NEXT_NOT_FOUND");

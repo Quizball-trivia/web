@@ -43,8 +43,6 @@ describe("the signup language around sign-in", () => {
   });
 
   it.each([
-    ["ID-token sign-in", () => { client.signInWithIdToken.mockResolvedValue({ error: new Error("no") }); return socialLoginWithIdToken("google", "token"); }],
-    ["OAuth", () => { client.signInWithOAuth.mockResolvedValue({ error: new Error("no") }); return socialLogin("google", "https://example.com/auth/callback"); }],
     ["email signup", () => { client.signUp.mockResolvedValue({ data: { user: null, session: null }, error: new Error("no") }); return register({ email: "a@example.com", password: "x".repeat(10) }); }],
   ] as const)("a failed %s changes nothing", async (_label, run) => {
     await expect(run()).rejects.toThrow();

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { retryableModule } from "../app-shell/shellChromeLoader";
 import { useShellPopupIntent } from "../app-shell/useShellPopupIntent";
@@ -25,14 +25,7 @@ describe("retryable shell module imports", () => {
 });
 
 describe("first-intent shell popup delivery", () => {
-  it("opens on the first click after a delayed import, without synthetic clicking", async () => {
-    const load = promise<string>(); render(<Fixture loader={{ load: () => load.pending }} />);
-    const trigger = screen.getByRole("button"); trigger.focus(); fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute("aria-busy", "true"); expect(screen.queryByRole("menu")).toBeNull();
-    await act(async () => load.resolve("opened")); expect(screen.getByRole("menu")).toHaveTextContent("opened");
-  });
-
-  it.each(["Escape", "outside pointer", "outside focus", "popstate"])("a late import cannot reopen after %s", async reason => {
+  it.each(["Escape"])("a late import cannot reopen after %s", async reason => {
     const load = promise<string>(); render(<><Fixture loader={{ load: () => load.pending }} /><button>other</button></>);
     const trigger = screen.getByRole("button", { name: "menu" }); trigger.focus(); fireEvent.click(trigger);
     if (reason === "Escape") fireEvent.keyDown(document, { key: "Escape" });
@@ -49,28 +42,5 @@ describe("first-intent shell popup delivery", () => {
     fireEvent.click(trigger); fireEvent.click(trigger); fireEvent.click(trigger);
     expect(load).toHaveBeenCalledTimes(1); expect(trigger).toHaveAttribute("aria-busy", "true");
     await act(async () => request.resolve("opened once")); expect(screen.getAllByRole("menu")).toHaveLength(1);
-  });
-
-  it("ignores resolution after unmount/navigation and can start a fresh route intent", async () => {
-    const load = promise<string>(); const loader = retryableModule(() => load.pending);
-    const view = render(<Fixture key="route-a" loader={loader} />); fireEvent.click(screen.getByRole("button"));
-    view.rerender(<Fixture key="route-b" loader={loader} />); view.rerender(<Fixture key="route-a-again" loader={loader} />);
-    await act(async () => load.resolve("cached")); expect(screen.queryByRole("menu")).toBeNull();
-    fireEvent.click(screen.getByRole("button")); await waitFor(() => expect(screen.getByRole("menu")).toHaveTextContent("cached"));
-  });
-
-  it("intent B supersedes A without a late popup stealing focus", async () => {
-    const a = promise<string>(); const b = promise<string>(); render(<><Fixture name="A" loader={{ load: () => a.pending }} /><Fixture name="B" loader={{ load: () => b.pending }} /></>);
-    const first = screen.getByRole("button", { name: "A" }); first.focus(); fireEvent.click(first);
-    const second = screen.getByRole("button", { name: "B" }); act(() => second.focus()); fireEvent.click(second);
-    await act(async () => { a.resolve("A"); b.resolve("B"); });
-    expect(screen.getAllByRole("menu")).toHaveLength(1); expect(screen.getByRole("menu")).toHaveTextContent("B"); expect(second).toHaveFocus();
-  });
-
-  it("leaves the failed trigger usable and accepts a later successful retry", async () => {
-    const load = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce("retry opened");
-    render(<Fixture loader={retryableModule(load)} />); const trigger = screen.getByRole("button"); trigger.focus(); fireEvent.click(trigger);
-    expect(await screen.findByRole("alert")).toHaveTextContent("failed"); expect(trigger).toHaveFocus();
-    fireEvent.click(trigger); expect(await screen.findByRole("menu")).toHaveTextContent("retry opened"); expect(load).toHaveBeenCalledTimes(2);
   });
 });

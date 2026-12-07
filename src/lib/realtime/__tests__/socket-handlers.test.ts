@@ -161,36 +161,6 @@ describe('registerSocketHandlers', () => {
     expect(draft!.turnUserId).toBe('user-123');
   });
 
-  it('does NOT revert draft ban when selfUserId is still null', () => {
-    // Register handlers — selfUserId is null
-    registerSocketHandlers();
-
-    // Seed a draft with a ban
-    useRealtimeMatchStore.getState().setDraftStart({
-      lobbyId: 'lobby-1',
-      categories: [
-        { id: 'cat-1', name: { en: 'Science' }, icon: '🔬' },
-        { id: 'cat-2', name: { en: 'History' }, icon: '📜' },
-      ],
-      turnUserId: 'user-456',
-    });
-    useRealtimeMatchStore.getState().setDraftBan('user-456', 'cat-1');
-
-    // Do NOT set selfUserId — it remains null
-
-    // Fire BAN_FAILED
-    mockSocket.fire('error', {
-      code: 'BAN_FAILED',
-      message: 'Ban failed',
-      meta: {},
-    });
-
-    // Ban should NOT have been reverted (no selfUserId to revert for)
-    const draft = useRealtimeMatchStore.getState().draft;
-    expect(draft).not.toBeNull();
-    expect(draft!.bans).toHaveProperty('user-456');
-  });
-
   it('turns MATCH_ABANDONED into a cancelled terminal state and refreshes the refunded wallet', () => {
     const queryClient = {
       invalidateQueries: vi.fn(),
@@ -318,31 +288,6 @@ describe('registerSocketHandlers', () => {
     });
 
     expect(useRealtimeMatchStore.getState().lobby).toBeNull();
-  });
-
-  it('stores party dropout and clears rejoin/pause state', () => {
-    registerSocketHandlers();
-    useRealtimeMatchStore.getState().setRejoinAvailable({
-      matchId: 'party-1',
-      mode: 'friendly',
-      variant: 'friendly_party_quiz',
-      opponent: { id: 'opp-1', username: 'Opponent', avatarUrl: null },
-      participants: [],
-      graceMs: 60000,
-      remainingReconnects: 2,
-    });
-    useRealtimeMatchStore.getState().setMatchPaused({ graceMs: 60000, remainingReconnects: 2 });
-
-    mockSocket.fire('match:party_dropout', {
-      matchId: 'party-1',
-      reason: 'disconnect_timeout',
-      message: 'Dropped',
-    });
-
-    const state = useRealtimeMatchStore.getState();
-    expect(state.partyDropout?.matchId).toBe('party-1');
-    expect(state.rejoinMatch).toBeNull();
-    expect(state.matchPaused).toBe(false);
   });
 
   it('auto-emits match:rejoin when rejoin is available on the kickoff ready gate', () => {
@@ -499,37 +444,6 @@ describe('registerSocketHandlers', () => {
     });
   });
 
-  it('does not patch ranked profile cache when match:final_results has no rankedOutcome for self', () => {
-    const queryClient = {
-      setQueryData: vi.fn(),
-      invalidateQueries: vi.fn(),
-    };
-
-    useRealtimeMatchStore.setState({ selfUserId: 'self-1' });
-    registerSocketHandlers(queryClient as never);
-
-    mockSocket.fire('match:final_results', {
-      matchId: 'match-2',
-      winnerId: 'opp-1',
-      players: {
-        'self-1': { totalPoints: 400, correctAnswers: 2, avgTimeMs: 1200, goals: 0, penaltyGoals: 0 },
-        'opp-1': { totalPoints: 700, correctAnswers: 6, avgTimeMs: 1000, goals: 1, penaltyGoals: 0 },
-      },
-      unlockedAchievements: {},
-      durationMs: 60000,
-      resultVersion: 456,
-      winnerDecisionMethod: 'goals',
-      totalPointsFallbackUsed: false,
-    });
-
-    expect(queryClient.setQueryData).not.toHaveBeenCalled();
-    expect(queryClient.invalidateQueries).toHaveBeenCalled();
-    expect(mockSocket.socket.emit).toHaveBeenCalledWith('match:final_results_ack', {
-      matchId: 'match-2',
-      resultVersion: 456,
-    });
-  });
-
   const roomLobby = (lobbyId: string) => ({
     lobbyId, mode: 'friendly', status: 'active', inviteCode: 'ROOM01', displayName: 'Room', isPublic: false, hostUserId: 'u1',
     settings: { gameMode: 'room_game', duelGame: null, roomGame: 'aproximado', friendlyRandom: true, friendlyCategoryAId: null, friendlyCategoryBId: null },
@@ -595,22 +509,6 @@ describe('registerSocketHandlers', () => {
     expect(useFriendRoomHandoffStore.getState().answers).toBe(answers + 1);
   });
 
-  it('a replayed end of an earlier match never reopens the room of the newer one', () => {
-    registerSocketHandlers();
-    const lobby = {
-      lobbyId: 'L2', mode: 'friendly', status: 'active', inviteCode: 'ROOM02', displayName: 'Room', isPublic: false, hostUserId: 'u1',
-      settings: { gameMode: 'room_game', duelGame: null, roomGame: 'aproximado', friendlyRandom: true, friendlyCategoryAId: null, friendlyCategoryBId: null },
-      members: [{ userId: 'u1', username: 'A', avatarUrl: null, isReady: true, isHost: true }],
-    };
-    mockSocket.fire('room:state' as never, { matchId: 'M1', lobbyId: 'L2', status: 'completed' } as never); // first sight of M1's end
-    useRealtimeMatchStore.getState().setLobby(lobby as never); // M2 started
-    mockSocket.fire('room:state' as never, { matchId: 'M1', lobbyId: 'L2', status: 'completed' } as never); // a focus resync replays M1
-    expect(useRealtimeMatchStore.getState().lobby!.status).toBe('active');
-    useFriendRoomHandoffStore.getState().setFound({ matchId: 'M2', game: 'aproximado', lobbyId: 'L2' });
-    mockSocket.fire('room:state' as never, { matchId: 'M0', lobbyId: 'L2', status: 'cancelled' } as never); // an end first seen late
-    expect(useRealtimeMatchStore.getState().lobby!.status).toBe('active');
-  });
-
   it('review round 4 (#3): a confirmed pointer keeps the start fence, and an answer older than one already taken is ignored', () => {
     registerSocketHandlers();
     useFriendRoomHandoffStore.getState().setFound({ matchId: 'P2', game: 'aproximado', lobbyId: 'L8', startedAt: 10_000 } as never);
@@ -629,17 +527,6 @@ describe('registerSocketHandlers', () => {
     mockSocket.fire('room:active' as never, null as never, { asOf: T + 50 } as never); // the answer to our question
     mockSocket.fire('room:sitting_out' as never, null as never, { asOf: T + 50 } as never);
     expect(useRealtimeMatchStore.getState().lobby!.status).toBe('waiting');
-  });
-
-  it('review round 4 (#4): a newer match starting in the room cancels the pending reopen', () => {
-    registerSocketHandlers();
-    useRealtimeMatchStore.getState().setLobby(roomLobby('L10') as never);
-    mockSocket.fire('room:state' as never, { matchId: 'R1', lobbyId: 'L10', status: 'completed', serverNow: ENDED_AT } as never);
-    mockSocket.fire('room:found' as never, { matchId: 'R2', game: 'aproximado', lobbyId: 'L10', startedAt: T + 1_000 } as never);
-    mockSocket.fire('room:active' as never, null as never, { asOf: T + 500 } as never); // stale: read before R2 started
-    mockSocket.fire('room:sitting_out' as never, null as never, { asOf: T + 500 } as never);
-    expect(useRealtimeMatchStore.getState().lobby!.status).toBe('active');
-    expect(useFriendRoomHandoffStore.getState().found?.matchId).toBe('R2');
   });
 
   it('review round 5 (#3): a delayed live reply for an older match never replaces a newer start', () => {

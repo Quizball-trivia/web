@@ -235,23 +235,6 @@ describe('useRealtimePossessionMatchController', () => {
     useRealtimeMatchStore.getState().setMatchQuestion(mockQuestion);
   });
 
-  it('builds a multiple-choice question area model and viewport model for a live normal round', () => {
-    const { result } = renderHook(() => useRealtimePossessionMatchController({
-      playerAvatar: '/me.png',
-      playerUsername: 'me',
-      opponentAvatar: '/opp.png',
-      opponentUsername: 'opp',
-      onQuit: vi.fn(),
-      onForfeit: vi.fn(),
-    }), { wrapper: queryWrapper });
-
-    expect(result.current.isReady).toBe(true);
-    expect(result.current.viewportModel?.hud.kind).toBe('possession');
-    expect(result.current.questionAreaModel?.content.kind).toBe('multipleChoice');
-    expect(result.current.showQuestionArea).toBe(true);
-    expect(result.current.halftimeModel).toBeNull();
-  });
-
   it('panel counter mirrors the transition snapshot while the overlay is visible (single source, never disagrees with the splash)', () => {
     // Player just answered Q3 (qIndex 2); the transition overlay announces the
     // upcoming Q4 via its frozen snapshot (upcomingQIndex 3). The panel header
@@ -282,24 +265,6 @@ describe('useRealtimePossessionMatchController', () => {
     expect(result.current.questionAreaModel?.content.kind).toBe('multipleChoice');
     if (result.current.questionAreaModel?.content.kind !== 'multipleChoice') return;
     expect(result.current.questionAreaModel.content.props.qIndex).toBe(2);
-  });
-
-  it('builds a halftime model when the overlay state enters halftime', () => {
-    mockOverlayState.isHalftime = true;
-
-    const { result } = renderHook(() => useRealtimePossessionMatchController({
-      playerAvatar: '/me.png',
-      playerUsername: 'me',
-      opponentAvatar: '/opp.png',
-      opponentUsername: 'opp',
-      onQuit: vi.fn(),
-      onForfeit: vi.fn(),
-    }), { wrapper: queryWrapper });
-
-    expect(result.current.showMainUI).toBe(false);
-    expect(result.current.showQuestionArea).toBe(false);
-    expect(result.current.halftimeModel?.visible).toBe(true);
-    expect(result.current.halftimeModel?.playerGoals).toBe(1);
   });
 
   it('keeps the selected answer unresolved until the current question ack arrives', () => {

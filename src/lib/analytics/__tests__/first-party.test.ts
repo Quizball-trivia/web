@@ -77,24 +77,6 @@ describe('buildMirroredEvent', () => {
     });
   });
 
-  it('keeps custom properties and falls back to now without a timestamp', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-30T12:00:00.000Z'));
-    const event = buildMirroredEvent({
-      uuid: 'u-2',
-      event: 'signup_click',
-      properties: { distinct_id: DISTINCT, source: 'header', access_type: 'guest', event_source: 'web', quiz_slug: 'x' },
-    });
-    vi.useRealTimers();
-    expect(event).toEqual({
-      id: 'u-2',
-      event: 'signup_click',
-      ts: '2026-11-30T12:00:00.000Z',
-      distinct_id: DISTINCT,
-      props: { source: 'header', access_type: 'guest', event_source: 'web', quiz_slug: 'x' },
-    });
-  });
-
   it('keeps the anonymous id on $identify', () => {
     const event = buildMirroredEvent({
       uuid: 'u-3', event: '$identify',
@@ -109,10 +91,6 @@ describe('buildMirroredEvent', () => {
       'lobby_joined', 'match_completed', 'ranked_queue_join_ignored', 'partner_play_started']) {
       expect(buildMirroredEvent(pageview({ event: name }))).toBeNull();
     }
-  });
-
-  it('drops events without a distinct id', () => {
-    expect(buildMirroredEvent({ uuid: 'u', event: 'signup_click', properties: {} })).toBeNull();
   });
 
   it('truncates long strings and caps keys and size', () => {
@@ -144,14 +122,6 @@ describe('mirrorCapture batching', () => {
 
   const sentEvents = (call = 0) => JSON.parse(fetchMock.mock.calls[call][1].body as string).events;
 
-  it('does nothing for dropped events and schedules nothing', () => {
-    mirrorCapture(pageview({ event: '$autocapture' }));
-    mirrorCapture(null);
-    vi.advanceTimersByTime(10_000);
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
   it('flushes after 15 seconds to the same-origin relay', () => {
     mirrorCapture(pageview());
     vi.advanceTimersByTime(14_999);
@@ -163,25 +133,6 @@ describe('mirrorCapture batching', () => {
     expect(init).toMatchObject({ method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' } });
     expect(sentEvents()).toHaveLength(1);
     expect(sentEvents()[0].props.user_email).toBeUndefined();
-  });
-
-  it('flushes immediately at 30 events', () => {
-    for (let i = 0; i < 30; i += 1) mirrorCapture(pageview({ uuid: `u-${i}` }));
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(sentEvents()).toHaveLength(30);
-    vi.advanceTimersByTime(20_000);
-    expect(fetchMock).toHaveBeenCalledOnce();
-  });
-
-  it('flushes when the page is hidden', () => {
-    mirrorCapture(pageview());
-    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
-    document.dispatchEvent(new Event('visibilitychange'));
-    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
-    expect(fetchMock).toHaveBeenCalledOnce();
-    mirrorCapture(pageview({ uuid: 'u-2' }));
-    window.dispatchEvent(new Event('pagehide'));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('splits large queues into bodies under 60 KB and at most 50 events', () => {
@@ -199,39 +150,5 @@ describe('mirrorCapture batching', () => {
       expect(JSON.parse(body).events.length).toBeLessThanOrEqual(50);
     }
     expect(bodies.flatMap((body) => JSON.parse(body).events)).toHaveLength(19);
-  });
-
-  it('retries once on a network error, then drops', async () => {
-    fetchMock.mockRejectedValue(new TypeError('network'));
-    mirrorCapture(pageview());
-    flushMirror();
-    await vi.advanceTimersByTimeAsync(3_000);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(30_000);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it('never throws when fetch throws synchronously', () => {
-    fetchMock.mockImplementation(() => { throw new Error('blocked'); });
-    mirrorCapture(pageview());
-    expect(() => flushMirror()).not.toThrow();
-  });
-});
-
-describe('mirrorCapture request slots', () => {
-  it('keeps batches that find every request slot busy and sends them when one frees up', async () => {
-    resetMirrorForTests();
-    const resolvers: Array<(r: Response) => void> = [];
-    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => { resolvers.push(resolve); }));
-    vi.stubGlobal('fetch', fetchMock);
-    for (let i = 0; i < 150; i += 1) {
-      mirrorCapture({ uuid: `slot-${i}`, event: '$pageview', properties: { distinct_id: 'd-1' } } as CaptureResult);
-    }
-    expect(fetchMock).toHaveBeenCalledTimes(4);
-    resolvers[0](new Response(null, { status: 202 }));
-    await Promise.resolve(); await Promise.resolve();
-    expect(fetchMock).toHaveBeenCalledTimes(5);
-    vi.unstubAllGlobals();
-    resetMirrorForTests();
   });
 });

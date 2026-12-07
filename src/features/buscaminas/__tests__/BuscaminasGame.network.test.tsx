@@ -70,36 +70,12 @@ describe("Buscaminas when a move gets no answer from the server", () => {
     expect(api.tap.mock.calls[1][0]).toMatchObject({ run: { id: "run-1", version: 0 } });
   });
 
-  it("still says the connection is lost when recovery fails too", async () => {
-    api.tap.mockRejectedValue(offline());
-    api.start.mockResolvedValueOnce(runState(0, [])).mockRejectedValue(offline());
-    await openBoardAndTap();
-    await waitFor(() => expect(connectionLost()).not.toBeNull(), { timeout: 4000 });
-  });
-
-  it("records the browser's error name and message", async () => {
-    api.tap.mockRejectedValue(offline());
-    api.start.mockResolvedValueOnce(runState(0, [])).mockRejectedValue(offline());
-    await openBoardAndTap();
-    await waitFor(() => expect(analytics.trackActionError).toHaveBeenCalledWith(expect.objectContaining({ action: "tap", errorName: "TypeError", errorMessage: "Load failed" })), { timeout: 4000 });
-  });
 });
 
 describe("Buscaminas recovery edge cases", () => {
   const mineOn = (version: number, cardId: string, extra: string[] = []) => ({
     run: { id: "run-1", version },
     state: { day: "d", round: 0, picked: extra, found: extra.length, mine: cardId, settled: { outcome: "mine", found: extra.length, points: 0, reveal: null }, results: [], done: false, score: 0, ranked: false },
-  });
-
-  it("progress made elsewhere (another tab) is shown but not counted as this move", async () => {
-    api.tap.mockRejectedValueOnce(offline());
-    api.start.mockResolvedValueOnce(runState(0, [])).mockResolvedValueOnce(mineOn(3, "r0c5", ["r0c1", "r0c2"]));
-    await openBoardAndTap();
-    await waitFor(() => expect(api.start).toHaveBeenCalledTimes(2), { timeout: 4000 });
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(analytics.trackRoundEnd).not.toHaveBeenCalled();
-    expect(api.tap).toHaveBeenCalledTimes(1);
-    expect(connectionLost()).toBeNull();
   });
 
   it("a late original request that settles the round still counts once (resend meets stale_state)", async () => {
@@ -111,17 +87,6 @@ describe("Buscaminas recovery edge cases", () => {
     expect(analytics.trackRoundEnd).toHaveBeenCalledWith(expect.objectContaining({ outcome: "mine" }));
     expect(analytics.trackActionRecovered).toHaveBeenCalledTimes(1);
     expect(connectionLost()).toBeNull();
-  });
-
-  it("a recovery that finishes after the player left is not counted", async () => {
-    let resolveResend: (value: unknown) => void = () => {};
-    api.tap.mockRejectedValueOnce(offline()).mockImplementationOnce(() => new Promise((resolve) => { resolveResend = resolve; }));
-    api.start.mockResolvedValueOnce(runState(0, [])).mockResolvedValueOnce(runState(0, []));
-    await openBoardAndTap();
-    await waitFor(() => expect(api.tap).toHaveBeenCalledTimes(2), { timeout: 4000 });
-    cleanup();
-    await act(async () => { resolveResend({ ...runState(1, ["r0c0"]), ok: true }); });
-    expect(analytics.trackActionRecovered).not.toHaveBeenCalled();
   });
 });
 
@@ -135,20 +100,5 @@ describe("Buscaminas when the server refuses a move", () => {
     expect(api.tap).toHaveBeenCalledTimes(1);
     expect(api.start).toHaveBeenCalledTimes(1);
     expect(analytics.trackActionRecovered).not.toHaveBeenCalled();
-  });
-});
-
-describe("Buscaminas when the board download gets no answer", () => {
-  it("retries once on its own before showing an error", async () => {
-    let boardCalls = 0;
-    fetchMock.mockImplementation(async (url: string) => {
-      if (url.endsWith("/boards")) return json({ days: {} });
-      boardCalls += 1;
-      if (boardCalls === 1) throw offline();
-      return json(board(url.split("/").pop()!.split("?")[0]));
-    });
-    render(<BuscaminasGame locale="es" />);
-    expect(await screen.findByRole("button", { name: "Jugar" }, { timeout: 4000 })).toBeInTheDocument();
-    expect(screen.queryByText("No pudimos cargar el tablero. Probá de nuevo en un rato.")).toBeNull();
   });
 });

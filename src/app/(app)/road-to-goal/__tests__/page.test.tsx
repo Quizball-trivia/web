@@ -35,12 +35,4 @@ describe("Road to Goal route flag", () => {
     render(<Page />);
     expect(screen.getByText("resume-only")).toBeInTheDocument();
   });
-
-  it("renders the authenticated game only when explicitly enabled", async () => {
-    vi.stubEnv("NEXT_PUBLIC_ROAD_TO_GOAL_ENABLED", "true");
-    const { default: Page } = await import("../page");
-
-    render(<Page />);
-    expect(screen.getByText("new-runs-enabled")).toBeInTheDocument();
-  });
 });

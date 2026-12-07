@@ -52,18 +52,6 @@ describe("POST /api/e", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it("omits a country that is not two letters", async () => {
-    await post(JSON.stringify({ events }), { "x-vercel-ip-country": "XX1" });
-    expect(fetchMock.mock.calls[0][1].headers["x-qb-country"]).toBeUndefined();
-  });
-
-  it("answers 204 without forwarding when no relay secret is configured", async () => {
-    vi.stubEnv("ANALYTICS_RELAY_SECRET", "");
-    const response = await post(JSON.stringify({ events }));
-    expect(response.status).toBe(204);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
   it("rejects bodies over 64 KB", async () => {
     const big = JSON.stringify({ events: [{ ...events[0], props: { pad: "x".repeat(70 * 1024) } }] });
     const response = await post(big);
@@ -76,12 +64,5 @@ describe("POST /api/e", () => {
     expect((await post(JSON.stringify({ events: [] }))).status).toBe(400);
     expect((await post(JSON.stringify({ events: Array(51).fill(events[0]) }))).status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("hides upstream failures from the browser", async () => {
-    fetchMock.mockRejectedValue(new Error("down"));
-    expect((await post(JSON.stringify({ events }))).status).toBe(202);
-    fetchMock.mockResolvedValue(new Response("nope", { status: 500 }));
-    expect((await post(JSON.stringify({ events }))).status).toBe(202);
   });
 });

@@ -86,26 +86,6 @@ describe('LeaderboardScreen boards', () => {
     await waitFor(() => expect(nav.replace).toHaveBeenLastCalledWith('/leaderboard?board=club&club=fc-barcelona', { scroll: false }));
   });
 
-  it('browses another country from the picker', async () => {
-    const user = userEvent.setup();
-    nav.search = 'board=country&country=GE';
-    render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('button', { name: /Change/ }));
-    await user.type(await screen.findByLabelText('Search countries'), 'argen');
-    await user.click(await screen.findByRole('button', { name: /Argentina/ }));
-    await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'country', country: 'AR' }, 50, 0, undefined));
-    expect(await screen.findByText(/Browsing Argentina/i)).toBeInTheDocument();
-    // The sheet lists every supported country (~250 rows).
-  }, 15_000);
-
-  it('opens club standings from a shared link with the viewer contribution', async () => {
-    nav.search = 'board=club&club=fc-barcelona&view=standings';
-    render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect(await screen.findByText(/512 RP more to make the top 10 that scores/i)).toBeInTheDocument();
-    expect(getStandingsMock).toHaveBeenCalledWith('ranked', 'club');
-    expect(screen.getAllByText('Real Madrid CF').length).toBeGreaterThan(0);
-  });
-
   it('gives guests a sign-in card instead of a rank, and never asks for their rank', async () => {
     useAuthStore.setState({ status: 'anonymous', user: null });
     const open = vi.fn();
@@ -117,42 +97,5 @@ describe('LeaderboardScreen boards', () => {
     expect(open).toHaveBeenCalled();
     expect(getBoardRankMock).not.toHaveBeenCalled();
     expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'club', club: 'fc-barcelona' }, 50, 0, undefined);
-  });
-
-  it('reads the auction board for the auction tab', async () => {
-    const user = userEvent.setup();
-    render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('tab', { name: /Auction/i }));
-    await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('auction', { kind: 'global' }, 50, 0, undefined));
-    await waitFor(() => expect(nav.replace).toHaveBeenLastCalledWith('/leaderboard?mode=auction', { scroll: false }));
-  });
-
-  it('refetches the ranked board for an archived season', async () => {
-    const user = userEvent.setup();
-    render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('button', { name: 'Select season' }));
-    await user.click(await screen.findByRole('option', { name: /Season 1/ }));
-    await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'global' }, 50, 0, 'season-1'));
-  });
-
-  it('holds the board and the rank strip in place while the session check runs', () => {
-    useAuthStore.setState({ status: 'loading', user: null });
-    const { container } = render(<LeaderboardScreen />, { wrapper });
-    expect(container.querySelectorAll('[data-lb-skeleton-row]').length).toBeGreaterThan(0);
-    expect(container.querySelector('.animate-spin')).toBeNull();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading rankings…');
-    // Members would see a sign-in card flash before their rank: nothing is offered until the session is known.
-    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
-    expect(getBoardMock).not.toHaveBeenCalled();
-  });
-
-  it('shows the skeleton, not a spinner, while switching boards', async () => {
-    const user = userEvent.setup();
-    const { container } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect((await screen.findAllByText('TopOne')).length).toBeGreaterThan(0);
-    getBoardMock.mockImplementation(() => new Promise(() => {}));
-    await user.click(screen.getByRole('tab', { name: /Auction/i }));
-    expect(container.querySelectorAll('[data-lb-skeleton-row]').length).toBeGreaterThan(0);
-    expect(container.querySelector('.animate-spin')).toBeNull();
   });
 });

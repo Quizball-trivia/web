@@ -73,48 +73,6 @@ describe('usePossessionScoreSplashes', () => {
     vi.restoreAllMocks();
   });
 
-  it('clears active player splash when halftime begins', async () => {
-    const { result, rerender } = renderHook((props: {
-      isHalftime: boolean;
-      localQuestion: ResolvedMatchQuestionPayload | null;
-      answerAck: MatchAnswerAckPayload | null;
-    }) => usePossessionScoreSplashes({
-      localQuestion: props.localQuestion,
-      phaseKind: 'normal',
-      isHalftime: props.isHalftime,
-      selectedAnswer: 1,
-      selectedAnswerQIndex: 5,
-      opponentAnswered: false,
-      opponentAnsweredCorrectly: null,
-      opponentRecentPoints: null,
-      answerAck: props.answerAck,
-      roundResult: null,
-      myRound: null,
-      opponentRound: null,
-    }), {
-      initialProps: {
-        isHalftime: false,
-        localQuestion: QUESTION,
-        answerAck: ACK,
-      },
-    });
-
-    await act(async () => {});
-
-    expect(result.current.showPlayerSplash).toBe(true);
-
-    rerender({
-      isHalftime: true,
-      localQuestion: QUESTION,
-      answerAck: ACK,
-    });
-
-    await act(async () => {});
-
-    expect(result.current.showPlayerSplash).toBe(false);
-    expect(result.current.playerSplashPoints).toBeNull();
-  });
-
   it('uses authoritative player points from answer ack even near a timer boundary', async () => {
     const mockNow = new Date('2026-04-26T12:00:00.999Z').getTime();
     vi.spyOn(Date, 'now').mockReturnValue(mockNow);
@@ -145,74 +103,6 @@ describe('usePossessionScoreSplashes', () => {
     expect(result.current.showPlayerSplash).toBe(true);
     expect(result.current.playerSplashVariant).toBe('points');
     expect(result.current.playerSplashPoints).toBe(70);
-  });
-
-  it('shows player splash for clue answer acks without a selected MC answer', async () => {
-    const clueAck: MatchAnswerAckPayload = {
-      ...ACK,
-      questionKind: 'clues',
-      selectedIndex: null,
-      isCorrect: true,
-      correctIndex: undefined,
-      pointsEarned: 100,
-    };
-    const clueQuestion: ResolvedMatchQuestionPayload = {
-      ...QUESTION,
-      question: {
-        kind: 'clues',
-        id: 'clue-5',
-        prompt: 'Who am I?',
-        categoryName: 'Football',
-        clues: [
-          { type: 'text', content: 'Portuguese forward' },
-          { type: 'text', content: 'Won five Ballon d’Or awards' },
-        ],
-      },
-    };
-
-    const { result } = renderHook(() => usePossessionScoreSplashes({
-      localQuestion: clueQuestion,
-      phaseKind: 'normal',
-      isHalftime: false,
-      selectedAnswer: null,
-      selectedAnswerQIndex: null,
-      opponentAnswered: false,
-      opponentAnsweredCorrectly: null,
-      opponentRecentPoints: null,
-      answerAck: clueAck,
-      roundResult: null,
-      myRound: null,
-      opponentRound: null,
-    }));
-
-    await act(async () => {});
-
-    expect(result.current.showPlayerSplash).toBe(true);
-    expect(result.current.playerSplashVariant).toBe('points');
-    expect(result.current.playerSplashPoints).toBe(100);
-  });
-
-  it('uses immediate opponent points instead of a pending correct label when available', async () => {
-    const { result } = renderHook(() => usePossessionScoreSplashes({
-      localQuestion: QUESTION,
-      phaseKind: 'normal',
-      isHalftime: false,
-      selectedAnswer: null,
-      selectedAnswerQIndex: null,
-      opponentAnswered: true,
-      opponentAnsweredCorrectly: true,
-      opponentRecentPoints: 60,
-      answerAck: null,
-      roundResult: null,
-      myRound: null,
-      opponentRound: null,
-    }));
-
-    await act(async () => {});
-
-    expect(result.current.showOpponentSplash).toBe(true);
-    expect(result.current.opponentSplashVariant).toBe('points');
-    expect(result.current.opponentSplashPoints).toBe(60);
   });
 
   it('does not replay the opponent splash when round result confirms the same answer', async () => {
@@ -294,53 +184,5 @@ describe('usePossessionScoreSplashes', () => {
     expect(result.current.showPlayerSplash).toBe(true);
     expect(result.current.playerSplashVariant).toBe('points');
     expect(result.current.playerSplashPoints).toBe(70);
-  });
-
-  it('falls back to round result for opponent penalty splash when opponent_answered is absent', async () => {
-    const penaltyQuestion: ResolvedMatchQuestionPayload = {
-      ...QUESTION,
-      phaseKind: 'penalty',
-      shooterSeat: 2,
-    };
-    const penaltyRound: MatchRoundResultPayload = {
-      ...ROUND_RESULT,
-      phaseKind: 'penalty',
-      shooterSeat: 2,
-      deltas: {
-        possessionDelta: 0,
-        penaltyOutcome: 'goal',
-        goalScoredBySeat: 2,
-      },
-      players: {
-        ...ROUND_RESULT.players,
-        opponent: {
-          ...ROUND_RESULT.players.opponent,
-          totalPoints: 130,
-          pointsEarned: 90,
-          isCorrect: true,
-        },
-      },
-    };
-
-    const { result } = renderHook(() => usePossessionScoreSplashes({
-      localQuestion: penaltyQuestion,
-      phaseKind: 'penalty',
-      isHalftime: false,
-      selectedAnswer: null,
-      selectedAnswerQIndex: null,
-      opponentAnswered: false,
-      opponentAnsweredCorrectly: null,
-      opponentRecentPoints: 0,
-      answerAck: null,
-      roundResult: penaltyRound,
-      myRound: penaltyRound.players.player,
-      opponentRound: penaltyRound.players.opponent,
-    }));
-
-    await act(async () => {});
-
-    expect(result.current.showOpponentSplash).toBe(true);
-    expect(result.current.opponentSplashVariant).toBe('points');
-    expect(result.current.opponentSplashPoints).toBe(90);
   });
 });

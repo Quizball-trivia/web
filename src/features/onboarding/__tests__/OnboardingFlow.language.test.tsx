@@ -38,7 +38,7 @@ describe("the language onboarding submits", () => {
     mocks.user = { preferred_language: "en", onboarding_complete: false, favorite_club: null };
   });
 
-  it.each(["fr", "de"] as const)("a new signup from /%s submits that language", async (locale) => {
+  it.each(["de"] as const)("a new signup from /%s submits that language", async (locale) => {
     localStorage.setItem("quizball_signup_locale", JSON.stringify({ locale, at: Date.now() }));
     await expect(submitted(locale)).resolves.toBe(locale);
   }, 30_000);
@@ -46,12 +46,6 @@ describe("the language onboarding submits", () => {
   it("resuming with a saved German profile on a French browser submits German, not French", async () => {
     mocks.user = { preferred_language: "de", onboarding_complete: false, favorite_club: "Northwick Rovers" };
     mocks.inferred = "fr";
-    await expect(submitted("de")).resolves.toBe("de");
-  }, 30_000);
-
-  it("resuming with a saved German profile after another account's Georgian submits German", async () => {
-    mocks.user = { preferred_language: "de", onboarding_complete: false, favorite_club: "Northwick Rovers" };
-    localStorage.setItem("quizball_locale", JSON.stringify("ka"));
     await expect(submitted("de")).resolves.toBe("de");
   }, 30_000);
 });

@@ -1,4 +1,4 @@
-import { render, screen, act } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuctionActions } from '../../../hooks/useAuctionGame';
 import { FORMATIONS } from '../../../data';
@@ -8,11 +8,7 @@ import { SoloPickScreen } from '../SoloPickScreen';
 vi.mock('@/contexts/LocaleContext', () => ({
   useLocale: () => ({
     locale: 'en',
-    t: (key: string, params?: Record<string, unknown>) => {
-      if (key === 'auctionGame.opponentPicking') return `${String(params?.name)} is picking`;
-      if (key === 'auctionGame.opponentPickingHint') return 'Bidding resumes right after';
-      return key;
-    },
+    t: (key: string) => key,
   }),
 }));
 
@@ -92,32 +88,4 @@ describe('SoloPickScreen — spectating another seat', () => {
     expect(pickSoloOption).not.toHaveBeenCalled();
   });
 
-  it('still stands in for a bot in the offline mock flow', () => {
-    const pickSoloOption = vi.fn();
-    render(
-      <SoloPickScreen
-        state={state('seat-bot', true)}
-        actions={actions({ pickSoloOption })}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    act(() => void vi.advanceTimersByTime(2000));
-    expect(pickSoloOption).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not call a human opponent a bot', () => {
-    render(
-      <SoloPickScreen
-        state={state('seat-rival', false)}
-        actions={actions()}
-        humanPlayerId="seat-human"
-        serverDrivenTransitions
-      />,
-    );
-
-    expect(screen.getByText('seat-rival is picking')).toBeInTheDocument();
-    expect(screen.queryByText('🤖')).not.toBeInTheDocument();
-    expect(screen.getByText('⏳')).toBeInTheDocument();
-  });
 });

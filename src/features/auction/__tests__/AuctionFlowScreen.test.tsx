@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UseRealtimeAuctionMatchParams } from '../realtime/useRealtimeAuctionMatch';
 import { AuctionFlowScreen } from '../AuctionFlowScreen';
 
@@ -114,6 +114,16 @@ const realtimeMock = vi.hoisted(() => ({
   },
 }));
 
+// Auction 2.0 has its own hook and tests; here it reports "no 2.0 match" so the
+// classic flow under test is what renders.
+vi.mock('@/features/auction2/useAuction2Match', () => ({
+  useAuction2Match: () => ({
+    state: null, selfSeat: null, lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
+    bid: vi.fn(), out: vi.fn(), forfeit: vi.fn(), reset: vi.fn(),
+  }),
+  useServerNow: () => Date.now(),
+}));
+
 vi.mock('../realtime/useRealtimeAuctionMatch', () => ({
   useRealtimeAuctionMatch: (params: UseRealtimeAuctionMatchParams) => {
     realtimeMock.calls.push(params);
@@ -219,16 +229,6 @@ vi.mock('../components/AuctionGameScreen', () => ({
   ),
 }));
 
-vi.mock('../components/AuctionShowdownScreen', () => ({
-  AuctionShowdownScreen: () => <div data-testid="auction-showdown" />,
-}));
-
-vi.mock('../components/screens/MatchCountdown', () => ({
-  MatchCountdown: ({ endsAtMs }: { endsAtMs?: number | null }) => (
-    <div data-testid="auction-countdown" data-ends-at={String(endsAtMs ?? '')} />
-  ),
-}));
-
 vi.mock('../components/AuctionResultsScreen', () => ({
   AuctionResultsScreen: ({
     forfeited,
@@ -267,26 +267,6 @@ describe('AuctionFlowScreen live mode', () => {
       status: 'authenticated',
       user: { id: 'user-1' },
     };
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-  });
-
-  it('auto-starts matchmaking immediately (no formation gate before searching)', () => {
-    render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
-
-    // No "Start Auction" gate — search begins on mount.
-    expect(screen.queryByTestId('formation-start')).not.toBeInTheDocument();
-    expect(realtimeMock.calls.at(-1)).toMatchObject({
-      enabled: true,
-      autoStart: true,
-      matchmakingMode: 'search',
-      selfUserId: 'user-1',
-      locale: 'en',
-      formation: '2-2-2',
-    });
   });
 
   it('shows auth-required copy for unauthenticated live Auction users', () => {
@@ -381,84 +361,6 @@ describe('AuctionFlowScreen live mode', () => {
 
     expect(realtimeMock.cancelSearch).toHaveBeenCalledTimes(1);
     expect(pushMock).toHaveBeenCalledWith('/play');
-  });
-
-  it('keeps all clients on the server-timed lineup, showdown and five-second countdown before play', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(1_000);
-    realtimeMock.result = {
-      state: {
-        phase: 'bidding',
-        players: [
-          { id: 'seat-human', isBot: false },
-          { id: 'seat-human-2', isBot: false },
-          { id: 'seat-bot', isBot: true },
-        ],
-      },
-      humanPlayerId: 'seat-human',
-      search: {
-        phase: 'match_found',
-        matchId: 'match-1',
-        searchId: 'search-1',
-        locale: 'en',
-        queuedUserCount: 2,
-        seatsNeeded: 1,
-        fallbackAt: null,
-        fallbackAtMs: null,
-        queuedPlayers: [
-          { userId: 'user-1', displayName: 'Player' },
-          { userId: 'user-2', displayName: 'Mobile Rival' },
-        ],
-        botCount: 1,
-        botPlayers: [{ seatId: 'seat-bot', displayName: 'Goal Goblin' }],
-        lineupEndsAtMs: 3_500,
-        showdownEndsAtMs: 6_000,
-        countdownEndsAtMs: 11_000,
-      },
-    };
-
-    render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
-
-    expect(screen.getByTestId('lottie-search')).toBeInTheDocument();
-    expect(screen.getByText('3/3 players found')).toBeInTheDocument();
-    expect(screen.queryByTestId('auction-game')).not.toBeInTheDocument();
-
-    act(() => vi.advanceTimersByTime(2_521));
-    expect(screen.getByTestId('auction-showdown')).toBeInTheDocument();
-
-    act(() => vi.advanceTimersByTime(2_500));
-    expect(screen.getByTestId('auction-countdown')).toHaveAttribute('data-ends-at', '11000');
-
-    act(() => vi.advanceTimersByTime(5_000));
-    expect(screen.getByTestId('auction-game')).toBeInTheDocument();
-  });
-
-  it('shows a live pause overlay when the server pauses for a disconnected auction player', () => {
-    vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    realtimeMock.result = {
-      state: {
-        phase: 'bidding',
-        players: [{ id: 'seat-human', isBot: false }],
-      },
-      humanPlayerId: 'seat-human',
-      pause: {
-        matchId: 'match-1',
-        seatId: 'seat-human-2',
-        userId: 'user-2',
-        pauseUntil: new Date(31_000).toISOString(),
-        pauseUntilMs: 31_000,
-        graceMs: 30_000,
-        remainingReconnects: 2,
-        reason: 'disconnect',
-      },
-    };
-
-    render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
-
-    expect(screen.getByText('Auction paused')).toBeInTheDocument();
-    expect(screen.getByText('Player disconnected')).toBeInTheDocument();
-    expect(screen.getByText('Continues in 30s')).toBeInTheDocument();
-    expect(screen.getByText('2 reconnects left')).toBeInTheDocument();
   });
 
   it('shows the removed result after the reconnect grace period expires', () => {

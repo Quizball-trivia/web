@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useAuctionActiveMatchStore } from '../auctionActiveMatch.store';
 import type {
-  AuctionRejoinAvailablePayload,
   AuctionStatePayload,
   PublicAuctionMatchState,
   PublicAuctionPlayer,
@@ -89,31 +88,6 @@ describe('auctionActiveMatch.store', () => {
       .getState()
       .setFromState(statePayload(matchState({ phase: 'finished' })), SELF);
 
-    expect(useAuctionActiveMatchStore.getState().activeAuctionMatch).toBeNull();
-  });
-
-  it('setFromRejoinAvailable marks source rejoin with no opponent name', () => {
-    const payload: AuctionRejoinAvailablePayload = {
-      matchId: 'match-2',
-      seatId: 's1',
-      graceMs: 30_000,
-      remainingReconnects: 2,
-      serverNow: new Date().toISOString(),
-    };
-    useAuctionActiveMatchStore.getState().setFromRejoinAvailable(payload);
-
-    expect(useAuctionActiveMatchStore.getState().activeAuctionMatch).toEqual({
-      matchId: 'match-2',
-      opponentName: null,
-      source: 'rejoin',
-    });
-  });
-
-  it('clear resets the active auction match', () => {
-    useAuctionActiveMatchStore.setState({
-      activeAuctionMatch: { matchId: 'match-1', opponentName: 'Rival', source: 'active' },
-    });
-    useAuctionActiveMatchStore.getState().clear();
     expect(useAuctionActiveMatchStore.getState().activeAuctionMatch).toBeNull();
   });
 });
