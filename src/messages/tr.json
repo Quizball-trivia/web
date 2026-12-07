@@ -2885,6 +2885,8 @@
     "unsold": "Teklif gelmedi",
     "unsoldPenalty": "Ona ihtiyacı olan herkes {amount} öder. Daha sonra tekrar gelecek.",
     "mySquad": "Kadrom",
+    "previousSquad": "Önceki kadro",
+    "nextSquad": "Sonraki kadro",
     "academy": "Altyapı oyuncusu",
     "squadsReady": "Kadrolar tamamlandı",
     "matchday": "{n}. hafta",

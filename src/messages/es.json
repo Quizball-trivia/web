@@ -2885,6 +2885,8 @@
     "unsold": "Sin pujas",
     "unsoldPenalty": "Todos los que lo necesitaban pagan {amount}. Volverá más tarde.",
     "mySquad": "Mi plantilla",
+    "previousSquad": "Plantilla anterior",
+    "nextSquad": "Plantilla siguiente",
     "academy": "Canterano",
     "squadsReady": "Las plantillas están completas",
     "matchday": "Jornada {n}",

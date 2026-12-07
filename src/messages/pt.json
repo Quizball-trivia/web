@@ -2885,6 +2885,8 @@
     "unsold": "Sem lances",
     "unsoldPenalty": "Todos que precisavam dele pagam {amount}. Ele voltará mais tarde.",
     "mySquad": "Meu elenco",
+    "previousSquad": "Elenco anterior",
+    "nextSquad": "Próximo elenco",
     "academy": "Jogador da base",
     "squadsReady": "Os elencos estão completos",
     "matchday": "Rodada {n}",

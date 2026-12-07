@@ -2885,6 +2885,8 @@
     "unsold": "Aucune enchère",
     "unsoldPenalty": "Tous ceux qui en avaient besoin paient {amount}. Il reviendra plus tard.",
     "mySquad": "Mon effectif",
+    "previousSquad": "Effectif précédent",
+    "nextSquad": "Effectif suivant",
     "academy": "Joueur du centre de formation",
     "squadsReady": "Les effectifs sont complets",
     "matchday": "Journée {n}",

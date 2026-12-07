@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { buildMatchScript, scoreAt } from '../matchSim';
+import { useCallback, useMemo, useState } from 'react';
+import { buildMatchScript, clockAt, scoreAt, type MatchScript } from '../matchSim';
 import { motion } from 'motion/react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -36,6 +36,7 @@ import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar } from './Auctio
 import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2Podium } from './Auction2Podium';
+import { MatchPitch } from './MatchPitch';
 import { SquadOnPitch } from './Auction2SetupScreens';
 
 interface Auction2TournamentScreenProps {
@@ -191,7 +192,16 @@ export function Auction2TournamentScreen({
                 <LeagueTable state={state} table={liveTable} selfSeatId={self} finalists form={formAfter(tournament, stage.matchday - 1)} />
                 <p className="px-1 text-[11px] text-white/50" style={poppins}>{t('auction2.finalists')}</p>
                 {others.map((fixture) => (
-                  <OtherMatch key={fixture.fixtureId} state={state} fixture={fixture} minute={minute} score={scoreOf(fixture)} />
+                  <OtherMatch
+                    key={fixture.fixtureId}
+                    state={state}
+                    fixture={fixture}
+                    score={scoreOf(fixture)}
+                    script={scripts.get(fixture.fixtureId) ?? null}
+                    elapsedMs={stage.elapsedMs}
+                    stageStartedAt={matchdayStartedAt(stage.matchday)}
+                    serverOffsetMs={serverOffsetMs}
+                  />
                 ))}
               </aside>
             </div>
@@ -254,10 +264,25 @@ export function Auction2TournamentScreen({
 }
 
 /** The game the viewer is not watching, as a live score line. */
-function OtherMatch({ state, fixture, minute, score }: { state: Auction2State; fixture: Auction2Fixture; minute: number; score: { home: number; away: number } }) {
+function OtherMatch({ state, fixture, score, script, elapsedMs, stageStartedAt, serverOffsetMs }: {
+  state: Auction2State;
+  fixture: Auction2Fixture;
+  score: { home: number; away: number };
+  script: MatchScript | null;
+  elapsedMs: number;
+  stageStartedAt: number;
+  serverOffsetMs: number;
+}) {
   const { t } = useLocale();
+  // The same replay the two managers in it are watching, on its own clock.
+  const getElapsedMs = useCallback(() => Date.now() + serverOffsetMs - stageStartedAt, [serverOffsetMs, stageStartedAt]);
+  const colors = useMemo<[string, string]>(
+    () => [colorOfSeat(state, fixture.homeSeatId), colorOfSeat(state, fixture.awaySeatId)],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fixture.fixtureId]
+  );
+  const clock = script ? clockAt(script, elapsedMs) : null;
   // The scorer shown is the latest goal already counted in the score, so the two never disagree.
-  void minute;
   const counted = score.home + score.away;
   const last = counted > 0
     ? [...fixture.goals].sort((a, b) => a.minute - b.minute)[Math.min(counted, fixture.goals.length) - 1]
@@ -265,11 +290,15 @@ function OtherMatch({ state, fixture, minute, score }: { state: Auction2State; f
   const dot = (seatId: string) => <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seatId) }} aria-hidden="true" />;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white" style={poppins}>
-      <span className="w-full text-[10px] uppercase text-white/50">{t('auction2.otherMatch')}</span>
+      <span className="flex w-full items-center justify-between text-[10px] uppercase text-white/50">
+        <span>{t('auction2.otherMatch')}</span>
+        {clock && <span className="tabular-nums">{clock.fullTime ? t('auction2.fullTime') : clock.extra ? `${clock.minute}+${clock.extra}'` : `${clock.minute}'`}</span>}
+      </span>
       <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5"><span className="truncate">{seatOf(state, fixture.homeSeatId)?.displayName}</span>{dot(fixture.homeSeatId)}</span>
       <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{dot(fixture.awaySeatId)}<span className="truncate">{seatOf(state, fixture.awaySeatId)?.displayName}</span></span>
       {last && <span className="w-full truncate text-center text-[10px] text-white/50">{last.minute}&apos; {last.scorerName}</span>}
+      {script && <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} className="mt-1 w-full" />}
     </div>
   );
 }
