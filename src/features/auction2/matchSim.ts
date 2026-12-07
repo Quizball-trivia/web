@@ -105,10 +105,10 @@ export function buildMatchScript(fixture: Auction2Fixture, teams: [SimTeam, SimT
   }
   // A reviewed goal reaches the scoreboard and the ticker with the verdict, not with the shot.
   const shown = new Map(highlights.map((entry) => [entry.event, entry.startMs + entry.buildMs + entry.shotMs + (underReview(entry.event) ? entry.afterMs * VAR_VERDICT : 0)]));
-  const timeline = events.map((event) => ({
+  const timeline = events.map((event, index) => ({
     event,
     // Placed by its full match position (minute, then added time), so it never jumps ahead of a highlight that came before it.
-    atMs: shown.get(event) ?? (event.minute / 90) * fillerMs + highlights.filter((entry) => entry.event.minute < event.minute || (entry.event.minute === event.minute && (entry.event.extra ?? 0) < (event.extra ?? 0))).reduce((sum, entry) => sum + entry.buildMs + entry.shotMs + entry.afterMs, 0),
+    atMs: shown.get(event) ?? (event.minute / 90) * fillerMs + highlights.filter((entry) => entry.event.minute < event.minute || (entry.event.minute === event.minute && ((entry.event.extra ?? 0) < (event.extra ?? 0) || ((entry.event.extra ?? 0) === (event.extra ?? 0) && events.indexOf(entry.event) < index)))).reduce((sum, entry) => sum + entry.buildMs + entry.shotMs + entry.afterMs, 0),
   })).sort((a, b) => a.atMs - b.atMs);
   const reds = timeline.filter((entry) => entry.event.type === 'red').map((entry) => {
     const side: 0 | 1 = entry.event.seatId === fixture.homeSeatId ? 0 : 1;

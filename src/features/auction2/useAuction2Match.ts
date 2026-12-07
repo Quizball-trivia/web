@@ -70,8 +70,24 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
   // A match this screen has let go of (ended, or the user left): late packets for it are ignored.
   const dismissedRef = useRef<string | null>(null);
 
+  // Nothing of the previous identity's match may come back if realtime is enabled again.
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (wasEnabled !== enabled) {
+    setWasEnabled(enabled);
+    if (!enabled) {
+      setState(null);
+      setLastEvent(null);
+      setFinished(null);
+      setOwn(null);
+      setLost(false);
+    }
+  }
+
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      stateRef.current = null;
+      return;
+    }
 
     const onState = (payload: Auction2StatePayload) => {
       if (payload.matchId === dismissedRef.current) return;
