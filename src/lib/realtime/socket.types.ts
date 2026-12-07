@@ -1849,6 +1849,12 @@ export interface ClientToServerEvents {
   'auction:search_start': (data?: AuctionSearchStartPayload) => void;
   'auction:search_cancel': () => void;
   'auction:bid': (data: AuctionBidPayload) => void;
+  'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
+  'auction2:out': (data: { matchId: string; lotId: string }) => void;
+  'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2' }) => void;
+  'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive'; ready: boolean }) => void;
+  'auction2:sync': (data: { matchId?: string }) => void;
+  'auction2:forfeit': (data: { matchId: string }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;
   'auction:solo_pick_select': (data: AuctionSoloPickSelectPayload) => void;
   'auction:ui_ready': (data: AuctionUiReadyPayload) => void;
@@ -2149,6 +2155,9 @@ export interface ServerToClientEvents {
   'ranked:match_found': (data: RankedMatchFoundPayload) => void;
   'ranked:queue_left': () => void;
   'auction:error': (data: AuctionErrorPayload) => void;
+  'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
+  'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
+  'auction2:error': (data: AuctionErrorPayload) => void;
   'auction:search_start': (data: AuctionSearchStartedPayload) => void;
   'auction:search_status': (data: AuctionSearchStatusPayload) => void;
   'auction:search_cancelled': (data: AuctionSearchCancelledPayload) => void;

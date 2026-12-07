@@ -114,6 +114,16 @@ const realtimeMock = vi.hoisted(() => ({
   },
 }));
 
+// Auction 2.0 has its own hook and tests; here it reports "no 2.0 match" so the
+// classic flow under test is what renders.
+vi.mock('@/features/auction2/useAuction2Match', () => ({
+  useAuction2Match: () => ({
+    state: null, selfSeat: null, lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
+    bid: vi.fn(), out: vi.fn(), forfeit: vi.fn(), reset: vi.fn(),
+  }),
+  useServerNow: () => Date.now(),
+}));
+
 vi.mock('../realtime/useRealtimeAuctionMatch', () => ({
   useRealtimeAuctionMatch: (params: UseRealtimeAuctionMatchParams) => {
     realtimeMock.calls.push(params);

@@ -1,0 +1,184 @@
+'use client';
+
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocale } from '@/contexts/LocaleContext';
+import { QuitMatchModal } from '@/components/match/QuitMatchModal';
+import type { AvatarCustomization } from '@/types/game';
+import { AUCTION_QUIT_MODAL_THEME } from '@/features/auction/constants/auction.constants';
+import { AuctionShowdownScreen } from '@/features/auction/components/AuctionShowdownScreen';
+import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
+import { MatchCountdown } from '@/features/auction/components/screens/MatchCountdown';
+import { randomBotAvatar } from '@/features/auction/data/botAvatars';
+import type { AuctionPlayer } from '@/features/auction/types';
+import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
+import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
+import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
+import type { Auction2FormationName, Auction2State } from './types';
+import { useAuction2Audio } from './useAuction2Audio';
+import type { UseAuction2MatchResult } from './useAuction2Match';
+
+const ERROR_VISIBLE_MS = 2_500;
+
+interface Auction2FlowProps {
+  match: UseAuction2MatchResult;
+  state: Auction2State;
+  /** Where the shared pre-match sequence is; null when this screen joined a match already under way. */
+  preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null;
+  countdownEndsAtMs: number | null;
+  /** The full-table lineup, drawn by the search screen so the handoff does not jump. */
+  lineup: ReactNode;
+  selfCustomization?: AvatarCustomization | null;
+  playerClubId?: string | null;
+  onPlayAgain: () => void;
+  onExit: () => void;
+}
+
+/** One Auction 2.0 match from the showdown to the final standings. */
+export function Auction2Flow({
+  match,
+  state,
+  preMatchStage,
+  countdownEndsAtMs,
+  lineup,
+  selfCustomization,
+  playerClubId,
+  onPlayAgain,
+  onExit,
+}: Auction2FlowProps) {
+  const { t, locale } = useLocale();
+  const [showQuit, setShowQuit] = useState(false);
+  const [, forceRender] = useState(0);
+  const [hiddenErrorAt, setHiddenErrorAt] = useState<number | null>(null);
+  const error = match.error;
+  useEffect(() => {
+    if (!error) return;
+    const id = window.setTimeout(() => setHiddenErrorAt(error.at), ERROR_VISIBLE_MS);
+    return () => window.clearTimeout(id);
+  }, [error]);
+  const errorVisible = error !== null && error.at !== hiddenErrorAt;
+  // Until the first lot the server shows every seat as the default shape; this screen remembers its own pick.
+  const [pickedFormation, setPickedFormation] = useState<Auction2FormationName>('4-3-3');
+
+  const selfSeatId = match.selfSeat?.seatId ?? null;
+  useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
+  // The showdown and countdown are the existing auction screens; they only need who is at the table.
+  const tablePlayers = useMemo<AuctionPlayer[]>(() => state.seats.map((seat) => ({
+    id: seat.seatId,
+    username: seat.displayName,
+    avatarSeed: seat.seatId,
+    avatarCustomization: (seat.avatarCustomization as AvatarCustomization | null)
+      ?? (seat.seatId === selfSeatId ? selfCustomization ?? undefined : undefined)
+      ?? randomBotAvatar(seat.seatId),
+    tier: seat.tier,
+    rp: seat.rp,
+    budget: seat.budget,
+    startingBudget: seat.budget,
+    team: { formation: { name: state.formation, required: state.required, rows: [] }, slots: { GK: [], DEF: [], MID: [], FWD: [] } },
+    // Never told apart on the client.
+    isBot: false,
+    isEliminated: false,
+  })), [selfCustomization, selfSeatId, state.formation, state.required, state.seats]);
+
+  const quitModal = (
+    <QuitMatchModal
+      open={showQuit}
+      onOpenChange={setShowQuit}
+      onConfirm={() => {
+        setShowQuit(false);
+        match.forfeit();
+        match.reset();
+        onExit();
+      }}
+      onSecondaryConfirm={() => {
+        setShowQuit(false);
+        onExit();
+      }}
+      playerClubId={playerClubId ?? null}
+      theme={AUCTION_QUIT_MODAL_THEME}
+    />
+  );
+
+  if (state.phase === 'created' && preMatchStage === 'lineup') return <>{lineup}</>;
+  if (state.phase === 'created' && preMatchStage === 'showdown' && selfSeatId) {
+    return (
+      <AuctionShowdownScreen players={tablePlayers} humanPlayerId={selfSeatId} readyMode="seated" onComplete={() => {}} />
+    );
+  }
+  if (state.phase === 'created' && preMatchStage === 'countdown') {
+    return (
+      <MatchCountdown
+        players={tablePlayers}
+        endsAtMs={countdownEndsAtMs}
+        onComplete={() => forceRender((n) => n + 1)}
+      />
+    );
+  }
+
+  if (state.phase === 'created') {
+    // The shared pre-match sequence is over (or was missed): the last seconds before the first lot are for the formation.
+    return (
+      <>
+        <Auction2FormationScreen
+          endsAtMs={state.firstLotAt ? Date.parse(state.firstLotAt) : null}
+          serverOffsetMs={match.serverOffsetMs}
+          packTitle={state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null}
+          onPick={(formation) => { setPickedFormation(formation); match.setFormation(formation); }}
+        />
+        <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
+        {quitModal}
+      </>
+    );
+  }
+
+  if (state.phase === 'tactics') {
+    return (
+      <>
+        <Auction2TacticsScreen
+          seat={match.selfSeat}
+          rivals={state.seats.filter((seat) => seat.seatId !== match.selfSeat?.seatId)}
+          required={match.selfSeat?.required ?? AUCTION2_FORMATION_SHAPES[pickedFormation]}
+          endsAtMs={state.tacticsEndsAt ? Date.parse(state.tacticsEndsAt) : null}
+          serverOffsetMs={match.serverOffsetMs}
+          onTactic={match.setTactic}
+        />
+        <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
+        {quitModal}
+      </>
+    );
+  }
+
+  if ((state.phase === 'tournament' || state.phase === 'finished') && state.tournament) {
+    return (
+      <>
+        <Auction2TournamentScreen
+          state={state}
+          tournament={state.tournament}
+          selfSeat={match.selfSeat}
+          serverOffsetMs={match.serverOffsetMs}
+          selfCustomization={selfCustomization}
+          finished={match.finished}
+          onPlayAgain={onPlayAgain}
+          onExit={onExit}
+        />
+        {/* The auction is over and the result is settled: leaving now costs nothing. */}
+        <AuctionLeaveControl ariaLabel={t('auction2.exit')} onClick={onExit} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Auction2BiddingScreen
+        state={state}
+        selfSeat={match.selfSeat}
+        serverOffsetMs={match.serverOffsetMs}
+        selfCustomization={selfCustomization}
+        errorMessage={errorVisible ? t('auction2.bidRejected') : null}
+        onBid={match.bid}
+        onOut={match.out}
+      />
+      <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
+      {quitModal}
+    </>
+  );
+}

@@ -76,6 +76,9 @@ export interface UseRealtimeAuctionMatchParams {
    * to join the match room and pull state, and never queues a search.
    */
   attachMatchId?: string | null;
+  /** The found match is being played on another event family (Auction 2.0),
+   *  so no classic state will ever arrive: don't reconnect to chase one. */
+  externalMatchActive?: boolean;
   selfUserId: string | null;
   locale: Locale;
   formation?: AuctionFormationName;
@@ -177,6 +180,7 @@ export function useRealtimeAuctionMatch({
   autoStart = true,
   matchmakingMode = 'ai',
   attachMatchId = null,
+  externalMatchActive = false,
   selfUserId,
   locale,
   formation,
@@ -582,6 +586,10 @@ export function useRealtimeAuctionMatch({
   // connect handler re-attach (never re-queue) if the socket later drops.
   const attachedMatchIdRef = useRef<string | null>(null);
   // Read inside the socket handlers without making them re-subscribe per change.
+  const externalMatchActiveRef = useRef(externalMatchActive);
+  useEffect(() => {
+    externalMatchActiveRef.current = externalMatchActive;
+  }, [externalMatchActive]);
   const attachMatchIdRef = useRef<string | null>(attachMatchId);
   useEffect(() => {
     attachMatchIdRef.current = attachMatchId;
@@ -955,6 +963,7 @@ export function useRealtimeAuctionMatch({
         matchFoundRejoinTimerRef.current = null;
         if (
           !publicStateRef.current &&
+          !externalMatchActiveRef.current &&
           !searchCancelledRef.current &&
           matchFoundRejoinKeyRef.current !== payload.matchId
         ) {

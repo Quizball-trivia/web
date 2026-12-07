@@ -32,6 +32,8 @@ import { MatchCountdown } from './components/screens/MatchCountdown';
 import type { AuctionFormationName } from '@/lib/realtime/socket.types';
 import type { AvatarCustomization } from '@/types/game';
 import type { AuctionGameState } from './types';
+import { Auction2Flow } from '@/features/auction2/Auction2Flow';
+import { useAuction2Match } from '@/features/auction2/useAuction2Match';
 
 // The matchmaking search still sends a formation name (the hook requires one),
 // but the SERVER picks the real formation randomly and ignores this value.
@@ -212,6 +214,10 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     (authStatus !== 'anonymous' || !GUEST_LOBBIES_ENABLED || guestStatus === 'refused');
   const realtimeEnabled = principal.kind !== 'none';
   const practiceBot = practiceBotSource && principal.kind === 'guest';
+  // Auction 2.0 runs on its own events. Which mode a table plays is the
+  // server's call: the search is the same, and whichever state arrives decides
+  // the screens.
+  const auction2 = useAuction2Match({ enabled: realtimeEnabled, selfUserId: principal.userId });
   const {
     state,
     actions,
@@ -238,6 +244,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     autoStart: auctionStarted && (principal.kind !== 'guest' || practiceBot),
     matchmakingMode: practiceBot ? 'practice' : 'search',
     attachMatchId,
+    externalMatchActive: auction2.state !== null,
     selfUserId: principal.userId,
     locale,
     formation: LIVE_AUCTION_FORMATION_NAME,
@@ -255,7 +262,9 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     router.replace('/play/friend');
   }, [attachMatchId, attachUnavailable, practiceBot, principal.kind, restoringFromReload, router, state]);
 
-  const currentJoined = search?.phase === 'match_found' ? 3 : Math.max(search?.queuedUserCount ?? 1, 1);
+  // The server sizes the table (3 seats in the classic mode, 4 in Auction 2.0).
+  const seatTotal = Math.max(3, auction2.state?.seats.length ?? 0, (search?.queuedUserCount ?? 0) + (search?.seatsNeeded ?? 0));
+  const currentJoined = search?.phase === 'match_found' ? seatTotal : Math.max(search?.queuedUserCount ?? 1, 1);
 
   // The server sends one absolute schedule to every browser. We move between
   // stages at those boundaries rather than chaining local animation callbacks,
@@ -371,8 +380,10 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     setAttachMatchId(null);
     setAuctionStarted(true);
     setResultsRevealed(false);
+    auction2.reset();
+    actions.resetSearchLatch?.();
     actions.startGame(3);
-  }, [actions]);
+  }, [actions, auction2]);
 
   const handleExit = useCallback(() => {
     router.push('/play');
@@ -425,6 +436,35 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     const id = window.setTimeout(() => setResultsRevealed(true), sawLivePhase ? 600 : 0);
     return () => window.clearTimeout(id);
   }, [isResultsPhase, resultsRevealed, sawLivePhase]);
+
+  if (auction2.state) {
+    const scheduled = preMatchSchedule?.matchId === auction2.state.matchId;
+    return (
+      <Auction2Flow
+        match={auction2}
+        state={auction2.state}
+        preMatchStage={scheduled ? preMatchStage : null}
+        countdownEndsAtMs={scheduled ? preMatchSchedule?.countdownEndsAtMs ?? null : null}
+        lineup={(
+          <LottieSearch
+            joined={seatTotal}
+            total={seatTotal}
+            players={search?.queuedPlayers}
+            botCount={search?.botCount ?? 0}
+            botPlayers={search?.botPlayers}
+            selfUserId={principal.userId}
+            selfDisplayName={username}
+            selfAvatarSeed={avatarSeed}
+            selfAvatarCustomization={avatarCustomization}
+          />
+        )}
+        selfCustomization={avatarCustomization}
+        playerClubId={authUser?.favorite_club ?? null}
+        onPlayAgain={handlePlayAgain}
+        onExit={handleExit}
+      />
+    );
+  }
 
   // Forfeited: show the results screen immediately with the forfeit state (no
   // coins). Takes priority over every other branch once the player has left.
@@ -494,7 +534,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     return (
       <LottieSearch
         joined={currentJoined}
-        total={3}
+        total={seatTotal}
         players={search?.queuedPlayers}
         botCount={search?.botCount ?? 0}
         botPlayers={search?.botPlayers}

@@ -1,0 +1,158 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
+import type {
+  Auction2FinishedPayload,
+  Auction2FormationName,
+  Auction2Tactic,
+  Auction2Seat,
+  Auction2State,
+  Auction2StateEvent,
+  Auction2StatePayload,
+} from './types';
+
+export interface Auction2MatchError {
+  code: string;
+  message: string;
+  /** Changes on every error so the same message can be shown twice in a row. */
+  at: number;
+}
+
+export interface UseAuction2MatchResult {
+  /** Null until the server says this user is seated in an Auction 2.0 match. */
+  state: Auction2State | null;
+  selfSeat: Auction2Seat | null;
+  /** What the last server message was about, for one-shot effects (sold flash, sounds). */
+  lastEvent: Auction2StateEvent | null;
+  /** Add to Date.now() to get the server's clock. */
+  serverOffsetMs: number;
+  finished: Auction2FinishedPayload | null;
+  error: Auction2MatchError | null;
+  bid: (amount: number) => void;
+  out: () => void;
+  /** Before the first lot: the shape to buy for. */
+  setFormation: (formation: Auction2FormationName) => void;
+  /** Before the league: `ready` locks the choice in. */
+  setTactic: (tactic: Auction2Tactic, ready: boolean) => void;
+  forfeit: () => void;
+  /** Forget the match on this screen (after it ended, before queueing again). */
+  reset: () => void;
+}
+
+/**
+ * Live Auction 2.0 match for this user. The server sends the whole public
+ * state with every change, so there is nothing to reconcile here: keep the
+ * newest version, drop anything older.
+ */
+export function useAuction2Match(params: { enabled: boolean; selfUserId: string | null }): UseAuction2MatchResult {
+  const { enabled, selfUserId } = params;
+  const socket = useRealtimeMatchSocket({ enabled, selfUserId });
+  const [state, setState] = useState<Auction2State | null>(null);
+  const [lastEvent, setLastEvent] = useState<Auction2StateEvent | null>(null);
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const [finished, setFinished] = useState<Auction2FinishedPayload | null>(null);
+  const [error, setError] = useState<Auction2MatchError | null>(null);
+  const stateRef = useRef<Auction2State | null>(null);
+  // A match this screen has let go of (ended, or the user left): late packets for it are ignored.
+  const dismissedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const onState = (payload: Auction2StatePayload) => {
+      if (payload.matchId === dismissedRef.current) return;
+      const current = stateRef.current;
+      if (current && current.matchId === payload.matchId && payload.stateVersion < current.version) return;
+      stateRef.current = payload.state;
+      setState(payload.state);
+      setLastEvent(payload.event);
+      const serverNow = Date.parse(payload.serverNow);
+      if (Number.isFinite(serverNow)) setServerOffsetMs(serverNow - Date.now());
+    };
+    const onFinished = (payload: Auction2FinishedPayload) => {
+      if (payload.matchId === dismissedRef.current) return;
+      setFinished(payload);
+    };
+    const onError = (payload: { code: string; message: string }) => {
+      setError({ code: payload.code, message: payload.message, at: Date.now() });
+    };
+    // The socket may have connected (and the server pushed our state) before
+    // this screen existed, and it reconnects on its own after a drop: ask.
+    const sync = () => {
+      const matchId = stateRef.current?.matchId;
+      socket.emit('auction2:sync', matchId ? { matchId } : {});
+    };
+
+    socket.on('auction2:state', onState);
+    socket.on('auction2:finished', onFinished);
+    socket.on('auction2:error', onError);
+    socket.on('connect', sync);
+    if (socket.connected) sync();
+    return () => {
+      socket.off('auction2:state', onState);
+      socket.off('auction2:finished', onFinished);
+      socket.off('auction2:error', onError);
+      socket.off('connect', sync);
+    };
+  }, [enabled, socket]);
+
+  const bid = useCallback((amount: number) => {
+    const current = stateRef.current;
+    if (!current?.currentLot) return;
+    socket.emit('auction2:bid', { matchId: current.matchId, lotId: current.currentLot.lotId, amount });
+  }, [socket]);
+
+  const out = useCallback(() => {
+    const current = stateRef.current;
+    if (!current?.currentLot) return;
+    socket.emit('auction2:out', { matchId: current.matchId, lotId: current.currentLot.lotId });
+  }, [socket]);
+
+  const setFormation = useCallback((formation: Auction2FormationName) => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:formation', { matchId: current.matchId, formation });
+  }, [socket]);
+
+  const setTactic = useCallback((tactic: Auction2Tactic, ready: boolean) => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:tactic', { matchId: current.matchId, tactic, ready });
+  }, [socket]);
+
+  const reset = useCallback(() => {
+    dismissedRef.current = stateRef.current?.matchId ?? dismissedRef.current;
+    stateRef.current = null;
+    setState(null);
+    setLastEvent(null);
+    setFinished(null);
+    setError(null);
+  }, []);
+
+  const forfeit = useCallback(() => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:forfeit', { matchId: current.matchId });
+  }, [socket]);
+
+  const selfSeat = useMemo(
+    () => (selfUserId ? state?.seats.find((seat) => seat.userId === selfUserId) ?? null : null),
+    [selfUserId, state],
+  );
+
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, forfeit, reset };
+}
+
+/** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */
+export function useServerNow(serverOffsetMs: number, everyMs = 100, active = true): number {
+  const [now, setNow] = useState(() => Date.now() + serverOffsetMs);
+  useEffect(() => {
+    if (!active) return;
+    const tick = () => setNow(Date.now() + serverOffsetMs);
+    tick();
+    const id = window.setInterval(tick, everyMs);
+    return () => window.clearInterval(id);
+  }, [active, everyMs, serverOffsetMs]);
+  return now;
+}

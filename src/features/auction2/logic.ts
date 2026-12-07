@@ -1,0 +1,299 @@
+import type {
+  Auction2Fixture,
+  Auction2Lot,
+  Auction2MatchEvent,
+  Auction2Seat,
+  Auction2State,
+  Auction2TableRow,
+  Auction2Timeline,
+  Auction2Tournament,
+} from './types';
+
+/** Pure helpers for the Auction 2.0 screens: no React, no clock of their own. */
+
+export type MyLotStatus =
+  /** Free to bid. */
+  | 'can_bid'
+  /** Holding the highest bid. */
+  | 'leading'
+  /** Dropped out, or priced out, of this lot. */
+  | 'out'
+  /** Already has every player needed in this position. */
+  | 'not_needed'
+  /** Left the match. */
+  | 'forfeited';
+
+export function myLotStatus(seat: Auction2Seat | null, lot: Auction2Lot | null): MyLotStatus | null {
+  if (!seat || !lot) return null;
+  if (seat.forfeited) return 'forfeited';
+  if (!lot.eligibleSeatIds.includes(seat.seatId)) return 'not_needed';
+  if (lot.highestBidderSeatId === seat.seatId) return 'leading';
+  if (lot.outSeatIds.includes(seat.seatId) || seat.maxBid < lot.minBid) return 'out';
+  return 'can_bid';
+}
+
+/**
+ * The raise buttons: the minimum, then round jumps above it, never past what
+ * the seat may spend. Always ends with the seat's maximum ("all in") when that
+ * is not already listed.
+ */
+export function quickBids(lot: Auction2Lot, seat: Auction2Seat, step: number): number[] {
+  const floor = lot.minBid;
+  if (seat.maxBid < floor) return [];
+  const jumps = lot.highestBid >= 40_000_000 ? [0, 5, 10, 20] : lot.highestBid >= 15_000_000 ? [0, 2, 5, 10] : [0, 1, 3, 5];
+  const options = jumps
+    .map((jump) => floor + jump * 1_000_000)
+    .map((amount) => Math.round(amount / step) * step)
+    .filter((amount) => amount >= floor && amount <= seat.maxBid);
+  return [...new Set(options)];
+}
+
+export type TournamentStage =
+  | { kind: 'intro'; progress: number }
+  | { kind: 'matchday'; matchday: number; progress: number; elapsedMs: number }
+  /** The league table after `matchday` rounds. */
+  | { kind: 'table'; matchday: number }
+  | { kind: 'final'; progress: number; elapsedMs: number }
+  | { kind: 'shootout'; progress: number; elapsedMs: number }
+  | { kind: 'awards'; progress: number }
+  | { kind: 'done' };
+
+/**
+ * Where the replay is, from the server's start time and timetable:
+ * intro, then each matchday followed by the table, the final, a shootout when
+ * the final ended level, and the awards.
+ */
+export function tournamentStageAt(
+  elapsedMs: number,
+  timeline: Auction2Timeline,
+  matchdays: number,
+  finalOnPenalties = false
+): TournamentStage {
+  let at = Math.max(0, elapsedMs);
+  if (at < timeline.introMs) return { kind: 'intro', progress: at / timeline.introMs };
+  at -= timeline.introMs;
+  for (let matchday = 1; matchday <= matchdays; matchday++) {
+    if (at < timeline.matchdayMs) return { kind: 'matchday', matchday, progress: at / timeline.matchdayMs, elapsedMs: at };
+    at -= timeline.matchdayMs;
+    if (at < timeline.tableMs) return { kind: 'table', matchday };
+    at -= timeline.tableMs;
+  }
+  if (at < timeline.finalMs) return { kind: 'final', progress: at / timeline.finalMs, elapsedMs: at };
+  at -= timeline.finalMs;
+  const shootoutMs = finalOnPenalties ? timeline.shootoutMs ?? 0 : 0;
+  if (at < shootoutMs) return { kind: 'shootout', progress: at / shootoutMs, elapsedMs: at };
+  at -= shootoutMs;
+  const awardsMs = timeline.awardsMs ?? 0;
+  if (at < awardsMs) return { kind: 'awards', progress: at / awardsMs };
+  return { kind: 'done' };
+}
+
+/** The match clock (0–90) shown for a stage's progress: the game is over at 80% so the full-time score can sit. */
+export function minuteAt(progress: number): number {
+  return Math.max(0, Math.min(90, Math.floor((progress / 0.8) * 90)));
+}
+
+export function scoreAtMinute(fixture: Auction2Fixture, minute: number): { home: number; away: number } {
+  let home = 0;
+  let away = 0;
+  for (const goal of fixture.goals) {
+    if (goal.minute > minute) continue;
+    if (goal.seatId === fixture.homeSeatId) home++;
+    else away++;
+  }
+  return { home, away };
+}
+
+/** The league table after the first `matchdays` rounds, in the server's final order for ties it cannot see yet. */
+export function tableAfter(
+  tournament: Auction2Tournament,
+  matchdays: number,
+  /** Games in progress, counted at their score so far: the live table. */
+  live: { homeSeatId: string; awaySeatId: string; home: number; away: number }[] = [],
+): Auction2TableRow[] {
+  const rows = new Map<string, Auction2TableRow>(tournament.table.map((row) => [row.seatId, {
+    seatId: row.seatId, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0, position: 0,
+  }]));
+  const record = (seatId: string, scored: number, conceded: number) => {
+    const row = rows.get(seatId);
+    if (!row) return;
+    row.played++;
+    row.goalsFor += scored;
+    row.goalsAgainst += conceded;
+    if (scored > conceded) { row.won++; row.points += 3; }
+    else if (scored === conceded) { row.drawn++; row.points += 1; }
+    else row.lost++;
+  };
+  for (const fixture of tournament.league) {
+    if (fixture.matchday > matchdays) continue;
+    record(fixture.homeSeatId, fixture.homeGoals, fixture.awayGoals);
+    record(fixture.awaySeatId, fixture.awayGoals, fixture.homeGoals);
+  }
+  for (const game of live) {
+    record(game.homeSeatId, game.home, game.away);
+    record(game.awaySeatId, game.away, game.home);
+  }
+  const finalOrder = new Map(tournament.table.map((row) => [row.seatId, row.position]));
+  return [...rows.values()]
+    .sort((a, b) => (
+      b.points - a.points
+      || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst)
+      || b.goalsFor - a.goalsFor
+      || (finalOrder.get(a.seatId) ?? 0) - (finalOrder.get(b.seatId) ?? 0)
+    ))
+    .map((row, index) => ({ ...row, position: index + 1 }));
+}
+
+export type FormResult = 'W' | 'D' | 'L';
+
+/** Each side's results so far, oldest first, after the first `matchdays` rounds. */
+export function formAfter(tournament: Auction2Tournament, matchdays: number): Record<string, FormResult[]> {
+  const form: Record<string, FormResult[]> = {};
+  const played = tournament.league.filter((fixture) => fixture.matchday <= matchdays).sort((a, b) => a.matchday - b.matchday);
+  for (const fixture of played) {
+    const sides: [string, number, number][] = [[fixture.homeSeatId, fixture.homeGoals, fixture.awayGoals], [fixture.awaySeatId, fixture.awayGoals, fixture.homeGoals]];
+    for (const [seatId, scored, conceded] of sides) {
+      (form[seatId] ??= []).push(scored > conceded ? 'W' : scored === conceded ? 'D' : 'L');
+    }
+  }
+  return form;
+}
+
+/** How many of a side's latest results in a row were wins. */
+export function winStreak(form: FormResult[] | undefined): number {
+  let streak = 0;
+  for (let index = (form?.length ?? 0) - 1; index >= 0 && form![index] === 'W'; index--) streak++;
+  return streak;
+}
+
+/** The first meeting of the two sides of a league fixture, when this one is the return. */
+export function firstMeetingOf(tournament: Auction2Tournament, fixture: Auction2Fixture): Auction2Fixture | null {
+  if (fixture.stage !== 'league') return null;
+  return tournament.league.find((other) => other.matchday < fixture.matchday
+    && [other.homeSeatId, other.awaySeatId].includes(fixture.homeSeatId) && [other.homeSeatId, other.awaySeatId].includes(fixture.awaySeatId)) ?? null;
+}
+
+/** On the last matchday: one side is in the top two, the other can still take its place by winning. */
+export function finalOnTheLine(tournament: Auction2Tournament, fixture: Auction2Fixture): boolean {
+  const last = leagueMatchdays(tournament);
+  if (fixture.stage !== 'league' || fixture.matchday !== last) return false;
+  const table = tableAfter(tournament, last - 1);
+  const a = table.find((row) => row.seatId === fixture.homeSeatId);
+  const b = table.find((row) => row.seatId === fixture.awaySeatId);
+  if (!a || !b) return false;
+  const [upper, lower] = a.position < b.position ? [a, b] : [b, a];
+  return upper.position <= 2 && lower.position > 2 && upper.points - lower.points <= 3;
+}
+
+const SPECTACULAR_STYLES = ['bicycle', 'solo', 'chip', 'screamer'];
+
+/**
+ * The goal of the tournament. Points: a goalkeeper's goal 10, a spectacular one
+ * 5, a long shot or a free kick 3; plus 3 for a goal from the 88th minute that
+ * won or saved the match, plus 2 in the final. Own goals and penalties never win.
+ */
+export function goalOfTournament(tournament: Auction2Tournament): { fixture: Auction2Fixture; goal: Auction2MatchEvent } | null {
+  let best: { fixture: Auction2Fixture; goal: Auction2MatchEvent; points: number } | null = null;
+  for (const fixture of [...tournament.league, tournament.final]) {
+    let home = 0, away = 0;
+    for (const event of fixture.events ?? []) {
+      if (event.type !== 'goal') continue;
+      const isHome = event.seatId === fixture.homeSeatId;
+      if (isHome) home++; else away++;
+      if (event.ownGoal || event.how === 'penalty' || !event.playerId) continue;
+      const lead = isHome ? home - away : away - home;
+      const points = (event.keeperUp ? 10 : event.style && SPECTACULAR_STYLES.includes(event.style) ? 5 : event.how === 'long_shot' || event.how === 'free_kick' ? 3 : event.style === 'header' ? 1 : 0)
+        + (event.minute >= 88 && (lead === 1 || lead === 0) ? 3 : 0)
+        + (fixture.stage === 'final' ? 2 : 0);
+      if (!best || points > best.points) best = { fixture, goal: event, points };
+    }
+  }
+  return best ? { fixture: best.fixture, goal: best.goal } : null;
+}
+
+export interface TeamTournamentStats {
+  seatId: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  cleanSheets: number;
+  shots: number;
+  shotsOnTarget: number;
+  possession: number;
+  expectedGoals: number;
+  yellowCards: number;
+}
+
+export interface TournamentStats {
+  teams: TeamTournamentStats[];
+  matches: number;
+  totalGoals: number;
+  biggestWin: Auction2Fixture | null;
+  mostGoals: Auction2Fixture | null;
+}
+
+/** The whole tournament in numbers: every league game and the final (its 90 minutes; the shootout does not count). */
+export function tournamentStats(tournament: Auction2Tournament): TournamentStats {
+  const fixtures = [...tournament.league, tournament.final];
+  const rows = new Map<string, TeamTournamentStats>(tournament.table.map((row) => [row.seatId, {
+    seatId: row.seatId, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, cleanSheets: 0,
+    shots: 0, shotsOnTarget: 0, possession: 0, expectedGoals: 0, yellowCards: 0,
+  }]));
+  let biggestWin: Auction2Fixture | null = null;
+  let mostGoals: Auction2Fixture | null = null;
+  let totalGoals = 0;
+  for (const fixture of fixtures) {
+    const sides = [
+      { seatId: fixture.homeSeatId, scored: fixture.homeGoals, conceded: fixture.awayGoals, stats: fixture.stats?.home },
+      { seatId: fixture.awaySeatId, scored: fixture.awayGoals, conceded: fixture.homeGoals, stats: fixture.stats?.away },
+    ];
+    for (const side of sides) {
+      const row = rows.get(side.seatId);
+      if (!row) continue;
+      row.played++;
+      row.goalsFor += side.scored;
+      row.goalsAgainst += side.conceded;
+      if (side.scored > side.conceded) row.won++; else if (side.scored === side.conceded) row.drawn++; else row.lost++;
+      if (side.conceded === 0) row.cleanSheets++;
+      row.shots += side.stats?.shots ?? 0;
+      row.shotsOnTarget += side.stats?.shotsOnTarget ?? 0;
+      row.possession += side.stats?.possession ?? 50;
+      row.expectedGoals += side.stats?.expectedGoals ?? 0;
+      row.yellowCards += side.stats?.yellowCards ?? 0;
+    }
+    const goals = fixture.homeGoals + fixture.awayGoals;
+    const margin = Math.abs(fixture.homeGoals - fixture.awayGoals);
+    totalGoals += goals;
+    if (margin > 0 && (!biggestWin || margin > Math.abs(biggestWin.homeGoals - biggestWin.awayGoals))) biggestWin = fixture;
+    if (goals > 0 && (!mostGoals || goals > mostGoals.homeGoals + mostGoals.awayGoals)) mostGoals = fixture;
+  }
+  const order = new Map(tournament.table.map((row) => [row.seatId, row.position]));
+  const teams = [...rows.values()]
+    .map((row) => ({ ...row, possession: row.played ? Math.round(row.possession / row.played) : 50, expectedGoals: Math.round(row.expectedGoals * 10) / 10 }))
+    .sort((a, b) => (order.get(a.seatId) ?? 0) - (order.get(b.seatId) ?? 0));
+  return { teams, matches: fixtures.length, totalGoals, biggestWin, mostGoals };
+}
+
+export function leagueMatchdays(tournament: Auction2Tournament): number {
+  return new Set(tournament.league.map((fixture) => fixture.matchday)).size;
+}
+
+export function seatOf(state: Auction2State, seatId: string | null | undefined): Auction2Seat | null {
+  return state.seats.find((seat) => seat.seatId === seatId) ?? null;
+}
+
+export function squadCount(seat: Auction2Seat): number {
+  return seat.squad.GK.length + seat.squad.DEF.length + seat.squad.MID.length + seat.squad.FWD.length;
+}
+
+/** Average rating of the players a seat has signed so far; null with an empty squad. */
+export function squadAverage(seat: Auction2Seat): number | null {
+  const ratings = [...seat.squad.GK, ...seat.squad.DEF, ...seat.squad.MID, ...seat.squad.FWD]
+    .map((footballer) => footballer.rating)
+    .filter((rating): rating is number => typeof rating === 'number');
+  if (ratings.length === 0) return null;
+  return Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 10) / 10;
+}

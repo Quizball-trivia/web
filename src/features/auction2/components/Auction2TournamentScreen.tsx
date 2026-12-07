@@ -1,0 +1,519 @@
+'use client';
+
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { useLocale } from '@/contexts/LocaleContext';
+import type { AvatarCustomization } from '@/types/game';
+import { poppins } from '@/features/auction/constants/auction.constants';
+import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
+import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
+import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
+import {
+  finalOnTheLine,
+  firstMeetingOf,
+  formAfter,
+  leagueMatchdays,
+  winStreak,
+  type FormResult,
+  scoreAtMinute,
+  seatOf,
+  tableAfter,
+  tournamentStageAt,
+  tournamentStats,
+} from '../logic';
+import type {
+  Auction2AwardRow,
+  Auction2FinishedPayload,
+  Auction2Fixture,
+  Auction2Seat,
+  Auction2State,
+  Auction2TableRow,
+  Auction2Tournament,
+} from '../types';
+import { useServerNow } from '../useAuction2Match';
+import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar } from './Auction2Bits';
+import { Auction2MatchView, colorOfSeat } from './Auction2MatchView';
+import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
+import { Auction2Podium } from './Auction2Podium';
+import { SquadOnPitch } from './Auction2SetupScreens';
+
+interface Auction2TournamentScreenProps {
+  state: Auction2State;
+  tournament: Auction2Tournament;
+  selfSeat: Auction2Seat | null;
+  serverOffsetMs: number;
+  selfCustomization?: AvatarCustomization | null;
+  /** Rewards for this player; arrives when the server closes the match. */
+  finished: Auction2FinishedPayload | null;
+  onPlayAgain: () => void;
+  onExit: () => void;
+}
+
+/**
+ * The league and the final. The server has already played every game; this
+ * screen replays them to the server's timetable so all four managers see the
+ * same goal at the same moment.
+ */
+export function Auction2TournamentScreen({
+  state,
+  tournament,
+  selfSeat,
+  serverOffsetMs,
+  selfCustomization,
+  finished,
+  onPlayAgain,
+  onExit,
+}: Auction2TournamentScreenProps) {
+  const { t } = useLocale();
+  const matchdays = leagueMatchdays(tournament);
+  const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
+  const replayOver = state.phase === 'finished';
+  const now = useServerNow(serverOffsetMs, 150, !replayOver);
+  // A finished match (or one with no start time) shows the end; nobody is made to sit through a replay twice.
+  const timeline = state.tournamentTimeline;
+  const onPenalties = Boolean(tournament.final.penalties);
+  const stage = replayOver || startedAt === null
+    ? ({ kind: 'done' } as const)
+    : tournamentStageAt(now - startedAt, timeline, matchdays, onPenalties);
+
+  const completedMatchdays = stage.kind === 'intro'
+    ? 0
+    : stage.kind === 'matchday'
+      ? stage.matchday - 1
+      : stage.kind === 'table' ? stage.matchday : matchdays;
+  const leagueEndsAt = (startedAt ?? 0) + timeline.introMs + matchdays * (timeline.matchdayMs + timeline.tableMs);
+  const matchdayStartedAt = (matchday: number) => (startedAt ?? 0) + timeline.introMs + (matchday - 1) * (timeline.matchdayMs + timeline.tableMs);
+  const table = tableAfter(tournament, completedMatchdays);
+  const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
+  const self = selfSeat?.seatId ?? null;
+  const avatarFor = (seat: Auction2Seat) => (seat.seatId === self ? selfCustomization : null);
+
+  return (
+    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? 'max-w-4xl' : 'max-w-3xl'}`}>
+        <h1 className="text-center text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>
+          {stage.kind === 'intro' && t('auction2.squadsReady')}
+          {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
+          {stage.kind === 'table' && t('auction2.leagueTable')}
+          {stage.kind === 'final' && t('auction2.final')}
+          {stage.kind === 'shootout' && t('auction2.final')}
+          {(stage.kind === 'awards' || stage.kind === 'done') && t('auction2.finalStandings')}
+        </h1>
+
+        {stage.kind === 'intro' && (
+          // Every manager's eleven, side by side, with the tactic they chose now revealed.
+          <div className="grid gap-3 sm:grid-cols-2">
+            {state.seats.map((seat, index) => {
+              const team = tournament.teams.find((entry) => entry.seatId === seat.seatId);
+              const tactic = seat.tactic ?? null;
+              return (
+                <motion.div
+                  key={seat.seatId}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.15 }}
+                  className={`flex flex-col gap-2 rounded-3xl border p-3 ${seat.seatId === self ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+                >
+                  <div className="flex items-center gap-2">
+                    <SeatAvatar seat={seat} size={36} selfCustomization={avatarFor(seat)} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-white" style={poppins}>{seat.displayName}</p>
+                      <p className="truncate text-[11px] text-white/60" style={poppins}>
+                        {seat.formation ?? ''}{tactic ? ` · ${t(tactic === 'balanced' ? 'auction2.tacticBalanced' : tactic === 'counter' ? 'auction2.tacticCounter' : 'auction2.tacticAggressive')}` : ''}
+                      </p>
+                    </div>
+                    {team && <RatingChip rating={Math.round(team.overall)} />}
+                  </div>
+                  <SquadOnPitch wide seat={seat} required={seat.required ?? state.required} />
+                  {team && (
+                    <p className="text-center text-[11px] tabular-nums text-white/60" style={poppins}>
+                      GK {team.gk.toFixed(0)} · DEF {team.def.toFixed(0)} · MID {team.mid.toFixed(0)} · FWD {team.att.toFixed(0)}
+                    </p>
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+
+        {stage.kind === 'matchday' && (() => {
+          const fixtures = tournament.league.filter((fixture) => fixture.matchday === stage.matchday);
+          const mine = fixtures.find((fixture) => fixture.homeSeatId === self || fixture.awaySeatId === self) ?? fixtures[0];
+          if (!mine) return null;
+          // The other game runs on the same clock: its score follows the minute shown here.
+          const minute = Math.min(90, Math.floor((stage.elapsedMs / (timeline.matchdayMs * 0.88)) * 90));
+          const mineScore = liveScore && liveScore.fixtureId === mine.fixtureId ? liveScore : { home: 0, away: 0 };
+          const others = fixtures.filter((fixture) => fixture !== mine);
+          const liveTable = tableAfter(tournament, stage.matchday - 1, [
+            { homeSeatId: mine.homeSeatId, awaySeatId: mine.awaySeatId, home: mineScore.home, away: mineScore.away },
+            ...others.map((fixture) => ({ homeSeatId: fixture.homeSeatId, awaySeatId: fixture.awaySeatId, ...scoreAtMinute(fixture, minute) })),
+          ]);
+          return (
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
+              <div className="flex min-w-0 flex-col gap-4">
+                <Auction2MatchView
+                  key={mine.fixtureId}
+                  state={state}
+                  fixture={mine}
+                  stageMs={timeline.matchdayMs}
+                  stageStartedAt={matchdayStartedAt(stage.matchday)}
+                  now={now}
+                  serverOffsetMs={serverOffsetMs}
+                  selfSeatId={self}
+                  note={<MatchNote state={state} tournament={tournament} fixture={mine} />}
+                  onScore={(home, away) => setLiveScore((old) => (old && old.fixtureId === mine.fixtureId && old.home === home && old.away === away ? old : { fixtureId: mine.fixtureId, home, away }))}
+                />
+              </div>
+              {/* The league as it stands this minute, with both games counted at their current score. */}
+              <aside className="flex flex-col gap-2 lg:sticky lg:top-4">
+                <p className="flex items-center gap-2 px-1 text-xs uppercase tracking-wide text-white/70" style={poppins}>
+                  <span className="size-2 animate-pulse rounded-full bg-brand-red" aria-hidden="true" />
+                  {t('auction2.liveTable')}
+                </p>
+                <LeagueTable state={state} table={liveTable} selfSeatId={self} finalists form={formAfter(tournament, stage.matchday - 1)} />
+                <p className="px-1 text-[11px] text-white/50" style={poppins}>{t('auction2.finalists')}</p>
+                {others.map((fixture) => (
+                  <OtherMatch key={fixture.fixtureId} state={state} fixture={fixture} minute={minute} />
+                ))}
+              </aside>
+            </div>
+          );
+        })()}
+
+        {stage.kind === 'table' && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {tournament.league.filter((fixture) => fixture.matchday === stage.matchday).map((fixture) => (
+              <FixtureCard key={fixture.fixtureId} state={state} fixture={fixture} minute={90} selfSeatId={self} />
+            ))}
+          </div>
+        )}
+
+        {(stage.kind === 'final' || stage.kind === 'shootout') && (
+          <Auction2MatchView
+            key={tournament.final.fixtureId}
+            state={state}
+            fixture={tournament.final}
+            stageMs={timeline.finalMs}
+            stageStartedAt={leagueEndsAt}
+            now={now}
+            serverOffsetMs={serverOffsetMs}
+            selfSeatId={self}
+            shootout={stage.kind === 'shootout' ? { startedAt: leagueEndsAt + timeline.finalMs, durationMs: timeline.shootoutMs ?? 0 } : null}
+          />
+        )}
+
+        {(stage.kind === 'awards' || stage.kind === 'done') && (
+          // One closing screen: the podium, the final, the awards and the numbers. The buttons arrive when the match closes.
+          <div className="flex flex-col gap-4">
+            <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} finished={finished} />
+            <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
+            <Awards state={state} tournament={tournament} />
+            <Auction2GoalOfTournament state={state} tournament={tournament} />
+            <TournamentNumbers state={state} tournament={tournament} selfSeatId={self} />
+            {stage.kind === 'done' && (
+              <div className="sticky bottom-3 z-20 flex flex-col gap-2 sm:flex-row">
+                <AuctionPrimaryButton onClick={onPlayAgain}>{t('auction2.playAgain')}</AuctionPrimaryButton>
+                <AuctionPrimaryButton onClick={onExit} variant="outline">{t('auction2.exit')}</AuctionPrimaryButton>
+              </div>
+            )}
+          </div>
+        )}
+
+        {stage.kind === 'table' && (
+          <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday === matchdays} form={formAfter(tournament, stage.matchday)} />
+        )}
+        {stage.kind === 'table' && table.filter((row) => winStreak(formAfter(tournament, stage.matchday)[row.seatId]) >= 3).map((row) => (
+          <p key={row.seatId} className="text-center text-sm text-brand-yellow" style={poppins}>
+            🔥 {t('auction2.winsInARow', { name: seatOf(state, row.seatId)?.displayName ?? '', count: winStreak(formAfter(tournament, stage.matchday)[row.seatId]) })}
+          </p>
+        ))}
+        {stage.kind === 'table' && stage.matchday === matchdays && (
+          <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.finalists')}</p>
+        )}
+      </div>
+    </AuctionScreen>
+  );
+}
+
+/** The game the viewer is not watching, as a live score line. */
+function OtherMatch({ state, fixture, minute }: { state: Auction2State; fixture: Auction2Fixture; minute: number }) {
+  const { t } = useLocale();
+  const score = scoreAtMinute(fixture, minute);
+  const last = [...fixture.goals].reverse().find((goal) => goal.minute <= minute);
+  const dot = (seatId: string) => <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seatId) }} aria-hidden="true" />;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white" style={poppins}>
+      <span className="w-full text-[10px] uppercase text-white/50">{t('auction2.otherMatch')}</span>
+      <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5"><span className="truncate">{seatOf(state, fixture.homeSeatId)?.displayName}</span>{dot(fixture.homeSeatId)}</span>
+      <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-1.5">{dot(fixture.awaySeatId)}<span className="truncate">{seatOf(state, fixture.awaySeatId)?.displayName}</span></span>
+      {last && <span className="w-full truncate text-center text-[10px] text-white/50">{last.minute}&apos; {last.scorerName}</span>}
+    </div>
+  );
+}
+
+/** What is riding on a league match: the first meeting's score and who wants revenge, or a place in the final. */
+function MatchNote({ state, tournament, fixture }: { state: Auction2State; tournament: Auction2Tournament; fixture: Auction2Fixture }) {
+  const { t } = useLocale();
+  const first = firstMeetingOf(tournament, fixture);
+  const name = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
+  const loser = first && first.winnerSeatId ? (first.winnerSeatId === first.homeSeatId ? first.awaySeatId : first.homeSeatId) : null;
+  if (!first && !finalOnTheLine(tournament, fixture)) return null;
+  return (
+    <>
+      {finalOnTheLine(tournament, fixture) && <span className="block uppercase">{t('auction2.finalOnTheLine')}</span>}
+      {first && (
+        <span className="block">
+          {loser ? t('auction2.rematchRevenge', { name: name(loser) }) : t('auction2.rematchDecider')}
+          <span className="text-white/50"> · {t('auction2.firstMeeting')}: {name(first.homeSeatId)} {first.homeGoals}–{first.awayGoals} {name(first.awaySeatId)}</span>
+        </span>
+      )}
+    </>
+  );
+}
+
+/** The tournament in numbers: each manager's totals, the records, and the leading players. */
+function TournamentNumbers({ state, tournament, selfSeatId }: { state: Auction2State; tournament: Auction2Tournament; selfSeatId: string | null }) {
+  const { t } = useLocale();
+  const numbers = tournamentStats(tournament);
+  const nameOf = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
+  const scoreline = (fixture: Auction2Fixture | null) => (fixture ? `${nameOf(fixture.homeSeatId)} ${fixture.homeGoals}–${fixture.awayGoals} ${nameOf(fixture.awaySeatId)}` : '—');
+  const players = tournament.awards?.players ?? [];
+  const top = (value: (row: Auction2AwardRow) => number) => [...players].filter((row) => value(row) > 0).sort((a, b) => value(b) - value(a) || b.averageRating - a.averageRating).slice(0, 5);
+  const list = (title: string, rows: Auction2AwardRow[], value: (row: Auction2AwardRow) => string) => rows.length > 0 && (
+    <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
+      <p className="mb-1.5 text-[10px] uppercase tracking-wide text-brand-yellow">{title}</p>
+      <ol className="flex flex-col gap-1">
+        {rows.map((row, index) => (
+          <li key={row.footballerId} className="flex items-center gap-2 text-xs text-white">
+            <span className="w-4 shrink-0 tabular-nums text-white/50">{index + 1}</span>
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, row.seatId) }} aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">{row.name}</span>
+            <span className="shrink-0 tabular-nums">{value(row)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+  const fact = (label: string, value: string) => (
+    <div className="rounded-2xl border border-white/10 bg-black/30 px-3 py-2">
+      <p className="text-[10px] uppercase tracking-wide text-white/50">{label}</p>
+      <p className="truncate text-sm text-white">{value}</p>
+    </div>
+  );
+  const columns: [string, (row: (typeof numbers.teams)[number]) => string][] = [
+    [t('auction2.played'), (row) => `${row.played}`],
+    [t('auction2.statGoalsFor'), (row) => `${row.goalsFor}`],
+    [t('auction2.statGoalsAgainst'), (row) => `${row.goalsAgainst}`],
+    [t('auction2.statXg'), (row) => row.expectedGoals.toFixed(1)],
+    [t('auction2.statShots'), (row) => `${row.shots}`],
+    [t('auction2.statOnTarget'), (row) => `${row.shotsOnTarget}`],
+    [t('auction2.statPossession'), (row) => `${row.possession}%`],
+    [t('auction2.statCleanSheets'), (row) => `${row.cleanSheets}`],
+    [t('auction2.statYellowCards'), (row) => `${row.yellowCards}`],
+  ];
+  return (
+    <section className="flex flex-col gap-2" style={poppins}>
+      <h2 className="text-center text-sm uppercase tracking-wide text-white">{t('auction2.tournamentStats')}</h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {fact(t('auction2.statTotalGoals'), `${numbers.totalGoals}`)}
+        {fact(t('auction2.statGoalsPerMatch'), (numbers.matches ? numbers.totalGoals / numbers.matches : 0).toFixed(1))}
+        {fact(t('auction2.statBiggestWin'), scoreline(numbers.biggestWin))}
+        {fact(t('auction2.statMostGoalsMatch'), scoreline(numbers.mostGoals))}
+      </div>
+      <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/30">
+        <table className="w-full min-w-[520px] text-left text-xs text-white">
+          <thead>
+            <tr className="text-[9px] uppercase text-white/50">
+              <th scope="col" className="px-3 py-2 font-normal">{t('auction2.manager')}</th>
+              {columns.map(([label]) => <th key={label} scope="col" className="px-1.5 py-2 text-right font-normal leading-tight">{label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {numbers.teams.map((row) => (
+              <tr key={row.seatId} className={`border-t border-white/5 ${row.seatId === selfSeatId ? 'bg-brand-yellow/10' : ''}`}>
+                <td className="max-w-28 truncate px-3 py-2">{nameOf(row.seatId)}</td>
+                {columns.map(([label, value]) => <td key={label} className="px-1.5 py-2 text-right tabular-nums">{value(row)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {list(t('auction2.awardTopScorer'), top((row) => row.goals), (row) => `${row.goals}`)}
+        {list(t('auction2.awardTopAssists'), top((row) => row.assists), (row) => `${row.assists}`)}
+        {list(t('auction2.bestRated'), [...players].filter((row) => row.games >= 3).sort((a, b) => b.averageRating - a.averageRating).slice(0, 5), (row) => row.averageRating.toFixed(1))}
+      </div>
+    </section>
+  );
+}
+
+function Awards({ state, tournament }: { state: Auction2State; tournament: Auction2Tournament }) {
+  const { t } = useLocale();
+  const awards = tournament.awards;
+  if (!awards) return null;
+  const footballer = (row: Auction2AwardRow) => {
+    const squad = seatOf(state, row.seatId)?.squad;
+    return squad ? Object.values(squad).flat().find((player) => player.id === row.footballerId) ?? null : null;
+  };
+  const card = (label: string, row: Auction2AwardRow | null, value: string, index: number) => {
+    if (!row) return null;
+    const player = footballer(row);
+    return (
+      <motion.li
+        key={label}
+        initial={{ opacity: 0, y: 18, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: 0.9 + index * 0.3 }}
+        className="flex flex-col items-center gap-1.5 rounded-2xl border border-brand-yellow/30 bg-gradient-to-b from-brand-yellow/15 to-black/40 px-2 pb-3 pt-3 text-center"
+        style={poppins}
+      >
+        <p className="text-[10px] uppercase leading-tight tracking-wide text-brand-yellow">{label}</p>
+        <div className="relative">
+          {player
+            ? <FootballerPhoto footballer={player} size={72} className="ring-2 ring-brand-yellow/60" />
+            : <span className="block size-[72px] rounded-full bg-white/10" />}
+          <span className="absolute -bottom-1 -right-1"><PositionBadge position={row.positionGroup} small /></span>
+        </div>
+        <p className="max-w-full truncate text-sm text-white">{row.name}</p>
+        <p className="flex max-w-full items-center gap-1.5 text-[11px] text-white/60">
+          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, row.seatId) }} aria-hidden="true" />
+          <span className="truncate">{seatOf(state, row.seatId)?.displayName}</span>
+        </p>
+        <p className="rounded-full bg-brand-yellow px-3 py-0.5 text-sm tabular-nums text-black">{value}</p>
+      </motion.li>
+    );
+  };
+  return (
+    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {card(t('auction2.awardMvp'), awards.mvp, t('auction2.averageRating', { rating: awards.mvp?.averageRating.toFixed(1) ?? '' }), 0)}
+      {card(t('auction2.awardTopScorer'), awards.topScorer, t('auction2.goalsCount', { count: awards.topScorer?.goals ?? 0 }), 1)}
+      {card(t('auction2.awardTopAssists'), awards.topAssister, t('auction2.assistsCount', { count: awards.topAssister?.assists ?? 0 }), 2)}
+      {card(t('auction2.awardGoldenGlove'), awards.goldenGlove, t('auction2.cleanSheetsCount', { count: awards.goldenGlove?.cleanSheets ?? 0 }), 3)}
+    </ul>
+  );
+}
+
+function FixtureCard({
+  state,
+  fixture,
+  minute,
+  selfSeatId,
+  showPenalties = false,
+  big = false,
+}: {
+  state: Auction2State;
+  fixture: Auction2Fixture;
+  minute: number;
+  selfSeatId: string | null;
+  showPenalties?: boolean;
+  big?: boolean;
+}) {
+  const { t } = useLocale();
+  const home = seatOf(state, fixture.homeSeatId);
+  const away = seatOf(state, fixture.awaySeatId);
+  const score = scoreAtMinute(fixture, minute);
+  const fullTime = minute >= 90;
+  const goals = fixture.goals.filter((goal) => goal.minute <= minute);
+  const name = (seatId: string, fallback: string | undefined) => (
+    <span className={`min-w-0 flex-1 truncate ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'} ${big ? 'text-base sm:text-lg' : 'text-sm'}`} style={poppins}>
+      {fallback ?? ''}
+    </span>
+  );
+  return (
+    <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
+      <div className="flex items-center gap-3">
+        <span className="flex min-w-0 flex-1 justify-end text-right">{name(fixture.homeSeatId, home?.displayName)}</span>
+        <span className={`shrink-0 rounded-xl bg-white/10 px-3 py-1 tabular-nums text-white ${big ? 'text-3xl' : 'text-xl'}`} style={poppins} aria-live="polite">
+          {score.home} – {score.away}
+        </span>
+        <span className="flex min-w-0 flex-1">{name(fixture.awaySeatId, away?.displayName)}</span>
+      </div>
+      <p className="mt-2 text-center text-[11px] uppercase tabular-nums text-white/50" style={poppins}>
+        {fullTime ? t('auction2.fullTime') : `${minute}'`}
+        {fullTime && showPenalties && fixture.penalties && (
+          <span className="ml-2 text-brand-yellow">
+            {t('auction2.penalties', { home: fixture.penalties.home, away: fixture.penalties.away })}
+          </span>
+        )}
+      </p>
+      <ul className="mt-2 flex min-h-10 flex-col gap-0.5">
+        {goals.map((goal) => (
+          <li
+            key={`${goal.minute}-${goal.seatId}`}
+            className={`flex text-[11px] text-white/70 ${goal.seatId === fixture.homeSeatId ? 'justify-start' : 'justify-end'}`}
+            style={poppins}
+          >
+            {goal.minute}&apos; {goal.scorerName}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function LeagueTable({
+  state,
+  table,
+  selfSeatId,
+  finalists,
+  form,
+}: {
+  state: Auction2State;
+  table: Auction2TableRow[];
+  selfSeatId: string | null;
+  /** Mark the top two as going through to the final. */
+  finalists: boolean;
+  /** Results so far per side, oldest first: shown as the last five. */
+  form?: Record<string, FormResult[]>;
+}) {
+  const { t } = useLocale();
+  return (
+    <table className="w-full overflow-hidden rounded-2xl border border-white/10 bg-black/30 text-left text-xs text-white sm:text-sm" style={poppins}>
+      <thead>
+        <tr className="text-[10px] uppercase text-white/50">
+          <th scope="col" className="w-10 px-3 py-2 font-normal">#</th>
+          <th scope="col" className="py-2 font-normal">{t('auction2.manager')}</th>
+          {form && <th scope="col" className="px-1 py-2 font-normal">{t('auction2.form')}</th>}
+          <th scope="col" className="w-12 px-2 py-2 text-right font-normal">{t('auction2.played')}</th>
+          <th scope="col" className="w-14 px-2 py-2 text-right font-normal">{t('auction2.goalDifference')}</th>
+          <th scope="col" className="w-12 px-3 py-2 text-right font-normal">{t('auction2.points')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {table.map((row) => {
+          const seat = seatOf(state, row.seatId);
+          const difference = row.goalsFor - row.goalsAgainst;
+          return (
+            <motion.tr
+              key={row.seatId}
+              layout
+              transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+              className={`border-t border-white/5 ${row.seatId === selfSeatId ? 'bg-brand-yellow/10' : ''} ${finalists && row.position <= 2 ? 'text-white' : finalists ? 'text-white/50' : ''}`}
+            >
+              <td className="px-3 py-2 tabular-nums" style={{ boxShadow: finalists && row.position <= 2 ? 'inset 3px 0 0 #58CC02' : undefined }}>{row.position}</td>
+              <td className="max-w-0 py-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  {seat && <span className="shrink-0 rounded-full" style={{ boxShadow: `0 0 0 2px ${colorOfSeat(state, row.seatId)}` }}><SeatAvatar seat={seat} size={22} /></span>}
+                  <span className="truncate">{seat?.displayName ?? ''}</span>
+                </span>
+              </td>
+              {form && (
+                <td className="px-1 py-2">
+                  <span className="flex gap-0.5" aria-label={(form[row.seatId] ?? []).slice(-5).join(' ')}>
+                    {(form[row.seatId] ?? []).slice(-5).map((result, index) => (
+                      <span key={index} className={`size-2 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/40' : 'bg-[#E5322D]'}`} />
+                    ))}
+                  </span>
+                </td>
+              )}
+              <td className="px-2 py-2 text-right tabular-nums">{row.played}</td>
+              <td className="px-2 py-2 text-right tabular-nums">{difference > 0 ? `+${difference}` : difference}</td>
+              <td className="px-3 py-2 text-right text-base tabular-nums">{row.points}</td>
+            </motion.tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
