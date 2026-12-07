@@ -41,6 +41,8 @@ export function Auction2BiddingScreen({
   const webgl = useWebGL();
   const lot = state.currentLot;
   const [viewSeatId, setViewSeatId] = useState<string | null>(null);
+  // The squad hangs on the wall only when the room is wide for its height; otherwise the squads below must stay reachable.
+  const [wallSquadShown, setWallSquadShown] = useState(true);
   // A signing is shown where it lands: the squad panel turns to the buyer for the result, unless the viewer picks another.
   const [pickedDuringLotId, setPickedDuringLotId] = useState<string | null>(null);
   const signedBy = lot && lot.resolution !== null && lot.resolution !== 'unsold' ? seatOf(state, lot.winnerSeatId) : null;
@@ -137,6 +139,7 @@ export function Auction2BiddingScreen({
       <div className="@container h-[var(--auction-h,100dvh)] w-full overflow-y-auto overflow-x-hidden bg-[#0c1a17]">
        <div className="relative h-[var(--auction-h,100dvh)] w-full overflow-hidden">
         <AuctionRoom
+          onWallSquadShown={setWallSquadShown}
           fill
           state={state}
           lot={lot}
@@ -171,7 +174,7 @@ export function Auction2BiddingScreen({
           <button
             type="button"
             onClick={() => showSquad(selfSeat?.seatId ?? state.seats[0].seatId)}
-            className="pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs text-white backdrop-blur-md @5xl:hidden"
+            className={`pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs text-white backdrop-blur-md ${wallSquadShown ? '@5xl:hidden' : ''}`}
             style={poppins}
           >
             <Users className="size-4" aria-hidden="true" />
@@ -196,7 +199,7 @@ export function Auction2BiddingScreen({
        </div>
 
         {/* Phone: scroll down from the room to the squads; mine comes first. */}
-        <div className="mx-auto grid w-full max-w-5xl gap-3 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 @2xl:grid-cols-2 @5xl:hidden">
+        <div className={`mx-auto grid w-full max-w-5xl gap-3 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 @2xl:grid-cols-2 ${wallSquadShown ? '@5xl:hidden' : ''}`}>
           {state.seats.map((seat) => {
             const mine = seat.seatId === selfSeat?.seatId;
             const buying = signedBy?.seatId === seat.seatId;

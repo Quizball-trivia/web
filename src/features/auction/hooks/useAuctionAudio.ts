@@ -50,6 +50,8 @@ export function useAuctionAudio({ state, humanPlayerId, enabled = true }: Auctio
   );
 
   useEffect(() => {
+    // Switched off: another mode's screen owns the music, and stopping it here would silence that one.
+    if (!enabled) return;
     if (!matchActive || !musicEnabled) {
       stopBgm(400);
       return;
@@ -57,7 +59,7 @@ export function useAuctionAudio({ state, humanPlayerId, enabled = true }: Auctio
 
     playBgm('auction');
     return () => stopBgm(400);
-  }, [matchActive, musicEnabled, playBgm, stopBgm]);
+  }, [enabled, matchActive, musicEnabled, playBgm, stopBgm]);
 
   useEffect(() => {
     if (!enabled || !state) {

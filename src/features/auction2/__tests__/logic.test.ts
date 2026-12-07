@@ -116,5 +116,8 @@ describe('tournament replay', () => {
     expect(end.map((entry) => [entry.seatId, entry.points, entry.position])).toEqual([
       ['a', 6, 1], ['c', 5, 2], ['b', 4, 3], ['d', 1, 4],
     ]);
+    // A manager who quit drops below everyone who stayed, whatever his points.
+    const leader = tableAfter(tournament, 3)[0].seatId;
+    expect(tableAfter(tournament, 3, [], new Set([leader])).at(-1)!.seatId).toBe(leader);
   });
 });

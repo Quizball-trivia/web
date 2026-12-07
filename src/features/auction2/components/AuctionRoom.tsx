@@ -92,10 +92,15 @@ interface AuctionRoomProps {
   photoGone?: boolean;
   /** Hung on the wall beside the lot when the screen is wide enough: the squad. */
   wallSquad?: ReactNode;
+  /** Told whenever the room starts or stops having space for the squad on the wall. */
+  onWallSquadShown?: (shown: boolean) => void;
 }
 
 /** The auction house: the four managers in the room, bidding with their paddles; the hammer falls on a sale. */
-export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, photoRef, photoGone = false, wallSquad }: AuctionRoomProps) {
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, photoRef, photoGone = false, wallSquad, onWallSquadShown }: AuctionRoomProps) {
+  const wallShown = useRef<boolean | null>(null);
+  const tellWall = useRef(onWallSquadShown);
+  useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
   const seats = state.seats.slice(0, ROOM_SPOTS.length);
@@ -223,6 +228,11 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     };
     hang(display.current, layout.display, DISPLAY_W);
     hang(squadBoard.current, layout.squad, WALL_SQUAD_W);
+    const shown = Boolean(layout.squad);
+    if (wallShown.current !== shown) {
+      wallShown.current = shown;
+      tellWall.current?.(shown);
+    }
   }, []);
   useEffect(() => { stage.current.onFrame = onFrame; }, [onFrame]);
 

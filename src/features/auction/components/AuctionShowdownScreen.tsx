@@ -262,7 +262,11 @@ export function AuctionShowdownScreen({
   // banning banner). Cards scale down on mobile so all three fit side by side.
   return (
     <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-surface-page px-2 sm:px-4">
-      <div className="relative z-10 grid w-full max-w-6xl grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-1.5 sm:gap-4 md:gap-6">
+      <div
+        className={`relative z-10 grid w-full max-w-6xl items-start ${players.length > 3 ? 'gap-1 sm:gap-2 md:gap-4' : 'gap-1.5 sm:gap-4 md:gap-6'}`}
+        // One column a player with a VS between each: three in the classic mode, four in Auction 2.0.
+        style={{ gridTemplateColumns: players.map(() => 'minmax(0,1fr)').join(' auto ') }}
+      >
         {players.map((player, i) => (
           <div key={player.id} className="contents">
             {i > 0 && (

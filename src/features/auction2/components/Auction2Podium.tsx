@@ -49,7 +49,12 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
 }) {
   const { t } = useLocale();
   const still = useReducedMotion();
-  const order = useMemo(() => finalOrder(tournament), [tournament]);
+  // The server's ranking once it exists (it moves anyone who quit below those who stayed); the results until then.
+  const order = useMemo(() => (
+    state.rankings?.length
+      ? [...state.rankings].sort((a, b) => a.rank - b.rank).map((ranking) => ranking.seatId)
+      : finalOrder(tournament)
+  ), [state.rankings, tournament]);
   const seats = order.map((seatId) => seatOf(state, seatId)).filter((seat): seat is Auction2Seat => Boolean(seat));
   const looks = seats.map((seat) => (
     (seat.avatarCustomization as AvatarCustomization | null)

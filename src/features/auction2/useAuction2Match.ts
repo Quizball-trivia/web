@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LAST_AUCTION_MATCH_KEY, useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
 import type {
   Auction2FinishedPayload,
@@ -38,6 +39,16 @@ export interface UseAuction2MatchResult {
   forfeit: () => void;
   /** Forget the match on this screen (after it ended, before queueing again). */
   reset: () => void;
+  /** This user's own formation and tactic as the server holds them, sent when the screen (re)joins. */
+  own: Auction2StatePayload['own'] | null;
+  /** The server no longer has this user in the match that was on screen (the reconnect window ran out). */
+  lost: boolean;
+}
+
+/** Drops the "you are still in an auction" banner and the stored id used to rejoin after a reload. */
+function forgetActiveAuctionMatch(): void {
+  useAuctionActiveMatchStore.getState().clear();
+  try { window.sessionStorage.removeItem(LAST_AUCTION_MATCH_KEY); } catch { /* storage unavailable */ }
 }
 
 /**
@@ -53,6 +64,8 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
   const [finished, setFinished] = useState<Auction2FinishedPayload | null>(null);
   const [error, setError] = useState<Auction2MatchError | null>(null);
+  const [own, setOwn] = useState<Auction2StatePayload['own'] | null>(null);
+  const [lost, setLost] = useState(false);
   const stateRef = useRef<Auction2State | null>(null);
   // A match this screen has let go of (ended, or the user left): late packets for it are ignored.
   const dismissedRef = useRef<string | null>(null);
@@ -66,6 +79,8 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
       if (current && current.matchId === payload.matchId && payload.stateVersion < current.version) return;
       stateRef.current = payload.state;
       setState(payload.state);
+      if (payload.own) setOwn(payload.own);
+      setLost(false);
       setLastEvent(payload.event);
       const serverNow = Date.parse(payload.serverNow);
       if (Number.isFinite(serverNow)) setServerOffsetMs(serverNow - Date.now());
@@ -75,6 +90,17 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
       setFinished(payload);
     };
     const onError = (payload: { code: string; message: string }) => {
+      // The match on screen is gone for this user: stop showing it, or its controls would act on a seat that no longer exists.
+      if ((payload.code === 'auction2_match_not_found' || payload.code === 'auction2_not_in_match') && stateRef.current) {
+        dismissedRef.current = stateRef.current.matchId;
+        stateRef.current = null;
+        setState(null);
+        setLastEvent(null);
+        setOwn(null);
+        forgetActiveAuctionMatch();
+        setLost(true);
+        return;
+      }
       setError({ code: payload.code, message: payload.message, at: Date.now() });
     };
     // The socket may have connected (and the server pushed our state) before
@@ -128,12 +154,16 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
     setLastEvent(null);
     setFinished(null);
     setError(null);
+    setOwn(null);
+    setLost(false);
   }, []);
 
   const forfeit = useCallback(() => {
     const current = stateRef.current;
     if (!current) return;
     socket.emit('auction2:forfeit', { matchId: current.matchId });
+    // The server drops this socket from the match before it tells the table, so nothing else would clear the rejoin banner.
+    forgetActiveAuctionMatch();
   }, [socket]);
 
   const selfSeat = useMemo(
@@ -141,7 +171,7 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
     [selfUserId, state],
   );
 
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, forfeit, reset };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, forfeit, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

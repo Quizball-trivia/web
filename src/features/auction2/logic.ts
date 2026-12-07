@@ -110,6 +110,8 @@ export function tableAfter(
   matchdays: number,
   /** Games in progress, counted at their score so far: the live table. */
   live: { homeSeatId: string; awaySeatId: string; home: number; away: number }[] = [],
+  /** Managers who quit: the server ranks them below everyone who stayed, whatever their points. */
+  quit: ReadonlySet<string> = new Set(),
 ): Auction2TableRow[] {
   const rows = new Map<string, Auction2TableRow>(tournament.table.map((row) => [row.seatId, {
     seatId: row.seatId, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0, position: 0,
@@ -136,7 +138,8 @@ export function tableAfter(
   const finalOrder = new Map(tournament.table.map((row) => [row.seatId, row.position]));
   return [...rows.values()]
     .sort((a, b) => (
-      b.points - a.points
+      Number(quit.has(a.seatId)) - Number(quit.has(b.seatId))
+      || b.points - a.points
       || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst)
       || b.goalsFor - a.goalsFor
       || (finalOrder.get(a.seatId) ?? 0) - (finalOrder.get(b.seatId) ?? 0)

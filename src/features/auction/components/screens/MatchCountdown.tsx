@@ -53,7 +53,8 @@ export function MatchCountdown({ players, endsAtMs, onComplete }: MatchCountdown
   // any not-yet-hydrated seat holds an empty frame of the same size so the row
   // never resizes or shifts as the last player arrives.
   const cardHeight = framedAvatarHeight(LINEUP_CARD_WIDTH);
-  const slots: (AuctionPlayer | null)[] = [0, 1, 2].map((i) => players[i] ?? null);
+  // Three seats in the classic mode, four in Auction 2.0.
+  const slots: (AuctionPlayer | null)[] = Array.from({ length: Math.max(3, players.length) }, (_, i) => players[i] ?? null);
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-surface-page-alt">

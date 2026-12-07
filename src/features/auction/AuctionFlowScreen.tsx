@@ -346,7 +346,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
 
   const resolvedHumanPlayerId =
     humanPlayerId ?? state?.players.find((player) => !player.isBot)?.id ?? state?.players[0]?.id ?? null;
-  useAuctionAudio({ state, humanPlayerId: resolvedHumanPlayerId });
+  useAuctionAudio({ state, humanPlayerId: resolvedHumanPlayerId, enabled: auction2.state === null });
   const connectionWarning =
     connectionHealth.phase === 'reconnecting' || connectionHealth.phase === 'disconnected'
       ? t('common.reconnecting')
@@ -388,6 +388,12 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   const handleExit = useCallback(() => {
     router.push('/play');
   }, [router]);
+
+  // The reconnect window ran out while this tab was away: the match is no longer ours, so leave its screens.
+  const auction2Lost = auction2.lost;
+  useEffect(() => {
+    if (auction2Lost) handleExit();
+  }, [auction2Lost, handleExit]);
 
   // Leaving an in-progress match asks for confirmation (like ranked): keep
   // playing / leave temporarily (rejoinable) / forfeit (match continues for the

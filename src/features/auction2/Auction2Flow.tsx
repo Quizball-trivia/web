@@ -122,6 +122,7 @@ export function Auction2Flow({
           endsAtMs={state.firstLotAt ? Date.parse(state.firstLotAt) : null}
           serverOffsetMs={match.serverOffsetMs}
           packTitle={state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null}
+          initial={match.own && match.own.formation in AUCTION2_FORMATION_SHAPES ? (match.own.formation as Auction2FormationName) : undefined}
           onPick={(formation) => { setPickedFormation(formation); match.setFormation(formation); }}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
@@ -139,6 +140,8 @@ export function Auction2Flow({
           required={match.selfSeat?.required ?? AUCTION2_FORMATION_SHAPES[pickedFormation]}
           endsAtMs={state.tacticsEndsAt ? Date.parse(state.tacticsEndsAt) : null}
           serverOffsetMs={match.serverOffsetMs}
+          initialTactic={match.own?.tactic ?? undefined}
+          initialReady={match.own?.tacticReady ?? false}
           onTactic={match.setTactic}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />

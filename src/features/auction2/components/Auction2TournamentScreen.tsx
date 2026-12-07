@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { buildMatchScript, scoreAt } from '../matchSim';
 import { motion } from 'motion/react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -32,7 +33,7 @@ import type {
 } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar } from './Auction2Bits';
-import { Auction2MatchView, colorOfSeat } from './Auction2MatchView';
+import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2Podium } from './Auction2Podium';
 import { SquadOnPitch } from './Auction2SetupScreens';
@@ -83,7 +84,21 @@ export function Auction2TournamentScreen({
       : stage.kind === 'table' ? stage.matchday : matchdays;
   const leagueEndsAt = (startedAt ?? 0) + timeline.introMs + matchdays * (timeline.matchdayMs + timeline.tableMs);
   const matchdayStartedAt = (matchday: number) => (startedAt ?? 0) + timeline.introMs + (matchday - 1) * (timeline.matchdayMs + timeline.tableMs);
-  const table = tableAfter(tournament, completedMatchdays);
+  const quit = useMemo(() => new Set(state.seats.filter((seat) => seat.forfeited).map((seat) => seat.seatId)), [state.seats]);
+  const table = tableAfter(tournament, completedMatchdays, [], quit);
+  // Every league game has its own replay clock (it pauses for highlights and reviews): the score of a game
+  // this manager is not watching must be read off that game's script, or two screens disagree.
+  const scripts = useMemo(() => new Map(tournament.league.map((fixture) => {
+    const home = seatOf(state, fixture.homeSeatId);
+    const away = seatOf(state, fixture.awaySeatId);
+    return [fixture.fixtureId, buildMatchScript(
+      fixture,
+      [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
+      timeline.matchdayMs
+    )] as const;
+    // The squads are fixed once the league starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })), [tournament, timeline.matchdayMs]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
   const self = selfSeat?.seatId ?? null;
   const avatarFor = (seat: Auction2Seat) => (seat.seatId === self ? selfCustomization : null);
@@ -140,14 +155,17 @@ export function Auction2TournamentScreen({
           const fixtures = tournament.league.filter((fixture) => fixture.matchday === stage.matchday);
           const mine = fixtures.find((fixture) => fixture.homeSeatId === self || fixture.awaySeatId === self) ?? fixtures[0];
           if (!mine) return null;
-          // The other game runs on the same clock: its score follows the minute shown here.
           const minute = Math.min(90, Math.floor((stage.elapsedMs / (timeline.matchdayMs * 0.88)) * 90));
+          const scoreOf = (fixture: Auction2Fixture) => {
+            const script = scripts.get(fixture.fixtureId);
+            return script ? scoreAt(script, fixture, stage.elapsedMs) : scoreAtMinute(fixture, minute);
+          };
           const mineScore = liveScore && liveScore.fixtureId === mine.fixtureId ? liveScore : { home: 0, away: 0 };
           const others = fixtures.filter((fixture) => fixture !== mine);
           const liveTable = tableAfter(tournament, stage.matchday - 1, [
             { homeSeatId: mine.homeSeatId, awaySeatId: mine.awaySeatId, home: mineScore.home, away: mineScore.away },
-            ...others.map((fixture) => ({ homeSeatId: fixture.homeSeatId, awaySeatId: fixture.awaySeatId, ...scoreAtMinute(fixture, minute) })),
-          ]);
+            ...others.map((fixture) => ({ homeSeatId: fixture.homeSeatId, awaySeatId: fixture.awaySeatId, ...scoreOf(fixture) })),
+          ], quit);
           return (
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
               <div className="flex min-w-0 flex-col gap-4">
@@ -173,7 +191,7 @@ export function Auction2TournamentScreen({
                 <LeagueTable state={state} table={liveTable} selfSeatId={self} finalists form={formAfter(tournament, stage.matchday - 1)} />
                 <p className="px-1 text-[11px] text-white/50" style={poppins}>{t('auction2.finalists')}</p>
                 {others.map((fixture) => (
-                  <OtherMatch key={fixture.fixtureId} state={state} fixture={fixture} minute={minute} />
+                  <OtherMatch key={fixture.fixtureId} state={state} fixture={fixture} minute={minute} score={scoreOf(fixture)} />
                 ))}
               </aside>
             </div>
@@ -236,9 +254,8 @@ export function Auction2TournamentScreen({
 }
 
 /** The game the viewer is not watching, as a live score line. */
-function OtherMatch({ state, fixture, minute }: { state: Auction2State; fixture: Auction2Fixture; minute: number }) {
+function OtherMatch({ state, fixture, minute, score }: { state: Auction2State; fixture: Auction2Fixture; minute: number; score: { home: number; away: number } }) {
   const { t } = useLocale();
-  const score = scoreAtMinute(fixture, minute);
   const last = [...fixture.goals].reverse().find((goal) => goal.minute <= minute);
   const dot = (seatId: string) => <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seatId) }} aria-hidden="true" />;
   return (

@@ -51,7 +51,9 @@ function PitchLines() {
 }
 
 /** Before the first lot: three shapes, one tap. The choice decides which positions the manager has to buy. */
-export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null }: {
+export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, initial = '4-3-3' }: {
+  /** The shape already chosen, when the screen is reopened after a reconnect. */
+  initial?: Auction2FormationName;
   /** The pack this match drew, revealed here. */
   packTitle?: string | null;
   endsAtMs: number | null;
@@ -59,7 +61,7 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
   onPick: (formation: Auction2FormationName) => void;
 }) {
   const { t } = useLocale();
-  const [picked, setPicked] = useState<Auction2FormationName>('4-3-3');
+  const [picked, setPicked] = useState<Auction2FormationName>(initial);
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
@@ -242,7 +244,10 @@ const TACTICS: { id: Auction2Tactic; icon: typeof Scale; title: 'auction2.tactic
 ];
 
 /** After the last lot: the finished eleven on the pitch, and how it will play. */
-export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, serverOffsetMs, onTactic }: {
+export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, serverOffsetMs, onTactic, initialTactic = 'balanced', initialReady = false }: {
+  /** What the server already holds for this manager, when the screen is reopened after a reconnect. */
+  initialTactic?: Auction2Tactic;
+  initialReady?: boolean;
   seat: Auction2Seat | null;
   /** The other managers: their squads are shown, their tactics are not. */
   rivals?: Auction2Seat[];
@@ -252,8 +257,8 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
   onTactic: (tactic: Auction2Tactic, ready: boolean) => void;
 }) {
   const { t } = useLocale();
-  const [tactic, setTactic] = useState<Auction2Tactic>('balanced');
-  const [ready, setReady] = useState(false);
+  const [tactic, setTactic] = useState<Auction2Tactic>(initialTactic);
+  const [ready, setReady] = useState(initialReady);
   const line = (position: PositionGroup) => {
     const ratings = (seat?.squad[position] ?? []).map((footballer) => footballer.rating).filter((rating): rating is number => typeof rating === 'number');
     return ratings.length ? Math.round(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) : null;
