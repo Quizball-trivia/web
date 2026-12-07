@@ -2885,6 +2885,8 @@
     "unsold": "Keine Gebote",
     "unsoldPenalty": "Alle, die ihn brauchten, zahlen {amount}. Er kommt später wieder.",
     "mySquad": "Mein Kader",
+    "previousSquad": "Vorheriger Kader",
+    "nextSquad": "Nächster Kader",
     "academy": "Nachwuchsspieler",
     "squadsReady": "Die Kader sind komplett",
     "matchday": "Spieltag {n}",

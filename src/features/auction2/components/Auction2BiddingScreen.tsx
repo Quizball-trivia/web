@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, Users } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
@@ -109,9 +109,15 @@ export function Auction2BiddingScreen({
   const showSquad = (seatId: string) => {
     document.querySelector(`[data-squad-of="${CSS.escape(seatId)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
+  // Flip through the squads in table order, starting from the one on show.
+  const stepSquad = (direction: -1 | 1) => {
+    const at = state.seats.findIndex((seat) => seat.seatId === viewedSeat?.seatId);
+    const next = state.seats[(Math.max(0, at) + direction + state.seats.length) % state.seats.length];
+    if (next) onView(next.seatId);
+  };
   const squadPanel = viewedSeat && (
     <SquadPanel
-      key={viewedSeat.seatId}
+      onStep={stepSquad}
       seat={viewedSeat}
       required={viewedSeat.required ?? state.required}
       isSelf={viewedSeat.seatId === selfSeat?.seatId}
@@ -154,7 +160,7 @@ export function Auction2BiddingScreen({
           wallSquad={viewedSeat && (
             <SquadPanel
               wide
-              key={viewedSeat.seatId}
+              onStep={stepSquad}
               seat={viewedSeat}
               required={viewedSeat.required ?? state.required}
               isSelf={viewedSeat.seatId === selfSeat?.seatId}
@@ -708,8 +714,11 @@ export function SquadPanel({
   pendingId = null,
   freshId = null,
   wide = false,
+  onStep,
 }: {
   wide?: boolean;
+  /** Shown as arrows either side of the name: look at the previous or the next manager's squad. */
+  onStep?: (direction: -1 | 1) => void;
   seat: Auction2Seat;
   required: Auction2State['required'];
   isSelf: boolean;
@@ -724,9 +733,21 @@ export function SquadPanel({
   return (
     <aside className="rounded-3xl border border-white/10 bg-black/30 p-3 backdrop-blur-sm">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <h3 className="min-w-0 truncate text-sm uppercase tracking-wide text-white" style={poppins}>
-          {isSelf ? t('auction2.mySquad') : seat.displayName}
-        </h3>
+        <span className="flex min-w-0 items-center gap-1">
+          {onStep && (
+            <button type="button" onClick={() => onStep(-1)} aria-label={t('auction2.previousSquad')} className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </button>
+          )}
+          <h3 className="min-w-0 truncate text-sm uppercase tracking-wide text-white" style={poppins}>
+            {isSelf ? t('auction2.mySquad') : seat.displayName}
+          </h3>
+          {onStep && (
+            <button type="button" onClick={() => onStep(1)} aria-label={t('auction2.nextSquad')} className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </span>
         <span className="flex shrink-0 items-center gap-2">
           <span className="text-[11px] tabular-nums text-white/50" style={poppins}>
             {seat.formation ? `${seat.formation} · ` : ''}{squadCount(seat) - arriving}/{total}

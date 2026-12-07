@@ -2885,6 +2885,8 @@
     "unsold": "No bids",
     "unsoldPenalty": "Everyone who needed him pays {amount}. He will be back later.",
     "mySquad": "My squad",
+    "previousSquad": "Previous squad",
+    "nextSquad": "Next squad",
     "academy": "Academy player",
     "squadsReady": "The squads are complete",
     "matchday": "Matchday {n}",
