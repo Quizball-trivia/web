@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { poppins } from '@/features/auction/constants/auction.constants';
+import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { noise } from '../matchSim';
 import { VersionTag } from './Auction2Bits';
@@ -49,6 +50,7 @@ export function Auction2PackDraw({ title, drawKey }: {
 }) {
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
+  const { soundEnabled } = useUserPreferences();
   const still = useReducedMotion();
   const [skip] = useState(() => watched.has(drawKey));
   const [landed, setLanded] = useState(skip);
@@ -73,16 +75,18 @@ export function Auction2PackDraw({ title, drawKey }: {
 
   useEffect(() => {
     if (skip || still) return;
-    const id = window.setTimeout(() => { watched.add(drawKey); setLanded(true); playSfx('auctionReveal'); }, SPIN_S * 1000);
+    const id = window.setTimeout(() => { watched.add(drawKey); setLanded(true); if (soundEnabled) playSfx('auctionReveal'); }, SPIN_S * 1000);
     return () => window.clearTimeout(id);
-  }, [drawKey, playSfx, skip, still]);
+  }, [drawKey, playSfx, skip, soundEnabled, still]);
 
   return (
     <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-2 overflow-hidden rounded-3xl border border-brand-yellow/50 bg-gradient-to-b from-[#3a2f08] to-black/60 py-3 text-center shadow-[0_0_60px_rgba(255,200,0,0.18)]">
       <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow" style={poppins} role="status">
         {done ? t('auction2.packLabel') : t('auction2.packDrawing')}
+        {/* The reel is for the eye; a screen reader is told the result. */}
+        {done && <span className="sr-only">: {title}</span>}
       </p>
-      <div className="relative h-[76px] w-full overflow-hidden" aria-hidden={!done}>
+      <div className="relative h-[76px] w-full overflow-hidden" aria-hidden="true">
         <motion.div
           className="absolute left-1/2 top-0 flex h-full items-stretch"
           style={{ gap: TILE_GAP }}
