@@ -74,7 +74,8 @@ export function useSearchSlots({
   const botRosterKey = JSON.stringify(botKeys);
   // Seeded from the arrivals already seen: the lineup that takes over from the search screen keeps every seat that had filled.
   const [botArrivals, setBotArrivals] = useState<Record<string, number>>(() => Object.fromEntries(seenArrivals));
-  const [staggerNow, setStaggerNow] = useState(0);
+  // Starts at the present, so seats restored from an earlier mount count the time that has already passed.
+  const [staggerNow, setStaggerNow] = useState(() => Date.now());
   useEffect(() => {
     const keys: string[] = JSON.parse(botRosterKey);
     // The arrival clock is sampled once per roster, outside the state updater.
