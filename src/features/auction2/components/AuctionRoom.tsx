@@ -306,9 +306,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               type="button"
               onClick={() => onView(seat.seatId)}
               aria-pressed={viewSeatId === seat.seatId}
-              className={`flex flex-col items-center rounded-xl border-2 px-1 py-0.5 text-center shadow-lg @2xl:rounded-2xl @2xl:px-3 @2xl:py-1.5 ${leading ? 'border-brand-yellow bg-black/90' : viewSeatId === seat.seatId ? 'border-white/60 bg-black/85' : 'border-white/20 bg-black/80'}`}
+              className={`flex flex-col items-center rounded-xl border-2 px-1 py-0.5 text-center shadow-lg @2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3 ${leading ? 'border-brand-yellow bg-black/90' : viewSeatId === seat.seatId ? 'border-white/60 bg-black/85' : 'border-white/20 bg-black/80'}`}
             >
-              <span className={`flex max-w-[19cqw] items-center gap-1 text-[10px] leading-tight @2xl:max-w-40 @2xl:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
+              <span className={`flex max-w-[19cqw] items-center gap-1 text-[10px] leading-tight @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
                 {leading && <Crown className="size-3 shrink-0 text-brand-yellow @2xl:size-4" aria-hidden="true" />}
                 <span className="truncate">{seat.displayName}</span>
               </span>
@@ -317,7 +317,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               ) : (
                 // The two numbers a manager reads off a rival at a glance: what he can still spend, and how full his eleven is.
                 <span className="mt-0.5 flex items-center gap-1 tabular-nums leading-none @2xl:gap-2" style={poppins}>
-                  <span className="text-xs text-brand-yellow @2xl:text-xl">{formatMoney(seat.budget)}</span>
+                  <span className="text-xs text-brand-yellow @2xl:text-lg @4xl:text-xl">{formatMoney(seat.budget)}</span>
                   <span className="rounded-md bg-white/15 px-0.5 py-0.5 text-[9px] text-white @2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm">{squadCount(seat)}/11</span>
                 </span>
               )}

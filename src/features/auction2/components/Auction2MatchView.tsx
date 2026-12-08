@@ -260,6 +260,10 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
             <motion.div key="var-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/60" />
           )}
         </AnimatePresence>
+        {/* The first beat has no panel of its own to announce it: the goal is called here, before the screen comes up. */}
+        <span className="sr-only" role="status">
+          {review && review.stage === 'goal' ? t('auction2.evGoal', { player: review.event.playerName ?? '' }) : ''}
+        </span>
         <AnimatePresence mode="wait">
           {review && review.stage === 'goal' && (
             <motion.div
@@ -269,6 +273,7 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ type: 'spring', stiffness: 320, damping: 18 }}
               className="pointer-events-none absolute inset-0 flex items-center justify-center px-3"
+              aria-hidden="true"
             >
               <span className="max-w-full truncate rounded-2xl bg-brand-yellow px-5 py-2 text-xl uppercase text-black shadow-2xl sm:text-3xl" style={poppins}>
                 {t('auction2.evGoal', { player: review.event.playerName ?? '' })}

@@ -58,6 +58,8 @@ export function Auction2Flow({
   const errorVisible = error !== null && error.at !== hiddenErrorAt;
   // Until the first lot the server shows every seat as the default shape; this screen remembers its own pick.
   const [pickedFormation, setPickedFormation] = useState<Auction2FormationName>('4-3-3');
+  // Ready pressed here, before the server's own answer arrived: that answer must not unlock the screen again.
+  const [pressedReady, setPressedReady] = useState(false);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
@@ -127,9 +129,9 @@ export function Auction2Flow({
           drawKey={state.matchId}
           // Remounted when the server's answer arrives, so the screen starts from what the server holds.
           key={ownFormation ? 'synced' : 'fresh'}
-          initial={ownFormation ?? undefined}
-          initialReady={match.own?.formationReady ?? false}
-          onPick={(formation, ready) => { setPickedFormation(formation); match.setFormation(formation, ready); }}
+          initial={pressedReady ? pickedFormation : ownFormation ?? undefined}
+          initialReady={pressedReady || (match.own?.formationReady ?? false)}
+          onPick={(formation, ready) => { setPickedFormation(formation); if (ready) setPressedReady(true); match.setFormation(formation, ready); }}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
         {quitModal}
