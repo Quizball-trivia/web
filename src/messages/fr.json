@@ -3022,7 +3022,7 @@
     "form": "Forme",
     "packLabel": "Le pack de ce match",
     "packLegendPrime": "Légendes retraitées à leur sommet",
-    "outOfPosition": "Hors position : un {position} joue {slot}, −1 de note",
+    "outOfPosition": "Hors position : {position} joue {slot}, −1 de note",
     "packLegendToday": "Joueurs en activité, tels qu’ils sont aujourd’hui"
   }
 }

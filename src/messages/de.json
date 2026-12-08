@@ -3022,7 +3022,7 @@
     "form": "Form",
     "packLabel": "Das Pack dieses Spiels",
     "packLegendPrime": "Ehemalige Legenden in ihrer Bestform",
-    "outOfPosition": "Falsche Position: ein {position} spielt {slot}, −1 Wertung",
+    "outOfPosition": "Falsche Position: {position} spielt {slot}, −1 Wertung",
     "packLegendToday": "Aktive Spieler in ihrer heutigen Form"
   }
 }

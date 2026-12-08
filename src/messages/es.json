@@ -3022,7 +3022,7 @@
     "form": "Racha",
     "packLabel": "El pack de esta partida",
     "packLegendPrime": "Leyendas retiradas en su mejor momento",
-    "outOfPosition": "Fuera de posición: un {position} jugando de {slot}, −1 de valoración",
+    "outOfPosition": "Fuera de posición: {position} jugando de {slot}, −1 de valoración",
     "packLegendToday": "Jugadores en activo, como están hoy"
   }
 }
