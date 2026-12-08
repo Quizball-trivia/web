@@ -13,6 +13,8 @@ import * as THREE from 'three';
 /** Where the four managers stand (x across, z towards the camera), in metres: in a line on a wide screen. */
 export const ROOM_SPOTS: [number, number][] = [[-4.0, 2.2], [-1.7, 1.4], [1.7, 1.4], [4.0, 2.2]];
 /** On a tall (phone) screen: shoulder to shoulder, so all four fit the width. */
+/** On a wide, low screen (a phone on its side): the line moves right, the lot hangs beside it instead of above. */
+const ROOM_SPOTS_SHORT: [number, number][] = [[-1.8, 2.2], [0.5, 1.4], [3.9, 1.4], [6.2, 2.2]];
 const ROOM_SPOTS_TALL: [number, number][] = [[-2.4, 1.8], [-0.8, 1.8], [0.8, 1.8], [2.4, 1.8]];
 export const ROOM_AVATAR_HEIGHT = 1.85;
 /** A frame on the back wall: centre and size, in metres. */
@@ -21,9 +23,13 @@ export const ROOM_WALL_Z = -4.27;
 /** What hangs on the wall: the lot, and on a wide screen the manager's squad beside it. */
 export interface RoomLayout { display: WallRect; squad: WallRect | null }
 const LAYOUT_WIDE: RoomLayout = {
-  display: { x: -2.9, y: 4.5, width: 4.8, height: 3.0 },
-  squad: { x: 2.55, y: 4.5, width: 4.6, height: 4.5 },
+  display: { x: -3.7, y: 4.6, width: 5.2, height: 3.25 },
+  // The squad is the bigger board: it is what a manager reads between bids. It hangs clear of the lectern and low,
+  // just over the heads of the two managers in front of it.
+  squad: { x: 4.4, y: 5.15, width: 7.0, height: 6.9 },
 };
+/** Wide but low: the lot alone, low on the wall to the left of the managers. */
+const LAYOUT_SHORT: RoomLayout = { display: { x: -6.6, y: 2.3, width: 4.8, height: 3.0 }, squad: null };
 const LAYOUT_TALL: RoomLayout = { display: { x: 0, y: 5.1, width: 6.4, height: 4.0 }, squad: null };
 
 export type Project = (x: number, y: number, z: number) => { x: number; y: number };
@@ -34,6 +40,10 @@ export interface RoomStage {
   /** Screen space covered by the squad panel (right) and the controls (bottom): the room is framed in what is left. */
   insetRight: number;
   insetBottom: number;
+  /** Screen space the header and the clock cover at the top. */
+  insetTop?: number;
+  /** Height of the name plates under the managers' feet, kept clear of the controls. */
+  labelReserve?: number;
   leader: number;
   out: boolean[];
   /** The seat that just bid, and when. */
@@ -63,9 +73,9 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
   const gavel = useRef<THREE.Group>(null);
   const rings = useRef<(THREE.Mesh | null)[]>([]);
   const lamps = useRef<(THREE.SpotLight | null)[]>([]);
-  const look = useRef(new THREE.Vector3(0, 2.95, 0));
   const point = useMemo(() => new THREE.Vector3(), []);
-  const target = useMemo(() => new THREE.Vector3(), []);
+  /** The screen the camera was last framed for. */
+  const framed = useRef('');
   const groups = useRef<(THREE.Group | null)[]>([]);
   const frames = useRef<(THREE.Group | null)[]>([]);
   const lectern = useRef<THREE.Group>(null);
@@ -76,50 +86,67 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
     const now = performance.now();
     const s = stage.current;
     const t = now / 1000;
-    // The canvas fills the screen; the picture is centred in the part the panels leave free.
-    const dx = Math.min(s.insetRight, size.width * 0.5) / 2;
-    const dy = Math.min(s.insetBottom, size.height * 0.5) / 2;
-    const fullW = size.width + 2 * dx;
-    const fullH = size.height + 2 * dy;
-    const free = (size.width - 2 * dx) / Math.max(1, size.height - 2 * dy);
-    const spots = free < 1.05 ? ROOM_SPOTS_TALL : ROOM_SPOTS;
-    const layout = free < 1.05 ? LAYOUT_TALL : LAYOUT_WIDE;
+    // The room is framed once for the space the panels leave free, then the camera stays put.
+    const top = s.insetTop ?? 0;
+    const bottom = s.insetBottom + (s.labelReserve ?? 0);
+    const availW = Math.max(120, size.width - s.insetRight - 16);
+    const availH = Math.max(120, size.height - top - bottom);
+    const tall = (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom) < 1.05;
+    // The squad hangs on the wall only when it would be big enough to read.
+    const short = !tall && availH < 400;
+    const spots = tall ? ROOM_SPOTS_TALL : short ? ROOM_SPOTS_SHORT : ROOM_SPOTS;
+    const layout = tall ? LAYOUT_TALL : short ? LAYOUT_SHORT : LAYOUT_WIDE;
     [layout.display, layout.squad].forEach((rect, index) => {
       const frame = frames.current[index];
       if (!frame) return;
       frame.visible = rect !== null;
       if (rect) { frame.position.set(rect.x, rect.y, 0); frame.scale.set(rect.width, rect.height, 1); }
     });
-    const view = camera.view;
-    if (!view || view.fullWidth !== fullW || view.fullHeight !== fullH || view.offsetX !== 2 * dx || view.offsetY !== 2 * dy) {
-      camera.aspect = fullW / fullH;
-      camera.setViewOffset(fullW, fullH, 2 * dx, 2 * dy, size.width, size.height);
-    }
-    // Far enough back to keep all four managers, paddles included, inside the free width.
     // On a tall screen the lectern stands behind the line, raised so the gavel shows over their heads.
-    if (lectern.current) lectern.current.position.set(0, layout.squad ? 0 : 0.9, layout.squad ? -1.2 : -2.6);
-    const halfWidth = spots[3][0] + (layout.squad ? 1.5 : 1.25);
-    const distance = Math.max(8.8, (halfWidth * fullW) / (Math.tan((FOV * Math.PI) / 360) * (fullW / fullH) * Math.max(1, size.width - 2 * dx)) + 1.8,
-      // …and far enough to see from the managers' feet to the top of the boards.
-      layout.squad ? (9 * fullH) / (2 * Math.tan((FOV * Math.PI) / 360) * Math.max(1, size.height - 2 * dy)) - 3 : 0);
-    // On a narrow screen the camera stands far back; the haze moves with it so the room stays clear.
-    const fog = three.scene.fog as THREE.Fog | null;
-    if (fog) { fog.near = distance + 5; fog.far = distance + 25; }
+    if (lectern.current) lectern.current.position.set((spots[0][0] + spots[3][0]) / 2, tall ? 0.9 : 0, tall ? -2.6 : -1.2);
+    const key = `${size.width}:${size.height}:${s.insetRight}:${top}:${bottom}`;
+    if (framed.current !== key) {
+      framed.current = key;
+      const rects = [layout.display, layout.squad].filter((rect): rect is WallRect => rect !== null);
+      const roof = Math.max(...rects.map((rect) => rect.y + rect.height * 0.55)) + 0.15;
+      const pad = tall ? 1.0 : 1.5;
+      const front = Math.max(...spots.map((spot) => spot[1]));
+      const lookY = tall ? 3.4 : 2.95;
+      const at = (x: number, y: number, z: number) => {
+        point.set(x, y, z).project(camera);
+        return { x: (point.x * 0.5 + 0.5) * size.width, y: (-point.y * 0.5 + 0.5) * size.height };
+      };
+      camera.clearViewOffset();
+      camera.aspect = size.width / size.height;
+      let distance = 12;
+      let span = { top: 0, feet: 0, left: 0, right: 0 };
+      // Back far enough to hold the managers, paddles included, and everything from their feet to the top of the boards.
+      for (let step = 0; step < 12; step += 1) {
+        camera.position.set(0, 4.3, distance);
+        camera.lookAt(0, lookY, 0);
+        camera.updateMatrixWorld();
+        camera.updateProjectionMatrix();
+        const xs = [at(spots[0][0] - pad, 1, front).x, at(spots[3][0] + pad, 1, front).x, ...rects.flatMap((rect) => [at(rect.x - rect.width * 0.55, rect.y, ROOM_WALL_Z).x, at(rect.x + rect.width * 0.55, rect.y, ROOM_WALL_Z).x])];
+        span = { top: at(0, roof, ROOM_WALL_Z).y, feet: at(0, 0, front).y, left: Math.min(...xs), right: Math.max(...xs) };
+        const over = Math.max((span.feet - span.top) / availH, (span.right - span.left) / availW);
+        if (Math.abs(over - 1) < 0.005) break;
+        distance = Math.max(6, Math.min(80, (distance - front) * over + front));
+      }
+      // The picture is slid, not turned, into the free space: feet just above the name plates, spare height mostly over the boards.
+      const spare = Math.max(0, availH - (span.feet - span.top));
+      camera.setViewOffset(
+        size.width, size.height,
+        (span.left + span.right) / 2 - (size.width - s.insetRight) / 2,
+        span.feet - (size.height - bottom - spare * 0.3),
+        size.width, size.height,
+      );
+      camera.updateMatrixWorld();
+      // On a narrow screen the camera stands far back; the haze moves with it so the room stays clear.
+      const fog = three.scene.fog as THREE.Fog | null;
+      if (fog) { fog.near = distance + 5; fog.far = distance + 25; }
+    }
     const sinceBid = (now - s.bidAt) / 1000;
-    const pull = s.bidIndex >= 0 && sinceBid < 1.6 ? Math.sin(Math.min(1, sinceBid / 1.6) * Math.PI) : 0;
     const sinceSold = s.soldAt ? (now - s.soldAt) / 1000 : -1;
-    // A knock of the hammer shakes the room for a moment.
-    const knock = [0.16, 0.5].reduce((sum, at) => sum + (sinceSold >= at && sinceSold < at + 0.22 ? (1 - (sinceSold - at) / 0.22) : 0), 0);
-    const focusX = s.bidIndex >= 0 ? spots[s.bidIndex][0] : 0;
-    target.set(focusX * 0.16 * pull, layout.squad ? 2.95 : 3.4, 0);
-    look.current.lerp(target, 0.08);
-    camera.position.set(
-      Math.sin(t * 0.22) * 0.45 + focusX * 0.1 * pull + Math.sin(t * 90) * 0.035 * knock,
-      4.3 + Math.sin(t * 0.31) * 0.08 + Math.cos(t * 80) * 0.04 * knock,
-      distance - 0.5 * pull,
-    );
-    camera.lookAt(look.current);
-    camera.updateMatrixWorld();
 
     if (gavel.current) gavel.current.rotation.z = gavelAngle(sinceSold);
     spots.forEach(([x, z], index) => {

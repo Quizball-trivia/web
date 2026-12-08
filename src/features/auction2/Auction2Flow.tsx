@@ -168,6 +168,8 @@ export function Auction2Flow({
           selfSeat={match.selfSeat}
           serverOffsetMs={match.serverOffsetMs}
           selfCustomization={selfCustomization}
+          pickedTactic={match.own?.nextTactic ?? null}
+          onTactic={(tactic) => match.setTactic(tactic, true)}
           finished={match.finished}
           onPlayAgain={onPlayAgain}
           onExit={onExit}

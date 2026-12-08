@@ -10,6 +10,7 @@ import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
 import {
+  changeMsAfter,
   finalOnTheLine,
   firstMeetingOf,
   formAfter,
@@ -23,6 +24,7 @@ import {
   tournamentStats,
 } from '../logic';
 import type {
+  Auction2Tactic,
   Auction2AwardRow,
   Auction2FinishedPayload,
   Auction2Fixture,
@@ -37,7 +39,7 @@ import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2Podium } from './Auction2Podium';
 import { MatchPitch } from './MatchPitch';
-import { SquadOnPitch } from './Auction2SetupScreens';
+import { SquadOnPitch, TacticPicker, tacticLabel } from './Auction2SetupScreens';
 
 interface Auction2TournamentScreenProps {
   state: Auction2State;
@@ -47,6 +49,10 @@ interface Auction2TournamentScreenProps {
   selfCustomization?: AvatarCustomization | null;
   /** Rewards for this player; arrives when the server closes the match. */
   finished: Auction2FinishedPayload | null;
+  /** What this manager already picked in the change window, when the screen is reopened inside it. */
+  pickedTactic?: Auction2Tactic | null;
+  /** Change tactic in the window after the first matchday. */
+  onTactic?: (tactic: Auction2Tactic) => void;
   onPlayAgain: () => void;
   onExit: () => void;
 }
@@ -63,10 +69,15 @@ export function Auction2TournamentScreen({
   serverOffsetMs,
   selfCustomization,
   finished,
+  pickedTactic = null,
+  onTactic,
   onPlayAgain,
   onExit,
 }: Auction2TournamentScreenProps) {
   const { t } = useLocale();
+  // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
+  const [localPick, setChangedTo] = useState<Auction2Tactic | null>(null);
+  const changedTo = localPick ?? pickedTactic;
   const matchdays = leagueMatchdays(tournament);
   const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
   const replayOver = state.phase === 'finished';
@@ -82,9 +93,11 @@ export function Auction2TournamentScreen({
     ? 0
     : stage.kind === 'matchday'
       ? stage.matchday - 1
-      : stage.kind === 'table' ? stage.matchday : matchdays;
-  const leagueEndsAt = (startedAt ?? 0) + timeline.introMs + matchdays * (timeline.matchdayMs + timeline.tableMs);
-  const matchdayStartedAt = (matchday: number) => (startedAt ?? 0) + timeline.introMs + (matchday - 1) * (timeline.matchdayMs + timeline.tableMs);
+      : stage.kind === 'table' || stage.kind === 'change' ? stage.matchday : matchdays;
+  // The change window pushes back everything that comes after it.
+  const pausedBefore = (matchday: number) => Array.from({ length: Math.max(0, matchday - 1) }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
+  const leagueEndsAt = (startedAt ?? 0) + timeline.introMs + matchdays * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchdays + 1);
+  const matchdayStartedAt = (matchday: number) => (startedAt ?? 0) + timeline.introMs + (matchday - 1) * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchday);
   const quit = useMemo(() => new Set(state.seats.filter((seat) => seat.forfeited).map((seat) => seat.seatId)), [state.seats]);
   const table = tableAfter(tournament, completedMatchdays, [], quit);
   // Every league game has its own replay clock (it pauses for highlights and reviews): the score of a game
@@ -111,6 +124,7 @@ export function Auction2TournamentScreen({
           {stage.kind === 'intro' && t('auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
           {stage.kind === 'table' && t('auction2.leagueTable')}
+          {stage.kind === 'change' && t('auction2.changeTitle')}
           {stage.kind === 'final' && t('auction2.final')}
           {stage.kind === 'shootout' && t('auction2.final')}
           {(stage.kind === 'awards' || stage.kind === 'done') && t('auction2.finalStandings')}
@@ -135,7 +149,7 @@ export function Auction2TournamentScreen({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-white" style={poppins}>{seat.displayName}</p>
                       <p className="truncate text-[11px] text-white/60" style={poppins}>
-                        {seat.formation ?? ''}{tactic ? ` · ${t(tactic === 'balanced' ? 'auction2.tacticBalanced' : tactic === 'counter' ? 'auction2.tacticCounter' : 'auction2.tacticAggressive')}` : ''}
+                        {seat.formation ?? ''}{tactic ? ` · ${tacticLabel(t, tactic, seat.manager)}` : ''}{seat.manager ? ` · ${seat.manager.name}` : ''}
                       </p>
                     </div>
                     {team && <RatingChip rating={Math.round(team.overall)} />}
@@ -213,6 +227,25 @@ export function Auction2TournamentScreen({
             {tournament.league.filter((fixture) => fixture.matchday === stage.matchday).map((fixture) => (
               <FixtureCard key={fixture.fixtureId} state={state} fixture={fixture} minute={90} selfSeatId={self} />
             ))}
+          </div>
+        )}
+
+        {stage.kind === 'change' && (
+          // The pause after the first matchday: the table so far, and one chance to play the rest differently.
+          <div className="flex flex-col gap-3">
+            <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>
+            <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
+              <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer">{Math.ceil(stage.remainingMs / 1000)}</p>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 5000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, timeline.changeMs ?? 1)) * 100)}%` }} />
+              </div>
+            </div>
+            <div className="grid items-start gap-4 md:grid-cols-2">
+              {selfSeat && !selfSeat.forfeited && onTactic ? (
+                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setChangedTo(tactic); onTactic(tactic); }} />
+              ) : <div />}
+              <LeagueTable state={state} table={table} selfSeatId={self} finalists={false} form={formAfter(tournament, stage.matchday)} />
+            </div>
           </div>
         )}
 

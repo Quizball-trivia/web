@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Users } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
@@ -10,6 +10,7 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
+import { styleEffect, styleName } from '../managers';
 import { POSITIONS, type Auction2Lot, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
@@ -71,15 +72,23 @@ export function Auction2BiddingScreen({
   const landed = signingLotId !== null && landedLotId === signingLotId;
   // How much of the room the controls cover, so the room can frame itself in the rest.
   const dockRef = useRef<HTMLDivElement>(null);
-  const [insets, setInsets] = useState({ bottom: 0 });
+  const roomRef = useRef<HTMLDivElement>(null);
+  const [insets, setInsets] = useState({ bottom: 0, width: 0, low: false });
   useEffect(() => {
     if (!webgl) return;
     const measure = () => {
-      const bottom = dockRef.current?.offsetHeight ?? 0;
-      setInsets((old) => (old.bottom === bottom ? old : { bottom }));
+      const width = roomRef.current?.clientWidth ?? 0;
+      const height = dockRef.current?.offsetHeight ?? 0;
+      const low = (roomRef.current?.clientHeight ?? 0) < 480;
+      // The controls come and go with the manager's turn; the room is framed for the tallest they get, so it never moves.
+      setInsets((old) => {
+        const bottom = old.width === width ? Math.max(old.bottom, height) : height;
+        return old.bottom === bottom && old.width === width && old.low === low ? old : { bottom, width, low };
+      });
     };
     const observer = new ResizeObserver(measure);
     if (dockRef.current) observer.observe(dockRef.current);
+    if (roomRef.current) observer.observe(roomRef.current);
     window.addEventListener('resize', measure);
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
   }, [webgl]);
@@ -106,9 +115,8 @@ export function Auction2BiddingScreen({
     </motion.div>
   );
   const onView = (seatId: string) => { setViewSeatId(seatId); if (lot?.resolution) setPickedDuringLotId(lot.lotId); };
-  const showSquad = (seatId: string) => {
-    document.querySelector(`[data-squad-of="${CSS.escape(seatId)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
+  const squadBelow = useRef<HTMLDivElement>(null);
+  const showSquad = () => squadBelow.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   // Flip through the squads in table order, starting from the one on show.
   const stepSquad = (direction: -1 | 1) => {
     const at = state.seats.findIndex((seat) => seat.seatId === viewedSeat?.seatId);
@@ -143,7 +151,7 @@ export function Auction2BiddingScreen({
   if (webgl) {
     return (
       <div className="@container h-[var(--auction-h,100dvh)] w-full overflow-y-auto overflow-x-hidden bg-[#0c1a17]">
-       <div className="relative h-[var(--auction-h,100dvh)] w-full overflow-hidden">
+       <div ref={roomRef} className="relative h-[var(--auction-h,100dvh)] w-full overflow-hidden">
         <AuctionRoom
           onWallSquadShown={setWallSquadShown}
           fill
@@ -152,9 +160,12 @@ export function Auction2BiddingScreen({
           selfSeatId={selfSeat?.seatId ?? null}
           selfCustomization={selfCustomization}
           viewSeatId={viewedSeat?.seatId ?? null}
-          onView={(seatId) => { onView(seatId); showSquad(seatId); }}
+          onView={(seatId) => { onView(seatId); showSquad(); }}
           insetRight={0}
           insetBottom={insets.bottom}
+          // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
+          insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
+          compact={insets.low}
           photoRef={photoRef}
           photoGone={flying || landed}
           wallSquad={viewedSeat && (
@@ -173,13 +184,13 @@ export function Auction2BiddingScreen({
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent px-3 pb-10 pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="min-w-0">
             <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
-            <p className="text-[11px] tabular-nums text-white/60 @2xl:text-xs" style={poppins}>
+            <p className="truncate text-[11px] tabular-nums text-white/60 @2xl:text-xs" style={poppins}>
               {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
             </p>
           </div>
           <button
             type="button"
-            onClick={() => showSquad(selfSeat?.seatId ?? state.seats[0].seatId)}
+            onClick={() => { onView(selfSeat?.seatId ?? state.seats[0].seatId); showSquad(); }}
             className={`pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs text-white backdrop-blur-md ${wallSquadShown ? '@5xl:hidden' : ''}`}
             style={poppins}
           >
@@ -190,7 +201,7 @@ export function Auction2BiddingScreen({
         </div>
 
         {lot && lot.resolution === null && (
-          <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 flex justify-center @5xl:top-[calc(env(safe-area-inset-top)+0.75rem)]">
+          <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 flex justify-center @xl:hidden">
             <div className="rounded-full border border-white/15 bg-black/60 px-4 py-1.5 backdrop-blur-md">
               <LotClock lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />
             </div>
@@ -199,28 +210,18 @@ export function Auction2BiddingScreen({
 
         <div ref={dockRef} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
           <div className="mx-auto w-full max-w-3xl rounded-3xl border border-white/15 bg-black/75 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md @2xl:p-4">
+            {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
+            <div className="mb-2 hidden h-6 @xl:block">
+              {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />}
+            </div>
             {dock}
           </div>
         </div>
        </div>
 
-        {/* Phone: scroll down from the room to the squads; mine comes first. */}
-        <div className={`mx-auto grid w-full max-w-5xl gap-3 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 @2xl:grid-cols-2 ${wallSquadShown ? '@5xl:hidden' : ''}`}>
-          {state.seats.map((seat) => {
-            const mine = seat.seatId === selfSeat?.seatId;
-            const buying = signedBy?.seatId === seat.seatId;
-            return (
-              <div key={seat.seatId} data-squad-of={seat.seatId} className={`rounded-3xl ${mine ? 'order-first ring-2 ring-brand-yellow/70' : ''}`}>
-                <SquadPanel
-                  seat={seat}
-                  required={seat.required ?? state.required}
-                  isSelf={mine}
-                  pendingId={buying && signingLotId && !landed ? signedId : null}
-                  freshId={buying && landed ? signedId : null}
-                />
-              </div>
-            );
-          })}
+        {/* Phone: scroll down from the room to the squad; the arrows flip to the other managers'. */}
+        <div ref={squadBelow} className={`mx-auto w-full max-w-xl px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 ${wallSquadShown ? '@5xl:hidden' : ''}`}>
+          {squadPanel}
         </div>
         {flightLayer}
       </div>
@@ -279,10 +280,21 @@ export function Auction2BiddingScreen({
   );
 }
 
+/** What a manager lot shows where a player's positions would be. */
+function ManagerBadge() {
+  const { t } = useLocale();
+  return (
+    <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-brand-yellow px-2 text-xs font-bold uppercase text-black" style={poppins}>
+      <ClipboardList className="size-3.5" aria-hidden="true" />
+      {t('auction2.coach')}
+    </span>
+  );
+}
+
 /** The lot's countdown, on its own so only it re-renders ten times a second. */
-function LotClock({ lot, totalMs, serverOffsetMs }: { lot: Auction2Lot; totalMs: number; serverOffsetMs: number }) {
+function LotClock({ lot, totalMs, serverOffsetMs, wide = false }: { lot: Auction2Lot; totalMs: number; serverOffsetMs: number; wide?: boolean }) {
   const now = useServerNow(serverOffsetMs, 100, true);
-  return <Clock remainingMs={lot.clockEndsAt ? Math.max(0, Date.parse(lot.clockEndsAt) - now) : 0} totalMs={totalMs} />;
+  return <Clock wide={wide} remainingMs={lot.clockEndsAt ? Math.max(0, Date.parse(lot.clockEndsAt) - now) : 0} totalMs={totalMs} />;
 }
 
 /** The bar at the bottom of the room: who is on the block, the price, and the manager's buttons. */
@@ -307,12 +319,14 @@ function RoomDock({
   const winner = seatOf(state, lot.winnerSeatId);
   const status = myLotStatus(selfSeat, lot);
   const footballer = lot.footballer;
-  const details = [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
+  const details = lot.manager
+    ? [styleName(lot.manager.style), styleEffect(lot.manager.style)]
+    : [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <CardPositions footballer={footballer} />
+          {lot.manager ? <ManagerBadge /> : <CardPositions footballer={footballer} />}
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate text-sm text-white @2xl:text-base" style={poppins}>
               <span className="truncate">{footballer.name}</span>
@@ -350,7 +364,7 @@ function RoomDock({
           {!bidding && lot.resolution !== 'unsold' && typeof footballer.rating === 'number' && `${footballer.name} · ${footballer.rating}`}
           {bidding && status === 'leading' && t('auction2.youLead')}
           {bidding && status === 'out' && t('auction2.youAreOut')}
-          {bidding && status === 'not_needed' && t('auction2.notNeeded', { position: lot.positionGroup })}
+          {bidding && status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.coach') : lot.positionGroup })}
           {bidding && status === 'forfeited' && t('auction2.left')}
           {bidding && status === null && t('auction2.watching')}
         </p>
@@ -461,13 +475,15 @@ function LotPanel({
   const winner = seatOf(state, lot.winnerSeatId);
   const status = myLotStatus(selfSeat, lot);
   const footballer = lot.footballer;
-  const details = [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
+  const details = lot.manager
+    ? [styleName(lot.manager.style), styleEffect(lot.manager.style)]
+    : [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
 
   return (
     <div className="flex flex-1 flex-col items-center gap-4 text-center">
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
-          <CardPositions footballer={footballer} />
+          {lot.manager ? <ManagerBadge /> : <CardPositions footballer={footballer} />}
           <VersionTag version={footballer.version} />
         </div>
         {bidding && <Clock remainingMs={remainingMs} totalMs={state.rules.bidClockMs} />}
@@ -527,7 +543,7 @@ function LotPanel({
               <p className="rounded-2xl bg-white/5 px-4 py-4 text-sm text-white/80" style={poppins}>
                 {status === 'leading' && t('auction2.youLead')}
                 {status === 'out' && t('auction2.youAreOut')}
-                {status === 'not_needed' && t('auction2.notNeeded', { position: lot.positionGroup })}
+                {status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.coach') : lot.positionGroup })}
                 {status === 'forfeited' && t('auction2.left')}
                 {status === null && t('auction2.watching')}
               </p>
@@ -566,13 +582,13 @@ function LotPanel({
   );
 }
 
-function Clock({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
+function Clock({ remainingMs, totalMs, wide = false }: { remainingMs: number; totalMs: number; wide?: boolean }) {
   const seconds = Math.ceil(remainingMs / 1000);
   const fraction = Math.max(0, Math.min(1, remainingMs / totalMs));
   const urgent = remainingMs <= 3000;
   return (
     <div className="flex items-center gap-2" role="timer" aria-label={`${seconds}`}>
-      <div className="h-2 w-28 overflow-hidden rounded-full bg-white/15 sm:w-40">
+      <div className={`overflow-hidden rounded-full bg-white/15 ${wide ? 'h-2.5 flex-1' : 'h-2 w-28 sm:w-40'}`}>
         <div
           className={`h-full rounded-full ${urgent ? 'bg-brand-red' : 'bg-brand-yellow'}`}
           style={{ width: `${fraction * 100}%`, transition: 'width 100ms linear' }}
@@ -616,17 +632,17 @@ function BidControls({
   const typedValid = typedAmount !== null && Number.isFinite(typedAmount)
     && typedAmount >= lot.minBid && typedAmount <= seat.maxBid && typedAmount % step === 0;
   const stepLabel = (steps: number) => `+${(steps * step) / MILLION}`;
-  const raise = 'flex h-14 flex-col items-center justify-center rounded-2xl px-3 text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40';
+  const raise = 'flex h-14 [@media(max-height:480px)]:h-11 flex-col items-center justify-center rounded-2xl px-3 text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40';
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-6 gap-2 @5xl:flex">
+      <div className="grid grid-cols-6 gap-2 @xl:flex">
         <motion.button
           type="button"
           whileTap={{ scale: 0.95 }}
           onClick={() => onBid(plusOne)}
           aria-label={t('auction2.bidAmount', { amount: formatMoney(plusOne) })}
-          className={`${raise} col-span-2 bg-brand-green hover:bg-brand-green/90 @5xl:order-2 @5xl:flex-1`}
+          className={`${raise} col-span-2 bg-brand-green hover:bg-brand-green/90 @xl:order-2 @xl:flex-1`}
           style={poppins}
         >
           <span className="text-xl leading-none">{stepLabel(1)}</span>
@@ -638,7 +654,7 @@ function BidControls({
           disabled={plusFive <= plusOne}
           onClick={() => onBid(plusFive)}
           aria-label={t('auction2.bidAmount', { amount: formatMoney(plusFive) })}
-          className={`${raise} col-span-2 bg-white/15 hover:bg-white/25 @5xl:order-3 @5xl:flex-1`}
+          className={`${raise} col-span-2 bg-white/15 hover:bg-white/25 @xl:order-3 @xl:flex-1`}
           style={poppins}
         >
           <span className="text-xl leading-none">{stepLabel(5)}</span>
@@ -648,10 +664,10 @@ function BidControls({
           type="button"
           whileTap={{ scale: 0.95 }}
           onClick={() => { if (armed) { setArmed(false); onBid(seat.maxBid); } else setArmed(true); }}
-          className={`${raise} col-span-2 @5xl:order-5 @5xl:flex-1 ${armed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-brand-yellow !text-black hover:bg-brand-yellow/90'}`}
+          className={`${raise} col-span-2 @xl:order-5 @xl:flex-1 ${armed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-brand-yellow !text-black hover:bg-brand-yellow/90'}`}
           style={poppins}
         >
-          <span className="text-base leading-none tabular-nums">{armed ? formatMoney(seat.maxBid) : t('auction2.allIn')}</span>
+          <span className="whitespace-nowrap text-sm leading-none tabular-nums @sm:text-base @xl:text-sm @3xl:text-base">{armed ? formatMoney(seat.maxBid) : t('auction2.allIn')}</span>
           <span className="mt-1 text-[11px] leading-none tabular-nums opacity-85">
             {armed ? t('auction2.allInConfirm') : formatMoney(seat.maxBid)}
           </span>
@@ -659,13 +675,13 @@ function BidControls({
         <button
           type="button"
           onClick={onOut}
-          className={`${raise} col-span-2 border-2 border-brand-red/70 text-base !text-brand-red hover:bg-brand-red/10 @5xl:order-1 @5xl:w-24`}
+          className={`${raise} col-span-2 border-2 border-brand-red/70 text-base !text-brand-red hover:bg-brand-red/10 @xl:order-1 @xl:w-20 @3xl:w-24`}
           style={poppins}
         >
           {t('auction2.fold')}
         </button>
         <form
-          className="col-span-4 flex h-14 items-center gap-1 rounded-2xl border-2 border-white/20 bg-black/40 pl-3 pr-1.5 focus-within:border-brand-green @5xl:order-4 @5xl:w-56"
+          className="col-span-4 flex h-14 [@media(max-height:480px)]:h-11 items-center gap-1 rounded-2xl border-2 border-white/20 bg-black/40 pl-3 pr-1.5 focus-within:border-brand-green @xl:order-4 @xl:w-40 @3xl:w-56"
           onSubmit={(event) => { event.preventDefault(); if (typedValid && typedAmount !== null) { onBid(typedAmount); setTyped(''); } }}
         >
           <span className="text-lg text-white/60" style={poppins}>€</span>
@@ -683,14 +699,14 @@ function BidControls({
           <button
             type="submit"
             disabled={!typedValid}
-            className="ml-1 h-10 shrink-0 rounded-xl bg-brand-green px-3 text-sm text-white transition hover:bg-brand-green/90 disabled:bg-white/10 disabled:text-white/40"
+            className="ml-1 h-10 [@media(max-height:480px)]:h-8 shrink-0 rounded-xl bg-brand-green px-3 text-sm text-white transition hover:bg-brand-green/90 disabled:bg-white/10 disabled:text-white/40"
             style={poppins}
           >
             {t('auction2.bid')}
           </button>
         </form>
       </div>
-      <p className="text-center text-[11px] text-white/55" style={poppins}>
+      <p className="text-center text-[11px] text-white/55 [@media(max-height:480px)]:hidden" style={poppins}>
         {t('auction2.maxBid', { amount: formatMoney(seat.maxBid) })}
       </p>
     </div>
@@ -755,6 +771,19 @@ export function SquadPanel({
           {average !== null && <RatingChip rating={Math.round(average)} />}
         </span>
       </div>
+      {(seat.manager || seat.managerNeeded) && (
+        // The bench: the manager he bought, or the place still waiting for one.
+        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-black/35 px-2 py-1 text-[11px] text-white/80" style={poppins}>
+          <ClipboardList className="size-3.5 shrink-0 text-brand-yellow" aria-hidden="true" />
+          {seat.manager ? (
+            <>
+              <span className="truncate text-white">{seat.manager.name}</span>
+              <span className="shrink-0 text-brand-yellow">{styleName(seat.manager.style)}</span>
+              <span className="ml-auto shrink-0 tabular-nums text-white/60">{seat.paid[`manager:${seat.manager.id}`] ? formatMoney(seat.paid[`manager:${seat.manager.id}`]) : ''}</span>
+            </>
+          ) : <span className="text-white/50">{t('auction2.coach')} 0/1</span>}
+        </p>
+      )}
       <SquadOnPitch
         wide={wide}
         seat={seat}
