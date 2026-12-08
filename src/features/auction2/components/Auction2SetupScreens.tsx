@@ -51,17 +51,21 @@ function PitchLines() {
 }
 
 /** Before the first lot: three shapes, one tap. The choice decides which positions the manager has to buy. */
-export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, initial = '4-3-3' }: {
+export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, initial = '4-3-3', initialReady = false }: {
   /** The shape already chosen, when the screen is reopened after a reconnect. */
   initial?: Auction2FormationName;
+  /** Whether that choice is already locked in. */
+  initialReady?: boolean;
   /** The pack this match drew, revealed here. */
   packTitle?: string | null;
   endsAtMs: number | null;
   serverOffsetMs: number;
-  onPick: (formation: Auction2FormationName) => void;
+  /** `ready` locks the shape in: the auction starts as soon as every manager has, without waiting for the clock. */
+  onPick: (formation: Auction2FormationName, ready: boolean) => void;
 }) {
   const { t } = useLocale();
   const [picked, setPicked] = useState<Auction2FormationName>(initial);
+  const [ready, setReady] = useState(initialReady);
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
@@ -101,12 +105,13 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
                 type="button"
                 role="radio"
                 aria-checked={active}
+                disabled={ready}
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0, scale: active ? 1.03 : 1 }}
                 transition={{ delay: index * 0.08 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={() => { setPicked(name); onPick(name); }}
-                className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-2 sm:p-4 ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+                onClick={() => { setPicked(name); onPick(name, false); }}
+                className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-2 disabled:cursor-default sm:p-4 ${ready && !active ? 'opacity-50' : ''} ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
               >
                 <span className="flex items-center gap-1.5 text-lg tabular-nums text-white sm:text-2xl" style={poppins}>
                   {name}
@@ -137,6 +142,13 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
               </motion.button>
             );
           })}
+        </div>
+        <div className="mx-auto w-full max-w-xs">
+          {ready ? (
+            <p className="py-3 text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
+          ) : (
+            <AuctionPrimaryButton onClick={() => { setReady(true); onPick(picked, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
+          )}
         </div>
         <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={15_000} />
       </div>

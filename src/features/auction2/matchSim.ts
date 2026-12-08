@@ -43,7 +43,7 @@ export interface MatchScript {
 
 const HIGHLIGHT_MS: Record<string, [build: number, shot: number, after: number]> = {
   goal: [3000, 520, 2300],
-  disallowed: [3000, 520, 4600],
+  disallowed: [3000, 520, 5600],
   save: [2300, 480, 900],
   woodwork: [1900, 480, 900],
   miss: [1600, 480, 600],

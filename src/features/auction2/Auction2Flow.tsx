@@ -127,7 +127,8 @@ export function Auction2Flow({
           // Remounted when the server's answer arrives, so the screen starts from what the server holds.
           key={ownFormation ? 'synced' : 'fresh'}
           initial={ownFormation ?? undefined}
-          onPick={(formation) => { setPickedFormation(formation); match.setFormation(formation); }}
+          initialReady={match.own?.formationReady ?? false}
+          onPick={(formation, ready) => { setPickedFormation(formation); match.setFormation(formation, ready); }}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
         {quitModal}
