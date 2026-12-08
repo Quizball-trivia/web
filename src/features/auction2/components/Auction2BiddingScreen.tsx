@@ -162,8 +162,8 @@ export function Auction2BiddingScreen({
           onView={(seatId) => { onView(seatId); showSquad(); }}
           insetRight={0}
           insetBottom={insets.bottom}
-          // The header, and under it on a narrow screen the clock.
-          insetTop={insets.width >= 576 ? 60 : 100}
+          // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
+          insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
           compact={insets.low}
           photoRef={photoRef}
           photoGone={flying || landed}
@@ -181,8 +181,7 @@ export function Auction2BiddingScreen({
         />
 
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent px-3 pb-10 pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
-          {/* Beside the clock on a wider screen: kept short of it. */}
-          <div className="min-w-0 @xl:max-w-[calc(50cqw-14.5rem)]">
+          <div className="min-w-0">
             <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
             <p className="truncate text-[11px] tabular-nums text-white/60 @2xl:text-xs" style={poppins}>
               {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
@@ -201,7 +200,7 @@ export function Auction2BiddingScreen({
         </div>
 
         {lot && lot.resolution === null && (
-          <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 flex justify-center @xl:top-[calc(env(safe-area-inset-top)+0.75rem)]">
+          <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 flex justify-center @xl:hidden">
             <div className="rounded-full border border-white/15 bg-black/60 px-4 py-1.5 backdrop-blur-md">
               <LotClock lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />
             </div>
@@ -210,6 +209,10 @@ export function Auction2BiddingScreen({
 
         <div ref={dockRef} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
           <div className="mx-auto w-full max-w-3xl rounded-3xl border border-white/15 bg-black/75 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md @2xl:p-4">
+            {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
+            <div className="mb-2 hidden h-6 @xl:block">
+              {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />}
+            </div>
             {dock}
           </div>
         </div>
@@ -277,9 +280,9 @@ export function Auction2BiddingScreen({
 }
 
 /** The lot's countdown, on its own so only it re-renders ten times a second. */
-function LotClock({ lot, totalMs, serverOffsetMs }: { lot: Auction2Lot; totalMs: number; serverOffsetMs: number }) {
+function LotClock({ lot, totalMs, serverOffsetMs, wide = false }: { lot: Auction2Lot; totalMs: number; serverOffsetMs: number; wide?: boolean }) {
   const now = useServerNow(serverOffsetMs, 100, true);
-  return <Clock remainingMs={lot.clockEndsAt ? Math.max(0, Date.parse(lot.clockEndsAt) - now) : 0} totalMs={totalMs} />;
+  return <Clock wide={wide} remainingMs={lot.clockEndsAt ? Math.max(0, Date.parse(lot.clockEndsAt) - now) : 0} totalMs={totalMs} />;
 }
 
 /** The bar at the bottom of the room: who is on the block, the price, and the manager's buttons. */
@@ -563,13 +566,13 @@ function LotPanel({
   );
 }
 
-function Clock({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
+function Clock({ remainingMs, totalMs, wide = false }: { remainingMs: number; totalMs: number; wide?: boolean }) {
   const seconds = Math.ceil(remainingMs / 1000);
   const fraction = Math.max(0, Math.min(1, remainingMs / totalMs));
   const urgent = remainingMs <= 3000;
   return (
     <div className="flex items-center gap-2" role="timer" aria-label={`${seconds}`}>
-      <div className="h-2 w-28 overflow-hidden rounded-full bg-white/15 sm:w-40">
+      <div className={`overflow-hidden rounded-full bg-white/15 ${wide ? 'h-2.5 flex-1' : 'h-2 w-28 sm:w-40'}`}>
         <div
           className={`h-full rounded-full ${urgent ? 'bg-brand-red' : 'bg-brand-yellow'}`}
           style={{ width: `${fraction * 100}%`, transition: 'width 100ms linear' }}

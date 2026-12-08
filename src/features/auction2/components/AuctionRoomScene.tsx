@@ -23,8 +23,10 @@ export const ROOM_WALL_Z = -4.27;
 /** What hangs on the wall: the lot, and on a wide screen the manager's squad beside it. */
 export interface RoomLayout { display: WallRect; squad: WallRect | null }
 const LAYOUT_WIDE: RoomLayout = {
-  display: { x: -2.9, y: 4.5, width: 4.8, height: 3.0 },
-  squad: { x: 2.55, y: 4.5, width: 4.6, height: 4.5 },
+  display: { x: -3.7, y: 4.6, width: 5.2, height: 3.25 },
+  // The squad is the bigger board: it is what a manager reads between bids. It hangs clear of the lectern and low,
+  // just over the heads of the two managers in front of it.
+  squad: { x: 4.4, y: 5.15, width: 7.0, height: 6.9 },
 };
 /** Wide but low: the lot alone, low on the wall to the left of the managers. */
 const LAYOUT_SHORT: RoomLayout = { display: { x: -6.6, y: 2.3, width: 4.8, height: 3.0 }, squad: null };
