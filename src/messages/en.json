@@ -3026,6 +3026,22 @@
     "form": "Form",
     "packLabel": "This match's pack",
     "packLegendPrime": "Retired legends at their peak",
-    "packLegendToday": "Active players as they are today"
+    "packLegendToday": "Active players as they are today",
+    "packShow1": "World Cup",
+    "packShow2": "Champions League",
+    "packShow3": "Premier League",
+    "packShow4": "La Liga",
+    "packShow5": "La Liga All-Time",
+    "packShow6": "Serie A All-Time",
+    "packShow7": "Bundesliga",
+    "packShow8": "Ligue 1",
+    "packShow9": "Georgia National Team",
+    "packShow10": "Georgian Legends",
+    "packShow11": "European Championship",
+    "packShow12": "Copa América",
+    "packShow13": "Premier League All-Time",
+    "packShow14": "Africa Cup of Nations",
+    "packShow15": "Ballon d'Or Winners",
+    "packDrawing": "Drawing the pack…"
   }
 }

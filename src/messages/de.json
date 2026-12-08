@@ -3026,6 +3026,22 @@
     "form": "Form",
     "packLabel": "Das Pack dieses Spiels",
     "packLegendPrime": "Ehemalige Legenden in ihrer Bestform",
-    "packLegendToday": "Aktive Spieler in ihrer heutigen Form"
+    "packLegendToday": "Aktive Spieler in ihrer heutigen Form",
+    "packShow1": "Weltmeisterschaft",
+    "packShow2": "Champions League",
+    "packShow3": "Premier League",
+    "packShow4": "La Liga",
+    "packShow5": "La Liga aller Zeiten",
+    "packShow6": "Serie A aller Zeiten",
+    "packShow7": "Bundesliga",
+    "packShow8": "Ligue 1",
+    "packShow9": "Georgische Nationalmannschaft",
+    "packShow10": "Georgische Legenden",
+    "packShow11": "Europameisterschaft",
+    "packShow12": "Copa América",
+    "packShow13": "Premier League aller Zeiten",
+    "packShow14": "Afrika-Cup",
+    "packShow15": "Ballon-d’Or-Gewinner",
+    "packDrawing": "Paket wird gezogen…"
   }
 }

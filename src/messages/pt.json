@@ -3026,6 +3026,22 @@
     "form": "Forma",
     "packLabel": "O pack deste jogo",
     "packLegendPrime": "Lendas retiradas no seu auge",
-    "packLegendToday": "Jogadores no ativo, como estão hoje"
+    "packLegendToday": "Jogadores no ativo, como estão hoje",
+    "packShow1": "Copa do Mundo",
+    "packShow2": "Champions League",
+    "packShow3": "Premier League",
+    "packShow4": "La Liga",
+    "packShow5": "La Liga de todos os tempos",
+    "packShow6": "Serie A de todos os tempos",
+    "packShow7": "Bundesliga",
+    "packShow8": "Ligue 1",
+    "packShow9": "Seleção da Geórgia",
+    "packShow10": "Lendas georgianas",
+    "packShow11": "Eurocopa",
+    "packShow12": "Copa América",
+    "packShow13": "Premier League de todos os tempos",
+    "packShow14": "Copa Africana de Nações",
+    "packShow15": "Vencedores da Bola de Ouro",
+    "packDrawing": "Sorteando o pacote…"
   }
 }
