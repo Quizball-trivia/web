@@ -23,8 +23,8 @@ import { TEAM_COLORS } from './MatchPitch';
 const AuctionRoomScene = dynamic(() => import('./AuctionRoomScene'), { ssr: false, loading: () => null });
 
 /** The avatar is laid out at this width and scaled to its place in the room. */
-const BASE_W = 200;
-const BASE_H = (BASE_W * FULL_H) / FULL_W;
+export const BASE_W = 200;
+export const BASE_H = (BASE_W * FULL_H) / FULL_W;
 const DISPLAY_W = 480;
 const DISPLAY_H = 300;
 /** The squad board on the wall is laid out at this width. */
@@ -36,7 +36,7 @@ export const ARMS_DOWN: ArmPose = {
   // The paddle rests against the hip, face out.
   R: { upper: 8, fore: 42, hand: 108, shape: 'fist' },
 };
-const ARMS_BID: ArmPose = {
+export const ARMS_BID: ArmPose = {
   L: { upper: -9, fore: -3, hand: 0, shape: 'open' },
   R: { upper: 152, fore: 174, hand: 180, shape: 'fist' },
 };
@@ -57,7 +57,7 @@ export function paddleRaise(t: number, leading: boolean): number {
 }
 
 /** The bidding paddle, drawn in the upper body's own coordinates and moved with the right hand every frame. */
-function Paddle({ number, color, keep }: { number: number; color: string; keep: (el: SVGGElement | null, text: SVGGElement | null) => void }) {
+export function Paddle({ number, color, keep }: { number: number; color: string; keep: (el: SVGGElement | null, text: SVGGElement | null) => void }) {
   const text = useRef<SVGGElement | null>(null);
   return (
     <svg className="pointer-events-none absolute inset-x-0 top-0 overflow-visible" style={{ aspectRatio: '496 / 543' }} viewBox="0 0 496 543" aria-hidden>
