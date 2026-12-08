@@ -12,7 +12,7 @@ import { AuctionScreen } from '@/features/auction/components/shared/AuctionScree
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { POSITIONS, type Auction2Lot, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
-import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
+import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
 import { SquadOnPitch } from './Auction2SetupScreens';
 import { AuctionRoom } from './AuctionRoom';
 import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
@@ -312,7 +312,7 @@ function RoomDock({
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <PositionBadge position={lot.positionGroup} />
+          <CardPositions footballer={footballer} />
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate text-sm text-white @2xl:text-base" style={poppins}>
               <span className="truncate">{footballer.name}</span>
@@ -467,7 +467,7 @@ function LotPanel({
     <div className="flex flex-1 flex-col items-center gap-4 text-center">
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
-          <PositionBadge position={lot.positionGroup} />
+          <CardPositions footballer={footballer} />
           <VersionTag version={footballer.version} />
         </div>
         {bidding && <Clock remainingMs={remainingMs} totalMs={state.rules.bidClockMs} />}

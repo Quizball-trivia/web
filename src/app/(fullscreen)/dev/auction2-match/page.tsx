@@ -16,6 +16,7 @@ import { Auction2TournamentScreen } from '@/features/auction2/components/Auction
 import sample from '@/features/auction2/dev/sampleTournament.json';
 import { leagueMatchdays } from '@/features/auction2/logic';
 import type { Auction2Seat, Auction2State, Auction2Tournament } from '@/features/auction2/types';
+import type { Auction2Position } from '@/features/auction2/positions';
 import { useAuction2Audio } from '@/features/auction2/useAuction2Audio';
 
 /** The same sound a real match has: bids, folds, the last seconds, the hammer. */
@@ -24,6 +25,32 @@ function PreviewAudio({ state }: { state: Auction2State }) {
   return null;
 }
 
+
+/** Exact positions for the sample squads, as the server would send them. One forward has no slot of his own. */
+const DEV_POSITIONS: Record<string, { position: Auction2Position; altPositions?: Auction2Position[]; slotIndex: number; slot: Auction2Position; outOfPosition?: boolean }[]> = {
+  GK: [{ position: 'GK', slotIndex: 0, slot: 'GK' }],
+  DEF: [
+    { position: 'CB', altPositions: ['LB'], slotIndex: 1, slot: 'CB' },
+    { position: 'RB', slotIndex: 3, slot: 'RB' },
+    { position: 'CB', slotIndex: 2, slot: 'CB' },
+    { position: 'LB', slotIndex: 0, slot: 'LB' },
+  ],
+  MID: [
+    { position: 'CDM', altPositions: ['CM'], slotIndex: 1, slot: 'CM' },
+    { position: 'CM', slotIndex: 0, slot: 'CM' },
+    { position: 'CAM', altPositions: ['LW'], slotIndex: 2, slot: 'CM' },
+  ],
+  FWD: [
+    { position: 'ST', slotIndex: 1, slot: 'ST' },
+    { position: 'LW', altPositions: ['RW'], slotIndex: 0, slot: 'LW' },
+    { position: 'ST', slotIndex: 2, slot: 'RW', outOfPosition: true },
+  ],
+};
+
+function withPositions(squad: Auction2Seat['squad']): Auction2Seat['squad'] {
+  const line = (key: keyof Auction2Seat['squad']) => squad[key].map((footballer, at) => ({ ...footballer, ...(DEV_POSITIONS[key][at] ?? {}) }));
+  return { GK: line('GK'), DEF: line('DEF'), MID: line('MID'), FWD: line('FWD') };
+}
 
 const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
@@ -67,7 +94,8 @@ export default function DevAuction2MatchPage() {
     seats: sample.seats.map((seat): Auction2Seat => ({
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: 0, maxBid: 0, emptySlots: 0, forfeited: false,
-      squad: seat.squad as unknown as Auction2Seat['squad'], paid: {},
+      formation: '4-3-3',
+      squad: withPositions(seat.squad as unknown as Auction2Seat['squad']), paid: {},
     })),
     currentLot: null, lotsPlayed: 0, lotsRemaining: 0, firstLotAt: null,
     tournament, tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: TIMELINE,

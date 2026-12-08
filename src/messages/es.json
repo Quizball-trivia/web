@@ -3031,6 +3031,7 @@
     "form": "Racha",
     "packLabel": "El pack de esta partida",
     "packLegendPrime": "Leyendas retiradas en su mejor momento",
+    "outOfPosition": "Fuera de posición: {position} jugando de {slot}, −1 de valoración",
     "packLegendToday": "Jugadores en activo, como están hoy",
     "packShow1": "Mundial",
     "packShow2": "Champions League",

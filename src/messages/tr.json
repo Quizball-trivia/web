@@ -3031,6 +3031,7 @@
     "form": "Form",
     "packLabel": "Bu maçın paketi",
     "packLegendPrime": "Futbolu bırakan efsaneler zirve formlarında",
+    "outOfPosition": "Mevki dışı: {position} oyuncusu {slot} oynuyor, −1 reyting",
     "packLegendToday": "Aktif oyuncular bugünkü formlarıyla",
     "packShow1": "Dünya Kupası",
     "packShow2": "Şampiyonlar Ligi",

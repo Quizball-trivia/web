@@ -84,6 +84,31 @@ export function PositionBadge({ position, small = false }: { position: PositionG
   );
 }
 
+/** The position on a card: the one he is known for, then the others he also plays. Falls back to his line when none is on file. */
+export function CardPositions({ footballer, small = false }: { footballer: Pick<Auction2Footballer, 'position' | 'altPositions' | 'positionGroup'>; small?: boolean }) {
+  if (!footballer.position) return <PositionBadge position={footballer.positionGroup} small={small} />;
+  const others = (footballer.altPositions ?? []).filter((position) => position !== footballer.position);
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1">
+      <span
+        className={`inline-flex items-center justify-center rounded-md font-bold text-black ${small ? 'h-4 min-w-7 px-1 text-[9px]' : 'h-6 min-w-10 px-2 text-xs'}`}
+        style={{ ...poppins, backgroundColor: POS_COLORS[footballer.positionGroup] }}
+      >
+        {footballer.position}
+      </span>
+      {others.map((position) => (
+        <span
+          key={position}
+          className={`inline-flex items-center justify-center rounded-md border font-bold ${small ? 'h-4 min-w-6 px-1 text-[8px]' : 'h-6 min-w-9 px-1.5 text-[11px]'}`}
+          style={{ ...poppins, borderColor: POS_COLORS[footballer.positionGroup], color: POS_COLORS[footballer.positionGroup] }}
+        >
+          {position}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 const VERSION_LOOK = {
   prime: { key: 'auction2.versionPrime', icon: Star, pill: 'bg-gradient-to-r from-[#f6d24a] to-[#c9931a] text-[#3a2800]', mark: 'bg-[#f6d24a] text-[#3a2800]' },
   today: { key: 'auction2.versionToday', icon: Zap, pill: 'bg-gradient-to-r from-[#7be04a] to-[#2f9e1b] text-[#0d2b06]', mark: 'bg-[#58CC02] text-[#0d2b06]' },

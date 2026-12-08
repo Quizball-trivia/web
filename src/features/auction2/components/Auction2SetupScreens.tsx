@@ -8,6 +8,7 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
+import { lineBySlot, OUT_OF_POSITION_PENALTY, playedRating, slotNames, type Auction2Position } from '../positions';
 import type { Auction2Footballer, Auction2FormationName, Auction2Seat, Auction2Tactic, PositionGroup } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, VersionMark } from './Auction2Bits';
@@ -138,8 +139,10 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
   );
 }
 
-function PitchCard({ footballer, delay, pending, fresh, price }: {
+function PitchCard({ footballer, slot, delay, pending, fresh, price }: {
   footballer: Auction2Footballer | null;
+  /** The slot's own position, shown while it is empty and under a player who does not play it. */
+  slot: Auction2Position | null;
   delay: number;
   /** Signed, but still on his way from the auction block: the slot waits for him. */
   pending: boolean;
@@ -149,6 +152,9 @@ function PitchCard({ footballer, delay, pending, fresh, price }: {
 }) {
   const shown = pending ? null : footballer;
   const short = shown ? (shown.name.includes(' ') ? shown.name.slice(shown.name.lastIndexOf(' ') + 1) : shown.name) : '';
+  const { t } = useLocale();
+  const misplaced = Boolean(shown?.outOfPosition);
+  const played = shown ? playedRating(shown) : null;
   return (
     <motion.div
       initial={{ opacity: 0, y: -26, scale: 0.6 }}
@@ -165,9 +171,18 @@ function PitchCard({ footballer, delay, pending, fresh, price }: {
             transition={{ type: 'spring', stiffness: 420, damping: 14 }}
             className="relative"
           >
-            <FootballerPhoto footballer={shown} size={44} className="ring-2 ring-white/90" />
-            {typeof shown.rating === 'number' && (
-              <span className="absolute -bottom-1 -right-2"><RatingChip rating={shown.rating} size="sm" /></span>
+            <FootballerPhoto footballer={shown} size={44} className={misplaced ? 'ring-2 ring-[#FF4B4B]' : 'ring-2 ring-white/90'} />
+            {played !== null && (
+              <span className="absolute -bottom-1 -right-2"><RatingChip rating={played} size="sm" /></span>
+            )}
+            {misplaced && (
+              <span
+                className="absolute -right-2.5 -top-1.5 rounded-md bg-[#FF4B4B] px-1 text-[9px] leading-4 text-white shadow"
+                style={poppins}
+                title={t('auction2.outOfPosition', { slot: shown.slot ?? slot ?? '', position: shown.position ?? '' })}
+              >
+                −{OUT_OF_POSITION_PENALTY}
+              </span>
             )}
             <span className="absolute -left-1.5 -top-1"><VersionMark version={shown.version} /></span>
             {fresh && (
@@ -183,11 +198,20 @@ function PitchCard({ footballer, delay, pending, fresh, price }: {
           <motion.div
             animate={pending ? { scale: [1, 1.18, 1], borderColor: ['rgba(255,255,255,0.4)', '#FFC800', 'rgba(255,255,255,0.4)'] } : { scale: 1 }}
             transition={pending ? { duration: 0.8, repeat: Infinity } : undefined}
-            className="size-11 rounded-full border-2 border-dashed border-white/40"
-          />
+            className="grid size-11 place-items-center rounded-full border-2 border-dashed border-white/40 text-[10px] text-white/70"
+            style={poppins}
+          >
+            {slot}
+          </motion.div>
         )}
       </div>
       <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-[10px] text-white" style={poppins}>{short || '\u00a0'}</span>
+      {misplaced && shown && (
+        <span className="mt-0.5 rounded bg-[#FF4B4B]/90 px-1 text-[8px] uppercase leading-3 text-white" style={poppins}>
+          <span className="sr-only">{t('auction2.outOfPosition', { slot: shown.slot ?? slot ?? '', position: shown.position ?? '' })}</span>
+          <span aria-hidden="true">{shown.position} → {shown.slot ?? slot}</span>
+        </span>
+      )}
       {price !== undefined && <span className="h-3 text-[9px] tabular-nums text-white/70" style={poppins}>{shown ? price : ''}</span>}
     </motion.div>
   );
@@ -211,12 +235,12 @@ export function SquadOnPitch({ seat, required, pendingId = null, freshId = null,
       <div className="absolute inset-0 flex flex-col justify-around py-[4%]">
         {ROWS.map((position) => (
           <div key={position} className="flex items-start justify-around px-[2%]">
-            {Array.from({ length: required[position] }, (_, at) => {
-              const footballer = seat.squad[position][at] ?? null;
+            {lineBySlot(seat, position, required[position]).map((footballer, at) => {
               return (
                 <PitchCard
                   key={at}
                   footballer={footballer}
+                  slot={slotNames(seat.formation, position, required[position])[at]}
                   delay={0.04 * order++}
                   pending={footballer !== null && footballer.id === pendingId}
                   fresh={footballer !== null && footballer.id === freshId}
@@ -254,7 +278,7 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
   const [tactic, setTactic] = useState<Auction2Tactic>(initialTactic);
   const [ready, setReady] = useState(initialReady);
   const line = (position: PositionGroup) => {
-    const ratings = (seat?.squad[position] ?? []).map((footballer) => footballer.rating).filter((rating): rating is number => typeof rating === 'number');
+    const ratings = (seat?.squad[position] ?? []).map(playedRating).filter((rating): rating is number => rating !== null);
     return ratings.length ? Math.round(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) : null;
   };
   return (

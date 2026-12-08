@@ -3031,6 +3031,7 @@
     "form": "Forma",
     "packLabel": "O pack deste jogo",
     "packLegendPrime": "Lendas retiradas no seu auge",
+    "outOfPosition": "Fora de posição: {position} a jogar a {slot}, −1 de classificação",
     "packLegendToday": "Jogadores no ativo, como estão hoje",
     "packShow1": "Copa do Mundo",
     "packShow2": "Champions League",

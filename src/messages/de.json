@@ -3031,6 +3031,7 @@
     "form": "Form",
     "packLabel": "Das Pack dieses Spiels",
     "packLegendPrime": "Ehemalige Legenden in ihrer Bestform",
+    "outOfPosition": "Falsche Position: {position} spielt {slot}, −1 Wertung",
     "packLegendToday": "Aktive Spieler in ihrer heutigen Form",
     "packShow1": "Weltmeisterschaft",
     "packShow2": "Champions League",
