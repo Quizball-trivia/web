@@ -62,6 +62,14 @@ export function goalTag(t: Translate, event: Auction2MatchEvent): string | null 
   return event.deflected ? t('auction2.styleDeflected') : null;
 }
 
+/** How far into the review the goal is still simply a goal, before the referee signals for the screen. */
+const VAR_GOAL_CALL = 0.2;
+const VAR_REASONS = ['offside', 'handball', 'foul'] as const;
+
+function checkText(t: Translate, reason: NonNullable<Auction2MatchEvent['reason']>): string {
+  return t(reason === 'offside' ? 'auction2.varPossibleOffside' : reason === 'handball' ? 'auction2.varPossibleHandball' : 'auction2.varPossibleFoul');
+}
+
 function reasonText(t: Translate, reason: NonNullable<Auction2MatchEvent['reason']>): string {
   return t(reason === 'offside' ? 'auction2.varOffside' : reason === 'handball' ? 'auction2.varHandball' : 'auction2.varFoul');
 }
@@ -138,9 +146,14 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
   const fresh = latest && elapsed - latest.atMs < 3200 && !clock.fullTime ? latest : null;
   // The video referee: from the moment the ball is in until the highlight ends, first the wait, then the verdict.
   const reviewed = clock.highlight && underReview(clock.highlight.event) && clock.into >= clock.highlight.buildMs + clock.highlight.shotMs ? clock.highlight : null;
+  const reviewAt = reviewed ? (clock.into - reviewed.buildMs - reviewed.shotMs) / reviewed.afterMs : 0;
   const review = reviewed && !shootout ? {
     event: reviewed.event,
-    verdict: (clock.into - reviewed.buildMs - reviewed.shotMs) / reviewed.afterMs < VAR_VERDICT ? null : reviewed.event.type === 'goal',
+    // The ball is in and the goal is called; then the referee stops the game for the screen; then his decision.
+    stage: reviewAt < VAR_GOAL_CALL ? 'goal' as const : reviewAt < VAR_VERDICT ? 'check' as const : 'verdict' as const,
+    stands: reviewed.event.type === 'goal',
+    // A goal that stands was still looked at for something.
+    reason: reviewed.event.reason ?? VAR_REASONS[reviewed.event.minute % VAR_REASONS.length],
   } : null;
   // The moments worth a headline: a hat-trick, a goal at the death, a goal to remember.
   const freshGoal = fresh && fresh.event.type === 'goal' ? fresh.event : null;
@@ -250,27 +263,74 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
             </motion.div>
           )}
         </AnimatePresence>
+        {/* The video referee, in three beats: the goal is called, the game stops for the screen, the decision. */}
         <AnimatePresence>
-          {review && (
+          {review && review.stage !== 'goal' && (
+            <motion.div key="var-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/60" />
+          )}
+        </AnimatePresence>
+        {/* The first beat has no panel of its own to announce it: the goal is called here, before the screen comes up. */}
+        <span className="sr-only" role="status">
+          {review && review.stage === 'goal' ? t('auction2.evGoal', { player: review.event.playerName ?? '' }) : ''}
+        </span>
+        <AnimatePresence mode="wait">
+          {review && review.stage === 'goal' && (
             <motion.div
-              key={`var-${review.event.minute}-${review.verdict ?? 'check'}`}
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-x-0 top-4 flex justify-center"
+              key={`var-goal-${review.event.minute}`}
+              initial={{ opacity: 0, scale: 1.5, rotate: -4 }}
+              animate={{ opacity: 1, scale: 1, rotate: -2 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+              className="pointer-events-none absolute inset-0 flex items-center justify-center px-3"
+              aria-hidden="true"
+            >
+              <span className="max-w-full truncate rounded-2xl bg-brand-yellow px-5 py-2 text-xl uppercase text-black shadow-2xl sm:text-3xl" style={poppins}>
+                {t('auction2.evGoal', { player: review.event.playerName ?? '' })}
+              </span>
+            </motion.div>
+          )}
+          {review && review.stage !== 'goal' && (
+            <motion.div
+              key={`var-${review.event.minute}-${review.stage}`}
+              initial={review.stage === 'check' ? { opacity: 0, y: -40, scale: 0.8 } : { opacity: 0, scale: 1.25 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className="pointer-events-none absolute inset-0 flex items-center justify-center px-3"
             >
               <div
-                className={`flex flex-col items-center rounded-2xl border-2 px-5 py-2 text-center shadow-2xl ${review.verdict === null ? 'border-white/70 bg-black/85' : review.verdict ? 'border-brand-green bg-[#0d2a08]/95' : 'border-[#FF5A5A] bg-[#2a0808]/95'}`}
+                className={`relative w-full max-w-sm overflow-hidden rounded-2xl border-4 text-center shadow-2xl ${review.stage === 'check' ? 'border-white bg-[#0B0F12]' : review.stands ? 'border-brand-green bg-[#0d2a08]' : 'border-[#FF5A5A] bg-[#2a0808]'}`}
                 style={poppins}
                 role="status"
               >
-                <span className="text-[10px] uppercase tracking-[0.3em] text-white/70">{t('auction2.varCheck')}</span>
-                <span className={`text-lg uppercase sm:text-2xl ${review.verdict === null ? 'animate-pulse text-white' : review.verdict ? 'text-brand-green' : 'text-[#FF5A5A]'}`}>
-                  {review.verdict === null ? t('auction2.varChecking') : review.verdict ? t('auction2.varStands') : t('auction2.varNoGoal')}
-                </span>
-                {review.verdict === false && review.event.reason && (
-                  <span className="text-xs text-white/80">{reasonText(t, review.event.reason)}</span>
-                )}
+                <div className={`flex items-center justify-center gap-2 py-1.5 text-black ${review.stage === 'check' ? 'bg-white' : review.stands ? 'bg-brand-green' : 'bg-[#FF5A5A]'}`}>
+                  {review.stage === 'check' && <span className="size-2.5 animate-pulse rounded-full bg-[#FF3B3B]" aria-hidden="true" />}
+                  <span className="text-2xl leading-none tracking-[0.25em] sm:text-3xl">VAR</span>
+                </div>
+                <div className="px-4 py-3 sm:py-4">
+                  {review.stage === 'check' ? (
+                    <>
+                      <p className="text-[10px] uppercase tracking-[0.3em] text-white/60 sm:text-xs">{t('auction2.varChecking')}</p>
+                      <p className="mt-1 text-lg uppercase leading-tight text-white sm:text-2xl">{checkText(t, review.reason)}</p>
+                      <div className="relative mx-auto mt-3 h-1.5 w-4/5 overflow-hidden rounded-full bg-white/15">
+                        <motion.span
+                          className="absolute inset-y-0 w-1/3 rounded-full bg-white"
+                          animate={{ left: ['-35%', '100%'] }}
+                          transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className={`text-2xl uppercase leading-tight sm:text-4xl ${review.stands ? 'text-brand-green' : 'text-[#FF5A5A]'}`}>
+                        {review.stands ? t('auction2.varStands') : t('auction2.varNoGoal')}
+                      </p>
+                      <p className="mt-1 text-sm text-white/85 sm:text-base">
+                        {review.stands ? t('auction2.varCleared') : reasonText(t, review.reason)}
+                      </p>
+                    </>
+                  )}
+                </div>
               </div>
             </motion.div>
           )}

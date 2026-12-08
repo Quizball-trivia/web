@@ -33,7 +33,8 @@ export interface UseAuction2MatchResult {
   bid: (amount: number) => void;
   out: () => void;
   /** Before the first lot: the shape to buy for. */
-  setFormation: (formation: Auction2FormationName) => void;
+  /** `ready` locks the choice in; the first lot opens once every manager has. */
+  setFormation: (formation: Auction2FormationName, ready?: boolean) => void;
   /** Before the league: `ready` locks the choice in. */
   setTactic: (tactic: Auction2Tactic, ready: boolean) => void;
   forfeit: () => void;
@@ -151,10 +152,10 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
     socket.emit('auction2:out', { matchId: current.matchId, lotId: current.currentLot.lotId });
   }, [socket]);
 
-  const setFormation = useCallback((formation: Auction2FormationName) => {
+  const setFormation = useCallback((formation: Auction2FormationName, ready = false) => {
     const current = stateRef.current;
     if (!current) return;
-    socket.emit('auction2:formation', { matchId: current.matchId, formation });
+    socket.emit('auction2:formation', { matchId: current.matchId, formation, ready });
   }, [socket]);
 
   const setTactic = useCallback((tactic: Auction2Tactic, ready: boolean) => {

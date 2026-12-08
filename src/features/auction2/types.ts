@@ -297,7 +297,7 @@ export interface Auction2StatePayload {
   serverNow: string;
   event: Auction2StateEvent;
   /** Only when the server answers this screen's own sync: this manager's choices, hidden from the table until revealed. */
-  own?: { formation: string; tactic: Auction2Tactic | null; tacticReady: boolean };
+  own?: { formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean };
 }
 
 export interface Auction2FinishedPayload {

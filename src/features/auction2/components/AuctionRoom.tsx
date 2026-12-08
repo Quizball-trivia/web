@@ -23,8 +23,8 @@ import { TEAM_COLORS } from './MatchPitch';
 const AuctionRoomScene = dynamic(() => import('./AuctionRoomScene'), { ssr: false, loading: () => null });
 
 /** The avatar is laid out at this width and scaled to its place in the room. */
-const BASE_W = 200;
-const BASE_H = (BASE_W * FULL_H) / FULL_W;
+export const BASE_W = 200;
+export const BASE_H = (BASE_W * FULL_H) / FULL_W;
 const DISPLAY_W = 480;
 const DISPLAY_H = 300;
 /** The squad board on the wall is laid out at this width. */
@@ -36,7 +36,7 @@ export const ARMS_DOWN: ArmPose = {
   // The paddle rests against the hip, face out.
   R: { upper: 8, fore: 42, hand: 108, shape: 'fist' },
 };
-const ARMS_BID: ArmPose = {
+export const ARMS_BID: ArmPose = {
   L: { upper: -9, fore: -3, hand: 0, shape: 'open' },
   R: { upper: 152, fore: 174, hand: 180, shape: 'fist' },
 };
@@ -57,7 +57,7 @@ export function paddleRaise(t: number, leading: boolean): number {
 }
 
 /** The bidding paddle, drawn in the upper body's own coordinates and moved with the right hand every frame. */
-function Paddle({ number, color, keep }: { number: number; color: string; keep: (el: SVGGElement | null, text: SVGGElement | null) => void }) {
+export function Paddle({ number, color, keep }: { number: number; color: string; keep: (el: SVGGElement | null, text: SVGGElement | null) => void }) {
   const text = useRef<SVGGElement | null>(null);
   return (
     <svg className="pointer-events-none absolute inset-x-0 top-0 overflow-visible" style={{ aspectRatio: '496 / 543' }} viewBox="0 0 496 543" aria-hidden>
@@ -311,15 +311,21 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               type="button"
               onClick={() => onView(seat.seatId)}
               aria-pressed={viewSeatId === seat.seatId}
-              className={`flex flex-col items-center rounded-xl border px-2 py-0.5 text-center backdrop-blur-sm ${leading ? 'border-brand-yellow bg-black/80' : viewSeatId === seat.seatId ? 'border-white/60 bg-black/70' : 'border-white/15 bg-black/60'}`}
+              className={`flex flex-col items-center rounded-xl border-2 px-1 py-0.5 text-center shadow-lg @2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3 ${leading ? 'border-brand-yellow bg-black/90' : viewSeatId === seat.seatId ? 'border-white/60 bg-black/85' : 'border-white/20 bg-black/80'}`}
             >
-              <span className={`flex max-w-24 items-center gap-1 truncate text-[10px] @2xl:max-w-32 @2xl:text-xs ${mine ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
-                {leading && <Crown className="size-3 shrink-0 text-brand-yellow" aria-hidden="true" />}
+              <span className={`flex max-w-[19cqw] items-center gap-1 text-[10px] leading-tight @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
+                {leading && <Crown className="size-3 shrink-0 text-brand-yellow @2xl:size-4" aria-hidden="true" />}
                 <span className="truncate">{seat.displayName}</span>
               </span>
-              <span className="text-[9px] tabular-nums text-white/70 @2xl:text-[11px]" style={poppins}>
-                {seat.forfeited ? t('auction2.left') : `${formatMoney(seat.budget)} · ${squadCount(seat)}/11`}
-              </span>
+              {seat.forfeited ? (
+                <span className="text-[11px] text-white/70 @2xl:text-sm" style={poppins}>{t('auction2.left')}</span>
+              ) : (
+                // The two numbers a manager reads off a rival at a glance: what he can still spend, and how full his eleven is.
+                <span className="mt-0.5 flex items-center gap-1 tabular-nums leading-none @2xl:gap-2" style={poppins}>
+                  <span className="text-xs text-brand-yellow @2xl:text-lg @4xl:text-xl">{formatMoney(seat.budget)}</span>
+                  <span className="rounded-md bg-white/15 px-0.5 py-0.5 text-[9px] text-white @2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm">{squadCount(seat)}/11</span>
+                </span>
+              )}
             </button>
           </div>
         );

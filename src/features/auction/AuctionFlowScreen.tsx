@@ -27,7 +27,7 @@ import { AuctionPrimaryButton } from './components/shared/AuctionPrimaryButton';
 import { AuctionAudioControl } from './components/shared/AuctionAudioControl';
 import { AuctionLeaveControl } from './components/shared/AuctionLeaveControl';
 import { FormationReveal } from './components/screens/FormationReveal';
-import { LottieSearch } from './components/screens/LottieSearch';
+import { Auction2Search } from '@/features/auction2/components/Auction2Search';
 import { MatchCountdown } from './components/screens/MatchCountdown';
 import type { AuctionFormationName } from '@/lib/realtime/socket.types';
 import type { AvatarCustomization } from '@/types/game';
@@ -452,7 +452,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         preMatchStage={scheduled ? preMatchStage : null}
         countdownEndsAtMs={scheduled ? preMatchSchedule?.countdownEndsAtMs ?? null : null}
         lineup={(
-          <LottieSearch
+          <Auction2Search
             joined={seatTotal}
             total={seatTotal}
             players={search?.queuedPlayers}
@@ -518,7 +518,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     const searchError =
       status === 'auth_required' && authRequired ? t('auctionGame.signInToPlay') : error;
     // Error / auth states fall back to the plain screen (it shows the message);
-    // the normal searching state shows the Lottie loaders that swap as bidders join.
+    // the normal searching state shows the auction house filling up as bidders join.
     if (searchError) {
       return <MockSearchingScreen error={searchError} />;
     }
@@ -538,7 +538,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       );
     }
     return (
-      <LottieSearch
+      <Auction2Search
         joined={currentJoined}
         total={seatTotal}
         players={search?.queuedPlayers}
@@ -565,7 +565,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       : 'lineup';
     if (stage === 'lineup') {
       return (
-        <LottieSearch
+        <Auction2Search
           joined={3}
           total={3}
           players={search?.queuedPlayers}
@@ -685,7 +685,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
 
 
 // Fallback searching screen: the mock flow's loader and the live flow's
-// error/auth state. The happy-path live searching UI is owned by `LottieSearch`
+// error/auth state. The happy-path live searching UI is owned by `Auction2Search`
 // (this is only rendered when `error` is set or in the standalone mock flow).
 export function MockSearchingScreen({ error }: { error?: string | null }) {
   const { t } = useLocale();
