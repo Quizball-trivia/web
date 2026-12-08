@@ -47,8 +47,12 @@ const DEV_POSITIONS: Record<string, { position: Auction2Position; altPositions?:
   ],
 };
 
+const DEV_COUNTRIES = ['Brazil', 'Argentina', 'France', 'Spain', 'England', 'Germany', 'Italy', 'Netherlands', 'Portugal', 'Croatia', 'Georgia', 'Nigeria'];
+
 function withPositions(squad: Auction2Seat['squad']): Auction2Seat['squad'] {
-  const line = (key: keyof Auction2Seat['squad']) => squad[key].map((footballer, at) => ({ ...footballer, ...(DEV_POSITIONS[key][at] ?? {}) }));
+  // The sample has no countries; give it some so the kit artwork has something to wear.
+  const countryOf = (name: string) => DEV_COUNTRIES[[...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % DEV_COUNTRIES.length];
+  const line = (key: keyof Auction2Seat['squad']) => squad[key].map((footballer, at) => ({ ...footballer, nationality: countryOf(footballer.name), ...(DEV_POSITIONS[key][at] ?? {}) }));
   return { GK: line('GK'), DEF: line('DEF'), MID: line('MID'), FWD: line('FWD') };
 }
 

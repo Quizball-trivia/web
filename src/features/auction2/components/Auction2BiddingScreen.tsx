@@ -11,6 +11,7 @@ import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { styleEffect, styleName } from '../managers';
+import { PlayerArt } from './PlayerArt';
 import { POSITIONS, type Auction2Lot, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
@@ -715,11 +716,10 @@ function BidControls({
 
 /** The picture in flight: fills whatever size the flight is at. */
 function FlyingPhoto({ footballer }: { footballer: Auction2Lot['footballer'] }) {
-  if (!footballer.imageUrl) {
+  if (footballer.id.startsWith('manager:')) {
     return <div className="flex size-full items-center justify-center bg-surface-page-alt text-lg font-bold text-white">{footballer.name.slice(0, 1)}</div>;
   }
-  // eslint-disable-next-line @next/next/no-img-element -- remote player photos of unknown size
-  return <img src={footballer.imageUrl} alt="" className="size-full bg-surface-page-alt object-cover object-top" />;
+  return <PlayerArt nationality={footballer.nationality} keeper={footballer.positionGroup === 'GK'} />;
 }
 
 /** A manager's squad as it is being built: on the pitch, in his formation, with the gaps still to fill. */
