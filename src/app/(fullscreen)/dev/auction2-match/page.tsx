@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { setPitchLimbs } from '@/features/auction2/components/MatchPitch';
+import { Auction2SearchDemo } from '@/features/auction2/components/Auction2Search';
 import { Auction2BiddingScreen } from '@/features/auction2/components/Auction2BiddingScreen';
 import { Auction2FormationScreen, Auction2TacticsScreen } from '@/features/auction2/components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from '@/features/auction2/components/Auction2TournamentScreen';
@@ -28,7 +29,7 @@ const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, finalMs: 600
 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
-  const [screen, setScreen] = useState<'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  const [screen, setScreen] = useState<'search' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
   const [openedAt, setOpenedAt] = useState(() => Date.now());
   // In the preview any bid wins the lot, so the signing can be watched: sold, into the squad, then the next lot.
@@ -129,6 +130,11 @@ export default function DevAuction2MatchPage() {
 
   return (
     <div className="relative min-h-dvh">
+      {screen === 'search' && (phone ? (
+        <div className="mx-auto w-[390px] overflow-hidden border-x border-white/30" style={{ ['--auction-h' as string]: '780px' }}>
+          <Auction2SearchDemo />
+        </div>
+      ) : <Auction2SearchDemo />)}
       {screen === 'formation' && (
         <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="World Cup" onPick={() => {}} />
       )}
@@ -183,7 +189,7 @@ export default function DevAuction2MatchPage() {
       )}
       {/* On the bidding screen the bar moves out of the way of the controls. */}
       <div className={`fixed z-50 flex flex-wrap gap-1 bg-black/80 p-2 font-poppins text-[11px] text-white ${screen === 'bidding' ? 'left-2 top-16 w-48 rounded-xl opacity-70 hover:opacity-100' : 'inset-x-0 bottom-0 justify-center'}`}>
-        {(['formation', 'bidding', 'tactics'] as const).map((name) => (
+        {(['search', 'formation', 'bidding', 'tactics'] as const).map((name) => (
           <button key={name} type="button" onClick={() => { setOpenedAt(Date.now()); setScreen(name); }} className={`rounded-md px-2 py-1 capitalize ${screen === name ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>{name}</button>
         ))}
         <button type="button" onClick={() => { setPitchLimbs(!limbs); setLimbs(!limbs); }} className={`rounded-md px-2 py-1 ${limbs ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>Limbs</button>

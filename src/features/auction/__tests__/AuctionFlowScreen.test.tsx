@@ -185,10 +185,10 @@ vi.mock('../components/screens/FormationReveal', () => ({
   ),
 }));
 
-vi.mock('../components/screens/LottieSearch', () => ({
-  // Stub the Lottie searching screen (the real one needs a WASM player +
-  // IntersectionObserver, unavailable in jsdom). Renders the testable surface.
-  LottieSearch: ({
+vi.mock('@/features/auction2/components/Auction2Search', () => ({
+  // Stub the 3D search screen (the real one needs WebGL, unavailable in
+  // jsdom). Renders the testable surface.
+  Auction2Search: ({
     joined,
     total,
     players,

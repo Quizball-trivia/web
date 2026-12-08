@@ -10,6 +10,7 @@
     "src/features/auction2/components/Auction2Bits.tsx",
     "src/features/auction2/components/Auction2MatchView.tsx",
     "src/features/auction2/components/Auction2Podium.tsx",
+    "src/features/auction2/components/Auction2Search.tsx",
     "src/features/auction2/components/Auction2SetupScreens.tsx",
     "src/features/auction2/components/Auction2TournamentScreen.tsx",
     "src/features/auction2/components/AuctionRoom.tsx",

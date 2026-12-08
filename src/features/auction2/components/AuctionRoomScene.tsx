@@ -184,51 +184,73 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
         </group>
       ))}
 
-      {/* Lectern, sound block and gavel. */}
-      <group ref={lectern} position={[0, 0, -1.2]} scale={1.05}>
-        <mesh position={[0, 0.56, 0]}>
-          <boxGeometry args={[1.25, 1.12, 0.7]} />
-          <meshStandardMaterial color="#3b2212" roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 0.56, 0.36]}>
-          <boxGeometry args={[0.95, 0.8, 0.03]} />
-          <meshStandardMaterial color="#58341c" roughness={0.5} />
-        </mesh>
-        <mesh position={[0, 1.15, 0]}>
-          <boxGeometry args={[1.4, 0.07, 0.82]} />
-          <meshStandardMaterial color="#2a170b" roughness={0.45} />
-        </mesh>
-        <mesh position={[-0.2, 1.22, 0.05]}>
-          <cylinderGeometry args={[0.2, 0.22, 0.08, 24]} />
-          <meshStandardMaterial color="#7a4a22" roughness={0.4} />
-        </mesh>
-        <group ref={gavel} position={[0.5, 1.3, 0.05]} rotation-z={-1}>
-          <mesh position={[-0.33, 0, 0]} rotation-z={Math.PI / 2}>
-            <cylinderGeometry args={[0.03, 0.035, 0.7, 12]} />
-            <meshStandardMaterial color="#8a5a2b" roughness={0.45} />
-          </mesh>
-          <mesh position={[-0.7, 0, 0]}>
-            <cylinderGeometry args={[0.11, 0.11, 0.34, 20]} />
-            <meshStandardMaterial color="#5b3416" roughness={0.35} />
-          </mesh>
-          {[-0.15, 0.15].map((y) => (
-            <mesh key={y} position={[-0.7, y, 0]}>
-              <cylinderGeometry args={[0.118, 0.118, 0.035, 20]} />
-              <meshStandardMaterial color="#d7a53a" metalness={0.7} roughness={0.3} />
-            </mesh>
-          ))}
-        </group>
-      </group>
+      <Lectern groupRef={lectern} gavelRef={gavel} />
     </>
   );
 }
 
-function Room() {
+/** Lectern, sound block and gavel. */
+export function Lectern({ groupRef, gavelRef }: { groupRef?: RefObject<THREE.Group | null>; gavelRef?: RefObject<THREE.Group | null> }) {
+  return (
+    <group ref={groupRef} position={[0, 0, -1.2]} scale={1.05}>
+      <mesh position={[0, 0.56, 0]}>
+        <boxGeometry args={[1.25, 1.12, 0.7]} />
+        <meshStandardMaterial color="#3b2212" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.56, 0.36]}>
+        <boxGeometry args={[0.95, 0.8, 0.03]} />
+        <meshStandardMaterial color="#58341c" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 1.15, 0]}>
+        <boxGeometry args={[1.4, 0.07, 0.82]} />
+        <meshStandardMaterial color="#2a170b" roughness={0.45} />
+      </mesh>
+      <mesh position={[-0.2, 1.22, 0.05]}>
+        <cylinderGeometry args={[0.2, 0.22, 0.08, 24]} />
+        <meshStandardMaterial color="#7a4a22" roughness={0.4} />
+      </mesh>
+      <group ref={gavelRef} position={[0.5, 1.3, 0.05]} rotation-z={-1}>
+        <mesh position={[-0.33, 0, 0]} rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.03, 0.035, 0.7, 12]} />
+          <meshStandardMaterial color="#8a5a2b" roughness={0.45} />
+        </mesh>
+        <mesh position={[-0.7, 0, 0]}>
+          <cylinderGeometry args={[0.11, 0.11, 0.34, 20]} />
+          <meshStandardMaterial color="#5b3416" roughness={0.35} />
+        </mesh>
+        {[-0.15, 0.15].map((y) => (
+          <mesh key={y} position={[-0.7, y, 0]}>
+            <cylinderGeometry args={[0.118, 0.118, 0.035, 20]} />
+            <meshStandardMaterial color="#d7a53a" metalness={0.7} roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+/** The room itself: its lights, floor, carpet and back wall. */
+export function Room({ level }: { level?: RefObject<number> }) {
+  const ambient = useRef<THREE.AmbientLight>(null);
+  const sun = useRef<THREE.DirectionalLight>(null);
+  const lamp = useRef<THREE.PointLight>(null);
+  const wall = useRef<THREE.MeshBasicMaterial>(null);
+  const dark = useMemo(() => new THREE.Color('#0b1d19'), []);
+  const lit = useMemo(() => new THREE.Color('#1f4a3f'), []);
+  // The search screen keeps the house lights low until the table is full.
+  useFrame(() => {
+    if (!level) return;
+    const k = level.current;
+    if (ambient.current) ambient.current.intensity = 0.95 * k;
+    if (sun.current) sun.current.intensity = 0.9 * k;
+    if (lamp.current) lamp.current.intensity = 60 * k;
+    wall.current?.color.lerpColors(dark, lit, k);
+  });
   return (
     <>
-      <ambientLight intensity={0.95} color="#ffe6c4" />
-      <directionalLight position={[2, 8, 9]} intensity={0.9} color="#fff3df" />
-      <pointLight position={[0, 5.4, -1]} intensity={60} distance={18} color="#ffd9a0" />
+      <ambientLight ref={ambient} intensity={0.95} color="#ffe6c4" />
+      <directionalLight ref={sun} position={[2, 8, 9]} intensity={0.9} color="#fff3df" />
+      <pointLight ref={lamp} position={[0, 5.4, -1]} intensity={60} distance={18} color="#ffd9a0" />
       {/* Floor and carpet. */}
       <mesh rotation-x={-Math.PI / 2}>
         <planeGeometry args={[40, 26]} />
@@ -251,7 +273,7 @@ function Room() {
       {/* Back wall: plain, one colour. */}
       <mesh position={[0, 5, -4.6]}>
         <boxGeometry args={[80, 30, 0.3]} />
-        <meshBasicMaterial color="#1f4a3f" />
+        <meshBasicMaterial ref={wall} color="#1f4a3f" />
       </mesh>
     </>
   );
