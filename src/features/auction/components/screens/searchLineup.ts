@@ -17,6 +17,8 @@ type SearchPlayer = {
 };
 
 const EMPTY_SEARCH_PLAYERS: SearchPlayer[] = [];
+/** When each seat first showed up, kept across the two mounts of the search screen (search, then lineup). */
+const seenArrivals = new Map<string, number>();
 
 /** What the search screen is given: the server's queue roster and who you are. */
 export interface SearchScreenProps {
@@ -70,7 +72,8 @@ export function useSearchSlots({
   // block — the fill reads like a real queue.
   const botKeys = botPlayers.map(bot => JSON.stringify([bot.seatId, bot.displayName, bot.joinDelayMs ?? 0]));
   const botRosterKey = JSON.stringify(botKeys);
-  const [botArrivals, setBotArrivals] = useState<Record<string, number>>({});
+  // Seeded from the arrivals already seen: the lineup that takes over from the search screen keeps every seat that had filled.
+  const [botArrivals, setBotArrivals] = useState<Record<string, number>>(() => Object.fromEntries(seenArrivals));
   const [staggerNow, setStaggerNow] = useState(0);
   useEffect(() => {
     const keys: string[] = JSON.parse(botRosterKey);
@@ -78,7 +81,9 @@ export function useSearchSlots({
     const id = setTimeout(() => {
       const now = Date.now();
       // Preserve existing arrivals when only part of the external roster changes.
-      setBotArrivals(previous => Object.fromEntries(keys.map(key => [key, previous[key] ?? now])));
+      if (seenArrivals.size > 64) seenArrivals.clear();
+      for (const key of keys) if (!seenArrivals.has(key)) seenArrivals.set(key, now);
+      setBotArrivals(Object.fromEntries(keys.map(key => [key, seenArrivals.get(key) ?? now])));
     }, 0);
     return () => clearTimeout(id);
   }, [botRosterKey]);

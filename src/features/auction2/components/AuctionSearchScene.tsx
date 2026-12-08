@@ -68,10 +68,10 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
     const swoop = sinceFull < 0 ? 0 : smooth(sinceFull / 1.6);
     levelRef.current += ((s.fullAt ? 1 : HOUSE_LIGHTS_LOW) - levelRef.current) * 0.06;
 
-    // Far enough back to keep every manager, paddle included, inside the width, and the board inside the height.
+    // Far enough back to keep every manager, paddle included, inside the width, and from the feet to the top of the board inside the height.
     const halfWidth = spots[spots.length - 1][0] + (tall ? 1.15 : 1.5);
     const half = Math.tan((FOV * Math.PI) / 360);
-    const distance = Math.max(tall ? 0 : 12.5, halfWidth / (half * aspect) + 1.8) - swoop * 0.5;
+    const distance = Math.max(tall ? 14.5 : 12.5, halfWidth / (half * aspect) + 1.8) - swoop * 0.5;
     const fog = three.scene.fog as THREE.Fog | null;
     if (fog) { fog.near = distance + 5; fog.far = distance + 25; }
     const knock = [0.16, 0.5].reduce((sum, at) => sum + (sinceFull >= at && sinceFull < at + 0.22 ? (1 - (sinceFull - at) / 0.22) : 0), 0);

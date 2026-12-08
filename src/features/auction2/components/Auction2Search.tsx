@@ -24,8 +24,8 @@ const AuctionSearchScene = dynamic(() => import('./AuctionSearchScene'), { ssr: 
 
 /** The board on the wall is laid out at this size and scaled to its frame. */
 const BOARD_W = 600;
-const BOARD_W_RATIO_WIDE = 2.0 / 6.2;
-const BOARD_W_RATIO_TALL = 2.4 / 5.6;
+/** Its height until the room says what the frame on the wall measures. */
+const BOARD_H = 194;
 const MAX_SEATS = ROOM_SPOTS.length;
 const TIP_KEYS = ['auction2.searchTip1', 'auction2.searchTip2', 'auction2.searchTip3', 'auction2.searchTip4'] as const satisfies readonly MessageKey[];
 const TIP_SECONDS = 5;
@@ -120,13 +120,17 @@ export function Auction2Search({
     stage.current.filled = Array.from({ length: seats }, (_, index) => Boolean(slots[index]));
   });
 
+  // The moment the table fills is recorded once, on that transition only.
   useEffect(() => {
     if (!full) { stage.current.fullAt = 0; return; }
     const now = performance.now();
     if (now - lastFullAt >= FULL_MOMENT_MS) lastFullAt = now;
     stage.current.fullAt = lastFullAt;
-    if (!soundEnabled) return;
-    // Timed from the shared moment, so a knock still owed when the lineup takes over is not lost.
+  }, [full]);
+  useEffect(() => {
+    if (!full || !soundEnabled) return;
+    const now = performance.now();
+    // Timed from the shared moment, so a knock still owed when the lineup takes over is not lost, and none is repeated.
     const knocks = [160, 500]
       .map((ms) => lastFullAt + ms - now)
       .filter((delay) => delay >= 0)
@@ -168,6 +172,7 @@ export function Auction2Search({
     if (board.current) {
       const left = project(rect.x - rect.width / 2, rect.y + rect.height / 2, ROOM_WALL_Z);
       const right = project(rect.x + rect.width / 2, rect.y + rect.height / 2, ROOM_WALL_Z);
+      board.current.style.height = `${((BOARD_W * rect.height) / rect.width).toFixed(1)}px`;
       board.current.style.transform = `translate3d(${left.x.toFixed(1)}px, ${left.y.toFixed(1)}px, 0) scale(${((right.x - left.x) / BOARD_W).toFixed(4)})`;
       board.current.style.opacity = '1';
     }
@@ -179,7 +184,7 @@ export function Auction2Search({
   const status = t(statusKey(Math.min(visibleJoined, seats - 1), seats));
 
   return (
-    <div ref={root} className="relative isolate h-[var(--auction-h,100dvh)] overflow-hidden bg-[#060d0c] text-white">
+    <div ref={root} className="@container relative isolate h-[var(--auction-h,100dvh)] overflow-hidden bg-[#060d0c] text-white">
       {room && <AuctionSearchScene stage={stage} />}
 
       {/* The board in its gold frame: the search clock, then the call to start. */}
@@ -187,8 +192,8 @@ export function Auction2Search({
         ref={board}
         className={room
           ? 'pointer-events-none absolute left-0 top-0 flex origin-top-left flex-col items-center justify-center opacity-0'
-          : 'absolute left-1/2 top-[22%] flex max-w-[92vw] -translate-x-1/2 flex-col items-center justify-center rounded-2xl border-4 border-[#d7a53a] bg-[#080d10] [zoom:0.55] sm:[zoom:0.8]'}
-        style={{ width: BOARD_W, height: BOARD_W * (phone ? BOARD_W_RATIO_TALL : BOARD_W_RATIO_WIDE) }}
+          : 'absolute left-1/2 top-[22%] flex max-w-[92cqw] -translate-x-1/2 flex-col items-center justify-center rounded-2xl border-4 border-[#d7a53a] bg-[#080d10] [zoom:0.55] sm:[zoom:0.8]'}
+        style={{ width: BOARD_W, height: BOARD_H }}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
@@ -215,7 +220,7 @@ export function Auction2Search({
             return (
               <span
                 key={index}
-                className={`max-w-[42vw] truncate rounded-xl border px-3 py-1.5 text-sm ${slot ? 'border-white/20 bg-black/60' : 'border-dashed border-white/15 text-white/45'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
+                className={`max-w-[42cqw] truncate rounded-xl border px-3 py-1.5 text-sm ${slot ? 'border-white/20 bg-black/60' : 'border-dashed border-white/15 text-white/45'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
                 style={poppins}
               >
                 {slot?.displayName ?? t('auctionGame.waitingBidder')}
@@ -266,7 +271,7 @@ export function Auction2Search({
         return (
           <div key={index} ref={(el) => { labels.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-30">
             <span
-              className={`block truncate rounded-xl border px-2 py-0.5 text-center backdrop-blur-sm ${phone ? 'max-w-[21vw] text-[9px]' : 'max-w-36 text-xs'} ${slot ? 'border-white/15 bg-black/60' : 'border-white/10 bg-black/40 text-white/45'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
+              className={`block truncate rounded-xl border px-2 py-0.5 text-center backdrop-blur-sm ${phone ? 'max-w-[21cqw] text-[9px]' : 'max-w-36 text-xs'} ${slot ? 'border-white/15 bg-black/60' : 'border-white/10 bg-black/40 text-white/45'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
               style={poppins}
             >
               {slot?.displayName ?? t('auctionGame.waitingBidder')}
@@ -304,7 +309,7 @@ export function Auction2Search({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className={`rounded-2xl bg-black/55 px-4 py-2 text-center backdrop-blur ${phone ? 'max-w-full text-xs' : 'max-w-[46vw] text-sm'}`}
+              className={`rounded-2xl bg-black/55 px-4 py-2 text-center backdrop-blur ${phone ? 'max-w-full text-xs' : 'max-w-[46cqw] text-sm'}`}
             >
               {t(tip)}
             </motion.p>
