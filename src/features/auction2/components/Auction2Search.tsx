@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -12,6 +12,7 @@ import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { statusKey, useSearchSlots, type SearchScreenProps } from '@/features/auction/components/screens/searchLineup';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { ARM, FULL_GROUND, armJoints, idlePose, mixArms } from '@/features/zone-match/zoneMatch.fullBody';
+import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { ARMS_BID, ARMS_DOWN, BASE_H, BASE_W, Paddle, paddleRaise } from './AuctionRoom';
@@ -33,21 +34,6 @@ const TIP_SECONDS = 5;
 // the second picks the moment up from the first instead of knocking again.
 let lastFullAt = Number.NEGATIVE_INFINITY;
 const FULL_MOMENT_MS = 6000;
-
-// The room needs WebGL. Where the browser has none, the screen falls back to a plain lineup.
-let webglSupport: boolean | null = null;
-function hasWebGL(): boolean {
-  if (webglSupport === null) {
-    try {
-      const canvas = document.createElement('canvas');
-      webglSupport = Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
-    } catch {
-      webglSupport = false;
-    }
-  }
-  return webglSupport;
-}
-const subscribeNever = () => () => {};
 
 const clockText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -97,7 +83,8 @@ export function Auction2Search({
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
   const { soundEnabled } = useUserPreferences();
-  const room = useSyncExternalStore(subscribeNever, hasWebGL, () => true);
+  // The room needs WebGL; where the browser has none the screen falls back to a plain lineup.
+  const room = useWebGL() !== false;
   const seats = Math.max(1, Math.min(MAX_SEATS, total));
   const { slots, visibleJoined } = useSearchSlots({ total: seats, players, botPlayers, selfUserId, selfDisplayName, selfAvatarCustomization });
   // The server can call the table full before every seat's name has arrived.
