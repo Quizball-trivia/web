@@ -3035,6 +3035,8 @@
     "changeTitle": "Taktikbesprechung",
     "changeHint": "Der erste Spieltag ist gespielt. Du kannst deine Taktik für den Rest des Turniers ändern.",
     "manager": "Trainer",
+    "photoCredits": "Bildnachweise",
+    "photoCreditsHint": "Die Spielerfotos stammen von Wikimedia Commons und wurden zugeschnitten. Jedes wird unter der angegebenen freien Lizenz verwendet, mit Dank an den Urheber.",
     "packLegendToday": "Aktive Spieler in ihrer heutigen Form",
     "packShow1": "Weltmeisterschaft",
     "packShow2": "Champions League",

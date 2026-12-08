@@ -3035,6 +3035,8 @@
     "changeTitle": "Charla táctica",
     "changeHint": "La primera jornada ha terminado. Puedes cambiar de táctica para el resto del torneo.",
     "manager": "Entrenador",
+    "photoCredits": "Créditos de las fotos",
+    "photoCreditsHint": "Las fotos de los jugadores proceden de Wikimedia Commons y están recortadas. Cada una se usa bajo la licencia libre indicada, con agradecimiento a su autor.",
     "packLegendToday": "Jugadores en activo, como están hoy",
     "packShow1": "Mundial",
     "packShow2": "Champions League",

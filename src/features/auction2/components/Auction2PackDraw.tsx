@@ -121,6 +121,7 @@ export function Auction2PackDraw({ title, drawKey }: {
       >
         <span className="flex items-center gap-1.5"><VersionTag version="prime" size="sm" />{t('auction2.packLegendPrime')}</span>
         <span className="flex items-center gap-1.5"><VersionTag version="today" size="sm" />{t('auction2.packLegendToday')}</span>
+        <a href="/auction/credits" target="_blank" rel="noopener" className="text-white/50 underline underline-offset-2 hover:text-white">{t('auction2.photoCredits')}</a>
       </motion.div>
     </div>
   );

@@ -3035,6 +3035,8 @@
     "changeTitle": "Team talk",
     "changeHint": "The first matchday is played. You can change your tactic for the rest of the tournament.",
     "manager": "Manager",
+    "photoCredits": "Photo credits",
+    "photoCreditsHint": "Player photos come from Wikimedia Commons and are cropped to fit. Each one is used under the free licence shown, with thanks to its author.",
     "packLegendToday": "Active players as they are today",
     "packShow1": "World Cup",
     "packShow2": "Champions League",
