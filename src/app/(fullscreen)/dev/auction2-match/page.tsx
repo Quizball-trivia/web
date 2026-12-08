@@ -57,6 +57,13 @@ const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, finalMs: 600
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
   const [screen, setScreen] = useState<'search' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  // `?screen=bidding` opens straight on that screen.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('screen');
+    // Read after mount so the server and the first client render agree.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
+  }, []);
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
   const [openedAt, setOpenedAt] = useState(() => Date.now());
   // In the preview any bid wins the lot, so the signing can be watched: sold, into the squad, then the next lot.

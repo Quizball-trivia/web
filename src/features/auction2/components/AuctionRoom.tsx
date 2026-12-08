@@ -87,6 +87,9 @@ interface AuctionRoomProps {
   /** Screen space covered on the right and at the bottom; the room is framed in the rest. */
   insetRight?: number;
   insetBottom?: number;
+  insetTop?: number;
+  /** A low screen: the name plates keep their phone size however wide it is. */
+  compact?: boolean;
   /** The lot's picture in its frame: where the signed player's flight to the squad starts. */
   photoRef?: RefObject<HTMLDivElement | null>;
   photoGone?: boolean;
@@ -97,7 +100,7 @@ interface AuctionRoomProps {
 }
 
 /** The auction house: the four managers in the room, bidding with their paddles; the hammer falls on a sale. */
-export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, photoRef, photoGone = false, wallSquad, onWallSquadShown }: AuctionRoomProps) {
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown }: AuctionRoomProps) {
   const wallShown = useRef<boolean | null>(null);
   const tellWall = useRef(onWallSquadShown);
   useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
@@ -140,6 +143,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     stage.current.colors = colors;
     stage.current.insetRight = insetRight;
     stage.current.insetBottom = insetBottom;
+    stage.current.insetTop = insetTop;
+    // The name plates hang under the managers' feet: the room is framed to keep them above the controls.
+    stage.current.labelReserve = Math.max(0, ...labels.current.map((label) => label?.offsetHeight ?? 0)) + 14;
   });
 
   // The murmur of the room, looping quietly under everything while the auction is on screen.
@@ -184,6 +190,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
   const onFrame = useCallback((project: Project, spots: [number, number][], now: number, layout: RoomLayout) => {
     const seconds = now / 1000;
+    // A name plate is never wider than the gap to the next manager, so two plates cannot cover each other.
+    const feetX = spots.map(([x, z]) => project(x, 0, z).x);
+    const gap = Math.min(...feetX.slice(1).map((value, index) => value - feetX[index]));
     spots.forEach(([x, z], index) => {
       const figure = figures.current[index];
       if (!figure) return;
@@ -215,6 +224,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       }
 
       const label = labels.current[index];
+      if (label) label.style.maxWidth = `${Math.max(40, gap - 3).toFixed(0)}px`;
+      // On the very smallest screens there is room for the budget only.
+      if (label) label.dataset.tight = gap < 68 ? '1' : '0';
       if (label) label.style.transform = `translate3d(${feet.x.toFixed(1)}px, ${(feet.y + 4).toFixed(1)}px, 0) translateX(-50%)`;
       const bubble = bubbles.current[index];
       // Beside the bidder's head, clear of the boards on the wall.
@@ -306,24 +318,24 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const mine = seat.seatId === selfSeatId;
         const leading = leader === index || winner === index;
         return (
-          <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="absolute left-0 top-0 z-30">
+          <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="group absolute left-0 top-0 z-30">
             <button
               type="button"
               onClick={() => onView(seat.seatId)}
               aria-pressed={viewSeatId === seat.seatId}
-              className={`flex flex-col items-center rounded-xl border-2 px-1 py-0.5 text-center shadow-lg @2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3 ${leading ? 'border-brand-yellow bg-black/90' : viewSeatId === seat.seatId ? 'border-white/60 bg-black/85' : 'border-white/20 bg-black/80'}`}
+              className={`flex max-w-full flex-col items-center overflow-hidden rounded-xl border-2 px-1 py-0.5 text-center shadow-lg ${compact ? '' : '@2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3'} ${leading ? 'border-brand-yellow bg-black/90' : viewSeatId === seat.seatId ? 'border-white/60 bg-black/85' : 'border-white/20 bg-black/80'}`}
             >
-              <span className={`flex max-w-[19cqw] items-center gap-1 text-[10px] leading-tight @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
-                {leading && <Crown className="size-3 shrink-0 text-brand-yellow @2xl:size-4" aria-hidden="true" />}
+              <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[11cqw]' : 'max-w-[18cqw] @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
+                {leading && <Crown className={`size-3 shrink-0 text-brand-yellow ${compact ? '' : '@2xl:size-4'}`} aria-hidden="true" />}
                 <span className="truncate">{seat.displayName}</span>
               </span>
               {seat.forfeited ? (
                 <span className="text-[11px] text-white/70 @2xl:text-sm" style={poppins}>{t('auction2.left')}</span>
               ) : (
                 // The two numbers a manager reads off a rival at a glance: what he can still spend, and how full his eleven is.
-                <span className="mt-0.5 flex items-center gap-1 tabular-nums leading-none @2xl:gap-2" style={poppins}>
-                  <span className="text-xs text-brand-yellow @2xl:text-lg @4xl:text-xl">{formatMoney(seat.budget)}</span>
-                  <span className="rounded-md bg-white/15 px-0.5 py-0.5 text-[9px] text-white @2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm">{squadCount(seat)}/11</span>
+                <span className={`mt-0.5 flex items-center gap-1 tabular-nums leading-none ${compact ? '' : '@2xl:gap-2'}`} style={poppins}>
+                  <span className={`text-[11px] text-brand-yellow @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
+                  <span className={`rounded-md bg-white/15 px-0.5 py-0.5 text-[9px] text-white group-data-[tight=1]:hidden ${compact ? '' : '@2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm'}`}>{squadCount(seat)}/11</span>
                 </span>
               )}
             </button>
