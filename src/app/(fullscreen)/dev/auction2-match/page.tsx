@@ -127,7 +127,7 @@ export default function DevAuction2MatchPage() {
   const rivalOrder = [2, 1, 3, 1, 2, 3];
   const bids = Array.from({ length: rivalBids }, (_, at) => ({ seatId: state.seats[rivalOrder[at % rivalOrder.length]].seatId, amount: (12 + at * 2) * M }));
   const top = bids[bids.length - 1];
-  const has = (id: string) => bought.some((footballer) => footballer.id === id) || (sold && id === striker.id);
+  const has = (id: string) => bought.some((footballer) => footballer.id === id) || (sold && !managerLot && id === striker.id);
   const bidding: Auction2State = {
     ...state,
     phase: sold ? 'lot_result' : 'bidding',
@@ -146,7 +146,8 @@ export default function DevAuction2MatchPage() {
         FWD: seat.squad.FWD.filter((footballer, at) => at < 1 || (index === 0 && has(footballer.id))),
       },
       managerNeeded: managerLot,
-      manager: managerLot && index === 1 ? { id: 'dev-2', name: 'Dev Rival', style: 'gegenpress' } : null,
+      // A sold manager lot goes to the winner (seat 0 in this preview), not into his eleven.
+      manager: managerLot && index === 1 ? { id: 'dev-2', name: 'Dev Rival', style: 'gegenpress' } : managerLot && sold && index === 0 ? DEV_MANAGER : null,
       paid: Object.fromEntries(Object.values(seat.squad).flat().map((footballer, at) => [footballer.id, (6 + ((at * 7 + index * 3) % 30)) * M])),
     })),
     currentLot: {

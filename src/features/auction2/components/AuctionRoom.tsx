@@ -279,7 +279,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             <div className="min-w-0 flex-1 text-left">
               <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-widest text-[#d7a53a]" style={poppins}>
                 <span>
-                  {lot?.manager ? t('auction2.manager') : footballer.position ?? lot?.positionGroup}
+                  {lot?.manager ? t('auction2.coach') : footballer.position ?? lot?.positionGroup}
                   {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
                     <span key={position} className="ml-2 opacity-60">{position}</span>
                   ))}

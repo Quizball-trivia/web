@@ -264,7 +264,7 @@ const TACTICS: { id: Auction2Tactic; icon: typeof Scale; title: 'auction2.tactic
 
 /** A seat's tactic in words: one of the three, or his manager's style. */
 export function tacticLabel(t: ReturnType<typeof useLocale>['t'], tactic: Auction2Tactic, manager?: Auction2Manager | null): string {
-  if (tactic === 'manager') return manager ? styleName(manager.style) : t('auction2.manager');
+  if (tactic === 'manager') return manager ? styleName(manager.style) : t('auction2.coach');
   return t(tactic === 'balanced' ? 'auction2.tacticBalanced' : tactic === 'counter' ? 'auction2.tacticCounter' : 'auction2.tacticAggressive');
 }
 

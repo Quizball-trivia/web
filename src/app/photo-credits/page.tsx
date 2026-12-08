@@ -23,14 +23,17 @@ interface Credit {
 export default function AuctionPhotoCreditsPage() {
   const { t } = useLocale();
   const [credits, setCredits] = useState<Credit[] | null>(null);
+  // A failed request is not an empty list: say so, and offer another go.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     fetch(`${API_BASE_URL}/api/v1/auction/photo-credits`)
-      .then((response) => (response.ok ? response.json() : { credits: [] }))
-      .then((body: { credits?: Credit[] }) => { if (live) setCredits(body.credits ?? []); })
-      .catch(() => { if (live) setCredits([]); });
+      .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
+      .then((body: { credits?: Credit[] }) => { if (live) { setCredits(body.credits ?? []); setFailed(false); } })
+      .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, []);
+  }, [attempt]);
 
   return (
     <main className="min-h-dvh bg-surface-page px-4 py-6 text-white" style={poppins}>
@@ -40,6 +43,12 @@ export default function AuctionPhotoCreditsPage() {
         </Link>
         <h1 className="mt-3 text-2xl uppercase tracking-wide">{t('auction2.photoCredits')}</h1>
         <p className="mt-2 text-sm text-white/60">{t('auction2.photoCreditsHint')}</p>
+        {failed && (
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm" role="alert">
+            <span className="text-white/80">{t('auction2.photoCreditsError')}</span>
+            <button type="button" onClick={() => { setFailed(false); setAttempt((n) => n + 1); }} className="rounded-lg bg-brand-yellow px-3 py-1 font-semibold text-black">{t('common.tryAgain')}</button>
+          </div>
+        )}
         <ul className="mt-5 divide-y divide-white/10 text-sm">
           {(credits ?? []).map((credit) => (
             <li key={credit.sourceUrl + credit.name} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2">

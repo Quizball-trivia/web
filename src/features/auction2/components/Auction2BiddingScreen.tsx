@@ -286,7 +286,7 @@ function ManagerBadge() {
   return (
     <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-brand-yellow px-2 text-xs font-bold uppercase text-black" style={poppins}>
       <ClipboardList className="size-3.5" aria-hidden="true" />
-      {t('auction2.manager')}
+      {t('auction2.coach')}
     </span>
   );
 }
@@ -364,7 +364,7 @@ function RoomDock({
           {!bidding && lot.resolution !== 'unsold' && typeof footballer.rating === 'number' && `${footballer.name} · ${footballer.rating}`}
           {bidding && status === 'leading' && t('auction2.youLead')}
           {bidding && status === 'out' && t('auction2.youAreOut')}
-          {bidding && status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.manager') : lot.positionGroup })}
+          {bidding && status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.coach') : lot.positionGroup })}
           {bidding && status === 'forfeited' && t('auction2.left')}
           {bidding && status === null && t('auction2.watching')}
         </p>
@@ -543,7 +543,7 @@ function LotPanel({
               <p className="rounded-2xl bg-white/5 px-4 py-4 text-sm text-white/80" style={poppins}>
                 {status === 'leading' && t('auction2.youLead')}
                 {status === 'out' && t('auction2.youAreOut')}
-                {status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.manager') : lot.positionGroup })}
+                {status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.coach') : lot.positionGroup })}
                 {status === 'forfeited' && t('auction2.left')}
                 {status === null && t('auction2.watching')}
               </p>
@@ -781,7 +781,7 @@ export function SquadPanel({
               <span className="shrink-0 text-brand-yellow">{styleName(seat.manager.style)}</span>
               <span className="ml-auto shrink-0 tabular-nums text-white/60">{seat.paid[`manager:${seat.manager.id}`] ? formatMoney(seat.paid[`manager:${seat.manager.id}`]) : ''}</span>
             </>
-          ) : <span className="text-white/50">{t('auction2.manager')} 0/1</span>}
+          ) : <span className="text-white/50">{t('auction2.coach')} 0/1</span>}
         </p>
       )}
       <SquadOnPitch
