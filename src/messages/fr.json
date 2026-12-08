@@ -3032,6 +3032,8 @@
     "packLabel": "Le pack de ce match",
     "packLegendPrime": "Légendes retraitées à leur sommet",
     "outOfPosition": "Hors position : {position} joue {slot}, −1 de note",
+    "changeTitle": "Causerie tactique",
+    "changeHint": "La première journée est jouée. Tu peux changer de tactique pour le reste du tournoi.",
     "packLegendToday": "Joueurs en activité, tels qu’ils sont aujourd’hui",
     "packShow1": "Coupe du monde",
     "packShow2": "Ligue des champions",

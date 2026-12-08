@@ -53,10 +53,17 @@ export type TournamentStage =
   | { kind: 'matchday'; matchday: number; progress: number; elapsedMs: number }
   /** The league table after `matchday` rounds. */
   | { kind: 'table'; matchday: number }
+  /** The pause after a matchday's table in which the managers may change their tactic. */
+  | { kind: 'change'; matchday: number; remainingMs: number }
   | { kind: 'final'; progress: number; elapsedMs: number }
   | { kind: 'shootout'; progress: number; elapsedMs: number }
   | { kind: 'awards'; progress: number }
   | { kind: 'done' };
+
+/** How long the change window after this matchday lasts: nothing unless it is the one the timetable names and games remain. */
+export function changeMsAfter(timeline: Auction2Timeline, matchday: number, matchdays: number): number {
+  return timeline.changeAfterMatchday === matchday && matchday < matchdays ? timeline.changeMs ?? 0 : 0;
+}
 
 /**
  * Where the replay is, from the server's start time and timetable:
@@ -77,6 +84,9 @@ export function tournamentStageAt(
     at -= timeline.matchdayMs;
     if (at < timeline.tableMs) return { kind: 'table', matchday };
     at -= timeline.tableMs;
+    const changeMs = changeMsAfter(timeline, matchday, matchdays);
+    if (at < changeMs) return { kind: 'change', matchday, remainingMs: changeMs - at };
+    at -= changeMs;
   }
   if (at < timeline.finalMs) return { kind: 'final', progress: at / timeline.finalMs, elapsedMs: at };
   at -= timeline.finalMs;

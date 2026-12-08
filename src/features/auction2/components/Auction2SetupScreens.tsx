@@ -261,6 +261,39 @@ const TACTICS: { id: Auction2Tactic; icon: typeof Scale; title: 'auction2.tactic
   { id: 'aggressive', icon: Swords, title: 'auction2.tacticAggressive', body: 'auction2.tacticAggressiveDesc' },
 ];
 
+/** The three ways to play, as a radio group. */
+export function TacticPicker({ value, disabled = false, onPick }: { value: Auction2Tactic; disabled?: boolean; onPick: (tactic: Auction2Tactic) => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('auction2.tacticsTitle')}>
+      {TACTICS.map((entry) => {
+        const active = entry.id === value;
+        const Icon = entry.icon;
+        return (
+          <button
+            key={entry.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            disabled={disabled}
+            onClick={() => onPick(entry.id)}
+            className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+          >
+            <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white'}`}>
+              <Icon className="size-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm uppercase text-white sm:text-base" style={poppins}>{t(entry.title)}</span>
+              <span className="block text-[11px] leading-snug text-white/60 sm:text-xs" style={poppins}>{t(entry.body)}</span>
+            </span>
+            {active && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** After the last lot: the finished eleven on the pitch, and how it will play. */
 export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, serverOffsetMs, onTactic, initialTactic = 'balanced', initialReady = false }: {
   /** What the server already holds for this manager, when the screen is reopened after a reconnect. */
@@ -304,32 +337,7 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('auction2.tacticsTitle')}>
-              {TACTICS.map((entry) => {
-                const active = entry.id === tactic;
-                const Icon = entry.icon;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    disabled={ready}
-                    onClick={() => { setTactic(entry.id); onTactic(entry.id, false); }}
-                    className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
-                  >
-                    <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white'}`}>
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm uppercase text-white sm:text-base" style={poppins}>{t(entry.title)}</span>
-                      <span className="block text-[11px] leading-snug text-white/60 sm:text-xs" style={poppins}>{t(entry.body)}</span>
-                    </span>
-                    {active && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
+            <TacticPicker value={tactic} disabled={ready} onPick={(next) => { setTactic(next); onTactic(next, false); }} />
             {ready ? (
               <p className="py-3 text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
             ) : (
