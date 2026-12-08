@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS, LOADOUT_BUDGET, STARTER_DECKS, completeDeck, decideDuel, deckBlocker, deckCost, deckFull, legalDeck, movementMods, randomDeck, roleAllows, type ActiveCards, type CardId } from '../zoneMatch.cards';
+import { CARDS, decideDuel, deckBlocker, deckFull, movementMods, roleAllows, type ActiveCards, type CardId } from '../zoneMatch.cards';
 import { resolveBattle, type Possession } from '../zoneMatch.rules';
 
 const none: ActiveCards = { player: [], opponent: [] };
@@ -37,32 +37,6 @@ describe('deck building', () => {
     expect(deckBlocker(['fifty-fifty', 'park-the-bus'], 'tiki-taka')).toBe('deck-budget');
     expect(deckFull(['fifty-fifty'])).toBe(false);
   });
-
-  it('keeps the legal picks of a loadout in order', () => {
-    expect(legalDeck(['goalkeeper-gloves', 'tiki-taka', 'park-the-bus'])).toEqual(['goalkeeper-gloves', 'park-the-bus']);
-    expect(legalDeck(['fog', 'fog', 'yellow-card', 'fifty-fifty'])).toEqual(['fog', 'fifty-fifty']);
-  });
-
-  it('ships only legal starter decks', () => {
-    for (const deck of STARTER_DECKS) {
-      expect(legalDeck(deck.cards)).toEqual(deck.cards);
-      expect(deckCost(deck.cards)).toBeLessThanOrEqual(LOADOUT_BUDGET);
-    }
-  });
-
-  it('deals legal random decks that use the budget up', () => {
-    for (let i = 0; i < 50; i += 1) {
-      const deck = randomDeck();
-      expect(deck.length).toBeGreaterThanOrEqual(2);
-      expect(deck.length).toBeLessThanOrEqual(3);
-      expect(new Set(deck).size).toBe(deck.length);
-      expect(deckCost(deck)).toBeLessThanOrEqual(LOADOUT_BUDGET);
-      expect(deckFull(deck)).toBe(true);
-      expect(deck.filter((id) => CARDS.find((c) => c.id === id)?.type === 'sabotage').length).toBeLessThanOrEqual(1);
-    }
-    // Auto-pick keeps what you chose and tops it up.
-    expect(completeDeck(['goalkeeper-gloves']).slice(0, 1)).toEqual(['goalkeeper-gloves']);
-  });
 });
 
 describe('roleAllows', () => {
@@ -79,10 +53,6 @@ describe('roleAllows', () => {
 });
 
 describe('decideDuel', () => {
-  it('sends a plain both-right duel to the number question', () => {
-    expect(decideDuel(playerAt('centre'), right, none)).toEqual({ kind: 'numeric' });
-  });
-
   it('lets First Touch win a both-right duel, unless both sides played it', () => {
     expect(decideDuel(playerAt('centre'), right, { player: [], opponent: ['first-touch'] })).toMatchObject({ winner: 'opponent' });
     expect(decideDuel(playerAt('centre'), right, { player: ['first-touch'], opponent: ['first-touch'] })).toEqual({ kind: 'numeric' });

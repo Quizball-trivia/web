@@ -30,3 +30,24 @@ it('skips SDK initialization on localhost even when the project key is configure
   await import('@/instrumentation-client');
   expect(init).not.toHaveBeenCalled();
 });
+
+it('mirrors what the capture hook keeps to the first-party relay and returns it unchanged', async () => {
+  vi.resetModules();
+  vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'test-project-key');
+  const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 202 }));
+  vi.stubGlobal('fetch', fetchMock);
+  await import('@/instrumentation-client');
+  const { flushMirror } = await import('@/lib/analytics/first-party');
+  const capture = (init.mock.calls[0][1] as PostHogConfig).before_send as (event: CaptureResult) => CaptureResult | null;
+
+  const kept = capture({ uuid: 'event-2', event: 'signup_click', properties: { distinct_id: 'visitor-1', source: 'header' } });
+  expect(kept?.properties.source).toBe('header');
+  // PostHog skips gameplay events the DB already has; our own table keeps them.
+  expect(capture({ uuid: 'event-3', event: 'game_view', properties: { distinct_id: 'visitor-1' } })).toBeNull();
+  expect(capture({ uuid: 'event-4', event: 'buscaminas_archive_open', properties: { distinct_id: 'visitor-1' } })).not.toBeNull();
+  flushMirror();
+
+  expect(fetchMock).toHaveBeenCalledOnce();
+  const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+  expect(body.events.map((event: { id: string }) => event.id)).toEqual(['event-2', 'event-3']);
+});

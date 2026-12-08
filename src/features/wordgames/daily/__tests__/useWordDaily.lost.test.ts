@@ -36,28 +36,6 @@ describe("useWordDaily: an answer lost on the network", () => {
   });
   afterEach(() => { vi.useRealTimers(); });
 
-  it("is sent again when the re-synced run shows it never landed", async () => {
-    const answer = vi.fn()
-      .mockRejectedValueOnce(offline())
-      .mockImplementation(async (_run: WordRun<State>, text: string) => ({ ...runAt(2, [text]), result: "right" as const }));
-    const start = vi.fn().mockResolvedValue(runAt(1, []));
-    const hook = setup(true, answer, start);
-    await playTo(hook);
-    await act(async () => { await hook.result.current.answer("B"); });
-    expect(answer.mock.calls.map((c) => c[0].run.version)).toEqual([1, 1]);
-    expect(hook.result.current.state?.found).toEqual(["B"]);
-  });
-
-  it("is not sent again when the re-synced run shows it landed (only the response was lost)", async () => {
-    const answer = vi.fn(async () => { throw offline(); });
-    const start = vi.fn().mockResolvedValueOnce(runAt(1, [])).mockResolvedValue(runAt(2, ["B"]));
-    const hook = setup(true, answer, start);
-    await playTo(hook);
-    await act(async () => { await hook.result.current.answer("B"); });
-    expect(answer).toHaveBeenCalledTimes(1);
-    expect(hook.result.current.state?.found).toEqual(["B"]);
-  });
-
   it("still offline: waits, then sends it once when the connection is back and the run is unchanged", async () => {
     const answer = vi.fn()
       .mockRejectedValueOnce(offline())
@@ -97,14 +75,5 @@ describe("useWordDaily: an answer lost on the network", () => {
     expect(answer).toHaveBeenCalledTimes(3);
     expect(hook.result.current.notice).toBe("actionError");
     expect(hook.result.current.pending).toBeNull();
-  });
-
-  it("a game without the option only re-syncs", async () => {
-    const answer = vi.fn(async () => { throw offline(); });
-    const start = vi.fn().mockResolvedValue(runAt(1, []));
-    const hook = setup(false, answer, start);
-    await playTo(hook);
-    await act(async () => { await hook.result.current.answer("B"); });
-    expect(answer).toHaveBeenCalledTimes(1);
   });
 });

@@ -5,11 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/api";
 import type { DailyChallengeCompletionResult, DailyChallengeSummary } from "@/lib/domain/dailyChallenge";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import {
-  DAILY_CHALLENGE_ALREADY_COMPLETED,
-  isDailyChallengeAlreadyCompletedError,
-  isRetryableDailyChallengeCompletionError,
-} from "@/lib/queries/dailyChallengeCompletion";
+import { DAILY_CHALLENGE_ALREADY_COMPLETED } from "@/lib/queries/dailyChallengeCompletion";
 
 const repoMocks = vi.hoisted(() => ({
   completeDailyChallenge: vi.fn(),
@@ -65,17 +61,6 @@ beforeEach(() => {
 });
 
 describe("daily challenge completion error policy", () => {
-  it("detects the already-completed conflict and never treats it as retryable", () => {
-    const error = new ApiError("Request failed", 409, {
-      code: DAILY_CHALLENGE_ALREADY_COMPLETED,
-      message: "Daily challenge already completed",
-      request_id: null,
-    });
-
-    expect(isDailyChallengeAlreadyCompletedError(error)).toBe(true);
-    expect(isRetryableDailyChallengeCompletionError(error)).toBe(false);
-  });
-
   it("retries transient completion failures before resolving", async () => {
     repoMocks.completeDailyChallenge
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))

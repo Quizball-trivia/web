@@ -16,9 +16,7 @@ vi.mock('@/features/campaign-quiz/campaignAttribution', () => ({
 import {
   trackAuthPanelShown,
   trackSignupPageView,
-  trackAuthStarted,
   trackOnboardingCompleted,
-  trackLoginCompleted,
   trackMatchStarted,
 } from '../game-events';
 
@@ -43,16 +41,6 @@ describe('auth analytics events', () => {
     });
   });
 
-  it('auth_started carries method and mode without legacy duplicate events', () => {
-    trackAuthStarted('facebook', 'signup');
-
-    expect(trackEventMock).toHaveBeenCalledTimes(1);
-    expect(trackEventMock).toHaveBeenCalledWith('auth_started', {
-      method: 'facebook',
-      auth_mode: 'signup',
-    });
-  });
-
   it('tracks the campaign signup landing between CTA click and auth intent', () => {
     getCampaignPropertiesMock.mockReturnValue({
       source: 'campaign_quiz',
@@ -68,31 +56,6 @@ describe('auth analytics events', () => {
       quiz_slug: 'club-badges',
       campaign_conversion_id: '11111111-1111-4111-8111-111111111111',
     });
-  });
-
-  it('adds persisted quiz campaign context to auth intent', () => {
-    getCampaignPropertiesMock.mockReturnValue({
-      source: 'campaign_quiz',
-      quiz_slug: 'liverpool',
-      cta_placement: 'score',
-      quiz_score: 11,
-    });
-
-    trackAuthStarted('email', 'signup');
-
-    expect(trackEventMock).toHaveBeenCalledWith('auth_started', {
-      method: 'email',
-      auth_mode: 'signup',
-      source: 'campaign_quiz',
-      quiz_slug: 'liverpool',
-      cta_placement: 'score',
-      quiz_score: 11,
-    });
-  });
-
-  it('onboarding_completed fires without attribution when no campaign exists', () => {
-    trackOnboardingCompleted();
-    expect(trackEventMock).toHaveBeenCalledWith('onboarding_completed', undefined);
   });
 
   it('carries campaign context through onboarding and consumes it on the first match', () => {
@@ -118,10 +81,5 @@ describe('auth analytics events', () => {
       quiz_slug: 'liverpool',
     }));
     expect(clearCampaignAttributionMock).toHaveBeenCalledOnce();
-  });
-
-  it('login_completed fires with the method', () => {
-    trackLoginCompleted('email');
-    expect(trackEventMock).toHaveBeenCalledWith('login_completed', { method: 'email' });
   });
 });

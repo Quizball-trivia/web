@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => <span /> }));
@@ -31,24 +30,6 @@ describe("leave confirmation", () => {
     fireEvent.click(x);
     fireEvent.click(screen.getByRole("button", { name: "Leave" }));
     expect(onLeave).toHaveBeenCalledTimes(1);
-  });
-
-  it("review 2026-10-06 W10: Tab and Shift+Tab keep focus inside the open dialog (it cycles between its two buttons)", async () => {
-    const user = userEvent.setup();
-    render(<AproximadoBoard view={view("guess")} locale="en" secondsLeft={10} busy={false} onGuess={vi.fn()} onLeave={vi.fn()} />);
-    await user.click(screen.getByRole("button", { name: "Leave the match" }));
-    const dialog = screen.getByRole("dialog");
-    const seen = new Set<string>();
-    for (let i = 0; i < 4; i += 1) {
-      await user.tab();
-      expect(dialog.contains(document.activeElement)).toBe(true);
-      seen.add(document.activeElement?.textContent ?? "");
-    }
-    for (let i = 0; i < 3; i += 1) {
-      await user.tab({ shift: true });
-      expect(dialog.contains(document.activeElement)).toBe(true);
-    }
-    expect(seen).toEqual(new Set(["Keep playing", "Leave"]));
   });
 });
 

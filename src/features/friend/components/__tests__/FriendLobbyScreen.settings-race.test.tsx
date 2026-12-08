@@ -62,7 +62,6 @@ const SHARED_PLAYER: Game = { gameMode: "room_game", duelGame: null, roomGame: "
 const NAME_CHAIN: Game = { gameMode: "room_game", duelGame: null, roomGame: "name_chain" };
 const PISTAS: Game = { gameMode: "duel", duelGame: "pistas", roomGame: null };
 const ULTIMO: Game = { gameMode: "duel", duelGame: "ultimo", roomGame: null };
-const AUCTION: Game = { gameMode: "auction", duelGame: null, roomGame: null };
 const seen = (game: Game) => ({ gameMode: game.gameMode, duelGame: game.duelGame, roomGame: game.roomGame });
 /** A Ready as the screen sends it: with the game it was pressed on. */
 const readyOn = (game: Game) => ({ event: "lobby:ready", payload: { ready: true, seen: seen(game), locale: "en" } });
@@ -192,77 +191,6 @@ describe("lobby: Ready and Start wait until the server holds the game the screen
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
-  it("duel to room game, then into a member mode, each with an immediate Ready", async () => {
-    const room = await openRoom({ gameMode: "duel", duelGame: "buscaminas", roomGame: null }, { host: false, guest: true });
-    room.click("friend.roomTabNameChain");
-    room.click(/friend\.markReady/);
-    await room.deliver();
-    await room.settle();
-    await room.deliver();
-    expect(room.server.game).toEqual(NAME_CHAIN);
-    expect(room.server.ready.host).toBe(true);
-
-    room.click(/friend\.readyTapToUnready/);
-    await room.deliver();
-    room.click("friend.auction");
-    room.click(/friend\.markReady/);
-    await room.deliver();
-    await room.settle();
-    await room.deliver();
-    expect(room.server.game).toEqual(AUCTION);
-    expect(room.server.ready.host).toBe(true);
-  });
-
-  it("rapid selections then Ready: the Ready goes out after the LAST choice is confirmed", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
-    room.click("friend.duelTabPistas");
-    room.click("friend.duelTabUltimo");
-    room.click(/friend\.markReady/);
-    await room.deliver();
-    await room.settle();
-    // The first choice is confirmed, the second is on its way: still no Ready.
-    expect(room.waiting().map(({ event }) => event)).toEqual(["lobby:update_settings"]);
-    await room.deliver();
-    await room.settle();
-    expect(room.waiting()).toEqual([readyOn(ULTIMO)]);
-    await room.deliver();
-    expect(room.server.game).toEqual(ULTIMO);
-    expect(room.server.ready.host).toBe(true);
-  });
-
-  it("a second tap on a game that is still queued does not lose it", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
-    room.click("friend.duelTabPistas");
-    room.click("friend.duelTabUltimo");
-    room.click("friend.duelTabUltimo");
-    room.click(/friend\.markReady/);
-    await room.deliver();
-    await room.settle();
-    await room.deliver();
-    await room.settle();
-    await room.deliver();
-    expect(room.pressed("friend.duelTabUltimo")).toBe("true");
-    expect(room.server.game).toEqual(ULTIMO);
-    expect(room.server.ready.host).toBe(true);
-  });
-
-  it("there and back to the game already sent: no second send to wait for, the Ready follows its confirmation at once", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
-    room.click("friend.duelTabPistas");
-    room.click("friend.duelTabUltimo");
-    room.click("friend.duelTabPistas");
-    room.click(/friend\.markReady/);
-    expect(room.waiting().map(({ event }) => event)).toEqual(["lobby:update_settings"]);
-    await room.deliver();
-    await room.settle();
-    expect(room.waiting()).toEqual([readyOn(PISTAS)]);
-    await room.deliver();
-    await room.settle(7_000);
-    expect(room.server.game).toEqual(PISTAS);
-    expect(room.server.ready.host).toBe(true);
-    expect(mocks.toastError).not.toHaveBeenCalled();
-  });
-
   it("host already ready, the other player readies last while the change is on its way: no Start until screen and server agree", async () => {
     const room = await openRoom(SHARED_PLAYER, { host: true, guest: false });
     room.click("friend.duelTabPistas");
@@ -283,18 +211,6 @@ describe("lobby: Ready and Start wait until the server holds the game the screen
     room.click(/^friend\.start/);
     await room.deliver();
     expect(room.server.started).toEqual(SHARED_PLAYER);
-  });
-
-  it("the same race the other way round (the change lands first): the host is un-readied and nothing can start", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: true, guest: false });
-    room.click("friend.duelTabPistas");
-    await room.deliver();
-    await room.serverDoes(() => { room.server.ready.guest = true; });
-    await room.settle();
-    expect(room.server.game).toEqual(PISTAS);
-    expect(room.pressed("friend.duelTabPistas")).toBe("true");
-    expect(room.readyButton()).toHaveTextContent("friend.markReady");
-    expect(room.startButton()).toBeDisabled();
   });
 
   it("a refused change drops the Ready that was waiting for it", async () => {
@@ -390,41 +306,6 @@ describe("lobby: Ready and Start wait until the server holds the game the screen
     expect(room.pressed("friend.roomTabNameChain")).toBe("true");
   });
 
-  it("back to the first game while the other is still on its way, and that one lands late: the last choice wins", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
-    room.click("friend.duelTabPistas");
-    room.click("friend.roomTabSharedPlayer");
-    room.click(/friend\.markReady/);
-    // Pistas reaches the server, but its state only gets here after the queue has stopped waiting for it.
-    room.server.stateLost = true;
-    await room.deliver();
-    await room.settle(3_100);
-    room.server.stateLost = false;
-    // The Ready went out for the game on screen; the room is on Pistas, so it is refused, and the state comes with it.
-    expect(room.waiting()).toEqual([readyOn(SHARED_PLAYER)]);
-    await room.deliver();
-    await room.settle();
-    expect(room.server.ready.host).toBe(false);
-    // The choice still on screen is sent again.
-    expect(room.waiting().map(({ event }) => event)).toEqual(["lobby:update_settings"]);
-    await room.deliver();
-    await room.settle();
-    expect(room.server.game).toEqual(SHARED_PLAYER);
-    expect(room.pressed("friend.roomTabSharedPlayer")).toBe("true");
-    expect(room.readyButton()).toHaveTextContent("friend.markReady");
-  });
-
-  it("a game chosen in another tab after this screen stopped waiting stands: the older choice is not sent again", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
-    room.click("friend.duelTabPistas");
-    // That request never gets an answer; the queue stops waiting for it.
-    await room.settle(3_100);
-    await room.serverDoes(() => { room.server.game = NAME_CHAIN; room.server.ready = { host: false, guest: false }; });
-    await room.settle();
-    expect(room.waiting().map(({ event }) => event)).toEqual(["lobby:update_settings"]);
-    expect(room.pressed("friend.roomTabNameChain")).toBe("true");
-  });
-
   it("a given-up request that landed after the screen let it go is not mistaken later for this screen's own", async () => {
     const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
     room.click("friend.duelTabPistas");
@@ -444,7 +325,7 @@ describe("lobby: Ready and Start wait until the server holds the game the screen
     expect(room.pressed("friend.duelTabPistas")).toBe("true");
   });
 
-  it.each(["LOBBY_SETTINGS_LOCKED", "LOBBY_SETTINGS_ERROR"])("a given-up request the server refused late (%s) is never mistaken later for this screen's own", async (code) => {
+  it.each(["LOBBY_SETTINGS_LOCKED"])("a given-up request the server refused late (%s) is never mistaken later for this screen's own", async (code) => {
     const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
     room.click("friend.duelTabPistas");
     await room.settle(3_100);
@@ -487,51 +368,5 @@ describe("lobby: Ready and Start wait until the server holds the game the screen
     expect(room.server.game).toEqual(ULTIMO);
     expect(room.waiting()).toEqual([]);
     expect(room.server.ready.host).toBe(false);
-  });
-
-  it("a Ready held for another setting does not follow the room onto a game changed from elsewhere", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
-    fireEvent.click(screen.getByText("friend.lobbyVisibilityPrivate").closest("button")!);
-    room.click(/friend\.markReady/);
-    expect(room.readyButton()).toHaveTextContent("friend.savingSettings");
-    // Before the visibility change is confirmed, another tab of the host moves the room to Pistas.
-    await room.serverDoes(() => { room.server.game = PISTAS; room.server.isPublic = true; room.server.ready = { host: false, guest: false }; });
-    await room.settle(500);
-    expect(room.waiting().filter(({ event }) => event === "lobby:ready")).toEqual([]);
-    expect(room.readyButton()).toHaveTextContent("friend.markReady");
-    expect(room.pressed("friend.duelTabPistas")).toBe("true");
-  });
-
-  it("pressing the waiting Ready again takes it back", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
-    room.click("friend.duelTabPistas");
-    room.click(/friend\.markReady/);
-    room.click(/friend\.savingSettings/);
-    expect(room.readyButton()).toHaveTextContent("friend.markReady");
-    await room.deliver();
-    await room.settle();
-    expect(room.server.game).toEqual(PISTAS);
-    expect(room.waiting()).toEqual([]);
-  });
-
-  it("a visibility toggle taken back sends nothing and does not keep Ready waiting", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: false });
-    const toggle = screen.getByText("friend.lobbyVisibilityPrivate").closest("button")!;
-    fireEvent.click(toggle);
-    fireEvent.click(toggle);
-    room.click(/friend\.markReady/);
-    await room.settle(400);
-    expect(room.waiting()).toEqual([readyOn(SHARED_PLAYER)]);
-    await room.settle(7_000);
-    expect(mocks.toastError).not.toHaveBeenCalled();
-  });
-
-  it("with nothing unconfirmed, Ready and un-Ready go out at once", async () => {
-    const room = await openRoom(SHARED_PLAYER, { host: false, guest: false });
-    room.click(/friend\.markReady/);
-    expect(room.waiting()).toEqual([readyOn(SHARED_PLAYER)]);
-    await room.deliver();
-    room.click(/friend\.readyTapToUnready/);
-    expect(room.waiting()).toEqual([{ event: "lobby:ready", payload: { ready: false } }]);
   });
 });

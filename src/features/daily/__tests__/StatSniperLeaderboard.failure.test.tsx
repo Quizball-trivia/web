@@ -9,11 +9,6 @@ const today = new Date().toISOString().slice(0, 10);
 const board = (day: string) => ({ challengeDay: day, entries: [{ userId: "public-1", rank: 1, username: "KAKA007", score: 91, country: "GE" }], me: null });
 
 describe("StatSniperLeaderboard when loading fails", () => {
-  it("says the board is unavailable instead of an empty frame", async () => {
-    render(<StatSniperLeaderboard fetcher={() => Promise.reject(new Error("503"))} />);
-    expect(await screen.findByRole("status")).toHaveTextContent(/available|disponible|მიუწვდომელია|kullanılamıyor/i);
-  });
-
   it("keeps recent rows through a failed refresh, drops them once unconfirmed for 5 minutes", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

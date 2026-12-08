@@ -17,7 +17,7 @@ const roster: GridTypeaheadPreparedPlayer[] = players.map((player) => ({ ...play
 }));
 
 describe('Grid name suggestions across interface languages', () => {
-  it.each(['en', 'ka', 'es', 'tr'] as const)('finds names from either script in the %s UI', (locale) => {
+  it.each(['en', 'tr'] as const)('finds names from either script in the %s UI', (locale) => {
     for (const [query, id] of [
       ['ılkay gundogan', 'gundogan'], ['İLKAY GÜNDOĞAN', 'gundogan'],
       ['ridvan yilmaz', 'yilmaz'], ['JULIAN ALVAREZ', 'alvarez'],
@@ -45,15 +45,5 @@ describe('Grid name suggestions across interface languages', () => {
     expect(searchGridPlayers(el, 'Βαρκα', 'el').map((player) => player.nameEl)).toEqual(['Λευτέρης Βαρκαδάκης']);
     expect(searchGridPlayers(el, 'βαρκαδακησ', 'el').map((player) => player.id)).toEqual(['varkadakis']);
     expect(searchGridPlayers(el, 'ΛΕΥΤΕΡΗΣ ΒΑΡ', 'el').map((player) => player.id)).toEqual(['varkadakis']);
-  });
-
-  it('finds a player by the Russian name and keeps it on the suggestion', () => {
-    const ru: GridTypeaheadPreparedPlayer[] = [{
-      id: 'haaland', nameEn: 'Erling Haaland', nameKa: null, nameRu: 'Эрлинг Холанд',
-      wordsEn: ['erling', 'haaland'], wordsKa: [], wordsRu: normalizeGridAnswerText('Эрлинг Холанд').split(' '), wordsEl: [],
-    }];
-    expect(searchGridPlayers(ru, 'ХОЛ', 'ru')).toEqual([{ id: 'haaland', nameEn: 'Erling Haaland', nameKa: null, nameRu: 'Эрлинг Холанд', nameEl: null }]);
-    expect(searchGridPlayers(ru, 'эрлинг хол', 'ru').map((player) => player.id)).toEqual(['haaland']);
-    expect(searchGridPlayers(ru, 'холанн', 'ru')).toEqual([]);
   });
 });

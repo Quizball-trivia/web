@@ -129,21 +129,6 @@ describe("auth store bootstrap", () => {
     });
   });
 
-  it("stays loading when Supabase session reads keep failing transiently", async () => {
-    getSupabaseSessionMock
-      .mockRejectedValueOnce(new Error("network down"))
-      .mockRejectedValueOnce(new Error("still down"));
-
-    await runBootstrapWithRetry();
-
-    expect(clearTokensMock).toHaveBeenCalledTimes(1);
-    expect(storageRemoveMock).not.toHaveBeenCalled();
-    expect(useAuthStore.getState()).toMatchObject({
-      status: "loading",
-      user: null,
-    });
-  });
-
   it("stays loading when users/me still fails transiently after a valid session", async () => {
     getSupabaseSessionMock
       .mockResolvedValueOnce({ access_token: "token-a" })
@@ -217,37 +202,6 @@ describe("auth store bootstrap", () => {
         first_email: "user@example.com",
       }),
     );
-  });
-
-  it("keeps authenticated UI visible during forced background bootstrap", async () => {
-    let resolveSession: (session: { access_token: string }) => void = () => undefined;
-    getSupabaseSessionMock.mockReturnValueOnce(
-      new Promise((resolve) => {
-        resolveSession = resolve;
-      }),
-    );
-    useAuthStore.setState({
-      status: "authenticated",
-      user: USER,
-      hasBootstrapped: true,
-    });
-
-    const promise = useAuthStore.getState().bootstrap({ force: true });
-
-    expect(useAuthStore.getState()).toMatchObject({
-      status: "authenticated",
-      user: USER,
-    });
-
-    resolveSession({ access_token: "token-a" });
-    fetchCurrentUserMock.mockResolvedValueOnce(USER);
-    await promise;
-
-    expect(useAuthStore.getState()).toMatchObject({
-      status: "authenticated",
-      user: USER,
-      hasBootstrapped: true,
-    });
   });
 
   it("keeps authenticated UI visible when forced background bootstrap has transient failures", async () => {

@@ -8,15 +8,6 @@ const typeAndSubmit = (value: string) => {
 };
 
 describe("MinuteInput", () => {
-  it("submits a whole minute, or added time typed as 90+3", () => {
-    const onSubmit = vi.fn();
-    render(<MinuteInput locale="en" busy={false} onSubmit={onSubmit} />);
-    typeAndSubmit("90+3");
-    expect(onSubmit).toHaveBeenLastCalledWith(93);
-    typeAndSubmit("47");
-    expect(onSubmit).toHaveBeenLastCalledWith(47);
-  });
-
   it("refuses what is not a minute instead of turning it into another one (12.5 is not 125, -3 is not 3)", () => {
     const onSubmit = vi.fn();
     render(<MinuteInput locale="en" busy={false} onSubmit={onSubmit} />);

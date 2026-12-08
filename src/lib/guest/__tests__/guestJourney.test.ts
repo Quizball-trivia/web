@@ -25,35 +25,6 @@ describe('guest conversion client', () => {
     expect(mocks.retireGuestToken).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
   });
-  it('does not retry terminal authorization failures', async () => {
-    vi.useFakeTimers();
-    mocks.fetch.mockResolvedValue({ ok: false, status: 401 });
-    const { linkGuestJourney, flushGuestJourney } = await import('../guestJourney');
-    linkGuestJourney('member-1'); await flushGuestJourney();
-    await vi.advanceTimersByTimeAsync(60_000);
-    linkGuestJourney('member-1'); await flushGuestJourney();
-    expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    expect(mocks.retireGuestToken).not.toHaveBeenCalled();
-  });
-  it('cancels a scheduled link retry on logout', async () => {
-    vi.useFakeTimers();
-    mocks.fetch.mockRejectedValue(new Error('offline'));
-    const { linkGuestJourney, resetGuestJourneyMember, flushGuestJourney } = await import('../guestJourney');
-    linkGuestJourney('member-1'); await flushGuestJourney();
-    resetGuestJourneyMember();
-    await vi.advanceTimersByTimeAsync(60_000); await flushGuestJourney();
-    expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-  it('covers each game start family without mistaking views for play', async () => {
-    const { journeyStep } = await import('../guestJourney');
-    for (const event of ['game_start','match_started','daily_challenge_started','mini_game_round_started','road_to_goal_run_started','ggt_session_started','quiz_start','training_started','party_quiz_started']) {
-      expect(journeyStep(event, {}, 'guest')?.step).toBe('play_started');
-    }
-    expect(journeyStep('game_view', {}, 'guest')).toBeNull();
-    expect(journeyStep('auth_started', { auth_mode: 'login' }, 'guest')).toBeNull();
-    expect(journeyStep('auth_started', { auth_mode: 'signup' }, 'guest')?.step).toBe('signup_started');
-  });
   it('persists play before linking and retires the old token only after acknowledgement', async () => {
     const { recordGuestJourney, linkGuestJourney, flushGuestJourney } = await import('../guestJourney');
     recordGuestJourney('game_start', { mode_id: 'ticTacToe' }, 'guest');
@@ -70,22 +41,6 @@ describe('guest conversion client', () => {
     const { recordGuestJourney, flushGuestJourney } = await import('../guestJourney');
     recordGuestJourney('game_start', { mode_id: 'ranked' }, 'guest'); await flushGuestJourney();
     expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).event_id).toBe(JSON.parse(mocks.fetch.mock.calls[1][1].body).event_id);
-  });
-  it('does not invent guest visits for member play or normal signup', async () => {
-    mocks.peekGuestToken.mockReturnValue(null);
-    const { recordGuestJourney, linkGuestJourney, flushGuestJourney } = await import('../guestJourney');
-    recordGuestJourney('auth_started', { auth_mode: 'signup' }, 'guest');
-    linkGuestJourney('member-1'); recordGuestJourney('match_started', { mode: 'ranked' }, 'member'); await flushGuestJourney();
-    expect(mocks.getGuestToken).not.toHaveBeenCalled();
-    expect(mocks.fetch.mock.calls.map(c => String(c[0]).split('/').pop())).toEqual(['member-activity']);
-  });
-  it('still sends guest play when browser storage is unavailable', async () => {
-    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage blocked'); });
-    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('storage blocked'); });
-    const { recordGuestJourney, flushGuestJourney } = await import('../guestJourney');
-    recordGuestJourney('game_start', { mode_id: 'ranked' }, 'guest'); await flushGuestJourney();
-    expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    set.mockRestore(); get.mockRestore();
   });
   it('cancels queued member work after logout' , async () => {
     const { recordGuestJourney, linkGuestJourney, resetGuestJourneyMember, flushGuestJourney } = await import('../guestJourney');

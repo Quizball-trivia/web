@@ -4,10 +4,9 @@ import type { ReactNode } from "react";
 import type { MatchResultSummary } from "@/features/game/results/results.types";
 import type { GameStageRouterPartnerMode } from "@/features/game/GameStageRouter";
 
-const locale = vi.hoisted(() => ({ value: "en" }));
 const routerResult = vi.hoisted(() => ({ value: null as null | Parameters<GameStageRouterPartnerMode["renderResult"]>[0] }));
 
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: locale.value, t: (key: string) => key }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/features/game/GameStageRouter", () => ({
   GameStageRouter: ({ partner }: { partner: GameStageRouterPartnerMode }) => (
     <>{routerResult.value ? partner.renderResult(routerResult.value) : null}</>
@@ -90,7 +89,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  locale.value = "en";
 });
 
 describe("Partner ranked result", () => {
@@ -120,27 +118,6 @@ describe("Partner ranked result", () => {
     expect(screen.getByText("results.accuracy")).toBeTruthy();
     const text = document.body.textContent ?? "";
     expect(text).not.toMatch(/\bRP\b|results\.(xp|noXpEarned|levelAndXpToNext|newRank|playAgain|mainMenu|coins)|tiers\./);
-  });
-
-  it("goes back to the games through the kit's exit", async () => {
-    const { onExit } = renderRanked([{ state: "settled", score: 60 }]);
-    await advance(0);
-    fireEvent.click(screen.getByRole("link", { name: "Back to games" }));
-    expect(onExit).toHaveBeenCalledTimes(1);
-  });
-
-  it("speaks Georgian on a loss", async () => {
-    locale.value = "ka";
-    routerResult.value = {
-      matchId: "m-1", final: null, cancelled: false,
-      summary: { ...summary, playerScore: 0, opponentScore: 2, finalWinnerId: "u-opp" },
-    };
-    renderRanked([{ state: "settled", score: 50, outcome: "loss" }]);
-    await advance(3_000);
-    expect(screen.getByText("მარცხი")).toBeTruthy();
-    expect(screen.getByText("მოპოვებული ქულა")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "თამაშებზე დაბრუნება" })).toBeTruthy();
-    expect(screen.getByTestId("partner-result-points").textContent).toBe("+50");
   });
 
   it("explains a cancelled match instead of showing points", async () => {

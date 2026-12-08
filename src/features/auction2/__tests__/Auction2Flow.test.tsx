@@ -1,0 +1,160 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { Auction2Seat, Auction2State } from '../types';
+import type { UseAuction2MatchResult } from '../useAuction2Match';
+
+vi.mock('@/contexts/LocaleContext', () => ({
+  useLocale: () => ({
+    locale: 'en',
+    t: (key: string, params?: Record<string, unknown>) => (params ? `${key} ${JSON.stringify(params)}` : key),
+  }),
+}));
+vi.mock('@/components/AvatarPreview', () => ({ AvatarPreview: () => null }));
+vi.mock('@/components/match/QuitMatchModal', () => ({ QuitMatchModal: () => null }));
+vi.mock('@/features/auction/components/AuctionShowdownScreen', () => ({ AuctionShowdownScreen: () => <div>showdown</div> }));
+vi.mock('@/features/auction/components/screens/MatchCountdown', () => ({ MatchCountdown: () => <div>countdown</div> }));
+vi.mock('@/features/auction/components/shared/ScreenBackdrop', () => ({
+  ScreenBackdrop: () => null,
+  SCREEN_GLOW: { bidding: '', win: '' },
+}));
+
+import { Auction2Flow } from '../Auction2Flow';
+
+const M = 1_000_000;
+
+function seat(seatId: string, userId: string | null): Auction2Seat {
+  return {
+    seatId, userId, displayName: `Manager ${seatId}`, avatarUrl: null, avatarCustomization: null, tier: null, rp: null,
+    budget: 300 * M, maxBid: 270 * M, emptySlots: 11, forfeited: false,
+    squad: { GK: [], DEF: [], MID: [], FWD: [] }, paid: {},
+  };
+}
+
+function baseState(overrides: Partial<Auction2State> = {}): Auction2State {
+  return {
+    matchId: 'm1', version: 3, phase: 'bidding', formation: '4-3-3',
+    required: { GK: 1, DEF: 4, MID: 3, FWD: 3 }, category: null,
+    rules: { minBid: 3 * M, bidStep: M, bidClockMs: 10_000 },
+    seats: [seat('a', 'user-1'), seat('b', 'user-2'), seat('c', null), seat('d', null)],
+    currentLot: {
+      lotId: 'lot-1', lotIndex: 0, positionGroup: 'FWD',
+      footballer: { id: 'f1', name: 'Test Striker', positionGroup: 'FWD', imageUrl: null, currentClub: 'Club', nationality: null, league: null },
+      eligibleSeatIds: ['a', 'b', 'c', 'd'], outSeatIds: [], bids: [], highestBidderSeatId: 'b', highestBid: 5 * M, minBid: 6 * M,
+      clockEndsAt: new Date(Date.now() + 8_000).toISOString(), resolution: null, winnerSeatId: null, winningBid: 0, penalties: [],
+    },
+    lotsPlayed: 1, lotsRemaining: 43, firstLotAt: null, tournament: null, tournamentStartedAt: null,
+    tournamentTimeline: { introMs: 6000, matchdayMs: 11000, tableMs: 5000, finalMs: 14000 },
+    rankings: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> = {}): UseAuction2MatchResult {
+  return {
+    state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
+    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: false,
+    ...overrides,
+  };
+}
+
+function renderFlow(state: Auction2State, result = match(state), preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null = null) {
+  render(
+    <Auction2Flow
+      match={result}
+      state={state}
+      preMatchStage={preMatchStage}
+      countdownEndsAtMs={null}
+      lineup={<div>lineup</div>}
+      onPlayAgain={vi.fn()}
+      onExit={vi.fn()}
+    />,
+  );
+  return result;
+}
+
+describe('Auction2Flow', () => {
+  it('shows the player without a rating while bidding and sends the chosen bid', () => {
+    const result = renderFlow(baseState());
+    expect(screen.getByText('Test Striker')).toBeTruthy();
+    expect(screen.getByLabelText('auction2.ratingHidden')).toBeTruthy();
+    fireEvent.click(screen.getAllByLabelText('auction2.bidAmount {"amount":"€6M"}')[0]);
+    expect(result.bid).toHaveBeenCalledWith(6 * M);
+    fireEvent.click(screen.getByText('auction2.fold'));
+    expect(result.out).toHaveBeenCalled();
+  });
+
+  it('offers no bid buttons to the manager who already leads', () => {
+    const state = baseState();
+    state.currentLot!.highestBidderSeatId = 'a';
+    renderFlow(state);
+    expect(screen.getByText('auction2.youLead')).toBeTruthy();
+    expect(screen.queryByText('auction2.fold')).toBeNull();
+  });
+
+  it('reveals the rating once the player is sold', () => {
+    const state = baseState({ phase: 'lot_result' });
+    state.currentLot = {
+      ...state.currentLot!, resolution: 'sold', winnerSeatId: 'b', winningBid: 5 * M, clockEndsAt: null,
+      footballer: { ...state.currentLot!.footballer, rating: 88 },
+    };
+    renderFlow(state);
+    expect(screen.getByText('88')).toBeTruthy();
+    expect(screen.getByText('auction2.sold')).toBeTruthy();
+    expect(screen.queryByLabelText('auction2.ratingHidden')).toBeNull();
+  });
+
+  it('plays the shared pre-match sequence before the first lot', () => {
+    renderFlow(baseState({ phase: 'created', currentLot: null }), undefined, 'showdown');
+    expect(screen.getByText('showdown')).toBeTruthy();
+  });
+
+  it('lets the manager pick a formation in the seconds before the first lot', () => {
+    const result = renderFlow(baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() }), undefined, 'done');
+    fireEvent.click(screen.getByRole('radio', { name: /3-5-2/ }));
+    expect(result.setFormation).toHaveBeenCalledWith('3-5-2', false);
+    // Ready locks the shape in: the auction can start without waiting for the clock.
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', true);
+    expect(screen.getByRole('radio', { name: /3-5-2/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('asks for a tactic before the league and locks it in on ready', () => {
+    const result = renderFlow(baseState({ phase: 'tactics', currentLot: null, tacticsEndsAt: new Date(Date.now() + 20_000).toISOString() }));
+    const radios = screen.getAllByRole('radio');
+    expect(radios).toHaveLength(3);
+    fireEvent.click(radios[2]);
+    expect(result.setTactic).toHaveBeenLastCalledWith('aggressive', false);
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
+    expect(result.setTactic).toHaveBeenLastCalledWith('aggressive', true);
+    expect(screen.queryByRole('button', { name: 'auction2.ready' })).toBeNull();
+  });
+
+  it('shows the final standings and rewards when the match is over', () => {
+    const fixture = (id: string, matchday: number, home: string, away: string) => ({
+      fixtureId: id, stage: 'league' as const, matchday, homeSeatId: home, awaySeatId: away, homeGoals: 1, awayGoals: 0,
+      goals: [{ minute: 30, seatId: home, footballerId: null, scorerName: 'Scorer' }], penalties: null, winnerSeatId: home,
+    });
+    const state = baseState({
+      phase: 'finished', currentLot: null, tournamentStartedAt: new Date().toISOString(),
+      tournament: {
+        seed: 's',
+        teams: ['a', 'b', 'c', 'd'].map((seatId) => ({ seatId, gk: 80, def: 80, mid: 80, att: 80, overall: 80 })),
+        league: [fixture('1', 1, 'a', 'b'), fixture('2', 1, 'c', 'd')],
+        table: ['a', 'c', 'b', 'd'].map((seatId, index) => ({
+          seatId, played: 1, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0, position: index + 1,
+        })),
+        final: { ...fixture('final', 2, 'a', 'c'), stage: 'final' },
+        championSeatId: 'a',
+      },
+      rankings: ['a', 'c', 'b', 'd'].map((seatId, index) => ({
+        seatId, userId: null, displayName: `Manager ${seatId}`, rank: index + 1, leaguePosition: index + 1,
+        points: 3, teamOverall: 80, budgetRemaining: 0, forfeited: false,
+      })),
+    });
+    renderFlow(state, match(state, { finished: { matchId: 'm1', rank: 1, coins: 120, auctionPoints: 50 } }));
+    expect(screen.getByText('auction2.champion')).toBeTruthy();
+    expect(screen.getByText(/auction2\.coins \{"count":120\}/)).toBeTruthy();
+    expect(screen.getByText('auction2.playAgain')).toBeTruthy();
+  });
+});

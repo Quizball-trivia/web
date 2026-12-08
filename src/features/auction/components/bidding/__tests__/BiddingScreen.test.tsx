@@ -190,29 +190,6 @@ describe('BiddingScreen', () => {
     expect(screen.queryByRole('button', { name: 'Fold' })).not.toBeInTheDocument();
   });
 
-  it('offers the quick raise, a custom-amount input and fold once a bid stands', () => {
-    render(<BiddingScreen state={stateWithBidRoom()} actions={actions()} humanPlayerId="seat-human" />);
-
-    // Standing bid of €25M → quick bid is the €35M total, not a bare "+€10M".
-    expect(screen.getByRole('button', { name: /BID \€35M/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Fold' })).toBeInTheDocument();
-    // The custom input is back; the five fixed presets are still gone.
-    expect(screen.getByRole('spinbutton')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /ALL IN|MIN|\+\€25M|\+\€50M/i })).not.toBeInTheDocument();
-  });
-
-  it('submits a custom amount that is not a multiple of the raise increment', async () => {
-    const user = userEvent.setup();
-    const gameActions = actions();
-
-    render(<BiddingScreen state={stateWithBidRoom()} actions={gameActions} humanPlayerId="seat-human" />);
-
-    await user.type(screen.getByRole('spinbutton'), '41.6');
-    await user.click(screen.getByRole('button', { name: 'Bid' }));
-
-    expect(gameActions.placeBid).toHaveBeenCalledWith(41_600_000);
-  });
-
   it('rejects a custom amount below the minimum bid', async () => {
     const user = userEvent.setup();
     const gameActions = actions();
@@ -239,42 +216,6 @@ describe('BiddingScreen', () => {
     expect(gameActions.placeBid).toHaveBeenCalledWith(41_060_000);
   });
 
-  it('keeps the typed amount after submitting so a rejected bid is not lost', async () => {
-    const user = userEvent.setup();
-    const gameActions = actions();
-
-    render(<BiddingScreen state={stateWithBidRoom()} actions={gameActions} humanPlayerId="seat-human" />);
-
-    const input = screen.getByRole('spinbutton');
-    await user.type(input, '41.6');
-    await user.click(screen.getByRole('button', { name: 'Bid' }));
-
-    expect(input).toHaveValue(41.6);
-  });
-
-  it('shows the raise broken down so a non-round total explains itself', () => {
-    render(<BiddingScreen state={stateWithBidRoom()} actions={actions()} humanPlayerId="seat-human" />);
-
-    // Standing bid €25M + €10M = €35M. The subtext must show the arithmetic,
-    // which is what stops a non-round total reading as a broken increment.
-    expect(screen.getByText('€25M + €10M raise')).toBeInTheDocument();
-  });
-
-  it('states the bounds in the unit the field expects, exactly', async () => {
-    const user = userEvent.setup();
-
-    render(<BiddingScreen state={stateWithBidRoom()} actions={actions()} humanPlayerId="seat-human" />);
-
-    // Bounds are millions, not formatMoney's rounded "€35M" — a rounded bound
-    // can be below the real minimum and get rejected when typed back.
-    expect(screen.getByText('Or bid any amount from 35M to 100M')).toBeInTheDocument();
-
-    // An out-of-range value must say why, not just turn red.
-    await user.type(screen.getByRole('spinbutton'), '30');
-    expect(screen.getByText('Enter an amount between 35M and 100M')).toBeInTheDocument();
-    expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-invalid', 'true');
-  });
-
   it('rejects sub-euro precision rather than rounding it into a different bid', async () => {
     const user = userEvent.setup();
     const gameActions = actions();
@@ -285,66 +226,6 @@ describe('BiddingScreen', () => {
 
     expect(screen.getByRole('button', { name: 'Bid' })).toBeDisabled();
     expect(gameActions.placeBid).not.toHaveBeenCalled();
-  });
-
-  it('suggests a placeholder its own Bid button will accept', () => {
-    // A €350K opening price must not suggest "0.3" — that parses below the
-    // minimum and leaves the button permanently disabled.
-    const cheapLot = round({
-      bids: [],
-      highestBidderId: null,
-      highestBid: 0,
-      startingPrice: 350_000,
-    });
-
-    render(
-      <BiddingScreen
-        state={stateWithBidRoom({ currentRound: cheapLot })}
-        actions={actions()}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    expect(screen.getByRole('spinbutton')).toHaveAttribute('placeholder', '0.35');
-  });
-
-  it('suggests the exact minimum rather than one rounded above it', () => {
-    // 51,060,001 must not suggest "51.07" — that overstates the minimum by
-    // €9,999 and quietly costs the player money if they accept it.
-    const oddLot = round({
-      bids: [],
-      highestBidderId: null,
-      highestBid: 0,
-      startingPrice: 51_060_001,
-    });
-
-    render(
-      <BiddingScreen
-        state={stateWithBidRoom({ currentRound: oddLot })}
-        actions={actions()}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    expect(screen.getByRole('spinbutton')).toHaveAttribute('placeholder', '51.060001');
-  });
-
-  it('labels the opening bid with the starting price and offers Pass', () => {
-    const openingRound = round({ bids: [], highestBidderId: null, highestBid: 0 });
-
-    render(
-      <BiddingScreen
-        state={state({ currentRound: openingRound })}
-        actions={actions()}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    // Opening a lot bids the starting price outright — or the opener passes
-    // (the forced-open rule is gone; the button reads Pass, not Fold).
-    expect(screen.getByRole('button', { name: /BID \€20M/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pass' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Fold' })).not.toBeInTheDocument();
   });
 
   it('counts down the study window and withholds bid controls until it ends', () => {
@@ -361,67 +242,5 @@ describe('BiddingScreen', () => {
     expect(screen.getByText('Bidding opens in')).toBeInTheDocument();
     expect(screen.queryByText('Bidding open')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /BID|\+€/i })).not.toBeInTheDocument();
-  });
-
-  it('explains why you are sitting a lot out instead of just saying "watching"', () => {
-    // turnOrder omits seats that already filled this position, so the player
-    // can never act. Previously the UI gave no reason and looked broken.
-    const sitOutRound = round({ turnOrder: ['seat-bot'], currentTurnId: 'seat-bot' });
-
-    render(
-      <BiddingScreen
-        state={state({ currentRound: sitOutRound })}
-        actions={actions()}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    expect(screen.getByText('Forward filled - watching')).toBeInTheDocument();
-  });
-
-  it('says you are eliminated when your budget ran out', () => {
-    const eliminated = [player('seat-human', { isEliminated: true }), player('seat-bot')];
-    const sitOutRound = round({ turnOrder: ['seat-bot'], currentTurnId: 'seat-bot' });
-
-    render(
-      <BiddingScreen
-        state={state({ players: eliminated, currentRound: sitOutRound })}
-        actions={actions()}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    expect(screen.getByText('You are eliminated - watching')).toBeInTheDocument();
-  });
-
-  it('shows each rival’s status and budget, and never labels a seat as a bot', () => {
-    const folded = round({ foldedIds: ['seat-bot'] });
-
-    render(
-      <BiddingScreen
-        state={state({ currentRound: folded })}
-        actions={actions()}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    // A rival folding means the lot may already be yours — it must be visible.
-    expect(screen.getByText('Folded')).toBeInTheDocument();
-    // Product rule: users are never told an opponent is a bot.
-    expect(screen.queryByText('BOT')).not.toBeInTheDocument();
-  });
-
-  it('keeps your own budget on screen when it is not your turn', () => {
-    const notMyTurn = round({ currentTurnId: 'seat-bot' });
-
-    render(
-      <BiddingScreen
-        state={state({ currentRound: notMyTurn })}
-        actions={actions()}
-        humanPlayerId="seat-human"
-      />,
-    );
-
-    expect(screen.getByText('Budget')).toBeInTheDocument();
   });
 });

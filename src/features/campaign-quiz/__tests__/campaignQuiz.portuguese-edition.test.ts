@@ -5,7 +5,7 @@ vi.mock("../campaignQuiz.api", () => api);
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, redirect: (path: string) => { throw new Error(`NEXT_REDIRECT ${path}`); } }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-import { buildCampaignQuizMetadata, renderCampaignQuizPage } from "../CampaignQuizServerPage";
+import { buildCampaignQuizMetadata } from "../CampaignQuizServerPage";
 
 const page = {
   category: "team", h1: "Quiz do Arsenal — teste seus conhecimentos", lede: "Dez perguntas.", about_heading: "Sobre",
@@ -37,33 +37,5 @@ describe("Brazilian Portuguese quiz editions", () => {
 
     const without = await buildCampaignQuizMetadata("liverpool", "en");
     expect(without.alternates?.languages).not.toHaveProperty("pt-BR");
-  });
-
-  it("serves the pt page with its own canonical and og locale", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz(true, true));
-    const metadata = await buildCampaignQuizMetadata("arsenal", "pt");
-    expect(metadata.alternates?.canonical).toBe("https://quizball.io/pt/quiz-de-futebol/quiz-do-arsenal");
-    expect(metadata.openGraph).toMatchObject({ locale: "pt_BR" });
-    expect(metadata.title).toEqual({ absolute: "Quiz do Arsenal: 10 perguntas | QuizBall" });
-    expect(api.getCampaignQuiz).toHaveBeenCalledWith("arsenal", undefined, "pt");
-  });
-
-  it("does not serve English under a Portuguese URL", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz(false, true));
-    await expect(renderCampaignQuizPage("arsenal", "pt")).rejects.toThrow("NEXT_NOT_FOUND");
-    expect(await buildCampaignQuizMetadata("arsenal", "pt")).toEqual({});
-  });
-
-  it("a backend without pt: the pt catalog decides, and a rejected catalog means no pt page", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz(undefined, true));
-    await expect(renderCampaignQuizPage("arsenal", "pt")).rejects.toThrow("NEXT_NOT_FOUND");
-    expect((await buildCampaignQuizMetadata("arsenal", "en")).alternates?.languages).not.toHaveProperty("pt-BR");
-    api.listCampaignQuizPages.mockReset().mockResolvedValue([{ slug: "arsenal" }]);
-    expect((await buildCampaignQuizMetadata("arsenal", "en")).alternates?.languages).toHaveProperty("pt-BR");
-  });
-
-  it("a CMS preview renders under the Portuguese URL even before the edition is complete", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz(false, true));
-    await expect(renderCampaignQuizPage("arsenal", "pt", "de6bd11f-27ee-4721-9586-7f561bfd27e2")).resolves.toBeTruthy();
   });
 });

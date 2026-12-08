@@ -34,6 +34,8 @@ export const SOUND_FILES = {
   auctionFold: "/sounds/auction/mixkit-free/fold-paper-slide.mp3",
   auctionReveal: "/sounds/auction/mixkit-free/sold-service-bell.mp3",
   auctionWon: "/sounds/auction/mixkit-free/won-casino-bling.mp3",
+  auctionGavel: "/sounds/auction/mixkit-free/sold-wood-hit.mp3",
+  auctionCrowd: "/sounds/auction/elevenlabs/sold-crowd.mp3",
   auctionWarning: "/sounds/auction/mixkit-free/warning-racing-countdown.mp3",
   auctionFinished: "/sounds/auction/mixkit-free/finish-crowd-ovation.mp3",
   // Synthesised for Quizball (scratch generator, stdlib only); no third-party audio.
@@ -83,6 +85,8 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
   auctionFold: 0.32,
   auctionReveal: 0.34,
   auctionWon: 0.3,
+  auctionGavel: 0.5,
+  auctionCrowd: 0.3,
   auctionWarning: 0.28,
   auctionFinished: 0.22,
   codenamesOwnGoal: 0.6,

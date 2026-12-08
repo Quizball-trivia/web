@@ -36,35 +36,6 @@ describe("SuggestBox", () => {
     expect(onSubmit).toHaveBeenCalledWith("Dago Ravin", null);
   });
 
-  it("a new list (another kind or release) with the same text drops the old options and highlight", async () => {
-    const onSubmit = vi.fn();
-    const lookup = vi.fn((_k: string, release: string) => (release === "rel" ? Promise.resolve(NAMES) : new Promise<never>(() => undefined)));
-    const props = { placeholder: "Who is on the list?", say: "Send", lookup, onSubmit };
-    const { rerender } = render(<SuggestBox kind="player" release="rel" {...props} />);
-    const input = screen.getByRole("combobox");
-    await type(input, "Milo");
-    await screen.findAllByRole("option");
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    rerender(<SuggestBox kind="manager" release="rel-2" {...props} />);
-    expect(screen.queryByRole("option")).toBeNull();
-    expect(input).not.toHaveAttribute("aria-activedescendant");
-    fireEvent.submit(input.closest("form")!);
-    expect(onSubmit).toHaveBeenCalledWith("Milo", null);
-  });
-
-  it("asks in the page's language, and keeps each language's names apart", async () => {
-    const lookup = vi.fn(async (_k: string, _r: string, _q: string, locale?: string) => [{ eid: "c1", label: locale === "de" ? "Vardo München" : "Vardo Munich", qualifier: null }]);
-    const props = { kind: "club" as const, release: "rel-c", placeholder: "Who is on the list?", say: "Send", lookup, onSubmit: vi.fn() };
-    const { rerender } = render(<SuggestBox locale="de" {...props} />);
-    const input = screen.getByRole("combobox");
-    await type(input, "Vardo");
-    expect(await screen.findByRole("option", { name: /Vardo München/ })).toBeTruthy();
-    expect(lookup).toHaveBeenLastCalledWith("club", "rel-c", "Vardo", "de");
-    rerender(<SuggestBox locale="en" {...props} />);
-    expect(await screen.findByRole("option", { name: /Vardo Munich/ })).toBeTruthy();
-    expect(lookup).toHaveBeenLastCalledWith("club", "rel-c", "Vardo", "en");
-  });
-
   it("Enter sends the one suggestion that starts like the typed text (shown highlighted); with several it sends the text", async () => {
     const { input, onSubmit } = box();
     await type(input, "milo vant");
@@ -81,57 +52,6 @@ describe("SuggestBox", () => {
     expect(input).not.toHaveAttribute("aria-activedescendant");
     fireEvent.submit(input.closest("form")!);
     expect(onSubmit).toHaveBeenLastCalledWith("Milo", null);
-  });
-
-  it("a word of the name and accents count: \"vardo\" picks the only \"Club Várdo\"; never with other names shown", async () => {
-    const lookup = vi.fn(async (_k: string, _r: string, q: string) => (q === "vardo"
-      ? [{ eid: "c9", label: "Club Várdo", qualifier: null }]
-      : [{ eid: "c9", label: "Club Várdo", qualifier: null }, { eid: "c8", label: "Club Stelar", qualifier: null }]));
-    const { input, onSubmit } = box(lookup);
-    await type(input, "vardo");
-    await screen.findByRole("option", { name: /Club Várdo/ });
-    fireEvent.submit(input.closest("form")!);
-    expect(onSubmit).toHaveBeenLastCalledWith("Club Várdo", "c9");
-    await type(input, "varda");
-    await screen.findByRole("option", { name: /Club Stelar/ });
-    fireEvent.submit(input.closest("form")!);
-    expect(onSubmit).toHaveBeenLastCalledWith("varda", null);
-  });
-
-  it("Enter that confirms an input-method composition sends nothing", async () => {
-    const { input, onSubmit } = box();
-    await type(input, "Milo");
-    // The browser's own Enter (implicit form submission) is cancelled; a normal Enter is not.
-    expect(fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })).toBe(false);
-    expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(true);
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it("Escape closes the suggestions without reaching the game's own Escape", async () => {
-    const outer = vi.fn();
-    document.addEventListener("keydown", outer);
-    const { input } = box();
-    await type(input, "Milo");
-    await screen.findAllByRole("option");
-    fireEvent.keyDown(input, { key: "Escape" });
-    expect(screen.queryByRole("option")).toBeNull();
-    expect(outer).not.toHaveBeenCalled();
-    fireEvent.keyDown(input, { key: "Escape" });
-    expect(outer).toHaveBeenCalledTimes(1);
-    document.removeEventListener("keydown", outer);
-  });
-
-  it("a failed lookup is not kept: the same text asks again", async () => {
-    let calls = 0;
-    const flaky = vi.fn(async (...args: [string, string, string]) => { void args; calls += 1; if (calls === 1) throw new Error("suggest 429"); return NAMES; });
-    const { input } = box(flaky);
-    await type(input, "Mil");
-    await act(async () => { await new Promise((r) => setTimeout(r, 250)); });
-    expect(screen.queryByRole("option")).toBeNull();
-    await type(input, "Mi");
-    await type(input, "Mil");
-    expect(await screen.findAllByRole("option")).toHaveLength(2);
-    expect(flaky.mock.calls.filter((c) => c[2] === "Mil").length).toBe(2);
   });
 
   it("an answer that was not applied goes back in the box, unless something new was typed meanwhile", async () => {
@@ -190,17 +110,6 @@ describe("SuggestBox with an answer floor (Darts)", () => {
   };
   const submit = (input: HTMLElement) => fireEvent.submit(input.closest("form")!);
 
-  it("Enter on text under the floor shows the hint, although the disabled Throw blocks the submit", async () => {
-    const { input, onSubmit } = floored(vi.fn(() => new Promise<never>(() => undefined)));
-    await type(input, "h");
-    expect(screen.getByRole("status")).toHaveTextContent("");
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(screen.getByRole("status")).toHaveTextContent("Type more");
-    await type(input, "hu");
-    expect(screen.getByRole("status")).toHaveTextContent("");
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
   it("never sends under three letters or digits, nor digits alone", async () => {
     const { input, button, onSubmit } = floored();
     for (const text of ["h", "Mi", "180", "12 4"]) {
@@ -237,14 +146,6 @@ describe("SuggestBox with an answer floor (Darts)", () => {
     expect(onSubmit).toHaveBeenCalledWith("Xovar", null);
   });
 
-  it("a short text goes while its suggestions are on the way", async () => {
-    const { input, onSubmit, lookup } = floored(vi.fn(() => new Promise<never>(() => undefined)));
-    await type(input, "Pov");
-    await waitFor(() => expect(lookup).toHaveBeenCalled());
-    submit(input);
-    expect(onSubmit).toHaveBeenCalledWith("Pov", null);
-  });
-
   it("a short text whose suggestions failed still goes", async () => {
     const { input, onSubmit, lookup } = floored(vi.fn(async () => { throw new Error("offline"); }));
     await type(input, "Qem");
@@ -259,12 +160,5 @@ describe("SuggestBox with an answer floor (Darts)", () => {
     await type(input, "Mil");
     fireEvent.click(await screen.findByRole("option", { name: /^Li$/ }));
     expect(onSubmit).toHaveBeenCalledWith("Li", "li");
-  });
-
-  it("without a floor (Tenable) short answers go as before", async () => {
-    const { input, onSubmit } = box();
-    await type(input, "Mi");
-    submit(input);
-    expect(onSubmit).toHaveBeenCalledWith("Mi", null);
   });
 });

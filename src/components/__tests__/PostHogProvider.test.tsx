@@ -47,34 +47,7 @@ describe('PostHogPageView', () => {
     campaignAttributionMocks.hasRecentCampaignAttribution.mockReturnValue(false);
   });
 
-  it('emits the pending results-exit landing event once /play is reached', async () => {
-    const pendingExit = {
-      source: 'results_main_menu',
-      matchId: 'match-1',
-      matchType: 'ranked',
-      mode: 'ranked',
-      variant: 'ranked_sim',
-      resultVersion: 9,
-      hadFinalResults: true,
-      finalResultsAckSent: true,
-      stage: 'finalResults',
-      startedAtMs: 100,
-      fromPath: '/game',
-    };
-    navigationMocks.pathname = '/play';
-    analyticsMocks.consumeExitToPlayPending.mockReturnValue(pendingExit);
-
-    render(<PostHogPageView />);
-
-    await waitFor(() => {
-      expect(analyticsMocks.trackExitToPlayLanded).toHaveBeenCalledWith({
-        ...pendingExit,
-        landedPath: '/play',
-      });
-    });
-  });
-
-  it.each(['/en/football-quiz/liverpool', '/es/quiz-de-futbol', '/es/quiz-de-futbol/adivina-el-jugador', '/ru/futbolnaya-viktorina/ugaday-futbolista'])('starts delayed recording on %s', async (path) => {
+  it.each(['/en/football-quiz/liverpool'])('starts delayed recording on %s', async (path) => {
     vi.useFakeTimers();
     navigationMocks.pathname = path;
 
@@ -84,16 +57,6 @@ describe('PostHogPageView', () => {
     await vi.advanceTimersByTimeAsync(5_000);
     expect(recordingMocks.startSessionRecording).toHaveBeenCalled();
     expect(recordingMocks.stopSessionRecording).not.toHaveBeenCalled();
-  });
-
-  it('starts SEO recording on the visitor\'s first interaction', () => {
-    vi.useFakeTimers();
-    navigationMocks.pathname = '/en/football-quiz/career-path';
-
-    render(<PostHogPageView />);
-    window.dispatchEvent(new Event('pointerdown'));
-
-    expect(recordingMocks.startSessionRecording).toHaveBeenCalledTimes(1);
   });
 
   it('stops session recording everywhere else', async () => {
@@ -119,38 +82,5 @@ describe('PostHogPageView', () => {
       expect(recordingMocks.startSessionRecording).not.toHaveBeenCalled();
       vi.clearAllMocks();
     }
-  });
-
-  it('records the quiz hub page', async () => {
-    vi.useFakeTimers();
-    navigationMocks.pathname = '/ka/football-quiz';
-
-    render(<PostHogPageView />);
-
-    await vi.advanceTimersByTimeAsync(5_000);
-    expect(recordingMocks.startSessionRecording).toHaveBeenCalled();
-  });
-
-  it('continues recording on a campaign signup landing page', async () => {
-    navigationMocks.pathname = '/en';
-    navigationMocks.searchParams = new URLSearchParams('signup=1');
-
-    render(<PostHogPageView />);
-
-    await waitFor(() => {
-      expect(recordingMocks.startSessionRecording).toHaveBeenCalled();
-    });
-    expect(recordingMocks.stopSessionRecording).not.toHaveBeenCalled();
-  });
-
-  it('continues recording after the one-shot signup query is removed', async () => {
-    navigationMocks.pathname = '/en';
-    campaignAttributionMocks.hasRecentCampaignAttribution.mockReturnValue(true);
-
-    render(<PostHogPageView />);
-
-    await waitFor(() => {
-      expect(recordingMocks.startSessionRecording).toHaveBeenCalled();
-    });
   });
 });

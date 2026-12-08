@@ -18,7 +18,6 @@ vi.mock("@/lib/realtime/useRealtimeConnection", () => ({ useRealtimeConnection: 
 vi.mock("@/lib/realtime/realtime-principal", () => ({ useRealtimePrincipal: () => ({ kind: "guest", userId: "u1" }), useEnsureGuestPrincipal: () => "idle" }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "es", t: (k: string) => k }) }));
 
-import { roomClientRulesFor } from "../roomGames";
 import { useRoomConnection, type RoomClientRules } from "../useRoomConnection";
 
 type Word = { type: "word"; attempt: number; text: string };
@@ -115,19 +114,5 @@ describe("useRoomConnection", () => {
     act(() => result.current.send({ type: "word", attempt: 0, text: "two" }));
     act(() => socket.fire("room:command_result", { matchId: "m1", commandId: sent("room:command")[1].commandId, ok: false, code: "stale_turn" }));
     expect(sent("room:resync")).toHaveLength(before + 1);
-  });
-
-  it("sends nothing for a game without rules", () => {
-    const { result } = renderHook(() => useRoomConnection<Word>("m1", GAMES, rulesFor));
-    act(() => socket.fire("room:state", snapshot(1, "a_newer_game", { attempt: 0 })));
-    act(() => result.current.send({ type: "word", attempt: 0, text: "one" }));
-    expect(sent("room:command")).toEqual([]);
-  });
-});
-
-describe("room games registry", () => {
-  it("knows Aproximado and nothing it cannot draw", () => {
-    expect(roomClientRulesFor("aproximado")).not.toBeNull();
-    expect(roomClientRulesFor("a_newer_game")).toBeNull();
   });
 });

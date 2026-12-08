@@ -860,6 +860,12 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     const selfUserId = useRealtimeMatchStore.getState().selfUserId;
     auctionStore.setFromState(data, selfUserId);
   });
+  socket.on('auction2:state', (data) => {
+    auctionStore.setFromAuction2State(data, useRealtimeMatchStore.getState().selfUserId);
+  });
+  socket.on('auction2:finished', () => {
+    auctionStore.clear();
+  });
   socket.on('auction:rejoin_available', (data: AuctionRejoinAvailablePayload) => {
     logger.info('Socket event auction:rejoin_available', { matchId: data.matchId });
     auctionStore.setFromRejoinAvailable(data);

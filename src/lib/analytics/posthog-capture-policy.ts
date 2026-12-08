@@ -82,18 +82,24 @@ export function isLoopbackHost(hostname: string): boolean {
 /**
  * Keep production analytics lean: Core Web Vitals are useful for the public
  * SEO quiz pages and homepages, but not across the much busier game.
- * All other events continue unchanged after URL sanitization.
+ * Our own events table is not billed per event, so it also keeps the gameplay
+ * events PostHog skips (several CMS charts need game_view/game_complete).
  */
-export function preparePostHogCapture(result: CaptureResult | null): CaptureResult | null {
+export function routeCapture(result: CaptureResult | null): { posthog: CaptureResult | null; firstParty: CaptureResult | null } {
+  const none = { posthog: null, firstParty: null };
   const sanitized = sanitizePostHogCapture(result);
-  if (!sanitized) return null;
-  if (isDevToolUrl(sanitized.properties?.$current_url)) return null;
-  if (DB_DUPLICATED_EVENTS.has(sanitized.event)) return null;
-  if (sanitized.event === 'match_started' && sanitized.properties?.mode === 'football_grid') return null;
+  if (!sanitized) return none;
+  if (isDevToolUrl(sanitized.properties?.$current_url)) return none;
 
   if ((sanitized.event === 'socket_connection_failed' || sanitized.event === 'socket_reconnected')
-    && !keepSocketReport(sanitized)) return null;
+    && !keepSocketReport(sanitized)) return none;
+  if (sanitized.event === '$web_vitals' && !isFootballQuizUrl(sanitized.properties?.$current_url)) return none;
 
-  if (sanitized.event !== '$web_vitals') return sanitized;
-  return isFootballQuizUrl(sanitized.properties?.$current_url) ? sanitized : null;
+  // The server already sends Tic Tac Toe's match_started, so neither destination takes the browser copy.
+  if (sanitized.event === 'match_started' && sanitized.properties?.mode === 'football_grid') return none;
+  return { posthog: DB_DUPLICATED_EVENTS.has(sanitized.event) ? null : sanitized, firstParty: sanitized };
+}
+
+export function preparePostHogCapture(result: CaptureResult | null): CaptureResult | null {
+  return routeCapture(result).posthog;
 }

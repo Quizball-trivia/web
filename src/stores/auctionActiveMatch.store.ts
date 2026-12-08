@@ -36,6 +36,14 @@ interface AuctionActiveMatchState {
    * of showing a stale banner (covers "match ended while the user was away").
    */
   setFromState: (payload: AuctionStatePayload, selfUserId: string | null) => void;
+  /**
+   * Populate from an Auction 2.0 snapshot. Cleared once the match is over or
+   * this user has left it: there is nothing to come back to.
+   */
+  setFromAuction2State: (
+    payload: { matchId: string; state: { phase: string; seats: { userId: string | null; displayName: string; forfeited: boolean }[] } },
+    selfUserId: string | null,
+  ) => void;
   /** Populate from the server's `auction:rejoin_available` opt-in prompt. */
   setFromRejoinAvailable: (payload: AuctionRejoinAvailablePayload) => void;
   clear: () => void;
@@ -72,6 +80,17 @@ export const useAuctionActiveMatchStore = create<AuctionActiveMatchState>((set) 
         source: 'active',
       },
     });
+  },
+  setFromAuction2State: (payload, selfUserId) => {
+    const self = payload.state.seats.find((seat) => seat.userId !== null && seat.userId === selfUserId);
+    if (payload.state.phase === 'finished' || !self || self.forfeited) {
+      set((current) => (
+        current.activeAuctionMatch?.matchId === payload.matchId ? { activeAuctionMatch: null } : current
+      ));
+      return;
+    }
+    // Seats are never told apart as human or bot here, so the banner names nobody.
+    set({ activeAuctionMatch: { matchId: payload.matchId, opponentName: null, source: 'active' } });
   },
   setFromRejoinAvailable: (payload) => {
     set({

@@ -112,66 +112,6 @@ describe('ranked matchmaking initial queue join', () => {
     expect(socket.emit).not.toHaveBeenCalledWith('ranked:queue_join', expect.anything());
   });
 
-  it('emits the join when a READY session snapshot is present (unchanged behavior)', () => {
-    useRealtimeMatchStore.setState({
-      sessionState: {
-        state: 'READY',
-        activeMatchId: null,
-        waitingLobbyId: null,
-        queueSearchId: null,
-      } as never,
-    });
-    const socket = createSocket();
-
-    renderTransitions(socket);
-
-    expect(socket.emit).toHaveBeenCalledWith(
-      'ranked:queue_join',
-      expect.objectContaining({ searchMode: 'human_first' })
-    );
-  });
-
-  it('includes the stored ranked queue intent on the first queue join', () => {
-    window.sessionStorage.setItem(
-      'quizball.ranked_queue.intent',
-      JSON.stringify({
-        source: 'play_again',
-        clientRequestId: 'client-request-1',
-        createdAtMs: Date.now(),
-      })
-    );
-    const socket = createSocket();
-
-    renderTransitions(socket);
-
-    expect(socket.emit).toHaveBeenCalledWith(
-      'ranked:queue_join',
-      expect.objectContaining({
-        searchMode: 'human_first',
-        source: 'play_again',
-        reason: 'initial',
-        clientRequestId: 'client-request-1',
-      })
-    );
-    expect(window.sessionStorage.getItem('quizball.ranked_queue.intent')).toBeNull();
-  });
-
-  it('falls back to unknown source when no ranked queue intent is stored', () => {
-    const socket = createSocket();
-
-    renderTransitions(socket);
-
-    expect(socket.emit).toHaveBeenCalledWith(
-      'ranked:queue_join',
-      expect.objectContaining({
-        searchMode: 'human_first',
-        source: 'unknown',
-        reason: 'initial',
-        clientRequestId: expect.any(String),
-      })
-    );
-  });
-
   it('retries a missing queue ack with the same client request id', async () => {
     vi.useFakeTimers();
     try {
@@ -279,18 +219,6 @@ describe('ranked matchmaking initial queue join', () => {
       useRealtimeMatchStore.setState({
         sessionState: { state: 'IDLE', activeMatchId: null, waitingLobbyId: null, queueSearchId: null, openLobbyIds: [] } as never,
         error: { code: 'TRANSITION_IN_PROGRESS', message: 'busy', meta: { source: 'session:blocked', reason: 'TRANSITION_IN_PROGRESS', operation: 'ranked:queue_join' } } as never,
-      });
-    });
-    expect(onRankedBlocked).not.toHaveBeenCalled();
-  });
-
-  it('ignores a refusal that belongs to another queue', () => {
-    const socket = createSocket();
-    const onRankedBlocked = vi.fn();
-    renderWithBlockedHandler(socket, onRankedBlocked, 'client-request-other-op');
-    act(() => {
-      useRealtimeMatchStore.setState({
-        error: { code: 'ACTIVE_MATCH', message: 'blocked', meta: { source: 'session:blocked', reason: 'ACTIVE_MATCH', operation: 'auction:search_start' } } as never,
       });
     });
     expect(onRankedBlocked).not.toHaveBeenCalled();

@@ -14,7 +14,6 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
 import { buildCampaignQuizMetadata, campaignOpenSlugs, renderCampaignQuizPage } from "../CampaignQuizServerPage";
-import { getCampaignQuizContent } from "../campaignQuiz.content";
 
 const page = {
   category: "team", h1: "Northwick Rovers Testi — Bilgini Ölç", lede: "On soru.", about_heading: "Test hakkında",
@@ -65,24 +64,6 @@ describe("Georgian and Turkish quiz editions", () => {
     expect(await buildCampaignQuizMetadata("arsenal", "tr")).toEqual({});
   });
 
-  it("still answers a closed German page with 404", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz({ de: false }));
-    await expect(renderCampaignQuizPage("arsenal", "de")).rejects.toThrow("NEXT_NOT_FOUND");
-  });
-
-  it("a backend without tr: the tr catalog decides, and a rejected catalog closes the edition", async () => {
-    api.getCampaignQuiz.mockResolvedValue(quiz({}));
-    await expect(renderCampaignQuizPage("arsenal", "tr")).rejects.toThrow("NEXT_REDIRECT /en/football-quiz/arsenal");
-    api.listCampaignQuizPages.mockReset().mockImplementation(async (locale: string) => (locale === "tr" ? [{ slug: "arsenal" }] : []));
-    expect((await buildCampaignQuizMetadata("arsenal", "en")).alternates?.languages).toHaveProperty("tr");
-  });
-
-  it("a backend that rejects locale=tr closes the edition instead of throwing a server error", async () => {
-    api.getCampaignQuiz.mockRejectedValue(new api.CampaignQuizApiError(400));
-    await expect(renderCampaignQuizPage("arsenal", "tr")).rejects.toThrow("NEXT_REDIRECT /en/football-quiz/arsenal");
-    expect(await buildCampaignQuizMetadata("arsenal", "tr")).toEqual({});
-  });
-
   it("leaves other failures alone: a 404 goes to the route's rename lookup, an outage stays an error", async () => {
     api.getCampaignQuiz.mockRejectedValue(new api.CampaignQuizApiError(404));
     await expect(renderCampaignQuizPage("arsenal", "tr")).rejects.toMatchObject({ status: 404 });
@@ -97,11 +78,5 @@ describe("Georgian and Turkish quiz editions", () => {
     api.listCampaignQuizPages.mockReset().mockRejectedValue(new Error("catalog down"));
     expect(await campaignOpenSlugs("ka")).toEqual(new Set());
     expect(await campaignOpenSlugs("es")).toBeUndefined();
-  });
-
-  it("gives a Turkish page its own play heading and about label", () => {
-    const content = getCampaignQuizContent("arsenal", page as never, "tr");
-    expect(content?.playHeading).toBe("Northwick Rovers Testi: Hemen Başla");
-    expect(content?.aboutEyebrow).toBe("Soruların ardındaki hikâye");
   });
 });

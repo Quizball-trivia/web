@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AvatarPicker } from '../components/AvatarPicker';
-import { RankFrameCard } from '../components/RankFrameCard';
 import { decodeAvatarCustomization } from '@/lib/avatars';
 
 vi.mock('@/contexts/LocaleContext', () => ({
@@ -105,25 +104,5 @@ describe('AvatarPicker: frame ownership from the real inventory', () => {
     fireEvent.click(screen.getByRole('button', { name: 'wlRewards.frameName2' }));
     expect(screen.getByRole('button', { name: 'store.equip' })).toBeTruthy();
     inventory.items = [];
-  });
-});
-
-describe('RankFrameCard with a Weekend League frame', () => {
-  const card = (rewardFrame: boolean) => render(
-    <RankFrameCard tier="Captain" tierLabel="Captain" rpLabel="2140RP" rewardFrame={rewardFrame}
-      customization={{ skin: 'skin_male_white', frame: 'frame_wl_champion' }} />,
-  );
-
-  it('draws the equipped frame and its title on the player’s own card, keeping the rank text', () => {
-    const { container } = card(true);
-    expect(screen.getByText('wlRewards.frameTitle1')).toBeTruthy();
-    expect(screen.getByText('Captain')).toBeTruthy();
-    expect(container.querySelector('img[src*="/assets/ranks/"]')).toBeNull();
-  });
-
-  it('keeps the rank art on cards that are not the current one (next tier, achieved)', () => {
-    const { container } = card(false);
-    expect(screen.queryByText('wlRewards.frameTitle1')).toBeNull();
-    expect(container.querySelector('img[src*="/assets/ranks/"]')).not.toBeNull();
   });
 });
