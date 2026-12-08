@@ -127,9 +127,10 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
     fixture,
     [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
     stageMs
-    // The squads are fixed once the tournament starts; the fixture identifies the match.
+    // The squads are fixed once the tournament starts; the fixture identifies the match. The team talk can
+    // replay the rest of the league under the same fixture ids, so a revised tournament is a new script.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [fixture.fixtureId, stageMs]);
+  ), [fixture.fixtureId, stageMs, state.tournamentRevised]);
   const colors = useMemo<[string, string]>(
     () => [colorOfSeat(state, fixture.homeSeatId), colorOfSeat(state, fixture.awaySeatId)],
     // eslint-disable-next-line react-hooks/exhaustive-deps

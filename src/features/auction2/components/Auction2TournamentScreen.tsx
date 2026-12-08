@@ -75,7 +75,9 @@ export function Auction2TournamentScreen({
   onExit,
 }: Auction2TournamentScreenProps) {
   const { t } = useLocale();
-  const [changedTo, setChangedTo] = useState<Auction2Tactic | null>(pickedTactic);
+  // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
+  const [localPick, setChangedTo] = useState<Auction2Tactic | null>(null);
+  const changedTo = localPick ?? pickedTactic;
   const matchdays = leagueMatchdays(tournament);
   const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
   const replayOver = state.phase === 'finished';

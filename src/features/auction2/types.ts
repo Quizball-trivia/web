@@ -286,6 +286,8 @@ export interface Auction2State {
   tournament: Auction2Tournament | null;
   tournamentStartedAt: string | null;
   tournamentTimeline: Auction2Timeline;
+  /** True once the team talk has closed and the rest of the league was replayed with the new tactics. */
+  tournamentRevised?: boolean;
   rankings: Auction2Ranking[] | null;
   createdAt: string;
   updatedAt: string;

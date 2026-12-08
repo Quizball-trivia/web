@@ -26,7 +26,7 @@ export function Auction2GoalOfTournament({ state, tournament }: { state: Auction
     REPLAY_STAGE_MS
     // The squads are fixed; the fixture identifies the match.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ) : null), [fixture?.fixtureId]);
+  ) : null), [fixture?.fixtureId, state.tournamentRevised]);
   const highlight = script && goal
     ? script.highlights.find((entry) => entry.event.type === 'goal' && entry.event.minute === goal.minute && (entry.event.extra ?? 0) === (goal.extra ?? 0) && entry.event.playerId === goal.playerId) ?? null
     : null;
