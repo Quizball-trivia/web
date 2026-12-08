@@ -111,7 +111,11 @@ describe('Auction2Flow', () => {
   it('lets the manager pick a formation in the seconds before the first lot', () => {
     const result = renderFlow(baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() }), undefined, 'done');
     fireEvent.click(screen.getByRole('radio', { name: /3-5-2/ }));
-    expect(result.setFormation).toHaveBeenCalledWith('3-5-2');
+    expect(result.setFormation).toHaveBeenCalledWith('3-5-2', false);
+    // Ready locks the shape in: the auction can start without waiting for the clock.
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', true);
+    expect(screen.getByRole('radio', { name: /3-5-2/ })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
   });
 

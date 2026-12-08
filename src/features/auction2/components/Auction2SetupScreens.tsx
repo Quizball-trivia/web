@@ -10,7 +10,8 @@ import { AuctionScreen } from '@/features/auction/components/shared/AuctionScree
 import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
 import type { Auction2Footballer, Auction2FormationName, Auction2Seat, Auction2Tactic, PositionGroup } from '../types';
 import { useServerNow } from '../useAuction2Match';
-import { FootballerPhoto, PositionBadge, RatingChip, VersionMark, VersionTag } from './Auction2Bits';
+import { FootballerPhoto, PositionBadge, RatingChip, VersionMark } from './Auction2Bits';
+import { Auction2PackDraw } from './Auction2PackDraw';
 
 export const AUCTION2_FORMATION_SHAPES: Record<Auction2FormationName, Record<PositionGroup, number>> = {
   '4-3-3': { GK: 1, DEF: 4, MID: 3, FWD: 3 },
@@ -51,42 +52,27 @@ function PitchLines() {
 }
 
 /** Before the first lot: three shapes, one tap. The choice decides which positions the manager has to buy. */
-export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, initial = '4-3-3' }: {
+export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, drawKey = '', initial = '4-3-3', initialReady = false }: {
+  /** Identifies the match, so the pack draw is shown once however often the screen is remounted. */
+  drawKey?: string;
   /** The shape already chosen, when the screen is reopened after a reconnect. */
   initial?: Auction2FormationName;
+  /** Whether that choice is already locked in. */
+  initialReady?: boolean;
   /** The pack this match drew, revealed here. */
   packTitle?: string | null;
   endsAtMs: number | null;
   serverOffsetMs: number;
-  onPick: (formation: Auction2FormationName) => void;
+  /** `ready` locks the shape in: the auction starts as soon as every manager has, without waiting for the clock. */
+  onPick: (formation: Auction2FormationName, ready: boolean) => void;
 }) {
   const { t } = useLocale();
   const [picked, setPicked] = useState<Auction2FormationName>(initial);
+  const [ready, setReady] = useState(initialReady);
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
-        {packTitle && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.7, rotateX: 70 }}
-            animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-            transition={{ type: 'spring', stiffness: 180, damping: 14 }}
-            className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-2 overflow-hidden rounded-3xl border border-brand-yellow/50 bg-gradient-to-b from-[#3a2f08] to-black/60 px-4 py-4 text-center shadow-[0_0_60px_rgba(255,200,0,0.18)]"
-          >
-            <motion.span
-              className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-              initial={{ left: '-40%' }}
-              animate={{ left: '120%' }}
-              transition={{ duration: 1.6, delay: 0.5, repeat: Infinity, repeatDelay: 2.4 }}
-              aria-hidden="true"
-            />
-            <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow" style={poppins}>{t('auction2.packLabel')}</p>
-            <p className="text-3xl uppercase leading-tight text-white sm:text-4xl" style={poppins}>{packTitle}</p>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-white/75 sm:text-xs" style={poppins}>
-              <span className="flex items-center gap-1.5"><VersionTag version="prime" size="sm" />{t('auction2.packLegendPrime')}</span>
-              <span className="flex items-center gap-1.5"><VersionTag version="today" size="sm" />{t('auction2.packLegendToday')}</span>
-            </div>
-          </motion.div>
-        )}
+        {packTitle && <Auction2PackDraw title={packTitle} drawKey={`${drawKey}|${packTitle}`} />}
         <div className="text-center">
           <h1 className="text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>{t('auction2.chooseFormation')}</h1>
           <p className="mt-1 text-sm text-white/60" style={poppins}>{t('auction2.formationHint')}</p>
@@ -101,12 +87,13 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
                 type="button"
                 role="radio"
                 aria-checked={active}
+                disabled={ready}
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0, scale: active ? 1.03 : 1 }}
                 transition={{ delay: index * 0.08 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={() => { setPicked(name); onPick(name); }}
-                className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-2 sm:p-4 ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+                onClick={() => { setPicked(name); onPick(name, false); }}
+                className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-2 disabled:cursor-default sm:p-4 ${ready && !active ? 'opacity-50' : ''} ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
               >
                 <span className="flex items-center gap-1.5 text-lg tabular-nums text-white sm:text-2xl" style={poppins}>
                   {name}
@@ -137,6 +124,13 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
               </motion.button>
             );
           })}
+        </div>
+        <div className="mx-auto w-full max-w-xs">
+          {ready ? (
+            <p className="py-3 text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
+          ) : (
+            <AuctionPrimaryButton onClick={() => { setReady(true); onPick(picked, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
+          )}
         </div>
         <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={15_000} />
       </div>

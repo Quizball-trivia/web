@@ -136,7 +136,7 @@ export default function DevAuction2MatchPage() {
         </div>
       ) : <Auction2SearchDemo />)}
       {screen === 'formation' && (
-        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="World Cup" onPick={() => {}} />
+        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="World Cup" drawKey="dev" onPick={() => {}} />
       )}
       {screen === 'bidding' && <PreviewAudio state={bidding} />}
       {screen === 'bidding' && (
