@@ -162,6 +162,8 @@ export default function DevAuction2EventsPage() {
       goals: goals.map((event) => ({ minute: event.minute, seatId: event.seatId, footballerId: event.playerId, scorerName: event.playerName, how: event.how, assistId: event.otherId ?? null, assistName: event.otherName ?? null })),
       homeGoals: goals.filter((event) => event.seatId === BASE.homeSeatId).length,
       awayGoals: goals.filter((event) => event.seatId === BASE.awaySeatId).length,
+      // The base match's numbers belong to its own ninety minutes, not to this one moment: the sheet is left out.
+      stats: undefined, odds: undefined,
       penalties: null, shootout: undefined, winnerSeatId: null, inForm: [], manOfTheMatchId: null,
     };
     // Pick the match up just before its first moment, wherever in the ninety minutes that is.
