@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -12,6 +12,7 @@ import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { statusKey, useSearchSlots, type SearchScreenProps } from '@/features/auction/components/screens/searchLineup';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
 import { ARM, FULL_GROUND, armJoints, idlePose, mixArms } from '@/features/zone-match/zoneMatch.fullBody';
+import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { ARMS_BID, ARMS_DOWN, BASE_H, BASE_W, Paddle, paddleRaise } from './AuctionRoom';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type WallRect } from './AuctionRoomScene';
@@ -32,6 +33,21 @@ const TIP_SECONDS = 5;
 // the second picks the moment up from the first instead of knocking again.
 let lastFullAt = Number.NEGATIVE_INFINITY;
 const FULL_MOMENT_MS = 6000;
+
+// The room needs WebGL. Where the browser has none, the screen falls back to a plain lineup.
+let webglSupport: boolean | null = null;
+function hasWebGL(): boolean {
+  if (webglSupport === null) {
+    try {
+      const canvas = document.createElement('canvas');
+      webglSupport = Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    } catch {
+      webglSupport = false;
+    }
+  }
+  return webglSupport;
+}
+const subscribeNever = () => () => {};
 
 const clockText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -80,6 +96,8 @@ export function Auction2Search({
 }: SearchScreenProps) {
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
+  const { soundEnabled } = useUserPreferences();
+  const room = useSyncExternalStore(subscribeNever, hasWebGL, () => true);
   const seats = Math.max(1, Math.min(MAX_SEATS, total));
   const { slots, visibleJoined } = useSearchSlots({ total: seats, players, botPlayers, selfUserId, selfDisplayName, selfAvatarCustomization });
   // The server can call the table full before every seat's name has arrived.
@@ -118,12 +136,16 @@ export function Auction2Search({
   useEffect(() => {
     if (!full) { stage.current.fullAt = 0; return; }
     const now = performance.now();
-    if (now - lastFullAt < FULL_MOMENT_MS) { stage.current.fullAt = lastFullAt; return; }
-    lastFullAt = now;
-    stage.current.fullAt = now;
-    const knocks = [160, 500].map((ms) => window.setTimeout(() => playSfx('auctionGavel'), ms));
+    if (now - lastFullAt >= FULL_MOMENT_MS) lastFullAt = now;
+    stage.current.fullAt = lastFullAt;
+    if (!soundEnabled) return;
+    // Timed from the shared moment, so a knock still owed when the lineup takes over is not lost.
+    const knocks = [160, 500]
+      .map((ms) => lastFullAt + ms - now)
+      .filter((delay) => delay >= 0)
+      .map((delay) => window.setTimeout(() => playSfx('auctionGavel'), delay));
     return () => knocks.forEach((id) => window.clearTimeout(id));
-  }, [full, playSfx]);
+  }, [full, playSfx, soundEnabled]);
 
   const onFrame = useCallback((project: Project, spots: [number, number][], now: number, rect: WallRect) => {
     const seconds = now / 1000;
@@ -171,10 +193,16 @@ export function Auction2Search({
 
   return (
     <div ref={root} className="relative isolate h-[var(--auction-h,100dvh)] overflow-hidden bg-[#060d0c] text-white">
-      <AuctionSearchScene stage={stage} />
+      {room && <AuctionSearchScene stage={stage} />}
 
       {/* The board in its gold frame: the search clock, then the call to start. */}
-      <div ref={board} className="pointer-events-none absolute left-0 top-0 flex origin-top-left flex-col items-center justify-center opacity-0" style={{ width: BOARD_W, height: BOARD_W * (phone ? BOARD_W_RATIO_TALL : BOARD_W_RATIO_WIDE) }}>
+      <div
+        ref={board}
+        className={room
+          ? 'pointer-events-none absolute left-0 top-0 flex origin-top-left flex-col items-center justify-center opacity-0'
+          : 'absolute left-1/2 top-[22%] flex max-w-[92vw] -translate-x-1/2 flex-col items-center justify-center rounded-2xl border-4 border-[#d7a53a] bg-[#080d10] [zoom:0.55] sm:[zoom:0.8]'}
+        style={{ width: BOARD_W, height: BOARD_W * (phone ? BOARD_W_RATIO_TALL : BOARD_W_RATIO_WIDE) }}
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={full ? 'full' : 'searching'}
@@ -192,7 +220,25 @@ export function Auction2Search({
         </p>
       </div>
 
-      {Array.from({ length: seats }, (_, index) => {
+      {/* No room to stand in: the lineup as a plain row of names. */}
+      {!room && (
+        <div className="absolute inset-x-0 top-[52%] flex flex-wrap items-start justify-center gap-2 px-4">
+          {Array.from({ length: seats }, (_, index) => {
+            const slot = slots[index];
+            return (
+              <span
+                key={index}
+                className={`max-w-[42vw] truncate rounded-xl border px-3 py-1.5 text-sm ${slot ? 'border-white/20 bg-black/60' : 'border-dashed border-white/15 text-white/45'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
+                style={poppins}
+              >
+                {slot?.displayName ?? t('auctionGame.waitingBidder')}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {room && Array.from({ length: seats }, (_, index) => {
         const slot = slots[index];
         return (
           <div
@@ -228,7 +274,7 @@ export function Auction2Search({
         );
       })}
 
-      {Array.from({ length: seats }, (_, index) => {
+      {room && Array.from({ length: seats }, (_, index) => {
         const slot = slots[index];
         return (
           <div key={index} ref={(el) => { labels.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-30">
