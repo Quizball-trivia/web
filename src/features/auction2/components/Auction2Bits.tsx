@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Star, Zap } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { AvatarPreview } from '@/components/AvatarPreview';
@@ -7,7 +8,6 @@ import type { AvatarCustomization } from '@/types/game';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
 import type { Auction2Footballer, Auction2Seat, PositionGroup } from '../types';
-import { PlayerArt } from './PlayerArt';
 
 /** Small shared pieces of the Auction 2.0 screens. */
 
@@ -46,8 +46,8 @@ export function FootballerPhoto({
   size: number;
   className?: string;
 }) {
-  // A manager lot has no country and no kit: his initials stand in.
-  if (footballer.id.startsWith('manager:')) {
+  const [failed, setFailed] = useState(false);
+  if (!footballer.imageUrl || failed) {
     const initials = footballer.name.split(' ').map((word) => word[0]).join('').slice(0, 2).toUpperCase();
     return (
       <div
@@ -59,11 +59,17 @@ export function FootballerPhoto({
       </div>
     );
   }
-  // Artwork, never a photograph: the shirt of his country.
   return (
-    <div className={`shrink-0 overflow-hidden rounded-full bg-white/10 ${className}`} style={{ width: size, height: size }}>
-      <PlayerArt nationality={footballer.nationality} keeper={footballer.positionGroup === 'GK'} />
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element -- remote player photos of unknown size
+    <img
+      src={footballer.imageUrl}
+      alt=""
+      width={size}
+      height={size}
+      onError={() => setFailed(true)}
+      className={`shrink-0 rounded-full bg-white/10 object-cover object-top ${className}`}
+      style={{ width: size, height: size }}
+    />
   );
 }
 
