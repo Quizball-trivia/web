@@ -17,11 +17,12 @@ const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
 
 /** The eleven of a seat as the server fielded them (academy fill-ins included). */
 export function teamOf(fixture: Auction2Fixture, seat: Auction2Seat | null, seatId: string, required: Record<PositionGroup, number>): SimTeam {
-  // Left-back on the left: each line in the order of its slots.
+  // Left-back on the left: each line in the order of its slots. The away side attacks the other way, so its left is the far touchline.
+  const flip = seatId === fixture.awaySeatId ? -1 : 1;
   const slotOf = new Map(ORDER.flatMap((position) => (seat?.squad[position] ?? []).map((footballer, at) => [footballer.id, footballer.slotIndex ?? at] as const)));
   const fielded = (fixture.players ?? []).filter((player) => player.seatId === seatId)
     .map((player, at) => ({ player, at }))
-    .sort((a, b) => (slotOf.get(a.player.footballerId) ?? 99) - (slotOf.get(b.player.footballerId) ?? 99) || a.at - b.at)
+    .sort((a, b) => flip * ((slotOf.get(a.player.footballerId) ?? 99) - (slotOf.get(b.player.footballerId) ?? 99)) || a.at - b.at)
     .map((entry) => entry.player);
   if (fielded.length > 0) {
     return {
@@ -32,9 +33,12 @@ export function teamOf(fixture: Auction2Fixture, seat: Auction2Seat | null, seat
   }
   return {
     seatId,
-    players: ORDER.flatMap((position) => (seat ? lineBySlot(seat, position, required[position]) : Array.from({ length: required[position] }, () => null)).map((footballer, index) => {
-      return { id: footballer?.id ?? `${seatId}-${position}-${index}`, name: footballer?.name ?? '', position };
-    })),
+    players: ORDER.flatMap((position) => {
+      const line: (Auction2Seat['squad'][PositionGroup][number] | null)[] = seat ? lineBySlot(seat, position, required[position]) : Array.from({ length: required[position] }, () => null);
+      // Ids of empty slots keep their place in the line, whichever way it is laid out.
+      const players = line.map((footballer, index) => ({ id: footballer?.id ?? `${seatId}-${position}-${index}`, name: footballer?.name ?? '', position }));
+      return flip < 0 ? players.reverse() : players;
+    }),
   };
 }
 
