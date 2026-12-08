@@ -3034,6 +3034,7 @@
     "outOfPosition": "Fuera de posición: {position} jugando de {slot}, −1 de valoración",
     "changeTitle": "Charla táctica",
     "changeHint": "La primera jornada ha terminado. Puedes cambiar de táctica para el resto del torneo.",
+    "manager": "Entrenador",
     "packLegendToday": "Jugadores en activo, como están hoy",
     "packShow1": "Mundial",
     "packShow2": "Champions League",

@@ -52,10 +52,12 @@ function withPositions(squad: Auction2Seat['squad']): Auction2Seat['squad'] {
   return { GK: line('GK'), DEF: line('DEF'), MID: line('MID'), FWD: line('FWD') };
 }
 
+const DEV_MANAGER = { id: 'dev', name: 'Dev Manager', style: 'gegenpress' };
 const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeMs: 25000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
+  const [managerLot, setManagerLot] = useState(false);
   const [screen, setScreen] = useState<'search' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
   // `?screen=bidding` opens straight on that screen.
   useEffect(() => {
@@ -63,6 +65,8 @@ export default function DevAuction2MatchPage() {
     // Read after mount so the server and the first client render agree.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
+    // `?lot=manager` puts a manager up instead of a player.
+    setManagerLot(new URLSearchParams(window.location.search).get('lot') === 'manager');
   }, []);
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
   const [openedAt, setOpenedAt] = useState(() => Date.now());
@@ -141,11 +145,16 @@ export default function DevAuction2MatchPage() {
         MID: seat.squad.MID.filter((footballer, at) => at < 2 || (index === 0 && has(footballer.id))),
         FWD: seat.squad.FWD.filter((footballer, at) => at < 1 || (index === 0 && has(footballer.id))),
       },
+      managerNeeded: managerLot,
+      manager: managerLot && index === 1 ? { id: 'dev-2', name: 'Dev Rival', style: 'gegenpress' } : null,
       paid: Object.fromEntries(Object.values(seat.squad).flat().map((footballer, at) => [footballer.id, (6 + ((at * 7 + index * 3) % 30)) * M])),
     })),
     currentLot: {
-      lotId: `dev-lot-${lotNumber}`, lotIndex: 28, positionGroup: striker.positionGroup,
-      footballer: { ...striker, rating: sold ? striker.rating : undefined, version: 'prime' },
+      lotId: `dev-lot-${lotNumber}`, lotIndex: 28, positionGroup: managerLot ? 'MGR' : striker.positionGroup,
+      manager: managerLot ? DEV_MANAGER : null,
+      footballer: managerLot
+        ? { id: 'manager:dev', name: DEV_MANAGER.name, positionGroup: 'FWD', imageUrl: null, currentClub: null, nationality: null, league: null }
+        : { ...striker, rating: sold ? striker.rating : undefined, version: 'prime' },
       eligibleSeatIds: state.seats.map((seat) => seat.seatId), outSeatIds: [],
       bids,
       highestBidderSeatId: top.seatId, highestBid: top.amount, minBid: top.amount + M,

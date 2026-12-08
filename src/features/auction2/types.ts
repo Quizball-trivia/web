@@ -1,3 +1,4 @@
+import type { Auction2Manager } from './managers';
 import type { Auction2Position } from './positions';
 /**
  * Auction 2.0 wire types. They mirror the backend's public projection
@@ -10,7 +11,8 @@ import type { Auction2Position } from './positions';
 export type PositionGroup = 'GK' | 'DEF' | 'MID' | 'FWD';
 export type Auction2Phase = 'created' | 'bidding' | 'lot_result' | 'tactics' | 'tournament' | 'finished';
 export type Auction2FormationName = '4-3-3' | '4-4-2' | '3-5-2';
-export type Auction2Tactic = 'balanced' | 'counter' | 'aggressive';
+/** 'manager': the style of the manager the seat bought. */
+export type Auction2Tactic = 'balanced' | 'counter' | 'aggressive' | 'manager';
 export type Auction2LotResolution = 'sold' | 'assigned' | 'unsold';
 
 export interface Auction2Footballer {
@@ -47,6 +49,9 @@ export interface Auction2Seat {
   maxBid: number;
   emptySlots: number;
   forfeited: boolean;
+  /** The manager this seat bought, and whether this match auctions managers at all. */
+  manager?: Auction2Manager | null;
+  managerNeeded?: boolean;
   /** The shape this manager is buying for; the default for everyone until the first lot opens. */
   formation?: string;
   required?: Record<PositionGroup, number>;
@@ -60,7 +65,10 @@ export interface Auction2Seat {
 export interface Auction2Lot {
   lotId: string;
   lotIndex: number;
-  positionGroup: PositionGroup;
+  /** A line of the squad, or 'MGR' for a manager lot. */
+  positionGroup: PositionGroup | 'MGR';
+  /** Set on a manager lot. */
+  manager?: Auction2Manager | null;
   footballer: Auction2Footballer;
   eligibleSeatIds: string[];
   outSeatIds: string[];

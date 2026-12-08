@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, Shield, Swords, Scale } from 'lucide-react';
+import { Check, Shield, Swords, Scale, ClipboardList } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
@@ -10,6 +10,7 @@ import { AuctionScreen } from '@/features/auction/components/shared/AuctionScree
 import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
 import { lineBySlot, OUT_OF_POSITION_PENALTY, playedRating, slotNames, type Auction2Position } from '../positions';
 import type { Auction2Footballer, Auction2FormationName, Auction2Seat, Auction2Tactic, PositionGroup } from '../types';
+import { styleEffect, styleName, type Auction2Manager } from '../managers';
 import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, VersionMark } from './Auction2Bits';
 import { Auction2PackDraw } from './Auction2PackDraw';
@@ -261,11 +262,42 @@ const TACTICS: { id: Auction2Tactic; icon: typeof Scale; title: 'auction2.tactic
   { id: 'aggressive', icon: Swords, title: 'auction2.tacticAggressive', body: 'auction2.tacticAggressiveDesc' },
 ];
 
+/** A seat's tactic in words: one of the three, or his manager's style. */
+export function tacticLabel(t: ReturnType<typeof useLocale>['t'], tactic: Auction2Tactic, manager?: Auction2Manager | null): string {
+  if (tactic === 'manager') return manager ? styleName(manager.style) : t('auction2.manager');
+  return t(tactic === 'balanced' ? 'auction2.tacticBalanced' : tactic === 'counter' ? 'auction2.tacticCounter' : 'auction2.tacticAggressive');
+}
+
 /** The three ways to play, as a radio group. */
-export function TacticPicker({ value, disabled = false, onPick }: { value: Auction2Tactic; disabled?: boolean; onPick: (tactic: Auction2Tactic) => void }) {
+export function TacticPicker({ value, disabled = false, manager = null, onPick }: {
+  value: Auction2Tactic;
+  disabled?: boolean;
+  /** The manager the seat bought: his style is offered as a fourth way to play. */
+  manager?: Auction2Manager | null;
+  onPick: (tactic: Auction2Tactic) => void;
+}) {
   const { t } = useLocale();
   return (
     <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('auction2.tacticsTitle')}>
+      {manager && (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={value === 'manager'}
+          disabled={disabled}
+          onClick={() => onPick('manager')}
+          className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${value === 'manager' ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+        >
+          <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${value === 'manager' ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white'}`}>
+            <ClipboardList className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm uppercase text-white sm:text-base" style={poppins}>{styleName(manager.style)}</span>
+            <span className="block text-[11px] leading-snug text-white/60 sm:text-xs" style={poppins}>{manager.name} · {styleEffect(manager.style)}</span>
+          </span>
+          {value === 'manager' && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
+        </button>
+      )}
       {TACTICS.map((entry) => {
         const active = entry.id === value;
         const Icon = entry.icon;
@@ -337,7 +369,7 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <TacticPicker value={tactic} disabled={ready} onPick={(next) => { setTactic(next); onTactic(next, false); }} />
+            <TacticPicker value={tactic} disabled={ready} manager={seat?.manager ?? null} onPick={(next) => { setTactic(next); onTactic(next, false); }} />
             {ready ? (
               <p className="py-3 text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
             ) : (

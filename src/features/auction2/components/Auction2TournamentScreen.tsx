@@ -39,7 +39,7 @@ import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2Podium } from './Auction2Podium';
 import { MatchPitch } from './MatchPitch';
-import { SquadOnPitch, TacticPicker } from './Auction2SetupScreens';
+import { SquadOnPitch, TacticPicker, tacticLabel } from './Auction2SetupScreens';
 
 interface Auction2TournamentScreenProps {
   state: Auction2State;
@@ -147,7 +147,7 @@ export function Auction2TournamentScreen({
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-white" style={poppins}>{seat.displayName}</p>
                       <p className="truncate text-[11px] text-white/60" style={poppins}>
-                        {seat.formation ?? ''}{tactic ? ` · ${t(tactic === 'balanced' ? 'auction2.tacticBalanced' : tactic === 'counter' ? 'auction2.tacticCounter' : 'auction2.tacticAggressive')}` : ''}
+                        {seat.formation ?? ''}{tactic ? ` · ${tacticLabel(t, tactic, seat.manager)}` : ''}{seat.manager ? ` · ${seat.manager.name}` : ''}
                       </p>
                     </div>
                     {team && <RatingChip rating={Math.round(team.overall)} />}
@@ -240,7 +240,7 @@ export function Auction2TournamentScreen({
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
               {selfSeat && !selfSeat.forfeited && onTactic ? (
-                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} onPick={(tactic) => { setChangedTo(tactic); onTactic(tactic); }} />
+                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setChangedTo(tactic); onTactic(tactic); }} />
               ) : <div />}
               <LeagueTable state={state} table={table} selfSeatId={self} finalists={false} form={formAfter(tournament, stage.matchday)} />
             </div>

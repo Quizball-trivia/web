@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Users } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
@@ -10,6 +10,7 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
+import { styleEffect, styleName } from '../managers';
 import { POSITIONS, type Auction2Lot, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
@@ -279,6 +280,17 @@ export function Auction2BiddingScreen({
   );
 }
 
+/** What a manager lot shows where a player's positions would be. */
+function ManagerBadge() {
+  const { t } = useLocale();
+  return (
+    <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-brand-yellow px-2 text-xs font-bold uppercase text-black" style={poppins}>
+      <ClipboardList className="size-3.5" aria-hidden="true" />
+      {t('auction2.manager')}
+    </span>
+  );
+}
+
 /** The lot's countdown, on its own so only it re-renders ten times a second. */
 function LotClock({ lot, totalMs, serverOffsetMs, wide = false }: { lot: Auction2Lot; totalMs: number; serverOffsetMs: number; wide?: boolean }) {
   const now = useServerNow(serverOffsetMs, 100, true);
@@ -307,12 +319,14 @@ function RoomDock({
   const winner = seatOf(state, lot.winnerSeatId);
   const status = myLotStatus(selfSeat, lot);
   const footballer = lot.footballer;
-  const details = [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
+  const details = lot.manager
+    ? [styleName(lot.manager.style), styleEffect(lot.manager.style)]
+    : [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <CardPositions footballer={footballer} />
+          {lot.manager ? <ManagerBadge /> : <CardPositions footballer={footballer} />}
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate text-sm text-white @2xl:text-base" style={poppins}>
               <span className="truncate">{footballer.name}</span>
@@ -350,7 +364,7 @@ function RoomDock({
           {!bidding && lot.resolution !== 'unsold' && typeof footballer.rating === 'number' && `${footballer.name} · ${footballer.rating}`}
           {bidding && status === 'leading' && t('auction2.youLead')}
           {bidding && status === 'out' && t('auction2.youAreOut')}
-          {bidding && status === 'not_needed' && t('auction2.notNeeded', { position: lot.positionGroup })}
+          {bidding && status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.manager') : lot.positionGroup })}
           {bidding && status === 'forfeited' && t('auction2.left')}
           {bidding && status === null && t('auction2.watching')}
         </p>
@@ -461,13 +475,15 @@ function LotPanel({
   const winner = seatOf(state, lot.winnerSeatId);
   const status = myLotStatus(selfSeat, lot);
   const footballer = lot.footballer;
-  const details = [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
+  const details = lot.manager
+    ? [styleName(lot.manager.style), styleEffect(lot.manager.style)]
+    : [footballer.currentClub, footballer.league, footballer.nationality].filter(Boolean) as string[];
 
   return (
     <div className="flex flex-1 flex-col items-center gap-4 text-center">
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
-          <CardPositions footballer={footballer} />
+          {lot.manager ? <ManagerBadge /> : <CardPositions footballer={footballer} />}
           <VersionTag version={footballer.version} />
         </div>
         {bidding && <Clock remainingMs={remainingMs} totalMs={state.rules.bidClockMs} />}
@@ -527,7 +543,7 @@ function LotPanel({
               <p className="rounded-2xl bg-white/5 px-4 py-4 text-sm text-white/80" style={poppins}>
                 {status === 'leading' && t('auction2.youLead')}
                 {status === 'out' && t('auction2.youAreOut')}
-                {status === 'not_needed' && t('auction2.notNeeded', { position: lot.positionGroup })}
+                {status === 'not_needed' && t('auction2.notNeeded', { position: lot.manager ? t('auction2.manager') : lot.positionGroup })}
                 {status === 'forfeited' && t('auction2.left')}
                 {status === null && t('auction2.watching')}
               </p>
@@ -755,6 +771,19 @@ export function SquadPanel({
           {average !== null && <RatingChip rating={Math.round(average)} />}
         </span>
       </div>
+      {(seat.manager || seat.managerNeeded) && (
+        // The bench: the manager he bought, or the place still waiting for one.
+        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-black/35 px-2 py-1 text-[11px] text-white/80" style={poppins}>
+          <ClipboardList className="size-3.5 shrink-0 text-brand-yellow" aria-hidden="true" />
+          {seat.manager ? (
+            <>
+              <span className="truncate text-white">{seat.manager.name}</span>
+              <span className="shrink-0 text-brand-yellow">{styleName(seat.manager.style)}</span>
+              <span className="ml-auto shrink-0 tabular-nums text-white/60">{seat.paid[`manager:${seat.manager.id}`] ? formatMoney(seat.paid[`manager:${seat.manager.id}`]) : ''}</span>
+            </>
+          ) : <span className="text-white/50">{t('auction2.manager')} 0/1</span>}
+        </p>
+      )}
       <SquadOnPitch
         wide={wide}
         seat={seat}

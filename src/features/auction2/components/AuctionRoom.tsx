@@ -15,6 +15,7 @@ import { Howl } from 'howler';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
+import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type RoomLayout, type RoomStage, type WallRect } from './AuctionRoomScene';
@@ -269,7 +270,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               <div ref={photoRef} className={`rounded-full transition-opacity duration-200 ${photoGone ? 'opacity-20' : ''}`}>
                 <FootballerPhoto footballer={footballer} size={248} className="border-4 border-[#d7a53a]" />
               </div>
-              <span className="absolute -bottom-1 -right-2 origin-bottom-right scale-125">
+              <span className={`absolute -bottom-1 -right-2 origin-bottom-right scale-125 ${lot?.manager ? 'hidden' : ''}`}>
                 {typeof footballer.rating === 'number'
                   ? <RatingChip rating={footballer.rating} size="xl" />
                   : <span className="inline-flex size-12 items-center justify-center rounded-xl bg-white/15 text-2xl text-white/80" style={poppins} aria-label={t('auction2.ratingHidden')}>?</span>}
@@ -278,7 +279,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             <div className="min-w-0 flex-1 text-left">
               <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-widest text-[#d7a53a]" style={poppins}>
                 <span>
-                  {footballer.position ?? lot?.positionGroup}
+                  {lot?.manager ? t('auction2.manager') : footballer.position ?? lot?.positionGroup}
                   {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
                     <span key={position} className="ml-2 opacity-60">{position}</span>
                   ))}
@@ -286,6 +287,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 <VersionTag version={footballer.version} size="lg" />
               </p>
               <p className="text-[30px] leading-tight text-white" style={poppins}>{footballer.name}</p>
+              {lot?.manager && (
+                <p className="mt-1 text-[17px] leading-snug text-white/80" style={poppins}>
+                  <span className="text-brand-yellow">{styleName(lot.manager.style)}</span>
+                  <span className="block text-[14px] text-white/60">{styleEffect(lot.manager.style)}</span>
+                </p>
+              )}
               {lot && lot.highestBid > 0 && <p className="mt-2 text-[34px] tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
             </div>
           </motion.div>
@@ -339,7 +346,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                   <span className={`whitespace-nowrap rounded-md bg-white/15 px-0.5 py-0.5 text-[9px] text-white group-data-[tight=1]:hidden ${compact ? '' : '@2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm'}`}>
                     {/* While a line is being bought: how many of that line he has, out of how many his formation needs. */}
                     {lot
-                      ? <>{!compact && <span className="hidden text-white/60 @2xl:inline">{lot.positionGroup} </span>}{seat.squad[lot.positionGroup].length}/{(seat.required ?? state.required)[lot.positionGroup]}</>
+                      ? <>{!compact && <span className="hidden text-white/60 @2xl:inline">{lot.positionGroup} </span>}{lot.positionGroup === 'MGR' ? `${seat.manager ? 1 : 0}/1` : `${seat.squad[lot.positionGroup].length}/${(seat.required ?? state.required)[lot.positionGroup]}`}</>
                       : <>{squadCount(seat)}/11</>}
                   </span>
                 </span>

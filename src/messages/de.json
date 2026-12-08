@@ -3034,6 +3034,7 @@
     "outOfPosition": "Falsche Position: {position} spielt {slot}, −1 Wertung",
     "changeTitle": "Taktikbesprechung",
     "changeHint": "Der erste Spieltag ist gespielt. Du kannst deine Taktik für den Rest des Turniers ändern.",
+    "manager": "Trainer",
     "packLegendToday": "Aktive Spieler in ihrer heutigen Form",
     "packShow1": "Weltmeisterschaft",
     "packShow2": "Champions League",
