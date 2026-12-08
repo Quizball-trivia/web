@@ -1,3 +1,4 @@
+import type { Auction2Position } from './positions';
 /**
  * Auction 2.0 wire types. They mirror the backend's public projection
  * (quizball-backend: src/modules/auction/v2/auction2.public.ts) one to one.
@@ -25,6 +26,13 @@ export interface Auction2Footballer {
   /** Present only once the player is sold. */
   rating?: number;
   academy?: boolean;
+  /** The exact position he is known for, and others he also plays. Missing: at home anywhere in his line. */
+  position?: Auction2Position | null;
+  altPositions?: Auction2Position[];
+  /** For a squad member: the slot of his line he stands in (left to right), and whether he plays there. */
+  slotIndex?: number;
+  slot?: Auction2Position;
+  outOfPosition?: boolean;
 }
 
 export interface Auction2Seat {

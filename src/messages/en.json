@@ -3022,6 +3022,7 @@
     "form": "Form",
     "packLabel": "This match's pack",
     "packLegendPrime": "Retired legends at their peak",
+    "outOfPosition": "Out of position: a {position} playing {slot}, −1 rating",
     "packLegendToday": "Active players as they are today"
   }
 }

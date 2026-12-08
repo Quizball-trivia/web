@@ -7,6 +7,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { buildMatchScript, clockAt, kickOutcome, scoreAt, shootoutClock, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, type SimTeam } from '../matchSim';
+import { lineBySlot } from '../positions';
 import type { Auction2Fixture, Auction2MatchEvent, Auction2MatchStats, Auction2Odds, Auction2Seat, Auction2State, PositionGroup } from '../types';
 import { MatchPitch, TEAM_COLORS } from './MatchPitch';
 
@@ -16,7 +17,12 @@ const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
 
 /** The eleven of a seat as the server fielded them (academy fill-ins included). */
 export function teamOf(fixture: Auction2Fixture, seat: Auction2Seat | null, seatId: string, required: Record<PositionGroup, number>): SimTeam {
-  const fielded = (fixture.players ?? []).filter((player) => player.seatId === seatId);
+  // Left-back on the left: each line in the order of its slots.
+  const slotOf = new Map(ORDER.flatMap((position) => (seat?.squad[position] ?? []).map((footballer, at) => [footballer.id, footballer.slotIndex ?? at] as const)));
+  const fielded = (fixture.players ?? []).filter((player) => player.seatId === seatId)
+    .map((player, at) => ({ player, at }))
+    .sort((a, b) => (slotOf.get(a.player.footballerId) ?? 99) - (slotOf.get(b.player.footballerId) ?? 99) || a.at - b.at)
+    .map((entry) => entry.player);
   if (fielded.length > 0) {
     return {
       seatId,
@@ -26,8 +32,7 @@ export function teamOf(fixture: Auction2Fixture, seat: Auction2Seat | null, seat
   }
   return {
     seatId,
-    players: ORDER.flatMap((position) => Array.from({ length: required[position] }, (_, index) => {
-      const footballer = seat?.squad[position][index];
+    players: ORDER.flatMap((position) => (seat ? lineBySlot(seat, position, required[position]) : Array.from({ length: required[position] }, () => null)).map((footballer, index) => {
       return { id: footballer?.id ?? `${seatId}-${position}-${index}`, name: footballer?.name ?? '', position };
     })),
   };

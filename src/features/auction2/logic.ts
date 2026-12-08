@@ -1,3 +1,4 @@
+import { playedRating } from './positions';
 import type {
   Auction2Fixture,
   Auction2Lot,
@@ -296,8 +297,9 @@ export function squadCount(seat: Auction2Seat): number {
 /** Average rating of the players a seat has signed so far; null with an empty squad. */
 export function squadAverage(seat: Auction2Seat): number | null {
   const ratings = [...seat.squad.GK, ...seat.squad.DEF, ...seat.squad.MID, ...seat.squad.FWD]
-    .map((footballer) => footballer.rating)
-    .filter((rating): rating is number => typeof rating === 'number');
+    // As they count on the pitch: a player out of position is a point down.
+    .map(playedRating)
+    .filter((rating): rating is number => rating !== null);
   if (ratings.length === 0) return null;
   return Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 10) / 10;
 }

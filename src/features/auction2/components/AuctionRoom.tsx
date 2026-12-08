@@ -264,7 +264,12 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             </div>
             <div className="min-w-0 flex-1 text-left">
               <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-widest text-[#d7a53a]" style={poppins}>
-                {lot?.positionGroup}
+                <span>
+                  {footballer.position ?? lot?.positionGroup}
+                  {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
+                    <span key={position} className="ml-2 opacity-60">{position}</span>
+                  ))}
+                </span>
                 <VersionTag version={footballer.version} size="lg" />
               </p>
               <p className="text-[30px] leading-tight text-white" style={poppins}>{footballer.name}</p>
