@@ -322,10 +322,11 @@ export const torches: Mechanic = {
             continue;
           }
           const p = clamp01((t - onAt) / 0.25);
+          // Only the phones light up: each fan keeps their own shirt (painting the whole stand the torch colour turned
+          // it into one cream block).
           out.prop[i] = PROP_TORCH;
           out.propA[i] =
             p * (0.72 + 0.28 * Math.sin(t * 11 + crowd.seed[i] * 0.03));
-          out.color[i] = 1;
           out.scale[i] = 0.55 + 0.35 * p;
         }
       },

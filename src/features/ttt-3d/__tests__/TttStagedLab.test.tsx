@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TttStagedLab } from '../TttStagedLab';
 
 beforeEach(() => {
@@ -23,7 +24,11 @@ afterEach(() => {
 
 describe('staged Tic Tac Toe (the real 2D board in front of the stage)', () => {
   it('plays on the real board without WebGL: pick a square, name a player, the square is yours', () => {
-    render(<TttStagedLab tier="2d" />);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TttStagedLab tier="2d" />
+      </QueryClientProvider>,
+    );
     expect(screen.getByText('Atlético Aurora')).toBeTruthy();
     const centre = () => document.querySelector('[data-grid-anchor="cell-4"]') as HTMLButtonElement;
     expect(centre().disabled).toBe(true);

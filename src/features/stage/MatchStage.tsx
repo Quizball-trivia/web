@@ -10,7 +10,7 @@
  */
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { standTeams } from '@/features/zone-match/zoneMatch.crowd';
 import type { BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
 import { CardFigure } from '@/features/card-animations/CardFigure';
@@ -19,12 +19,15 @@ import { FlairFrame, type FrameRef } from '@/features/flair/FlairFrame';
 import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import type { PlayerTitleValue } from '@/features/flair/catalog';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
+import type { StadiumTheme } from '@/features/stadium/theme';
+import type { StageShot } from './stageExtras';
 import type { AvatarCustomization } from '@/types/game';
 import { cn } from '@/lib/utils';
 import { createFpsMeter, useFpsReading, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
 import type { StageCue, StageEvent } from './stageCue';
 import type { StageLayout } from './stage.director';
 import type { StageSceneInput, StageSeatView } from './StageScene';
+import type { StreetTrick } from './streetKicks';
 
 const StageScene = dynamic(() => import('./StageScene'), { ssr: false, loading: () => null });
 
@@ -37,6 +40,8 @@ export interface StageSeat {
     ball: BallStyle;
     tifo: string | null;
     cardAnimation?: CardAnimationId | null;
+    /** Claim tricks from bought card animations (locker-games/shuffle tricksOf); none: the default kicks. */
+    tricks?: readonly StreetTrick[];
     frame?: FrameRef | null;
     title?: PlayerTitleValue | null;
   };
@@ -49,10 +54,16 @@ export interface StageSeat {
 export interface StageTheme {
   id: string;
   standColors?: StandTeams['colors'];
+  /** The equipped home stadium (features/stadiums themes): the bowl's shape, seats, roof and signature pieces. */
+  stadium?: StadiumTheme | null;
 }
 
 export interface MatchStageProps {
   seats: StageSeat[];
+  /** Dev prototype: a ground board's claims as match kicks or street tricks. */
+  kicks?: 'match' | 'street';
+  /** Dev prototype: the stadium's grass, or an indoor futsal hall. */
+  arena?: 'stadium' | 'futsal';
   cue: StageCue;
   header?: ReactNode;
   children: ReactNode;
@@ -83,6 +94,10 @@ export interface MatchStageProps {
    * (the low one kicks fewer ways); with no canvas it sits flat at the top of the body.
    */
   ground?: { board: ReactNode; width: number; uprights?: GroundUpright[] } | null;
+  /** The game's own 3D pieces inside the canvas (memoise it: a new node re-renders the scene). */
+  scene?: ReactNode;
+  /** A camera shot the game holds; null gives the camera back to the director. */
+  shot?: RefObject<StageShot | null>;
 }
 
 /**
@@ -255,7 +270,7 @@ export function StageReadout({ tier, meter, className }: { tier: StageTier | nul
   );
 }
 
-export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, meter: meterProp, ground = null, onMode }: MatchStageProps) {
+export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, meter: meterProp, ground = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
   const { tier, onSlow } = useStageTier(choice);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [choice]);
@@ -296,7 +311,9 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   }, [onGround, ground, failed, shownTier]);
   const wings = root.w - column >= 2 * WINGS_MIN;
   // A wide screen without wings (a wide game) gets a taller band: the figures stay a readable size.
-  const bandH = wings ? 0 : root.w > 900 ? Math.max(band, Math.round(root.h * 0.24)) : band;
+  // band ≤ 1 is a share of the screen's height (a 3D variant whose stage is the game).
+  const bandPx = band <= 1 ? Math.round(root.h * band) : band;
+  const bandH = wings ? 0 : root.w > 900 ? Math.max(bandPx, Math.round(root.h * 0.24)) : bandPx;
 
   const mode = onGround ? 'ground' : wings ? 'wings' : 'band';
   useEffect(() => onMode?.(mode, { reduced }), [mode, reduced, onMode]);
@@ -323,7 +340,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const sceneInput: StageSceneInput = {
     cue,
     layout,
-    items: seats.map((s) => ({ celebration: s.items.celebration, tifo: s.items.tifo, ball: s.items.ball })),
+    items: seats.map((s) => ({ celebration: s.items.celebration, tifo: s.items.tifo, ball: s.items.ball, tricks: s.items.tricks })),
     reduced,
     ground: onGround && ground && board.h > 0 ? { el: boardEl, w: board.w, h: board.h, world: { w: GROUND_WORLD_W, ratio: board.h / board.w }, uprights } : null,
   };
@@ -343,7 +360,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene key={shownTier} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround ? front : null} />
+          <StageScene key={shownTier} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround ? front : null} extra={scene} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />

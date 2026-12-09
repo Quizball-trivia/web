@@ -15,7 +15,7 @@ import { useOnlineGameDialog } from "@/features/online-kit/OnlineGameDialog";
 import { usePlayModeFlows } from "@/features/play/usePlayModeFlows";
 import type { ModeSelectionScreenProps } from "@/features/play/ModeSelectionScreen";
 import { matchesSearch, useUnlockInLabel } from "@/features/play/playCards";
-import { GAME_KINDS, KIND_COLOR, KIND_LABEL_KEY, isQuick, isSolo, playsWithFriends, type GameKind } from "./gameKinds";
+import { GAME_KINDS, KIND_LABEL_COLOR, KIND_LABEL_KEY, isQuick, isSolo, playsWithFriends, type GameKind } from "./gameKinds";
 import { type OnlineModeId, type Season3Card } from "./season3Cards";
 import { useSeason3Cards } from "./useSeason3Cards";
 import { Season3GameCard, type CardEnv } from "./Season3Card";
@@ -212,7 +212,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
               const list = cards.filter((card) => card.kind === kind);
               return (
                 <section key={kind} data-play-section={kind}>
-                  <Heading dot={KIND_COLOR[kind]} count={list.length}>{kindLabel(kind)}</Heading>
+                  <Heading dot={KIND_LABEL_COLOR} count={list.length}>{kindLabel(kind)}</Heading>
                   {grid(list, kind)}
                 </section>
               );

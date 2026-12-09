@@ -38,7 +38,7 @@ interface Props {
   present: ReadonlySet<string>;
   /** Cards per section, where the page knows it up front. */
   counts: Partial<Record<string, number>>;
-  /** Search field + "Can afford" (no chip row) and the coin-debt line. */
+  /** Search field (no chip row) and the coin-debt line. */
   header: ReactNode;
   customization: AvatarCustomization;
 }
@@ -72,13 +72,13 @@ function toTop() {
 
 /**
  * The Season 3 Store (owner 12-05, "Dressing room"): search on top, then Season Pass, then your player with a list of
- * sections (left on a laptop, chips beside the player on a phone) and the one section you picked. While searching or
- * "Can afford" is on, every section shows and each hides itself without a match.
+ * sections (left on a laptop, chips beside the player on a phone) and the one section you picked. While searching,
+ * every section shows and each hides itself without a match (a section picked from the list narrows it).
  */
 export function DressingRoom({ sections, present, counts, header, customization }: Props) {
   const { t } = useLocale();
   const search = useStoreSearchQuery();
-  const searching = Boolean(search && (search.applied !== "" || search.afford !== null));
+  const searching = Boolean(search && search.applied !== "");
   const groups = GROUPS.map((g) => ({ ...g, ids: g.ids.filter((id) => present.has(id)) })).filter((g) => g.ids.length > 0);
   const all = groups.flatMap((g) => g.ids);
   // The open section lives in the address (`/store#coins`): the header's coin pill and links from the profile open it,
@@ -86,7 +86,16 @@ export function DressingRoom({ sections, present, counts, header, customization 
   const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const shown = all.includes(hash) ? hash : all.includes("jerseys") ? "jerseys" : all[0];
   const [listOpen, setListOpen] = useState(false);
-  const choose = (id: string) => { writeHash(id); setListOpen(false); toTop(); };
+  // While searching, a section picked from the list narrows the results to it (until the search changes).
+  const searchKey = search?.applied ?? "";
+  const [pick, setPick] = useState<{ key: string; id: string } | null>(null);
+  const scope = searching && pick?.key === searchKey && all.includes(pick.id) ? pick.id : null;
+  const choose = (id: string) => {
+    if (searching) setPick(scope === id ? null : { key: searchKey, id });
+    writeHash(id);
+    setListOpen(false);
+    toTop();
+  };
   const allKey = all.join();
 
   // Same-page links to a section (`<Link href="/store#coins">` while on the Store): open it here instead of letting
@@ -129,7 +138,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
                 <div key={g.id} className="pt-2">
                   {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{t(g.title)}</div>}
                   {g.ids.map((id) => (
-                    <Row key={id} id={id} active={!searching && id === shown} onClick={() => choose(id)} title={titleOf(id)}
+                    <Row key={id} id={id} active={searching ? id === scope : id === shown} onClick={() => choose(id)} title={titleOf(id)}
                       count={id === "crates" || id === "stickers" || id === "coins" ? undefined : counts[id]} />
                   ))}
                 </div>
@@ -151,21 +160,21 @@ export function DressingRoom({ sections, present, counts, header, customization 
             </div>
           </div>
         </aside>
-        <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3, searching && "space-y-12")} data-dressing-section={searching ? "search" : shown}>
-          {searching ? all.filter((id) => id !== "crates" && id !== "stickers").map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
+        <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3, searching && "space-y-12")} data-dressing-section={searching ? (scope ?? "search") : shown}>
+          {searching ? (scope ? [scope] : all).filter((id) => id !== "crates" && id !== "stickers").map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
         </div>
       </div>
       <Sheet open={listOpen} onOpenChange={setListOpen}>
         <SheetContent side="bottom" aria-describedby={undefined}
-          className="mx-auto max-h-[85dvh] w-full max-w-lg gap-0 rounded-t-2xl border-white/10 bg-popover text-white md:hidden">
+          className="mx-auto max-h-[85dvh] w-full max-w-lg gap-0 rounded-t-2xl border-white/15 bg-brand-blue text-white md:hidden">
           <SheetTitle className="px-5 pb-1 pt-3 font-poppins text-[18px] font-black uppercase tracking-wide text-white">{t("store.dressingRoom.sections")}</SheetTitle>
           <nav className="overflow-y-auto px-3 pb-[max(16px,env(safe-area-inset-bottom))]" data-dressing-sheet>
             {groups.map((g) => (
               <div key={g.id} className="pt-2">
-                {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{t(g.title)}</div>}
+                {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/65">{t(g.title)}</div>}
                 {g.ids.map((id) => (
-                  <Row key={id} id={id} active={!searching && id === shown} onClick={() => choose(id)} title={titleOf(id)}
-                    count={id === "crates" || id === "stickers" || id === "coins" ? undefined : counts[id]} />
+                  <Row key={id} id={id} active={searching ? id === scope : id === shown} onClick={() => choose(id)} title={titleOf(id)}
+                    count={id === "crates" || id === "stickers" || id === "coins" ? undefined : counts[id]} blue />
                 ))}
               </div>
             ))}
@@ -176,15 +185,15 @@ export function DressingRoom({ sections, present, counts, header, customization 
   );
 }
 
-function Row({ id, active, onClick, title, count }: { id: string; active: boolean; onClick: () => void; title: string; count?: number }) {
+function Row({ id, active, onClick, title, count, blue }: { id: string; active: boolean; onClick: () => void; title: string; count?: number; blue?: boolean }) {
   const Icon = STORE_ICON[id];
   return (
     <button type="button" onClick={onClick} data-dressing-nav={id} aria-current={active ? "true" : undefined}
       className={cn("flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-poppins text-[14px] font-semibold",
-        active ? "bg-white text-black" : "text-white/80 hover:bg-white/[0.06]")}>
+        active ? (blue ? "bg-white text-brand-blue" : "bg-white text-black") : blue ? "text-white hover:bg-white/[0.12]" : "text-white/80 hover:bg-white/[0.06]")}>
       {Icon && <Icon className="size-5 shrink-0" />}
       <span className="flex-1 truncate">{title}</span>
-      {count ? <span className={cn("text-[12px]", active ? "text-black/55" : "text-white/45")}>{count}</span> : null}
+      {count ? <span className={cn("text-[12px]", active ? (blue ? "text-brand-blue/70" : "text-black/55") : blue ? "text-white/65" : "text-white/45")}>{count}</span> : null}
     </button>
   );
 }

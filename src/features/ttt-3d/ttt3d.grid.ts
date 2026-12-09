@@ -6,7 +6,7 @@
 import type { FootballGridCriterionView, FootballGridSeriesInfo, FootballGridState, OpponentInfo } from '@/lib/realtime/socket.types';
 import type { GridTypeaheadPreparedPlayer } from '@/lib/football-grid/typeahead';
 import { normalizeGridAnswerText } from '@/lib/football-grid/typeahead';
-import { TTT_FOOTBALLERS, TTT_RIVAL, type TttCategory } from './ttt3d.fixtures';
+import { TTT_RIVAL, findFootballer, tttContent, type TttCategory } from './ttt3d.fixtures';
 import { boardOf, turnDeadline, SERIES_GAMES, TURN_MS, type Seat, type TttState } from './ttt3d.game';
 
 export const SELF_ID = 'ttt-you';
@@ -14,6 +14,7 @@ export const RIVAL_ID = 'ttt-rival';
 export const userOf = (seat: Seat) => (seat === 'you' ? SELF_ID : RIVAL_ID);
 
 function criterion(c: TttCategory): FootballGridCriterionView {
+  if (c.real) return { ...c.real, id: c.id };
   // Honours read as the game's trophy/award family; no asset key, so the board draws its own fallback art.
   return { id: c.id, key: c.id, family: c.kind === 'club' ? 'club' : 'trophy_award', labelEn: c.label, labelKa: c.label, assetKey: null, difficulty: 'normal' };
 }
@@ -23,6 +24,7 @@ const footballerId = (name: string) => `inv-${normalizeGridAnswerText(name).repl
 export function gridState(s: TttState, now: number): FootballGridState {
   const board = boardOf(s);
   const live = s.status === 'play' && now >= s.lockedUntil;
+  const actionable = live && !s.draw.pending;
   const phase: FootballGridState['phase'] = s.status === 'intro' ? 'countdown' : s.status === 'play' ? 'turn' : 'terminal';
   return {
     matchId: `ttt-staged-${s.series.game}`,
@@ -40,11 +42,13 @@ export function gridState(s: TttState, now: number): FootballGridState {
       { userId: RIVAL_ID, seat: 2, isBot: true, handoffAcknowledged: true, ready: true, noActionTimeouts: 0, pauseBudgetRemainingMs: 30_000 },
     ],
     openerUserId: userOf(s.opener),
-    currentPlayerUserId: s.status === 'play' ? userOf(s.turn) : null,
+    // "Your turn" only when you can act: while a claim plays out (its ball in the air) or the rival weighs your draw
+    // offer, the move shows as the rival's, so the HUD, the squares and Skip never offer what does nothing.
+    currentPlayerUserId: s.status !== 'play' ? null : actionable ? userOf(s.turn) : RIVAL_ID,
     winnerUserId: s.winner ? userOf(s.winner) : null,
     turnNumber: s.turnNumber,
     stateVersion: s.nextId,
-    claims: s.cells.flatMap((c, cellIndex) => (c ? [{ cellIndex, footballPlayerId: footballerId(c.name), displayName: c.name, imageUrl: null, claimantUserId: userOf(c.by), turnNumber: 0 }] : [])),
+    claims: s.cells.flatMap((c, cellIndex) => (c ? [{ cellIndex, footballPlayerId: findFootballer(c.name)?.id ?? footballerId(c.name), displayName: c.name, imageUrl: findFootballer(c.name)?.image ?? null, claimantUserId: userOf(c.by), turnNumber: 0 }] : [])),
     phaseDeadlineAt: null,
     turnDeadlineAt: null,
     turnRemainingMs: live ? Math.min(TURN_MS, Math.max(0, turnDeadline(s) - now)) : TURN_MS,
@@ -71,9 +75,9 @@ export function gridSeries(s: TttState): FootballGridSeriesInfo {
 
 export const RIVAL_INFO: OpponentInfo = { id: RIVAL_ID, username: TTT_RIVAL.name, avatarUrl: null, avatarCustomization: TTT_RIVAL.look };
 
-/** The answer sheet's suggestions: every invented footballer (the list never narrows to the right answers). */
-export const INVENTED_ROSTER: GridTypeaheadPreparedPlayer[] = TTT_FOOTBALLERS.map((f) => ({
-  id: footballerId(f.name),
+/** The answer sheet's suggestions: every footballer in play (the list never narrows to the right answers). */
+export const rosterOf = (): GridTypeaheadPreparedPlayer[] => tttContent.footballers.map((f) => ({
+  id: f.id ?? footballerId(f.name),
   nameEn: f.name,
   nameKa: null,
   wordsEn: normalizeGridAnswerText(f.name).split(' ').filter(Boolean),

@@ -365,8 +365,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   };
 
   const canAffordPart = (part: AvatarPart) => canAffordCoins(partPriceCoins(part));
-  /** What buying the part costs now (null once owned): the store's "Can afford" filter and greyed cards read it. */
-  const buyPrice = (part: AvatarPart) => (ownedPartIds.has(part.id) ? null : partPriceCoins(part) ?? null);
   // Season 3 only: the tier dot (kit and jerseys, by price band) and "N more coins" on the price pill.
   const s3Coins = SEASON_3_ENABLED && !localPreview && !isUnlimited ? wallet?.coins ?? null : null;
   const partRarity = (part: AvatarPart) =>
@@ -721,7 +719,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       <SectionHeader title={category === 'headwear' ? t('store.headwearTitle') : t('store.accessoriesTitle')} />
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {shownParts(partLists[category]).map(part => (
-          <SearchItem key={part.id} section={category} itemKey={part.id} price={buyPrice(part)}>
+          <SearchItem key={part.id} section={category} itemKey={part.id}>
             <ItemCard name={translatePartName(part.name)} asset={part.asset} price={(partPriceCoins(part) ?? 0).toLocaleString()} owned={ownedPartIds.has(part.id)} coins={s3Coins}
               mannequinPart={part} onBuy={() => openAvatarPartModal(part)} />
           </SearchItem>
@@ -758,11 +756,11 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     const section: StoreSectionId = kit ? "kit" : "accessories";
     return (
       <SearchGroup section={section} keys={(splitParts[id] ?? []).map((p) => p.id)} cardsRegister>
-        <section data-store-split={id} hidden={!sectionShown(section)}>
+        <section data-store-split={id} data-store-section={section} hidden={!sectionShown(section)}>
           <SectionHeader title={t(SPLIT_TITLE[id]!)} />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {shownParts(splitParts[id] ?? []).map((part) => (
-              <SearchItem key={part.id} section={section} itemKey={part.id} price={buyPrice(part)}>
+              <SearchItem key={part.id} section={section} itemKey={part.id}>
                 <ItemCard
                   name={translatePartName(part.name)}
                   asset={part.asset}
@@ -901,7 +899,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <SectionHeader title={t("store.jerseysTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {shownParts(partLists.jerseys).map((part, i) => (
-                <SearchItem key={part.id} section="jerseys" itemKey={part.id} price={buyPrice(part)}>
+                <SearchItem key={part.id} section="jerseys" itemKey={part.id}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -925,7 +923,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <SectionHeader title={t("store.kitTitle")} subtitle={t("store.kitSubtitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {shownParts(kitForSale).map((part) => (
-                <SearchItem key={part.id} section="kit" itemKey={part.id} price={buyPrice(part)}>
+                <SearchItem key={part.id} section="kit" itemKey={part.id}>
                 <ItemCard
                   name={translatePartName(part.name)}
                   asset={part.asset}
@@ -947,7 +945,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <SectionHeader title={t("store.hairTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {shownParts(partLists.hair).map((part, i) => (
-                <SearchItem key={part.id} section="hair" itemKey={part.id} price={buyPrice(part)}>
+                <SearchItem key={part.id} section="hair" itemKey={part.id}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -978,7 +976,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <SectionHeader title={t("store.glassesTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {shownParts(partLists.glasses).map((part, i) => (
-                <SearchItem key={part.id} section="glasses" itemKey={part.id} price={buyPrice(part)}>
+                <SearchItem key={part.id} section="glasses" itemKey={part.id}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -1007,7 +1005,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <SectionHeader title={t("store.facialHairTitle")} />
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {shownParts(partLists.facialHair).map((part, i) => (
-                <SearchItem key={part.id} section="facialHair" itemKey={part.id} price={buyPrice(part)}>
+                <SearchItem key={part.id} section="facialHair" itemKey={part.id}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -1033,7 +1031,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     <div className="min-h-screen pb-20 flex flex-col">
       <div className="flex-1 overflow-auto">
         {!isLocalPreview && <PurchaseReturn />}
-        <StoreSearchProvider enabled={searchEnabled} parts={partLists} kitIds={kitIds} rarities={partRarities} coins={s3Coins}>
+        <StoreSearchProvider enabled={searchEnabled} parts={partLists} kitIds={kitIds} rarities={partRarities}>
         {/* --coins: cards whose price is above it grey out in CSS (afford.module), with no re-render on a balance change. */}
         <div ref={searchEnabled ? setStoreRoot : undefined} className={cn("container mx-auto max-w-5xl py-8 space-y-14 px-4 md:px-0", searchEnabled && "pt-3")}
           style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>

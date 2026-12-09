@@ -6,11 +6,12 @@
  * instance for the whole page; switching games resets it. `?game=<id>` opens one directly.
  */
 
-import { useCallback, useMemo, useState } from 'react';
-import { Info, X } from 'lucide-react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Info, Shirt, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import { useLocker } from '@/features/play-redesign/helplines/locker';
-import { MATCHDAY_MIX } from '@/features/zone-match/zoneMatch.tifos';
+import { useMyLoadout } from '@/features/stage/myLoadout';
+import type { StageShot } from '@/features/stage/stageExtras';
+import { MyItemsPanel } from './MyItemsPanel';
 import type { BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
 import { MatchStage, StageReadout, StageSeatBar, type StageSeat } from '@/features/stage/MatchStage';
 import { useStageCue } from '@/features/stage/stageCue';
@@ -31,7 +32,10 @@ const MAX_SEATS = 6;
 
 export function StageGamesGallery({ game: initial, tier = 'auto', items }: StageGamesGalleryProps) {
   const { locale } = useLocale();
-  const locker = useLocker();
+  const mine = useMyLoadout(YOU_PRESET.look);
+  const [scene, setScene] = useState<ReactNode>(null);
+  const shot = useRef<StageShot | null>(null);
+  const [itemsOpen, setItemsOpen] = useState(false);
   const [gameId, setGameId] = useState(() => stageGame(initial).id);
   const entry = stageGame(gameId);
   const cue = useStageCue();
@@ -43,17 +47,17 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
   const you = useMemo<StageSeat>(
     () => ({
       name: 'You',
-      look: YOU_PRESET.look,
+      look: mine.look,
       items: {
-        celebration: items?.celebration ?? locker.celebration,
-        ball: items?.ball ?? locker.ball,
-        tifo: items?.tifo ?? (locker.tifo === MATCHDAY_MIX ? 'roaring-lion' : locker.tifo),
+        celebration: items?.celebration ?? mine.celebration,
+        ball: items?.ball ?? mine.ball,
+        tifo: items?.tifo ?? mine.tifo,
         cardAnimation: YOU_PRESET.cardAnimation,
         frame: YOU_PRESET.frame ? { kind: 'store', id: YOU_PRESET.frame } : null,
         title: YOU_PRESET.title ? { kind: 'prestige', text: YOU_PRESET.title } : null,
       },
     }),
-    [items?.celebration, items?.ball, items?.tifo, locker.celebration, locker.ball, locker.tifo],
+    [items?.celebration, items?.ball, items?.tifo, mine.look, mine.celebration, mine.ball, mine.tifo],
   );
   const seats = useMemo(
     () => [you, ...RIVAL_SEATS].slice(0, entry.seats).map((s, i) => (names[i] ? { ...s, name: names[i].name, look: names[i].look ?? s.look } : s)),
@@ -67,6 +71,8 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
     cue.setBoard(null);
     for (let i = 0; i < MAX_SEATS; i += 1) cue.setProp(i, null);
     setNames([]);
+    setScene(null);
+    shot.current = null;
     setGameId(id);
     const url = new URL(window.location.href);
     url.searchParams.set('game', id);
@@ -83,19 +89,26 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
           aria-label="Game"
           data-stage-game-select
         >
-          {STAGE_GAMES.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-              {g.source === 'mock' ? ' (mock)' : ''}
-            </option>
+          {[false, true].map((v3) => (
+            <optgroup key={String(v3)} label={v3 ? '3D variants (played in the stadium)' : '2D game, stadium behind'}>
+              {STAGE_GAMES.filter((g) => !!g.variant3d === v3).map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                  {g.source === 'mock' ? ' (mock)' : ''}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase', entry.source === 'real' ? 'bg-brand-green text-white' : 'bg-brand-orange text-black')} data-stage-source={entry.source}>
-          {entry.source === 'real' ? 'Real 2D' : 'Mock'}
+          {entry.variant3d ? 'In 3D' : entry.source === 'real' ? 'Real 2D' : 'Mock'}
         </span>
         <span className="hidden shrink-0 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold text-white/75 sm:inline">
           <StageReadout tier={shownTier} meter={shownTier && shownTier !== '2d' ? meter : null} />
         </span>
+        <button type="button" onClick={() => setItemsOpen((n) => !n)} className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="My items" aria-expanded={itemsOpen} data-my-items>
+          <Shirt className="size-4" />
+        </button>
         <button type="button" onClick={() => setNotes((n) => !n)} className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="What the stage does" aria-expanded={notes}>
           <Info className="size-4" />
         </button>
@@ -104,7 +117,7 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
     </div>
   );
 
-  const overlay = notes && (
+  const overlay = itemsOpen ? <MyItemsPanel loadout={mine} onClose={() => setItemsOpen(false)} /> : notes && (
     <aside className="absolute inset-x-3 bottom-3 z-40 max-h-[60dvh] overflow-y-auto rounded-2xl border border-white/10 bg-surface-page/95 p-4 text-white shadow-[0_0_40px_rgba(0,0,0,0.5)] sm:left-auto sm:w-[360px]" data-stage-notes>
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-black uppercase">{entry.name}: the stage</h2>
@@ -141,8 +154,8 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
 
   return (
     <div data-stage-game={entry.id}>
-      <MatchStage seats={seats} cue={cue} tier={tier} column={entry.column ?? 448} band={entry.band ?? 128} clearBody={entry.clearBody} meter={meter} onTier={setShownTier} header={header} overlay={overlay}>
-        <entry.Body key={entry.id} cue={cue} locale={locale} seats={seats} setSeats={setSeats} />
+      <MatchStage seats={seats} cue={cue} tier={tier} column={entry.column ?? 448} band={entry.band ?? 128} clearBody={entry.clearBody} meter={meter} onTier={setShownTier} header={header} overlay={overlay} theme={mine.theme} scene={scene} shot={shot}>
+        <entry.Body key={entry.id} cue={cue} locale={locale} seats={seats} setSeats={setSeats} setScene={setScene} shot={shot} />
       </MatchStage>
     </div>
   );

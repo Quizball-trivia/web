@@ -121,7 +121,7 @@ export function FramesStoreSection() {
           const product = catalogue.items[def.id];
           const words = text(def);
           return (
-            <SearchItem key={def.id} section="frames" itemKey={def.id} price={has ? null : product?.price ?? null}>
+            <SearchItem key={def.id} section="frames" itemKey={def.id}>
             <div className={`relative flex flex-col items-center rounded-[20px] bg-store-card px-3 pb-3 pt-4 [contain-intrinsic-size:auto_330px] [content-visibility:auto]${!has && product ? ` ${afford.card}` : ""}`}
               style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined} data-store-frame={def.id}>
               <RarityDot rarity={def.rarity} label={t(`cosmetics.rarity.${def.rarity}` as MessageKey)} />

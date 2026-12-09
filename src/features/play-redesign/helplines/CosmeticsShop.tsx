@@ -224,7 +224,7 @@ function BundleCell({ bundle, my, onBuy, items }: { bundle: CosmeticBundle; my: 
   const quoted = useBundlePrice(bundle, my, items);
   if (quoted.refused) return null;
   return (
-    <SearchItem section={COSMETIC_SECTION[bundle.kind]} itemKey={`bundle:${bundle.id}`} price={quoted.missing ? quoted.price : null}>
+    <SearchItem section={COSMETIC_SECTION[bundle.kind]} itemKey={`bundle:${bundle.id}`}>
       <BundleCard bundle={bundle} quoted={quoted} onBuy={onBuy} />
     </SearchItem>
   );
@@ -378,7 +378,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <SectionHeader title={t("cosmetics.celebrationsTitle")} subtitle={t("cosmetics.celebrationsSub")} />
         <div className={GRID}>
           {celebrations.map((item) => (
-            <SearchItem key={item.id} section="celebrations" itemKey={`celebration:${item.id}`} price={my.owns("celebration", item.id) ? null : items.itemPrice("celebration", item)}>
+            <SearchItem key={item.id} section="celebrations" itemKey={`celebration:${item.id}`}>
               <CelebrationCard item={item} my={my} onBuy={() => setPending({ kind: "celebration", item })} items={items} />
             </SearchItem>
           ))}
@@ -390,7 +390,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <SectionHeader title={t("cosmetics.tifosTitle")} subtitle={t("cosmetics.tifosSub")} />
         <div className={GRID}>
           {tifos.map((item) => (
-            <SearchItem key={item.id} section="tifos" itemKey={`tifo:${item.id}`} price={my.owns("tifo", item.id) ? null : items.itemPrice("tifo", item)}>
+            <SearchItem key={item.id} section="tifos" itemKey={`tifo:${item.id}`}>
               <TifoCard item={item} my={my} onBuy={() => setPending({ kind: "tifo", item })} items={items} />
             </SearchItem>
           ))}
@@ -403,7 +403,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <SectionHeader title={t("cosmetics.ballsTitle")} subtitle={t("cosmetics.ballsSub")} />
         <div className={GRID}>
           {balls.map((item) => (
-            <SearchItem key={item.id} section="balls" itemKey={`ball:${item.id}`} price={my.owns("ball", item.id) ? null : items.itemPrice("ball", item)}>
+            <SearchItem key={item.id} section="balls" itemKey={`ball:${item.id}`}>
               <BallCard item={item} my={my} onBuy={() => setPending({ kind: "ball", item })} items={items} />
             </SearchItem>
           ))}

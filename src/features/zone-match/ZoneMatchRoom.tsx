@@ -25,7 +25,8 @@ import { SEASON_3_ENABLED } from '@/lib/config';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { tierFromRp } from '@/utils/rankedTier';
 import { useZoneItemsSync } from './api/zoneItems';
-import { ZoneLoadoutsContext, type ZoneSeatLoadouts } from './zoneMatch.loadouts';
+import { ZoneLoadoutsContext, ZoneMatchSeedContext, type ZoneSeatLoadouts } from './zoneMatch.loadouts';
+import { seedOf } from '@/features/locker-games/shuffle';
 import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
@@ -536,6 +537,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   return (
     <ZoneClockContext.Provider value={clock}>
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
+    <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <div className={sceneStage ? 'min-h-dvh text-white' : 'min-h-dvh bg-surface-page text-white'} data-zm-stage={state.stage} data-zm-step={state.battleStep} data-zm-items={view.items || undefined}>
       {body}
       {tossLayer && (
@@ -568,6 +570,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
         </div>
       )}
     </div>
+    </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
     </ZoneClockContext.Provider>
   );
@@ -597,6 +600,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED && queued);
   return (
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
+    <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     {rank && rank.state !== 'unrated' && (
       <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+8px)] z-[60] flex justify-center px-4" data-zm-rank-result={rank.state}>
         <RankResultChip className="pointer-events-auto" result={rank} locale={locale} returnTo="/ranked2" />
@@ -611,6 +615,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       onExit={onExit}
       verdict={verdict}
     />
+    </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
   );
 }

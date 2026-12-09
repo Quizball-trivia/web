@@ -463,7 +463,7 @@ export function PaniniSection() {
   return (
     <Section
       id="panini"
-      title="6 · Panini stickers"
+      title="6 · Shmanini stickers"
       note="Season 3 album: 12 region pages × 9 = 108 stickers of famous moments, plus the QB 00 crest. Packs of 5 come free from play; doubles become points; 5 points pick a missing sticker. Shiny is a finish, Extra · Gold a bonus outside the count. Everything below is fake local state."
     >
       {source === "loading" ? (

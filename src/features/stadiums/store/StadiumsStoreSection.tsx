@@ -127,7 +127,7 @@ export function StadiumsStoreSection() {
           const name = stadiumName(def.id, locale, product);
           const rarity = product?.rarity ?? def.rarity;
           return (
-            <SearchItem key={def.id} section="stadiums" itemKey={`stadium:${def.id}`} price={has ? null : product?.price ?? null}>
+            <SearchItem key={def.id} section="stadiums" itemKey={`stadium:${def.id}`}>
               <div
                 className={cn("relative flex flex-col overflow-hidden rounded-[20px] bg-store-card pb-3 [contain-intrinsic-size:auto_300px] [content-visibility:auto]", !has && product && afford.card)}
                 style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined}

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 
 import type { CosmeticBundle, CosmeticItem, CosmeticKind } from "../locker";
@@ -39,48 +39,11 @@ vi.mock("../quizMatchItems", () => ({
 import { StoreSearchProvider } from "@/features/store/search/StoreSearchProvider";
 import { CosmeticsSections } from "../CosmeticsShop";
 
-const cellOf = (bundleId: string) => document.querySelector(`[data-store-card="bundle-${bundleId}"]`)?.closest<HTMLElement>("div.grid") ?? null;
-
-function renderAffordOnly() {
-  window.localStorage.setItem("qb.store.affordOnly", "1");
-  return render(
-    <StoreSearchProvider enabled parts={{}} kitIds="" coins={1000}>
-      <CosmeticsSections only="ball" canvasHost={null} />
-    </StoreSearchProvider>,
-  );
-}
-
-beforeEach(() => {
-  window.localStorage.clear();
-});
-
-describe('"Can afford" and Quiz Match bundles', () => {
-  it("keeps a bundle the server quotes within the coins (the price its card shows)", async () => {
-    quote = { data: { price: 900, owned: false }, isError: false };
-    renderAffordOnly();
-    await waitFor(() => expect(cellOf("worldClassics")).not.toBeNull());
-    await waitFor(() => expect(cellOf("worldClassics")!.style.display).toBe(""));
-  });
-
-  it("drops a bundle whose quote is above the coins", async () => {
-    quote = { data: { price: 1200, owned: false }, isError: false };
-    renderAffordOnly();
-    await waitFor(() => expect(cellOf("worldClassics")!.style.display).toBe("none"));
-  });
-
-  it("forgets a bundle the server refuses to quote: no card, and it no longer keeps its section open", async () => {
-    quote = { isError: true };
-    const { container } = renderAffordOnly();
-    await waitFor(() => expect(container.querySelector('[data-shop-section="cosmetic-bundles"]')?.closest("[hidden]")).not.toBeNull());
-    expect(cellOf("worldClassics")).toBeNull();
-  });
-});
-
 describe("bundle buy confirm", () => {
   it("shows every ball in the bundle, not just its name and price", async () => {
     quote = { data: { price: 900, owned: false }, isError: false };
     render(
-      <StoreSearchProvider enabled parts={{}} kitIds="" coins={1000}>
+      <StoreSearchProvider enabled parts={{}} kitIds="">
         <CosmeticsSections only="ball" canvasHost={null} />
       </StoreSearchProvider>,
     );

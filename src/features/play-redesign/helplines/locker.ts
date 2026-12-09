@@ -7,6 +7,7 @@ import { setBallStyle, useBallStyle, type BallStyle } from "@/features/zone-matc
 import { MATCHDAY_MIX, TIFOS } from "@/features/zone-match/zoneMatch.tifos";
 import { bag } from "./helplineBag";
 import { useZoneLocker } from "@/features/zone-match/api/zoneItems";
+import { celebrationFor, tifoFor } from "@/features/locker-games/shuffle";
 
 /* Season 3: the account's locker lives on the server (zone-match/api/zoneItems, play-redesign quizMatchItems); this
    browser locker is the dev pages' prototype. Prototype locker: the Quiz Match cosmetics you own (goal celebrations, ball skins) and the one celebration you
@@ -252,25 +253,26 @@ export const locker = {
 };
 
 /**
- * Your goal celebration (Season 3): what you equipped, the free classic jump by default. Off Season 3, null: goals keep
- * cycling through the match's celebrations as before. Only drives your own goals — the opponent's choice isn't sent
- * yet (see BALL-SKINS.md, "Backend step").
+ * Your celebration for a match (Season 3, owner 12-08): one you bought, picked at random for the match (`seed`); none
+ * bought, or a guest: the free default set (goals take turns through it). Off Season 3, null. In a v5 match the server
+ * picks and sends both seats'; this is the fallback outside one.
  */
-export function useEquippedCelebration(): string | null {
-  const { celebration } = useLocker();
+export function useEquippedCelebration(seed = 0): string | null {
+  const { celebrations } = useLocker();
   const { signedIn, locker: server } = useZoneLocker();
   if (!SEASON_3_ENABLED) return null;
-  // The account's (Season 3 items on the server); a guest has the free default.
-  return server ? server.equipped.celebration : signedIn ? celebration : "classic";
+  if (!signedIn) return "classic";
+  return celebrationFor(server ? server.owned.celebration : celebrations, seed);
 }
 
 /**
- * Your tifo (Season 3): the one you equipped, Matchday Mix (today's random kick-off tifo) by default. Off Season 3, null.
- * In a v5 match the server sends both seats' tifos, so the rival sees yours too; this is the fallback outside one.
+ * Your tifo for a match (Season 3, owner 12-08): one you bought, picked at random (`seed`); Matchday Mix (today's
+ * random kick-off tifo) when you have none. Off Season 3, null. In a v5 match the server picks and sends both seats'.
  */
-export function useEquippedTifo(): string | null {
-  const { tifo } = useLocker();
+export function useEquippedTifo(seed = 0): string | null {
+  const { tifos } = useLocker();
   const { signedIn, locker: server } = useZoneLocker();
   if (!SEASON_3_ENABLED) return null;
-  return server ? server.equipped.tifo : signedIn ? tifo : MATCHDAY_MIX;
+  if (!signedIn) return MATCHDAY_MIX;
+  return tifoFor(server ? server.owned.tifo : tifos, seed) ?? MATCHDAY_MIX;
 }

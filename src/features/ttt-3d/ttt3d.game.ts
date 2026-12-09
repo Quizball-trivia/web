@@ -6,7 +6,7 @@
  */
 
 import { GRID_WIN_LINES } from '@/features/football-grid/winLine';
-import { TTT_BOARDS, TTT_FOOTBALLERS, findFootballer, fits, type TttBoard } from './ttt3d.fixtures';
+import { findFootballer, fits, tttContent, type TttBoard } from './ttt3d.fixtures';
 
 export type Seat = 'you' | 'rival';
 export const otherSeat = (s: Seat): Seat => (s === 'you' ? 'rival' : 'you');
@@ -39,14 +39,19 @@ export const NEXT_BOARD_MS = 1_600;
 export const SERIES_WINS = 2;
 export const SERIES_GAMES = 3;
 /** How long each beat locks the board: the 3D board plays a run and a kick; the staged 2D board only a hop. */
+export type NoteCode = 'unknown' | 'used' | 'wrong' | 'locked' | 'skip' | 'timeout' | 'drawRequested' | 'drawAgreed' | 'drawDeclined';
+
 export interface TttTiming {
   introMs: number;
   claimLockMs: number;
+  /** A seat whose claims take longer to play out (its kicks are street tricks, which land later). */
+  claimLockBySeat?: Partial<Record<Seat, number>>;
   missLockMs: number;
   nextBoardMs: number;
   /** Playground: no turn clock. */
   clockless?: boolean;
 }
+const claimLock = (s: TttState, who: Seat) => s.timing.claimLockBySeat?.[who] ?? s.timing.claimLockMs;
 export const BOARD_TIMING: TttTiming = { introMs: INTRO_MS, claimLockMs: CLAIM_LOCK_MS, missLockMs: MISS_LOCK_MS, nextBoardMs: NEXT_BOARD_MS };
 
 /** A declined draw can't be asked for again for this many turns. */
@@ -62,10 +67,13 @@ export interface TttState {
   line: readonly number[] | null;
   /** No input until then; the turn clock starts then. */
   lockedUntil: number;
+  /** Counts the games shown (a new board or a new series): the board remounts and builds in again on each. */
+  round: number;
   turnNumber: number;
   series: { you: number; rival: number; draws: number; game: number; over: boolean };
   draw: { pending: Seat | null; cooldownUntilTurn: number; /** The turn clock left when the offer paused it (ms). */ left: number };
-  note: { text: string; tone: 'info' | 'bad' | 'good'; at: number } | null;
+  /** `code` + `by`: what happened, for a screen that says it in its own language (`text` is the English). */
+  note: { text: string; code: NoteCode; by: Seat; tone: 'info' | 'bad' | 'good'; at: number } | null;
   events: SceneEvent[];
   nextId: number;
   timing: TttTiming;
@@ -84,7 +92,7 @@ export type TttAction =
   /** The beats change (the staged board switched between flat and lying on the pitch). */
   | { type: 'timing'; timing: TttTiming };
 
-export const boardOf = (s: Pick<TttState, 'boardNo'>): TttBoard => TTT_BOARDS[s.boardNo % TTT_BOARDS.length];
+export const boardOf = (s: Pick<TttState, 'boardNo'>): TttBoard => tttContent.boards[s.boardNo % tttContent.boards.length];
 /** No deadline in the playground (`timing.clockless`): turns wait for a press. */
 export const turnDeadline = (s: TttState) => (s.timing.clockless ? Infinity : s.lockedUntil + TURN_MS);
 export const canAct = (s: TttState, now: number) => s.status === 'play' && now >= s.lockedUntil && !s.draw.pending;
@@ -99,7 +107,7 @@ function emit(s: TttState, ...events: NewEvent[]): TttState {
 }
 
 /** `firstId`: event ids keep counting across a new series (the scene skips ids it has already played). */
-export function initialState(now: number, firstId = 1, timing: TttTiming = BOARD_TIMING): TttState {
+export function initialState(now: number, firstId = 1, timing: TttTiming = BOARD_TIMING, round = 0): TttState {
   const s: TttState = {
     boardNo: 0,
     cells: Array(9).fill(null),
@@ -109,6 +117,7 @@ export function initialState(now: number, firstId = 1, timing: TttTiming = BOARD
     winner: null,
     line: null,
     lockedUntil: now + timing.introMs,
+    round,
     turnNumber: 0,
     series: { you: 0, rival: 0, draws: 0, game: 1, over: false },
     draw: { pending: null, cooldownUntilTurn: 0, left: TURN_MS },
@@ -152,7 +161,7 @@ export function deadBoard(cells: TttState['cells']): boolean {
 export function reduce(s: TttState, a: TttAction): TttState {
   switch (a.type) {
     case 'start':
-      return initialState(a.now, s.nextId, s.timing);
+      return initialState(a.now, s.nextId, s.timing, s.round + 1);
     case 'timing':
       return { ...s, timing: a.timing };
     case 'preview':
@@ -161,65 +170,68 @@ export function reduce(s: TttState, a: TttAction): TttState {
       if (!canAct(s, a.now) || s.cells[a.cell] || a.now > turnDeadline(s)) return s;
       const board = boardOf(s);
       const who = s.turn;
-      const f = findFootballer(a.name);
       const used = usedNames(s);
+      const f = findFootballer(a.name, (x) => !used.has(x.name) && fits(x, board, a.cell));
       if (!f || used.has(f.name) || !fits(f, board, a.cell)) {
+        const code: NoteCode = !f ? 'unknown' : used.has(f.name) ? 'used' : 'wrong';
         const text = !f ? 'Not a player we know' : used.has(f.name) ? `${f.name} is already on the board` : `${f.name} doesn't fit that square`;
         const missed = emit(s, { kind: 'miss', by: who, cell: a.cell });
-        return { ...passTurn(missed, a.now, s.timing.missLockMs), note: { text: who === 'you' ? text : `Rival missed: ${text.toLowerCase()}`, tone: who === 'you' ? 'bad' : 'good', at: a.now } };
+        return { ...passTurn(missed, a.now, s.timing.missLockMs), note: { text: who === 'you' ? text : `Rival missed: ${text.toLowerCase()}`, code, by: who, tone: who === 'you' ? 'bad' : 'good', at: a.now } };
       }
       const cells = s.cells.slice();
       cells[a.cell] = { by: who, name: f.name };
       let next: TttState = emit({ ...s, cells, note: null }, { kind: 'claim', cell: a.cell, by: who, name: f.name });
       const line = winningLine(cells, who);
       if (line) {
-        next = emit({ ...next, status: 'won', winner: who, line, lockedUntil: a.now + s.timing.claimLockMs }, { kind: 'win', by: who, line });
+        next = emit({ ...next, status: 'won', winner: who, line, lockedUntil: a.now + claimLock(s, who) }, { kind: 'win', by: who, line });
         return finish(next, who);
       }
       if (cells.every(Boolean)) {
-        next = emit({ ...next, status: 'drawn', lockedUntil: a.now + s.timing.claimLockMs, note: { text: 'Grid locked', tone: 'info', at: a.now } }, { kind: 'drawn' });
+        next = emit({ ...next, status: 'drawn', lockedUntil: a.now + claimLock(s, who), note: { text: 'Grid locked', code: 'locked', by: who, tone: 'info', at: a.now } }, { kind: 'drawn' });
         return finish(next, null);
       }
-      return passTurn(next, a.now, s.timing.claimLockMs);
+      return passTurn(next, a.now, claimLock(s, who));
     }
     case 'skip':
       if (!canAct(s, a.now)) return s;
-      return { ...passTurn(s, a.now, 400), note: { text: s.turn === 'you' ? 'You skipped' : 'Rival skipped', tone: 'info', at: a.now } };
+      return { ...passTurn(s, a.now, 400), note: { text: s.turn === 'you' ? 'You skipped' : 'Rival skipped', code: 'skip', by: s.turn, tone: 'info', at: a.now } };
     case 'timeout':
       if (!canAct(s, a.now) || (!a.force && a.now < turnDeadline(s))) return s;
-      return { ...passTurn(emit(s, { kind: 'miss', by: s.turn, cell: null }), a.now, s.timing.missLockMs), note: { text: s.turn === 'you' ? "Time's up — turn passed" : 'Rival ran out of time', tone: s.turn === 'you' ? 'bad' : 'good', at: a.now } };
+      return { ...passTurn(emit(s, { kind: 'miss', by: s.turn, cell: null }), a.now, s.timing.missLockMs), note: { text: s.turn === 'you' ? "Time's up — turn passed" : 'Rival ran out of time', code: 'timeout', by: s.turn, tone: s.turn === 'you' ? 'bad' : 'good', at: a.now } };
     case 'requestDraw':
       if (!canAct(s, a.now) || s.turn !== 'you' || s.turnNumber < s.draw.cooldownUntilTurn) return s;
-      return { ...s, draw: { ...s.draw, pending: 'you', left: Math.min(TURN_MS, Math.max(0, turnDeadline(s) - a.now)) }, note: { text: 'Draw requested…', tone: 'info', at: a.now } };
+      return { ...s, draw: { ...s.draw, pending: 'you', left: Math.min(TURN_MS, Math.max(0, turnDeadline(s) - a.now)) }, note: { text: 'Draw requested…', code: 'drawRequested', by: 'you', tone: 'info', at: a.now } };
     case 'answerDraw': {
       if (!s.draw.pending) return s;
       if (a.accept) {
-        const drawn = emit({ ...s, status: 'drawn', lockedUntil: a.now, note: { text: 'Draw agreed', tone: 'info', at: a.now } }, { kind: 'drawn' });
+        const drawn = emit({ ...s, status: 'drawn', lockedUntil: a.now, note: { text: 'Draw agreed', code: 'drawAgreed', by: 'rival', tone: 'info', at: a.now } }, { kind: 'drawn' });
         return finish(drawn, null);
       }
       // The turn the offer paused carries on with the time it had left.
-      return { ...s, lockedUntil: a.now - (TURN_MS - s.draw.left), draw: { pending: null, cooldownUntilTurn: s.turnNumber + DRAW_COOLDOWN_TURNS, left: TURN_MS }, note: { text: 'Draw declined — try again in a few turns', tone: 'bad', at: a.now } };
+      return { ...s, lockedUntil: a.now - (TURN_MS - s.draw.left), draw: { pending: null, cooldownUntilTurn: s.turnNumber + DRAW_COOLDOWN_TURNS, left: TURN_MS }, note: { text: 'Draw declined', code: 'drawDeclined', by: 'rival', tone: 'bad', at: a.now } };
     }
     case 'next': {
       if (s.status !== 'won' && s.status !== 'drawn') return s;
-      if (s.series.over) return initialState(a.now, s.nextId, s.timing);
+      if (s.series.over) return initialState(a.now, s.nextId, s.timing, s.round + 1);
       const opener = otherSeat(s.opener);
       const next: TttState = {
         ...s,
         boardNo: s.boardNo + 1,
+        round: s.round + 1,
         cells: Array(9).fill(null),
         turn: opener,
         opener,
         status: 'intro',
         winner: null,
         line: null,
-        lockedUntil: a.now + s.timing.nextBoardMs,
+        // Each board opens with its own walk-on (owner QA 12-09), so the turn waits for it.
+        lockedUntil: a.now + Math.max(s.timing.nextBoardMs, s.timing.introMs),
         turnNumber: 0,
         series: { ...s.series, game: s.series.game + 1 },
         draw: { pending: null, cooldownUntilTurn: 0, left: TURN_MS },
         note: null,
       };
-      return emit(next, { kind: 'reset' });
+      return emit(next, { kind: 'reset' }, { kind: 'intro' });
     }
   }
 }
@@ -245,11 +257,11 @@ export function pickCell(cells: TttState['cells'], seat: Seat): number {
 export function pickName(s: TttState, cell: number, rand: () => number, accuracy = 0.82): string {
   const board = boardOf(s);
   const used = usedNames(s);
-  const right = TTT_FOOTBALLERS.filter((f) => !used.has(f.name) && fits(f, board, cell));
-  const wrong = TTT_FOOTBALLERS.filter((f) => !used.has(f.name) && !fits(f, board, cell));
+  const right = tttContent.footballers.filter((f) => !used.has(f.name) && fits(f, board, cell));
+  const wrong = tttContent.footballers.filter((f) => !used.has(f.name) && !fits(f, board, cell));
   const pool = right.length && (rand() < accuracy || !wrong.length) ? right : wrong;
   return pool[Math.floor(rand() * pool.length)]?.name ?? '';
 }
 
-/** The rival's answer to your draw offer: yes once nobody can win this board, otherwise usually no. */
-export const rivalTakesDraw = (s: TttState, rand: () => number) => deadBoard(s.cells) || (s.cells.filter(Boolean).length >= 6 && rand() < 0.4);
+/** The rival's answer to your draw offer: yes only once nobody can complete a line (it never gives away a win). */
+export const rivalTakesDraw = (s: TttState) => deadBoard(s.cells);

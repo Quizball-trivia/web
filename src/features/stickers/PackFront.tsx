@@ -149,7 +149,7 @@ export function PackFront({ kind = "matchday", count = 5, className, style }: { 
 
         <div className="absolute inset-x-0 bottom-[6%] z-10 flex h-[17%] flex-col items-center justify-center" style={{ background: look.band }}>
           <div className="absolute inset-x-0 top-0 h-[1.6cqw]" style={{ background: look.accent }} />
-          <div className="font-poppins text-[13cqw] font-black leading-none tracking-[0.06em]" style={{ color: look.accent }}>PANINI</div>
+          <div className="font-poppins text-[10cqw] font-black leading-none tracking-[0.04em]" style={{ color: look.accent }}>SHMANINI</div>
           <div className="mt-[1.2cqw] font-poppins text-[5.4cqw] font-extrabold uppercase leading-none tracking-[0.22em] text-white/85">{t(`stickers.packs.${kind}` as never)}</div>
         </div>
 

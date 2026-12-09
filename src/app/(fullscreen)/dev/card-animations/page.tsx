@@ -100,11 +100,11 @@ function Entry({ id, customization, speed, replay, onReplay }: { id: CardAnimati
   const { t } = useLocale();
   const def = CARD_ANIMATIONS.find((d) => d.id === id)!;
   return (
-    <div className="flex gap-4 rounded-[18px] bg-white/[0.04] p-4" data-lab-move={id}>
+    <div className="flex flex-wrap gap-4 rounded-[18px] bg-white/[0.04] p-4" data-lab-move={id}>
       <CardFrame width={180}>
         <CardFigure customization={customization} animation={id} gap={[2, 3]} speed={speed} replay={replay} />
       </CardFrame>
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-[112px] flex-1 flex-col">
         <div className="text-[16px] font-semibold uppercase leading-tight">{t(CARD_ANIMATION_NAME_KEY[id])}</div>
         <div className={cn("mt-1 text-[11px] font-bold uppercase", RARITY_TEXT[def.rarity])}>
           {t(CARD_ANIMATION_RARITY_KEY[def.rarity])} · {def.price.toLocaleString()} · {moveFor(id).duration.toFixed(1)} s
@@ -114,7 +114,7 @@ function Entry({ id, customization, speed, replay, onReplay }: { id: CardAnimati
           Replay
         </button>
         <div className="mt-auto pt-3">
-          <RankFrameCard tier="Academy" tierLabel="" customization={customization} animation={id} animationGap={[2, 3]} className="w-[112px]" sizes="112px" />
+          <RankFrameCard tier="Academy" tierLabel="" customization={customization} animation={id} animationGap={[2, 3]} className="w-[112px] sm:w-[112px]" sizes="112px" />
         </div>
       </div>
     </div>

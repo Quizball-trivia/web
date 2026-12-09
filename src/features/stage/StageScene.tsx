@@ -12,6 +12,9 @@ import { createPortal } from 'react-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stadium3D, type SideCues, type StandTeams } from '@/features/stadium/Stadium3D';
+import type { StadiumTheme } from '@/features/stadium/theme';
+import { THEME_DETAIL } from '@/features/stadiums/themes';
+import { stageBurst, stageBursting, type StageShot } from './stageExtras';
 import { StadiumPitch } from '@/features/stadium/StadiumLab';
 import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import type { CrowdScene } from '@/features/stadium/crowd/scenes';
@@ -23,6 +26,7 @@ import { StageFrameDriver, type Frameloop } from './StageFrameDriver';
 import { StageMeter, StageWatchdog, TIER_SPEC, type FpsMeter, type StageTier } from './stageQuality';
 import { StageFigure, emptyFigure, placeFigure, pxPerUnitAt, toScreen, type FigureEls } from './StageFigures';
 import { LiteStands } from './LiteStands';
+import { FUTSAL_THEME, FutsalCourt } from './FutsalHall';
 import type { CrowdHalf } from './stageCrowd';
 import type { StageCue, StageProp } from './stageCue';
 import { GROUND_FAR, GROUND_HEIGHT, STAGE_FOV, StageDirector, type BallState, type StageGround, type StageLayout, type StageSeatItems } from './stage.director';
@@ -62,6 +66,16 @@ export interface StageSceneProps {
   ballStyles: BallStyle[];
   /** Over the game's UI: with a ground board, the figures and the flying ball go here (they stand on the board's edge). */
   front?: HTMLElement | null;
+  /** The game's own 3D pieces, drawn inside the canvas (a dartboard, a track, a podium). */
+  extra?: ReactNode;
+  /** A camera shot the game holds (null: the director's camera). */
+  shot?: RefObject<StageShot | null>;
+  /** The equipped home stadium's look (stand shape, seats, roof, signature pieces). */
+  stadium?: StadiumTheme | null;
+  /** Dev prototype: a ground board's claims as match kicks or street tricks. */
+  kicks?: 'match' | 'street';
+  /** Dev prototype: the ground — the stadium's grass, or an indoor futsal hall. */
+  arena?: 'stadium' | 'futsal';
 }
 
 class CanvasFailureBoundary extends Component<{ onFailure: () => void; children: ReactNode }, { failed: boolean }> {
@@ -82,7 +96,7 @@ const now = () => performance.now() / 1000;
 function assign<T extends object, K extends keyof T>(o: T, key: K, value: T[K]) {
   o[key] = value;
 }
-function setStyle(el: HTMLElement, key: 'opacity' | 'transform' | 'width' | 'height' | 'pointerEvents', value: string) {
+function setStyle(el: HTMLElement, key: 'opacity' | 'transform' | 'width' | 'height' | 'pointerEvents' | 'zIndex', value: string) {
   if (el.style[key] !== value) el.style[key] = value;
 }
 function keepAt<T>(list: (T | null)[], i: number, el: T | null) {
@@ -92,12 +106,15 @@ function keepAt<T>(list: (T | null)[], i: number, el: T | null) {
 const _ndc = new THREE.Vector2();
 const _ray = new THREE.Raycaster();
 const _pitch = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const _look = new THREE.Vector3();
 
 type Sides = SideCues & { tifo: { id: string; half: CrowdHalf } | null };
 
 /** Before anything draws: the open area into the camera's view offset, new cues into the director, the crowd, the camera. */
-function Driver({ director, input, onBase, sides, lite }: { director: StageDirector; input: RefObject<StageSceneInput>; onBase: (scene: CrowdScene) => void; sides: RefObject<Sides>; lite: boolean }) {
+function Driver({ director, input, onBase, sides, lite, shot }: { director: StageDirector; input: RefObject<StageSceneInput>; onBase: (scene: CrowdScene) => void; sides: RefObject<Sides>; lite: boolean; shot?: RefObject<StageShot | null> }) {
   const base = useRef<CrowdScene | null>(null);
+  // A game's shot blends in and out over the director's camera (w: 0 = director, 1 = the shot).
+  const blend = useRef({ w: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: STAGE_FOV });
   const view = useRef<{ camera: THREE.Camera | null; width: number; height: number }>({ camera: null, width: 1, height: 1 });
   useFrame((state, delta) => {
     const t = now();
@@ -111,9 +128,22 @@ function Driver({ director, input, onBase, sides, lite }: { director: StageDirec
     const openH = Math.min(height, Math.max(90, height - l.top - l.bottom));
     camera.setViewOffset(openW, openH, -l.left, -l.top, width, height);
     const aspect = openW / openH;
-    if (Math.abs(camera.aspect - aspect) > 1e-4 || camera.fov !== STAGE_FOV) {
+    const b = blend.current;
+    const held = shot?.current ?? null;
+    if (held) {
+      b.pos.set(...held.pos);
+      b.look.set(...held.look);
+      b.fov = held.fov ?? STAGE_FOV;
+    }
+    const goal = held ? 1 : 0;
+    if (b.w !== goal) {
+      b.w = Math.abs(goal - b.w) < 0.002 ? goal : b.w + (goal - b.w) * (1 - Math.exp(-Math.min(delta, 0.1) * 3.5));
+      stageBurst(0.3);
+    }
+    const fov = STAGE_FOV + (b.fov - STAGE_FOV) * b.w;
+    if (Math.abs(camera.aspect - aspect) > 1e-4 || camera.fov !== fov) {
       camera.aspect = aspect;
-      camera.fov = STAGE_FOV;
+      camera.fov = fov;
       camera.updateProjectionMatrix();
     }
     director.sync(inp.reduced, inp.items, lite);
@@ -125,8 +155,8 @@ function Driver({ director, input, onBase, sides, lite }: { director: StageDirec
       onBase(f.base);
     }
     director.update(t, delta);
-    camera.position.copy(director.camPos);
-    camera.lookAt(director.camLook);
+    camera.position.copy(director.camPos).lerp(b.pos, b.w);
+    camera.lookAt(_look.copy(director.camLook).lerp(b.look, b.w));
     camera.updateMatrixWorld();
     view.current.camera = camera;
     view.current.width = width;
@@ -336,7 +366,8 @@ function placeGround(ground: NonNullable<StageSceneInput['ground']>, depth: numb
   const cx = (lx + rx) / 2;
   const top = (ly + ry) / 2 - nearW * (ground.h / ground.w) * GROUND_HEIGHT;
   const quad = [cx - (nearW * GROUND_FAR) / 2, top, cx + (nearW * GROUND_FAR) / 2, top, rx, ry, lx, ly];
-  const key = `${ground.w}x${ground.h}:${quad.map((v) => v.toFixed(1)).join(',')}:${ground.uprights.length}`;
+  // The uprights' own keys too: a new board brings new uprights (and anchors) at the same size and place.
+  const key = `${ground.w}x${ground.h}:${quad.map((v) => v.toFixed(1)).join(',')}:${ground.uprights.map((u) => u.el.dataset.upright).join('|')}`;
   if (key === last.key || !quad.every(Number.isFinite) || Math.abs(quad[4] - quad[6]) < 1) return;
   last.key = key;
   setStyle(el, 'transform', quadMatrix3d(ground.w, ground.h, quad));
@@ -350,6 +381,10 @@ function placeGround(ground: NonNullable<StageSceneInput['ground']>, depth: numb
     const b = mapQuad(ground.w, ground.h, quad, box.x + box.w, box.y + box.h / 2);
     setStyle(u.el, 'transform', `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) translate(-50%, -50%)`);
     setStyle(u.el, 'width', `${Math.max(0, b.x - a.x).toFixed(0)}px`);
+    // The anchor's height on the pitch: an upright that must not overlap its neighbours (a row header) keeps within it.
+    const top = mapQuad(ground.w, ground.h, quad, box.x + box.w / 2, box.y);
+    const bottom = mapQuad(ground.w, ground.h, quad, box.x + box.w / 2, box.y + box.h);
+    u.el.style.setProperty('--upright-h', `${Math.max(0, bottom.y - top.y).toFixed(0)}px`);
     setStyle(u.el, 'opacity', '1');
   }
 }
@@ -374,6 +409,8 @@ function Projector({ director, figures, props, balls, cue, count }: { director: 
         setStyle(img, 'transform', `translate3d(${(at.x - px / 2).toFixed(1)}px, ${(at.y - px / 2).toFixed(1)}px, 0) rotate(${(b.spin * 40).toFixed(0)}deg)`);
         setStyle(img, 'width', `${px.toFixed(0)}px`);
         setStyle(img, 'height', `${px.toFixed(0)}px`);
+        // Under the figures while a trick's near leg or body covers it.
+        setStyle(img, 'zIndex', b.behind ? '1' : '3000');
       }
     }
     const held = inp.cue.props;
@@ -410,7 +447,7 @@ function PaintSignal({ onPainted }: { onPainted: () => void }) {
   return null;
 }
 
-function Stands({ tier, teams, base, sides }: { tier: Exclude<StageTier, '2d'>; teams: StandTeams; base: CrowdScene | null; sides: RefObject<Sides> }) {
+function Stands({ tier, teams, base, sides, stadium }: { tier: Exclude<StageTier, '2d'>; teams: StandTeams; base: CrowdScene | null; sides: RefObject<Sides>; stadium: StadiumTheme | null }) {
   const spec = TIER_SPEC[tier];
   const [clock] = useState(() => now);
   const [sideFn] = useState(() => () => ({ you: sides.current.you, them: sides.current.them }));
@@ -418,7 +455,7 @@ function Stands({ tier, teams, base, sides }: { tier: Exclude<StageTier, '2d'>; 
   const [lamps] = useState(() => () => 0.9);
   if (!spec.crowd) return <LiteStands teams={teams} tifo={tifoFn} />;
   if (!base) return null;
-  return <Stadium3D scene={base} clock={clock} teams={teams} sides={sideFn} hideNear exterior={spec.exterior} exteriorOptions={EXTERIOR} glow={lamps} />;
+  return <Stadium3D scene={base} clock={clock} teams={teams} sides={sideFn} hideNear exterior={spec.exterior} exteriorOptions={EXTERIOR} glow={lamps} theme={stadium} detail={THEME_DETAIL[tier]} />;
 }
 
 const EXTERIOR = { skyRadius: 150, cull: 'near', beams: 0.45, pool: 0.25 } as const;
@@ -461,7 +498,7 @@ function TrophyArt() {
   );
 }
 
-function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFailure, tifos, ballStyles, front }: StageSceneProps) {
+function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFailure, tifos, ballStyles, front, extra, shot, stadium = null, kicks = 'match', arena = 'stadium' }: StageSceneProps) {
   // Eight figure slots: the most seats any game has.
   const count = Math.min(seats.length, 8);
   const [director] = useState(() => {
@@ -470,6 +507,10 @@ function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFai
     return d;
   });
   director.setSeats(count);
+  useEffect(() => {
+    director.setKickSet(kicks);
+  }, [director, kicks]);
+  const futsal = arena === 'futsal';
   useEffect(() => {
     director.setTeams(teams);
   }, [director, teams]);
@@ -482,7 +523,7 @@ function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFai
   const figures = useMemo(() => Array.from({ length: 8 }, emptyFigure), []);
   const props = useMemo<PropEls>(() => ({ paddle: [], trophy: [] }), []);
   const frontBalls = useMemo<(HTMLImageElement | null)[]>(() => [], []);
-  const wantFps = useCallback(() => (director.busy(now()) ? 60 : spec.idleFps), [director, spec.idleFps]);
+  const wantFps = useCallback(() => (director.busy(now()) || stageBursting() ? 60 : spec.idleFps), [director, spec.idleFps]);
   const colors = useMemo(() => seats.map((s) => s.color), [seats]);
 
   // The figures, their props and the over-the-board balls: DOM placed every frame by Projector.
@@ -530,13 +571,14 @@ function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFai
             )
           }
         >
-          <color attach="background" args={['#07111d']} />
-          <fog attach="fog" args={['#07111d', 70, 190]} />
-          <Driver director={director} input={input} onBase={setBase} sides={sides} lite={tier === 'low'} />
+          <color attach="background" args={[futsal ? '#0d111c' : '#07111d']} />
+          <fog attach="fog" args={[futsal ? '#0d111c' : '#07111d', 70, 190]} />
+          <Driver director={director} input={input} onBase={setBase} sides={sides} lite={tier === 'low'} shot={shot} />
           <Lights shadows={spec.shadows} />
-          <StadiumPitch />
+          {futsal ? <FutsalCourt /> : <StadiumPitch />}
           <Suspense fallback={null}>
-            <Stands tier={tier} teams={teams} base={base} sides={sides} />
+            <Stands tier={tier} teams={teams} base={base} sides={sides} stadium={futsal ? FUTSAL_THEME : stadium} />
+            {extra}
           </Suspense>
           <Balls director={director} input={input} count={count} shadows={spec.shadows} />
           <Teammates director={director} colors={colors} count={count} />

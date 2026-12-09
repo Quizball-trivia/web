@@ -4,6 +4,7 @@ import { StagedNameChain, StagedPlayedForBoth, StagedTreble, StagedWhatMinute, S
 import { StagedTtt } from './games/StagedTtt';
 import { CLOSEST_REEL, CLUES_REEL, CODENAMES_REEL, CONNECTIONS_REEL, DARTS_REEL, MINES_REEL, ODD_REEL, RACE_REEL, TENABLE_REEL, ULTIMO_REEL, playgroundGame } from './games/StagedPlayground';
 import type { StageGameEntry } from './types';
+import { GAMES_3D } from './games3d';
 
 /** Every game on the stage, in the gallery's order (the owner's first three, then the online ranked games). */
 export const STAGE_GAMES: StageGameEntry[] = [
@@ -295,6 +296,7 @@ export const STAGE_GAMES: StageGameEntry[] = [
     ],
     Body: playgroundGame('codenames', 'room', 'guess', CODENAMES_REEL),
   },
+  ...GAMES_3D,
 ];
 
 export const stageGame = (id: string | null) => STAGE_GAMES.find((g) => g.id === id) ?? STAGE_GAMES[0];

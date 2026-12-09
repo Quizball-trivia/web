@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useDeferredValue,
   useEffect,
@@ -47,23 +46,7 @@ interface SearchSnapshot {
   hits: StoreHits | null;
   /** Each hit's place in its section (strongest first), as its CSS `order`. */
   order: ReadonlyMap<StoreSectionId, ReadonlyMap<string, number>>;
-  /** "Can afford" on: the coins an item may cost at most (null: off, or a guest). */
-  afford: number | null;
-  /** The filter's switch; null for a guest (no balance, no filter). */
-  affordToggle: { on: boolean; set: (on: boolean) => void } | null;
 }
-
-const AFFORD_KEY = "qb.store.affordOnly";
-const readAffordOnly = () => {
-  try {
-    return window.localStorage.getItem(AFFORD_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-
-/** Shown under "Can afford": a buyable item (a price, not owned) within the coins. */
-const fits = (price: number | null | undefined, afford: number) => price != null && price > 0 && price <= afford;
 
 /**
  * The search state as a tiny external store, not a context value: a context change walks the whole store's tree to
@@ -75,9 +58,6 @@ function createSearchStore(initial: SearchSnapshot) {
   let snapshot = initial;
   const listeners = new Set<() => void>();
   const rendered = new Map<string, number>();
-  /** The price each card on the page is bought for (null: owned, earned or free). */
-  const prices = new Map<string, number | null>();
-  const priced = new Map<string, number>();
   let notifying = false;
   const notify = () => listeners.forEach((listener) => listener());
   return {
@@ -91,26 +71,11 @@ function createSearchStore(initial: SearchSnapshot) {
       return () => listeners.delete(listener);
     },
     isRendered: (section: StoreSectionId, key: string) => (rendered.get(`${section}/${key}`) ?? 0) > 0,
-    /** A card of `section` within `afford` (and among `hit` when searching). */
-    anyFits(section: StoreSectionId, afford: number, hit?: ReadonlyMap<string, number>, keys?: readonly string[]) {
-      const prefix = `${section}/`;
-      const among = keys ? new Set(keys) : null;
-      for (const [id, price] of prices) {
-        if (!id.startsWith(prefix) || !fits(price, afford) || !(rendered.get(id) ?? 0)) continue;
-        const key = id.slice(prefix.length);
-        if ((!hit || hit.has(key)) && (!among || among.has(key))) return true;
-      }
-      return false;
-    },
     /** A card on the page; returns its removal. Changes are announced once per batch (a section mounts dozens). */
-    register(section: StoreSectionId, key: string, price?: number | null) {
+    register(section: StoreSectionId, key: string) {
       const id = `${section}/${key}`;
-      if (price !== undefined) {
-        prices.set(id, price);
-        priced.set(id, (priced.get(id) ?? 0) + 1);
-      }
       const changed = () => {
-        if ((!snapshot.hits?.get(section)?.has(key) && snapshot.afford === null) || notifying) return;
+        if (!snapshot.hits?.get(section)?.has(key) || notifying) return;
         notifying = true;
         queueMicrotask(() => {
           notifying = false;
@@ -123,14 +88,6 @@ function createSearchStore(initial: SearchSnapshot) {
         const left = (rendered.get(id) ?? 1) - 1;
         if (left) rendered.set(id, left);
         else rendered.delete(id);
-        if (price !== undefined) {
-          const n = (priced.get(id) ?? 1) - 1;
-          if (n) priced.set(id, n);
-          else {
-            priced.delete(id);
-            prices.delete(id);
-          }
-        }
         changed();
       };
     },
@@ -151,14 +108,12 @@ const noSubscribe = () => () => {};
  * cost). `parts`: the avatar parts each section sells (memoized by the caller); `kitIds`: the kit on sale,
  * comma-separated. Off: renders its children and nothing else.
  */
-export function StoreSearchProvider({ enabled, parts, kitIds, rarities, coins = null, children }: {
+export function StoreSearchProvider({ enabled, parts, kitIds, rarities, children }: {
   enabled: boolean;
   parts: AvatarPartLists;
   kitIds: string;
   /** Avatar parts' tiers as their cards show them (part id → rarity; memoized by the caller): "legendary jersey". */
   rarities?: ReadonlyMap<string, ItemRarity>;
-  /** The signed-in player's balance (null: a guest or not known yet): drives "Can afford". */
-  coins?: number | null;
   children: ReactNode;
 }) {
   const { t, locale } = useLocale();
@@ -234,18 +189,6 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, coins = 
     return () => window.clearTimeout(pendingWrite.current);
   }, [enabled, applied]);
 
-  // Per device; read after mount (the server render has no storage).
-  const [affordOnly, setAffordOnlyState] = useState(false);
-  useEffect(() => setAffordOnlyState(readAffordOnly()), []);
-  const setAffordOnly = useCallback((on: boolean) => {
-    setAffordOnlyState(on);
-    try {
-      window.localStorage.setItem(AFFORD_KEY, on ? "1" : "0");
-    } catch {
-      // Private mode: kept for this visit only.
-    }
-  }, []);
-
   // The deferred query with its hits: the bar, the cards and "nothing found" change together.
   const snapshot = useMemo<SearchSnapshot>(() => {
     const order = new Map<StoreSectionId, Map<string, number>>();
@@ -256,10 +199,8 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, coins = 
       external,
       hits,
       order,
-      afford: affordOnly && coins !== null ? coins : null,
-      affordToggle: coins === null ? null : { on: affordOnly, set: setAffordOnly },
     };
-  }, [deferred, external, hits, affordOnly, coins, setAffordOnly]);
+  }, [deferred, external, hits]);
   const [store] = useState(() => createSearchStore(snapshot));
   useLayoutEffect(() => {
     if (store.get() !== snapshot) store.set(snapshot);
@@ -282,12 +223,6 @@ export const useStoreSearchQuery = () => useSearchSelect((s) => s);
 
 /** "hidden" while a search hits none of the keys (the section's cards on the page, without `keys`); else "shown". */
 const groupState = (s: SearchSnapshot, store: SearchStore, section: StoreSectionId, keys?: readonly string[], drawn = true) => {
-  // "Can afford": a section or group stays while one of its cards fits (and matches the search); bundles have no price.
-  if (s.afford !== null) {
-    const hit = s.hits?.get(section);
-    if (s.hits && !hit) return "hidden";
-    return store.anyFits(section, s.afford, hit, keys) ? "shown" : "hidden";
-  }
   if (!s.hits) return "shown";
   const hit = s.hits.get(section);
   if (!hit) return "hidden";
@@ -329,20 +264,11 @@ export function SearchGroup({ section, keys, cardsRegister = false, children }: 
  * One card in a section's grid: hidden when a search doesn't match it, placed by its rank (CSS `order`) when it does.
  * The card itself stays mounted and isn't re-rendered. A one-cell grid, so the card still fills its row's height.
  */
-export function SearchItem({ section, itemKey, price, children }: {
-  section: StoreSectionId;
-  itemKey: string;
-  /** What it costs to buy now (null: owned, earned or free): "Can afford" keeps it only within the coins. */
-  price?: number | null;
-  children: ReactNode;
-}) {
+export function SearchItem({ section, itemKey, children }: { section: StoreSectionId; itemKey: string; children: ReactNode }) {
   const store = useContext(SearchStoreContext);
-  useLayoutEffect(() => store?.register(section, itemKey, price ?? null), [store, section, itemKey, price]);
+  useLayoutEffect(() => store?.register(section, itemKey), [store, section, itemKey]);
   // -1: not searching; -2: hidden; otherwise its place.
-  const place = useSearchSelect((s) => {
-    if (s.afford !== null && !fits(price, s.afford)) return -2;
-    return !s.hits ? -1 : s.order.get(section)?.get(itemKey) ?? -2;
-  });
+  const place = useSearchSelect((s) => (!s.hits ? -1 : s.order.get(section)?.get(itemKey) ?? -2));
   if (place === null) return <>{children}</>;
   return (
     <div className="grid" style={place === -2 ? { display: "none" } : place === -1 ? undefined : { order: place }}>

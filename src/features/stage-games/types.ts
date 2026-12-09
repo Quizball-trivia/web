@@ -1,4 +1,5 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode, RefObject } from 'react';
+import type { StageShot } from '@/features/stage/stageExtras';
 import type { StageCue } from '@/features/stage/stageCue';
 import type { StageSeat } from '@/features/stage/MatchStage';
 import type { AvatarCustomization } from '@/types/game';
@@ -11,6 +12,10 @@ export interface StageGameProps {
   seats: StageSeat[];
   /** The game's own seat names (and bot looks), in seat order; seat 0 is you. */
   setSeats: (seats: { name: string; look?: AvatarCustomization }[]) => void;
+  /** A 3D variant's own pieces inside the stage's canvas (pass a memoised node; null removes them). */
+  setScene: (node: ReactNode) => void;
+  /** Set .current to take the camera (a StageShot), null to give it back to the stage's director. */
+  shot: RefObject<StageShot | null>;
 }
 
 export interface StageGameEntry {
@@ -27,4 +32,6 @@ export interface StageGameEntry {
   /** What the stage does on this game's moments (SHARED-LOCKER-PER-GAME, translated to the stage). */
   stage: string[];
   Body: ComponentType<StageGameProps>;
+  /** A 3D variant (the game played in the stadium), grouped apart in the picker. */
+  variant3d?: boolean;
 }

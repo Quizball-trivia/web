@@ -24,7 +24,7 @@ import type { SceneClock } from './zoneMatch3d.clock';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import { useZoneCopy } from './useZoneCopy';
 import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/helplines/locker';
-import { useZoneLoadouts } from './zoneMatch.loadouts';
+import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import { crowdInput, standTeams, type CrowdInput } from './zoneMatch.crowd';
@@ -203,11 +203,12 @@ export function ZoneMatch3D({
   underlay?: ReactNode;
 }) {
   const fx = useMemo(() => cardFx(state, moment), [state, moment]);
-  const [salt] = useState(() => Math.floor(Math.random() * 1000));
+  const matchSeed = useZoneMatchSeed();
+  const [salt] = useState(() => (matchSeed ? matchSeed % 1000 : Math.floor(Math.random() * 1000)));
   // Your goals play the celebration you equipped (Season 3); a v5 match sends both seats' (the scorer's plays for both
   // viewers), otherwise the opponent's cycle the match's own. In a swapped shootout view you stand in the other slot.
   const loadouts = useZoneLoadouts();
-  const equippedCelebration = useEquippedCelebration();
+  const equippedCelebration = useEquippedCelebration(salt);
   const mine = loadouts?.you.celebration ?? equippedCelebration;
   const theirs = loadouts?.them.celebration ?? null;
   const celebrations = useMemo(() => {
@@ -219,7 +220,7 @@ export function ZoneMatch3D({
   const input = useMemo(() => directorInput(state, fx, salt, celebrations), [state, fx, salt, celebrations]);
   // Season 3: home and away halves that follow the match, and both seats' tifos (from the server's loadouts in v5).
   const teams = useStandTeams(player, opponent);
-  const equippedTifo = useEquippedTifo();
+  const equippedTifo = useEquippedTifo(salt);
   const override = useContext(TifoOverride);
   const tifo = override === undefined ? loadouts?.you.tifo ?? equippedTifo : override;
   // A v5 match: the opponent's tifo goes up too (their first goal; the kick-off / last round when it is theirs).

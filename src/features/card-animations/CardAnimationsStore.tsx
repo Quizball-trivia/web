@@ -149,7 +149,7 @@ export function CardAnimationsStoreSection() {
       <FigurePlayBudgetProvider max={2}>
       {showBundle && (
         <SearchGroup section="card-animations" keys={BUNDLE_KEYS}>
-        <SearchItem section="card-animations" itemKey="bundle" price={bundlePrice}>
+        <SearchItem section="card-animations" itemKey="bundle">
         <div className="mb-4 flex flex-col gap-4 rounded-[20px] border-2 border-brand-yellow/60 bg-store-card p-4 sm:flex-row sm:items-center" data-card-anim-bundle data-figure-hover>
           <div className="flex shrink-0 justify-center gap-1.5">
             {bundleItems.slice(0, 2).map((id) => <div key={id}>{preview(id, "w-[84px]")}</div>)}
@@ -187,7 +187,7 @@ export function CardAnimationsStoreSection() {
           const inUse = locker?.on === true && locker.equipped === def.id;
           const product = catalogue.items[def.id];
           return (
-            <SearchItem key={def.id} section="card-animations" itemKey={def.id} price={has ? null : product?.price ?? null}>
+            <SearchItem key={def.id} section="card-animations" itemKey={def.id}>
             <div className={cn("relative flex flex-col items-center rounded-[20px] bg-store-card px-3 pb-3 pt-4 [contain-intrinsic-size:auto_276px] [content-visibility:auto] sm:[contain-intrinsic-size:auto_302px]", !has && product && afford.card)}
               style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined} data-card-anim-item={def.id} data-figure-hover>
               <RarityDot rarity={asItemRarity(def.rarity)} label={t(CARD_ANIMATION_RARITY_KEY[def.rarity])} />

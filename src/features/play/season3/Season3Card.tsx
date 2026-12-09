@@ -20,9 +20,9 @@ import { SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
 import { DailyDevResetButton } from "@/features/play/DailyDevResetButton";
 import { MODAL_SLUGS, MODAL_WHEN_COMPLETED, playCardGroup, playCardHref, usePlayCardClick } from "@/features/play/playCards";
 import { gamePagePath } from "./gamePage/gameActions";
-import { KIND_COLOR, KIND_LABEL_KEY } from "./gameKinds";
+import { KIND_COLOR, KIND_LABEL_COLOR, KIND_LABEL_KEY } from "./gameKinds";
 import type { OnlineModeId, Season3Card as CardData } from "./season3Cards";
-import { useCardTone, type CardArt } from "./cardArt";
+import { type CardArt } from "./cardArt";
 
 export const PREVIEW_W = 320;
 type PlayAction = (event: MouseEvent) => void;
@@ -95,7 +95,7 @@ function FavStar({ card, env, className }: { card: CardData; env: CardEnv; class
 /** Preview body shared by the hover card and the sheet: the looping snippet, kind, title, description, action. */
 function PreviewBody({ card, onPlay, unlockLabel, titleSize, children }: { card: CardData; onPlay: PlayAction | null; unlockLabel: string; titleSize: string; children?: ReactNode }) {
   const { t } = useLocale();
-  const color = KIND_COLOR[card.kind];
+  const color = KIND_LABEL_COLOR;
   return (
     <>
       {children}
@@ -270,10 +270,10 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
   };
   const leave = () => { window.clearTimeout(timer.current); setDx(null); };
 
-  const blue = useCardTone() === "blue";
-  const color = blue ? "rgba(255,255,255,0.78)" : KIND_COLOR[card.kind];
+  // Brand-blue cards (owner 12-08), so the kind label is light on blue.
+  const color = "rgba(255,255,255,0.78)";
   const snapshot = showsSnapshot(card, env);
-  const tone = blue ? "bg-brand-blue hover:bg-brand-blue-soft/90" : "hover:bg-surface-card";
+  const tone = "bg-brand-blue hover:bg-brand-blue-soft/90";
   // Over a game snapshot the badge, the star and the touch ▶ would hide the game: they move to the card's text.
   const badgeTone = card.soon ? "bg-brand-yellow text-black" : "bg-brand-red text-white";
   const badgeText = card.soon ? t("playSeason3.soonBadge") : card.isNew ? t("play.newBadge") : null;
@@ -302,7 +302,7 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
         </span>
         <h3 className={cn("mt-0.5 line-clamp-2 min-h-[2.2em] text-[16px] uppercase leading-[1.08] [overflow-wrap:anywhere] md:text-[20px]", completed ? "text-white/60" : "text-white", snapshot && "pr-6")}
           style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>{card.title}</h3>
-        <p className={cn("mt-1 line-clamp-2 min-h-[2.6em] font-poppins text-[11px] leading-snug md:text-[12px]", blue ? "text-white/85" : "text-white/55")}>{card.description}</p>
+        <p className={cn("mt-1 line-clamp-2 min-h-[2.6em] font-poppins text-[11px] leading-snug md:text-[12px]", "text-white/85")}>{card.description}</p>
         <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 font-poppins text-[10px] font-bold uppercase tracking-wide md:text-[11px]", snapshot && "[@media(hover:none)]:pr-8")}>
           <Status card={card} />
           {completed && env.unlockLabel && (
@@ -343,8 +343,8 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
   } else if (completed || !mode) {
     // A done daily is not tappable; its own dialog (Stat Sniper: play with friends) is the exception.
     surface = completedModal
-      ? <button type="button" onClick={play ?? undefined} aria-haspopup="dialog" aria-label={`${card.title} — ${t("play.completed")}`} className={cn(SURFACE, blue && "bg-brand-blue")} data-play-card={card.slug}>{inner}</button>
-      : <div className={cn(SURFACE, blue && "bg-brand-blue")} aria-label={`${card.title} — ${t("play.completed")}`} data-play-card={card.slug}>{inner}</div>;
+      ? <button type="button" onClick={play ?? undefined} aria-haspopup="dialog" aria-label={`${card.title} — ${t("play.completed")}`} className={cn(SURFACE, "bg-brand-blue")} data-play-card={card.slug}>{inner}</button>
+      : <div className={cn(SURFACE, "bg-brand-blue")} aria-label={`${card.title} — ${t("play.completed")}`} data-play-card={card.slug}>{inner}</div>;
   } else {
     surface = (
       <Link href={href ?? playCardHref(mode, env.isGuest, locale)} data-play-card={card.slug}

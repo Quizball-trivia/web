@@ -14,6 +14,9 @@ import { MATCHDAY_MIX } from '@/features/zone-match/zoneMatch.tifos';
 import { useFpsReading, type FpsMeter, type StageTier, type StageTierChoice } from '@/features/stage/stageTier';
 import { cn } from '@/lib/utils';
 import { TTT_LOOKS } from './ttt3d.fixtures';
+import { useLocale } from '@/contexts/LocaleContext';
+import { CARD_ANIMATIONS, CARD_ANIMATION_NAME_KEY } from '@/features/card-animations/catalog';
+import { DEFAULT_CELEBRATIONS, TRICK_OF } from '@/features/locker-games/shuffle';
 
 export interface TttItems {
   celebration: string;
@@ -22,7 +25,55 @@ export interface TttItems {
   look: string;
 }
 
+/**
+ * What you have bought (owner 12-08): none of a kind plays the default set; otherwise each game picks at random from
+ * these — the win's celebration, the tifo, and the claim kicks (card animations that have a kick).
+ */
+export interface TttOwned {
+  celebrations: string[];
+  tifos: string[];
+  cards: string[];
+  balls: string[];
+}
+
+/** This game's picks, shown under each kind. */
+export interface TttPicks {
+  celebration: string;
+  tifo: string | null;
+  kicks: string;
+  ball: string;
+}
+
 const TIFOS = TIFO_ITEMS.filter((t) => t.id !== MATCHDAY_MIX);
+const SOLD_CELEBRATIONS = CELEBRATION_ITEMS.filter((c) => !(DEFAULT_CELEBRATIONS as readonly string[]).includes(c.id));
+const SOLD_CARDS = CARD_ANIMATIONS.filter((c) => c.rarity !== 'free');
+const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+/** A bought-or-not chip (several can be on). */
+function OwnChip({ label, on, onToggle, note, dot }: { label: string; on: boolean; onToggle: () => void; note?: string; dot?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={on}
+      className={cn('flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-semibold transition-colors', on ? 'border-brand-yellow bg-brand-yellow/15 text-white' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10')}
+    >
+      {dot && <span className="block size-2 shrink-0 rounded-full" style={{ background: dot }} />}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {note && <span className="shrink-0 text-[9px] font-bold uppercase text-white/45">{note}</span>}
+    </button>
+  );
+}
+
+/** The game's pick for a kind, and whether it comes from the default set. */
+function PickLine({ text, fromDefaults }: { text: string; fromDefaults: boolean }) {
+  return (
+    <p className="text-[11px] font-semibold text-white/75">
+      This game: <span className="font-extrabold text-white">{text}</span>
+      <span className="text-white/50">{fromDefaults ? ' · default set (nothing bought)' : ' · random from what you bought'}</span>
+    </p>
+  );
+}
 const CHOICES: StageTierChoice[] = ['auto', 'high', 'medium', 'low', '2d'];
 
 function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
@@ -77,7 +128,14 @@ export function Ttt3DLockerPanel({
   onReplayEntrance,
   onClose,
   phone,
+  owned,
+  onOwned,
+  picks,
 }: {
+  /** The shuffle lab: what you bought replaces the single picks for celebration and tifo. */
+  owned?: TttOwned;
+  onOwned?: (next: TttOwned) => void;
+  picks?: TttPicks;
   items: TttItems;
   onItems: (next: TttItems) => void;
   choice: StageTierChoice;
@@ -92,7 +150,9 @@ export function Ttt3DLockerPanel({
   phone: boolean;
 }) {
   const locker = useLocker();
+  const { t } = useLocale();
   const owns = (kind: CosmeticKind, id: string) => locker.owns(kind, id);
+  const shuffle = owned && onOwned ? { owned, onOwned } : null;
   return (
     <aside
       className={cn(
@@ -123,6 +183,8 @@ export function Ttt3DLockerPanel({
         </p>
       </Section>
 
+      {!shuffle && (
+        <>
       <Section
         title="Celebration"
         action={
@@ -138,7 +200,64 @@ export function Ttt3DLockerPanel({
         </div>
       </Section>
 
-      <Section title="Ball (lands in your squares)">
+        </>
+      )}
+
+      {shuffle && picks && (
+        <>
+          <Section
+            title="Celebrations you bought"
+            action={
+              <button type="button" onClick={onPlayCelebration} className="flex items-center gap-1 rounded-full bg-brand-green px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+                <Play className="size-3" /> Play it
+              </button>
+            }
+          >
+            <PickLine text={CELEBRATION_ITEMS.find((c) => c.id === picks.celebration)?.name ?? picks.celebration} fromDefaults={shuffle.owned.celebrations.length === 0} />
+            <div className="grid grid-cols-2 gap-1.5">
+              {SOLD_CELEBRATIONS.map((item) => (
+                <OwnChip key={item.id} label={item.name} dot={RARITY_COLOR[item.rarity]} on={shuffle.owned.celebrations.includes(item.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, celebrations: toggle(shuffle.owned.celebrations, item.id) })} />
+              ))}
+            </div>
+          </Section>
+          <Section title="Card animations you bought (your kicks)">
+            <PickLine text={picks.kicks} fromDefaults={!shuffle.owned.cards.some((id) => TRICK_OF[id])} />
+            <div className="grid grid-cols-2 gap-1.5">
+              {SOLD_CARDS.map((card) => (
+                <OwnChip key={card.id} label={t(CARD_ANIMATION_NAME_KEY[card.id])} note={TRICK_OF[card.id] ? undefined : 'card only'} on={shuffle.owned.cards.includes(card.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, cards: toggle(shuffle.owned.cards, card.id) })} />
+              ))}
+            </div>
+          </Section>
+          <Section
+            title="Tifos you bought"
+            action={
+              <button type="button" onClick={onReplayEntrance} className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+                <RotateCcw className="size-3" /> Walk-on
+              </button>
+            }
+          >
+            <PickLine text={TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? 'Matchday Mix'} fromDefaults={shuffle.owned.tifos.length === 0} />
+            <div className="grid grid-cols-2 gap-1.5">
+              {TIFOS.map((item) => (
+                <OwnChip key={item.id} label={item.name} dot={RARITY_COLOR[item.rarity]} on={shuffle.owned.tifos.includes(item.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, tifos: toggle(shuffle.owned.tifos, item.id) })} />
+              ))}
+            </div>
+          </Section>
+        </>
+      )}
+
+      {shuffle && picks && (
+        <Section title="Balls you bought (land in your squares)">
+          <PickLine text={BALL_ITEMS.find((b) => b.id === picks.ball)?.name ?? picks.ball} fromDefaults={shuffle.owned.balls.length === 0} />
+          <div className="grid grid-cols-2 gap-1.5">
+            {BALL_ITEMS.filter((b) => b.rarity !== 'free').map((item) => (
+              <OwnChip key={item.id} label={item.name} dot={RARITY_COLOR[item.rarity]} on={shuffle.owned.balls.includes(item.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, balls: toggle(shuffle.owned.balls, item.id) })} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {!shuffle && <Section title="Ball (lands in your squares)">
         <div className="grid grid-cols-2 gap-1.5">
           {BALL_ITEMS.map((item) => (
             <ItemButton
@@ -152,8 +271,10 @@ export function Ttt3DLockerPanel({
             />
           ))}
         </div>
-      </Section>
+      </Section>}
 
+      {!shuffle && (
+        <>
       <Section
         title="Tifo (walk-on and your win)"
         action={
@@ -168,6 +289,9 @@ export function Ttt3DLockerPanel({
           ))}
         </div>
       </Section>
+
+        </>
+      )}
 
       <Section title="Kit (your figure and your stands)">
         <div className="grid grid-cols-3 gap-1.5">

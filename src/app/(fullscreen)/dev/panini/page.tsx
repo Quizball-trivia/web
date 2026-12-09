@@ -28,7 +28,7 @@ export default function PaniniDevPage() {
   return (
     <div className="flex min-h-dvh justify-center bg-surface-page p-4 font-poppins text-white">
       <div className="w-full max-w-[640px] space-y-3 py-6">
-        <h1 className="text-[22px] font-extrabold uppercase">Panini · test page</h1>
+        <h1 className="text-[22px] font-extrabold uppercase">Shmanini · test page</h1>
         {!user && <p className="rounded-[12px] bg-white/[0.06] p-3 text-[14px]">Sign in first: <Link className="text-brand-yellow underline" href="/dev/local-login">/dev/local-login</Link> (Rival Three has 7 spares, Nika Test 30).</p>}
         {user && d && (
           <div className="rounded-[14px] bg-white/[0.06] p-4 text-[14px]" data-dev-panini-state>

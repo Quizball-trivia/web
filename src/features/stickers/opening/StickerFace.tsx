@@ -87,7 +87,7 @@ export function StickerBack() {
       <div className="relative flex size-full flex-col items-center justify-center gap-[3cqw] overflow-hidden rounded-[3.5cqw] bg-[#14224A]">
         <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(135deg,rgba(255,229,0,0.09) 0 5cqw,transparent 5cqw 10cqw)" }} />
         <div className="relative flex size-[32cqw] items-center justify-center rounded-full border-[1.8cqw] border-brand-yellow bg-[#0B1430] font-poppins text-[12cqw] font-extrabold text-brand-yellow">S3</div>
-        <div className="relative font-poppins text-[6.6cqw] font-extrabold uppercase tracking-[0.22em] text-white/75">Panini</div>
+        <div className="relative font-poppins text-[6.6cqw] font-extrabold uppercase tracking-[0.22em] text-white/75">Shmanini</div>
       </div>
     </div>
     </div>

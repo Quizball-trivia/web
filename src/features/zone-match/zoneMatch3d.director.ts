@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { CELEBRATION_CYCLE, CELEBRATION_LIST, CLASSIC_CELEBRATION } from './zoneMatch.celebrations';
+import { DEFAULT_CELEBRATIONS, isDefaultCelebration } from '@/features/locker-games/shuffle';
 import { bounceHeight, shotFlight } from '@/features/mini-games/lib/ballPhysics';
 import { sampleSavedBall, type KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
 import { GLOVES_SAVE_NOTE } from './zoneMatch.machine';
@@ -185,10 +186,16 @@ const GROAN_ARMS: ArmPose = {
 export const CELEBRATIONS = CELEBRATION_CYCLE.map((c) => `celebrate_${c.id}`);
 const CELEBRATION_BY_CLIP = new Map([...CELEBRATION_LIST, CLASSIC_CELEBRATION].map((c) => [`celebrate_${c.id}`, c]));
 type Celebrations = DirectorInput['celebrations'];
-/** The scorer's own celebration if they have one, else the seed's turn in CELEBRATIONS. */
+/** The free celebrations everyone has, as clips: a scorer without a bought one gets the seed's turn in these. */
+const DEFAULT_CLIPS = DEFAULT_CELEBRATIONS.map((id) => `celebrate_${id}`);
+/**
+ * The scorer's celebration (owner 12-08): the bought one the match picked for them, else the seed's turn in the free
+ * default set (never a sold one for free).
+ */
 export function celebrationClip(seed: number, scorer: ZoneSide, own?: Celebrations): string {
-  const clip = own?.[scorer] ? `celebrate_${own[scorer]}` : null;
-  return clip && CELEBRATION_BY_CLIP.has(clip) ? clip : CELEBRATIONS[Math.abs(seed) % CELEBRATIONS.length];
+  const id = own?.[scorer];
+  const clip = id && !isDefaultCelebration(id) ? `celebrate_${id}` : null;
+  return clip && CELEBRATION_BY_CLIP.has(clip) ? clip : DEFAULT_CLIPS[Math.abs(seed) % DEFAULT_CLIPS.length];
 }
 /** How a goal goes in: the seed cycles through them unless a card decides the shot. */
 export const GOAL_STYLES = ['drive', 'low', 'curl', 'chip'] as const;
@@ -410,7 +417,8 @@ const NET_WATCH = 0.8;
  * throws it back out, and it drops into the goal, bouncing and rolling to a stop inside it.
  */
 /** Close on the goal a shot is going into, from the pitch side, for the net taking the ball. */
-const netCam = (pocket: { x: number; z: number }, d: number): CamHint => ({ focus: { x: pocket.x - d * 2.2, z: pocket.z * 0.5 }, span: 6.5 });
+// Wide enough for the keeper's whole dive beside the ball (6.5 cropped his head and arm on a phone, QA 12-09).
+const netCam = (pocket: { x: number; z: number }, d: number): CamHint => ({ focus: { x: pocket.x - d * 2.2, z: pocket.z * 0.5 }, span: 8.5 });
 
 export function intoTheNet(out: THREE.Vector3, from: THREE.Vector3, contact: THREE.Vector3, after: number): THREE.Vector3 {
   const hx = contact.x - from.x;

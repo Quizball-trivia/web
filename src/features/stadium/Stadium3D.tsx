@@ -148,7 +148,7 @@ function LedBoards({ clock }: { clock: () => number }) {
       { pos: [hx - inset, 0.5, 0] as const, rot: -Math.PI / 2, len: 2 * (hz - 5) },
     ];
     return sides.map((side) => {
-      const textures = [boardTexture('#FB6A00', '#FFFFFF', ['POWERED BY', 'quizball']), boardTexture('#1645FF', '#FFE500', ['ZONE MATCH', 'GO GO GO!'])];
+      const textures = [boardTexture('#FB6A00', '#FFFFFF', ['POWERED BY', 'quizball']), boardTexture('#1645FF', '#FFE500', ['QUIZBALL', 'GO GO GO!'])];
       for (const t of textures) t.repeat.set(side.len / 14, 1);
       return { ...side, textures };
     });

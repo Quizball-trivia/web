@@ -17,7 +17,7 @@ const step = (s: TttState, a: TttAction | { type: 'tick'; now: number }): TttSta
 export type TttDemo = false | 'auto' | 'win' | 'lose';
 
 /** `manual` (the playground): nobody moves on their own and nothing moves on; every beat waits for a press. */
-export function useTttGame(demo: TttDemo, timing: TttTiming = BOARD_TIMING, manual = false) {
+export function useTttGame(demo: TttDemo, timing: TttTiming = BOARD_TIMING, manual = false, autoNext = true) {
   const [state, dispatch] = useReducer(step, undefined, () => initialState(performance.now(), 1, timing));
   // The time the screen was last brought up to date (input opens at a lock's end).
   const [clock, setClock] = useState(() => performance.now());
@@ -66,16 +66,16 @@ export function useTttGame(demo: TttDemo, timing: TttTiming = BOARD_TIMING, manu
   // Your draw offer: the rival answers.
   useEffect(() => {
     if (state.draw.pending !== 'you' || manual) return;
-    const id = window.setTimeout(() => act({ type: 'answerDraw', accept: rivalTakesDraw(state, Math.random) }), 1400);
+    const id = window.setTimeout(() => act({ type: 'answerDraw', accept: rivalTakesDraw(state) }), 1400);
     return () => window.clearTimeout(id);
   }, [state, manual, act]);
 
-  // Autopilot: the next board once the celebration has played.
+  // Autopilot: the next board once the celebration has played (a screen that shows its own result moves on itself).
   useEffect(() => {
-    if (!demo || manual || (state.status !== 'won' && state.status !== 'drawn')) return;
-    const id = window.setTimeout(() => act({ type: 'next' }), state.status === 'won' ? 11000 : 4500);
+    if (!demo || manual || !autoNext || (state.status !== 'won' && state.status !== 'drawn')) return;
+    const id = window.setTimeout(() => act({ type: 'next' }), state.status === 'won' ? 11000 : 6500);
     return () => window.clearTimeout(id);
-  }, [demo, manual, state.status, act]);
+  }, [demo, manual, autoNext, state.status, act]);
 
   return { state, act, live };
 }

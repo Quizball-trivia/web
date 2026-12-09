@@ -63,7 +63,7 @@ describe('3D Tic-Tac-Toe mock game', () => {
     expect(s.boardNo).toBe(1);
     expect(s.turn).toBe('rival');
     expect(s.cells.every((c) => c === null)).toBe(true);
-    expect(s.events.at(-1)?.kind).toBe('reset');
+    expect(s.events.slice(-2).map((e) => e.kind)).toEqual(['reset', 'intro']);
   });
 
   it('passes the turn when the clock runs out, and only then', () => {

@@ -18,8 +18,8 @@ export default function PaniniPreviewControls() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-surface-page p-4 font-poppins text-white">
       <div className="w-full max-w-[460px] space-y-4 rounded-[20px] bg-[#13203A] p-5">
-        <h1 className="text-[20px] font-extrabold uppercase">Panini after-game preview</h1>
-        <p className="text-[13px] text-white/70">With the preview on, every finished game shows a Panini card over its result screen, so you can check each game. Real drops and earned packs show either way.</p>
+        <h1 className="text-[20px] font-extrabold uppercase">Shmanini after-game preview</h1>
+        <p className="text-[13px] text-white/70">With the preview on, every finished game shows a Shmanini card over its result screen, so you can check each game. Real drops and earned packs show either way.</p>
         <button type="button" onClick={toggle} data-demo-toggle={on ? "on" : "off"}
           className={on ? "h-11 w-full rounded-[12px] bg-brand-yellow font-bold uppercase text-black" : "h-11 w-full rounded-[12px] bg-white/10 font-bold uppercase text-white"}>
           Preview after every game: {on ? "ON" : "OFF"}

@@ -1393,3 +1393,45 @@ function movedFoot(f: BodyFrame, side: Side): Foot {
   const ankle = side === "L" ? f.body.ankleL : f.body.ankleR;
   return [j.ankle[0], j.ankle[1], ankle - (knee - hip)];
 }
+
+/* ── Season 3 completion reward (v5): Three Touches, a celebration on the same engine ──────────────────────── */
+
+/** Three Touches (Treble): scooped up, left knee, right knee, then bent over with the ball held on the back of the neck,
+ * wings out; it ends there. The touch times are TOUCHES. */
+export const THREE_TOUCHES = { l: 0.86, r: 1.38, neck: 2.12, end: 3.2 } as const;
+function threeTouches(): Plan {
+  const T = THREE_TOUCHES;
+  return {
+    duration: T.end,
+    keys: keys([
+      ...scoopKeys(),
+      [0.62, { R: [350, 760, -6], by: 14, arms: WINGS }],
+      [T.l, { L: [312, 648, -24], R: PLANT_R, by: 12, lean: -7, bx: 0, lift: 0, arms: balanceArms(-8) }],
+      [T.l + 0.2, { L: [200, ANKLE_Y, 0], R: PLANT_R, by: 18, lean: -6, lift: 2 }],
+      [T.r, { R: [410, 652, -24], L: PLANT_L, by: 12, lean: -5, bx: 4, lift: 0, arms: balanceArms(8) }],
+      [T.r + 0.2, { R: [322, ANKLE_Y, 0], L: PLANT_L, by: 18, lean: -6, lift: 2 }],
+      [1.78, { by: 22, lean: 18, lift: 0, arms: wingsBent(18) }],
+      [1.98, { ...NECK_BENT, lean: 56, arms: wingsBent(56) }],
+      [T.neck, { ...NECK_BENT, arms: wingsBent(62) }],
+      [2.5, { ...NECK_BENT, lean: 60, arms: wingsBent(60, 12) }],
+      [2.85, { ...NECK_BENT, lean: 63, arms: wingsBent(63, -8) }],
+      [T.end, { ...NECK_BENT, arms: wingsBent(62) }],
+    ]),
+    ball: (_b, at) => [
+      { kind: "rest", t0: 0, t1: SCOOP.launch, at: REST_BALL },
+      ...juggle(at, { t: SCOOP.launch, p: REST_BALL, part: "toeR" }, [[T.l, "thighL"], [T.r, "thighR"], [T.neck, "neck"]], 280),
+      { kind: "on", t0: T.neck, t1: T.end, part: "neck" },
+    ],
+  };
+}
+
+/** Three Touches as a move (its `id` is the engine's nearest store move; it is not a store item). */
+export function threeTouchesMove(headTop = HEAD_TOP): Move {
+  const key = `three-touches:${headTop}`;
+  let move = cache.get(key);
+  if (!move) {
+    move = build("knee-juggle", threeTouches(), headTop);
+    cache.set(key, move);
+  }
+  return move;
+}

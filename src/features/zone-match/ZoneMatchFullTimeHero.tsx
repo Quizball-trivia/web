@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { useEquippedCelebration } from '@/features/play-redesign/helplines/locker';
-import { useZoneLoadouts } from './zoneMatch.loadouts';
+import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { helplineArt } from '@/features/play-redesign/helplines/helplineDefs';
 import { helplineForCard } from './zoneMatch.picks';
@@ -91,7 +91,9 @@ export function FullTimeCards({
   const [ref, width] = useWidth();
   const row = width >= ROW_MIN_W;
   const cardW = Math.max(0, Math.floor(row ? Math.min(230, (width - 220) / 2) : Math.min(168, (width - 16) / 2)));
-  const equippedCelebration = useEquippedCelebration();
+  // The same seed as the goal scene (ZoneMatch3D): the same bought celebration at full time.
+  const matchSeed = useZoneMatchSeed();
+  const equippedCelebration = useEquippedCelebration(matchSeed ? matchSeed % 1000 : 0);
   // A v5 match sends both seats' celebrations: the winner's own plays, whoever is watching.
   const loadouts = useZoneLoadouts();
   const equipped = loadouts?.you.celebration ?? equippedCelebration;

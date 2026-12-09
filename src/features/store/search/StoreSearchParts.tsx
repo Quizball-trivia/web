@@ -25,16 +25,11 @@ export function StoreSearchHeader({ root, chips = true }: { root: HTMLElement | 
     return () => window.clearTimeout(timer);
   }, [rendersNothing, applied]);
   const nothingFound = Boolean(hits && (hits.size === 0 || (rendersNothing && renderedNothingFor === applied)));
-  // "Can afford" with nothing within the coins: one line where the sections were (Coins stays below, the chip above).
-  const affordEmpty = Boolean(search && search.afford !== null && !hits && presentSections.every((id) => id === "coins"));
   if (!search) return null;
 
   return (
     <>
-      <StoreSearchBar ref={searchBar} root={root} sections={presentSections} applied={applied} onApply={search.setApplied} affordToggle={search.affordToggle} external={search.external} chips={chips} />
-      {affordEmpty && (
-        <p className="py-12 text-center font-poppins text-[15px] font-semibold text-white/70 sm:text-[17px]" data-store-afford-empty>{t("store.affordEmpty")}</p>
-      )}
+      <StoreSearchBar ref={searchBar} root={root} sections={presentSections} applied={applied} onApply={search.setApplied} external={search.external} chips={chips} />
       {nothingFound && (
         <div className="flex flex-col items-center gap-4 py-16 text-center" data-store-search-empty>
           <p className="font-poppins text-[16px] font-semibold text-white/80 sm:text-[18px]">{t("store.search.noResults", { query: applied })}</p>

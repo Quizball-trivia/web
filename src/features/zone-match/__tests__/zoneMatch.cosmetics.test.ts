@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import en from '@/messages/en.json';
 import { resolveBattle, type Possession } from '../zoneMatch.rules';
-import { CELEBRATIONS, buildScript, celebrationClip } from '../zoneMatch3d.director';
+import { buildScript, celebrationClip } from '../zoneMatch3d.director';
+import { DEFAULT_CELEBRATIONS } from '@/features/locker-games/shuffle';
 import { NO_CARDS } from '../zoneMatch3d.fx';
 import { CELEBRATION_LIST } from '../zoneMatch.celebrations';
 import { BALL_STYLES, setBallStyle } from '../zoneMatch.ballSkin';
@@ -32,14 +33,22 @@ describe('goal celebrations', () => {
     expect(celebrationClip(0, 'player', { player: 'classic' })).toBe('celebrate_classic');
   });
 
-  it("keeps the seed's turn for a side without one (the opponent's goals, flag off)", () => {
+  it("takes turns through the free default set for a side without a bought one (owner 12-08)", () => {
+    const defaults = DEFAULT_CELEBRATIONS.map((id) => `celebrate_${id}`);
     const theirs: Possession = { attacker: 'opponent', zone: 'opponent' };
     for (const seed of [0, 1, 7]) {
       const script = buildScript(theirs, resolveBattle(theirs, 'opponent'), seed, NO_CARDS, { player: 'samba' });
-      expect(clipAt(script, 'opponent')).toBe(CELEBRATIONS[seed % CELEBRATIONS.length]);
+      expect(clipAt(script, 'opponent')).toBe(defaults[seed % defaults.length]);
     }
-    expect(celebrationClip(4, 'player')).toBe(CELEBRATIONS[4]);
-    expect(celebrationClip(4, 'player', { player: 'no-such-move' })).toBe(CELEBRATIONS[4]);
+    expect(celebrationClip(4, 'player')).toBe(defaults[4 % defaults.length]);
+    expect(celebrationClip(4, 'player', { player: 'no-such-move' })).toBe(defaults[4 % defaults.length]);
+    // The free classic stands for the whole default set: goals take turns through it.
+    expect(celebrationClip(1, 'player', { player: 'classic' })).toBe(defaults[1]);
+  });
+
+  it('never plays a sold celebration for free', () => {
+    const sold = new Set(CELEBRATION_ITEMS.filter((i) => i.rarity !== 'free').map((i) => `celebrate_${i.id}`));
+    for (let seed = 0; seed < 30; seed += 1) expect(sold.has(celebrationClip(seed, 'opponent'))).toBe(false);
   });
 
   it('the stolen goal celebrates the tackler', () => {

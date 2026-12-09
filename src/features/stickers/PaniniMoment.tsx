@@ -113,7 +113,7 @@ function MomentShell({ onClose, children }: { onClose: () => void; children: Rea
   return (
     <motion.div
       className="fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-y-auto bg-[#050A18] px-5 py-8 font-poppins text-white"
-      role="dialog" aria-modal="true" aria-label="Panini" data-panini-moment
+      role="dialog" aria-modal="true" aria-label="Shmanini" data-panini-moment
       initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.2 }}
       onKeyDown={(e) => { if (onTop() && e.key === "Escape") { e.stopPropagation(); onClose(); } }}
     >

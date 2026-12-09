@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
-import { CoinIcon } from "../components/CoinIcon";
 import { STORE_SECTION_IDS, STORE_SECTION_TITLE, isStoreSectionId, type StoreSectionId } from "./storeSearch";
 
 /** The element that scrolls the store: the app shell's column on wide screens, the page itself on phones. */
@@ -36,8 +35,9 @@ export function useStoreSections(root: HTMLElement | null, version: unknown): St
   const read = useCallback(() => {
     if (!root) return;
     const found = STORE_SECTION_IDS.flatMap((id) => {
-      const el = root.querySelector<HTMLElement>(`[id="${id}"]`);
-      return el && !el.closest("[hidden]") ? [{ id, el }] : [];
+      // The Dressing room splits kit and accessories into one block per slot (data-store-section), without the id.
+      const el = [...root.querySelectorAll<HTMLElement>(`[id="${id}"], [data-store-section="${id}"]`)].find((node) => !node.closest("[hidden]"));
+      return el ? [{ id, el }] : [];
     });
     found.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     const next = found.map((f) => f.id);
@@ -99,8 +99,6 @@ export interface StoreSearchBarProps {
   applied: string;
   /** Called with the typed search, debounced (clearing goes through at once). */
   onApply: (query: string) => void;
-  /** "Can afford" switch (signed in only): only what the coins can buy right now stays. */
-  affordToggle?: { on: boolean; set: (on: boolean) => void } | null;
   /** The last search set from outside the bar (`?q=` changed); a new `seq` puts its query in the field. */
   external?: { query: string; seq: number };
   /** The section chips beside the field; off where the page has its own section list (the Dressing room). */
@@ -117,7 +115,7 @@ export interface StoreSearchBarHandle {
  * defeat `position: sticky` (on phones an `overflow-y-auto` column that doesn't itself scroll), so it pins itself
  * with `position: fixed` once its slot scrolls past the top.
  */
-export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarProps>(function StoreSearchBar({ root, sections, applied, onApply, affordToggle, external, chips: showChips = true }, ref) {
+export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarProps>(function StoreSearchBar({ root, sections, applied, onApply, external, chips: showChips = true }, ref) {
   const { t } = useLocale();
   // What is typed lives here, so the store re-renders only when a search applies.
   const [value, setValue] = useState(applied);
@@ -516,21 +514,6 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
           </form>
 
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            {affordToggle && (
-              <button
-                type="button"
-                aria-pressed={affordToggle.on}
-                onClick={() => affordToggle.set(!affordToggle.on)}
-                data-store-afford-toggle={affordToggle.on ? "on" : "off"}
-                className={cn(
-                  "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border pl-2 pr-3 font-poppins text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-store-accent",
-                  affordToggle.on ? "border-brand-yellow bg-brand-yellow text-black" : "border-white/12 text-white/75 hover:bg-white/[0.06] hover:text-white",
-                )}
-              >
-                <CoinIcon size={18} />
-                {t("store.canAfford")}
-              </button>
-            )}
             {showChips && <nav aria-label={t("store.search.sections")} className="min-w-0 flex-1">
               <div
                 ref={chipRow}

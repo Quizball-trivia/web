@@ -62,6 +62,9 @@ export const KIND_COLOR: Record<GameKind, string> = {
   coins: colors.yellow.base,
 };
 
+/** Colour of a kind's label and section dot: brand blue for every kind (owner 12-08); KIND_COLOR stays for the snapshot glow. */
+export const KIND_LABEL_COLOR = colors.blue.brand;
+
 /** Translation key of each kind's name (playSeason3.kind.*). */
 export const KIND_LABEL_KEY: Record<GameKind, MessageKey> = {
   player: "playSeason3.kind.player",

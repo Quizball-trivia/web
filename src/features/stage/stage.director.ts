@@ -12,7 +12,8 @@ import type { StandTeams } from '@/features/stadium/Stadium3D';
 import { StageCrowd, type CrowdHalf } from './stageCrowd';
 import { KICKS, kickPose, pickKick, type KickKind } from './kicks';
 import type { StageEvent } from './stageCue';
-import { KICK_LAND_MS } from './stageTiming';
+import { KICK_LAND_MS, STREET_KICK_LAND_MS } from './stageTiming';
+import { ALL_TRICKS, STREET, STREET_BALL_R, pickStreet, streetBall, streetLength, streetPose, streetRelease, streetShift, type StreetTrick } from './streetKicks';
 
 export const STAGE_FOV = 36;
 /** The line the figures stand on (the near half of the pitch, the far stand behind them). */
@@ -28,6 +29,8 @@ const LINEUP_WALK_S = 1.6;
 export interface StageSeatItems {
   celebration: string;
   tifo: string | null;
+  /** Claim tricks from the seat's bought card animations (none: the default match kicks). */
+  tricks?: readonly StreetTrick[];
 }
 
 /** Where the open area is (px, the canvas's own box) and how much of its middle a centred UI column covers. */
@@ -75,6 +78,8 @@ export interface BallState {
   z: number;
   r: number;
   spin: number;
+  /** Covered by the near leg or the body (a street trick): drawn under the figure. */
+  behind?: boolean;
 }
 
 const ease = (t: number) => {
@@ -101,6 +106,20 @@ export const halfOf = (seat: number): CrowdHalf => (seat === 0 ? 'you' : 'them')
  * The ground camera: looking down at the board from the near side, steeper on a tall view, as close as the board and
  * the players standing at its near edge allow (binary search on the distance).
  */
+/**
+ * Where a kick is struck. A tall screen (players waiting below the board): in front of the near edge, far enough that
+ * the upright figure doesn't stand over the near row, below the square's column (`x`). A wide screen (players waiting
+ * beside the board, its near edge close to the game's controls): beside the board on the kicker's side, level with the
+ * square's row, so the kicker never covers squares or runs down into the controls.
+ */
+const KICK_FRONT_Z = 2.6;
+const KICK_SIDE_X = 2;
+function kickSpot(gf: { d: number; near: number; wide: boolean }, boardW: number, side: -1 | 1, to: { x: number; z: number }, x: number): { x: number; z: number } {
+  // In front of the players' waiting line too: the kicker is never behind the other player or their nameplate.
+  if (!gf.wide) return { x, z: Math.max(gf.d / 2 + KICK_FRONT_Z, gf.near + 0.4) };
+  return { x: side * (boardW / 2 + KICK_SIDE_X), z: THREE.MathUtils.clamp(to.z + 0.35, -gf.d / 2 + 0.6, gf.d / 2 - 0.2) };
+}
+
 export function fitGround(layout: StageLayout, n: number, g: StageGround) {
   const openW = Math.max(120, layout.width - layout.left - layout.right);
   const openH = Math.max(90, layout.height - layout.top - layout.bottom);
@@ -215,6 +234,12 @@ export class StageDirector {
   lite = false;
   items: StageSeatItems[] = [];
   private lastKick: (KickKind | null)[] = [];
+  /** Which claims a ground board gets: the match kicks, or street tricks (`?moves=street`). */
+  private kickSet: 'match' | 'street' = 'match';
+  setKickSet(set: 'match' | 'street') {
+    this.kickSet = set;
+  }
+  private lastStreet: (StreetTrick | null)[] = [];
   private actors: Actor[] = [];
   private home: Spot[] = [];
   private layoutKey = '';
@@ -225,7 +250,7 @@ export class StageDirector {
   private shots: { at: number; shot: Shot }[] = [];
   private active: number | null = null;
   private focus = 0;
-  private balls: ({ t0: number; t1: number; from: THREE.Vector3; to: THREE.Vector3; arc?: number; r?: number; before?: 'feet' | 'toss' | 'flick'; shown?: number; foot?: THREE.Vector3 } | null)[] = [];
+  private balls: ({ t0: number; t1: number; from: THREE.Vector3; to: THREE.Vector3; arc?: number; r?: number; before?: 'feet' | 'toss' | 'flick'; shown?: number; foot?: THREE.Vector3; trick?: { kind: StreetTrick; t0: number; x: number; z: number; face: 1 | -1 } } | null)[] = [];
   private lineups: (number | null)[] = [];
   readonly camPos = new THREE.Vector3(0, 3, 20);
   readonly camLook = new THREE.Vector3(0, 2, 0);
@@ -412,11 +437,17 @@ export class StageDirector {
       return;
     }
     const to = hit.setY(0.3);
-    const land = now + KICK_LAND_MS / 1000;
+    const tricks = this.kickSet === 'street' ? ALL_TRICKS : this.items[seat]?.tricks ?? [];
+    // A street trick lands later than a match kick (the game waits for the same time: STREET_KICK_LAND_MS).
+    const land = now + (tricks.length ? STREET_KICK_LAND_MS : KICK_LAND_MS) / 1000;
     // The scorer's end of the stands goes up as it lands.
     this.crowd.react(halfOf(seat), finisher ? 'erupt' : 'applause', land, 2.4);
     if (this.reduced) {
       this.keepBusy(now + 0.4);
+      return;
+    }
+    if (tricks.length) {
+      this.streetKick(seat, to, now, finisher, tricks);
       return;
     }
     const kind = pickKick({ finisher, last: this.lastKick[seat] ?? null, lite: this.lite, rand: Math.random });
@@ -427,7 +458,7 @@ export class StageDirector {
     const side = this.home[seat].x <= 0 ? -1 : 1;
     // A backheel is struck facing away, from the far side of the ball.
     const stand = k.away ? -side : side;
-    const spot = { x: THREE.MathUtils.clamp(to.x + stand * 0.7, -g.w / 2 - 1, g.w / 2 + 1), z: gf.d / 2 + 1.5 };
+    const spot = kickSpot(gf, g.w, side, to, THREE.MathUtils.clamp(to.x + stand * 0.7, -g.w / 2 - 1, g.w / 2 + 1));
     const runS = Math.max(0.3, KICK_LAND_MS / 1000 - k.contact - k.flight);
     a.segments.push({ t0: now, t1: now + runS, from: this.endPoint(a), to: spot, clip: 'run' });
     const towards: 1 | -1 = to.x >= spot.x ? 1 : -1;
@@ -438,6 +469,33 @@ export class StageDirector {
     this.balls[seat] = { t0: contact, t1: contact + k.flight, from, to, arc: k.arc, r: 0.5, before: k.before, shown: now + runS, foot: new THREE.Vector3(spot.x - stand * 0.45, 0.5, spot.z - 0.2) };
     const back = this.run(seat, end, this.home[seat]);
     this.keepBusy(Math.max(land + 0.5, back + 0.1));
+  }
+
+  /** A street trick on the spot below the square; the ball leaves for it at the trick's last touch. */
+  private streetKick(seat: number, to: THREE.Vector3, now: number, finisher: boolean, pool: readonly StreetTrick[]) {
+    const g = this.ground!;
+    const gf = this.groundFit!;
+    const trick = pickStreet({ finisher, last: this.lastStreet[seat] ?? null, lite: this.lite, rand: Math.random, pool });
+    this.lastStreet[seat] = trick;
+    const d = STREET[trick];
+    const release = streetRelease(trick);
+    const a = this.actors[seat];
+    a.segments = a.segments.filter((s) => s.t1 <= now);
+    const side = this.home[seat].x <= 0 ? -1 : 1;
+    const spot = kickSpot(gf, g.w, side as -1 | 1, to, THREE.MathUtils.clamp(to.x + side * 1.1, -g.w / 2 - 1.5, g.w / 2 + 1.5));
+    // A long trick (the header juggle) flies faster, so every trick lands at STREET_KICK_LAND_MS.
+    const flight = Math.max(0.35, Math.min(d.flight, STREET_KICK_LAND_MS / 1000 - 0.3 - release));
+    const runS = Math.max(0.3, STREET_KICK_LAND_MS / 1000 - release - flight);
+    a.segments.push({ t0: now, t1: now + runS, from: this.endPoint(a), to: spot, clip: 'run' });
+    const face: 1 | -1 = to.x >= spot.x ? 1 : -1;
+    const t0 = now + runS;
+    const end = this.act(seat, t0, streetLength(trick), `street_${trick}`, face);
+    const contact = t0 + release;
+    const rel = streetBall(trick, release, face);
+    const from = new THREE.Vector3(spot.x + rel.dx + streetShift(trick, release) * face, rel.y, spot.z - 0.05);
+    this.balls[seat] = { t0: contact, t1: contact + flight, from, to, arc: d.arc, r: STREET_BALL_R * 1.3, shown: t0, trick: { kind: trick, t0, x: spot.x, z: spot.z - 0.05, face } };
+    const back = this.run(seat, end, this.home[seat]);
+    this.keepBusy(Math.max(contact + flight + 0.5, back + 0.1));
   }
 
   private win(seat: number, now: number) {
@@ -596,6 +654,13 @@ export class StageDirector {
     if (seg?.clip.startsWith('kick_')) {
       if (seg.face) a.face = seg.face;
       kickPose(p, seg.clip.slice(5) as KickKind, now - seg.t0, a.face);
+    } else if (seg?.clip.startsWith('street_')) {
+      if (seg.face) a.face = seg.face;
+      const trick = seg.clip.slice(7) as StreetTrick;
+      streetPose(p, trick, now - seg.t0, a.face);
+      p.x = a.x + streetShift(trick, now - seg.t0) * a.face;
+      p.z = a.z;
+      return;
     } else if (seg) {
       if (seg.face) a.face = seg.face;
       clipPose(p, seg.clip, now - seg.t0, yaw(), now, a.phase);
@@ -619,6 +684,18 @@ export class StageDirector {
     }
     out.visible = true;
     out.r = b.r ?? 0.32;
+    out.behind = false;
+    if (b.trick && now < b.t0) {
+      const tr = b.trick;
+      const t = now - tr.t0;
+      const at = streetBall(tr.kind, t, tr.face);
+      out.x = tr.x + at.dx + streetShift(tr.kind, t) * tr.face;
+      out.y = at.y;
+      out.z = tr.z;
+      out.spin = t * 6;
+      out.behind = at.behind;
+      return out;
+    }
     if (now < b.t0) {
       out.x = b.from.x;
       out.z = b.from.z;
@@ -632,6 +709,7 @@ export class StageDirector {
       return out;
     }
     const k = (now - b.t0) / (b.t1 - b.t0);
+    if (b.trick) out.r = THREE.MathUtils.lerp(b.r ?? 0.32, 0.5, Math.min(1, k * 2));
     out.x = THREE.MathUtils.lerp(b.from.x, b.to.x, k);
     out.z = THREE.MathUtils.lerp(b.from.z, b.to.z, k);
     out.y = THREE.MathUtils.lerp(b.from.y, b.to.y, k) + 4 * (b.arc ?? 1.25) * k * (1 - k);

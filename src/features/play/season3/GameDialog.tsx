@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { getNextTierBand, getRankedTierProgress } from "@/utils/rankedTier";
 import { getTierVisual } from "@/utils/tierVisuals";
 import { GameSnapshot } from "./GameSnapshot";
-import { KIND_COLOR, KIND_LABEL_KEY, kindOf } from "./gameKinds";
+import { KIND_LABEL_COLOR, KIND_LABEL_KEY, kindOf } from "./gameKinds";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 
@@ -86,7 +86,7 @@ export function GameDialog({ isOpen, onOpenChange, slug, title, description, onF
           </button>
         </div>
         <div className="p-5">
-          <span className="font-poppins text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: KIND_COLOR[kind] }}>{t(KIND_LABEL_KEY[kind])}</span>
+          <span className="font-poppins text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: KIND_LABEL_COLOR }}>{t(KIND_LABEL_KEY[kind])}</span>
           <DialogTitle className="mt-1 text-[28px] uppercase leading-none text-white" style={poppins}>{title}</DialogTitle>
           <DialogDescription className="mt-2 font-poppins text-[13px] leading-snug text-white/65">{description}</DialogDescription>
           <div className="mt-4">{rankStrip ?? <RankStrip />}</div>

@@ -17,3 +17,10 @@ export interface ZoneSeatLoadouts {
  */
 export const ZoneLoadoutsContext = createContext<ZoneSeatLoadouts | null>(null);
 export const useZoneLoadouts = () => useContext(ZoneLoadoutsContext);
+
+/**
+ * The match's seed for the local fallback (no v5 loadouts): the goal scene and the full-time screen pick the same bought
+ * celebration and tifo from it. 0 outside a room.
+ */
+export const ZoneMatchSeedContext = createContext(0);
+export const useZoneMatchSeed = () => useContext(ZoneMatchSeedContext);

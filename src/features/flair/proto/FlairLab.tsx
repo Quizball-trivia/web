@@ -614,7 +614,7 @@ const NAV = [
   ["titles", "Titles"],
   ["mockups", "In place"],
   ["concepts", "Concepts"],
-  ["panini", "Panini stickers"],
+  ["panini", "Shmanini stickers"],
 ] as const;
 
 export function FlairLab() {
