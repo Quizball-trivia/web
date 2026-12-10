@@ -43,8 +43,6 @@ export function MocapTaker({
   hairColor,
   hairStyle,
   beard,
-  onBuilt,
-  buildObject,
 }: {
   tl: RefObject<Timeline>;
   /** Ball spot [x, y, z] in pitch metres. */
@@ -63,13 +61,6 @@ export function MocapTaker({
   hairColor: string;
   hairStyle: HairStyleName | null;
   beard: boolean;
-  /** Called with each freshly built footballer, before its first frame (e.g. to print a jersey on its shirt). */
-  onBuilt?: (obj: THREE.Object3D) => void;
-  /**
-   * Builds the taker from the footballer scene in place of the standard player (e.g. the player's own cartoon avatar
-   * on the same skeleton, so every clip still drives it). Keep it stable: a new function rebuilds the taker.
-   */
-  buildObject?: (bodyScene: THREE.Object3D) => THREE.Object3D;
 }) {
   const gltf = useLoader(GLTFLoader, TAKER_URL);
   const hairLib = useLoader(GLTFLoader, SCORE_HAIR_URL);
@@ -78,7 +69,7 @@ export function MocapTaker({
   // shared UBC builder so the taker gets eyes, eyebrows, hair, a back number
   // and the same kit materials as the wall/Score! players.
   const built = useMemo(() => {
-    const obj = buildObject ? buildObject(gltf.scene) : buildPlayerObject(gltf.scene, { shirt: kit, shorts, accent, socks }, id, number, accent, {
+    const obj = buildPlayerObject(gltf.scene, { shirt: kit, shorts, accent, socks }, id, number, accent, {
       skin,
       headband: id === 'ronaldinho',
       hair: hairLib.scene,
@@ -126,16 +117,13 @@ export function MocapTaker({
       mixer.update(0);
     };
     return { obj, mixer, idleAction, kickAction, celebrationAction, contact, seekKick };
-  }, [gltf, hairLib, id, number, kit, shorts, socks, skin, accent, hairColor, hairStyle, beard, buildObject]);
+  }, [gltf, hairLib, id, number, kit, shorts, socks, skin, accent, hairColor, hairStyle, beard]);
 
   const kicking = useRef(false);
   const wasCelebrating = useRef(false);
   const root = useRef<THREE.Group | null>(null);
-  const onBuiltRef = useRef(onBuilt);
-  useEffect(() => { onBuiltRef.current = onBuilt; });
 
   useEffect(() => {
-    onBuiltRef.current?.(built.obj);
     built.idleAction?.reset().play();
     kicking.current = false;
     wasCelebrating.current = false;

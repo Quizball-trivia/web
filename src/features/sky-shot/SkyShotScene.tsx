@@ -6,13 +6,14 @@
  * scene only plays it. Everything here is drawn from primitives: the only downloads are the shared footballer and ball.
  */
 
-import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { MocapTaker } from "@/features/mini-games/components/MocapTaker";
 import { useMatchBallGeometry, useMatchBallTexture, usePitchTurf } from "@/features/mini-games/components/footballVisuals";
-import { buildToonAvatar } from "@/features/zone-match/zoneMatch3d.toonAvatar";
+import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
+import { celebratePose, FULL_GROUND, FULL_H, FULL_W, idlePose, strikePose, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";
 import type { AvatarCustomization } from "@/types/game";
+import { cn } from "@/lib/utils";
 import { flightOf, metresAt, type BallSkin } from "./skyShot.logic";
 
 const BALL_RADIUS = 0.13;
@@ -20,10 +21,17 @@ const BALL_RADIUS = 0.13;
 const TOP_Y = 96;
 /** Kicks that clear the stand (scene height) get a celebration. */
 const CELEBRATE_FROM_Y = 15;
-/** The taker's boot meets the ball this long after the kick starts (MocapTaker retimes its strike to it). */
+/** The boot meets the ball this long after the kick starts. */
 const KICK_LEAD_S = 0.45;
-/** The taker stands turned towards the camera's right, so the strike reads side-on. */
-const TAKER_TURN = -2.214;
+/** The strike pose's own clock: its boot meets the ball at 0.8, and it is back in its stance by 1.5. */
+const STRIKE_CONTACT = 0.8;
+const STRIKE_END = 1.5;
+/** The player's avatar is drawn over the canvas (the app's own avatar art) and pinned to this spot on the grass. */
+const FIGURE_X = -0.46;
+/** World height of the avatar's whole frame; its soles stand at FULL_GROUND of it. */
+const FIGURE_H = 2.0;
+const FIGURE_W_PX = 200;
+const FIGURE_H_PX = FIGURE_W_PX * (FULL_H / FULL_W);
 const CAMERA_HOME = new THREE.Vector3(0.9, 1.25, 5.7);
 /** Below the player's waist: in a tall phone frame he stands in the upper middle, clear of the answer bar. */
 const LOOK_HOME = new THREE.Vector3(0, 0.86, 0);
@@ -34,6 +42,9 @@ const REST_LOOK_X = -0.42;
 const SKY_STOPS: ReadonlyArray<readonly [number, string, string]> = [
   [0, "#ff8f5a", "#2a2f9c"], [16, "#ffa877", "#2c3aa8"], [34, "#9fc4ff", "#2148b8"], [56, "#3f63d8", "#0a1144"], [76, "#18266e", "#02030b"], [96, "#0a0f3a", "#000004"],
 ];
+
+/** A visitor without an avatar of their own yet. */
+const FALLBACK_AVATAR: AvatarCustomization = { skin: "skin_male_white", jersey: "jersey_green", hair: "hair_boy_basic" };
 
 export interface SkyShotKick {
   /** Changes with every kick: the same key never plays twice. */
@@ -355,8 +366,9 @@ function Streaks({ motion }: { motion: RefObject<{ y: number; speed: number }> }
 }
 const STREAK_SPAN = 14;
 
-function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact }: {
-  customization: AvatarCustomization | null; seed: number; kick: SkyShotKick | null; skin: BallSkin;
+function Stage({ onFigure, kick, skin, onAltitude, onApex, onContact }: {
+  /** The avatar's pose for this frame and where to draw it (null: out of frame). */
+  onFigure: (pose: FullBodyPose, transform: string | null) => void; kick: SkyShotKick | null; skin: BallSkin;
   onAltitude?: (metres: number, progress: number) => void; onApex?: (key: string) => void; onContact?: (key: string) => void;
 }) {
   const ballTexture = useMatchBallTexture();
@@ -374,17 +386,14 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact 
   const lastMetres = useRef(-1);
   const motion = useRef({ y: 0, speed: 0 });
 
-  // The player's own cartoon avatar (their skin, hair and jersey), on the footballer's skeleton so the strike drives it.
-  const buildAvatar = useCallback((bodyScene: THREE.Object3D) => buildToonAvatar(bodyScene, customization, seed).object, [customization, seed]);
-  // A kick worth celebrating: he does, once the ball is up there.
-  const [celebrated, setCelebrated] = useState<string | null>(null);
-  const celebrating = kick !== null && celebrated === kick.key;
+  const figureShadow = useRef<THREE.Mesh>(null);
+  const scratch = useMemo(() => ({ foot: new THREE.Vector3(), side: new THREE.Vector3(), right: new THREE.Vector3() }), []);
   // A cone that hangs below the ball: wide at the ball, a point one unit under it.
   const trailGeometry = useMemo(() => new THREE.ConeGeometry(BALL_RADIUS * 0.7, 1, 14, 1, true).rotateX(Math.PI).translate(0, -0.5, 0), []);
   useEffect(() => () => trailGeometry.dispose(), [trailGeometry]);
   const trailColour = skin.id === "match" ? "#fff3c4" : skin.glow;
 
-  useFrame(({ clock, camera }, rawDt) => {
+  useFrame(({ clock, camera, size }, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
     const now = clock.elapsedTime;
     // A new kick starts the taker's strike; no kick puts the ball back on its spot.
@@ -413,7 +422,6 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact 
           if (!run.apexSent) {
             run.apexSent = true;
             handlers.current.onApex?.(run.key);
-            if (run.height >= CELEBRATE_FROM_Y) setCelebrated(run.key);
           }
         }
       }
@@ -473,6 +481,31 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact 
     lookAt.current.y = THREE.MathUtils.damp(lookAt.current.y, LOOK_HOME.y + Math.max(0, y - 0.1) + ahead - hang, up > 0 ? 10 : 3.6, dt);
     lookAt.current.x = THREE.MathUtils.damp(lookAt.current.x, resting ? REST_LOOK_X : 0, 5, dt);
     camera.lookAt(lookAt.current);
+    camera.updateMatrixWorld();
+
+    // The avatar: its pose for this moment, then pinned to its spot on the grass as the camera sees it.
+    const sinceStart = run && start !== null ? now - start : -1;
+    const strikeClock = sinceStart * (STRIKE_CONTACT / KICK_LEAD_S);
+    const celebrates = run !== null && run.apexSent && run.height >= CELEBRATE_FROM_Y;
+    let jump = 0;
+    let pose = idlePose(now);
+    if (sinceStart >= 0 && strikeClock < STRIKE_END) pose = strikePose(strikeClock);
+    else if (celebrates) {
+      pose = celebratePose(now);
+      const beat = (now % 0.85) / 0.85;
+      if (beat >= 0.25 && beat < 0.8) jump = Math.sin(((beat - 0.25) / 0.55) * Math.PI) * 0.32;
+    }
+    const foot = scratch.foot.set(FIGURE_X, jump, 0).project(camera);
+    const fx = ((foot.x + 1) / 2) * size.width;
+    const fy = ((1 - foot.y) / 2) * size.height;
+    scratch.right.setFromMatrixColumn(camera.matrixWorld, 0);
+    const side = scratch.side.set(FIGURE_X, jump, 0).add(scratch.right).project(camera);
+    const pxPerUnit = Math.hypot(((side.x - foot.x) / 2) * size.width, ((side.y - foot.y) / 2) * size.height);
+    const scale = (FIGURE_H * pxPerUnit) / FIGURE_H_PX;
+    // Out of frame once the camera has left with the ball: nothing to draw.
+    const gone = foot.z > 1 || fy - FIGURE_H_PX * scale > size.height;
+    onFigure(pose, gone ? null : `translate3d(${(fx - (FIGURE_W_PX / 2) * scale).toFixed(1)}px, ${(fy - FIGURE_H_PX * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`);
+    if (figureShadow.current) figureShadow.current.scale.setScalar(1 - jump);
   });
 
   return (
@@ -487,25 +520,11 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact 
       <Stars />
       <Landmarks />
       <Streaks motion={motion} />
-      <group rotation={[0, TAKER_TURN, 0]}>
-        <MocapTaker
-          tl={timeline}
-          ball={[0, BALL_RADIUS, 0]}
-          aimX={0}
-          id="sky-shot"
-          number={10}
-          kit="#ffffff"
-          shorts="#ffffff"
-          socks="#ffffff"
-          skin="#c98f64"
-          accent="#ffffff"
-          hairColor="#24170f"
-          hairStyle={null}
-          beard={false}
-          celebrating={celebrating}
-          buildObject={buildAvatar}
-        />
-      </group>
+      {/* The avatar's shadow on the grass (the avatar itself is drawn over the canvas). */}
+      <mesh ref={figureShadow} rotation={[-Math.PI / 2, 0, 0]} position={[FIGURE_X, 0.011, 0]}>
+        <circleGeometry args={[0.42, 24]} />
+        <meshBasicMaterial color="#020906" transparent opacity={0.3} depthWrite={false} />
+      </mesh>
       <mesh ref={ball} geometry={ballGeometry} position={[0, BALL_RADIUS, 0]} castShadow>
         <meshStandardMaterial map={ballTexture} color={skin.tint} emissive={skin.glow} emissiveIntensity={skin.id === "match" ? 0.12 : 0.4} roughness={0.48} metalness={skin.id === "gold" ? 0.45 : 0.03} />
       </mesh>
@@ -557,8 +576,18 @@ export function SkyShotScene({ customization, seed, kick, skin, onAltitude, onAp
   onContact?: (key: string) => void;
   className?: string;
 }) {
+  const figure = useRef<{ root: HTMLDivElement | null; body: FullBodyEls | null }>({ root: null, body: null });
+  const keepRoot = useCallback((el: HTMLDivElement | null) => { figure.current.root = el; }, []);
+  const keepBody = useCallback((els: FullBodyEls) => { figure.current.body = els; }, []);
+  const onFigure = useCallback((pose: FullBodyPose, transform: string | null) => {
+    const { root, body } = figure.current;
+    if (body) applyFullBodyPose(body, pose);
+    if (!root) return;
+    root.style.opacity = transform ? "1" : "0";
+    if (transform) root.style.transform = transform;
+  }, []);
   return (
-    <div className={className}>
+    <div className={cn("overflow-hidden", className)}>
       <SceneBoundary>
       <Canvas
         shadows={{ type: THREE.PCFShadowMap }}
@@ -568,10 +597,15 @@ export function SkyShotScene({ customization, seed, kick, skin, onAltitude, onAp
         onCreated={({ camera }) => camera.lookAt(REST_LOOK_X, LOOK_HOME.y, 0)}
       >
         <Suspense fallback={null}>
-          <Stage customization={customization} seed={seed} kick={kick} skin={skin} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
+          <Stage onFigure={onFigure} kick={kick} skin={skin} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
         </Suspense>
       </Canvas>
       </SceneBoundary>
+      {/* The player's own avatar, as the app draws it everywhere (their skin, hair, shirt and everything they wear),
+          standing over the ball: placed and posed every frame by the scene. */}
+      <div ref={keepRoot} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>
+        <AvatarFullBody customization={customization ?? FALLBACK_AVATAR} seed={seed % 6} onEls={keepBody} style={{ width: "100%" }} />
+      </div>
     </div>
   );
 }
