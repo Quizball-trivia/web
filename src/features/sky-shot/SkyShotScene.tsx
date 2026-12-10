@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Sky Shot's 3D scene: the player's own footballer strikes the ball straight up and the camera rides with it, past
- * the stand, through the clouds and out to orbit. How high is decided before the kick (the answer's rarity tier); the
- * scene only plays it. Everything here is drawn from primitives: the only downloads are the shared footballer and ball.
+ * Sky Shot's 3D scene: the player's own avatar strikes the ball straight up and the camera rides with it, past the
+ * stand, through the clouds and out to orbit. The climb is one journey: after each kick the avatar flies up to the ball
+ * on a jetpack and takes the next one from there, dressed for wherever that is (a pilot's goggles in the sky, a space
+ * helmet above the air). How far each kick goes is decided before it (the answer's points); the scene only plays it.
  */
 
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
@@ -11,16 +12,16 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useMatchBallGeometry, useMatchBallTexture, usePitchTurf } from "@/features/mini-games/components/footballVisuals";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
-import { celebratePose, FULL_GROUND, FULL_H, FULL_W, idlePose, strikePose, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";
+import { celebratePose, FULL_GROUND, FULL_H, FULL_W, idlePose, STAND, strikePose, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";
 import type { AvatarCustomization } from "@/types/game";
 import { cn } from "@/lib/utils";
-import { flightOf, metresAt, type BallSkin } from "./skyShot.logic";
+import { heightOfScore, metresAt, MISS_HOP_Y, TOP_Y, zoneAt, type BallSkin, type SkyZone } from "./skyShot.logic";
 
 const BALL_RADIUS = 0.13;
-/** The scene height of the highest kick: the altitude gauge runs from the grass to here. */
-const TOP_Y = 96;
-/** Kicks that clear the stand (scene height) get a celebration. */
-const CELEBRATE_FROM_Y = 15;
+/** Kicks that climb at least this far (scene units) get a celebration. */
+const CELEBRATE_FROM_CLIMB = 11;
+/** A miss: the ball hops and is back at the boot after this long. */
+const MISS_HOP_S = 0.9;
 /** The boot meets the ball this long after the kick starts. */
 const KICK_LEAD_S = 0.45;
 /** The strike pose's own clock: its boot meets the ball at 0.8, and it is back in its stance by 1.5. */
@@ -33,6 +34,13 @@ const FIGURE_H = 2.0;
 const FIGURE_W_PX = 200;
 const FIGURE_H_PX = FIGURE_W_PX * (FULL_H / FULL_W);
 const CAMERA_HOME = new THREE.Vector3(0.9, 1.25, 5.7);
+const FOV = 42;
+/** World units the view spans top to bottom, per unit of distance. */
+const VIEW_SPAN = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+/** The share of the screen's top the HUD keeps (the pips and the altitude counter). */
+const HUD_TOP = 0.16;
+/** The height the avatar needs to celebrate in (world units): itself and its jump. */
+const FIGURE_ROOM = 2.6;
 /** Below the player's waist: in a tall phone frame he stands in the upper middle, clear of the answer bar. */
 const LOOK_HOME = new THREE.Vector3(0, 0.86, 0);
 /** At rest the camera looks a little to the player's side, so he stands right of the lobby's title. */
@@ -49,8 +57,22 @@ const FALLBACK_AVATAR: AvatarCustomization = { skin: "skin_male_white", jersey: 
 export interface SkyShotKick {
   /** Changes with every kick: the same key never plays twice. */
   key: string;
-  /** The answer's rarity tier; null for a kick that found nobody. */
-  tier: number | null;
+  /** What the kick adds to the run's score: the ball climbs that much further. 0 for a kick that found nobody. */
+  points: number;
+}
+
+/** What the avatar wears and how hard its jetpack burns, for this frame. */
+export interface FigureGear { zone: SkyZone; /** 0 on the grass, 1 in the air. */ air: number; /** 0 hovering, 1 climbing flat out. */ thrust: number; now: number }
+
+/** Hanging under a jetpack: knees soft, legs swaying a little out of step. */
+function hoverPose(now: number): FullBodyPose {
+  const s = Math.sin(now * 2.1);
+  return {
+    ...STAND,
+    hipL: STAND.hipL + 14 + 5 * s, kneeL: STAND.kneeL + 34 + 8 * s, ankleL: STAND.ankleL - 16,
+    hipR: STAND.hipR + 6 - 5 * s, kneeR: STAND.kneeR + 20 - 8 * s, ankleR: STAND.ankleR - 16,
+    lean: 1.5 * s,
+  };
 }
 
 function seeded(initial: number) {
@@ -268,7 +290,7 @@ function Landmarks() {
   return (
     <group>
       {/* A hot-air balloon just over the stand. */}
-      <group position={[-3.4, 19.5, -4]}>
+      <group position={[-4.6, 13.5, -6]}>
         <mesh scale={[1, 1.18, 1]}>
           <sphereGeometry args={[1.5, 24, 18]} />
           <meshStandardMaterial color="#ff5d4a" emissive="#ff8a3c" emissiveIntensity={0.35} roughness={0.6} />
@@ -297,7 +319,7 @@ function Landmarks() {
           <meshStandardMaterial color="#ff5d4a" />
         </mesh>
       </group>
-      <group position={[2.9, 61, -2.5]}>
+      <group position={[3.7, 62, -3]}>
         <mesh>
           <sphereGeometry args={[1.1, 24, 18]} />
           <meshStandardMaterial color="#f3f0e8" roughness={0.5} />
@@ -311,7 +333,7 @@ function Landmarks() {
           <meshBasicMaterial color="#d8dce4" />
         </mesh>
       </group>
-      <group ref={satellite} position={[-2.7, 94, -1.5]} rotation={[0.3, 0.4, 0.2]}>
+      <group ref={satellite} position={[-3.7, 92, -2]} rotation={[0.3, 0.4, 0.2]}>
         <mesh>
           <boxGeometry args={[0.7, 0.5, 0.5]} />
           <meshStandardMaterial color="#d9c27a" metalness={0.6} roughness={0.35} />
@@ -366,9 +388,9 @@ function Streaks({ motion }: { motion: RefObject<{ y: number; speed: number }> }
 }
 const STREAK_SPAN = 14;
 
-function Stage({ onFigure, kick, skin, onAltitude, onApex, onContact }: {
-  /** The avatar's pose for this frame and where to draw it (null: out of frame). */
-  onFigure: (pose: FullBodyPose, transform: string | null) => void; kick: SkyShotKick | null; skin: BallSkin;
+function Stage({ onFigure, rest, kick, cover, skin, onAltitude, onApex, onContact }: {
+  /** The avatar's pose for this frame, where to draw it (null: out of frame) and what it wears. */
+  onFigure: (pose: FullBodyPose, transform: string | null, gear: FigureGear) => void; rest: number; kick: SkyShotKick | null; cover: number; skin: BallSkin;
   onAltitude?: (metres: number, progress: number) => void; onApex?: (key: string) => void; onContact?: (key: string) => void;
 }) {
   const ballTexture = useMatchBallTexture();
@@ -379,7 +401,9 @@ function Stage({ onFigure, kick, skin, onAltitude, onApex, onContact }: {
   const trail = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Mesh>(null);
   const timeline = useRef<{ start: number | null }>({ start: null });
-  const playing = useRef<{ key: string; height: number; apexSent: boolean; contactSent: boolean } | null>(null);
+  const playing = useRef<{ key: string; from: number; to: number; miss: boolean; apexSent: boolean; contactSent: boolean } | null>(null);
+  /** Where the ball and the avatar are (scene height), carried from frame to frame. */
+  const heights = useRef({ ball: 0, figure: 0 });
   const lookAt = useRef(LOOK_HOME.clone().setX(REST_LOOK_X));
   const handlers = useRef({ onAltitude, onApex, onContact });
   useEffect(() => { handlers.current = { onAltitude, onApex, onContact }; });
@@ -396,45 +420,68 @@ function Stage({ onFigure, kick, skin, onAltitude, onApex, onContact }: {
   useFrame(({ clock, camera, size }, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
     const now = clock.elapsedTime;
-    // A new kick starts the taker's strike; no kick puts the ball back on its spot.
+    // A new kick starts the taker's strike from wherever the run has climbed to; no kick leaves the ball waiting there.
+    const restY = heightOfScore(rest);
     if (kick && playing.current?.key !== kick.key) {
-      playing.current = { key: kick.key, height: flightOf(kick.tier).y, apexSent: false, contactSent: false };
+      playing.current = { key: kick.key, from: restY, to: heightOfScore(rest + kick.points), miss: kick.points <= 0, apexSent: false, contactSent: false };
       timeline.current.start = now;
     } else if (!kick && playing.current) {
       playing.current = null;
       timeline.current.start = null;
     }
 
-    let y = 0;
+    let y: number;
     let sinceContact = -1;
     const run = playing.current;
     const start = timeline.current.start;
     if (run && start !== null) {
       const t = now - start - KICK_LEAD_S;
-      const duration = flightSeconds(run.height);
+      const climb = run.to - run.from;
+      const duration = run.miss ? MISS_HOP_S : flightSeconds(climb);
+      y = run.from;
       if (t > 0) {
         sinceContact = t;
         if (!run.contactSent) { run.contactSent = true; handlers.current.onContact?.(run.key); }
-        y = run.height * easeOut(Math.min(1, t / duration));
-        // At the top the ball hangs, drifting a little, until the next kick is called.
-        if (t >= duration) {
-          y += (1 - Math.cos((t - duration) * 1.6)) * Math.min(0.2, run.height * 0.02);
-          if (!run.apexSent) {
-            run.apexSent = true;
-            handlers.current.onApex?.(run.key);
-          }
+        if (run.miss) y += MISS_HOP_Y * Math.sin(Math.PI * Math.min(1, t / duration));
+        else {
+          y += climb * easeOut(Math.min(1, t / duration));
+          // At the top the ball hangs, drifting a little, until the next kick is called.
+          if (t >= duration) y += (1 - Math.cos((t - duration) * 1.6)) * Math.min(0.2, climb * 0.02);
+        }
+        if (t >= duration && !run.apexSent) {
+          run.apexSent = true;
+          handlers.current.onApex?.(run.key);
         }
       }
+    } else {
+      // Between kicks the ball waits where the run has got to (a run picked up again floats up to its height).
+      y = Math.abs(heights.current.ball - restY) < 0.002 ? restY : THREE.MathUtils.damp(heights.current.ball, restY, 5, dt);
     }
+    heights.current.ball = y;
+
+    // The avatar takes the kick where it stands, then flies up after the ball and waits beside it.
+    const sinceStart = run && start !== null ? now - start : -1;
+    const strikeClock = sinceStart * (STRIKE_CONTACT / KICK_LEAD_S);
+    const striking = sinceStart >= 0 && strikeClock < STRIKE_END;
+    const before = heights.current.figure;
+    let figureY = before;
+    if (run && (striking || run.miss)) figureY = THREE.MathUtils.damp(before, run.from, 6, dt);
+    else figureY = Math.abs(before - y) < 0.002 ? y : THREE.MathUtils.damp(before, y, run ? 2.4 : 4, dt);
+    if (figureY < 0.004) figureY = 0;
+    heights.current.figure = figureY;
+    const air = THREE.MathUtils.clamp(figureY / 0.5, 0, 1);
+    const thrust = dt > 0 ? THREE.MathUtils.clamp((figureY - before) / dt / 9, 0, 1) : 0;
+    // How far the ball is above the avatar: the camera pulls back for that, not for the altitude itself.
+    const lift = Math.max(0, y - figureY);
     const speed = dt > 0 ? Math.max(0, (y - motion.current.y) / dt) : 0;
     motion.current.speed = THREE.MathUtils.damp(motion.current.speed, speed, 12, dt);
     motion.current.y = y;
-    const ballScale = 1 + Math.min(1.5, y * 0.07);
+    const ballScale = 1 + Math.min(1.5, lift * 0.07);
     if (ball.current) {
       ball.current.position.set(0, BALL_RADIUS + y, 0);
       // Not to scale either: the ball grows as the camera pulls back, so it stays the thing to watch.
       ball.current.scale.setScalar(ballScale);
-      if (y > 0.01) { ball.current.rotation.x -= dt * 9; ball.current.rotation.z += dt * 2.2; }
+      if (lift > 0.01) { ball.current.rotation.x -= dt * 9; ball.current.rotation.z += dt * 2.2; }
     }
     if (glow.current) glow.current.position.set(0, BALL_RADIUS + y, 0.4);
     if (trail.current) {
@@ -449,7 +496,8 @@ function Stage({ onFigure, kick, skin, onAltitude, onApex, onContact }: {
       // The strike sends a ring out across the grass.
       const age = sinceContact;
       ring.current.visible = age >= 0 && age < 0.7;
-      if (ring.current.visible) {
+      if (ring.current.visible && run) {
+        ring.current.position.y = run.from + 0.02;
         ring.current.scale.setScalar(0.3 + age * 7);
         (ring.current.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - age / 0.7);
       }
@@ -459,42 +507,47 @@ function Stage({ onFigure, kick, skin, onAltitude, onApex, onContact }: {
       material.opacity = 0.32 * Math.max(0, 1 - y / 4);
     }
     // The counter stops at the kick's own height: the hang at the top is not more altitude.
-    const counted = run ? Math.min(y, run.height) : y;
+    const counted = run ? Math.min(y, Math.max(run.from, run.to)) : y;
     const metres = Math.round(metresAt(counted));
     if (metres !== lastMetres.current) { lastMetres.current = metres; handlers.current.onAltitude?.(metres, counted / TOP_Y); }
 
     // The camera rides a little above the ball and pulls back as the ground falls away; at rest it drifts, so the
     // scene is never a still picture.
-    const up = Math.max(0, y - 0.6);
+    const up = Math.max(0, lift - 0.6);
     const resting = up <= 0;
     const sway = resting ? Math.sin(now * 0.35) * 0.55 : 0;
     const shake = sinceContact >= 0 && sinceContact < 0.4 ? (1 - sinceContact / 0.4) * 0.07 : 0;
-    const targetY = CAMERA_HOME.y + up;
-    const targetZ = CAMERA_HOME.z + Math.min(3.6, up * 0.16);
+    const targetY = CAMERA_HOME.y + figureY + up;
+    // Once the ball hangs at its height a panel rises over the bottom of the screen (`cover` of it): the camera steps
+    // back and looks lower, so the avatar arrives and celebrates in the band that is left above the panel.
+    const settle = sinceContact >= 0 ? 1 - Math.min(1, motion.current.speed / 6) : 0;
+    const band = Math.max(0.2, 1 - cover - HUD_TOP);
+    const settleZ = Math.max(CAMERA_HOME.z, FIGURE_ROOM / (band * VIEW_SPAN));
+    const flightZ = CAMERA_HOME.z + Math.min(3.6, up * 0.16);
+    const targetZ = flightZ + (Math.max(flightZ, settleZ) - flightZ) * settle;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, CAMERA_HOME.x + sway, resting ? 1.4 : 4, dt) + Math.sin(now * 91) * shake;
     camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, up > 0 ? 9 : 3.2, dt) + Math.cos(now * 77) * shake;
     camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 4, dt);
     // While the ball is still climbing fast the camera looks ahead of it, at what is coming.
     const ahead = Math.min(1.6, motion.current.speed * 0.05);
-    // Once it hangs at the top, the view drops a little: the ball sits above the middle, clear of the result panel.
-    const hang = sinceContact >= 0 ? (1 - Math.min(1, motion.current.speed / 6)) * 0.85 : 0;
-    lookAt.current.y = THREE.MathUtils.damp(lookAt.current.y, LOOK_HOME.y + Math.max(0, y - 0.1) + ahead - hang, up > 0 ? 10 : 3.6, dt);
+    const hang = settle * (LOOK_HOME.y - FIGURE_ROOM / 2 + (0.5 - HUD_TOP - band / 2) * settleZ * VIEW_SPAN);
+    lookAt.current.y = THREE.MathUtils.damp(lookAt.current.y, LOOK_HOME.y + figureY + Math.max(0, lift - 0.1) + ahead - hang, up > 0 ? 10 : 3.6, dt);
     lookAt.current.x = THREE.MathUtils.damp(lookAt.current.x, resting ? REST_LOOK_X : 0, 5, dt);
     camera.lookAt(lookAt.current);
     camera.updateMatrixWorld();
 
-    // The avatar: its pose for this moment, then pinned to its spot on the grass as the camera sees it.
-    const sinceStart = run && start !== null ? now - start : -1;
-    const strikeClock = sinceStart * (STRIKE_CONTACT / KICK_LEAD_S);
-    const celebrates = run !== null && run.apexSent && run.height >= CELEBRATE_FROM_Y;
+    // The avatar: its pose for this moment, then pinned to its spot beside the ball as the camera sees it.
+    const celebrates = run !== null && run.apexSent && run.to - run.from >= CELEBRATE_FROM_CLIMB;
     let jump = 0;
-    let pose = idlePose(now);
-    if (sinceStart >= 0 && strikeClock < STRIKE_END) pose = strikePose(strikeClock);
+    let pose: FullBodyPose;
+    if (striking) pose = strikePose(strikeClock);
     else if (celebrates) {
       pose = celebratePose(now);
       const beat = (now % 0.85) / 0.85;
       if (beat >= 0.25 && beat < 0.8) jump = Math.sin(((beat - 0.25) / 0.55) * Math.PI) * 0.32;
-    }
+    } else pose = air > 0.5 ? hoverPose(now) : idlePose(now);
+    // Under a jetpack nobody stands still.
+    jump += figureY + air * Math.sin(now * 2.3) * 0.045;
     const foot = scratch.foot.set(FIGURE_X, jump, 0).project(camera);
     const fx = ((foot.x + 1) / 2) * size.width;
     const fy = ((1 - foot.y) / 2) * size.height;
@@ -504,8 +557,11 @@ function Stage({ onFigure, kick, skin, onAltitude, onApex, onContact }: {
     const scale = (FIGURE_H * pxPerUnit) / FIGURE_H_PX;
     // Out of frame once the camera has left with the ball: nothing to draw.
     const gone = foot.z > 1 || fy - FIGURE_H_PX * scale > size.height;
-    onFigure(pose, gone ? null : `translate3d(${(fx - (FIGURE_W_PX / 2) * scale).toFixed(1)}px, ${(fy - FIGURE_H_PX * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`);
-    if (figureShadow.current) figureShadow.current.scale.setScalar(1 - jump);
+    onFigure(pose, gone ? null : `translate3d(${(fx - (FIGURE_W_PX / 2) * scale).toFixed(1)}px, ${(fy - FIGURE_H_PX * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`, { zone: zoneAt(figureY), air, thrust, now });
+    if (figureShadow.current) {
+      figureShadow.current.scale.setScalar(Math.max(0.2, 1 - jump * 0.5));
+      (figureShadow.current.material as THREE.MeshBasicMaterial).opacity = 0.3 * Math.max(0, 1 - figureY / 3);
+    }
   });
 
   return (
@@ -559,30 +615,125 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
+/* ── what the avatar wears on the way up (drawn in the upper body's own art units, so it moves with the body) ── */
+
+const GEAR_BOX = "pointer-events-none absolute inset-x-0 top-0 overflow-visible";
+const GEAR_FADE = { transition: "opacity 0.35s ease" } as const;
+
+/** Behind the body: the jetpack's two tanks at the shoulders, and what comes out of them. */
+function JetpackArt() {
+  return (
+    <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="pack" aria-hidden>
+      {[92, 404].map((x) => (
+        <g key={x}>
+          <g data-gear-flame style={{ transformOrigin: `${x}px 470px` }}>
+            <path d={`M${x - 30} 468 Q${x - 34} 560 ${x} 640 Q${x + 34} 560 ${x + 30} 468 Z`} data-gear-flame-outer fill="#ff7a1a" />
+            <path d={`M${x - 15} 468 Q${x - 17} 530 ${x} 580 Q${x + 17} 530 ${x + 15} 468 Z`} fill="#fff3b0" />
+          </g>
+          <path d={`M${x - 26} 440 L${x + 26} 440 L${x + 34} 476 L${x - 34} 476 Z`} fill="#4a5063" />
+          <rect x={x - 40} y={196} width={80} height={250} rx={38} fill="#d9dee8" />
+          <rect x={x - 40} y={196} width={30} height={250} rx={15} fill="#b4bccb" />
+          <rect x={x - 40} y={292} width={80} height={26} fill="#ff5d4a" />
+          <rect x={x - 12} y={174} width={24} height={30} rx={8} fill="#8a92a6" />
+        </g>
+      ))}
+      <rect x={120} y={262} width={256} height={34} rx={12} fill="#4a5063" />
+    </svg>
+  );
+}
+
+/** Over the body: a pilot's goggles and scarf in the sky, a glass helmet above the air. */
+function HeadGearArt() {
+  return (
+    <>
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="sky" aria-hidden>
+        {/* The scarf, its tail in the wind. */}
+        <g data-gear-scarf style={{ transformOrigin: "196px 244px" }}>
+          <path d="M200 232 Q120 222 62 262 Q98 262 118 284 Q150 252 204 262 Z" fill="#f4f7ff" />
+          <path d="M150 236 Q128 240 112 252 L126 270 Q142 256 160 252 Z" fill="#ff5d4a" />
+        </g>
+        <path d="M190 226 Q236 262 290 228 L292 254 Q236 290 188 254 Z" fill="#f4f7ff" />
+        {/* The goggles: a leather strap round the head, two brass-rimmed lenses over the eyes. */}
+        <path d="M128 118 Q236 62 350 84 L352 110 Q238 90 132 146 Z" fill="#6b3f1d" />
+        <ellipse cx="236" cy="104" rx="44" ry="38" fill="#d9a441" />
+        <ellipse cx="318" cy="96" rx="34" ry="34" fill="#d9a441" />
+        <rect x="270" y="90" width="22" height="16" rx="6" fill="#b9852b" />
+        <ellipse cx="236" cy="104" rx="33" ry="28" fill="#2f6fb5" />
+        <ellipse cx="318" cy="96" rx="24" ry="25" fill="#2f6fb5" />
+        <path d="M214 96 Q224 82 242 82" fill="none" stroke="#bfe6ff" strokeWidth="7" strokeLinecap="round" />
+        <path d="M304 88 Q310 78 322 77" fill="none" stroke="#bfe6ff" strokeWidth="6" strokeLinecap="round" />
+      </svg>
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="space" aria-hidden>
+        <circle cx="240" cy="112" r="158" fill="rgba(170,215,255,0.2)" stroke="#f4f7ff" strokeWidth="9" />
+        <path d="M118 70 Q150 -4 232 -22" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="13" strokeLinecap="round" />
+        <path d="M104 112 Q106 98 112 86" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="11" strokeLinecap="round" />
+        {/* The collar the glass sits in. */}
+        <ellipse cx="240" cy="258" rx="118" ry="30" fill="#c9ced8" />
+        <ellipse cx="240" cy="252" rx="118" ry="26" fill="#f4f7ff" />
+        <rect x="216" y="240" width="48" height="22" rx="8" fill="#ff5d4a" />
+      </svg>
+    </>
+  );
+}
+
+const UNDERLAY = <JetpackArt />;
+const OVERLAY = <HeadGearArt />;
+
+interface GearEls { pack: SVGElement | null; sky: SVGElement | null; space: SVGElement | null; flames: SVGElement[]; flameFills: SVGElement[]; scarf: SVGElement | null; shown: string }
+const findGear = (root: HTMLElement): GearEls => ({
+  pack: root.querySelector<SVGElement>('[data-gear="pack"]'), sky: root.querySelector<SVGElement>('[data-gear="sky"]'), space: root.querySelector<SVGElement>('[data-gear="space"]'),
+  flames: [...root.querySelectorAll<SVGElement>("[data-gear-flame]")], flameFills: [...root.querySelectorAll<SVGElement>("[data-gear-flame-outer]")],
+  scarf: root.querySelector<SVGElement>("[data-gear-scarf]"), shown: "",
+});
+
+/** Dress the avatar for this frame: what shows fades by CSS, what burns and flaps is set here. */
+function applyGear(els: GearEls, gear: FigureGear) {
+  const flying = gear.air > 0.05;
+  const shown = `${flying ? 1 : 0}:${gear.zone}`;
+  if (els.shown !== shown) {
+    els.shown = shown;
+    if (els.pack) els.pack.style.opacity = flying ? "1" : "0";
+    if (els.sky) els.sky.style.opacity = flying && gear.zone === "sky" ? "1" : "0";
+    if (els.space) els.space.style.opacity = flying && gear.zone === "space" ? "1" : "0";
+    // Above the air the burn runs blue.
+    for (const fill of els.flameFills) fill.setAttribute("fill", gear.zone === "space" ? "#4fc3ff" : "#ff7a1a");
+  }
+  if (!flying) return;
+  const flicker = 0.12 * Math.sin(gear.now * 31) + 0.08 * Math.sin(gear.now * 47);
+  const burn = (0.42 + gear.thrust * 1.25 + flicker) * gear.air;
+  for (const flame of els.flames) flame.style.transform = `scale(${(0.8 + gear.thrust * 0.3).toFixed(2)}, ${Math.max(0.1, burn).toFixed(2)})`;
+  if (els.scarf) els.scarf.style.transform = `rotate(${(Math.sin(gear.now * 9) * 7 - gear.thrust * 26).toFixed(1)}deg)`;
+}
+
 /**
- * The scene alone, sized by its parent. `kick` plays once per key; clearing it puts the ball back for the next one.
+ * The scene alone, sized by its parent. `kick` plays once per key; clearing it leaves the ball waiting at `rest`.
  * `onAltitude` is called from the render loop (write it to the DOM, not to React state).
  */
-export function SkyShotScene({ customization, seed, kick, skin, onAltitude, onApex, onContact, className }: {
+export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45, skin, onAltitude, onApex, onContact, className }: {
   customization: AvatarCustomization | null;
   /** Picks the look of a player without a saved avatar. */
   seed: number;
+  /** The score the run has banked before `kick`: the ball (and the avatar) wait at that height, and the kick climbs on from it. */
+  rest?: number;
   kick: SkyShotKick | null;
+  /** The share of the scene's height a panel covers from the bottom once a kick has landed: the avatar is framed above it. */
+  cover?: number;
   skin: BallSkin;
-  /** `progress`: 0 at the grass, 1 at the height of the highest kick. */
+  /** `progress`: 0 at the grass, 1 at the top of a perfect run. */
   onAltitude?: (metres: number, progress: number) => void;
   onApex?: (key: string) => void;
   /** The boot meets the ball. */
   onContact?: (key: string) => void;
   className?: string;
 }) {
-  const figure = useRef<{ root: HTMLDivElement | null; body: FullBodyEls | null }>({ root: null, body: null });
-  const keepRoot = useCallback((el: HTMLDivElement | null) => { figure.current.root = el; }, []);
+  const figure = useRef<{ root: HTMLDivElement | null; body: FullBodyEls | null; gear: GearEls | null }>({ root: null, body: null, gear: null });
+  const keepRoot = useCallback((el: HTMLDivElement | null) => { figure.current.root = el; figure.current.gear = null; }, []);
   const keepBody = useCallback((els: FullBodyEls) => { figure.current.body = els; }, []);
-  const onFigure = useCallback((pose: FullBodyPose, transform: string | null) => {
+  const onFigure = useCallback((pose: FullBodyPose, transform: string | null, gear: FigureGear) => {
     const { root, body } = figure.current;
     if (body) applyFullBodyPose(body, pose);
     if (!root) return;
+    applyGear((figure.current.gear ??= findGear(root)), gear);
     root.style.opacity = transform ? "1" : "0";
     if (transform) root.style.transform = transform;
   }, []);
@@ -592,19 +743,19 @@ export function SkyShotScene({ customization, seed, kick, skin, onAltitude, onAp
       <Canvas
         shadows={{ type: THREE.PCFShadowMap }}
         dpr={[1, 1.5]}
-        camera={{ position: CAMERA_HOME.toArray(), fov: 42, near: 0.1, far: 520 }}
+        camera={{ position: CAMERA_HOME.toArray(), fov: FOV, near: 0.1, far: 520 }}
         gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
         onCreated={({ camera }) => camera.lookAt(REST_LOOK_X, LOOK_HOME.y, 0)}
       >
         <Suspense fallback={null}>
-          <Stage onFigure={onFigure} kick={kick} skin={skin} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
+          <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} skin={skin} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
         </Suspense>
       </Canvas>
       </SceneBoundary>
       {/* The player's own avatar, as the app draws it everywhere (their skin, hair, shirt and everything they wear),
-          standing over the ball: placed and posed every frame by the scene. */}
+          beside the ball: placed, posed and dressed every frame by the scene. */}
       <div ref={keepRoot} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>
-        <AvatarFullBody customization={customization ?? FALLBACK_AVATAR} seed={seed % 6} onEls={keepBody} style={{ width: "100%" }} />
+        <AvatarFullBody customization={customization ?? FALLBACK_AVATAR} seed={seed % 6} onEls={keepBody} style={{ width: "100%" }} upperUnderlay={UNDERLAY} upperOverlay={OVERLAY} />
       </div>
     </div>
   );

@@ -3,36 +3,50 @@ import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.log
 /** Same calendar as the backend (sky-shot.days.ts). */
 export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-07", rankedStart: "2026-12-09", publishedDays: "open" };
 
-/**
- * How high a kick of each rarity tier flies: `y` is the height in the 3D scene (scene units), `metres` the height the
- * counter shows there. The scene is not to scale: the sky is squeezed so that the stand, the clouds and orbit all fit
- * one camera move.
- */
-export const TIER_FLIGHTS = [
-  { emoji: "🥅", y: 7, metres: 12 },
-  { emoji: "🏟️", y: 18, metres: 80 },
-  { emoji: "☁️", y: 36, metres: 3_000 },
-  { emoji: "🎈", y: 62, metres: 30_000 },
-  { emoji: "🚀", y: 96, metres: 400_000 },
-] as const;
-export const TIERS = TIER_FLIGHTS.length;
+/** One mark per rarity tier, most obvious first: the pips, the summary and the share row. */
+export const TIER_EMOJI = ["🥅", "🏟️", "☁️", "🎈", "🚀"] as const;
+export const TIERS = TIER_EMOJI.length;
 export const MISS_EMOJI = "⬛";
-/** A kick that found nobody barely leaves the grass. */
-export const MISS_FLIGHT = { y: 0.6, metres: 0 } as const;
+const tierIndex = (tier: number) => Math.max(0, Math.min(TIERS - 1, tier));
 
-export const flightOf = (tier: number | null): { y: number; metres: number } => (tier === null ? MISS_FLIGHT : TIER_FLIGHTS[Math.max(0, Math.min(TIERS - 1, tier))]);
+/**
+ * The climb is one journey: every kick starts where the last one left the ball, so the ball's height is the run's
+ * score. `y` is the height in the 3D scene (scene units), `metres` what the counter shows there. The scene is not to
+ * scale: the sky is squeezed so that the stand, the clouds and orbit all fit one climb.
+ */
+export const MAX_SCORE = 500;
+export const TOP_Y = 96;
+/** A mark every fifth of the way up (100 points): what is up there, and how high it is. */
+export const ALTITUDE_MARKS = [
+  { emoji: "🏟️", y: TOP_Y * 0.2, metres: 100 },
+  { emoji: "☁️", y: TOP_Y * 0.4, metres: 3_000 },
+  { emoji: "🎈", y: TOP_Y * 0.6, metres: 30_000 },
+  { emoji: "🌌", y: TOP_Y * 0.8, metres: 100_000 },
+  { emoji: "🚀", y: TOP_Y, metres: 400_000 },
+] as const;
+/** A kick that found nobody: the ball hops this high and comes back. */
+export const MISS_HOP_Y = 0.6;
 
-/** The metres the counter shows at scene height `y`: exponential between the tier heights, so the number races as the ball climbs. */
+/** The scene height a run with this score has climbed to. */
+export const heightOfScore = (score: number): number => (Math.max(0, Math.min(MAX_SCORE, score)) / MAX_SCORE) * TOP_Y;
+
+/** What the player wears up there: football kit on the grass, a pilot's goggles in the sky, a space helmet above the air. */
+export type SkyZone = "pitch" | "sky" | "space";
+export const SKY_FROM_Y = 9;
+export const SPACE_FROM_Y = TOP_Y * 0.6;
+export const zoneAt = (y: number): SkyZone => (y >= SPACE_FROM_Y ? "space" : y >= SKY_FROM_Y ? "sky" : "pitch");
+
+/** The metres the counter shows at scene height `y`: exponential between the marks, so the number races as the ball climbs. */
 export function metresAt(y: number): number {
   if (y <= 0) return 0;
-  const first = TIER_FLIGHTS[0];
+  const first = ALTITUDE_MARKS[0];
   if (y <= first.y) return (y / first.y) * first.metres;
-  for (let i = 1; i < TIERS; i += 1) {
-    const low = TIER_FLIGHTS[i - 1];
-    const high = TIER_FLIGHTS[i];
+  for (let i = 1; i < ALTITUDE_MARKS.length; i += 1) {
+    const low = ALTITUDE_MARKS[i - 1];
+    const high = ALTITUDE_MARKS[i];
     if (y <= high.y) return low.metres * (high.metres / low.metres) ** ((y - low.y) / (high.y - low.y));
   }
-  return TIER_FLIGHTS[TIERS - 1].metres;
+  return ALTITUDE_MARKS[ALTITUDE_MARKS.length - 1].metres;
 }
 
 /** "9 m", "850 m", "3.2 km", "400 km". */
@@ -44,7 +58,7 @@ export function formatAltitude(metres: number): string {
 
 /** One emoji per kick, in order: the shape of the run without a single answer. */
 export const shareRow = (results: ReadonlyArray<{ tier: number | null }>): string =>
-  results.map((r) => (r.tier === null ? MISS_EMOJI : TIER_FLIGHTS[Math.max(0, Math.min(TIERS - 1, r.tier))].emoji)).join("");
+  results.map((r) => (r.tier === null ? MISS_EMOJI : TIER_EMOJI[tierIndex(r.tier)])).join("");
 
 /** The share of today's other ranked players this rank beats, in whole percent; null when there is nobody to compare with. */
 export function betterThan(rank: number | undefined, players: number): number | null {

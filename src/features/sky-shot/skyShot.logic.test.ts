@@ -1,20 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { ballSkinFor, betterThan, flightOf, formatAltitude, metresAt, nextBallSkin, shareRow, TIER_FLIGHTS, verdictOf } from "./skyShot.logic";
+import { ALTITUDE_MARKS, ballSkinFor, betterThan, formatAltitude, heightOfScore, MAX_SCORE, metresAt, nextBallSkin, shareRow, TOP_Y, verdictOf, zoneAt } from "./skyShot.logic";
 
 describe("sky shot logic", () => {
-  it("shows each tier's metres at its own height and climbs in between", () => {
-    for (const flight of TIER_FLIGHTS) expect(metresAt(flight.y)).toBeCloseTo(flight.metres, 3);
+  it("shows each mark's metres at its own height and climbs in between", () => {
+    for (const mark of ALTITUDE_MARKS) expect(metresAt(mark.y)).toBeCloseTo(mark.metres, 3);
     expect(metresAt(0)).toBe(0);
     expect(metresAt(-3)).toBe(0);
     expect(metresAt(999)).toBe(400_000);
     let last = -1;
-    for (let y = 0; y <= 96; y += 0.5) { const m = metresAt(y); expect(m).toBeGreaterThanOrEqual(last); last = m; }
+    for (let y = 0; y <= TOP_Y; y += 0.5) { const m = metresAt(y); expect(m).toBeGreaterThanOrEqual(last); last = m; }
   });
 
-  it("a miss barely leaves the grass", () => {
-    expect(flightOf(null).metres).toBe(0);
-    expect(flightOf(4)).toBe(TIER_FLIGHTS[4]);
-    expect(flightOf(9)).toBe(TIER_FLIGHTS[4]);
+  it("the ball's height is the run's score, every kick on top of the last", () => {
+    expect(heightOfScore(0)).toBe(0);
+    expect(heightOfScore(MAX_SCORE)).toBe(TOP_Y);
+    expect(heightOfScore(9_999)).toBe(TOP_Y);
+    expect(heightOfScore(-5)).toBe(0);
+    expect(heightOfScore(130) - heightOfScore(100)).toBeCloseTo(heightOfScore(30), 6);
+    // Every hundred points is a mark on the ruler.
+    ALTITUDE_MARKS.forEach((mark, i) => expect(heightOfScore((i + 1) * 100)).toBeCloseTo(mark.y, 6));
+  });
+
+  it("dresses the player for where they are", () => {
+    expect(zoneAt(0)).toBe("pitch");
+    expect(zoneAt(heightOfScore(40))).toBe("pitch");
+    expect(zoneAt(heightOfScore(100))).toBe("sky");
+    expect(zoneAt(heightOfScore(290))).toBe("sky");
+    expect(zoneAt(heightOfScore(300))).toBe("space");
+    expect(zoneAt(TOP_Y)).toBe("space");
   });
 
   it("formats altitude", () => {

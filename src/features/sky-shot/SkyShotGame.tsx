@@ -21,7 +21,7 @@ import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { cn } from "@/lib/utils";
 import { skyShotCopy } from "./skyShot.copy";
 import { loadSkyShotStreak, skyShotApi, type SkyShotKickResult, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
-import { ballSkinFor, betterThan, BALL_SKINS, formatAltitude, MISS_EMOJI, nextBallSkin, shareRow, SKY_SHOT_CALENDAR, TIER_FLIGHTS, verdictOf } from "./skyShot.logic";
+import { ALTITUDE_MARKS, ballSkinFor, betterThan, BALL_SKINS, formatAltitude, heightOfScore, metresAt, MISS_EMOJI, nextBallSkin, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y, verdictOf } from "./skyShot.logic";
 import type { SkyShotKick } from "./SkyShotScene";
 
 // WebGL and the footballer model stay out of the page's first load (and off the server).
@@ -30,8 +30,8 @@ const SkyShotScene = dynamic(() => import("./SkyShotScene").then((m) => m.SkySho
 const ROUTE = "/sky-shot";
 /** The result waits for the ball to reach its height; a scene that never reports it (no WebGL) must not hide it. */
 const APEX_FALLBACK_MS = 6_500;
-/** Where each tier sits on the altitude gauge (its scene height over the highest one). */
-const GAUGE_TOP = TIER_FLIGHTS[TIER_FLIGHTS.length - 1].y;
+/** How high a run with this score has climbed, as the counter writes it. */
+const altitudeOfScore = (score: number) => formatAltitude(metresAt(heightOfScore(score)));
 const TIER_GLOW = ["#ffffff", "#7dd3ff", "#8dffb0", "#ffd24a", "#ff8cf0"] as const;
 
 const seedOf = (text: string) => [...text].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -108,7 +108,7 @@ function Pips({ results, current, total }: { results: ReadonlyArray<{ tier: numb
         const done = results[i];
         return (
           <li key={i} className={cn("flex size-8 items-center justify-center rounded-full border text-sm", done ? "border-white/25 bg-black/55" : i === current ? "animate-pulse border-brand-yellow bg-brand-yellow/25" : "border-white/20 bg-black/30")}>
-            {done ? (done.tier === null ? <X className="size-4 text-[#ff8080]" strokeWidth={3} aria-hidden /> : TIER_FLIGHTS[done.tier].emoji) : <span className="size-1.5 rounded-full bg-white/50" />}
+            {done ? (done.tier === null ? <X className="size-4 text-[#ff8080]" strokeWidth={3} aria-hidden /> : TIER_EMOJI[done.tier]) : <span className="size-1.5 rounded-full bg-white/50" />}
           </li>
         );
       })}
@@ -116,19 +116,20 @@ function Pips({ results, current, total }: { results: ReadonlyArray<{ tier: numb
   );
 }
 
-/** The climb as a ruler up the side of the screen: one mark per rarity tier, and the ball's own marker. */
-function AltitudeGauge({ marker, reached, labels = false }: { marker?: RefObject<HTMLDivElement | null>; reached: ReadonlyArray<number | null>; labels?: boolean }) {
+/** The climb as a ruler up the side of the screen: a mark every hundred points, and the ball's own marker. */
+function AltitudeGauge({ marker, score, labels = false }: { marker?: RefObject<HTMLDivElement | null>; /** The run's score so far: marks it has passed light up. */ score: number; labels?: boolean }) {
+  const height = heightOfScore(score);
   return (
     <div className="pointer-events-none absolute bottom-[30%] right-2 top-[24%] w-9" aria-hidden data-sky-shot-gauge>
       <div className="absolute inset-y-0 right-3 w-1 rounded-full bg-white/20" />
-      {TIER_FLIGHTS.map((flight, tier) => (
-        <div key={tier} className="absolute right-0 flex translate-y-1/2 flex-row items-center justify-end gap-1" style={{ bottom: `${(flight.y / GAUGE_TOP) * 100}%` }}>
-          {labels && <span className="whitespace-nowrap rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[tier] }}>{formatAltitude(flight.metres)}</span>}
-          <span className={cn("text-base drop-shadow", labels || reached.includes(tier) ? "opacity-100" : "opacity-55")}>{flight.emoji}</span>
+      {ALTITUDE_MARKS.map((mark, i) => (
+        <div key={i} className="absolute right-0 flex translate-y-1/2 flex-row items-center justify-end gap-1" style={{ bottom: `${(mark.y / TOP_Y) * 100}%` }}>
+          {labels && <span className="whitespace-nowrap rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[i] }}>{formatAltitude(mark.metres)}</span>}
+          <span className={cn("text-base drop-shadow", labels || height >= mark.y ? "opacity-100" : "opacity-55")}>{mark.emoji}</span>
           <span className="h-0.5 w-3 rounded-full bg-white/70" />
         </div>
       ))}
-      {marker && <div ref={marker} className="absolute right-[7px] size-3.5 translate-y-1/2 rounded-full border-2 border-black bg-brand-yellow shadow-[0_0_12px_#ffd24a]" style={{ bottom: "0%" }} />}
+      {marker && <div ref={marker} className="absolute right-[7px] size-3.5 translate-y-1/2 rounded-full border-2 border-black bg-brand-yellow shadow-[0_0_12px_#ffd24a]" style={{ bottom: `${(height / TOP_Y) * 100}%` }} />}
     </div>
   );
 }
@@ -177,7 +178,7 @@ function Board({ board, title, empty, players }: { board: WordBoard | null; titl
 function Sheet({ children, onClose, closeLabel, tall = false }: { children: ReactNode; onClose?: () => void; closeLabel?: string; tall?: boolean }) {
   return (
     <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 260, damping: 30 }}
-      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-[#070b24]/90 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 backdrop-blur-xl", tall ? "max-h-[66%]" : "max-h-[50%]")}>
+      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-[#070b24]/90 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}>
       <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
       {onClose && <button type="button" onClick={onClose} aria-label={closeLabel} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>}
       {children}
@@ -242,13 +243,14 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   };
   const status = state?.done ? "done" : state && (state.kick > 0 || state.open || state.settled) ? "started" : "new";
 
-  // What the scene plays: the settled kick while playing; on the end screen, the day's best kick once more.
+  // What the scene plays. The climb is one journey: while playing, the ball waits where the run's score has taken it and
+  // the settled kick climbs on from there; on the end screen the whole climb is flown once more, from the grass.
   const settled = state?.settled ?? null;
   const playing = view === "play" && state !== null && (!state.done || settled !== null);
-  const bestTier = useMemo(() => (state ? state.results.reduce<number | null>((best, r) => (r.tier !== null && (best === null || r.tier > best) ? r.tier : best), null) : null), [state]);
   const kickKey = !run || !state ? null : playing ? (settled ? `${run.run.id}:${state.kick}` : null) : view === "end" && state.done ? `${run.run.id}:end` : null;
-  const kickTier = playing ? settled?.tier ?? null : bestTier;
-  const kick = useMemo<SkyShotKick | null>(() => (kickKey ? { key: kickKey, tier: kickTier } : null), [kickKey, kickTier]);
+  const banked = playing && state ? state.score - (settled?.points ?? 0) : 0;
+  const kickPoints = playing ? settled?.points ?? 0 : state?.score ?? 0;
+  const kick = useMemo<SkyShotKick | null>(() => (kickKey ? { key: kickKey, points: kickPoints } : null), [kickKey, kickPoints]);
   const [apexKey, setApexKey] = useState<string | null>(null);
   const onApex = useCallback((key: string) => setApexKey(key), []);
   useEffect(() => {
@@ -332,7 +334,6 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   } else if (playing && state) {
     const tier = settled?.tier ?? null;
     const lastKick = state.kick + 1 >= state.totalKicks;
-    const reached = state.results.map((r) => r.tier);
     hud = (
       <>
         <header className="pointer-events-auto flex items-center justify-between gap-2">
@@ -358,23 +359,26 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
 
         {/* The climb: the number everyone watches, and the tier it earned once the ball is up there. */}
         {settled && (
-          <div className="pointer-events-none mt-6 flex flex-col items-center text-center">
+          <div className="pointer-events-none mt-3 flex flex-col items-center text-center">
             <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/70">{g.altitude}</p>
-            <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums drop-shadow-[0_4px_0_rgba(0,0,0,0.4)]" style={poppins} data-sky-shot-altitude>0 m</span>
+            <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums drop-shadow-[0_4px_0_rgba(0,0,0,0.4)]" style={poppins} data-sky-shot-altitude>{altitudeOfScore(banked)}</span>
             <AnimatePresence>
               {landed && (
-                <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0, rotate: -8 }} animate={{ scale: 1, opacity: 1, rotate: -3 }} transition={{ type: "spring", stiffness: 380, damping: 16 }} className="relative mt-4">
+                <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 16 }} className="relative mt-2">
                   {tier !== null && tier >= 2 && <Burst colour={TIER_GLOW[tier]} />}
-                  <p className="text-6xl leading-none" aria-hidden>{tier === null ? "💨" : TIER_FLIGHTS[tier].emoji}</p>
-                  <p className="mt-2 text-3xl font-black uppercase italic leading-none drop-shadow-[0_3px_0_rgba(0,0,0,0.45)]" style={{ ...poppins, color: tier === null ? "#ffffff" : TIER_GLOW[tier] }}>{tier === null ? g.miss : g.tiers[tier]}</p>
-                  <p className="mx-auto mt-2 w-fit rounded-full bg-brand-yellow px-4 py-1 text-xl font-black tabular-nums text-black" style={poppins}>+{settled.points}</p>
+                  {/* What this kick added to the climb. */}
+                  <p className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 py-1 pl-3 pr-1 text-base font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? "#ffffff" : TIER_GLOW[tier] }} data-sky-shot-climb>
+                    <span aria-hidden>{tier === null ? "💨" : TIER_EMOJI[tier]}</span>
+                    <span>{tier === null ? g.miss : `▲ ${formatAltitude(metresAt(heightOfScore(state.score)) - metresAt(heightOfScore(banked)))}`}</span>
+                    <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-black">+{settled.points}</span>
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
         )}
 
-        <AltitudeGauge marker={marker} reached={reached} />
+        <AltitudeGauge marker={marker} score={banked} />
         <div className="flex-1" />
 
         {state.open && (
@@ -411,13 +415,13 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
                 {tier !== null && <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p>}
                 {settled.obvious && (
                   <>
-                    <p className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/55">{TIER_FLIGHTS[0].emoji} {g.obvious}</p>
+                    <p className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/55">{TIER_EMOJI[0]} {g.obvious}</p>
                     <Chips names={[settled.obvious]} />
                   </>
                 )}
                 {settled.rarest && settled.rarest.length > 0 && (
                   <>
-                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">{TIER_FLIGHTS[TIER_FLIGHTS.length - 1].emoji} {g.rarest}</p>
+                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">{TIER_EMOJI[TIER_EMOJI.length - 1]} {g.rarest}</p>
                     <Chips names={settled.rarest} />
                   </>
                 )}
@@ -444,6 +448,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/55">{g.endTitle}{number !== null && ` · #${number}`}</p>
             <p className="mt-3 text-4xl leading-none tracking-[0.2em]" aria-hidden>{shareRow(state.results)}</p>
             <p className="mt-3 text-7xl font-black italic leading-none tabular-nums text-brand-yellow drop-shadow-[0_5px_0_rgba(0,0,0,0.4)]" style={poppins} data-daily-final>{state.score}<span className="text-2xl text-white/50"> /{state.maxScore}</span></p>
+            <p className="mx-auto mt-3 w-fit rounded-full bg-white/12 px-4 py-1 text-lg font-black tabular-nums" style={poppins} data-sky-shot-final-altitude>▲ {altitudeOfScore(state.score)}</p>
             <p className="mt-2 text-base font-black" style={poppins}>{g.verdicts[verdictOf(state.score)]}</p>
             {percent !== null && <p className="mt-1 text-sm font-bold text-white/70" data-sky-shot-percent>{g.betterThan(percent)}</p>}
             {state.ranked && state.rank !== undefined && <p className="mx-auto mt-2 w-fit rounded-full bg-white/12 px-4 py-1 text-sm font-black" style={poppins}>{d.rank(state.rank)}</p>}
@@ -476,12 +481,12 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <ul className="mt-2 space-y-1.5">{state.results.map((r: SkyShotKickResult, i) => (
             <li key={i} className="rounded-2xl bg-white/[0.07] px-3 py-2 text-sm">
               <div className="flex items-center gap-2">
-                <span className="shrink-0 text-lg" aria-hidden>{r.tier === null ? MISS_EMOJI : TIER_FLIGHTS[r.tier].emoji}</span>
+                <span className="shrink-0 text-lg" aria-hidden>{r.tier === null ? MISS_EMOJI : TIER_EMOJI[r.tier]}</span>
                 <span className="min-w-0 flex-1 truncate font-bold">{r.found ?? g.notFound}</span>
                 <span className="shrink-0 font-black tabular-nums text-brand-yellow" style={poppins}>+{r.points}</span>
               </div>
               <p className="mt-0.5 pl-8 text-xs text-white/50">{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</p>
-              {r.rarest && r.rarest.length > 0 && <p className="mt-0.5 pl-8 text-xs text-white/40">{TIER_FLIGHTS[TIER_FLIGHTS.length - 1].emoji} {r.rarest.join(" · ")}</p>}
+              {r.rarest && r.rarest.length > 0 && <p className="mt-0.5 pl-8 text-xs text-white/40">{TIER_EMOJI[TIER_EMOJI.length - 1]} {r.rarest.join(" · ")}</p>}
             </li>
           ))}</ul>
 
@@ -503,7 +508,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <p className="mt-3 max-w-[11rem] text-xs font-bold leading-snug text-white/85 drop-shadow">{number !== null && <span className="text-brand-yellow">#{number} · </span>}{g.tag}</p>
         </div>
         {/* The whole game on one ruler: what an answer of each rarity is worth. */}
-        <AltitudeGauge reached={[]} labels />
+        <AltitudeGauge score={0} labels />
         <div className="flex-1" />
         <div className="pointer-events-auto space-y-3">
           {member && shownStreak && status !== "done" && (
@@ -555,7 +560,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
 
   return (
     <div lang={locale} className="fixed inset-x-0 z-40 select-none overflow-hidden bg-[#0a0f3a] text-white" style={{ top: viewport?.top ?? 0, height: viewport ? viewport.height : "100dvh" }} data-sky-shot>
-      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} kick={kick} skin={skin} onAltitude={onAltitude} onApex={onApex} />
+      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked} kick={kick} cover={playing ? 0.47 : 0.6} skin={skin} onAltitude={onAltitude} onApex={onApex} />
       {/* Shade at the top and bottom edges: the HUD stays readable over a bright sky. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/70 to-transparent" />
