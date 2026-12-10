@@ -117,6 +117,22 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
     group: "daily",
   },
   {
+    slug: "sky-shot",
+    title: { en: "Sky Shot", ka: "Sky Shot", es: "Sky Shot", tr: "Sky Shot", ru: "Sky Shot", pt: "Sky Shot", de: "Sky Shot", fr: "Sky Shot", el: "Sky Shot", },
+    description: {
+      en: "5 kicks a day: name a footballer who fits. The rarer your answer, the higher the ball flies.",
+      ka: "დღეში 5 დარტყმა: დაასახელე შესაფერისი ფეხბურთელი. რაც უფრო იშვიათია პასუხი, მით უფრო მაღლა მიდის ბურთი.",
+      es: "5 remates por día: nombrá un futbolista que cumpla. Cuanto más rara tu respuesta, más alto vuela la pelota.",
+      tr: "Günde 5 vuruş: uyan bir futbolcu yaz. Cevabın ne kadar nadirse top o kadar yükselir.",
+      ru: "5 ударов в день: назови подходящего футболиста. Чем реже ответ, тем выше летит мяч.",
+      pt: "5 chutes por dia: diga um jogador que se encaixe. Quanto mais rara a resposta, mais alto a bola sobe.",
+      de: "5 Schüsse täglich: Nenne einen passenden Fußballer. Je seltener die Antwort, desto höher fliegt der Ball.",
+      fr: "5 frappes par jour : cite un joueur qui correspond. Plus ta réponse est rare, plus le ballon monte.",
+      el: "5 σουτ τη μέρα: γράψε έναν ποδοσφαιριστή που ταιριάζει. Όσο πιο σπάνια η απάντηση, τόσο πιο ψηλά πάει η μπάλα.",
+    },
+    group: "daily",
+  },
+  {
     slug: "shared-player",
     title: { en: "Played for Both", ka: "საერთო ფეხბურთელი", es: "Jugador en común", tr: "Ortak Futbolcu", ru: "Играл за обоих", pt: "Jogou pelos Dois", de: "Spieler für beide Vereine", fr: "Joueur en commun", el: "Έπαιξαν και στις δύο", },
     description: {

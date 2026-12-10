@@ -3,6 +3,7 @@ import { rankPlayGames, isNewPlayGame, type PlayGameStats } from "./playRanking"
 // The hand-made order: what the Play page shows when there are no numbers to order by, and how ties fall.
 // Every slug resolves against ALL_DEMO_MODES; unknown slugs are simply skipped, so a rename can't crash the page.
 export const DAILY_CHALLENGE_SLUGS = [
+  "sky-shot",
   "football-draft",
   "football-darts-501",
   "conexiones-futboleras",
@@ -49,6 +50,8 @@ export const RETIRED_PLAY_SLUGS = [
 
 /** The day each game reached production. A game with no date is never marked new. Add a line with every release. */
 export const PLAY_RELEASED_ON: Record<string, string> = {
+  // Set to the day Sky Shot reaches production (it marks the card as new).
+  "sky-shot": "2026-12-10",
   "football-draft": "2026-11-09",
   "football-darts-501": "2026-10-30",
   "conexiones-futboleras": "2026-10-26",

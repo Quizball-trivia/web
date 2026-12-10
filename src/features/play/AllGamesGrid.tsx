@@ -52,6 +52,7 @@ import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 const REAL_ROUTES: Record<string, string> = {
   minuto: "/minuto",
   "shared-player": "/ortak-futbolcu",
+  "sky-shot": "/sky-shot",
   "name-chain": "/son-harfle",
   "football-horserace": "/horserace",
   "football-codenames": "/codenames",

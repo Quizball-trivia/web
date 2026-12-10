@@ -43,6 +43,7 @@ export function MocapTaker({
   hairColor,
   hairStyle,
   beard,
+  onBuilt,
 }: {
   tl: RefObject<Timeline>;
   /** Ball spot [x, y, z] in pitch metres. */
@@ -61,6 +62,8 @@ export function MocapTaker({
   hairColor: string;
   hairStyle: HairStyleName | null;
   beard: boolean;
+  /** Called with each freshly built footballer, before its first frame (e.g. to print a jersey on its shirt). */
+  onBuilt?: (obj: THREE.Object3D) => void;
 }) {
   const gltf = useLoader(GLTFLoader, TAKER_URL);
   const hairLib = useLoader(GLTFLoader, SCORE_HAIR_URL);
@@ -122,8 +125,11 @@ export function MocapTaker({
   const kicking = useRef(false);
   const wasCelebrating = useRef(false);
   const root = useRef<THREE.Group | null>(null);
+  const onBuiltRef = useRef(onBuilt);
+  useEffect(() => { onBuiltRef.current = onBuilt; });
 
   useEffect(() => {
+    onBuiltRef.current?.(built.obj);
     built.idleAction?.reset().play();
     kicking.current = false;
     wasCelebrating.current = false;
