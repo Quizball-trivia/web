@@ -1,6 +1,7 @@
 "use client";
 
 import { Howl, Howler } from "howler";
+import { getUserPreferences } from "@/lib/preferences/userPreferences";
 import { registerBgmStop } from "./audioControl";
 
 // ─── Sound file paths (place MP3s in /public/sounds/) ────────────
@@ -13,31 +14,37 @@ export const SOUND_FILES = {
   draftHurry: "/sounds/draft/hurry.mp3",
   draftKickoff: "/sounds/draft/kickoff.mp3",
   draftFullTime: "/sounds/draft/full-time.mp3",
-  draftGoal: "/sounds/draft/goal.mp3",
+  draftGoal: "/sounds/elevenlabs/goal.mp3",
   draftConceded: "/sounds/draft/conceded.mp3",
   draftGlory: "/sounds/draft/glory.mp3",
   draftPerfect: "/sounds/draft/perfect.mp3",
   draftResult: "/sounds/draft/result.mp3",
   draftDefeat: "/sounds/draft/defeat.mp3",
   draftMatchWin: "/sounds/draft/match-win.mp3",
-  draftCoins: "/sounds/draft/coins.mp3",
-  whistle: "/sounds/whistle.mp3",
-  kick: "/sounds/kick.mp3",
+  draftCoins: "/sounds/elevenlabs/coin-reward.mp3",
+  whistle: "/sounds/elevenlabs/referee-whistle.mp3",
+  kick: "/sounds/elevenlabs/ball-kick.mp3",
   pass: "/sounds/pass.mp3",
-  correctRanked: "/sounds/correct_ranked.mp3",
-  dailyCorrect: "/sounds/correct_answer.mp3",
+  correctRanked: "/sounds/elevenlabs/answer-correct.mp3",
+  dailyCorrect: "/sounds/elevenlabs/answer-correct.mp3",
   // Shared wrong-answer buzzer for daily challenges and ranked gameplay.
-  wrongAnswer: "/sounds/wrong_answer.mp3",
+  wrongAnswer: "/sounds/elevenlabs/answer-wrong.mp3",
+  matchFound: "/sounds/elevenlabs/match-found.mp3",
+  countdownTick: "/sounds/elevenlabs/countdown-tick.mp3",
+  possessionGoal: "/sounds/elevenlabs/goal.mp3",
+  keeperSave: "/sounds/elevenlabs/keeper-save.mp3",
+  dartHit: "/sounds/elevenlabs/dart-hit.mp3",
+  cardFlip: "/sounds/elevenlabs/card-flip.mp3",
   imposterReveal: "/sounds/imposter.wav",
   auctionClue: "/sounds/auction/mixkit-free/stat-player-select.mp3",
   auctionBid: "/sounds/auction/mixkit-free/bid-coins-handling.mp3",
   auctionFold: "/sounds/auction/mixkit-free/fold-paper-slide.mp3",
   auctionReveal: "/sounds/auction/mixkit-free/sold-service-bell.mp3",
   auctionWon: "/sounds/auction/mixkit-free/won-casino-bling.mp3",
-  auctionGavel: "/sounds/auction/mixkit-free/sold-wood-hit.mp3",
+  auctionGavel: "/sounds/elevenlabs/auction-gavel.mp3",
   auctionCrowd: "/sounds/auction/elevenlabs/sold-crowd.mp3",
   auctionWarning: "/sounds/auction/mixkit-free/warning-racing-countdown.mp3",
-  auctionFinished: "/sounds/auction/mixkit-free/finish-crowd-ovation.mp3",
+  auctionFinished: "/sounds/elevenlabs/stadium-cheer.mp3",
   // Synthesised for Quizball (scratch generator, stdlib only); no third-party audio.
   codenamesOwnGoal: "/sounds/codenames/own-goal.mp3",
 } as const;
@@ -72,20 +79,28 @@ const MUTE_STORAGE_KEY = 'quizball_audio_muted';
 const MUTE_CHANGED_EVENT = 'quizball:audio-muted-changed';
 
 // ─── Howl instances (lazy-loaded) ────────────────────────────────
-const sounds: Partial<Record<SoundName, Howl>> = {};
+const sounds = new Map<string, Howl>();
 
 // Per-sound volume overrides (default is GAME_SOUND_VOLUME.sfx).
 const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
-  correctRanked: 0.45,
-  dailyCorrect: 0.55,
-  wrongAnswer: 0.5,
+  draftGoal: 0.3,
+  correctRanked: 0.34,
+  dailyCorrect: 0.34,
+  wrongAnswer: 0.28,
+  whistle: 0.19,
+  matchFound: 0.32,
+  countdownTick: 0.19,
+  possessionGoal: 0.3,
+  keeperSave: 0.38,
+  dartHit: 0.32,
+  cardFlip: 0.2,
   imposterReveal: 0.7,
   auctionClue: 0.3,
   auctionBid: 0.34,
   auctionFold: 0.32,
   auctionReveal: 0.34,
   auctionWon: 0.3,
-  auctionGavel: 0.5,
+  auctionGavel: 0.34,
   auctionCrowd: 0.3,
   auctionWarning: 0.28,
   auctionFinished: 0.22,
@@ -93,15 +108,20 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
 };
 
 function getSound(name: SoundName): Howl {
-  if (!sounds[name]) {
-    sounds[name] = new Howl({
-      src: [SOUND_FILES[name]],
-      volume: SOUND_VOLUME[name] ?? GAME_SOUND_VOLUME.sfx,
-      preload: true,
-      ...(SOUND_FILES[name].endsWith(".wav") ? { html5: true } : {}),
-    });
-  }
-  return sounds[name]!;
+  const src = SOUND_FILES[name];
+  const volume = SOUND_VOLUME[name] ?? GAME_SOUND_VOLUME.sfx;
+  const cacheKey = `${src}:${volume}`;
+  const existing = sounds.get(cacheKey);
+  if (existing) return existing;
+
+  const sound = new Howl({
+    src: [src],
+    volume,
+    preload: true,
+    ...(src.endsWith(".wav") ? { html5: true } : {}),
+  });
+  sounds.set(cacheKey, sound);
+  return sound;
 }
 
 // ─── Public API ──────────────────────────────────────────────────
@@ -110,7 +130,7 @@ function getSound(name: SoundName): Howl {
 export function playSfx(name: SoundName) {
   try {
     ensureMutePreferenceLoaded();
-    if (_muted || isDocumentHidden()) return;
+    if (_muted || !getUserPreferences().soundEnabled || isDocumentHidden()) return;
     const sound = getSound(name);
     sound.play();
   } catch {
@@ -171,7 +191,8 @@ export function subscribeMuted(listener: () => void): () => void {
 /** Load these sounds now so their first play starts on time. */
 export function preloadSfx(...names: SoundName[]) {
   try {
-    names.forEach(getSound);
+    ensureMutePreferenceLoaded();
+    if (!_muted && getUserPreferences().soundEnabled) names.forEach(getSound);
   } catch {
     // Same as playSfx: a missing file must not break the game.
   }
@@ -180,16 +201,18 @@ export function preloadSfx(...names: SoundName[]) {
 /** Preload all sounds (call on game start) */
 export function preloadAll() {
   ensureMutePreferenceLoaded();
-  if (_muted) return;
-  // Football Draft preloads its own clips, so other games do not download them.
-  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !name.startsWith("draft")).forEach(getSound);
+  if (_muted || !getUserPreferences().soundEnabled) return;
+  // Mode-specific clips load from their own screens.
+  (Object.keys(SOUND_FILES) as SoundName[])
+    .filter((name) => !name.startsWith("draft") && name !== "dartHit" && name !== "cardFlip")
+    .forEach(getSound);
 }
 
 /** Unload all sounds (cleanup) */
 export function unloadAll() {
   stopBgm(0);
-  Object.values(sounds).forEach((s) => s?.unload());
-  Object.keys(sounds).forEach((k) => delete sounds[k as SoundName]);
+  sounds.forEach((sound) => sound.unload());
+  sounds.clear();
   Object.values(bgmInstances).forEach((s) => s?.unload());
   Object.keys(bgmInstances).forEach((k) => delete bgmInstances[k as BgmName]);
   kickoffAudioFallback?.pause();

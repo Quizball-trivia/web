@@ -22,6 +22,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { ArrowLeft, ChevronRight, Clapperboard, LayoutGrid, Play, RotateCcw, Star, WifiOff, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { playSfx } from '@/lib/sounds/gameSounds';
 import { TacticsBoard2D, BOARD_VIEW_W, BOARD_VIEW_H } from './TacticsBoard2D';
 import { GgtActionGlyph, GgtLegend, GGT_ACTION_META, GGT_OPTION_CLASS, ggtOptionStyle, type GgtOptionState } from './guessTheGoalUi';
 import { buildTimeline, type TacticsGoalDef, type TacticsStepKind } from '../lib/tacticsEngine';
@@ -794,6 +795,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
         // timeout here is safe to re-submit.
         const result = await api.guess(session.session_id, optionId);
         if (gen !== genRef.current) return;
+        playSfx(result.correct ? "dailyCorrect" : "wrongAnswer");
         setOutcome(result);
         setPhase('reveal');
         deps.onRewards?.(result.awards);
@@ -844,6 +846,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
       try {
         const result = await api.bonus(session.session_id, optionId);
         if (gen !== genRef.current) return;
+        playSfx(result.correct ? "dailyCorrect" : "wrongAnswer");
         setBonusOutcome(result);
         setOutcome((current) => withFootage(current, result));
         setPhase('bonus_done');

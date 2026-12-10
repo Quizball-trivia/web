@@ -15,6 +15,7 @@ import { useMiniT } from "@/features/mini-games/lib/i18n";
 import { matchesName } from "@/features/mini-games/lib/matching";
 import type { CardDetectiveSession, DailyChallengeCardOutcome } from "@/lib/domain/dailyChallenge";
 import { hintsBought, pointsSaved } from "./cardDetectiveReview";
+import { playSfx, preloadSfx } from "@/lib/sounds/gameSounds";
 
 type Status = "deal" | "play" | "result";
 
@@ -67,6 +68,18 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
   const completedRef = useRef(false);
 
   const card = cards[index] ?? null;
+  const bought = card ? hintsBought(card.id, open) : 0;
+  const previousClue = useRef({ index, bought });
+
+  useEffect(() => {
+    preloadSfx("cardFlip");
+  }, []);
+
+  useEffect(() => {
+    const previous = previousClue.current;
+    previousClue.current = { index, bought };
+    if (previous.index === index && bought > previous.bought) playSfx("cardFlip");
+  }, [bought, index]);
 
   const beginCard = useCallback((cardId: string) => {
     setBoard({ coins: session.startCoins, open: freeCluesFor(cardId) });
@@ -134,6 +147,7 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
       resolveCard(true);
       return;
     }
+    playSfx("wrongAnswer");
     setWrong(value);
     setBoard((prev) => ({ ...prev, coins: Math.max(0, prev.coins - session.wrongGuessCost) }));
   };

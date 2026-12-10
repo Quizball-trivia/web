@@ -1,5 +1,6 @@
 "use client";
 import "@/styles/application-utilities.css";
+import { playSfx } from "@/lib/sounds/gameSounds";
 
 import { nameChainDailyGame } from "@/features/wordgames/daily/wordDaily.games";
 import { useEffect, useState } from "react";
@@ -54,6 +55,8 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
     api: nameChainDailyApi, calendar: NAME_CHAIN_CALENDAR, locale, initialDay, onDay, onEvent,
     onResult: (result, next, typed) => {
       setFlash(result === "too_fast" ? { id: Date.now(), text: gd.tooFast } : result === "late" ? { id: Date.now(), text: gd.late } : null);
+      if (result === "ok") playSfx("dailyCorrect");
+      else if (result === "unknown" || result === "letter" || result === "repeat") playSfx("wrongAnswer");
       if (result === "unknown") refused.add(next.chain, typed);
     },
   });

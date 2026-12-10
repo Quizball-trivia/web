@@ -1,5 +1,6 @@
 "use client";
 import "@/styles/application-utilities.css";
+import { playSfx } from "@/lib/sounds/gameSounds";
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -76,7 +77,15 @@ export function TenableDaily({ locale, onExit, onEvent, initialDay, onDay }: {
 
   const play = solo && day ? (
     <TenablePlayView locale={locale} number={number} state={solo} pending={daily.pending !== null} notice={daily.notice ? d.notices[daily.notice] : null}
-      onSay={(text, pick) => daily.answer(text, pick ? { pick } : undefined).then((run) => run !== null)}
+      onSay={async (text, pick) => {
+        const run = await daily.answer(text, pick ? { pick } : undefined);
+        const last = run?.state.last;
+        if (last && last.n !== state?.last?.n) {
+          if (last.kind === "right") playSfx("dailyCorrect");
+          else if (last.kind === "wrong") playSfx("wrongAnswer");
+        }
+        return run !== null;
+      }}
       onGiveUp={() => { void daily.pass(); }}
       onResult={() => { setResultFor(runKey); daily.setView("end"); }}
       onExit={onExit ?? (() => daily.setView("intro"))} />

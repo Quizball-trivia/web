@@ -1,16 +1,13 @@
 'use client';
 
 import { Howl, Howler } from 'howler';
-import { isMuted, stopBgm } from '@/lib/sounds/gameSounds';
+import { getUserPreferences } from '@/lib/preferences/userPreferences';
+import { isMuted, SOUND_FILES, stopBgm } from '@/lib/sounds/gameSounds';
 
 /**
  * Free Kicks stadium audio.
- * Assets (public/sounds/final-third/):
- *   ambience.mp3 / goal-cheer.mp3 — "Free Crowd Cheering Sounds" by Gregor
- *     Quendel (opengameart.org/content/free-crowd-cheering-sounds, CC-BY)
- *   cash.ogg — "Coins Sounds" by jalastram
- *     (opengameart.org/content/coins-sounds, CC-BY 3.0)
- *   kick.wav — ball kick one-shot
+ * The existing ambience is by Gregor Quendel (CC-BY).
+ * Ball contact, goal feedback and cashout use the shared ElevenLabs clips.
  */
 
 export type CrowdMood = 'idle' | 'build' | 'cheer' | 'miss';
@@ -22,8 +19,8 @@ const AMB_BUILD = 0.042;
 const AMB_DUCK = 0.008;
 const AMB_CHEER = 0.05;
 const CHEER_VOL = 0.2;
-const KICK_VOL = 0.62;
-const CASH_VOL = 0.65;
+const KICK_VOL = 0.32;
+const CASH_VOL = 0.36;
 
 let kick: Howl | null = null;
 let ambience: Howl | null = null;
@@ -93,13 +90,13 @@ function killStrayAudio() {
 }
 
 function ensureKick() {
-  kick ??= new Howl({ src: ['/sounds/final-third/kick.wav'], volume: 0.62, preload: true, loop: false });
+  kick ??= new Howl({ src: [SOUND_FILES.kick], volume: KICK_VOL, preload: true, loop: false });
 }
 
 function ensureCrowd() {
   ambience ??= new Howl({ src: ['/sounds/final-third/ambience.mp3'], volume: 0, preload: true, loop: true });
-  cheer ??= new Howl({ src: ['/sounds/final-third/goal-cheer.mp3'], volume: CHEER_VOL, preload: true, loop: false });
-  cash ??= new Howl({ src: ['/sounds/final-third/cash.ogg'], volume: 0.65, preload: true, loop: false });
+  cheer ??= new Howl({ src: [SOUND_FILES.possessionGoal], volume: CHEER_VOL, preload: true, loop: false });
+  cash ??= new Howl({ src: [SOUND_FILES.draftCoins], volume: CASH_VOL, preload: true, loop: false });
 }
 
 function later(fn: () => void, ms: number) {
@@ -131,16 +128,9 @@ export function setCrowdMood(next: CrowdMood) {
   switch (next) {
     case 'cheer': {
       cheer!.stop();
-      if (crowdScale > 0) {
-        const id = cheer!.play();
-        cheer!.fade(0, CHEER_VOL * crowdScale, 200, id);
-        // The sample runs 14s — let it roar, then fade the tail out.
-        later(() => {
-          if (cheer?.playing(id)) {
-            cheer.fade(CHEER_VOL * crowdScale, 0, 2000, id);
-            later(() => cheer?.stop(id), 2100);
-          }
-        }, 4500);
+      if (crowdScale > 0 && getUserPreferences().soundEnabled && !document.hidden) {
+        cheer!.volume(CHEER_VOL * crowdScale);
+        cheer!.play();
       }
       ambTarget = AMB_CHEER;
       amb.fade(amb.volume() as number, ambVol(AMB_CHEER), 300);
@@ -170,7 +160,7 @@ export function setCrowdMood(next: CrowdMood) {
 }
 
 export function playKick() {
-  if (typeof window === 'undefined' || isMuted() || sfxScale === 0) return;
+  if (typeof window === 'undefined' || document.hidden || isMuted() || !getUserPreferences().soundEnabled || sfxScale === 0) return;
   ensureKick();
   kick?.stop();
   kick?.volume(KICK_VOL * sfxScale);
@@ -178,7 +168,7 @@ export function playKick() {
 }
 
 export function playCash() {
-  if (typeof window === 'undefined' || isMuted() || sfxScale === 0) return;
+  if (typeof window === 'undefined' || document.hidden || isMuted() || !getUserPreferences().soundEnabled || sfxScale === 0) return;
   ensureCrowd();
   cash?.stop();
   cash?.volume(CASH_VOL * sfxScale);
