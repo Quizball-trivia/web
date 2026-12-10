@@ -253,18 +253,21 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const kick = useMemo<SkyShotKick | null>(() => (kickKey ? { key: kickKey, points: kickPoints } : null), [kickKey, kickPoints]);
   const [apexKey, setApexKey] = useState<string | null>(null);
   const onApex = useCallback((key: string) => setApexKey(key), []);
-  useEffect(() => {
-    if (!kickKey) return;
-    const timer = window.setTimeout(() => setApexKey(kickKey), APEX_FALLBACK_MS);
-    return () => window.clearTimeout(timer);
-  }, [kickKey]);
-  const landed = kickKey !== null && apexKey === kickKey;
   const altitude = useRef<HTMLSpanElement>(null);
   const marker = useRef<HTMLDivElement>(null);
   const onAltitude = useCallback((metres: number, progress: number) => {
     if (altitude.current) altitude.current.textContent = formatAltitude(metres);
     if (marker.current) marker.current.style.bottom = `${Math.max(0, Math.min(1, progress)) * 100}%`;
   }, []);
+  const kickTop = heightOfScore(banked + kickPoints);
+  useEffect(() => {
+    if (!kickKey) return;
+    // A scene that never reports (no WebGL, a texture that failed) must not hold the result back, nor leave the
+    // counter where the kick started: after this long the kick has landed at its height either way.
+    const timer = window.setTimeout(() => { setApexKey(kickKey); onAltitude(Math.round(metresAt(kickTop)), kickTop / TOP_Y); }, APEX_FALLBACK_MS);
+    return () => window.clearTimeout(timer);
+  }, [kickKey, kickTop, onAltitude]);
+  const landed = kickKey !== null && apexKey === kickKey;
   const seed = useMemo(() => seedOf(daily.owner), [daily.owner]);
 
   // The answer bar.
@@ -274,6 +277,16 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const draft = typed.key === promptKey ? typed.text : "";
   const setDraft = (text: string) => setTyped({ key: promptKey, text });
   const input = useRef<HTMLInputElement>(null);
+  // An answer whose request failed, checked against the run once the re-read copy is on screen (see submit).
+  const [unsent, setUnsent] = useState<{ key: string; text: string; version: number } | null>(null);
+  const runVersion = run?.run.version;
+  const offline = daily.notice === "connection";
+  useEffect(() => {
+    // Still offline: nobody knows yet whether it was judged. It waits for the run to be read again.
+    if (!unsent || offline) return;
+    if (unsent.version === runVersion) setTyped((now) => (now.key === unsent.key && now.text === "" ? { key: unsent.key, text: unsent.text } : now));
+    setUnsent(null);
+  }, [unsent, runVersion, offline]);
   const msLeft = state?.open && state.deadline ? Math.min(state.kickMs, Math.max(0, Date.parse(state.deadline) - now)) : 0;
   const lockLeft = state?.open && state.lockedUntil ? Math.max(0, Date.parse(state.lockedUntil) - now) : 0;
   const note = lockLeft > 0 ? g.locked(Math.ceil(lockLeft / 1000)) : busy ? g.sending : daily.notice === "connection" ? d.notices.connection : null;
@@ -281,7 +294,11 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   useEffect(() => { if (canType) input.current?.focus({ preventScroll: true }); }, [canType, state?.kick]);
   const submit = () => {
     if (!draft.trim() || !canType) return;
-    void daily.answer(draft);
+    const sent = { key: promptKey, text: draft };
+    const version = run?.run.version;
+    // An answer that never reached the server (the connection dropped) comes back into the box. Only when the run is
+    // read back unchanged: a copy that moved on was judged, and a judged answer is not offered again.
+    void daily.answer(draft).then((result) => { if (result === null && version !== undefined) setUnsent({ ...sent, version }); }, () => undefined);
     setDraft("");
   };
 
