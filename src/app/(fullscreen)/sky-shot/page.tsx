@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useRef, useState } from "react";
 import { trackGameComplete, trackGameReplay, trackGameStart, type EngineEventDetail } from "@/lib/analytics/public-games.analytics";
-import { SkyShotDaily } from "@/features/sky-shot/SkyShotDaily";
+import { SkyShotGame } from "@/features/sky-shot/SkyShotGame";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
@@ -31,10 +31,10 @@ function Route() {
   }, []);
   // Read once: the game owns the day from here on (the address only follows it).
   const [initialDay] = useState(day);
-  return <SkyShotDaily locale={locale} initialDay={initialDay} onDay={onDay} onEvent={onEvent} onExit={() => router.push("/play")} />;
+  return <SkyShotGame locale={locale} initialDay={initialDay} onDay={onDay} onEvent={onEvent} onExit={() => router.push("/play")} />;
 }
 
-/** Sky Shot in the app shell: five prompts a day, the rarer the answer the higher the ball. */
+/** Sky Shot, full screen: five prompts a day, the rarer the answer the higher the ball. */
 export default function Page() {
   return (
     <Suspense fallback={null}>

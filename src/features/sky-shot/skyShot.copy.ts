@@ -30,6 +30,10 @@ interface SkyShotCopy {
   answers: (n: number) => string;
   nextKick: string;
   finish: string;
+  /** Before a countdown to the next day's prompts. */
+  /** The lobby's one big button. */
+  kickOff: string;
+  nextIn: string;
   endTitle: string;
   /** One verdict per score band, lowest first. */
   verdicts: readonly [string, string, string, string, string];
@@ -82,6 +86,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} footballers fit this one.`,
     nextKick: "Next kick",
     finish: "See my result",
+    kickOff: "Kick off",
+    nextIn: "New kicks in",
     endTitle: "Sky Shot",
     verdicts: ["Grounded. The grass is still nice.", "Over the stand. A decent day.", "Above the clouds. Good knowledge.", "Edge of space. Seriously deep.", "Out of this world. Absurd."],
     betterThan: (percent) => `Better than ${percent}% of today’s players`,
@@ -131,6 +137,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `ამ კითხვას ${n} ფეხბურთელი ერგება.`,
     nextKick: "შემდეგი დარტყმა",
     finish: "შედეგის ნახვა",
+    kickOff: "დაარტყი",
+    nextIn: "ახალ დარტყმებამდე",
     endTitle: "Sky Shot",
     verdicts: ["მიწაზე დარჩა. ბალახი მაინც კარგია.", "ტრიბუნას გადასცდა. ნორმალური დღეა.", "ღრუბლებს ზემოთ. კარგი ცოდნაა.", "კოსმოსის ზღვარზე. ძალიან ღრმაა.", "ამქვეყნიური აღარ არის. წარმოუდგენელია."],
     betterThan: (percent) => `დღევანდელი მოთამაშეების ${percent}%-ზე უკეთესი`,
@@ -180,6 +188,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} futbolistas cumplen con esta.`,
     nextKick: "Siguiente remate",
     finish: "Ver mi resultado",
+    kickOff: "¡A patear!",
+    nextIn: "Nuevos remates en",
     endTitle: "Sky Shot",
     verdicts: ["En el piso. Al menos el césped está lindo.", "Por encima de la tribuna. Un día correcto.", "Sobre las nubes. Buen conocimiento.", "Al borde del espacio. Muy profundo.", "Fuera de este mundo. Absurdo."],
     betterThan: (percent) => `Mejor que el ${percent}% de los jugadores de hoy`,
@@ -229,6 +239,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `Bu soruya ${n} futbolcu uyuyor.`,
     nextKick: "Sonraki vuruş",
     finish: "Sonucumu gör",
+    kickOff: "Vur",
+    nextIn: "Yeni vuruşlara kalan",
     endTitle: "Sky Shot",
     verdicts: ["Yerde kaldı. Çimler yine de güzel.", "Tribünü aştı. Fena olmayan bir gün.", "Bulutların üstünde. İyi bilgi.", "Uzayın sınırında. Epey derin.", "Bu dünyadan değil. İnanılmaz."],
     betterThan: (percent) => `Bugünkü oyuncuların %${percent}’inden iyi`,
@@ -278,6 +290,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `Подходящих футболистов: ${n}.`,
     nextKick: "Следующий удар",
     finish: "Мой результат",
+    kickOff: "Бей",
+    nextIn: "Новые удары через",
     endTitle: "Sky Shot",
     verdicts: ["Остался на земле. Зато газон хороший.", "Выше трибуны. Нормальный день.", "Выше облаков. Хорошие знания.", "На границе космоса. Очень глубоко.", "Не от мира сего. Невероятно."],
     betterThan: (percent) => `Лучше, чем ${percent}% сегодняшних игроков`,
@@ -327,6 +341,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} jogadores se encaixam nesta.`,
     nextKick: "Próximo chute",
     finish: "Ver meu resultado",
+    kickOff: "Chutar",
+    nextIn: "Novos chutes em",
     endTitle: "Sky Shot",
     verdicts: ["Ficou no chão. Pelo menos o gramado é bonito.", "Passou da arquibancada. Um dia razoável.", "Acima das nuvens. Bom conhecimento.", "No limite do espaço. Bem profundo.", "De outro mundo. Absurdo."],
     betterThan: (percent) => `Melhor que ${percent}% dos jogadores de hoje`,
@@ -376,6 +392,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} Fußballer passen hier.`,
     nextKick: "Nächster Schuss",
     finish: "Mein Ergebnis",
+    kickOff: "Anstoß",
+    nextIn: "Neue Schüsse in",
     endTitle: "Sky Shot",
     verdicts: ["Am Boden geblieben. Der Rasen ist trotzdem schön.", "Über die Tribüne. Ein ordentlicher Tag.", "Über den Wolken. Gutes Wissen.", "Am Rand des Weltalls. Richtig tief.", "Nicht von dieser Welt. Absurd."],
     betterThan: (percent) => `Besser als ${percent} % der heutigen Spieler`,
@@ -425,6 +443,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} joueurs correspondent.`,
     nextKick: "Frappe suivante",
     finish: "Voir mon résultat",
+    kickOff: "Frappe",
+    nextIn: "Nouvelles frappes dans",
     endTitle: "Sky Shot",
     verdicts: ["Resté au sol. La pelouse est belle quand même.", "Au-dessus de la tribune. Une journée correcte.", "Au-dessus des nuages. Belles connaissances.", "Aux portes de l’espace. Très pointu.", "Hors de ce monde. Absurde."],
     betterThan: (percent) => `Mieux que ${percent} % des joueurs du jour`,
@@ -474,6 +494,8 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} ποδοσφαιριστές ταιριάζουν εδώ.`,
     nextKick: "Επόμενο σουτ",
     finish: "Δες το αποτέλεσμα",
+    kickOff: "Σούταρε",
+    nextIn: "Νέα σουτ σε",
     endTitle: "Sky Shot",
     verdicts: ["Έμεινε στο έδαφος. Τουλάχιστον το χορτάρι είναι ωραίο.", "Πάνω από την κερκίδα. Μια αξιοπρεπής μέρα.", "Πάνω από τα σύννεφα. Καλές γνώσεις.", "Στα όρια του διαστήματος. Πολύ βαθιά.", "Εκτός κόσμου. Απίστευτο."],
     betterThan: (percent) => `Καλύτερα από το ${percent}% των σημερινών παικτών`,

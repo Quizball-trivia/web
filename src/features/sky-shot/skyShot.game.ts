@@ -1,8 +1,6 @@
 import { createWordDailyApi, type WordRunStateBase } from "@/features/wordgames/daily/wordDaily.api";
-import type { WordDailyGame } from "@/features/wordgames/daily/wordDaily.games";
 import { createDailyGameCall } from "@/lib/repositories/dailyGameApi";
-import { skyShotCopy, type PromptFamily } from "./skyShot.copy";
-import { SKY_SHOT_CALENDAR } from "./skyShot.logic";
+import type { PromptFamily } from "./skyShot.copy";
 
 /** What the fact set is called, per language; English is always there. */
 export type PromptLabel = { en: string } & Partial<Record<"ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el", string>>;
@@ -32,11 +30,3 @@ export const loadSkyShotStreak = (locale: string): Promise<SkyShotStreak | null>
 
 export const KICKS_PER_DAY = 5;
 export const KICK_SECONDS = 25;
-
-export const skyShotGame = (locale: string): WordDailyGame => {
-  const c = skyShotCopy(locale);
-  return {
-    modeId: "skyShot", route: "/sky-shot", roomGame: null, brand: c.brand, hero: "/assets/demos/game-modes/sky-shot.webp",
-    calendar: SKY_SHOT_CALENDAR, tag: c.tag, lines: c.lines(KICKS_PER_DAY, KICK_SECONDS),
-  };
-};
