@@ -21,7 +21,7 @@ const ALL_MOBILE_NAV_ITEMS = [
 // events such as the Orshabatoba podcast night (2026-11-23).
 export const MOBILE_NAV_ITEMS = ALL_MOBILE_NAV_ITEMS;
 
-export const HIDE_NAV_PATHS = ['/game', '/onboarding', '/pistas', '/ultimo', '/minuto', '/ortak-futbolcu', '/son-harfle', '/daily-grid', '/football-tenable', '/horserace', '/codenames', '/dato-falso-futbolero', '/conexiones-futboleras', '/football-darts-501', '/football-draft'];
+export const HIDE_NAV_PATHS = ['/game', '/onboarding', '/pistas', '/ultimo', '/minuto', '/ortak-futbolcu', '/sky-shot', '/son-harfle', '/daily-grid', '/football-tenable', '/horserace', '/codenames', '/dato-falso-futbolero', '/conexiones-futboleras', '/football-darts-501', '/football-draft'];
 export const HEADER_PATHS = ['/', '/play', '/events', '/leaderboard', '/social', '/profile', '/store', '/career', '/daily'];
 
 /** The mobile header shows on the listed app paths and on the public hub / game pages. */

@@ -1,7 +1,7 @@
 import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.logic";
 
 /** Same calendar as the backend (sky-shot.days.ts). */
-export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-10", rankedStart: "2026-12-10", publishedDays: "open" };
+export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-07", rankedStart: "2026-12-09", publishedDays: "open" };
 
 /**
  * How high a kick of each rarity tier flies: `y` is the height in the 3D scene (scene units), `metres` the height the

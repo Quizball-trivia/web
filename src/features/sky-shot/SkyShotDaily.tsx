@@ -46,6 +46,9 @@ export function SkyShotDaily({ locale, onExit, onEvent, initialDay, onDay }: {
   const member = daily.owner !== "guest";
   const now = useServerNow(Boolean(state?.open), daily.clock);
 
+  // The scene's code and the footballer model start loading on the intro, so the first prompt's clock is not spent on them.
+  useEffect(() => { void import("./SkyShotScene"); }, []);
+
   // The streak (members only): read on arrival and again once today's run is finished.
   const [streak, setStreak] = useState<SkyShotStreak | null>(null);
   const finished = Boolean(state?.done);
