@@ -560,7 +560,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
 
   return (
     <div lang={locale} className="fixed inset-x-0 z-40 select-none overflow-hidden bg-[#0a0f3a] text-white" style={{ top: viewport?.top ?? 0, height: viewport ? viewport.height : "100dvh" }} data-sky-shot>
-      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked} kick={kick} cover={playing ? 0.47 : 0.6} skin={skin} onAltitude={onAltitude} onApex={onApex} />
+      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked} kick={kick} cover={playing ? 0.47 : 0.6} intro={!playing && !(view === "end" && state?.done)} skin={skin} onAltitude={onAltitude} onApex={onApex} />
       {/* Shade at the top and bottom edges: the HUD stays readable over a bright sky. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/70 to-transparent" />

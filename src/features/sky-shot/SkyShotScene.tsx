@@ -4,7 +4,7 @@
  * Sky Shot's 3D scene: the player's own avatar strikes the ball straight up and the camera rides with it, past the
  * stand, through the clouds and out to orbit. The climb is one journey: after each kick the avatar flies up to the ball
  * on a jetpack and takes the next one from there, picking up one more thing at every mark on the way: goggles, a scarf,
- * wings, a space helmet, a flying saucer to stand on, and at the very top stars in orbit round it. How far each kick goes is decided before it (the answer's points); the scene only plays it.
+ * a rotor, wings, a space helmet, a flying saucer to stand on, and at the very top a spaceship of its own. How far each kick goes is decided before it (the answer's points); the scene only plays it.
  */
 
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
@@ -22,6 +22,8 @@ const BALL_RADIUS = 0.13;
 const CELEBRATE_FROM_CLIMB = 11;
 /** From this gear level the avatar stands on a flying saucer (it no longer hangs under the jetpack). */
 const SAUCER_LEVEL = 5;
+/** At the very top the avatar flies a spaceship: everything else it wore is inside. */
+const SHIP_LEVEL = 6;
 /** A miss: the ball hops and is back at the boot after this long. */
 const MISS_HOP_S = 0.9;
 /** The boot meets the ball this long after the kick starts. */
@@ -34,6 +36,8 @@ const FIGURE_X = -0.46;
 /** World height of the avatar's whole frame; its soles stand at FULL_GROUND of it. */
 const FIGURE_H = 2.0;
 const FIGURE_W_PX = 200;
+/** How far above the avatar's soles the pilot holds the ball (world units; SHIP_BALL in the ship's art). */
+const HELD_BALL_Y = ((FULL_GROUND * FULL_H - 66) / FULL_H) * FIGURE_H;
 const FIGURE_H_PX = FIGURE_W_PX * (FULL_H / FULL_W);
 const CAMERA_HOME = new THREE.Vector3(0.9, 1.25, 5.7);
 const FOV = 42;
@@ -47,6 +51,9 @@ const FIGURE_ROOM = 2.6;
 const LOOK_HOME = new THREE.Vector3(0, 0.86, 0);
 /** At rest the camera looks a little to the player's side, so he stands right of the lobby's title. */
 const REST_LOOK_X = -0.42;
+/** In play the ball is the middle of the picture: the camera stands this far back and looks straight at it. */
+const PLAY_Z = 7.6;
+const PLAY_LOOK_Y = BALL_RADIUS;
 
 /** The sky by camera height (scene units), as [height, horizon, zenith]: a floodlit dusk at the grass, black above the air. */
 const SKY_STOPS: ReadonlyArray<readonly [number, string, string]> = [
@@ -390,9 +397,9 @@ function Streaks({ motion }: { motion: RefObject<{ y: number; speed: number }> }
 }
 const STREAK_SPAN = 14;
 
-function Stage({ onFigure, rest, kick, cover, skin, onAltitude, onApex, onContact }: {
+function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, onContact }: {
   /** The avatar's pose for this frame, where to draw it (null: out of frame) and what it wears. */
-  onFigure: (pose: FullBodyPose, transform: string | null, gear: FigureGear) => void; rest: number; kick: SkyShotKick | null; cover: number; skin: BallSkin;
+  onFigure: (pose: FullBodyPose, transform: string | null, gear: FigureGear) => void; rest: number; kick: SkyShotKick | null; cover: number; intro: boolean; skin: BallSkin;
   onAltitude?: (metres: number, progress: number) => void; onApex?: (key: string) => void; onContact?: (key: string) => void;
 }) {
   const ballTexture = useMatchBallTexture();
@@ -475,11 +482,15 @@ function Stage({ onFigure, rest, kick, cover, skin, onAltitude, onApex, onContac
     const thrust = dt > 0 ? THREE.MathUtils.clamp((figureY - before) / dt / 9, 0, 1) : 0;
     // How far the ball is above the avatar: the camera pulls back for that, not for the altitude itself.
     const lift = Math.max(0, y - figureY);
+    // In the spaceship the ball is up in the pilot's hand: that is where the picture's centre goes.
+    const held = gearLevelAt(figureY) >= SHIP_LEVEL && lift < 0.5;
     const speed = dt > 0 ? Math.max(0, (y - motion.current.y) / dt) : 0;
     motion.current.speed = THREE.MathUtils.damp(motion.current.speed, speed, 12, dt);
     motion.current.y = y;
     const ballScale = 1 + Math.min(1.5, lift * 0.07);
     if (ball.current) {
+      // In the spaceship the pilot holds the ball up (it is drawn with the ship, over the canvas).
+      ball.current.visible = !held;
       ball.current.position.set(0, BALL_RADIUS + y, 0);
       // Not to scale either: the ball grows as the camera pulls back, so it stays the thing to watch.
       ball.current.scale.setScalar(ballScale);
@@ -519,22 +530,23 @@ function Stage({ onFigure, rest, kick, cover, skin, onAltitude, onApex, onContac
     const resting = up <= 0;
     const sway = resting ? Math.sin(now * 0.35) * 0.55 : 0;
     const shake = sinceContact >= 0 && sinceContact < 0.4 ? (1 - sinceContact / 0.4) * 0.07 : 0;
+    // The lobby poses the avatar beside the title; from the first prompt on the ball is the centre of the picture.
+    const homeZ = intro ? CAMERA_HOME.z : PLAY_Z;
+    const lookBase = intro ? LOOK_HOME.y : PLAY_LOOK_Y + (held ? HELD_BALL_Y : 0);
     const targetY = CAMERA_HOME.y + figureY + up;
     // Once the ball hangs at its height a panel rises over the bottom of the screen (`cover` of it): the camera steps
     // back and looks lower, so the avatar arrives and celebrates in the band that is left above the panel.
     const settle = sinceContact >= 0 ? 1 - Math.min(1, motion.current.speed / 6) : 0;
     const band = Math.max(0.2, 1 - cover - HUD_TOP);
-    const settleZ = Math.max(CAMERA_HOME.z, FIGURE_ROOM / (band * VIEW_SPAN));
-    const flightZ = CAMERA_HOME.z + Math.min(3.6, up * 0.16);
+    const settleZ = Math.max(homeZ, FIGURE_ROOM / (band * VIEW_SPAN));
+    const flightZ = homeZ + Math.min(3.6, up * 0.16);
     const targetZ = flightZ + (Math.max(flightZ, settleZ) - flightZ) * settle;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, CAMERA_HOME.x + sway, resting ? 1.4 : 4, dt) + Math.sin(now * 91) * shake;
     camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, up > 0 ? 9 : 3.2, dt) + Math.cos(now * 77) * shake;
     camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 4, dt);
-    // While the ball is still climbing fast the camera looks ahead of it, at what is coming.
-    const ahead = Math.min(1.6, motion.current.speed * 0.05);
-    const hang = settle * (LOOK_HOME.y - FIGURE_ROOM / 2 + (0.5 - HUD_TOP - band / 2) * settleZ * VIEW_SPAN);
-    lookAt.current.y = THREE.MathUtils.damp(lookAt.current.y, LOOK_HOME.y + figureY + Math.max(0, lift - 0.1) + ahead - hang, up > 0 ? 10 : 3.6, dt);
-    lookAt.current.x = THREE.MathUtils.damp(lookAt.current.x, resting ? REST_LOOK_X : 0, 5, dt);
+    const hang = settle * (lookBase - FIGURE_ROOM / 2 + (0.5 - HUD_TOP - band / 2) * settleZ * VIEW_SPAN);
+    lookAt.current.y = THREE.MathUtils.damp(lookAt.current.y, lookBase + figureY + (intro ? Math.max(0, lift - 0.1) : lift) - hang, up > 0 ? 10 : 3.6, dt);
+    lookAt.current.x = THREE.MathUtils.damp(lookAt.current.x, resting && intro ? REST_LOOK_X : 0, 5, dt);
     camera.lookAt(lookAt.current);
     camera.updateMatrixWorld();
 
@@ -622,16 +634,20 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 const GEAR_BOX = "pointer-events-none absolute inset-x-0 top-0 overflow-visible";
 const GEAR_FADE = { transition: "opacity 0.35s ease" } as const;
 
-const star = (cx: number, cy: number, r: number) => Array.from({ length: 10 }, (_, i) => {
-  const angle = (i / 10) * Math.PI * 2 - Math.PI / 2;
-  const radius = i % 2 === 0 ? r : r * 0.45;
-  return `${(cx + Math.cos(angle) * radius).toFixed(1)},${(cy + Math.sin(angle) * radius).toFixed(1)}`;
-}).join(" ");
-
-/** Behind the body: swept wings, then the jetpack's two tanks at the shoulders and what comes out of them. */
+/** Behind the body: a rotor over the head, swept wings, then the jetpack's two tanks at the shoulders and what comes out of them. */
 function BackGearArt() {
   return (
     <>
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="rotor" aria-hidden>
+        <rect x={238} y={-96} width={20} height={330} rx={8} fill="#4a5063" />
+        <ellipse cx={248} cy={-92} rx={250} ry={26} fill="rgba(255,255,255,0.22)" />
+        <g data-gear-blades style={{ transformOrigin: "248px -92px" }}>
+          <rect x={-2} y={-104} width={500} height={24} rx={12} fill="#2b3042" />
+          <rect x={-2} y={-104} width={70} height={24} rx={12} fill="#ffd24a" />
+          <rect x={428} y={-104} width={70} height={24} rx={12} fill="#ffd24a" />
+        </g>
+        <circle cx={248} cy={-92} r={22} fill="#ff5d4a" />
+      </svg>
       <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="wings" aria-hidden>
         {[1, -1].map((side) => (
           <g key={side} transform={side === 1 ? undefined : "translate(496 0) scale(-1 1)"}>
@@ -715,12 +731,47 @@ function SaucerArt() {
   );
 }
 
-const ORBIT_STARS = 5;
-/** Round the whole figure at the very top: stars in orbit (the far side of the ring is drawn smaller and fainter). */
-function StarsArt() {
+const SHIP_ENGINES = [128, 248, 368];
+/** Where the pilot holds the ball up (figure units): over the right hand, which is the ball's own spot in the scene. */
+const SHIP_BALL = { x: 440, y: 66 };
+/**
+ * Over the whole figure at the very top: the avatar's own spaceship, seen from the front. The hull hides the body and
+ * everything it wore; the head sits under the glass and the hands wave from the open sides of the cockpit.
+ */
+function ShipArt({ skin }: { skin: BallSkin }) {
   return (
-    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" style={{ ...GEAR_FADE, opacity: 0 }} data-gear="stars" aria-hidden>
-      {Array.from({ length: ORBIT_STARS }, (_, i) => <polygon key={i} points={star(0, 0, 44)} data-gear-star fill="#ffd24a" stroke="#fff6cf" strokeWidth="4" />)}
+    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" style={{ ...GEAR_FADE, opacity: 0 }} data-gear="ship" aria-hidden>
+      {SHIP_ENGINES.map((x) => (
+        <g key={x} data-gear-flame style={{ transformOrigin: `${x}px 800px` }}>
+          <path d={`M${x - 42} 798 Q${x - 46} 930 ${x} 1040 Q${x + 46} 930 ${x + 42} 798 Z`} fill="#4fc3ff" />
+          <path d={`M${x - 20} 798 Q${x - 22} 880 ${x} 950 Q${x + 22} 880 ${x + 20} 798 Z`} fill="#eafcff" />
+        </g>
+      ))}
+      {/* Fins. */}
+      <path d="M70 470 L-150 720 L-150 820 L80 760 Z" fill="#ff5d4a" />
+      <path d="M426 470 L646 720 L646 820 L416 760 Z" fill="#ff5d4a" />
+      <path d="M-150 760 L-150 820 L80 760 L80 720 Z" fill="#c9412f" />
+      <path d="M646 760 L646 820 L416 760 L416 720 Z" fill="#c9412f" />
+      {SHIP_ENGINES.map((x) => <path key={x} d={`M${x - 46} 770 L${x + 46} 770 L${x + 56} 812 L${x - 56} 812 Z`} fill="#4a5063" />)}
+      {/* The hull, up to the cockpit's rim under the chin. */}
+      <path d="M38 300 Q38 262 90 258 L406 258 Q458 262 458 300 L474 700 Q474 784 390 784 L106 784 Q22 784 22 700 Z" fill="#f4f7ff" />
+      <path d="M38 300 Q38 262 90 258 L150 258 L132 784 L106 784 Q22 784 22 700 Z" fill="#d9dee8" />
+      <path d="M26 560 L470 560 L472 620 L24 620 Z" fill="#ff5d4a" />
+      <circle cx="248" cy="430" r="62" fill="#ffd24a" />
+      <circle cx="248" cy="430" r="44" fill="#2148b8" />
+      <path d="M222 416 Q234 398 256 398" fill="none" stroke="#bfe6ff" strokeWidth="9" strokeLinecap="round" />
+      {[96, 400].map((x) => <circle key={x} cx={x} cy="690" r="20" data-gear-light fill="#ffd24a" />)}
+      {/* The glass over the pilot. */}
+      <path d="M70 262 Q60 -70 248 -74 Q436 -70 426 262 Z" fill="rgba(170,215,255,0.2)" stroke="#f4f7ff" strokeWidth="10" />
+      <path d="M112 120 Q118 -6 214 -36" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="14" strokeLinecap="round" />
+      <rect x="52" y="246" width="392" height="30" rx="15" fill="#8a92a6" />
+      {/* The ball, held up in the pilot's hand: it came all the way. */}
+      <g transform={`translate(${SHIP_BALL.x} ${SHIP_BALL.y})`}>
+        {skin.id !== "match" && <circle r="92" fill={skin.glow} opacity="0.35" />}
+        <circle r="70" fill={skin.tint} stroke="#1c2233" strokeWidth="6" />
+        <polygon points="0,-26 25,-8 15,21 -15,21 -25,-8" fill="#1c2233" />
+        {[0, 72, 144, 216, 288].map((turn) => <path key={turn} transform={`rotate(${turn})`} d="M0 -26 L0 -48 M-17 -66 L0 -48 L17 -66" fill="none" stroke="#1c2233" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />)}
+      </g>
     </svg>
   );
 }
@@ -728,18 +779,18 @@ function StarsArt() {
 const UNDERLAY = <BackGearArt />;
 const OVERLAY = <HeadGearArt />;
 
-const GEAR_PARTS = ["pack", "wings", "goggles", "scarf", "helmet", "saucer", "stars"] as const;
+const GEAR_PARTS = ["pack", "rotor", "wings", "goggles", "scarf", "helmet", "saucer", "ship"] as const;
 type GearPart = (typeof GEAR_PARTS)[number];
 interface GearEls {
   parts: Record<GearPart, SVGElement | null>; flames: SVGElement[]; flameFills: SVGElement[]; scarf: SVGElement | null; wings: SVGElement[];
-  lights: SVGElement[]; stars: SVGElement[]; glass: SVGElement | null; collar: SVGElement | null; shown: string;
+  lights: SVGElement[]; blades: SVGElement | null; shown: string;
 }
 const findGear = (root: HTMLElement): GearEls => {
   const all = (selector: string) => [...root.querySelectorAll<SVGElement>(selector)];
   return {
     parts: Object.fromEntries(GEAR_PARTS.map((part) => [part, root.querySelector<SVGElement>(`[data-gear="${part}"]`)])) as Record<GearPart, SVGElement | null>,
     flames: all("[data-gear-flame]"), flameFills: all("[data-gear-flame-outer]"), scarf: root.querySelector<SVGElement>("[data-gear-scarf]"), wings: all("[data-gear-wing]"),
-    lights: all("[data-gear-light]"), stars: all("[data-gear-star]"), glass: root.querySelector<SVGElement>("[data-gear-glass]"), collar: root.querySelector<SVGElement>("[data-gear-collar]"), shown: "",
+    lights: all("[data-gear-light]"), blades: root.querySelector<SVGElement>("[data-gear-blades]"), shown: "",
   };
 };
 
@@ -750,36 +801,33 @@ function applyGear(els: GearEls, gear: FigureGear) {
   const shown = `${flying ? 1 : 0}:${level}`;
   if (els.shown !== shown) {
     els.shown = shown;
-    const helmet = level >= 4;
-    const on: Record<GearPart, boolean> = { pack: flying, goggles: level >= 1 && !helmet, scarf: level >= 2 && !helmet, wings: level >= 3, helmet, saucer: level >= SAUCER_LEVEL, stars: level >= 6 };
+    const ship = level >= SHIP_LEVEL;
+    const helmet = level >= 4 && !ship;
+    const on: Record<GearPart, boolean> = {
+      pack: flying && !ship, goggles: level >= 1 && level < 4, scarf: level >= 1 && level < 4, rotor: level >= 2 && level < 4, wings: level >= 3 && !ship,
+      helmet, saucer: level >= SAUCER_LEVEL && !ship, ship,
+    };
     for (const part of GEAR_PARTS) { const el = els.parts[part]; if (el) el.style.opacity = on[part] ? "1" : "0"; }
-    // Above the air the burn runs blue; at the very top the helmet turns to gold.
-    for (const fill of els.flameFills) fill.setAttribute("fill", helmet ? "#4fc3ff" : "#ff7a1a");
-    els.glass?.setAttribute("stroke", level >= 6 ? "#ffd24a" : "#f4f7ff");
-    els.glass?.setAttribute("fill", level >= 6 ? "rgba(255,215,90,0.2)" : "rgba(170,215,255,0.2)");
-    els.collar?.setAttribute("fill", level >= 6 ? "#ffd24a" : "#f4f7ff");
+    // Above the air the burn runs blue.
+    for (const fill of els.flameFills) fill.setAttribute("fill", level >= 4 ? "#4fc3ff" : "#ff7a1a");
   }
   if (!flying) return;
   const flicker = 0.12 * Math.sin(gear.now * 31) + 0.08 * Math.sin(gear.now * 47);
   const burn = (0.42 + gear.thrust * 1.25 + flicker) * gear.air;
   for (const flame of els.flames) flame.style.transform = `scale(${(0.8 + gear.thrust * 0.3).toFixed(2)}, ${Math.max(0.1, burn).toFixed(2)})`;
-  if (level >= 2 && els.scarf) els.scarf.style.transform = `rotate(${(Math.sin(gear.now * 9) * 7 - gear.thrust * 26).toFixed(1)}deg)`;
+  if (level >= 1 && els.scarf) els.scarf.style.transform = `rotate(${(Math.sin(gear.now * 9) * 7 - gear.thrust * 26).toFixed(1)}deg)`;
   // The wings sweep back on the climb and rock a little in a hover.
   if (level >= 3) for (const wing of els.wings) wing.style.transform = `rotate(${(Math.sin(gear.now * 1.7) * 2.5 - gear.thrust * 16).toFixed(1)}deg)`;
   if (level >= SAUCER_LEVEL) els.lights.forEach((light, i) => { light.style.opacity = (0.35 + 0.65 * Math.max(0, Math.sin(gear.now * 6 - i * 0.9))).toFixed(2); });
-  if (level >= 6) els.stars.forEach((orbiter, i) => {
-    const angle = gear.now * 1.6 + (i / ORBIT_STARS) * Math.PI * 2;
-    const depth = Math.sin(angle);
-    orbiter.setAttribute("transform", `translate(${(248 + Math.cos(angle) * 330).toFixed(1)} ${(400 + depth * 110 + Math.cos(angle) * 60).toFixed(1)}) scale(${(0.8 + depth * 0.35).toFixed(2)}) rotate(${((gear.now * 90 + i * 40) % 360).toFixed(0)})`);
-    orbiter.style.opacity = (0.7 + depth * 0.3).toFixed(2);
-  });
+  // Blades seen edge-on: they sweep across as they turn.
+  if (level >= 2 && level < 4 && els.blades) els.blades.style.transform = `scaleX(${Math.cos(gear.now * 34).toFixed(2)})`;
 }
 
 /**
  * The scene alone, sized by its parent. `kick` plays once per key; clearing it leaves the ball waiting at `rest`.
  * `onAltitude` is called from the render loop (write it to the DOM, not to React state).
  */
-export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45, skin, onAltitude, onApex, onContact, className }: {
+export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45, intro = false, skin, onAltitude, onApex, onContact, className }: {
   customization: AvatarCustomization | null;
   /** Picks the look of a player without a saved avatar. */
   seed: number;
@@ -788,6 +836,8 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   kick: SkyShotKick | null;
   /** The share of the scene's height a panel covers from the bottom once a kick has landed: the avatar is framed above it. */
   cover?: number;
+  /** The lobby's framing: the avatar posed beside the title. Without it the ball is the centre of the picture. */
+  intro?: boolean;
   skin: BallSkin;
   /** `progress`: 0 at the grass, 1 at the top of a perfect run. */
   onAltitude?: (metres: number, progress: number) => void;
@@ -818,7 +868,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
         onCreated={({ camera }) => camera.lookAt(REST_LOOK_X, LOOK_HOME.y, 0)}
       >
         <Suspense fallback={null}>
-          <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} skin={skin} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
+          <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} intro={intro} skin={skin} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
         </Suspense>
       </Canvas>
       </SceneBoundary>
@@ -827,7 +877,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
       <div ref={keepRoot} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>
         <SaucerArt />
         <AvatarFullBody customization={customization ?? FALLBACK_AVATAR} seed={seed % 6} onEls={keepBody} style={{ width: "100%" }} upperUnderlay={UNDERLAY} upperOverlay={OVERLAY} />
-        <StarsArt />
+        <ShipArt skin={skin} />
       </div>
     </div>
   );

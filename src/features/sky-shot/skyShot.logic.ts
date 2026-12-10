@@ -31,16 +31,17 @@ export const MISS_HOP_Y = 0.6;
 export const heightOfScore = (score: number): number => (Math.max(0, Math.min(MAX_SCORE, score)) / MAX_SCORE) * TOP_Y;
 
 /**
- * What the avatar picks up on the way: one more thing at every mark, kept from there on (the helmet takes the place of
- * the goggles and the scarf). The jetpack itself comes with leaving the grass.
+ * What the avatar picks up on the way, one step at every mark: a pilot's goggles and scarf, a rotor over the jetpack,
+ * wings, a space helmet (the air is gone: goggles, scarf and rotor come off), a flying saucer to stand on, and at the
+ * very top a spaceship of its own. The jetpack itself comes with leaving the grass.
  */
 export const GEAR_LEVELS = [
   { id: "goggles", score: 50 },
-  { id: "scarf", score: 100 },
+  { id: "rotor", score: 100 },
   { id: "wings", score: 200 },
   { id: "helmet", score: 300 },
   { id: "saucer", score: 400 },
-  { id: "stars", score: MAX_SCORE },
+  { id: "ship", score: MAX_SCORE },
 ] as const;
 export type GearId = (typeof GEAR_LEVELS)[number]["id"];
 /** How many of the gear levels a player at scene height `y` has reached: 0 on the way to the first, 6 at the very top. */

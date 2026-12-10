@@ -73,8 +73,8 @@ function Lab() {
     return () => window.clearTimeout(timer);
   }, [waiting, queue, kick]);
 
-  const worn = GEAR_LEVELS.slice(0, gearLevelAt(heightOfScore(score))).map((level) => level.id);
-  const zone = score === 0 ? "kit only" : ["jetpack", ...worn].join(" + ");
+  const level = gearLevelAt(heightOfScore(score));
+  const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + rotor", "jetpack + goggles + scarf + rotor + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "spaceship, ball in hand"][level];
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#0a0f3a] text-white">
       <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} skin={BALL_SKINS[ball]} onAltitude={onAltitude} onApex={setApex} />
