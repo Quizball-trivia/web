@@ -4,7 +4,7 @@
  * Sky Shot's 3D scene: the player's own avatar strikes the ball straight up and the camera rides with it, past the
  * stand, through the clouds and out to orbit. The climb is one journey: after each kick the avatar flies up to the ball
  * on a jetpack and takes the next one from there, picking up one more thing at every mark on the way: goggles, a scarf,
- * a rotor, wings, a space helmet, a flying saucer to stand on, and at the very top a spaceship of its own. How far each kick goes is decided before it (the answer's points); the scene only plays it.
+ * a hot-air balloon, wings, a space helmet, a flying saucer to stand on, and at the very top a spaceship of its own. How far each kick goes is decided before it (the answer's points); the scene only plays it.
  */
 
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
@@ -21,6 +21,9 @@ const BALL_RADIUS = 0.13;
 /** Kicks that climb at least this far (scene units) get a celebration. */
 const CELEBRATE_FROM_CLIMB = 11;
 /** From this gear level the avatar stands on a flying saucer (it no longer hangs under the jetpack). */
+/** The gear level that hangs the avatar under a hot-air balloon, and how far the camera steps back for it. */
+const BALLOON_LEVEL = 2;
+const BALLOON_BACK = 3.2;
 const SAUCER_LEVEL = 5;
 /** At the very top the avatar flies a spaceship: everything else it wore is inside. */
 const SHIP_LEVEL = 6;
@@ -531,7 +534,8 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
     const sway = resting ? Math.sin(now * 0.35) * 0.55 : 0;
     const shake = sinceContact >= 0 && sinceContact < 0.4 ? (1 - sinceContact / 0.4) * 0.07 : 0;
     // The lobby poses the avatar beside the title; from the first prompt on the ball is the centre of the picture.
-    const homeZ = intro ? CAMERA_HOME.z : PLAY_Z;
+    // Under the hot-air balloon the camera stands further back: the whole balloon fits over the avatar's head.
+    const homeZ = intro ? CAMERA_HOME.z : PLAY_Z + (gearLevelAt(figureY) === BALLOON_LEVEL ? BALLOON_BACK : 0);
     const lookBase = intro ? LOOK_HOME.y : PLAY_LOOK_Y + (held ? HELD_BALL_Y : 0);
     const targetY = CAMERA_HOME.y + figureY + up;
     // Once the ball hangs at its height a panel rises over the bottom of the screen (`cover` of it): the camera steps
@@ -634,19 +638,22 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 const GEAR_BOX = "pointer-events-none absolute inset-x-0 top-0 overflow-visible";
 const GEAR_FADE = { transition: "opacity 0.35s ease" } as const;
 
-/** Behind the body: a rotor over the head, swept wings, then the jetpack's two tanks at the shoulders and what comes out of them. */
+/** Behind the body: a hot-air balloon overhead, swept wings, then the jetpack's two tanks at the shoulders and what comes out of them. */
 function BackGearArt() {
   return (
     <>
-      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="rotor" aria-hidden>
-        <rect x={238} y={-96} width={20} height={330} rx={8} fill="#4a5063" />
-        <ellipse cx={248} cy={-92} rx={250} ry={26} fill="rgba(255,255,255,0.22)" />
-        <g data-gear-blades style={{ transformOrigin: "248px -92px" }}>
-          <rect x={-2} y={-104} width={500} height={24} rx={12} fill="#2b3042" />
-          <rect x={-2} y={-104} width={70} height={24} rx={12} fill="#ffd24a" />
-          <rect x={428} y={-104} width={70} height={24} rx={12} fill="#ffd24a" />
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="balloon" aria-hidden>
+        {/* A hot-air balloon, roped to the shoulders: the avatar hangs under it, legs free for the kick. */}
+        <g data-gear-balloon style={{ transformOrigin: "248px 270px" }}>
+          <path d="M150 272 L176 -96 M346 272 L320 -96 M214 -60 L196 -96 M282 -60 L300 -96" fill="none" stroke="#6b3f1d" strokeWidth="6" strokeLinecap="round" />
+          <path d="M248 -396 C96 -396 76 -250 110 -190 C136 -144 176 -120 190 -92 L306 -92 C320 -120 360 -144 386 -190 C420 -250 400 -396 248 -396 Z" fill="#ff5d4a" />
+          <path d="M248 -396 C176 -396 162 -250 180 -190 C194 -144 214 -120 220 -92 L276 -92 C282 -120 302 -144 316 -190 C334 -250 320 -396 248 -396 Z" fill="#ffd24a" />
+          <path d="M248 -396 C226 -396 222 -250 228 -190 C232 -144 238 -120 240 -92 L256 -92 C258 -120 264 -144 268 -190 C274 -250 270 -396 248 -396 Z" fill="#ff5d4a" />
+          <path d="M132 -300 Q150 -366 206 -384" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="12" strokeLinecap="round" />
+          <rect x="186" y="-98" width="124" height="18" rx="9" fill="#6b3f1d" />
+          <rect x="226" y="-66" width="44" height="26" rx="6" fill="#4a5063" />
+          <path d="M234 -66 Q232 -96 248 -116 Q264 -96 262 -66 Z" data-gear-burner fill="#ffb02e" style={{ transformOrigin: "248px -66px" }} />
         </g>
-        <circle cx={248} cy={-92} r={22} fill="#ff5d4a" />
       </svg>
       <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="wings" aria-hidden>
         {[1, -1].map((side) => (
@@ -779,18 +786,18 @@ function ShipArt({ skin }: { skin: BallSkin }) {
 const UNDERLAY = <BackGearArt />;
 const OVERLAY = <HeadGearArt />;
 
-const GEAR_PARTS = ["pack", "rotor", "wings", "goggles", "scarf", "helmet", "saucer", "ship"] as const;
+const GEAR_PARTS = ["pack", "balloon", "wings", "goggles", "scarf", "helmet", "saucer", "ship"] as const;
 type GearPart = (typeof GEAR_PARTS)[number];
 interface GearEls {
   parts: Record<GearPart, SVGElement | null>; flames: SVGElement[]; flameFills: SVGElement[]; scarf: SVGElement | null; wings: SVGElement[];
-  lights: SVGElement[]; blades: SVGElement | null; shown: string;
+  lights: SVGElement[]; balloon: SVGElement | null; burner: SVGElement | null; shown: string;
 }
 const findGear = (root: HTMLElement): GearEls => {
   const all = (selector: string) => [...root.querySelectorAll<SVGElement>(selector)];
   return {
     parts: Object.fromEntries(GEAR_PARTS.map((part) => [part, root.querySelector<SVGElement>(`[data-gear="${part}"]`)])) as Record<GearPart, SVGElement | null>,
     flames: all("[data-gear-flame]"), flameFills: all("[data-gear-flame-outer]"), scarf: root.querySelector<SVGElement>("[data-gear-scarf]"), wings: all("[data-gear-wing]"),
-    lights: all("[data-gear-light]"), blades: root.querySelector<SVGElement>("[data-gear-blades]"), shown: "",
+    lights: all("[data-gear-light]"), balloon: root.querySelector<SVGElement>("[data-gear-balloon]"), burner: root.querySelector<SVGElement>("[data-gear-burner]"), shown: "",
   };
 };
 
@@ -804,7 +811,7 @@ function applyGear(els: GearEls, gear: FigureGear) {
     const ship = level >= SHIP_LEVEL;
     const helmet = level >= 4 && !ship;
     const on: Record<GearPart, boolean> = {
-      pack: flying && !ship, goggles: level >= 1 && level < 4, scarf: level >= 1 && level < 4, rotor: level >= 2 && level < 4, wings: level >= 3 && !ship,
+      pack: flying && !ship, goggles: level >= 1 && level < 4, scarf: level >= 1 && level < 4, balloon: level === BALLOON_LEVEL, wings: level >= 3 && !ship,
       helmet, saucer: level >= SAUCER_LEVEL && !ship, ship,
     };
     for (const part of GEAR_PARTS) { const el = els.parts[part]; if (el) el.style.opacity = on[part] ? "1" : "0"; }
@@ -819,8 +826,11 @@ function applyGear(els: GearEls, gear: FigureGear) {
   // The wings sweep back on the climb and rock a little in a hover.
   if (level >= 3) for (const wing of els.wings) wing.style.transform = `rotate(${(Math.sin(gear.now * 1.7) * 2.5 - gear.thrust * 16).toFixed(1)}deg)`;
   if (level >= SAUCER_LEVEL) els.lights.forEach((light, i) => { light.style.opacity = (0.35 + 0.65 * Math.max(0, Math.sin(gear.now * 6 - i * 0.9))).toFixed(2); });
-  // Blades seen edge-on: they sweep across as they turn.
-  if (level >= 2 && level < 4 && els.blades) els.blades.style.transform = `scaleX(${Math.cos(gear.now * 34).toFixed(2)})`;
+  // The balloon sways on its ropes, trails behind on the climb, and its burner roars with the jetpack.
+  if (level === BALLOON_LEVEL) {
+    if (els.balloon) els.balloon.style.transform = `rotate(${(Math.sin(gear.now * 1.3) * 3 - gear.thrust * 9).toFixed(1)}deg)`;
+    if (els.burner) els.burner.style.transform = `scaleY(${(0.7 + gear.thrust * 1.1 + flicker).toFixed(2)})`;
+  }
 }
 
 /**

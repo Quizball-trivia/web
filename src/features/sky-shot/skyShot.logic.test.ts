@@ -27,7 +27,7 @@ describe("sky shot logic", () => {
     expect([50, 100, 200, 300, 400, 500].map((score) => gearLevelAt(heightOfScore(score)))).toEqual([1, 2, 3, 4, 5, 6]);
     expect(gearLevelAt(heightOfScore(290))).toBe(3);
     expect(gearLevelAt(heightOfScore(490))).toBe(5);
-    expect(GEAR_LEVELS.map((level) => level.id)).toEqual(["goggles", "rotor", "wings", "helmet", "saucer", "ship"]);
+    expect(GEAR_LEVELS.map((level) => level.id)).toEqual(["goggles", "balloon", "wings", "helmet", "saucer", "ship"]);
   });
 
   it("formats altitude", () => {

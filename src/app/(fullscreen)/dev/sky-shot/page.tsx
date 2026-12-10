@@ -74,7 +74,7 @@ function Lab() {
   }, [waiting, queue, kick]);
 
   const level = gearLevelAt(heightOfScore(score));
-  const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + rotor", "jetpack + goggles + scarf + rotor + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "spaceship, ball in hand"][level];
+  const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + hot-air balloon", "jetpack + goggles + scarf + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "spaceship, ball in hand"][level];
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#0a0f3a] text-white">
       <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} skin={BALL_SKINS[ball]} onAltitude={onAltitude} onApex={setApex} />
@@ -102,8 +102,9 @@ function Lab() {
           </section>
           <section>
             <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-white/60">Kick from here</p>
+            {score >= MAX_SCORE && <p className="mb-2 rounded-xl bg-brand-yellow/15 px-3 py-2 text-xs font-bold text-brand-yellow" data-sky-shot-lab-top>This is the top: {MAX_SCORE} points is a perfect run (five kicks, the rarest answer every time), so a real game never goes past here. Pick a lower height to kick again.</p>}
             <div className="flex flex-wrap gap-1.5">
-              {TIER_POINTS.map((points, tier) => <button key={points} type="button" className={CHIP} onClick={() => { setQueue([]); fire(points); }}>Tier {tier + 1} · +{points}</button>)}
+              {TIER_POINTS.map((points, tier) => <button key={points} type="button" className={CHIP} disabled={score >= MAX_SCORE} onClick={() => { setQueue([]); fire(points); }}>Tier {tier + 1} · +{points}</button>)}
               <button type="button" className={CHIP} onClick={() => { setQueue([]); fire(0); }}>Miss</button>
             </div>
           </section>

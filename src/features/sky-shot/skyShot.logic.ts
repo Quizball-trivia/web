@@ -31,13 +31,13 @@ export const MISS_HOP_Y = 0.6;
 export const heightOfScore = (score: number): number => (Math.max(0, Math.min(MAX_SCORE, score)) / MAX_SCORE) * TOP_Y;
 
 /**
- * What the avatar picks up on the way, one step at every mark: a pilot's goggles and scarf, a rotor over the jetpack,
- * wings, a space helmet (the air is gone: goggles, scarf and rotor come off), a flying saucer to stand on, and at the
+ * What the avatar picks up on the way, one step at every mark: a pilot's goggles and scarf, a hot-air balloon overhead,
+ * wings in its place, a space helmet (the air is gone: goggles and scarf come off), a flying saucer to stand on, and at the
  * very top a spaceship of its own. The jetpack itself comes with leaving the grass.
  */
 export const GEAR_LEVELS = [
   { id: "goggles", score: 50 },
-  { id: "rotor", score: 100 },
+  { id: "balloon", score: 100 },
   { id: "wings", score: 200 },
   { id: "helmet", score: 300 },
   { id: "saucer", score: 400 },
