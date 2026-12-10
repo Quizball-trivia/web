@@ -1,3 +1,4 @@
+import { googleAnalyticsId } from "@/lib/analytics/google-analytics";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, HTML_LANG, type Locale } from "@/lib/i18n/locale";
 import { DAILY_CHALLENGE_SLUGS } from "@/lib/domain/dailyChallengeSlugs";
@@ -128,6 +129,7 @@ function buildCsp(nonce: string, pathname = "", partner: PartnerSlug | null = nu
     "https://api-js.mixpanel.com",
     "https://vitals.vercel-insights.com",
     ...adOrigins,
+    ...(!partner && googleAnalyticsId(host) ? ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com"] : []),
     "wss:",
     "ws:",
   ].filter(Boolean)));

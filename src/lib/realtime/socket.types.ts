@@ -1911,7 +1911,7 @@ export interface ClientToServerEvents {
   'auction2:bid': (data: { matchId: string; lotId: string; amount: number }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
   'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2'; ready?: boolean }) => void;
-  'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive'; ready: boolean }) => void;
+  'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
   'auction2:sync': (data: { matchId?: string }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
   'auction:fold': (data: AuctionFoldPayload) => void;

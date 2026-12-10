@@ -52,11 +52,22 @@ function withPositions(squad: Auction2Seat['squad']): Auction2Seat['squad'] {
   return { GK: line('GK'), DEF: line('DEF'), MID: line('MID'), FWD: line('FWD') };
 }
 
-const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
+const DEV_MANAGER = { id: 'dev', name: 'Dev Manager', style: 'gegenpress' };
+const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeMs: 25000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
+  const [managerLot, setManagerLot] = useState(false);
   const [screen, setScreen] = useState<'search' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  // `?screen=bidding` opens straight on that screen.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('screen');
+    // Read after mount so the server and the first client render agree.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
+    // `?lot=manager` puts a manager up instead of a player.
+    setManagerLot(new URLSearchParams(window.location.search).get('lot') === 'manager');
+  }, []);
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
   const [openedAt, setOpenedAt] = useState(() => Date.now());
   // In the preview any bid wins the lot, so the signing can be watched: sold, into the squad, then the next lot.
@@ -84,7 +95,7 @@ export default function DevAuction2MatchPage() {
   const [startedAt, setStartedAt] = useState(() => Date.now() - TIMELINE.introMs);
   const tournament = (penalties ? sample.penalties : sample.normal) as unknown as Auction2Tournament;
   const matchdays = leagueMatchdays(tournament);
-  const league = TIMELINE.introMs + matchdays * (TIMELINE.matchdayMs + TIMELINE.tableMs);
+  const league = TIMELINE.introMs + matchdays * (TIMELINE.matchdayMs + TIMELINE.tableMs) + TIMELINE.changeMs;
 
   const state = useMemo<Auction2State>(() => ({
     matchId: 'dev', version: 1, phase: 'tournament', formation: '4-3-3',
@@ -116,7 +127,7 @@ export default function DevAuction2MatchPage() {
   const rivalOrder = [2, 1, 3, 1, 2, 3];
   const bids = Array.from({ length: rivalBids }, (_, at) => ({ seatId: state.seats[rivalOrder[at % rivalOrder.length]].seatId, amount: (12 + at * 2) * M }));
   const top = bids[bids.length - 1];
-  const has = (id: string) => bought.some((footballer) => footballer.id === id) || (sold && id === striker.id);
+  const has = (id: string) => bought.some((footballer) => footballer.id === id) || (sold && !managerLot && id === striker.id);
   const bidding: Auction2State = {
     ...state,
     phase: sold ? 'lot_result' : 'bidding',
@@ -134,11 +145,17 @@ export default function DevAuction2MatchPage() {
         MID: seat.squad.MID.filter((footballer, at) => at < 2 || (index === 0 && has(footballer.id))),
         FWD: seat.squad.FWD.filter((footballer, at) => at < 1 || (index === 0 && has(footballer.id))),
       },
+      managerNeeded: managerLot,
+      // A sold manager lot goes to the winner (seat 0 in this preview), not into his eleven.
+      manager: managerLot && index === 1 ? { id: 'dev-2', name: 'Dev Rival', style: 'gegenpress' } : managerLot && sold && index === 0 ? DEV_MANAGER : null,
       paid: Object.fromEntries(Object.values(seat.squad).flat().map((footballer, at) => [footballer.id, (6 + ((at * 7 + index * 3) % 30)) * M])),
     })),
     currentLot: {
-      lotId: `dev-lot-${lotNumber}`, lotIndex: 28, positionGroup: striker.positionGroup,
-      footballer: { ...striker, rating: sold ? striker.rating : undefined, version: 'prime' },
+      lotId: `dev-lot-${lotNumber}`, lotIndex: 28, positionGroup: managerLot ? 'MGR' : striker.positionGroup,
+      manager: managerLot ? DEV_MANAGER : null,
+      footballer: managerLot
+        ? { id: 'manager:dev', name: DEV_MANAGER.name, positionGroup: 'FWD', imageUrl: null, currentClub: null, nationality: null, league: null }
+        : { ...striker, rating: sold ? striker.rating : undefined, version: 'prime' },
       eligibleSeatIds: state.seats.map((seat) => seat.seatId), outSeatIds: [],
       bids,
       highestBidderSeatId: top.seatId, highestBid: top.amount, minBid: top.amount + M,
@@ -149,7 +166,8 @@ export default function DevAuction2MatchPage() {
   };
   const stops: [string, number][] = [
     ['Squads', 0],
-    ...Array.from({ length: matchdays }, (_, index): [string, number] => [`Matchday ${index + 1}`, TIMELINE.introMs + index * (TIMELINE.matchdayMs + TIMELINE.tableMs)]),
+    ...Array.from({ length: matchdays }, (_, index): [string, number] => [`Matchday ${index + 1}`, TIMELINE.introMs + index * (TIMELINE.matchdayMs + TIMELINE.tableMs) + (index >= TIMELINE.changeAfterMatchday ? TIMELINE.changeMs : 0)]),
+    ['Team talk', TIMELINE.introMs + TIMELINE.changeAfterMatchday * (TIMELINE.matchdayMs + TIMELINE.tableMs)],
     ['Table', league - TIMELINE.tableMs],
     ['Final', league],
     ...(penalties ? [['Shootout', league + TIMELINE.finalMs] as [string, number]] : []),
@@ -211,6 +229,7 @@ export default function DevAuction2MatchPage() {
           selfSeat={state.seats[0]}
           serverOffsetMs={0}
           finished={null}
+          onTactic={() => {}}
           onPlayAgain={() => jump(0)}
           onExit={() => jump(0)}
         />

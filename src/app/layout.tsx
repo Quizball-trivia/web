@@ -22,6 +22,8 @@ import { partnerFromHost } from "@/features/partner/partnerHosts";
 import { PARTNER_LAUNCH_CAPTURE_SCRIPT } from "@/features/partner/partnerLaunchToken";
 import "../styles/globals.css";
 import { isLightweightSeoRoute } from "@/lib/seo/lightweight-routes";
+import { GoogleAnalyticsConsent } from "@/features/analytics/GoogleAnalyticsConsent";
+import { googleAnalyticsId } from "@/lib/analytics/google-analytics";
 import { WordGameFontPreloads } from "./word-game-font-preloads";
 import { startupLocaleAssetSeedEnabled } from "../../scripts/lib/initial-request-limit";
 
@@ -174,6 +176,7 @@ export default async function RootLayout({
         >
           {children}
         </RouteProviders>
+        {!partner && googleAnalyticsId(headerList.get("host")) && <GoogleAnalyticsConsent />}
       </body>
     </html>
   );
