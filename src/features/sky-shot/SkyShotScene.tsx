@@ -6,18 +6,20 @@
  * scene only plays it. Everything here is drawn from primitives: the only downloads are the shared footballer and ball.
  */
 
-import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { MocapTaker } from "@/features/mini-games/components/MocapTaker";
 import { useMatchBallGeometry, useMatchBallTexture, usePitchTurf } from "@/features/mini-games/components/footballVisuals";
-import { dressJersey, player3DLook, removeShirtNumber } from "@/features/zone-match/zoneMatch3d.player";
+import { buildToonAvatar } from "@/features/zone-match/zoneMatch3d.toonAvatar";
 import type { AvatarCustomization } from "@/types/game";
 import { flightOf, metresAt, type BallSkin } from "./skyShot.logic";
 
 const BALL_RADIUS = 0.13;
 /** The scene height of the highest kick: the altitude gauge runs from the grass to here. */
 const TOP_Y = 96;
+/** Kicks that clear the stand (scene height) get a celebration. */
+const CELEBRATE_FROM_Y = 15;
 /** The taker's boot meets the ball this long after the kick starts (MocapTaker retimes its strike to it). */
 const KICK_LEAD_S = 0.45;
 /** The taker stands turned towards the camera's right, so the strike reads side-on. */
@@ -372,13 +374,11 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact 
   const lastMetres = useRef(-1);
   const motion = useRef({ y: 0, speed: 0 });
 
-  const dressed = useMemo(() => player3DLook(customization, seed), [customization, seed]);
-  const jerseyUrl = dressed.jerseyUrl;
-  const onBuilt = useCallback((obj: THREE.Object3D) => {
-    removeShirtNumber(obj);
-    // The art loads first; a failed load leaves the plain shirt.
-    if (jerseyUrl) void dressJersey(obj, jerseyUrl).catch(() => undefined);
-  }, [jerseyUrl]);
+  // The player's own cartoon avatar (their skin, hair and jersey), on the footballer's skeleton so the strike drives it.
+  const buildAvatar = useCallback((bodyScene: THREE.Object3D) => buildToonAvatar(bodyScene, customization, seed).object, [customization, seed]);
+  // A kick worth celebrating: he does, once the ball is up there.
+  const [celebrated, setCelebrated] = useState<string | null>(null);
+  const celebrating = kick !== null && celebrated === kick.key;
   // A cone that hangs below the ball: wide at the ball, a point one unit under it.
   const trailGeometry = useMemo(() => new THREE.ConeGeometry(BALL_RADIUS * 0.7, 1, 14, 1, true).rotateX(Math.PI).translate(0, -0.5, 0), []);
   useEffect(() => () => trailGeometry.dispose(), [trailGeometry]);
@@ -410,7 +410,11 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact 
         // At the top the ball hangs, drifting a little, until the next kick is called.
         if (t >= duration) {
           y += (1 - Math.cos((t - duration) * 1.6)) * Math.min(0.2, run.height * 0.02);
-          if (!run.apexSent) { run.apexSent = true; handlers.current.onApex?.(run.key); }
+          if (!run.apexSent) {
+            run.apexSent = true;
+            handlers.current.onApex?.(run.key);
+            if (run.height >= CELEBRATE_FROM_Y) setCelebrated(run.key);
+          }
         }
       }
     }
@@ -490,15 +494,16 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex, onContact 
           aimX={0}
           id="sky-shot"
           number={10}
-          kit={dressed.kit.shirt}
-          shorts={dressed.kit.shorts}
-          socks={dressed.kit.socks ?? dressed.kit.shorts}
-          skin={dressed.look.skin ?? "#c98f64"}
-          accent={dressed.kit.accent}
-          hairColor={dressed.look.hairColor ?? "#24170f"}
-          hairStyle={dressed.look.hairStyle ?? null}
-          beard={dressed.look.beard ?? false}
-          onBuilt={onBuilt}
+          kit="#ffffff"
+          shorts="#ffffff"
+          socks="#ffffff"
+          skin="#c98f64"
+          accent="#ffffff"
+          hairColor="#24170f"
+          hairStyle={null}
+          beard={false}
+          celebrating={celebrating}
+          buildObject={buildAvatar}
         />
       </group>
       <mesh ref={ball} geometry={ballGeometry} position={[0, BALL_RADIUS, 0]} castShadow>
