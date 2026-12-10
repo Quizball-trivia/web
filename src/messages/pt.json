@@ -2878,7 +2878,7 @@
     "out": "Fora",
     "left": "Saiu da partida",
     "sold": "Vendido",
-    "assigned": "Contratado pelo preço de tabela",
+    "assigned": "Contratado pelo preço mínimo",
     "versionPrime": "No auge",
     "versionToday": "Forma atual",
     "free": "grátis",
