@@ -73,7 +73,7 @@ function useNextDayCountdown(active: boolean) {
   return active ? left : null;
 }
 
-const GLASS = "border border-white/15 bg-[#070b24]/70 backdrop-blur-md";
+const GLASS = "border border-white/15 bg-skyshot-night/70 backdrop-blur-md";
 const CTA = "flex h-16 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-lg font-black uppercase italic tracking-wide text-black shadow-[0_6px_0_#b98a00,0_14px_34px_rgba(255,210,74,0.45)] transition-transform active:translate-y-1 active:shadow-[0_2px_0_#b98a00] disabled:opacity-50";
 const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
 
@@ -95,7 +95,7 @@ function TimerRing({ seconds, share, urgent }: { seconds: number; share: number;
         <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="5" />
         <circle cx="24" cy="24" r="20" fill="none" stroke={urgent ? "#ff5d5d" : "#ffd24a"} strokeWidth="5" strokeLinecap="round" strokeDasharray={around} strokeDashoffset={around * (1 - Math.max(0, Math.min(1, share)))} />
       </svg>
-      <span className={cn("absolute inset-0 flex items-center justify-center text-lg font-black tabular-nums", urgent ? "text-[#ff8080]" : "text-white")} style={poppins}>{seconds}</span>
+      <span className={cn("absolute inset-0 flex items-center justify-center text-lg font-black tabular-nums", urgent ? "text-brand-red-soft" : "text-white")} style={poppins}>{seconds}</span>
     </div>
   );
 }
@@ -108,7 +108,7 @@ function Pips({ results, current, total }: { results: ReadonlyArray<{ tier: numb
         const done = results[i];
         return (
           <li key={i} className={cn("flex size-8 items-center justify-center rounded-full border text-sm", done ? "border-white/25 bg-black/55" : i === current ? "animate-pulse border-brand-yellow bg-brand-yellow/25" : "border-white/20 bg-black/30")}>
-            {done ? (done.tier === null ? <X className="size-4 text-[#ff8080]" strokeWidth={3} aria-hidden /> : TIER_EMOJI[done.tier]) : <span className="size-1.5 rounded-full bg-white/50" />}
+            {done ? (done.tier === null ? <X className="size-4 text-brand-red-soft" strokeWidth={3} aria-hidden /> : TIER_EMOJI[done.tier]) : <span className="size-1.5 rounded-full bg-white/50" />}
           </li>
         );
       })}
@@ -178,7 +178,7 @@ function Board({ board, title, empty, players }: { board: WordBoard | null; titl
 function Sheet({ children, onClose, closeLabel, tall = false }: { children: ReactNode; onClose?: () => void; closeLabel?: string; tall?: boolean }) {
   return (
     <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 260, damping: 30 }}
-      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-[#070b24]/90 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}>
+      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-skyshot-night/90 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}>
       <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
       {onClose && <button type="button" onClick={onClose} aria-label={closeLabel} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>}
       {children}
@@ -321,7 +321,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const streakChip = shownStreak && shownStreak.current > 0 ? (
     <span className="flex h-11 items-center gap-1 rounded-full border border-brand-yellow/60 bg-black/45 px-3 text-sm font-black tabular-nums text-brand-yellow backdrop-blur-md" data-sky-shot-streak><Flame className="size-4" aria-hidden />{shownStreak.current}</span>
   ) : null;
-  const alert = daily.notice && daily.notice !== "connection" ? <p role="alert" className="rounded-2xl bg-[#ff5d5d]/20 px-4 py-2 text-center text-sm font-semibold text-[#ffb3b3]">{d.notices[daily.notice]}</p> : null;
+  const alert = daily.notice && daily.notice !== "connection" ? <p role="alert" className="rounded-2xl bg-brand-red-soft/20 px-4 py-2 text-center text-sm font-semibold text-brand-red-soft">{d.notices[daily.notice]}</p> : null;
 
   let hud: ReactNode;
   if (daily.versions === null) {
@@ -404,7 +404,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
               <AnimatePresence mode="wait">
                 {state.last && state.last.kind !== "ok" && (
                   <motion.p key={state.last.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }}
-                    className="mx-auto w-fit rounded-full bg-[#ff5d5d] px-4 py-1 text-sm font-black text-white shadow-lg">
+                    className="mx-auto w-fit rounded-full bg-brand-red-soft px-4 py-1 text-sm font-black text-white shadow-lg">
                     {state.last.kind === "used" ? g.used(state.last.text) : g.wrong(state.last.text)}
                   </motion.p>
                 )}
@@ -576,7 +576,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   }
 
   return (
-    <div lang={locale} className="fixed inset-x-0 z-40 select-none overflow-hidden bg-[#0a0f3a] text-white" style={{ top: viewport?.top ?? 0, height: viewport ? viewport.height : "100dvh" }} data-sky-shot>
+    <div lang={locale} className="fixed inset-x-0 z-40 select-none overflow-hidden bg-skyshot-deep text-white" style={{ top: viewport?.top ?? 0, height: viewport ? viewport.height : "100dvh" }} data-sky-shot>
       <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked} kick={kick} cover={playing ? 0.47 : 0.6} intro={!playing && !(view === "end" && state?.done)} skin={skin} onAltitude={onAltitude} onApex={onApex} />
       {/* Shade at the top and bottom edges: the HUD stays readable over a bright sky. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />

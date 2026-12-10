@@ -76,9 +76,9 @@ function Lab() {
   const level = gearLevelAt(heightOfScore(score));
   const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + hot-air balloon", "jetpack + goggles + scarf + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "jetpack + wings + helmet + saucer with boosters", "jetpack + helmet + rocket to ride", "spaceship, ball in hand"][level];
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[#0a0f3a] text-white">
+    <main className="fixed inset-0 overflow-hidden bg-skyshot-deep text-white">
       <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} skin={BALL_SKINS[ball]} onAltitude={onAltitude} onApex={setApex} />
-      {cover > 0 && <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-t-[32px] border-t border-white/15 bg-[#070b24]/80" style={{ height: `${cover * 100}%` }} />}
+      {cover > 0 && <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-t-[32px] border-t border-white/15 bg-skyshot-night/80" style={{ height: `${cover * 100}%` }} />}
 
       <div className="pointer-events-none absolute left-3 top-3 rounded-2xl bg-black/60 px-3 py-2 text-xs font-bold tabular-nums">
         <p className="text-2xl font-black"><span ref={altitude} data-sky-shot-altitude>{formatAltitude(metresAt(heightOfScore(rest)))}</span></p>

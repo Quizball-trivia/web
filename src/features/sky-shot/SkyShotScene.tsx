@@ -657,7 +657,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
-    if (this.state.failed) return <div className="size-full bg-gradient-to-b from-[#0b1b52] via-[#2a62c4] to-[#4f9eea]" data-sky-shot-scene-failed />;
+    if (this.state.failed) return <div className="size-full" style={{ background: "linear-gradient(to bottom, #0b1b52, #2a62c4, #4f9eea)" }} data-sky-shot-scene-failed />;
     return this.props.children;
   }
 }
