@@ -48,10 +48,14 @@ import { isMiniGamesEnabled } from "@/lib/features/playModes";
 import { DAILY_CHALLENGE_SLUGS, PLAY_WITH_COINS_SLUGS } from "@/features/play/playCatalog";
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 
+/** App pages a signed-out visitor may open from a card although the mode has no public page: guests play its past days there. */
+const GUEST_APP_SLUGS = new Set(["sky-shot"]);
+
 /** Real in-app destinations for the modes that have shipped a page. */
 const REAL_ROUTES: Record<string, string> = {
   minuto: "/minuto",
   "shared-player": "/ortak-futbolcu",
+  "sky-shot": "/sky-shot",
   "name-chain": "/son-harfle",
   "football-horserace": "/horserace",
   "football-codenames": "/codenames",
@@ -331,6 +335,10 @@ function GameCard({
           if (guestHref && publicGame) {
             trackPlayCardClicked({ slug: mode.slug, group, destination: "public_page" });
             trackGameCardClick({ modeId: publicGame.modeId, surface: "hub", group: publicGame.group, destination: publicGame.destination.kind });
+            return;
+          }
+          if (GUEST_APP_SLUGS.has(mode.slug)) {
+            trackPlayCardClicked({ slug: mode.slug, group, destination: "route" });
             return;
           }
           event.preventDefault();
