@@ -10,6 +10,7 @@ import type { LegalCopy } from "@/lib/i18n/copy";
 import type { Locale } from "@/lib/i18n/locale";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { AdvertisingPrivacyNotice } from '@/features/ads/AdvertisingPrivacyNotice';
+import { GoogleAnalyticsPrivacySettings } from '@/features/analytics/GoogleAnalyticsConsent';
 
 interface LegalScreenProps {
   copy: LegalCopy;
@@ -100,7 +101,12 @@ export function LegalScreen({ copy, locale, variant }: LegalScreenProps) {
                   )}
                 </section>
               ))}
-              {variant === 'privacy' && <AdvertisingPrivacyNotice />}
+              {variant === 'privacy' && (
+                <>
+                  <GoogleAnalyticsPrivacySettings locale={locale} />
+                  <AdvertisingPrivacyNotice />
+                </>
+              )}
             </div>
           </div>
         </motion.div>
