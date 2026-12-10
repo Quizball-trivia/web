@@ -6,7 +6,7 @@
  * scene only plays it. Everything here is drawn from primitives: the only downloads are the shared footballer and ball.
  */
 
-import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { MocapTaker } from "@/features/mini-games/components/MocapTaker";
@@ -309,6 +309,21 @@ function Stage({ customization, seed, kick, skin, onAltitude, onApex }: {
   );
 }
 
+
+/**
+ * A model or texture that fails to load (or WebGL that cannot start) must cost the picture only: the prompt, the
+ * answer box and the result card stay usable while the server's kick clock runs. The play screen shows the result on
+ * its own timer when the scene never reports the ball's height.
+ */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div className="size-full bg-gradient-to-b from-[#0b1b52] via-[#2a62c4] to-[#4f9eea]" data-sky-shot-scene-failed />;
+    return this.props.children;
+  }
+}
+
 /**
  * The scene alone, sized by its parent. `kick` plays once per key; clearing it puts the ball back for the next one.
  * `onAltitude` is called from the render loop (write it to the DOM, not to React state).
@@ -325,6 +340,7 @@ export function SkyShotScene({ customization, seed, kick, skin, onAltitude, onAp
 }) {
   return (
     <div className={className}>
+      <SceneBoundary>
       <Canvas
         shadows={{ type: THREE.PCFShadowMap }}
         dpr={[1, 1.5]}
@@ -336,6 +352,7 @@ export function SkyShotScene({ customization, seed, kick, skin, onAltitude, onAp
           <Stage customization={customization} seed={seed} kick={kick} skin={skin} onAltitude={onAltitude} onApex={onApex} />
         </Suspense>
       </Canvas>
+      </SceneBoundary>
     </div>
   );
 }
