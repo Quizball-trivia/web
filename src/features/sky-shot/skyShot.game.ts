@@ -28,5 +28,5 @@ const call = createDailyGameCall(BASE);
 export const loadSkyShotStreak = (locale: string): Promise<SkyShotStreak | null> =>
   call<SkyShotStreak>("/streak", "GET", undefined, locale, { identity: "optional" }).catch(() => null);
 
-export const KICKS_PER_DAY = 5;
+export const KICKS_PER_DAY = 7;
 export const KICK_SECONDS = 25;

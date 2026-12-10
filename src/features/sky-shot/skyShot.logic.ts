@@ -14,15 +14,19 @@ const tierIndex = (tier: number) => Math.max(0, Math.min(TIERS - 1, tier));
  * score. `y` is the height in the 3D scene (scene units), `metres` what the counter shows there. The scene is not to
  * scale: the sky is squeezed so that the stand, the clouds and orbit all fit one climb.
  */
-export const MAX_SCORE = 500;
-export const TOP_Y = 96;
-/** A mark every fifth of the way up (100 points): what is up there, and how high it is. */
+export const MAX_SCORE = 700;
+/** Scene units climbed per 100 points (one kick with the rarest answer). */
+export const MARK_STEP_Y = 19.2;
+export const TOP_Y = MARK_STEP_Y * (MAX_SCORE / 100);
+/** A mark every 100 points: what is up there, and how high it is. The last one is the Moon. */
 export const ALTITUDE_MARKS = [
-  { emoji: "🏟️", y: TOP_Y * 0.2, metres: 100 },
-  { emoji: "☁️", y: TOP_Y * 0.4, metres: 3_000 },
-  { emoji: "🎈", y: TOP_Y * 0.6, metres: 30_000 },
-  { emoji: "🌌", y: TOP_Y * 0.8, metres: 100_000 },
-  { emoji: "🚀", y: TOP_Y, metres: 400_000 },
+  { emoji: "🏟️", y: MARK_STEP_Y, metres: 100 },
+  { emoji: "☁️", y: MARK_STEP_Y * 2, metres: 3_000 },
+  { emoji: "🎈", y: MARK_STEP_Y * 3, metres: 30_000 },
+  { emoji: "🌌", y: MARK_STEP_Y * 4, metres: 100_000 },
+  { emoji: "🛰️", y: MARK_STEP_Y * 5, metres: 400_000 },
+  { emoji: "☄️", y: MARK_STEP_Y * 6, metres: 36_000_000 },
+  { emoji: "🌕", y: TOP_Y, metres: 384_400_000 },
 ] as const;
 /** A kick that found nobody: the ball hops this high and comes back. */
 export const MISS_HOP_Y = 0.6;
@@ -32,8 +36,9 @@ export const heightOfScore = (score: number): number => (Math.max(0, Math.min(MA
 
 /**
  * What the avatar picks up on the way, one step at every mark: a pilot's goggles and scarf, a hot-air balloon overhead,
- * wings in its place, a space helmet (the air is gone: goggles and scarf come off), a flying saucer to stand on, and at the
- * very top a spaceship of its own. The jetpack itself comes with leaving the grass.
+ * wings in its place, a space helmet (the air is gone: goggles and scarf come off), a flying saucer to stand on, rocket
+ * boosters under the saucer, a rocket to ride in its place, and at the very top, by the Moon, a spaceship of its own. The
+ * jetpack itself comes with leaving the grass.
  */
 export const GEAR_LEVELS = [
   { id: "goggles", score: 50 },
@@ -41,10 +46,12 @@ export const GEAR_LEVELS = [
   { id: "wings", score: 200 },
   { id: "helmet", score: 300 },
   { id: "saucer", score: 400 },
+  { id: "boosters", score: 500 },
+  { id: "rocket", score: 600 },
   { id: "ship", score: MAX_SCORE },
 ] as const;
 export type GearId = (typeof GEAR_LEVELS)[number]["id"];
-/** How many of the gear levels a player at scene height `y` has reached: 0 on the way to the first, 6 at the very top. */
+/** How many of the gear levels a player at scene height `y` has reached: 0 on the way to the first, 8 at the very top. */
 export const gearLevelAt = (y: number): number => GEAR_LEVELS.filter((level) => y >= heightOfScore(level.score) - 0.02).length;
 
 /** The metres the counter shows at scene height `y`: exponential between the marks, so the number races as the ball climbs. */
@@ -60,11 +67,11 @@ export function metresAt(y: number): number {
   return ALTITUDE_MARKS[ALTITUDE_MARKS.length - 1].metres;
 }
 
-/** "9 m", "850 m", "3.2 km", "400 km". */
+/** "9 m", "850 m", "3.2 km", "400 km", "36,000 km". */
 export function formatAltitude(metres: number): string {
   if (metres < 1_000) return `${Math.round(metres)} m`;
   const km = metres / 1_000;
-  return `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+  return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en-US")} km`;
 }
 
 /** One emoji per kick, in order: the shape of the run without a single answer. */
@@ -78,7 +85,7 @@ export function betterThan(rank: number | undefined, players: number): number | 
 }
 
 /** The verdict band of a final score: 0 (grounded) to 4 (out of this world). */
-export const verdictOf = (score: number): number => (score >= 400 ? 4 : score >= 300 ? 3 : score >= 200 ? 2 : score >= 100 ? 1 : 0);
+export const verdictOf = (score: number): number => (score >= 500 ? 4 : score >= 400 ? 3 : score >= 200 ? 2 : score >= 100 ? 1 : 0);
 
 /** Balls earned by keeping a streak alive (the current streak decides: miss a day and it is back to the match ball). */
 export const BALL_SKINS = [

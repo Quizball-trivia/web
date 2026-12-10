@@ -100,7 +100,7 @@ function TimerRing({ seconds, share, urgent }: { seconds: number; share: number;
   );
 }
 
-/** The day's five kicks as a row of slots: what each one reached, and which one is up. */
+/** The day's kicks as a row of slots: what each one reached, and which one is up. */
 function Pips({ results, current, total }: { results: ReadonlyArray<{ tier: number | null }>; current: number | null; total: number }) {
   return (
     <ol className="flex items-center gap-1.5" data-sky-shot-pips>
@@ -124,7 +124,7 @@ function AltitudeGauge({ marker, score, labels = false }: { marker?: RefObject<H
       <div className="absolute inset-y-0 right-3 w-1 rounded-full bg-white/20" />
       {ALTITUDE_MARKS.map((mark, i) => (
         <div key={i} className="absolute right-0 flex translate-y-1/2 flex-row items-center justify-end gap-1" style={{ bottom: `${(mark.y / TOP_Y) * 100}%` }}>
-          {labels && <span className="whitespace-nowrap rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[i] }}>{formatAltitude(mark.metres)}</span>}
+          {labels && <span className="whitespace-nowrap rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[Math.min(i, TIER_GLOW.length - 1)] }}>{formatAltitude(mark.metres)}</span>}
           <span className={cn("text-base drop-shadow", labels || height >= mark.y ? "opacity-100" : "opacity-55")}>{mark.emoji}</span>
           <span className="h-0.5 w-3 rounded-full bg-white/70" />
         </div>

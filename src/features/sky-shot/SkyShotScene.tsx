@@ -4,7 +4,7 @@
  * Sky Shot's 3D scene: the player's own avatar strikes the ball straight up and the camera rides with it, past the
  * stand, through the clouds and out to orbit. The climb is one journey: after each kick the avatar flies up to the ball
  * on a jetpack and takes the next one from there, picking up one more thing at every mark on the way: goggles, a scarf,
- * a hot-air balloon, wings, a space helmet, a flying saucer to stand on, and at the very top a spaceship of its own. How far each kick goes is decided before it (the answer's points); the scene only plays it.
+ * a hot-air balloon, wings, a space helmet, a flying saucer to stand on, boosters under it, a rocket to ride, and at the very top, by the Moon, a spaceship of its own. How far each kick goes is decided before it (the answer's points); the scene only plays it.
  */
 
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
@@ -20,13 +20,16 @@ import { heightOfScore, metresAt, gearLevelAt, MISS_HOP_Y, TOP_Y, type BallSkin 
 const BALL_RADIUS = 0.13;
 /** Kicks that climb at least this far (scene units) get a celebration. */
 const CELEBRATE_FROM_CLIMB = 11;
-/** From this gear level the avatar stands on a flying saucer (it no longer hangs under the jetpack). */
 /** The gear level that hangs the avatar under a hot-air balloon, and how far the camera steps back for it. */
 const BALLOON_LEVEL = 2;
 const BALLOON_BACK = 3.2;
+/** From this gear level the avatar stands on a flying saucer (it no longer hangs under the jetpack). */
 const SAUCER_LEVEL = 5;
+/** The saucer gets rocket boosters; one level on, the avatar rides a rocket instead. */
+const BOOSTER_LEVEL = 6;
+const ROCKET_LEVEL = 7;
 /** At the very top the avatar flies a spaceship: everything else it wore is inside. */
-const SHIP_LEVEL = 6;
+const SHIP_LEVEL = 8;
 /** A miss: the ball hops and is back at the boot after this long. */
 const MISS_HOP_S = 0.9;
 /** The boot meets the ball this long after the kick starts. */
@@ -60,7 +63,7 @@ const PLAY_LOOK_Y = BALL_RADIUS;
 
 /** The sky by camera height (scene units), as [height, horizon, zenith]: a floodlit dusk at the grass, black above the air. */
 const SKY_STOPS: ReadonlyArray<readonly [number, string, string]> = [
-  [0, "#ff8f5a", "#2a2f9c"], [16, "#ffa877", "#2c3aa8"], [34, "#9fc4ff", "#2148b8"], [56, "#3f63d8", "#0a1144"], [76, "#18266e", "#02030b"], [96, "#0a0f3a", "#000004"],
+  [0, "#ff8f5a", "#2a2f9c"], [16, "#ffa877", "#2c3aa8"], [34, "#9fc4ff", "#2148b8"], [56, "#3f63d8", "#0a1144"], [76, "#18266e", "#02030b"], [96, "#0a0f3a", "#000004"], [115, "#0b0a2e", "#000002"], [TOP_Y, "#120a30", "#000000"],
 ];
 
 /** A visitor without an avatar of their own yet. */
@@ -265,15 +268,16 @@ function Clouds() {
   );
 }
 
+const STAR_COUNT = 1_000;
 /** Stars come out as the air runs out. */
 function Stars() {
   const material = useRef<THREE.PointsMaterial>(null);
   const geometry = useMemo(() => {
     const random = seeded(29);
-    const positions = new Float32Array(700 * 3);
-    for (let i = 0; i < 700; i += 1) {
+    const positions = new Float32Array(STAR_COUNT * 3);
+    for (let i = 0; i < STAR_COUNT; i += 1) {
       positions[i * 3] = (random() - 0.5) * 150;
-      positions[i * 3 + 1] = 52 + random() * 95;
+      positions[i * 3 + 1] = 52 + random() * (TOP_Y - 52 + 50);
       positions[i * 3 + 2] = -12 - random() * 70;
     }
     const buffer = new THREE.BufferGeometry();
@@ -291,12 +295,14 @@ function Stars() {
   );
 }
 
-/** Things to fly past on the way up: a weather balloon in the thin air, a satellite and the moon in orbit. */
+/** Things to fly past on the way up: a weather balloon in the thin air, a satellite in orbit, rocks in deep space, the Moon at the top. */
 function Landmarks() {
   const satellite = useRef<THREE.Group>(null);
   const plane = useRef<THREE.Group>(null);
+  const rocks = useRef<THREE.Group>(null);
   useFrame(({ clock }, dt) => {
     if (satellite.current) satellite.current.rotation.y += dt * 0.35;
+    if (rocks.current) for (const rock of rocks.current.children) { rock.rotation.x += dt * 0.25; rock.rotation.y += dt * 0.18; }
     if (plane.current) plane.current.position.x = ((clock.elapsedTime * 2.4) % 44) - 22;
   });
   return (
@@ -357,13 +363,36 @@ function Landmarks() {
           </mesh>
         ))}
       </group>
-      <mesh position={[11, 104, -34]}>
-        <sphereGeometry args={[4.2, 32, 24]} />
-        <meshStandardMaterial color="#d9dbe0" roughness={1} emissive="#8f939c" emissiveIntensity={0.25} />
-      </mesh>
+      {/* Rocks tumbling through deep space, off to the sides of the ball's line. */}
+      <group ref={rocks}>
+        {ROCKS.map(([x, y, z, size]) => (
+          <mesh key={`${x}:${y}`} position={[x, y, z]} rotation={[x, y, z]}>
+            <dodecahedronGeometry args={[size, 0]} />
+            <meshStandardMaterial color="#8d8478" roughness={1} emissive="#4a443c" emissiveIntensity={0.5} flatShading />
+          </mesh>
+        ))}
+      </group>
+      {/* The Moon: where a perfect run ends. */}
+      <group position={[5.5, TOP_Y + 5, -30]}>
+        <mesh>
+          <sphereGeometry args={[6.5, 40, 28]} />
+          <meshStandardMaterial color="#d9dbe0" roughness={1} emissive="#8f939c" emissiveIntensity={0.3} />
+        </mesh>
+        {MOON_CRATERS.map(([x, y, size]) => (
+          <mesh key={`${x}:${y}`} position={[x, y, Math.sqrt(Math.max(0, 6.5 ** 2 - x * x - y * y)) + 0.02]} rotation={[-Math.asin(y / 6.5), Math.asin(x / 6.5), 0]}>
+            <circleGeometry args={[size, 20]} />
+            <meshBasicMaterial color="#a9acb5" transparent opacity={0.7} />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }
+
+/** Deep-space rocks as [x, y, z, size]. */
+const ROCKS: ReadonlyArray<readonly [number, number, number, number]> = [[-4.4, 106, -5, 0.5], [3.9, 110, -7, 0.8], [-6.2, 114, -10, 1.1], [5.4, 118, -4, 0.45], [-3.6, 121, -8, 0.7], [7.2, 124, -12, 1.3]];
+/** Craters on the Moon's near side as [x, y, radius] on its disc. */
+const MOON_CRATERS: ReadonlyArray<readonly [number, number, number]> = [[-2.6, 1.8, 1.2], [1.4, 3.2, 0.7], [2.4, -1.2, 1.5], [-1.2, -2.8, 0.9], [-4.2, -1.0, 0.6], [0.2, 0.4, 0.5]];
 
 /** Streaks of air that sweep down past the camera while the ball climbs: the only thing that says "fast" in an empty sky. */
 function Streaks({ motion }: { motion: RefObject<{ y: number; speed: number }> }) {
@@ -636,6 +665,8 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 /* ── what the avatar wears on the way up (drawn in the upper body's own art units, so it moves with the body) ── */
 
 const GEAR_BOX = "pointer-events-none absolute inset-x-0 top-0 overflow-visible";
+/** Gear drawn in the whole figure's units (under or over all of it). */
+const ROOT_GEAR_BOX = "pointer-events-none absolute inset-0 size-full overflow-visible";
 const GEAR_FADE = { transition: "opacity 0.35s ease" } as const;
 
 /** Behind the body: a hot-air balloon overhead, swept wings, then the jetpack's two tanks at the shoulders and what comes out of them. */
@@ -727,13 +758,59 @@ const SAUCER_LIGHTS = [70, 132, 194, 248, 302, 364, 426];
 /** Under the boots, in the whole figure's units: a flying saucer to stand on. */
 function SaucerArt() {
   return (
-    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" style={{ ...GEAR_FADE, opacity: 0 }} data-gear="saucer" aria-hidden>
+    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className={ROOT_GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="saucer" aria-hidden>
       <path d="M150 880 L346 880 L420 1040 L76 1040 Z" data-gear-beam fill="#9dffe0" opacity="0.32" />
       <ellipse cx="248" cy="868" rx="120" ry="30" fill="#4a5063" />
       <ellipse cx="248" cy="846" rx="250" ry="44" fill="#8a92a6" />
       <ellipse cx="248" cy="836" rx="250" ry="40" fill="#d9dee8" />
       <ellipse cx="248" cy="828" rx="170" ry="22" fill="#f4f7ff" />
       {SAUCER_LIGHTS.map((x, i) => <circle key={x} cx={x} cy={850 + Math.sin((i / 6) * Math.PI) * 14} r="11" data-gear-light fill="#ffd24a" />)}
+    </svg>
+  );
+}
+
+const BOOSTERS = [24, 472];
+/** Under the saucer's rim, in the whole figure's units: a rocket booster each side, burning blue. */
+function BoostersArt() {
+  return (
+    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className={ROOT_GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="boosters" aria-hidden>
+      {BOOSTERS.map((x) => (
+        <g key={x}>
+          <g data-gear-flame style={{ transformOrigin: `${x}px 1010px` }}>
+            <path d={`M${x - 34} 1008 Q${x - 38} 1130 ${x} 1230 Q${x + 38} 1130 ${x + 34} 1008 Z`} fill="#4fc3ff" />
+            <path d={`M${x - 16} 1008 Q${x - 18} 1080 ${x} 1150 Q${x + 18} 1080 ${x + 16} 1008 Z`} fill="#eafcff" />
+          </g>
+          <path d={`M${x - 30} 980 L${x + 30} 980 L${x + 40} 1016 L${x - 40} 1016 Z`} fill="#4a5063" />
+          <path d={`M${x - 44} 880 Q${x - 44} 836 ${x} 836 Q${x + 44} 836 ${x + 44} 880 L${x + 44} 984 L${x - 44} 984 Z`} fill="#f4f7ff" />
+          <path d={`M${x - 44} 880 Q${x - 44} 836 ${x - 14} 838 L${x - 14} 984 L${x - 44} 984 Z`} fill="#c9d2e3" />
+          <rect x={x - 44} y={920} width={88} height={24} fill="#ff5d4a" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Under the boots, in the whole figure's units: a rocket to ride, standing on its nose. */
+function RocketArt() {
+  return (
+    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className={ROOT_GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="rocket" aria-hidden>
+      <g data-gear-flame style={{ transformOrigin: "248px 1500px" }}>
+        <path d="M168 1496 Q150 1700 248 1900 Q346 1700 328 1496 Z" fill="#4fc3ff" />
+        <path d="M206 1496 Q198 1630 248 1760 Q298 1630 290 1496 Z" fill="#eafcff" />
+      </g>
+      {/* Fins. */}
+      <path d="M116 1250 L-40 1440 L-40 1520 L120 1460 Z" fill="#ff5d4a" />
+      <path d="M380 1250 L536 1440 L536 1520 L376 1460 Z" fill="#ff5d4a" />
+      <path d="M176 1470 L320 1470 L340 1512 L156 1512 Z" fill="#4a5063" />
+      {/* The body, from the nose under the boots down to the engine. */}
+      <path d="M248 824 C150 850 108 960 108 1060 L108 1440 Q108 1476 144 1476 L352 1476 Q388 1476 388 1440 L388 1060 C388 960 346 850 248 824 Z" fill="#f4f7ff" />
+      <path d="M248 824 C150 850 108 960 108 1060 L108 1440 Q108 1476 144 1476 L176 1476 L176 1060 C176 960 200 870 248 824 Z" fill="#d9dee8" />
+      <path d="M248 824 C196 838 160 876 138 924 L358 924 C336 876 300 838 248 824 Z" fill="#ff5d4a" />
+      <rect x="108" y="1330" width="280" height="44" fill="#ff5d4a" />
+      <circle cx="248" cy="1090" r="58" fill="#ffd24a" />
+      <circle cx="248" cy="1090" r="40" fill="#2148b8" />
+      <path d="M224 1078 Q234 1062 254 1062" fill="none" stroke="#bfe6ff" strokeWidth="8" strokeLinecap="round" />
+      {[1200, 1250].map((y) => <circle key={y} cx="248" cy={y} r="12" data-gear-light fill="#ffd24a" />)}
     </svg>
   );
 }
@@ -747,7 +824,7 @@ const SHIP_BALL = { x: 440, y: 66 };
  */
 function ShipArt({ skin }: { skin: BallSkin }) {
   return (
-    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" style={{ ...GEAR_FADE, opacity: 0 }} data-gear="ship" aria-hidden>
+    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className={ROOT_GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="ship" aria-hidden>
       {SHIP_ENGINES.map((x) => (
         <g key={x} data-gear-flame style={{ transformOrigin: `${x}px 800px` }}>
           <path d={`M${x - 42} 798 Q${x - 46} 930 ${x} 1040 Q${x + 46} 930 ${x + 42} 798 Z`} fill="#4fc3ff" />
@@ -786,7 +863,7 @@ function ShipArt({ skin }: { skin: BallSkin }) {
 const UNDERLAY = <BackGearArt />;
 const OVERLAY = <HeadGearArt />;
 
-const GEAR_PARTS = ["pack", "balloon", "wings", "goggles", "scarf", "helmet", "saucer", "ship"] as const;
+const GEAR_PARTS = ["pack", "balloon", "wings", "goggles", "scarf", "helmet", "saucer", "boosters", "rocket", "ship"] as const;
 type GearPart = (typeof GEAR_PARTS)[number];
 interface GearEls {
   parts: Record<GearPart, SVGElement | null>; flames: SVGElement[]; flameFills: SVGElement[]; scarf: SVGElement | null; wings: SVGElement[];
@@ -810,9 +887,10 @@ function applyGear(els: GearEls, gear: FigureGear) {
     els.shown = shown;
     const ship = level >= SHIP_LEVEL;
     const helmet = level >= 4 && !ship;
+    const rocket = level === ROCKET_LEVEL;
     const on: Record<GearPart, boolean> = {
-      pack: flying && !ship, goggles: level >= 1 && level < 4, scarf: level >= 1 && level < 4, balloon: level === BALLOON_LEVEL, wings: level >= 3 && !ship,
-      helmet, saucer: level >= SAUCER_LEVEL && !ship, ship,
+      pack: flying && !ship, goggles: level >= 1 && level < 4, scarf: level >= 1 && level < 4, balloon: level === BALLOON_LEVEL, wings: level >= 3 && level < ROCKET_LEVEL,
+      helmet, saucer: level >= SAUCER_LEVEL && level < ROCKET_LEVEL, boosters: level === BOOSTER_LEVEL, rocket, ship,
     };
     for (const part of GEAR_PARTS) { const el = els.parts[part]; if (el) el.style.opacity = on[part] ? "1" : "0"; }
     // Above the air the burn runs blue.
@@ -885,7 +963,9 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
       {/* The player's own avatar, as the app draws it everywhere (their skin, hair, shirt and everything they wear),
           beside the ball: placed, posed and dressed every frame by the scene. */}
       <div ref={keepRoot} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>
+        <BoostersArt />
         <SaucerArt />
+        <RocketArt />
         <AvatarFullBody customization={customization ?? FALLBACK_AVATAR} seed={seed % 6} onEls={keepBody} style={{ width: "100%" }} upperUnderlay={UNDERLAY} upperOverlay={OVERLAY} />
         <ShipArt skin={skin} />
       </div>

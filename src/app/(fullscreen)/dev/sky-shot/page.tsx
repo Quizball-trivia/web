@@ -12,13 +12,13 @@ const SkyShotScene = dynamic(() => import("@/features/sky-shot/SkyShotScene").th
 
 /** What one answer of each rarity tier is worth (backend sky-shot.rules). */
 const TIER_POINTS = [10, 30, 60, 85, 100];
-/** Whole runs to watch from the grass: five kicks each, 0 is a miss. */
+/** Whole runs to watch from the grass: seven kicks each, 0 is a miss. */
 const RUNS: ReadonlyArray<{ name: string; kicks: number[] }> = [
-  { name: "Perfect · 500", kicks: [100, 100, 100, 100, 100] },
-  { name: "Great · 375", kicks: [85, 100, 60, 100, 30] },
-  { name: "Decent · 200", kicks: [30, 60, 10, 85, 15] },
-  { name: "Obvious · 50", kicks: [10, 10, 10, 10, 10] },
-  { name: "Two misses · 130", kicks: [60, 0, 10, 0, 60] },
+  { name: "Perfect · 700", kicks: [100, 100, 100, 100, 100, 100, 100] },
+  { name: "Great · 520", kicks: [85, 100, 60, 100, 30, 85, 60] },
+  { name: "Decent · 285", kicks: [30, 60, 10, 85, 10, 60, 30] },
+  { name: "Obvious · 70", kicks: [10, 10, 10, 10, 10, 10, 10] },
+  { name: "Two misses · 200", kicks: [60, 0, 10, 0, 60, 30, 40] },
 ];
 /** How long the ball hangs after a kick lands before a run's next one. */
 const BETWEEN_KICKS_MS = 2_200;
@@ -74,7 +74,7 @@ function Lab() {
   }, [waiting, queue, kick]);
 
   const level = gearLevelAt(heightOfScore(score));
-  const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + hot-air balloon", "jetpack + goggles + scarf + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "spaceship, ball in hand"][level];
+  const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + hot-air balloon", "jetpack + goggles + scarf + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "jetpack + wings + helmet + saucer with boosters", "jetpack + helmet + rocket to ride", "spaceship, ball in hand"][level];
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#0a0f3a] text-white">
       <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} skin={BALL_SKINS[ball]} onAltitude={onAltitude} onApex={setApex} />
@@ -102,7 +102,7 @@ function Lab() {
           </section>
           <section>
             <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-white/60">Kick from here</p>
-            {score >= MAX_SCORE && <p className="mb-2 rounded-xl bg-brand-yellow/15 px-3 py-2 text-xs font-bold text-brand-yellow" data-sky-shot-lab-top>This is the top: {MAX_SCORE} points is a perfect run (five kicks, the rarest answer every time), so a real game never goes past here. Pick a lower height to kick again.</p>}
+            {score >= MAX_SCORE && <p className="mb-2 rounded-xl bg-brand-yellow/15 px-3 py-2 text-xs font-bold text-brand-yellow" data-sky-shot-lab-top>This is the top: {MAX_SCORE} points is a perfect run (seven kicks, the rarest answer every time), so a real game never goes past here. Pick a lower height to kick again.</p>}
             <div className="flex flex-wrap gap-1.5">
               {TIER_POINTS.map((points, tier) => <button key={points} type="button" className={CHIP} disabled={score >= MAX_SCORE} onClick={() => { setQueue([]); fire(points); }}>Tier {tier + 1} · +{points}</button>)}
               <button type="button" className={CHIP} onClick={() => { setQueue([]); fire(0); }}>Miss</button>

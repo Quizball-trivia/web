@@ -6,7 +6,7 @@ describe("sky shot logic", () => {
     for (const mark of ALTITUDE_MARKS) expect(metresAt(mark.y)).toBeCloseTo(mark.metres, 3);
     expect(metresAt(0)).toBe(0);
     expect(metresAt(-3)).toBe(0);
-    expect(metresAt(999)).toBe(400_000);
+    expect(metresAt(999)).toBe(384_400_000);
     let last = -1;
     for (let y = 0; y <= TOP_Y; y += 0.5) { const m = metresAt(y); expect(m).toBeGreaterThanOrEqual(last); last = m; }
   });
@@ -24,10 +24,11 @@ describe("sky shot logic", () => {
   it("hands the player one more thing at every mark", () => {
     expect(gearLevelAt(0)).toBe(0);
     expect(gearLevelAt(heightOfScore(40))).toBe(0);
-    expect([50, 100, 200, 300, 400, 500].map((score) => gearLevelAt(heightOfScore(score)))).toEqual([1, 2, 3, 4, 5, 6]);
+    expect([50, 100, 200, 300, 400, 500, 600, 700].map((score) => gearLevelAt(heightOfScore(score)))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(gearLevelAt(heightOfScore(290))).toBe(3);
     expect(gearLevelAt(heightOfScore(490))).toBe(5);
-    expect(GEAR_LEVELS.map((level) => level.id)).toEqual(["goggles", "balloon", "wings", "helmet", "saucer", "ship"]);
+    expect(gearLevelAt(heightOfScore(690))).toBe(7);
+    expect(GEAR_LEVELS.map((level) => level.id)).toEqual(["goggles", "balloon", "wings", "helmet", "saucer", "boosters", "rocket", "ship"]);
   });
 
   it("formats altitude", () => {
@@ -35,6 +36,7 @@ describe("sky shot logic", () => {
     expect(formatAltitude(850)).toBe("850 m");
     expect(formatAltitude(3_240)).toBe("3.2 km");
     expect(formatAltitude(400_000)).toBe("400 km");
+    expect(formatAltitude(384_400_000)).toBe("384,400 km");
   });
 
   it("builds the share row without an answer in it", () => {
@@ -50,7 +52,7 @@ describe("sky shot logic", () => {
   });
 
   it("bands the final score", () => {
-    expect([0, 99, 100, 250, 399, 400, 500].map(verdictOf)).toEqual([0, 0, 1, 2, 3, 4, 4]);
+    expect([0, 99, 100, 250, 399, 400, 499, 500, 700].map(verdictOf)).toEqual([0, 0, 1, 2, 2, 3, 3, 4, 4]);
   });
 
   it("earns balls by streak and names the next one", () => {
