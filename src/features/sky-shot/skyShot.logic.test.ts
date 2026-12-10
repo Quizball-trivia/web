@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALTITUDE_MARKS, ballSkinFor, betterThan, formatAltitude, heightOfScore, MAX_SCORE, metresAt, nextBallSkin, shareRow, TOP_Y, verdictOf, zoneAt } from "./skyShot.logic";
+import { ALTITUDE_MARKS, ballSkinFor, GEAR_LEVELS, gearLevelAt, betterThan, formatAltitude, heightOfScore, MAX_SCORE, metresAt, nextBallSkin, shareRow, TOP_Y, verdictOf } from "./skyShot.logic";
 
 describe("sky shot logic", () => {
   it("shows each mark's metres at its own height and climbs in between", () => {
@@ -21,13 +21,13 @@ describe("sky shot logic", () => {
     ALTITUDE_MARKS.forEach((mark, i) => expect(heightOfScore((i + 1) * 100)).toBeCloseTo(mark.y, 6));
   });
 
-  it("dresses the player for where they are", () => {
-    expect(zoneAt(0)).toBe("pitch");
-    expect(zoneAt(heightOfScore(40))).toBe("pitch");
-    expect(zoneAt(heightOfScore(100))).toBe("sky");
-    expect(zoneAt(heightOfScore(290))).toBe("sky");
-    expect(zoneAt(heightOfScore(300))).toBe("space");
-    expect(zoneAt(TOP_Y)).toBe("space");
+  it("hands the player one more thing at every mark", () => {
+    expect(gearLevelAt(0)).toBe(0);
+    expect(gearLevelAt(heightOfScore(40))).toBe(0);
+    expect([50, 100, 200, 300, 400, 500].map((score) => gearLevelAt(heightOfScore(score)))).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(gearLevelAt(heightOfScore(290))).toBe(3);
+    expect(gearLevelAt(heightOfScore(490))).toBe(5);
+    expect(GEAR_LEVELS.map((level) => level.id)).toEqual(["goggles", "scarf", "wings", "helmet", "saucer", "stars"]);
   });
 
   it("formats altitude", () => {

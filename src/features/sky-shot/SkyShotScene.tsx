@@ -3,8 +3,8 @@
 /**
  * Sky Shot's 3D scene: the player's own avatar strikes the ball straight up and the camera rides with it, past the
  * stand, through the clouds and out to orbit. The climb is one journey: after each kick the avatar flies up to the ball
- * on a jetpack and takes the next one from there, dressed for wherever that is (a pilot's goggles in the sky, a space
- * helmet above the air). How far each kick goes is decided before it (the answer's points); the scene only plays it.
+ * on a jetpack and takes the next one from there, picking up one more thing at every mark on the way: goggles, a scarf,
+ * wings, a space helmet, a flying saucer to stand on, and at the very top stars in orbit round it. How far each kick goes is decided before it (the answer's points); the scene only plays it.
  */
 
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
@@ -15,11 +15,13 @@ import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/
 import { celebratePose, FULL_GROUND, FULL_H, FULL_W, idlePose, STAND, strikePose, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";
 import type { AvatarCustomization } from "@/types/game";
 import { cn } from "@/lib/utils";
-import { heightOfScore, metresAt, MISS_HOP_Y, TOP_Y, zoneAt, type BallSkin, type SkyZone } from "./skyShot.logic";
+import { heightOfScore, metresAt, gearLevelAt, MISS_HOP_Y, TOP_Y, type BallSkin } from "./skyShot.logic";
 
 const BALL_RADIUS = 0.13;
 /** Kicks that climb at least this far (scene units) get a celebration. */
 const CELEBRATE_FROM_CLIMB = 11;
+/** From this gear level the avatar stands on a flying saucer (it no longer hangs under the jetpack). */
+const SAUCER_LEVEL = 5;
 /** A miss: the ball hops and is back at the boot after this long. */
 const MISS_HOP_S = 0.9;
 /** The boot meets the ball this long after the kick starts. */
@@ -62,7 +64,7 @@ export interface SkyShotKick {
 }
 
 /** What the avatar wears and how hard its jetpack burns, for this frame. */
-export interface FigureGear { zone: SkyZone; /** 0 on the grass, 1 in the air. */ air: number; /** 0 hovering, 1 climbing flat out. */ thrust: number; now: number }
+export interface FigureGear { /** How many gear levels the avatar has reached (skyShot.logic GEAR_LEVELS). */ level: number; /** 0 on the grass, 1 in the air. */ air: number; /** 0 hovering, 1 climbing flat out. */ thrust: number; now: number }
 
 /** Hanging under a jetpack: knees soft, legs swaying a little out of step. */
 function hoverPose(now: number): FullBodyPose {
@@ -545,7 +547,7 @@ function Stage({ onFigure, rest, kick, cover, skin, onAltitude, onApex, onContac
       pose = celebratePose(now);
       const beat = (now % 0.85) / 0.85;
       if (beat >= 0.25 && beat < 0.8) jump = Math.sin(((beat - 0.25) / 0.55) * Math.PI) * 0.32;
-    } else pose = air > 0.5 ? hoverPose(now) : idlePose(now);
+    } else pose = air > 0.5 && gearLevelAt(figureY) < SAUCER_LEVEL ? hoverPose(now) : idlePose(now);
     // Under a jetpack nobody stands still.
     jump += figureY + air * Math.sin(now * 2.3) * 0.045;
     const foot = scratch.foot.set(FIGURE_X, jump, 0).project(camera);
@@ -557,7 +559,7 @@ function Stage({ onFigure, rest, kick, cover, skin, onAltitude, onApex, onContac
     const scale = (FIGURE_H * pxPerUnit) / FIGURE_H_PX;
     // Out of frame once the camera has left with the ball: nothing to draw.
     const gone = foot.z > 1 || fy - FIGURE_H_PX * scale > size.height;
-    onFigure(pose, gone ? null : `translate3d(${(fx - (FIGURE_W_PX / 2) * scale).toFixed(1)}px, ${(fy - FIGURE_H_PX * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`, { zone: zoneAt(figureY), air, thrust, now });
+    onFigure(pose, gone ? null : `translate3d(${(fx - (FIGURE_W_PX / 2) * scale).toFixed(1)}px, ${(fy - FIGURE_H_PX * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`, { level: gearLevelAt(figureY), air, thrust, now });
     if (figureShadow.current) {
       figureShadow.current.scale.setScalar(Math.max(0.2, 1 - jump * 0.5));
       (figureShadow.current.material as THREE.MeshBasicMaterial).opacity = 0.3 * Math.max(0, 1 - figureY / 3);
@@ -620,40 +622,62 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 const GEAR_BOX = "pointer-events-none absolute inset-x-0 top-0 overflow-visible";
 const GEAR_FADE = { transition: "opacity 0.35s ease" } as const;
 
-/** Behind the body: the jetpack's two tanks at the shoulders, and what comes out of them. */
-function JetpackArt() {
+const star = (cx: number, cy: number, r: number) => Array.from({ length: 10 }, (_, i) => {
+  const angle = (i / 10) * Math.PI * 2 - Math.PI / 2;
+  const radius = i % 2 === 0 ? r : r * 0.45;
+  return `${(cx + Math.cos(angle) * radius).toFixed(1)},${(cy + Math.sin(angle) * radius).toFixed(1)}`;
+}).join(" ");
+
+/** Behind the body: swept wings, then the jetpack's two tanks at the shoulders and what comes out of them. */
+function BackGearArt() {
   return (
-    <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="pack" aria-hidden>
-      {[92, 404].map((x) => (
-        <g key={x}>
-          <g data-gear-flame style={{ transformOrigin: `${x}px 470px` }}>
-            <path d={`M${x - 30} 468 Q${x - 34} 560 ${x} 640 Q${x + 34} 560 ${x + 30} 468 Z`} data-gear-flame-outer fill="#ff7a1a" />
-            <path d={`M${x - 15} 468 Q${x - 17} 530 ${x} 580 Q${x + 17} 530 ${x + 15} 468 Z`} fill="#fff3b0" />
+    <>
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="wings" aria-hidden>
+        {[1, -1].map((side) => (
+          <g key={side} transform={side === 1 ? undefined : "translate(496 0) scale(-1 1)"}>
+            <g data-gear-wing style={{ transformOrigin: "190px 320px" }}>
+              <path d="M200 262 L-150 196 Q-196 206 -176 248 L-60 330 L200 378 Z" fill="#f4f7ff" />
+              <path d="M200 330 L-60 300 L-60 330 L200 378 Z" fill="#c9d2e3" />
+              <path d="M-150 196 Q-196 206 -176 248 L-124 284 L-96 206 Z" fill="#ff5d4a" />
+              <path d="M-40 218 L-14 223 L-22 316 L-52 304 Z" fill="#ff5d4a" />
+            </g>
           </g>
-          <path d={`M${x - 26} 440 L${x + 26} 440 L${x + 34} 476 L${x - 34} 476 Z`} fill="#4a5063" />
-          <rect x={x - 40} y={196} width={80} height={250} rx={38} fill="#d9dee8" />
-          <rect x={x - 40} y={196} width={30} height={250} rx={15} fill="#b4bccb" />
-          <rect x={x - 40} y={292} width={80} height={26} fill="#ff5d4a" />
-          <rect x={x - 12} y={174} width={24} height={30} rx={8} fill="#8a92a6" />
-        </g>
-      ))}
-      <rect x={120} y={262} width={256} height={34} rx={12} fill="#4a5063" />
-    </svg>
+        ))}
+      </svg>
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="pack" aria-hidden>
+        {[92, 404].map((x) => (
+          <g key={x}>
+            <g data-gear-flame style={{ transformOrigin: `${x}px 470px` }}>
+              <path d={`M${x - 30} 468 Q${x - 34} 560 ${x} 640 Q${x + 34} 560 ${x + 30} 468 Z`} data-gear-flame-outer fill="#ff7a1a" />
+              <path d={`M${x - 15} 468 Q${x - 17} 530 ${x} 580 Q${x + 17} 530 ${x + 15} 468 Z`} fill="#fff3b0" />
+            </g>
+            <path d={`M${x - 26} 440 L${x + 26} 440 L${x + 34} 476 L${x - 34} 476 Z`} fill="#4a5063" />
+            <rect x={x - 40} y={196} width={80} height={250} rx={38} fill="#d9dee8" />
+            <rect x={x - 40} y={196} width={30} height={250} rx={15} fill="#b4bccb" />
+            <rect x={x - 40} y={292} width={80} height={26} fill="#ff5d4a" />
+            <rect x={x - 12} y={174} width={24} height={30} rx={8} fill="#8a92a6" />
+          </g>
+        ))}
+        <rect x={120} y={262} width={256} height={34} rx={12} fill="#4a5063" />
+      </svg>
+    </>
   );
 }
 
-/** Over the body: a pilot's goggles and scarf in the sky, a glass helmet above the air. */
+/** Over the body: a pilot's goggles, then a scarf, then a glass helmet in their place. */
 function HeadGearArt() {
   return (
     <>
-      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="sky" aria-hidden>
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="scarf" aria-hidden>
         {/* The scarf, its tail in the wind. */}
         <g data-gear-scarf style={{ transformOrigin: "196px 244px" }}>
-          <path d="M200 232 Q120 222 62 262 Q98 262 118 284 Q150 252 204 262 Z" fill="#f4f7ff" />
-          <path d="M150 236 Q128 240 112 252 L126 270 Q142 256 160 252 Z" fill="#ff5d4a" />
+          <path d="M200 228 Q110 210 20 262 Q70 262 96 296 Q140 254 204 266 Z" fill="#ff5d4a" />
+          <path d="M132 226 Q104 232 84 246 L104 272 Q124 256 146 250 Z" fill="#f4f7ff" />
         </g>
-        <path d="M190 226 Q236 262 290 228 L292 254 Q236 290 188 254 Z" fill="#f4f7ff" />
-        {/* The goggles: a leather strap round the head, two brass-rimmed lenses over the eyes. */}
+        <path d="M190 226 Q236 262 290 228 L292 256 Q236 294 188 256 Z" fill="#ff5d4a" />
+      </svg>
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="goggles" aria-hidden>
+        {/* A leather strap round the head, two brass-rimmed lenses over the eyes. */}
         <path d="M128 118 Q236 62 350 84 L352 110 Q238 90 132 146 Z" fill="#6b3f1d" />
         <ellipse cx="236" cy="104" rx="44" ry="38" fill="#d9a441" />
         <ellipse cx="318" cy="96" rx="34" ry="34" fill="#d9a441" />
@@ -663,46 +687,92 @@ function HeadGearArt() {
         <path d="M214 96 Q224 82 242 82" fill="none" stroke="#bfe6ff" strokeWidth="7" strokeLinecap="round" />
         <path d="M304 88 Q310 78 322 77" fill="none" stroke="#bfe6ff" strokeWidth="6" strokeLinecap="round" />
       </svg>
-      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="space" aria-hidden>
-        <circle cx="240" cy="112" r="158" fill="rgba(170,215,255,0.2)" stroke="#f4f7ff" strokeWidth="9" />
+      <svg viewBox="0 0 496 543" className={GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="helmet" aria-hidden>
+        <circle cx="240" cy="112" r="158" data-gear-glass fill="rgba(170,215,255,0.2)" stroke="#f4f7ff" strokeWidth="9" />
         <path d="M118 70 Q150 -4 232 -22" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="13" strokeLinecap="round" />
         <path d="M104 112 Q106 98 112 86" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="11" strokeLinecap="round" />
         {/* The collar the glass sits in. */}
         <ellipse cx="240" cy="258" rx="118" ry="30" fill="#c9ced8" />
-        <ellipse cx="240" cy="252" rx="118" ry="26" fill="#f4f7ff" />
+        <ellipse cx="240" cy="252" rx="118" ry="26" data-gear-collar fill="#f4f7ff" />
         <rect x="216" y="240" width="48" height="22" rx="8" fill="#ff5d4a" />
       </svg>
     </>
   );
 }
 
-const UNDERLAY = <JetpackArt />;
+const SAUCER_LIGHTS = [70, 132, 194, 248, 302, 364, 426];
+/** Under the boots, in the whole figure's units: a flying saucer to stand on. */
+function SaucerArt() {
+  return (
+    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" style={{ ...GEAR_FADE, opacity: 0 }} data-gear="saucer" aria-hidden>
+      <path d="M150 880 L346 880 L420 1040 L76 1040 Z" data-gear-beam fill="#9dffe0" opacity="0.32" />
+      <ellipse cx="248" cy="868" rx="120" ry="30" fill="#4a5063" />
+      <ellipse cx="248" cy="846" rx="250" ry="44" fill="#8a92a6" />
+      <ellipse cx="248" cy="836" rx="250" ry="40" fill="#d9dee8" />
+      <ellipse cx="248" cy="828" rx="170" ry="22" fill="#f4f7ff" />
+      {SAUCER_LIGHTS.map((x, i) => <circle key={x} cx={x} cy={850 + Math.sin((i / 6) * Math.PI) * 14} r="11" data-gear-light fill="#ffd24a" />)}
+    </svg>
+  );
+}
+
+const ORBIT_STARS = 5;
+/** Round the whole figure at the very top: stars in orbit (the far side of the ring is drawn smaller and fainter). */
+function StarsArt() {
+  return (
+    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className="pointer-events-none absolute inset-0 size-full overflow-visible" style={{ ...GEAR_FADE, opacity: 0 }} data-gear="stars" aria-hidden>
+      {Array.from({ length: ORBIT_STARS }, (_, i) => <polygon key={i} points={star(0, 0, 44)} data-gear-star fill="#ffd24a" stroke="#fff6cf" strokeWidth="4" />)}
+    </svg>
+  );
+}
+
+const UNDERLAY = <BackGearArt />;
 const OVERLAY = <HeadGearArt />;
 
-interface GearEls { pack: SVGElement | null; sky: SVGElement | null; space: SVGElement | null; flames: SVGElement[]; flameFills: SVGElement[]; scarf: SVGElement | null; shown: string }
-const findGear = (root: HTMLElement): GearEls => ({
-  pack: root.querySelector<SVGElement>('[data-gear="pack"]'), sky: root.querySelector<SVGElement>('[data-gear="sky"]'), space: root.querySelector<SVGElement>('[data-gear="space"]'),
-  flames: [...root.querySelectorAll<SVGElement>("[data-gear-flame]")], flameFills: [...root.querySelectorAll<SVGElement>("[data-gear-flame-outer]")],
-  scarf: root.querySelector<SVGElement>("[data-gear-scarf]"), shown: "",
-});
+const GEAR_PARTS = ["pack", "wings", "goggles", "scarf", "helmet", "saucer", "stars"] as const;
+type GearPart = (typeof GEAR_PARTS)[number];
+interface GearEls {
+  parts: Record<GearPart, SVGElement | null>; flames: SVGElement[]; flameFills: SVGElement[]; scarf: SVGElement | null; wings: SVGElement[];
+  lights: SVGElement[]; stars: SVGElement[]; glass: SVGElement | null; collar: SVGElement | null; shown: string;
+}
+const findGear = (root: HTMLElement): GearEls => {
+  const all = (selector: string) => [...root.querySelectorAll<SVGElement>(selector)];
+  return {
+    parts: Object.fromEntries(GEAR_PARTS.map((part) => [part, root.querySelector<SVGElement>(`[data-gear="${part}"]`)])) as Record<GearPart, SVGElement | null>,
+    flames: all("[data-gear-flame]"), flameFills: all("[data-gear-flame-outer]"), scarf: root.querySelector<SVGElement>("[data-gear-scarf]"), wings: all("[data-gear-wing]"),
+    lights: all("[data-gear-light]"), stars: all("[data-gear-star]"), glass: root.querySelector<SVGElement>("[data-gear-glass]"), collar: root.querySelector<SVGElement>("[data-gear-collar]"), shown: "",
+  };
+};
 
-/** Dress the avatar for this frame: what shows fades by CSS, what burns and flaps is set here. */
+/** Dress the avatar for this frame: what shows fades by CSS, what burns, flaps, blinks and orbits is set here. */
 function applyGear(els: GearEls, gear: FigureGear) {
   const flying = gear.air > 0.05;
-  const shown = `${flying ? 1 : 0}:${gear.zone}`;
+  const level = flying ? gear.level : 0;
+  const shown = `${flying ? 1 : 0}:${level}`;
   if (els.shown !== shown) {
     els.shown = shown;
-    if (els.pack) els.pack.style.opacity = flying ? "1" : "0";
-    if (els.sky) els.sky.style.opacity = flying && gear.zone === "sky" ? "1" : "0";
-    if (els.space) els.space.style.opacity = flying && gear.zone === "space" ? "1" : "0";
-    // Above the air the burn runs blue.
-    for (const fill of els.flameFills) fill.setAttribute("fill", gear.zone === "space" ? "#4fc3ff" : "#ff7a1a");
+    const helmet = level >= 4;
+    const on: Record<GearPart, boolean> = { pack: flying, goggles: level >= 1 && !helmet, scarf: level >= 2 && !helmet, wings: level >= 3, helmet, saucer: level >= SAUCER_LEVEL, stars: level >= 6 };
+    for (const part of GEAR_PARTS) { const el = els.parts[part]; if (el) el.style.opacity = on[part] ? "1" : "0"; }
+    // Above the air the burn runs blue; at the very top the helmet turns to gold.
+    for (const fill of els.flameFills) fill.setAttribute("fill", helmet ? "#4fc3ff" : "#ff7a1a");
+    els.glass?.setAttribute("stroke", level >= 6 ? "#ffd24a" : "#f4f7ff");
+    els.glass?.setAttribute("fill", level >= 6 ? "rgba(255,215,90,0.2)" : "rgba(170,215,255,0.2)");
+    els.collar?.setAttribute("fill", level >= 6 ? "#ffd24a" : "#f4f7ff");
   }
   if (!flying) return;
   const flicker = 0.12 * Math.sin(gear.now * 31) + 0.08 * Math.sin(gear.now * 47);
   const burn = (0.42 + gear.thrust * 1.25 + flicker) * gear.air;
   for (const flame of els.flames) flame.style.transform = `scale(${(0.8 + gear.thrust * 0.3).toFixed(2)}, ${Math.max(0.1, burn).toFixed(2)})`;
-  if (els.scarf) els.scarf.style.transform = `rotate(${(Math.sin(gear.now * 9) * 7 - gear.thrust * 26).toFixed(1)}deg)`;
+  if (level >= 2 && els.scarf) els.scarf.style.transform = `rotate(${(Math.sin(gear.now * 9) * 7 - gear.thrust * 26).toFixed(1)}deg)`;
+  // The wings sweep back on the climb and rock a little in a hover.
+  if (level >= 3) for (const wing of els.wings) wing.style.transform = `rotate(${(Math.sin(gear.now * 1.7) * 2.5 - gear.thrust * 16).toFixed(1)}deg)`;
+  if (level >= SAUCER_LEVEL) els.lights.forEach((light, i) => { light.style.opacity = (0.35 + 0.65 * Math.max(0, Math.sin(gear.now * 6 - i * 0.9))).toFixed(2); });
+  if (level >= 6) els.stars.forEach((orbiter, i) => {
+    const angle = gear.now * 1.6 + (i / ORBIT_STARS) * Math.PI * 2;
+    const depth = Math.sin(angle);
+    orbiter.setAttribute("transform", `translate(${(248 + Math.cos(angle) * 330).toFixed(1)} ${(400 + depth * 110 + Math.cos(angle) * 60).toFixed(1)}) scale(${(0.8 + depth * 0.35).toFixed(2)}) rotate(${((gear.now * 90 + i * 40) % 360).toFixed(0)})`);
+    orbiter.style.opacity = (0.7 + depth * 0.3).toFixed(2);
+  });
 }
 
 /**
@@ -755,7 +825,9 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
       {/* The player's own avatar, as the app draws it everywhere (their skin, hair, shirt and everything they wear),
           beside the ball: placed, posed and dressed every frame by the scene. */}
       <div ref={keepRoot} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0 will-change-transform" style={{ width: FIGURE_W_PX }} data-sky-shot-avatar>
+        <SaucerArt />
         <AvatarFullBody customization={customization ?? FALLBACK_AVATAR} seed={seed % 6} onEls={keepBody} style={{ width: "100%" }} upperUnderlay={UNDERLAY} upperOverlay={OVERLAY} />
+        <StarsArt />
       </div>
     </div>
   );

@@ -30,11 +30,21 @@ export const MISS_HOP_Y = 0.6;
 /** The scene height a run with this score has climbed to. */
 export const heightOfScore = (score: number): number => (Math.max(0, Math.min(MAX_SCORE, score)) / MAX_SCORE) * TOP_Y;
 
-/** What the player wears up there: football kit on the grass, a pilot's goggles in the sky, a space helmet above the air. */
-export type SkyZone = "pitch" | "sky" | "space";
-export const SKY_FROM_Y = 9;
-export const SPACE_FROM_Y = TOP_Y * 0.6;
-export const zoneAt = (y: number): SkyZone => (y >= SPACE_FROM_Y ? "space" : y >= SKY_FROM_Y ? "sky" : "pitch");
+/**
+ * What the avatar picks up on the way: one more thing at every mark, kept from there on (the helmet takes the place of
+ * the goggles and the scarf). The jetpack itself comes with leaving the grass.
+ */
+export const GEAR_LEVELS = [
+  { id: "goggles", score: 50 },
+  { id: "scarf", score: 100 },
+  { id: "wings", score: 200 },
+  { id: "helmet", score: 300 },
+  { id: "saucer", score: 400 },
+  { id: "stars", score: MAX_SCORE },
+] as const;
+export type GearId = (typeof GEAR_LEVELS)[number]["id"];
+/** How many of the gear levels a player at scene height `y` has reached: 0 on the way to the first, 6 at the very top. */
+export const gearLevelAt = (y: number): number => GEAR_LEVELS.filter((level) => y >= heightOfScore(level.score) - 0.02).length;
 
 /** The metres the counter shows at scene height `y`: exponential between the marks, so the number races as the ball climbs. */
 export function metresAt(y: number): number {

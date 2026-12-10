@@ -5,7 +5,7 @@ import { notFound, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePlayerAvatar } from "@/hooks/usePlayerAvatar";
 import { cn } from "@/lib/utils";
-import { ALTITUDE_MARKS, BALL_SKINS, formatAltitude, heightOfScore, MAX_SCORE, metresAt, zoneAt } from "@/features/sky-shot/skyShot.logic";
+import { BALL_SKINS, formatAltitude, GEAR_LEVELS, gearLevelAt, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
 import type { SkyShotKick } from "@/features/sky-shot/SkyShotScene";
 
 const SkyShotScene = dynamic(() => import("@/features/sky-shot/SkyShotScene").then((m) => m.SkyShotScene), { ssr: false });
@@ -29,7 +29,7 @@ const ON = "bg-brand-yellow text-black hover:bg-brand-yellow";
 
 /**
  * The Sky Shot scene on its own (development only): every height, kick, outfit and ball without a server run.
- * `?rest=N` starts with N points banked, `?points=N` (0: a miss) fires that kick a moment after load,
+ * `?rest=N` starts with N points banked, `?tools=0` starts with the tools hidden, `?points=N` (0: a miss) fires that kick a moment after load,
  * `?ball=flame|gold|ice|galaxy` picks the streak ball.
  */
 function Lab() {
@@ -42,7 +42,7 @@ function Lab() {
   const [kick, setKick] = useState<SkyShotKick | null>(null);
   const [apex, setApex] = useState<string | null>(null);
   const [queue, setQueue] = useState<number[]>([]);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => params.get("tools") !== "0");
   const altitude = useRef<HTMLSpanElement>(null);
   const onAltitude = useCallback((metres: number) => { if (altitude.current) altitude.current.textContent = formatAltitude(metres); }, []);
 
@@ -73,7 +73,8 @@ function Lab() {
     return () => window.clearTimeout(timer);
   }, [waiting, queue, kick]);
 
-  const zone = zoneAt(heightOfScore(score));
+  const worn = GEAR_LEVELS.slice(0, gearLevelAt(heightOfScore(score))).map((level) => level.id);
+  const zone = score === 0 ? "kit only" : ["jetpack", ...worn].join(" + ");
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#0a0f3a] text-white">
       <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} skin={BALL_SKINS[ball]} onAltitude={onAltitude} onApex={setApex} />
@@ -82,7 +83,8 @@ function Lab() {
       <div className="pointer-events-none absolute left-3 top-3 rounded-2xl bg-black/60 px-3 py-2 text-xs font-bold tabular-nums">
         <p className="text-2xl font-black"><span ref={altitude} data-sky-shot-altitude>{formatAltitude(metresAt(heightOfScore(rest)))}</span></p>
         <p>score {score} / {MAX_SCORE} · banked {rest}</p>
-        <p>outfit: {zone}{kick ? ` · kick ${kick.points === 0 ? "miss" : `+${kick.points}`}${landed ? " (landed)" : ""}` : ""}</p>
+        <p>gear: {zone}</p>
+        <p>{kick ? `kick ${kick.points === 0 ? "miss" : `+${kick.points}`}${landed ? " (landed)" : ""}` : "waiting"}</p>
         {queue.length > 0 && <p>run: {queue.length} kick{queue.length === 1 ? "" : "s"} to go</p>}
       </div>
       <button type="button" className={cn(CHIP, "absolute right-3 top-3 bg-black/60")} onClick={() => setOpen((was) => !was)}>{open ? "Hide tools" : "Tools"}</button>
@@ -94,8 +96,8 @@ function Lab() {
             <input type="range" min={0} max={MAX_SCORE} step={5} value={rest} onChange={(e) => jump(Number(e.target.value))} className="w-full" aria-label="Points banked" />
             <div className="mt-1 flex flex-wrap gap-1.5">
               <button type="button" className={CHIP} onClick={() => jump(0)}>⚽ Pitch · 0</button>
-              <button type="button" className={CHIP} onClick={() => jump(50)}>🥽 Sky starts · 50</button>
-              {ALTITUDE_MARKS.map((mark, i) => <button key={i} type="button" className={CHIP} onClick={() => jump((i + 1) * 100)}>{mark.emoji} {formatAltitude(mark.metres)} · {(i + 1) * 100}</button>)}
+              <button type="button" className={CHIP} onClick={() => jump(20)}>Jetpack · 20</button>
+              {GEAR_LEVELS.map((level) => <button key={level.id} type="button" className={CHIP} onClick={() => jump(level.score)}>+ {level.id} · {level.score} · {formatAltitude(metresAt(heightOfScore(level.score)))}</button>)}
             </div>
           </section>
           <section>
