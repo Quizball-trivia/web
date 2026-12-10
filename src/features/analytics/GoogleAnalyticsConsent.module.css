@@ -1,0 +1,58 @@
+.notice {
+  position: fixed;
+  z-index: 80;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  width: min(25rem, calc(100% - 2rem));
+  padding: 1rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 1rem;
+  background: hsl(var(--surface-page-alt));
+  box-shadow: 0 12px 40px rgb(0 0 0 / 40%);
+  color: white;
+}
+
+.notice h2,
+.settings h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.notice p,
+.settings p {
+  margin-block: 0.35rem 0.8rem;
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.notice a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choices button {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 0.55rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.choices button:hover,
+.choices button[aria-pressed='true'] {
+  border-color: hsl(var(--brand-cyan));
+  background: hsl(var(--brand-cyan) / 15%);
+}
+
+.choices button:focus-visible,
+.notice a:focus-visible {
+  outline: 2px solid hsl(var(--brand-cyan));
+  outline-offset: 3px;
+}
