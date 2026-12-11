@@ -189,7 +189,7 @@ export function ProfileSeason3({
   const rewards = useRewardsState();
 
   const { data: eventAwards } = useUserEventAwards(player.id);
-  const { data: honours } = useSeasonHonours(player.id);
+  const { data: honours, isLoading: honoursLoading } = useSeasonHonours(player.id);
   const renderEvent = (award: EventAwardLike) => {
     const trophy = parseBoardTrophySlug(award.eventSlug);
     if (trophy) return <BoardTrophyCard key={award.id} trophy={trophy} place={award.place as 1 | 2 | 3} flat />;
@@ -340,7 +340,7 @@ export function ProfileSeason3({
           ) : (
             <RanksSection rows={ranks.rows} unranked={ranks.unranked} soon={ranks.soon} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
-          {seasonHonours ?? liveHonours ?? (!honoursHidden && (eventAwards?.length ?? 0) > 0 && (
+          {seasonHonours ?? liveHonours ?? (!honoursHidden && !honoursLoading && (eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>
               <Label>{t("profileScreen.achievementsTitle")}</Label>
               <div className="space-y-3">{eventAwards!.map(renderEvent)}</div>

@@ -29,7 +29,7 @@ export function useRecapReplay(): { play: (season: number, closesAt: string | nu
 export function SeasonRecapHost() {
   const user = useAuthStore((s) => (s.status === 'authenticated' ? s.user : null));
   const viewer = user?.id ?? null;
-  const { data } = useMySeasonRecap();
+  const { data, dataUpdatedAt } = useMySeasonRecap();
   const ack = useAckSeasonRecap();
   const { dismissed, replay, dismiss, stop } = useRecapState();
   const now = useNow();
@@ -43,13 +43,17 @@ export function SeasonRecapHost() {
     club: user.favorite_club,
   }, [user]);
 
-  // Dismissed here but the server still says "show": the acknowledgement was lost; send it again (once per mount).
+  const trophyIds = useMemo(() => (recap?.boardTrophies ?? []).map((t) => t.id), [recap]);
+  // Dismissed here but a fresh server answer still says "show": the acknowledgement was lost; send it again, once per
+  // answer and never while one is in flight.
   const resent = useRef<string | null>(null);
   useEffect(() => {
-    if (!key || !recap || !viewer || !recap.shouldShow || !dismissed[key] || resent.current === key) return;
-    resent.current = key;
-    ack.mutate({ season: recap.season, owner: viewer });
-  }, [ack, dismissed, key, recap, viewer]);
+    if (!key || !recap || !viewer || !recap.shouldShow || !dismissed[key] || ack.isPending) return;
+    const attempt = `${key}:${dataUpdatedAt}`;
+    if (resent.current === attempt) return;
+    resent.current = attempt;
+    ack.mutate({ season: recap.season, owner: viewer, trophyIds });
+  }, [ack, dataUpdatedAt, dismissed, key, recap, trophyIds, viewer]);
 
   if (!recap || !me || !viewer || !key) return null;
   const replaying = replay === key && recap.open && !!recap.story && (!recap.closesAt || now < Date.parse(recap.closesAt));
@@ -58,9 +62,11 @@ export function SeasonRecapHost() {
 
   const finish = () => {
     if (firstTime) {
-      dismiss(key);
-      ack.mutate({ season: recap.season, owner: viewer });
-    } else stop();
+      // The answer this dismissal is based on counts as already tried (the call below is that attempt).
+      resent.current = `${key}:${dataUpdatedAt}`;
+      dismiss(key, trophyIds);
+      ack.mutate({ season: recap.season, owner: viewer, trophyIds });
+    } else stop(key);
   };
   return <SeasonRecapPresenter key={key} recap={recap} viewer={viewer} me={me} replay={replaying && !firstTime} onDone={finish} />;
 }

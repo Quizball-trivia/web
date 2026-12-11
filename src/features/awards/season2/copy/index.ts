@@ -9,6 +9,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import type { Locale } from '@/lib/i18n/locale-config';
 import { FLAIR_COPY, fill } from '@/features/flair/copy';
 import { countryLabel } from '@/features/leaderboard/boards';
+import { KA_COUNTRIES } from '@/lib/i18n/kaCountries';
 import { de } from './de';
 import { el } from './el';
 import { en, type SeasonCopy } from './en';
@@ -42,15 +43,6 @@ const KA = {
   monthsShort: ['იან', 'თებ', 'მარ', 'აპრ', 'მაი', 'ივნ', 'ივლ', 'აგვ', 'სექ', 'ოქტ', 'ნოე', 'დეკ'],
   months: ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'],
   weekdays: ['ორშაბათი', 'სამშაბათი', 'ოთხშაბათი', 'ხუთშაბათი', 'პარასკევი', 'შაბათი', 'კვირა'],
-};
-/** Georgian country names (Chrome has none): the countries our players come from; others fall back to Intl. */
-const KA_COUNTRIES: Record<string, string> = {
-  GE: 'საქართველო', AR: 'არგენტინა', ES: 'ესპანეთი', BR: 'ბრაზილია', TR: 'თურქეთი', CO: 'კოლუმბია', MX: 'მექსიკა', CL: 'ჩილე',
-  PE: 'პერუ', US: 'აშშ', UY: 'ურუგვაი', EC: 'ეკვადორი', VE: 'ვენესუელა', GT: 'გვატემალა', PY: 'პარაგვაი', BO: 'ბოლივია',
-  GR: 'საბერძნეთი', PT: 'პორტუგალია', RO: 'რუმინეთი', IN: 'ინდოეთი', DE: 'გერმანია', IT: 'იტალია', FR: 'საფრანგეთი',
-  GB: 'გაერთიანებული სამეფო', RU: 'რუსეთი', UA: 'უკრაინა', AZ: 'აზერბაიჯანი', AM: 'სომხეთი', NL: 'ნიდერლანდები',
-  BE: 'ბელგია', PL: 'პოლონეთი', HK: 'ჰონკონგი', UZ: 'უზბეკეთი', KZ: 'ყაზახეთი', IL: 'ისრაელი', CA: 'კანადა',
-  AU: 'ავსტრალია', NG: 'ნიგერია', EG: 'ეგვიპტე', MA: 'მაროკო', SA: 'საუდის არაბეთი', AE: 'არაბთა გაერთიანებული საამიროები',
 };
 
 const supported = (locale: string) => {

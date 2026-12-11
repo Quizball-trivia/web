@@ -9,6 +9,8 @@
  */
 
 import { useSeasonText, type SeasonText } from './copy';
+import { emblemOf, personaOf, personaText } from './persona';
+export { personaOf, personaText, type PersonaId } from './persona';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
@@ -117,18 +119,6 @@ const perWeek = (T: SeasonText, days: number, total: number) => {
   const n = Math.round(x);
   return n <= 1 ? T.c.wrapped.oncePerWeek : T.f(T.c.wrapped.perWeek, { n });
 };
-const GAME_EMBLEM: Record<string, string> = {
-  'Kick Off': 'quiz-match', 'Tic Tac Toe': 'tic-tac-toe', Auction: 'auction', Tenable: 'tenable', 'Football Draft': 'football-draft',
-  'Played for Both': 'played-for-both', Minesweeper: 'minesweeper', 'What Minute?': 'what-minute', 'Darts 501': 'darts-501', 'Name Chain': 'name-chain',
-  'Closest Wins': 'closest-wins', Clues: 'clues', Codenames: 'codenames', 'Dato falso': 'dato-falso', Connections: 'connections', Horserace: 'horserace',
-  Último: 'ultimo', 'Guess the Goal': 'guess-the-goal',
-};
-const KEY_EMBLEM: Record<string, string> = {
-  quiz_match: 'quiz-match', tic_tac_toe: 'tic-tac-toe', auction: 'auction', tenable: 'tenable', draft: 'football-draft', shared_player: 'played-for-both',
-  buscaminas: 'minesweeper', minuto: 'what-minute', darts501: 'darts-501', name_chain: 'name-chain', aproximado: 'closest-wins', pistas: 'clues',
-  codenames: 'codenames', dato_falso: 'dato-falso', conexiones: 'connections', football_race: 'horserace', ultimo: 'ultimo', guess_the_goal: 'guess-the-goal',
-};
-const emblemOf = (game: string) => KEY_EMBLEM[game] ?? GAME_EMBLEM[game] ?? 'daily-classics';
 
 /** Counts up to `to` once shown (reduced motion: the number at once). */
 function CountUp({ to, ms = 1400, delay = 250, onEnd }: { to: number; ms?: number; delay?: number; onEnd?: () => void }) {
@@ -151,27 +141,6 @@ function CountUp({ to, ms = 1400, delay = 250, onEnd }: { to: number; ms?: numbe
     return () => cancelAnimationFrame(raf);
   }, [to, ms, delay, reduce]);
   return <>{T.num(v)}</>;
-}
-
-/** The player's personality for the season, from how they played (its words: copy personas). */
-export type PersonaId = keyof SeasonText['c']['personas'];
-export function personaOf(w: S2Wrapped): { id: PersonaId; emblem: string; color: string; params: Record<string, string | number> } {
-  const share = w.top[0] ? w.top[0].plays / Math.max(1, w.plays) : 0;
-  const winRate = w.qm?.matches ? (w.qm.wins ?? 0) / w.qm.matches : 0;
-  if (w.days.length >= 120) return { id: 'everPresent', emblem: 'calendar', color: '#0E9A97', params: {} };
-  if ((w.qm?.matches ?? 0) >= 300 && winRate >= 0.8) return { id: 'finisher', emblem: 'lightning', color: '#E0457B', params: {} };
-  if (w.favHour != null && w.favHour >= 0 && w.favHour <= 5) return { id: 'nightOwl', emblem: 'moon', color: '#273A8C', params: {} };
-  if (w.favHour != null && w.favHour >= 6 && w.favHour <= 9) return { id: 'earlyBird', emblem: 'sunrise', color: '#F07B2E', params: {} };
-  if (w.games >= 25) return { id: 'explorer', emblem: 'compass', color: '#1F9D55', params: { n: w.games } };
-  if (share >= 0.6 && w.top[0]) return { id: 'specialist', emblem: emblemOf(w.top[0].key ?? w.top[0].game), color: '#7A4CD9', params: { game: w.top[0].key ?? w.top[0].game } };
-  if (w.streak.len >= 30) return { id: 'grinder', emblem: 'star', color: '#D93A3A', params: { n: w.streak.len } };
-  return { id: 'regular', emblem: 'star', color: '#1645FF', params: {} };
-}
-/** The persona's name and line in the player's language. */
-export function personaText(T: SeasonText, p: ReturnType<typeof personaOf>): { name: string; line: string } {
-  const words = T.c.personas[p.id];
-  const params = { ...p.params, ...(typeof p.params.game === 'string' ? { game: T.game(p.params.game) } : {}), ...(typeof p.params.n === 'number' ? { n: T.num(p.params.n) } : {}) };
-  return { name: words.name, line: T.f(words.line, params) };
 }
 
 /* ── the slides ──────────────────────────────────────────────────────── */
@@ -334,7 +303,7 @@ function slidesFor(p: S2Player, w: S2Wrapped, pack: S2Pack, T: SeasonText): Slid
       ),
     });
   }
-  if (w.qm && (w.qm.matches ?? 0) >= 20) {
+  if (w.qm && (w.qm.matches ?? 0) >= 20 && w.qm.correct != null) {
     const q = w.qm;
     s.push({
       id: 'brain', bg: '#0E9A97', ms: 5200, sfx: 'tick',
@@ -461,13 +430,32 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
     if (slide.sfx) sound.play(slide.sfx, slide.sfx === 'whistle' || slide.sfx === 'cheer' ? 0.55 : 0.45);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per slide
   }, [started, phase, i]);
-  // The slide moves on by itself unless paused (a pause control for the moving story; WCAG 2.2.2).
+  // The slide moves on by itself unless paused (a pause control for the moving story; WCAG 2.2.2). A pause keeps the
+  // time already spent on the slide: resuming runs only what is left of it.
+  const spent = useRef<{ slide: number; ms: number; since: number | null }>({ slide: -1, ms: 0, since: null });
   useEffect(() => {
-    if (!started || paused || phase !== 'story' || !slide) return;
-    const id = window.setTimeout(() => go(i + 1), reduce ? slide.ms + 2000 : slide.ms);
+    if (!started || phase !== 'story' || !slide) return;
+    const total = reduce ? slide.ms + 2000 : slide.ms;
+    if (spent.current.slide !== i) spent.current = { slide: i, ms: 0, since: null };
+    if (paused) {
+      if (spent.current.since !== null) spent.current = { ...spent.current, ms: spent.current.ms + (performance.now() - spent.current.since), since: null };
+      return;
+    }
+    spent.current = { ...spent.current, since: performance.now() };
+    const id = window.setTimeout(() => go(i + 1), Math.max(0, total - spent.current.ms));
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per slide and pause change
   }, [started, paused, phase, i]);
+  // Tab stays inside the story while it is open (a modal).
+  const trap = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !root.current) return;
+    const items = [...root.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href]')];
+    if (items.length === 0) return;
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
   // A modal: focus moves into it when it opens.
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => { root.current?.focus(); }, []);
@@ -476,7 +464,7 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
   if (phase === 'rewards') return <>{rewards(sound, onDone)}</>;
 
   return (
-    <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={T.f(T.c.wrapped.brand, { season })} className="fixed inset-0 z-[95] flex select-none flex-col font-poppins outline-none" style={{ background: slide?.bg ?? NAVY, color: slide?.ink ?? '#FFFFFF', transition: 'background-color 0.45s' }} data-wrapped={slide?.id}>
+    <div ref={root} onKeyDown={trap} tabIndex={-1} role="dialog" aria-modal="true" aria-label={T.f(T.c.wrapped.brand, { season })} className="fixed inset-0 z-[95] flex select-none flex-col font-poppins outline-none" style={{ background: slide?.bg ?? NAVY, color: slide?.ink ?? '#FFFFFF', transition: 'background-color 0.45s' }} data-wrapped={slide?.id}>
       {/* Progress: one bar per slide; the current one fills over its time. */}
       <div className="relative z-10 flex gap-1 px-3 pt-3">
         {slides.map((sl, k) => (
@@ -505,7 +493,7 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
         </div>
       </div>
       {/* Tap left: back; tap right: next. */}
-      <div className="absolute inset-0 z-0 flex" aria-hidden>
+      <div className="absolute inset-0 z-0 flex">
         <button type="button" aria-label={T.c.wrapped.previous} className="h-full w-[30%] focus-visible:outline-none" onClick={() => started && go(i - 1)} />
         <button type="button" aria-label={T.c.wrapped.nextSlide} className="h-full flex-1 focus-visible:outline-none" onClick={() => (started ? go(i + 1) : undefined)} data-wrapped-next />
       </div>

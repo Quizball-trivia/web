@@ -26,23 +26,27 @@ const readDismissed = (): Record<string, true> => {
 export const useRecapState = create<{
   dismissed: Record<string, true>;
   replay: string | null;
-  dismiss: (key: string) => void;
+  /** Board trophies the recap showed: their own ceremony stays away until the server has them seen. */
+  shownTrophies: string[];
+  dismiss: (key: string, trophyIds?: string[]) => void;
   play: (key: string) => void;
-  stop: () => void;
+  /** Ends the replay of `key` only (another account's replay is left alone). */
+  stop: (key: string) => void;
 }>((set) => ({
   dismissed: readDismissed(),
   replay: null,
-  dismiss: (key) => set((s) => {
+  shownTrophies: [],
+  dismiss: (key, trophyIds = []) => set((s) => {
     const dismissed = { ...s.dismissed, [key]: true as const };
     try {
       window.sessionStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissed));
     } catch {
       // Private mode: kept in memory only.
     }
-    return { dismissed, replay: s.replay === key ? null : s.replay };
+    return { dismissed, replay: s.replay === key ? null : s.replay, shownTrophies: [...new Set([...s.shownTrophies, ...trophyIds])] };
   }),
   play: (key) => set({ replay: key }),
-  stop: () => set({ replay: null }),
+  stop: (key) => set((s) => (s.replay === key ? { replay: null } : s)),
 }));
 export const recapKey = (viewer: string, season: number) => `${viewer}:${season}`;
 
@@ -62,7 +66,7 @@ export function useMySeasonRecap() {
 export function useAckSeasonRecap() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ season, owner }: { season: number; owner: string }) => repo.ackSeasonRecap(season, owner),
+    mutationFn: ({ season, owner, trophyIds }: { season: number; owner: string; trophyIds: string[] }) => repo.ackSeasonRecap(season, owner, trophyIds),
     retry: 3,
     retryDelay: (n) => 1000 * 2 ** n,
     onSettled: () => {
@@ -103,12 +107,15 @@ export function useRecapPending(): boolean {
   const { data, isLoading } = useMySeasonRecap();
   const dismissed = useRecapState((s) => s.dismissed);
   const replay = useRecapState((s) => s.replay);
+  const now = useNow();
   if (!viewerId) return false;
   if (isLoading) return true;
   const recap = data?.recap;
   if (!recap) return false;
   const key = recapKey(viewerId, recap.season);
-  return (recap.shouldShow && !dismissed[key]) || replay === key;
+  // The same rule as the host: a replay counts only while its window is open (an expired one blocks nothing).
+  const replaying = replay === key && recap.open && !!recap.story && (!recap.closesAt || now < Date.parse(recap.closesAt));
+  return (recap.shouldShow && !dismissed[key]) || replaying;
 }
 
 /**

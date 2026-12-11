@@ -27,7 +27,11 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 export const getMySeasonRecap = (owner: string) =>
   requestJson<SeasonRecapResponse>("/api/v1/users/me/season-recap", { headers: expectedUserHeaders(owner) });
 /** Acknowledges `owner`'s recap of that season, never another account's. */
-export const ackSeasonRecap = (season: number, owner: string) =>
-  requestJson<{ acknowledged: boolean }>(`/api/v1/users/me/season-recap/${season}/seen`, { method: "POST", headers: expectedUserHeaders(owner) });
+export const ackSeasonRecap = (season: number, owner: string, trophyIds: string[] = []) =>
+  requestJson<{ acknowledged: boolean }>(`/api/v1/users/me/season-recap/${season}/seen`, {
+    method: "POST",
+    headers: { ...expectedUserHeaders(owner), "Content-Type": "application/json" },
+    body: JSON.stringify({ trophyIds }),
+  });
 export const getSeasonHonours = (userId: string) => requestJson<SeasonHonoursResponse>(`/api/v1/users/${encodeURIComponent(userId)}/season-honours`);
 export const getSeasonTeam = (season: number) => requestJson<SeasonTeamResponse>(`/api/v1/seasons/${season}/team`);

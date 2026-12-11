@@ -1,3 +1,4 @@
+import { KA_COUNTRIES } from "@/lib/i18n/kaCountries";
 import type { BoardScope, BoardView } from "@/lib/domain/leaderboard";
 import { clubs, getClub, type Club } from "@/lib/clubs";
 import { normalizeCountryCode } from "@/lib/geo/countryCode";
@@ -85,6 +86,7 @@ const displayNames = new Map<string, Intl.DisplayNames | null>();
 
 /** Country name in the UI language; falls back to the bare code. */
 export function countryLabel(code: string, locale: string): string {
+  if (locale === "ka" && KA_COUNTRIES[code.toUpperCase()]) return KA_COUNTRIES[code.toUpperCase()]!;
   if (!displayNames.has(locale)) {
     try {
       displayNames.set(locale, new Intl.DisplayNames([locale, "en"], { type: "region" }));

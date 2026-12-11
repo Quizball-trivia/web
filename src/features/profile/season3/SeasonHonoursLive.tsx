@@ -12,13 +12,12 @@ import type { AvatarCustomization } from '@/types/game';
 import { useMySeasonRecap, useNow } from '@/lib/queries/seasonRecap.queries';
 import type { SeasonHonoursResponse } from '@/lib/repositories/seasonRecap.repo';
 import { s2Award } from '@/features/awards/season2/catalog';
-import { AwardArt, GOLD, NAVY, Season2Badge } from '@/features/awards/season2/art';
+import { AwardArt, GOLD, NAVY, Season2Badge, Season2Frame } from '@/features/awards/season2/art';
 import { awardStat, awardWords, catalogId, packFromRecap } from '@/features/awards/season2/fromApi';
 import { useSeasonText } from '@/features/awards/season2/copy';
-import { PlayerCard } from '@/features/awards/season2/Season2Lab';
-import { personaOf, personaText } from '@/features/awards/season2/Season2Wrapped';
+import { personaOf, personaText } from '@/features/awards/season2/persona';
 import { useRecapReplay } from '@/features/awards/season2/SeasonRecapHost';
-import { hasWrapped, type S2Player } from '@/features/awards/season2/pack';
+import { hasWrapped } from '@/features/awards/season2/pack';
 import { SeasonHonours, type SeasonBlock, type SeasonHonour } from './SeasonHonours';
 
 export interface EventAwardLike { id: string; eventSlug: string; place: number; awardedAt: string }
@@ -43,8 +42,8 @@ export function SeasonHonoursLive({ honours, isSelf, owner, eventAwards, renderE
   const now = useNow();
   const replay = useRecapReplay();
   const recap = isSelf ? mine?.recap ?? null : null;
-  const cardOwner: S2Player = { nick: owner.nick, country: owner.country, club: owner.club, look: owner.look };
-  const frameCard = (live: boolean) => <PlayerCard player={cardOwner} ids={live ? ['s2-frame', 's2-frame-live'] : ['s2-frame']} className="w-[34px]" />;
+  // The frame itself (a small, still thumbnail): no card or avatar to load for a list row.
+  const frameCard = (live: boolean) => <span className="relative block aspect-[200/320] w-[34px]"><Season2Frame look={live ? 'regular' : 'member'} still /></span>;
 
   const seasons = [...honours.seasons].sort((a, b) => b.season - a.season);
   const current = (seasons[0]?.season ?? 2) + 1;
