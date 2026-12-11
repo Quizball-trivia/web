@@ -1,5 +1,6 @@
 "use client";
 import "@/styles/application-utilities.css";
+import { playSfx } from "@/lib/sounds/gameSounds";
 
 import { useEffect, useMemo, useState } from "react";
 import { wordDailyCopy } from "@/features/wordgames/copy";
@@ -108,6 +109,7 @@ export function ConexionesDaily({ locale, onExit, onEvent, initialDay, onDay }: 
     const tries = result?.state.tries;
     if (!tries || tries.length <= before) return;
     const verdict = tries[tries.length - 1].verdict;
+    playSfx(verdict === "right" ? "dailyCorrect" : "wrongAnswer");
     setOutcome(verdict);
     if (verdict === "right") setSelected([]);
     else setShake((k) => k + 1);

@@ -1,5 +1,7 @@
 "use client";
 
+import { playSfx, preloadSfx } from "@/lib/sounds/gameSounds";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   motion,
@@ -492,6 +494,16 @@ export function MatchmakingMapScreen({
       : false,
   );
   const showFoundState = matchType === "ranked" && rankedFoundOpponent !== null;
+  const heardMatchFound = useRef(false);
+
+  useEffect(() => {
+    preloadSfx("matchFound");
+  }, []);
+
+  useEffect(() => {
+    if (showFoundState && !heardMatchFound.current) playSfx("matchFound");
+    heardMatchFound.current = showFoundState;
+  }, [showFoundState]);
   const showPreparationFailure =
     showFoundState &&
     (preparingMatchStuck ||

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { Check, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { playSfx, preloadSfx } from "@/lib/sounds/gameSounds";
 import { poppins } from "@/features/wordgames/ui";
 import { THROWN, checkoutWindow } from "./d501.rules";
 import { d501Copy } from "./d501.copy";
@@ -41,6 +42,20 @@ export function Dartboard({ darts, className }: { darts: readonly Dart[]; classN
     return `M ${p(r0, a0)} L ${p(r1, a0)} A ${r1} ${r1} 0 0 1 ${p(r1, a1)} L ${p(r0, a1)} A ${r0} ${r0} 0 0 0 ${p(r0, a0)} Z`;
   };
   const thrown = darts.filter((d) => THROWN.has(d.verdict) && d.verdict !== "time");
+  const lastDart = thrown.at(-1);
+  const previousDart = useRef(lastDart?.id);
+
+  useEffect(() => {
+    preloadSfx("dartHit", "wrongAnswer");
+  }, []);
+
+  useEffect(() => {
+    const previousId = previousDart.current;
+    previousDart.current = lastDart?.id;
+    if (!lastDart || (previousId !== undefined && lastDart.id <= previousId)) return;
+    playSfx(lastDart.verdict === "miss" ? "wrongAnswer" : "dartHit");
+  }, [lastDart]);
+
   return (
     <svg viewBox="-4 -4 108 108" className={cn("overflow-visible", className)} aria-hidden>
       <circle cx="50" cy="50" r="49" className="fill-black/40" />

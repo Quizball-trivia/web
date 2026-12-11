@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import { DailyGameStage } from "@/features/daily/components/DailyGameStage";
+import { playSfx } from "@/lib/sounds/gameSounds";
 import { DailyChallengeHeader } from "@/features/daily/components/DailyChallengeHeader";
 import { DailyAnswerInput } from "@/features/daily/components/DailyAnswerInput";
 import { DailyChallengeCompleteModal } from "@/features/daily/components/DailyChallengeCompleteModal";
@@ -160,6 +161,7 @@ export function MissingXiSoloGame({
   const submit = () => {
     if (!squad || !selectedSlot || revealed || !answer.trim()) return;
     const ok = fuzzyMatchesAnswer(answer, selectedSlot.acceptedAnswers);
+    playSfx(ok ? "dailyCorrect" : "wrongAnswer");
     setAnswer("");
     if (ok) {
       const next = { ...claimed, [selectedSlot.id]: true as const };

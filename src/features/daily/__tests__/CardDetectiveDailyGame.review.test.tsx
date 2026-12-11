@@ -2,7 +2,7 @@ import type React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn() }));
+vi.mock("@/lib/sounds/gameSounds", () => ({ playSfx: vi.fn(), preloadSfx: vi.fn() }));
 // Reduced motion: the deal reel hands over quickly instead of waiting on an animation jsdom never runs.
 // AnimatePresence "wait" holds the next card behind an exit animation jsdom never finishes: render children directly.
 vi.mock("motion/react", async (importOriginal) => ({

@@ -1,5 +1,6 @@
 "use client";
 import "@/styles/application-utilities.css";
+import { playSfx } from "@/lib/sounds/gameSounds";
 
 import { sharedPlayerDailyGame } from "@/features/wordgames/daily/wordDaily.games";
 import { useEffect, useState } from "react";
@@ -50,7 +51,11 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
     api: sharedPlayerDailyApi, calendar: SHARED_PLAYER_CALENDAR, locale, initialDay, onDay, onEvent,
     onResult: (result, next, typed) => {
       setFlash(result === "late" ? { id: Date.now(), text: gd.late } : null);
-      if (result === "wrong") refused.add(next.pair, typed);
+      if (result === "ok") playSfx("dailyCorrect");
+      if (result === "wrong") {
+        playSfx("wrongAnswer");
+        refused.add(next.pair, typed);
+      }
     },
   });
   const { state, day } = daily;

@@ -11,7 +11,7 @@ import type {
   StatSniperSession,
 } from '@/lib/domain/dailyChallenge';
 
-vi.mock('@/lib/sounds/gameSounds', () => ({ playSfx: vi.fn() }));
+vi.mock('@/lib/sounds/gameSounds', () => ({ playSfx: vi.fn(), preloadSfx: vi.fn() }));
 vi.mock('@/features/aproximado/PlayRoomWithFriendsButton', () => ({ PlayRoomWithFriendsButton: () => null }));
 vi.mock('@/features/daily/StatSniperLeaderboard', () => ({ StatSniperLeaderboard: () => null }));
 // The completion modal has its own tests; here it shows exactly what each game hands it.

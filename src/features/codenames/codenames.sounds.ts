@@ -13,7 +13,7 @@ export const CODENAMES_SOUNDS = {
   /** Anyone flips the Own Goal: played by the blast animation itself, so sound and picture start together. */
   ownGoal: "codenamesOwnGoal",
   /** The rival flips any card other than the Own Goal. */
-  rival: null,
+  rival: "cardFlip",
 } as const satisfies Record<string, SoundName | null>;
 
 export interface FlipEvent { kind: CardKind; ours: boolean }

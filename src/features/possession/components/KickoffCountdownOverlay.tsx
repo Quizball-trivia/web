@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Check, LoaderCircle } from 'lucide-react';
 
@@ -9,7 +9,7 @@ import { RankFrameCard } from '@/features/profile/components/RankFrameCard';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useTierLabel } from '@/hooks/useTierLabel';
-import { playBgm } from '@/lib/sounds/gameSounds';
+import { playBgm, playSfx, preloadSfx } from '@/lib/sounds/gameSounds';
 import { tierFromRp } from '@/utils/rankedTier';
 import type { AvatarCustomization } from '@/types/game';
 import { useHideRank } from '@/contexts/HideRankContext';
@@ -71,6 +71,21 @@ export function KickoffCountdownOverlay({
       ? t('possession.kickoffIn')
       : t('possession.resumingIn');
   const resolvedLabel = isKickoff ? t('possession.kickoff') : t('possession.resuming');
+  const lastCue = useRef<{ runKey: string | number; second: number } | null>(null);
+
+  useEffect(() => {
+    preloadSfx('countdownTick', 'whistle');
+  }, []);
+
+  useEffect(() => {
+    if (waiting || (finished && !isKickoff) || (!finished && (countdownDisplay < 1 || countdownDisplay > 3))) return;
+
+    const second = finished ? 0 : countdownDisplay;
+    const previous = lastCue.current;
+    if (previous?.runKey === runKey && previous.second <= second) return;
+    lastCue.current = { runKey, second };
+    playSfx(finished ? 'whistle' : 'countdownTick');
+  }, [countdownDisplay, finished, isKickoff, runKey, waiting]);
 
   useEffect(() => {
     if (!isKickoff) return;

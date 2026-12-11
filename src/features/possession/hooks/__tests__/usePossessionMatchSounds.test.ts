@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MatchRoundResultPayload } from '@/lib/realtime/socket.types';
 import {
+  PENALTY_BALL_GOAL_FLIGHT_MS,
+  PENALTY_BALL_SAVE_FLIGHT_MS,
   PENALTY_KICK_CONTACT_MS,
   PENALTY_SCORE_FLIGHT_HANDOFF_MS,
 } from '../../realtimePossession.helpers';
@@ -63,5 +65,30 @@ describe('usePossessionMatchSounds', () => {
 
     expect(playSfx).toHaveBeenCalledTimes(1);
     expect(playSfx).toHaveBeenCalledWith('kick');
+
+    act(() => {
+      vi.advanceTimersByTime(PENALTY_BALL_GOAL_FLIGHT_MS);
+    });
+
+    expect(playSfx.mock.calls).toEqual([['kick'], ['possessionGoal']]);
+  });
+
+  it('plays a glove impact when a penalty is saved', () => {
+    const playSfx = vi.fn();
+    const roundResult = makePenaltyRoundResult();
+    roundResult.deltas = { possessionDelta: 0, goalScoredBySeat: null, penaltyOutcome: 'saved' };
+    renderHook(() => usePossessionMatchSounds({
+      phase: 'PENALTY_SHOOTOUT',
+      answerAck: null,
+      roundResult,
+      devPossessionAnimation: null,
+      playSfx,
+    }));
+
+    act(() => {
+      vi.advanceTimersByTime(PENALTY_SCORE_FLIGHT_HANDOFF_MS + PENALTY_KICK_CONTACT_MS + PENALTY_BALL_SAVE_FLIGHT_MS);
+    });
+
+    expect(playSfx.mock.calls).toEqual([['kick'], ['keeperSave']]);
   });
 });

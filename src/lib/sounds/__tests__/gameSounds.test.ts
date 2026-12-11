@@ -97,7 +97,7 @@ describe('gameSounds', () => {
     setMuted(false, { resumeBgm: false });
     expect(HowlMock).not.toHaveBeenCalled();
     playSfx('kick');
-    expect(howlInstances[0]?.config.src).toEqual(['/sounds/kick.mp3']);
+    expect(howlInstances[0]?.config.src).toEqual(['/sounds/elevenlabs/ball-kick.mp3']);
   });
 
   it('does not queue duplicate BGM plays for the same active track', async () => {
@@ -137,7 +137,7 @@ describe('gameSounds', () => {
     playSfx('kick');
 
     expect(HowlMock).not.toHaveBeenCalledWith(expect.objectContaining({
-      src: ['/sounds/kick.mp3'],
+      src: ['/sounds/elevenlabs/ball-kick.mp3'],
     }));
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 import "@/styles/application-utilities.css";
+import { playSfx } from "@/lib/sounds/gameSounds";
 
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
@@ -99,7 +100,15 @@ export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, onDay }
   const game = footballRaceDailyGame(locale);
   const copy = raceCopy(locale);
   const d = wordDailyCopy(locale);
-  const daily = useWordDaily<RaceDailyState, RaceMove>({ api: footballRaceDailyApi, calendar: FOOTBALL_RACE_CALENDAR, locale, initialDay, onDay, onEvent, resendLostAnswers: true });
+  const daily = useWordDaily<RaceDailyState, RaceMove>({
+    api: footballRaceDailyApi, calendar: FOOTBALL_RACE_CALENDAR, locale, initialDay, onDay, onEvent, resendLostAnswers: true,
+    onResult: (move, next) => {
+      const result = next.results.at(-1);
+      if (move !== "pick" || !result) return;
+      if (next.result === "won") playSfx("auctionFinished");
+      else playSfx(result.leaders.includes(0) ? "dailyCorrect" : "wrongAnswer");
+    },
+  });
   const { state, day, run } = daily;
   const avatar = usePlayerAvatar();
   // Picks already seen on this run; the one after them is on its reveal card until "Next". A run opened (or
