@@ -53,7 +53,7 @@ function withPositions(squad: Auction2Seat['squad']): Auction2Seat['squad'] {
 }
 
 const DEV_MANAGER = { id: 'dev', name: 'Dev Manager', style: 'gegenpress' };
-const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeMs: 25000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
+const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
@@ -95,7 +95,8 @@ export default function DevAuction2MatchPage() {
   const [startedAt, setStartedAt] = useState(() => Date.now() - TIMELINE.introMs);
   const tournament = (penalties ? sample.penalties : sample.normal) as unknown as Auction2Tournament;
   const matchdays = leagueMatchdays(tournament);
-  const league = TIMELINE.introMs + matchdays * (TIMELINE.matchdayMs + TIMELINE.tableMs) + TIMELINE.changeMs;
+  // A team talk follows every matchday's table.
+  const league = TIMELINE.introMs + matchdays * (TIMELINE.matchdayMs + TIMELINE.tableMs + TIMELINE.changeMs);
 
   const state = useMemo<Auction2State>(() => ({
     matchId: 'dev', version: 1, phase: 'tournament', formation: '4-3-3',
@@ -166,9 +167,10 @@ export default function DevAuction2MatchPage() {
   };
   const stops: [string, number][] = [
     ['Squads', 0],
-    ...Array.from({ length: matchdays }, (_, index): [string, number] => [`Matchday ${index + 1}`, TIMELINE.introMs + index * (TIMELINE.matchdayMs + TIMELINE.tableMs) + (index >= TIMELINE.changeAfterMatchday ? TIMELINE.changeMs : 0)]),
-    ['Team talk', TIMELINE.introMs + TIMELINE.changeAfterMatchday * (TIMELINE.matchdayMs + TIMELINE.tableMs)],
-    ['Table', league - TIMELINE.tableMs],
+    ...Array.from({ length: matchdays }, (_, index): [string, number] => [`Matchday ${index + 1}`, TIMELINE.introMs + index * (TIMELINE.matchdayMs + TIMELINE.tableMs + TIMELINE.changeMs)]),
+    ['Team talk', TIMELINE.introMs + TIMELINE.matchdayMs + TIMELINE.tableMs],
+    ['Table', league - TIMELINE.changeMs - TIMELINE.tableMs],
+    ['Final talk', league - TIMELINE.changeMs],
     ['Final', league],
     ...(penalties ? [['Shootout', league + TIMELINE.finalMs] as [string, number]] : []),
     ['Awards', league + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],

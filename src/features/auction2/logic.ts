@@ -60,9 +60,16 @@ export type TournamentStage =
   | { kind: 'awards'; progress: number }
   | { kind: 'done' };
 
-/** How long the change window after this matchday lasts: nothing unless it is the one the timetable names and games remain. */
+/**
+ * How long the team talk after this matchday's table lasts. With `changeEvery` there is one before every match
+ * still to come, the final included; without it, only after the matchday the timetable names, while league games remain.
+ */
 export function changeMsAfter(timeline: Auction2Timeline, matchday: number, matchdays: number): number {
-  return timeline.changeAfterMatchday === matchday && matchday < matchdays ? timeline.changeMs ?? 0 : 0;
+  if (timeline.changeAfterMatchday === undefined) return 0;
+  const open = timeline.changeEvery
+    ? matchday >= timeline.changeAfterMatchday && matchday <= matchdays
+    : timeline.changeAfterMatchday === matchday && matchday < matchdays;
+  return open ? timeline.changeMs ?? 0 : 0;
 }
 
 /**

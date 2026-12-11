@@ -76,8 +76,8 @@ export function Auction2TournamentScreen({
 }: Auction2TournamentScreenProps) {
   const { t } = useLocale();
   // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
-  const [localPick, setChangedTo] = useState<Auction2Tactic | null>(null);
-  const changedTo = localPick ?? pickedTactic;
+  // Kept per talk: a pick that reached the server too late must not show as the choice in the next talk.
+  const [localPick, setLocalPick] = useState<{ matchday: number; tactic: Auction2Tactic } | null>(null);
   const matchdays = leagueMatchdays(tournament);
   const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
   const replayOver = state.phase === 'finished';
@@ -114,7 +114,11 @@ export function Auction2TournamentScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   })), [tournament, timeline.matchdayMs]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
+  const changedTo = (stage.kind === 'change' && localPick?.matchday === stage.matchday ? localPick.tactic : null) ?? pickedTactic;
   const self = selfSeat?.seatId ?? null;
+  // The talk before the final is for the two sides that play it; before a league match, for every manager still in.
+  const inFinal = self !== null && (tournament.final.homeSeatId === self || tournament.final.awaySeatId === self);
+  const canChange = Boolean(selfSeat && !selfSeat.forfeited && (stage.kind !== 'change' || stage.matchday < matchdays || inFinal));
   const avatarFor = (seat: Auction2Seat) => (seat.seatId === self ? selfCustomization : null);
 
   return (
@@ -231,20 +235,20 @@ export function Auction2TournamentScreen({
         )}
 
         {stage.kind === 'change' && (
-          // The pause after the first matchday: the table so far, and one chance to play the rest differently.
+          // The team talk before the next match: the table so far, and a few seconds to keep the tactic or change it.
           <div className="flex flex-col gap-3">
-            <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>
+            {canChange && <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>}
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
               <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer">{Math.ceil(stage.remainingMs / 1000)}</p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 5000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, timeline.changeMs ?? 1)) * 100)}%` }} />
+                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, timeline.changeMs ?? 1)) * 100)}%` }} />
               </div>
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
-              {selfSeat && !selfSeat.forfeited && onTactic ? (
-                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setChangedTo(tactic); onTactic(tactic); }} />
+              {canChange && selfSeat && onTactic ? (
+                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic }); onTactic(tactic); }} />
               ) : <div />}
-              <LeagueTable state={state} table={table} selfSeatId={self} finalists={false} form={formAfter(tournament, stage.matchday)} />
+              <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday >= matchdays} form={formAfter(tournament, stage.matchday)} />
             </div>
           </div>
         )}

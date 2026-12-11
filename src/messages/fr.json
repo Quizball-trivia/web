@@ -3033,7 +3033,7 @@
     "packLegendPrime": "Légendes retraitées à leur sommet",
     "outOfPosition": "Hors position : {position} joue {slot}, −1 de note",
     "changeTitle": "Causerie tactique",
-    "changeHint": "La première journée est jouée. Tu peux changer de tactique pour le reste du tournoi.",
+    "changeHint": "Le prochain match arrive. Garde ta tactique ou change-la maintenant.",
     "coach": "Entraîneur",
     "photoCreditsError": "Impossible de charger les crédits.",
     "photoCredits": "Crédits photo",
