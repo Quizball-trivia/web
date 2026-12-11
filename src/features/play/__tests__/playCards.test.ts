@@ -3,6 +3,7 @@ import { findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
 import { findPublicGameForCard, guestCardHref } from "@/lib/seo/public-games";
 import { dailyChallengePlayPath } from "@/lib/domain/dailyChallengeSlugs";
 import {
+  GUEST_APP_SLUGS,
   DAILY_CHALLENGE_MODES,
   formatCountdown,
   formatUnlockIn,
@@ -74,6 +75,10 @@ describe("resolveCardClick / playCardHref", () => {
       if (publicHref && findPublicGameForCard(card)) {
         expect(action).toEqual({ kind: "public_page" });
         expect(playCardHref(card, true, "en")).toBe(publicHref);
+      } else if (GUEST_APP_SLUGS.has(slug)) {
+        // Guests play its past days in the app itself (Sky Shot).
+        expect(action).toEqual({ kind: "route" });
+        expect(playCardHref(card, true, "en")).toBe(hrefFor(card));
       } else {
         expect(action).toEqual({ kind: "auth", redirect: hrefFor(card) });
         expect(playCardHref(card, true, "en")).toBe(hrefFor(card));

@@ -34,6 +34,8 @@ export const GAME_DURATIONS: Record<string, GameDuration> = {
   "football-draft": { medianSec: 135, within5MinPct: 92.5, basis: "measured" },
   "football-darts-501": { medianSec: 156, within5MinPct: 81.5, basis: "measured" },
   buscaminas: { medianSec: 157, within5MinPct: 79.8, basis: "measured" },
+  // Sky Shot (new 2026-12-10): seven kicks, about two minutes; not measured yet.
+  "sky-shot": { medianSec: 120, within5MinPct: null, basis: "estimate" },
   "lab-missing-xi": { medianSec: 166, within5MinPct: 89.8, basis: "measured" },
   "daily-statSniper": { medianSec: 176, within5MinPct: 100, basis: "proxy" },
   "shared-player": { medianSec: 225, within5MinPct: 90.5, basis: "measured" },

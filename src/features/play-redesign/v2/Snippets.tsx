@@ -34,6 +34,7 @@ import { SquadSpin, SNAPSHOT_AT as SquadSpin_AT } from "./snippets/SquadSpin";
 import { Treble, SNAPSHOT_AT as Treble_AT } from "./snippets/Treble";
 import { FootballChess, SNAPSHOT_AT as FootballChess_AT } from "./snippets/FootballChess";
 import { Ultimo, SNAPSHOT_AT as Ultimo_AT } from "./snippets/Ultimo";
+import { SkyShot, SNAPSHOT_AT as SkyShot_AT } from "./snippets/SkyShot";
 
 /*
  * One short looping gameplay snippet per game (one file each in ./snippets), drawn on a fixed 320×200 stage and scaled to fit.
@@ -74,6 +75,7 @@ const SNIPPETS: Record<string, { Snip: () => React.ReactElement; at: number }> =
   "football-treble": { Snip: Treble, at: Treble_AT },
   "football-chess": { Snip: FootballChess, at: FootballChess_AT },
   ultimo: { Snip: Ultimo, at: Ultimo_AT },
+  "sky-shot": { Snip: SkyShot, at: SkyShot_AT },
 };
 
 export const SNIPPET_SLUGS = Object.keys(SNIPPETS);
