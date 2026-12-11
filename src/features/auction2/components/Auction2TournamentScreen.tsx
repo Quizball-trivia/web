@@ -76,8 +76,8 @@ export function Auction2TournamentScreen({
 }: Auction2TournamentScreenProps) {
   const { t } = useLocale();
   // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
-  const [localPick, setChangedTo] = useState<Auction2Tactic | null>(null);
-  const changedTo = localPick ?? pickedTactic;
+  // Kept per talk: a pick that reached the server too late must not show as the choice in the next talk.
+  const [localPick, setLocalPick] = useState<{ matchday: number; tactic: Auction2Tactic } | null>(null);
   const matchdays = leagueMatchdays(tournament);
   const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
   const replayOver = state.phase === 'finished';
@@ -114,6 +114,7 @@ export function Auction2TournamentScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   })), [tournament, timeline.matchdayMs]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
+  const changedTo = (stage.kind === 'change' && localPick?.matchday === stage.matchday ? localPick.tactic : null) ?? pickedTactic;
   const self = selfSeat?.seatId ?? null;
   // The talk before the final is for the two sides that play it; before a league match, for every manager still in.
   const inFinal = self !== null && (tournament.final.homeSeatId === self || tournament.final.awaySeatId === self);
@@ -245,7 +246,7 @@ export function Auction2TournamentScreen({
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
               {canChange && selfSeat && onTactic ? (
-                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setChangedTo(tactic); onTactic(tactic); }} />
+                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic }); onTactic(tactic); }} />
               ) : <div />}
               <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday >= matchdays} form={formAfter(tournament, stage.matchday)} />
             </div>
