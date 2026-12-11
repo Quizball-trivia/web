@@ -201,7 +201,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
             {!isGuest && <SeasonRecapHost />}
             {/* A season recap shows its board trophies itself: the older ceremony waits until it is done. */}
             {!isGuest && !recapPending && <EventAwardCeremony />}
-            {!isGuest && <WlRewardCeremonyHost />}
+            {!isGuest && !recapPending && <WlRewardCeremonyHost />}
           </div>
         </div>
       </div>

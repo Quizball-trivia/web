@@ -7,6 +7,7 @@
  */
 
 import { useId, type ReactNode } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Emblem } from './emblems';
 import { CARD_PATH } from '@/features/flair/cardShape';
 import { insetTransform } from '@/features/flair/art/band';
@@ -52,8 +53,10 @@ const PITCH_DARK = '#145C34';
  * - champion: solid gold, three stars on the tab, a laurel under the plate;
  * - tots: a pitch (stripes, halfway line, centre circle) inside a gold rim.
  */
-export function Season2Frame({ live, look, tab, medallion = 'S2', season = 2 }: { live?: boolean; look?: SeasonFrameLook; tab?: string; medallion?: string; season?: number }) {
+export function Season2Frame({ live, look, tab, medallion = 'S2', season = 2, still = false }: { live?: boolean; look?: SeasonFrameLook; tab?: string; medallion?: string; season?: number; /** No motion (static previews, rows). */ still?: boolean }) {
   const kind: SeasonFrameLook = look ?? (live ? 'regular' : 'member');
+  const reduce = useReducedMotion();
+  const moving = !still && !reduce;
   const rim = kind === 'member' ? SILVER : GOLD;
   const rimDark = kind === 'member' ? SILVER_DARK : GOLD_DARK;
   const body = kind === 'champion' ? GOLD : kind === 'tots' ? PITCH : NAVY;
@@ -87,7 +90,7 @@ export function Season2Frame({ live, look, tab, medallion = 'S2', season = 2 }: 
       <path d={CARD_PATH} fill="none" stroke={rim} strokeWidth="5" transform={insetTransform(2.5)} />
       {kind === 'regular' && (
         <path d={CARD_PATH} fill="none" stroke={GOLD_LIGHT} strokeWidth="5" strokeLinecap="round" pathLength={100} strokeDasharray="9 91" transform={insetTransform(2.5)}>
-          <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="4.5s" repeatCount="indefinite" />
+          {moving && <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="4.5s" repeatCount="indefinite" />}
         </path>
       )}
       {/* The tab at the top (stars on the Champion's). */}

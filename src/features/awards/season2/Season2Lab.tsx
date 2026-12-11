@@ -6,11 +6,12 @@
  * Real winners come only from a local pack in development (pack.ts); otherwise an invented sample.
  */
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, Play, Trophy as TrophyIcon } from 'lucide-react';
 import { HonourCard, heldFromAward } from '@/features/awards/card/HonourCard';
 import { HonourStage } from '@/features/awards/ceremony/honours';
+import { BoardTrophyCard, parseBoardTrophySlug } from '@/components/shared/BoardTrophy';
 import { PlayerTitle, type SealMetal } from '@/features/flair/PlayerTitle';
 import { tierLabel, type Tier } from '@/features/flair/catalog';
 import type { FrameRef } from '@/features/flair/FlairFrame';
@@ -50,13 +51,13 @@ export function useSeason2Pack(): S2Pack | null {
 
 const TITLE_ORDER = ['s2-champion', 's2-silver', 's2-bronze', 's2-peoples', 's2-invincible', 's2-record', 's2-breakthrough', 's2-ever-present'];
 /** The title they'd show first: their biggest award's. */
-function bestTitle(ids: string[], T: SeasonText = seasonText('en'), wins: S2Win[] = [], season = 2): { text: string; seal: SealMetal } {
+function bestTitle(ids: string[], T: SeasonText = seasonText('en'), wins: S2Win[] = [], season = 2): { text: string; seal: SealMetal; id: string } {
   // The big awards first, then the player's other wins, then "S2 Regular", and "Season 2" last.
   const rest = ids.filter((id) => s2Award(id)?.s2 !== 'everyone');
   const award = [...TITLE_ORDER, ...rest, 's2-frame-live', 's2-badge'].map(s2Award).find((a) => a && ids.includes(a.id) && a.title);
-  if (!award?.title) return { text: titleText(T, 's2-badge', wins, season), seal: 'bronze' };
+  if (!award?.title) return { text: titleText(T, 's2-badge', wins, season), seal: 'bronze', id: 's2-badge' };
   const seal: SealMetal = award.id === 's2-champion' ? 'animated' : award.id === 's2-silver' ? 'silver' : award.id === 's2-bronze' ? 'bronze' : award.id === 's2-frame-live' ? 'silver' : 'gold';
-  return { text: titleText(T, award.id, wins, season), seal };
+  return { text: titleText(T, award.id, wins, season), seal, id: award.id };
 }
 
 /** An award's title in the player's language (the identity copy's season-award titles). */
@@ -390,9 +391,9 @@ function Device({ label, width, children }: { label: string; width: number; chil
 
 /* ── 3. the login moment ─────────────────────────────────────────────── */
 
-type Step = { kind: 'over' } | { kind: 'badge' } | { kind: 'frame'; live: boolean } | { kind: 'night'; award: S2Award } | { kind: 'reveal'; award: S2Award } | { kind: 'done' };
+type Step = { kind: 'over' } | { kind: 'badge' } | { kind: 'frame'; live: boolean } | { kind: 'night'; award: S2Award } | { kind: 'reveal'; award: S2Award } | { kind: 'boards' } | { kind: 'done' };
 
-function stepsFor(ids: string[], skipIntro = false): Step[] {
+function stepsFor(ids: string[], skipIntro = false, boards = 0): Step[] {
   const steps: Step[] = skipIntro ? [{ kind: 'badge' }] : [{ kind: 'over' }, { kind: 'badge' }];
   if (ids.includes('s2-frame')) steps.push({ kind: 'frame', live: ids.includes('s2-frame-live') });
   for (const a of nightOrder(ids)) {
@@ -401,6 +402,8 @@ function stepsFor(ids: string[], skipIntro = false): Step[] {
     if (a.s2 === 'trophy') steps.push({ kind: 'night', award: a });
     steps.push({ kind: 'reveal', award: a });
   }
+  // The season's country / club board trophies (event awards), shown here instead of their own ceremony.
+  if (boards > 0) steps.push({ kind: 'boards' });
   steps.push({ kind: 'done' });
   return steps;
 }
@@ -415,10 +418,11 @@ function NextButton({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWear }: { pack: S2Pack; nick: string; onDone: () => void; skipIntro?: boolean; play?: (s: Sfx, v?: number) => void; /** The last button: wear the new title (then onDone). */ onWear?: () => Promise<void> | void }) {
+export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWear }: { pack: S2Pack; nick: string; onDone: () => void; skipIntro?: boolean; play?: (s: Sfx, v?: number) => void; /** The last button: wear the new title (then onDone). */ onWear?: (titleAwardId: string) => Promise<void> | void }) {
   const p = pack.players[nick] ?? Object.values(pack.players)[0];
   const { ids, wins } = useMemo(() => awardsOf(pack, p.nick), [pack, p.nick]);
-  const steps = useMemo(() => stepsFor(ids, skipIntro), [ids, skipIntro]);
+  const boards = useMemo(() => (pack.boards ?? []).flatMap((b) => { const trophy = parseBoardTrophySlug(b.eventSlug); return trophy ? [{ ...b, trophy }] : []; }), [pack.boards]);
+  const steps = useMemo(() => stepsFor(ids, skipIntro, boards.length), [ids, skipIntro, boards.length]);
   const [i, setI] = useState(0);
   const step = steps[i];
   const next = () => (i + 1 < steps.length ? setI(i + 1) : onDone());
@@ -427,6 +431,8 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
   const M = T.c.moment;
   const season = pack.season ?? 2;
   const title = bestTitle(ids, T, wins, season);
+  const momentRoot = useRef<HTMLDivElement>(null);
+  useEffect(() => { momentRoot.current?.focus(); }, [i]);
   // A cue as each reward comes in (the Wrapped's sound; silent without it).
   useEffect(() => {
     if (!play) return;
@@ -440,7 +446,7 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
   if (step.kind === 'night') return <HonourStage key={i} award={localAward(step.award, T, season)} you={you} onDone={next} />;
 
   return (
-    <div className="fixed inset-0 z-[90] flex flex-col items-center overflow-y-auto px-5 pb-12 pt-14 font-poppins text-white" style={{ background: NAVY }} data-s2-moment={step.kind}>
+    <div ref={momentRoot} tabIndex={-1} role="dialog" aria-modal="true" aria-label={T.f(M.yourSeason, { season })} className="fixed inset-0 z-[90] flex flex-col items-center overflow-y-auto px-5 pb-12 pt-14 font-poppins text-white outline-none" style={{ background: NAVY }} data-s2-moment={step.kind}>
       <button type="button" onClick={onDone} className="absolute right-4 top-4 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase text-white/70">{M.skip}</button>
       <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: GOLD }} />
       <AnimatePresence mode="wait">
@@ -448,7 +454,7 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
           <motion.div key="over" {...pop} className="my-auto flex w-full max-w-md flex-col items-center text-center sm:origin-center sm:scale-[1.25]">
             <div className="text-[11px] font-black uppercase tracking-[0.3em]" style={{ color: GOLD_LIGHT }}>{T.c.wrapped.fullTime}</div>
             <h1 className="mt-2 text-4xl font-black leading-none sm:text-5xl">{T.f(M.overTitle, { season })}</h1>
-            <p className="mt-2 text-sm text-white/60">{T.f(M.thanks, { from: pack.seasonFrom ? T.day(pack.seasonFrom) : S2.from, to: T.day(new Date().toISOString()), nick: p.nick })}</p>
+            <p className="mt-2 text-sm text-white/60">{T.f(M.thanks, { from: pack.seasonFrom ? T.day(pack.seasonFrom) : S2.from, to: pack.seasonFrom ? T.day(new Date(Date.parse(pack.seasonFrom) + ((pack.seasonDays ?? 143) - 1) * 86_400_000).toISOString()) : S2.to, nick: p.nick })}</p>
             <div className="mt-6 grid w-full grid-cols-3 gap-2">
               {[
                 [M.daysPlayed, T.num(p.days)],
@@ -522,6 +528,15 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
             <NextButton onClick={next}>{i + 2 < steps.length ? M.next : M.finish}</NextButton>
           </motion.div>
         )}
+        {step.kind === 'boards' && (
+          <motion.div key="boards" {...pop} className="my-auto flex w-full max-w-md flex-col items-center text-center sm:origin-center sm:scale-[1.1]">
+            <div className="text-[11px] font-black uppercase tracking-[0.25em]" style={{ color: GOLD_LIGHT }}>{T.f(M.labelTrophy, { season })}</div>
+            <div className="mt-4 w-full space-y-3 text-left">
+              {boards.map((b) => <BoardTrophyCard key={b.id} trophy={b.trophy} place={b.place as 1 | 2 | 3} flat />)}
+            </div>
+            <NextButton onClick={next}>{M.next}</NextButton>
+          </motion.div>
+        )}
         {step.kind === 'done' && (
           <motion.div key="done" {...pop} className="my-auto flex w-full max-w-md flex-col items-center text-center sm:origin-center sm:scale-[1.25]">
             <PlayerCard player={p} ids={ids} className="w-[160px]" />
@@ -534,7 +549,7 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
                 </div>
               ))}
             </div>
-            <NextButton onClick={async () => { await onWear?.(); onDone(); }}>{T.f(M.wear, { title: title.text })}</NextButton>
+            <NextButton onClick={async () => { await onWear?.(title.id); onDone(); }}>{T.f(M.wear, { title: title.text })}</NextButton>
           </motion.div>
         )}
       </AnimatePresence>

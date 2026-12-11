@@ -8,6 +8,10 @@ export const pt: SeasonCopy = {
     tap: "Toque para continuar",
     mute: "Desativar som",
     unmute: "Ativar som",
+    previous: "Anterior",
+    nextSlide: "Próximo",
+    pause: "Pausar",
+    resume: "Continuar",
     overTitle: "A Temporada {season} acabou",
     overLine: "Sua temporada em retrospectiva — e suas recompensas.",
     letsGo: "Bora!",
@@ -91,6 +95,7 @@ export const pt: SeasonCopy = {
     totsManager: "Você comanda o time em {game}: {stat}",
     awardsNight: "Temporada {season} · Noite dos Prêmios",
     goesTo: "vai para",
+    wearFailed: "Não deu para equipar o título. Escolha-o no seu perfil.",
   },
   items: {
     pin: "Insígnia",

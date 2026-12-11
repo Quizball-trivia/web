@@ -8,6 +8,10 @@ export const ru: SeasonCopy = {
     tap: "Нажми, чтобы продолжить",
     mute: "Выключить звук",
     unmute: "Включить звук",
+    previous: "Назад",
+    nextSlide: "Далее",
+    pause: "Пауза",
+    resume: "Продолжить",
     overTitle: "Сезон {season} завершён",
     overLine: "Итоги твоего сезона — и твои награды.",
     letsGo: "Поехали",
@@ -91,6 +95,7 @@ export const ru: SeasonCopy = {
     totsManager: "{game} · ты — тренер: {stat}",
     awardsNight: "Сезон {season} · Церемония награждения",
     goesTo: "получает",
+    wearFailed: "Не удалось надеть титул. Выбери его в профиле.",
   },
   items: {
     pin: "Значок",

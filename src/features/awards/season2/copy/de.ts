@@ -8,6 +8,10 @@ export const de: SeasonCopy = {
     tap: "Tippe zum Weitermachen",
     mute: "Ton aus",
     unmute: "Ton an",
+    previous: "Zurück",
+    nextSlide: "Weiter",
+    pause: "Pause",
+    resume: "Fortsetzen",
     overTitle: "Saison {season} ist vorbei",
     overLine: "Deine Saison im Rückblick – und deine Belohnungen.",
     letsGo: "Los geht’s",
@@ -91,6 +95,7 @@ export const de: SeasonCopy = {
     totsManager: "Du bist Trainer bei {game}: {stat}",
     awardsNight: "Saison {season} · Gala der Auszeichnungen",
     goesTo: "geht an",
+    wearFailed: "Titel konnte nicht angelegt werden. Wähle ihn in deinem Profil.",
   },
   items: {
     pin: "Abzeichen",

@@ -200,7 +200,8 @@ export function resolveFrame(opts: {
   if (place) return { kind: "wl", place, stamp: wlStamp(place, null, opts.copy, opts.locale) };
   if (opts.itemsEnabled && isStoreFrameId(id)) return { kind: "store", id };
   const road = opts.itemsEnabled ? roadFrame(id, opts.copy, opts.locale) : null;
-  return road ?? { kind: "tier", tier: opts.tier };
+  const award = opts.itemsEnabled ? awardFrameOf(id) : null;
+  return road ?? award ?? { kind: "tier", tier: opts.tier };
 }
 
 /** A tier name from the server's tier string ("Starting11", "World-Class"); Academy when unknown. */

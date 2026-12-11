@@ -8,6 +8,10 @@ export const tr: SeasonCopy = {
     tap: "Devam etmek için dokun",
     mute: "Sesi kapat",
     unmute: "Sesi aç",
+    previous: "Önceki",
+    nextSlide: "Sonraki",
+    pause: "Duraklat",
+    resume: "Devam",
     overTitle: "Sezon {season} bitti",
     overLine: "Sezonunun özeti ve ödüllerin.",
     letsGo: "Başlayalım",
@@ -91,6 +95,7 @@ export const tr: SeasonCopy = {
     totsManager: "{game} takımının teknik direktörü sensin: {stat}",
     awardsNight: "Sezon {season} · Ödül Gecesi",
     goesTo: "ödülün sahibi",
+    wearFailed: "Unvan takılamadı. Profilinden seç.",
   },
   items: {
     pin: "Rozet",

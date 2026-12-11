@@ -43,6 +43,16 @@ const KA = {
   months: ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'],
   weekdays: ['ორშაბათი', 'სამშაბათი', 'ოთხშაბათი', 'ხუთშაბათი', 'პარასკევი', 'შაბათი', 'კვირა'],
 };
+/** Georgian country names (Chrome has none): the countries our players come from; others fall back to Intl. */
+const KA_COUNTRIES: Record<string, string> = {
+  GE: 'საქართველო', AR: 'არგენტინა', ES: 'ესპანეთი', BR: 'ბრაზილია', TR: 'თურქეთი', CO: 'კოლუმბია', MX: 'მექსიკა', CL: 'ჩილე',
+  PE: 'პერუ', US: 'აშშ', UY: 'ურუგვაი', EC: 'ეკვადორი', VE: 'ვენესუელა', GT: 'გვატემალა', PY: 'პარაგვაი', BO: 'ბოლივია',
+  GR: 'საბერძნეთი', PT: 'პორტუგალია', RO: 'რუმინეთი', IN: 'ინდოეთი', DE: 'გერმანია', IT: 'იტალია', FR: 'საფრანგეთი',
+  GB: 'გაერთიანებული სამეფო', RU: 'რუსეთი', UA: 'უკრაინა', AZ: 'აზერბაიჯანი', AM: 'სომხეთი', NL: 'ნიდერლანდები',
+  BE: 'ბელგია', PL: 'პოლონეთი', HK: 'ჰონკონგი', UZ: 'უზბეკეთი', KZ: 'ყაზახეთი', IL: 'ისრაელი', CA: 'კანადა',
+  AU: 'ავსტრალია', NG: 'ნიგერია', EG: 'ეგვიპტე', MA: 'მაროკო', SA: 'საუდის არაბეთი', AE: 'არაბთა გაერთიანებული საამიროები',
+};
+
 const supported = (locale: string) => {
   try {
     return Intl.DateTimeFormat.supportedLocalesOf([locale]).length > 0 && Intl.NumberFormat.supportedLocalesOf([locale]).length > 0;
@@ -136,7 +146,7 @@ export function georgian(c: SeasonCopy, games: Record<string, string>, t?: (key:
     },
     weekday: (isoDow) => KA.weekdays[(isoDow - 1 + 7) % 7] ?? '',
     hour: (h) => `${String(h).padStart(2, '0')}:00`,
-    country: (code) => countryLabel(code, 'ka'),
+    country: (code) => KA_COUNTRIES[code.toUpperCase()] ?? countryLabel(code, 'ka'),
     game: (key) => gameNameOf(games, t, key),
   };
 }

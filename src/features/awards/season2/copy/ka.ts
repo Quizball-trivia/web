@@ -8,6 +8,10 @@ export const ka: SeasonCopy = {
     tap: "შეეხე გასაგრძელებლად",
     mute: "ხმის გამორთვა",
     unmute: "ხმის ჩართვა",
+    previous: "წინა",
+    nextSlide: "შემდეგი",
+    pause: "პაუზა",
+    resume: "გაგრძელება",
     overTitle: "სეზონი {season} დასრულდა",
     overLine: "შენი სეზონის შეჯამება — და შენი ჯილდოები.",
     letsGo: "წავედით",
@@ -91,6 +95,7 @@ export const ka: SeasonCopy = {
     totsManager: "შენ ხარ მწვრთნელი — {game}: {stat}",
     awardsNight: "სეზონი {season} · დაჯილდოების საღამო",
     goesTo: "გადაეცემა",
+    wearFailed: "სათაური ვერ მოირგე. აირჩიე ის პროფილში.",
   },
   items: {
     pin: "ბეიჯი",

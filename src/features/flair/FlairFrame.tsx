@@ -122,7 +122,7 @@ export function FlairFrame({ frame, animate = false, words = false, size = "card
       {frame.kind === "wl" && <WlEarnedArt place={frame.place} size={size} stamp={words ? frame.stamp : undefined} />}
       {frame.kind === "season" && <SeasonEarnedArt tier={frame.tier} season={frame.season} size={size} stamp={words ? frame.stamp : undefined} />}
       {frame.kind === "road" && <RoadFrameArt look={frame.look} animate={moving} stamp={words ? frame.stamp : undefined} />}
-      {frame.kind === "award" && <Season2Frame look={frame.look} season={frame.season} medallion={`S${frame.season}`} />}
+      {frame.kind === "award" && <Season2Frame look={frame.look} season={frame.season} medallion={`S${frame.season}`} still={!(animate && size === "card")} />}
     </div>
   );
 }

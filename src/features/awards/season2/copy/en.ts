@@ -10,6 +10,10 @@ export const en = {
     tap: "Tap to continue",
     mute: "Sound off",
     unmute: "Sound on",
+    previous: "Previous",
+    nextSlide: "Next",
+    pause: "Pause",
+    resume: "Play",
     overTitle: "Season {season} is over",
     overLine: "Your season, wrapped — and your rewards.",
     letsGo: "Let's go",
@@ -93,6 +97,7 @@ export const en = {
     totsManager: "You are the manager, for {game}: {stat}",
     awardsNight: "Season {season} · Awards Night",
     goesTo: "goes to",
+    wearFailed: "Couldn't wear the title. Pick it in your profile.",
   },
   items: {
     pin: "Badge",

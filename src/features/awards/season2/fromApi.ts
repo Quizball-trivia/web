@@ -46,8 +46,10 @@ export function catalogId(award: string, scope: string): string {
 
 const WIN_GAMES = new Set(['tic_tac_toe', 'auction', 'closest_wins']);
 /** A game's result in one line (cups, Team of the Season), in the player's language. */
-export function gameStat(game: string, p: Params, T: SeasonText = seasonText('en')): string {
+export function gameStat(game: string, p: Params, T: SeasonText = seasonText('en')): string | undefined {
   const S = T.c.stats;
+  // A missing number is left out, never shown as 0.
+  if (p.value == null || p.value === '') return undefined;
   const value = n(p.value);
   const days = p.days ? T.num(n(p.days)) : null;
   if (game === 'quiz_match') return T.f(S.goals, { n: T.num(value) });
@@ -65,6 +67,13 @@ export function awardStat(a: Pick<Award, 'award' | 'scope' | 'params'>, ctx: { d
   const p = a.params as Params;
   const S = T.c.stats;
   const N = (v: unknown) => T.num(n(v));
+  // The line is left out when a number it needs is missing (never an invented 0).
+  const needs: Record<string, string[]> = {
+    champion: ['rp'], silver: ['rp', 'place'], bronze: ['rp', 'place'], peoples: ['wins'], invincible: ['pct', 'matches'], record: ['goals'],
+    breakthrough: ['joined', 'rank'], ever_present: ['days'], lightning: ['ms'], encyclopedia: ['correct'], explorer: ['games'], daily_hero: ['runs'],
+    all_round: ['games'], room_king: ['games'], night_owl: ['matches'], early_bird: ['matches'], old_guard: ['since'],
+  };
+  if ((needs[a.award] ?? []).some((k) => p[k] == null || p[k] === '')) return undefined;
   switch (a.award) {
     case 'member': return T.f(S.playedIn, { season: ctx.season ?? 2 });
     case 'frame':
@@ -72,7 +81,7 @@ export function awardStat(a: Pick<Award, 'award' | 'scope' | 'params'>, ctx: { d
     case 'champion': return p.wins && p.matches ? T.f(S.champion, { rp: N(p.rp), wins: N(p.wins), pct: pctOf(p.wins, p.matches) }) : T.f(S.championShort, { rp: N(p.rp) });
     case 'silver':
     case 'bronze': return T.f(S.place, { place: N(p.place), rp: N(p.rp) });
-    case 'peoples': return T.f(S.peoples, { wins: N(p.wins), pct: pctOf(p.wins, p.matches) });
+    case 'peoples': return p.matches ? T.f(S.peoples, { wins: N(p.wins), pct: pctOf(p.wins, p.matches) }) : T.f(S.wins, { n: N(p.wins) });
     case 'invincible': return T.f(S.invincible, { pct: N(p.pct), n: N(p.matches) });
     case 'record': return T.f(S.record, { n: N(p.goals) });
     case 'breakthrough': return T.f(S.breakthrough, { date: T.day(String(p.joined)), tier: tierName(p.tier), rank: N(p.rank) });
@@ -157,10 +166,10 @@ export function packFromRecap(recap: SeasonRecap, me: { nick: string; look: Avat
     };
   }
   return {
-    real: true, season: recap.season, seasonDays: recap.seasonDays, seasonFrom: recap.seasonFrom,
+    real: true, season: recap.season, seasonDays: recap.seasonDays, seasonFrom: recap.seasonFrom, boards: recap.boardTrophies,
     totals: { members: recap.playersRounded, d5: 0, d20: 0, placed: 0, goat: 0 },
     players, wins,
-    tots: recap.tots ? [{ slot: recap.tots.slot as TotsSlot, nick: me.nick, stat: gameStat(recap.tots.game, recap.tots.params as Params, T) }] : [],
+    tots: recap.tots ? [{ slot: recap.tots.slot as TotsSlot, nick: me.nick, stat: gameStat(recap.tots.game, recap.tots.params as Params, T) ?? '' }] : [],
   };
 }
 
@@ -170,7 +179,7 @@ export function packFromTeam(team: SeasonTeam, T: SeasonText = seasonText('en'))
   const tots = team.spots.map((spot, i) => {
     const nick = nickOf(spot.player, i, T.c.wrapped.privatePlayer);
     players[nick] = playerOf(nick, { country: spot.player.country, avatar: spot.player.avatar });
-    return { slot: spot.slot as TotsSlot, nick, stat: gameStat(spot.game, spot.params as Params, T) };
+    return { slot: spot.slot as TotsSlot, nick, stat: gameStat(spot.game, spot.params as Params, T) ?? '' };
   });
   return { real: true, season: team.season, totals: { members: 0, d5: 0, d20: 0, placed: 0, goat: 0 }, players, wins: [], tots };
 }

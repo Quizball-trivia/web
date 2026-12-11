@@ -73,3 +73,20 @@ describe('season awards from the API', () => {
     expect(pack.tots!.find((t) => t.slot === 'rb')!.stat).toBe('Top scorer over 59 days');
   });
 });
+
+describe('missing numbers are left out, never shown as 0', () => {
+  it('drops a line whose number is missing and keeps real zeroes', () => {
+    expect(awardStat({ award: 'champion', scope: '', params: {} })).toBeUndefined();
+    expect(gameStat('quiz_match', {})).toBeUndefined();
+    expect(gameStat('tic_tac_toe', { value: 0 })).toBe('0 wins');
+    expect(awardStat({ award: 'peoples', scope: '', params: { wins: 40 } })).toBe('40 wins');
+  });
+  it('a recap without a team stat still shows the spot', () => {
+    const pack = packFromRecap(recap({ tots: { slot: 'gk', game: 'minesweeper', gameRank: 1, params: {} } }), me);
+    expect(pack.tots).toEqual([{ slot: 'gk', nick: 'VARELO9', stat: '' }]);
+  });
+  it('carries the season board trophies into the rewards', () => {
+    const boards = [{ id: '00000000-0000-4000-8000-000000000009', eventSlug: 'lb-s2-country-ar', place: 1 }];
+    expect(packFromRecap(recap({ boardTrophies: boards }), me).boards).toEqual(boards);
+  });
+});

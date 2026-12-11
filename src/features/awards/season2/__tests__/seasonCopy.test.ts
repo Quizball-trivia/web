@@ -33,5 +33,6 @@ describe('season awards copy', () => {
     expect(ka.hour(17)).toBe('17:00');
     expect(ka.num(12967)).toBe('12\u00a0967');
     expect(ka.monthYear('2026-05')).toBe('მაისი, 2026');
+    expect(ka.country('gr')).toBe('საბერძნეთი');
   });
 });

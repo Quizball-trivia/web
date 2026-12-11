@@ -66,6 +66,8 @@ export interface S2Pack {
   seasonDays?: number;
   /** ISO start of the season (day 0 of the calendar). */
   seasonFrom?: string;
+  /** The season's country / club board trophies (event awards) the member won. */
+  boards?: Array<{ id: string; eventSlug: string; place: number }>;
   totals: { members: number; d5: number; d20: number; placed: number; goat: number };
   players: Record<string, S2Player>;
   wins: S2Win[];

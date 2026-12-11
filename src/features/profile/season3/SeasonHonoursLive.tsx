@@ -9,9 +9,8 @@
 import { type ReactNode } from 'react';
 import { Play } from 'lucide-react';
 import type { AvatarCustomization } from '@/types/game';
-import { useMySeasonRecap } from '@/lib/queries/seasonRecap.queries';
+import { useMySeasonRecap, useNow } from '@/lib/queries/seasonRecap.queries';
 import type { SeasonHonoursResponse } from '@/lib/repositories/seasonRecap.repo';
-import { SEASON_CLOSE } from '@/features/awards/profile/data';
 import { s2Award } from '@/features/awards/season2/catalog';
 import { AwardArt, GOLD, NAVY, Season2Badge } from '@/features/awards/season2/art';
 import { awardStat, awardWords, catalogId, packFromRecap } from '@/features/awards/season2/fromApi';
@@ -24,6 +23,8 @@ import { SeasonHonours, type SeasonBlock, type SeasonHonour } from './SeasonHono
 
 export interface EventAwardLike { id: string; eventSlug: string; place: number; awardedAt: string }
 
+/** When Season 3 ends (the profile's current block). */
+const SEASON3_ENDS = '2027-02-28';
 const GROUP_RANK: Record<string, number> = { trophy: 0, game: 1, medal: 2, everyone: 3 };
 
 export function SeasonHonoursLive({ honours, isSelf, owner, eventAwards, renderEvent, title }: {
@@ -39,27 +40,39 @@ export function SeasonHonoursLive({ honours, isSelf, owner, eventAwards, renderE
   const day = T.dayYear;
   const dayMonth = T.day;
   const { data: mine } = useMySeasonRecap();
+  const now = useNow();
   const replay = useRecapReplay();
   const recap = isSelf ? mine?.recap ?? null : null;
   const cardOwner: S2Player = { nick: owner.nick, country: owner.country, club: owner.club, look: owner.look };
   const frameCard = (live: boolean) => <PlayerCard player={cardOwner} ids={live ? ['s2-frame', 's2-frame-live'] : ['s2-frame']} className="w-[34px]" />;
 
   const seasons = [...honours.seasons].sort((a, b) => b.season - a.season);
-  const placed = new Set<string>();
-  const eventsIn = (from: string, to: string) => eventAwards.filter((e) => {
-    // Board trophies are awarded at the reset that closes the season: a few hours' grace past its end.
+  const current = (seasons[0]?.season ?? 2) + 1;
+  // Each event place goes to exactly one season: a board trophy by the season in its slug, any other by the season
+  // whose [from, to) holds it; after the latest one it is the current season's, before the first an earlier one's.
+  const seasonOfEvent = (e: EventAwardLike): number => {
+    const board = /^lb-s(\d+)-/.exec(e.eventSlug);
+    if (board) return Number(board[1]);
     const at = Date.parse(e.awardedAt);
-    const inside = at >= Date.parse(from) && at < Date.parse(to) + 2 * 86_400_000;
-    if (inside) placed.add(e.id);
-    return inside;
-  });
+    for (const s of seasons) if (at >= Date.parse(s.from) && at < Date.parse(s.to)) return s.season;
+    if (seasons.length && at >= Date.parse(seasons[0]!.to)) return current;
+    return (seasons[seasons.length - 1]?.season ?? current) - 1;
+  };
+  const bySeason = new Map<number, EventAwardLike[]>();
+  for (const e of eventAwards) {
+    const n = seasonOfEvent(e);
+    bySeason.set(n, [...(bySeason.get(n) ?? []), e]);
+  }
+  const eventsOf = (n: number) => bySeason.get(n) ?? [];
 
+  const currentEvents = eventsOf(current);
   const blocks: SeasonBlock[] = [{
-    season: (seasons[0]?.season ?? 2) + 1,
+    season: current,
     status: 'current',
-    span: T.f(H.ends, { date: SEASON_CLOSE }),
+    span: T.f(H.ends, { date: T.dayYear(SEASON3_ENDS) }),
     honours: [],
     note: H.currentNote,
+    ...(currentEvents.length ? { count: currentEvents.length, extra: <div className="space-y-2">{currentEvents.map(renderEvent)}</div> } : {}),
   }];
   for (const s of seasons) {
     const seasonDays = Math.round((Date.parse(s.to) - Date.parse(s.from)) / 86_400_000);
@@ -81,7 +94,7 @@ export function SeasonHonoursLive({ honours, isSelf, owner, eventAwards, renderE
           ...(a.award === 'tots' ? { href: `/season/${s.season}/team` } : {}),
         }];
       });
-    const events = eventsIn(s.from, s.to);
+    const events = eventsOf(s.season);
     const story = recap && recap.season === s.season && recap.open ? packFromRecap(recap, owner, T).players[owner.nick] : undefined;
     blocks.push({
       season: s.season,
@@ -89,17 +102,19 @@ export function SeasonHonoursLive({ honours, isSelf, owner, eventAwards, renderE
       span: `${dayMonth(s.from)} – ${day(s.to)}`,
       honours: rows,
       count: rows.length + events.length,
-      lead: story && hasWrapped(story) && recap?.closesAt ? (
-        <WatchRow days={story.wrapped.days.length} plays={story.wrapped.plays} persona={personaText(T, personaOf(story.wrapped)).name} until={dayMonth(new Date(Date.parse(recap.closesAt) - 1).toISOString())} season={s.season} onWatch={replay.play} />
+      // Shown only while the window is still open (checked again at the tap).
+      lead: story && hasWrapped(story) && recap?.closesAt && now < Date.parse(recap.closesAt) ? (
+        <WatchRow days={story.wrapped.days.length} plays={story.wrapped.plays} persona={personaText(T, personaOf(story.wrapped)).name} until={dayMonth(new Date(Date.parse(recap.closesAt) - 1).toISOString())} season={s.season} onWatch={() => replay.play(s.season, recap.closesAt)} />
       ) : undefined,
       extra: events.length ? <div className="space-y-2">{events.map(renderEvent)}</div> : undefined,
     });
   }
-  // Earlier event places (Season 1 and before the first published season).
-  const earlier = eventAwards.filter((e) => !placed.has(e.id) && (!seasons.length || Date.parse(e.awardedAt) < Date.parse(seasons[seasons.length - 1]!.from)));
-  if (earlier.length) {
-    const first = seasons[seasons.length - 1]?.season ?? 2;
-    blocks.push({ season: first - 1, status: 'finished', span: seasons.length ? T.f(H.until, { date: day(seasons[seasons.length - 1]!.from) }) : '', honours: [], count: earlier.length, extra: <div className="space-y-2">{earlier.map(renderEvent)}</div> });
+  // Earlier seasons' event places (Season 1 and before the first published season), one block per season.
+  const published = new Set([current, ...seasons.map((s) => s.season)]);
+  const oldest = seasons[seasons.length - 1];
+  for (const n of [...bySeason.keys()].filter((k) => !published.has(k)).sort((a, b) => b - a)) {
+    const list = eventsOf(n);
+    blocks.push({ season: n, status: 'finished', span: oldest ? T.f(H.until, { date: day(oldest.from) }) : '', honours: [], count: list.length, extra: <div className="space-y-2">{list.map(renderEvent)}</div> });
   }
   return <SeasonHonours title={title} seasons={blocks} />;
 }

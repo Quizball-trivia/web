@@ -199,6 +199,8 @@ export function ProfileSeason3({
       <WorldCupAchievementCard key={award.id} place={award.place as 1 | 2 | 3} flat />
     );
   };
+  // A member who hides their Collection from this viewer: no achievements at all (not the cached flat list).
+  const honoursHidden = honours?.enabled === true && honours.hidden;
   // Season by season once a season's awards are published (and the switch is on); the flat list otherwise.
   const liveHonours = honours?.enabled && !honours.hidden && honours.seasons.length > 0 ? (
     <SeasonHonoursLive
@@ -338,7 +340,7 @@ export function ProfileSeason3({
           ) : (
             <RanksSection rows={ranks.rows} unranked={ranks.unranked} soon={ranks.soon} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
-          {seasonHonours ?? liveHonours ?? ((eventAwards?.length ?? 0) > 0 && (
+          {seasonHonours ?? liveHonours ?? (!honoursHidden && (eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>
               <Label>{t("profileScreen.achievementsTitle")}</Label>
               <div className="space-y-3">{eventAwards!.map(renderEvent)}</div>

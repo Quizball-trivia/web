@@ -8,6 +8,10 @@ export const el: SeasonCopy = {
     tap: "Πάτα για να συνεχίσεις",
     mute: "Σίγαση",
     unmute: "Ενεργοποίηση ήχου",
+    previous: "Προηγούμενο",
+    nextSlide: "Επόμενο",
+    pause: "Παύση",
+    resume: "Συνέχεια",
     overTitle: "Η Σεζόν {season} τελείωσε",
     overLine: "Η σεζόν σου σε ανασκόπηση — και οι ανταμοιβές σου.",
     letsGo: "Πάμε",
@@ -91,6 +95,7 @@ export const el: SeasonCopy = {
     totsManager: "{game}: στον πάγκο ως προπονητής · {stat}",
     awardsNight: "Σεζόν {season} · Βραδιά βραβεύσεων",
     goesTo: "απονέμεται σε",
+    wearFailed: "Ο τίτλος δεν μπήκε. Διάλεξέ τον στο προφίλ σου.",
   },
   items: {
     pin: "Έμβλημα",

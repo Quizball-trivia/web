@@ -11,7 +11,7 @@
 import { useSeasonText, type SeasonText } from './copy';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Volume2, VolumeX, X } from 'lucide-react';
+import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { CountryFlag } from '@/components/CountryFlag';
 import { tierLabel } from '@/features/flair/catalog';
@@ -437,6 +437,7 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
   const slides = useMemo(() => (p && w ? slidesFor(p, w, pack, T) : []), [p, w, pack, T]);
   const sound = useWrappedSound();
   const [started, setStarted] = useState(replay);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (replay) sound.startBed();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
@@ -458,22 +459,30 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
   useEffect(() => {
     if (!started || phase !== 'story' || !slide) return;
     if (slide.sfx) sound.play(slide.sfx, slide.sfx === 'whistle' || slide.sfx === 'cheer' ? 0.55 : 0.45);
-    const id = window.setTimeout(() => go(i + 1), reduce ? slide.ms + 2000 : slide.ms);
-    return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per slide
   }, [started, phase, i]);
+  // The slide moves on by itself unless paused (a pause control for the moving story; WCAG 2.2.2).
+  useEffect(() => {
+    if (!started || paused || phase !== 'story' || !slide) return;
+    const id = window.setTimeout(() => go(i + 1), reduce ? slide.ms + 2000 : slide.ms);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per slide and pause change
+  }, [started, paused, phase, i]);
+  // A modal: focus moves into it when it opens.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => { root.current?.focus(); }, []);
 
   if (!p) return null;
   if (phase === 'rewards') return <>{rewards(sound, onDone)}</>;
 
   return (
-    <div className="fixed inset-0 z-[95] flex select-none flex-col font-poppins" style={{ background: slide?.bg ?? NAVY, color: slide?.ink ?? '#FFFFFF', transition: 'background-color 0.45s' }} data-wrapped={slide?.id}>
+    <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={T.f(T.c.wrapped.brand, { season })} className="fixed inset-0 z-[95] flex select-none flex-col font-poppins outline-none" style={{ background: slide?.bg ?? NAVY, color: slide?.ink ?? '#FFFFFF', transition: 'background-color 0.45s' }} data-wrapped={slide?.id}>
       {/* Progress: one bar per slide; the current one fills over its time. */}
       <div className="relative z-10 flex gap-1 px-3 pt-3">
         {slides.map((sl, k) => (
           <span key={sl.id} className="h-1 flex-1 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.3)' }}>
             {k < i && <span className="block h-full w-full" style={{ background: slide?.ink ?? '#FFFFFF' }} />}
-            {k === i && started && <motion.span key={`${i}-fill`} className="block h-full" style={{ background: slide?.ink ?? '#FFFFFF' }} initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: (reduce ? sl.ms + 2000 : sl.ms) / 1000, ease: 'linear' }} />}
+            {k === i && started && !paused && <motion.span key={`${i}-fill`} className="block h-full" style={{ background: slide?.ink ?? '#FFFFFF' }} initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: (reduce ? sl.ms + 2000 : sl.ms) / 1000, ease: 'linear' }} />}
           </span>
         ))}
       </div>
@@ -482,6 +491,11 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
           <Season2Badge size={20} /> <span className="truncate">{T.f(T.c.wrapped.brand, { season })}</span>
         </div>
         <div className="flex gap-2">
+          {started && (
+            <button type="button" onClick={() => setPaused((v) => !v)} className="flex size-9 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.2)' }} aria-label={paused ? T.c.wrapped.resume : T.c.wrapped.pause} aria-pressed={paused} data-wrapped-pause>
+              {paused ? <Play className="size-4 fill-current" /> : <Pause className="size-4 fill-current" />}
+            </button>
+          )}
           <button type="button" onClick={sound.toggle} className="flex size-9 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.2)' }} aria-label={sound.muted ? T.c.wrapped.unmute : T.c.wrapped.mute} data-wrapped-mute>
             {sound.muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
           </button>
@@ -492,8 +506,8 @@ export function Season2Wrapped({ pack, nick, onDone, rewards, replay = false }: 
       </div>
       {/* Tap left: back; tap right: next. */}
       <div className="absolute inset-0 z-0 flex" aria-hidden>
-        <button type="button" tabIndex={-1} className="h-full w-[30%]" onClick={() => started && go(i - 1)} />
-        <button type="button" tabIndex={-1} className="h-full flex-1" onClick={() => (started ? go(i + 1) : undefined)} data-wrapped-next />
+        <button type="button" aria-label={T.c.wrapped.previous} className="h-full w-[30%] focus-visible:outline-none" onClick={() => started && go(i - 1)} />
+        <button type="button" aria-label={T.c.wrapped.nextSlide} className="h-full flex-1 focus-visible:outline-none" onClick={() => (started ? go(i + 1) : undefined)} data-wrapped-next />
       </div>
       <div className="pointer-events-none relative z-[1] flex flex-1 flex-col items-center justify-center px-6 pb-10 text-center">
         {started ? (
