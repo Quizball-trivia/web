@@ -26,9 +26,13 @@ import type { DailyChallengeSummary } from "@/lib/domain/dailyChallenge";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { Locale } from "@/lib/i18n/messages";
 
+/** App pages a signed-out visitor may open from a card although the mode has no public page: guests play its past days there. */
+export const GUEST_APP_SLUGS = new Set(["sky-shot"]);
+
 /** Real in-app destinations for the modes that have shipped a page. */
 export const REAL_ROUTES: Record<string, string> = {
   minuto: "/minuto",
+  "sky-shot": "/sky-shot",
   "shared-player": "/ortak-futbolcu",
   "name-chain": "/son-harfle",
   "football-horserace": "/horserace",
@@ -174,6 +178,8 @@ export function resolveCardClick({ mode, isGuest, locale, hasModal }: { mode: De
     // Public page when the mode has one; otherwise the sign-in dialog
     // (never a /demos preview, which production does not serve).
     if (guestCardHref(mode, locale) && findPublicGameForCard(mode)) return { kind: "public_page" };
+    // An app page a signed-out visitor may open although the mode has no public page (guests play its past days).
+    if (GUEST_APP_SLUGS.has(mode.slug)) return { kind: "route" };
     return { kind: "auth", redirect: hasRealRoute(mode) ? hrefFor(mode) : null };
   }
   if (hasModal) return { kind: "modal" };

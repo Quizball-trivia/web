@@ -3192,7 +3192,7 @@
     "packLegendPrime": "Futbolu bırakan efsaneler zirve formlarında",
     "outOfPosition": "Mevki dışı: {position} oyuncusu {slot} oynuyor, −1 reyting",
     "changeTitle": "Taktik konuşması",
-    "changeHint": "İlk maç günü oynandı. Turnuvanın geri kalanı için taktiğini değiştirebilirsin.",
+    "changeHint": "Sıradaki maç başlıyor. Taktiğini koru ya da şimdi değiştir.",
     "coach": "Teknik direktör",
     "photoCreditsError": "Kaynaklar yüklenemedi.",
     "photoCredits": "Fotoğraf kaynakları",

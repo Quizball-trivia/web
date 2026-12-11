@@ -74,6 +74,24 @@ describe('tournament replay', () => {
     expect(tournamentStageAt(league + 6000, timeline, 3)).toEqual({ kind: 'final', progress: 0.5, elapsedMs: 6000 });
   });
 
+  it('opens a team talk after every matchday table, the last one before the final', () => {
+    const talks = { ...timeline, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000 };
+    const round = 14000 + 7000;
+    for (let matchday = 1; matchday <= 3; matchday++) {
+      const opens = 6000 + matchday * 14000 + (matchday - 1) * 7000;
+      expect(tournamentStageAt(opens - 1, talks, 3)).toEqual({ kind: 'table', matchday });
+      expect(tournamentStageAt(opens, talks, 3)).toEqual({ kind: 'change', matchday, remainingMs: 7000 });
+      expect(tournamentStageAt(opens + 6999, talks, 3)).toEqual({ kind: 'change', matchday, remainingMs: 1 });
+    }
+    expect(tournamentStageAt(6000 + round, talks, 3)).toMatchObject({ kind: 'matchday', matchday: 2, elapsedMs: 0 });
+    expect(tournamentStageAt(6000 + 3 * round, talks, 3)).toMatchObject({ kind: 'final', elapsedMs: 0 });
+    // A timetable that names one matchday only keeps its single talk, and none before the final.
+    const once = { ...timeline, changeAfterMatchday: 1, changeMs: 7000 };
+    expect(tournamentStageAt(6000 + 14000, once, 3)).toMatchObject({ kind: 'change', matchday: 1 });
+    expect(tournamentStageAt(6000 + 2 * 14000 + 7000, once, 3)).toMatchObject({ kind: 'matchday', matchday: 3 });
+    expect(tournamentStageAt(6000 + 3 * 14000 + 7000, once, 3)).toMatchObject({ kind: 'final', elapsedMs: 0 });
+  });
+
   it('plays the shootout only when the final went to penalties, then the awards', () => {
     expect(tournamentStageAt(league + 12000, timeline, 3)).toEqual({ kind: 'awards', progress: 0 });
     expect(tournamentStageAt(league + 12000 + 5000, timeline, 3)).toEqual({ kind: 'done' });

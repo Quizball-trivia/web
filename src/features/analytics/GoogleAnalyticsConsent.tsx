@@ -15,15 +15,15 @@ import {
 import styles from './GoogleAnalyticsConsent.module.css';
 
 const COPY: Record<Locale, [heading: string, body: string, decline: string, accept: string, privacy: string]> = {
-  en: ['Analytics cookies', 'Allow Google Analytics to help Quizball understand which pages people visit and which games they start.', 'Decline', 'Allow analytics', 'Privacy policy'],
-  ka: ['ანალიტიკის ქუქი-ფაილები', 'Google Analytics გვეხმარება გავიგოთ, რომელ გვერდებს სტუმრობენ და რომელ თამაშებს იწყებენ Quizball-ის მოთამაშეები.', 'უარყოფა', 'ანალიტიკის დაშვება', 'კონფიდენციალურობა'],
-  es: ['Cookies de análisis', 'Permite que Google Analytics ayude a Quizball a saber qué páginas se visitan y qué juegos se empiezan.', 'Rechazar', 'Permitir análisis', 'Privacidad'],
-  tr: ['Analiz çerezleri', 'Google Analytics, Quizball’ın hangi sayfaların ziyaret edildiğini ve hangi oyunların başlatıldığını anlamasına yardımcı olur.', 'Reddet', 'Analize izin ver', 'Gizlilik'],
-  ru: ['Аналитические cookie', 'Google Analytics помогает Quizball понять, какие страницы посещают и какие игры запускают игроки.', 'Отклонить', 'Разрешить аналитику', 'Конфиденциальность'],
-  pt: ['Cookies de análise', 'Permita que o Google Analytics ajude o Quizball a entender quais páginas as pessoas visitam e quais jogos começam.', 'Recusar', 'Permitir análise', 'Privacidade'],
-  de: ['Analyse-Cookies', 'Google Analytics hilft Quizball zu verstehen, welche Seiten besucht und welche Spiele gestartet werden.', 'Ablehnen', 'Analyse erlauben', 'Datenschutz'],
-  fr: ['Cookies d’analyse', 'Google Analytics aide Quizball à comprendre quelles pages sont visitées et quels jeux sont lancés.', 'Refuser', 'Autoriser l’analyse', 'Confidentialité'],
-  el: ['Cookie ανάλυσης', 'Το Google Analytics βοηθά το Quizball να κατανοήσει ποιες σελίδες επισκέπτονται οι παίκτες και ποια παιχνίδια ξεκινούν.', 'Απόρριψη', 'Αποδοχή ανάλυσης', 'Απόρρητο'],
+  en: ['Analytics cookies', 'Google Analytics helps Quizball understand which pages people visit and how they sign up and play.', 'Decline', 'Allow analytics', 'Privacy policy'],
+  ka: ['ანალიტიკის ქუქი-ფაილები', 'Google Analytics გვეხმარება გავიგოთ, რომელ გვერდებს სტუმრობენ მოთამაშეები, როგორ რეგისტრირდებიან და როგორ თამაშობენ.', 'უარყოფა', 'ანალიტიკის დაშვება', 'კონფიდენციალურობა'],
+  es: ['Cookies de análisis', 'Google Analytics ayuda a Quizball a entender qué páginas visitan las personas y cómo se registran y juegan.', 'Rechazar', 'Permitir análisis', 'Privacidad'],
+  tr: ['Analiz çerezleri', 'Google Analytics, Quizball’ın ziyaretçilerin hangi sayfalara girdiğini, nasıl kaydolduğunu ve nasıl oynadığını anlamasına yardımcı olur.', 'Reddet', 'Analize izin ver', 'Gizlilik'],
+  ru: ['Аналитические cookie', 'Google Analytics помогает Quizball понять, какие страницы посещают игроки, как они регистрируются и играют.', 'Отклонить', 'Разрешить аналитику', 'Конфиденциальность'],
+  pt: ['Cookies de análise', 'O Google Analytics ajuda o Quizball a entender quais páginas as pessoas visitam e como se cadastram e jogam.', 'Recusar', 'Permitir análise', 'Privacidade'],
+  de: ['Analyse-Cookies', 'Google Analytics hilft Quizball zu verstehen, welche Seiten Menschen besuchen, wie sie sich registrieren und wie sie spielen.', 'Ablehnen', 'Analyse erlauben', 'Datenschutz'],
+  fr: ['Cookies d’analyse', 'Google Analytics aide Quizball à comprendre quelles pages les visiteurs consultent et comment ils s’inscrivent et jouent.', 'Refuser', 'Autoriser l’analyse', 'Confidentialité'],
+  el: ['Cookie ανάλυσης', 'Το Google Analytics βοηθά το Quizball να κατανοήσει ποιες σελίδες επισκέπτονται οι παίκτες και πώς εγγράφονται και παίζουν.', 'Απόρριψη', 'Αποδοχή ανάλυσης', 'Απόρρητο'],
 };
 
 function useChoice() {

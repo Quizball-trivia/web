@@ -1,4 +1,5 @@
 import { trackEvent } from '@/lib/posthog';
+import { trackGoogleEvent } from './google-analytics';
 import {
   clearCampaignAttribution,
   getCampaignAttributionAnalyticsProperties,
@@ -176,6 +177,7 @@ export function trackAuthStarted(
   // both new and returning users. Keep one canonical browser event and let the
   // backend's DB-insert-gated `account_created` event own real conversions.
   const campaign = getCampaignAttributionAnalyticsProperties();
+  trackGoogleEvent('auth_started', { method, auth_mode: authMode });
   trackEvent('auth_started', { method, auth_mode: authMode, ...campaign });
 }
 
@@ -189,6 +191,7 @@ export function trackAuthPanelShown(mode: string) {
 
 export function trackSignupPageView() {
   const campaign = getCampaignAttributionAnalyticsProperties();
+  trackGoogleEvent('signup_page_view', undefined);
   trackEvent('signup_page_view', {
     auth_mode: 'signup',
     ...campaign,
@@ -204,15 +207,19 @@ export function trackLogout() {
 }
 
 export function trackOnboardingStarted() {
+  trackGoogleEvent('onboarding_started', undefined);
   trackEvent('onboarding_started');
 }
 
 export function trackOnboardingStepCompleted(step: string) {
+  // The last step only counts as complete in GA after the profile save succeeds.
+  if (step === 'language' || step === 'club') trackGoogleEvent('onboarding_step_completed', { onboarding_step: step });
   trackEvent('onboarding_step_completed', { step });
 }
 
 export function trackOnboardingCompleted() {
   const campaign = getCampaignAttributionAnalyticsProperties();
+  trackGoogleEvent('onboarding_completed', undefined);
   trackEvent('onboarding_completed', Object.keys(campaign).length > 0 ? campaign : undefined);
 }
 
@@ -315,18 +322,27 @@ export function trackInAppBrowserBlocked(browser: string, isIOS: boolean, isAndr
 }
 
 export function trackMatchmakingStarted(mode: string, variant?: string) {
+  if (mode === 'ranked' || mode === 'football_grid') trackGoogleEvent('matchmaking_started', { match_queue: mode });
   trackEvent('matchmaking_started', { mode, variant });
 }
 
+function trackGoogleMatchmakingResolved(mode: string, outcome: 'human' | 'bot' | 'cancelled', waitMs: number) {
+  if (mode !== 'ranked' && mode !== 'football_grid') return;
+  trackGoogleEvent('matchmaking_resolved', { match_queue: mode, match_search_outcome: outcome, match_wait_ms: waitMs });
+}
+
 export function trackMatchmakingAiFallback(mode: string, wait_ms: number) {
+  trackGoogleMatchmakingResolved(mode, 'bot', wait_ms);
   trackEvent('matchmaking_ai_fallback', { mode, wait_ms });
 }
 
 export function trackMatchmakingHumanFound(mode: string, wait_ms: number) {
+  trackGoogleMatchmakingResolved(mode, 'human', wait_ms);
   trackEvent('matchmaking_human_found', { mode, wait_ms });
 }
 
 export function trackMatchmakingCancelled(mode: string, wait_ms: number) {
+  trackGoogleMatchmakingResolved(mode, 'cancelled', wait_ms);
   trackEvent('matchmaking_cancelled', { mode, wait_ms });
 }
 
@@ -399,6 +415,7 @@ export function trackMatchResultsViewed(
   opponentScore: number,
   rpChange?: number,
 ) {
+  trackGoogleEvent('match_results_viewed', { match_type: matchType });
   trackEvent('match_results_viewed', {
     match_type: matchType,
     won,

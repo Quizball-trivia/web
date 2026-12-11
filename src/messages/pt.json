@@ -3192,7 +3192,7 @@
     "packLegendPrime": "Lendas retiradas no seu auge",
     "outOfPosition": "Fora de posição: {position} a jogar a {slot}, −1 de classificação",
     "changeTitle": "Conversa tática",
-    "changeHint": "A primeira jornada terminou. Podes mudar de tática para o resto do torneio.",
+    "changeHint": "O próximo jogo está a chegar. Mantém a tática ou muda-a agora.",
     "coach": "Treinador",
     "photoCreditsError": "Não foi possível carregar os créditos.",
     "photoCredits": "Créditos das fotos",

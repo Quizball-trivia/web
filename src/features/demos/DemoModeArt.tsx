@@ -19,6 +19,7 @@ const LOCAL_MODE_IMAGES = new Map([
   ["ultimo", "ultimo"],
   ["minuto", "minuto"],
   ["shared-player", "ortak-futbolcu"],
+  ["sky-shot", "sky-shot"],
   ["name-chain", "son-harfle"],
   ["tenable", "lab-top-10-knockout"],
   ["football-horserace", "football-horserace"],
