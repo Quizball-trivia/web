@@ -22,6 +22,7 @@ import {
   wave,
   type Mechanic,
 } from "./mechanics";
+import { applause, despair, erupt, jeer, ooh, phoneLights } from "./reactions";
 import {
   binocularsMan,
   crescentStar,
@@ -458,6 +459,28 @@ export const SCENE_GROUPS: SceneGroup[] = [
     ],
   },
   {
+    id: "reactions",
+    label: "Match reactions (one end of the stadium)",
+    scenes: [
+      { id: "react-erupt", label: "Erupt", team: "Your goal", blurb: "Arms up, big jumps, then scarves, flags and flares in the team's colours.", mechanic: erupt, palette: ["#1645FF", WHITE, "#FF3B1F"] },
+      { id: "react-despair", label: "Hands on heads", team: "Conceded", blurb: "Hands go to heads, the stand slumps and goes still.", mechanic: despair, palette: ["#E30613", WHITE] },
+      { id: "react-ooh", label: "Ooh!", team: "Near miss", blurb: "Rise for the shot, then hands on heads.", mechanic: ooh, palette: ["#1645FF", WHITE] },
+      { id: "react-applause", label: "Applause", team: "Keeper's save", blurb: "Clapping overhead.", mechanic: applause, palette: ["#E30613", WHITE] },
+      { id: "react-jeer", label: "Whistles", team: "Helpline against us", blurb: "Fingers in mouths, fists shaken.", mechanic: jeer, palette: ["#1645FF", WHITE] },
+      { id: "react-lights", label: "Phone lights", team: "Last round", blurb: "Torches on round the bowl, swaying.", mechanic: phoneLights, palette: ["#FFF7D6"] },
+    ],
+  },
+  {
+    id: "starter",
+    label: "Kick Off Starter tifos",
+    scenes: [
+      { id: "starter-flags", label: "Flag wave", team: "Starter tifo", blurb: "Flags in two colours waving across the stand.", mechanic: flags, palette: ["#1645FF", WHITE] },
+      { id: "starter-paper", label: "Paper rain", team: "Starter tifo", blurb: "Paper streamers in two colours.", mechanic: paper, palette: ["#1645FF", WHITE] },
+      { id: "starter-scarf-twirl", label: "Scarf twirl", team: "Starter tifo", blurb: "Scarves in two colours swung overhead.", mechanic: scarfTwirl, palette: ["#1645FF", WHITE] },
+      { id: "starter-clap", label: "Big clap", team: "Starter tifo", blurb: "Arms up on a beat that speeds up, in two colours.", mechanic: thunderclap, palette: ["#1645FF", WHITE], shake: true },
+    ],
+  },
+  {
     id: "misc",
     label: "Other",
     scenes: [
@@ -485,4 +508,9 @@ export const SCENES: CrowdScene[] = SCENE_GROUPS.flatMap((g) => g.scenes);
 
 export function findScene(id: string): CrowdScene {
   return SCENES.find((s) => s.id === id) ?? SCENES[0];
+}
+
+/** The same scene in other colours (a team's), with its own id so a driver restarts it. */
+export function recolorScene(scene: CrowdScene, palette: string[], tag: string): CrowdScene {
+  return { ...scene, id: `${scene.id}@${tag}`, palette };
 }

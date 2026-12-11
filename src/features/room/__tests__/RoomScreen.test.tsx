@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 
-const connection = vi.hoisted(() => ({ calls: [] as unknown[][], snapshot: null as unknown, principal: { kind: "guest", userId: "u1" } }));
+const connection = vi.hoisted(() => ({ calls: [] as unknown[][], snapshot: null as unknown, principal: { kind: "guest", userId: "u1" } as { kind: string; userId: string | null }, guestStatus: "idle", connected: true }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "es", t: (k: string) => k }) }));
 vi.mock("@/lib/realtime/realtime-principal", () => ({ useRealtimePrincipal: () => connection.principal }));
@@ -11,8 +11,8 @@ vi.mock("../useRoomConnection", () => ({
   useRoomConnection: (...args: unknown[]) => {
     connection.calls.push(args);
     return {
-      snapshot: connection.snapshot, error: null, fatal: null, clearError: vi.fn(), connected: true, inFlight: 0, retained: null, send: vi.fn(), leave: vi.fn(),
-      nowMs: () => Date.now(), principal: connection.principal, guestStatus: "idle", resync: vi.fn(),
+      snapshot: connection.snapshot, error: null, fatal: null, clearError: vi.fn(), connected: connection.connected, inFlight: 0, retained: null, send: vi.fn(), leave: vi.fn(),
+      nowMs: () => Date.now(), principal: connection.principal, guestStatus: connection.guestStatus, resync: vi.fn(),
     };
   },
 }));
@@ -29,7 +29,9 @@ const snapshot = (game: string): RoomStatePayload => ({
 const copy = aproximadoCopy("es");
 
 describe("RoomScreen (the /sala route)", () => {
-  beforeEach(() => { connection.calls = []; connection.snapshot = null; });
+  beforeEach(() => {
+    connection.calls = []; connection.snapshot = null; connection.principal = { kind: "guest", userId: "u1" }; connection.guestStatus = "idle"; connection.connected = true;
+  });
 
   it("holds one connection for the match and lists the games this build draws", () => {
     render(<RoomScreen matchId="m1" />);
@@ -50,5 +52,37 @@ describe("RoomScreen (the /sala route)", () => {
     render(<RoomScreen matchId="m1" />);
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(screen.queryByText(copy.gateTitle)).toBeNull();
+  });
+
+  it("keeps connecting (no Retry/Exit) while the player is still being identified, e.g. a rate-limited profile after a reload", () => {
+    vi.useFakeTimers();
+    try {
+      connection.principal = { kind: "none", userId: null };
+      connection.connected = false;
+      const { rerender } = render(<RoomScreen matchId="m1" />);
+      act(() => { vi.advanceTimersByTime(20_000); });
+      expect(screen.getByText(copy.connecting)).toBeTruthy();
+      expect(screen.queryByText(copy.retry)).toBeNull();
+      // Identified at last: the room's state arrives and the match goes on.
+      connection.principal = { kind: "member", userId: "u1" };
+      connection.connected = true;
+      connection.snapshot = snapshot("aproximado");
+      rerender(<RoomScreen matchId="m1" />);
+      expect(screen.getByText(copy.gateTitle)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("offers Retry/Exit when an identified player's room never answers", () => {
+    vi.useFakeTimers();
+    try {
+      render(<RoomScreen matchId="m1" />);
+      act(() => { vi.advanceTimersByTime(9_000); });
+      expect(screen.getByText(copy.retry)).toBeTruthy();
+      expect(screen.getByText(copy.exit)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

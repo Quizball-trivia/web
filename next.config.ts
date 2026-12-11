@@ -46,7 +46,8 @@ const QUIZBALL_HOST_RULE = {
   headers: [{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }],
 };
 const QUIZBALL_NO_FRAMING_RULE = {
-  source: "/((?!demos(?:/|$)|dev/games(?:/|$)).*)",
+  // Local development also leaves the Quiz Match storyboard (/dev/quiz-match) to the CSP, so it can frame its own pages.
+  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/games(?:/|$)|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/games(?:/|$)).*)",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
   headers: [{ key: "X-Frame-Options", value: "DENY" }],
 };

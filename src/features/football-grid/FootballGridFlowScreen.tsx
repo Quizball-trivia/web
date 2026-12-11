@@ -3,7 +3,7 @@
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
-import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -1303,7 +1303,7 @@ export function CriterionHeader({
   );
 }
 
-function ClaimedCell({ claim, isMine, claimedLabel, displayName }: { claim: FootballGridClaimState; isMine: boolean; claimedLabel: string; displayName?: string | null }) {
+function ClaimedCell({ claim, isMine, claimedLabel, displayName, portrait }: { claim: FootballGridClaimState; isMine: boolean; claimedLabel: string; displayName?: string | null; portrait?: ReactNode }) {
   return (
     <motion.div
       initial={{ scale: 0.4, opacity: 0 }}
@@ -1311,11 +1311,13 @@ function ClaimedCell({ claim, isMine, claimedLabel, displayName }: { claim: Foot
       transition={{ type: 'spring', stiffness: 420, damping: 18 }}
       className="absolute inset-0 flex flex-col items-center justify-center gap-1 overflow-hidden p-1"
     >
-      <FootballGridPortrait
-        source={claim.imageUrl}
-        playerId={claim.footballPlayerId}
-        className="size-11 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12"
-      />
+      {portrait ?? (
+        <FootballGridPortrait
+          source={claim.imageUrl}
+          playerId={claim.footballPlayerId}
+          className="size-11 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12"
+        />
+      )}
       <span className={cn('line-clamp-3 text-center font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
         {displayName ?? claim.displayName ?? claimedLabel}
       </span>
@@ -1340,6 +1342,7 @@ export function MatchBoard({
   highlightCells = null,
   activeUserId,
   takeableCells = null,
+  renderPortrait,
 }: {
   state: FootballGridState;
   selfUserId: string;
@@ -1354,6 +1357,8 @@ export function MatchBoard({
   selectableCells?: number[] | null;
   /** Training: the completed line, lit up before the results. */
   highlightCells?: number[] | null;
+  /** Dev labs with invented players (no photos): draws a claim's face instead of the portrait image. */
+  renderPortrait?: (claim: FootballGridClaimState) => ReactNode;
 }) {
   const claims = useMemo(() => new Map(state.claims.map((claim) => [claim.cellIndex, claim])), [state.claims]);
   // Claims carry the canonical English name; Georgian, Russian and Greek players see the roster's name in their alphabet.
@@ -1408,7 +1413,7 @@ export function MatchBoard({
                 !selectable && !claim && 'opacity-60',
               )}
             >
-              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={claimName(claim)} /> : (
+              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={claimName(claim)} portrait={renderPortrait?.(claim)} /> : (
                 <span className="absolute inset-0 grid place-items-center font-poppins text-lg font-black text-white/15">·</span>
               )}
             </motion.button>
@@ -1836,7 +1841,8 @@ export function FootballGridTurnPanel({
             key="opponent-turn"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            // Gone at once when the turn comes back: a fade here kept "Opponent is thinking" up under "Your turn".
+            exit={{ opacity: 0, transition: { duration: 0 } }}
             className="rounded-2xl border-2 border-brand-red-soft/30 bg-brand-red-soft/[0.06] p-3 text-center"
           >
             <span className="inline-flex items-baseline font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">

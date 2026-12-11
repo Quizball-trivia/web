@@ -11,6 +11,7 @@ import { DailyAnswerInput } from "@/features/daily/components/DailyAnswerInput";
 import { DailyChallengeCompleteModal } from "@/features/daily/components/DailyChallengeCompleteModal";
 import { QuitGameDialog } from "@/features/daily/QuitGameDialog";
 import { linkPassChain } from "@/lib/repositories/dailyChallenges.repo";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
 import { footballGridAssetUrl } from "@/lib/football-grid/assets";
 import { optimizeSupabaseImage } from "@/lib/images/optimizeSupabaseImage";
 import { playSfx } from "@/lib/sounds/gameSounds";
@@ -51,16 +52,26 @@ export function PassChainGame({
   resolveLink?: ResolveLink;
 }) {
   const { t, locale } = useLocale();
-  const puzzles = session.puzzles;
-  const [index, setIndex] = useState(0);
+  // Season 3: a server-verified attempt — the server keeps the chain and judges each link; the shortest route arrives
+  // only once the chain is over. null = legacy session.
+  const verified = useDailyAttempt(session);
+  const puzzles: PassChainSession["puzzles"] = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const view = verified.item<PassChainSession["puzzles"][number]>(i);
+      const reveal = verified.reveal<{ solution: PassChainSession["puzzles"][number]["solution"] }>(i);
+      return view ? { ...view, solution: reveal?.solution ?? [] } : null;
+    }).filter((z): z is PassChainSession["puzzles"][number] => z !== null)
+    : session.puzzles;
+  const puzzleCount = verified ? verified.attempt.itemCount : session.puzzles.length;
+  const [index, setIndex] = useState(() => verified?.startIndex ?? 0);
   const [chain, setChain] = useState<Link[]>([]);
   const [endClub, setEndClub] = useState<{ label: string; kind: LinkKind } | null>(null);
   const [state, setState] = useState<"playing" | "solved" | "revealed">("playing");
   const [answer, setAnswer] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [timeLeft, setTimeLeft] = useState(session.secondsPerPuzzle);
-  const [solvedCount, setSolvedCount] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerPuzzle) ?? session.secondsPerPuzzle);
+  const [solvedCount, setSolvedCount] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
   const [solvedRoutes, setSolvedRoutes] = useState<Record<string, SolvedRoute>>({});
   const [showQuit, setShowQuit] = useState(false);
   const [done, setDone] = useState(false);
@@ -82,11 +93,13 @@ export function PassChainGame({
 
   // A reveal replaces the attempted chain: the solution's first bridge starts from the original start player.
   const reveal = useCallback(() => {
+    // Verified: giving up (or running out of time) ends the chain on the server, which then shows the route.
+    if (verified && stateRef.current === "playing") void verified.act(index, { type: "giveUp" }).catch(() => undefined);
     setState("revealed");
     setChain([]);
     setAnswer("");
     setError(null);
-  }, []);
+  }, [verified, index]);
   // Late link responses must not act on a later puzzle or a puzzle already solved/revealed.
   const puzzleIdRef = useRef<string | null>(null);
   const stateRef = useRef(state);
@@ -110,10 +123,12 @@ export function PassChainGame({
   }, [state, done, index]);
 
   const advance = () => {
-    if (index + 1 >= puzzles.length) {
+    if (index + 1 >= puzzleCount) {
       setDone(true);
       return;
     }
+    // Verified: the next chain is served (and its clock started) on open; the board waits for it.
+    if (verified) void verified.open(index + 1).catch(() => undefined);
     setIndex((i) => i + 1);
     setChain([]);
     setEndClub(null);
@@ -128,7 +143,12 @@ export function PassChainGame({
     setPending(true);
     const requestPuzzleId = puzzle.id;
     try {
-      const result = await resolveLink(last.id, answer, puzzle.target.id, puzzle.id, locale);
+      const result = verified
+        ? await verified.act<PassChainLinkResult & { already?: boolean }>(index, { type: "link", text: answer.trim() }).then((step) => {
+          if (!step.feedback) throw new Error("stale");
+          return step.feedback;
+        })
+        : await resolveLink(last.id, answer, puzzle.target.id, puzzle.id, locale);
       if (puzzleIdRef.current !== requestPuzzleId || stateRef.current !== "playing") return;
       if (result.status === "unknown" || !result.player) {
         playSfx("wrongAnswer");
@@ -176,9 +196,9 @@ export function PassChainGame({
           <DailyChallengeHeader
             onQuit={() => setShowQuit(true)}
             currentIndex={index}
-            total={puzzles.length}
+            total={puzzleCount}
             timeLeft={Math.max(0, timeLeft)}
-            centerLabel={t("passChain.chainCounter", { current: String(index + 1), total: String(puzzles.length) })}
+            centerLabel={t("passChain.chainCounter", { current: String(index + 1), total: String(puzzleCount) })}
             className="px-0 pt-0"
           />
         }
@@ -265,7 +285,7 @@ export function PassChainGame({
               className="font-poppins mt-4 h-14 w-full rounded-[20px] bg-brand-blue uppercase text-white outline-none transition-colors hover:bg-brand-blue/90"
               style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}
             >
-              {index + 1 >= puzzles.length ? t("passChain.seeResults") : t("passChain.next")}
+              {index + 1 >= puzzleCount ? t("passChain.seeResults") : t("passChain.next")}
             </button>
           )}
         </div>
@@ -276,13 +296,13 @@ export function PassChainGame({
         practice={practice}
         open={done}
         title={t("play.passChainTitle")}
-        correct={solvedCount}
-        total={puzzles.length}
+        correct={verified?.attempt.result?.score ?? solvedCount}
+        total={puzzleCount}
         challengeType={session.challengeType}
         scoreLabel={t("passChain.resultLabel")}
         scoreValue={passChainHeadline(puzzles, solvedRoutes, t)}
         details={<PassChainRouteSummary puzzles={puzzles} solvedRoutes={solvedRoutes} />}
-        onDone={(next) => onComplete(solvedCount, next)}
+        onDone={(next) => onComplete(verified?.attempt.result?.score ?? solvedCount, next)}
       />
     </>
   );

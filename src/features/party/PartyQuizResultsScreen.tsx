@@ -5,6 +5,8 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import type { Flair } from '@/features/flair/api';
+import { SeatFlairAvatar, SeatFlairTitle } from '@/features/flair/SeatFlair';
 import { LoadingScreen } from '@/components/shared/LoadingScreen';
 import { MEDAL_HEX, type RankPalette } from './realtime/partyQuizScreen.helpers';
 import type { AchievementUnlockPayload, MatchFinalResultsPayload, MatchParticipant, MatchStandingPayload } from '@/lib/realtime/socket.types';
@@ -48,6 +50,7 @@ interface StandingRow extends MatchStandingPayload {
   username: string;
   avatarUrl: string | null;
   avatarCustomization?: AvatarCustomization | null;
+  flair?: Flair | null;
   isSelf: boolean;
   isWinner: boolean;
 }
@@ -196,10 +199,20 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
         transition={{ delay: 0.3 + displayIndex * 0.12, type: 'spring', stiffness: 260, damping: 18 }}
         className={cn('relative z-10 row-start-1 flex h-16 items-end justify-center self-end sm:h-24', column, lift.avatar)}
       >
-        <AvatarDisplay
-          customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
-          size="lg"
-          className="size-16 sm:size-24"
+        {/* Season 3: the player's frame in a box as tall as the avatar (64 / 96 px). */}
+        <SeatFlairAvatar
+          customization={standing.avatarCustomization}
+          flair={standing.flair}
+          width={46}
+          className="sm:hidden"
+          fallback={<AvatarDisplay customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }} size="lg" className="size-16 sm:size-24" />}
+        />
+        <SeatFlairAvatar
+          customization={standing.avatarCustomization}
+          flair={standing.flair}
+          width={68}
+          className="hidden sm:block"
+          fallback={null}
         />
       </motion.div>
 
@@ -238,6 +251,7 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
         >
           {standing.username}
         </div>
+        <SeatFlairTitle flair={standing.flair} className="-mt-0.5 justify-center rounded-full bg-black/55 px-2 py-[3px]" />
         <div className={cn('font-poppins text-3xl font-extrabold tabular-nums leading-none sm:text-4xl', scoreTextOnBlock)}>
           {standing.totalPoints}
         </div>
@@ -293,16 +307,18 @@ function RankRow({ standing, displayIndex, palette = 'medals', detail }: { stand
           {standing.rank}
         </span>
 
-        <AvatarDisplay
-          customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
-          size="sm"
-          className="shrink-0"
+        <SeatFlairAvatar
+          customization={standing.avatarCustomization}
+          flair={standing.flair}
+          width={34}
+          fallback={<AvatarDisplay customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }} size="sm" className="shrink-0" />}
         />
 
         <div className="min-w-0 flex-1">
           <span className="block truncate font-poppins text-base font-semibold text-white">
             {standing.username}
           </span>
+          <SeatFlairTitle flair={standing.flair} />
           {detail && <span className="block font-poppins text-xs font-medium leading-tight text-white/60">{detail}</span>}
         </div>
 
@@ -372,6 +388,7 @@ export function PartyQuizResultsScreen({
           username: participant?.username ?? 'Player',
           avatarUrl: participant?.avatarUrl ?? null,
           avatarCustomization: participant?.avatarCustomization ?? null,
+          ...(participant?.flair !== undefined ? { flair: participant.flair } : {}),
           isSelf: standing.userId === selfUserId,
           isWinner: finalResults.winnerId === standing.userId,
         };
@@ -392,6 +409,7 @@ export function PartyQuizResultsScreen({
           username: participant?.username ?? 'Player',
           avatarUrl: participant?.avatarUrl ?? null,
           avatarCustomization: participant?.avatarCustomization ?? null,
+          ...(participant?.flair !== undefined ? { flair: participant.flair } : {}),
           isSelf: userId === selfUserId,
           isWinner: finalResults.winnerId === userId,
         };

@@ -20,7 +20,7 @@ const TITLE: Record<string, Record<Board, string>> = {
 };
 
 /** The same rows the leaderboard tab shows, ten of them, read from the public board endpoints. */
-export function PublicTopTen({ board, locale }: { board: Board; locale: string }) {
+export function PublicTopTen({ board, locale, title, compact }: { board: Board; locale: string; title?: string; compact?: boolean }) {
   const [entries, setEntries] = useState<LeaderboardEntry[] | null | undefined>(undefined);
   useEffect(() => {
     let cancelled = false;
@@ -29,11 +29,12 @@ export function PublicTopTen({ board, locale }: { board: Board; locale: string }
     return () => { cancelled = true; };
   }, [board]);
   if (entries === null) return null;
+  const heading = title ?? TITLE[locale]?.[board] ?? TITLE.en[board];
   return (
-    <section aria-label={TITLE[locale]?.[board] ?? TITLE.en[board]} className="mt-6">
-      <h2 className="mb-3 text-lg font-bold uppercase">{TITLE[locale]?.[board] ?? TITLE.en[board]}</h2>
+    <section aria-label={heading} className="mt-6">
+      <h2 className="mb-3 text-lg font-bold uppercase">{heading}</h2>
       {/* Ranked keeps its board as-is; the Tic Tac Toe / Auction pages use the compact rows (narrow column, nothing clipped). */}
-      {entries === undefined ? <div className="h-64 animate-pulse rounded-2xl bg-white/5" /> : <LeaderboardTable entries={entries} compact={board !== "ranked"} />}
+      {entries === undefined ? <div className="h-64 animate-pulse rounded-2xl bg-white/5" /> : <LeaderboardTable entries={entries} compact={compact ?? board !== "ranked"} />}
     </section>
   );
 }

@@ -9,6 +9,10 @@ import { draftCopy } from "./draft.copy";
 import { DraftBoard, MatchDayView, RoomTable, type BoardSeat } from "./DraftViews";
 import { FORMATIONS, lines, type ClubSeason, type League, type MatchDay, type SeasonResult } from "./draft.rules";
 import type { DraftRoomCommand, DraftRoomView } from "./draft.room";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 
 function useSecondsLeft(deadline: number, nowMs: () => number, live: boolean): number | null {
   const [now, setNow] = useState<number | null>(null);
@@ -75,11 +79,18 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: DraftRoomVi
   const seats = useMemo(() => seatsOf(view, snapshot, shared), [view, snapshot, shared]);
   const slots = FORMATIONS[view.formation];
   const me = view.you;
+  // A ranked table of the online queue (no lobby): its rank change once the legs have been played out on screen, and
+  // the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
+  const [shownResult, setShownResult] = useState(false);
   if (view.tie && view.seats === 2) {
     const tie = me === 0 ? view.tie : flipTie(view.tie);
     // Someone who left lost, whatever the legs said.
     const shown = view.winner === me && tie.winner !== 0 ? { ...tie, winner: 0 as const } : view.winner !== me && tie.winner === 0 ? { ...tie, winner: 1 as const } : tie;
-    return <Frame lang={locale}><MatchDayView locale={locale} match={shown} me={seats[me]} rival={seats[1 - me]} slots={slots} seed={snapshot.matchId} reveal onBack={onRoom} backLabel={shared.backToRoom} resultNote={view.status[1 - me] === "withdrawn" ? shared.rivalLeft : null} onExit={onExit} /></Frame>;
+    return <Frame lang={locale}><MatchDayView locale={locale} match={shown} me={seats[me]} rival={seats[1 - me]} slots={slots} seed={snapshot.matchId} reveal onFinish={() => setShownResult(true)} onBack={onRoom} backLabel={ranked ? onlineCopy(locale).result.findNew : shared.backToRoom} resultNote={view.status[1 - me] === "withdrawn" ? shared.rivalLeft : null} onExit={onExit} />
+      {ranked && shownResult && <RankResultPanel className="mx-auto mt-4 w-full max-w-md" result={rank} locale={locale} returnTo="/football-draft" />}
+    </Frame>;
   }
   const rows = seats.map((seat, i) => ({ seat: { ...seat, name: seat.note ? `${seat.name} · ${seat.note}` : seat.name }, season: view.seasons![i] as unknown as SeasonResult, team: view.lines?.[i] ?? lines(slots, seat.picks).overall, withdrawn: view.status[i] === "withdrawn" }))
     .sort((a, b) => Number(a.withdrawn) - Number(b.withdrawn) || b.season.points - a.season.points || (b.season.gf - b.season.ga) - (a.season.gf - a.season.ga) || b.season.gf - a.season.gf);

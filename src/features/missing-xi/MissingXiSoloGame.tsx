@@ -14,6 +14,7 @@ import { footballGridAssetUrl } from "@/lib/football-grid/assets";
 import { optimizeSupabaseImage } from "@/lib/images/optimizeSupabaseImage";
 import type { MissingXiSession } from "@/lib/domain/dailyChallenge";
 import { ARROW_DIRECTIONS, nextOpenSlotId, slotInDirection } from "./missingXi.navigation";
+import { useDailyAttempt } from "@/features/daily/verified/useDailyAttempt";
 
 type XiSquad = MissingXiSession["squads"][number];
 type XiSlot = XiSquad["slots"][number];
@@ -49,17 +50,32 @@ export function MissingXiSoloGame({
   practice?: boolean;
 }) {
   const { t } = useLocale();
-  const squads = session.squads;
+  // Season 3: a server-verified attempt — names are judged on the server; a shirt's name and face arrive once it is
+  // named (or the squad is over). null = legacy session.
+  const verified = useDailyAttempt(session);
+  const squads: Array<XiSquad | null> = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const view = verified.item<XiSquad>(i);
+      if (!view) return null;
+      const reveal = verified.reveal<{ slots: Array<{ id: string; name: string; imageUrl: string | null }> }>(i);
+      if (!reveal) return view;
+      const byId = new Map(reveal.slots.map((slot) => [slot.id, slot]));
+      return { ...view, slots: view.slots.map((slot) => ({ ...slot, ...(byId.get(slot.id) ?? {}) })) };
+    })
+    : session.squads;
   const SECONDS_PER_SQUAD = session.secondsPerSquad;
-  const [index, setIndex] = useState(0);
-  const [claimed, setClaimed] = useState<Record<string, true>>({});
+  const [index, setIndex] = useState(() => verified?.startIndex ?? 0);
+  const [claimed, setClaimed] = useState<Record<string, true>>(() => (verified
+    ? Object.fromEntries((verified.item<{ claimed?: string[] }>(verified.startIndex)?.claimed ?? []).map((id) => [id, true as const]))
+    : {}));
+  const [pending, setPending] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [misses, setMisses] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
-  const [timeLeft, setTimeLeft] = useState(SECONDS_PER_SQUAD);
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(SECONDS_PER_SQUAD) ?? SECONDS_PER_SQUAD);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "miss"; text: string } | null>(null);
-  const [totalNamed, setTotalNamed] = useState(0);
+  const [totalNamed, setTotalNamed] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
   const [showQuit, setShowQuit] = useState(false);
   const [done, setDone] = useState(false);
   const advanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -77,20 +93,27 @@ export function MissingXiSoloGame({
       setDone(true);
       return;
     }
-    setIndex((i) => i + 1);
-    setClaimed({});
-    setRevealed(false);
-    setMisses(0);
-    setFeedback(null);
-    setTimeLeft(SECONDS_PER_SQUAD);
+    const next = () => {
+      setIndex((i) => i + 1);
+      setClaimed({});
+      setRevealed(false);
+      setMisses(0);
+      setFeedback(null);
+      setTimeLeft(SECONDS_PER_SQUAD);
+    };
+    // Verified: the next squad is served (and its clock started) only now.
+    if (verified) void verified.open(index + 1).then(next, next);
+    else next();
   };
 
   // A solved squad rolls on by itself; a skipped, timed-out or missed-out one
   // stays revealed until the player has looked at the line-up and taps Next.
-  const finishSquad = (solved: boolean) => {
+  const finishSquad = (solved: boolean, alreadyClosed = false) => {
     setRevealed(true);
     setSelected(null);
     setAnswer("");
+    // Verified: a squad the player ends (skip, time) ends on the server too, which then names the rest.
+    if (verified && !alreadyClosed) void verified.act(index, { type: "skip" }).catch(() => undefined);
     if (solved) advanceRef.current = setTimeout(advance, 2200);
   };
 
@@ -158,7 +181,36 @@ export function MissingXiSoloGame({
   };
 
   const submit = () => {
-    if (!squad || !selectedSlot || revealed || !answer.trim()) return;
+    if (!squad || !selectedSlot || revealed || !answer.trim() || pending) return;
+    if (verified) {
+      const text = answer.trim();
+      const slot = selectedSlot;
+      setAnswer("");
+      setPending(true);
+      void verified.act<{ ok: boolean; slotId?: string; name?: string; misses?: number; stale?: boolean }>(index, { type: "name", slotId: slot.id, text })
+        .then((step) => {
+          if (step.feedback?.ok) {
+            const next = { ...claimed, [slot.id]: true as const };
+            setClaimed(next);
+            setTotalNamed((n) => n + 1);
+            setFeedback({ kind: "ok", text: `${step.feedback.name ?? ""} · ${slot.position}` });
+            if (step.resolved) finishSquad(true, true);
+            else setSelected(nextOpenSlotId(squad.slots, (s) => !next[s.id], slot.id));
+          } else if (step.feedback && !step.feedback.stale) {
+            setMisses(step.feedback.misses ?? misses + 1);
+            setFeedback({ kind: "miss", text: t("missingXi.wrongGuess") });
+            if (step.resolved) finishSquad(false, true);
+          } else if (step.resolved) {
+            finishSquad(false, true);
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          setPending(false);
+          setFocusTick((n) => n + 1);
+        });
+      return;
+    }
     const ok = fuzzyMatchesAnswer(answer, selectedSlot.acceptedAnswers);
     setAnswer("");
     if (ok) {
@@ -347,9 +399,9 @@ export function MissingXiSoloGame({
         practice={practice}
         open={done}
         title={t("play.missingXiTitle")}
-        correct={totalNamed}
-        total={squads.reduce((n, s) => n + s.slots.length, 0)}
-        onDone={(next) => onComplete(totalNamed, next)}
+        correct={verified?.attempt.result?.score ?? totalNamed}
+        total={squads.reduce((n, s) => n + (s?.slots.length ?? 11), 0)}
+        onDone={(next) => onComplete(verified?.attempt.result?.score ?? totalNamed, next)}
       />
     </>
   );

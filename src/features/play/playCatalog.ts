@@ -103,18 +103,25 @@ export function parsePlayPopularity(body: unknown): PlayPopularity | null {
   return { generated_at: typeof generated_at === "string" ? generated_at : null, games: kept };
 }
 
+/** The Season 3 "Hot games" row: these games, most played first (players in the last 7 days). */
+export const HOT_GAME_SLUGS = ["match", "auction", "football-draft", "tenable", "mini-football-grid"];
+/** How many of them the row shows. */
+export const HOT_ROW_SIZE = 4;
+
 /** What the Play page is drawn from: each row's order, and the games to mark as new. */
 export interface PlayOrder {
   /** Null when there were no numbers for that row: it keeps its hand-made order. */
   daily: string[] | null;
   coins: string[] | null;
+  /** HOT_GAME_SLUGS by players in the last 7 days; null without numbers (the row keeps HOT_GAME_SLUGS' order). */
+  hot: string[] | null;
   newSlugs: string[];
 }
 
 export function playOrderFrom(popularity: PlayPopularity | null, now: Date): PlayOrder {
   const everySlug = [...DAILY_CHALLENGE_SLUGS, ...PLAY_WITH_COINS_SLUGS];
   const newSlugs = everySlug.filter((slug) => isNewPlayGame(PLAY_RELEASED_ON[slug], now));
-  if (!popularity) return { daily: null, coins: null, newSlugs };
+  if (!popularity) return { daily: null, coins: null, hot: null, newSlugs };
   const stats: Record<string, PlayGameStats> = {};
   for (const slug of everySlug) {
     const row = popularity.games[playPopularityKey(slug)];
@@ -124,7 +131,15 @@ export function playOrderFrom(popularity: PlayPopularity | null, now: Date): Pla
   const ranked = (slugs: string[]) =>
     slugs.some((slug) => stats[slug]) ? rankPlayGames(slugs, stats, PLAY_RELEASED_ON, now).map((row) => row.slug) : null;
   const daily = ranked(DAILY_CHALLENGE_SLUGS);
-  return { daily: daily && pinLast(daily), coins: ranked(PLAY_WITH_COINS_SLUGS), newSlugs };
+  return { daily: daily && pinLast(daily), coins: ranked(PLAY_WITH_COINS_SLUGS), hot: hotOrder(popularity), newSlugs };
+}
+
+function hotOrder(popularity: PlayPopularity): string[] | null {
+  const players = (slug: string) => popularity.games[playPopularityKey(slug)]?.players_7d;
+  if (!HOT_GAME_SLUGS.some((slug) => players(slug) !== undefined)) return null;
+  return HOT_GAME_SLUGS.map((slug, index) => ({ slug, index, n: players(slug) ?? 0 }))
+    .sort((a, b) => b.n - a.n || a.index - b.index)
+    .map((row) => row.slug);
 }
 
 /** Warm-ups that stay at the end of their row whatever their numbers say. */

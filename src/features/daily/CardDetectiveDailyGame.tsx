@@ -15,6 +15,34 @@ import { useMiniT } from "@/features/mini-games/lib/i18n";
 import { matchesName } from "@/features/mini-games/lib/matching";
 import type { CardDetectiveSession, DailyChallengeCardOutcome } from "@/lib/domain/dailyChallenge";
 import { hintsBought, pointsSaved } from "./cardDetectiveReview";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+import type { CdClues } from "@/features/partner/games/card-detective/cardDetectivePartner.types";
+
+type SessionCard = CardDetectiveSession["cards"][number];
+/** A card as a verified attempt serves it: an opaque id, the opened clues only, the hint budget, the free starters. */
+interface VerifiedCardView {
+  id: string;
+  edition: string;
+  editionLabel: string;
+  difficulty: SessionCard["difficulty"];
+  coins: number;
+  open: ClueKey[];
+  free: ClueKey[];
+  clues: CdClues;
+}
+type VerifiedCardReveal = Omit<SessionCard, "id" | "edition" | "editionLabel" | "difficulty" | "acceptedAnswers"> & { solved: boolean; points: number };
+
+/** The board for a verified card: what the server has opened (everything once the card is over), inert elsewhere. */
+function verifiedCard(view: VerifiedCardView, reveal: VerifiedCardReveal | null): SessionCard {
+  if (reveal) return { ...reveal, id: view.id, edition: view.edition, editionLabel: view.editionLabel, difficulty: view.difficulty, acceptedAnswers: [] };
+  const c = view.clues;
+  return {
+    id: view.id, edition: view.edition, editionLabel: view.editionLabel, difficulty: view.difficulty, acceptedAnswers: [],
+    name: "", overall: c.rating ?? 0, position: c.position ?? "", nation: c.nation?.name ?? "", nationCode: c.nation?.code ?? "",
+    league: c.league ?? "", club: c.club ?? "", stats: { pac: c.pac ?? 0, sho: c.sho ?? 0, pas: c.pas ?? 0, dri: c.dri ?? 0, def: c.def ?? 0, phy: c.phy ?? 0 },
+    faceUrl: null,
+  };
+}
 
 type Status = "deal" | "play" | "result";
 
@@ -43,16 +71,28 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
   const savedRef = useRef(0);
   const t = useMiniT();
   const reduceMotion = useReducedMotion();
-  const cards = session.cards;
+  // Season 3: a server-verified attempt — every clue bought and every name is judged on the server; a card's identity
+  // arrives once it is over. null = legacy session.
+  const verified = useDailyAttempt(session);
+  const cards: Array<SessionCard | null> = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const view = verified.item<VerifiedCardView>(i);
+      return view ? verifiedCard(view, verified.reveal<VerifiedCardReveal>(i)) : null;
+    })
+    : session.cards;
   const total = cards.length;
   const costs: ClueCosts = session.clueCosts;
 
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => verified?.startIndex ?? 0);
   const [status, setStatus] = useState<Status>("deal");
   // Coins and opened clues live in one state so a purchase is atomic — two taps
   // on the same lock during its exit animation can never charge twice.
-  const [board, setBoard] = useState<{ coins: number; open: Set<ClueKey> }>(() => ({ coins: session.startCoins, open: freeCluesFor(cards[0]?.id ?? "") }));
-  const { coins, open } = board;
+  const [board, setBoard] = useState<{ coins: number; open: Set<ClueKey> }>(() => ({ coins: session.startCoins, open: verified ? new Set() : freeCluesFor(session.cards[0]?.id ?? "") }));
+  const currentView = verified?.item<VerifiedCardView>(index) ?? null;
+  // Verified: the budget and the opened clues are the server's.
+  const coins = currentView ? currentView.coins : board.coins;
+  const open = currentView ? new Set<ClueKey>(currentView.open) : board.open;
+  const freeOf = (cardId: string): Set<ClueKey> => (currentView ? new Set<ClueKey>(currentView.free) : freeCluesFor(cardId));
   const [solved, setSolved] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -81,8 +121,8 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
     completedRef.current = true;
     const outcomes = outcomesRef.current;
     const coins = outcomes.reduce((sum, o) => sum + (o.solved ? (o.coinsLeft ?? 0) : 0), 0);
-    setFinal({ coins, solved: outcomes.filter((o) => o.solved).length, saved: savedRef.current, outcomes });
-  }, []);
+    setFinal({ coins: verified?.attempt.result?.score ?? coins, solved: outcomes.filter((o) => o.solved).length, saved: savedRef.current, outcomes });
+  }, [verified]);
 
   // An empty set can't be played — complete immediately so the player isn't stuck.
   useEffect(() => {
@@ -97,9 +137,17 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
       finishRound();
       return;
     }
+    if (verified) {
+      // The next card is dealt by the server.
+      void verified.open(index + 1).then(() => {
+        setIndex(index + 1);
+        beginCard("");
+      }).catch(() => undefined);
+      return;
+    }
     setIndex(index + 1);
-    beginCard(cards[index + 1].id);
-  }, [beginCard, cards, finishRound, index, total]);
+    beginCard(cards[index + 1]!.id);
+  }, [beginCard, cards, finishRound, index, total, verified]);
 
   const resolveCard = useCallback(
     (didSolve: boolean) => {
@@ -107,29 +155,54 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
       const points = didSolve ? coins : 0;
       const saved = pointsSaved(costs, card.id, open, didSolve, coins);
       savedRef.current += saved;
+      const free = freeOf(card.id);
+      const bought = currentView ? [...open].filter((k) => !free.has(k)).length : hintsBought(card.id, open);
       setStatus("result");
       setSolved(didSolve);
-      setReview({ bought: hintsBought(card.id, open), saved });
+      setReview({ bought, saved });
       setScore((s) => s + points);
       outcomesRef.current = [
         ...outcomesRef.current,
         // Only purchased clues count; the free starters are part of every card.
-        { cardId: card.id, solved: didSolve, cluesRevealed: Math.max(0, open.size - freeCluesFor(card.id).size), coinsLeft: coins },
+        { cardId: card.id, solved: didSolve, cluesRevealed: Math.max(0, open.size - free.size), coinsLeft: coins },
       ];
       if (didSolve) fire("correct", "right", { points, forcePoints: true });
       // The review stays until the player moves on: no auto-advance.
       else fire("wrong", "right");
     },
-    [card, coins, costs, fire, open, status],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [card, coins, costs, fire, open, status, currentView],
   );
+
+  // Verified: giving up ends the card on the server (which then names the player), then the review shows.
+  const giveUp = () => {
+    if (!card || status !== "play") return;
+    if (!verified) {
+      resolveCard(false);
+      return;
+    }
+    void verified.act(index, { type: "giveUp" }).then(() => resolveCard(false)).catch(() => undefined);
+  };
 
   const reveal = (k: ClueKey) => {
     if (statusRef.current !== "play") return;
+    if (verified) {
+      if (open.has(k) || coins < costs[k]) return;
+      void verified.act(index, { type: "buy", clue: k }).catch(() => undefined);
+      return;
+    }
     setBoard((prev) => (prev.open.has(k) || prev.coins < costs[k] ? prev : { coins: prev.coins - costs[k], open: new Set(prev.open).add(k) }));
   };
 
   const guess = (value: string) => {
     if (!card || status !== "play") return;
+    if (verified) {
+      void verified.act<{ correct: boolean; points?: number }>(index, { type: "guess", text: value.trim().slice(0, 120) }).then((step) => {
+        if (step.feedback?.correct) resolveCard(true);
+        else if (step.feedback) setWrong(value);
+      }).catch(() => undefined);
+      return;
+    }
     if (matchesName(value, card.acceptedAnswers).ok) {
       resolveCard(true);
       return;
@@ -202,7 +275,7 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
                         <span className="font-poppins text-[11px] font-black uppercase tracking-wider" style={{ color: wrong ? "#FB3101" : "rgba(255,255,255,0.4)" }}>
                           {wrong ? t("Not {name} · −{n} pts", { name: wrong, n: session.wrongGuessCost }) : t("Correct now = {n} pts", { n: coins })}
                         </span>
-                        <button type="button" onClick={() => resolveCard(false)} className="inline-flex items-center gap-1 font-poppins text-[11px] font-black uppercase tracking-wider text-white/45 underline-offset-2 hover:underline">
+                        <button type="button" onClick={giveUp} className="inline-flex items-center gap-1 font-poppins text-[11px] font-black uppercase tracking-wider text-white/45 underline-offset-2 hover:underline">
                           <Flag className="size-3.5" /> {t("Give up")}
                         </button>
                       </div>

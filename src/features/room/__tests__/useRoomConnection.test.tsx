@@ -76,6 +76,24 @@ describe("useRoomConnection", () => {
     expect(sent("room:command").map((c) => (c.command as Word).text)).toEqual(["one", "three"]);
   });
 
+  it("a command whose answer never came stays held but not busy, and a retry sends it again as itself (same id)", () => {
+    const { result } = renderHook(() => useRoomConnection("m1", GAMES, rulesFor));
+    act(() => socket.fire("room:state", snapshot(1, "word_game", { attempt: 0 })));
+    act(() => result.current.send({ type: "word", attempt: 0, text: "one" }));
+    expect(result.current.isSlotBusy("0")).toBe(true);
+    act(() => { vi.advanceTimersByTime(5_000); });
+    // The resync shows the slot still open: held (no second, different command), but the input may retry it.
+    act(() => socket.fire("room:state", snapshot(2, "word_game", { attempt: 0 })));
+    expect(result.current.isSlotPending("0")).toBe(true);
+    expect(result.current.isSlotBusy("0")).toBe(false);
+    act(() => result.current.resendRetained());
+    const commands = sent("room:command");
+    expect(commands).toHaveLength(2);
+    expect(commands[1].commandId).toBe(commands[0].commandId);
+    expect((commands[1].command as Word).text).toBe("one");
+    expect(result.current.isSlotBusy("0")).toBe(true);
+  });
+
   it("a refused command frees its slot at once", () => {
     const { result } = renderHook(() => useRoomConnection("m1", GAMES, rulesFor));
     act(() => socket.fire("room:state", snapshot(1, "word_game", { attempt: 0 })));

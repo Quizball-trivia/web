@@ -5,6 +5,7 @@ import {
   normalizeFriendInviteCode,
 } from "@/lib/friend/inviteCode";
 import { isOnboardingComplete } from "./onboarding";
+import { SEASON_3_ENABLED } from "@/lib/config";
 
 export function buildFriendInvitePath(code: string): string | null {
   const normalized = normalizeFriendInviteCode(code);
@@ -30,7 +31,10 @@ export function normalizePostAuthRedirect(pathname: string | null | undefined): 
   const code = extractFriendInviteCodeFromPath(pathname);
   if (code) return buildFriendInvitePath(code);
   const path = pathname.split(/[?#]/)[0];
-  if (!path.startsWith("/") || path.startsWith("//") || !RETURNABLE_PATH.test(path)) return null;
+  if (!path.startsWith("/") || path.startsWith("//")) return null;
+  // Season 3: the store (its items need an account) is where a visitor who opened it lands after signing in.
+  if (SEASON_3_ENABLED && /^\/store\/?$/.test(path)) return "/store";
+  if (!RETURNABLE_PATH.test(path)) return null;
   // The one query kept: a friend's challenge or a past day of Football Draft, so signing in returns to it.
   const kept = /^\/football-draft\?(challenge=[A-Za-z0-9_-]{6,16}|dia=\d{4}-\d{2}-\d{2})$/.exec(pathname);
   if (kept) return pathname;

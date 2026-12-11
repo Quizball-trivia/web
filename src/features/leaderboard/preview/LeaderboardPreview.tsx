@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 
 import type { BoardKind, BoardScope, BoardView, LeaderboardEntry } from "@/lib/domain/leaderboard";
-import type { LeaderboardMode } from "../boards";
+import { LEADERBOARD_GAMES, leaderboardGame, type LeaderboardMode } from "../boards";
 import { LeaderboardView } from "../LeaderboardView";
+import { GamePlayCta, GameSelector, useGameName } from "../components/GameSelector";
 import { BoardTrophyCard, BoardTrophyUnlockOverlay } from "@/components/shared/BoardTrophy";
 import {
   BOARDS,
@@ -14,11 +15,25 @@ import {
   GROUP_STANDING_COUNTS,
   ME,
   NATIONS,
+  boardForGame,
   boardKey,
   boardStandingFor,
+  standingOnRows,
 } from "./fixtures";
 
-const SCENARIOS: Record<string, { label: string; scope: BoardScope; view?: BoardView; picker?: "country" | "club"; myClub?: string }> = {
+interface Scenario {
+  label: string;
+  scope: BoardScope;
+  view?: BoardView;
+  picker?: "country" | "club";
+  myClub?: string;
+  /** Season 3 game selector: every game gets a filled board of invented players (`&game=<slug>` picks one). */
+  games?: boolean;
+  /** Season 3: a game whose table has not started (empty board + play CTA). */
+  soon?: boolean;
+}
+
+const SCENARIOS: Record<string, Scenario> = {
   global: { label: "World", scope: { kind: "global" } },
   country: { label: "My country", scope: { kind: "country", country: "GE" } },
   visitor: { label: "Browse Argentina", scope: { kind: "country", country: "AR" } },
@@ -29,23 +44,33 @@ const SCENARIOS: Record<string, { label: string; scope: BoardScope; view?: Board
   "picker-club": { label: "Club picker", scope: { kind: "club", club: "fc-barcelona" }, picker: "club" },
   "picker-country": { label: "Country picker", scope: { kind: "country", country: "GE" }, picker: "country" },
   trophies: { label: "Trophies", scope: { kind: "global" } },
+  games: { label: "S3 · every game's board", scope: { kind: "global" }, games: true },
+  "games-club": { label: "S3 · game × my club", scope: { kind: "club", club: "fc-barcelona" }, games: true },
+  "games-soon": { label: "S3 · not ranked yet", scope: { kind: "global" }, games: true, soon: true },
 };
 
 /** Fixture-driven copy of the leaderboard so every state can be reviewed without a backend. */
-export function LeaderboardPreview({ scenario, member }: { scenario: string; member: boolean }) {
+export function LeaderboardPreview({ scenario, member, game: linkedGame }: { scenario: string; member: boolean; game?: string | null }) {
   const start = SCENARIOS[scenario] ?? SCENARIOS.global;
   const guest = !member;
-  const [mode, setMode] = useState<LeaderboardMode>("ranked");
+  const gameName = useGameName();
+  const [game, setGame] = useState(leaderboardGame(linkedGame)?.slug ?? (start.soon ? "tenable" : "match"));
+  const gameIndex = LEADERBOARD_GAMES.findIndex((item) => item.slug === game);
+  const gameBoard = leaderboardGame(game)?.board ?? null;
+  const [stateMode, setMode] = useState<LeaderboardMode>("ranked");
+  const mode: LeaderboardMode = start.games ? gameBoard ?? "ranked" : stateMode;
   const [scope, setScope] = useState<BoardScope>(start.scope);
   const [view, setView] = useState<BoardView>(start.view ?? "players");
   const [pickerKind, setPickerKind] = useState<"country" | "club" | null>(start.picker ?? null);
   const [countryChoice, setCountryChoice] = useState<string | null>(start.scope.kind === "country" ? start.scope.country : ME.country);
   const [clubChoice, setClubChoice] = useState<string | null>(guest ? null : start.myClub ?? ME.club);
 
-  const entries = (BOARDS[boardKey(scope)] ?? BOARDS["club:real-madrid-cf"]).map((row) =>
+  const rows = BOARDS[boardKey(scope)] ?? BOARDS["club:real-madrid-cf"];
+  const entries = (start.games ? boardForGame(rows, gameIndex) : rows).map((row) =>
     guest && row.isCurrentUser ? { ...row, id: "guest-hidden", username: "SAMBA_10", isCurrentUser: false } : row,
   );
-  const boardStanding = guest ? null : boardStandingFor(scope);
+  const noBoard = !!start.soon && !gameBoard;
+  const boardStanding = guest || noBoard ? null : start.games ? standingOnRows(entries, scope) : boardStandingFor(scope);
   const userEntry: LeaderboardEntry | null = guest || !boardStanding
     ? null
     : entries.find((row) => row.isCurrentUser) ?? {
@@ -72,7 +97,7 @@ export function LeaderboardPreview({ scenario, member }: { scenario: string; mem
     <>
       <p className="bg-brand-blue px-3 py-1.5 text-center text-[10px] font-black uppercase tracking-wide text-white">
         {guest ? "Preview · sample data · signed-out view" : "Preview · sample data · signed-in view"}{" · "}
-        <Link href={`/dev/leaderboard?s=${scenario}${guest ? "&as=member" : ""}`} className="underline">
+        <Link href={`/dev/leaderboard?s=${scenario}${guest ? "&as=member" : ""}${start.games ? `&game=${game}` : ""}`} className="underline">
           {guest ? "show signed-in view" : "show signed-out view"}
         </Link>
       </p>
@@ -118,6 +143,10 @@ export function LeaderboardPreview({ scenario, member }: { scenario: string; mem
         onEntryClick={() => {}}
         onSignIn={guest ? () => {} : undefined}
         isEventMode={false}
+        modeTabs={start.games ? <GameSelector value={game} onChange={setGame} /> : undefined}
+        subtitle={start.games ? gameName(game) : undefined}
+        noBoard={noBoard}
+        playCta={start.games ? <GamePlayCta slug={game} soon={noBoard} /> : undefined}
       />
     </>
   );

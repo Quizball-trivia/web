@@ -1,3 +1,4 @@
+import type { Flair } from "@/features/flair/api";
 import type { AvatarCustomization } from "@/types/game";
 import type { AproximadoQuestion, RoundResult, Scoring, SeatStatus, Standing } from "./aproximado.rules";
 
@@ -18,6 +19,8 @@ export interface RoomSeatView {
   /** Two rounds in a row without a guess: the early close stops waiting for this seat. */
   idle: boolean;
   score: number;
+  /** Season 3 (room matches): frame + stamp, earned title, pin 1. */
+  flair?: Flair | null;
 }
 
 export interface AproximadoRoomView {

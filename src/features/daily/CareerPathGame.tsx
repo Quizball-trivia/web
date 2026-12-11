@@ -16,6 +16,9 @@ import { ResultSplash } from "./components/ResultSplash";
 import { useResultSplash } from "./components/useResultSplash";
 import { DailyChallengeCompleteModal } from "./components/DailyChallengeCompleteModal";
 import { labelColon } from "@/lib/i18n/typography";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+
+type CareerPathQuestion = CareerPathSession["questions"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
@@ -46,36 +49,79 @@ export function CareerPathGame({
   session,
   onBack,
   onComplete, practice = false, }: CareerPathGameProps) {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(session.secondsPerQuestion);
+  // Season 3: a server-verified attempt (the player is named only once the guess is judged); null = legacy.
+  const verified = useDailyAttempt(session);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => verified?.startIndex ?? 0);
+  const [revealedAnswer, setRevealedAnswer] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerQuestion) ?? session.secondsPerQuestion);
   const [answer, setAnswer] = useState("");
   const [resolved, setResolved] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const [finished, setFinished] = useState(false);
   const [review, setReview] = useState<CareerPathReviewItem[]>([]);
   const { splashProps, fire } = useResultSplash();
   const { t } = useLocale();
+  const questionTotal = verified ? verified.attempt.itemCount : session.questions.length;
 
-  const currentQuestion = session.questions[currentQuestionIndex];
+  const currentQuestion: CareerPathQuestion | null | undefined = verified
+    ? (() => {
+      const item = verified.item<Omit<CareerPathQuestion, "displayAnswer" | "acceptedAnswers">>(currentQuestionIndex);
+      return item ? { ...item, displayAnswer: revealedAnswer ?? "", acceptedAnswers: [] } : null;
+    })()
+    : session.questions[currentQuestionIndex];
   // English names for crest lookup (the generated API type lags the backend field;
   // regen is not possible in this repo, so widen locally).
   const clubMatchNames = (currentQuestion as { clubMatchNames?: string[] } | undefined)?.clubMatchNames;
 
   const advance = useCallback(() => {
-    if (currentQuestionIndex >= session.questions.length - 1) {
+    if (currentQuestionIndex >= questionTotal - 1) {
       setFinished(true);
       return;
     }
 
-    setCurrentQuestionIndex((previous) => previous + 1);
-    setTimeLeft(session.secondsPerQuestion);
-    setAnswer("");
-    setResolved(false);
-  }, [currentQuestionIndex, session.questions.length, session.secondsPerQuestion]);
+    const next = () => {
+      setCurrentQuestionIndex((previous) => previous + 1);
+      setTimeLeft(session.secondsPerQuestion);
+      setAnswer("");
+      setRevealedAnswer(null);
+      setResolved(false);
+    };
+    // Verified: the next career is served (and its clock started) only now.
+    if (verified) void verified.open(currentQuestionIndex + 1).then(next, next);
+    else next();
+  }, [currentQuestionIndex, questionTotal, session.secondsPerQuestion, verified]);
+
+  const resolveGuess = useCallback((isCorrect: boolean, displayAnswer: string, given: string) => {
+    if (!currentQuestion) return;
+    if (isCorrect) {
+      setCorrectCount((previous) => previous + 1);
+    }
+    setReview((previous) => [
+      ...previous,
+      { id: currentQuestion.id, clubs: currentQuestion.clubs, displayAnswer, correct: isCorrect, given },
+    ]);
+    fire(isCorrect ? "correct" : "wrong", "right");
+    setResolved(true);
+  }, [currentQuestion, fire]);
 
   const submitAnswer = useCallback(() => {
-    if (resolved || !currentQuestion) {
+    if (resolved || !currentQuestion || pending) {
+      return;
+    }
+
+    if (verified) {
+      setPending(true);
+      const given = answer.trim();
+      void verified.act<unknown, { displayAnswer: string; correct: boolean }>(currentQuestionIndex, { type: "guess", text: given || null })
+        .then((step) => {
+          if (!step.reveal) return;
+          setRevealedAnswer(step.reveal.displayAnswer);
+          resolveGuess(step.reveal.correct, step.reveal.displayAnswer, given);
+        })
+        .catch(() => undefined)
+        .finally(() => setPending(false));
       return;
     }
 
@@ -92,7 +138,7 @@ export function CareerPathGame({
     // Submit button sits on the right → splash flies in from the right.
     fire(isCorrect ? "correct" : "wrong", "right");
     setResolved(true);
-  }, [answer, currentQuestion, resolved, fire]);
+  }, [answer, currentQuestion, resolved, fire, pending, verified, currentQuestionIndex, resolveGuess]);
 
   useEffect(() => {
     if (resolved || !currentQuestion) {
@@ -139,7 +185,7 @@ export function CareerPathGame({
           answer={answer}
           onAnswerChange={setAnswer}
           onSubmit={submitAnswer}
-          disabled={resolved}
+          disabled={resolved || pending}
           revealedAnswer={resolved ? currentQuestion.displayAnswer : null}
           score={correctCount}
         />
@@ -151,7 +197,7 @@ export function CareerPathGame({
             className="font-poppins mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-brand-blue uppercase text-white outline-none transition-colors hover:bg-brand-blue/90 focus-visible:ring-2 focus-visible:ring-white/70"
             style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}
           >
-            {currentQuestionIndex >= session.questions.length - 1 ? t("dailyGames.viewResults") : t("careerPath.next")}
+            {currentQuestionIndex >= questionTotal - 1 ? t("dailyGames.viewResults") : t("careerPath.next")}
             <ArrowRight className="size-4" aria-hidden />
           </button>
         )}
@@ -169,10 +215,10 @@ export function CareerPathGame({
         practice={practice}
         open={finished}
         title={session.title}
-        correct={correctCount}
-        total={session.questionCount}
+        correct={verified?.attempt.result?.score ?? correctCount}
+        total={questionTotal}
         details={review.length > 0 ? <CareerPathReview items={review} /> : undefined}
-        onDone={(nextPath) => onComplete(correctCount, nextPath)}
+        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? correctCount, nextPath)}
       />
     </div>
   );

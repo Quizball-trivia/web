@@ -750,7 +750,7 @@ export interface paths {
                             /** Format: date-time */
                             phone_verified_at: string | null;
                             /** @enum {string} */
-                            role: "admin" | "user";
+                            role: "admin" | "user" | "partner_staff";
                             nickname: string | null;
                             country: string | null;
                             /** Format: uri */
@@ -763,6 +763,10 @@ export interface paths {
                                 facialHair?: string;
                                 headwear?: string;
                                 earwear?: string;
+                                frame?: string;
+                                shorts?: string;
+                                socks?: string;
+                                boots?: string;
                                 /** @enum {string} */
                                 hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                             } | null;
@@ -1229,6 +1233,10 @@ export interface paths {
                                         facialHair?: string;
                                         headwear?: string;
                                         earwear?: string;
+                                        frame?: string;
+                                        shorts?: string;
+                                        socks?: string;
+                                        boots?: string;
                                         /** @enum {string} */
                                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                     } | null;
@@ -1249,6 +1257,10 @@ export interface paths {
                                         facialHair?: string;
                                         headwear?: string;
                                         earwear?: string;
+                                        frame?: string;
+                                        shorts?: string;
+                                        socks?: string;
+                                        boots?: string;
                                         /** @enum {string} */
                                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                     } | null;
@@ -1364,6 +1376,376 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/stats/persons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Browse real registered users or playing guest journeys (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    kind?: "registered" | "guest";
+                    search?: string;
+                    limit?: number;
+                    offset?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paged person rows */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            persons: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "registered" | "guest";
+                                nickname: string | null;
+                                email: string | null;
+                                country: string | null;
+                                createdAt: string;
+                                coins: number | null;
+                                converted: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stats/persons/{kind}/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One person's activity timeline from the production database (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: "registered" | "guest";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Newest-first activity entries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            activity: {
+                                at: string;
+                                type: string;
+                                meta: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stats/analytics-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Real-numbers product analytics overview from the production database (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Totals, actives, 30-day series and country breakdown (Asia/Tbilisi days) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            totals: {
+                                registered: number;
+                                playingGuests: number;
+                                totalUsers: number;
+                                guestConversionPct30d: number;
+                            };
+                            actives: {
+                                dau: number;
+                                wau: number;
+                                mau: number;
+                            };
+                            dauSeries: {
+                                day: string;
+                                count: number;
+                            }[];
+                            signupsPerDay: {
+                                day: string;
+                                count: number;
+                            }[];
+                            gamesPerDay: {
+                                day: string;
+                                mode: string;
+                                games: number;
+                            }[];
+                            countries: {
+                                country: string;
+                                registered: number;
+                                guests: number;
+                                total: number;
+                            }[];
+                            generatedAt: string;
+                            /** @enum {string} */
+                            timezone: "Asia/Tbilisi";
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stats/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Players per period: each person once, new vs returning, countries, top games and sources (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    period?: "today" | "yesterday" | "7d" | "30d";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Audience for today, yesterday, the last 7 or 30 complete Georgia days */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            period: "today" | "yesterday" | "7d" | "30d";
+                            range: {
+                                from: string;
+                                to: string;
+                            };
+                            partial: boolean;
+                            summary: {
+                                active: number;
+                                registered: number;
+                                guests: number;
+                                plays: number;
+                                newPlayers: number | null;
+                                newGuests: number | null;
+                                returning: number | null;
+                                newRegistered: number;
+                                newRegisteredPlayed: number;
+                                signupPlatforms: {
+                                    web: number;
+                                    android: number;
+                                    ios: number;
+                                };
+                            };
+                            previous: {
+                                range: {
+                                    from: string;
+                                    to: string;
+                                };
+                                active: number;
+                                registered: number;
+                                guests: number;
+                                newGuests: number | null;
+                                newRegistered: number;
+                            } | null;
+                            countries: {
+                                country: string;
+                                active: number;
+                                registered: number;
+                                guests: number;
+                                newRegistered: number;
+                            }[];
+                            games: {
+                                mode: string;
+                                players: number;
+                                registered: number;
+                                guests: number;
+                                plays: number;
+                            }[];
+                            trend: {
+                                day: string;
+                                active: number;
+                                registered: number;
+                                guests: number;
+                                counted: boolean;
+                            }[];
+                            sources: {
+                                /** @enum {boolean} */
+                                connected: false;
+                            } | {
+                                /** @enum {boolean} */
+                                connected: true;
+                                error: string;
+                            } | {
+                                /** @enum {boolean} */
+                                connected: true;
+                                newVisitors: number;
+                                referrers: {
+                                    key: string;
+                                    people: number;
+                                }[];
+                                landingPages: {
+                                    key: string;
+                                    people: number;
+                                }[];
+                                utmSources: {
+                                    key: string;
+                                    people: number;
+                                }[];
+                            };
+                            coverage: {
+                                start: string;
+                                firstCompleteDay: string | null;
+                                incompleteDays: number;
+                                historyComplete: boolean;
+                                refreshedAt: string | null;
+                            };
+                            generatedAt: string;
+                            /** @enum {string} */
+                            timezone: "Asia/Tbilisi";
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lobbies/public": {
         parameters: {
             query?: never;
@@ -1377,6 +1759,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     joinableOnly?: boolean | null;
+                    games?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1398,6 +1781,10 @@ export interface paths {
                                 displayName: string;
                                 /** @enum {string} */
                                 gameMode: "friendly_possession" | "friendly_party_quiz" | "football_grid" | "auction" | "ranked_sim" | "duel" | "room_game";
+                                /** @enum {string|null} */
+                                duelGame: "buscaminas" | "pistas" | "ultimo" | "minuto" | null;
+                                /** @enum {string|null} */
+                                roomGame: "aproximado" | "shared_player" | "name_chain" | "tenable" | "football_race" | "codenames" | "dato_falso" | "conexiones" | "darts501" | "zone_match" | "draft" | "minuto" | "buscaminas" | "pistas" | "ultimo" | null;
                                 isPublic: boolean;
                                 /** Format: date-time */
                                 createdAt: string;
@@ -1417,14 +1804,48 @@ export interface paths {
                                         facialHair?: string;
                                         headwear?: string;
                                         earwear?: string;
+                                        frame?: string;
+                                        shorts?: string;
+                                        socks?: string;
+                                        boots?: string;
                                         /** @enum {string} */
                                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                     } | null;
+                                    flair?: {
+                                        frame: {
+                                            item: string;
+                                            /** @enum {string} */
+                                            kind: "store" | "wl" | "season";
+                                            stamp: {
+                                                ref: string;
+                                                /** @enum {string} */
+                                                kind: "wl" | "season";
+                                                params: {
+                                                    [key: string]: string | number;
+                                                };
+                                            } | null;
+                                        } | null;
+                                        title: {
+                                            id: string;
+                                            /** @enum {string} */
+                                            seal: "bronze" | "silver" | "gold" | "animated";
+                                            params: {
+                                                [key: string]: string;
+                                            };
+                                            validUntil: string | null;
+                                        } | null;
+                                        pins: {
+                                            ref: string;
+                                            badge: string;
+                                            family: string;
+                                            grade: number;
+                                            params: {
+                                                [key: string]: string;
+                                            };
+                                        }[];
+                                        stadium?: string | null;
+                                    } | null;
                                 };
-                                /** @enum {string|null} */
-                                duelGame: "buscaminas" | "pistas" | "ultimo" | "minuto" | null;
-                                /** @enum {string|null} */
-                                roomGame: "aproximado" | "shared_player" | "name_chain" | null;
                             }[];
                         };
                     };
@@ -1516,7 +1937,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    scope?: "global" | "country";
+                    scope?: "global" | "country" | "club";
+                    country?: string;
+                    club?: string;
                     limit?: number;
                     offset?: number | null;
                     season?: string;
@@ -1540,6 +1963,40 @@ export interface paths {
                                 username: string;
                                 avatarUrl: string | null;
                                 avatarCustomization?: unknown;
+                                flair?: {
+                                    frame: {
+                                        item: string;
+                                        /** @enum {string} */
+                                        kind: "store" | "wl" | "season";
+                                        stamp: {
+                                            ref: string;
+                                            /** @enum {string} */
+                                            kind: "wl" | "season";
+                                            params: {
+                                                [key: string]: string | number;
+                                            };
+                                        } | null;
+                                    } | null;
+                                    title: {
+                                        id: string;
+                                        /** @enum {string} */
+                                        seal: "bronze" | "silver" | "gold" | "animated";
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                        validUntil: string | null;
+                                    } | null;
+                                    pins: {
+                                        ref: string;
+                                        badge: string;
+                                        family: string;
+                                        grade: number;
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                    }[];
+                                    stadium?: string | null;
+                                } | null;
                                 rp: number;
                                 /** @enum {string} */
                                 tier: "Academy" | "Youth Prospect" | "Reserve" | "Bench" | "Rotation" | "Starting11" | "Key Player" | "Captain" | "World-Class" | "Legend" | "GOAT";
@@ -1600,7 +2057,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    scope?: "global" | "country";
+                    scope?: "global" | "country" | "club";
+                    country?: string;
+                    club?: string;
                     season?: string;
                 };
                 header?: never;
@@ -1621,6 +2080,40 @@ export interface paths {
                             username: string;
                             avatarUrl: string | null;
                             avatarCustomization?: unknown;
+                            flair?: {
+                                frame: {
+                                    item: string;
+                                    /** @enum {string} */
+                                    kind: "store" | "wl" | "season";
+                                    stamp: {
+                                        ref: string;
+                                        /** @enum {string} */
+                                        kind: "wl" | "season";
+                                        params: {
+                                            [key: string]: string | number;
+                                        };
+                                    } | null;
+                                } | null;
+                                title: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                } | null;
+                                pins: {
+                                    ref: string;
+                                    badge: string;
+                                    family: string;
+                                    grade: number;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                                stadium?: string | null;
+                            } | null;
                             rp: number;
                             /** @enum {string} */
                             tier: "Academy" | "Youth Prospect" | "Reserve" | "Bench" | "Rotation" | "Starting11" | "Key Player" | "Captain" | "World-Class" | "Legend" | "GOAT";
@@ -1630,6 +2123,11 @@ export interface paths {
                             trend: "up" | "down" | "same";
                             trendValue: number;
                             total: number;
+                            nextTarget: {
+                                username: string;
+                                rank: number;
+                                gap: number;
+                            } | null;
                         } | null;
                     };
                 };
@@ -1821,7 +2319,7 @@ export interface paths {
                                 id: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -1836,6 +2334,81 @@ export interface paths {
                                     [key: string]: unknown;
                                 } | null;
                             }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/earn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season 3: items earned, not bought (path, your progress, owned share) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Earn-only items (empty while Season 3 items are off) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                slug: string;
+                                /** @enum {string} */
+                                type: "cosmetic" | "avatar";
+                                slot: string;
+                                itemId: string;
+                                name: {
+                                    [key: string]: string;
+                                };
+                                /** @enum {string|null} */
+                                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                                /** @enum {string} */
+                                acquire: "buy" | "earn" | "both";
+                                buyVia: string | null;
+                                season: number | null;
+                                path: {
+                                    /** @enum {string} */
+                                    source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
+                                    badge?: string;
+                                    grade?: number;
+                                    target: number | null;
+                                    level?: number;
+                                    wins?: number;
+                                    season?: number;
+                                };
+                                owned: boolean;
+                                progress: {
+                                    current: number;
+                                    target: number;
+                                } | null;
+                                ownedShare: {
+                                    pct: number;
+                                    below: boolean;
+                                    owners: number;
+                                    members: number;
+                                } | null;
+                            }[];
+                            granted: string[];
                         };
                     };
                 };
@@ -1870,11 +2443,18 @@ export interface paths {
                 content: {
                     "application/json": {
                         productSlug: string;
+                        quoteHash?: string;
+                        /** @enum {string} */
+                        tier?: "standard";
+                        choice?: string;
+                        /** @enum {string} */
+                        locale?: "en" | "de" | "el" | "es" | "fr" | "ka" | "pt" | "ru" | "tr";
+                        withdrawalWaiver?: boolean;
                     };
                 };
             };
             responses: {
-                /** @description Checkout URL created */
+                /** @description Checkout URL created (Season 3: with the quote it charges for) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1883,7 +2463,49 @@ export interface paths {
                         "application/json": {
                             /** Format: uri */
                             url: string;
+                            quote?: {
+                                /** @enum {number} */
+                                v: 2;
+                                /** @enum {string} */
+                                kind: "coin_pack" | "chest" | "season_pass";
+                                productSlug: string;
+                                /** Format: uuid */
+                                productId: string;
+                                /** @enum {string} */
+                                tier: "standard" | "reduced";
+                                priceCents: number;
+                                currency: string;
+                                coins: number;
+                                choice: string | null;
+                                items: {
+                                    slug: string;
+                                    /** Format: uuid */
+                                    productId: string;
+                                    /** @enum {string} */
+                                    type: "cosmetic";
+                                    quantity: number;
+                                    from: string;
+                                    value: number;
+                                }[];
+                                converted: {
+                                    slug: string;
+                                    /** Format: uuid */
+                                    productId: string;
+                                    coins: number;
+                                }[];
+                                totalCoins: number;
+                            };
+                            quoteHash?: string;
                         };
+                    };
+                };
+                /** @description Season 3 product without quoteHash, or without a valid pick (choice) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
                 /** @description Not authenticated */
@@ -1895,8 +2517,26 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description Guests cannot buy (CAPABILITY_REQUIRED); the cash switch is off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description Product not found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description The quote changed (price_changed, details.quote), the item is unavailable, or a once-only bundle was already bought (already_claimed) */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1921,6 +2561,301 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/real-money/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season 3 coin packs and bundles in the request country's price tier, with what each gives this account now */
+        get: {
+            parameters: {
+                query?: {
+                    tier?: "standard";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Offers with their quotes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            tier: "standard" | "reduced";
+                            offers: {
+                                slug: string;
+                                quote: {
+                                    /** @enum {number} */
+                                    v: 2;
+                                    /** @enum {string} */
+                                    kind: "coin_pack" | "chest" | "season_pass";
+                                    productSlug: string;
+                                    /** Format: uuid */
+                                    productId: string;
+                                    /** @enum {string} */
+                                    tier: "standard" | "reduced";
+                                    priceCents: number;
+                                    currency: string;
+                                    coins: number;
+                                    choice: string | null;
+                                    items: {
+                                        slug: string;
+                                        /** Format: uuid */
+                                        productId: string;
+                                        /** @enum {string} */
+                                        type: "cosmetic";
+                                        quantity: number;
+                                        from: string;
+                                        value: number;
+                                    }[];
+                                    converted: {
+                                        slug: string;
+                                        /** Format: uuid */
+                                        productId: string;
+                                        coins: number;
+                                    }[];
+                                    totalCoins: number;
+                                };
+                                quoteHash: string;
+                                standardPriceCents: number;
+                                storeValue: number | null;
+                                storeValueCents: number | null;
+                                /** @enum {string|null} */
+                                limit: "account" | "season" | null;
+                                claimed: boolean;
+                                claimRefunded: boolean;
+                                choices: {
+                                    slug: string;
+                                    quote: {
+                                        /** @enum {number} */
+                                        v: 2;
+                                        /** @enum {string} */
+                                        kind: "coin_pack" | "chest" | "season_pass";
+                                        productSlug: string;
+                                        /** Format: uuid */
+                                        productId: string;
+                                        /** @enum {string} */
+                                        tier: "standard" | "reduced";
+                                        priceCents: number;
+                                        currency: string;
+                                        coins: number;
+                                        choice: string | null;
+                                        items: {
+                                            slug: string;
+                                            /** Format: uuid */
+                                            productId: string;
+                                            /** @enum {string} */
+                                            type: "cosmetic";
+                                            quantity: number;
+                                            from: string;
+                                            value: number;
+                                        }[];
+                                        converted: {
+                                            slug: string;
+                                            /** Format: uuid */
+                                            productId: string;
+                                            coins: number;
+                                        }[];
+                                        totalCoins: number;
+                                    };
+                                    quoteHash: string;
+                                }[] | null;
+                                contents: {
+                                    slug: string;
+                                    /** @enum {string} */
+                                    line: "fixed" | "option";
+                                    type: string;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    game: string | null;
+                                    slot: string | null;
+                                    itemId: string | null;
+                                    rarity: string | null;
+                                }[] | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description The cash switch is off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 items are off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/real-money/purchases/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's Season 3 purchase by its Checkout session id */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sessionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Purchase status, its quote and (once paid) what was granted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "pending" | "completed" | "failed" | "refunded";
+                            productSlug: string;
+                            /** @enum {string} */
+                            productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                            quote: {
+                                /** @enum {number} */
+                                v: 2;
+                                /** @enum {string} */
+                                kind: "coin_pack" | "chest" | "season_pass";
+                                productSlug: string;
+                                /** Format: uuid */
+                                productId: string;
+                                /** @enum {string} */
+                                tier: "standard" | "reduced";
+                                priceCents: number;
+                                currency: string;
+                                coins: number;
+                                choice: string | null;
+                                items: {
+                                    slug: string;
+                                    /** Format: uuid */
+                                    productId: string;
+                                    /** @enum {string} */
+                                    type: "cosmetic";
+                                    quantity: number;
+                                    from: string;
+                                    value: number;
+                                }[];
+                                converted: {
+                                    slug: string;
+                                    /** Format: uuid */
+                                    productId: string;
+                                    coins: number;
+                                }[];
+                                totalCoins: number;
+                            };
+                            result: {
+                                coins: number;
+                                items: {
+                                    slug: string;
+                                    /** Format: uuid */
+                                    productId: string;
+                                    /** @enum {string} */
+                                    type: "cosmetic";
+                                    quantity: number;
+                                }[];
+                                converted: {
+                                    slug: string;
+                                    /** Format: uuid */
+                                    productId: string;
+                                    coins: number;
+                                    late: boolean;
+                                }[];
+                                totalCoins: number;
+                                /** Format: uuid */
+                                duplicateOf?: string;
+                                skipped?: string[];
+                            } | null;
+                            voided: {
+                                /** @enum {string} */
+                                reason: "tier_mismatch" | "quote_mismatch" | "claim_taken" | "authorization_lost";
+                                cardCountry: string | null;
+                            } | null;
+                            wallet: {
+                                coins: number;
+                                coinDebt?: number;
+                                tickets: number;
+                                ticketPurchaseCooldown: {
+                                    canBuy: boolean;
+                                    /** Format: date-time */
+                                    nextAvailableAt: string | null;
+                                    remainingSeconds: number;
+                                    ticketsRemainingInWindow: number;
+                                };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
+                            };
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such purchase for this account */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/purchase-coins": {
         parameters: {
             query?: never;
@@ -1930,7 +2865,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Purchase non-coin-pack products with coin balance */
+        /**
+         * Purchase non-coin-pack products with coin balance
+         * @description Game items (helpline, helpline_pack, cosmetic, cosmetic_bundle) require requestId: a retry with the same id returns the first receipt (replayed: true) and never charges twice. Legacy types ignore requestId.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1942,6 +2880,9 @@ export interface paths {
                 content: {
                     "application/json": {
                         productSlug: string;
+                        /** Format: uuid */
+                        requestId?: string;
+                        maxPrice?: number;
                     };
                 };
             };
@@ -1955,6 +2896,7 @@ export interface paths {
                         "application/json": {
                             wallet: {
                                 coins: number;
+                                coinDebt?: number;
                                 tickets: number;
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
@@ -1963,6 +2905,22 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
+                            };
+                            receipt?: {
+                                /** Format: uuid */
+                                purchaseId: string;
+                                /** Format: uuid */
+                                requestId: string;
+                                productSlug: string;
+                                /** @enum {string} */
+                                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                                coinsSpent: number;
+                                granted: {
+                                    [key: string]: number;
+                                };
+                                replayed: boolean;
                             };
                         };
                     };
@@ -1987,6 +2945,512 @@ export interface paths {
                 };
                 /** @description Product not found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Game items: already_owned, item_unavailable, price_changed (above maxPrice), request_id_reused. Season 3 avatar parts: already_owned, price_changed (above maxPrice) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Season 3 crates: what each can give and its tier odds, for this member
+         * @description Items are listed common to epic; the legendary tier is never named (special: its chance and count only). Where crates are refused (account or trusted request country blocked, or neither known) blocked is true and crates is empty.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Crates for this member */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            blocked: boolean;
+                            crates: {
+                                id: string;
+                                version: number;
+                                name: {
+                                    [key: string]: string;
+                                };
+                                price: number;
+                                odds: {
+                                    common: number;
+                                    rare: number;
+                                    epic: number;
+                                    legendary: number;
+                                };
+                                duplicateCoins: number;
+                                available: boolean;
+                                duplicateChance: number;
+                                items: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                                    part: string;
+                                    itemId: string;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string} */
+                                    rarity: "common" | "rare" | "epic" | "legendary";
+                                    /** @enum {boolean} */
+                                    earnedOnly: false;
+                                    /** @enum {string} */
+                                    acquire: "buy";
+                                    owned: boolean;
+                                    chance: number;
+                                }[];
+                                special: {
+                                    chance: number;
+                                    count: number;
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off: flag or runtime switch (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The member's own crate opens, newest first
+         * @description Readable while the runtime switch is off or the country is refused.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Receipts (prize as it was when opened) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            opens: {
+                                /** Format: uuid */
+                                requestId: string;
+                                crateId: string;
+                                version: number;
+                                prize: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                                    part: string;
+                                    itemId: string;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string} */
+                                    rarity: "common" | "rare" | "epic" | "legendary";
+                                    /** @enum {boolean} */
+                                    earnedOnly: false;
+                                    /** @enum {string} */
+                                    acquire: "buy";
+                                    owned: boolean;
+                                    chance: number;
+                                };
+                                duplicate: boolean;
+                                coinsSpent: number;
+                                coinsBack: number;
+                                coinsToDebt: number;
+                                /** Format: date-time */
+                                openedAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid limit (1-50) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The member's confirmed crate opens that have not settled
+         * @description For recovery after a lost reply. Readable while the runtime switch is off or the country is refused; an open of a pending intent is then refused (and the refusal stored), never charged.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pending intents, oldest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pending: {
+                                /** Format: uuid */
+                                requestId: string;
+                                crateId: string;
+                                version: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/{crateId}/intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a crate open: the requestId to open it with
+         * @description Returns the member's pending intent for this crate, or makes one (at most one pending per member and crate, served under the member's wallet lock, so every tab and device gets the same requestId). Same checks as an open except funds; no coins move. Once an open settles it (opened or refused), the next call makes a new one.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    crateId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description The pending intent */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            requestId: string;
+                            crateId: string;
+                            version: number;
+                            created: boolean;
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests cannot buy (CAPABILITY_REQUIRED); refused in this country (item_unavailable, details.reason country_blocked | country_unknown) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled), or no such crate */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Stale version (price_changed, details.version), crate unavailable (item_unavailable) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/crates/{crateId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a crate for an intent (server-side draw, one charge per requestId)
+         * @description requestId must come from POST /intent for this crate. Each intent settles once, under the wallet lock: a retry returns the first receipt (replayed: true), even after the crate changed or was switched off, or the same refusal again (details.intent = 'refused'; that requestId is spent, get a new intent). The intent's version is the one opened. replayOnly: never runs a pending intent (409, details.reason intent_pending). An intent for a crate that no longer exists is refused (item_unavailable) on any call. coinsBack is what reached the wallet; coinsToDebt what repaid coin debt.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    crateId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        requestId: string;
+                        version: number;
+                        replayOnly?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The receipt and the wallet after it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            wallet: {
+                                coins: number;
+                                coinDebt?: number;
+                                tickets: number;
+                                ticketPurchaseCooldown: {
+                                    canBuy: boolean;
+                                    /** Format: date-time */
+                                    nextAvailableAt: string | null;
+                                    remainingSeconds: number;
+                                    ticketsRemainingInWindow: number;
+                                };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
+                            };
+                            receipt: {
+                                /** Format: uuid */
+                                requestId: string;
+                                crateId: string;
+                                version: number;
+                                prize: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                                    part: string;
+                                    itemId: string;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string} */
+                                    rarity: "common" | "rare" | "epic" | "legendary";
+                                    /** @enum {boolean} */
+                                    earnedOnly: false;
+                                    /** @enum {string} */
+                                    acquire: "buy";
+                                    owned: boolean;
+                                    chance: number;
+                                };
+                                duplicate: boolean;
+                                coinsSpent: number;
+                                coinsBack: number;
+                                coinsToDebt: number;
+                                replayed: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Not enough coins (not_enough_coins) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests cannot buy (CAPABILITY_REQUIRED); refused in this country (item_unavailable, details.reason country_blocked | country_unknown) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Crates are off (feature_disabled), or no such crate */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unknown requestId (CONFLICT, details.reason intent_required), pending with replayOnly (CONFLICT, details.reason intent_pending), stale version (price_changed, details.version), crate unavailable (item_unavailable), or requestId used for another crate (request_id_reused) */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2027,6 +3491,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             coins: number;
+                            coinDebt?: number;
                             tickets: number;
                             ticketPurchaseCooldown: {
                                 canBuy: boolean;
@@ -2035,6 +3500,8 @@ export interface paths {
                                 remainingSeconds: number;
                                 ticketsRemainingInWindow: number;
                             };
+                            /** @enum {boolean} */
+                            ticketsEnabled?: false;
                         };
                     };
                 };
@@ -2088,7 +3555,7 @@ export interface paths {
                                 productId: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -2164,6 +3631,7 @@ export interface paths {
                         "application/json": {
                             wallet: {
                                 coins: number;
+                                coinDebt?: number;
                                 tickets: number;
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
@@ -2172,6 +3640,8 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
                             };
                         };
                     };
@@ -2252,6 +3722,7 @@ export interface paths {
                             applied: boolean;
                             wallet: {
                                 coins: number;
+                                coinDebt?: number;
                                 tickets: number;
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
@@ -2260,6 +3731,8 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
+                                /** @enum {boolean} */
+                                ticketsEnabled?: false;
                             };
                             inventoryApplied: {
                                 productSlug: string;
@@ -2320,7 +3793,7 @@ export interface paths {
                 query?: {
                     userId?: string;
                     purchaseId?: string;
-                    eventType?: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund";
+                    eventType?: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund" | "wl_reward" | "refund_clawback";
                     outcome?: "success" | "failure";
                     from?: string;
                     to?: string;
@@ -2344,7 +3817,7 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                eventType: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund";
+                                eventType: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund" | "wl_reward" | "refund_clawback";
                                 /** @enum {string} */
                                 outcome: "success" | "failure";
                                 /** Format: uuid */
@@ -2484,6 +3957,2442 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rank/users/{id}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A player's standing in every ranked game of a season (the open one by default), when their Stats visibility lets the caller see it
+         * @description Open season: every game whose ranked queue is open now, played or not. A finished season (`season`): the games played in it. Empty `games` while no season is open or no game is switched on.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    season?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Standings (visible: false = hidden by the owner, or the player is banned) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * Format: uuid
+                             * @description The caller this answer was decided for
+                             */
+                            viewerId: string;
+                            /** @enum {string} */
+                            visibility: "everyone" | "friends" | "only_me";
+                            visible: boolean;
+                            season: number | null;
+                            games: {
+                                game: string;
+                                season: number;
+                                placed: boolean;
+                                placement: {
+                                    played: number;
+                                    needed: number;
+                                };
+                                rp?: number;
+                                tier?: string;
+                                peakRp?: number;
+                                rank?: number | null;
+                                total?: number | null;
+                                games: number;
+                                wins: number;
+                                draws: number;
+                                losses: number;
+                                bands: {
+                                    tier: string;
+                                    minRp: number;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such visible player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a uuid, or a bad season number */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/season-road/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's Season Road: Season XP, level, every level's rewards with their state and how to equip them */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Season Road ({ enabled: false } while switched off) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            enabled: false;
+                        } | {
+                            /** @enum {boolean} */
+                            enabled: true;
+                            seasonId: number | null;
+                            roadSeason: number | null;
+                            xp: number;
+                            level: number;
+                            maxLevel: number;
+                            levelXp: number;
+                            nextLevelXp: number | null;
+                            complete: boolean;
+                            passOwned: boolean;
+                            levels: {
+                                level: number;
+                                xp: number;
+                                rewards: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "skin" | "title" | "badge" | "coins" | "helpline";
+                                    /** @enum {string} */
+                                    state: "locked" | "earned" | "pass";
+                                    owed: boolean;
+                                    slug?: string;
+                                    /** @enum {string} */
+                                    game?: "zone_match" | "profile";
+                                    /** @enum {string} */
+                                    slot?: "ball" | "tifo" | "celebration" | "card_animation" | "frame" | "stadium";
+                                    itemId?: string;
+                                    titleId?: string;
+                                    grade?: number;
+                                    coins?: number;
+                                    /** @enum {string} */
+                                    helpline?: "fifty" | "fans" | "freeze" | "second";
+                                    swapped?: boolean;
+                                    ref?: string | null;
+                                    equip?: {
+                                        /** @enum {string} */
+                                        method: "PUT";
+                                        /** @enum {string} */
+                                        path: "/api/v1/zone-match/loadout" | "/api/v1/profile-items/loadout" | "/api/v1/profile-items/card-animations";
+                                        body: {
+                                            [key: string]: unknown;
+                                        };
+                                    } | null;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests have no Season Road */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlocks/pending-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many unseen unlocks wait for the caller (capped at 20) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Count ({ enabled: false, count: 0 } while switched off) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            count: number;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests have no unlocks */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlocks/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claims up to `limit` (default 5) unseen unlocks for this device, oldest first; a claim older than 2 minutes may be taken again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        limit?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description The claimed unlocks with this claim's token and expiry ({ enabled: false, events: [] } while switched off) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            /** Format: uuid */
+                            claimToken: string | null;
+                            expiresAt: string | null;
+                            expiresInMs: number;
+                            events: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "item" | "badge" | "title";
+                                ref: string;
+                                createdAt: string;
+                                display: {
+                                    slug?: string;
+                                    slot?: string;
+                                    itemId?: string;
+                                    rarity?: string | null;
+                                    name?: {
+                                        [key: string]: string;
+                                    };
+                                    source?: string | null;
+                                    badge?: string;
+                                    grade?: number;
+                                    scope?: string;
+                                    titleId?: string;
+                                    titleRef?: string;
+                                };
+                                entry: {
+                                    key: string;
+                                    /** @enum {string} */
+                                    kind: "item" | "title" | "badge";
+                                    /** @enum {string} */
+                                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                                    owned: boolean;
+                                    part?: string;
+                                    itemId?: string;
+                                    name?: {
+                                        [key: string]: string;
+                                    };
+                                    /** @enum {string|null} */
+                                    rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                                    earnedOnly: boolean;
+                                    /** @enum {string} */
+                                    acquire?: "buy" | "earn" | "both";
+                                    path?: {
+                                        /** @enum {string} */
+                                        source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
+                                        badge?: string;
+                                        wins?: number;
+                                        grade?: number;
+                                        target: number | null;
+                                        level?: number;
+                                        season?: number;
+                                        tier?: string;
+                                        event?: string;
+                                        place?: number;
+                                    } | null;
+                                    title?: {
+                                        id: string;
+                                        /** @enum {string} */
+                                        seal: "bronze" | "silver" | "gold" | "animated";
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                    };
+                                    badge?: {
+                                        ref: string;
+                                        badge: string;
+                                        family: string;
+                                        grade: number;
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                    };
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests have no unlocks */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid body */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlocks/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks the caller's unlocks seen that this claim token still holds while its 2-minute lease runs (other members' ids, rows another device has claimed since and expired leases change nothing) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: string[];
+                        /** Format: uuid */
+                        claimToken: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description How many were marked now */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            seen: number;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests have no unlocks */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid body */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/play/favourites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's pinned Play page games, in order (updatedAt null until a list was first saved) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The list */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            games: string[];
+                            updatedAt: string | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests keep favourites in their browser */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description X-Expected-User names another account (account_mismatch) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Replaces the caller's pinned games (at most 30, each once, known Play page games only) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        games: string[];
+                        onlyIfNew?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The saved list */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            games: string[];
+                            updatedAt: string | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests keep favourites in their browser */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description onlyIfNew and the account already saved a list (CONFLICT), or account_mismatch */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid body: too many, a duplicate or an unknown game */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/play/done-today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The daily run games (Minuto, Pistas, Draft…) the caller finished on today's Buenos Aires day; classic Daily Challenges are not included */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Today and the finished games */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            day: string;
+                            games: string[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests keep favourites in their browser */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off (feature_disabled) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description X-Expected-User names another account (account_mismatch) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/zone-match/locker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's Quiz Match items (grants the starter helplines once when items are on) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Locker */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            helplines: {
+                                fifty?: number;
+                                fans?: number;
+                                freeze?: number;
+                                second?: number;
+                                swap?: number;
+                                noise?: number;
+                                shuffle?: number;
+                                fog?: number;
+                            };
+                            owned: {
+                                celebration: string[];
+                                ball: string[];
+                                tifo: string[];
+                            };
+                            defaults: {
+                                celebration: string;
+                                ball: string;
+                                tifo: string;
+                            };
+                            equipped: {
+                                celebration: string;
+                                ball: string;
+                                tifo: string;
+                            };
+                            starterGiftGranted: boolean;
+                        };
+                    };
+                };
+                /** @description Not signed in (guests too: they carry no member token) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/zone-match/loadout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Equip Quiz Match cosmetics (only the given slots; null = the free default) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        celebration?: string | null;
+                        ball?: string | null;
+                        tifo?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Locker after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            helplines: {
+                                fifty?: number;
+                                fans?: number;
+                                freeze?: number;
+                                second?: number;
+                                swap?: number;
+                                noise?: number;
+                                shuffle?: number;
+                                fog?: number;
+                            };
+                            owned: {
+                                celebration: string[];
+                                ball: string[];
+                                tifo: string[];
+                            };
+                            defaults: {
+                                celebration: string;
+                                ball: string;
+                                tifo: string;
+                            };
+                            equipped: {
+                                celebration: string;
+                                ball: string;
+                                tifo: string;
+                            };
+                            starterGiftGranted: boolean;
+                        };
+                    };
+                };
+                /** @description Item not owned (not_owned) or invalid body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not signed in (guests too: they carry no member token) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/zone-match/quote/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a Quiz Match item costs this account now (bundles: 25 % off the items not owned yet) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Quote */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            slug: string;
+                            /** @enum {string} */
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                            listPrice: number;
+                            price: number;
+                            worth: number;
+                            owned: boolean;
+                            grants: {
+                                slug: string;
+                                quantity: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in (guests too: they carry no member token) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a game item on sale, or items switched off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A pack/bundle item is off sale (item_unavailable) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile-items/card-animations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's card animations: owned, picked, and the Animate-my-card switch */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Card animations */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            owned: string[];
+                            default: string;
+                            equipped: string;
+                            on: boolean;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Pick a card animation (null = the free default) and/or switch it on or off */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        animation?: string | null;
+                        on?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Card animations after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            owned: string[];
+                            default: string;
+                            equipped: string;
+                            on: boolean;
+                        };
+                    };
+                };
+                /** @description Animation not owned (not_owned) or invalid body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile-items/quote/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a profile item costs this account now (bundles: 25 % off the items not owned yet) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Quote */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            slug: string;
+                            /** @enum {string} */
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                            listPrice: number;
+                            price: number;
+                            worth: number;
+                            owned: boolean;
+                            grants: {
+                                slug: string;
+                                quantity: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account (CAPABILITY_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a game item on sale, or items switched off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A bundle item is off sale (item_unavailable) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{userId}/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's Collection (the catalogue with what they own marked), when their visibility lets the caller see it */
+        get: {
+            parameters: {
+                query?: {
+                    slot?: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                    filter?: "all" | "rare" | "earned";
+                    scope?: "all" | "owned";
+                    offset?: number | null;
+                    limit?: number | null;
+                };
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Collection (visible: false = hidden by the owner) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            visibility: "everyone" | "friends" | "only_me";
+                            visible: boolean;
+                            summary: {
+                                owned: number;
+                                total: number;
+                                earnedOnly: number;
+                                badges: number;
+                                bySlot: {
+                                    [key: string]: {
+                                        owned: number;
+                                        total: number;
+                                    };
+                                };
+                            } | null;
+                            items: {
+                                key: string;
+                                /** @enum {string} */
+                                kind: "item" | "title" | "badge";
+                                /** @enum {string} */
+                                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                                owned: boolean;
+                                part?: string;
+                                itemId?: string;
+                                name?: {
+                                    [key: string]: string;
+                                };
+                                /** @enum {string|null} */
+                                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                                earnedOnly: boolean;
+                                /** @enum {string} */
+                                acquire?: "buy" | "earn" | "both";
+                                ownedShare?: {
+                                    pct: number;
+                                    below: boolean;
+                                    owners: number;
+                                } | null;
+                                serial?: {
+                                    no: number;
+                                    of: number | null;
+                                    season: number | null;
+                                } | null;
+                                path?: {
+                                    /** @enum {string} */
+                                    source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
+                                    badge?: string;
+                                    grade?: number;
+                                    target: number | null;
+                                    level?: number;
+                                    wins?: number;
+                                    season?: number;
+                                    tier?: string;
+                                    event?: string;
+                                    place?: number;
+                                } | null;
+                                price?: number | null;
+                                title?: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                };
+                                badge?: {
+                                    ref: string;
+                                    badge: string;
+                                    family: string;
+                                    grade: number;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                };
+                                viewerOwns?: boolean;
+                            }[];
+                            nextOffset: number | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such visible player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{userId}/play-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's hours per game (lifetime, last two weeks), plays, wins, best tier, when their visibility lets the caller see it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Play stats (visible: false = hidden by the owner) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            visibility: "everyone" | "friends" | "only_me";
+                            visible: boolean;
+                            rulesVersion?: number;
+                            computedAt?: string | null;
+                            pending?: boolean;
+                            since?: string | null;
+                            totals?: {
+                                ms: number;
+                                recentMs: number;
+                                plays: number;
+                            };
+                            mostPlayed?: string | null;
+                            games?: {
+                                game: string;
+                                ms: number;
+                                recentMs: number;
+                                plays: number;
+                                wins: number;
+                                decided: number;
+                                lastPlayedAt: string;
+                                bestTier: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such visible player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile-items/profile-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's Collection / Stats visibility */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Settings */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            collectionVisibility: "everyone" | "friends" | "only_me";
+                            /** @enum {string} */
+                            statsVisibility: "everyone" | "friends" | "only_me";
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Set Collection / Stats visibility (everyone | friends | only_me) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        collectionVisibility?: "everyone" | "friends" | "only_me";
+                        /** @enum {string} */
+                        statsVisibility?: "everyone" | "friends" | "only_me";
+                    };
+                };
+            };
+            responses: {
+                /** @description Settings after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            collectionVisibility: "everyone" | "friends" | "only_me";
+                            /** @enum {string} */
+                            statsVisibility: "everyone" | "friends" | "only_me";
+                        };
+                    };
+                };
+                /** @description Invalid body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 profile switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile-items/loadout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's frame (+ stamp), earned title, pinned badges and home stadium, and what they own */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Identity loadout */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            badgesEnabled: boolean;
+                            frame: {
+                                equipped: {
+                                    item: string;
+                                    /** @enum {string} */
+                                    kind: "store" | "wl" | "season";
+                                    stampRef: string | null;
+                                } | null;
+                                owned: {
+                                    item: string;
+                                    /** @enum {string} */
+                                    kind: "store" | "wl" | "season";
+                                    stamps: {
+                                        ref: string;
+                                        params: {
+                                            [key: string]: string | number;
+                                        };
+                                    }[];
+                                }[];
+                            };
+                            title: {
+                                equipped: {
+                                    id: string;
+                                    ref: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                } | null;
+                                owned: {
+                                    id: string;
+                                    ref: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                }[];
+                            };
+                            pins: string[];
+                            stadium: {
+                                equipped: string | null;
+                                owned: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account, or switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Equip a frame (+ stamp), an earned title, up to 3 pinned badges and a home stadium (owned / earned only) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        frame?: string | null;
+                        frameStamp?: string | null;
+                        title?: {
+                            id: string;
+                            ref: string;
+                        } | null;
+                        pins?: string[];
+                        stadium?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Identity loadout after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            badgesEnabled: boolean;
+                            frame: {
+                                equipped: {
+                                    item: string;
+                                    /** @enum {string} */
+                                    kind: "store" | "wl" | "season";
+                                    stampRef: string | null;
+                                } | null;
+                                owned: {
+                                    item: string;
+                                    /** @enum {string} */
+                                    kind: "store" | "wl" | "season";
+                                    stamps: {
+                                        ref: string;
+                                        params: {
+                                            [key: string]: string | number;
+                                        };
+                                    }[];
+                                }[];
+                            };
+                            title: {
+                                equipped: {
+                                    id: string;
+                                    ref: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                } | null;
+                                owned: {
+                                    id: string;
+                                    ref: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                }[];
+                            };
+                            pins: string[];
+                            stadium: {
+                                equipped: string | null;
+                                owned: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description not_owned, invalid_pin, stamp_mismatch, or an invalid body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account, or switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/badges/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's badge cabinet: earned and locked badges with progress, cabinet tier, streaks, titles, pins */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cabinet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            badges: {
+                                ref: string | null;
+                                badge: string;
+                                family: string;
+                                grade: number;
+                                maxGrade: number;
+                                params: {
+                                    [key: string]: string;
+                                };
+                                earnedAt: string | null;
+                                editions: {
+                                    ref: string;
+                                    at: string | null;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                                progress: {
+                                    value: number;
+                                    target: number;
+                                } | null;
+                                locked: boolean;
+                                unseen: boolean;
+                            }[];
+                            coming: string[];
+                            tier: {
+                                grade: number;
+                                count: number;
+                                next: number | null;
+                            };
+                            streak: {
+                                current: number;
+                                best: number;
+                            };
+                            almostThere: {
+                                ref: string | null;
+                                badge: string;
+                                family: string;
+                                grade: number;
+                                maxGrade: number;
+                                params: {
+                                    [key: string]: string;
+                                };
+                                earnedAt: string | null;
+                                editions: {
+                                    ref: string;
+                                    at: string | null;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                                progress: {
+                                    value: number;
+                                    target: number;
+                                } | null;
+                                locked: boolean;
+                                unseen: boolean;
+                            }[];
+                            titles: {
+                                owned: {
+                                    id: string;
+                                    ref: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                }[];
+                                locked: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                }[];
+                            };
+                            pins: string[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account, or switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/badges/me/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Badges granted or raised in the last 10 minutes and not seen yet (the unlock strip) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description New badges */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            badges: {
+                                ref: string;
+                                badge: string;
+                                scope: string;
+                                params: {
+                                    [key: string]: string;
+                                };
+                                grade: number;
+                                at: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account, or switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/badges/me/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark badges seen */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        refs: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Marked */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account, or switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{userId}/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A player's earned badges and cabinet tier */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Earned badges */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            badges: {
+                                ref: string;
+                                badge: string;
+                                family: string;
+                                grade: number;
+                                params: {
+                                    [key: string]: string;
+                                };
+                            }[];
+                            tier: {
+                                grade: number;
+                                count: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a member account, or switched off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a public player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/season-recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's latest published season: story while its window is open, rewards, Team of the Season spot */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Season recap (recap null: nothing to show) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            recap: {
+                                season: number;
+                                shouldShow: boolean;
+                                open: boolean;
+                                opensAt: string | null;
+                                closesAt: string | null;
+                                seasonFrom: string;
+                                seasonDays: number;
+                                playersRounded: number;
+                                days: number;
+                                plays: number;
+                                tier: string | null;
+                                rp: number | null;
+                                story: {
+                                    days: number[];
+                                    plays: number;
+                                    games: number;
+                                    top: {
+                                        game: string;
+                                        plays: number;
+                                    }[];
+                                    streak: {
+                                        len: number;
+                                        from: number;
+                                        to: number;
+                                    };
+                                    bigDay: {
+                                        day: number;
+                                        plays: number;
+                                    };
+                                    topDaysPct: number;
+                                    topPlaysPct: number;
+                                    qm: {
+                                        matches: number;
+                                        wins: number;
+                                        goals: number;
+                                        correct: number;
+                                        ms: number | null;
+                                    } | null;
+                                    hours: number | null;
+                                    favHour: number | null;
+                                    favDow: number | null;
+                                    rival: {
+                                        player: {
+                                            /** Format: uuid */
+                                            userId: string | null;
+                                            nickname: string | null;
+                                            country: string | null;
+                                            avatar: {
+                                                [key: string]: unknown;
+                                            } | null;
+                                            private: boolean;
+                                        };
+                                        n: number;
+                                        w: number;
+                                        l: number;
+                                    } | null;
+                                } | null;
+                                awards: {
+                                    award: string;
+                                    /** @enum {string} */
+                                    group: "everyone" | "trophy" | "game" | "medal";
+                                    scope: string;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                }[];
+                                tots: {
+                                    slot: string;
+                                    game: string;
+                                    gameRank: number;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                } | null;
+                                boardTrophies: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    eventSlug: string;
+                                    place: number;
+                                }[];
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/season-recap/{season}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge the season recap (and the season board trophies shown inside it) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    season: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Acknowledged */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            acknowledged: boolean;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{userId}/season-honours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A member's season awards, per published season (hidden when their Collection is hidden from the caller) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Season honours */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            hidden: boolean;
+                            seasons: {
+                                season: number;
+                                from: string;
+                                to: string;
+                                awards: {
+                                    award: string;
+                                    /** @enum {string} */
+                                    group: "everyone" | "trophy" | "game" | "medal";
+                                    scope: string;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                }[];
+                                tots: {
+                                    slot: string;
+                                    game: string;
+                                    gameRank: number;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a public player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seasons/{season}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team of the Season: XI, bench and manager, each place a game */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    season: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Team of the Season */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            season: number;
+                            spots: {
+                                slot: string;
+                                game: string;
+                                gameRank: number;
+                                params: {
+                                    [key: string]: string | number;
+                                };
+                                player: {
+                                    /** Format: uuid */
+                                    userId: string | null;
+                                    nickname: string | null;
+                                    country: string | null;
+                                    avatar: {
+                                        [key: string]: unknown;
+                                    } | null;
+                                    private: boolean;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No published team, or switched off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/road-to-goal/rounds/commitments": {
         parameters: {
             query?: never;
@@ -2510,6 +6419,7 @@ export interface paths {
                         stake: 10 | 25 | 50;
                         /** Format: uuid */
                         request_nonce: string;
+                        /** @default null */
                         auto_cashout_zone?: number | null;
                     };
                 };
@@ -3220,6 +7130,10 @@ export interface paths {
                             facialHair?: string;
                             headwear?: string;
                             earwear?: string;
+                            frame?: string;
+                            shorts?: string;
+                            socks?: string;
+                            boots?: string;
                             /** @enum {string} */
                             hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                         } | null;
@@ -3895,6 +7809,10 @@ export interface paths {
                                     facialHair?: string;
                                     headwear?: string;
                                     earwear?: string;
+                                    frame?: string;
+                                    shorts?: string;
+                                    socks?: string;
+                                    boots?: string;
                                     /** @enum {string} */
                                     hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                 } | null;
@@ -3921,6 +7839,63 @@ export interface paths {
                 };
                 /** @description Not authenticated */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stats/user-total": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Guest-inclusive user total for the CMS dashboard
+         * @description Requires admin role. total = registered + guestsPlayed - converters. Read-only.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description User total */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUserTotalResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Insufficient permissions */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3976,6 +7951,10 @@ export interface paths {
                                     facialHair?: string;
                                     headwear?: string;
                                     earwear?: string;
+                                    frame?: string;
+                                    shorts?: string;
+                                    socks?: string;
+                                    boots?: string;
                                     /** @enum {string} */
                                     hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                 } | null;
@@ -4062,6 +8041,10 @@ export interface paths {
                                         facialHair?: string;
                                         headwear?: string;
                                         earwear?: string;
+                                        frame?: string;
+                                        shorts?: string;
+                                        socks?: string;
+                                        boots?: string;
                                         /** @enum {string} */
                                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                     } | null;
@@ -4103,6 +8086,10 @@ export interface paths {
                                         facialHair?: string;
                                         headwear?: string;
                                         earwear?: string;
+                                        frame?: string;
+                                        shorts?: string;
+                                        socks?: string;
+                                        boots?: string;
                                         /** @enum {string} */
                                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                     } | null;
@@ -6057,6 +10044,7 @@ export interface paths {
                             questionCount: number;
                             secondsPerQuestion: number;
                             startingMoney: number;
+                            personalBest?: number | null;
                             questions: {
                                 /** Format: uuid */
                                 id: string;
@@ -6093,6 +10081,7 @@ export interface paths {
                             description: string;
                             roundCount: number;
                             secondsPerRound: number;
+                            personalBest?: number | null;
                             rounds: {
                                 /** Format: uuid */
                                 id: string;
@@ -6306,6 +10295,7 @@ export interface paths {
                             description: string;
                             questionCount: number;
                             secondsPerQuestion: number;
+                            personalBest?: number | null;
                             questions: {
                                 /** Format: uuid */
                                 id: string;
@@ -7106,6 +11096,652 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/devices/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register this account’s native push device */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expoPushToken: string;
+                        /** @enum {string} */
+                        platform: "ios" | "android";
+                        clientRevision: number;
+                        /**
+                         * @default en
+                         * @enum {string}
+                         */
+                        locale?: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+                        /** @default UTC */
+                        timezone?: string;
+                        appVersion?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Push account state or queue result; a queue/ticket is not proof of delivery */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            registered: boolean;
+                        };
+                    };
+                };
+                /** @description Bearer authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Account or admin permission required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Request limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Push capability is not configured or enabled */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/devices/unregister": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unregister this account’s native push device */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        expoPushToken: string;
+                        /** @enum {string} */
+                        platform: "ios" | "android";
+                        clientRevision: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Push account state or queue result; a queue/ticket is not proof of delivery */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            unregistered: true;
+                        };
+                    };
+                };
+                /** @description Bearer authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Account or admin permission required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Request limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Push capability is not configured or enabled */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the account’s push consent and local reminder time */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Push account state or queue result; a queue/ticket is not proof of delivery */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            matchInvitesEnabled: boolean;
+                            dailyRemindersEnabled: boolean;
+                            newGamesEnabled: boolean;
+                            dailyReminderHour: number;
+                            timezone: string;
+                        };
+                    };
+                };
+                /** @description Bearer authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Account or admin permission required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Request limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Push capability is not configured or enabled */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update explicit push consent and reminder time */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        matchInvitesEnabled?: boolean;
+                        dailyRemindersEnabled?: boolean;
+                        newGamesEnabled?: boolean;
+                        dailyReminderHour?: number;
+                        timezone?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Push account state or queue result; a queue/ticket is not proof of delivery */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            matchInvitesEnabled: boolean;
+                            dailyRemindersEnabled: boolean;
+                            newGamesEnabled: boolean;
+                            dailyReminderHour: number;
+                            timezone: string;
+                        };
+                    };
+                };
+                /** @description Bearer authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Account or admin permission required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Request limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Push capability is not configured or enabled */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/notifications/devices/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a notification only to the current account’s devices */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Push account state or queue result; a queue/ticket is not proof of delivery */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            queued: number;
+                        };
+                    };
+                };
+                /** @description Bearer authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Account or admin permission required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Request limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Push capability is not configured or enabled */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/campaigns/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin: count eligible opted-in campaign recipients */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Push account state or queue result; a queue/ticket is not proof of delivery */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            users: number;
+                            devices: number;
+                            alreadyCapped: number;
+                        };
+                    };
+                };
+                /** @description Bearer authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Account or admin permission required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Request limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Push capability is not configured or enabled */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/campaigns/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: explicitly queue an idempotent production campaign */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        campaignId: string;
+                        title: {
+                            en: string;
+                            ka: string;
+                            es: string;
+                            tr: string;
+                            ru?: string;
+                            pt?: string;
+                            de?: string;
+                            fr?: string;
+                            el?: string;
+                        };
+                        body: {
+                            en: string;
+                            ka: string;
+                            es: string;
+                            tr: string;
+                            ru?: string;
+                            pt?: string;
+                            de?: string;
+                            fr?: string;
+                            el?: string;
+                        };
+                        /** @enum {string} */
+                        route: "/(tabs)" | "/(tabs)/events" | "/(tabs)/leaderboard" | "/(app)/daily/challenges" | "/(game)/training" | "/(game)/grid-training" | "/(tabs)/store";
+                        /** @enum {boolean} */
+                        confirmSend: true;
+                    };
+                };
+            };
+            responses: {
+                /** @description Push account state or queue result; a queue/ticket is not proof of delivery */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            queued: number;
+                            duplicate: boolean;
+                        };
+                    };
+                };
+                /** @description Bearer authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Account or admin permission required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Request limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Push capability is not configured or enabled */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -7337,6 +11973,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/weekend-league/orshabatoba/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Past ორშაბათობა show nights (episode, date, podium, players) and the next one */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Show-night history, newest first, and the next episode */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrshabatobaHistoryResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weekend-league/orshabatoba/history/{episode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One past ორშაბათობა show night's full leaderboard (real players, host left out) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    episode: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Final standings; is_you marks the signed-in caller */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrshabatobaLeaderboardResponse"];
+                    };
+                };
+                /** @description Episode is not a number */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such episode */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/weekend-league/qp": {
         parameters: {
             query?: never;
@@ -7453,6 +12181,177 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["WlCheckinResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weekend-league/host-start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Host-run event: the named host starts the game for everyone (short countdown) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        tournament_id: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Start outcome (idempotent) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlHostStartResponse"];
+                    };
+                };
+                /** @description Event not open yet */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not the event host */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No host-run event */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weekend-league/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's granted Weekend League rewards, newest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Granted rewards with a seen flag */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlRewardsResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weekend-league/rewards/{rewardId}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge a reward reveal (grants nothing) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    rewardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Whether this call acknowledged it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlRewardSeenResponse"];
                     };
                 };
                 /** @description Not authenticated */
@@ -7674,6 +12573,16 @@ export interface paths {
                             spectator_delay_ms?: number;
                             /** @default 0 */
                             bot_fill_min_field?: number;
+                            bot_fill_extra?: number;
+                            /** @default false */
+                            reward_payout?: boolean;
+                            single_game?: boolean;
+                            /** Format: email */
+                            host_email?: string;
+                            event_slug?: string;
+                            /** Format: date-time */
+                            scheduled_at?: string;
+                            event_date?: string;
                         };
                     };
                 };
@@ -7938,6 +12847,1515 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate + dedupe uploaded WL questions against the pool and every past event (admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        questions: {
+                            /** @enum {string} */
+                            type: "mcq_single" | "true_false" | "input_text" | "countdown_list" | "clue_chain" | "put_in_order" | "imposter_multi_select" | "career_path" | "high_low" | "football_logic" | "missing_xi" | "pass_chain" | "stat_sniper";
+                            /** @enum {string} */
+                            difficulty: "easy" | "medium" | "hard";
+                            /**
+                             * @default draft
+                             * @enum {string}
+                             */
+                            status?: "draft" | "published" | "archived";
+                            /** @enum {string} */
+                            visibility?: "public" | "wl_private";
+                            prompt: {
+                                [key: string]: string;
+                            };
+                            explanation?: {
+                                [key: string]: string;
+                            } | null;
+                            payload: {
+                                /** @enum {string} */
+                                type: "mcq_single";
+                                image?: {
+                                    /** Format: uri */
+                                    url: string;
+                                    width: number;
+                                    height: number;
+                                    aspect_ratio?: string;
+                                    /** Format: uri */
+                                    source_url?: string | null;
+                                    /** @enum {string} */
+                                    storage_status?: "stored" | "external_fallback";
+                                    storage_error?: string | null;
+                                    /** Format: date-time */
+                                    storage_attempted_at?: string | null;
+                                    title?: string | null;
+                                    author?: string | null;
+                                    license?: string | null;
+                                    /** Format: uri */
+                                    license_url?: string | null;
+                                    provider?: string | null;
+                                };
+                                options: {
+                                    id: string;
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "true_false";
+                                options: ({
+                                    /** @enum {string} */
+                                    id: "true";
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    id: "false";
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                })[];
+                            } | {
+                                /** @enum {string} */
+                                type: "imposter_multi_select";
+                                options: {
+                                    id: string;
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "input_text";
+                                accepted_answers: {
+                                    [key: string]: string;
+                                }[];
+                                case_sensitive: boolean;
+                            } | {
+                                /** @enum {string} */
+                                type: "countdown_list";
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                answer_groups: {
+                                    id: string;
+                                    display: {
+                                        [key: string]: string;
+                                    };
+                                    accepted_answers: string[];
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "clue_chain";
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                                clues: {
+                                    /** @enum {string} */
+                                    type: "text" | "emoji";
+                                    content: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "put_in_order";
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                /** @enum {string} */
+                                direction: "asc" | "desc";
+                                items: {
+                                    id: string;
+                                    label: {
+                                        [key: string]: string;
+                                    };
+                                    details?: {
+                                        [key: string]: string;
+                                    } | null;
+                                    emoji?: string | null;
+                                    sort_value: number;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "career_path";
+                                clubs: {
+                                    [key: string]: string;
+                                }[];
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                            } | {
+                                /** @enum {string} */
+                                type: "high_low";
+                                stat_label: {
+                                    [key: string]: string;
+                                };
+                                matchups: {
+                                    id: string;
+                                    left_name: {
+                                        [key: string]: string;
+                                    };
+                                    left_value: number;
+                                    right_name: {
+                                        [key: string]: string;
+                                    };
+                                    right_value: number;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "football_logic";
+                                /** Format: uri */
+                                image_a_url: string;
+                                /** Format: uri */
+                                image_b_url: string;
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                                prompt?: {
+                                    [key: string]: string;
+                                };
+                                explanation?: {
+                                    [key: string]: string;
+                                } | null;
+                            } | {
+                                /** @enum {string} */
+                                type: "missing_xi";
+                                team: {
+                                    [key: string]: string;
+                                };
+                                opponent: {
+                                    [key: string]: string;
+                                };
+                                match_label: {
+                                    [key: string]: string;
+                                };
+                                formation: string;
+                                score?: string | null;
+                                season?: number | null;
+                                slots: {
+                                    id: string;
+                                    position: string;
+                                    number: number | null;
+                                    x: number;
+                                    y: number;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    accepted_answers: string[];
+                                    tm_id?: number | null;
+                                }[];
+                                tm_formation?: string | null;
+                                layout_version?: number | null;
+                                verified?: {
+                                    source: string;
+                                    matchId?: string | null;
+                                    checkedAt: string;
+                                } | null;
+                            } | {
+                                /** @enum {string} */
+                                type: "pass_chain";
+                                start_tm_id: number;
+                                target_tm_id: number;
+                                par: number;
+                                bridges?: number | null;
+                                solution: {
+                                    tm_id: number;
+                                    /**
+                                     * @default club
+                                     * @enum {string}
+                                     */
+                                    kind?: "club" | "manager";
+                                    via: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "stat_sniper";
+                                kind: string;
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                unit: {
+                                    [key: string]: string;
+                                };
+                                value: number;
+                                min: number;
+                                max: number;
+                                step: number;
+                                source?: {
+                                    [key: string]: string | number | boolean | unknown | unknown;
+                                } | null;
+                            };
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Per-row report */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentCheckResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish uploaded WL questions into the protected pool as a batch (admin, async) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "true_false" | "put_in_order" | "mcq_single" | "career_path" | "clue_chain";
+                        note?: string;
+                        /** @default false */
+                        sync_to_staging?: boolean;
+                        /** @default [] */
+                        force_indexes?: number[];
+                        questions: {
+                            /** @enum {string} */
+                            type: "mcq_single" | "true_false" | "input_text" | "countdown_list" | "clue_chain" | "put_in_order" | "imposter_multi_select" | "career_path" | "high_low" | "football_logic" | "missing_xi" | "pass_chain" | "stat_sniper";
+                            /** @enum {string} */
+                            difficulty: "easy" | "medium" | "hard";
+                            /**
+                             * @default draft
+                             * @enum {string}
+                             */
+                            status?: "draft" | "published" | "archived";
+                            /** @enum {string} */
+                            visibility?: "public" | "wl_private";
+                            prompt: {
+                                [key: string]: string;
+                            };
+                            explanation?: {
+                                [key: string]: string;
+                            } | null;
+                            payload: {
+                                /** @enum {string} */
+                                type: "mcq_single";
+                                image?: {
+                                    /** Format: uri */
+                                    url: string;
+                                    width: number;
+                                    height: number;
+                                    aspect_ratio?: string;
+                                    /** Format: uri */
+                                    source_url?: string | null;
+                                    /** @enum {string} */
+                                    storage_status?: "stored" | "external_fallback";
+                                    storage_error?: string | null;
+                                    /** Format: date-time */
+                                    storage_attempted_at?: string | null;
+                                    title?: string | null;
+                                    author?: string | null;
+                                    license?: string | null;
+                                    /** Format: uri */
+                                    license_url?: string | null;
+                                    provider?: string | null;
+                                };
+                                options: {
+                                    id: string;
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "true_false";
+                                options: ({
+                                    /** @enum {string} */
+                                    id: "true";
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    id: "false";
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                })[];
+                            } | {
+                                /** @enum {string} */
+                                type: "imposter_multi_select";
+                                options: {
+                                    id: string;
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "input_text";
+                                accepted_answers: {
+                                    [key: string]: string;
+                                }[];
+                                case_sensitive: boolean;
+                            } | {
+                                /** @enum {string} */
+                                type: "countdown_list";
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                answer_groups: {
+                                    id: string;
+                                    display: {
+                                        [key: string]: string;
+                                    };
+                                    accepted_answers: string[];
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "clue_chain";
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                                clues: {
+                                    /** @enum {string} */
+                                    type: "text" | "emoji";
+                                    content: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "put_in_order";
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                /** @enum {string} */
+                                direction: "asc" | "desc";
+                                items: {
+                                    id: string;
+                                    label: {
+                                        [key: string]: string;
+                                    };
+                                    details?: {
+                                        [key: string]: string;
+                                    } | null;
+                                    emoji?: string | null;
+                                    sort_value: number;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "career_path";
+                                clubs: {
+                                    [key: string]: string;
+                                }[];
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                            } | {
+                                /** @enum {string} */
+                                type: "high_low";
+                                stat_label: {
+                                    [key: string]: string;
+                                };
+                                matchups: {
+                                    id: string;
+                                    left_name: {
+                                        [key: string]: string;
+                                    };
+                                    left_value: number;
+                                    right_name: {
+                                        [key: string]: string;
+                                    };
+                                    right_value: number;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "football_logic";
+                                /** Format: uri */
+                                image_a_url: string;
+                                /** Format: uri */
+                                image_b_url: string;
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                                prompt?: {
+                                    [key: string]: string;
+                                };
+                                explanation?: {
+                                    [key: string]: string;
+                                } | null;
+                            } | {
+                                /** @enum {string} */
+                                type: "missing_xi";
+                                team: {
+                                    [key: string]: string;
+                                };
+                                opponent: {
+                                    [key: string]: string;
+                                };
+                                match_label: {
+                                    [key: string]: string;
+                                };
+                                formation: string;
+                                score?: string | null;
+                                season?: number | null;
+                                slots: {
+                                    id: string;
+                                    position: string;
+                                    number: number | null;
+                                    x: number;
+                                    y: number;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    accepted_answers: string[];
+                                    tm_id?: number | null;
+                                }[];
+                                tm_formation?: string | null;
+                                layout_version?: number | null;
+                                verified?: {
+                                    source: string;
+                                    matchId?: string | null;
+                                    checkedAt: string;
+                                } | null;
+                            } | {
+                                /** @enum {string} */
+                                type: "pass_chain";
+                                start_tm_id: number;
+                                target_tm_id: number;
+                                par: number;
+                                bridges?: number | null;
+                                solution: {
+                                    tm_id: number;
+                                    /**
+                                     * @default club
+                                     * @enum {string}
+                                     */
+                                    kind?: "club" | "manager";
+                                    via: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "stat_sniper";
+                                kind: string;
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                unit: {
+                                    [key: string]: string;
+                                };
+                                value: number;
+                                min: number;
+                                max: number;
+                                step: number;
+                                source?: {
+                                    [key: string]: string | number | boolean | unknown | unknown;
+                                } | null;
+                            };
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Batch accepted; poll the batch for progress */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentImportResponse"];
+                    };
+                };
+                /** @description Rows blocked (errors / unforced duplicates) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent WL content import batches (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Batches */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentBatchesResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One WL content batch with per-row state (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Batch detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentBatchDetail"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Undo a WL content batch: delete its questions that were never dealt (admin) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Undo outcome */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentUndoResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Batch still processing */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/batches/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-draw the coming WL event with this batch's questions first (admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Event to re-draw; defaults to the coming one
+                         */
+                        tournament_id?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Schedule outcome */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentScheduleResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Batch not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Batch not published, no coming event, or play has started */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/runway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fresh editor inventory vs. drawable WL stock per round kind (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Runway */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentRunway"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/next-event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Frozen content of the coming WL event, per game and round (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Event to show; defaults to the coming one */
+                    tournament_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Next event content */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentNextEventResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/lineup/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekends a lineup can be uploaded for, with lock reasons (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Events */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlLineupEventsResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/lineup/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate a lineup upload and preview its exact placements; returns a preview id when it can be saved (admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        tournament_id: string;
+                        /** @enum {string} */
+                        scope: "game_0" | "game_1" | "game_2" | "game_3" | "saturday" | "weekend";
+                        note?: string | null;
+                        questions: {
+                            /** @enum {string} */
+                            type: "mcq_single" | "true_false" | "input_text" | "countdown_list" | "clue_chain" | "put_in_order" | "imposter_multi_select" | "career_path" | "high_low" | "football_logic" | "missing_xi" | "pass_chain" | "stat_sniper";
+                            /** @enum {string} */
+                            difficulty: "easy" | "medium" | "hard";
+                            /**
+                             * @default draft
+                             * @enum {string}
+                             */
+                            status?: "draft" | "published" | "archived";
+                            /** @enum {string} */
+                            visibility?: "public" | "wl_private";
+                            prompt: {
+                                [key: string]: string;
+                            };
+                            explanation?: {
+                                [key: string]: string;
+                            } | null;
+                            payload: {
+                                /** @enum {string} */
+                                type: "mcq_single";
+                                image?: {
+                                    /** Format: uri */
+                                    url: string;
+                                    width: number;
+                                    height: number;
+                                    aspect_ratio?: string;
+                                    /** Format: uri */
+                                    source_url?: string | null;
+                                    /** @enum {string} */
+                                    storage_status?: "stored" | "external_fallback";
+                                    storage_error?: string | null;
+                                    /** Format: date-time */
+                                    storage_attempted_at?: string | null;
+                                    title?: string | null;
+                                    author?: string | null;
+                                    license?: string | null;
+                                    /** Format: uri */
+                                    license_url?: string | null;
+                                    provider?: string | null;
+                                };
+                                options: {
+                                    id: string;
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "true_false";
+                                options: ({
+                                    /** @enum {string} */
+                                    id: "true";
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    id: "false";
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                })[];
+                            } | {
+                                /** @enum {string} */
+                                type: "imposter_multi_select";
+                                options: {
+                                    id: string;
+                                    text: {
+                                        [key: string]: string;
+                                    };
+                                    is_correct: boolean;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "input_text";
+                                accepted_answers: {
+                                    [key: string]: string;
+                                }[];
+                                case_sensitive: boolean;
+                            } | {
+                                /** @enum {string} */
+                                type: "countdown_list";
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                answer_groups: {
+                                    id: string;
+                                    display: {
+                                        [key: string]: string;
+                                    };
+                                    accepted_answers: string[];
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "clue_chain";
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                                clues: {
+                                    /** @enum {string} */
+                                    type: "text" | "emoji";
+                                    content: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "put_in_order";
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                /** @enum {string} */
+                                direction: "asc" | "desc";
+                                items: {
+                                    id: string;
+                                    label: {
+                                        [key: string]: string;
+                                    };
+                                    details?: {
+                                        [key: string]: string;
+                                    } | null;
+                                    emoji?: string | null;
+                                    sort_value: number;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "career_path";
+                                clubs: {
+                                    [key: string]: string;
+                                }[];
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                            } | {
+                                /** @enum {string} */
+                                type: "high_low";
+                                stat_label: {
+                                    [key: string]: string;
+                                };
+                                matchups: {
+                                    id: string;
+                                    left_name: {
+                                        [key: string]: string;
+                                    };
+                                    left_value: number;
+                                    right_name: {
+                                        [key: string]: string;
+                                    };
+                                    right_value: number;
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "football_logic";
+                                /** Format: uri */
+                                image_a_url: string;
+                                /** Format: uri */
+                                image_b_url: string;
+                                display_answer: {
+                                    [key: string]: string;
+                                };
+                                accepted_answers: string[];
+                                prompt?: {
+                                    [key: string]: string;
+                                };
+                                explanation?: {
+                                    [key: string]: string;
+                                } | null;
+                            } | {
+                                /** @enum {string} */
+                                type: "missing_xi";
+                                team: {
+                                    [key: string]: string;
+                                };
+                                opponent: {
+                                    [key: string]: string;
+                                };
+                                match_label: {
+                                    [key: string]: string;
+                                };
+                                formation: string;
+                                score?: string | null;
+                                season?: number | null;
+                                slots: {
+                                    id: string;
+                                    position: string;
+                                    number: number | null;
+                                    x: number;
+                                    y: number;
+                                    name: {
+                                        [key: string]: string;
+                                    };
+                                    accepted_answers: string[];
+                                    tm_id?: number | null;
+                                }[];
+                                tm_formation?: string | null;
+                                layout_version?: number | null;
+                                verified?: {
+                                    source: string;
+                                    matchId?: string | null;
+                                    checkedAt: string;
+                                } | null;
+                            } | {
+                                /** @enum {string} */
+                                type: "pass_chain";
+                                start_tm_id: number;
+                                target_tm_id: number;
+                                par: number;
+                                bridges?: number | null;
+                                solution: {
+                                    tm_id: number;
+                                    /**
+                                     * @default club
+                                     * @enum {string}
+                                     */
+                                    kind?: "club" | "manager";
+                                    via: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                            } | {
+                                /** @enum {string} */
+                                type: "stat_sniper";
+                                kind: string;
+                                prompt: {
+                                    [key: string]: string;
+                                };
+                                unit: {
+                                    [key: string]: string;
+                                };
+                                value: number;
+                                min: number;
+                                max: number;
+                                step: number;
+                                source?: {
+                                    [key: string]: string | number | boolean | unknown | unknown;
+                                } | null;
+                            };
+                        }[];
+                        slots: {
+                            game_index: number;
+                            round_index: number | null;
+                            question_index: number | null;
+                            reserve_ordinal: number;
+                        }[];
+                        lines?: (number | null)[];
+                        /** @default [] */
+                        force_indexes?: number[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Preview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlLineupPreviewResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Weekend not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/lineup/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save a previewed lineup: publishes its questions and places them exactly as previewed, or nothing (admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        preview_id: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saving started (poll the batch) */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlLineupSaveResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Preview not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Preview expired, weekend changed or locked */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wl/content/tournaments/{id}/reseed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-draw a not-yet-played tournament's content from the current pool (admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Reseed outcome */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WlContentReseedResponse"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Play started or wrong status */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -8928,7 +15346,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    scope?: "global" | "country";
+                    scope?: "global" | "country" | "club";
+                    country?: string;
+                    club?: string;
                     limit?: number;
                     offset?: number | null;
                 };
@@ -8951,6 +15371,40 @@ export interface paths {
                                 username: string;
                                 avatarUrl: string | null;
                                 avatarCustomization?: unknown;
+                                flair?: {
+                                    frame: {
+                                        item: string;
+                                        /** @enum {string} */
+                                        kind: "store" | "wl" | "season";
+                                        stamp: {
+                                            ref: string;
+                                            /** @enum {string} */
+                                            kind: "wl" | "season";
+                                            params: {
+                                                [key: string]: string | number;
+                                            };
+                                        } | null;
+                                    } | null;
+                                    title: {
+                                        id: string;
+                                        /** @enum {string} */
+                                        seal: "bronze" | "silver" | "gold" | "animated";
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                        validUntil: string | null;
+                                    } | null;
+                                    pins: {
+                                        ref: string;
+                                        badge: string;
+                                        family: string;
+                                        grade: number;
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                    }[];
+                                    stadium?: string | null;
+                                } | null;
                                 auctionPoints: number;
                                 country: string | null;
                                 tier: string | null;
@@ -9007,7 +15461,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    scope?: "global" | "country";
+                    scope?: "global" | "country" | "club";
+                    country?: string;
+                    club?: string;
                 };
                 header?: never;
                 path?: never;
@@ -9027,11 +15483,50 @@ export interface paths {
                             username: string;
                             avatarUrl: string | null;
                             avatarCustomization?: unknown;
+                            flair?: {
+                                frame: {
+                                    item: string;
+                                    /** @enum {string} */
+                                    kind: "store" | "wl" | "season";
+                                    stamp: {
+                                        ref: string;
+                                        /** @enum {string} */
+                                        kind: "wl" | "season";
+                                        params: {
+                                            [key: string]: string | number;
+                                        };
+                                    } | null;
+                                } | null;
+                                title: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                } | null;
+                                pins: {
+                                    ref: string;
+                                    badge: string;
+                                    family: string;
+                                    grade: number;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                                stadium?: string | null;
+                            } | null;
                             auctionPoints: number;
                             country: string | null;
                             tier: string | null;
                             rank: number;
                             total: number;
+                            nextTarget: {
+                                username: string;
+                                rank: number;
+                                gap: number;
+                            } | null;
                         } | null;
                     };
                 };
@@ -9094,7 +15589,7 @@ export interface paths {
                     "application/json": {
                         text: string;
                         /** @enum {string} */
-                        locale: "en" | "ka" | "es" | "tr";
+                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
                         /** @default cms-import */
                         promptVersion?: string;
                         /**
@@ -9173,7 +15668,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        locale: "en" | "ka" | "es" | "tr";
+                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
                         /** @default cms-import */
                         promptVersion?: string;
                         /**
@@ -9765,7 +16260,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    scope?: "global" | "country";
+                    scope?: "global" | "country" | "club";
+                    country?: string;
+                    club?: string;
                     limit?: number;
                     offset?: number | null;
                 };
@@ -9788,6 +16285,40 @@ export interface paths {
                                 username: string;
                                 avatarUrl: string | null;
                                 avatarCustomization?: unknown;
+                                flair?: {
+                                    frame: {
+                                        item: string;
+                                        /** @enum {string} */
+                                        kind: "store" | "wl" | "season";
+                                        stamp: {
+                                            ref: string;
+                                            /** @enum {string} */
+                                            kind: "wl" | "season";
+                                            params: {
+                                                [key: string]: string | number;
+                                            };
+                                        } | null;
+                                    } | null;
+                                    title: {
+                                        id: string;
+                                        /** @enum {string} */
+                                        seal: "bronze" | "silver" | "gold" | "animated";
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                        validUntil: string | null;
+                                    } | null;
+                                    pins: {
+                                        ref: string;
+                                        badge: string;
+                                        family: string;
+                                        grade: number;
+                                        params: {
+                                            [key: string]: string;
+                                        };
+                                    }[];
+                                    stadium?: string | null;
+                                } | null;
                                 ticTacToePoints: number;
                                 country: string | null;
                                 tier: string | null;
@@ -9844,7 +16375,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    scope?: "global" | "country";
+                    scope?: "global" | "country" | "club";
+                    country?: string;
+                    club?: string;
                 };
                 header?: never;
                 path?: never;
@@ -9864,11 +16397,50 @@ export interface paths {
                             username: string;
                             avatarUrl: string | null;
                             avatarCustomization?: unknown;
+                            flair?: {
+                                frame: {
+                                    item: string;
+                                    /** @enum {string} */
+                                    kind: "store" | "wl" | "season";
+                                    stamp: {
+                                        ref: string;
+                                        /** @enum {string} */
+                                        kind: "wl" | "season";
+                                        params: {
+                                            [key: string]: string | number;
+                                        };
+                                    } | null;
+                                } | null;
+                                title: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    seal: "bronze" | "silver" | "gold" | "animated";
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                    validUntil: string | null;
+                                } | null;
+                                pins: {
+                                    ref: string;
+                                    badge: string;
+                                    family: string;
+                                    grade: number;
+                                    params: {
+                                        [key: string]: string;
+                                    };
+                                }[];
+                                stadium?: string | null;
+                            } | null;
                             ticTacToePoints: number;
                             country: string | null;
                             tier: string | null;
                             rank: number;
                             total: number;
+                            nextTarget: {
+                                username: string;
+                                rank: number;
+                                gap: number;
+                            } | null;
                         } | null;
                     };
                 };
@@ -10017,6 +16589,10 @@ export interface components {
                         facialHair?: string;
                         headwear?: string;
                         earwear?: string;
+                        frame?: string;
+                        shorts?: string;
+                        socks?: string;
+                        boots?: string;
                         /** @enum {string} */
                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                     } | null;
@@ -10037,6 +16613,10 @@ export interface components {
                         facialHair?: string;
                         headwear?: string;
                         earwear?: string;
+                        frame?: string;
+                        shorts?: string;
+                        socks?: string;
+                        boots?: string;
                         /** @enum {string} */
                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                     } | null;
@@ -10087,6 +16667,41 @@ export interface components {
                 previousSeasonNumber: number | null;
             };
         };
+        AnalyticsOverviewResponse: {
+            totals: {
+                registered: number;
+                playingGuests: number;
+                totalUsers: number;
+                guestConversionPct30d: number;
+            };
+            actives: {
+                dau: number;
+                wau: number;
+                mau: number;
+            };
+            dauSeries: {
+                day: string;
+                count: number;
+            }[];
+            signupsPerDay: {
+                day: string;
+                count: number;
+            }[];
+            gamesPerDay: {
+                day: string;
+                mode: string;
+                games: number;
+            }[];
+            countries: {
+                country: string;
+                registered: number;
+                guests: number;
+                total: number;
+            }[];
+            generatedAt: string;
+            /** @enum {string} */
+            timezone: "Asia/Tbilisi";
+        };
         RankedProfileResponse: {
             rp: number;
             /** @enum {string} */
@@ -10113,7 +16728,7 @@ export interface components {
                 id: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -10129,8 +16744,49 @@ export interface components {
                 } | null;
             }[];
         };
+        EarnItemsResponse: {
+            items: {
+                slug: string;
+                /** @enum {string} */
+                type: "cosmetic" | "avatar";
+                slot: string;
+                itemId: string;
+                name: {
+                    [key: string]: string;
+                };
+                /** @enum {string|null} */
+                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                /** @enum {string} */
+                acquire: "buy" | "earn" | "both";
+                buyVia: string | null;
+                season: number | null;
+                path: {
+                    /** @enum {string} */
+                    source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
+                    badge?: string;
+                    grade?: number;
+                    target: number | null;
+                    level?: number;
+                    wins?: number;
+                    season?: number;
+                };
+                owned: boolean;
+                progress: {
+                    current: number;
+                    target: number;
+                } | null;
+                ownedShare: {
+                    pct: number;
+                    below: boolean;
+                    owners: number;
+                    members: number;
+                } | null;
+            }[];
+            granted: string[];
+        };
         StoreWalletResponse: {
             coins: number;
+            coinDebt?: number;
             tickets: number;
             ticketPurchaseCooldown: {
                 canBuy: boolean;
@@ -10139,6 +16795,8 @@ export interface components {
                 remainingSeconds: number;
                 ticketsRemainingInWindow: number;
             };
+            /** @enum {boolean} */
+            ticketsEnabled?: false;
         };
         StoreInventoryResponse: {
             items: {
@@ -10148,7 +16806,7 @@ export interface components {
                 productId: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -10168,10 +16826,44 @@ export interface components {
         CreateCheckoutResponse: {
             /** Format: uri */
             url: string;
+            quote?: {
+                /** @enum {number} */
+                v: 2;
+                /** @enum {string} */
+                kind: "coin_pack" | "chest" | "season_pass";
+                productSlug: string;
+                /** Format: uuid */
+                productId: string;
+                /** @enum {string} */
+                tier: "standard" | "reduced";
+                priceCents: number;
+                currency: string;
+                coins: number;
+                choice: string | null;
+                items: {
+                    slug: string;
+                    /** Format: uuid */
+                    productId: string;
+                    /** @enum {string} */
+                    type: "cosmetic";
+                    quantity: number;
+                    from: string;
+                    value: number;
+                }[];
+                converted: {
+                    slug: string;
+                    /** Format: uuid */
+                    productId: string;
+                    coins: number;
+                }[];
+                totalCoins: number;
+            };
+            quoteHash?: string;
         };
         PurchaseWithCoinsResponse: {
             wallet: {
                 coins: number;
+                coinDebt?: number;
                 tickets: number;
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
@@ -10180,12 +16872,29 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
+            };
+            receipt?: {
+                /** Format: uuid */
+                purchaseId: string;
+                /** Format: uuid */
+                requestId: string;
+                productSlug: string;
+                /** @enum {string} */
+                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                coinsSpent: number;
+                granted: {
+                    [key: string]: number;
+                };
+                replayed: boolean;
             };
         };
         ManualAdjustmentResponse: {
             applied: boolean;
             wallet: {
                 coins: number;
+                coinDebt?: number;
                 tickets: number;
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
@@ -10194,6 +16903,8 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
             };
             inventoryApplied: {
                 productSlug: string;
@@ -10205,7 +16916,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            eventType: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund";
+            eventType: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund" | "wl_reward" | "refund_clawback";
             /** @enum {string} */
             outcome: "success" | "failure";
             /** Format: uuid */
@@ -10241,7 +16952,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                eventType: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund";
+                eventType: "checkout_session_created" | "checkout_session_failed" | "webhook_received" | "webhook_signature_invalid" | "fulfillment_succeeded" | "fulfillment_failed" | "manual_adjustment_succeeded" | "manual_adjustment_failed" | "objective_reward_succeeded" | "admin_progression_adjustment" | "leaderboard_reset" | "admin_ticket_window_reset" | "admin_account_ban" | "admin_account_unban" | "free_kicks_stake" | "free_kicks_payout" | "road_to_goal_stake" | "road_to_goal_payout" | "guess_the_goal_reward" | "trivia_mines_stake" | "trivia_mines_payout" | "trivia_mines_refund" | "squad_spin_stake" | "squad_spin_payout" | "squad_spin_refund" | "wl_reward" | "refund_clawback";
                 /** @enum {string} */
                 outcome: "success" | "failure";
                 /** Format: uuid */
@@ -10277,10 +16988,54 @@ export interface components {
             total: number;
             totalPages: number;
         };
-        ResetTicketWindowResponse: {
-            voided: number;
+        CratesListResponse: {
+            blocked: boolean;
+            crates: {
+                id: string;
+                version: number;
+                name: {
+                    [key: string]: string;
+                };
+                price: number;
+                odds: {
+                    common: number;
+                    rare: number;
+                    epic: number;
+                    legendary: number;
+                };
+                duplicateCoins: number;
+                available: boolean;
+                duplicateChance: number;
+                items: {
+                    key: string;
+                    /** @enum {string} */
+                    kind: "item";
+                    /** @enum {string} */
+                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                    part: string;
+                    itemId: string;
+                    name: {
+                        [key: string]: string;
+                    };
+                    /** @enum {string} */
+                    rarity: "common" | "rare" | "epic" | "legendary";
+                    /** @enum {boolean} */
+                    earnedOnly: false;
+                    /** @enum {string} */
+                    acquire: "buy";
+                    owned: boolean;
+                    chance: number;
+                }[];
+                special: {
+                    chance: number;
+                    count: number;
+                } | null;
+            }[];
+        };
+        OpenCrateResponse: {
             wallet: {
                 coins: number;
+                coinDebt?: number;
                 tickets: number;
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
@@ -10289,7 +17044,711 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
             };
+            receipt: {
+                /** Format: uuid */
+                requestId: string;
+                crateId: string;
+                version: number;
+                prize: {
+                    key: string;
+                    /** @enum {string} */
+                    kind: "item";
+                    /** @enum {string} */
+                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                    part: string;
+                    itemId: string;
+                    name: {
+                        [key: string]: string;
+                    };
+                    /** @enum {string} */
+                    rarity: "common" | "rare" | "epic" | "legendary";
+                    /** @enum {boolean} */
+                    earnedOnly: false;
+                    /** @enum {string} */
+                    acquire: "buy";
+                    owned: boolean;
+                    chance: number;
+                };
+                duplicate: boolean;
+                coinsSpent: number;
+                coinsBack: number;
+                coinsToDebt: number;
+                replayed: boolean;
+            };
+        };
+        CrateHistoryResponse: {
+            opens: {
+                /** Format: uuid */
+                requestId: string;
+                crateId: string;
+                version: number;
+                prize: {
+                    key: string;
+                    /** @enum {string} */
+                    kind: "item";
+                    /** @enum {string} */
+                    slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium";
+                    part: string;
+                    itemId: string;
+                    name: {
+                        [key: string]: string;
+                    };
+                    /** @enum {string} */
+                    rarity: "common" | "rare" | "epic" | "legendary";
+                    /** @enum {boolean} */
+                    earnedOnly: false;
+                    /** @enum {string} */
+                    acquire: "buy";
+                    owned: boolean;
+                    chance: number;
+                };
+                duplicate: boolean;
+                coinsSpent: number;
+                coinsBack: number;
+                coinsToDebt: number;
+                /** Format: date-time */
+                openedAt: string;
+            }[];
+        };
+        CrateIntentResponse: {
+            /** Format: uuid */
+            requestId: string;
+            crateId: string;
+            version: number;
+            created: boolean;
+        };
+        CratePendingResponse: {
+            pending: {
+                /** Format: uuid */
+                requestId: string;
+                crateId: string;
+                version: number;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+        };
+        ResetTicketWindowResponse: {
+            voided: number;
+            wallet: {
+                coins: number;
+                coinDebt?: number;
+                tickets: number;
+                ticketPurchaseCooldown: {
+                    canBuy: boolean;
+                    /** Format: date-time */
+                    nextAvailableAt: string | null;
+                    remainingSeconds: number;
+                    ticketsRemainingInWindow: number;
+                };
+                /** @enum {boolean} */
+                ticketsEnabled?: false;
+            };
+        };
+        GameStanding: {
+            game: string;
+            season: number;
+            placed: boolean;
+            placement: {
+                played: number;
+                needed: number;
+            };
+            rp?: number;
+            tier?: string;
+            peakRp?: number;
+            rank?: number | null;
+            total?: number | null;
+            games: number;
+            wins: number;
+            draws: number;
+            losses: number;
+            bands: {
+                tier: string;
+                minRp: number;
+            }[];
+        };
+        UserGamesResponse: {
+            /**
+             * Format: uuid
+             * @description The caller this answer was decided for
+             */
+            viewerId: string;
+            /** @enum {string} */
+            visibility: "everyone" | "friends" | "only_me";
+            visible: boolean;
+            season: number | null;
+            games: {
+                game: string;
+                season: number;
+                placed: boolean;
+                placement: {
+                    played: number;
+                    needed: number;
+                };
+                rp?: number;
+                tier?: string;
+                peakRp?: number;
+                rank?: number | null;
+                total?: number | null;
+                games: number;
+                wins: number;
+                draws: number;
+                losses: number;
+                bands: {
+                    tier: string;
+                    minRp: number;
+                }[];
+            }[];
+        };
+        PlayFavouritesResponse: {
+            games: string[];
+            updatedAt: string | null;
+        };
+        PlayDoneTodayResponse: {
+            day: string;
+            games: string[];
+        };
+        ZoneLockerResponse: {
+            enabled: boolean;
+            helplines: {
+                fifty?: number;
+                fans?: number;
+                freeze?: number;
+                second?: number;
+                swap?: number;
+                noise?: number;
+                shuffle?: number;
+                fog?: number;
+            };
+            owned: {
+                celebration: string[];
+                ball: string[];
+                tifo: string[];
+            };
+            defaults: {
+                celebration: string;
+                ball: string;
+                tifo: string;
+            };
+            equipped: {
+                celebration: string;
+                ball: string;
+                tifo: string;
+            };
+            starterGiftGranted: boolean;
+        };
+        ZoneQuoteResponse: {
+            slug: string;
+            /** @enum {string} */
+            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+            listPrice: number;
+            price: number;
+            worth: number;
+            owned: boolean;
+            grants: {
+                slug: string;
+                quantity: number;
+            }[];
+        };
+        CardAnimationLockerResponse: {
+            enabled: boolean;
+            owned: string[];
+            default: string;
+            equipped: string;
+            on: boolean;
+        };
+        CollectionEntry: {
+            key: string;
+            /** @enum {string} */
+            kind: "item" | "title" | "badge";
+            /** @enum {string} */
+            slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+            owned: boolean;
+            part?: string;
+            itemId?: string;
+            name?: {
+                [key: string]: string;
+            };
+            /** @enum {string|null} */
+            rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+            earnedOnly: boolean;
+            /** @enum {string} */
+            acquire?: "buy" | "earn" | "both";
+            ownedShare?: {
+                pct: number;
+                below: boolean;
+                owners: number;
+            } | null;
+            serial?: {
+                no: number;
+                of: number | null;
+                season: number | null;
+            } | null;
+            path?: {
+                /** @enum {string} */
+                source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
+                badge?: string;
+                grade?: number;
+                target: number | null;
+                level?: number;
+                wins?: number;
+                season?: number;
+                tier?: string;
+                event?: string;
+                place?: number;
+            } | null;
+            price?: number | null;
+            title?: {
+                id: string;
+                /** @enum {string} */
+                seal: "bronze" | "silver" | "gold" | "animated";
+                params: {
+                    [key: string]: string;
+                };
+            };
+            badge?: {
+                ref: string;
+                badge: string;
+                family: string;
+                grade: number;
+                params: {
+                    [key: string]: string;
+                };
+            };
+            viewerOwns?: boolean;
+        };
+        CollectionResponse: {
+            /** @enum {string} */
+            visibility: "everyone" | "friends" | "only_me";
+            visible: boolean;
+            summary: {
+                owned: number;
+                total: number;
+                earnedOnly: number;
+                badges: number;
+                bySlot: {
+                    [key: string]: {
+                        owned: number;
+                        total: number;
+                    };
+                };
+            } | null;
+            items: {
+                key: string;
+                /** @enum {string} */
+                kind: "item" | "title" | "badge";
+                /** @enum {string} */
+                slot: "frame" | "jersey" | "kit" | "ball" | "celebration" | "card_animation" | "tifo" | "stadium" | "title" | "badge" | "style";
+                owned: boolean;
+                part?: string;
+                itemId?: string;
+                name?: {
+                    [key: string]: string;
+                };
+                /** @enum {string|null} */
+                rarity: "starter" | "common" | "rare" | "epic" | "legendary" | "iconic" | null;
+                earnedOnly: boolean;
+                /** @enum {string} */
+                acquire?: "buy" | "earn" | "both";
+                ownedShare?: {
+                    pct: number;
+                    below: boolean;
+                    owners: number;
+                } | null;
+                serial?: {
+                    no: number;
+                    of: number | null;
+                    season: number | null;
+                } | null;
+                path?: {
+                    /** @enum {string} */
+                    source: "badge" | "road" | "season_tier" | "event" | "ranked_wins";
+                    badge?: string;
+                    grade?: number;
+                    target: number | null;
+                    level?: number;
+                    wins?: number;
+                    season?: number;
+                    tier?: string;
+                    event?: string;
+                    place?: number;
+                } | null;
+                price?: number | null;
+                title?: {
+                    id: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                    params: {
+                        [key: string]: string;
+                    };
+                };
+                badge?: {
+                    ref: string;
+                    badge: string;
+                    family: string;
+                    grade: number;
+                    params: {
+                        [key: string]: string;
+                    };
+                };
+                viewerOwns?: boolean;
+            }[];
+            nextOffset: number | null;
+        };
+        PlayStatsResponse: {
+            /** @enum {string} */
+            visibility: "everyone" | "friends" | "only_me";
+            visible: boolean;
+            rulesVersion?: number;
+            computedAt?: string | null;
+            pending?: boolean;
+            since?: string | null;
+            totals?: {
+                ms: number;
+                recentMs: number;
+                plays: number;
+            };
+            mostPlayed?: string | null;
+            games?: {
+                game: string;
+                ms: number;
+                recentMs: number;
+                plays: number;
+                wins: number;
+                decided: number;
+                lastPlayedAt: string;
+                bestTier: string | null;
+            }[];
+        };
+        ProfileSettingsResponse: {
+            /** @enum {string} */
+            collectionVisibility: "everyone" | "friends" | "only_me";
+            /** @enum {string} */
+            statsVisibility: "everyone" | "friends" | "only_me";
+        };
+        Flair: {
+            frame: {
+                item: string;
+                /** @enum {string} */
+                kind: "store" | "wl" | "season";
+                stamp: {
+                    ref: string;
+                    /** @enum {string} */
+                    kind: "wl" | "season";
+                    params: {
+                        [key: string]: string | number;
+                    };
+                } | null;
+            } | null;
+            title: {
+                id: string;
+                /** @enum {string} */
+                seal: "bronze" | "silver" | "gold" | "animated";
+                params: {
+                    [key: string]: string;
+                };
+                validUntil: string | null;
+            } | null;
+            pins: {
+                ref: string;
+                badge: string;
+                family: string;
+                grade: number;
+                params: {
+                    [key: string]: string;
+                };
+            }[];
+            stadium?: string | null;
+        };
+        IdentityLoadoutResponse: {
+            enabled: boolean;
+            badgesEnabled: boolean;
+            frame: {
+                equipped: {
+                    item: string;
+                    /** @enum {string} */
+                    kind: "store" | "wl" | "season";
+                    stampRef: string | null;
+                } | null;
+                owned: {
+                    item: string;
+                    /** @enum {string} */
+                    kind: "store" | "wl" | "season";
+                    stamps: {
+                        ref: string;
+                        params: {
+                            [key: string]: string | number;
+                        };
+                    }[];
+                }[];
+            };
+            title: {
+                equipped: {
+                    id: string;
+                    ref: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                    params: {
+                        [key: string]: string;
+                    };
+                    validUntil: string | null;
+                } | null;
+                owned: {
+                    id: string;
+                    ref: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                    params: {
+                        [key: string]: string;
+                    };
+                    validUntil: string | null;
+                }[];
+            };
+            pins: string[];
+            stadium: {
+                equipped: string | null;
+                owned: string[];
+            };
+        };
+        BadgeCabinetResponse: {
+            enabled: boolean;
+            badges: {
+                ref: string | null;
+                badge: string;
+                family: string;
+                grade: number;
+                maxGrade: number;
+                params: {
+                    [key: string]: string;
+                };
+                earnedAt: string | null;
+                editions: {
+                    ref: string;
+                    at: string | null;
+                    params: {
+                        [key: string]: string;
+                    };
+                }[];
+                progress: {
+                    value: number;
+                    target: number;
+                } | null;
+                locked: boolean;
+                unseen: boolean;
+            }[];
+            coming: string[];
+            tier: {
+                grade: number;
+                count: number;
+                next: number | null;
+            };
+            streak: {
+                current: number;
+                best: number;
+            };
+            almostThere: {
+                ref: string | null;
+                badge: string;
+                family: string;
+                grade: number;
+                maxGrade: number;
+                params: {
+                    [key: string]: string;
+                };
+                earnedAt: string | null;
+                editions: {
+                    ref: string;
+                    at: string | null;
+                    params: {
+                        [key: string]: string;
+                    };
+                }[];
+                progress: {
+                    value: number;
+                    target: number;
+                } | null;
+                locked: boolean;
+                unseen: boolean;
+            }[];
+            titles: {
+                owned: {
+                    id: string;
+                    ref: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                    params: {
+                        [key: string]: string;
+                    };
+                    validUntil: string | null;
+                }[];
+                locked: {
+                    id: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                }[];
+            };
+            pins: string[];
+        };
+        NewBadgesResponse: {
+            badges: {
+                ref: string;
+                badge: string;
+                scope: string;
+                params: {
+                    [key: string]: string;
+                };
+                grade: number;
+                at: string;
+            }[];
+        };
+        PublicBadgesResponse: {
+            badges: {
+                ref: string;
+                badge: string;
+                family: string;
+                grade: number;
+                params: {
+                    [key: string]: string;
+                };
+            }[];
+            tier: {
+                grade: number;
+                count: number;
+            };
+        };
+        SeasonRecapResponse: {
+            enabled: boolean;
+            recap: {
+                season: number;
+                shouldShow: boolean;
+                open: boolean;
+                opensAt: string | null;
+                closesAt: string | null;
+                seasonFrom: string;
+                seasonDays: number;
+                playersRounded: number;
+                days: number;
+                plays: number;
+                tier: string | null;
+                rp: number | null;
+                story: {
+                    days: number[];
+                    plays: number;
+                    games: number;
+                    top: {
+                        game: string;
+                        plays: number;
+                    }[];
+                    streak: {
+                        len: number;
+                        from: number;
+                        to: number;
+                    };
+                    bigDay: {
+                        day: number;
+                        plays: number;
+                    };
+                    topDaysPct: number;
+                    topPlaysPct: number;
+                    qm: {
+                        matches: number;
+                        wins: number;
+                        goals: number;
+                        correct: number;
+                        ms: number | null;
+                    } | null;
+                    hours: number | null;
+                    favHour: number | null;
+                    favDow: number | null;
+                    rival: {
+                        player: {
+                            /** Format: uuid */
+                            userId: string | null;
+                            nickname: string | null;
+                            country: string | null;
+                            avatar: {
+                                [key: string]: unknown;
+                            } | null;
+                            private: boolean;
+                        };
+                        n: number;
+                        w: number;
+                        l: number;
+                    } | null;
+                } | null;
+                awards: {
+                    award: string;
+                    /** @enum {string} */
+                    group: "everyone" | "trophy" | "game" | "medal";
+                    scope: string;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                }[];
+                tots: {
+                    slot: string;
+                    game: string;
+                    gameRank: number;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                } | null;
+                boardTrophies: {
+                    /** Format: uuid */
+                    id: string;
+                    eventSlug: string;
+                    place: number;
+                }[];
+            } | null;
+        };
+        SeasonHonoursResponse: {
+            enabled: boolean;
+            hidden: boolean;
+            seasons: {
+                season: number;
+                from: string;
+                to: string;
+                awards: {
+                    award: string;
+                    /** @enum {string} */
+                    group: "everyone" | "trophy" | "game" | "medal";
+                    scope: string;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                }[];
+                tots: {
+                    slot: string;
+                    game: string;
+                    gameRank: number;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                } | null;
+            }[];
+        };
+        SeasonTeamResponse: {
+            season: number;
+            spots: {
+                slot: string;
+                game: string;
+                gameRank: number;
+                params: {
+                    [key: string]: string | number;
+                };
+                player: {
+                    /** Format: uuid */
+                    userId: string | null;
+                    nickname: string | null;
+                    country: string | null;
+                    avatar: {
+                        [key: string]: unknown;
+                    } | null;
+                    private: boolean;
+                };
+            }[];
         };
         RoadToGoalStateResponse: {
             /** Format: uuid */
@@ -10567,7 +18026,7 @@ export interface components {
             /** Format: date-time */
             phone_verified_at: string | null;
             /** @enum {string} */
-            role: "admin" | "user";
+            role: "admin" | "user" | "partner_staff";
             nickname: string | null;
             country: string | null;
             /** Format: uri */
@@ -10580,6 +18039,10 @@ export interface components {
                 facialHair?: string;
                 headwear?: string;
                 earwear?: string;
+                frame?: string;
+                shorts?: string;
+                socks?: string;
+                boots?: string;
                 /** @enum {string} */
                 hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
             } | null;
@@ -10608,6 +18071,10 @@ export interface components {
                 facialHair?: string;
                 headwear?: string;
                 earwear?: string;
+                frame?: string;
+                shorts?: string;
+                socks?: string;
+                boots?: string;
                 /** @enum {string} */
                 hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
             } | null;
@@ -10630,6 +18097,53 @@ export interface components {
                 /** Format: date-time */
                 changedAt: string;
             }[];
+            cardAnimation?: string | null;
+            boards?: {
+                ticTacToe: {
+                    rank: number;
+                    total: number;
+                    points: number;
+                } | null;
+                auction: {
+                    rank: number;
+                    total: number;
+                    points: number;
+                } | null;
+            };
+            flair?: {
+                frame: {
+                    item: string;
+                    /** @enum {string} */
+                    kind: "store" | "wl" | "season";
+                    stamp: {
+                        ref: string;
+                        /** @enum {string} */
+                        kind: "wl" | "season";
+                        params: {
+                            [key: string]: string | number;
+                        };
+                    } | null;
+                } | null;
+                title: {
+                    id: string;
+                    /** @enum {string} */
+                    seal: "bronze" | "silver" | "gold" | "animated";
+                    params: {
+                        [key: string]: string;
+                    };
+                    validUntil: string | null;
+                } | null;
+                pins: {
+                    ref: string;
+                    badge: string;
+                    family: string;
+                    grade: number;
+                    params: {
+                        [key: string]: string;
+                    };
+                }[];
+                stadium?: string | null;
+            } | null;
         };
         AccountDeletionResponse: {
             /** Format: date-time */
@@ -10688,6 +18202,12 @@ export interface components {
             rp: number | null;
             tier: string | null;
         };
+        AdminUserTotalResponse: {
+            registered: number;
+            guestsPlayed: number;
+            converters: number;
+            total: number;
+        };
         FriendsResponse: {
             friends: {
                 /** Format: uuid */
@@ -10703,6 +18223,10 @@ export interface components {
                     facialHair?: string;
                     headwear?: string;
                     earwear?: string;
+                    frame?: string;
+                    shorts?: string;
+                    socks?: string;
+                    boots?: string;
                     /** @enum {string} */
                     hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                 } | null;
@@ -10745,6 +18269,10 @@ export interface components {
                         facialHair?: string;
                         headwear?: string;
                         earwear?: string;
+                        frame?: string;
+                        shorts?: string;
+                        socks?: string;
+                        boots?: string;
                         /** @enum {string} */
                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                     } | null;
@@ -10786,6 +18314,10 @@ export interface components {
                         facialHair?: string;
                         headwear?: string;
                         earwear?: string;
+                        frame?: string;
+                        shorts?: string;
+                        socks?: string;
+                        boots?: string;
                         /** @enum {string} */
                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                     } | null;
@@ -11860,10 +19392,22 @@ export interface components {
                 break_until_ms: number | null;
                 spectator_delay_ms: number;
                 server_now_ms: number;
-                host_run?: boolean;
-                event_slug?: string | null;
-                scheduled_at?: string | null;
-                single_game?: boolean;
+                host_run: boolean;
+                event_slug: string | null;
+                scheduled_at: string | null;
+                single_game: boolean;
+                show_rounds: {
+                    kind: string;
+                    count: number;
+                    title?: {
+                        ka: string;
+                        en: string;
+                    };
+                    cut?: {
+                        keep_percent?: number;
+                        keep_count?: number;
+                    };
+                }[] | null;
             } | null;
             you: {
                 entered: boolean;
@@ -11880,7 +19424,7 @@ export interface components {
                     target: number;
                     qualified: boolean;
                 };
-                is_host?: boolean;
+                is_host: boolean;
             } | null;
         };
         WlQpResponse: {
@@ -11902,6 +19446,41 @@ export interface components {
             already_checked_in: boolean;
             /** @enum {string} */
             reason?: "ok" | "no_tournament" | "window_closed" | "not_entered" | "not_finalist";
+        };
+        OrshabatobaHistoryResponse: {
+            next: {
+                episode: number;
+                event_date: string;
+            };
+            editions: {
+                episode: number;
+                event_date: string;
+                players: number;
+                podium: {
+                    rank: number;
+                    nickname: string | null;
+                    avatar_url: string | null;
+                    points: number;
+                }[];
+            }[];
+        };
+        OrshabatobaLeaderboardResponse: {
+            episode: number;
+            event_date: string;
+            rows: {
+                rank: number;
+                nickname: string | null;
+                avatar_url: string | null;
+                points: number;
+                is_you: boolean;
+            }[];
+        };
+        WlHostStartResponse: {
+            started: boolean;
+            /** @enum {string} */
+            reason: "ok" | "already_started" | "not_enough_players" | "not_open" | "questions_updating" | "questions_invalid" | "wrong_event";
+            kickoff_at_ms: number | null;
+            registered: number;
         };
         WlAdminTournamentRow: {
             [key: string]: unknown;
@@ -11939,6 +19518,206 @@ export interface components {
                 pending: number;
                 poisonish: number;
             } | null;
+        };
+        WlContentCheckResponse: {
+            rows: {
+                index: number;
+                type: string;
+                /** @enum {string} */
+                status: "ready" | "warning" | "duplicate" | "played" | "error";
+                issues: {
+                    code: string;
+                    message: string;
+                    /** @enum {string} */
+                    severity: "error" | "warning";
+                }[];
+                duplicate_of: {
+                    /** Format: uuid */
+                    question_id: string | null;
+                    /** @enum {string} */
+                    where: "pool" | "public" | "history" | "batch";
+                    played: boolean;
+                    week_key: string | null;
+                    status: string | null;
+                } | null;
+                similar_to: {
+                    /** Format: uuid */
+                    question_id: string | null;
+                    /** @enum {string} */
+                    where: "pool" | "public" | "history" | "batch";
+                    week_key: string | null;
+                } | null;
+                crests: {
+                    club: string;
+                    club_id: string | null;
+                    logo_url: string | null;
+                }[];
+                image: {
+                    ok: boolean;
+                    url: string;
+                    width: number | null;
+                    height: number | null;
+                    bytes: number | null;
+                    content_type: string | null;
+                    reason: string | null;
+                } | null;
+            }[];
+            staging_configured: boolean;
+            summary: {
+                ready: number;
+                warning: number;
+                duplicate: number;
+                played: number;
+                error: number;
+            };
+        };
+        WlContentImportResponse: {
+            /** Format: uuid */
+            batch_id: string;
+            accepted: number;
+        };
+        WlContentBatch: {
+            /** Format: uuid */
+            id: string;
+            created_at: string;
+            /** Format: uuid */
+            created_by: string | null;
+            created_by_email: string | null;
+            kind: string;
+            note: string | null;
+            /** @enum {string} */
+            status: "processing" | "done" | "failed" | "undoing" | "undone";
+            row_count: number;
+            sync_to_staging: boolean;
+            result: {
+                [key: string]: unknown;
+            } | null;
+            error: string | null;
+            undone_at: string | null;
+            counts: {
+                pending: number;
+                created: number;
+                translated: number;
+                published: number;
+                failed: number;
+                deleted: number;
+            };
+        };
+        WlContentBatchDetail: {
+            /** Format: uuid */
+            id: string;
+            created_at: string;
+            /** Format: uuid */
+            created_by: string | null;
+            created_by_email: string | null;
+            kind: string;
+            note: string | null;
+            /** @enum {string} */
+            status: "processing" | "done" | "failed" | "undoing" | "undone";
+            row_count: number;
+            sync_to_staging: boolean;
+            result: {
+                [key: string]: unknown;
+            } | null;
+            error: string | null;
+            undone_at: string | null;
+            counts: {
+                pending: number;
+                created: number;
+                translated: number;
+                published: number;
+                failed: number;
+                deleted: number;
+            };
+            rows: {
+                row_index: number;
+                /** Format: uuid */
+                question_id: string | null;
+                /** @enum {string} */
+                state: "pending" | "created" | "translated" | "published" | "failed" | "deleted";
+                error: string | null;
+                summary: string;
+                placements: {
+                    week_key: string;
+                    status: string;
+                    game_index: number;
+                    round_index: number | null;
+                    question_index: number | null;
+                    reserve_ordinal: number;
+                    kind: string;
+                }[];
+                in_backup: boolean;
+            }[];
+            lineup: {
+                /** Format: uuid */
+                tournament_id: string;
+                week_key: string;
+                games: number[];
+                at: string;
+                slots: {
+                    game_index: number;
+                    round_index: number | null;
+                    question_index: number | null;
+                    reserve_ordinal: number;
+                    kind: string;
+                    /** @enum {string} */
+                    origin: "upload" | "pool";
+                    /** Format: uuid */
+                    source_question_id: string;
+                    summary: string;
+                    current: boolean;
+                }[];
+            } | null;
+        };
+        WlContentRunway: {
+            need_per_event: {
+                [key: string]: number;
+            };
+            inventory: {
+                type: string;
+                difficulty: string;
+                photo: boolean;
+                fresh: number;
+            }[];
+            drawable: {
+                kind: string;
+                drawable: number;
+                need: number;
+                events_left: number;
+            }[];
+            fresh_events_left: {
+                [key: string]: number;
+            };
+        };
+        WlContentReseedResponse: {
+            ok: boolean;
+            inserted: number;
+            previous_rows: number;
+            shortages?: {
+                [key: string]: {
+                    need: number;
+                    have: number;
+                };
+            };
+            /** Format: uuid */
+            reseed_id: string | null;
+        };
+        WlContentScheduleResponse: {
+            ok: boolean;
+            inserted: number;
+            previous_rows: number;
+            shortages?: {
+                [key: string]: {
+                    need: number;
+                    have: number;
+                };
+            };
+            /** Format: uuid */
+            reseed_id: string | null;
+            week_key: string;
+            placed_main: number;
+            placed_reserve: number;
+            not_placed: number;
         };
         Announcement: {
             /** Format: uuid */
@@ -12437,6 +20216,30 @@ export interface components {
         AuctionPipelinePromptResetResponse: {
             reset: boolean;
         };
+        WlRewardsResponse: {
+            rewards: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                tournamentId: string;
+                weekKey: string | null;
+                /** @enum {string} */
+                band: "participant" | "finalist" | "top10" | "third" | "second" | "winner";
+                finalRank: number | null;
+                coins: number;
+                items: {
+                    slug: string;
+                    avatarPartId: string;
+                    slot: string;
+                    alreadyOwned: boolean;
+                }[];
+                grantedAt: string;
+                seen: boolean;
+            }[];
+        };
+        WlRewardSeenResponse: {
+            acknowledged: boolean;
+        };
         WlAdminCreateTestResponse: {
             /** Format: uuid */
             tournament_id: string;
@@ -12459,6 +20262,131 @@ export interface components {
                 visibility: string;
                 n: number;
             }[];
+        };
+        WlContentBatchesResponse: {
+            batches: components["schemas"]["WlContentBatch"][];
+        };
+        WlContentUndoResponse: {
+            deleted: number;
+            kept: number;
+            kept_ids: string[];
+            staging_deleted: number | null;
+            /** @description Stored photos removed by this undo; null while the cleanup waits behind a running import */
+            photos: {
+                deleted: number;
+                shared: number;
+                error: string | null;
+            } | null;
+        };
+        WlContentNextEventResponse: Record<string, never>;
+        WlLineupEventsResponse: {
+            events: {
+                /** Format: uuid */
+                id: string;
+                week_key: string;
+                status: string;
+                answers: number;
+                editable: boolean;
+                reason: string | null;
+                games: {
+                    game_index: number;
+                    rows: number;
+                    complete: boolean;
+                }[];
+            }[];
+        };
+        WlLineupPreviewResponse: {
+            /** Format: uuid */
+            preview_id: string | null;
+            expires_at: string | null;
+            event: {
+                /** Format: uuid */
+                id: string;
+                week_key: string;
+                status: string;
+            };
+            scope: string;
+            games: number[];
+            kept_games: number[];
+            slots: {
+                game_index: number;
+                round_index: number | null;
+                question_index: number | null;
+                reserve_ordinal: number;
+                kind: string;
+                /** @enum {string} */
+                origin: "upload" | "pool";
+                row_index: number | null;
+                view: Record<string, never> | null;
+            }[];
+            replaced: {
+                game_index: number;
+                rows: Record<string, never>[];
+            }[];
+            checks: {
+                rows: {
+                    index: number;
+                    type: string;
+                    /** @enum {string} */
+                    status: "ready" | "warning" | "duplicate" | "played" | "error";
+                    issues: {
+                        code: string;
+                        message: string;
+                        /** @enum {string} */
+                        severity: "error" | "warning";
+                    }[];
+                    duplicate_of: {
+                        /** Format: uuid */
+                        question_id: string | null;
+                        /** @enum {string} */
+                        where: "pool" | "public" | "history" | "batch";
+                        played: boolean;
+                        week_key: string | null;
+                        status: string | null;
+                    } | null;
+                    similar_to: {
+                        /** Format: uuid */
+                        question_id: string | null;
+                        /** @enum {string} */
+                        where: "pool" | "public" | "history" | "batch";
+                        week_key: string | null;
+                    } | null;
+                    crests: {
+                        club: string;
+                        club_id: string | null;
+                        logo_url: string | null;
+                    }[];
+                    image: {
+                        ok: boolean;
+                        url: string;
+                        width: number | null;
+                        height: number | null;
+                        bytes: number | null;
+                        content_type: string | null;
+                        reason: string | null;
+                    } | null;
+                }[];
+                staging_configured: boolean;
+                summary: {
+                    ready: number;
+                    warning: number;
+                    duplicate: number;
+                    played: number;
+                    error: number;
+                };
+            };
+            problems: {
+                where: string;
+                message: string;
+                row_index: number | null;
+            }[];
+            undecided: number[];
+        };
+        WlLineupSaveResponse: {
+            /** Format: uuid */
+            batch_id: string;
+            accepted: number;
+            already_started: boolean;
         };
         WlAdminDeleteTestResponse: {
             deleted: boolean;

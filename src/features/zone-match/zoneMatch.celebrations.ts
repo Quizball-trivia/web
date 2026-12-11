@@ -7,10 +7,14 @@
  */
 
 import {
+  ANKLE_Y,
   ARMS_REST,
+  FOOT,
+  GROUND_Y,
   STAND,
   celebratePose,
   crouchPose,
+  footAt,
   idlePose,
   kneeSlidePose,
   mixArms,
@@ -18,9 +22,11 @@ import {
   reachArm,
   runPose,
   type ArmPose,
+  type ArmSegments,
   type FullBodyPose,
   type HandShape,
 } from './zoneMatch.fullBody';
+import { ROAD_MATCH_CELEBRATIONS } from '@/features/season-road/art/roadCelebrations';
 
 export interface CelebrationFrame {
   body: FullBodyPose;
@@ -300,4 +306,216 @@ const dab: Celebration = {
   },
 };
 
-export const CELEBRATION_LIST: Celebration[] = [siu, shaka, samba, sky, heart, folded, shush, zen, aeroplane, dab];
+/* ── Season 3 store, 12-01: six new moves (neutral names; none needs a new asset — the corner flag is a hand shape) ── */
+
+/** Down on the left knee, the right foot planted in front (the archer's stance). */
+function oneKnee(): FullBodyPose {
+  const bodyY = 178;
+  const r = footAt('R', FOOT.R + 70, ANKLE_Y, 0, bodyY);
+  const l = footAt('L', FOOT.L - 110, GROUND_Y - 22, 0, bodyY);
+  return { hipL: l.hip, kneeL: l.knee, ankleL: -85, hipR: r.hip, kneeR: r.knee, ankleR: r.ankle, lean: 0, bodyX: 0, bodyY };
+}
+
+/** A short jog in from the side over `len` s (legs, pumping arms and the travel), for the moves that run to the fans. */
+function jogIn(t: number, len: number, from = -18) {
+  return { body: runPose(t * 2.4, 0.5), arms: runningArms(t * 2.4), shift: lerp(from, 0, smooth(t / len)) };
+}
+
+/* ── 11. Phone Call: a hand to the ear like a phone, the other pointing at the crowd ── */
+
+const phone: Celebration = {
+  id: 'phone',
+  label: 'Phone call',
+  about: 'A jog to the fans, then the thumb and little finger to the ear like a phone, nodding, the other hand pointing at them.',
+  length: 3,
+  frame(t) {
+    const L = this.length;
+    const RUN = 0.6;
+    const nod = Math.sin(t * 5.2) * bell(t, 0.8, L - 0.35);
+    const pulse = Math.max(0, Math.sin(t * 5.2)) * bell(t, 0.8, L - 0.35);
+    // The phone against his cheek (thumb at the ear, little finger at the mouth; owner 12-04: never a lone raised finger); the free hand points the way he faces.
+    const call: ArmPose = {
+      L: reachArm('L', 168, 244, -80, 'phone'),
+      R: { upper: 104 + 18 * pulse, fore: 106 + 28 * pulse, hand: 110 + 28 * pulse, shape: 'point' },
+    };
+    if (t < RUN) {
+      const j = jogIn(t, RUN);
+      return frame({ ...j.body, arms: withArms(t, L, mixArms(j.arms, call, smooth((t - 0.3) / 0.3)), 0.12) }, { shift: j.shift });
+    }
+    const body = legs(t, L, { ...STAND, lean: 4 + 9 * nod, bodyY: STAND.bodyY + 8 * Math.abs(nod), bodyX: 4 + 6 * nod });
+    return frame({ ...mixPose(runPose(RUN * 2.4, 0.5), body, smooth((t - RUN) / 0.2)), arms: withArms(t, L, call, 0.12) });
+  },
+};
+
+/* ── 12. The Robot: stiff, stepped arm and knee moves that snap from one pose to the next ── */
+
+const ROBOT_POSES: ArmPose[] = [
+  { L: { upper: -90, fore: -180, hand: -180, shape: 'flat' }, R: { upper: 90, fore: 0, hand: 0, shape: 'flat' } },
+  { L: { upper: -90, fore: 0, hand: 0, shape: 'flat' }, R: { upper: 90, fore: 180, hand: 180, shape: 'flat' } },
+  { L: { upper: -90, fore: -90, hand: -90, shape: 'flat' }, R: { upper: 90, fore: 0, hand: 0, shape: 'flat' } },
+  { L: { upper: -90, fore: 0, hand: 0, shape: 'flat' }, R: { upper: 90, fore: 90, hand: 90, shape: 'flat' } },
+  { L: { upper: -90, fore: -180, hand: -180, shape: 'flat' }, R: { upper: 90, fore: 180, hand: 180, shape: 'flat' } },
+];
+
+const robot: Celebration = {
+  id: 'robot',
+  label: 'The robot',
+  about: 'Stiff as a machine: the arms snap from one right angle to the next, the knees pop and the body ticks side to side.',
+  length: 3.2,
+  frame(t) {
+    const L = this.length;
+    const BEAT = 0.42;
+    const start = 0.25;
+    const u = Math.max(0, t - start) / BEAT;
+    const i = Math.min(ROBOT_POSES.length - 1, Math.floor(u));
+    const snap = smooth((u - Math.floor(u)) / 0.22);
+    const from = ROBOT_POSES[Math.max(0, i - 1)];
+    const to = ROBOT_POSES[i];
+    const arms = t < start ? ROBOT_POSES[0] : i === 0 ? to : mixArms(from, to, snap);
+    const tick = (k: number) => (k % 2 ? 1 : -1);
+    const side = t < start ? 0 : lerp(tick(Math.max(0, i - 1)), tick(i), i === 0 ? 1 : snap);
+    const pop = t < start ? 0 : Math.abs(Math.sin(Math.PI * snap)) * (i < ROBOT_POSES.length - 1 ? 1 : 0);
+    const body = legs(t, L, { ...STAND, bodyX: 14 * side, lean: 6 * side, bodyY: STAND.bodyY + 30 * pop });
+    return frame({ ...body, arms: withArms(t, L, arms, 0.25) }, { tilt: 3 * side });
+  },
+};
+
+/* ── 13. Cradle Rock: the arms cradle a baby, rocking it side to side ── */
+
+const cradle: Celebration = {
+  id: 'cradle',
+  label: 'Cradle rock',
+  about: 'Arms folded into a cradle in front of the belly, rocked from side to side, swaying with it.',
+  length: 3.2,
+  frame(t) {
+    const L = this.length;
+    const rock = Math.sin(t * 4.2) * Math.min(smooth((t - 0.15) / 0.4), smooth((L - 0.3 - t) / 0.4));
+    // Both forearms level across the chest, one stacked over the other (never crossed), tipping together as it rocks.
+    const tip = 12 * rock;
+    const arms: ArmPose = {
+      L: { upper: -6, fore: 90 + tip, hand: 92 + tip, shape: 'flat' },
+      R: { upper: 34, fore: -90 + tip, hand: -92 + tip, shape: 'flat' },
+    };
+    const body = legs(t, L, { ...STAND, bodyX: 16 * rock, lean: 12 * rock, bodyY: STAND.bodyY + 4 + 8 * Math.abs(rock) });
+    return frame({ ...body, arms: withArms(t, L, arms) }, { tilt: 4 * rock });
+  },
+};
+
+/* ── 14. Cupped Ear: "I can't hear you" — a hand cupped behind the ear, the other beckoning for more ── */
+
+const ear: Celebration = {
+  id: 'ear',
+  label: 'Cupped ear',
+  about: 'A jog to the crowd, both hands cupped behind the ears, leaning in for more noise, then the arms flung wide.',
+  length: 3.2,
+  frame(t) {
+    const L = this.length;
+    const RUN = 0.6;
+    const WIDE = 2.3;
+    const bob = Math.sin(t * 7) * bell(t, 0.9, WIDE);
+    const listen: ArmPose = {
+      L: reachArm('L', 98 - 4 * bob, 268, -178, 'open'),
+      R: reachArm('R', 340 + 6 * bob, 228, 168, 'open'),
+    };
+    const wide: ArmPose = { L: { upper: -118, fore: -132, hand: -138, shape: 'open' }, R: { upper: 118, fore: 132, hand: 138, shape: 'open' } };
+    const pose = t < WIDE ? listen : mixArms(listen, wide, smooth((t - WIDE) / 0.18));
+    if (t < RUN) {
+      const j = jogIn(t, RUN);
+      return frame({ ...j.body, arms: withArms(t, L, mixArms(j.arms, listen, smooth((t - 0.3) / 0.3)), 0.12) }, { shift: j.shift });
+    }
+    const lean = 9 * smooth((t - RUN) / 0.3) * (1 - smooth((t - WIDE) / 0.25)) - 5 * bell(t, WIDE, L);
+    const body = legs(t, L, { ...STAND, lean: lean + 2 * bob, bodyX: 8 * smooth((t - RUN) / 0.3), bodyY: STAND.bodyY + 6 + 4 * Math.abs(bob) });
+    return frame({ ...mixPose(runPose(RUN * 2.4, 0.5), body, smooth((t - RUN) / 0.2)), arms: withArms(t, L, pose, 0.12) }, { lift: 2 * bell(t, WIDE, WIDE + 0.4) });
+  },
+};
+
+/* ── 15. The Archer: down on one knee, draws a bow, holds, lets the arrow fly and watches it go ── */
+
+const archer: Celebration = {
+  id: 'archer',
+  label: 'The archer',
+  about: 'Down on one knee, the bow arm out, the string drawn back to the cheek and held; the arrow flies and he follows it up.',
+  length: 3.6,
+  frame(t) {
+    const L = this.length;
+    const DOWN = 0.45;
+    const RELEASE = 2.2;
+    const knee = oneKnee();
+    const into = smooth(t / DOWN);
+    const out = smooth((t - (L - 0.55)) / 0.45);
+    const tremble = Math.sin(t * 40) * 1.6 * bell(t, 1.2, RELEASE);
+    // The bow arm points the way he faces; the left hand draws the string back to the chin, the elbow out high.
+    const bow = { upper: 104, fore: 106, hand: 108, shape: 'fist' as const };
+    const drawn: ArmSegments = { upper: -110 - tremble, fore: 110, hand: 100, shape: 'fist' };
+    const loose: ArmSegments = { upper: -70, fore: -96, hand: -100, shape: 'open' };
+    const drawK = smooth((t - 0.55) / 0.6);
+    const relK = smooth((t - RELEASE) / 0.08);
+    const ready: ArmPose = { L: reachArm('L', 250, 330, 90, 'fist'), R: { upper: 60, fore: 80, hand: 80, shape: 'fist' } };
+    const aim: ArmPose = { L: drawn, R: { ...bow, upper: bow.upper + tremble } };
+    const fly: ArmPose = { L: loose, R: { upper: 148, fore: 156, hand: 160, shape: 'point' } };
+    let arms = mixArms(ready, aim, drawK);
+    if (t > RELEASE) arms = mixArms(aim, fly, relK);
+    const recoil = bell(t, RELEASE, RELEASE + 0.25);
+    const body = mixPose(mixPose(idlePose(t), knee, into), idlePose(t), out);
+    return frame({ ...body, lean: body.lean - 6 * recoil - 4 * smooth((t - RELEASE) / 0.4) * (1 - out), arms: withArms(t, L, arms, 0.3, 0.45) });
+  },
+};
+
+/* ── 16. Corner Flag: a sprint to the corner, the flag pulled out and swung round overhead, planted, a fist pump ── */
+
+const cornerFlag: Celebration = {
+  id: 'cornerflag',
+  label: 'Corner flag',
+  about: 'A sprint to the corner, the corner flag pulled out of the grass, swung round overhead like a banner, then held up high.',
+  length: 3.8,
+  frame(t) {
+    const RUN = 0.7;
+    const GRAB = 0.78;
+    const PULL = 1.22;
+    const HOLD = 2.7;
+    const swing = Math.sin((t - PULL) * 6.2) * bell(t, PULL, HOLD);
+    // Low by the hip (grabbing it), overhead swinging it round, then held up straight, the other fist pumping.
+    const low: ArmSegments = reachArm('R', 400, 560, 176, 'cornerflag');
+    const high: ArmSegments = { upper: 120 + 12 * swing, fore: 130 + 16 * swing, hand: 132 + 30 * swing, shape: 'cornerflag' };
+    const aloft: ArmSegments = { upper: 126, fore: 140, hand: 138, shape: 'cornerflag' };
+    const pump = Math.abs(Math.sin((t - HOLD) * 8)) * smooth((t - HOLD) / 0.15);
+    let R: ArmSegments;
+    if (t < GRAB) R = runningArms(t * 2.6).R;
+    else if (t < PULL) R = mixArms({ L: low, R: low }, { L: high, R: high }, smooth((t - GRAB - 0.2) / 0.24)).R;
+    else if (t < HOLD) R = high;
+    else R = mixArms({ L: high, R: high }, { L: aloft, R: aloft }, smooth((t - HOLD) / 0.2)).R;
+    if (t >= GRAB && t < GRAB + 0.2) R = low;
+    const Larm: ArmSegments =
+      t < HOLD
+        ? { upper: -40 - 30 * Math.max(0, -swing), fore: -40 - 40 * Math.max(0, -swing), hand: -40, shape: 'fist' }
+        : { upper: -150 + 25 * pump, fore: -170 + 60 * pump, hand: -172 + 60 * pump, shape: 'fist' };
+    // In from the art's arms; no blend back at the end: he finishes with the flag up (the match cuts away from here).
+    const k = smooth(t / 0.12);
+    const arms = mixArms(ARMS_REST, { L: t < RUN ? runningArms(t * 2.6).L : Larm, R }, k);
+    if (t < RUN) return frame({ ...runPose(t * 2.6, 1), arms }, { shift: lerp(-34, 0, smooth(t / RUN)), tilt: -3 });
+    const stoop = bell(t, RUN - 0.05, PULL);
+    const body = mixPose(runPose(RUN * 2.6, 1), { ...STAND, lean: 16 * stoop - 4 * bell(t, PULL, HOLD), bodyY: STAND.bodyY + 44 * stoop, bodyX: 6 * swing }, smooth((t - RUN) / 0.18));
+    return frame({ ...body, arms }, { lift: 1.5 * pump, tilt: 2 * swing });
+  },
+};
+
+/** The match's own goal moves: a side without a celebration of its own (Season 3 off) gets the next of these. */
+export const CELEBRATION_CYCLE: Celebration[] = [siu, shaka, samba, sky, heart, folded, shush, zen, aeroplane, dab];
+/** Every celebration (the cycle + the store-only moves + the Season Road's earned ones), looked up by id. */
+export const CELEBRATION_LIST: Celebration[] = [...CELEBRATION_CYCLE, phone, robot, cradle, ear, archer, cornerFlag, ...ROAD_MATCH_CELEBRATIONS];
+
+/* ── The free one everyone has: the match's own jump (the director's plain `celebrate` clip) ── */
+
+/** Three jumps with the knees up, a full turn on the first, the art's own raised arms; then standing. */
+export const CLASSIC_CELEBRATION: Celebration = {
+  id: 'classic',
+  label: 'Classic jump',
+  about: 'Three jumps with the knees up and a full turn on the first, arms up.',
+  length: 3,
+  frame(t) {
+    const jumps = 0.85 * 3;
+    const body = t < jumps ? celebratePose(t) : mixPose(celebratePose(jumps), idlePose(t), smooth((t - jumps) / 0.25));
+    const air = t < jumps ? Math.sin(Math.PI * clamp01(((t % 0.85) / 0.85 - 0.25) / 0.55)) : 0;
+    return frame(body, { lift: 27 * air, spin: 360 * smooth(t / 0.9) });
+  },
+};

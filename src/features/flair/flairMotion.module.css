@@ -1,0 +1,141 @@
+/*
+ * Frame motion: transform and opacity only, on HTML layers (so the compositor runs them), no filters or blend modes
+ * on anything that moves. The root's data-paused (set off-screen) stops every layer; reduced motion shows the still.
+ */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.root[data-paused="false"] .anim {
+  will-change: transform, opacity;
+}
+
+.root[data-paused="true"] .anim {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim {
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .motionOnly {
+    display: none;
+  }
+}
+
+/* Lamps and glowing balls breathe. */
+.breathe {
+  animation: breathe 3.8s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from { opacity: 0.35; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+/* Flares: an uneven burn. */
+.flareFlicker {
+  animation: flare 1.9s linear infinite;
+}
+@keyframes flare {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  18% { opacity: 1; transform: scale(1.08); }
+  31% { opacity: 0.6; transform: scale(0.95); }
+  47% { opacity: 0.95; transform: scale(1.05); }
+  63% { opacity: 0.7; transform: scale(0.97); }
+  80% { opacity: 1; transform: scale(1.1); }
+}
+
+/* A light band crossing the frame, then a long rest. */
+.sweep {
+  transform: translateX(-130%);
+  animation: sweep 5.5s ease-in-out infinite;
+}
+@keyframes sweep {
+  0% { transform: translateX(-130%); }
+  30%, 100% { transform: translateX(130%); }
+}
+
+/* Sparks rise, drift and fade (no var() in the keyframes, so the compositor runs them). */
+.sparkL,
+.sparkR {
+  opacity: 0;
+}
+.sparkL {
+  animation: sparkL 2.4s ease-out infinite;
+}
+.sparkR {
+  animation: sparkR 2.4s ease-out infinite;
+}
+@keyframes sparkL {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-125%, -1375%) scale(0.4); }
+}
+@keyframes sparkR {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(125%, -1375%) scale(0.4); }
+}
+
+/* Glints pop and turn, one at a time. */
+.glint {
+  opacity: 0;
+  transform: scale(0.2);
+  animation: glint 4.2s ease-in-out infinite;
+}
+@keyframes glint {
+  0%, 22%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  8% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+/* Sol de Mayo: the rays turn slowly. */
+.spin {
+  animation: spin 36s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Brazil's five stars twinkle in turn. */
+.twinkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 60%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  15% { transform: scale(1.35) rotate(18deg); opacity: 1; }
+  30% { transform: scale(0.9) rotate(0deg); opacity: 0.8; }
+}
+
+/* Papel picado: two halves of the flags lift and settle out of step. */
+.flutterA,
+.flutterB {
+  transform-origin: 50% 40%;
+}
+.flutterA {
+  animation: flutterA 2.8s ease-in-out infinite alternate;
+}
+.flutterB {
+  animation: flutterB 3.3s ease-in-out infinite alternate;
+}
+@keyframes flutterA {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-0.45%) scale(1.006); }
+}
+@keyframes flutterB {
+  from { transform: translateY(-0.35%) scale(1.004); }
+  to { transform: translateY(0.15%) scale(1); }
+}
+
+/* Home Kit pennants: a slow sway on the rod (pivot = the rod, 263 of the card's 320). */
+.sway {
+  transform-origin: 50% 82.2%;
+  animation: sway 3.4s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}

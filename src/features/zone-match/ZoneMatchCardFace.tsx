@@ -44,9 +44,14 @@ import {
   Undo2,
   Users,
   Drama, Flame, Meh,
+  Megaphone as CrowdNoiseIcon,
+  Pause as FreezeIcon,
+  Shuffle as ShuffleIcon,
+  UsersRound as FansIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CARD_BY_ID, type CardDef, type CardId, type CardPhase, type CardRole, type CardType } from './zoneMatch.cards';
+import { helplineArt } from '@/features/play-redesign/helplines/helplineDefs';
+import { CARD_BY_ID, itemHelplineOf, type CardDef, type CardId, type CardPhase, type CardRole, type CardType } from './zoneMatch.cards';
 import { useZoneCopy } from './useZoneCopy';
 
 type Icon = typeof Zap;
@@ -186,13 +191,18 @@ const GLYPH: Record<CardId, Glyph> = {
   feint: { Icon: Drama },
   'poker-face': { Icon: Meh },
   screamer: { Icon: Flame },
+  'ask-the-fans': { Icon: FansIcon },
+  'freeze-frame': { Icon: FreezeIcon },
+  'crowd-noise': { Icon: CrowdNoiseIcon },
+  'shuffle-press': { Icon: ShuffleIcon },
 };
 
 /** A card's own picture (a full-colour sticker icon, public/assets/zone-match/cards), for the badges and card faces. */
 export function CardArt({ id, used = false, className }: { id: CardId; used?: boolean; className?: string }) {
   return (
     <img
-      src={`/assets/zone-match/cards/${id}.webp`}
+      // Season 3 helplines (items) use the store's helpline art.
+      src={CARD_BY_ID[id].item ? helplineArt(itemHelplineOf(id)!) : `/assets/zone-match/cards/${id}.webp`}
       alt=""
       draggable={false}
       className={cn('pointer-events-none size-full select-none object-contain drop-shadow-[0_0.06em_0.08em_rgba(0,0,0,0.45)]', used && 'opacity-60 grayscale', className)}

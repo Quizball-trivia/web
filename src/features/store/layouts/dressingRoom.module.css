@@ -1,0 +1,7 @@
+/* Section titles a little smaller beside the list. */
+.compact :global(h3) { font-size: 22px !important; }
+.compact :global(h3 + p) { font-size: 12px !important; }
+/* Beside the list: three cards a row on a laptop, so they don't run off the edge. */
+@media (min-width: 768px) {
+  .row3 :global(.lg\:grid-cols-4) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

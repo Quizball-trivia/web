@@ -3,6 +3,7 @@ import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { GUEST_TOKEN_HEADER, forgetGuestToken, getGuestToken, peekGuestToken } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
 import { timeoutSignal } from "@/lib/timeoutSignal";
+import { observeRunResponse } from "@/features/rewards/finishEvents";
 
 /** A daily game's API refused a call: `message` is the server's reason code (stale_state, day_over, …). */
 export class DailyGameApiError extends Error {
@@ -55,6 +56,7 @@ export function createDailyGameCall(base: string, error: (message: string, statu
       const data = payload as { code?: string; message?: string; details?: { reason?: string }; error?: { code?: string } } | null;
       throw error(data?.details?.reason ?? data?.code ?? data?.error?.code ?? data?.message ?? `Request failed (${response.status})`, response.status);
     }
+    observeRunResponse(base, path, payload);
     return payload as T;
   };
 }

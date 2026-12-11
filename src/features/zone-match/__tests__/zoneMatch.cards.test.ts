@@ -6,6 +6,22 @@ const none: ActiveCards = { player: [], opponent: [] };
 const playerAt = (zone: Possession['zone']): Possession => ({ attacker: 'player', zone });
 const right = { player: true, opponent: true };
 
+describe('card list', () => {
+  it('has the 20 artifact cards plus 8 added after the balance sims, with their energy costs, then the 4 Season 3 helplines', () => {
+    expect(CARDS).toHaveLength(32);
+    expect(CARDS.slice(20, 28).map((c) => c.id)).toEqual(['nutmeg', 'bicycle-kick', 'high-press', 'time-wasting', 'super-sub', 'feint', 'poker-face', 'screamer']);
+    expect(CARDS.slice(28).filter((c) => c.item && c.phase === 'live').map((c) => c.id)).toEqual(['ask-the-fans', 'freeze-frame', 'crowd-noise', 'shuffle-press']);
+    expect(Object.fromEntries(CARDS.map((c) => [c.id, c.energy]))).toMatchObject({
+      'first-touch': 2, 'fifty-fifty': 1, 'golden-boot': 2, 'captains-armband': 2, 'second-ball': 1,
+      'floodlight-failure': 2, 'muddy-pitch': 2, fog: 1, 'yellow-card': 2, 'offside-trap': 2,
+      'var-review': 2, 'goalkeeper-gloves': 3, 'park-the-bus': 2, 'shin-pads': 1,
+      'long-ball': 3, 'counter-attack': 2, substitution: 1, 'home-advantage': 2, 'dummy-run': 1, 'tiki-taka': 3,
+    });
+    const changed = CARDS.filter((c) => c.originalEnergy !== undefined).map((c) => c.id);
+    expect(changed.sort()).toEqual(['counter-attack', 'first-touch', 'floodlight-failure', 'fog', 'second-ball']);
+  });
+});
+
 describe('deck building', () => {
   it('caps a loadout at 3 playstyles, 1 sabotage and the 5⚡ budget', () => {
     const sabotage: CardId[] = ['fog'];

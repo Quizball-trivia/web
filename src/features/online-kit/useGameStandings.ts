@@ -1,0 +1,145 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { rankLayerBoardOf, leaderboardGame, slugOfRankKey } from "@/features/leaderboard/boards";
+import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
+import { getSupabaseAccessToken } from "@/lib/auth/supabase";
+import { API_BASE_URL, SEASON_3_ENABLED } from "@/lib/config";
+import { useAuthStore } from "@/stores/auth.store";
+import type { components } from "@/types/api.generated";
+import { ONLINE_GAMES } from "./onlineGames";
+import type { GameStanding } from "./OnlineGameDialog";
+import { useOpenOnlineSlugs } from "./useOpenOnlineGames";
+
+type Standings = Record<string, GameStanding | null>;
+
+/** Quiz Match and Tic Tac Toe, while the rank layer lists them: their rank-layer key by slug. */
+const REPLACED = ["match", "mini-football-grid"].map((slug) => leaderboardGame(slug));
+
+const authorized = (token: string) => ({ headers: { Authorization: `Bearer ${token}` }, credentials: "include" as const });
+
+/**
+ * A read whose answer belongs to another account (the session moved on, or back, while the store's viewer stayed) is
+ * tried again after these pauses, then given up until the viewer changes.
+ */
+let retryDelaysMs: readonly number[] = [500, 1500, 3000];
+/** Tests only. */
+export const setStandingsRetryForTests = (delays: readonly number[] | null): void => { retryDelaysMs = delays ?? [500, 1500, 3000]; };
+
+/** Reads until `belongs` accepts the answer or the retries are used up (null then); stops as soon as `alive` turns false. */
+async function readForViewer<T>(read: () => Promise<T>, belongs: (value: T) => boolean, alive: () => boolean): Promise<T | null> {
+  for (let attempt = 0; ; attempt++) {
+    const value = await read();
+    if (!alive()) return null;
+    if (belongs(value)) return value;
+    if (attempt >= retryDelaysMs.length) return null;
+    await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt]));
+    if (!alive()) return null;
+  }
+}
+
+/** `userId`: whose standing the server read (the session's account, which can differ from the store's mid-switch). */
+type OwnStanding = GameStanding & { userId?: string };
+
+async function fetchOwnStanding(gameId: string, token: string): Promise<OwnStanding | null> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/rank/games/${gameId}/me`, authorized(token));
+  return res.ok ? ((await res.json()) as OwnStanding | null) : null;
+}
+
+/**
+ * The signed-in player's own standing in every game whose ranked queue is open, by slug (null: no ranked match yet).
+ * Empty with the flag off, for a backend that lists no game, or when not `enabled`; only the games open now are shown.
+ */
+export function useGameStandings(enabled: boolean): Standings {
+  const open = useOpenOnlineSlugs();
+  const rankGames = useRankGames();
+  const viewerId = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
+  const games = useMemo(() => [
+    ...ONLINE_GAMES.filter((g) => open.has(g.slug)).map((g) => ({ id: g.id as string, slug: g.slug })),
+    ...REPLACED.flatMap((game) => {
+      const key = rankLayerBoardOf(game, rankGames);
+      return key && game ? [{ id: key as string, slug: game.slug }] : [];
+    }),
+  ], [open, rankGames]);
+  // Kept with the account they were read for: after an account switch nothing shows until that account's own reads are in.
+  const [standings, setStandings] = useState<{ viewerId: string; value: Standings } | null>(null);
+  useEffect(() => {
+    if (!enabled || !viewerId || games.length === 0) return;
+    let alive = true;
+    void (async () => {
+      const read = async () => {
+        const token = await getSupabaseAccessToken();
+        return token ? Promise.all(games.map((g) => fetchOwnStanding(g.id, token).catch(() => null))) : null;
+      };
+      // Read for another account (the session and the store disagree for a moment): never kept; read again shortly.
+      const values = await readForViewer(read, (v) => !v || v.every((s) => s === null || s.userId === viewerId), () => alive);
+      if (alive && values) setStandings({ viewerId, value: Object.fromEntries(games.map((g, i) => [g.slug, values[i]])) });
+    })();
+    return () => { alive = false; };
+  }, [enabled, games, viewerId]);
+  return useMemo(() => {
+    if (!enabled || !viewerId || standings?.viewerId !== viewerId || games.length === 0) return NO_STANDINGS;
+    // A game whose queue closed since the read is gone at once; one that opened shows once its read is in.
+    const shown = games.filter((g) => g.slug in standings.value);
+    return shown.length === Object.keys(standings.value).length ? standings.value : Object.fromEntries(shown.map((g) => [g.slug, standings.value[g.slug] ?? null]));
+  }, [enabled, viewerId, standings, games]);
+}
+
+const NO_STANDINGS: Standings = {};
+
+/** `viewerId`: the caller the server decided this answer for. */
+export type UserGamesResponse = components["schemas"]["UserGamesResponse"] & { viewerId: string };
+export type Visibility = UserGamesResponse["visibility"];
+
+/** Another player's per-game standings (GET /rank/users/:id/games); null when it cannot be read (signed out, switched off). */
+export async function fetchUserStandings(userId: string, season?: number): Promise<UserGamesResponse | null> {
+  const token = await getSupabaseAccessToken();
+  if (!token) return null;
+  const query = season === undefined ? "" : `?season=${season}`;
+  const res = await fetch(`${API_BASE_URL}/api/v1/rank/users/${encodeURIComponent(userId)}/games${query}`, authorized(token));
+  return res.ok ? ((await res.json()) as UserGamesResponse) : null;
+}
+
+/** By slug: the games this web build draws (a key it does not know is left out). */
+export function standingsBySlug(games: UserGamesResponse["games"]): Standings {
+  const out: Standings = {};
+  for (const standing of games) {
+    const slug = slugOfRankKey(standing.game);
+    if (slug) out[slug] = standing;
+  }
+  return out;
+}
+
+export interface ProfileStandings {
+  games: Standings;
+  /** The owner keeps their Stats (and so their ranks) to friends or to themself: what they chose; null when shown. */
+  hidden: Visibility | null;
+}
+
+const EMPTY: ProfileStandings = { games: {}, hidden: null };
+
+/**
+ * A profile's per-game standings: the player's own (as `useGameStandings`), or another player's through their Stats
+ * visibility. Empty with the Season 3 flag off. Another player's answer belongs to the viewer it was read for: after a
+ * sign-out or an account switch nothing is shown until the new viewer's own answer is in.
+ */
+export function useProfileStandings(userId: string, isSelf: boolean): ProfileStandings {
+  const own = useGameStandings(SEASON_3_ENABLED && isSelf);
+  const viewerId = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
+  const key = viewerId && userId ? `${viewerId}:${userId}` : null;
+  const [other, setOther] = useState<{ key: string; value: ProfileStandings } | null>(null);
+  useEffect(() => {
+    if (!SEASON_3_ENABLED || isSelf || !key || !viewerId) return;
+    let alive = true;
+    const read = () => fetchUserStandings(userId).catch(() => null);
+    // An answer decided for another account is never kept or shown; it is read again shortly.
+    void readForViewer(read, (res) => !res || res.viewerId === viewerId, () => alive).then((res) => {
+      if (!alive || (res && res.viewerId !== viewerId)) return;
+      const value = !res ? EMPTY : res.visible ? { games: standingsBySlug(res.games), hidden: null } : { games: {}, hidden: res.visibility };
+      setOther({ key, value });
+    });
+    return () => { alive = false; };
+  }, [key, userId, isSelf, viewerId]);
+  if (isSelf) return { games: own, hidden: null };
+  return key && other?.key === key ? other.value : EMPTY;
+}

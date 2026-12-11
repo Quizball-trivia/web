@@ -35,11 +35,12 @@ function useTrophyTitle(trophy: BoardTrophySlug, place: number) {
 }
 
 /** Profile achievement row for a season top-3 finish on a country or club board. */
-export function BoardTrophyCard({ trophy, place }: { trophy: BoardTrophySlug; place: 1 | 2 | 3 }) {
+/** `flat` (Season 3 profile, owner 12-04): no filled background, a thin outline in the medal's colour. */
+export function BoardTrophyCard({ trophy, place, flat = false }: { trophy: BoardTrophySlug; place: 1 | 2 | 3; flat?: boolean }) {
   const { title, season } = useTrophyTitle(trophy, place);
   return (
     <div
-      className="relative flex items-center gap-3 overflow-hidden rounded-[14px] border-2 bg-surface-card px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3"
+      className={cn("relative flex items-center gap-3 overflow-hidden rounded-[14px] px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3", flat ? "border bg-transparent" : "border-2 bg-surface-card")}
       style={{ borderColor: MEDAL[place] }}
     >
       <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-black/40 sm:size-14">

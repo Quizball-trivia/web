@@ -26,6 +26,10 @@ import { trackLifelineUsed } from "@/lib/analytics/game-events";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import { labelColon } from "@/lib/i18n/typography";
 import { upperText } from "@/lib/i18n/typography";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+
+type MoneyDropQuestion = MoneyDropSession["questions"][number];
+type MoneyDropView = Omit<MoneyDropQuestion, "correctAnswerIndex" | "clue"> & { hasClue: boolean; clue: string | null };
 
 interface MoneyDropGameProps {
   session: MoneyDropSession;
@@ -196,11 +200,26 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   const STARTING_MONEY = session.startingMoney;
   const QUESTION_TIME = session.secondsPerQuestion;
 
-  const questions = session.questions;
+  // Season 3: a server-verified attempt — bets and lifelines are judged on the server; the right answer arrives with
+  // the result. null = legacy session.
+  const verified = useDailyAttempt(session);
+  // Verified: the right option and the clue of each question as the server revealed them.
+  const [revealedCorrect, setRevealedCorrect] = useState<Record<number, number>>({});
+  const [clueText, setClueText] = useState<Record<number, string>>({});
+  const questions: MoneyDropQuestion[] = verified
+    ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
+      const view = verified.item<MoneyDropView>(i);
+      return {
+        ...(view ?? { id: `q-${i}`, category: "", difficulty: "easy", prompt: "", options: ["", "", "", ""] }),
+        correctAnswerIndex: revealedCorrect[i] ?? -1,
+        clue: clueText[i] ?? view?.clue ?? null,
+      } as MoneyDropQuestion;
+    })
+    : session.questions;
   // Best final bank on an earlier day (null = first run, undefined = history unavailable).
   const personalBest = session.personalBest;
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [currentMoney, setCurrentMoney] = useState(STARTING_MONEY);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => verified?.startIndex ?? 0);
+  const [currentMoney, setCurrentMoney] = useState(() => (verified ? (verified.attempt.run as { bank?: number } | null)?.bank ?? STARTING_MONEY : STARTING_MONEY));
   const [bets, setBets] = useState<number[]>([0, 0, 0, 0]);
   const [showResult, setShowResult] = useState(false);
   const [hasConfirmed, setHasConfirmed] = useState(false);
@@ -211,9 +230,9 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const [timeLeft, setTimeLeft] = useState(QUESTION_TIME);
 
-  const [fiftyFiftyUsed, setFiftyFiftyUsed] = useState(false);
-  const [clueUsed, setClueUsed] = useState(false);
-  const [changeQuestionUsed, setChangeQuestionUsed] = useState(false);
+  const [fiftyFiftyUsed, setFiftyFiftyUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.fiftyUsed));
+  const [clueUsed, setClueUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.clueUsed));
+  const [changeQuestionUsed, setChangeQuestionUsed] = useState(() => Boolean((verified?.attempt.run as Record<string, unknown> | null)?.changeUsed));
   const [hiddenAnswers, setHiddenAnswers] = useState<number[]>([]);
   const [showClue, setShowClue] = useState(false);
   const timeoutHandledRef = useRef(false);
@@ -235,7 +254,10 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
   const currentQuestion = questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex >= questions.length - 1;
-  const hasClue = typeof currentQuestion.clue === "string" && currentQuestion.clue.trim().length > 0;
+  const currentView = verified ? verified.item<MoneyDropView>(currentQuestionIndex) : null;
+  const hasClue = verified
+    ? Boolean(currentView?.hasClue)
+    : typeof currentQuestion.clue === "string" && currentQuestion.clue.trim().length > 0;
   const totalAllocated = bets.reduce((sum, bet) => sum + bet, 0);
   const remaining = currentMoney - totalAllocated;
   const isFullyAllocated = totalAllocated === currentMoney && currentMoney > 0;
@@ -254,6 +276,34 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     setBets(newBets);
   };
 
+  // The drop animation and the result, once the right option is known.
+  const revealBets = useCallback((placed: number[], correctIndex: number) => {
+    const wrongAnswers = currentQuestion.options
+      .map((_, index) => index)
+      .filter((index) => index !== correctIndex && placed[index] > 0);
+    wrongAnswers.forEach((answerIndex, i) => {
+      setTimeout(() => {
+        setDroppedAnswers((prev) => [...prev, answerIndex]);
+      }, i * 1000);
+    });
+    setTimeout(() => {
+      setIsAnimating(false);
+      setShowResult(true);
+      // Survived with money on the correct answer = correct chime; lost it all
+      // (nothing left on the right option) = wrong-answer buzzer.
+      playSfx(placed[correctIndex] > 0 ? "dailyCorrect" : "wrongAnswer");
+      // Auto-submitted by the timer → advance to the next question after the
+      // result has been on screen ~2.5s, instead of waiting for a manual press.
+      if (autoAdvanceRef.current) {
+        autoAdvanceRef.current = false;
+        autoAdvanceTimeoutRef.current = setTimeout(() => {
+          autoAdvanceTimeoutRef.current = null;
+          handleNextQuestionRef.current?.();
+        }, 2500);
+      }
+    }, wrongAnswers.length * 1000 + 2000);
+  }, [currentQuestion]);
+
   const handleConfirmBets = useCallback(() => {
     // Guard against a double manual press, but NOT against the timer-initiated
     // call: the timeout sets timeoutHandledRef before invoking this, and that
@@ -266,31 +316,35 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     setHasConfirmed(true);
     setIsAnimating(true);
     setShowClue(false);
-    const wrongAnswers = currentQuestion.options
-      .map((_, index) => index)
-      .filter((index) => index !== currentQuestion.correctAnswerIndex && bets[index] > 0);
-    wrongAnswers.forEach((answerIndex, i) => {
-      setTimeout(() => {
-        setDroppedAnswers((prev) => [...prev, answerIndex]);
-      }, i * 1000);
-    });
-    setTimeout(() => {
-      setIsAnimating(false);
-      setShowResult(true);
-      // Survived with money on the correct answer = correct chime; lost it all
-      // (nothing left on the right option) = wrong-answer buzzer.
-      playSfx(bets[currentQuestion.correctAnswerIndex] > 0 ? "dailyCorrect" : "wrongAnswer");
-      // Auto-submitted by the timer → advance to the next question after the
-      // result has been on screen ~2.5s, instead of waiting for a manual press.
-      if (autoAdvanceRef.current) {
-        autoAdvanceRef.current = false;
-        autoAdvanceTimeoutRef.current = setTimeout(() => {
-          autoAdvanceTimeoutRef.current = null;
-          handleNextQuestionRef.current?.();
-        }, 2500);
-      }
-    }, wrongAnswers.length * 1000 + 2000);
-  }, [bets, currentQuestion, hasConfirmed]);
+    if (verified) {
+      const index = currentQuestionIndex;
+      const placed = [...bets];
+      void verified.act<{ kept: number; correctAnswerIndex: number; rejected?: boolean }, { correctAnswerIndex: number }>(index, {
+        type: "bet", allocations: placed, auto: autoAdvanceRef.current,
+      }).then((step) => {
+        const correctIndex = step.feedback?.correctAnswerIndex ?? step.reveal?.correctAnswerIndex;
+        if (correctIndex === undefined || step.feedback?.rejected) {
+          // Not accepted (should not happen from this screen): let the player bet again.
+          setHasConfirmed(false);
+          setIsAnimating(false);
+          return;
+        }
+        // A step that arrived after the server's own timeout carries no bet: nothing was placed.
+        const effective = step.stale ? [0, 0, 0, 0] : placed;
+        if (step.stale) {
+          setBets(effective);
+          autoAdvanceRef.current = true;
+        }
+        setRevealedCorrect((prev) => ({ ...prev, [index]: correctIndex }));
+        revealBets(effective, correctIndex);
+      }).catch(() => {
+        setHasConfirmed(false);
+        setIsAnimating(false);
+      });
+      return;
+    }
+    revealBets(bets, currentQuestion.correctAnswerIndex);
+  }, [bets, currentQuestion, hasConfirmed, verified, currentQuestionIndex, revealBets]);
 
   useEffect(() => {
     totalAllocatedRef.current = totalAllocated;
@@ -387,16 +441,21 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       finishRun(newMoney);
       return;
     }
-    setCurrentQuestionIndex((prev) => prev + 1);
-    setBets([0, 0, 0, 0]);
-    setShowResult(false);
-    setHasConfirmed(false);
-    setIsAnimating(false);
-    setDroppedAnswers([]);
-    setHiddenAnswers([]);
-    setShowClue(false);
-    setTimeLeft(QUESTION_TIME);
-    timeoutHandledRef.current = false;
+    const go = () => {
+      setCurrentQuestionIndex((prev) => prev + 1);
+      setBets([0, 0, 0, 0]);
+      setShowResult(false);
+      setHasConfirmed(false);
+      setIsAnimating(false);
+      setDroppedAnswers([]);
+      setHiddenAnswers([]);
+      setShowClue(false);
+      setTimeLeft(QUESTION_TIME);
+      timeoutHandledRef.current = false;
+    };
+    // Verified: the next question is served (and its clock started) only now.
+    if (verified) void verified.open(currentQuestionIndex + 1).then(go, go);
+    else go();
   };
   // Keep the ref pointing at the latest handler so the timer's auto-advance
   // (fired from a stale closure) always calls the current logic.
@@ -418,6 +477,15 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     if (fiftyFiftyUsed || showResult || hasConfirmed) return;
     setFiftyFiftyUsed(true);
     trackLifelineUsed(undefined, '5050');
+    if (verified) {
+      // The server picks the two wrong options (the browser does not know the right one).
+      void verified.act<{ hidden: number[] }>(currentQuestionIndex, { type: "fiftyFifty" }).then((step) => {
+        const toHide = step.feedback?.hidden ?? [];
+        setHiddenAnswers(toHide);
+        setBets((prev) => prev.map((bet, idx) => (toHide.includes(idx) ? 0 : bet)));
+      }).catch(() => undefined);
+      return;
+    }
     const wrongAnswers = currentQuestion.options
       .map((_, idx) => idx)
       .filter((idx) => idx !== currentQuestion.correctAnswerIndex);
@@ -436,6 +504,13 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       setClueUsed(true);
       trackLifelineUsed(undefined, 'clue');
     }
+    if (verified && hasClue) {
+      const index = currentQuestionIndex;
+      void verified.act<{ clue: string | null }>(index, { type: "clue" }).then((step) => {
+        const text = step.feedback?.clue;
+        if (text) setClueText((prev) => ({ ...prev, [index]: text }));
+      }).catch(() => undefined);
+    }
     setShowClue(true);
   };
 
@@ -445,6 +520,11 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     deadlineRef.current = null;
     setChangeQuestionUsed(true);
     trackLifelineUsed(undefined, 'skip');
+    if (verified) {
+      // The server closes this question unscored and serves the next one.
+      const index = currentQuestionIndex;
+      void verified.act(index, { type: "change" }).then(() => verified.open(index + 1)).catch(() => undefined);
+    }
     setCurrentQuestionIndex((prev) => prev + 1);
     setBets([0, 0, 0, 0]);
     setHiddenAnswers([]);
@@ -474,6 +554,11 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       default: return "";
     }
   };
+
+  // Verified: the question is on its way from the server (served only when it opens).
+  if (verified && !currentView && finalMoney === null) {
+    return <div className="fixed inset-0 z-40 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" aria-busy="true" />;
+  }
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col font-poppins bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat">
@@ -857,7 +942,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
         details={personalBest !== undefined && finalMoney !== null
           ? <PersonalBestNote score={finalMoney} previous={personalBest} format={formatMoney} />
           : undefined}
-        onDone={(nextPath) => onComplete(finalMoney ?? 0, nextPath)}
+        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? finalMoney ?? 0, nextPath)}
       />
     </div>
   );

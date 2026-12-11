@@ -1,4 +1,4 @@
-import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
+import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
 import { isLocale, type Locale } from "@/lib/i18n/locale";
 import { PUBLIC_GAMES_FOLDER } from "@/lib/seo/game-page-paths";
 
@@ -49,6 +49,8 @@ export function isGuestLobbyPath(pathname: string): boolean {
     pathname === "/game" ||
     pathname.startsWith("/duelo/") ||
     pathname.startsWith("/sala/") ||
+    // Season 3: the ranked 1v1 queue of a room game (guests play for a provisional rank).
+    (SEASON_3_ENABLED && pathname.startsWith("/online/")) ||
     // Ranked 2.0 (zone match) beta queue: guests may search during the playtest.
     pathname === "/ranked2"
   );
@@ -60,6 +62,10 @@ export function isGuestAllowedPath(pathname: string | null | undefined): boolean
   // Same-phone Tic Tac Toe keeps the game on the device: no account and no guest session.
   if (pathname === "/tic-tac-toe/local") return true;
   if (pathname === "/leaderboard" || pathname === "/events" || pathname === "/orshabatoba" || pathname === "/weekend-league" || pathname === "/buscaminas" || pathname === "/pistas" || pathname === "/ultimo" || pathname === "/minuto" || pathname === "/ortak-futbolcu" || pathname === "/sky-shot" || pathname === "/son-harfle" || pathname === "/daily-grid" || pathname === "/football-tenable" || pathname === "/horserace" || pathname === "/codenames" || pathname === "/dato-falso-futbolero" || pathname === "/conexiones-futboleras" || pathname === "/football-darts-501" || pathname === "/football-draft") return true;
+  // Season 3: Football Treble and Football Chess are played in the browser against the computer (their public pages' Play now).
+  if (SEASON_3_ENABLED && (pathname === "/football-treble" || pathname === "/football-chess")) return true;
+  // Season 3: a member's game page sends a visitor on to that game's public page (or the Play page) itself.
+  if (SEASON_3_ENABLED && pathname.startsWith("/play/game/")) return true;
   if (GUEST_LOBBIES_ENABLED && isGuestLobbyPath(pathname)) return true;
   return isHubPath(pathname) || isPublicGamePath(pathname);
 }

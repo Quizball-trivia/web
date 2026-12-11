@@ -1,0 +1,252 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { apiFetch } from "@/lib/api/client";
+import { expectedUserHeaders } from "@/lib/auth/expectedUser";
+import type { StoreProductDTO } from "@/lib/queries/store.queries";
+import { useAuthStore } from "@/stores/auth.store";
+import type { paths } from "@/types/api.generated";
+import type { CosmeticKind, Rarity } from "@/features/play-redesign/helplines/locker";
+
+/*
+ * Season 3 real-money products (Stripe Checkout): three coin packs and two bundles (Starter Kit with a ball the buyer
+ * picks, Season Set). The server quotes what each gives this account now (price tier of the request's country, owned
+ * items paid as coins); checkout sends that quote's hash back so nothing other than what was shown can be charged.
+ */
+
+export type RealMoneyOffers = paths["/api/v1/store/real-money/offers"]["get"]["responses"]["200"]["content"]["application/json"];
+export type RealMoneyOffer = RealMoneyOffers["offers"][number];
+export type RealMoneyQuote = RealMoneyOffer["quote"];
+export type RealMoneyPurchase = paths["/api/v1/store/real-money/purchases/{sessionId}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type RealMoneyResult = NonNullable<RealMoneyPurchase["result"]>;
+
+export const REAL_MONEY_OFFERS_KEY = ["store", "real-money", "offers"] as const;
+
+/** `standard`: show the standard prices whatever the country (after a card from a standard-price country was refused). */
+export function useRealMoneyOffers(enabled: boolean, standard = false) {
+  const signedIn = useAuthStore((s) => s.status === "authenticated");
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  return useQuery({
+    // Per account: a quote (owned items) belongs to one buyer.
+    queryKey: [...REAL_MONEY_OFFERS_KEY, userId, standard ? "standard" : "local"],
+    queryFn: () => apiFetch("get", "/api/v1/store/real-money/offers", standard ? { query: { tier: "standard" } } : {}),
+    enabled: enabled && signedIn,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+type CheckoutLocale = NonNullable<paths["/api/v1/store/checkout"]["post"]["requestBody"]["content"]["application/json"]["locale"]>;
+const CHECKOUT_LOCALES: readonly CheckoutLocale[] = ["en", "de", "el", "es", "fr", "ka", "pt", "ru", "tr"];
+
+/** `locale` localises Stripe's page and the withdrawal-waiver line above its pay button (paying there is the consent). */
+/** `expectedUser`: the account the checkout is for; the server refuses it (409 account_mismatch) if another one signs it. */
+export async function startRealMoneyCheckout(input: { productSlug: string; quoteHash: string; choice?: string; standard: boolean; locale: string; expectedUser?: string }) {
+  const locale = CHECKOUT_LOCALES.find((l) => l === input.locale);
+  return apiFetch("post", "/api/v1/store/checkout", {
+    body: {
+      productSlug: input.productSlug,
+      quoteHash: input.quoteHash,
+      ...(locale ? { locale } : {}),
+      ...(input.choice ? { choice: input.choice } : {}),
+      ...(input.standard ? { tier: "standard" as const } : {}),
+    },
+    headers: expectedUserHeaders(input.expectedUser),
+  });
+}
+
+export async function fetchRealMoneyPurchase(sessionId: string) {
+  return apiFetch("get", "/api/v1/store/real-money/purchases/{sessionId}", { params: { sessionId } });
+}
+
+/** A Checkout session id from the success URL, or null when it is missing or malformed. */
+export function checkoutSessionFromParams(params: Pick<URLSearchParams, "get">): string | null {
+  if (params.get("purchase") !== "success") return null;
+  const session = params.get("session");
+  return session && /^cs_[A-Za-z0-9_]{1,250}$/.test(session) ? session : null;
+}
+
+export function formatUsd(cents: number, locale = "en-US"): string {
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(cents / 100);
+}
+
+/** The quote of an offer for a picked option (the offer's own quote when it has no pick). */
+export function quoteFor(offer: RealMoneyOffer, choice: string | null): { quote: RealMoneyQuote; quoteHash: string } | null {
+  if (!offer.choices) return { quote: offer.quote, quoteHash: offer.quoteHash };
+  const picked = offer.choices.find((c) => c.slug === choice);
+  return picked ? { quote: picked.quote, quoteHash: picked.quoteHash } : null;
+}
+
+/* ── packs ──────────────────────────────────────────────────────────── */
+
+export interface CoinPackView {
+  slug: string;
+  coins: number;
+  /** Standard price; the offer's quote carries the price in the buyer's tier. */
+  priceCents: number;
+  art: string;
+  tag: "popular" | "bestValue" | null;
+}
+
+const PACK_ART = ["/assets/store/coin_pouch.webp", "/assets/store/coin_chest.webp", "/assets/store/coin_vault.webp"];
+const PACK_TAG: Record<string, CoinPackView["tag"]> = { s3_coins_18000: "popular", s3_coins_38000: "bestValue" };
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+export function coinPacksFrom(products: StoreProductDTO[]): CoinPackView[] {
+  return products
+    .filter((p) => p.type === "coin_pack" && isRecord(p.metadata) && p.metadata.season === 3 && typeof p.metadata.coins === "number")
+    .sort((a, b) => a.priceCents - b.priceCents)
+    .map((p, i) => ({
+      slug: p.slug,
+      coins: (p.metadata as { coins: number }).coins,
+      priceCents: p.priceCents,
+      art: PACK_ART[Math.min(i, PACK_ART.length - 1)],
+      tag: PACK_TAG[p.slug] ?? null,
+    }));
+}
+
+/* ── bundles ────────────────────────────────────────────────────────── */
+
+export type ChestTier = "starter_kit" | "season_set";
+
+/** An item line: `name` is the server's (localized) when the line came from the offer, for items the web doesn't know. */
+interface ItemLineBase { slug: string; itemId: string; rarity: Rarity; name?: Record<string, string> }
+
+export type ChestLine =
+  | { kind: "coins"; coins: number }
+  | ({ kind: "cosmetic"; slot: CosmeticKind } & ItemLineBase)
+  | ({ kind: "frame" } & ItemLineBase)
+  | ({ kind: "cardAnimation" } & ItemLineBase);
+
+export type ItemLine = Exclude<ChestLine, { kind: "coins" }>;
+
+export interface ChestView {
+  slug: string;
+  tier: ChestTier;
+  /** Standard price; the offer's quote carries the price in the buyer's tier. */
+  priceCents: number;
+  coins: number;
+  /** Fixed contents: coins first, then the items. */
+  lines: ChestLine[];
+  /** The buyer picks one of these (Starter Kit balls); empty when there is no pick. */
+  options: ItemLine[];
+}
+
+const TIERS: readonly ChestTier[] = ["starter_kit", "season_set"];
+
+/** `unrated`: the tier to show when the line has none (the offer's lines may be unrated); none: not drawable. */
+export function lineOf(slug: string, type: unknown, meta: Record<string, unknown>, name?: Record<string, string>, unrated?: Rarity): ItemLine | null {
+  const rarity = typeof meta.rarity === "string" ? (meta.rarity as Rarity) : unrated;
+  if (type !== "cosmetic" || typeof meta.itemId !== "string" || !rarity) return null;
+  const base: ItemLineBase = { slug, itemId: meta.itemId, rarity, ...(name ? { name } : {}) };
+  if (meta.slot === "card_animation") return { kind: "cardAnimation", ...base };
+  if (meta.slot === "frame") return { kind: "frame", ...base };
+  if (meta.slot === "ball" || meta.slot === "celebration" || meta.slot === "tifo") return { kind: "cosmetic", slot: meta.slot, ...base };
+  return null;
+}
+
+function itemLine(child: StoreProductDTO | undefined): ItemLine | null {
+  return child && isRecord(child.metadata) ? lineOf(child.slug, child.type, child.metadata) : null;
+}
+
+/** A bundle line as the offer describes it (the server lists every line, sold on its own or not). */
+export interface OfferContentLine {
+  slug: string;
+  line: "fixed" | "option";
+  type: string;
+  name: Record<string, string>;
+  slot: string | null;
+  itemId: string | null;
+  rarity: string | null;
+}
+
+/** The offer's own description of its bundle's lines; null when the offer has none (an older server). */
+export function offerContents(offer: unknown): OfferContentLine[] | null {
+  const raw = isRecord(offer) ? offer.contents : undefined;
+  if (!Array.isArray(raw)) return null;
+  const out: OfferContentLine[] = [];
+  for (const c of raw) {
+    if (!isRecord(c) || typeof c.slug !== "string" || (c.line !== "fixed" && c.line !== "option")) return null;
+    const name = isRecord(c.name) ? Object.fromEntries(Object.entries(c.name).filter((e): e is [string, string] => typeof e[1] === "string")) : {};
+    const text = (v: unknown) => (typeof v === "string" ? v : null);
+    out.push({ slug: c.slug, line: c.line, type: String(c.type), name, slot: text(c.slot), itemId: text(c.itemId), rarity: text(c.rarity) });
+  }
+  return out;
+}
+
+/**
+ * The bundles on sale. Drawn from each bundle's offer when it describes its lines (an item sold only inside a bundle,
+ * like the Season Set's Season 3 Ball, is never listed on its own), else from the catalogue (every item listed).
+ * `offers`: the real-money offers by slug (a guest has none: the catalogue then).
+ */
+export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<string, RealMoneyOffer>): ChestView[] {
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+  return products
+    .filter((p) => p.type === "chest" && isRecord(p.metadata))
+    .sort((a, b) => a.priceCents - b.priceCents)
+    .flatMap((p) => {
+      const metadata = p.metadata as { chestId?: unknown; coins?: unknown; contents?: unknown; choice?: { options?: unknown } };
+      const tier = TIERS.find((id) => id === metadata.chestId);
+      if (!tier || typeof metadata.coins !== "number" || !Array.isArray(metadata.contents)) return [];
+      const head: ChestLine = { kind: "coins", coins: metadata.coins };
+      const view = (lines: ItemLine[], options: ItemLine[]): ChestView[] =>
+        [{ slug: p.slug, tier, priceCents: p.priceCents, coins: metadata.coins as number, lines: [head, ...lines], options }];
+
+      const offer = offers?.get(p.slug);
+      // Only the options the offer quotes can be picked (an older offer without lines included).
+      const quoted = offer ? new Set((offer.choices ?? []).map((choice) => choice.slug)) : null;
+      const described = offer ? offerContents(offer) : null;
+      // An offer that lists no lines for a bundle with contents says nothing: the catalogue then.
+      if (described && (described.length > 0 || metadata.contents.length === 0)) {
+        // A line the offer can't describe falls back to its catalogue product; an unrated one shows as Common.
+        const fromOffer = (c: OfferContentLine) =>
+          itemLine(bySlug.get(c.slug)) && !c.rarity ? itemLine(bySlug.get(c.slug))
+            : lineOf(c.slug, c.type, { slot: c.slot, itemId: c.itemId, rarity: c.rarity }, c.name, "common") ?? itemLine(bySlug.get(c.slug));
+        const lines: ItemLine[] = [];
+        for (const c of described.filter((c) => c.line === "fixed")) {
+          const line = fromOffer(c);
+          if (!line) return [];
+          lines.push(line);
+        }
+        const optionLines = described.filter((c) => c.line === "option");
+        const options = optionLines.flatMap((c) => (quoted && !quoted.has(c.slug) ? [] : fromOffer(c) ?? []));
+        if (optionLines.length > 0 && options.length === 0) return [];
+        return view(lines, options);
+      }
+
+      const lines: ItemLine[] = [];
+      for (const raw of metadata.contents) {
+        const line = isRecord(raw) && typeof raw.slug === "string" ? itemLine(bySlug.get(raw.slug)) : null;
+        if (!line) return [];
+        lines.push(line);
+      }
+      const rawOptions = Array.isArray(metadata.choice?.options) ? metadata.choice.options : [];
+      // An option off sale is simply not offered; a pick with nothing left to pick is not sold.
+      const options = rawOptions.flatMap((slug) => (typeof slug === "string" && (!quoted || quoted.has(slug)) ? itemLine(bySlug.get(slug)) ?? [] : []));
+      if (rawOptions.length > 0 && options.length === 0) return [];
+      return view(lines, options);
+    });
+}
+
+/** Bundle items the quote pays as coins because the buyer owns them (slug → coins). */
+export function ownedConversions(quote: RealMoneyQuote | undefined): Map<string, number> {
+  return new Map((quote?.converted ?? []).map((entry) => [entry.slug, entry.coins]));
+}
+
+/** What a bundle gives with a pick: its fixed lines with the picked option after the coins. */
+export function linesWithPick(chest: ChestView, choice: string | null | undefined): ChestLine[] {
+  const picked = chest.options.find((o) => o.slug === choice);
+  return picked ? [chest.lines[0], picked, ...chest.lines.slice(1)] : chest.lines;
+}
+
+/** The region name of a card's country in the reader's language (the code itself when unknown). */
+export function countryName(code: string | null | undefined, locale: string): string {
+  if (!code) return "";
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

@@ -1,3 +1,5 @@
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { peekGuestToken, retireGuestToken } from "@/lib/guest/guestSession";
 import { linkGuestJourney, resetGuestJourneyMember } from "@/lib/guest/guestJourney";
 import { create } from "zustand";
 import { fetchCurrentUser } from "@/lib/auth/session";
@@ -67,6 +69,31 @@ function syncAnalyticsUser(user: User): void {
   bindCampaignAttributionToUser(user.id);
 }
 
+/**
+ * A valid session whose profile read failed for a passing reason (rate limited, server busy, offline): read it again
+ * later, backing off, instead of staying "loading" until the next page load. Everything that waits for the member (the
+ * realtime socket, a room reconnecting after a reload) comes back on its own as soon as the profile answers.
+ */
+const RECOVERY_DELAYS_MS = [1_500, 3_000, 5_000, 10_000, 20_000, 30_000];
+let recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+let recoveryAttempt = 0;
+
+function cancelRecovery(resetBackoff: boolean): void {
+  if (recoveryTimer !== null) clearTimeout(recoveryTimer);
+  recoveryTimer = null;
+  if (resetBackoff) recoveryAttempt = 0;
+}
+
+function scheduleRecovery(run: () => void): void {
+  cancelRecovery(false);
+  const delay = RECOVERY_DELAYS_MS[Math.min(recoveryAttempt, RECOVERY_DELAYS_MS.length - 1)];
+  recoveryAttempt += 1;
+  recoveryTimer = setTimeout(() => {
+    recoveryTimer = null;
+    run();
+  }, delay);
+}
+
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -86,10 +113,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   hasBootstrapped: false,
   setAuthenticated: (user) => {
+    cancelRecovery(true);
     set({ status: "authenticated", user, hasBootstrapped: true });
     syncAnalyticsUser(user);
   },
   setAnonymous: () => {
+    cancelRecovery(true);
     clearLocalSession();
     clearCampaignAttribution();
     resetUser();
@@ -99,6 +128,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Tear down the local session like a sign-out, but land on the dedicated
     // "banned" status so the app root renders the ACCOUNT BANNED screen instead
     // of the anonymous landing page.
+    cancelRecovery(true);
     clearLocalSession();
     clearCampaignAttribution();
     resetUser();
@@ -156,6 +186,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       const user = await fetchCurrentUser();
       logger.info("Auth bootstrap success");
+      cancelRecovery(true);
       set({ status: "authenticated", user, hasBootstrapped: true });
       syncAnalyticsUser(user);
     } catch (error) {
@@ -184,6 +215,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
         const user = await fetchCurrentUser();
         logger.info("Auth bootstrap transient retry success");
+        cancelRecovery(true);
         set({ status: "authenticated", user, hasBootstrapped: true });
         syncAnalyticsUser(user);
       } catch (retryError) {
@@ -203,6 +235,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
         logger.warn("Auth bootstrap transient retry failed; keeping session", retryError);
         set({ status: "loading" });
+        scheduleRecovery(() => {
+          if (get().status === "loading") void get().bootstrap({ force: true });
+        });
       }
     }
   },
@@ -218,6 +253,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch {
       // Best-effort; store state still resets.
     }
+    // Season 3 (a guest session can carry a rank and coins): the browser's guest session goes with the member who signed out: the next visitor of this browser starts as a
+    // fresh guest and can never hand this one's guest record to another account.
+    const guestToken = SEASON_3_ENABLED ? peekGuestToken() : null;
+    if (guestToken) retireGuestToken(guestToken);
     get().setAnonymous();
   },
 }));

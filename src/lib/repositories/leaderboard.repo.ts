@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/config";
+import type { Flair } from '@/features/flair/api';
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { ApiError } from "@/lib/api/api";
 import type { BoardScope, LeaderboardType } from "@/lib/domain/leaderboard";
@@ -13,6 +14,8 @@ export interface LeaderboardEntryResponse {
   username: string;
   avatarUrl: string | null;
   avatarCustomization: AvatarCustomization | null;
+  /** Season 3 flair (absent: switched off). */
+  flair?: Flair | null;
   rp?: number;
   auctionPoints?: number;
   ticTacToePoints?: number;
@@ -43,6 +46,8 @@ export interface UserRankResponse {
   username: string;
   avatarUrl: string | null;
   avatarCustomization: AvatarCustomization | null;
+  /** Season 3 flair (absent: switched off). */
+  flair?: Flair | null;
   country: string | null;
   rp?: number;
   auctionPoints?: number;
@@ -148,13 +153,28 @@ export async function getLeaderboardSeasons() {
   return { data, error: null };
 }
 
-export type BoardMode = "ranked" | "auction" | "ticTacToe";
+/** "tenable": a Season 3 per-game board (rank layer); more games join as their ranked queues ship. */
+export type BoardMode = "ranked" | "auction" | "ticTacToe" | "tenable" | "shared_player" | "draft" | "darts501" | "aproximado" | "minuto" | "buscaminas" | "dato_falso" | "name_chain" | "conexiones" | "football_race" | "pistas" | "ultimo";
 
 const BOARD_PATHS: Record<BoardMode, string> = {
   ranked: "/api/v1/ranked/leaderboard",
   auction: "/api/v1/auction/leaderboard",
   ticTacToe: "/api/v1/football-grid/leaderboard",
+  tenable: "/api/v1/rank/games/tenable/board",
+  shared_player: "/api/v1/rank/games/shared_player/board",
+  draft: "/api/v1/rank/games/draft/board",
+  darts501: "/api/v1/rank/games/darts501/board",
+  aproximado: "/api/v1/rank/games/aproximado/board",
+  minuto: "/api/v1/rank/games/minuto/board",
+  buscaminas: "/api/v1/rank/games/buscaminas/board",
+  dato_falso: "/api/v1/rank/games/dato_falso/board",
+  name_chain: "/api/v1/rank/games/name_chain/board",
+  conexiones: "/api/v1/rank/games/conexiones/board",
+  football_race: "/api/v1/rank/games/football_race/board",
+  pistas: "/api/v1/rank/games/pistas/board",
+  ultimo: "/api/v1/rank/games/ultimo/board",
 };
+const LEGACY_BOARDS: readonly BoardMode[] = ["ranked", "auction", "ticTacToe"];
 
 function boardParams(scope: BoardScope): URLSearchParams {
   const params = new URLSearchParams({ scope: scope.kind });
@@ -196,6 +216,8 @@ export interface StandingsApiResponse {
 }
 
 /** Nations or clubs ranked by their top 10 players. */
-export async function getStandings(mode: BoardMode, kind: "country" | "club") {
+export async function getStandings(mode: BoardMode, kind: "country" | "club"): Promise<StandingsApiResponse> {
+  // Per-game boards have no nation or club standings yet.
+  if (!LEGACY_BOARDS.includes(mode)) return { standings: [], viewer: null };
   return requestJson<StandingsApiResponse>(`/api/v1/leaderboards/standings?mode=${mode}&kind=${kind}`);
 }

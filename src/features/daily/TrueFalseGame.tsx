@@ -13,6 +13,9 @@ import { EmbeddedCounterPill } from "./components/EmbeddedCounterPill";
 import { ResultSplash } from "./components/ResultSplash";
 import { useResultSplash } from "./components/useResultSplash";
 import { DailyChallengeCompleteModal } from "./components/DailyChallengeCompleteModal";
+import { useDailyAttempt } from "./verified/useDailyAttempt";
+
+type TrueFalseQuestion = TrueFalseSession["questions"][number];
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
@@ -49,11 +52,16 @@ export function TrueFalseGame({
   onComplete,
   autoComplete = false,
   embedded, practice = false, }: TrueFalseGameProps) {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(session.secondsPerQuestion);
+  // Season 3: a server-verified attempt (answers arrive only once a statement is answered); null = legacy session.
+  const verified = useDailyAttempt(session);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => verified?.startIndex ?? 0);
+  const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(session.secondsPerQuestion) ?? session.secondsPerQuestion);
   const [selectedAnswer, setSelectedAnswer] = useState<boolean | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
+  // Verified: the statement's answer once the server has judged it.
+  const [revealed, setRevealed] = useState<boolean | null>(null);
+  const [pending, setPending] = useState(false);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
   const [finished, setFinished] = useState(false);
   const { splashProps, fire } = useResultSplash();
@@ -66,17 +74,25 @@ export function TrueFalseGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoComplete, finished]);
 
-  const currentQuestion = session.questions[currentQuestionIndex];
+  const questionTotal = verified ? verified.attempt.itemCount : session.questions.length;
+  const currentQuestion: TrueFalseQuestion | null | undefined = verified
+    ? (() => {
+      const item = verified.item<Omit<TrueFalseQuestion, "correctAnswer">>(currentQuestionIndex);
+      return item ? { ...item, correctAnswer: revealed as boolean } : null;
+    })()
+    : session.questions[currentQuestionIndex];
+  // Verified: unknown until judged (the board shows no right answer before that).
+  const knownAnswer: boolean | null = verified ? revealed : currentQuestion?.correctAnswer ?? null;
   const answerOptions = useMemo(
     () => (currentQuestion ? trueFalseOptions(currentQuestion.trueLabel, currentQuestion.falseLabel) : []),
     [currentQuestion]
   );
   const isAnswerCorrect = useMemo(
     () =>
-      selectedAnswer !== null && currentQuestion
-        ? selectedAnswer === currentQuestion.correctAnswer
+      selectedAnswer !== null && knownAnswer !== null
+        ? selectedAnswer === knownAnswer
         : false,
-    [currentQuestion, selectedAnswer]
+    [knownAnswer, selectedAnswer]
   );
   const resultTone = showResult
     ? selectedAnswer === null
@@ -87,34 +103,34 @@ export function TrueFalseGame({
     : null;
 
   const goToNextQuestion = useCallback(() => {
-    if (currentQuestionIndex >= session.questions.length - 1) {
+    if (currentQuestionIndex >= questionTotal - 1) {
       setFinished(true);
       return;
     }
 
-    setCurrentQuestionIndex((previous) => previous + 1);
-    setSelectedAnswer(null);
-    setShowResult(false);
-    setTimeLeft(session.secondsPerQuestion);
+    const advance = () => {
+      setCurrentQuestionIndex((previous) => previous + 1);
+      setSelectedAnswer(null);
+      setRevealed(null);
+      setShowResult(false);
+      setTimeLeft(session.secondsPerQuestion);
+    };
+    // Verified: the next statement is served (and its clock started) only now.
+    if (verified) void verified.open(currentQuestionIndex + 1).then(advance, advance);
+    else advance();
   }, [
     currentQuestionIndex,
-    session.questions.length,
+    questionTotal,
     session.secondsPerQuestion,
+    verified,
   ]);
 
-  const handleAnswer = useCallback(
-    (answer: boolean | null) => {
-      if (!currentQuestion || showResult) {
-        return;
-      }
-
-      setSelectedAnswer(answer);
+  const resolveAnswer = useCallback(
+    (answer: boolean | null, correctAnswer: boolean) => {
       // The correct button's column decides which side the splash flies from.
-      const correctIndex = answerOptions.findIndex(
-        (option) => option.value === currentQuestion.correctAnswer
-      );
+      const correctIndex = answerOptions.findIndex((option) => option.value === correctAnswer);
       const from: "left" | "right" = correctIndex === 0 ? "left" : "right";
-      if (answer !== null && answer === currentQuestion.correctAnswer) {
+      if (answer !== null && answer === correctAnswer) {
         setCorrectCount((previous) => previous + 1);
         fire("correct", from);
       } else {
@@ -122,7 +138,35 @@ export function TrueFalseGame({
       }
       setShowResult(true);
     },
-    [currentQuestion, showResult, fire, answerOptions]
+    [answerOptions, fire]
+  );
+
+  const handleAnswer = useCallback(
+    (answer: boolean | null) => {
+      if (!currentQuestion || showResult || pending) {
+        return;
+      }
+
+      setSelectedAnswer(answer);
+      if (verified) {
+        setPending(true);
+        const index = currentQuestionIndex;
+        void verified.act<unknown, { correctAnswer: boolean; picked: boolean | null }>(index, { type: "answer", value: answer })
+          .then((step) => {
+            if (!step.reveal) return;
+            // A stale step (a deadline that got there first) shows what the server recorded.
+            const picked = step.stale ? step.reveal.picked : answer;
+            setSelectedAnswer(picked);
+            setRevealed(step.reveal.correctAnswer);
+            resolveAnswer(picked, step.reveal.correctAnswer);
+          })
+          .catch(() => undefined)
+          .finally(() => setPending(false));
+        return;
+      }
+      resolveAnswer(answer, currentQuestion.correctAnswer);
+    },
+    [currentQuestion, showResult, pending, verified, currentQuestionIndex, resolveAnswer]
   );
 
   useEffect(() => {
@@ -186,11 +230,12 @@ export function TrueFalseGame({
           prompt={currentQuestion.prompt}
           options={answerOptions}
           selected={selectedAnswer}
-          correctAnswer={currentQuestion.correctAnswer}
+          correctAnswer={knownAnswer}
           showResult={showResult}
           timedOut={resultTone === "timeout"}
-          timeoutAnswerLabel={currentQuestion.correctAnswer ? currentQuestion.trueLabel : currentQuestion.falseLabel}
+          timeoutAnswerLabel={knownAnswer === null ? null : knownAnswer ? currentQuestion.trueLabel : currentQuestion.falseLabel}
           onAnswer={handleAnswer}
+          disabled={pending}
           footer={
             !embedded && (
               <div className="mt-4 flex items-center justify-between text-sm" style={poppins}>
@@ -214,9 +259,9 @@ export function TrueFalseGame({
         practice={practice}
         open={finished && !autoComplete}
         title={session.title}
-        correct={correctCount}
-        total={session.questionCount}
-        onDone={(nextPath) => onComplete(correctCount, nextPath)}
+        correct={verified?.attempt.result?.score ?? correctCount}
+        total={questionTotal}
+        onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? correctCount, nextPath)}
       />
     </div>
   );

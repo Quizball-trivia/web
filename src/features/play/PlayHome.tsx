@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
-import { ModeSelectionScreen } from "@/features/play/ModeSelectionScreen";
+import { PlayModeScreen } from "@/features/play/PlayModeScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { useFeaturedCategories } from "@/lib/queries/featuredCategories.queries"
 import { useMatchStatsSummary } from "@/lib/queries/stats.queries";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { useStoreWallet, getStoreWalletQuery } from "@/lib/queries/store.queries";
+import { ticketsOff } from "@/lib/tickets";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import type { CategorySummary, GameQuestion } from "@/lib/domain";
@@ -166,13 +167,15 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
       // strands them on the searching map. Refetch fresh; if they can't afford it,
       // bounce to the store instead of starting.
       let liveTickets = storeWallet?.tickets ?? 0;
+      let noTickets = ticketsOff(storeWallet);
       try {
         const fresh = await queryClient.fetchQuery(getStoreWalletQuery());
         liveTickets = fresh.tickets;
+        noTickets = ticketsOff(fresh);
       } catch {
         // Network hiccup — fall back to the cached value rather than hard-blocking.
       }
-      if (liveTickets < RANKED_TICKET_COST) {
+      if (!noTickets && liveTickets < RANKED_TICKET_COST) {
         logSocketDebug("ranked start blocked before navigation", {
           cachedTickets: storeWallet?.tickets ?? null,
           liveTickets,
@@ -244,7 +247,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
   return (
     <div className="relative min-h-full overflow-hidden">
       <div className="relative z-10">
-        <ModeSelectionScreen
+        <PlayModeScreen
           playHomeNotice={<MobileVerificationReminderExperiment />}
           initialMode={searchParams.get("mode") === "ranked" ? "ranked" : undefined}
           onSelectMode={(mode) => {

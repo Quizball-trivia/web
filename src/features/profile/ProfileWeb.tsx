@@ -27,6 +27,7 @@ import { CountryFlag } from '@/components/CountryFlag';
 import { AvatarPicker } from './components/AvatarPicker';
 import { wlFramePlace } from '@/lib/avatars/frames';
 import { RankFrameCard } from './components/RankFrameCard';
+import { ProfileFigure } from './components/ProfileFigure';
 import { WorldCupAchievementCard } from '@/components/shared/WorldCupAchievementCard';
 import { useUserEventAwards } from '@/lib/queries/eventAwards.queries';
 import { WlChampionAchievementCard, isWlAwardSlug, wlAwardWeekLabel } from '@/components/shared/WlChampionAchievementCard';
@@ -323,6 +324,7 @@ export function ProfileWeb({
         className="relative overflow-hidden px-1 py-4 lg:py-6"
       >
         <div className="relative flex flex-col lg:flex-row items-center gap-5 lg:gap-7">
+          <ProfileFigure customization={player.avatarCustomization ?? {}} onEdit={isSelf ? () => setIsAvatarPickerOpen(true) : undefined} />
           {/* Name */}
           <div className="flex-1 min-w-0 text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-2">

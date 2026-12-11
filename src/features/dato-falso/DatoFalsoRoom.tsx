@@ -15,6 +15,10 @@ import { DfClaim, DfJokers, DfOptions, DfVerdict, type DfPicker } from "./DatoFa
 import { toRoomView, type DatoFalsoServerView } from "./datoFalso.server";
 import { useRevealSound } from "./datoFalso.sounds";
 import type { DfCommand, DfRoomView } from "./datoFalso.view";
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 
 export type DfRoomLink = Pick<RoomConnection<DfCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave">;
 
@@ -174,8 +178,8 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
     <div className="flex flex-1 flex-col">
       {top}
       <div className="mt-3 flex gap-2">
-        {mineSeat && <SeatCard name={c.you} avatar={mineSeat.avatar} tone="you" active={false} score={mineSeat.score} />}
-        {theirs && <SeatCard name={theirs.name} avatar={theirs.avatar} tone="rival" active={false} score={theirs.score} marks={status(rival)} />}
+        {mineSeat && <SeatCard name={c.you} avatar={mineSeat.avatar} flair={mineSeat.flair} tone="you" active={false} score={mineSeat.score} />}
+        {theirs && <SeatCard name={theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={false} score={theirs.score} marks={status(rival)} />}
       </div>
       {body}
       {leaveSheet}
@@ -191,6 +195,9 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
   const me = view.mySeat;
   const own = table.find((r) => r.seat === me);
   const firsts = table.filter((r) => r.place === 1);
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   if (view.format === "party") {
     return (
       <PartyResults seats={seats} standings={table} mySeat={me} headline={own?.place === 1 ? (firsts.length > 1 ? c.tieFirst : c.youWon) : c.youPlace(own?.place ?? table.length)}
@@ -206,7 +213,9 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
           <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
           <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm text-white/80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm text-white/80">{forfeitLine(rank, locale)}</p>}
         </div>
+        {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/dato-falso-futbolero" />}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
             <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
@@ -218,7 +227,7 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
           ))}
         </div>
         <div className="flex-1" />
-        <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+        <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
       </div>
     </Frame>

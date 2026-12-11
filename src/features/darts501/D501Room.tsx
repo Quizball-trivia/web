@@ -1,5 +1,9 @@
 "use client";
 
+import { onlineCopy } from "@/features/online-kit/copy";
+import { onlineGameById } from "@/features/online-kit/onlineGames";
+import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { useRankResult } from "@/features/online-kit/useRankResult";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Target } from "lucide-react";
@@ -197,6 +201,9 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
   const me = view.mySeat;
   const own = table.find((r) => r.seat === me);
   const firsts = table.filter((r) => r.place === 1);
+  // A ranked table of the online queue (no lobby): its rank change, and the next search instead of a room.
+  const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
+  const rank = useRankResult(snapshot.matchId, ranked);
   if (view.format === "party") {
     return (
       <PartyResults seats={seats} standings={table} mySeat={me} headline={own?.place === 1 ? (firsts.length > 1 ? c.tieFirst : c.youWon) : c.youPlace(own?.place ?? table.length)}
@@ -214,7 +221,9 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
           <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].legsWon} – {view.seats[rival].legsWon}</p>
           <p className="mt-1 text-xs font-bold uppercase tracking-wide opacity-70">{t.legsStat}</p>
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
+        {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/football-darts-501" />}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
             <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
@@ -225,7 +234,7 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
           ))}
         </div>
         <div className="flex-1" />
-        <GreenButton className="mt-6" onClick={onRoom}>{c.backToRoom}</GreenButton>
+        <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
       </div>
     </Frame>

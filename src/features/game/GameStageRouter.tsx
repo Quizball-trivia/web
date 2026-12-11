@@ -33,6 +33,7 @@ import { GridTrainingScreen } from '@/features/grid-training/GridTrainingScreen'
 import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
 import { useGameStageState } from "@/features/game/hooks/useGameStageState";
 import { useStoreWallet, getStoreWalletQuery } from "@/lib/queries/store.queries";
+import { ticketsOff } from "@/lib/tickets";
 import {
   markExitToPlayPending,
   markRankedQueueIntent,
@@ -125,8 +126,9 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   // revalidates against a live fetch before entering matchmaking.
   const queryClient = useQueryClient();
   const { data: storeWallet, isFetching: walletFetching } = useStoreWallet({ enabled: !partner });
-  const hasRankedTicket = (storeWallet?.tickets ?? 0) >= 1;
-  const playAgainDisabled = matchType === "ranked" && (walletFetching || !hasRankedTicket);
+  const noTickets = ticketsOff(storeWallet);
+  const hasRankedTicket = noTickets || (storeWallet?.tickets ?? 0) >= 1;
+  const playAgainDisabled = matchType === "ranked" && !noTickets && (walletFetching || !hasRankedTicket);
   const playAgainHint =
     matchType === "ranked" && !walletFetching && !hasRankedTicket
       ? t("modeConfirm.notEnoughTickets")
@@ -586,7 +588,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   if (cancelledMatch) {
     return (
       <CancelledMatchScreen
-        ticketRefunded={cancelledMatch.ticketRefunded}
+        ticketRefunded={cancelledMatch.ticketRefunded && !noTickets}
         onPlayAgain={() => {
           if (matchType === "ranked") {
             markRankedQueueIntent("play_again");
@@ -825,6 +827,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
           unlockedAchievements={unlockedAchievements}
           playAgainDisabled={playAgainDisabled}
           playAgainHint={playAgainHint}
+          ticketsOff={noTickets}
           winStreakCount={
             winStreakExperimentVariant === 'test' ? eligibleWinStreakCount : null
           }
@@ -844,14 +847,16 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
               // Revalidate against the live wallet — the cached value can lag
               // the post-match invalidation refetch (mirrors play/page.tsx).
               let liveTickets = storeWallet?.tickets ?? 0;
+              let freshNoTickets = noTickets;
               try {
                 const fresh = await queryClient.fetchQuery(getStoreWalletQuery());
                 liveTickets = fresh.tickets;
+                freshNoTickets = ticketsOff(fresh);
               } catch {
                 // Network hiccup — fall back to the cached value rather than
                 // hard-blocking; the server still rejects 0-ticket queue joins.
               }
-              if (liveTickets < 1) {
+              if (!freshNoTickets && liveTickets < 1) {
                 logger.warn("Play Again blocked: no tickets for ranked replay", {
                   cachedTickets: storeWallet?.tickets ?? null,
                   liveTickets,

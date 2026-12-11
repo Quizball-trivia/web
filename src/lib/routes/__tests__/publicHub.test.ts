@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { hubLocaleOf, isGuestAllowedPath, isPlaySurface, isPublicGamePath, publicLocaleOf } from "../publicHub";
 
-vi.mock("@/lib/config", () => ({ GUEST_LOBBIES_ENABLED: false }));
+vi.mock("@/lib/config", () => ({ GUEST_LOBBIES_ENABLED: false, SEASON_3_ENABLED: false }));
 
 describe("public hub paths", () => {
   it("recognises the locale hubs exactly", () => {

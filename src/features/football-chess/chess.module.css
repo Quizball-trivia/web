@@ -1,0 +1,151 @@
+/* Football Chess board: the pitch, its squares and markers, the players, the ball and the banners over it.
+   Quizball brand colours; you play in blue, the rival in red, shots and first-time chances in yellow. */
+.root {
+  --you: hsl(var(--brand-blue));
+  --you-lift: #6684ff;
+  --rival: hsl(var(--brand-red-soft));
+  --rival-lift: #ff8a8a;
+  --gold: hsl(var(--brand-yellow));
+  --ok: hsl(var(--brand-green-light));
+  --bad: hsl(var(--brand-red-light));
+  --card: #ffd21f;
+  --grass-a: #1e7e41;
+  --grass-b: #197038;
+  --grass-edge: #11502a;
+  --ink: #0a1030;
+  --ease: cubic-bezier(0.25, 0.9, 0.3, 1);
+  --tilt: 11deg;
+}
+
+.stage { position: relative; perspective: 1600px; perspective-origin: 50% 0%; container-type: inline-size; }
+.board {
+  position: relative; container-type: inline-size; aspect-ratio: 9 / 12; width: 100%; max-width: 100%;
+  transform: rotateX(var(--tilt)); transform-origin: 50% 100%; border-radius: 14px; overflow: hidden;
+  background: var(--grass-edge); user-select: none; -webkit-user-select: none;
+  box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.pitch { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.bands { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.bandDim { position: absolute; left: 0; right: 0; background: rgba(4, 8, 24, 0.45); }
+.bandMine { position: absolute; left: 0; right: 0; background: rgba(22, 69, 255, 0.12); box-shadow: inset 0 1px 0 rgba(102, 132, 255, 0.6), inset 0 -1px 0 rgba(102, 132, 255, 0.6); }
+
+.field {
+  position: absolute; left: 0; right: 0; top: calc(100% / 24); height: calc(100% * 11 / 12);
+  display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(11, 1fr); z-index: 3;
+}
+.live .field { touch-action: none; }
+.cell, .gcell {
+  appearance: none; -webkit-appearance: none; border: 0; margin: 0; padding: 0; background: transparent;
+  font: inherit; color: inherit; position: relative; cursor: default; border-radius: 0;
+}
+.cell:focus-visible, .gcell:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.cell::after { content: ""; position: absolute; inset: 0; margin: auto; pointer-events: none; }
+.own, .t { cursor: pointer; }
+.t:hover { background: rgba(255, 255, 255, 0.14); }
+.own:hover { background: rgba(255, 255, 255, 0.07); }
+.hov { background: rgba(255, 255, 255, 0.24) !important; }
+.last { background: rgba(102, 132, 255, 0.2); }
+.lastr { background: rgba(255, 75, 75, 0.2); }
+.zr { background: rgba(255, 75, 75, 0.19); box-shadow: inset 0 0 0 0.5px rgba(255, 120, 140, 0.22); }
+.selc::after { width: 84%; height: 84%; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 18px 4px rgba(255, 255, 255, 0.45); animation: ring 1.4s ease-in-out infinite; }
+@keyframes ring { 50% { box-shadow: 0 0 0 2px #fff, 0 0 26px 8px rgba(255, 255, 255, 0.25); } }
+.mv::after, .dr::after, .grab::after { width: 22%; height: 22%; border-radius: 50%; background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 10px rgba(255, 255, 255, 0.75); }
+.ps::after { width: 24%; height: 24%; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.42); }
+.rc::after { width: 92%; height: 92%; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.45); }
+.rc.vl::after { border-color: var(--gold); border-width: 3px; box-shadow: 0 0 18px rgba(255, 229, 0, 0.8); }
+.bad::after { border-color: var(--bad) !important; border-style: dashed !important; box-shadow: none !important; }
+.tk::after, .fl::after { width: 92%; height: 92%; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.4); }
+.fl::after { border-color: var(--card); }
+.editOk::after { width: 18%; height: 18%; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
+.cell[data-chip]::before {
+  content: attr(data-chip); position: absolute; left: 50%; top: -14%; transform: translateX(-50%); z-index: 4;
+  font: 800 max(8px, 1.9cqi) / 1 "Poppins", sans-serif; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ink); background: #fff; padding: 2px 5px; border-radius: 4px; pointer-events: none;
+}
+.fl[data-chip]::before { background: var(--card); }
+.co { position: absolute; font: 600 max(7px, 1.5cqi) / 1 "Poppins", sans-serif; color: rgba(255, 255, 255, 0.42); pointer-events: none; }
+.rk { left: 3px; bottom: 3px; }
+.fl2 { right: 4px; bottom: 3px; }
+
+.gstrip { position: absolute; left: calc(300% / 9); width: calc(300% / 9); height: calc(100% / 24); display: grid; grid-template-columns: repeat(3, 1fr); z-index: 3; }
+.top { top: 0; }
+.bot { bottom: 0; }
+.sh { cursor: pointer; }
+.sh::after {
+  content: attr(data-t); position: absolute; inset: 0; display: grid; place-items: center;
+  font: 800 max(8px, 2.2cqi) / 1 "Poppins", sans-serif; letter-spacing: 0.02em; color: #fff;
+}
+.shGoal { background: rgba(255, 229, 0, 0.55); box-shadow: inset 0 0 0 1.5px #fff6a8; }
+.shGoal::after { color: #2a2400; }
+.shGoal.sure { background: rgba(255, 229, 0, 0.8); animation: glow 1.1s ease-in-out infinite; }
+.shSave { background: rgba(255, 255, 255, 0.22); }
+.shBlock { background: rgba(255, 75, 75, 0.45); }
+@keyframes glow { 50% { background: rgba(255, 229, 0, 1); } }
+
+.token { position: absolute; width: calc(100% / 9); height: calc(100% / 12); display: grid; place-items: center; pointer-events: none; z-index: 2; transition: left 0.36s var(--ease), top 0.36s var(--ease); }
+.puck {
+  position: relative; width: 72%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--you);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92), 0 4px 6px -2px rgba(0, 0, 0, 0.55);
+  transition: transform 0.25s var(--ease), filter 0.25s, opacity 0.25s;
+}
+.away .puck { background: var(--rival); }
+.gk .puck { background: #141b33; box-shadow: inset 0 0 0 2px var(--you-lift), 0 4px 6px -2px rgba(0, 0, 0, 0.55); }
+.gk.away .puck { box-shadow: inset 0 0 0 2px var(--rival-lift), 0 4px 6px -2px rgba(0, 0, 0, 0.55); }
+.puck b { font: 800 max(10px, 3.6cqi) / 1 "Poppins", sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+.tag { position: absolute; left: 50%; bottom: -1%; transform: translateX(-50%); font: 700 max(7px, 1.7cqi) / 1 "Poppins", sans-serif; letter-spacing: 0.04em; color: #fff; background: rgba(6, 10, 28, 0.8); border-radius: 3px; padding: 2px 4px; }
+.yc { position: absolute; right: 12%; top: 8%; width: 13%; height: 19%; background: var(--card); border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); transform: rotate(10deg); }
+.down .puck { filter: grayscale(0.85) brightness(0.75); transform: scale(0.86) rotate(-14deg); }
+.sel .puck { transform: scale(1.08); }
+.carry .puck { box-shadow: inset 0 0 0 2px #fff, 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 16px rgba(255, 255, 255, 0.35); }
+.ball { position: absolute; width: calc(100% / 9 * 0.32); aspect-ratio: 1; z-index: 5; pointer-events: none; transition: left 0.36s var(--ease), top 0.36s var(--ease); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); }
+.ball svg { display: block; width: 100%; height: 100%; }
+
+.hchip {
+  position: absolute; z-index: 9; transform: translate(-50%, -115%); font: 600 max(11px, 2.4cqi) / 1.25 "Poppins", sans-serif; color: #fff;
+  background: rgba(6, 10, 28, 0.94); border: 1px solid rgba(255, 255, 255, 0.25); padding: 5px 8px; border-radius: 8px; white-space: nowrap;
+  pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); max-width: 96cqi; overflow: hidden; text-overflow: ellipsis;
+}
+.hchip b { color: var(--gold); font-weight: 700; }
+.hchip.chipBad b, .hchip.chipBad { color: #fff; }
+.hchip.chipBad { border-color: var(--bad); }
+.hchipDown { transform: translate(-50%, 0); }
+
+.bnr { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 8; pointer-events: none; text-align: center; width: max-content; max-width: 94%; }
+.bnr b { display: block; font: 900 clamp(34px, 12cqi, 80px) / 0.95 "Poppins", sans-serif; color: #fff; text-transform: uppercase; font-style: italic; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
+.bnr span { display: inline-block; margin-top: 10px; font: 600 14px / 1.25 "Poppins", sans-serif; color: #fff; background: rgba(6, 10, 28, 0.86); padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); }
+.big b { font-size: clamp(56px, 22cqi, 140px); color: var(--gold); text-shadow: 0 0 40px rgba(255, 229, 0, 0.45), 0 8px 30px rgba(0, 0, 0, 0.6); }
+.card b { color: var(--card); }
+.red b { color: var(--bad); }
+.cardplay b { font-size: clamp(28px, 9cqi, 56px); }
+.go { animation: pop 0.5s var(--ease) both; }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(0.55); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.burst { position: absolute; left: 50%; top: 44%; width: 0; height: 0; z-index: 7; pointer-events: none; }
+.burst i { position: absolute; left: 0; top: 0; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: fly 1.1s var(--ease) forwards; }
+@keyframes fly { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); } }
+.shake { animation: shake 0.45s ease-out; }
+@keyframes shake { 20% { transform: translate(-5px, 2px); } 40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(2px, 0); } }
+
+/* the planning clock under the scorebug and the question timer */
+.clockBar { display: block; height: 100%; width: 100%; background: var(--you-lift); transform-origin: left; animation: drain linear forwards, low 0.01s linear forwards; }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes low { to { background: var(--bad); } }
+.qbar { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, hsl(var(--brand-green)), var(--gold) 65%, var(--bad)); }
+.tmark { position: absolute; top: -3px; height: 11px; width: 2px; background: var(--gold); transform: translateX(-1px); box-shadow: 0 0 6px var(--gold); }
+.tmark b { position: absolute; top: 13px; left: 50%; transform: translateX(-50%); font: 700 11px / 1 "Poppins", sans-serif; color: var(--gold); white-space: nowrap; }
+.tmark.gone { background: rgba(255, 255, 255, 0.4); box-shadow: none; }
+.tmark.gone b { color: rgba(255, 255, 255, 0.45); text-decoration: line-through; }
+.wrongShake { animation: nope 0.35s; }
+@keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.qin { animation: qin 0.28s var(--ease); }
+@keyframes qin { from { transform: translateY(14px) scale(0.97); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .root *, .root *::before, .root *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .token, .ball, .puck { transition: none; }
+  .root { --tilt: 0deg; }
+  .clockBar { animation: none; }
+}
+
+/* the pitch column: as wide as the screen allows while the whole board stays in view */
+.arena { --bw: min(calc(100vw - 32px), 560px, max(260px, calc((100dvh - 300px) * 0.75))); width: var(--bw); max-width: 100%; margin-inline: auto; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (min-width: 1024px) { .arena { --bw: min(calc(100vw - 460px), 560px, max(290px, calc((100dvh - 190px) * 0.75))); } }

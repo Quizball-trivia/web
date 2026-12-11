@@ -17,7 +17,7 @@ describe('outcome reasons', () => {
   it('spells out a clean steal and its zone', () => {
     const from = at('opponent', 'centre');
     const r = describeOutcome(from, resolveBattle(from, 'player', { cleanSteal: true }), answered(true, false));
-    expect(r.line).toBe('✓ vs ✗ — clean steal: +1 zone');
+    expect(r.line).toBe('You got it, they missed — clean steal: +1 zone');
     expect(r.marks).toEqual({ player: 'right', opponent: 'wrong' });
     expect(r).toMatchObject({ kind: 'forward', fromColumn: 1, toColumn: 2, side: 'player', zones: 1 });
   });
@@ -25,17 +25,17 @@ describe('outcome reasons', () => {
   it('calls a steal near goal straight in', () => {
     const from = at('opponent', 'own');
     const r = describeOutcome(from, resolveBattle(from, 'player', { cleanSteal: true }), answered(true, false));
-    expect(r.line).toBe('✓ vs ✗ — clean steal near goal: straight in!');
+    expect(r.line).toBe('You got it, they missed — clean steal near goal: straight in!');
     expect(r).toMatchObject({ kind: 'goal', toColumn: 3 });
   });
 
   it('keeps the spot for a tiebreak win, both wrong and a Gloves save', () => {
     const from = at('opponent', 'centre');
-    expect(describeOutcome(from, resolveBattle(from, 'player'), answered(true, true, { tiebreak: true })).line).toBe('Tiebreak won — turn over, same spot');
-    expect(describeOutcome(from, resolveBattle(from, null), answered(false, false)).line).toBe('✗ vs ✗ — turn over, same spot');
+    expect(describeOutcome(from, resolveBattle(from, 'player'), answered(true, true, { tiebreak: true })).line).toBe('Both right · your number was closer — ball changes hands, same spot');
+    expect(describeOutcome(from, resolveBattle(from, null), answered(false, false)).line).toBe('Ball changes hands, same spot');
     const shot = at('opponent', 'opponent');
     const saved = describeOutcome(shot, resolveBattle(shot, 'player'), { note: GLOVES_SAVE_NOTE, answers: null, tiebreak: false, results: [] });
-    expect(saved.line).toBe('Goalkeeper Gloves — saved — turn over, same spot');
+    expect(saved.line).toBe('Goalkeeper Gloves — saved — ball changes hands, same spot');
     expect(saved.marks).toEqual({ player: null, opponent: null });
   });
 
@@ -50,8 +50,8 @@ describe('outcome reasons', () => {
   it('names the cards that add zones, and the bus', () => {
     const from = at('player', 'own');
     const armband = describeOutcome(from, resolveBattle(from, 'player', { attackerSteps: 2 }), answered(true, false, { results: [{ card: 'captains-armband', side: 'player' }] }));
-    expect(armband.line).toBe("✓ vs ✗ — +2 zones (Captain's Armband +1)");
+    expect(armband.line).toBe("You got it, they missed — +2 zones (Captain's Armband +1)");
     const held = describeOutcome(at('player', 'centre'), resolveBattle(at('player', 'centre'), 'player', { holdGround: true }), answered(true, false));
-    expect(held.line).toBe('✓ vs ✗ — Park the Bus: no ground');
+    expect(held.line).toBe('You got it, they missed — Park the Bus: no ground');
   });
 });

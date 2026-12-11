@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const flags = vi.hoisted(() => ({ enabled: false }));
-vi.mock("@/lib/config", () => ({ API_BASE_URL: "http://api.test", get GUEST_LOBBIES_ENABLED() { return flags.enabled; } }));
+vi.mock("@/lib/config", () => ({ API_BASE_URL: "http://api.test", SEASON_3_ENABLED: false, get GUEST_LOBBIES_ENABLED() { return flags.enabled; } }));
 const { isGuestAllowedPath, isGuestLobbyPath } = await import("../publicHub");
 
 describe("guest lobby paths", () => {

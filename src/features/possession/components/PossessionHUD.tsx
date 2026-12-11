@@ -25,6 +25,8 @@ interface PossessionHUDProps {
   renderPoints?: (side: 'player' | 'opponent') => ReactNode;
   /** Replaces the half label over the clock, on every screen size (e.g. the round in the zone-match prototype). */
   centerLabel?: string;
+  /** Replaces each side's tier-shield avatar (e.g. Quiz Match's full-body seat cards). */
+  renderAvatar?: (side: 'player' | 'opponent') => ReactNode;
   playerName: string;
   opponentName: string;
   playerAvatarUrl: string;
@@ -34,6 +36,8 @@ interface PossessionHUDProps {
   playerRankPoints?: number | null;
   opponentRankPoints?: number | null;
   timeRemaining: number | null;
+  /** No clock running: leave the pill out instead of the "··" placeholder. */
+  hideIdleTimer?: boolean;
   half: 1 | 2;
   questionInHalf: number;
   zone: string;
@@ -54,6 +58,7 @@ export function PossessionHUD({
   opponentPoints = 0,
   renderPoints,
   centerLabel,
+  renderAvatar,
   playerName,
   opponentName,
   playerAvatarCustomization = null,
@@ -61,6 +66,7 @@ export function PossessionHUD({
   playerRankPoints = null,
   opponentRankPoints = null,
   timeRemaining,
+  hideIdleTimer = false,
   half,
   onQuit,
   speedStreakMine = false,
@@ -93,7 +99,7 @@ export function PossessionHUD({
 
       <div className="flex items-center justify-between gap-1 px-12 sm:gap-3 sm:px-3">
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
-          <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />
+          {renderAvatar ? renderAvatar('player') : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
           <div className="min-w-0">
             <div className="hidden truncate text-xs font-bold text-white/85 sm:block">{playerName}</div>
             <div className="flex items-center gap-2 sm:gap-2.5">
@@ -135,7 +141,7 @@ export function PossessionHUD({
             </div>
           )}
           <div
-            className="flex h-9 min-w-[52px] items-center justify-center rounded-[16px] bg-brand-blue px-2 text-white tabular-nums sm:h-[44px] sm:min-w-[78px] sm:px-4"
+            className={`flex h-9 min-w-[52px] items-center justify-center rounded-[16px] bg-brand-blue px-2 text-white tabular-nums sm:h-[44px] sm:min-w-[78px] sm:px-4 ${!showTimer && hideIdleTimer ? 'invisible' : ''}`}
             style={{ ...poppins, fontSize: 'clamp(16px, 2vw, 24px)' }}
           >
             {timerLabel}
@@ -175,7 +181,7 @@ export function PossessionHUD({
               </>
             )}
           </div>
-          <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" flipped rankPoints={opponentRankPoints} />
+          {renderAvatar ? renderAvatar('opponent') : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" flipped rankPoints={opponentRankPoints} />}
         </div>
       </div>
     </div>

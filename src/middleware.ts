@@ -98,6 +98,8 @@ function frameAncestors(pathname: string, partner: PartnerSlug | null, host: str
   // Staging and local development only: HQ (in the CMS) shows the game previews, and the playground frames its own preview page.
   const previews = gamePreviewFrameAncestors(pathname, host);
   if (previews) return `frame-ancestors ${previews}`;
+  // Local development only: the Quiz Match storyboard frames its own pages.
+  if (process.env.NODE_ENV === "development" && pathname.startsWith("/dev/quiz-match")) return "frame-ancestors 'self'";
   return "frame-ancestors 'none'";
 }
 

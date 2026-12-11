@@ -20,7 +20,7 @@ const other = (side: DuelSide): DuelSide => (side === 'player' ? 'opponent' : 'p
 const AREA = { left: 0.27, top: 0.13, width: 0.66, height: 0.6 };
 const ART = { left: 0.1207, width: 0.7585, top: 0.12, height: 0.88 };
 
-function toReaction(actor: DuetActor, key: number, duet: boolean): FutReaction {
+export function toReaction(actor: DuetActor, key: number, duet: boolean): FutReaction {
   return 'card' in actor
     ? { kind: CARD_BY_ID[actor.card].type, key, seed: key, card: actor.card, ballFrom: actor.ballFrom, ballUntil: actor.ballUntil, ball2From: actor.ball2From, duet }
     : { kind: 'tactical', key, seed: key, move: actor.move, goldBall: actor.goldBall };
@@ -67,17 +67,8 @@ export function DuetStage({
     return () => [reset, ...timers].forEach((t) => window.clearTimeout(t));
   }, [playKey, owner, card, duet, solo]);
 
-  /** An anchor → px on the stage. */
-  const scale = (width * AREA.width * ART.width) / 496;
-  const point = (a: DuetAnchor): [number, number] => {
-    const y = width * AREA.top + height * AREA.height * (ART.top + (a.y / 840) * ART.height);
-    if (a.on === 'mid') return [width + gap / 2 + a.x * scale, y];
-    const side = a.on === 'owner' ? owner : other(owner);
-    const left = side === 'player' ? 0 : width + gap;
-    // The right-hand card is mirrored: its figure faces left.
-    const x = side === 'player' ? a.x : 496 - a.x;
-    return [left + width * AREA.left + width * AREA.width * (ART.left + (x / 496) * ART.width), y];
-  };
+  const scale = duetArtScale(width);
+  const point = (a: DuetAnchor) => duetAnchorPoint(a, owner, width, gap);
   const rivalLeft = other(owner) === 'player' ? 0 : width + gap;
   // The playstyle lands on the owner's card as its reaction starts, and stays for replays unless the duet wants it fresh.
   const onCard = !!reactions[owner] || (landed === landedKey && !duet.freshSlot);
@@ -115,15 +106,30 @@ export function DuetStage({
   );
 }
 
+/** Art units → px on a card `width` wide. */
+export const duetArtScale = (width: number) => (width * AREA.width * ART.width) / 496;
+
+/** An anchor → px on a stage of two cards `width` wide, `gap` apart (the player's card on the left). */
+export function duetAnchorPoint(a: DuetAnchor, owner: DuelSide, width: number, gap: number): [number, number] {
+  const height = Math.round(width * FRAME_ASPECT);
+  const y = width * AREA.top + height * AREA.height * (ART.top + (a.y / 840) * ART.height);
+  if (a.on === 'mid') return [width + gap / 2 + a.x * duetArtScale(width), y];
+  const side = a.on === 'owner' ? owner : other(owner);
+  const left = side === 'player' ? 0 : width + gap;
+  // The right-hand card is mirrored: its figure faces left.
+  const x = side === 'player' ? a.x : 496 - a.x;
+  return [left + width * AREA.left + width * AREA.width * (ART.left + (x / 496) * ART.width), y];
+}
+
 const STEPS = 14;
 
 /** A prop is only mounted once its time comes: a keyframed one would otherwise sit on its first frame meanwhile. */
-function Prop(props: { prop: DuetProp; point: (a: DuetAnchor) => [number, number]; scale: number }) {
+export function Prop(props: { prop: DuetProp; point: (a: DuetAnchor) => [number, number]; scale: number }) {
   const [due, setDue] = useState(false);
   useEffect(() => {
-    // On the avatars' clock: their parts start 20 ms in and pick up their first frame a frame or two later, so a ball
-    // handed on from a card's own ball takes over just as that one goes.
-    const id = window.setTimeout(() => setDue(true), 60 + props.prop.at * 1000);
+    // On the avatars' clock (their parts start 20 ms in): a ball handed on from a card's own ball is there a beat
+    // early — a frame of overlap at the same spot never shows, a frame with no ball does.
+    const id = window.setTimeout(() => setDue(true), 30 + props.prop.at * 1000);
     return () => window.clearTimeout(id);
   }, [props.prop.at]);
   return due ? <PropFlight {...props} /> : null;

@@ -6,6 +6,7 @@
  * the helper bundle.
  */
 
+import type { Flair } from '@/features/flair/api';
 import type { AvatarCustomization } from '@/types/game';
 
 export interface RealtimePartyQuizScreenProps {
@@ -31,6 +32,8 @@ export interface PartyStandingViewModel {
   isSelf: boolean;
   rankShift: number;
   roundDelta: number | null;
+  /** Season 3 room games: frame + stamp, earned title, pin 1 (absent: this surface carries none). */
+  flair?: Flair | null;
 }
 
 export interface ScoreFlight {

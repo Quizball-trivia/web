@@ -15,6 +15,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { formatValue } from '@/features/aproximado/aproximado.copy';
 import type { DuelReason, DuelSide } from '@/features/numeric-question/numericDuel';
 import { CUTOUT_BASE, SKY_KICK_AT } from './zoneMatch3d.director';
+import { useMatchBallImage } from './zoneMatch.ballSkin';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import type { NumericDuel } from './zoneMatch.machine';
 import { fill } from './zoneMatch.copy';
@@ -126,6 +127,8 @@ export function SkyShot({
   const { t: translate, locale } = useLocale();
   const fmt = (value: number, withUnit = false) => formatValue(value, withUnit ? unit : '', precision, locale).trim();
   const scale = skyScale(result, precision);
+  // Both balls are yours: every ball in your view wears your skin.
+  const ball = useMatchBallImage();
 
   const { t, lanes } = useSkyClock(SKY_KICK_AT + CLIMB_S + VERDICT_AFTER + 0.6);
   if (!lanes) return null;
@@ -315,7 +318,7 @@ export function SkyShot({
                   aria-hidden
                   className="absolute size-10 bg-cover"
                   style={{
-                    backgroundImage: 'url(/assets/brand/ball.webp)',
+                    backgroundImage: `url(${ball})`,
                     left: x,
                     top: launched ? y : lanes.launch,
                     opacity: lost ? 0.45 : 1,

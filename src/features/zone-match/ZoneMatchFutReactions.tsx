@@ -7,7 +7,7 @@
  * once with motion keyframes). Positions are % of the card, the avatar standing about x 27–93 %, y 8–68 %.
  */
 
-import { memo } from 'react';
+import { createContext, memo, useContext } from 'react';
 import { motion } from 'motion/react';
 import type { AvatarCustomization } from '@/types/game';
 import { AvatarFullBody, GLOVE_HANDS } from './AvatarFullBody';
@@ -41,8 +41,9 @@ import {
   type FullBodyPose,
 } from './zoneMatch.fullBody';
 import { CARD_REACTION_S } from './zoneMatch.reveal';
-import { feintMove, highPressMove, nutmegMove, pokerFaceMove, screamerMove, superSubMove, timeWastingMove } from './zoneMatch.cardMoves';
+import { SUPER, feintMove, highPressMove, nutmegMove, pokerFaceMove, screamerMove, superSubMove, timeWastingMove } from './zoneMatch.cardMoves';
 import { useZoneCopy } from './useZoneCopy';
+import { ballImage, useBallSkin } from './zoneMatch.ballSkin';
 
 /** A ball the avatar plays with, in the figure's own art units (it moves with the figure): centre, spin, and a soft
  * ring 0–1 as a touch kills its pace. */
@@ -264,7 +265,7 @@ export function cardMotion(card: CardId, t: number, now: number, seed: number, d
     case 'bicycle-kick': {
       const frame = bicycleKick(t, now);
       const settled = settle(frame);
-      return { ...settled, body: { ...settled.body, arms: frame.body.arms }, ball: frame.ball, directional: true };
+      return { ...settled, body: { ...settled.body, arms: frame.body.arms }, ball: frame.ball, scale: frame.scale, directional: true };
     }
     case 'tiki-taka': {
       const frame = tikiTaka(t, now);
@@ -419,8 +420,13 @@ function goldenBoot(t: number, now: number): ReactionFrame {
   return { body, lift: 0, tilt: 0, spin: 0, shift: 0, blur: 0, fade: 1, ball, goldBoots: t >= GB.wear };
 }
 
-/** A football for the avatar to play with (CardCutout positions and spins it). */
+/** A football for the avatar to play with (CardCutout positions and spins it): your ball skin, else the drawn classic. */
 export function BallArt() {
+  const skin = useBallSkin();
+  if (skin !== 'classic') {
+    // eslint-disable-next-line @next/next/no-img-element -- a small static sprite, positioned and spun by its parent.
+    return <img src={ballImage(skin)} alt="" draggable={false} className="size-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]" aria-hidden />;
+  }
   return (
     <svg viewBox="-50 -50 100 100" className="size-full overflow-visible drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]" aria-hidden>
       <circle r={46} fill="#F6F7F9" stroke="#1B1D22" strokeWidth={4} />
@@ -768,7 +774,8 @@ function bkSample(t: number): number[] {
   });
 }
 /** The turn round: back to goal by 0.35 s, round again from 2.0 s. */
-const bkSpin = (t: number) => 180 * smooth((t - 0.1) / 0.25) * (1 - smooth((t - 2.0) / 0.2));
+// Turned round in one snap (the art has no back view): a turn through edge-on reads as the figure shrinking.
+const bkSpin = (t: number) => (t >= 0.22 && t < 2.1 ? 180 : 0);
 /** The card's own pivot (transform-origin 50% 98% of the art) and its translate units. */
 const BK_PIVOT: [number, number] = [FULL_W / 2, 0.98 * FULL_H];
 const BK_SHIFT_PER_ART = 100 / FULL_W / 1.319;
@@ -807,11 +814,30 @@ const BK_CONTACT: [number, number] = (() => {
 /** The cross, dropping all the way in (τ s before the strike), and the volley away towards +x. */
 const bkCross = (t: number): [number, number] => {
   const tau = BK_CONTACT_AT - t;
-  return [BK_CONTACT[0] - 812 * tau, BK_CONTACT[1] - 503 * tau + 310 * tau * tau];
+  return [BK_CONTACT[0] - 812 * tau, BK_CONTACT[1] + 330 * tau - 100 * tau * tau];
 };
 const bkShot = (d: number): [number, number] => [BK_CONTACT[0] + 1100 * d, BK_CONTACT[1] - 120 * d + 300 * d * d];
-/** For a duet: when and where the ball is struck (on the pitch), so a cross can be played in and the shot carried on. */
-export const BICYCLE_KICK_STRIKE = { at: BK_CONTACT_AT, point: BK_CONTACT };
+/**
+ * Lying flat he is nearly as long as the card is wide: while he's over he sits well in from the border and a touch
+ * smaller (further away), so his head never crosses it.
+ */
+const BK_INSET = -118;
+const BK_SHRINK = 0.1;
+const bkOver = (t: number) => smooth((t - 0.22) / 0.22) * (1 - smooth((t - 1.7) / 0.35));
+/**
+ * For a duet: when and where the ball is struck, as drawn (his inset and size included — the card scales about the
+ * same pivot it turns about), so a cross can be played in and the shot carried on.
+ */
+export const BICYCLE_KICK_STRIKE = (() => {
+  const f = bkFrame(BK_CONTACT_AT);
+  const s = 1 - BK_SHRINK * bkOver(BK_CONTACT_AT);
+  const inset = BK_INSET * bkOver(BK_CONTACT_AT);
+  const point: [number, number] = [
+    BK_PIVOT[0] + s * (BK_CONTACT[0] - f.T[0] - BK_PIVOT[0]) + f.T[0] + inset,
+    BK_PIVOT[1] + s * (BK_CONTACT[1] - f.T[1] - BK_PIVOT[1]) + f.T[1],
+  ];
+  return { at: BK_CONTACT_AT, point };
+})();
 
 /**
  * The arms (his own frame; mirrored and turned 90° at the strike, his −x is the grass): up for the spring, the left
@@ -841,7 +867,8 @@ function bicycleKick(t: number, now: number): ReactionFrame {
   const body = { ...mixPose(idlePose(now), f.pose, smooth(t / 0.15)), arms: bkArms(t) };
   let ball: ReactionBall | undefined;
   // In sight once he has turned his back (the cross is in front of him), gone once it's off the card.
-  if (t >= 0.36 && t < BK_CONTACT_AT + 0.55) {
+  // The cross comes into sight once it's past the rating badges (they're drawn over him), so it never hides behind them.
+  if (t >= 0.62 && t < BK_CONTACT_AT + 0.6) {
     const d = t - BK_CONTACT_AT;
     const onPitch = d < 0 ? bkCross(t) : bkShot(d);
     const [x, y] = bkToFigure(f, onPitch);
@@ -850,11 +877,12 @@ function bicycleKick(t: number, now: number): ReactionFrame {
       y,
       rot: d < 0 ? -500 * t : 1400 * d,
       ring: d >= 0 && d < 0.07 ? d / 0.07 : 0,
-      opacity: Math.min(smooth((t - 0.36) / 0.1), smooth((0.5 - d) / 0.12)),
+      opacity: Math.min(smooth((t - 0.62) / 0.08), smooth((0.58 - d) / 0.25)),
       trail: d > 0 ? [0.03, 0.06, 0.09].map((back) => bkToFigure(f, bkShot(Math.max(0, d - back)))) : undefined,
     };
   }
-  return { body, tilt: f.tilt, spin: bkSpin(t), lift: (-f.T[1] / FULL_H) * 100, shift: f.T[0] * BK_SHIFT_PER_ART, blur: 0, fade: 1, ball, directional: true };
+  const over = bkOver(t);
+  return { body, tilt: f.tilt, spin: bkSpin(t), lift: (-f.T[1] / FULL_H) * 100, shift: (f.T[0] + BK_INSET * over) * BK_SHIFT_PER_ART, blur: 0, fade: 1, ball, directional: true, scale: 1 - BK_SHRINK * over };
 }
 
 /**
@@ -1184,6 +1212,16 @@ function Ball({ size }: { size: string }) {
   );
 }
 
+/** A picture that replaces the reaction's own sticker (Season 3 helplines reuse the playstyles' reactions). */
+const FxArtContext = createContext<string | null>(null);
+
+function FxArt({ id }: { id: CardId }) {
+  const art = useContext(FxArtContext);
+  // eslint-disable-next-line @next/next/no-img-element
+  if (art) return <img src={art} alt="" className="size-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" />;
+  return <CardArt id={id} />;
+}
+
 /** The card's sticker icon as a prop, popping in at (x, y) % and doing `animate`. */
 function Prop({ card, x, y, size, animate, duration, delay = 0, times }: { card: CardId; x: number; y: number; size: number; animate: Record<string, number[] | string[]>; duration: number; delay?: number; times?: number[] }) {
   return (
@@ -1194,7 +1232,7 @@ function Prop({ card, x, y, size, animate, duration, delay = 0, times }: { card:
       animate={animate}
       transition={{ duration, delay, times, ease: 'easeOut' }}
     >
-      <CardArt id={card} />
+      <FxArt id={card} />
     </motion.div>
   );
 }
@@ -1206,7 +1244,7 @@ const POP_TIMES = [0, 0.15, 0.25, 0.85, 1];
  * The effect `card` plays on the card (keyed by the reaction, so a new landing replays it). `frameMask` cuts the
  * full-card overlays (blackout, flash, fog) to the frame's outline.
  */
-function CardReactionFxInner({ card, customization, frameMask, mirror, duet = false }: { card: CardId; customization: AvatarCustomization | null; frameMask: React.CSSProperties; mirror: boolean; duet?: boolean }) {
+function CardReactionFxInner({ card, customization, frameMask, mirror, duet = false, art = null }: { card: CardId; customization: AvatarCustomization | null; frameMask: React.CSSProperties; mirror: boolean; duet?: boolean; art?: string | null }) {
   const { c } = useZoneCopy();
   const len = CARD_REACTION_S[card];
   const overlay = (node: React.ReactNode) => (
@@ -1261,7 +1299,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
               animate={{ top: ['0%', '56%', '58%'], opacity: [0, 1, 0], scale: [1.2, 0.9, 0.5], rotate: [-25, 10, 0] }}
               transition={{ duration: GB.wear + 0.12, ease: 'easeIn' }}
             >
-              <CardArt id="golden-boot" />
+              <FxArt id="golden-boot" />
             </motion.div>
             {/* …and they turn gold: a burst at the feet. */}
             <motion.span
@@ -1314,7 +1352,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
               }}
               transition={{ duration: ARMBAND.fit + 0.06, times: [0, 0.45, 1], ease: 'easeInOut' }}
             >
-              <CardArt id="captains-armband" />
+              <FxArt id="captains-armband" />
             </motion.div>
             {/* …where it goes on with a flash. */}
             <motion.span
@@ -1417,7 +1455,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
               animate={{ left: ['100%', '90%', `${HAND_ON_CARD.x}%`], top: ['-6%', '0%', `${HAND_ON_CARD.y}%`], opacity: [0, 1, 0], scale: [1.3, 1.1, 0.45], rotate: [40, 20, YELLOW.angle] }}
               transition={{ duration: YELLOW.catch + 0.05, times: [0, 0.4, 1], ease: 'easeIn' }}
             >
-              <CardArt id="yellow-card" />
+              <FxArt id="yellow-card" />
             </motion.div>
             {/* Shown: the whistle. */}
             {[0, 1, 2].map((i) => (
@@ -1444,7 +1482,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
               animate={{ left: ['6%', '40%', `${hand.x}%`], top: ['20%', '2%', `${hand.y}%`], opacity: [0, 1, 0], scale: [1.1, 1.2, 0.5], rotate: [-30, -10, 0] }}
               transition={{ duration: FLAG.catch + 0.05, times: [0, 0.45, 1], ease: 'easeInOut' }}
             >
-              <CardArt id="offside-trap" />
+              <FxArt id="offside-trap" />
             </motion.div>
             {/* …and the line steps up under his feet. */}
             <motion.div
@@ -1591,7 +1629,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
               animate={{ left: ['50%', '70%', `${SCARF_ON_CARD.x}%`], top: ['96%', '40%', `${SCARF_ON_CARD.y}%`], opacity: [0, 1, 0], scale: [0.8, 1.1, 0.5], rotate: [0, 160, 360] }}
               transition={{ duration: SCARF.on + 0.05, times: [0, 0.5, 1], ease: 'easeOut' }}
             >
-              <CardArt id="home-advantage" />
+              <FxArt id="home-advantage" />
             </motion.div>
             {[0, 1, 2, 3].map((i) => (
               <motion.span
@@ -1635,7 +1673,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
                   ?
                 </div>
                 <div className="absolute inset-0 rounded-[14%] border-2 border-[#FF4B4B] p-[10%]" style={{ background: 'linear-gradient(160deg, #6B1A1A, #2A0B0B)', transform: 'rotateY(180deg)', backfaceVisibility: 'hidden' }}>
-                  <CardArt id="floodlight-failure" />
+                  <FxArt id="floodlight-failure" />
                 </div>
               </motion.div>
             </motion.div>
@@ -1701,7 +1739,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
                   style={{ left: '60%', top: '64%', fontSize: '1.1em', textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: [0, 1, 0], scale: [0, 1.2, 0.6], x: [0, Math.cos(a) * 70], y: [0, Math.abs(Math.sin(a)) * 24 - 6] }}
-                  transition={{ duration: 0.7, delay: 0.92 }}
+                  transition={{ duration: 0.7, delay: SUPER.jump[0] }}
                 >
                   ★
                 </motion.span>
@@ -1731,7 +1769,7 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
   })();
   return (
     <div className="pointer-events-none absolute inset-0" style={{ transform: mirror ? 'scaleX(-1) translateZ(30px)' : 'translateZ(30px)' }}>
-      {fx}
+      <FxArtContext.Provider value={art}>{fx}</FxArtContext.Provider>
     </div>
   );
 }
@@ -1740,4 +1778,4 @@ function CardReactionFxInner({ card, customization, frameMask, mirror, duet = fa
  * Memoised on what it shows: the keyframes are fresh arrays each render, which motion takes as a new animation and
  * restarts — so a card that re-renders mid-reaction (the loadout's own state changing) would cut its effect short.
  */
-export const CardReactionFx = memo(CardReactionFxInner, (a, b) => a.card === b.card && a.mirror === b.mirror && a.customization === b.customization && a.duet === b.duet);
+export const CardReactionFx = memo(CardReactionFxInner, (a, b) => a.card === b.card && a.mirror === b.mirror && a.customization === b.customization && a.duet === b.duet && a.art === b.art);

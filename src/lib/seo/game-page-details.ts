@@ -1,4 +1,6 @@
 import type { SeoPageLocale } from "./game-pages";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { SEASON3_PAGE_DETAILS } from "./season3-game-pages";
 
 /**
  * The body copy of each published game page (rules, scoring, limits, tips),
@@ -6,7 +8,7 @@ import type { SeoPageLocale } from "./game-pages";
  * A page is only published (public-games.ts `page: true`) once it has a body
  * here in every locale — templated pages with five strings are not indexed.
  */
-export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, string[]>>> = {
+const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, string[]>>> = {
   ranked: {
     en: [
       "Ranked is Quizball's competitive mode: a live one-against-one football trivia match against a real opponent, played for ranked points (RP). Three categories are drawn from the catalogue; each player bans one, and the match is played in the category that survives. Twelve questions in two halves, with a category re-draw at half-time.",
@@ -1600,3 +1602,8 @@ export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, str
     ],
   },
 };
+
+/** Season 3 page bodies join only with the flag on (see SEASON3_GAME_PAGES). */
+export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, string[]>>> = SEASON_3_ENABLED
+  ? { ...LIVE_GAME_PAGE_DETAILS, ...SEASON3_PAGE_DETAILS }
+  : LIVE_GAME_PAGE_DETAILS;

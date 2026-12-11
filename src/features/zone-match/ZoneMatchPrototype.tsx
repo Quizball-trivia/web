@@ -35,6 +35,8 @@ import { AvatarFullBody } from './AvatarFullBody';
 import { SearchStadium3D } from './search/SearchStadium3D';
 import { CoinToss } from './ZoneMatchCoinToss';
 import { ResultsHero } from '@/features/game/results/ResultsHero';
+import { SEASON_3_ENABLED } from '@/lib/config';
+import { FullTimeCards } from './ZoneMatchFullTimeHero';
 import { MatchStatsDropdown } from '@/features/game/results/ResultsStatsPanel';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNumericQuestions';
@@ -58,7 +60,6 @@ import { DeckReveal } from './ZoneMatchCards';
 import { LoadoutSteps, RuleChips } from './ZoneMatchLoadout';
 import { PlaystylePicker } from './picker/PickerLab';
 import { LAB_TOUR, LabBar, LabPicker, labDuelAction, useLabDriver, type LabRun, type LabSetup } from './ZoneMatchCardLab';
-import { PhaseCurtain } from './ZoneMatchCurtain';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -333,13 +334,7 @@ export function ZoneMatchPrototype() {
   }, [stageKey]);
   useEffect(() => () => stopBgm(0), []);
 
-  const answerRevealKey = state.battleStep === 'mcqReveal' ? state.duelNo : null;
-  useEffect(() => {
-    if (answerRevealKey === null) return;
-    const mcq = stateRef.current.mcq;
-    if (!mcq || mcq.answers.player === null) return;
-    playSfx(mcq.answers.player === mcq.question.correctIndex ? 'correctRanked' : 'wrongAnswer');
-  }, [answerRevealKey]);
+  // Your answer's right / wrong sound plays as it locks (McqPanel).
 
   const outcomeKey = state.battleStep === 'outcome' && state.outcome ? state.duelNo : null;
   useEffect(() => {
@@ -499,6 +494,8 @@ export function ZoneMatchPrototype() {
   } else if (state.stage === 'showdown') {
     body = (
       <ShowdownScreen
+        // Both cards side by side on a phone too: stacked, your own card fell off the bottom.
+        variant="horizontal"
         playerUsername={playerSeat.name}
         playerAvatar=""
         opponentUsername={opponentSeat.name}
@@ -594,7 +591,6 @@ export function ZoneMatchPrototype() {
         onCardLab={() => setLabPicker({ card: lab?.card ?? null })}
         onPenalties={startPenalties}
       />
-      {screen === 'match' && !lab && <PhaseCurtain state={state} />}
       {lab && screen === 'match' && state.stage === 'play' && (
         <LabBar
           lab={lab}
@@ -644,16 +640,22 @@ export function FullTime({
   player,
   opponent,
   onPlayAgain,
+  playAgainLabel = 'findNew',
   onChangeDeck,
+  onExit,
   verdict,
 }: {
   state: MatchState;
   player: ZoneMatchSeat;
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
-  onChangeDeck: () => void;
+  /** What "Play again" does: a new search, or back to the friends room for a rematch. */
+  playAgainLabel?: 'findNew' | 'rematch';
+  /** Back to the playstyle picker; left out where there is no picker (a Ranked 2.0 room: helplines, no loadout). */
+  onChangeDeck?: () => void;
+  onExit?: () => void;
   /** The server's result, when it decided the match (a side that leaves loses whatever the score). */
-  verdict?: { winner: DuelSide | null; reason: 'score' | 'left' };
+  verdict?: { winner: DuelSide | null; reason: 'score' | 'left' | 'idle' };
 }) {
   const { c } = useZoneCopy();
   const { t } = useLocale();
@@ -663,35 +665,76 @@ export function FullTime({
   const playerWon = verdict ? verdict.winner === 'player' : pens ? state.shootout!.winner === 'player' : mine > theirs;
   const isDraw = verdict ? verdict.winner === null : !pens && mine === theirs;
   const left = verdict?.reason === 'left';
+  const idle = verdict?.reason === 'idle';
   const results = (side: DuelSide) => state.answerLog[side];
   const correct = (side: DuelSide) => results(side).filter((r) => r === 'correct').length;
   const total = Math.max(1, results('player').length);
+  const heading = playerWon ? c.fullTime.victory : isDraw ? c.fullTime.draw : c.fullTime.defeat;
+  const endLabel =
+    idle
+      ? playerWon ? fill(c.fullTime.idleThem, { name: opponent.name }) : c.fullTime.idleYou
+      : left
+        ? playerWon ? fill(c.fullTime.leftThem, { name: opponent.name }) : c.fullTime.leftYou
+        : pens
+          ? `${fill(playerWon ? c.fullTime.wonPens : c.fullTime.lostPens, { a: pens.player, b: pens.opponent })}${state.shootout?.decidedBy ? ` · ${state.shootout.decidedBy === 'coin' ? c.fullTime.byCoin : c.fullTime.byFaster}` : ''}`
+          : c.common.fullTime;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface-page-alt p-3 md:p-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" />
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 w-full max-w-[1280px] space-y-4 font-poppins md:space-y-6">
-        <ResultsHero
-          playerWon={playerWon}
-          isDraw={isDraw}
-          isCancelledNoContest={false}
-          resultHeading={playerWon ? c.fullTime.victory : isDraw ? c.fullTime.draw : c.fullTime.defeat}
-          playerUsername={player.name}
-          playerAvatar=""
-          playerAvatarCustomization={player.avatarCustomization}
-          opponentUsername={opponent.name}
-          opponentAvatar=""
-          opponentAvatarCustomization={opponent.avatarCustomization}
-          opponentId="zone-match-bot"
-          playerScore={mine}
-          opponentScore={theirs}
-          totalGamesLabel={left ? (playerWon ? fill(c.fullTime.leftThem, { name: opponent.name }) : c.fullTime.leftYou) : pens ? fill(playerWon ? c.fullTime.wonPens : c.fullTime.lostPens, { a: pens.player, b: pens.opponent }) : t('results.matchComplete')}
-          preMatchRankedProfile={null}
-          playerTier={tierFromRp(player.rankPoints ?? 0)}
-          playerDisplayRp={player.rankPoints}
-          opponentTier={tierFromRp(opponent.rankPoints ?? 0)}
-          opponentDisplayRp={opponent.rankPoints}
-        />
-        <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 pt-2 md:gap-4">
+        {SEASON_3_ENABLED ? (
+          <FullTimeCards
+            player={player}
+            opponent={opponent}
+            winner={isDraw ? null : playerWon ? 'player' : 'opponent'}
+            heading={heading}
+            label={endLabel}
+            playerScore={mine}
+            opponentScore={theirs}
+            countsForm={playAgainLabel !== 'rematch'}
+            decks={state.deck}
+          />
+        ) : (
+          <ResultsHero
+            playerWon={playerWon}
+            isDraw={isDraw}
+            isCancelledNoContest={false}
+            resultHeading={heading}
+            playerUsername={player.name}
+            playerAvatar=""
+            playerAvatarCustomization={player.avatarCustomization}
+            opponentUsername={opponent.name}
+            opponentAvatar=""
+            opponentAvatarCustomization={opponent.avatarCustomization}
+            opponentId="zone-match-bot"
+            playerScore={mine}
+            opponentScore={theirs}
+            totalGamesLabel={endLabel}
+            preMatchRankedProfile={null}
+            playerTier={tierFromRp(player.rankPoints ?? 0)}
+            playerDisplayRp={player.rankPoints}
+            opponentTier={tierFromRp(opponent.rankPoints ?? 0)}
+            opponentDisplayRp={opponent.rankPoints}
+          />
+        )}
+        {/* Phones hide the names in the hero: the rank badge alone does not say who is who. */}
+        {!SEASON_3_ENABLED && (
+          <div className="mx-auto -mt-2 flex w-full max-w-[498px] items-start justify-between gap-3 px-1 text-sm font-semibold sm:hidden" data-zm-ft-names>
+            <span className="min-w-0 truncate text-left">{c.common.you} · {player.name}</span>
+            <span className="min-w-0 truncate text-right text-white/80">{opponent.name}</span>
+          </div>
+        )}
+        <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-1 text-center" data-zm-ft-summary>
+          <div className="text-sm font-semibold text-white/70">
+            {c.fullTime.answersRight} <span className="text-white">{c.common.you} {correct('player')}</span>
+            <span> · </span>
+            <span className="text-white">{opponent.name} {correct('opponent')}</span>
+            <span className="text-white/50"> ({fill(c.fullTime.ofQuestions, { n: results('player').length })})</span>
+          </div>
+          {/* Season 3 awards no rank points from Kick Off yet: no line either way rather than a stale one. */}
+          {!SEASON_3_ENABLED && <div className="text-[11px] uppercase tracking-[0.12em] text-white/50">{c.fullTime.betaNoRp}</div>}
+        </div>
+        <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 md:gap-4">
           <MatchStatsDropdown
             accuracy={Math.round((correct('player') / total) * 100)}
             playerCorrect={correct('player')}
@@ -705,16 +748,23 @@ export function FullTime({
           />
           <button
             onClick={onPlayAgain}
-            className="flex h-[64px] w-full items-center justify-center rounded-[20px] bg-brand-green font-poppins text-[1.5rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green-deep md:h-[80px] md:text-[28px]"
+            className="flex h-[64px] w-full items-center justify-center rounded-[20px] bg-brand-green font-poppins text-[1.15rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green-deep sm:text-[1.5rem] md:h-[80px] md:text-[28px]"
           >
-            {t('results.playAgain')}
+            {playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew}
           </button>
-          <button
-            onClick={onChangeDeck}
-            className="flex h-[64px] w-full items-center justify-center rounded-[20px] border-[3px] border-brand-green bg-transparent font-poppins text-[1.5rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green/10 md:h-[80px] md:text-[28px]"
-          >
-            {c.fullTime.changeDeck}
-          </button>
+          {onChangeDeck && (
+            <button
+              onClick={onChangeDeck}
+              className="flex h-[64px] w-full items-center justify-center rounded-[20px] border-[3px] border-brand-green bg-transparent font-poppins text-[1.15rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green/10 sm:text-[1.5rem] md:h-[80px] md:text-[28px]"
+            >
+              {c.fullTime.changePlaystyles}
+            </button>
+          )}
+          {onExit && (
+            <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold uppercase tracking-[0.1em] text-white/60 transition-colors hover:text-white">
+              {c.fullTime.exit}
+            </button>
+          )}
         </div>
       </motion.div>
     </div>

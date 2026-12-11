@@ -25,8 +25,16 @@ import { tenableScreens } from "@/features/tenable/TenableRoom";
 import type { TenableCommand } from "@/features/tenable/tenable.view";
 import { sharedPlayerScreens } from "@/features/shared-player/SharedPlayerRoom";
 import type { SharedPlayerCommand } from "@/features/shared-player/sharedPlayer.view";
+import { buscaminasRankedScreens, type BuscaminasRankedCommand } from "@/features/buscaminas/BuscaminasRanked";
+import { pistasRankedScreens, type PistasRankedCommand } from "@/features/pistas/PistasRanked";
+import { ultimoRankedScreens, type UltimoRankedCommand } from "@/features/ultimo/UltimoRanked";
+import { minutoRankedScreens, type MinutoRankedCommand } from "@/features/minuto/MinutoRanked";
 import { RoomGameShell } from "@/features/wordgames/RoomGameShell";
 import { zoneMatchScreens, type ZoneMatchCommand } from "@/features/zone-match/ZoneMatchRoom";
+import { stadiumHandoff } from "@/features/zone-match/search/stadiumHandoff";
+// Season 3 off: the Quiz Match exactly as before Season 3 (a frozen copy of main's).
+import { zoneMatchScreens as legacyZoneMatchScreens, type ZoneMatchCommand as LegacyZoneMatchCommand } from "@/features/zone-match-legacy/ZoneMatchRoom";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { ROOM_CLIENT_GAMES, roomClientRulesFor } from "./roomGames";
 import { useRoomConnection } from "./useRoomConnection";
 
@@ -43,7 +51,8 @@ type Connection<C> = ReturnType<typeof useRoomConnection<C>>;
 /** One connection per match screen; the first state says which game's screen draws it. */
 function Room({ matchId }: { matchId: string }) {
   const room = useRoomConnection<unknown>(matchId, ROOM_CLIENT_GAMES, roomClientRulesFor);
-  const game = room.snapshot?.game ?? "aproximado";
+  // A Quiz Match the search screen just found (Season 3) is drawn as one from the first paint: its stadium carries on.
+  const game = room.snapshot?.game ?? (SEASON_3_ENABLED && stadiumHandoff(matchId) ? "zone_match" : "aproximado");
   if (game === "aproximado") return <Aproximado room={room as Connection<RoomCommand>} />;
   if (game === "shared_player") return <RoomGameShell room={room as Connection<SharedPlayerCommand>} screens={sharedPlayerScreens} />;
   if (game === "name_chain") return <RoomGameShell room={room as Connection<NameChainCommand>} screens={nameChainScreens} />;
@@ -54,7 +63,16 @@ function Room({ matchId }: { matchId: string }) {
   if (game === "conexiones") return <RoomGameShell room={room as Connection<CxCommand>} screens={conexionesScreens} />;
   if (game === "darts501") return <RoomGameShell room={room as Connection<D501Command>} screens={d501Screens} />;
   if (game === "draft") return <RoomGameShell room={room as Connection<DraftRoomCommand>} screens={draftScreens} />;
-  if (game === "zone_match") return <RoomGameShell room={room as Connection<ZoneMatchCommand>} screens={zoneMatchScreens} />;
+  // (An online-only game: not one of the lobby's room games, so not in their type.)
+  if ((game as string) === "minuto") return <RoomGameShell room={room as Connection<MinutoRankedCommand>} screens={minutoRankedScreens} />;
+  if ((game as string) === "buscaminas") return <RoomGameShell room={room as Connection<BuscaminasRankedCommand>} screens={buscaminasRankedScreens} />;
+  if ((game as string) === "pistas") return <RoomGameShell room={room as Connection<PistasRankedCommand>} screens={pistasRankedScreens} />;
+  if ((game as string) === "ultimo") return <RoomGameShell room={room as Connection<UltimoRankedCommand>} screens={ultimoRankedScreens} />;
+  if (game === "zone_match") {
+    return SEASON_3_ENABLED
+      ? <RoomGameShell room={room as Connection<ZoneMatchCommand>} screens={zoneMatchScreens} matchId={matchId} />
+      : <RoomGameShell room={room as Connection<LegacyZoneMatchCommand>} screens={legacyZoneMatchScreens} />;
+  }
   return <Outdated />;
 }
 

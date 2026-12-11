@@ -43,6 +43,7 @@ export function toPartyStandings(view: AproximadoRoomView, holding = false, labe
       isSelf: s.seat === view.mySeat,
       rankShift: 0,
       roundDelta: holding ? null : gained?.get(s.seat) ?? null,
+      ...(s.flair !== undefined ? { flair: s.flair } : {}),
     }));
 }
 
@@ -96,6 +97,7 @@ export function AproximadoPartyResults({ view, locale, onRoom, onExit }: { view:
   const participants: MatchParticipant[] = view.seats.map((s) => ({
     userId: idOf(s.seat), seat: s.seat, avatarUrl: null, avatarCustomization: s.avatar,
     username: s.status === "withdrawn" ? `${s.name} · ${copy.withdrawn}` : s.name,
+    ...(s.flair !== undefined ? { flair: s.flair } : {}),
   }));
   const finalResults: MatchFinalResultsPayload = {
     matchId: "room",

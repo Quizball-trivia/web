@@ -1,18 +1,92 @@
+import { KA_COUNTRIES } from "@/lib/i18n/kaCountries";
 import type { BoardScope, BoardView } from "@/lib/domain/leaderboard";
 import { clubs, getClub, type Club } from "@/lib/clubs";
 import { normalizeCountryCode } from "@/lib/geo/countryCode";
+import { SEASON_3_ENABLED } from "@/lib/config";
 
 /** Player totals per board stay hidden until the boards are bigger (owner, 2026-10-16). */
 export const SHOW_PLAYER_COUNTS = false;
 
-export type LeaderboardMode = "ranked" | "auction" | "ticTacToe";
+/** Boards of the Season 3 per-game rank layer (one per ranked game, read from /api/v1/rank). */
+export const GAME_BOARD_MODES = ["tenable", "shared_player", "draft", "darts501", "aproximado", "minuto", "buscaminas", "dato_falso", "name_chain", "conexiones", "football_race", "pistas", "ultimo"] as const;
+export type GameBoardMode = (typeof GAME_BOARD_MODES)[number];
+export const isGameBoard = (mode: string | null | undefined): mode is GameBoardMode => (GAME_BOARD_MODES as readonly string[]).includes(mode ?? "");
+
+export type LeaderboardMode = "ranked" | "auction" | "ticTacToe" | GameBoardMode;
 
 const MODES: readonly LeaderboardMode[] = ["ranked", "auction", "ticTacToe"];
+
+export interface LeaderboardGame {
+  /** Play-page slug: art, name and link. */
+  slug: string;
+  /** The table that exists today; null until the game's ranked table starts. */
+  board: LeaderboardMode | null;
+  /** A rank-layer table: shown only while the backend lists this game's ranked queue as open (its room game id). */
+  rankKey?: string;
+  /** A legacy table the rank layer takes over: while the backend lists this game, its table replaces `board`'s. */
+  rankLayer?: RankLayerBoard;
+}
+
+/** Rank-layer games whose legacy table stays until their ranked queue opens: Quiz Match (zone match) and Tic Tac Toe (Grid). */
+export type RankLayerBoard = "zone_match" | "football_grid";
+
+/** Season 3 game selector: Quiz Match, then the ranked waves in rollout order, Auction (own points, not ranked) last. */
+export const LEADERBOARD_GAMES: readonly LeaderboardGame[] = [
+  { slug: "match", board: "ranked", rankLayer: "zone_match" },
+  { slug: "tenable", board: "tenable", rankKey: "tenable" },
+  { slug: "mini-football-grid", board: "ticTacToe", rankLayer: "football_grid" },
+  { slug: "shared-player", board: "shared_player", rankKey: "shared_player" },
+  { slug: "football-draft", board: "draft", rankKey: "draft" },
+  { slug: "football-darts-501", board: "darts501", rankKey: "darts501" },
+  { slug: "daily-statSniper", board: "aproximado", rankKey: "aproximado" },
+  { slug: "minuto", board: "minuto", rankKey: "minuto" },
+  { slug: "buscaminas", board: "buscaminas", rankKey: "buscaminas" },
+  { slug: "dato-falso-futbolero", board: "dato_falso", rankKey: "dato_falso" },
+  { slug: "name-chain", board: "name_chain", rankKey: "name_chain" },
+  { slug: "football-horserace", board: "football_race", rankKey: "football_race" },
+  { slug: "conexiones-futboleras", board: "conexiones", rankKey: "conexiones" },
+  { slug: "pistas", board: "pistas", rankKey: "pistas" },
+  { slug: "ultimo", board: "ultimo", rankKey: "ultimo" },
+  { slug: "auction", board: "auction" },
+];
+
+export const DEFAULT_LEADERBOARD_GAME = "match";
+
+export function leaderboardGame(slug: string | null | undefined): LeaderboardGame | null {
+  return LEADERBOARD_GAMES.find((game) => game.slug === slug) ?? null;
+}
+
+/**
+ * The rank-layer table that replaces a game's legacy one now: only under the Season 3 flag, once the backend's rank state
+ * (`rankGames`, null until known) lists the game, and only for the live season (a finished season stays the legacy one).
+ */
+export function rankLayerBoardOf(game: LeaderboardGame | null, rankGames: readonly string[] | null, archivedSeason = false, season3 = SEASON_3_ENABLED): RankLayerBoard | null {
+  if (!season3 || !game?.rankLayer || archivedSeason || !rankGames) return null;
+  return rankGames.includes(game.rankLayer) ? game.rankLayer : null;
+}
+
+/** The play slug of a rank-layer game key (a room game's id, or a replacing table's key); null for a game not listed here. */
+export function slugOfRankKey(key: string): string | null {
+  return LEADERBOARD_GAMES.find((game) => game.rankKey === key || game.rankLayer === key)?.slug ?? null;
+}
+
+export function gameForMode(mode: LeaderboardMode): string {
+  return LEADERBOARD_GAMES.find((game) => game.board === mode)?.slug ?? DEFAULT_LEADERBOARD_GAME;
+}
+
+/** The game a link names: `?game=` first, then an older `?mode=` link; null when it names none. */
+export function parseGameParam(params: URLSearchParams): string | null {
+  const game = leaderboardGame(params.get("game"));
+  if (game) return game.slug;
+  const mode = params.get("mode");
+  return MODES.includes(mode as LeaderboardMode) ? gameForMode(mode as LeaderboardMode) : null;
+}
 
 const displayNames = new Map<string, Intl.DisplayNames | null>();
 
 /** Country name in the UI language; falls back to the bare code. */
 export function countryLabel(code: string, locale: string): string {
+  if (locale === "ka" && KA_COUNTRIES[code.toUpperCase()]) return KA_COUNTRIES[code.toUpperCase()]!;
   if (!displayNames.has(locale)) {
     try {
       displayNames.set(locale, new Intl.DisplayNames([locale, "en"], { type: "region" }));
@@ -90,9 +164,11 @@ export function parseBoardParams(params: URLSearchParams): BoardParams {
   return { mode, scope, view: scope && scope.kind !== "global" ? view : "players" };
 }
 
-export function boardSearch({ mode, scope, view }: BoardParams): string {
+/** With a Season 3 `game`, the link names the game instead of the mode. */
+export function boardSearch({ mode, scope, view }: BoardParams, game?: string): string {
   const params = new URLSearchParams();
-  if (mode !== "ranked") params.set("mode", mode);
+  if (game) params.set("game", game);
+  else if (mode !== "ranked") params.set("mode", mode);
   if (scope && scope.kind !== "global") {
     params.set("board", scope.kind);
     if (scope.kind === "country") params.set("country", scope.country);

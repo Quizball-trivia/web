@@ -1,8 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Loader2 } from "lucide-react";
 import { AvatarPreview } from "@/components/AvatarPreview";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { CoinIcon } from "./CoinIcon";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -30,6 +32,10 @@ export interface PurchaseConfirmModalProps {
   priceInCoins?: boolean;
   /** When provided, modal renders an equipped-on-avatar preview (used for avatar parts). */
   previewCustomization?: AvatarCustomization;
+  /** Show the preview with shorts, socks and boots (kit purchases). */
+  fullBody?: boolean;
+  /** Any other picture of the item (a ball skin, a celebration), shown above its name. */
+  preview?: ReactNode;
   /** Confirm button label override (e.g. "Equip" when item is already owned). */
   confirmLabel?: string;
   /**
@@ -48,6 +54,8 @@ export function PurchaseConfirmModal({
   price,
   priceInCoins = false,
   previewCustomization,
+  fullBody = false,
+  preview,
   confirmLabel,
   affordable = true,
 }: PurchaseConfirmModalProps) {
@@ -70,7 +78,8 @@ export function PurchaseConfirmModal({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.92, opacity: 0, y: 20 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="relative w-full max-w-[420px] rounded-[24px] border-[3px] border-store-accent bg-store-card p-6"
+            // Season 3 previews can be tall (a bundle): the dialog scrolls inside a short screen. Flag off: as before.
+            className={`relative w-full max-w-[420px] rounded-[24px] border-[3px] border-store-accent bg-store-card p-6${SEASON_3_ENABLED ? " max-h-[calc(100dvh-2rem)] overflow-y-auto" : ""}`}
             onClick={(e) => e.stopPropagation()}
           >
             <ModalCloseButton
@@ -81,11 +90,14 @@ export function PurchaseConfirmModal({
             {/* Avatar preview (when applicable) */}
             {previewCustomization && (
               <div className="mb-5 flex justify-center">
-                <div className="flex h-[142px] w-[142px] items-center justify-center">
-                  <AvatarPreview customization={previewCustomization} width={130} />
+                <div className={`flex items-center justify-center ${fullBody ? "h-[220px] w-[142px]" : "h-[142px] w-[142px]"}`}>
+                  <AvatarPreview customization={previewCustomization} width={fullBody ? 106 : 130} fullBody={fullBody} />
                 </div>
               </div>
             )}
+
+            {/* Below the close button's row, so a wide preview (a bundle) never runs under it. */}
+            {preview && <div className="mb-5 mt-10 flex justify-center">{preview}</div>}
 
             {/* Item name */}
             <div

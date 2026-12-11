@@ -100,7 +100,7 @@ export const KNOWN_TOKENS = new Map([
   ['ff8e8e', 'brand-red-light'],
   ['ff8d8d', 'brand-red-light'],
   ['ff7b7b', 'brand-red-light'],
-  ['ff8a8a', 'brand-red-light'],
+  ['ff8a8a', 'brand-red-pale'],
   ['ff9999', 'brand-red-light'],
   ['ff8b7d', 'brand-red-light'],
 
@@ -157,6 +157,12 @@ export const KNOWN_TOKENS = new Map([
   ['cc3e3e', 'brand-red-soft-deep'],
   ['85e000', 'brand-green-bright'],
   ['0d1a1f', 'surface-auth-input'],
+
+  // Added for the play-redesign / football-chess cleanup
+  ['13232b', 'surface-play-card'],
+  ['182c35', 'surface-play-card-hover'],
+  ['6684ff', 'brand-blue-soft'],
+  ['8fa6ff', 'brand-blue-light'],
 ]);
 
 const SKIP_DIRS = new Set(['node_modules', '.next', 'dist', '.git', 'public', '.turbo']);

@@ -4,6 +4,7 @@ import { DemoModeIcon } from "./DemoModeIcon";
 import { isFifaSlug } from "@/features/fifa-universe/registry";
 import { FifaModeArtLazy } from "@/features/fifa-universe/FifaModeArtLazy";
 import { WordGameHeroImage } from "./WordGameHeroImage";
+import { SEASON_3_ENABLED } from "@/lib/config";
 
 // Every illustrated tile ships in public/. Do not derive artwork locations
 // from the authentication server: another environment may not have that bucket.
@@ -43,6 +44,10 @@ const LOCAL_MODE_IMAGES = new Map([
   ["lab-bingo-battle", "lab-bingo-battle"],
   ["lab-connections-race", "lab-connections-race"],
   ["lab-stat-501", "lab-stat-501"],
+  // Season 3 games (Codex image tool, 2026-11-27); only with the flag, so the live Ranked card keeps its look.
+  ...(SEASON_3_ENABLED
+    ? ([["match", "quiz-match"], ["football-treble", "football-treble"], ["football-chess", "football-chess"]] as const)
+    : []),
 ]);
 
 export const ILLUSTRATED_MODE_SLUGS = new Set([
@@ -117,8 +122,8 @@ export function DemoModeArt({ slug: rawSlug, className = "", priority = false, s
   if (isFifaSlug(slug) || slug === "mini-guess-fifa-card" || slug === "daily-fifaCards") {
     return <FifaModeArtLazy slug={slug === "daily-fifaCards" ? "mini-guess-fifa-card" : slug} className={className} glyph={slug !== "daily-fifaCards"} />;
   }
-  // Ranked (the "match" engine) shows the hub hero's trophy on brand green.
-  if (slug === "match") {
+  // Ranked (the "match" engine) shows the hub hero's trophy on brand green; Season 3's Quiz Match has its own banner.
+  if (slug === "match" && !SEASON_3_ENABLED) {
     return (
       <div className={`relative flex items-center justify-center overflow-hidden bg-brand-green ${className}`} aria-hidden>
         <Image src="/assets/brand/ranked-hands-ucl.webp" alt="" width={600} height={682} className="h-[88%] w-auto object-contain object-bottom translate-y-[8%]" />

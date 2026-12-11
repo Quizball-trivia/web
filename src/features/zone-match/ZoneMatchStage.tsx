@@ -6,17 +6,18 @@
  * UI around the question. Who attacks reads off the 3D scene; the round and category head the question sheet.
  */
 
+import type { Flair } from '@/features/flair/api';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/contexts/LocaleContext';
+import { formatValue } from '@/features/aproximado/aproximado.copy';
 import { getI18nText } from '@/lib/utils/i18n';
 import type { AnswerState, AnswerStateArray } from '@/lib/types/game.types';
 import type { AvatarCustomization } from '@/types/game';
 import { PossessionMatchViewport, type PossessionViewportModel } from '@/features/possession/components/PossessionMatchViewport';
 import { PossessionQuestionPanel } from '@/components/game/PossessionQuestionPanel';
-import { PossessionFeed } from '@/features/possession/components/PossessionFeed';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
 import type { ShotMode } from '@/features/possession/components/pitch/pitch.types';
 import { NumericPad } from '@/features/numeric-question/NumericPad';
@@ -25,7 +26,7 @@ import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { MATCH_ROUNDS, pitchColumn, type BattleOutcome, type Possession } from './zoneMatch.rules';
 import { outcomeReason, stealStep, type OutcomeReason } from './zoneMatch.reason';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
-import { CARD_BY_ID, FLOODLIGHT_MS, type CardId, type CardPhase, type OutcomeNote } from './zoneMatch.cards';
+import { CARD_BY_ID, FLOODLIGHT_MS, FREEZE_MS, type CardId, type CardPhase, type OutcomeNote } from './zoneMatch.cards';
 import {
   GLOVES_SAVE_NOTE,
   ATTACKS_EACH,
@@ -41,15 +42,21 @@ import {
   unusedCategories,
 } from './zoneMatch.machine';
 import { CardClash, useDesktop } from './ZoneMatchCards';
-import { AttackCounter, HudLoadouts, LiveCardChips, PlaystyleChoices } from './ZoneMatchHandUI';
+import { AttackCounter, HudLoadouts, LiveCardChips, PlaystyleChoices, type HelplineWallet } from './ZoneMatchHandUI';
 import { CARD_TYPE_THEME, CardFace, CardGlyph } from './ZoneMatchCardFace';
 import { ZoneMatch3D } from './ZoneMatch3D';
-import { CategoryTile } from './ZoneMatchCategories';
+import { hudSeatAvatars } from './ZoneMatchSeatBadge';
+import { CategoryBanner, CategoryTile } from './ZoneMatchCategories';
 import { SkyShot } from './ZoneMatchSkyShot';
 import { FogWipe } from './ZoneMatchFogWipe';
 import { HIDDEN_ANSWER } from './zoneMatch.view';
+import { canAnswer } from './zoneMatch.answer';
 import { cardEventLine, fill, type ZoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { useZoneTime, ZoneNow } from './zoneMatch.clock';
+import { playSfx } from '@/lib/sounds/gameSounds';
+import { useMatchBallImage } from './zoneMatch.ballSkin';
+import type { FormResult } from './ZoneMatchFutCard';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 
@@ -59,7 +66,10 @@ const PITCH_POSITION = [30, 50, 70] as const;
 const MOMENT_MS = 1600;
 /** 50/50: the two answers grey out for this long before they are cut. */
 const FIFTY_CUT_MS = 900;
-const MUD_SPLASH_MS = 1000;
+const MUD_SPLASH_MS = 1200;
+/** When the mud hits: [earliest, spread] in ms from the question opening. */
+const MUD_FIRST_MS = [1800, 1000] as const;
+const MUD_SECOND_MS = [5500, 1500] as const;
 const BLUE = 'linear-gradient(100deg, #1645FF 0%, #1CB0F6 100%)';
 const RED = 'linear-gradient(100deg, #B8401D 0%, #FF4B4B 100%)';
 const WHITE = '#FFFFFF';
@@ -86,7 +96,17 @@ export interface ZoneMatchSeat {
   name: string;
   avatarCustomization: AvatarCustomization | null;
   rankPoints: number | null;
+  /** The last Quiz Match results, oldest first (as the card draws them). */
+  form?: FormResult[];
+  clubId?: string | null;
+  /** Season 3: frame + stamp, earned title, pin 1 (undefined: this surface has none). */
+  flair?: Flair | null;
 }
+
+// Helpline notes: their own tints (no brand token matches; kept off Tailwind hex classes per the colour guard).
+const FREEZE_NOTE = 'rgba(11, 95, 138, 0.9)';
+const SHUFFLE_NOTE = 'rgba(138, 75, 0, 0.9)';
+const FANS_POLL_BG = 'rgba(14, 42, 158, 0.4)';
 
 export function ZoneMatchStage({
   state,
@@ -103,9 +123,12 @@ export function ZoneMatchStage({
   onReaction,
   onHomeCategory,
   onPickCategory,
+  opponentAnswered = false,
+  helplineWallet,
 }: {
   state: MatchState;
-  now: number;
+  /** The clock to count down against; omitted, the room's (ZoneClockContext), read only by the parts that count. */
+  now?: number;
   player: ZoneMatchSeat;
   opponent: ZoneMatchSeat;
   muted: boolean;
@@ -119,6 +142,10 @@ export function ZoneMatchStage({
   onHomeCategory: (categoryId: string) => void;
   /** Your attack: the category you pick for it. */
   onPickCategory: (categoryId: string) => void;
+  /** Online: the other side has answered the open question (their answer itself stays hidden). */
+  opponentAnswered?: boolean;
+  /** Paid helplines (Ranked 2.0 room): the seat's coins, for the prices on the live chips. */
+  helplineWallet?: HelplineWallet;
 }) {
   const { locale } = useLocale();
   const { c } = useZoneCopy();
@@ -144,12 +171,12 @@ export function ZoneMatchStage({
   );
   const attackerIsMe = shotAttacker === 'player';
 
-  const timeLeft = state.advanceAt === null ? null : Math.max(0, Math.ceil((state.advanceAt - now) / 1000));
-  const clockRunning = ['category', 'cards', 'reveal', 'mcq', 'numeric'].includes(state.battleStep);
+  // One clock, the scoreboard's. Not over face-up cards: no answer time is draining there (the panel counts to the question).
+  const clockRunning = ['category', 'cards', 'mcq', 'numeric'].includes(state.battleStep);
   const mcqOpen = state.battleStep === 'mcq' && state.mcq !== null;
 
-  const viewportModel: PossessionViewportModel = useMemo(
-    () => ({
+  const hudModel = useCallback(
+    (timeLeft: number | null): PossessionViewportModel => ({
       showMainUI: true,
       hud: {
         kind: 'possession',
@@ -164,10 +191,12 @@ export function ZoneMatchStage({
           opponentAvatarCustomization: opponent.avatarCustomization,
           playerRankPoints: player.rankPoints,
           opponentRankPoints: opponent.rankPoints,
+          renderAvatar: hudSeatAvatars({ player, opponent }),
           // Under each score: the attacks that side has left.
-          renderPoints: (side) => <AttackCounter state={state} side={side} />,
+          renderPoints: (side) => <AttackCounter state={state} side={side} name={side === 'player' ? player.name : opponent.name} />,
           centerLabel: roundLabel(state, c),
           timeRemaining: clockRunning ? timeLeft : null,
+          hideIdleTimer: true,
           half: 1,
           questionInHalf: Math.min(state.round + 1, MATCH_ROUNDS),
           zone: shownPossession.zone,
@@ -200,7 +229,7 @@ export function ZoneMatchStage({
       renderMeter: () => null,
     }),
     [
-      state, shownPossession, player, opponent, clockRunning, timeLeft,
+      state, shownPossession, player, opponent, clockRunning,
       onQuit, shotMode, shotFrom, attackerIsMe, mirrored, mcqOpen, muted, c,
     ],
   );
@@ -223,7 +252,7 @@ export function ZoneMatchStage({
   const panelKey = `${state.duelNo}-${
     state.battleStep === 'reveal' ? 'cards' : state.battleStep === 'mcqReveal' ? 'mcq' : state.battleStep
   }`;
-  const numericDark = numericLightsOut(state, now);
+  const numericDark = useZoneTime((t) => numericLightsOut(state, t), now);
 
   // Full-screen 3D underneath; each step (category, cards, question, tiebreak) opens as an overlay over it with the hand
   // at its foot, and goes once the answers have been shown, so the result plays out on the clear scene with its title.
@@ -297,9 +326,9 @@ export function ZoneMatchStage({
       {/* Top: the slim HUD and any effects in play, over a soft gradient. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[45]" style={{ background: HUD_FADE }}>
         <div ref={hudRef} className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
-          <PossessionMatchViewport model={viewportModel} />
+          <StageHud model={hudModel} state={state} now={now} running={clockRunning} />
           {/* Each side's playstyles, under its score (the hand lives in the step card now). */}
-          <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} />
+          <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} paid={!!helplineWallet} />
           <div className="px-3 sm:px-4">
             <StandingEffects state={state} opponentName={opponent.name} />
           </div>
@@ -353,7 +382,7 @@ export function ZoneMatchStage({
                       exit={{ opacity: 0, y: -10, scale: 0.98 }}
                       transition={{ duration: 0.2, ease: 'easeOut' }}
                     >
-                      {state.battleStep === 'category' && <CategoryPick state={state} opponentName={opponent.name} timeLeft={timeLeft} onPick={onPickCategory} />}
+                      {state.battleStep === 'category' && <CategoryPick state={state} now={now} opponentName={opponent.name} onPick={onPickCategory} />}
                       {(state.battleStep === 'cards' || state.battleStep === 'reveal') && (
                         <CardClash
                           state={state}
@@ -367,16 +396,22 @@ export function ZoneMatchStage({
                         </CardClash>
                       )}
                       {(state.battleStep === 'mcq' || state.battleStep === 'mcqReveal') && state.mcq && (
-                        <McqPanel
-                          state={state}
-                          mcq={state.mcq}
-                          now={now}
-                          revealed={state.battleStep === 'mcqReveal'}
-                          timeLeft={state.battleStep === 'mcq' ? timeLeft : null}
-                          onAnswer={onAnswer}
-                        />
+                        <ZoneNow now={now}>
+                          {(t) => (
+                            <McqPanel
+                              state={state}
+                              mcq={state.mcq!}
+                              now={t}
+                              revealed={state.battleStep === 'mcqReveal'}
+                              timeLeft={state.battleStep === 'mcq' ? stepSecondsLeft(state, t) : null}
+                              onAnswer={onAnswer}
+                              opponentName={opponent.name}
+                              opponentAnswered={opponentAnswered}
+                            />
+                          )}
+                        </ZoneNow>
                       )}
-                      {handPhase === 'live' && <LiveCardChips state={state} onPlay={onLiveCard} />}
+                      {handPhase === 'live' && <LiveCardChips state={state} onPlay={onLiveCard} wallet={helplineWallet} />}
                       {state.battleStep === 'numeric' && state.numeric && (
                         <NumericPanel numeric={state.numeric} dark={numericDark} opponentName={opponent.name} onGuess={onGuess} />
                       )}
@@ -400,6 +435,15 @@ export function ZoneMatchStage({
           top={hudHeight}
         />
       )}
+      {skyShot?.result && (
+        <NumericVerdict
+          key={`verdict-${state.duelNo}-${skyShot.key}`}
+          result={skyShot.result}
+          precision={skyShot.question.precision}
+          unit={getI18nText(skyShot.question.unit, locale)}
+          opponentName={opponent.name}
+        />
+      )}
 
       {/* The result, over the scene: the title under the HUD, why and where the ball went at the bottom. */}
       <AnimatePresence>
@@ -417,6 +461,7 @@ export function ZoneMatchStage({
             titleRef={titleRef}
             panelRef={resultRef}
             attacks={state.outcome.roundOver ? { player: attacksLeft(state, 'player'), opponent: attacksLeft(state, 'opponent') } : null}
+            tiebreak={Boolean(state.numeric?.result)}
           />
         )}
       </AnimatePresence>
@@ -424,6 +469,20 @@ export function ZoneMatchStage({
       <CardMoments state={state} opponentName={opponent.name} onMoment={setMoment} />
     </div>
   );
+}
+
+/** Seconds left on the step's clock. Time Wasting: during the question every clock shows your own (shortened) time. */
+function stepSecondsLeft(state: MatchState, now: number): number | null {
+  const globalLeft = state.advanceAt === null ? null : Math.max(0, Math.ceil((state.advanceAt - now) / 1000));
+  const squeeze = state.battleStep === 'mcq' && state.mcq ? state.mcq.squeeze?.player ?? 0 : 0;
+  return globalLeft === null || squeeze === 0 ? globalLeft : Math.min(globalLeft, Math.max(0, Math.ceil((state.mcq!.deadline - squeeze - now) / 1000)));
+}
+
+/** The scoreboard: the only part of the stage that re-renders as its clock counts down. */
+function StageHud({ model, state, now, running }: { model: (timeLeft: number | null) => PossessionViewportModel; state: MatchState; now?: number; running: boolean }) {
+  const timeLeft = useZoneTime((t) => (running ? stepSecondsLeft(state, t) : null), now);
+  const shown = useMemo(() => model(timeLeft), [model, timeLeft]);
+  return <PossessionMatchViewport model={shown} />;
 }
 
 /** Below this the step scrolls instead of shrinking further. */
@@ -519,8 +578,9 @@ function duelPossession(state: MatchState): Possession {
 }
 
 /** The round's first step: the attacker picks one of their categories (yours to tap; theirs to watch). */
-function CategoryPick({ state, opponentName, timeLeft, onPick }: { state: MatchState; opponentName: string; timeLeft: number | null; onPick: (categoryId: string) => void }) {
+function CategoryPick({ state, now, opponentName, onPick }: { state: MatchState; now?: number; opponentName: string; onPick: (categoryId: string) => void }) {
   const { c } = useZoneCopy();
+  const timeLeft = useZoneTime((t) => stepSecondsLeft(state, t), now);
   const attacker = state.possession.attacker;
   const mine = attacker === 'player';
   const open = unusedCategories(state, attacker).map((c) => c.id);
@@ -572,6 +632,7 @@ function CategoryPick({ state, opponentName, timeLeft, onPick }: { state: MatchS
  *  The 3D duel view replaces it; it stays as that view's fallback without WebGL. */
 function BallStrip({ possession }: { possession: Possession }) {
   const { c } = useZoneCopy();
+  const ballSrc = useMatchBallImage();
   const column = pitchColumn(possession);
   const mine = possession.attacker === 'player';
   return (
@@ -593,7 +654,7 @@ function BallStrip({ possession }: { possession: Possession }) {
           ))}
         </div>
         <motion.img
-          src="/assets/brand/ball.webp"
+          src={ballSrc}
           alt=""
           draggable={false}
           className="absolute top-[3px] size-5 -translate-x-1/2 drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]"
@@ -651,26 +712,26 @@ function MiniGlyph({ id }: { id: CardId }) {
 }
 
 /** The cards working on this question, popping in as they are played (live cards and 50/50s included). */
-export function CardsInPlay({ state, now, opponentName }: { state: MatchState; now: number; opponentName: string }) {
+export function CardsInPlay({ state, now, opponentName }: { state: MatchState; now?: number; opponentName: string }) {
   const { c } = useZoneCopy();
+  // Your sabotage works on their screen, which you can't see: say what it is doing to them right now.
+  const openedAt = state.battleStep === 'numeric' ? state.numeric?.startedAt : state.battleStep === 'mcq' ? state.mcq?.startedAt : undefined;
+  const lightsOut = useZoneTime((t) => openedAt !== undefined && t < openedAt + FLOODLIGHT_MS, now);
   const inQuestion = ['mcq', 'mcqReveal', 'numeric', 'numericReveal'].includes(state.battleStep);
   if (!inQuestion) return null;
   const active = activeCards(state);
-  // Your sabotage works on their screen, which you can't see: say what it is doing to them right now.
-  const openedAt = state.battleStep === 'numeric' ? state.numeric?.startedAt : state.battleStep === 'mcq' ? state.mcq?.startedAt : undefined;
-  const lightsOut = openedAt !== undefined && now < openedAt + FLOODLIGHT_MS;
+  const inMcq = state.battleStep === 'mcq' || state.battleStep === 'mcqReveal';
   const chips = (['player', 'opponent'] as const).flatMap((side) =>
     // Reactions did their work at the reveal; the rest are still shaping this question.
     active[side].filter((id) => CARD_BY_ID[id].phase !== 'reaction').map((id) => {
       const name = c.cards[id].name;
       const sabotage = CARD_BY_ID[id].type === 'sabotage';
-      const text = side === 'player'
-        ? sabotage
-          ? id === 'floodlight-failure' && lightsOut ? c.stage.lightsOut : fill(c.stage.cardOnThem, { card: name })
-          : fill(c.stage.whoCard, { who: c.common.you, card: name })
-        : sabotage
-          ? fill(c.stage.cardOnYou, { card: name })
-          : fill(c.stage.whoCard, { who: opponentName, card: name });
+      const lights = id === 'floodlight-failure' && lightsOut && side === 'player';
+      const text = inMcq
+        ? fill(c.stage.cardDoes, { card: name, effect: lights ? c.stage.lightsOutNow : c.impact[id][side === 'player' ? 'mine' : 'theirs'] })
+        : side === 'player'
+          ? sabotage ? (lights ? c.stage.lightsOut : fill(c.stage.cardOnThem, { card: name })) : fill(c.stage.whoCard, { who: c.common.you, card: name })
+          : sabotage ? fill(c.stage.cardOnYou, { card: name }) : fill(c.stage.whoCard, { who: opponentName, card: name });
       return { key: `${side}-${id}`, id, side, text };
     }),
   );
@@ -686,8 +747,8 @@ export function CardsInPlay({ state, now, opponentName }: { state: MatchState; n
             animate={{ scale: 1, opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 20 }}
             className={cn(
-              'flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[10px] uppercase text-white shadow-md',
-              chip.side === 'player' ? 'bg-brand-blue/35' : 'bg-brand-red-soft/35',
+              'flex items-center gap-1.5 rounded-[14px] py-1 pl-1 pr-2.5 text-[11px] leading-tight text-white shadow-md',
+              chip.side === 'player' ? 'bg-brand-blue/50' : 'bg-brand-red-soft/50',
             )}
             style={poppins}
           >
@@ -765,6 +826,8 @@ export function McqPanel({
   revealed,
   timeLeft,
   onAnswer,
+  opponentName: opponentNameProp,
+  opponentAnswered = false,
 }: {
   state: MatchState;
   mcq: Mcq;
@@ -772,8 +835,12 @@ export function McqPanel({
   revealed: boolean;
   timeLeft: number | null;
   onAnswer: (index: number, questionId: string) => void;
+  opponentName?: string;
+  /** Online the other side's answer stays hidden until the reveal: only that they have answered. */
+  opponentAnswered?: boolean;
 }) {
   const { c } = useZoneCopy();
+  const opponentName = opponentNameProp ?? c.common.opponent;
   const sabotage = sabotageOn(state, 'player');
   const dark = !revealed && sabotage.includes('floodlight-failure') && now < mcq.startedAt + FLOODLIGHT_MS;
   // Time Wasting: their clock runs out early, and answers after it are refused.
@@ -788,18 +855,24 @@ export function McqPanel({
   const fogged = !revealed && sabotage.includes('fog');
   const panelRef = useRef<HTMLDivElement>(null);
   const muddy = sabotage.includes('muddy-pitch');
-  const [shuffle, setShuffle] = useState<{ key: number; order: number[]; at: number } | null>(null);
+  const [shuffle, setShuffle] = useState<{ key: number; order: number[]; at: number; top: number } | null>(null);
+  const answeredRef = useRef(false);
+  useEffect(() => {
+    answeredRef.current = mcq.answers.player !== null;
+  }, [mcq.answers.player]);
   useEffect(() => {
     if (!muddy || revealed) return;
-    const id = window.setTimeout(() => {
-      const order = [0, 1, 2, 3];
-      for (let i = order.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [order[i], order[j]] = [order[j], order[i]];
-      }
-      setShuffle({ key: mcq.key, order, at: nowRef.current });
-    }, 2000 + Math.random() * 4000);
-    return () => window.clearTimeout(id);
+    // Twice, early enough to catch someone reading: every answer changes place, so the shuffle can't go unnoticed.
+    const hit = () => {
+      if (answeredRef.current) return;
+      // The mud lands from the first answer down: the question stays readable.
+      const panel = panelRef.current;
+      const first = panel?.querySelector('[data-mcq-option-index]');
+      const top = panel && first ? Math.max(0, first.getBoundingClientRect().top - panel.getBoundingClientRect().top - 4) : 0;
+      setShuffle((current) => ({ key: mcq.key, order: movedOrder(current?.key === mcq.key ? current.order : [0, 1, 2, 3]), at: nowRef.current, top }));
+    };
+    const timers = [MUD_FIRST_MS[0] + Math.random() * MUD_FIRST_MS[1], MUD_SECOND_MS[0] + Math.random() * MUD_SECOND_MS[1]].map((at) => window.setTimeout(hit, at));
+    return () => timers.forEach((id) => window.clearTimeout(id));
   }, [mcq.key, muddy, revealed]);
 
   const order = shuffle?.key === mcq.key ? shuffle.order : [0, 1, 2, 3];
@@ -811,7 +884,7 @@ export function McqPanel({
   const visible = order.filter((i) => revealed || cutting || !mcq.hidden.player.includes(i));
   const toView = (index: number | null) => (index === null ? null : visible.indexOf(index) === -1 ? null : visible.indexOf(index));
   const { correctIndex } = mcq.question;
-  // Online, the right answer arrives with the reveal: until then a locked answer is only "yours".
+  // Online, the right answer arrives with the reveal; a locked answer learns before that only whether it was right.
   const answerKnown = correctIndex !== HIDDEN_ANSWER;
   const viewQuestion = useMemo(
     () => ({ ...mcq.question, options: visible.map((i) => mcq.question.options[i]), correctIndex: visible.indexOf(correctIndex) }),
@@ -819,11 +892,16 @@ export function McqPanel({
     [mcq.question, visible.join(',')],
   );
 
+  const questionCategory = [...state.categories.player, ...state.categories.opponent].find((category) => category.name === mcq.categoryName) ?? null;
   const mine = mcq.answers.player;
   const theirs = mcq.answers.opponent;
+  // Your own result as soon as it is known: the server's word for your locked answer online (`mine`), the answer
+  // itself where the whole state is on hand. Until it arrives the tapped answer just shows as locked.
+  const ownResult: 'correct' | 'wrong' | null =
+    mine === null ? null : (mcq.mine ?? (answerKnown ? (mine === correctIndex ? 'correct' : 'wrong') : null));
   const states: AnswerState[] = visible.map((real) => {
     if (revealed) return real === correctIndex ? 'correct' : real === mine ? 'wrong' : 'disabled';
-    if (mine !== null) return real === mine && answerKnown ? (real === correctIndex ? 'correct' : 'wrong') : real === mine ? 'default' : 'disabled';
+    if (mine !== null) return real === mine ? (ownResult ?? 'default') : 'disabled';
     if (real === mcq.firstMiss.player) return 'wrong';
     return 'default';
   });
@@ -833,15 +911,47 @@ export function McqPanel({
   // The shared panel has no look for a struck-out option, so the cut is styled here, scoped to this question.
   const cutViews = cutting ? mcq.hidden.player.map((real) => visible.indexOf(real)).filter((i) => i >= 0) : [];
   const cutScope = `cut-${mcq.key}`;
+  // Who picked what, named on the answer itself: yours as soon as you lock it, theirs at the reveal.
+  const myView = toView(mine);
+  const theirView = revealed ? toView(theirs) : null;
+  const mark = (side: number | null) => (!revealed || !answerKnown || side === null ? '' : side === correctIndex ? ' ✓' : ' ✗');
+  const myResult = revealed && answerKnown && mine !== null ? (mine === correctIndex ? 'correct' : 'wrong') : ownResult;
+  const chipVars = {
+    '--zm-you': JSON.stringify(`${c.common.you}${myResult === 'correct' ? ' ✓' : myResult === 'wrong' ? ' ✗' : ''}`),
+    '--zm-opp': JSON.stringify(`${chipName(opponentName)}${mark(theirs)}`),
+  } as CSSProperties;
+  // The moment your result lands (a lock, or a Second Ball miss): the answer pops or shakes, with a sound and a buzz.
+  const missView = mine === null && !revealed ? toView(mcq.firstMiss.player) : null;
+  const feedback = !revealed && ownResult !== null && myView !== null ? { at: myView, result: ownResult } : missView !== null ? { at: missView, result: 'wrong' as const } : null;
+  // The same key before and at the reveal, so the sound plays once: at the lock, or at the reveal if the lock's own
+  // view never arrived (snapshots coalesced).
+  const soundKey = mine !== null && myResult !== null ? `${mcq.key}-${mcq.question.id}-${mine}-${myResult}` : missView !== null ? `${mcq.key}-${mcq.question.id}-miss${mcq.firstMiss.player}-wrong` : null;
+  const lastSound = useRef(soundKey);
+  useEffect(() => {
+    if (soundKey === null || soundKey === lastSound.current) return;
+    lastSound.current = soundKey;
+    // Only a result arriving now: a panel that opens on one already known (a reconnect) stays quiet.
+    const wrong = soundKey.endsWith('-wrong');
+    playSfx(wrong ? 'wrongAnswer' : 'correctRanked');
+    try {
+      navigator.vibrate?.(wrong ? [40, 50, 40] : 30);
+    } catch {
+      // Not every browser lets a page buzz.
+    }
+  }, [soundKey]);
 
+  // Season 3 helplines on this question (the view already lists the options in this seat's order).
+  const shuffledIn = !!mcq.order?.player && !revealed;
+  const noisy = !revealed && (mcq.noiseUntil?.player ?? 0) > now;
+  const poll = mcq.fans?.player ?? null;
+  const frozen = !revealed && mine === null && state.played.player.includes('freeze-frame');
   return (
-    <div ref={panelRef} className="relative" data-fifty-cut={cutScope}>
+    <div ref={panelRef} className="relative" data-fifty-cut={cutScope} style={chipVars} data-zm-shuffled={shuffledIn || undefined} data-zm-noise={noisy || undefined}>
       {cutViews.length > 0 && <style>{fiftyCutStyle(cutScope, cutViews)}</style>}
-      {mcq.offCategory && state.stage !== 'shootout' && (
-        <div className="mb-1.5 truncate text-center text-[10px] uppercase tracking-[0.06em] text-brand-orange" style={poppins}>
-          {fill(c.stage.offCategory, { category: shortName(mcq.categoryName) })}
-        </div>
-      )}
+      {shuffledIn && <style>{shuffleInStyle(cutScope)}</style>}
+      {noisy && <style>{noiseStyle(cutScope)}</style>}
+      {(myView !== null || theirView !== null) && <style>{pickChipStyle(cutScope, myView, theirView, myResult)}</style>}
+      {feedback && <style>{answerFeedbackStyle(cutScope, feedback.at, feedback.result)}</style>}
       {/* A Substitution flips the question over to the new one. */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -860,35 +970,177 @@ export function McqPanel({
             question={viewQuestion}
             qIndex={state.round}
             totalQuestions={MATCH_ROUNDS}
-            counterLabel={state.shootout
-              ? fill(c.stage.penaltyCounter, { n: state.shootout.kicks.length + 1 })
-              : fill(state.duelInRound > 0 ? c.stage.roundCounterDuel : c.stage.roundCounter, { round: Math.min(state.round + 1, MATCH_ROUNDS), total: MATCH_ROUNDS, category: shortName(mcq.categoryName), n: state.duelInRound + 1 })}
-            timeRemaining={shownLeft}
+            counterLabel={state.shootout ? fill(c.stage.penaltyCounter, { n: state.shootout.kicks.length + 1 }) : undefined}
+            counterContent={
+              state.shootout ? undefined : (
+                <CategoryBanner
+                  category={mcq.offCategory ? null : questionCategory}
+                  name={mcq.offCategory ? c.banner.general : mcq.categoryName}
+                  label={mcq.offCategory ? fill(c.banner.noneLeft, { category: shortName(mcq.categoryName) }) : state.possession.attacker === 'player' ? c.banner.yourAttack : fill(c.banner.theirAttack, { name: shortName(opponentName) })}
+                />
+              )
+            }
+            timeRemaining={state.shootout ? shownLeft : null}
             showOptions={!dark}
             selectedAnswer={toView(mine)}
             answerStates={answerStates}
             opponentAnswer={mine !== null || revealed ? toView(theirs) : null}
             onAnswer={(viewIndex) => {
               const real = visible[viewIndex];
-              // Tagged with this question: the outgoing one stays tappable while a Substitution flips it away.
-              if (real !== undefined && !expired) onAnswer(real, mcq.question.id);
+              // One answer per question: once yours is locked (or on its way) a tap sends nothing. Only Second Ball's
+              // retry on another option goes out. Tagged with this question: the outgoing one stays tappable while a
+              // Substitution flips it away.
+              if (real === undefined || expired || revealed || !canAnswer(mcq, real)) return;
+              onAnswer(real, mcq.question.id);
             }}
           />
         </motion.div>
       </AnimatePresence>
+      {(mcq.squeeze?.player ?? 0) > 0 && state.played.opponent.includes('time-wasting') && mine === null && !revealed && (
+        <div className="mt-2 text-center text-xs uppercase tracking-[0.12em] text-brand-red-soft" style={poppins} data-zm-squeeze>
+          ⏳ {fill(c.stage.squeeze, { card: c.cards['time-wasting'].name, s: Math.round((mcq.squeeze?.player ?? 0) / 1000) })}
+        </div>
+      )}
+      {/* Season 3 notes float over the top of the sheet: appearing or going mid-question they never move the answers. */}
+      {(frozen || noisy || (shuffledIn && mine === null)) && (
+        <div className="pointer-events-none absolute inset-x-0 -top-3 z-10 flex -translate-y-full flex-col items-center gap-1" data-zm-item-notes>
+          {frozen && (
+            <span className="rounded-full px-3 py-1 text-center text-[11px] uppercase tracking-[0.1em] text-white shadow" style={{ ...poppins, backgroundColor: FREEZE_NOTE }} data-zm-freeze>
+              ⏸ {fill(c.stage.freezePlus, { s: Math.round(FREEZE_MS / 1000) })}
+            </span>
+          )}
+          {noisy && (
+            <span className="rounded-full bg-brand-red/90 px-3 py-1 text-center text-[11px] uppercase tracking-[0.1em] text-white shadow" style={poppins} data-zm-noise-note>
+              📢 {c.stage.noiseOn}
+            </span>
+          )}
+          {shuffledIn && mine === null && (
+            <span className="rounded-full px-3 py-1 text-center text-[11px] uppercase tracking-[0.1em] text-white shadow" style={{ ...poppins, backgroundColor: SHUFFLE_NOTE }} data-zm-shuffle-note>
+              🔀 {c.stage.shuffled}
+            </span>
+          )}
+        </div>
+      )}
+      {poll && !revealed && <FansPoll poll={poll} options={mcq.question.options} hidden={mcq.hidden.player} />}
       {mcq.firstMiss.player !== null && mine === null && !revealed && (
         <div className="mt-2 text-center text-xs uppercase tracking-[0.12em] text-brand-yellow" style={poppins}>
           {c.stage.secondBallTry}
         </div>
       )}
+      {/* Where you are in the question: locked (right or wrong as soon as that is known) and waiting, then who got it
+          at the reveal. */}
+      {mine !== null && !revealed && (
+        <div
+          className={cn('mt-2 text-center text-xs uppercase tracking-[0.12em]', ownResult === 'correct' ? 'text-brand-green' : ownResult === 'wrong' ? 'text-brand-red-soft' : 'text-white/70')}
+          style={poppins}
+          data-zm-answer-status
+          data-zm-own-result={ownResult ?? 'pending'}
+        >
+          {lockedWords(c, ownResult, theirs !== null || opponentAnswered, opponentName)}
+        </div>
+      )}
+      {revealed && answerKnown && (
+        <div className="mt-2 text-center text-xs uppercase tracking-[0.1em] text-white/80" style={poppins} data-zm-answer-status>
+          {revealWords(c, mine === correctIndex, theirs === correctIndex, opponentName)}
+        </div>
+      )}
       <AnimatePresence>{fogged && <FogWipe key={`fog-${mcq.key}-${mcq.question.id}`} panelRef={panelRef} seed={mcq.key * 97 + 13} />}</AnimatePresence>
-      <AnimatePresence>{splashing && <MudSplash key={shuffle?.at} />}</AnimatePresence>
+      <AnimatePresence>{splashing && <MudSplash key={shuffle?.at} top={shuffle?.top ?? 0} />}</AnimatePresence>
       {dark && <Blackout />}
     </div>
   );
 }
 
+const CHIP_NAME_CHARS = 9;
+function chipName(name: string): string {
+  return name.length > CHIP_NAME_CHARS ? `${name.slice(0, CHIP_NAME_CHARS - 1).trimEnd()}…` : name;
+}
+
+function lockedWords(c: ZoneMatchCopy, result: 'correct' | 'wrong' | null, bothIn: boolean, name: string): string {
+  if (result === null) return bothIn ? c.stage.bothAnswered : fill(c.stage.answerLocked, { name });
+  if (bothIn) return result === 'correct' ? c.stage.rightRevealing : c.stage.wrongRevealing;
+  return fill(result === 'correct' ? c.stage.rightWaiting : c.stage.wrongWaiting, { name });
+}
+
+function revealWords(c: ZoneMatchCopy, you: boolean, them: boolean, name: string): string {
+  if (you && them) return c.stage.revealBothRight;
+  if (you) return fill(c.stage.revealYouOnly, { name });
+  if (them) return fill(c.stage.revealThemOnly, { name });
+  return c.stage.revealBothMissed;
+}
+
+/**
+ * The "You" / opponent name tags in the top corners of the answers picked (texts come from CSS vars on the panel);
+ * yours turns green or red with your result.
+ */
+function pickChipStyle(scope: string, mine: number | null, theirs: number | null, result: 'correct' | 'wrong' | null): string {
+  const chip =
+    'position:absolute;top:4px;z-index:12;padding:1px 6px;border-radius:999px;font-size:9px;line-height:14px;letter-spacing:.06em;font-weight:700;pointer-events:none;max-width:46%;overflow:hidden;white-space:nowrap;';
+  const at = (i: number) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]`;
+  const look = result === 'correct' ? 'background:#fff;color:#1f7a08;' : result === 'wrong' ? 'background:#FB3101;color:#fff;' : 'background:#fff;color:#0b1020;';
+  return [
+    mine !== null ? `${at(mine)}::before{content:var(--zm-you);left:8px;${look}${chip}}` : '',
+    theirs !== null ? `${at(theirs)}::after{content:var(--zm-opp);right:14px;background:rgba(8,12,28,.82);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);${chip}}` : '',
+  ].join('');
+}
+
+/** Your answer's result landing: a pop for right, a shake for wrong (the panel's own colours say which). */
+function answerFeedbackStyle(scope: string, viewIndex: number, result: 'correct' | 'wrong'): string {
+  const target = `[data-fifty-cut="${scope}"] [data-mcq-option-index="${viewIndex}"]`;
+  return result === 'correct'
+    ? `${target}{animation:zm-own-right .42s cubic-bezier(.3,1.6,.5,1)}@keyframes zm-own-right{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}`
+    : `${target}{animation:zm-own-wrong .42s ease-in-out}@keyframes zm-own-wrong{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}`;
+}
+
+/** The same answers with every one in a new place. */
+export function movedOrder(order: readonly number[]): number[] {
+  const n = order.length;
+  const shift = 1 + Math.floor(Math.random() * (n - 1));
+  return order.map((_, i) => order[(i + shift) % n]);
+}
+
 /** 50/50: the two answers fade and a red slash runs through each before they go. */
+/** Shuffle Press: the scrambled answers come in one after another (1.2 s), never moving once shown. */
+function shuffleInStyle(scope: string): string {
+  return [
+    ...[0, 1, 2, 3].map((i) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]{animation:zm-shuffle-in .45s ${(i * 0.25).toFixed(2)}s ease-out both}`),
+    '@keyframes zm-shuffle-in{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}',
+  ].join('');
+}
+
+/** Crowd Noise: the answers' text shakes and blurs (the buttons themselves stay put, so a tap lands where it aims). */
+function noiseStyle(scope: string): string {
+  return [
+    `[data-fifty-cut="${scope}"] [data-mcq-option-index] > span > span{animation:zm-noise .16s linear infinite alternate}`,
+    '@keyframes zm-noise{0%{transform:translate(-2px,1px) rotate(-1.5deg);filter:blur(1.2px)}50%{transform:translate(2px,-1px) rotate(1deg);filter:blur(.4px)}100%{transform:translate(-1px,-2px) rotate(-.5deg);filter:blur(1.6px)}}',
+  ].join('');
+}
+
+/** Ask the Fans: how the crowd answered, per option (this seat's own poll, in the order it sees the answers). */
+function FansPoll({ poll, options, hidden }: { poll: number[]; options: string[]; hidden: number[] }) {
+  const { c } = useZoneCopy();
+  const top = Math.max(...poll);
+  return (
+    <div className="mt-2.5 rounded-xl border border-brand-blue-soft/50 px-3 py-2" style={{ backgroundColor: FANS_POLL_BG }} data-zm-fans-poll>
+      <div className="mb-1.5 text-center text-[10px] uppercase tracking-[0.14em] text-white/70" style={poppins}>📣 {c.stage.fansSay}</div>
+      <div className="flex flex-col gap-1">
+        {options.map((option, i) =>
+          hidden.includes(i) ? null : (
+            <div key={i} className="flex items-center gap-2" data-zm-fans-row={i}>
+              <span className="w-[42%] truncate text-[11px] uppercase text-white/85" style={poppins}>{option}</span>
+              <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.span className="absolute inset-y-0 left-0 rounded-full" style={{ background: poll[i] === top ? '#FFE500' : '#3d6bff' }}
+                  initial={{ width: 0 }} animate={{ width: `${poll[i]}%` }} transition={{ duration: 0.6, delay: i * 0.08, ease: 'easeOut' }} />
+              </span>
+              <span className="w-9 text-right text-[11px] tabular-nums text-white" style={poppins}>{poll[i]}%</span>
+            </div>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
 function fiftyCutStyle(scope: string, viewIndexes: number[]): string {
   const target = (i: number) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]`;
   return [
@@ -902,18 +1154,20 @@ function fiftyCutStyle(scope: string, viewIndexes: number[]): string {
 }
 
 const MUD_BLOBS = [
-  { x: '8%', y: '18%', size: 54 }, { x: '28%', y: '52%', size: 70 }, { x: '52%', y: '12%', size: 46 }, { x: '70%', y: '48%', size: 64 },
-  { x: '86%', y: '16%', size: 40 }, { x: '40%', y: '72%', size: 38 }, { x: '14%', y: '66%', size: 34 }, { x: '62%', y: '78%', size: 30 },
+  { x: '2%', y: '4%', size: 118 }, { x: '26%', y: '38%', size: 140 }, { x: '50%', y: '0%', size: 112 }, { x: '68%', y: '36%', size: 132 },
+  { x: '82%', y: '2%', size: 92 }, { x: '40%', y: '62%', size: 96 }, { x: '6%', y: '56%', size: 104 }, { x: '72%', y: '70%', size: 82 },
 ];
 
-/** Muddy Pitch: mud splats over the answers as they reshuffle under it. */
-function MudSplash() {
+/** Muddy Pitch: mud covers the answers (no tapping through it) while they move underneath. */
+function MudSplash({ top }: { top: number }) {
   const { c } = useZoneCopy();
   return (
     <motion.div
-      className="pointer-events-none absolute inset-x-0 bottom-0 top-[45%] z-20 grid place-items-center overflow-hidden rounded-[24px]"
+      className="absolute inset-x-0 bottom-0 z-20 grid place-items-center overflow-hidden rounded-[22px]"
+      style={{ top }}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.35 } }}
+      data-zm-mud
     >
       {MUD_BLOBS.map((blob, i) => (
         <motion.span
@@ -926,11 +1180,11 @@ function MudSplash() {
         />
       ))}
       <motion.span
-        className="relative rounded-full bg-black/65 px-3 py-1 text-xs uppercase text-white"
+        className="relative z-[1] rounded-full bg-black/80 px-3 py-1 text-center text-xs uppercase text-white"
         style={poppins}
         initial={{ y: 8, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.15 }}
+        transition={{ duration: 0.1 }}
       >
         {c.stage.mudMoved}
       </motion.span>
@@ -961,6 +1215,36 @@ function CardMoments({ state, opponentName, onMoment }: { state: MatchState; opp
     return () => window.clearTimeout(id);
   }, [currentId, hold]);
 
+  // While a question or the number guess is open the question is what matters: a slim toast under the scoreboard,
+  // never the big card over the question text.
+  const answering = state.battleStep === 'mcq' || state.battleStep === 'numeric';
+  if (answering) {
+    return (
+      <AnimatePresence>
+        {current && (
+          <motion.div
+            key={current.id}
+            className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+64px)] z-[66] flex justify-center px-4"
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10, transition: { duration: 0.15 } }}
+            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            data-zm-card-toast
+          >
+            <div className="flex max-w-sm items-center gap-2 rounded-full py-1 pl-1 pr-3 text-white shadow-lg" style={{ background: current.side === 'player' ? BLUE : RED }}>
+              <CardFace id={current.card} width={34} size="compact" showCost={false} />
+              <div className="min-w-0 leading-tight" style={poppins}>
+                <div className="truncate text-[9px] uppercase tracking-[0.14em] text-white/80">
+                  {current.side === 'player' ? c.common.you : opponentName} · {c.cards[current.card].name}
+                </div>
+                <div className="truncate text-[12px] uppercase">{cardEventLine(c, current, state)}</div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
+  }
   return (
     <AnimatePresence>
       {current && (
@@ -1033,12 +1317,58 @@ function OutcomeFeed({ outcome, note, show, opponentName }: { outcome: BattleOut
     bothWrong: next === 'player' ? f.bothWrongYours : f.bothWrongTheirs,
   }[outcome.kind];
   const good = next === 'player' ? outcome.kind !== 'goal' : outcome.kind === 'goal';
+  // A dark pill, readable over the pitch (the possession feed's coloured text on green was not).
   return (
-    <PossessionFeed
-      message={fill(c.stage.lastDuel, { text: `${note ? `${c.notes[note] ?? note} · ` : ''}${message}` })}
-      direction={good ? 'forward' : 'backward'}
-      side={good ? 'left' : 'right'}
-    />
+    <div className="flex justify-center">
+      <div className="max-w-full truncate rounded-full bg-surface-page/80 px-3 py-1 text-[11px] uppercase tracking-[0.08em] text-white/80 ring-1 ring-white/10" style={poppins}>
+        {c.stage.lastDuel} · <span className={good ? 'text-brand-green' : 'text-brand-red-soft'}>{note ? `${c.notes[note] ?? note} · ` : ''}{message}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The number tiebreak in one card at the foot of the sky shot: the answer, both named guesses and how far each was,
+ * and who won it. The sky shot is the show; this is what a player reads.
+ */
+function NumericVerdict({ result, precision, unit, opponentName }: { result: NonNullable<NumericDuel['result']>; precision: number; unit: string; opponentName: string }) {
+  const { c, locale } = useZoneCopy();
+  const v = c.verdict;
+  const fmt = (value: number) => formatValue(value, '', precision, locale).trim();
+  const row = (side: DuelSide, name: string) => {
+    const guess = result.guesses[side];
+    const diff = result.diffs[side];
+    const won = result.winner === side;
+    return (
+      <div className={cn('flex items-center justify-between gap-3 rounded-xl px-3 py-1.5', won ? 'bg-brand-green/20 ring-1 ring-brand-green/60' : 'bg-white/[0.06]')}>
+        <span className="truncate text-xs uppercase" style={poppins}>{name}</span>
+        <span className="shrink-0 text-sm tabular-nums" style={poppins}>
+          {guess === null ? c.sky.noAnswer : `${fmt(guess)}${diff !== null ? ` · ${diff === 0 ? v.exact : fill(v.offBy, { off: fmt(Math.abs(diff)) })}` : ''}`}
+        </span>
+      </div>
+    );
+  };
+  const reason = result.reason === 'faster' ? v.faster : result.reason === 'onlyAnswer' ? v.onlyAnswer : result.reason === 'coinFlip' ? v.coinFlip : null;
+  return (
+    <motion.div
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-[36] flex justify-center px-4"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 1.2, duration: 0.3 }}
+      data-zm-numeric-verdict
+    >
+      <div className="flex w-full max-w-sm flex-col gap-1.5 rounded-2xl bg-surface-page/90 p-3 text-white ring-1 ring-white/10 backdrop-blur-sm">
+        <div className="text-center text-[11px] uppercase tracking-[0.12em] text-brand-yellow" style={poppins}>
+          {c.sky.answer} · {fmt(result.answer)}{unit ? ` ${unit}` : ''}
+        </div>
+        {row('player', c.common.you)}
+        {row('opponent', opponentName)}
+        <div className="text-center text-xs uppercase" style={poppins}>
+          {result.winner === 'player' ? v.youWin : fill(v.themWin, { name: opponentName })}
+          {reason && <span className="text-white/60"> · {reason}</span>}
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -1048,6 +1378,7 @@ const trackLeft = (column: number) => `${[4, 16.7, 50, 83.3, 96][column + 1]}%`;
 /** The ball moving from where the duel started to where the next one starts (or into the net). */
 function ZoneTrack({ from, outcome }: { from: Possession; outcome: BattleOutcome }) {
   const { c } = useZoneCopy();
+  const ballSrc = useMatchBallImage();
   const fromColumn = pitchColumn(from);
   const toColumn = outcome.kind === 'goal' ? (outcome.scorer === 'player' ? 3 : -1) : pitchColumn(outcome.next);
   const nextIsMe = outcome.next.attacker === 'player';
@@ -1070,7 +1401,7 @@ function ZoneTrack({ from, outcome }: { from: Possession; outcome: BattleOutcome
         ))}
       </div>
       <motion.img
-        src="/assets/brand/ball.webp"
+        src={ballSrc}
         alt=""
         draggable={false}
         className="absolute top-[38%] size-6 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)]"
@@ -1083,13 +1414,20 @@ function ZoneTrack({ from, outcome }: { from: Possession; outcome: BattleOutcome
 }
 
 /** The result's headline: title, the line under it and its colour. */
-function outcomeView(outcome: BattleOutcome, from: Possession, c: ZoneMatchCopy, name: string): { title: string; detail: string; background: string; ink: string } {
+function outcomeView(
+  outcome: BattleOutcome,
+  from: Possession,
+  c: ZoneMatchCopy,
+  name: string,
+  { last, tiebreak }: { last: boolean; tiebreak: boolean },
+): { title: string; detail: string; background: string; ink: string } {
   const next = outcome.next;
   const s = c.stage;
   const mine = next.attacker === 'player';
   const column = pitchColumn(next);
-  const attacks = fill(mine ? s.attackYou : s.attackThem, { name, from: c.pitch.from[column] });
-  const attacksHere = fill(mine ? s.hereYou : s.hereThem, { name, place: c.pitch.places[column] });
+  // After the last attack nobody attacks again: never promise a next attack there.
+  const attacks = last ? s.lastAttackFullTime : fill(mine ? s.attackYou : s.attackThem, { name, from: c.pitch.from[column] });
+  const attacksHere = last ? s.lastAttackFullTime : fill(mine ? s.hereYou : s.hereThem, { name, place: c.pitch.places[column] });
   const side = mine ? BLUE : RED;
   switch (outcome.kind) {
     case 'advance':
@@ -1106,6 +1444,8 @@ function outcomeView(outcome: BattleOutcome, from: Possession, c: ZoneMatchCopy,
         ink: GOAL_INK,
       };
     case 'turnover':
+      // Both right and settled on the number: say so, never "stolen" after two right answers.
+      if (tiebreak) return { title: mine ? s.tiebreakWon : s.tiebreakLost, detail: attacks, background: side, ink: WHITE };
       return stealStep(from, outcome) > 0
         ? { title: mine ? s.ballStolenYou : s.ballStolenThem, detail: attacks, background: side, ink: WHITE }
         : { title: mine ? s.ballWon : s.ballLost, detail: attacksHere, background: side, ink: WHITE };
@@ -1130,6 +1470,7 @@ function ResultOverlay({
   titleRef,
   panelRef,
   attacks,
+  tiebreak,
 }: {
   outcome: BattleOutcome;
   from: Possession;
@@ -1145,9 +1486,12 @@ function ResultOverlay({
   panelRef: (element: HTMLDivElement | null) => void;
   /** Once the round is over: the attacks each side has left. */
   attacks: { player: number; opponent: number } | null;
+  /** Both were right and the number question settled it. */
+  tiebreak: boolean;
 }) {
   const { c } = useZoneCopy();
-  const v = outcomeView(outcome, from, c, opponentName);
+  const last = !!attacks && attacks.player + attacks.opponent === 0;
+  const v = outcomeView(outcome, from, c, opponentName, { last, tiebreak });
   return (
     <>
       <motion.div
@@ -1220,11 +1564,9 @@ function ResultOverlay({
           </motion.div>
         )}
         <ZoneTrack from={from} outcome={outcome} />
-        {attacks && (
+        {last && (
           <div className="mt-1.5 text-[11px] uppercase tracking-[0.08em] text-white/70" style={poppins} data-zm-attacks-after>
-            {attacks.player + attacks.opponent === 0
-              ? c.stage.lastAttackDone
-              : fill(c.stage.attacksAfter, { you: attacks.player, name: opponentName, them: attacks.opponent })}
+            {c.stage.lastAttackDone}
           </div>
         )}
       </motion.div>

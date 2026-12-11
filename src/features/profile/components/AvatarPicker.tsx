@@ -1,5 +1,12 @@
 "use client";
 
+import { IdentityBadgesTab, IdentityFramesTab, IdentityTitleTab } from "@/features/flair/editor/IdentityTabs";
+import { useIdentityLoadout, useSetIdentityLoadout } from "@/features/flair/api";
+import { useFlairCopy } from "@/features/flair/copy";
+import { frameRefOf, titleView } from "@/features/flair/display";
+import { PlayerTitle } from "@/features/flair/PlayerTitle";
+import type { FrameRef } from "@/features/flair/FlairFrame";
+import { STORE_FRAME_BY_ID } from "@/features/flair/catalog";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +19,7 @@ import { useIsMobile } from "@/hooks/useMobile";
 import {
   customizationFromAvatarValue,
   encodeAvatarCustomization,
+  resolveAvatarCustomization,
   HAIR_COLORS,
 } from "@/lib/avatars";
 import {
@@ -29,19 +37,36 @@ import {
 } from "@/lib/avatars/parts";
 import { useStoreInventory, useStoreProducts } from "@/lib/queries/store.queries";
 import { AvatarPreview } from "@/components/AvatarPreview";
+import { FigureItemIcon } from "@/components/AvatarFigure";
+import { useAvatarKit } from "@/lib/avatars/kitContext";
+import { DEFAULT_KIT, KIT_SLOTS, isKitSlot, kitColors } from "@/lib/avatars/kit";
 import { Check, Loader2, Lock, X } from "lucide-react";
 import { purchaseStoreWithCoins } from "@/lib/repositories/store.repo";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { ApiError } from "@/lib/api/api";
 import { useLocale } from "@/contexts/LocaleContext";
 import { translatePartName } from "@/lib/avatars/partNames";
-import { WL_FRAME_PARTS, wlFramePlace } from "@/lib/avatars/frames";
-import { WlFrameArt, WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
+import { WL_FRAME_PARTS, wlFramePart } from "@/lib/avatars/frames";
+import { useCardAnimationLocker } from "@/features/card-animations/api";
+import { PREVIEW_PLAY_GAP_S } from "@/features/card-animations/catalog";
+import { useRankedProfile } from "@/lib/queries/ranked.queries";
+import { useTierLabel } from "@/hooks/useTierLabel";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import type { AvatarCustomization } from "@/types/game";
+import { RankFrameCard } from "./RankFrameCard";
+import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
 
-type SlotTab = "skin" | AvatarSlot | "frame";
+export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation";
+type SlotTab = AvatarPickerTab;
 
-const TAB_ORDER: SlotTab[] = ["skin", "jersey", "frame", "hair", "glasses", "facialHair", ...EXTRA_SLOTS];
+const TAB_ORDER: SlotTab[] = ["skin", "jersey", ...KIT_SLOTS, "frame", "title", "badges", "animation", "hair", "glasses", "facialHair", ...EXTRA_SLOTS];
+
+/** The player's card as the profile draws it (tier art + labels), for the frame and animation previews. */
+export interface AvatarPickerCard {
+  tier: string;
+  tierLabel: string;
+  rpLabel?: string;
+}
 
 const PURPLE = "#BA02E8";
 
@@ -52,6 +77,10 @@ interface AvatarPickerProps {
   onSelect: (avatarUrl: string) => void;
   isSaving?: boolean;
   localPreview?: { ownedPartIds: readonly string[]; onPurchase: (slug: string) => void };
+  /** Tab shown each time the editor opens (default: the last one used). */
+  initialTab?: AvatarPickerTab;
+  /** The card the previews stand on; without it, the signed-in player's ranked card. */
+  card?: AvatarPickerCard;
 }
 
 export function AvatarPicker({
@@ -61,13 +90,39 @@ export function AvatarPicker({
   onSelect,
   isSaving = false,
   localPreview,
+  initialTab,
+  card,
 }: AvatarPickerProps) {
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
   const { t } = useLocale();
   const { data: inventoryData } = useStoreInventory(!localPreview);
+  // Until the inventory answers, nothing is claimed locked (a winner would see "Locked" on their own frame).
+  const ownershipKnown = Boolean(localPreview) || inventoryData !== undefined;
   const { data: productsData } = useStoreProducts(!localPreview);
-  const [activeTab, setActiveTab] = useState<SlotTab>("skin");
+  const [activeTab, setActiveTab] = useState<SlotTab>(initialTab ?? "skin");
+  const [framePreview, setFramePreview] = useState<string | null>(null);
+  const showKit = useAvatarKit() || Boolean(localPreview);
+  const tierLabelOf = useTierLabel();
+  const { data: rankedData } = useRankedProfile({ enabled: open && !card && !localPreview });
+  // A disabled query still hands back the cache: a local preview never shows the account's rank.
+  const ranked = card || localPreview ? undefined : rankedData;
+  const previewCard: AvatarPickerCard = card
+    ?? (ranked?.placementStatus === "placed"
+      ? { tier: ranked.tier, tierLabel: tierLabelOf(ranked.tier), rpLabel: `${ranked.rp}RP` }
+      : { tier: "Academy", tierLabel: localPreview ? "" : t("profileScreen.unranked") });
+  const { locker, failed: lockerFailed, signedIn } = useCardAnimationLocker(!localPreview);
+  // Season 3, signed in, and not switched off on the server (shown while the locker loads).
+  const animationTab = SEASON_3_ENABLED && !localPreview && signedIn && locker?.enabled !== false;
+  // Season 3 identity (server says so): frames through the loadout with stamps, earned titles, pinned badges.
+  const { loadout: identity } = useIdentityLoadout(open && SEASON_3_ENABLED && !localPreview && signedIn);
+  // Frames go through the loadout only while items are on (it refuses frame changes otherwise); else the WL tab as today.
+  const identityFrames = Boolean(identity?.enabled);
+  const { busy: identityBusy } = useSetIdentityLoadout();
+  const identityBadges = Boolean(identity?.badgesEnabled);
+  const { copy: flairCopy, locale: flairLocale } = useFlairCopy();
+  const tab: SlotTab =
+    (activeTab === "animation" && !animationTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
 
   /**
    * Live coin price for a part. The backend catalogue is the source of truth
@@ -85,10 +140,16 @@ export function AvatarPicker({
     headwear: t("store.headwearTitle"), earwear: t("store.earringsTitle"), armwear: t("store.armbandsTitle"), wristwear: t("store.wristbandsTitle"), facePaint: t("store.facePaintTitle"),
     skin: t('profile.avatarPicker.tabSkin'),
     jersey: t('profile.avatarPicker.tabJersey'),
+    shorts: t('profile.avatarPicker.tabShorts'),
+    socks: t('profile.avatarPicker.tabSocks'),
+    boots: t('profile.avatarPicker.tabBoots'),
     hair: t('profile.avatarPicker.tabHair'),
     glasses: t('profile.avatarPicker.tabGlasses'),
     facialHair: t('profile.avatarPicker.tabFacialHair'),
     frame: t('wlRewards.framesTab'),
+    title: flairCopy.ui.title,
+    badges: flairCopy.ui.badges,
+    animation: t('profile.avatarPicker.tabAnimation'),
   };
   const [pendingPurchase, setPendingPurchase] = useState<{
     type: "skin" | "part";
@@ -96,9 +157,10 @@ export function AvatarPicker({
     part?: AvatarPart;
   } | null>(null);
 
-  /** The committed customization (from props). Missing → default avatar. */
+  /** The committed customization (from props). Missing → default avatar. Resolved, so adding a key (a frame) to an
+   *  old `base`-only look never drops its jersey and hair. */
   const current = useMemo<AvatarCustomization>(
-    () => currentCustomization ?? customizationFromAvatarValue(null),
+    () => resolveAvatarCustomization(currentCustomization ?? customizationFromAvatarValue(null)),
     [currentCustomization],
   );
 
@@ -111,7 +173,11 @@ export function AvatarPicker({
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setDraft(current); // re-seed on the closed→open transition
+    if (open) {
+      setDraft(current); // re-seed on the closed→open transition
+      setFramePreview(null);
+      if (initialTab) setActiveTab(initialTab);
+    }
   }
   const isDirty = encodeAvatarCustomization(draft) !== encodeAvatarCustomization(current);
 
@@ -208,13 +274,21 @@ export function AvatarPicker({
 
   const TabBar = (
     <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
-      {TAB_ORDER.filter(tab => !(EXTRA_SLOTS as readonly string[]).includes(tab) || getPartsBySlot(tab as AvatarSlot).length > 0).map((tab) => {
-        const isActive = activeTab === tab;
+      {TAB_ORDER.filter(tab => !(EXTRA_SLOTS as readonly string[]).includes(tab) || getPartsBySlot(tab as AvatarSlot).length > 0)
+        .filter(tab => !isKitSlot(tab) || showKit)
+        .filter(tab => tab !== "animation" || animationTab)
+        .filter(tab => (tab !== "title" && tab !== "badges") || identityBadges).map((item) => {
+        const isActive = tab === item;
         return (
           <button
-            key={tab}
+            key={item}
             type="button"
-            onClick={() => setActiveTab(tab)}
+            aria-pressed={isActive}
+            data-avatar-tab={item}
+            onClick={() => {
+              setActiveTab(item);
+              setFramePreview(null);
+            }}
             className={cn(
               "rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.04em] transition-colors",
               isActive ? "text-white" : "text-white/55 hover:text-white/80",
@@ -224,7 +298,7 @@ export function AvatarPicker({
               border: `1.5px solid ${isActive ? PURPLE : "rgba(255,255,255,0.1)"}`,
             }}
           >
-            {TAB_LABELS[tab]}
+            {TAB_LABELS[item]}
           </button>
         );
       })}
@@ -281,66 +355,59 @@ export function AvatarPicker({
     </div>
   );
 
-  /** Frames tab: won frames are equipped like parts; the rest stay visible,
-   *  locked, with how to win them (owner call 2026-10-04). Never purchasable. */
+  /** The frame on the preview card: the tapped one, else the draft's. */
+  const shownFrame = wlFramePart(framePreview ?? draft.frame);
   const FramesTab = (
-    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-      <button
-        type="button"
-        disabled={isSaving}
-        onClick={() => setDraft((d) => ({ ...d, frame: undefined }))}
-        className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
-        style={{ border: `2px solid ${!wlFramePlace(draft.frame) ? PURPLE : "rgba(255,255,255,0.1)"}` }}
-      >
-        <div className="flex h-[96px] w-[60px] items-center justify-center rounded-xl border-2 border-dashed border-white/20">
-          <X className="size-7 text-white/40" strokeWidth={2.5} />
-        </div>
-        <span className="text-[10px] font-black uppercase tracking-wider text-white/70">{t('profile.avatarPicker.none')}</span>
-        {!wlFramePlace(draft.frame) && (
-          <div className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: PURPLE }}>
-            <Check className="size-3 text-white" strokeWidth={3} />
-          </div>
-        )}
-      </button>
-      {WL_FRAME_PARTS.map((frame) => {
-        const owned = ownedPartIds.has(frame.id);
-        const selected = draft.frame === frame.id;
-        return (
-          <button
-            key={frame.id}
-            type="button"
-            disabled={isSaving || !owned}
-            aria-label={owned ? t(frame.nameKey) : `${t(frame.nameKey)} — ${t(frame.unlockKey)}`}
-            onClick={() => setDraft((d) => ({ ...d, frame: frame.id }))}
-            className="group relative flex flex-col items-center gap-2 rounded-2xl bg-surface-card px-1 py-3 transition-all active:translate-y-[1px] disabled:cursor-default"
-            style={{ border: `2px solid ${selected ? PURPLE : owned ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.1)"}` }}
-          >
-            {owned && (
-              <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-black">
-                {t("wlRewards.eyebrow")}
-              </span>
-            )}
-            <div className={owned ? "" : "opacity-35 grayscale"}><WlFrameArt place={frame.place} width={60} /></div>
-            {!owned && <Lock className="absolute top-[52px] size-5 text-white/70" />}
-            {selected && (
-              <div className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: PURPLE }}>
-                <Check className="size-3 text-white" strokeWidth={3} />
-              </div>
-            )}
-            <span className={`text-center text-[10px] font-black uppercase leading-tight tracking-wider ${owned ? "text-brand-gold" : "text-white/50"}`}>
-              {t(frame.nameKey)}
-            </span>
-            {!owned && <span className="text-center text-[9px] leading-tight text-white/40">{t(frame.unlockKey)}</span>}
-          </button>
-        );
-      })}
-    </div>
+    <FrameTiles
+      owned={(id) => ownedPartIds.has(id)}
+      ownershipKnown={ownershipKnown}
+      customization={draft}
+      equipped={draft.frame}
+      previewing={shownFrame?.id ?? null}
+      disabled={isSaving}
+      onNone={() => {
+        setFramePreview(null);
+        setDraft((d) => ({ ...d, frame: undefined }));
+      }}
+      onPreview={setFramePreview}
+    />
+  );
+
+  /** The frame the identity tabs preview: the tapped one (owned or for sale), else the equipped one with its stamp. */
+  const identityPreviewFrame: FrameRef | null = (() => {
+    if (!identity) return null;
+    const item = framePreview ?? identity.frame.equipped?.item ?? null;
+    if (!item) return null;
+    const owned = identity.frame.owned.find((f) => f.item === item);
+    if (owned) {
+      const stampRef = item === identity.frame.equipped?.item ? identity.frame.equipped.stampRef : null;
+      const stamp = owned.stamps.find((s) => s.ref === stampRef) ?? owned.stamps[0] ?? null;
+      return frameRefOf({ item, kind: owned.kind, stamp: stamp ? { ref: stamp.ref, kind: owned.kind === "season" ? "season" : "wl", params: stamp.params } : null }, flairCopy, flairLocale);
+    }
+    return item in STORE_FRAME_BY_ID ? { kind: "store", id: item as keyof typeof STORE_FRAME_BY_ID } : null;
+  })();
+
+  const cardPreview = (customization: AvatarCustomization, animation: Parameters<typeof RankFrameCard>[0]["animation"] = null, flairFrame: FrameRef | null = null) => (
+    <RankFrameCard
+      flairFrame={flairFrame}
+      tier={previewCard.tier}
+      tierLabel={previewCard.tierLabel}
+      rpLabel={previewCard.rpLabel}
+      rewardFrame
+      customization={customization}
+      animation={animation}
+      animationGap={PREVIEW_PLAY_GAP_S}
+      className="w-[120px] sm:w-[144px]"
+      sizes="144px"
+    />
   );
 
   /** What a slot's grid lists: earned (never sold) parts only once owned, and
    *  those first, so a Weekend League jersey is not buried under sixty kits. */
   const visibleParts = (parts: AvatarPart[]) => {
-    const listed = parts.filter((part) => (localPreview || !part.localOnly) && (!part.rewardOnly || ownedPartIds.has(part.id)));
+    const listed = parts.filter((part) => (localPreview || !part.localOnly) && (!part.rewardOnly || ownedPartIds.has(part.id))
+      // Paid kit is listed once its catalogue product is on sale (seeded inactive).
+      && (!part.kit || part.free || localPreview || ownedPartIds.has(part.id) || (productsData?.items ?? []).some((item) => item.slug === part.productSlug)));
     return [...listed.filter((part) => part.rewardOnly), ...listed.filter((part) => !part.rewardOnly)];
   };
 
@@ -349,13 +416,15 @@ export function AvatarPicker({
     slot: AvatarSlot,
     parts: AvatarPart[],
   ) => {
-    const currentValue = draft[slot];
+    // Kit slots always show something: an empty slot wears the free default.
+    const kitSlot = isKitSlot(slot) ? slot : null;
+    const currentValue = draft[slot] ?? (kitSlot ? DEFAULT_KIT[kitSlot].id : undefined);
 
     return (
       <div className="space-y-3">
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {/* "None" option */}
-          <button
+          {!kitSlot && <button
             type="button"
             disabled={isSaving}
             onClick={() => handleSelectPart(slot, null)}
@@ -378,7 +447,7 @@ export function AvatarPicker({
                 <Check className="size-3 text-white" strokeWidth={3} />
               </div>
             )}
-          </button>
+          </button>}
 
           {visibleParts(parts).map((part) => {
             const owned = ownedPartIds.has(part.id);
@@ -401,14 +470,18 @@ export function AvatarPicker({
                   </span>
                 )}
                 <div className="relative flex size-20 sm:size-24 items-center justify-center">
-                  <Image
-                    src={part.asset}
-                    alt={translatePartName(part.name, t)}
-                    width={96}
-                    height={96}
-                    unoptimized
-                    className="max-h-full w-auto object-contain"
-                  />
+                  {kitSlot && part.kit ? (
+                    <FigureItemIcon garment={kitSlot} colors={kitColors(kitSlot, part.id, draft.jersey)} art={part.art} className="w-full" />
+                  ) : (
+                    <Image
+                      src={part.asset}
+                      alt={translatePartName(part.name, t)}
+                      width={96}
+                      height={96}
+                      unoptimized
+                      className="max-h-full w-auto object-contain"
+                    />
+                  )}
                   {!owned && (
                     <div className="absolute inset-0 rounded-2xl bg-black/25 flex items-center justify-center">
                       <Lock className="size-4 text-white/80" />
@@ -446,15 +519,39 @@ export function AvatarPicker({
       {/* Live preview of the avatar — solid panel, lifted above the store-card
           modal bg so dark assets (black hair etc.) stay visible. */}
       <div className="flex justify-center rounded-2xl border border-white/10 bg-surface-card pt-1 pb-2">
-        {activeTab === "frame" && wlFramePlace(draft.frame) ? (
-          <div className="py-2"><WlFrameAvatar place={wlFramePlace(draft.frame)!} customization={draft} size="lg" /></div>
+        {tab === "frame" && identityFrames ? (
+          <div className="py-3" data-avatar-frame-preview={framePreview ?? identity?.frame.equipped?.item ?? "none"}>
+            {cardPreview(draft, null, identityPreviewFrame)}
+          </div>
+        ) : tab === "title" || tab === "badges" ? (
+          <div className="flex flex-col items-center gap-2 py-3" data-avatar-identity-preview>
+            {cardPreview(draft, null, identityPreviewFrame)}
+            {identity?.title.equipped && <PlayerTitle title={titleView(identity.title.equipped, flairCopy, flairLocale)} size="md" />}
+          </div>
+        ) : tab === "frame" ? (
+          <div className="flex flex-col items-center gap-3 px-3 py-3 sm:flex-row sm:gap-6" data-avatar-frame-preview={shownFrame?.id ?? "none"}>
+            {cardPreview({ ...draft, frame: shownFrame?.id })}
+            {shownFrame && ownershipKnown && (
+              <FramePreviewStatus
+                frame={shownFrame}
+                owned={ownedPartIds.has(shownFrame.id)}
+                equipped={draft.frame === shownFrame.id}
+                disabled={isSaving}
+                onEquip={() => setDraft((d) => ({ ...d, frame: shownFrame.id }))}
+              />
+            )}
+          </div>
+        ) : tab === "animation" ? (
+          <div className="py-3" data-avatar-animation-preview={locker?.on ? locker.equipped : "off"}>
+            {cardPreview(draft, locker?.on ? locker.equipped : null)}
+          </div>
         ) : (
-          <AvatarPreview customization={draft} width={isMobile ? 140 : 160} />
+          <AvatarPreview customization={draft} width={showKit ? (isMobile ? 118 : 132) : (isMobile ? 140 : 160)} fullBody={showKit} />
         )}
       </div>
 
       {TabBar}
-      {activeTab === 'hair' && <fieldset className="flex flex-wrap gap-2">
+      {tab === 'hair' && <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm text-white/70">{t("store.hairColour")}</legend>
         {HAIR_COLORS.map(color => <button key={color} type="button" aria-pressed={(draft.hairColor ?? 'natural') === color}
           onClick={() => setDraft(d => ({ ...d, hairColor: color }))}
@@ -464,13 +561,20 @@ export function AvatarPicker({
       </fieldset>}
 
       <div className="pt-1 pb-20">
-        {(EXTRA_SLOTS as readonly string[]).includes(activeTab) && renderSlotGrid(activeTab as AvatarSlot, getPartsBySlot(activeTab as AvatarSlot))}
-        {activeTab === "skin" && SkinTab}
-        {activeTab === "jersey" && renderSlotGrid("jersey", JERSEY_PARTS)}
-        {activeTab === "frame" && FramesTab}
-        {activeTab === "hair" && renderSlotGrid("hair", HAIR_PARTS)}
-        {activeTab === "glasses" && renderSlotGrid("glasses", GLASSES_PARTS)}
-        {activeTab === "facialHair" && renderSlotGrid("facialHair", FACIAL_HAIR_PARTS)}
+        {(EXTRA_SLOTS as readonly string[]).includes(tab) && renderSlotGrid(tab as AvatarSlot, getPartsBySlot(tab as AvatarSlot))}
+        {tab === "skin" && SkinTab}
+        {tab === "jersey" && renderSlotGrid("jersey", JERSEY_PARTS)}
+        {showKit && isKitSlot(tab) && renderSlotGrid(tab, getPartsBySlot(tab))}
+        {tab === "frame" && (identityFrames
+          ? <IdentityFramesTab customization={draft} previewing={framePreview} onPreview={setFramePreview}
+              onEquipped={(item) => setDraft((d) => { const next = { ...d }; if (item) next.frame = item; else delete next.frame; return next; })} />
+          : FramesTab)}
+        {tab === "title" && <IdentityTitleTab />}
+        {tab === "badges" && <IdentityBadgesTab />}
+        {tab === "animation" && <AnimationTab locker={locker} failed={lockerFailed} customization={draft} />}
+        {tab === "hair" && renderSlotGrid("hair", HAIR_PARTS)}
+        {tab === "glasses" && renderSlotGrid("glasses", GLASSES_PARTS)}
+        {tab === "facialHair" && renderSlotGrid("facialHair", FACIAL_HAIR_PARTS)}
       </div>
 
       {/* In-picker buy confirmation for locked items — brand-styled like the
@@ -497,6 +601,7 @@ export function AvatarPicker({
                     : { ...draft, [pendingPurchase.part!.slot]: pendingPurchase.part!.id }
                 }
                 width={140}
+                fullBody={showKit && pendingPurchase.type === "part" && (isKitSlot(pendingPurchase.part!.slot) || pendingPurchase.part!.slot === "jersey")}
               />
               <div className="flex items-baseline gap-2">
                 <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.price')}</span>
@@ -549,7 +654,7 @@ export function AvatarPicker({
         <button
           type="button"
           onClick={handleSave}
-          disabled={!isDirty || isSaving}
+          disabled={!isDirty || isSaving || identityBusy}
           className="h-12 w-full rounded-[28px] bg-brand-green font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSaving ? (

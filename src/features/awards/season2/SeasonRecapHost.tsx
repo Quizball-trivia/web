@@ -1,0 +1,72 @@
+'use client';
+
+/**
+ * The season recap on login (docs/season3/SEASON2-AWARDS-BUILD-PLAN.md v2): once per member and season, the first
+ * time they open Quizball after the season's results are published; watched again from the profile while its window
+ * is open. Everything is per account and season: a switch to another account never inherits a dismissal or a replay,
+ * and the acknowledgement names the account it is for. This host is light; the screens load only when they play.
+ */
+import { useEffect, useMemo, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import { recapKey, useAckSeasonRecap, useMySeasonRecap, useNow, useRecapState } from '@/lib/queries/seasonRecap.queries';
+import { useAuthStore } from '@/stores/auth.store';
+import type { AvatarCustomization } from '@/types/game';
+
+const SeasonRecapPresenter = dynamic(() => import('./SeasonRecapPresenter'), { ssr: false });
+
+/** "Watch again" from the profile (only while the window is open, checked at the tap). */
+export function useRecapReplay(): { play: (season: number, closesAt: string | null) => void } {
+  const viewer = useAuthStore((s) => (s.status === 'authenticated' ? s.user?.id ?? null : null));
+  const play = useRecapState((s) => s.play);
+  return {
+    play: (season, closesAt) => {
+      if (!viewer || (closesAt && Date.now() >= Date.parse(closesAt))) return;
+      play(recapKey(viewer, season));
+    },
+  };
+}
+
+export function SeasonRecapHost() {
+  const user = useAuthStore((s) => (s.status === 'authenticated' ? s.user : null));
+  const viewer = user?.id ?? null;
+  const { data, dataUpdatedAt } = useMySeasonRecap();
+  const ack = useAckSeasonRecap();
+  const { dismissed, replay, dismiss, stop } = useRecapState();
+  const now = useNow();
+  const recap = data?.recap ?? null;
+  const key = viewer && recap ? recapKey(viewer, recap.season) : null;
+
+  const me = useMemo(() => user && {
+    nick: user.nickname ?? 'You',
+    look: (user.avatar_customization as AvatarCustomization | null) ?? null,
+    country: user.country,
+    club: user.favorite_club,
+  }, [user]);
+
+  const trophyIds = useMemo(() => (recap?.boardTrophies ?? []).map((t) => t.id), [recap]);
+  // Dismissed here but a fresh server answer still says "show": the acknowledgement was lost; send it again, once per
+  // answer and never while one is in flight.
+  const resent = useRef<string | null>(null);
+  useEffect(() => {
+    if (!key || !recap || !viewer || !recap.shouldShow || !dismissed[key] || ack.isPending) return;
+    const attempt = `${key}:${dataUpdatedAt}`;
+    if (resent.current === attempt) return;
+    resent.current = attempt;
+    ack.mutate({ season: recap.season, owner: viewer, trophyIds });
+  }, [ack, dataUpdatedAt, dismissed, key, recap, trophyIds, viewer]);
+
+  if (!recap || !me || !viewer || !key) return null;
+  const replaying = replay === key && recap.open && !!recap.story && (!recap.closesAt || now < Date.parse(recap.closesAt));
+  const firstTime = recap.shouldShow && !dismissed[key];
+  if (!replaying && !firstTime) return null;
+
+  const finish = () => {
+    if (firstTime) {
+      // The answer this dismissal is based on counts as already tried (the call below is that attempt).
+      resent.current = `${key}:${dataUpdatedAt}`;
+      dismiss(key, trophyIds);
+      ack.mutate({ season: recap.season, owner: viewer, trophyIds });
+    } else stop(key);
+  };
+  return <SeasonRecapPresenter key={key} recap={recap} viewer={viewer} me={me} replay={replaying && !firstTime} onDone={finish} />;
+}

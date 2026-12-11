@@ -146,6 +146,31 @@ describe("auth store bootstrap", () => {
     });
   });
 
+  it("reads the profile again later after a rate-limited start, and authenticates once it answers", async () => {
+    getSupabaseSessionMock.mockResolvedValue({ access_token: "token-a" });
+    const limited = new ApiError("Too many requests", 429, { code: "RATE_LIMIT_EXCEEDED" });
+    fetchCurrentUserMock
+      .mockRejectedValueOnce(limited)
+      .mockRejectedValueOnce(limited)
+      .mockRejectedValueOnce(limited)
+      .mockResolvedValueOnce(USER);
+
+    await runBootstrapWithRetry();
+    expect(useAuthStore.getState().status).toBe("loading");
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(2);
+
+    // One more refusal (backing off), then the profile answers: no page reload needed.
+    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(4);
+    expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", user: USER });
+
+    // Recovered: nothing else is scheduled.
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(fetchCurrentUserMock).toHaveBeenCalledTimes(4);
+    getSupabaseSessionMock.mockReset();
+  });
+
   it("authenticates when the single retry succeeds", async () => {
     getSupabaseSessionMock
       .mockResolvedValueOnce({ access_token: "token-a" })

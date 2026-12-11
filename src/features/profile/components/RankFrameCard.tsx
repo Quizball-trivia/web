@@ -7,8 +7,12 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { wlFramePlace } from "@/lib/avatars/frames";
 import { TITLE_KEY, WL_FRAME_INK, WlFrameArt } from "@/features/weekend-league/rewards/WlFrame";
 import { cn } from "@/lib/utils";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { getTierAccent, getTierFrameSrc } from "@/utils/tierVisuals";
 import type { AvatarCustomization } from "@/types/game";
+import { CardFigure } from "@/features/card-animations/CardFigure";
+import { FlairFrame, isEarned, type FrameRef } from "@/features/flair/FlairFrame";
+import type { CardMoveId } from "@/features/card-animations/catalog";
 
 interface RankFrameCardProps {
   /** Tier whose shield frame art is used as the backdrop. */
@@ -30,6 +34,19 @@ interface RankFrameCardProps {
   blurred?: boolean;
   /** Tier glow halo (used for the GOAT max-rank card). */
   glow?: boolean;
+  /** Season 3: the card animation the figure plays (null/omitted: still). */
+  animation?: CardMoveId | null;
+  /** Seconds between plays of the animation. */
+  animationGap?: [number, number];
+  /** Hold the animation's key pose instead of playing it (collection grids: one plays at a time, on hover). */
+  animationStill?: boolean;
+  /** Idle by the ball until let go (the move then starts at once). */
+  animationHold?: boolean;
+  /**
+   * Season 3: the frame to draw (store, Weekend League or season, with its stamp), resolved by features/flair. A tier
+   * frame or none keeps the tier art; `rewardFrame` is then ignored.
+   */
+  flairFrame?: FrameRef | null;
   /** `next/image` sizes hint — keep in sync with the width set via
    *  `className`. Defaults to the profile card widths (96px / 160px). */
   sizes?: string;
@@ -56,11 +73,18 @@ export function RankFrameCard({
   glow = false,
   sizes = "(min-width: 640px) 160px, 96px",
   rewardFrame = false,
+  animation = null,
+  animationGap,
+  animationStill = false,
+  animationHold = false,
+  flairFrame = null,
   className,
 }: RankFrameCardProps) {
   const { t } = useLocale();
   const frameSrc = getTierFrameSrc(tier);
-  const framePlace = rewardFrame ? wlFramePlace(customization.frame) : null;
+  const flair = SEASON_3_ENABLED && flairFrame && flairFrame.kind !== "tier" ? flairFrame : null;
+  const flairEarned = flair ? isEarned(flair) : false;
+  const framePlace = !flair && rewardFrame ? wlFramePlace(customization.frame) : null;
   // Figma shrinks long tier names (e.g. WORLD-CLASS, two-line Georgian names).
   const nameSize =
     tierLabel.length <= 8
@@ -94,7 +118,9 @@ export function RankFrameCard({
             : undefined
         }
       >
-        {framePlace ? (
+        {flair ? (
+          <FlairFrame frame={flair} animate={!blurred} words labelled />
+        ) : framePlace ? (
           <div className="absolute inset-0"><WlFrameArt place={framePlace} fill /></div>
         ) : (
           <Image
@@ -108,23 +134,36 @@ export function RankFrameCard({
         {/* Character: Figma x23 y37 w152 of 200×320 */}
         {/* A Weekend League frame keeps its bottom ribbon for the title, so the
             figure and the rank text sit higher and a little smaller. */}
-        <div className={cn("absolute left-1/2 -translate-x-1/2", framePlace ? "top-[8%] w-[62%]" : "top-[11.5%] w-[76%]")}>
-          <AvatarPreview
-            customization={customization}
-            width="100%"
-            className={cn(mirrored && "-scale-x-100")}
-          />
+        {/* Season 3: the whole figure, hair under the caption chip to boots just above the divider. */}
+        <div
+          className={cn(
+            "absolute left-1/2 -translate-x-1/2",
+            SEASON_3_ENABLED
+              ? flair ? (flairEarned ? "top-[4%] w-[34%]" : "top-[3%] w-[44%]") : framePlace ? "top-[3.25%] w-[38%]" : "top-[1.25%] w-[49%]"
+              : framePlace ? "top-[8%] w-[62%]" : "top-[11.5%] w-[76%]",
+          )}
+        >
+          {SEASON_3_ENABLED && animation ? (
+            <CardFigure customization={customization} animation={animation} gap={animationGap} still={animationStill} hold={animationHold} className={cn(mirrored && "-scale-x-100")} />
+          ) : (
+            <AvatarPreview
+              customization={customization}
+              width="100%"
+              fullBody={SEASON_3_ENABLED}
+              className={cn(mirrored && "-scale-x-100")}
+            />
+          )}
         </div>
       </div>
 
       {/* Label zone — Figma: divider y206, name y216, RP y248. Kept crisp when blurred. */}
-      <div className={cn("absolute inset-x-0 flex flex-col items-center text-center", framePlace ? "top-[52%]" : "top-[64.4%]")}>
+      <div className={cn("absolute inset-x-0 flex flex-col items-center text-center", flair ? (flairEarned ? "top-[46.5%]" : "top-[58.5%]") : framePlace ? "top-[52%]" : "top-[64.4%]")}>
         <div className="h-[1.5cqw] min-h-px w-[70%] bg-brand-yellow" />
         <div
           className={cn(
             "mt-[3.5cqw] max-w-[92%] font-poppins font-semibold uppercase leading-none text-white [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]",
             singleWord && "whitespace-nowrap",
-            framePlace ? framedNameSize : nameSize,
+            framePlace || flair ? framedNameSize : nameSize,
           )}
         >
           {tierLabel}

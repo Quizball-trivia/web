@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Snowflake } from "lucide-react";
+import { toast } from "sonner";
+import { useLocale } from "@/contexts/LocaleContext";
+import { CoinIcon } from "@/features/store/components/CoinIcon";
+import type { StreakState } from "@/features/rewards/rewards.api";
+import { useRewardsViewer } from "@/features/rewards/useRewards";
+import { cn } from "@/lib/utils";
+import { StreakConfirm } from "./StreakConfirm";
+import { StreakFlame } from "./StreakFlame";
+import { WeekTrack } from "./WeekTrack";
+import { timeLeft } from "./streakTime";
+import { useStreakPurchase } from "./useStreakPurchase";
+
+/**
+ * Everything about the streak in one place (owner 12-04: laid out like Duolingo's streak screen, flat): the repair while
+ * it is open, the big number and the flame, the week as a joined track, and the freezes held with a way to buy one. `openFreeze`: start with the freeze purchase up.
+ */
+export function StreakPanel({ streak, coins, openFreeze = false }: { streak: StreakState; coins: number | null; openFreeze?: boolean }) {
+  const { t } = useLocale();
+  const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
+  const purchase = useStreakPurchase();
+  const viewer = useRewardsViewer();
+  // The account (and, for a repair, the lost day) a confirmation was opened for: it buys for that account and offer only.
+  const [open, setOpen] = useState<{ kind: "freeze" | "repair"; owner: string | undefined; lostDay: string | null } | null>(null);
+  const [openedAs, setOpenedAs] = useState(viewer);
+  if (openedAs !== viewer) {
+    setOpenedAs(viewer);
+    setOpen(null);
+  }
+  const confirm = open && open.owner === viewer ? open.kind : null;
+  const setConfirm = (kind: "freeze" | "repair" | null, lostDay: string | null = null) =>
+    setOpen(kind ? { kind, owner: viewer, lostDay } : null);
+  const full = streak.freezes >= streak.freezesMax;
+  const repairable = streak.lost?.canRepair ? streak.lost : null;
+  const price = confirm === "repair" ? repairable?.repairCoins ?? 0 : streak.freezeCoins;
+  const alive = streak.days > 0;
+  const line = streak.countedToday
+    ? tr(streak.rule === "play" ? "streak.extendedBodyPlay" : "streak.extendedBody", { next: streak.days + 1 })
+    : alive ? tr(streak.rule === "play" ? "streak.needPlay" : "streak.needWin") : tr("streak.startHint");
+
+  // After mount, not during it: the sheet focuses its own close button first, so the confirm returns focus there.
+  useEffect(() => {
+    if (!openFreeze || full) return;
+    const frame = requestAnimationFrame(() => setConfirm("freeze"));
+    return () => cancelAnimationFrame(frame);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onConfirm = async () => {
+    if (!open) return;
+    if (open.kind === "repair" && (!repairable || repairable.lostDay !== open.lostDay)) {
+      toast.error(tr("streak.offerEnded"));
+      setConfirm(null);
+      return;
+    }
+    const ok = open.kind === "repair" ? await purchase.repair(open.lostDay!, open.owner) : await purchase.buyFreeze(open.owner);
+    if (ok) toast.success(open.kind === "repair" ? tr("streak.repaired", { days: repairable?.days ?? 0 }) : tr("streak.freezeBought"));
+    else toast.error(tr(purchase.error === "not_enough_coins" ? "streak.notEnoughCoins" : purchase.error === "freezes_full" ? "streak.freezesFull" : "streak.buyFailed"));
+    setConfirm(null);
+  };
+
+  return (
+    <div className="flex flex-col gap-4" data-streak-panel>
+      {repairable && (
+        <div className="flex flex-col gap-2.5 rounded-[14px] bg-black/15 p-3 ring-1 ring-inset ring-brand-yellow/60 min-[400px]:flex-row min-[400px]:items-center" data-streak-panel-repair>
+          <div className="min-w-0 flex-1 text-left">
+            <p className="font-poppins text-[13px] font-bold text-white">{tr("streak.repairTitle", { days: repairable.days })}</p>
+            <p className="font-poppins text-[12px] font-bold text-brand-yellow">{timeLeft(repairable.repairUntil) ? tr("streak.repairLeft", { time: timeLeft(repairable.repairUntil)! }) : tr("streak.repairHow")}</p>
+          </div>
+          <button type="button" onClick={() => setConfirm("repair", repairable.lostDay)} disabled={purchase.pending !== null}
+            className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-yellow px-4 min-[400px]:w-auto font-poppins text-[12px] font-bold uppercase tracking-wide text-[#0E1B3D] hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            data-streak-panel-repair-buy>
+            {tr("streak.repairStore")}
+            <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={15} />{repairable.repairCoins.toLocaleString()}</span>
+          </button>
+        </div>
+      )}
+
+      <section className="flex items-center gap-4 px-1 pt-1" data-streak-panel-hero>
+        <div className="min-w-0 flex-1">
+          <div className={cn("font-poppins text-[64px] font-extrabold leading-[0.9] tabular-nums", alive ? "text-brand-yellow" : "text-white/40")} data-streak-panel-days={streak.days}>{streak.days}</div>
+          <div className="mt-2 font-poppins text-[11px] font-bold uppercase tracking-[0.16em] text-white/80">{tr("streak.dayStreak")}</div>
+          <p className={cn("mt-2 font-poppins text-[13px] font-semibold leading-snug", streak.countedToday ? "text-brand-yellow" : "text-white")} data-streak-panel-line>{line}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-center gap-2">
+          <StreakFlame mood={alive ? "lit" : "out"} size={76} play={streak.countedToday} />
+          <span className="rounded-full bg-black/20 px-2.5 py-1 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white/85">{tr("streak.best", { days: streak.best })}</span>
+        </div>
+      </section>
+
+      <section className="rounded-[14px] bg-white/10 px-3 py-4 sm:px-4" data-streak-panel-week>
+        <WeekTrack week={streak.week} today={streak.today ?? null} />
+      </section>
+
+      <section className="flex items-center gap-3 rounded-[14px] bg-white/10 p-3 sm:p-4" data-streak-freeze-card>
+        <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-white text-brand-blue" aria-hidden>
+          <Snowflake className="size-6" strokeWidth={2.5} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-poppins text-[14px] font-extrabold uppercase leading-tight text-white">{tr("streak.freezeName")}</h3>
+          <p className={cn("mt-0.5 font-poppins text-[12px] font-semibold tabular-nums", full ? "text-brand-yellow" : "text-white/85")} data-freezes-held={streak.freezes} data-streak-freezes-label>
+            {tr("streak.freezesHeldFull", { count: streak.freezes, max: streak.freezesMax })}
+          </p>
+          <p className="mt-0.5 font-poppins text-[11px] font-medium leading-snug text-white/65">{tr("streak.freezeEarnHint")}</p>
+        </div>
+        {!full && (
+          <button
+            type="button" disabled={purchase.pending !== null} onClick={() => setConfirm("freeze")}
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-brand-yellow px-4 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            data-streak-buy-freeze
+          >
+            {tr("streak.buyFreeze")}
+            <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={14} />{streak.freezeCoins.toLocaleString()}</span>
+          </button>
+        )}
+      </section>
+
+      <StreakConfirm
+        open={confirm !== null} kind={confirm === "repair" ? "repair" : "freeze"}
+        title={confirm === "repair" ? tr("streak.repairTitle", { days: repairable?.days ?? 0 }) : tr("streak.freezeName")}
+        body={confirm === "repair" ? tr("streak.repairConfirmBody") : tr("streak.freezeDesc")}
+        action={confirm === "repair" ? tr("streak.repairStore") : tr("streak.buyFreeze")}
+        coins={price} affordable={coins == null || coins >= price} pending={purchase.pending !== null}
+        onConfirm={() => void onConfirm()} onClose={() => setConfirm(null)}
+      />
+    </div>
+  );
+}

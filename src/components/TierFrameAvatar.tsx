@@ -1,5 +1,9 @@
 import Image from 'next/image';
+import { CARD_ASPECT } from '@/features/flair/cardShape';
+import { FlairFrame, type FrameRef } from '@/features/flair/FlairFrame';
+import { FrameWindowFigure } from '@/features/flair/FrameWindowFigure';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import type { AvatarCustomization } from '@/types/game';
 
 const TIER_FRAME_SLUGS: Record<string, string> = {
@@ -26,6 +30,8 @@ interface TierFrameAvatarProps {
   size?: 'sm' | 'md' | 'lg';
   /** Horizontally mirror only the avatar character (not the frame). */
   mirrorAvatar?: boolean;
+  /** Season 3: a store, Weekend League or season frame (features/flair) drawn instead of the tier card. */
+  flairFrame?: FrameRef | null;
   className?: string;
 }
 
@@ -43,11 +49,43 @@ export function TierFrameAvatar({
   countryCode,
   size = 'md',
   mirrorAvatar = false,
+  flairFrame = null,
   className,
 }: TierFrameAvatarProps) {
   const slug = TIER_FRAME_SLUGS[tier] ?? 'academy';
   const { frame, avatarSize } = SIZES[size];
   const frameHeight = Math.round(frame * 1.4);
+
+  if (SEASON_3_ENABLED) {
+    const flair = flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;
+    // The card at its own shape (200:320), centred in the box.
+    const cardW = frameHeight / CARD_ASPECT;
+    return (
+      <div className={`relative shrink-0 ${className ?? ''}`} style={{ width: frame, height: frameHeight }}>
+        <div className="absolute top-0 h-full" style={{ left: (frame - cardW) / 2, width: cardW }}>
+          {flair ? (
+            <div className="pointer-events-none absolute inset-0"><FlairFrame frame={flair} size="row" /></div>
+          ) : (
+            <Image
+              src={`/assets/ranks/${slug}_frame.png`}
+              alt={frameAlt ?? tier}
+              width={Math.round(cardW)}
+              height={frameHeight}
+              className="pointer-events-none absolute inset-0 size-full object-fill"
+            />
+          )}
+          <FrameWindowFigure
+            frame={flair}
+            customization={avatarCustomization ?? { base: avatarFallback }}
+            cardWidth={cardW}
+            mirror={mirrorAvatar}
+            countryCode={countryCode}
+            flagSize={Math.round(frame * 0.3)}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`relative shrink-0 ${className ?? ''}`} style={{ width: frame, height: frameHeight }}>
@@ -59,7 +97,6 @@ export function TierFrameAvatar({
         height={frameHeight}
         className="absolute inset-0 w-full h-full object-contain pointer-events-none"
       />
-      {/* Avatar — on top of the frame, centered in upper portion */}
       <div className={`absolute left-1/2 -translate-x-1/2 top-[12%] z-10 ${mirrorAvatar ? '-scale-x-100' : ''}`}>
         <AvatarDisplay
           customization={avatarCustomization ?? { base: avatarFallback }}

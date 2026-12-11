@@ -86,6 +86,10 @@ const DEMO: Record<CardId, Omit<LabSetup, 'card'>> = {
   feint: { owner: 'player', situation: 'attack-centre', ownerAnswer: 'right', otherAnswer: 'wrong' },
   'poker-face': { owner: 'player', situation: 'defend-centre', ownerAnswer: 'right', otherAnswer: 'wrong' },
   screamer: { owner: 'player', situation: 'attack-centre', ownerAnswer: 'right', otherAnswer: 'right' },
+  'ask-the-fans': { owner: 'player', situation: 'attack-centre', ownerAnswer: 'right', otherAnswer: 'wrong' },
+  'freeze-frame': { owner: 'player', situation: 'attack-centre', ownerAnswer: 'right', otherAnswer: 'wrong' },
+  'crowd-noise': { owner: 'player', situation: 'attack-centre', ownerAnswer: 'right', otherAnswer: 'wrong' },
+  'shuffle-press': { owner: 'player', situation: 'attack-centre', ownerAnswer: 'right', otherAnswer: 'wrong' },
 };
 
 /** Cards that fill out a lab deck; the lab never plays them. */
@@ -126,6 +130,10 @@ const CARD_LOOK: Record<CardId, string> = {
   feint: 'A generic hop for now (see /dev/zone-match/duets)',
   'poker-face': 'A generic hop for now (see /dev/zone-match/duets)',
   screamer: 'A generic hop for now (see /dev/zone-match/duets)',
+  'ask-the-fans': 'A Season 3 helpline: the generic ring and hop (the poll shows on the question)',
+  'freeze-frame': 'A Season 3 helpline: the generic ring and hop (+5 s shows on the clock)',
+  'crowd-noise': 'A Season 3 helpline: the generic ring and hop (the answers shake on the question)',
+  'shuffle-press': 'A Season 3 helpline: the generic ring and hop (lands on their next question)',
 };
 
 /**
