@@ -3482,7 +3482,7 @@
       "playmaker": {
         "name": "Meneur",
         "plus": "Passe jusqu’à 7 cases, par-dessus les joueurs. Celui qu’il trouve dans la surface tire en première intention.",
-        "minus": "Ne dribble que d'1 case."
+        "minus": "Ne dribble que d’1 case."
       },
       "winger": {
         "name": "Ailier",
@@ -3609,7 +3609,7 @@
           "plus1": "Passe jusqu’à 7 cases, par-dessus les joueurs quand la voie au sol est fermée.",
           "plus2": "Passe décisive : celui qu’il trouve dans la surface tire en première intention.",
           "plus3": "Tire les corners et les coups francs dans la moitié adverse.",
-          "minus": "Ne dribble que d'1 case : il fait avancer le ballon par la passe."
+          "minus": "Ne dribble que d’1 case : il fait avancer le ballon par la passe."
         },
         "WG": {
           "abbr": "AIL",
@@ -4203,7 +4203,7 @@
       "open": "Ouvrir l’album",
       "missing": "manquante",
       "shiny": "Brillante",
-      "how": "Les cartes viennent des pochettes Shmanini : achète-les à la Boutique, reçois-en une tous les 2 niveaux de Road et une pour chaque nouveau rang (12 par saison au maximum). Ta première victoire rapporte une carte gratuite, et une carte peut tomber après une victoire. Rends {base} doubles contre n’importe quelle carte qui te manque ({shiny} pour une brillante).",
+      "how": "Les cartes viennent des pochettes Shmanini : achète-les à la Boutique, reçois-en une tous les 2 niveaux de Road et une pour chaque nouveau rang (12 par saison au maximum). Ta première victoire rapporte une carte gratuite, et une carte peut tomber après une victoire. Rends {base} doubles contre n’importe quelle carte qui te manque ({shiny} pour une brillante).",
       "regions": "Régions",
       "previous": "Carte précédente",
       "next": "Carte suivante"
@@ -4355,7 +4355,7 @@
     "offerMany": "{count} pochettes",
     "perPack": "{count} cartes différentes dans chaque pochette",
     "confirmBuy": "Touche encore pour acheter ·",
-    "odds": "Chaque pochette contient {size} cartes différentes, toutes aléatoires : une brillante sort environ trois fois moins souvent qu’une normale, et rien ne garantit une nouvelle. 1 pochette sur {extra} ajoute une Extra · Gold que tu n’as pas.",
+    "odds": "Chaque pochette contient {size} cartes différentes, toutes aléatoires : une brillante sort environ trois fois moins souvent qu’une normale, et rien ne garantit une nouvelle. 1 pochette sur {extra} ajoute une Extra · Gold que tu n’as pas.",
     "countryBlocked": "Les pochettes Shmanini ne sont pas disponibles à l’achat dans ton pays. Tu en gagnes quand même en jouant.",
     "notEnoughCoins": "Pas assez de pièces",
     "buyFailed": "L’achat n’a pas abouti. Aucune pièce n’a été débitée.",
@@ -4387,10 +4387,10 @@
     "nothingHere": "Rien ici pour le moment.",
     "extraPage": "Extra · Gold",
     "swap": "Échanger",
-    "swapConfirm": "Touche encore : rends {count} doubles",
+    "swapConfirm": "Touche encore : rends {count} doubles",
     "swapped": "{name} est dans ton album",
     "swapFailed": "L’échange n’a pas abouti.",
-    "swapHint": "Échange : rends {base} doubles contre n’importe quelle carte manquante ({shiny} pour une brillante). Les cartes manquantes que tu peux te payer sont marquées Échanger : touches-en une.",
+    "swapHint": "Échange : rends {base} doubles contre n’importe quelle carte manquante ({shiny} pour une brillante). Les cartes manquantes que tu peux te payer sont marquées Échanger : touches-en une.",
     "dropTitle": "Carte Shmanini trouvée",
     "packEarned": "Pochette gagnée",
     "storeTitle": "Pochettes Shmanini",
@@ -4399,14 +4399,14 @@
     "haveCopies": "Tu en as {count}",
     "continue": "Continuer",
     "openNow": "Ouvrir maintenant",
-    "later": "Plus tard, dans l'album",
-    "firstWinTitle": "Première victoire : une carte Shmanini gratuite",
-    "spareReady": "Tu l'as déjà : c'est un double. Doubles : {count} ; avec {cost}, échange-les contre n'importe quelle carte manquante dans l'album.",
-    "spareProgress": "Tu l'as déjà : c'est un double. Doubles : {count} sur {cost} ; à {cost}, échange-les contre n'importe quelle carte manquante.",
+    "later": "Plus tard, dans l’album",
+    "firstWinTitle": "Première victoire : une carte Shmanini gratuite",
+    "spareReady": "Tu l’as déjà : c’est un double. Doubles : {count} ; avec {cost}, échange-les contre n’importe quelle carte manquante dans l’album.",
+    "spareProgress": "Tu l’as déjà : c’est un double. Doubles : {count} sur {cost} ; à {cost}, échange-les contre n’importe quelle carte manquante.",
     "swapTitle": "Comptoir d’échange",
-    "swapSubtitle": "Doubles : {count} · {base} doubles pour n’importe quelle carte manquante, {shiny} pour une brillante",
+    "swapSubtitle": "Doubles : {count} · {base} doubles pour n’importe quelle carte manquante, {shiny} pour une brillante",
     "swapChoose": "Choisis la carte que tu veux. Celles dont le prix est en jaune, tu peux les prendre tout de suite.",
-    "swapNothingMissing": "Ton album est complet : il n’y a plus rien à échanger.",
+    "swapNothingMissing": "Ton album est complet : il n’y a plus rien à échanger.",
     "swapYouGet": "Tu reçois",
     "swapYouGive": "Tu rends {count} doubles",
     "swapWhich": "Les doubles sont pris sur les cartes dont tu as le plus d’exemplaires. Tu gardes toujours un exemplaire de chaque carte.",

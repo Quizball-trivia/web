@@ -1,5 +1,6 @@
 "use client";
 
+import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -216,7 +217,7 @@ export function useRoomQueue(game: string): RoomQueue {
   }, [phase, matchId, router]);
 
   const start = useCallback(() => {
-    const searchId = crypto.randomUUID();
+    const searchId = createRealtimeCommandId();
     searchRef.current = searchId;
     cancelStartRef.current = false;
     startingRef.current = true;

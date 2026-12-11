@@ -1,3 +1,4 @@
+import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -125,7 +126,7 @@ export function useStickerActions() {
   const buy = useCallback(async (offer: PackOfferId) => {
     const out = await call<{ wallet: StoreWallet; packs: StickerGrant[]; replayed: boolean }>("/buy", owner!, {
       method: "POST",
-      body: JSON.stringify({ offer, requestId: crypto.randomUUID() }),
+      body: JSON.stringify({ offer, requestId: createRealtimeCommandId() }),
     });
     queryClient.setQueryData(queryKeys.store.wallet(), out.wallet);
     refresh();
@@ -134,7 +135,7 @@ export function useStickerActions() {
   const swap = useCallback(async (stickerId: string) => {
     const out = await call<{ sticker: StickerView; spent: Record<string, number> }>("/swap", owner!, {
       method: "POST",
-      body: JSON.stringify({ stickerId, requestId: crypto.randomUUID() }),
+      body: JSON.stringify({ stickerId, requestId: createRealtimeCommandId() }),
     });
     refresh();
     return out;
