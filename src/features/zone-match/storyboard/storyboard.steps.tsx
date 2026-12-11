@@ -152,8 +152,8 @@ function room(props: Omit<Parameters<typeof RoomScene>[0], 'as'>) {
 }
 
 const ENTRY: StoryStep[] = [
-  { id: 'play-card', chapter: '1', title: 'Play page · Quiz Match card', status: 'live', file: F.card,
-    caption: 'The Quiz Match card on /play (Season 3 page). Tap it: the Clean card dialog opens (tap the card here to try).',
+  { id: 'play-card', chapter: '1', title: 'Play page · Kick Off card', status: 'live', file: F.card,
+    caption: 'The Kick Off card on /play (Season 3 page). Tap it: the Clean card dialog opens (tap the card here to try).',
     render: () => <PlayCardScene /> },
   { id: 'dialog-guest', chapter: '1', title: 'Dialog · guest', status: 'live', file: F.dialog,
     caption: 'Signed out: the rank strip says how to get a rank. "Find opponent" sends a guest to /ranked2 only when guest lobbies are on; otherwise the sign-in prompt.',
@@ -178,10 +178,10 @@ const PICK: StoryStep[] = [
     render: () => <PickerScene owned={BAG_SOME} picked={['fifty', 'swap', 'fog']} />,
     clicks: [{ at: 900, target: '[data-helpline-card="fans"]' }, { at: 2500, target: '[data-helpline-card="noise"]' }], loop: 5000 },
   { id: 'pick-get', chapter: '2', title: "A helpline you don't own · Get", status: 'live', file: F.picker,
-    caption: 'None in your bag: greyed, locked, "Get · price". Get opens the Quiz Match shop sheet (next step).',
+    caption: 'None in your bag: greyed, locked, "Get · price". Get opens the Kick Off shop sheet (next step).',
     render: () => <PickerScene owned={BAG_SOME} picked={['fifty']} /> },
   { id: 'pick-shop', chapter: '2', title: 'Shop sheet', status: 'live', file: F.shop,
-    caption: 'The Quiz Match game shop over the picker: your bag, 8 single helplines, 4 packs. In the match flow: real coins and products from the server, a pack opens once the server granted it (this storyboard scene runs on browser test coins, never your account’s).',
+    caption: 'The Kick Off game shop over the picker: your bag, 8 single helplines, 4 packs. In the match flow: real coins and products from the server, a pack opens once the server granted it (this storyboard scene runs on browser test coins, never your account’s).',
     render: () => <PickerScene owned={BAG_SOME} picked={['fifty']} shop /> },
   { id: 'pick-confirm', chapter: '2', title: 'Purchase confirm', status: 'live', file: 'src/features/store/components/PurchaseConfirmModal.tsx',
     caption: 'Tapping a price opens the store\'s purchase confirm (tapped for you). Not confirmed here — confirming would spend your browser test coins.',

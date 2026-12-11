@@ -517,7 +517,7 @@ export const pt: ZoneMatchCopy = {
     playerCard: 'Carta de jogador de {name}',
   },
   search: {
-    eyebrow: 'Quiz Match',
+    eyebrow: 'Kick Off',
     found: 'Adversário encontrado!',
     finding: 'Buscando seu adversário',
     opponentJoining: 'Seu adversário está entrando…',

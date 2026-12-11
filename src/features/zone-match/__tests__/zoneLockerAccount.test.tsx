@@ -29,7 +29,7 @@ beforeEach(() => {
   signIn("member-a");
 });
 
-describe("the Quiz Match locker is per account", () => {
+describe("the Kick Off locker is per account", () => {
   it("each read names its account", async () => {
     api.apiFetch.mockResolvedValue(lockerWith("road-ball"));
     const { result } = mount();

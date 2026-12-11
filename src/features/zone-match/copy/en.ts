@@ -522,7 +522,7 @@ export const en = {
     playerCard: '{name} player card',
   },
   search: {
-    eyebrow: 'Quiz Match',
+    eyebrow: 'Kick Off',
     found: 'Opponent found!',
     finding: 'Finding your opponent',
     opponentJoining: 'Opponent joining…',

@@ -49,7 +49,7 @@ describe("Road equip: the server's write, then the caches it changes", () => {
     ["ball", "road-ball-live"],
     ["tifo", "road-tifo"],
     ["celebration", "road-celebration"],
-  ])("Quiz Match %s → zone-match loadout, then the locker", async (slot, id) => {
+  ])("Kick Off %s → zone-match loadout, then the locker", async (slot, id) => {
     api.apiFetch.mockResolvedValue({ equipped: { ball: slot === "ball" ? id : "classic", tifo: "matchday-mix", celebration: "classic" } });
     const { result, invalidated } = mount();
     expect(await send(result.current.equip, { method: "PUT", path: ZONE, body: { [slot]: id } })).toEqual({ ok: true });

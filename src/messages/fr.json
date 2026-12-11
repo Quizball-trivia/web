@@ -531,7 +531,7 @@
     },
     "moreCoins": "Encore {n}",
     "newTitle": "Nouveautés",
-    "helplinesTile": "Jokers du Quiz Match",
+    "helplinesTile": "Jokers du Kick Off",
     "buyCoins": "Acheter des pièces",
     "kit_socks_matchday": "Chaussettes de match",
     "kit_socks_ever_present_s3": "Chaussettes Présence assurée · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "Jeux populaires",
     "trending": "Tendance",
     "play": "Jouer",
-    "quizMatch": "Quiz Match",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Quiz de foot en 1v1 en direct. Prends jusqu’à 3 jokers, bannis et choisis tes catégories face à ton adversaire, puis marque plus que lui attaque après attaque.",
     "filter": {
       "quick": "Moins de 5 min",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "Aucun stade",
     "stadiumEmpty": "Tu n’as pas encore de stade.",
     "stadiumBrowse": "Trouver des stades dans la boutique",
-    "roadLevel": "Niveau Road {n}"
+    "roadLevel": "Niveau Road {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP avant le niveau {level}"
   },
   "rewards": {
     "sheetTitle": "Ce qui a compté aujourd’hui",

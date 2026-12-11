@@ -84,7 +84,7 @@ function StoreFramesSection() {
     <Section
       id="store-frames"
       title="1 · Store frames"
-      note="Flat vector, drawn in code. Each country frame tells one football story through its own visual culture: flags, colours and folk motifs only, no crests, logos, mascots or faces. A calm field inside keeps the figure and rank readable; no plate, medallion or stamp. Shown on the profile card, the Quiz Match VS card and the 44 px row avatar (a bolder row drawing). Epic frames move lightly at card size only (sun rays turn, stars twinkle, papel picado flutters, rain falls, a gold glint): transform/opacity layers, paused off screen, still under reduced motion."
+      note="Flat vector, drawn in code. Each country frame tells one football story through its own visual culture: flags, colours and folk motifs only, no crests, logos, mascots or faces. A calm field inside keeps the figure and rank readable; no plate, medallion or stamp. Shown on the profile card, the Kick Off VS card and the 44 px row avatar (a bolder row drawing). Epic frames move lightly at card size only (sun rays turn, stars twinkle, papel picado flutters, rain falls, a gold glint): transform/opacity layers, paused off screen, still under reduced motion."
     >
       {STORE_GROUPS.map(({ group, head }) => (
         <div key={group} data-frame-group={group}>
@@ -126,7 +126,7 @@ function EarnedFramesSection() {
         ))}
       </div>
 
-      <SubHead>Season-end frames · one per tier · stamp “S3 · Quiz Match · tier”</SubHead>
+      <SubHead>Season-end frames · one per tier · stamp “S3 · Kick Off · tier”</SubHead>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
         {TIERS.map((tier) => (
           <div key={tier} className="flex flex-col items-center gap-2 rounded-[14px] bg-surface-play-card p-2 pb-3" data-season-tier={tier}>
@@ -500,11 +500,11 @@ function CabinetMock() {
 
 function MockupsSection() {
   return (
-    <Section id="mockups" title="5 · In place" note="The pieces on the real surfaces: profile header, leaderboard rows, Quiz Match VS, a lobby, the store and the badge cabinet.">
+    <Section id="mockups" title="5 · In place" note="The pieces on the real surfaces: profile header, leaderboard rows, Kick Off VS, a lobby, the store and the badge cabinet.">
       <div className="flex flex-col gap-8">
         <div data-section="mock-profile"><SubHead>Profile header · frame, title, 3 pinned badges</SubHead><ProfileHeaderMock /></div>
         <div data-section="mock-leaderboard"><SubHead>Leaderboard rows · frame + small title</SubHead><LeaderboardMock /></div>
-        <div data-section="mock-vs"><SubHead>Quiz Match VS</SubHead><VsMock /></div>
+        <div data-section="mock-vs"><SubHead>Kick Off VS</SubHead><VsMock /></div>
         <div data-section="mock-lobby"><SubHead>Lobby seats</SubHead><LobbyMock /></div>
         <div data-section="mock-store"><SubHead>Store · frames and title packs</SubHead><StoreMock /></div>
         <div data-section="mock-cabinet"><SubHead>Badge cabinet</SubHead><CabinetMock /></div>

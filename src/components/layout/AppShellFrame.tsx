@@ -20,12 +20,14 @@ import { hubPath, isGuestAllowedPath, publicLocaleOf } from "@/lib/routes/public
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useLocale } from "@/contexts/LocaleContext";
 import { DeferredShellRealtime } from "./app-shell/DeferredShellRealtime";
+import { useRecapPending } from "@/lib/queries/seasonRecap.queries";
 
 // Member notifications, invitations and rewards do not exist for guests. Load
 // their animated UI after authentication; their stores and delivery stay intact.
 const ChallengeInvitePrompt = dynamic(() => import("@/components/layout/ChallengeInvitePrompt").then((module) => module.ChallengeInvitePrompt), { ssr: false });
 const NotificationsDropdown = dynamic(() => import("@/components/layout/NotificationsDropdown").then((module) => module.NotificationsDropdown), { ssr: false });
 const EventAwardCeremony = dynamic(() => import("@/components/shared/EventAwardCeremony").then((module) => module.EventAwardCeremony), { ssr: false });
+const SeasonRecapHost = dynamic(() => import("@/features/awards/season2/SeasonRecapHost").then((module) => module.SeasonRecapHost), { ssr: false });
 const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rewards/WlRewardCeremonyHost").then((module) => module.WlRewardCeremonyHost), { ssr: false });
 
 /** One unchanged frame/controller, shared by the two client entry bundles. */
@@ -38,6 +40,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   // instead of the profile/coins cluster, and any nav tap that isn't a public
   // surface opens the sign-in dialog instead of navigating.
   const isGuest = useIsGuest();
+  const recapPending = useRecapPending();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   // Signed-out visitors stay on their locale hub; the geo redirect on "/" is
   // never the logo target, and members go to their Play.
@@ -195,7 +198,9 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
               <AppShellBanners variant="mobile" vm={vm} />
             </div>
             <main className="xl:p-6">{children}</main>
-            {!isGuest && <EventAwardCeremony />}
+            {!isGuest && <SeasonRecapHost />}
+            {/* A season recap shows its board trophies itself: the older ceremony waits until it is done. */}
+            {!isGuest && !recapPending && <EventAwardCeremony />}
             {!isGuest && <WlRewardCeremonyHost />}
           </div>
         </div>

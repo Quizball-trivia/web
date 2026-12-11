@@ -531,7 +531,7 @@
     },
     "moreCoins": "{n} more",
     "newTitle": "New",
-    "helplinesTile": "Quiz Match helplines",
+    "helplinesTile": "Kick Off helplines",
     "buyCoins": "Buy coins",
     "kit_socks_matchday": "Matchday Socks",
     "kit_socks_ever_present_s3": "Ever Present Socks · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "Hot games",
     "trending": "Trending",
     "play": "Play",
-    "quizMatch": "Quiz Match",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Live 1v1 football quiz. Take up to 3 helplines, ban and draft your categories against your rival, then outscore them attack by attack.",
     "filter": {
       "quick": "Under 5 min",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "No stadium",
     "stadiumEmpty": "You don't own a stadium yet.",
     "stadiumBrowse": "Get stadiums in the store",
-    "roadLevel": "Road level {n}"
+    "roadLevel": "Road level {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP to level {level}"
   },
   "rewards": {
     "sheetTitle": "What counted today",

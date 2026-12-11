@@ -531,7 +531,7 @@
     },
     "moreCoins": "{n} ακόμα",
     "newTitle": "Νέα",
-    "helplinesTile": "Βοήθειες Quiz Match",
+    "helplinesTile": "Βοήθειες Kick Off",
     "buyCoins": "Αγόρασε νομίσματα",
     "kit_socks_matchday": "Κάλτσες αγωνιστικής",
     "kit_socks_ever_present_s3": "Κάλτσες Σταθερή παρουσία · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "Δημοφιλή παιχνίδια",
     "trending": "Τάση",
     "play": "Παίξε",
-    "quizMatch": "Quiz Match",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Ζωντανό ποδοσφαιρικό κουίζ 1 εναντίον 1. Πάρε έως 3 βοήθειες, απέκλεισε και διάλεξε τις κατηγορίες σου απέναντι στον αντίπαλο και βάλε περισσότερα γκολ επίθεση με επίθεση.",
     "filter": {
       "quick": "Κάτω από 5 λεπτά",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "Χωρίς γήπεδο",
     "stadiumEmpty": "Δεν έχεις ακόμη γήπεδο.",
     "stadiumBrowse": "Βρες γήπεδα στο κατάστημα",
-    "roadLevel": "Επίπεδο Road {n}"
+    "roadLevel": "Επίπεδο Road {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP για το επίπεδο {level}"
   },
   "rewards": {
     "sheetTitle": "Τι μετρήθηκε σήμερα",

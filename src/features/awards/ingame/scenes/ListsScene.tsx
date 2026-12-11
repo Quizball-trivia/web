@@ -105,7 +105,7 @@ function Board({ on }: { on: boolean }) {
     <Phone height={700}>
       <div className="px-3 pt-4">
         <p className="text-xl font-black uppercase">Leaderboard</p>
-        <p className="mb-3 text-xs font-semibold text-white/55">Quiz Match · Season 4 · World</p>
+        <p className="mb-3 text-xs font-semibold text-white/55">Kick Off · Season 4 · World</p>
         <div className="grid grid-cols-12 gap-2 px-3 pb-2 text-[10px] font-black uppercase tracking-[0.12em] text-white/45">
           <div className="col-span-2 text-center">Rank</div>
           <div className="col-span-6">Player</div>

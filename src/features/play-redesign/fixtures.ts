@@ -36,7 +36,7 @@ export interface ProtoGame {
 type Seed = Omit<ProtoGame, "title" | "description"> & { title?: string; description?: string };
 
 const SEEDS: Seed[] = [
-  { slug: "match", title: "Quiz Match", description: "The classic 1v1 football quiz.", kind: "h2h", tier: "Starting11", rp: 1840, nextRp: 2050, rank: 412, dailyDone: true, mine: 1, online: 1284 },
+  { slug: "match", title: "Kick Off", description: "The classic 1v1 football quiz.", kind: "h2h", tier: "Starting11", rp: 1840, nextRp: 2050, rank: 412, dailyDone: true, mine: 1, online: 1284 },
   { slug: "football-draft", kind: "h2h", tier: "Key Player", rp: 2105, nextRp: 2300, rank: 88, dailyDone: false, mine: 2, isNew: true, online: 3210 },
   { slug: "football-darts-501", kind: "numbers", tier: "Rotation", rp: 1520, nextRp: 1650, rank: 1903, dailyDone: true, mine: 3, isNew: true, online: 940 },
   { slug: "mini-football-grid", kind: "h2h", tier: "Bench", rp: 1310, nextRp: 1450, rank: 2650, dailyDone: false, mine: 4, online: 1720 },

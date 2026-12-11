@@ -147,7 +147,7 @@ export function HelplinePicker({ picked, owned, prices, onChange, onGet, onFindM
     <LayoutGroup>
       <div className="mx-auto flex max-w-5xl flex-col gap-5 pb-28">
         <header className="text-center">
-          <span className="font-poppins text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">Quiz Match · before kick-off</span>
+          <span className="font-poppins text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">Kick Off · before kick-off</span>
           <h1 className="mt-1 text-[28px] uppercase leading-none text-white md:text-[40px]" style={poppins}>Take up to {PICKS} helplines</h1>
           <p className="mx-auto mt-2 max-w-md font-poppins text-[13px] text-white/60">From your bag. One is used up only if you play it — each once per match. Your opponent sees your picks at kick-off.</p>
           {extra && <div className="mt-3">{extra}</div>}

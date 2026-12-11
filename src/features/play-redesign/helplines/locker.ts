@@ -10,7 +10,7 @@ import { useZoneLocker } from "@/features/zone-match/api/zoneItems";
 import { celebrationFor, tifoFor } from "@/features/locker-games/shuffle";
 
 /* Season 3: the account's locker lives on the server (zone-match/api/zoneItems, play-redesign quizMatchItems); this
-   browser locker is the dev pages' prototype. Prototype locker: the Quiz Match cosmetics you own (goal celebrations, ball skins) and the one celebration you
+   browser locker is the dev pages' prototype. Prototype locker: the Kick Off cosmetics you own (goal celebrations, ball skins) and the one celebration you
    equipped, kept in this browser and paid for with the helpline bag's test coins. The equipped ball is the 3D
    ball store (zoneMatch.ballSkin), so the match, the 2D balls and the dev pickers all read one place. Replace with the
    backend's products together with helplines. Prices: docs/season3/research/BALL-SKINS.md. */

@@ -14,7 +14,7 @@ const IDS = {
 };
 const GEORGIAN = /[ა-ჿ]/;
 
-describe("Quiz Match cosmetic names", () => {
+describe("Kick Off cosmetic names", () => {
   it.each(LOCALES)("%s names every shop item and bundle, and nothing else", (locale) => {
     for (const [kind, ids] of Object.entries(IDS) as [keyof typeof IDS, string[]][]) {
       expect(Object.keys(COSMETIC_NAMES[locale][kind]).sort(), `${locale} ${kind}`).toEqual([...ids].sort());

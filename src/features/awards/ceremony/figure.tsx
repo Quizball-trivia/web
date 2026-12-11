@@ -243,7 +243,7 @@ export function NationFlag({ className }: { className?: string }) {
 export function trophyHold(a: AwardDef) {
   const trophy = (a.trophy ?? 'golden-ball') as TrophyId;
   const metal: BallMetal = a.metal ?? 'gold';
-  const plate = a.when === 'era' ? 'S3–S6' : trophy === 'season-cup' && a.game ? GOAT_GAMES.find((g) => g.id === a.game)!.name : undefined;
+  const plate = a.plate ?? (a.when === 'era' ? 'S3–S6' : trophy === 'season-cup' && a.game ? GOAT_GAMES.find((g) => g.id === a.game)!.name : undefined);
   return {
     trophy,
     metal,

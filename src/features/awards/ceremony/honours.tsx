@@ -137,7 +137,8 @@ function chestBox(trophy: string) {
 }
 
 function nightKicker(award: AwardDef) {
-  return award.when === 'era' ? 'Season 3–6 · the era' : 'Season 3 · Awards Night';
+  if (award.labels?.night) return award.labels.night;
+  return award.when === 'era' ? 'Season 3–6 · the era' : `Season ${award.seasonNo ?? 3} · Awards Night`;
 }
 
 function AwardsNight({ award, you }: { award: AwardDef; you: You }) {
@@ -170,7 +171,7 @@ function AwardsNight({ award, you }: { award: AwardDef; you: You }) {
         {!onStage && (
           <motion.div key="intro" className="absolute inset-0 flex flex-col items-center justify-center" exit={{ opacity: 0, y: -40, scale: 0.85 }} transition={{ duration: 0.3 }}>
             <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#E9C85B]">{nightKicker(award)}</p>
-            {intro === 'team' ? <TeamIntro you={you} step={step} /> : intro === 'nations' ? <NationsIntro step={step} /> : <Envelope award={award} nick={you.nick} step={step} />}
+            {intro === 'team' ? <TeamIntro you={you} step={step} label={award.labels?.team} /> : intro === 'nations' ? <NationsIntro step={step} /> : <Envelope award={award} nick={you.nick} step={step} />}
           </motion.div>
         )}
       </AnimatePresence>
@@ -217,8 +218,8 @@ function Envelope({ award, nick, step }: { award: AwardDef; nick: string; step: 
     <motion.div className="relative mt-[120px] h-[140px] w-[220px] [perspective:600px]" initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35 }} data-envelope={open ? 'open' : 'shut'}>
       <div className="absolute inset-0 rounded-[8px]" style={{ backgroundColor: '#13224D' }} />
       <motion.div className="absolute inset-x-3 top-2 flex h-[124px] flex-col items-center justify-center rounded-[6px] bg-[#FBF7EC] text-center" style={{ zIndex: step >= 3 ? 4 : 1 }} initial={false} animate={{ y: step >= 2 ? -128 : 0, opacity: open ? 1 : 0 }} transition={{ type: 'spring', stiffness: 220, damping: 22, opacity: { duration: 0.1 } }}>
-        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/60">{award.when === 'era' ? 'Seasons 3–6' : `${award.name} · Season 3`}</p>
-        <p className="mt-1 text-[10px] font-semibold text-[#0E1B3D]/70">goes to</p>
+        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/60">{award.labels?.seasonLine ?? (award.when === 'era' ? 'Seasons 3–6' : `${award.name} · Season ${award.seasonNo ?? 3}`)}</p>
+        <p className="mt-1 text-[10px] font-semibold text-[#0E1B3D]/70">{award.labels?.goesTo ?? 'goes to'}</p>
         <motion.p className="mt-1 max-w-[180px] truncate text-[22px] font-extrabold uppercase leading-none text-[#0E1B3D]" initial={false} animate={{ opacity: step >= 3 ? 1 : 0, scale: step >= 3 ? 1 : 0.8 }}>
           {nick}
         </motion.p>
@@ -237,7 +238,7 @@ function Envelope({ award, nick, step }: { award: AwardDef; nick: string; step: 
 }
 
 /** Team of the Season: the 4-3-3 fills, your place last (the plaque's spots, from its pitch box to this one). */
-function TeamIntro({ you, step }: { you: You; step: number }) {
+function TeamIntro({ you, step, label }: { you: You; step: number; label?: string }) {
   const order = XI_SPOTS.map((_, i) => i).filter((i) => i !== TEAM_SPOT);
   const shown = step >= 3 ? order.length + 1 : Math.round((step / 3) * order.length);
   return (
@@ -260,7 +261,7 @@ function TeamIntro({ you, step }: { you: You; step: number }) {
           </div>
         );
       })}
-      <p className="absolute inset-x-0 -bottom-9 text-center text-[13px] font-extrabold uppercase">Team of the Season</p>
+      <p className="absolute inset-x-0 -bottom-9 text-center text-[13px] font-extrabold uppercase">{label ?? 'Team of the Season'}</p>
     </div>
   );
 }

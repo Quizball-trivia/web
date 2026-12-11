@@ -28,7 +28,7 @@ export interface SheetGame {
 
 export const SHEET_GAMES: Record<string, SheetGame> = {
   match: {
-    slug: "match", title: "Quiz Match", kind: "Quick quiz", kindColor: "#FF9600",
+    slug: "match", title: "Kick Off", kind: "Quick quiz", kindColor: "#FF9600",
     blurb: "Live 1v1 football quiz. Pick your categories, win the ball, score in the zones and finish with penalties.",
     playing: 1284,
     rank: { tier: "Rotation", rp: 1520, next: 1650, nextTier: "Starting XI", world: 1903 },

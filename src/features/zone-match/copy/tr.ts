@@ -517,7 +517,7 @@ export const tr: ZoneMatchCopy = {
     playerCard: '{name} oyuncu kartı',
   },
   search: {
-    eyebrow: 'Quiz Maçı',
+    eyebrow: 'Kick Off',
     found: 'Rakip bulundu!',
     finding: 'Rakibin aranıyor',
     opponentJoining: 'Rakip katılıyor…',

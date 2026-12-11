@@ -45,6 +45,6 @@ describe("unlock caption for a title", () => {
 
   it("a title from a named badge keeps the badge's rule at its step", () => {
     const entry: CollectionEntry = { ...roadTitle("perfectionist", 2, 5), path: { source: "badge", badge: "perfect_match", grade: 2, target: 5 } };
-    expect(caption(entry)).toMatch(/^Quiz Match: every question right first time/);
+    expect(caption(entry)).toMatch(/^Kick Off: every question right first time/);
   });
 });

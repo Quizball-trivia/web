@@ -6049,6 +6049,350 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/season-recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's latest published season: story while its window is open, rewards, Team of the Season spot */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Season recap (recap null: nothing to show) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            recap: {
+                                season: number;
+                                shouldShow: boolean;
+                                open: boolean;
+                                opensAt: string | null;
+                                closesAt: string | null;
+                                seasonFrom: string;
+                                seasonDays: number;
+                                playersRounded: number;
+                                days: number;
+                                plays: number;
+                                tier: string | null;
+                                rp: number | null;
+                                story: {
+                                    days: number[];
+                                    plays: number;
+                                    games: number;
+                                    top: {
+                                        game: string;
+                                        plays: number;
+                                    }[];
+                                    streak: {
+                                        len: number;
+                                        from: number;
+                                        to: number;
+                                    };
+                                    bigDay: {
+                                        day: number;
+                                        plays: number;
+                                    };
+                                    topDaysPct: number;
+                                    topPlaysPct: number;
+                                    qm: {
+                                        matches: number;
+                                        wins: number;
+                                        goals: number;
+                                        correct: number;
+                                        ms: number | null;
+                                    } | null;
+                                    hours: number | null;
+                                    favHour: number | null;
+                                    favDow: number | null;
+                                    rival: {
+                                        player: {
+                                            /** Format: uuid */
+                                            userId: string | null;
+                                            nickname: string | null;
+                                            country: string | null;
+                                            avatar: {
+                                                [key: string]: unknown;
+                                            } | null;
+                                            private: boolean;
+                                        };
+                                        n: number;
+                                        w: number;
+                                        l: number;
+                                    } | null;
+                                } | null;
+                                awards: {
+                                    award: string;
+                                    /** @enum {string} */
+                                    group: "everyone" | "trophy" | "game" | "medal";
+                                    scope: string;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                }[];
+                                tots: {
+                                    slot: string;
+                                    game: string;
+                                    gameRank: number;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                } | null;
+                                boardTrophies: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    eventSlug: string;
+                                    place: number;
+                                }[];
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/season-recap/{season}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge the season recap (and the season board trophies shown inside it) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    season: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Acknowledged */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            acknowledged: boolean;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{userId}/season-honours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A member's season awards, per published season (hidden when their Collection is hidden from the caller) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Season honours */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            hidden: boolean;
+                            seasons: {
+                                season: number;
+                                from: string;
+                                to: string;
+                                awards: {
+                                    award: string;
+                                    /** @enum {string} */
+                                    group: "everyone" | "trophy" | "game" | "medal";
+                                    scope: string;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                }[];
+                                tots: {
+                                    slot: string;
+                                    game: string;
+                                    gameRank: number;
+                                    params: {
+                                        [key: string]: string | number;
+                                    };
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not a public player */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seasons/{season}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team of the Season: XI, bench and manager, each place a game */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    season: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Team of the Season */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            season: number;
+                            spots: {
+                                slot: string;
+                                game: string;
+                                gameRank: number;
+                                params: {
+                                    [key: string]: string | number;
+                                };
+                                player: {
+                                    /** Format: uuid */
+                                    userId: string | null;
+                                    nickname: string | null;
+                                    country: string | null;
+                                    avatar: {
+                                        [key: string]: unknown;
+                                    } | null;
+                                    private: boolean;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No published team, or switched off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/road-to-goal/rounds/commitments": {
         parameters: {
             query?: never;
@@ -17273,6 +17617,138 @@ export interface components {
                 grade: number;
                 count: number;
             };
+        };
+        SeasonRecapResponse: {
+            enabled: boolean;
+            recap: {
+                season: number;
+                shouldShow: boolean;
+                open: boolean;
+                opensAt: string | null;
+                closesAt: string | null;
+                seasonFrom: string;
+                seasonDays: number;
+                playersRounded: number;
+                days: number;
+                plays: number;
+                tier: string | null;
+                rp: number | null;
+                story: {
+                    days: number[];
+                    plays: number;
+                    games: number;
+                    top: {
+                        game: string;
+                        plays: number;
+                    }[];
+                    streak: {
+                        len: number;
+                        from: number;
+                        to: number;
+                    };
+                    bigDay: {
+                        day: number;
+                        plays: number;
+                    };
+                    topDaysPct: number;
+                    topPlaysPct: number;
+                    qm: {
+                        matches: number;
+                        wins: number;
+                        goals: number;
+                        correct: number;
+                        ms: number | null;
+                    } | null;
+                    hours: number | null;
+                    favHour: number | null;
+                    favDow: number | null;
+                    rival: {
+                        player: {
+                            /** Format: uuid */
+                            userId: string | null;
+                            nickname: string | null;
+                            country: string | null;
+                            avatar: {
+                                [key: string]: unknown;
+                            } | null;
+                            private: boolean;
+                        };
+                        n: number;
+                        w: number;
+                        l: number;
+                    } | null;
+                } | null;
+                awards: {
+                    award: string;
+                    /** @enum {string} */
+                    group: "everyone" | "trophy" | "game" | "medal";
+                    scope: string;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                }[];
+                tots: {
+                    slot: string;
+                    game: string;
+                    gameRank: number;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                } | null;
+                boardTrophies: {
+                    /** Format: uuid */
+                    id: string;
+                    eventSlug: string;
+                    place: number;
+                }[];
+            } | null;
+        };
+        SeasonHonoursResponse: {
+            enabled: boolean;
+            hidden: boolean;
+            seasons: {
+                season: number;
+                from: string;
+                to: string;
+                awards: {
+                    award: string;
+                    /** @enum {string} */
+                    group: "everyone" | "trophy" | "game" | "medal";
+                    scope: string;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                }[];
+                tots: {
+                    slot: string;
+                    game: string;
+                    gameRank: number;
+                    params: {
+                        [key: string]: string | number;
+                    };
+                } | null;
+            }[];
+        };
+        SeasonTeamResponse: {
+            season: number;
+            spots: {
+                slot: string;
+                game: string;
+                gameRank: number;
+                params: {
+                    [key: string]: string | number;
+                };
+                player: {
+                    /** Format: uuid */
+                    userId: string | null;
+                    nickname: string | null;
+                    country: string | null;
+                    avatar: {
+                        [key: string]: unknown;
+                    } | null;
+                    private: boolean;
+                };
+            }[];
         };
         RoadToGoalStateResponse: {
             /** Format: uuid */

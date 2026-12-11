@@ -4,13 +4,14 @@ import type { Flair } from "@/features/flair/api";
 import { ProfilePins, ProfileTitle } from "@/features/flair/profile/ProfileIdentity";
 import { useCardFrame } from "@/features/flair/useCardFrame";
 import { useProfileStandings } from "@/features/online-kit/useGameStandings";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Check, Lock, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { CountryFlag } from "@/components/CountryFlag";
+import { getClub } from "@/lib/clubs";
 import { BoardTrophyCard, parseBoardTrophySlug } from "@/components/shared/BoardTrophy";
 import { WlChampionAchievementCard, isWlAwardSlug, wlAwardWeekLabel } from "@/components/shared/WlChampionAchievementCard";
 import { WorldCupAchievementCard } from "@/components/shared/WorldCupAchievementCard";
@@ -26,11 +27,13 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import type { HeadToHeadSummary, MatchStatsSummary, PreviousNickname, RankPosition } from "@/lib/domain";
 import { useUserEventAwards } from "@/lib/queries/eventAwards.queries";
+import { useSeasonHonours } from "@/lib/queries/seasonRecap.queries";
+import { SeasonHonoursLive, type EventAwardLike } from "./SeasonHonoursLive";
 import { useDailyChallenges } from "@/lib/queries/dailyChallenges.queries";
 import { useLeaderboardSeasons, useUserRank } from "@/lib/queries/leaderboard.queries";
 import type { RankedProfileResponse } from "@/lib/repositories/ranked.repo";
 import { cn } from "@/lib/utils";
-import type { PlayerStats } from "@/types/game";
+import type { AvatarCustomization, PlayerStats } from "@/types/game";
 import { AvatarPicker } from "../components/AvatarPicker";
 import { RankFrameCard } from "../components/RankFrameCard";
 import { ProfileStadiumBackdrop, useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
@@ -91,6 +94,21 @@ export interface ProfileSeason3Props {
   onClubChange?: (club: string) => Promise<void> | void;
   onLanguageChange?: (language: string) => Promise<void> | void;
   isUpdating?: boolean;
+  /** Honours season by season (SeasonHonours): shown in place of the flat Season Achievements list when given. */
+  seasonHonours?: ReactNode;
+}
+
+/** The favourite club as its crest (the name for screen readers and as a tooltip); the name alone when it has no crest. */
+function ClubMark({ club }: { club: string }) {
+  const c = getClub(club);
+  if (!c?.logo) return <span className="max-w-[200px] truncate">{c?.label ?? club}</span>;
+  return (
+    <span className="inline-flex items-center gap-1.5" title={c.label}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- remote club crest, small and fixed size */}
+      <img src={c.logo} alt={c.label} width={22} height={22} className="size-[22px] object-contain" loading="lazy" />
+      <span className="sr-only">{c.label}</span>
+    </span>
+  );
 }
 
 /** Season 3 profile, layout "A · Ranks list": best-rank card + name, ranks per game, season / streak / stats / achievements, recent matches. */
@@ -121,6 +139,7 @@ export function ProfileSeason3({
   onClubChange,
   onLanguageChange,
   isUpdating = false,
+  seasonHonours,
 }: ProfileSeason3Props) {
   const { t, locale } = useLocale();
   const tierLabel = useTierLabel();
@@ -170,6 +189,27 @@ export function ProfileSeason3({
   const rewards = useRewardsState();
 
   const { data: eventAwards } = useUserEventAwards(player.id);
+  const { data: honours } = useSeasonHonours(player.id);
+  const renderEvent = (award: EventAwardLike) => {
+    const trophy = parseBoardTrophySlug(award.eventSlug);
+    if (trophy) return <BoardTrophyCard key={award.id} trophy={trophy} place={award.place as 1 | 2 | 3} flat />;
+    return isWlAwardSlug(award.eventSlug) ? (
+      <WlChampionAchievementCard key={award.id} place={award.place as 1 | 2 | 3} weekLabel={`Weekend League · ${wlAwardWeekLabel(award.eventSlug, locale) ?? ""}`} flat />
+    ) : (
+      <WorldCupAchievementCard key={award.id} place={award.place as 1 | 2 | 3} flat />
+    );
+  };
+  // Season by season once a season's awards are published (and the switch is on); the flat list otherwise.
+  const liveHonours = honours?.enabled && !honours.hidden && honours.seasons.length > 0 ? (
+    <SeasonHonoursLive
+      honours={honours}
+      isSelf={isSelf}
+      owner={{ nick: player.username, look: (player.avatarCustomization as AvatarCustomization | undefined) ?? null, country: country ?? null, club: favoriteClub ?? null }}
+      eventAwards={eventAwards ?? []}
+      renderEvent={renderEvent}
+      title={t("profileScreen.achievementsTitle")}
+    />
+  ) : undefined;
 
   // Not loaded yet: a dash, never a made-up zero.
   const overall = matchStatsSummary?.overall;
@@ -276,9 +316,9 @@ export function ProfileSeason3({
                 {countryLabel(country, locale)}
               </span>
             )}
-            {favoriteClub && <span className="max-w-[200px] truncate">{favoriteClub}</span>}
-            {isSelf && <RoadLevelLine />}
+            {favoriteClub && <ClubMark club={favoriteClub} />}
           </div>
+          {isSelf && <RoadLevelLine className="mt-2.5" />}
           <ProfilePins flair={flair} isSelf={isSelf} userId={player.id} onPinBadges={() => { setPickerTab("badges"); setPickerOpen(true); }} />
           {bestChip && <div className="mt-3 hidden md:block">{bestChip}</div>}
         </div>
@@ -290,7 +330,7 @@ export function ProfileSeason3({
 
       <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} ownerCountry={country} isSelf={isSelf} overview={
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
-        <div className="space-y-6 lg:col-start-1 lg:row-start-1">
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           {rankedProfileLoading ? (
             <div className={cn(card, "h-[160px] animate-pulse")} />
           ) : ranksHidden ? (
@@ -298,25 +338,15 @@ export function ProfileSeason3({
           ) : (
             <RanksSection rows={ranks.rows} unranked={ranks.unranked} soon={ranks.soon} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
-          {(eventAwards?.length ?? 0) > 0 && (
+          {seasonHonours ?? liveHonours ?? ((eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>
               <Label>{t("profileScreen.achievementsTitle")}</Label>
-              <div className="space-y-3">
-                {eventAwards!.map((award) => {
-                  const trophy = parseBoardTrophySlug(award.eventSlug);
-                  if (trophy) return <BoardTrophyCard key={award.id} trophy={trophy} place={award.place} flat />;
-                  return isWlAwardSlug(award.eventSlug) ? (
-                    <WlChampionAchievementCard key={award.id} place={award.place} weekLabel={`Weekend League · ${wlAwardWeekLabel(award.eventSlug, locale) ?? ""}`} flat />
-                  ) : (
-                    <WorldCupAchievementCard key={award.id} place={award.place} flat />
-                  );
-                })}
-              </div>
+              <div className="space-y-3">{eventAwards!.map(renderEvent)}</div>
             </section>
-          )}
+          ))}
         </div>
 
-        <aside className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[27.5px]" data-profile-aside>
+        <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-[27.5px]" data-profile-aside>
           {isSelf && rewards && isStreakState(rewards.streak) ? <ProfileStreakCard streak={rewards.streak} /> : isSelf && streak !== null && <StreakCard days={streak} />}
           <StatGrid items={stats} />
           {!isSelf && headToHead && headToHead.total > 0 && (
@@ -340,7 +370,7 @@ export function ProfileSeason3({
           {isDesktop && preferences}
         </aside>
 
-        <div className="space-y-6 lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
           <RecentMatchesSection matches={recentMatches} loading={recentMatchesLoading} error={recentMatchesError} isSelf={isSelf} />
           <ProfileAlbumStrip />
           {/* Phone: settings come last, under the matches. */}

@@ -245,7 +245,7 @@ function ShowdownFor({ c, you, vertical }: { c: FrameChoice; you: You; vertical:
       opponentInfo={{ username: 'ZORVIK_11', avatar: 'avatar-2', avatarCustomization: OPP_LOOK, rankPoints: 9410, tier: 'GOAT', countryCode: 'GE', recentForm: ['W', 'L', 'W'], pingMs: 71 }}
       playerLoadout={loadout}
       opponentLoadout={{ stadium: 'tbilisi', night: true, stance: 'landing' }}
-      gameMode="Quiz Match · Ranked"
+      gameMode="Kick Off · Ranked"
     />
   );
 }

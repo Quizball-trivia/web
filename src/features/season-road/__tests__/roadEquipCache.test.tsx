@@ -40,7 +40,7 @@ beforeEach(() => {
 
 const cases: Array<{ name: string; write: RoadEquip; key: readonly unknown[]; before: unknown; after: unknown; worn: (d: unknown) => unknown; expected: unknown }> = [
   {
-    name: "Quiz Match locker",
+    name: "Kick Off locker",
     write: { method: "PUT", path: "/api/v1/zone-match/loadout", body: { tifo: "nebula-scarf" } } as RoadEquip,
     key: lockerKey(ME),
     before: { enabled: true, helplines: {}, owned: { ball: [], tifo: [], celebration: [] }, equipped: { ball: "classic", tifo: "matchday-mix", celebration: "classic" } },

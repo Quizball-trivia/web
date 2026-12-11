@@ -511,7 +511,7 @@ export const fr: ZoneMatchCopy = {
     clear: 'Effacer',
     playerCard: 'Carte de joueur {name}',
   },
-  search: { eyebrow: 'Quiz Match', found: 'Adversaire trouvé !', finding: 'Recherche de l’adversaire', opponentJoining: 'L’adversaire arrive…', screenSearching: 'RECHERCHE EN COURS  {clock}' },
+  search: { eyebrow: 'Kick Off', found: 'Adversaire trouvé !', finding: 'Recherche de l’adversaire', opponentJoining: 'L’adversaire arrive…', screenSearching: 'RECHERCHE EN COURS  {clock}' },
   sky: {
     closer: 'Plus proche !',
     faster: 'Plus rapide !',

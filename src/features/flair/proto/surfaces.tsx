@@ -28,7 +28,7 @@ export function ProfileHeaderMock({ aside, footer }: { aside?: ReactNode; footer
           <div className={cn("mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-poppins text-[12px] font-semibold text-white/55", !wide && "justify-center")}>
             <span className="inline-flex items-center gap-1.5"><CountryFlag code={p.country} className="h-3 w-[18px] rounded-[2px]" />Portugal</span>
             <span>Level 34</span>
-            <span style={{ color: getTierAccent(p.tier) }}>{tierLabel(p.tier)} in Quiz Match</span>
+            <span style={{ color: getTierAccent(p.tier) }}>{tierLabel(p.tier)} in Kick Off</span>
           </div>
           <div className={cn("mt-4 flex gap-2", !wide && "justify-center")} data-pins>
             {PINS.map((b, i) => (

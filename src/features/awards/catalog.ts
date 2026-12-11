@@ -32,12 +32,18 @@ export type AwardGroup = 'complete' | 'game' | 'overall' | 'position' | 'special
 
 export interface AwardDef {
   id: string;
+  /** The stage's words in the player's language (season awards); English defaults otherwise. */
+  labels?: { night?: string; seasonLine?: string; goesTo?: string; team?: string };
   when: AwardWhen;
   group: AwardGroup;
   /** The trophy you lift (results only), keyed into the art's trophy registry. */
   trophy?: string;
   /** Metal of that trophy. */
   metal?: 'gold' | 'silver' | 'bronze';
+  /** The engraving on its plate when it isn't this season's ("S2", a game's name); default "S3". */
+  plate?: string;
+  /** The season it belongs to when not this one (the Awards Night and envelope say "Season 2"); default 3. */
+  seasonNo?: number;
   name: string;
   level: AwardLevel;
   rarity: ItemRarity;
@@ -58,7 +64,7 @@ export interface AwardDef {
 
 /** The ranked games whose GOAT item is drawn in the prototype, with that game's golden item. */
 export const GOAT_GAMES = [
-  { id: 'quiz-match', name: 'Quiz Match', item: 'Golden Whistle' },
+  { id: 'quiz-match', name: 'Kick Off', item: 'Golden Whistle' },
   { id: 'tic-tac-toe', name: 'Tic Tac Toe', item: 'Golden Grid' },
   { id: 'darts-501', name: 'Darts 501', item: 'Golden Darts' },
   { id: 'tenable', name: 'Tenable', item: 'Golden Board' },

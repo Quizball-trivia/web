@@ -418,7 +418,7 @@
     },
     "moreCoins": "კიდევ {n}",
     "newTitle": "ახალი",
-    "helplinesTile": "Quiz Match-ის დახმარებები",
+    "helplinesTile": "Kick Off-ის დახმარებები",
     "buyCoins": "მონეტების ყიდვა",
     "kit_socks_matchday": "მატჩის დღის გეტრები",
     "kit_socks_ever_present_s3": "„ყოველთვის თამაშში“ გეტრები · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "ცხელი თამაშები",
     "trending": "პოპულარული",
     "play": "თამაში",
-    "quizMatch": "ქვიზ მატჩი",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "ცოცხალი ფეხბურთის ქვიზი 1-1-ზე. აიღე 3-მდე დახმარება, დაბლოკე და აირჩიე კატეგორიები მეტოქის წინააღმდეგ და გაიტანე მეტი გოლი შეტევა შეტევის შემდეგ.",
     "filter": {
       "quick": "5 წუთამდე",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "სტადიონის გარეშე",
     "stadiumEmpty": "ჯერ სტადიონი არ გაქვს.",
     "stadiumBrowse": "სტადიონები მაღაზიაში",
-    "roadLevel": "Road-ის დონე {n}"
+    "roadLevel": "Road-ის დონე {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP დონე {level}-მდე"
   },
   "rewards": {
     "sheetTitle": "რა ჩაითვალა დღეს",

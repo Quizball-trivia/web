@@ -22,7 +22,7 @@ export function ChampionScene({ on }: { on: boolean }) {
     <Phone height={540} className="bg-surface-page-alt">
       <div className="flex flex-col gap-3 px-4 pt-4">
         <p className="text-xl font-black">Play</p>
-        <OtherCard title="Quiz Match" sub="Ranked · 1v1" />
+        <OtherCard title="Kick Off" sub="Ranked · 1v1" />
         {on ? (
           <div className="relative overflow-hidden rounded-3xl border-2 bg-[#14213D] p-4" style={{ borderColor: GOLD.base }} data-daily="beat-the-champion">
             <div className="relative z-10 max-w-[58%]">
@@ -38,7 +38,7 @@ export function ChampionScene({ on }: { on: boolean }) {
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <span className="flex h-10 items-center rounded-full bg-brand-green px-5 text-sm font-extrabold uppercase">Play</span>
-                <span className="text-[11px] font-bold text-white/55">Quiz Match · 1 try today</span>
+                <span className="text-[11px] font-bold text-white/55">Kick Off · 1 try today</span>
               </div>
             </div>
             <div className="absolute right-3 top-3 flex h-[200px] w-[40%] flex-col items-center justify-end">
@@ -60,7 +60,7 @@ export function ChampionScene({ on }: { on: boolean }) {
                 <CalendarDays className="size-3" /> Daily
               </span>
               <p className="mt-2 text-[22px] font-black leading-[1.05]">Daily match</p>
-              <p className="mt-1 text-xs font-bold text-white/60">Quiz Match vs a computer player</p>
+              <p className="mt-1 text-xs font-bold text-white/60">Kick Off vs a computer player</p>
               <div className="mt-3 flex items-center gap-2">
                 <span className="flex h-10 items-center rounded-full bg-brand-green px-5 text-sm font-extrabold uppercase">Play</span>
               </div>

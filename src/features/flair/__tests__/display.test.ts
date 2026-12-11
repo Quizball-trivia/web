@@ -28,7 +28,7 @@ describe("resolveFrame", () => {
 
   it("season frames read their tier from the item and their stamp from the grant", () => {
     const ref = frameRefOf({ item: "frame_season_starting11", kind: "season", stamp: { ref: "grant:y", kind: "season", params: { season: 3, game: "zone_match", tier: 6 } } }, en, "en");
-    expect(ref).toMatchObject({ kind: "season", tier: "Starting11", season: 3, stamp: { top: "S3 · Quiz Match", bottom: "Starting 11" } });
+    expect(ref).toMatchObject({ kind: "season", tier: "Starting11", season: 3, stamp: { top: "S3 · Kick Off", bottom: "Starting 11" } });
     // The tier on the stamp is in the viewer's language (the rank names of messages tiers.*).
     const esRef = frameRefOf({ item: "frame_season_starting11", kind: "season", stamp: { ref: "grant:y", kind: "season", params: { season: 3, game: "zone_match", tier: 6 } } }, es, "es");
     expect(esRef).toMatchObject({ stamp: { bottom: es.tiers.Starting11 } });

@@ -531,7 +531,7 @@
     },
     "moreCoins": "Faltam {n}",
     "newTitle": "Novidades",
-    "helplinesTile": "Ajudas do Quiz Match",
+    "helplinesTile": "Ajudas do Kick Off",
     "buyCoins": "Comprar moedas",
     "kit_socks_matchday": "Meiões de rodada",
     "kit_socks_ever_present_s3": "Meiões Sempre presente · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "Jogos em alta",
     "trending": "Em alta",
     "play": "Jogar",
-    "quizMatch": "Quiz Match",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Quiz de futebol 1x1 ao vivo. Leve até 3 ajudas, vete e escolha suas categorias contra o rival e marque mais gols ataque a ataque.",
     "filter": {
       "quick": "Menos de 5 min",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "Sem estádio",
     "stadiumEmpty": "Você ainda não tem nenhum estádio.",
     "stadiumBrowse": "Pegue estádios na loja",
-    "roadLevel": "Nível do Road {n}"
+    "roadLevel": "Nível do Road {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP para o nível {level}"
   },
   "rewards": {
     "sheetTitle": "O que contou hoje",

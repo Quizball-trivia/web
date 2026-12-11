@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe("useProfileStandings", () => {
-  it("another player: one read of their games, keyed by play slug (Quiz Match from zone_match); unknown keys dropped", async () => {
+  it("another player: one read of their games, keyed by play slug (Kick Off from zone_match); unknown keys dropped", async () => {
     fetchMock.mockImplementation(() => json({ visibility: "everyone", visible: true, season: 3, games: [standing("tenable", 640), standing("zone_match"), standing("some_future_game", 10)] }));
     const { result } = renderHook(() => useProfileStandings("user-2", false));
     await waitFor(() => expect(Object.keys(result.current.games)).toEqual(["tenable", "match"]));
@@ -70,7 +70,7 @@ describe("useProfileStandings", () => {
     expect(result.current).toEqual({ games: {}, hidden: null });
   });
 
-  it("own profile: the /me reads as before (plus Quiz Match while zone_match is listed), never the other-player read", async () => {
+  it("own profile: the /me reads as before (plus Kick Off while zone_match is listed), never the other-player read", async () => {
     fetchMock.mockImplementation((url) => json(standing(String(url).includes("zone_match") ? "zone_match" : "tenable", 500)));
     const { result } = renderHook(() => useProfileStandings("me", true));
     await waitFor(() => expect(Object.keys(result.current.games).sort()).toEqual(["match", "tenable"]));

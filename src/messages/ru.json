@@ -531,7 +531,7 @@
     },
     "moreCoins": "Ещё {n}",
     "newTitle": "Новое",
-    "helplinesTile": "Подсказки Quiz Match",
+    "helplinesTile": "Подсказки Kick Off",
     "buyCoins": "Купить монеты",
     "kit_socks_matchday": "Гетры матч-дня",
     "kit_socks_ever_present_s3": "Гетры «Всегда в строю» · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "Популярные игры",
     "trending": "В тренде",
     "play": "Играть",
-    "quizMatch": "Квиз-матч",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Футбольный квиз 1 на 1 в прямом эфире. Возьми до 3 подсказок, забань и выбери категории против соперника и забей больше него атака за атакой.",
     "filter": {
       "quick": "До 5 минут",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "Без стадиона",
     "stadiumEmpty": "У тебя пока нет стадиона.",
     "stadiumBrowse": "Стадионы в магазине",
-    "roadLevel": "Уровень Road {n}"
+    "roadLevel": "Уровень Road {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP до уровня {level}"
   },
   "rewards": {
     "sheetTitle": "Что засчитано сегодня",

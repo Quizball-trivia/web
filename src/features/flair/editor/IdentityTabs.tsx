@@ -19,7 +19,7 @@ import { PlayerTitle } from "../PlayerTitle";
 import { RowFlairAvatar } from "../FlairCards";
 import { STORE_FRAME_BY_ID, STORE_FRAMES, RARITY_TEXT } from "../catalog";
 import { fill, useFlairCopy, type FlairCopy } from "../copy";
-import { badgeArtOf, badgeGradeOf, badgeName, frameRefOf, titleView } from "../display";
+import { awardFrameOf, badgeArtOf, badgeGradeOf, badgeName, frameRefOf, titleView } from "../display";
 import { useBadgeCabinet, useFrameCatalogue, useIdentityLoadout, useSetIdentityLoadout, type IdentityLoadout, type LoadoutChange, type LoadoutFailure } from "../api";
 
 const tile = "relative flex flex-col items-center gap-1.5 rounded-2xl border p-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-50";
@@ -69,7 +69,8 @@ export function IdentityFramesTab({ customization, previewing, onPreview, onEqui
   if (!loadout) return <div className="h-40 animate-pulse rounded-2xl bg-white/[0.04]" />;
   const equipped = loadout.frame.equipped?.item ?? null;
   const owned = new Map(loadout.frame.owned.map((f) => [f.item, f]));
-  const earned = loadout.frame.owned.filter((f) => f.kind !== "store");
+  // Season award frames come filed as "store" (no stamp): they are earned all the same.
+  const earned = loadout.frame.owned.filter((f) => f.kind !== "store" || awardFrameOf(f.item));
   const ownedStore = STORE_FRAMES.filter((f) => owned.has(f.id));
   const forSale = STORE_FRAMES.filter((f) => !owned.has(f.id) && catalogue.items[f.id]);
 
@@ -101,7 +102,7 @@ export function IdentityFramesTab({ customization, previewing, onPreview, onEqui
             {earned.map((f) => (
               <button key={f.item} type="button" className={cn(tile, tileState(equipped === f.item))} disabled={busy} onClick={() => equip(f.item)} aria-pressed={equipped === f.item} data-frame-tile={f.item}>
                 {preview(f.item)}
-                <span className="text-[10px] font-black uppercase tracking-wider text-brand-gold">{f.kind === "wl" ? copy.badges.wl : copy.families.rank}</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-brand-gold">{f.kind === "wl" ? copy.badges.wl : awardFrameOf(f.item) ? copy.families.season : copy.families.rank}</span>
                 {equipped === f.item && <Check className="absolute right-1.5 top-1.5 size-4 text-brand-green" strokeWidth={3} />}
               </button>
             ))}

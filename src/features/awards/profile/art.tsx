@@ -100,7 +100,7 @@ export function Statue({ className }: { className?: string }) {
 }
 
 export const trophyIdOf = (a: AwardDef) => a.trophy as TrophyId | undefined;
-export const plateOf = (a: AwardDef) => (a.when === 'era' ? 'S3–S6' : 'S3');
+export const plateOf = (a: AwardDef) => a.plate ?? (a.when === 'era' ? 'S3–S6' : 'S3');
 
 /**
  * A results trophy, drawn by the shared trophy set in its metal. `lit` false: the same outline as one flat silhouette.

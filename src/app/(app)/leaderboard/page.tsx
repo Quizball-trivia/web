@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 
 import { LeaderboardPageScreen } from "@/features/leaderboard/LeaderboardScreen";
+import { TeamOfSeasonLink } from "@/features/awards/season2/TeamOfSeasonLink";
 import { leaderboardGame, parseBoardParams, parseGameParam } from "@/features/leaderboard/boards";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { LeaderboardPageSkeleton } from "@/features/leaderboard/components/BoardSkeleton";
@@ -25,6 +26,7 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
     <Suspense fallback={<LeaderboardPageSkeleton params={game?.board ? { ...params, mode: game.board } : params} soon={!!game && !game.board} />}>
       {SEASON_3_ENABLED ? (
         <WithPlayOrder>
+          <TeamOfSeasonLink />
           <LeaderboardPageScreen />
         </WithPlayOrder>
       ) : (

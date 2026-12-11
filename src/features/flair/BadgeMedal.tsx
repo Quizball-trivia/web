@@ -9,15 +9,16 @@ import { Award, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ClassicIcon, GlyphIcon, type ClassicId, type GlyphId } from "./art/BadgeIcons";
 import { badgeArtImage } from "./art/badgeImages";
+import { Season2Badge } from "@/features/awards/season2/art";
 
 export type Grade = "bronze" | "silver" | "gold" | "single";
 export type Glyph = GlyphId;
 
-export type BadgeArt = { classic: ClassicId } | { glyph: Glyph };
+export type BadgeArt = { classic: ClassicId } | { glyph: Glyph } | { season: number };
 
 /** The previous round's generated medal art (kept for the concepts strip). */
 export function badgeSrc(art: BadgeArt, grade: Grade, small: boolean) {
-  const name = "classic" in art ? `classic-${art.classic}` : `${art.glyph}-${grade === "single" ? "gold" : grade}`;
+  const name = "classic" in art ? `classic-${art.classic}` : "glyph" in art ? `${art.glyph}-${grade === "single" ? "gold" : grade}` : "season";
   return `/assets/flair/badges/${name}${small ? "-sm" : ""}.webp`;
 }
 
@@ -48,10 +49,14 @@ export function BadgeMedal({ art, grade, size = 56, locked = false, tiny = false
       aria-label={spoken}
       aria-hidden={label ? undefined : true}
       data-badge-grade={grade}
-      data-badge-art={art ? ("classic" in art ? art.classic : art.glyph) : "generic"}
+      data-badge-art={art ? ("classic" in art ? art.classic : "glyph" in art ? art.glyph : `season-${art.season}`) : "generic"}
       data-locked={locked || undefined}
     >
-      {image ? (
+      {art && "season" in art ? (
+        <span className={cn("flex size-full items-center justify-center", locked && "opacity-50 grayscale")} aria-hidden>
+          <Season2Badge size={size * 0.9} />
+        </span>
+      ) : image ? (
         // eslint-disable-next-line @next/next/no-img-element -- static art in two pre-cut sizes (srcSet); the span names it inside role="img".
         <img
           src={image.src}
@@ -67,7 +72,7 @@ export function BadgeMedal({ art, grade, size = 56, locked = false, tiny = false
         />
       ) : art ? (
         <svg viewBox="0 0 64 64" className={cn("size-full overflow-visible", locked && "opacity-50 grayscale")} aria-hidden>
-          {"classic" in art ? <ClassicIcon id={art.classic} detail={detail} /> : <GlyphIcon id={art.glyph} grade={shown} detail={detail} />}
+          {"classic" in art ? <ClassicIcon id={art.classic} detail={detail} /> : "glyph" in art ? <GlyphIcon id={art.glyph} grade={shown} detail={detail} /> : null}
         </svg>
       ) : (
         <span className={cn("flex size-full items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15", locked && "opacity-50")} aria-hidden>

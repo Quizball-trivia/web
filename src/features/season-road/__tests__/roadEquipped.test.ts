@@ -24,7 +24,7 @@ const loadout = (o: { frame?: string; stadium?: string; title?: { id: string; re
 const none: EquipSources = { zone: null, cards: null, loadout: null };
 
 describe("Road equipped state from the lockers", () => {
-  it("Quiz Match items: the zone locker's slot", () => {
+  it("Kick Off items: the zone locker's slot", () => {
     const write = put(ZONE, { celebration: "road-celebration" });
     expect(roadEquipped(write, { ...none, zone: zone({ celebration: "road-celebration" }) })).toBe(true);
     expect(roadEquipped(write, { ...none, zone: zone({}) })).toBe(false);

@@ -30,7 +30,7 @@ describe('board URLs', () => {
     expect(boardSearch({ mode: 'auction', scope: { kind: 'club', club: 'fc-barcelona' }, view: 'players' }, 'auction')).toBe('?game=auction&board=club&club=fc-barcelona');
   });
 
-  it('orders the selector Quiz Match first and Auction last, with today\'s three tables', () => {
+  it('orders the selector Kick Off first and Auction last, with today\'s three tables', () => {
     expect(LEADERBOARD_GAMES[0]).toEqual({ slug: 'match', board: 'ranked', rankLayer: 'zone_match' });
     expect(LEADERBOARD_GAMES.at(-1)).toEqual({ slug: 'auction', board: 'auction' });
     expect(LEADERBOARD_GAMES.filter((game) => game.board && !game.rankKey).map((game) => game.slug)).toEqual(['match', 'mini-football-grid', 'auction']);
@@ -40,7 +40,7 @@ describe('board URLs', () => {
   });
 });
 
-describe('rank-layer tables replacing Quiz Match and Tic Tac Toe', () => {
+describe('rank-layer tables replacing Kick Off and Tic Tac Toe', () => {
   const match = leaderboardGame('match');
   const grid = leaderboardGame('mini-football-grid');
 

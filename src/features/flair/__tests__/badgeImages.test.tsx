@@ -27,6 +27,7 @@ const SERVER_BADGES: Readonly<Record<string, number>> = {
   title_contender: 1, promoted: 1,
   cabinet: 4, utility_player: 1,
   time_on_the_ball: 3, season_road: 3, top_fan: 1, first_edition: 1, voice_of_the_fans: 1, bug_hunter: 3, old_guard: 1,
+  season_member: 1,
 };
 
 /**
@@ -35,9 +36,11 @@ const SERVER_BADGES: Readonly<Record<string, number>> = {
  */
 const TITLE_ONLY_BADGES: Readonly<Record<string, readonly string[]>> = {
   road_title: ["season_regular", "halfway_hero", "road_finisher"],
+  season_title: ["season_award", "season_award_silver", "season_award_gold", "season_award_animated"],
 };
 
 const noArt = new Set<string>(NO_ART_YET);
+const DRAWN = new Set<string>(["season_member"]);
 
 describe("badge art: the approved images", () => {
   it("mirrors the badge copy: every server badge has a name and every named badge is a server badge", () => {
@@ -66,6 +69,8 @@ describe("badge art: the approved images", () => {
     for (const [badge, grades] of Object.entries(SERVER_BADGES)) {
       for (let grade = 1; grade <= grades; grade += 1) {
         const img = badgeImageFor(badge, grade);
+        // Drawn in code (the season badge's SVG), not an image.
+        if (DRAWN.has(badge)) continue;
         if (noArt.has(badge)) expect(img, `${badge} is listed as no art yet but has an image`).toBeNull();
         else if (!img) missing.push(`${badge}:g${grade}`);
       }

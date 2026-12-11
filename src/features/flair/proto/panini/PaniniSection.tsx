@@ -313,7 +313,7 @@ const ProfileBlock = memo(function ProfileBlock({ data, album, all, animate }: {
         }
       />
       <div className="mt-6" data-section="panini-vs">
-        <SubHead>Quiz Match VS · small featured sticker · step 2 (later)</SubHead>
+        <SubHead>Kick Off VS · small featured sticker · step 2 (later)</SubHead>
         <VsMock overlays={[mini(rival), mini(feat)]} caption={`Each player's featured sticker sits small in the corner of the VS intro only (${PLAYERS.orla.name}: ${rival.sticker.num}; ${PLAYERS.kai.name}: ${feat.sticker.num}). Not on lobby rows or leaderboards.`} />
       </div>
     </div>

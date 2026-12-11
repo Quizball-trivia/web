@@ -139,7 +139,7 @@ describe("flair frames", () => {
   it("stamps earned frames with where and what, at card size only", () => {
     const { container } = render(<ProfileFlairCard frame={seasonFrame("Starting11")} tier="Captain" customization={LOOKS.green} />);
     const stamp = container.querySelector("[data-flair-stamp]");
-    expect(stamp?.textContent).toContain("S3 · Quiz Match");
+    expect(stamp?.textContent).toContain("S3 · Kick Off");
     expect(stamp?.textContent).toContain("Starting 11");
     const row = render(<RowFlairAvatar frame={wlFrame(1)} customization={LOOKS.green} />);
     expect(row.container.querySelector('[data-earned="true"]')).not.toBeNull();
@@ -191,7 +191,7 @@ describe("titles and badges", () => {
       <MatchFlairCard frame={seasonFrame("Captain")} tier="Captain" rp={1900} name="KAI" title={{ kind: "prestige", text: "Never Over" }} badge={{ art: { glyph: "comeback" }, grade: "silver", name: "Comeback" }} customization={LOOKS.blue} width={150} />,
     );
     expect(card.container.querySelector('[data-match-badge] [aria-label="Comeback, silver"]')).not.toBeNull();
-    expect(card.container.querySelector('[aria-label="Earned frame, S3 · Quiz Match, Captain"]')).not.toBeNull();
+    expect(card.container.querySelector('[aria-label="Earned frame, S3 · Kick Off, Captain"]')).not.toBeNull();
     expect(card.container.textContent).toContain("Earned title: Never Over");
   });
 });

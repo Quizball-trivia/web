@@ -531,7 +531,7 @@
     },
     "moreCoins": "{n} daha",
     "newTitle": "Yeni",
-    "helplinesTile": "Quiz Match jokerleri",
+    "helplinesTile": "Kick Off jokerleri",
     "buyCoins": "Jeton al",
     "kit_socks_matchday": "Maç Günü Tozluğu",
     "kit_socks_ever_present_s3": "Hiç Aksatmaz Tozluğu · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "Popüler oyunlar",
     "trending": "Trend",
     "play": "Oyna",
-    "quizMatch": "Quiz Maçı",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Canlı 1'e 1 futbol bilgi yarışması. En fazla 3 joker al, rakibine karşı kategorilerini yasakla ve seç, sonra atak atak ondan fazla gol at.",
     "filter": {
       "quick": "5 dakikanın altında",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "Stadyum yok",
     "stadiumEmpty": "Henüz bir stadyumun yok.",
     "stadiumBrowse": "Mağazadan stadyum al",
-    "roadLevel": "Road seviyesi {n}"
+    "roadLevel": "Road seviyesi {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "Seviye {level} için {n} XP"
   },
   "rewards": {
     "sheetTitle": "Bugün neler sayıldı",

@@ -159,6 +159,7 @@ function paletteOf(frame: FrameRef, frameId: string | undefined): { palette: Pal
     return { palette: { base: m.base, light: m.light, dark: m.dark, cloth: false }, mark: { kind: 'medal', metal } };
   }
   if (frame.kind === 'road') return { palette: { base: '#2B7A3D', light: '#FFE500', dark: '#174A22', cloth: false }, mark: { kind: 'medal', metal: 'gold' } };
+  if (frame.kind === 'award') return { palette: { base: '#0B1530', light: '#F1D77A', dark: '#A8841F', cloth: false }, mark: { kind: 'medal', metal: 'gold' } };
   const [base, light, dark] = frame.kind === 'store' ? STORE_COLOR[frame.id] ?? ['#2E3B4E', '#FFFFFF', '#18202C'] : TIER_COLOR[frame.tier] ?? ['#1E6FD9', '#7FB6FF', '#0F3A7A'];
   return { palette: { base, light, dark, cloth: false }, mark: { kind: 'medal', metal: frame.kind === 'tier' ? seasonMetal(frame.tier) : 'gold' } };
 }
@@ -322,7 +323,7 @@ export function PingPill({ s, h, label }: { s: Side; h: number; label: string })
 
 /** Short game names for the rank line when the full one does not fit. */
 const GAME_SHORT: Record<string, string> = {
-  'Quiz Match': 'Quiz', 'Darts 501': 'Darts', 'Tic Tac Toe': 'TTT', 'Football Draft': 'Draft', 'Played for Both': 'Both', 'What Minute?': 'Minute',
+  'Kick Off': 'Quiz', 'Darts 501': 'Darts', 'Tic Tac Toe': 'TTT', 'Football Draft': 'Draft', 'Played for Both': 'Both', 'What Minute?': 'Minute',
   'Closest Wins': 'Closest', 'Name Chain': 'Chain', 'Football Grid': 'Grid',
 };
 

@@ -159,7 +159,7 @@ function PackBanner({ pack, onBuy }: { pack: HelplinePack; onBuy: (b: Buy) => vo
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <span className="inline-block rounded-full bg-brand-yellow px-2 py-1 text-[10px] uppercase text-black" style={H}>Best value · save {save(pack)}%</span>
           <div className="mt-2 text-[22px] uppercase text-white sm:text-[30px]" style={H}>{pack.name}</div>
-          <div className="mt-1.5 text-[11px] uppercase tracking-[0.04em] text-white/60 sm:text-[13px]" style={H}>{packCount(pack)} helplines · {pack.tagline} · for Quiz Match</div>
+          <div className="mt-1.5 text-[11px] uppercase tracking-[0.04em] text-white/60 sm:text-[13px]" style={H}>{packCount(pack)} helplines · {pack.tagline} · for Kick Off</div>
         </div>
         <div className="w-full shrink-0 sm:w-[200px]">
           <div className="mb-1.5 text-center text-[11px] uppercase text-white/40 line-through" style={H}>{packWorth(pack).toLocaleString()}</div>
@@ -219,7 +219,7 @@ function OptionView({ opt, owned, onBuy }: { opt: Opt; owned: Record<HelplineId,
   const hits = HELPLINES.filter((h) => h.targets === "opponent");
   return (
     <section>
-      <SectionHeader title="Helplines" subtitle="For Quiz Match · used up only when you play one" />
+      <SectionHeader title="Helplines" subtitle="For Kick Off · used up only when you play one" />
       {opt === "A" && (
         <div className={GRID}>
           {HELPLINES.map((h) => <SingleCard key={h.id} h={h} have={owned[h.id]} onBuy={onBuy} />)}

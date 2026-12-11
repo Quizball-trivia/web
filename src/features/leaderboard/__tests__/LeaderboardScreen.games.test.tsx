@@ -64,9 +64,9 @@ beforeEach(() => {
 });
 
 describe('LeaderboardScreen game selector (Season 3)', () => {
-  it('opens on Quiz Match, the ranked table, and names the game in the URL', async () => {
+  it('opens on Kick Off, the ranked table, and names the game in the URL', async () => {
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect(await screen.findByRole('radio', { name: 'Quiz Match' })).toHaveAttribute('aria-checked', 'true');
+    expect(await screen.findByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
     await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'global' }, 50, 0, undefined));
     await waitFor(() => expect(urls().at(-1)).toBe('/leaderboard?game=match'));
     expect(nav.replace).not.toHaveBeenCalled();
@@ -91,10 +91,10 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
 
   it('asks a signed-in player without a rank on a table to play it', async () => {
     const { container } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect(await screen.findByText('Play Quiz Match to get your rank')).toBeInTheDocument();
+    expect(await screen.findByText('Play Kick Off to get your rank')).toBeInTheDocument();
     expect(screen.getByText("You're not on this board yet")).toBeInTheDocument();
     expect(container.querySelector('[data-lb-play-cta="match"]')).not.toBeNull();
-    expect(screen.getByRole('link', { name: 'Play Quiz Match' })).toHaveAttribute('href', '/play');
+    expect(screen.getByRole('link', { name: 'Play Kick Off' })).toHaveAttribute('href', '/play');
   });
 
   it('sends Tic-Tac-Toe and Auction to the Play page, where their dialogs start them, unless their card is off', async () => {
@@ -186,7 +186,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
   it('moves the choice with the arrow keys from a single tab stop, in the strip\'s order', async () => {
     const user = userEvent.setup();
     const { container } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    const quizMatch = await screen.findByRole('radio', { name: 'Quiz Match' });
+    const quizMatch = await screen.findByRole('radio', { name: 'Kick Off' });
     expect(screen.getAllByRole('radio').filter((radio) => radio.tabIndex === 0)).toEqual([quizMatch]);
     const order = stripOrder(container);
     quizMatch.focus();
@@ -204,10 +204,10 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
       scope.kind === 'global' && places[mode] ? { ...row('me', 'Me', places[mode]), total: 900 } : null,
     );
     const { container } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await screen.findByRole('radio', { name: 'Quiz Match' });
+    await screen.findByRole('radio', { name: 'Kick Off' });
     // Popularity without the Play page's numbers: its hot row's hand-made order, then the daily row's.
     expect(stripOrder(container).slice(0, 5)).toEqual(['mini-football-grid', 'match', 'auction', 'football-draft', 'tenable']);
-    expect(screen.getByRole('radio', { name: 'Quiz Match' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
   });
 
   it('holds the strip back until the places are in, so it never reorders under the player', async () => {
@@ -225,7 +225,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
   it('orders a guest\'s strip by popularity alone, without rank lookups', async () => {
     useAuthStore.setState({ status: 'anonymous', user: null });
     const { container } = render(<LeaderboardScreen />, { wrapper });
-    await screen.findByRole('radio', { name: 'Quiz Match' });
+    await screen.findByRole('radio', { name: 'Kick Off' });
     expect(stripOrder(container).slice(0, 3)).toEqual(['match', 'auction', 'football-draft']);
     expect(getBoardRankMock).not.toHaveBeenCalled();
   });

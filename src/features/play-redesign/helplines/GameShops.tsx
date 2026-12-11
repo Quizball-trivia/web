@@ -29,7 +29,7 @@ interface GameShop {
 }
 
 const SHOPS: GameShop[] = [
-  { slug: "match", name: "Quiz Match", blurb: `${HELPLINES.length} helplines · ${CELEBRATION_ITEMS.length} celebrations · ${TIFO_ITEMS.length} tifos · ${BALL_ITEMS.length} balls`, live: true },
+  { slug: "match", name: "Kick Off", blurb: `${HELPLINES.length} helplines · ${CELEBRATION_ITEMS.length} celebrations · ${TIFO_ITEMS.length} tifos · ${BALL_ITEMS.length} balls`, live: true },
   { slug: "auction", name: "Auction", blurb: "Coming soon", live: false },
   { slug: "football-draft", name: "Football Draft", blurb: "Coming soon", live: false },
   { slug: "mini-football-grid", name: "Tic Tac Toe", blurb: "Coming soon", live: false },

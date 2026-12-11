@@ -36,7 +36,7 @@ describe("Season 3 game pages — flag off", () => {
 });
 
 describe("Season 3 game pages — flag on", () => {
-  it("publishes Quiz Match, Football Treble and Football Chess in all nine locales", async () => {
+  it("publishes Kick Off, Football Treble and Football Chess in all nine locales", async () => {
     const { games, pages } = await load(true);
     for (const modeId of MODES) {
       const game = games.findPublicGameByModeId(modeId)!;

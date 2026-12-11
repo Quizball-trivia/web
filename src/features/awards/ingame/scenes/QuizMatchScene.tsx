@@ -28,7 +28,7 @@ export function QuizMatchScene({ on }: { on: boolean }) {
         key={String(on)}
         variant="vertical"
         wrapperClassName="h-full"
-        gameMode="Quiz Match · Ranked"
+        gameMode="Kick Off · Ranked"
         matchType="ranked"
         onComplete={noop}
         playerUsername="You"

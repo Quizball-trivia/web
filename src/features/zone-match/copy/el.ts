@@ -511,7 +511,7 @@ export const el: ZoneMatchCopy = {
     clear: 'Εκκαθάριση',
     playerCard: 'Κάρτα παίκτη {name}',
   },
-  search: { eyebrow: 'Quiz Match', found: 'Βρέθηκε αντίπαλος!', finding: 'Εύρεση αντιπάλου', opponentJoining: 'Ο αντίπαλος μπαίνει…', screenSearching: 'ΑΝΑΖΗΤΗΣΗ  {clock}' },
+  search: { eyebrow: 'Kick Off', found: 'Βρέθηκε αντίπαλος!', finding: 'Εύρεση αντιπάλου', opponentJoining: 'Ο αντίπαλος μπαίνει…', screenSearching: 'ΑΝΑΖΗΤΗΣΗ  {clock}' },
   sky: {
     closer: 'Πιο κοντά!',
     faster: 'Πιο γρήγορα!',

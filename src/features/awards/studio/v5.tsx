@@ -238,7 +238,7 @@ function ResultPhone({ title, children, k }: { title: string; children: ReactNod
   return (
     <div className="flex size-full flex-col bg-[#070D1F] font-poppins" data-result-mock={title}>
       <div className="px-6 pt-14 text-center">
-        <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-white/50">Full time · Quiz Match</p>
+        <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-white/50">Full time · Kick Off</p>
         <p className="mt-2 text-[44px] font-black uppercase leading-none text-brand-yellow">You win</p>
         <p className="mt-2 text-[30px] font-extrabold tabular-nums leading-none">7 – 4</p>
       </div>

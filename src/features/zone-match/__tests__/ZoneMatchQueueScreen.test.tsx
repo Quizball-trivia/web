@@ -48,7 +48,7 @@ const sent = (event: string) => socket.emitted.filter(([name]) => name === event
 const find = () => fireEvent.click(document.querySelector("[data-zm-find-match]")!);
 const searching = () => document.querySelector("[data-searching]") !== null;
 
-describe("Quiz Match queue screen", () => {
+describe("Kick Off queue screen", () => {
   beforeEach(() => { socket.reset(); push.mockReset(); useRealtimeMatchStore.setState({ sessionState: null }); });
   afterEach(() => vi.restoreAllMocks());
 

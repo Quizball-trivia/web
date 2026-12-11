@@ -472,7 +472,7 @@ export const SCENE_GROUPS: SceneGroup[] = [
   },
   {
     id: "starter",
-    label: "Quiz Match Starter tifos",
+    label: "Kick Off Starter tifos",
     scenes: [
       { id: "starter-flags", label: "Flag wave", team: "Starter tifo", blurb: "Flags in two colours waving across the stand.", mechanic: flags, palette: ["#1645FF", WHITE] },
       { id: "starter-paper", label: "Paper rain", team: "Starter tifo", blurb: "Paper streamers in two colours.", mechanic: paper, palette: ["#1645FF", WHITE] },

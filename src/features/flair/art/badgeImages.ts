@@ -66,6 +66,7 @@ const image = (name: string): BadgeImage => ({
 /** The image of a badge's art at a metal (Classics ignore it); null when that art has no image. */
 export function badgeArtImage(art: BadgeArt, metal: MetalGrade): BadgeImage | null {
   if ("classic" in art) return CLASSIC_IMAGES[art.classic] ? image(art.classic) : null;
+  if (!("glyph" in art)) return null;
   return GLYPH_IMAGES[art.glyph]?.includes(metal) ? image(`${art.glyph}-${metal}`) : null;
 }
 

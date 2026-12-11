@@ -94,7 +94,7 @@ const both = ({ t, en }: StoreTranslators, key: MessageKey) => [t(key), en(key)]
 export function sectionTerms(tr: StoreTranslators): Record<StoreSectionId, string[]> {
   const out = {} as Record<StoreSectionId, string[]>;
   for (const id of STORE_SECTION_IDS) out[id] = both(tr, STORE_SECTION_TITLE[id]);
-  for (const id of ["celebrations", "tifos", "balls"] as const) out[id].push("Quiz Match");
+  for (const id of ["celebrations", "tifos", "balls"] as const) out[id].push("Kick Off");
   return out;
 }
 

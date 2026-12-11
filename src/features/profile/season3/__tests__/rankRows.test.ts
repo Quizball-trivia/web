@@ -8,7 +8,7 @@ const ranked = (over: Partial<RankedProfileResponse>): RankedProfileResponse => 
 });
 
 describe("profileRanks", () => {
-  it("placed in Quiz Match: a tiered row with the place, progress and the next tier; it is the best rank", () => {
+  it("placed in Kick Off: a tiered row with the place, progress and the next tier; it is the best rank", () => {
     const { rows, best, unranked } = profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, null);
     expect(rows).toEqual([{ kind: "tiered", slug: "match", tier: "Rotation", rp: 1700, rank: 88, progress: 29, next: { tier: "Starting11", rpToGo: 500 } }]);
     expect(best).toEqual({ tier: "Rotation", rp: 1700, slug: "match", rank: 88 });
@@ -20,7 +20,7 @@ describe("profileRanks", () => {
     expect(profileRanks(ranked({ rp: 9500 }), null, null).rows[0]).toMatchObject({ tier: "GOAT", next: null, rank: null });
   });
 
-  it("in placements: a placement row, no best rank; no Quiz Match games at all: not listed", () => {
+  it("in placements: a placement row, no best rank; no Kick Off games at all: not listed", () => {
     expect(profileRanks(ranked({ placementStatus: "in_progress", placementPlayed: 1 }), null, null)).toMatchObject({
       rows: [{ kind: "placement", slug: "match", played: 1, required: 3 }],
       best: null,
@@ -55,17 +55,17 @@ describe("profileRanks", () => {
   });
 });
 
-describe("profileRanks with Quiz Match / Tic Tac Toe on the rank layer", () => {
+describe("profileRanks with Kick Off / Tic Tac Toe on the rank layer", () => {
   const bands = [{ tier: "Academy", minRp: 0 }, { tier: "Reserve", minRp: 400 }, { tier: "Bench", minRp: 600 }, { tier: "Rotation", minRp: 800 }];
   const tttBoard = { ticTacToe: { rank: 40, total: 300, points: 120 }, auction: null };
 
-  it("a Quiz Match standing replaces the legacy ranked row (one row, the rank layer's), and sets the best rank", () => {
+  it("a Kick Off standing replaces the legacy ranked row (one row, the rank layer's), and sets the best rank", () => {
     const { rows, best } = profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, null, { match: { placed: true, placement: { played: 3, needed: 3 }, rp: 650, tier: "Bench", rank: 12, bands } });
     expect(rows.filter((row) => row.slug === "match")).toEqual([{ kind: "tiered", slug: "match", tier: "Bench", rp: 650, rank: 12, progress: 25, next: { tier: "Rotation", rpToGo: 150 } }]);
     expect(best).toEqual({ tier: "Bench", rp: 650, slug: "match", rank: 12 });
   });
 
-  it("listed but not played yet: no legacy row, Quiz Match is unranked (not soon)", () => {
+  it("listed but not played yet: no legacy row, Kick Off is unranked (not soon)", () => {
     const { rows, unranked, soon, best } = profileRanks(ranked({ rp: 1700 }), { rank: 88, total: 900 }, null, { match: null });
     expect(rows).toEqual([]);
     expect(best).toBeNull();

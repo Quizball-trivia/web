@@ -43,7 +43,7 @@ export type Badge = {
 export const BADGES: Badge[] = [
   { id: "top-fan-draft", name: "Top Fan", game: "Football Draft", desc: "Top 1% most active Football Draft players this month.", family: "status", metal: "live", Icon: Heart, earned: "Nov 2026", rarity: 1 },
   { id: "top100-draft", name: "Top 100", game: "Football Draft", desc: "In the world top 100 of a game's table.", family: "status", metal: "live", Icon: Crown, earned: "Nov 12", rarity: 0.4 },
-  { id: "country10-match", name: "Georgia Top 10", game: "Quiz Match", desc: "In your country's top 10 of a game's table.", family: "status", metal: "live", Icon: ShieldCheck, earned: "Nov 3", rarity: 2 },
+  { id: "country10-match", name: "Georgia Top 10", game: "Kick Off", desc: "In your country's top 10 of a game's table.", family: "status", metal: "live", Icon: ShieldCheck, earned: "Nov 3", rarity: 2 },
   { id: "streak-7", name: "On Fire", desc: "Play your daily 7 days in a row.", family: "streak", metal: "bronze", Icon: Flame, earned: "Oct 30", rarity: 22 },
   { id: "streak-30", name: "Month of Football", desc: "Play your daily 30 days in a row.", family: "streak", metal: "silver", Icon: Flame, progress: [23, 30], rarity: 6 },
   { id: "streak-100", name: "Iron Man", desc: "Play your daily 100 days in a row.", family: "streak", metal: "gold", Icon: Flame, progress: [23, 100], rarity: 0.8 },

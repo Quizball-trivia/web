@@ -56,7 +56,7 @@ describe("SeasonCard: one game at a time", () => {
     }
   });
 
-  it("Quiz Match record not loaded: a dash, not zero matches", () => {
+  it("Kick Off record not loaded: a dash, not zero matches", () => {
     render(<SeasonCard seasonNumber={3} season={seasonGames(null, null, null, null)} past={[]} />);
     expect(screen.getByText("–")).toBeTruthy();
     expect(screen.queryByText("0")).toBeNull();

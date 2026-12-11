@@ -13,7 +13,7 @@ import { roomClientRulesFor } from "../roomGames";
 import { zoneMatchRoomRules } from "@/features/zone-match/ZoneMatchRoom";
 import { zoneMatchRoomRules as legacyRules } from "@/features/zone-match-legacy/ZoneMatchRoom";
 
-describe("Quiz Match behind the Season 3 switch", () => {
+describe("Kick Off behind the Season 3 switch", () => {
   it("the /ranked2 queue is main's with Season 3 off, Season 3's with it on", () => {
     render(<Ranked2Page />);
     expect(screen.getByText(SEASON_3 ? "season 3 queue" : "legacy queue")).toBeInTheDocument();

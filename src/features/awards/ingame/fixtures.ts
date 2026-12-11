@@ -26,7 +26,7 @@ export const CHAMP: Person = {
   country: 'AR',
   rp: 3480,
   tier: 'GOAT',
-  honours: [{ id: 'golden-ball' }, { id: 'season-cup', games: ['Quiz Match'] }, { id: 'goat', count: 3, games: ['Tic Tac Toe', 'Darts 501', 'Tenable'] }, { id: 'treble' }],
+  honours: [{ id: 'golden-ball' }, { id: 'season-cup', games: ['Kick Off'] }, { id: 'goat', count: 3, games: ['Tic Tac Toe', 'Darts 501', 'Tenable'] }, { id: 'treble' }],
 };
 
 /** The profile tab's demo player (you there): the season's Golden Boot, so each one-per-season award has one holder. */
@@ -118,7 +118,7 @@ export const BOT: Person = { name: 'Rival Inventado 4821', look: look('skin_male
 
 /** Each game's Season Cup S3 (No. 1 in its final table), in the catalog's game order. */
 export const SEASON_CUPS: { game: string; person: Person }[] = [
-  { game: 'Quiz Match', person: CHAMP },
+  { game: 'Kick Off', person: CHAMP },
   { game: 'Tic Tac Toe', person: MAR },
   { game: 'Darts 501', person: VARELO },
   { game: 'Tenable', person: KEVO },

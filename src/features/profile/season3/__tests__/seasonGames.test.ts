@@ -8,7 +8,7 @@ const ranked = (over: Partial<RankedProfileResponse>): RankedProfileResponse => 
 const record = { gamesPlayed: 14, wins: 10, draws: 1, losses: 3, winRate: 71 };
 
 describe("seasonGames", () => {
-  it("one entry per game held, each with its own data; Quiz Match alone carries a tier and a match record", () => {
+  it("one entry per game held, each with its own data; Kick Off alone carries a tier and a match record", () => {
     const { games } = seasonGames(ranked({ rp: 2300 }), { rank: 10, total: 900 }, {
       ticTacToe: { rank: 40, total: 300, points: 120 },
       auction: { rank: 3, total: 50, points: 900 },
@@ -20,19 +20,19 @@ describe("seasonGames", () => {
     ]);
   });
 
-  it("opens on Quiz Match when played this season, even when a board place is relatively better", () => {
+  it("opens on Kick Off when played this season, even when a board place is relatively better", () => {
     const boards = { ticTacToe: { rank: 40, total: 300, points: 120 }, auction: { rank: 3, total: 50, points: 900 } };
     expect(seasonGames(ranked({ rp: 2300 }), { rank: 10, total: 900 }, boards, record).defaultSlug).toBe("match");
     expect(seasonGames(ranked({ rp: 2300 }), { rank: 200, total: 900 }, boards, record).defaultSlug).toBe("match");
     expect(seasonGames(ranked({ rp: 2300 }), null, boards, record).defaultSlug).toBe("match");
   });
 
-  it("without Quiz Match this season, opens on the best board place relative to its size", () => {
+  it("without Kick Off this season, opens on the best board place relative to its size", () => {
     const boards = { ticTacToe: { rank: 40, total: 300, points: 120 }, auction: { rank: 3, total: 50, points: 900 } };
     expect(seasonGames(null, null, boards, null).defaultSlug).toBe("auction");
   });
 
-  it("a missing season record stays null (never a made-up zero); a past-season finish keeps Quiz Match reachable", () => {
+  it("a missing season record stays null (never a made-up zero); a past-season finish keeps Kick Off reachable", () => {
     const boards = { ticTacToe: null, auction: { rank: 3, total: 50, points: 900 } };
     expect(seasonGames(null, null, boards, null).games.map((g) => g.slug)).toEqual(["auction"]);
     const withHistory = seasonGames(null, null, boards, null, true);
@@ -40,13 +40,13 @@ describe("seasonGames", () => {
     expect(withHistory.defaultSlug).toBe("auction");
   });
 
-  it("only real games: no boards, no Quiz Match matches → Quiz Match alone, unranked", () => {
+  it("only real games: no boards, no Kick Off matches → Kick Off alone, unranked", () => {
     const { games, defaultSlug } = seasonGames(null, null, null, null);
     expect(games).toEqual([{ kind: "tiered", slug: "match", tier: null, rp: null, rank: null, placement: null, record: null }]);
     expect(defaultSlug).toBe("match");
   });
 
-  it("Quiz Match in placement is listed with its placement, never a tier; with no Quiz Match games only the boards are", () => {
+  it("Kick Off in placement is listed with its placement, never a tier; with no Kick Off games only the boards are", () => {
     const placing = seasonGames(ranked({ placementStatus: "in_progress", placementPlayed: 1 }), { rank: 5, total: 10 }, null, null);
     expect(placing.games[0]).toMatchObject({ tier: null, rank: null, placement: { played: 1, required: 3 } });
     const zero = { gamesPlayed: 0, wins: 0, draws: 0, losses: 0, winRate: 0 };

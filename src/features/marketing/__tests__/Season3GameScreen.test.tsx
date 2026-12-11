@@ -30,15 +30,15 @@ afterAll(() => {
 });
 
 describe("Season3GameScreen", () => {
-  it("Quiz Match: quick match, Play ranked sign-up above today's ranked Top 10", () => {
+  it("Kick Off: quick match, Play ranked sign-up above today's ranked Top 10", () => {
     render(<Screen game={game("quizMatch")} locale="en" />);
-    expect(screen.getByRole("heading", { level: 1, name: "Quiz Match" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Kick Off" })).toBeInTheDocument();
     expect(screen.getByText("Quick match")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Play now/ })).toBeInTheDocument();
     const ranked = screen.getByRole("link", { name: "Play ranked" });
     expect(ranked.getAttribute("href")).toBe("/play?signin=1");
     const board = screen.getByTestId("top-ten");
-    expect(board).toHaveTextContent("ranked:Top 10 — Quiz Match");
+    expect(board).toHaveTextContent("ranked:Top 10 — Kick Off");
     expect(ranked.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: "Full leaderboard" }).getAttribute("href")).toBe("/leaderboard?game=match");
   });

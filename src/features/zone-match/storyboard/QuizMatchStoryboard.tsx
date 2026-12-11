@@ -121,7 +121,7 @@ function Board({ initialStep, initialDevice }: { initialStep: string | null; ini
       <aside ref={railRef} className="hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-white/10 md:flex">
         <div className="sticky top-0 z-10 border-b border-white/10 bg-surface-page px-4 py-3">
           <div className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-yellow">Dev · /dev/quiz-match</div>
-          <h1 className="text-lg font-black uppercase leading-tight">Quiz Match storyboard</h1>
+          <h1 className="text-lg font-black uppercase leading-tight">Kick Off storyboard</h1>
           <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] text-white/60">
             {(Object.keys(counts) as StepStatus[]).map((s) => (
               <span key={s} className="inline-flex items-center gap-1"><StatusChip status={s} small /> {counts[s]}</span>

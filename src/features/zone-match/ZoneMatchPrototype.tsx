@@ -731,7 +731,7 @@ export function FullTime({
             <span className="text-white">{opponent.name} {correct('opponent')}</span>
             <span className="text-white/50"> ({fill(c.fullTime.ofQuestions, { n: results('player').length })})</span>
           </div>
-          {/* Season 3 awards no rank points from Quiz Match yet: no line either way rather than a stale one. */}
+          {/* Season 3 awards no rank points from Kick Off yet: no line either way rather than a stale one. */}
           {!SEASON_3_ENABLED && <div className="text-[11px] uppercase tracking-[0.12em] text-white/50">{c.fullTime.betaNoRp}</div>}
         </div>
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 md:gap-4">

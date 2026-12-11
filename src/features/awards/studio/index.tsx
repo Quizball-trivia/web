@@ -383,7 +383,7 @@ function ShowdownFor({ w, you, vertical }: { w: Worn; you: You; vertical: boolea
       opponentInfo={{ username: 'ZORVIK_11', avatar: 'avatar-2', avatarCustomization: { skin: 'skin_male_dark', jersey: 'jersey_red', hair: 'hair_short_twists' }, rankPoints: 6120, tier: 'World-Class', countryCode: 'GE', recentForm: ['W', 'L', 'W'], pingMs: 71, favoriteClub: OPP_CLUB }}
       playerLoadout={loadout}
       opponentLoadout={OPPONENT}
-      gameMode="Quiz Match · Ranked"
+      gameMode="Kick Off · Ranked"
     />
   );
 }

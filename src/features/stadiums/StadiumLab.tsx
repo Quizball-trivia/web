@@ -245,7 +245,7 @@ export function StadiumLab() {
             </div>
           </Section>
 
-          <Section id="vs" title="2 · Quiz Match VS" note="The home player's stadium is the backdrop for the VS screen. A dark scrim at the top and bottom keeps the cards in front and the building recognisable behind.">
+          <Section id="vs" title="2 · Kick Off VS" note="The home player's stadium is the backdrop for the VS screen. A dark scrim at the top and bottom keeps the cards in front and the building recognisable behind.">
             <Chooser value={vsId} onChange={setVsId} />
             <VsBackdrop id={vsId} night={night} />
           </Section>
@@ -260,7 +260,7 @@ export function StadiumLab() {
             </div>
           </Section>
 
-          <Section id="stage" title="4 · Quiz Match 3D stadium (live)" note="The real Quiz Match stadium dressed as the chosen one: seat colours, stand shape (one, two or three tiers, a steep wall, an open end), the roof (ring, closed, membrane, wave, one-side canopy), the outer skin, the floodlights and the signature pieces. Built once per ground, nothing extra per frame. Graphics: Low = colours only, Medium = + stands and roof, High = + signature pieces (players get Auto, picked per device). Time: Auto follows the player's own clock (day, dusk, night). Without a home stadium the match looks exactly as today.">
+          <Section id="stage" title="4 · Kick Off 3D stadium (live)" note="The real Kick Off stadium dressed as the chosen one: seat colours, stand shape (one, two or three tiers, a steep wall, an open end), the roof (ring, closed, membrane, wave, one-side canopy), the outer skin, the floodlights and the signature pieces. Built once per ground, nothing extra per frame. Graphics: Low = colours only, Medium = + stands and roof, High = + signature pieces (players get Auto, picked per device). Time: Auto follows the player's own clock (day, dusk, night). Without a home stadium the match looks exactly as today.">
             <Chooser value={stageId} onChange={setStageId} />
             <div className="mb-3 flex flex-col gap-2">
               <ChipLine label="Time" value={timePick} auto={autoTime} options={[["day", "Day"], ["dusk", "Dusk"], ["night", "Night"]]} onPick={setTimePick} />

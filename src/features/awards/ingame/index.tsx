@@ -22,7 +22,7 @@ import { Compare, Scene, type Mode } from './shared';
 
 const SCENES: { title: string; sub: string; items: string[]; Body: ComponentType<{ on: boolean }> }[] = [
   {
-    title: 'Quiz Match · kick-off',
+    title: 'Kick Off · kick-off',
     sub: 'Your rival is last season’s Golden Ball: the one showdown screen every game uses, with each side’s stadium, ball, card, title and award.',
     items: ['The shared showdown template (every game)', 'Their figure holds the Golden Ball trophy', 'Engraved Golden Ball frame + title', 'Golden Ball S3 award chip'],
     Body: QuizMatchScene,

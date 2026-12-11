@@ -7,6 +7,7 @@ import { getTierFrameSrc } from "@/utils/tierVisuals";
 import { SeasonEarnedArt, WlEarnedArt, type StampText } from "./art/EarnedFrames";
 import { StoreFrameArt } from "./art/StoreFrames";
 import { RoadFrameArt } from "@/features/season-road/art/RoadArt";
+import { Season2Frame } from "@/features/awards/season2/art";
 import { STORE_FRAME_BY_ID, type StoreFrameId, type Tier } from "./catalog";
 import m from "./flairMotion.module.css";
 
@@ -19,9 +20,18 @@ export type FrameRef =
   | { kind: "wl"; place: 1 | 2 | 3; stamp: StampText }
   | { kind: "season"; tier: Tier; season: number; stamp: StampText }
   /** The Season Road's frames (frame_road, frame_road_finisher): earned on the Road or with the Season Pass. */
-  | { kind: "road"; look: "road" | "finisher"; stamp: string };
+  | { kind: "road"; look: "road" | "finisher"; stamp: string }
+  /** A season award's frame (frame_s<n>_member | regular | champion | tots), granted at the season's close. */
+  | { kind: "award"; season: number; look: "member" | "regular" | "champion" | "tots" };
 
-export const isEarned = (frame: FrameRef) => frame.kind === "wl" || frame.kind === "season" || frame.kind === "road";
+export const isEarned = (frame: FrameRef) => frame.kind === "wl" || frame.kind === "season" || frame.kind === "road" || frame.kind === "award";
+
+const AWARD_TAB: Record<"member" | "regular" | "champion" | "tots", (season: number) => string> = {
+  member: (n) => `SEASON ${n}`,
+  regular: (n) => `SEASON ${n}`,
+  champion: (n) => `S${n} CHAMPION`,
+  tots: (n) => `TEAM OF THE SEASON S${n}`,
+};
 
 /** What a frame is, for screen readers ("Season 3 Quiz Match frame, Starting 11"). */
 export function frameLabel(frame: FrameRef): string {
@@ -36,6 +46,8 @@ export function frameLabel(frame: FrameRef): string {
       return `Earned frame, ${frame.stamp.top}, ${frame.stamp.bottom}`;
     case "road":
       return `Earned frame, ${frame.stamp}`;
+    case "award":
+      return `Earned frame, ${AWARD_TAB[frame.look](frame.season)}`;
   }
 }
 
@@ -51,6 +63,8 @@ export function frameKey(frame: FrameRef): string {
       return `season:${frame.tier}`;
     case "road":
       return frame.look === "finisher" ? "frame_road_finisher" : "frame_road";
+    case "award":
+      return `frame_s${frame.season}_${frame.look}`;
   }
 }
 
@@ -108,6 +122,7 @@ export function FlairFrame({ frame, animate = false, words = false, size = "card
       {frame.kind === "wl" && <WlEarnedArt place={frame.place} size={size} stamp={words ? frame.stamp : undefined} />}
       {frame.kind === "season" && <SeasonEarnedArt tier={frame.tier} season={frame.season} size={size} stamp={words ? frame.stamp : undefined} />}
       {frame.kind === "road" && <RoadFrameArt look={frame.look} animate={moving} stamp={words ? frame.stamp : undefined} />}
+      {frame.kind === "award" && <Season2Frame look={frame.look} season={frame.season} medallion={`S${frame.season}`} />}
     </div>
   );
 }

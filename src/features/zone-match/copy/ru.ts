@@ -517,7 +517,7 @@ export const ru: ZoneMatchCopy = {
     playerCard: 'Карточка игрока {name}',
   },
   search: {
-    eyebrow: 'Квиз-матч',
+    eyebrow: 'Kick Off',
     found: 'Соперник найден!',
     finding: 'Ищем соперника',
     opponentJoining: 'Соперник подключается…',

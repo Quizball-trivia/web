@@ -160,7 +160,7 @@ export function frameRef(choice: string, tier: Tier, nick: string): FrameRef {
   return { kind: 'tier', tier };
 }
 
-const TITLE_PARAMS = { game: 'Quiz Match', category: 'History', season: '3', board: 'Argentina' };
+const TITLE_PARAMS = { game: 'Kick Off', category: 'History', season: '3', board: 'Argentina' };
 export interface TitleOption { id: string; text: string; seal: SealMetal; group: string; woven?: boolean }
 export const TITLE_OPTIONS: TitleOption[] = [
   ...AWARDS.filter((a) => a.items.some((i) => i.kind === 'title')).map((a) =>
@@ -181,7 +181,7 @@ const BADGE_KEYS = [
   'wl', 'world_cup', 'season_board', 'perfect_match', 'comeback', 'specialist', 'professor', 'on_fire', 'ever_present', 'mastery',
   'all_rounder', 'title_contender', 'promoted', 'cabinet', 'utility_player',
 ] as const;
-const BADGE_PARAMS = { game: 'Quiz Match', category: 'History', season: '3' };
+const BADGE_PARAMS = { game: 'Kick Off', category: 'History', season: '3' };
 export const BADGE_OPTIONS = BADGE_KEYS.map((key) => ({ key: key as string, name: fill((en.badges as Record<string, string>)[key] ?? key, BADGE_PARAMS) }));
 /** A pinned badge from `<key>.<grade 1–3>`. */
 export function badgeOf(pin: string): PinnedBadge | null {
@@ -204,7 +204,7 @@ export const TROPHY_OPTIONS = Object.entries(TROPHIES).map(([id, t]) => ({ id: i
 
 /** Game-mode labels (one screen for every game). */
 export const GAME_MODES = [
-  'Quiz Match · Ranked', 'Quiz Match · Friendly', 'Darts 501', 'Tic Tac Toe', 'Tenable', 'Football Draft', 'Played for Both', 'Minesweeper',
+  'Kick Off · Ranked', 'Kick Off · Friendly', 'Darts 501', 'Tic Tac Toe', 'Tenable', 'Football Draft', 'Played for Both', 'Minesweeper',
   'What Minute?', 'Closest Wins', 'Name Chain', 'Auction', 'Football Grid',
 ];
 

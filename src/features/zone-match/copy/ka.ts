@@ -517,7 +517,7 @@ export const ka: ZoneMatchCopy = {
     playerCard: 'მოთამაშე {name}-ის ბარათი',
   },
   search: {
-    eyebrow: 'ქვიზ მატჩი',
+    eyebrow: 'Kick Off',
     found: 'მოწინააღმდეგე ნაპოვნია!',
     finding: 'მოწინააღმდეგეს ვეძებთ',
     opponentJoining: 'მოწინააღმდეგე უერთდება…',

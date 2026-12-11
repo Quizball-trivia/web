@@ -117,12 +117,12 @@ function withRank(s: SideSetup, game: string, tier: Tier, rp: number): string {
 const PRESETS: { id: string; name: string; setup: Setup }[] = [
   {
     id: 'new', name: 'New vs New',
-    setup: { mode: 'Quiz Match · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a', you: { ...NEW, ...LIVELY.you, badges: 'debut_match.1', badgeCount: 1 }, opp: { ...NEW, ...LIVELY.opp, name: 'ZORVIK_11', country: 'GE', club: 3, rp: 55, form: 'LWD', ping: 74, ball: 'classicred' } },
+    setup: { mode: 'Kick Off · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a', you: { ...NEW, ...LIVELY.you, badges: 'debut_match.1', badgeCount: 1 }, opp: { ...NEW, ...LIVELY.opp, name: 'ZORVIK_11', country: 'GE', club: 3, rp: 55, form: 'LWD', ping: 74, ball: 'classicred' } },
   },
   {
     id: 'demo', name: 'Demo vs GOAT',
     setup: {
-      mode: 'Quiz Match · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a',
+      mode: 'Kick Off · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a',
       you: { ...NEW, ...LIVELY.you, badgeCount: 48, tier: 'Legend', rp: 2840, form: 'WWL', frame: 'completion:treble', title: 'a:collector', badges: 'hat_trick_hero.3,perfect_match.2,ever_present.3', special: 'goat-darts-501', stadium: 'floodlit', ball: 'goldwaves22', boots: 'gold' },
       opp: { ...NEW, ...LIVELY.opp, badgeCount: 96, name: 'ZORVIK_11', country: 'GE', club: 3, tier: 'GOAT', rp: 3720, form: 'WWW', ping: 71, frame: 'store:frame_kit_georgia', title: 'f:unstoppable', badges: 'on_fire.3,mastery.3', special: 'goat-quiz-match', stadium: 'tbilisi', ball: 'aztec86' },
     },
@@ -146,7 +146,7 @@ const PRESETS: { id: string; name: string; setup: Setup }[] = [
   {
     id: 'album', name: 'Album vs Ten',
     setup: {
-      mode: 'Quiz Match · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a',
+      mode: 'Kick Off · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a',
       you: { ...NEW, ...LIVELY.you, badgeCount: 92, tier: 'Legend', rp: 2960, form: 'WWL', frame: 'completion:collector', frameMode: 'equipped', title: 'a:collector', badges: 'hat_trick_hero.3,perfect_match.2,ever_present.3', special: 'collector', stadium: 'floodlit', ball: 'season3' },
       opp: { ...NEW, ...LIVELY.opp, badgeCount: 104, name: 'ZORVIK_11', country: 'GE', club: 3, tier: 'GOAT', rp: 3780, form: 'WWW', ping: 71, frame: 'completion:grand-slam', frameMode: 'equipped', title: 'a:every-title', badges: 'on_fire.3,specialist.3,comeback.2', special: 'grand-slam', stadium: 'tbilisi', ball: 'goldfinal06', kit: true },
     },
@@ -154,9 +154,9 @@ const PRESETS: { id: string; name: string; setup: Setup }[] = [
   {
     id: 'full', name: 'Fully loaded vs fully loaded',
     setup: {
-      mode: 'Quiz Match · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a',
-      you: { ...NEW, ...LIVELY.you, name: 'MAXIMILIANO_DELACRUZ_77', ranks: 'Quiz Match:GOAT:12480|Darts 501:KeyPlayer:1240|Tenable:Legend:4310', country: 'AR', club: 1, tier: 'Captain', rp: 1980, form: 'WWW', ping: 38, frame: 'completion:perfect-season', title: 'a:every-title', badges: 'cabinet.3,ever_present.3,mastery.3', badgeCount: 122, special: 'perfect-season', stadium: 'buenosaires', ball: 'season3', boots: 'gold', armband: true, kit: true, dayband: true },
-      opp: { ...NEW, ...LIVELY.opp, name: 'KONSTANTINOS_PAPADOPOULOS', ranks: 'Quiz Match:Legend:6820|Darts 501:GOAT:11960|Tenable:World-Class:3150', country: 'GR', club: 4, tier: 'Starting11', rp: 880, form: 'WLW', ping: 94, frame: 'earned:golden-ball', title: 'a:perfect-season', badges: 'on_fire.3,specialist.3,comeback.2', badgeCount: 117, special: 'golden-ball', hold: 'golden-ball', stadium: 'piraeus', ball: 'goldfinal06', boots: 'gold', gloves: true, armband: true, dayband: true },
+      mode: 'Kick Off · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a',
+      you: { ...NEW, ...LIVELY.you, name: 'MAXIMILIANO_DELACRUZ_77', ranks: 'Kick Off:GOAT:12480|Darts 501:KeyPlayer:1240|Tenable:Legend:4310', country: 'AR', club: 1, tier: 'Captain', rp: 1980, form: 'WWW', ping: 38, frame: 'completion:perfect-season', title: 'a:every-title', badges: 'cabinet.3,ever_present.3,mastery.3', badgeCount: 122, special: 'perfect-season', stadium: 'buenosaires', ball: 'season3', boots: 'gold', armband: true, kit: true, dayband: true },
+      opp: { ...NEW, ...LIVELY.opp, name: 'KONSTANTINOS_PAPADOPOULOS', ranks: 'Kick Off:Legend:6820|Darts 501:GOAT:11960|Tenable:World-Class:3150', country: 'GR', club: 4, tier: 'Starting11', rp: 880, form: 'WLW', ping: 94, frame: 'earned:golden-ball', title: 'a:perfect-season', badges: 'on_fire.3,specialist.3,comeback.2', badgeCount: 117, special: 'golden-ball', hold: 'golden-ball', stadium: 'piraeus', ball: 'goldfinal06', boots: 'gold', gloves: true, armband: true, dayband: true },
     },
   },
 ];
@@ -662,8 +662,8 @@ const SKIN_FRAMES: { choice: string; tier: Tier; name: string }[] = [
 
 function SkinRow({ f, base }: { f: (typeof SKIN_FRAMES)[number]; base: SideSetup }) {
   const setup: SideSetup = { ...base, frame: f.choice, frameMode: 'equipped', tier: f.tier, ranks: '', rp: 2840 };
-  const game = 'Quiz Match';
-  const side = useSide(infoOf(setup, 'you', true, game), loadoutOf(setup, game), 'you', true, 'Quiz Match · Ranked');
+  const game = 'Kick Off';
+  const side = useSide(infoOf(setup, 'you', true, game), loadoutOf(setup, game), 'you', true, 'Kick Off · Ranked');
   return (
     <div className="flex items-end gap-6 border-b border-white/[0.06] py-5" data-skin-row={f.choice + ':' + f.tier}>
       <div className="flex w-[110px] shrink-0 flex-col items-center gap-2">

@@ -3,7 +3,7 @@ import { SLOTS } from "../catalog";
 import { worksLines } from "../worksIn";
 
 describe("Works in: only where the item shows today", () => {
-  it("match flair and helplines are used by Quiz Match only", () => {
+  it("match flair and helplines are used by Kick Off only", () => {
     for (const slot of ["balls", "entrances", "celebrations", "helplines"] as const) {
       expect(worksLines(slot).map((line) => line.game)).toEqual(["zone_match"]);
     }

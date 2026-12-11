@@ -531,7 +531,7 @@
     },
     "moreCoins": "Faltan {n}",
     "newTitle": "Novedades",
-    "helplinesTile": "Comodines de Quiz Match",
+    "helplinesTile": "Comodines de Kick Off",
     "buyCoins": "Comprar monedas",
     "kit_socks_matchday": "Medias de jornada",
     "kit_socks_ever_present_s3": "Medias Siempre presente · S3",
@@ -3369,7 +3369,7 @@
     "hotGames": "Juegos populares",
     "trending": "Tendencia",
     "play": "Jugar",
-    "quizMatch": "Quiz Match",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Quiz de fútbol 1 contra 1 en vivo. Lleva hasta 3 comodines, veta y elige tus categorías contra tu rival y márcale más goles ataque a ataque.",
     "filter": {
       "quick": "Menos de 5 min",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "Sin estadio",
     "stadiumEmpty": "Todavía no tienes ningún estadio.",
     "stadiumBrowse": "Consigue estadios en la tienda",
-    "roadLevel": "Nivel de Road {n}"
+    "roadLevel": "Nivel de Road {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP para el nivel {level}"
   },
   "rewards": {
     "sheetTitle": "Lo que contó hoy",

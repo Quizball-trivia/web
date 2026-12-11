@@ -13,7 +13,7 @@ import { gameActions, gameBoard, gamePagePath } from "../gamePage/gameActions";
 
 const cards = (done: (slug: string) => boolean = () => false) => buildSeason3Cards({
   online: [
-    { id: "ranked", title: "Quiz Match", description: "" },
+    { id: "ranked", title: "Kick Off", description: "" },
     { id: "grid", title: "Tic Tac Toe", description: "" },
     { id: "codenames", title: "Codenames", description: "" },
     { id: "auction", title: "Auction", description: "" },
@@ -32,7 +32,7 @@ const summary = (slug: string, openOnline: string[] = [], done?: (slug: string) 
     .map((action) => `${action.kind}${action.done ? "(done)" : ""} ${action.href}`);
 
 describe("game page actions", () => {
-  it("gives Quiz Match its queue and the friend hub", () => {
+  it("gives Kick Off its queue and the friend hub", () => {
     expect(summary("match")).toEqual(["online /ranked2", "friends /play/friend"]);
   });
 

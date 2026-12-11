@@ -3369,7 +3369,7 @@
     "hotGames": "Beliebte Spiele",
     "trending": "Im Trend",
     "play": "Spielen",
-    "quizMatch": "Quiz Match",
+    "quizMatch": "Kick Off",
     "quizMatchDescription": "Live-Fußballquiz 1 gegen 1. Nimm bis zu 3 Joker mit, sperre und wähle deine Kategorien gegen deinen Gegner und schieß Angriff für Angriff mehr Tore.",
     "filter": {
       "quick": "Unter 5 Min.",
@@ -4020,7 +4020,9 @@
     "stadiumNone": "Kein Stadion",
     "stadiumEmpty": "Du hast noch kein Stadion.",
     "stadiumBrowse": "Stadien im Shop holen",
-    "roadLevel": "Road-Stufe {n}"
+    "roadLevel": "Road-Stufe {n}",
+    "roadXp": "{xp} XP",
+    "roadXpLeft": "{n} XP bis Stufe {level}"
   },
   "rewards": {
     "sheetTitle": "Was heute zählte",

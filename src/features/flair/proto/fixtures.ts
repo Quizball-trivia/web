@@ -20,7 +20,7 @@ export const wlFrame = (place: 1 | 2 | 3): FrameRef => ({
   stamp: { top: "Weekend League · 15 Nov", bottom: ["Champion", "Runner-up", "Third"][place - 1] },
 });
 
-export const seasonFrame = (tier: Tier, season = 3, game = "Quiz Match"): FrameRef => ({
+export const seasonFrame = (tier: Tier, season = 3, game = "Kick Off"): FrameRef => ({
   kind: "season",
   tier,
   season,
@@ -51,7 +51,7 @@ export type Family = "classics" | "events" | "quiz_match" | "specialist" | "stre
 export const FAMILIES: { id: Family; label: string }[] = [
   { id: "classics", label: "Classics" },
   { id: "events", label: "Events" },
-  { id: "quiz_match", label: "Quiz Match" },
+  { id: "quiz_match", label: "Kick Off" },
   { id: "specialist", label: "Specialist" },
   { id: "streaks", label: "Streaks" },
   { id: "season", label: "Season" },

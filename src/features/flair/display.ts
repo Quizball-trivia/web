@@ -41,10 +41,12 @@ const GLYPH: Record<string, GlyphId> = {
 };
 
 /** Single badges (no grades) wear the metal of the title they give. */
-const SINGLE_METAL: Record<string, Grade> = { promoted: "bronze", title_contender: "silver", ever_present: "gold", utility_player: "gold", professor: "gold" };
+const SINGLE_METAL: Record<string, Grade> = { season_member: "gold", promoted: "bronze", title_contender: "silver", ever_present: "gold", utility_player: "gold", professor: "gold" };
 
 export function badgeArtOf(badge: string): BadgeArt | null {
   if (CLASSICS.includes(badge)) return { classic: badge as ClassicId };
+  // The season badge (season awards): drawn, not an image. Season 2 is the first season it is given for.
+  if (badge === "season_member") return { season: 2 };
   const glyph = GLYPH[badge];
   return glyph ? { glyph } : null;
 }
@@ -75,7 +77,27 @@ export function displayParams(params: Record<string, string>, copy: FlairCopy, l
   }
   if (params.game) out.game = gameName(copy, params.game);
   if (params.key) out.board = boardName(params.board, params.key, locale);
+  if (params.award) out.award = seasonAwardText(params, copy, locale);
   return out;
+}
+
+/** A season award's cup game (the award's scope) → the copy's game key. */
+const CUP_GAME: Record<string, string> = {
+  tic_tac_toe: "football_grid", football_draft: "draft", played_for_both: "shared_player", minesweeper: "buscaminas", what_minute: "minuto",
+  darts_501: "darts501", closest_wins: "aproximado", clues: "pistas", connections: "conexiones", horserace: "football_race",
+  daily_classics: "daily_challenges",
+};
+
+/** The title of a season award (a season_title grant's scope: season, award, game or country). */
+export function seasonAwardText(params: Record<string, string>, copy: FlairCopy, locale: string): string {
+  const template = (copy.seasonAwards as Record<string, string>)[params.award ?? ""];
+  if (!template) return "";
+  const scope = params.scope ?? "";
+  return fill(template, {
+    season: params.season ?? "",
+    game: params.award === "cup" ? gameName(copy, CUP_GAME[scope] ?? scope) : "",
+    country: params.award === "ambassador" ? countryLabel(scope, locale) : "",
+  });
 }
 
 /** A " · {param}" part left unfilled is dropped ("Specialist · {category}" → "Specialist"). */
@@ -127,9 +149,17 @@ function roadFrame(id: string | null | undefined, copy: FlairCopy, locale: strin
 }
 
 /** The server's frame (with its stamp) as a drawable frame. */
+/** A season award's frame: frame_s<n>_member | regular | champion | tots (the server files them as "store"). */
+export function awardFrameOf(id: string | null | undefined): FrameRef | null {
+  const m = id ? /^frame_s(\d+)_(member|regular|champion|tots)$/.exec(id) : null;
+  return m ? { kind: "award", season: Number(m[1]), look: m[2] as "member" | "regular" | "champion" | "tots" } : null;
+}
+
 export function frameRefOf(frame: ServerFrame, copy: FlairCopy, locale: string): FrameRef | null {
   const road = roadFrame(frame.item, copy, locale);
   if (road) return road;
+  const award = awardFrameOf(frame.item);
+  if (award) return award;
   if (frame.kind === "store") return isStoreFrameId(frame.item) ? { kind: "store", id: frame.item } : null;
   if (frame.kind === "wl") {
     const place = wlFramePlace(frame.item);

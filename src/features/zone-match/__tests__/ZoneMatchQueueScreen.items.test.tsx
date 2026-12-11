@@ -45,7 +45,7 @@ const starts = () => socket.emitted.filter(([name]) => name === "zone:search_sta
 const pick = (name: string) => fireEvent.click(screen.getAllByText(name)[0]);
 const find = () => fireEvent.click(document.querySelector("[data-helpline-find]")!);
 
-describe("Quiz Match picks (Season 3)", () => {
+describe("Kick Off picks (Season 3)", () => {
   beforeEach(() => { socket.reset(); account.signedIn = true; account.lockerFailed = false; sessionStorage.clear(); });
 
   it("asks the server what its queue deals, and sends the picks only when it lists 5", () => {

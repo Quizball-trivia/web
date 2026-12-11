@@ -18,7 +18,7 @@ function files(dir: string): string[] {
   });
 }
 
-describe("frozen pre-Season 3 Quiz Match", () => {
+describe("frozen pre-Season 3 Kick Off", () => {
   it("is unchanged since it was copied from main", () => {
     const manifest = JSON.parse(readFileSync(join(root, "FROZEN.json"), "utf8")) as Record<string, string>;
     const actual = Object.fromEntries(

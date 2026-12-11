@@ -96,8 +96,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => {
-  it('zone_match listed: Quiz Match shows the rank-layer table instead of the legacy one, and no legacy standings', async () => {
+describe('LeaderboardScreen: Kick Off / Tic Tac Toe on the rank layer', () => {
+  it('zone_match listed: Kick Off shows the rank-layer table instead of the legacy one, and no legacy standings', async () => {
     rankState.games = ['tenable', 'zone_match'];
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     expect((await screen.findAllByText('LayerOne')).length).toBeGreaterThan(0);
@@ -108,7 +108,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     expect(getStandingsMock).not.toHaveBeenCalled();
   });
 
-  it('zone_match not listed: today\'s legacy Quiz Match table', async () => {
+  it('zone_match not listed: today\'s legacy Kick Off table', async () => {
     rankState.games = ['tenable', 'football_grid'];
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     expect((await screen.findAllByText('LegacyOne')).length).toBeGreaterThan(0);
@@ -116,7 +116,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     expect(layerUrls().filter((url) => url.includes('zone_match'))).toEqual([]);
   });
 
-  it('holds the Quiz Match table until the rank state is known, so the legacy rows never flash first', async () => {
+  it('holds the Kick Off table until the rank state is known, so the legacy rows never flash first', async () => {
     rankState.games = ['zone_match'];
     let answer: (value: unknown) => void = () => {};
     const pending = new Promise((resolve) => { answer = resolve; });
@@ -140,7 +140,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     expect(screen.queryAllByText(/\bTP\b/)).toHaveLength(0);
   });
 
-  it('a finished Quiz Match season stays the legacy archive while zone_match is listed', async () => {
+  it('a finished Kick Off season stays the legacy archive while zone_match is listed', async () => {
     rankState.games = ['zone_match'];
     const user = userEvent.setup();
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
@@ -185,7 +185,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     await waitFor(() => expect(String(replaceState.mock.calls.at(-1)?.[2])).toBe('/leaderboard?game=mini-football-grid&board=country&country=GE'));
   });
 
-  it('the game strip orders Quiz Match by its place on the table shown: the rank layer\'s once listed', async () => {
+  it('the game strip orders Kick Off by its place on the table shown: the rank layer\'s once listed', async () => {
     rankState.games = ['zone_match'];
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     await waitFor(() => expect(layerUrls()).toContain('https://api.test/api/v1/rank/games/zone_match/board/me?scope=global'));
@@ -206,7 +206,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     expect(getStandingsMock).not.toHaveBeenCalled();
   });
 
-  it('from legacy Tic Tac Toe country standings, picking Quiz Match on the rank layer lands on its players view, with no loop', async () => {
+  it('from legacy Tic Tac Toe country standings, picking Kick Off on the rank layer lands on its players view, with no loop', async () => {
     rankState.games = ['zone_match'];
     nav.search = 'game=mini-football-grid&board=country&country=GE&view=standings';
     const user = userEvent.setup();
@@ -215,17 +215,17 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     expect(screen.getByRole('tab', { name: 'Nations' })).toHaveAttribute('aria-selected', 'true');
     replaceState.mockClear();
 
-    await user.click(await screen.findByRole('radio', { name: 'Quiz Match' }));
+    await user.click(await screen.findByRole('radio', { name: 'Kick Off' }));
     expect((await screen.findAllByText('LayerOne')).length).toBeGreaterThan(0);
     await waitFor(() => expect(nav.search).toBe('game=match&board=country&country=GE'));
-    expect(screen.getByRole('radio', { name: 'Quiz Match' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
     expect(layerUrls()).toContain('https://api.test/api/v1/rank/games/zone_match/board?scope=country&country=GE&limit=50&offset=0');
     // One write for the click, and the URL is never sent back to the old board.
     await new Promise((r) => setTimeout(r, 50));
     expect(replaceState.mock.calls.map((call) => String(call[2]))).toEqual(['/leaderboard?game=match&board=country&country=GE']);
   });
 
-  it('picking Quiz Match, then Tic Tac Toe again before the first URL is published: Tic Tac Toe stays, the URL too', async () => {
+  it('picking Kick Off, then Tic Tac Toe again before the first URL is published: Tic Tac Toe stays, the URL too', async () => {
     rankState.games = ['zone_match'];
     nav.search = 'game=mini-football-grid';
     const user = userEvent.setup();
@@ -234,7 +234,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     replaceState.mockClear();
 
     nav.held = [];
-    await user.click(await screen.findByRole('radio', { name: 'Quiz Match' }));
+    await user.click(await screen.findByRole('radio', { name: 'Kick Off' }));
     await user.click(screen.getByRole('radio', { name: 'Football Tic-Tac-Toe' }));
     expect(window.location.search).toBe('?game=mini-football-grid');
     expect(replaceState.mock.calls.map((call) => String(call[2]))).toEqual(['/leaderboard?game=match', '/leaderboard?game=mini-football-grid']);
@@ -256,7 +256,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     nav.search = 'game=mini-football-grid';
     const user = userEvent.setup();
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('radio', { name: 'Quiz Match' }));
+    await user.click(await screen.findByRole('radio', { name: 'Kick Off' }));
     await waitFor(() => expect(nav.search).toBe('game=match'));
     act(() => { nav.search = 'game=auction'; nav.publish('game=auction'); });
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Auction' })).toHaveAttribute('aria-checked', 'true'));
@@ -273,14 +273,14 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     });
   };
 
-  it('Tic Tac Toe, Quiz Match, Tic Tac Toe with only the last write published: a later outside link to Quiz Match still moves the screen', async () => {
+  it('Tic Tac Toe, Kick Off, Tic Tac Toe with only the last write published: a later outside link to Kick Off still moves the screen', async () => {
     rankState.games = ['zone_match'];
     nav.search = 'game=mini-football-grid';
     const user = userEvent.setup();
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ticTacToe', { kind: 'global' }, 50, 0, undefined));
     nav.held = [];
-    await user.click(await screen.findByRole('radio', { name: 'Quiz Match' }));
+    await user.click(await screen.findByRole('radio', { name: 'Kick Off' }));
     await user.click(screen.getByRole('radio', { name: TTT }));
     // Next coalesces: only the final search is handed over.
     const last = nav.held.at(-1)!;
@@ -288,7 +288,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     act(() => nav.publish(last));
     checked(TTT);
     act(() => { nav.search = 'game=match'; nav.publish('game=match'); });
-    await waitFor(() => checked('Quiz Match'));
+    await waitFor(() => checked('Kick Off'));
     expect(window.location.search).toBe('?game=match');
   });
 
@@ -297,7 +297,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
     nav.search = 'game=mini-football-grid';
     const user = userEvent.setup();
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('radio', { name: 'Quiz Match' }));
+    await user.click(await screen.findByRole('radio', { name: 'Kick Off' }));
     await waitFor(() => expect(nav.search).toBe('game=match'));
     // Back after a published pick.
     await popTo('game=mini-football-grid');
@@ -305,7 +305,7 @@ describe('LeaderboardScreen: Quiz Match / Tic Tac Toe on the rank layer', () => 
 
     // A pick Next has not published yet, then back to the search it still holds (no new search arrives at all).
     nav.held = [];
-    await user.click(screen.getByRole('radio', { name: 'Quiz Match' }));
+    await user.click(screen.getByRole('radio', { name: 'Kick Off' }));
     expect(window.location.search).toBe('?game=match');
     nav.held = null;
     await popTo('game=mini-football-grid', false);

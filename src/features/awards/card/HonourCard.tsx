@@ -59,7 +59,7 @@ export interface HeldTrophy {
 export function heldFromAward(a: AwardDef): HeldTrophy | null {
   if (!a.trophy) return null;
   const t = trophyHold(a);
-  return { trophy: t.trophy, metal: t.metal, plate: t.plate ?? (a.when === 'era' ? 'S3–S6' : 'S3'), spot: t.spot, label: a.name };
+  return { trophy: t.trophy, metal: t.metal, plate: t.plate ?? a.plate ?? (a.when === 'era' ? 'S3–S6' : 'S3'), spot: t.spot, label: a.name };
 }
 
 export interface HonourCardProps {

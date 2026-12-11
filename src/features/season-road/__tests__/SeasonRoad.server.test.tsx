@@ -129,7 +129,7 @@ describe("Season Road page from the server's Road (invented data)", () => {
     expect(api.apiFetch.mock.calls.filter((c) => c[0] === "put")).toHaveLength(1);
   });
 
-  it("after a reload, an item the Quiz Match locker already wears shows Equipped, not Equip", async () => {
+  it("after a reload, an item the Kick Off locker already wears shows Equipped, not Equip", async () => {
     params = "road=4";
     worn.zone = { ball: "classic", tifo: "nebula-scarf", celebration: "classic" };
     api.apiFetch.mockResolvedValue(serverRoad());
