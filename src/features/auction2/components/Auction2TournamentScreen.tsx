@@ -115,6 +115,9 @@ export function Auction2TournamentScreen({
   })), [tournament, timeline.matchdayMs]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
   const self = selfSeat?.seatId ?? null;
+  // The talk before the final is for the two sides that play it; before a league match, for every manager still in.
+  const inFinal = self !== null && (tournament.final.homeSeatId === self || tournament.final.awaySeatId === self);
+  const canChange = Boolean(selfSeat && !selfSeat.forfeited && (stage.kind !== 'change' || stage.matchday < matchdays || inFinal));
   const avatarFor = (seat: Auction2Seat) => (seat.seatId === self ? selfCustomization : null);
 
   return (
@@ -231,20 +234,20 @@ export function Auction2TournamentScreen({
         )}
 
         {stage.kind === 'change' && (
-          // The pause after the first matchday: the table so far, and one chance to play the rest differently.
+          // The team talk before the next match: the table so far, and a few seconds to keep the tactic or change it.
           <div className="flex flex-col gap-3">
-            <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>
+            {canChange && <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>}
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
               <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer">{Math.ceil(stage.remainingMs / 1000)}</p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 5000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, timeline.changeMs ?? 1)) * 100)}%` }} />
+                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, timeline.changeMs ?? 1)) * 100)}%` }} />
               </div>
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
-              {selfSeat && !selfSeat.forfeited && onTactic ? (
+              {canChange && selfSeat && onTactic ? (
                 <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setChangedTo(tactic); onTactic(tactic); }} />
               ) : <div />}
-              <LeagueTable state={state} table={table} selfSeatId={self} finalists={false} form={formAfter(tournament, stage.matchday)} />
+              <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday >= matchdays} form={formAfter(tournament, stage.matchday)} />
             </div>
           </div>
         )}

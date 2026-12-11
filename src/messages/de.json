@@ -3033,7 +3033,7 @@
     "packLegendPrime": "Ehemalige Legenden in ihrer Bestform",
     "outOfPosition": "Falsche Position: {position} spielt {slot}, −1 Wertung",
     "changeTitle": "Taktikbesprechung",
-    "changeHint": "Der erste Spieltag ist gespielt. Du kannst deine Taktik für den Rest des Turniers ändern.",
+    "changeHint": "Das nächste Spiel steht an. Behalte deine Taktik oder ändere sie jetzt.",
     "coach": "Trainer",
     "photoCreditsError": "Die Bildnachweise konnten nicht geladen werden.",
     "photoCredits": "Bildnachweise",

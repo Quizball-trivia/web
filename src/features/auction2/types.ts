@@ -260,6 +260,8 @@ export interface Auction2Timeline {
   tableMs: number;
   /** After this matchday's table the managers may change their tactic… */
   changeAfterMatchday?: number;
+  /** …and after every later matchday's table too: a team talk before each match, the final included. */
+  changeEvery?: boolean;
   /** …for this long. */
   changeMs?: number;
   finalMs: number;
@@ -288,6 +290,8 @@ export interface Auction2State {
   tournamentTimeline: Auction2Timeline;
   /** True once the team talk has closed and the rest of the league was replayed with the new tactics. */
   tournamentRevised?: boolean;
+  /** How many team talks have closed: after each one the matches still to come are new. */
+  tournamentRevisions?: number;
   rankings: Auction2Ranking[] | null;
   createdAt: string;
   updatedAt: string;
