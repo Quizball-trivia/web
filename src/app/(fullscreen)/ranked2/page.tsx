@@ -2,7 +2,7 @@
 
 /**
  * Ranked 2.0 (zone match) beta queue, flag-gated: search for a human, the server seats its bot after a random
- * 10–20 s. No RP, no tickets — the beta never touches live ranked.
+ * 10–20 s. No RP — the beta never touches live ranked.
  */
 
 import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from '@/lib/config';

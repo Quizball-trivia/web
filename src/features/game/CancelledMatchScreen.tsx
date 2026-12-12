@@ -1,16 +1,14 @@
 "use client";
 
-import { RotateCcw, TicketCheck } from "lucide-react";
+import { Ban, RotateCcw } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 
 interface CancelledMatchScreenProps {
-  ticketRefunded: boolean;
   onPlayAgain: () => void;
   onReturnToPlay: () => void;
 }
 
 export function CancelledMatchScreen({
-  ticketRefunded,
   onPlayAgain,
   onReturnToPlay,
 }: CancelledMatchScreenProps) {
@@ -20,7 +18,7 @@ export function CancelledMatchScreen({
     <main className="flex min-h-screen items-center justify-center bg-surface-page px-5 py-10 font-poppins">
       <section className="w-full max-w-md text-center" aria-labelledby="cancelled-match-title">
         <div className="mx-auto mb-8 flex size-20 items-center justify-center rounded-full bg-brand-yellow text-surface-page">
-          <TicketCheck className="size-10" aria-hidden="true" strokeWidth={2.25} />
+          <Ban className="size-10" aria-hidden="true" strokeWidth={2.25} />
         </div>
         <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-brand-yellow">
           {t("matchCancelled.eyebrow")}
@@ -29,7 +27,7 @@ export function CancelledMatchScreen({
           {t("matchCancelled.title")}
         </h1>
         <p className="mx-auto mt-4 max-w-sm text-base font-medium leading-7 text-brand-slate-light">
-          {ticketRefunded ? t("matchCancelled.ticketRefunded") : t("matchCancelled.noResult")}
+          {t("matchCancelled.noResult")}
         </p>
         <div className="mt-10 flex flex-col gap-3">
           <button
