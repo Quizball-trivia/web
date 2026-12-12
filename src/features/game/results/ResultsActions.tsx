@@ -34,8 +34,6 @@ export function ResultsActions({
   xpToNextLevel,
   playerQuestionResults,
   opponentQuestionResults,
-  playAgainDisabled = false,
-  playAgainHint = null,
   winStreakCount = null,
   lossRecoveryCue = null,
   onPlayAgain,
@@ -54,10 +52,6 @@ export function ResultsActions({
   xpToNextLevel: number | null;
   playerQuestionResults?: Array<'correct' | 'wrong' | null>;
   opponentQuestionResults?: Array<'correct' | 'wrong' | null>;
-  /** Grays out the Play Again CTA (e.g. ranked replay with 0 tickets). */
-  playAgainDisabled?: boolean;
-  /** Optional helper text under the Play Again CTA (e.g. "not enough tickets"). */
-  playAgainHint?: string | null;
   /** Optional post-win streak cue shown above the Play Again CTA. */
   winStreakCount?: number | null;
   /** Minimal recovery cue shown only to the Ranked-loss test variant. */
@@ -124,16 +118,11 @@ export function ResultsActions({
 
         <button
           onClick={handlePlayAgain}
-          disabled={playAgainDisabled || playAgainPending}
+          disabled={playAgainPending}
           className="flex h-[64px] w-full items-center justify-center rounded-[20px] bg-brand-green font-poppins font-semibold uppercase text-white text-[1.5rem] transition-colors hover:bg-brand-green disabled:cursor-not-allowed disabled:bg-black/60 disabled:text-white/50 disabled:hover:bg-black/60 md:h-[80px] md:text-[28px]"
         >
           {t('results.playAgain')}
         </button>
-        {playAgainHint && (
-          <p className="-mt-1 text-center font-poppins text-sm text-white/60 md:-mt-2 md:text-base">
-            {playAgainHint}
-          </p>
-        )}
         <button
           onClick={onMainMenu}
           className="flex h-[64px] w-full items-center justify-center rounded-[20px] border-[3px] border-brand-green bg-transparent font-poppins font-semibold uppercase text-white text-[1.5rem] transition-colors hover:bg-brand-green/10 md:h-[80px] md:text-[28px]"

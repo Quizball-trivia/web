@@ -5,8 +5,7 @@ import type { ReactElement } from 'react';
 
 import { GameStageRouter } from '../GameStageRouter';
 
-// GameStageRouter reads the store wallet (Play Again ticket gate) via
-// TanStack Query, so renders need a QueryClientProvider.
+// Hooks under GameStageRouter use TanStack Query, so renders need a QueryClientProvider.
 function render(ui: ReactElement) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -35,6 +34,8 @@ const socket = {
 type RealtimeResultsScreenMockProps = {
   finalWinnerId?: string | null;
   onMainMenu?: () => void;
+  onPlayAgain?: () => void | Promise<void>;
+  playAgainDisabled?: boolean;
 };
 
 const analyticsMocks = vi.hoisted(() => ({
@@ -42,6 +43,7 @@ const analyticsMocks = vi.hoisted(() => ({
   trackExitToPlayStarted: vi.fn(),
   markExitToPlayPending: vi.fn(),
   markRankedQueueIntent: vi.fn(),
+  trackRankedPlayAgainClicked: vi.fn(),
 }));
 const toastMocks = vi.hoisted(() => ({
   error: vi.fn(),
@@ -72,7 +74,7 @@ function createInitialRealtimeMatchState() {
       ],
     },
     error: null,
-    cancelledMatch: null as { matchId: string; ticketRefunded: boolean } | null,
+    cancelledMatch: null as { matchId: string } | null,
     sessionState: { state: 'READY' },
     selfUserId: 'self-1',
     exitCompletedMatchToLobby: vi.fn(),
@@ -183,13 +185,11 @@ vi.mock('@/lib/queries/ranked.queries', () => ({
   useRankedProfile: () => ({ data: rankedProfileData }),
 }));
 
-vi.mock('@/lib/queries/store.queries', () => ({
-  useStoreWallet: () => ({ data: { tickets: 5 }, isFetching: false }),
-  getStoreWalletQuery: () => ({
-    queryKey: ['store', 'wallet'],
-    queryFn: async () => ({ tickets: 5 }),
-  }),
+const storeQueryMocks = vi.hoisted(() => ({
+  useStoreWallet: vi.fn(() => ({ data: { coins: 0 }, isFetching: true })),
 }));
+
+vi.mock('@/lib/queries/store.queries', () => storeQueryMocks);
 
 vi.mock('@/lib/avatars', () => ({
   resolveAvatarUrl: (value: string | null | undefined) => value ?? 'avatar-fallback',
@@ -218,6 +218,9 @@ vi.mock('@/features/game/RealtimeResultsScreen', () => ({
     <div>
       <div>Realtime Results {String(props.finalWinnerId)}</div>
       <button type="button" onClick={props.onMainMenu}>Main Menu</button>
+      <button type="button" disabled={props.playAgainDisabled} onClick={() => void props.onPlayAgain?.()}>
+        Results Play Again
+      </button>
     </div>
   ),
 }));
@@ -291,10 +294,7 @@ describe('GameStageRouter', () => {
       categoryIcon: '⚽',
     };
     realtimeMatchState.match = null as never;
-    realtimeMatchState.cancelledMatch = {
-      matchId: 'match-abandoned',
-      ticketRefunded: true,
-    };
+    realtimeMatchState.cancelledMatch = { matchId: 'match-abandoned' };
 
     render(<GameStageRouter />);
     fireEvent.click(screen.getByRole('button', { name: 'Play Again' }));
@@ -602,6 +602,50 @@ describe('GameStageRouter', () => {
     expect(rankedMatchmakingState.clearRankedMatchmaking).toHaveBeenCalled();
     expect(gameSessionState.reset).toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith('/play');
+  });
+
+  it('keeps ranked Play Again enabled and requeues without consulting the wallet', () => {
+    gameSessionState.stage = 'finalResults';
+    gameSessionState.config = {
+      mode: 'ranked',
+      matchType: 'ranked',
+      categoryName: 'Football',
+      categoryIcon: '⚽',
+    };
+    realtimeMatchState.match = {
+      ...realtimeMatchState.match,
+      mode: 'ranked',
+      variant: 'ranked_sim',
+      finalResults: {
+        matchId: 'match-results-2',
+        resultVersion: 7,
+        winnerId: 'opp-1',
+        winnerDecisionMethod: 'goals',
+        players: {
+          'self-1': { userId: 'self-1', goals: 0, correctAnswers: 3 },
+          'opp-1': { userId: 'opp-1', goals: 2, correctAnswers: 8 },
+        },
+        unlockedAchievements: {},
+        rankedOutcome: null,
+      },
+    } as unknown as typeof realtimeMatchState.match & {
+      mode: 'ranked';
+      finalResults: unknown;
+    };
+
+    render(<GameStageRouter />);
+
+    const playAgain = screen.getByRole('button', { name: 'Results Play Again' });
+    expect(playAgain).toBeEnabled();
+    fireEvent.click(playAgain);
+
+    expect(analyticsMocks.trackRankedPlayAgainClicked).toHaveBeenCalledWith(
+      expect.objectContaining({ matchId: 'match-results-2', matchType: 'ranked' }),
+    );
+    expect(analyticsMocks.markRankedQueueIntent).toHaveBeenCalledWith('play_again');
+    expect(gameSessionState.setStage).toHaveBeenCalledWith('matchmaking');
+    expect(toastMocks.error).not.toHaveBeenCalled();
+    expect(storeQueryMocks.useStoreWallet).not.toHaveBeenCalled();
   });
 
   it('renders replayed final results when a reload clears the game session', () => {

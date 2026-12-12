@@ -195,6 +195,8 @@ function hasActiveRealtimeSession(snapshot: ReturnType<typeof useRealtimeMatchSt
   );
 }
 
+export type RankedJoinRefusal = "active_match" | "unavailable";
+
 interface GameStageTransitionOptions {
   isMultiplayer: boolean;
   stage: GameStage;
@@ -204,7 +206,7 @@ interface GameStageTransitionOptions {
   realtimeMatch: GameStageRealtimeMatchSlice;
   setStage: (stage: GameStage) => void;
   /** The server refused the ranked join outright (`session:blocked` for ranked:queue_join: a seat in a live room game). */
-  onRankedBlocked?: () => void;
+  onRankedBlocked?: (reason: RankedJoinRefusal) => void;
 }
 
 export function useGameStageTransitions({
@@ -606,17 +608,23 @@ export function useGameStageTransitions({
 
   // Only the server's definite refusal (a seat in a live room game) stops the search screen: IN_WAITING_LOBBY alone is
   // also how a ranked lobby forms, and TRANSITION_IN_PROGRESS for the same operation is a retryable busy lock.
-  const rankedJoinBlocked = realtimeErrorMeta?.source === "session:blocked"
-    && realtimeErrorMeta.reason === "ACTIVE_MATCH"
-    && realtimeErrorMeta.operation === "ranked:queue_join";
+  // A backend rolled back to the ticket era refuses a 0-ticket player the same final way.
+  const rankedJoinRefusal: RankedJoinRefusal | null =
+    realtimeErrorMeta?.source === "session:blocked"
+      && realtimeErrorMeta.reason === "ACTIVE_MATCH"
+      && realtimeErrorMeta.operation === "ranked:queue_join"
+      ? "active_match"
+      : realtimeErrorCode === "INSUFFICIENT_TICKETS"
+        ? "unavailable"
+        : null;
   useEffect(() => {
-    if (!isMultiplayer || config?.matchType !== "ranked" || stage !== "matchmaking" || !rankedJoinBlocked) return;
-    logger.warn("Ranked queue join refused by the server: player is seated in a live room game");
+    if (!isMultiplayer || config?.matchType !== "ranked" || stage !== "matchmaking" || !rankedJoinRefusal) return;
+    logger.warn("Ranked queue join refused by the server", { reason: rankedJoinRefusal });
     rankedRequestRef.current = false;
     clearRankedAckTimer();
     clearRankedRetryTimer();
-    onRankedBlockedRef.current?.();
-  }, [clearRankedAckTimer, clearRankedRetryTimer, config?.matchType, isMultiplayer, rankedJoinBlocked, stage]);
+    onRankedBlockedRef.current?.(rankedJoinRefusal);
+  }, [clearRankedAckTimer, clearRankedRetryTimer, config?.matchType, isMultiplayer, rankedJoinRefusal, stage]);
 
   useEffect(() => {
     if (!isMultiplayer || config?.matchType !== "ranked") return;

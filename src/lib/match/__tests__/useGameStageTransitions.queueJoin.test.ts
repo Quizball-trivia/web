@@ -152,7 +152,7 @@ describe('ranked matchmaking initial queue join', () => {
     }
   });
 
-  function renderWithBlockedHandler(socket: Socket, onRankedBlocked: () => void, requestId: string) {
+  function renderWithBlockedHandler(socket: Socket, onRankedBlocked: (reason: 'active_match' | 'unavailable') => void, requestId: string) {
     window.sessionStorage.setItem(
       'quizball.ranked_queue.intent',
       JSON.stringify({ source: 'mode_select', clientRequestId: requestId, createdAtMs: Date.now() })
@@ -182,10 +182,31 @@ describe('ranked matchmaking initial queue join', () => {
         });
       });
       expect(onRankedBlocked).toHaveBeenCalledTimes(1);
+      expect(onRankedBlocked).toHaveBeenCalledWith('active_match');
       await vi.advanceTimersByTimeAsync(10_000);
       expect(emitted(socket, 'ranked:queue_join')).toBe(joinsBefore); // no retries after the refusal
       expect(emitted(socket, 'ranked:queue_leave')).toBe(0);
       expect(emitted(socket, 'lobby:leave')).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leaves the search for good when a rolled-back backend refuses it for tickets', async () => {
+    vi.useFakeTimers();
+    try {
+      const socket = createSocket();
+      const onRankedBlocked = vi.fn();
+      renderWithBlockedHandler(socket, onRankedBlocked, 'client-request-no-tickets');
+      const joinsBefore = emitted(socket, 'ranked:queue_join');
+      act(() => {
+        useRealtimeMatchStore.setState({
+          error: { code: 'INSUFFICIENT_TICKETS', message: 'Not enough tickets' } as never,
+        });
+      });
+      expect(onRankedBlocked).toHaveBeenCalledWith('unavailable');
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(emitted(socket, 'ranked:queue_join')).toBe(joinsBefore);
     } finally {
       vi.useRealTimers();
     }

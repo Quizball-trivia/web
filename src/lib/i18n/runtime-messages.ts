@@ -23,8 +23,7 @@ const en = {
   "notifications.challengeReceivedToast": "Challenge from {name}",
   "notifications.challengeAccepted": "Challenge accepted",
   "notifications.challengeDeclined": "Challenge declined",
-  "notifications.challengeExpired": "Challenge expired",
-  "errors.INSUFFICIENT_TICKETS": "Not enough tickets"
+  "notifications.challengeExpired": "Challenge expired"
 } as const satisfies Partial<Record<MessageKey, string>>;
 
 const es = {
@@ -47,8 +46,7 @@ const es = {
   "notifications.challengeReceivedToast": "Desafío de {name}",
   "notifications.challengeAccepted": "Desafío aceptado",
   "notifications.challengeDeclined": "Desafío rechazado",
-  "notifications.challengeExpired": "Desafío caducado",
-  "errors.INSUFFICIENT_TICKETS": "No tienes suficientes tickets"
+  "notifications.challengeExpired": "Desafío caducado"
 } satisfies Record<keyof typeof en, string>;
 
 const ka = {
@@ -71,8 +69,7 @@ const ka = {
   "notifications.challengeReceivedToast": "გამოწვევა {name}-სგან",
   "notifications.challengeAccepted": "გამოწვევა მიღებულია",
   "notifications.challengeDeclined": "გამოწვევა უარყოფილია",
-  "notifications.challengeExpired": "გამოწვევის ვადა ამოიწურა",
-  "errors.INSUFFICIENT_TICKETS": "არ გაქვთ საკმარისი ბილეთები"
+  "notifications.challengeExpired": "გამოწვევის ვადა ამოიწურა"
 } satisfies Record<keyof typeof en, string>;
 
 const tr = {
@@ -95,8 +92,7 @@ const tr = {
   "notifications.challengeReceivedToast": "{name} tarafından meydan okuma",
   "notifications.challengeAccepted": "Meydan okuma kabul edildi",
   "notifications.challengeDeclined": "Meydan okuma reddedildi",
-  "notifications.challengeExpired": "Meydan okuma süresi doldu",
-  "errors.INSUFFICIENT_TICKETS": "Yeterli bilet yok"
+  "notifications.challengeExpired": "Meydan okuma süresi doldu"
 } satisfies Record<keyof typeof en, string>;
 
 const ru = {
@@ -119,8 +115,7 @@ const ru = {
   "notifications.challengeReceivedToast": "Вызов от {name}",
   "notifications.challengeAccepted": "Вызов принят",
   "notifications.challengeDeclined": "Вызов отклонен",
-  "notifications.challengeExpired": "Срок вызова истек",
-  "errors.INSUFFICIENT_TICKETS": "Недостаточно билетов"
+  "notifications.challengeExpired": "Срок вызова истек"
 } satisfies Record<keyof typeof en, string>;
 
 const pt = {
@@ -143,8 +138,7 @@ const pt = {
   "notifications.challengeReceivedToast": "Desafio de {name}",
   "notifications.challengeAccepted": "Desafio aceito",
   "notifications.challengeDeclined": "Desafio recusado",
-  "notifications.challengeExpired": "Desafio expirado",
-  "errors.INSUFFICIENT_TICKETS": "Ingressos insuficientes"
+  "notifications.challengeExpired": "Desafio expirado"
 } satisfies Record<keyof typeof en, string>;
 
 const de = {
@@ -167,8 +161,7 @@ const de = {
   "notifications.challengeReceivedToast": "Challenge von {name}",
   "notifications.challengeAccepted": "Challenge angenommen",
   "notifications.challengeDeclined": "Challenge abgelehnt",
-  "notifications.challengeExpired": "Challenge abgelaufen",
-  "errors.INSUFFICIENT_TICKETS": "Nicht genug Tickets"
+  "notifications.challengeExpired": "Challenge abgelaufen"
 } satisfies Record<keyof typeof en, string>;
 
 const fr = {
@@ -191,8 +184,7 @@ const fr = {
   "notifications.challengeReceivedToast": "Défi : {name}",
   "notifications.challengeAccepted": "Défi accepté",
   "notifications.challengeDeclined": "Défi refusé",
-  "notifications.challengeExpired": "Défi expiré",
-  "errors.INSUFFICIENT_TICKETS": "Pas assez de tickets"
+  "notifications.challengeExpired": "Défi expiré"
 } satisfies Record<keyof typeof en, string>;
 
 const el = {
@@ -215,8 +207,7 @@ const el = {
   "notifications.challengeReceivedToast": "Πρόκληση από {name}",
   "notifications.challengeAccepted": "Η πρόκληση έγινε δεκτή",
   "notifications.challengeDeclined": "Η πρόκληση απορρίφθηκε",
-  "notifications.challengeExpired": "Η πρόκληση έληξε",
-  "errors.INSUFFICIENT_TICKETS": "Δεν έχεις αρκετά εισιτήρια"
+  "notifications.challengeExpired": "Η πρόκληση έληξε"
 } satisfies Record<keyof typeof en, string>;
 
 export type RuntimeMessageKey = keyof typeof en;

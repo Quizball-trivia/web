@@ -13,7 +13,6 @@ const SOURCES = {
   "medal-silver": "/assets/brand/icons/medal-silver.webp",
   "medal-bronze": "/assets/brand/icons/medal-bronze.webp",
   calendar: "/assets/brand/icons/calendar.webp",
-  ticket: "/assets/brand/icons/ticket.webp",
   megaphone: "/assets/brand/icons/megaphone.webp",
   robot: "/assets/brand/icons/robot.webp",
   globe: "/assets/brand/icons/globe.webp",
