@@ -39,7 +39,6 @@ export interface MatchResultViewModel {
   resultHeading: string;
   /** One-line explanation under the heading (currently only for shootout draws). */
   resultSubheading: string | null;
-  refundedTickets: number;
 
   // Head-to-head label
   totalGamesLabel: string;
@@ -178,7 +177,6 @@ export function useMatchResultViewModel(props: RealtimeResultsScreenProps): Matc
   const rpChange = myOutcome?.deltaRp ?? 0;
   const coinsAwarded = myOutcome?.coinsAwarded ?? null;
   const qpAwarded = WEEKEND_LEAGUE_PAUSED ? null : myOutcome?.qpAwarded ?? null;
-  const refundedTickets = isCancelledNoContest && matchType === 'ranked' ? 1 : 0;
   const oldRP = myOutcome?.oldRp ?? oldRpBase;
   const newRP = myOutcome?.newRp ?? oldRP;
 
@@ -302,7 +300,6 @@ export function useMatchResultViewModel(props: RealtimeResultsScreenProps): Matc
     isCancelledNoContest,
     resultHeading,
     resultSubheading,
-    refundedTickets,
     totalGamesLabel,
     myOutcome,
     showRankedRpCard,
