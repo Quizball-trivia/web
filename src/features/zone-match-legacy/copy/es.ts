@@ -326,7 +326,7 @@ export const es: ZoneMatchCopy = {
     kickOff: '¡Saque inicial!',
     waitingFor: 'Esperando a {name}…',
     revealedAtShowdown: 'Sus estilos se revelarán al mostrar las selecciones · {s} s',
-    queueNotice: 'Ranked 2.0 beta: una cola de prueba sin RP ni boletos en juego. Si nadie más está buscando partido, jugarás contra nuestro bot de práctica.',
+    queueNotice: 'Ranked 2.0 beta: una cola de prueba sin RP en juego. Si nadie más está buscando partido, jugarás contra nuestro bot de práctica.',
     notAvailable: 'Ranked 2.0 aún no está disponible',
   },
   fullTime: {

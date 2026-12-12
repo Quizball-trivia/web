@@ -161,7 +161,7 @@ describe('registerSocketHandlers', () => {
     expect(draft!.turnUserId).toBe('user-123');
   });
 
-  it('turns MATCH_ABANDONED into a cancelled terminal state and refreshes the refunded wallet', () => {
+  it('turns MATCH_ABANDONED into a cancelled terminal state and refreshes wallet + ranked profile', () => {
     const queryClient = {
       invalidateQueries: vi.fn(),
     };
@@ -182,10 +182,7 @@ describe('registerSocketHandlers', () => {
 
     const state = useRealtimeMatchStore.getState();
     expect(state.match).toBeNull();
-    expect(state.cancelledMatch).toEqual({
-      matchId: 'match-abandoned',
-      ticketRefunded: true,
-    });
+    expect(state.cancelledMatch).toEqual({ matchId: 'match-abandoned' });
     expect(state.error).toBeNull();
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: queryKeys.store.wallet(),
@@ -195,7 +192,7 @@ describe('registerSocketHandlers', () => {
     });
   });
 
-  it('preserves the ranked refund on the rehydrated active-match fallback', () => {
+  it('cancels the rehydrated active match when no live match is loaded', () => {
     registerSocketHandlers();
     useGameSessionStore.getState().startSession({
       mode: 'ranked',
@@ -218,10 +215,17 @@ describe('registerSocketHandlers', () => {
       message: 'Match abandoned because it could not be resolved from active progress',
     });
 
-    expect(useRealtimeMatchStore.getState().cancelledMatch).toEqual({
-      matchId: 'match-rehydrated',
-      ticketRefunded: true,
-    });
+    expect(useRealtimeMatchStore.getState().cancelledMatch).toEqual({ matchId: 'match-rehydrated' });
+  });
+
+  it('leaves the ranked search when a rolled-back backend refuses it for tickets', () => {
+    registerSocketHandlers();
+    const setRankedQueueLeft = vi.spyOn(useRankedMatchmakingStore.getState(), 'setRankedQueueLeft');
+
+    mockSocket.fire('error', { code: 'INSUFFICIENT_TICKETS', message: 'Not enough tickets' });
+
+    expect(setRankedQueueLeft).toHaveBeenCalledWith('socket_error');
+    setRankedQueueLeft.mockRestore();
   });
 
   it('ignores ranked lobby state that arrives after local matchmaking cancel', () => {

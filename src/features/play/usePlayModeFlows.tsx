@@ -51,7 +51,6 @@ export interface PlayModeFlowOptions {
     onPlay: () => void;
     onSkip: () => void;
   };
-  ticketsRemaining?: number;
 }
 
 /**
@@ -65,7 +64,6 @@ export function usePlayModeFlows({
   trainingOffer,
   auctionTraining,
   gridTraining,
-  ticketsRemaining = 0,
 }: PlayModeFlowOptions) {
   const { t, locale } = useLocale();
   // Ranked and Friendly open the shared confirmation modal. Daily and the
@@ -150,7 +148,7 @@ export function usePlayModeFlows({
   const [rankedModalOpen, setRankedModalOpen] = useState(false);
   const openRankedFlow = () => setRankedModalOpen(true);
   // "Find opponents": guests sign in; brand-new members get the training offer first. Under the Ranked 2.0 beta,
-  // guests go straight to the queue instead — the beta is built for guest playtests (no RP, no tickets).
+  // guests go straight to the queue instead — the beta is built for guest playtests (no RP).
   const findRankedOpponents = () => {
     setRankedModalOpen(false);
     if (isGuest) {
@@ -223,7 +221,6 @@ export function usePlayModeFlows({
         isOpen={!!selectedMode && selectedMode !== 'friendly'}
         onOpenChange={(open) => !open && setSelectedMode(null)}
         onConfirm={handleConfirm}
-        ticketsRemaining={ticketsRemaining}
       />
       {/* Friendly opens the dedicated create/join-room modal (prod parity). */}
       <FriendPlayModal

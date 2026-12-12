@@ -15,7 +15,8 @@ export const STORAGE_KEYS = {
   WALKTHROUGH_COMPLETE: 'quizball_walkthrough_complete',
   PLAYER_STATE: 'quizball_player_state',
   USER_PREFERENCES: 'quizball_user_preferences',
-  STORE_WALLET: 'quizball_store_wallet',
+  // v2: coins only; the v1 entry carried ranked tickets and is ignored.
+  STORE_WALLET: 'quizball_store_wallet_v2',
   POST_AUTH_REDIRECT: 'quizball_post_auth_redirect',
   MOBILE_VERIFICATION_REMINDER_DISMISSALS: 'quizball_mobile_verification_reminder_dismissals',
 

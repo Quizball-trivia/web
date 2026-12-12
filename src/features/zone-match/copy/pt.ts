@@ -363,7 +363,7 @@ export const pt: ZoneMatchCopy = {
     kickOff: 'Apito inicial!',
     waitingFor: 'Aguardando {name}…',
     revealedAtShowdown: 'Os estilos do adversário serão revelados no confronto · {s}s',
-    queueNotice: 'Beta do Ranked 2.0 — uma fila de teste sem RP nem ingressos em jogo. Se ninguém mais estiver buscando partida, você vai jogar contra nosso bot de treino.',
+    queueNotice: 'Beta do Ranked 2.0 — uma fila de teste sem RP em jogo. Se ninguém mais estiver buscando partida, você vai jogar contra nosso bot de treino.',
     notAvailable: 'Ranked 2.0 ainda não está disponível',
     idleWarning: 'Ainda está aí? Responda ou escolha para continuar · derrota em {s}s',
     helplinesTitle: 'Ajudas',

@@ -1,6 +1,6 @@
 // Dev-team allowlist. Accounts whose email is listed in
 // NEXT_PUBLIC_DEV_UNLIMITED_EMAILS (comma-separated) get the store UI treated as
-// unlimited: ticket cap and coin-affordability checks are skipped so the buy
+// unlimited: coin-affordability checks are skipped so the buy
 // buttons stay enabled. The backend grants the matching bypass for these same
 // emails (DEV_UNLIMITED_EMAILS) — this is purely cosmetic so the UI agrees.
 // Matched case-insensitively.

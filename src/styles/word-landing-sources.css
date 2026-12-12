@@ -143,6 +143,7 @@
 @source "../contexts/LocaleContext.tsx";
 @source "../contexts/PlayerContext.tsx";
 @source "../data/mockData.ts";
+@source "../features/analytics/GoogleAnalyticsConsent.tsx";
 @source "../features/aproximado/PlayRoomWithFriendsButton.tsx";
 @source "../features/auction/data/botAvatars.ts";
 @source "../features/auth/AccountBannedScreen.tsx";
@@ -293,6 +294,7 @@
 @source "../hooks/useTierLabel.ts";
 @source "../lib/analytics/event-policy.ts";
 @source "../lib/analytics/game-events.ts";
+@source "../lib/analytics/google-analytics.ts";
 @source "../lib/analytics/public-games.analytics.ts";
 @source "../lib/analytics/seo-routes.ts";
 @source "../lib/analytics/useAuthPanelTracking.ts";
@@ -396,7 +398,6 @@
 @source "../lib/sounds/audioControl.ts";
 @source "../lib/sounds/gameSounds.ts";
 @source "../lib/sounds/useGameSounds.ts";
-@source "../lib/tickets.ts";
 @source "../lib/timeoutSignal.ts";
 @source "../lib/utils.ts";
 @source "../lib/utils/i18n.ts";
