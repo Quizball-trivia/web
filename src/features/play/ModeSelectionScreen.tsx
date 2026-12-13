@@ -363,6 +363,7 @@ interface ModeSelectionScreenProps {
     onPlay: () => void;
     onSkip: () => void;
   };
+  ticketsRemaining?: number;
   matchStatsSummary?: MatchStatsSummary | null;
   rankedProfile: RankedProfileResponse | null;
   rankedProfileLoading?: boolean;
@@ -383,6 +384,7 @@ export function ModeSelectionScreen({
   trainingOffer,
   auctionTraining,
   gridTraining,
+  ticketsRemaining,
   matchStatsSummary = null,
   rankedProfile,
   rankedProfileLoading = false,
@@ -502,7 +504,7 @@ export function ModeSelectionScreen({
   const [rankedModalOpen, setRankedModalOpen] = useState(false);
   const openRankedFlow = () => setRankedModalOpen(true);
   // "Find opponents": guests sign in; brand-new members get the training offer first. Under the Ranked 2.0 beta,
-  // guests go straight to the queue instead — the beta is built for guest playtests (no RP).
+  // guests go straight to the queue instead — the beta is built for guest playtests (no RP, no tickets).
   const findRankedOpponents = () => {
     setRankedModalOpen(false);
     if (isGuest) {
@@ -1011,6 +1013,7 @@ export function ModeSelectionScreen({
         isOpen={!!selectedMode && selectedMode !== 'friendly'}
         onOpenChange={(open) => !open && setSelectedMode(null)}
         onConfirm={handleConfirm}
+        ticketsRemaining={ticketsRemaining}
       />
       {/* Friendly opens the dedicated create/join-room modal (prod parity). */}
       <FriendPlayModal

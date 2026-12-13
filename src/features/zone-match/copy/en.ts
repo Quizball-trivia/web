@@ -331,7 +331,7 @@ export const en = {
     kickOff: 'Kick-off!',
     waitingFor: 'Waiting for {name}…',
     revealedAtShowdown: 'Their playstyles are revealed at the showdown · {s}s',
-    queueNotice: "Ranked 2.0 beta — a test queue with no RP at stake. If nobody else is searching, you'll play our practice bot.",
+    queueNotice: "Ranked 2.0 beta — a test queue with no RP or tickets at stake. If nobody else is searching, you'll play our practice bot.",
     notAvailable: 'Ranked 2.0 is not available yet',
   },
   fullTime: {

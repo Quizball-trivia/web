@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { markSeason3Return } from '@/features/season3/season3.repo';
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MatchmakingMapScreen } from "@/components/match/MatchmakingMapScreen";
 import { ShowdownScreen } from "@/components/ShowdownScreen";
@@ -31,6 +32,7 @@ import { AuctionTrainingScreen } from '@/features/auction-training/AuctionTraini
 import { GridTrainingScreen } from '@/features/grid-training/GridTrainingScreen';
 import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
 import { useGameStageState } from "@/features/game/hooks/useGameStageState";
+import { useStoreWallet, getStoreWalletQuery } from "@/lib/queries/store.queries";
 import {
   markExitToPlayPending,
   markRankedQueueIntent,
@@ -56,7 +58,7 @@ function isAiOpponentInfo(opponentInfo: { id?: string; isAiOpponent?: boolean } 
   return typeof opponentInfo.id === 'string' && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(opponentInfo.id);
 }
 
-/** A partner view (Freecroco) runs ranked here: its own exit and result screen, no store or rematch. */
+/** A partner view (Freecroco) runs ranked here: its own exit and result screen, no tickets, store or rematch. */
 export interface GameStageRouterPartnerMode {
   onExit: () => void;
   renderResult: (result: {
@@ -115,6 +117,20 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     stableRankedProfile,
     stableProgression,
   } = useGameStageState();
+
+  // Ranked replay costs a ticket. match:final_results invalidates the wallet
+  // query, so while the refetch is in flight the cached count may be stale —
+  // we gray the button out during that window (without the "no tickets" hint,
+  // since the real count isn't known yet) and the click handler additionally
+  // revalidates against a live fetch before entering matchmaking.
+  const queryClient = useQueryClient();
+  const { data: storeWallet, isFetching: walletFetching } = useStoreWallet({ enabled: !partner });
+  const hasRankedTicket = (storeWallet?.tickets ?? 0) >= 1;
+  const playAgainDisabled = matchType === "ranked" && (walletFetching || !hasRankedTicket);
+  const playAgainHint =
+    matchType === "ranked" && !walletFetching && !hasRankedTicket
+      ? t("modeConfirm.notEnoughTickets")
+      : null;
 
   const finalResults = realtimeMatch.finalResults;
   const resultMatchId = finalResults?.matchId ?? realtimeMatch.matchId ?? null;
@@ -218,7 +234,8 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   const exitToPlayRef = useRef<(source?: ExitToPlaySource) => void>(() => {});
   const handleRankedBlocked = useCallback((reason: RankedJoinRefusal) => {
     // The search never started: leave the screen only. No queue/lobby leave — that would pull the player out of their room.
-    toast.error(t(reason === "active_match" ? "matchmaking.alreadyInGame" : "errors.EXTERNAL_SERVICE_ERROR"));
+    // The ticket refusal already has its own toast from the socket error handler.
+    if (reason === "active_match") toast.error(t("matchmaking.alreadyInGame"));
     exitToPlayRef.current("ranked_blocked");
   }, [t]);
 
@@ -570,6 +587,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   if (cancelledMatch) {
     return (
       <CancelledMatchScreen
+        ticketRefunded={cancelledMatch.ticketRefunded}
         onPlayAgain={() => {
           if (matchType === "ranked") {
             markRankedQueueIntent("play_again");
@@ -806,19 +824,42 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
           preMatchRankedProfile={stableRankedProfile}
           preMatchProgression={stableProgression}
           unlockedAchievements={unlockedAchievements}
+          playAgainDisabled={playAgainDisabled}
+          playAgainHint={playAgainHint}
           winStreakCount={
             winStreakExperimentVariant === 'test' ? eligibleWinStreakCount : null
           }
-          onPlayAgain={() => {
+          onPlayAgain={async () => {
             if (matchType === "ranked") {
               trackRankedPlayAgainClicked({
                 matchId: final?.matchId ?? realtimeMatch.matchId ?? null,
                 matchType,
                 mode: (realtimeMatch as { mode?: string | null }).mode ?? config?.mode ?? matchType,
                 stage,
+                cachedTickets: storeWallet?.tickets ?? null,
+                walletFetching,
+                playAgainDisabled,
                 winStreakExperimentVariant,
                 winStreakCount: eligibleWinStreakCount,
               });
+              // Revalidate against the live wallet — the cached value can lag
+              // the post-match invalidation refetch (mirrors play/page.tsx).
+              let liveTickets = storeWallet?.tickets ?? 0;
+              try {
+                const fresh = await queryClient.fetchQuery(getStoreWalletQuery());
+                liveTickets = fresh.tickets;
+              } catch {
+                // Network hiccup — fall back to the cached value rather than
+                // hard-blocking; the server still rejects 0-ticket queue joins.
+              }
+              if (liveTickets < 1) {
+                logger.warn("Play Again blocked: no tickets for ranked replay", {
+                  cachedTickets: storeWallet?.tickets ?? null,
+                  liveTickets,
+                });
+                toast.error(t("modeConfirm.notEnoughTickets"));
+                return;
+              }
               markRankedQueueIntent("play_again");
               resetRealtime();
               clearRankedMatchmaking();
