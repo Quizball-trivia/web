@@ -77,7 +77,7 @@ function killStrayAudio() {
   const howls = (Howler as unknown as { _howls?: HowlWithSrc[] })._howls?.slice() ?? [];
   for (const sound of howls) {
     const src = srcOf(sound);
-    if (/crowd-loop|cheer\.wav|groan\.wav|ranked_demo|quizball-search|gameplay_soundtrack|World Cup|Quizup/i.test(src)) {
+    if (/crowd-loop|cheer\.wav|groan\.wav|ranked_demo|quizball-search|gameplay_soundtrack|football_quiz_anthem|World Cup|Quizup/i.test(src)) {
       sound.stop();
       sound.unload();
     }
