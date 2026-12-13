@@ -17,7 +17,10 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
  */
 
 /** The stage's cue, spoken in the game's own seat numbers. A seat the stage does not know is ignored. */
-export type RoomCue = Pick<StageCue, "onIntro" | "onTurn" | "onCorrect" | "onMiss" | "onScore" | "onWin" | "onCelebrate" | "onReset" | "setBoard">;
+export type RoomCue = Pick<StageCue, "onIntro" | "onTurn" | "onCorrect" | "onMiss" | "onScore" | "onWin" | "onCelebrate" | "onReset" | "setBoard"> & {
+  /** The viewer's own seat (null: watching without one). */
+  readonly me: number | null;
+};
 
 export interface RoomStageSpec<V> {
   /** Play what changed from `prev` to `next` (prev is null for the first view this screen sees: a match joined or resumed). */
@@ -31,10 +34,11 @@ export function stageOrder(seats: readonly number[], mySeat: number | null): num
 }
 
 /** A cue that takes the game's seat numbers and passes on the stage's. */
-export function roomCue(cue: StageCue, order: readonly number[]): RoomCue {
+export function roomCue(cue: StageCue, order: readonly number[], me: number | null = null): RoomCue {
   const at = (seat: number) => order.indexOf(seat);
   const to = (seat: number, play: (index: number) => void) => { const i = at(seat); if (i >= 0) play(i); };
   return {
+    me,
     onIntro: () => cue.onIntro(),
     onTurn: (seat) => cue.onTurn(seat === null || at(seat) < 0 ? null : at(seat)),
     onCorrect: (seat) => to(seat, cue.onCorrect),
@@ -77,7 +81,8 @@ export function RoomStage<V>({ spec, snapshot, view, wide, children }: { spec: R
     return [{ name: myName, look: loadout.look, items: { celebration: loadout.celebration, ball: loadout.ball, tifo: loadout.tifo } }, ...rivals];
   }, [rivalsKey, myName, loadout.look, loadout.celebration, loadout.ball, loadout.tifo]);
 
-  const speak = useMemo(() => roomCue(cue, order), [cue, order]);
+  const mySeat = snapshot.me.seat;
+  const speak = useMemo(() => roomCue(cue, order, mySeat), [cue, order, mySeat]);
   const prev = useRef<V | null>(null);
   // The scene loads behind the game and skips whatever was cued before it could draw: the game's moments wait for it
   // (the game itself never does), so a walk-on or a result opened directly still plays.
