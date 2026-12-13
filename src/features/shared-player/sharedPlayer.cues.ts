@@ -15,6 +15,8 @@ export function sharedPlayerCues(prev: SharedPlayerView | null, next: SharedPlay
   if (prev && next.reveal && next.reveal !== prev.reveal && next.reveal.round !== prev.reveal?.round) {
     const { winners } = next.reveal;
     if (winners.length === 1) cue.onScore(winners[0]);
+    // Winners sharing a round: one whose answer went straight to the reveal has not had its hop yet.
+    else if (winners.length > 1) { for (const seat of winners) if (prev.round !== next.round || !prev.seats.find((s) => s.seat === seat)?.answered) cue.onCorrect(seat); }
     else if (winners.length === 0) for (const seat of next.seats) if (seat.status === "in") cue.onMiss(seat.seat);
   }
 

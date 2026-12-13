@@ -11,7 +11,8 @@ export function nameChainCues(prev: NameChainView | null, next: NameChainView, c
 
   const last = next.last;
   if (prev && last && last.kind === "ok" && (last.epoch !== prev.last?.epoch || last.attempt !== prev.last?.attempt)) cue.onCorrect(last.seat);
-  if (prev && next.ended && !prev.ended) cue.onMiss(next.ended.seat);
+  // In a party each seat that drops out replaces the last one here, without a gap in between.
+  if (prev && next.ended && (prev.round !== next.round || prev.ended?.seat !== next.ended.seat)) cue.onMiss(next.ended.seat);
 
   if (next.phase === "over") {
     if (prev?.phase !== "over") cue.onWin(soleWinner(next.standings));

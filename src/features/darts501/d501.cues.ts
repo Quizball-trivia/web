@@ -15,8 +15,10 @@ export function d501Cues(prev: D501View | null, next: D501View, cue: RoomCue): v
   if (!prev && next.phase === "intro") cue.onIntro();
   if (prev && next.leg !== prev.leg) cue.onReset();
 
-  const dart = next.last;
-  if (prev && dart && dart.id !== prev.last?.id) {
+  // A dart is new when the leg's log has grown: `last` alone will not do, since a free answer (nothing thrown) shares
+  // its id with the dart that follows it.
+  const dart = prev && prev.leg === next.leg && next.darts.length > prev.darts.length ? next.darts[next.darts.length - 1] : null;
+  if (dart) {
     if (dart.verdict === "checkout") cue.onScore(dart.by);
     else if (dart.verdict === "score") (dart.stat !== null && dart.stat >= BIG_DART ? cue.onScore : cue.onCorrect)(dart.by);
     else if (dart.verdict === "bust" || dart.verdict === "over180" || dart.verdict === "bogey" || dart.verdict === "miss" || dart.verdict === "time") cue.onMiss(dart.by);

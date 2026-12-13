@@ -6,6 +6,10 @@ import { tenableCues } from "@/features/tenable/tenable.cues";
 import type { TenableView } from "@/features/tenable/tenable.view";
 import { nameChainCues } from "@/features/name-chain/nameChain.cues";
 import type { NameChainView } from "@/features/name-chain/nameChain.view";
+import { raceCues } from "@/features/football-race/race.cues";
+import type { FootballRaceServerView } from "@/features/football-race/race.server";
+import { sharedPlayerCues } from "@/features/shared-player/sharedPlayer.cues";
+import type { SharedPlayerView } from "@/features/shared-player/sharedPlayer.view";
 import { roomCue, scoreLine, soleWinner, stageOrder } from "../RoomStage";
 
 /** A stage cue and what it was told, as "kind:seat" in the stage's own seat numbers. */
@@ -71,15 +75,25 @@ describe("Darts 501 on the stage", () => {
   it("plays each new dart once: a hop, a strike for a big one or a checkout, a groan for a bust or a miss", () => {
     const { room, take } = recorder([0, 1]);
     let view = d501({});
-    const step = (over: Partial<D501View>) => { const next = d501({ ...over }); d501Cues(view, next, room); view = next; return take(); };
+    const log: Dart[] = [];
+    /** The next view: `thrown` joins the leg's log, a free answer only shows as `last`. */
+    const step = (over: Partial<D501View>, thrown?: Dart, free?: Dart) => {
+      if (thrown) log.push(thrown);
+      const next = d501({ darts: [...log], last: free ?? thrown ?? view.last, ...over });
+      d501Cues(view, next, room);
+      view = next;
+      return take();
+    };
     d501Cues(null, view, room);
     take();
-    expect(step({ last: dart(1, 0, "score", 60), turn: 1 })).toEqual(["correct:0", "turn:1"]);
-    expect(step({ last: dart(2, 1, "score", 140), turn: 0 })).toEqual(["score:1", "turn:0"]);
-    expect(step({ last: dart(2, 1, "score", 140), turn: 0 })).toEqual([]);
-    expect(step({ last: dart(3, 0, "bust", 190), turn: 1 })).toEqual(["miss:0", "turn:1"]);
-    expect(step({ last: dart(4, 1, "repeat", null), turn: 1 })).toEqual([]);
-    expect(step({ last: dart(5, 1, "checkout", 40), phase: "legEnd", turn: null, legEnd: { winner: 1, reason: "checkout" } })).toEqual(["score:1", "celebrate:1", "turn:-"]);
+    expect(step({ turn: 1 }, dart(1, 0, "score", 60))).toEqual(["correct:0", "turn:1"]);
+    expect(step({ turn: 0 }, dart(2, 1, "score", 140))).toEqual(["score:1", "turn:0"]);
+    expect(step({ turn: 0 })).toEqual([]);
+    // A free answer throws nothing, and the dart after it carries the same id: it still plays.
+    expect(step({ turn: 0 }, undefined, dart(3, 0, "repeat", null))).toEqual([]);
+    expect(step({ turn: 1 }, dart(3, 0, "bust", 190))).toEqual(["miss:0", "turn:1"]);
+    expect(step({ phase: "legEnd", turn: null, legEnd: { winner: 1, reason: "checkout" } }, dart(4, 1, "checkout", 40))).toEqual(["score:1", "celebrate:1", "turn:-"]);
+    log.length = 0;
     expect(step({ leg: 1, last: null, turn: 1 })).toEqual(["reset:-", "turn:1"]);
   });
 
@@ -117,7 +131,45 @@ describe("Tenable and Name Chain on the stage", () => {
     const base = chain({});
     nameChainCues(base, chain({ last: { epoch: 1, attempt: 0, seat: 0, kind: "ok", text: "x", name: "x", starts: [] }, turn: 1 }), room);
     expect(take()).toEqual(["correct:0", "turn:1"]);
-    nameChainCues(base, chain({ phase: "roundEnd", turn: null, ended: { seat: 1, reason: "time" }, roundWinner: 0 }), room);
-    expect(take()).toEqual(["miss:1", "celebrate:0", "turn:-"]);
+    // A party: one seat drops out, then the next, with no gap between them.
+    const firstOut = chain({ ended: { seat: 1, reason: "time" }, turn: 1 });
+    nameChainCues(base, firstOut, room);
+    expect(take()).toEqual(["miss:1"]);
+    nameChainCues(firstOut, firstOut, room);
+    expect(take()).toEqual([]);
+    nameChainCues(firstOut, chain({ phase: "roundEnd", turn: null, ended: { seat: 0, reason: "pass" }, roundWinner: 1 }), room);
+    expect(take()).toEqual(["miss:0", "celebrate:1", "turn:-"]);
+  });
+});
+
+describe("Horserace and Played for Both on the stage", () => {
+  it("follows the draft's shuffled order: the seat choosing steps forward", () => {
+    const { room, cue } = recorder([0, 1]);
+    const view = { phase: "draft", cancelled: false, target: 10, tournament: { id: "t", label: "T" }, draft: { order: [1, 0], turn: 0, picks: [], auto: [] }, seats: [0, 1].map((seat) => ({ seat, status: "in", nation: null, position: 0, picked: false, quit: false })), winners: null } as unknown as FootballRaceServerView;
+    raceCues(null, view, room);
+    expect(cue.active).toBe(1);
+  });
+
+  const shared = (over: Partial<SharedPlayerView>): SharedPlayerView => ({
+    phase: "race", round: 1, totalRounds: 5, format: "duel", pointsToWin: 3, clubs: null, crests: [], seats: [0, 1].map((seat) => ({ seat, status: "in" as const, answered: false, score: 0 })),
+    mySeat: 0, myAttempt: 0, myLockedUntil: null, myHit: null, myLast: null, reveal: null, results: [], standings: null, deadline: null, ...over,
+  });
+  const result = (winners: number[]) => ({ round: 1, clubs: null as never, winners, answers: [], gains: [], examples: [], total: 0 });
+  it("hops for each solver once, even when the second answer goes straight to the reveal", () => {
+    const { room, take } = recorder([0, 1]);
+    const racing = shared({});
+    const oneIn = shared({ phase: "settle", seats: [{ seat: 0, status: "in", answered: true, score: 0 }, { seat: 1, status: "in", answered: false, score: 0 }] });
+    sharedPlayerCues(racing, oneIn, room);
+    expect(take()).toEqual(["correct:0"]);
+    sharedPlayerCues(oneIn, shared({ phase: "reveal", reveal: result([0, 1]) }), room);
+    expect(take()).toEqual(["correct:1"]);
+  });
+
+  it("strikes for a lone winner and groans all round when nobody had it", () => {
+    const { room, take } = recorder([0, 1]);
+    sharedPlayerCues(shared({}), shared({ phase: "reveal", reveal: result([1]) }), room);
+    expect(take()).toEqual(["score:1"]);
+    sharedPlayerCues(shared({}), shared({ phase: "reveal", reveal: result([]) }), room);
+    expect(take()).toEqual(["miss:0", "miss:1"]);
   });
 });

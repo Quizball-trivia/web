@@ -20,7 +20,8 @@ export function raceCues(prev: FootballRaceServerView | null, next: FootballRace
     cue.setBoard(null);
     return;
   }
-  cue.onTurn(next.phase === "draft" ? next.draft.turn : null);
+  // The draft's turn counts along its shuffled order: the seat choosing is the one at that place in it.
+  cue.onTurn(next.phase === "draft" && next.draft.turn !== null ? next.draft.order[next.draft.turn] ?? null : null);
   cue.setBoard(next.phase === "pick" || next.phase === "reveal" ? next.tournament.label : null);
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { DEFAULT_BALL, DEFAULT_CELEBRATIONS } from "@/features/locker-games/shuffle";
 import { MatchStage, type StageSeat } from "@/features/stage/MatchStage";
@@ -79,14 +79,17 @@ export function RoomStage<V>({ spec, snapshot, view, wide, children }: { spec: R
 
   const speak = useMemo(() => roomCue(cue, order), [cue, order]);
   const prev = useRef<V | null>(null);
+  // The scene loads behind the game and skips whatever was cued before it could draw: the game's moments wait for it
+  // (the game itself never does), so a walk-on or a result opened directly still plays.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (prev.current === view) return;
+    if (!ready || prev.current === view) return;
     spec.cues(prev.current, view, speak);
     prev.current = view;
-  }, [view, spec, speak]);
+  }, [ready, view, spec, speak]);
 
   return (
-    <MatchStage seats={seats} cue={cue} theme={loadout.theme} clearBody column={wide ? 1100 : 448} band={wide ? 140 : 128}>
+    <MatchStage seats={seats} cue={cue} theme={loadout.theme} onReady={setReady} clearBody column={wide ? 1100 : 448} band={wide ? 140 : 128}>
       {children}
     </MatchStage>
   );
