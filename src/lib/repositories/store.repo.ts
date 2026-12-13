@@ -5,7 +5,9 @@ export type StoreProductsResponse =
   paths["/api/v1/store/products"]["get"]["responses"]["200"]["content"]["application/json"];
 export type StoreProductResponse = StoreProductsResponse["items"][number];
 export type StoreWalletResponse =
-  paths["/api/v1/store/wallet"]["get"]["responses"]["200"]["content"]["application/json"];
+  paths["/api/v1/store/wallet"]["get"]["responses"]["200"]["content"]["application/json"]
+  // Season 3 (SEASON3_TICKETS_OFF): present only as false; redundant once the API types are regenerated.
+  & { ticketsEnabled?: false };
 export type StoreInventoryResponse =
   paths["/api/v1/store/inventory"]["get"]["responses"]["200"]["content"]["application/json"];
 export type StoreCheckoutRequest =

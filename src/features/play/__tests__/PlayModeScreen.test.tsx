@@ -8,15 +8,15 @@ vi.mock("@/lib/config", async (importOriginal) => ({
   get SEASON_3_ENABLED() { return flag.on; },
 }));
 vi.mock("../ModeSelectionScreen", () => ({
-  ModeSelectionScreen: (props: ModeSelectionScreenProps) => <div data-testid="mode-selection">{props.playHomeNotice}</div>,
+  ModeSelectionScreen: (props: ModeSelectionScreenProps) => <div data-testid="mode-selection">{props.ticketsRemaining}</div>,
 }));
 vi.mock("../season3/Season3Play", () => ({
-  Season3Play: (props: ModeSelectionScreenProps) => <div data-testid="season3">{props.playHomeNotice}</div>,
+  Season3Play: (props: ModeSelectionScreenProps) => <div data-testid="season3">{props.ticketsRemaining}</div>,
 }));
 
 import { PlayModeScreen } from "../PlayModeScreen";
 
-const props: ModeSelectionScreenProps = { onSelectMode: () => {}, rankedProfile: null, playHomeNotice: "7" };
+const props: ModeSelectionScreenProps = { onSelectMode: () => {}, rankedProfile: null, ticketsRemaining: 7 };
 
 describe("PlayModeScreen", () => {
   afterEach(() => { flag.on = false; });

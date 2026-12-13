@@ -13,9 +13,15 @@
 //   • Large black trophy silhouette in the middle.
 //   • Two yellow pills floating to the LEFT and RIGHT of the trophy
 //     — "12-18 QUESTIONS" mid-left, "DURATION 5 MIN" upper-right.
-//   • Black full-width primary CTA: "PLAY".
+//   • Black full-width primary CTA: "PLAY FOR <N> TICKET(S)" with
+//     the cost in yellow.
+//   • Footer: "YOU HAVE <N> TICKETS 🎫" small caps, white/80.
+import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { SHOW_TICKETS, ticketsOff } from "@/lib/tickets";
+import { useStoreWallet } from "@/lib/queries/store.queries";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -40,6 +46,7 @@ interface ModeConfirmModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
+  ticketsRemaining?: number;
 }
 
 // Per-mode visual + content. Background colour and i18n key prefixes are
@@ -53,6 +60,8 @@ const CONFIG = {
     icon: "/assets/brand/ranked-hands-ucl.webp",
     statLeftKey: "modeConfirm.rankedStatLeft",
     statRightKey: "modeConfirm.rankedStatRight",
+    // The Ranked 2.0 beta queue (both flags, see PlayHome) is free; only legacy ranked charges a ticket.
+    entryCost: SHOW_TICKETS && !(RANKED_V2_ENABLED && ZONE_BOT_ENABLED) ? 1 : 0,
   },
   friendly: {
     bg: "#1645FF",
@@ -62,6 +71,7 @@ const CONFIG = {
     icon: "/assets/friendly_match-icon.webp",
     statLeftKey: "modeConfirm.friendlyStatLeft",
     statRightKey: "modeConfirm.friendlyStatRight",
+    entryCost: 0,
   },
   solo: {
     bg: "#7C3AED", // violet for distinction
@@ -71,6 +81,7 @@ const CONFIG = {
     icon: "/assets/ranked-icon.webp",
     statLeftKey: "modeConfirm.soloStatLeft",
     statRightKey: "modeConfirm.soloStatRight",
+    entryCost: 0,
   },
 } as const satisfies Record<string, {
   bg: string;
@@ -80,6 +91,7 @@ const CONFIG = {
   icon: string;
   statLeftKey: MessageKey;
   statRightKey: MessageKey;
+  entryCost: number;
 }>;
 
 export function ModeConfirmModal({
@@ -87,10 +99,13 @@ export function ModeConfirmModal({
   isOpen,
   onOpenChange,
   onConfirm,
+  ticketsRemaining = 0,
 }: ModeConfirmModalProps) {
   const { t } = useLocale();
   const { isEventMode } = useActiveEventMode();
   const isMobile = useIsMobile();
+  const router = useRouter();
+  const { data: wallet } = useStoreWallet();
   // Pressed-state feedback: between PLAY and the route change there is
   // otherwise ZERO acknowledgement (route compile/navigation can take a
   // moment, especially in dev), which reads as "my tap didn't register" and
@@ -119,12 +134,21 @@ export function ModeConfirmModal({
   if (!mode) return null;
 
   const config = CONFIG[mode];
+  const entryCost = ticketsOff(wallet) ? 0 : config.entryCost;
+  const hasTickets = ticketsRemaining >= entryCost;
+  const needsTickets = entryCost > 0 && !hasTickets;
   const description = t(config.descriptionKey);
   const isRanked = mode === "ranked";
   const titleRest =
     isEventMode && isRanked ? t("modeConfirm.rankedTitleRestEvent") : t(config.titleRestKey);
   const handlePrimaryClick = () => {
     if (starting) return;
+    if (needsTickets) {
+      onOpenChange(false);
+      router.push("/store");
+      return;
+    }
+
     setStarting(true);
     onConfirm();
   };
@@ -204,8 +228,11 @@ export function ModeConfirmModal({
           className={cn(
             "w-full h-14 rounded-2xl text-base font-black uppercase tracking-wide transition-all sm:h-16 sm:text-lg md:h-[72px] md:text-xl",
             "relative z-20",
-            "bg-black text-white hover:bg-black/90 active:translate-y-[2px]",
-            isEventMode && "border-2 border-brand-yellow/30",
+            needsTickets
+              ? "bg-brand-yellow text-black hover:bg-brand-yellow/90 active:translate-y-[2px]"
+              : hasTickets
+              ? cn("bg-black text-white hover:bg-black/90 active:translate-y-[2px]", isEventMode && "border-2 border-brand-yellow/30")
+              : "bg-black/60 text-white/50 cursor-not-allowed",
             starting && "opacity-80 cursor-wait",
           )}
         >
@@ -217,8 +244,17 @@ export function ModeConfirmModal({
               />
               {t("common.play")}
             </span>
-          ) : (
+          ) : needsTickets ? (
+            t("modeConfirm.buyTickets")
+          ) : entryCost === 0 ? (
             t("common.play")
+          ) : (
+            <span>
+              {t(
+                entryCost === 1 ? "modeConfirm.playForTicket" : "modeConfirm.playForTickets",
+                { count: entryCost },
+              )}
+            </span>
           )}
         </button>
 
@@ -234,6 +270,26 @@ export function ModeConfirmModal({
         )}
       </div>
 
+      {/* Tickets footer */}
+      {entryCost > 0 && (
+        <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-wider text-white/80 md:text-xs">
+          <span>
+            {needsTickets
+              ? t("modeConfirm.notEnoughTickets")
+              : t(
+                ticketsRemaining === 1 ? "modeConfirm.youHaveTicket" : "modeConfirm.youHaveTickets",
+                { count: ticketsRemaining },
+              )}
+          </span>
+          <Image
+            src="/assets/ticket-1.png"
+            alt=""
+            width={20}
+            height={20}
+            className="size-5 object-contain"
+          />
+        </div>
+      )}
     </div>
   );
 

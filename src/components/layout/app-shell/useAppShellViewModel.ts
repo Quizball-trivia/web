@@ -25,6 +25,7 @@ import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
 import { useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
 import { useGameSessionStore } from '@/stores/gameSession.store';
 import { useStoreWallet } from '@/lib/queries/store.queries';
+import { SHOW_TICKETS, ticketsOff } from '@/lib/tickets';
 import { useIncomingFriendRequestCount } from '@/lib/queries/social.queries';
 import { useUnreadNotificationCount } from '@/lib/queries/notifications.queries';
 import { getSocket } from '@/lib/realtime/socket-client';
@@ -210,6 +211,8 @@ export function useAppShellViewModel() {
   const lobbyDebugMismatch = localWaitingLobbyId !== sessionWaitingLobbyId;
   const sessionStateLabel = sessionState?.state ?? 'NO_SESSION';
   const navbarCoins = storeWallet?.coins ?? 0;
+  const navbarTickets = storeWallet?.tickets ?? 0;
+  const navbarShowTickets = SHOW_TICKETS && !ticketsOff(storeWallet);
   // Two separate badges: the SOCIAL tab counts what that tab resolves (friend
   // requests + challenge invites); the BELL counts general notifications. The
   // old combined number double-badged every WL notification on both icons.
@@ -450,6 +453,8 @@ export function useAppShellViewModel() {
     showPartyDropoutBanner,
     // Currency + badges
     navbarCoins,
+    navbarTickets,
+    navbarShowTickets,
     socialBadgeCount,
     bellBadgeCount,
     // Realtime
