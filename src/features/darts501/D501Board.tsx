@@ -53,7 +53,8 @@ export function Dartboard({ darts, className }: { darts: readonly Dart[]; classN
     <svg viewBox="-4 -4 108 108" className={cn("overflow-visible", className)} aria-hidden>
       <motion.g
         key={still ? "board" : `board-${hit ?? "rest"}`}
-        initial={false}
+        // A hit remounts the group, and it must start from rest for the recoil's keyframes to play.
+        initial={{ scale: 1 }}
         animate={still || hit === null ? { scale: 1 } : { scale: [1, 0.965, 1.01, 1] }}
         transition={{ delay: DART_FLIGHT_S, duration: 0.32, times: [0, 0.25, 0.65, 1], ease: "easeOut" }}
         style={{ originX: "50px", originY: "50px" }}
