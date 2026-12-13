@@ -3387,6 +3387,15 @@
     "online": "Online",
     "friendlyDescription": "Erstelle einen Raum und spiel mit Freunden per Code oder Link.",
     "hotGames": "Beliebte Spiele",
+    "ranked": "Ranglistenspiele",
+    "friendsTitle": "Mit Freunden spielen",
+    "createRoom": "Raum erstellen",
+    "dailyChallenge": "Tägliche Challenge",
+    "library": "Bibliothek",
+    "badge": {
+      "solo": "Solo",
+      "friends": "Freunde"
+    },
     "trending": "Im Trend",
     "play": "Spielen",
     "quizMatch": "Kick Off",

@@ -3387,6 +3387,15 @@
     "online": "Online",
     "friendlyDescription": "Open a room and play your friends with a code or a link.",
     "hotGames": "Hot games",
+    "ranked": "Ranked",
+    "friendsTitle": "Play with friends",
+    "createRoom": "Create room",
+    "dailyChallenge": "Daily challenge",
+    "library": "Library",
+    "badge": {
+      "solo": "Solo",
+      "friends": "Friends"
+    },
     "trending": "Trending",
     "play": "Play",
     "quizMatch": "Kick Off",

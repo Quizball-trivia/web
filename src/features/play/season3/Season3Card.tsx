@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { guestCardHref } from "@/lib/seo/public-games";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Bot, Check, Clock3, Hourglass, Play, Star, Wifi, X } from "lucide-react";
+import { Bot, CalendarDays, Check, Clock3, Hourglass, Play, Star, User, Users, Wifi, X, type LucideIcon } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ import { MODAL_SLUGS, MODAL_WHEN_COMPLETED, playCardGroup, playCardHref, usePlay
 import { gamePagePath } from "./gamePage/gameActions";
 import { KIND_COLOR, KIND_LABEL_COLOR, KIND_LABEL_KEY } from "./gameKinds";
 import type { OnlineModeId, Season3Card as CardData } from "./season3Cards";
+import { cardBadges, type CardBadge } from "./playLayout";
 import { type CardArt } from "./cardArt";
 
 export const PREVIEW_W = 320;
@@ -70,6 +71,37 @@ function Status({ card }: { card: CardData }) {
   }
   return <span className="text-white/60">{t("playSeason3.daily")}</span>;
 }
+
+const BADGE: Record<CardBadge, { icon: LucideIcon; label: "playSeason3.online" | "playSeason3.badge.friends" | "playSeason3.badge.solo" | "playSeason3.daily" }> = {
+  online: { icon: Wifi, label: "playSeason3.online" },
+  friends: { icon: Users, label: "playSeason3.badge.friends" },
+  solo: { icon: User, label: "playSeason3.badge.solo" },
+  daily: { icon: CalendarDays, label: "playSeason3.daily" },
+};
+
+/** How the game can be played (online, with friends, solo, daily), as small badges. */
+export function CardBadges({ card, env, className, tone = "light" }: { card: CardData; env: CardEnv; className?: string; tone?: "light" | "dark" }) {
+  const { t } = useLocale();
+  const badges = cardBadges(card, env.onlineDialogSlugs);
+  if (badges.length === 0) return null;
+  return (
+    <span className={cn("flex flex-wrap gap-1", className)} data-play-badges={card.slug}>
+      {badges.map((id) => {
+        const { icon: Icon, label } = BADGE[id];
+        return (
+          <span key={id} data-play-badge={id}
+            className={cn("inline-flex h-5 items-center gap-1 rounded-full px-1.5 font-poppins text-[9px] font-bold uppercase tracking-wide md:text-[10px]",
+              tone === "dark" ? "bg-black/15 text-black" : "bg-black/25 text-white")}>
+            <Icon className="size-3" aria-hidden />{t(label)}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** True when the status line says more than the badges already do (daily done, coins to earn, coming soon). */
+const hasStatus = (card: CardData) => card.dailyDone || card.dailyCoins != null || card.group === "coins" || Boolean(card.soon);
 
 function FavStar({ card, env, className }: { card: CardData; env: CardEnv; className?: string }) {
   const { t } = useLocale();
@@ -303,8 +335,9 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
         <h3 className={cn("mt-0.5 line-clamp-2 min-h-[2.2em] text-[16px] uppercase leading-[1.08] [overflow-wrap:anywhere] md:text-[20px]", completed ? "text-white/60" : "text-white", snapshot && "pr-6")}
           style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>{card.title}</h3>
         <p className={cn("mt-1 line-clamp-2 min-h-[2.6em] font-poppins text-[11px] leading-snug md:text-[12px]", "text-white/85")}>{card.description}</p>
+        <CardBadges card={card} env={env} className="mt-2" />
         <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 font-poppins text-[10px] font-bold uppercase tracking-wide md:text-[11px]", snapshot && "[@media(hover:none)]:pr-8")}>
-          <Status card={card} />
+          {hasStatus(card) && <Status card={card} />}
           {completed && env.unlockLabel && (
             <span className="inline-flex items-center gap-1 text-brand-yellow"><Clock3 className="size-3" />{t("play.unlocksIn", { time: env.unlockLabel })}</span>
           )}
