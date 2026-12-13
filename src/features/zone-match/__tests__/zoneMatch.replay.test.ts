@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { IDLE, type MatchState } from '../zoneMatch.machine';
-import { buildScript } from '../zoneMatch3d.director';
+import * as THREE from 'three';
+import { DuelDirector, buildScript, type DirectorInput } from '../zoneMatch3d.director';
 import { decisiveGoal, goalMomentOf, goalsOf, noteGoal, prerollState, recordGoal, replayLength, slowMoClock, slowWindow, REPLAY_RATE, REPLAY_TAIL_S, type GoalMoment } from '../zoneMatch.replay';
 
 type Side = 'player' | 'opponent';
@@ -158,5 +159,46 @@ describe('the slow-motion clock', () => {
     }
     // A save has no beats: nothing to slow.
     expect(buildScript(from, { kind: 'turnover', next, roundOver: true } as never, 1).beats).toBeUndefined();
+  });
+});
+
+describe('the replay’s camera', () => {
+  const from = { attacker: 'player', zone: 'centre' } as const;
+  const next = { attacker: 'opponent', zone: 'centre' } as const;
+  const input = (replay: boolean): DirectorInput => ({
+    mode: 'outcome',
+    possession: next,
+    from,
+    outcome: { kind: 'goal', scorer: 'player', next, roundOver: true },
+    key: 'outcome-1-goal',
+    seed: 3,
+    cards: { results: [], note: null, keeperGloves: false, goldenBoot: false },
+    ...(replay ? { replay: { arm: () => {} } } : {}),
+  });
+  /** The camera after the shot has flown, with the crowd asking for its wide shot of the stand. */
+  const cameraAfter = (replay: boolean, crowdShot: boolean) => {
+    const director = new DuelDirector();
+    const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 500);
+    director.setCrowdShot(crowdShot);
+    for (let t = 0; t <= 2.2; t += 1 / 30) director.update(input(replay), 100 + t, 1 / 30, camera, 16 / 9);
+    return camera.position.clone();
+  };
+
+  it('never cuts away to the stand while the goal is being shown', () => {
+    // The match itself does cut to the crowd…
+    expect(cameraAfter(false, true).distanceTo(cameraAfter(false, false))).toBeGreaterThan(1);
+    // …the replay stays on the shot.
+    expect(cameraAfter(true, true).distanceTo(cameraAfter(true, false))).toBeLessThan(0.01);
+  });
+
+  it('hands the goal’s beats to the replay’s clock as the goal starts', () => {
+    const arm = vi.fn();
+    const director = new DuelDirector();
+    const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 500);
+    director.update({ ...input(false), replay: { arm } }, 100, 1 / 30, camera, 16 / 9);
+    director.update({ ...input(false), replay: { arm } }, 100.03, 1 / 30, camera, 16 / 9);
+    expect(arm).toHaveBeenCalledTimes(1);
+    const beats = arm.mock.calls[0][0] as { contact: number; arrival: number };
+    expect(beats.arrival).toBeGreaterThan(beats.contact);
   });
 });

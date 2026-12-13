@@ -1530,10 +1530,11 @@ export class DuelDirector {
     const framed = both && !active && input.mode !== 'outcome' ? this.bothCam() : null;
     if (this.crowdShot !== this.wasCrowdShot) {
       this.wasCrowdShot = this.crowdShot;
-      this.swingUntil = now + 1.1;
+      if (!input.replay) this.swingUntil = now + 1.1;
     }
     const hint =
-      (this.crowdShot ? this.crowdCam(aspect, split > 0) : null) ??
+      // The full-time replay never cuts away to the stand: the shot it is showing would be off screen.
+      (this.crowdShot && !input.replay ? this.crowdCam(aspect, split > 0) : null) ??
       (input.replay ? active?.replayCam?.(t, aspect) : null) ??
       active?.cam?.(t) ??
       (input.mode === 'sky' ? this.skyCam(duel) : null) ??
