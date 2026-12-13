@@ -38,7 +38,7 @@ const SFX = {
   win: '/sounds/draft/match-win.mp3',
 } as const;
 export type Sfx = keyof typeof SFX;
-const BED = '/sounds/gameplay_soundtrack.m4a';
+const BED = '/sounds/football_quiz_anthem.m4a';
 const MUTE_KEY = 'quizball:wrapped-muted';
 
 export function useWrappedSound() {
@@ -70,7 +70,8 @@ export function useWrappedSound() {
     if (!bed.current) {
       bed.current = new Audio(BED);
       bed.current.loop = true;
-      bed.current.volume = 0.16;
+      // 3.4 dB quieter at source than the bed this replaced (which played at 0.16).
+      bed.current.volume = 0.24;
     }
     void bed.current.play().catch(() => undefined);
   }, [muted]);
