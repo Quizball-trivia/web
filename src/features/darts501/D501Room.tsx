@@ -18,6 +18,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { DartFeedback, DartLog, Dartboard, useCountTo } from "./D501Board";
 import { CategoryCard } from "./D501Solo";
+import { D501Stage, D501_TONES, useD501Stage } from "./D501Stage";
 import { d501Copy } from "./d501.copy";
 import { D501_ANSWER_FLOOR, checkoutWindow } from "./d501.rules";
 import { d501Places, type D501Command, type D501Seat, type D501View } from "./d501.view";
@@ -80,6 +81,9 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   const unconfirmed = useResendRetained(room);
   const busy = room.inFlight > 0 || unconfirmed;
   const [leaving, setLeaving] = useState(false);
+  const stage3d = useD501Stage();
+  // My flights are green, everyone else's blue; the light ring is the colour of whoever is at the oche.
+  const flightTone = (seat: number) => (seat === me ? D501_TONES.mine : D501_TONES.rival);
   const legsToWin = duel ? Math.floor(view.legs / 2) + 1 : view.legs;
   const gains = useMemo(() => view.seats.map((s) => (view.phase === "legEnd" && view.legEnd?.winner === s.seat ? 1 : 0)), [view.seats, view.phase, view.legEnd]);
   const { flights, holding } = useScoreFlights(!duel && view.phase === "legEnd" ? `l${view.leg}` : null, gains);
@@ -152,13 +156,14 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
     <>
       {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
       <CategoryCard className="mt-3" locale={locale} category={view.current} />
+      {stage3d && <D501Stage className="mt-3 h-44 shrink-0 sm:h-60" darts={view.darts} tone={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
       {board}
       {turnCard}
       {feedbackLine}
       {legEnd}
       <div className="mt-3 flex items-start gap-3">
-        <Dartboard darts={view.darts} className="hidden size-24 shrink-0 sm:block" />
-        <DartLog className="min-w-0 flex-1" locale={locale} darts={view.darts} who={nameOf} limit={3} />
+        {stage3d === false && <Dartboard darts={view.darts} className="hidden size-24 shrink-0 sm:block" />}
+        <DartLog className="min-w-0 flex-1" locale={locale} darts={view.darts} who={nameOf} limit={stage3d ? 2 : 3} />
       </div>
       <div className="flex-1" />
       {answerBox}

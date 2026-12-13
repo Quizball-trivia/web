@@ -6,7 +6,8 @@ import { wordDailyCopy } from "@/features/wordgames/copy";
 import { DailyEnd } from "@/features/wordgames/daily/WordDailyShell";
 import { TopBar, poppins } from "@/features/wordgames/ui";
 import { SuggestBox, type SuggestLookup } from "@/features/tenable/SuggestBox";
-import { DartFeedback, DartLog, Dartboard, ScorePanel, dartEmoji } from "./D501Board";
+import { DartFeedback, DartLog, Dartboard, dartEmoji } from "./D501Board";
+import { D501ScoreStage } from "./D501Stage";
 import { d501Copy, d501UnitLabel } from "./d501.copy";
 import { D501_CALENDAR, d501DailyGame } from "./d501.game";
 import { D501, D501_ANSWER_FLOOR } from "./d501.rules";
@@ -39,9 +40,9 @@ export function D501PlayView({ locale, number, state, pending, notice, lookup, o
     <div className="flex flex-1 flex-col">
       <TopBar wrap brand={c.brand} exitLabel={d.exit} onExit={onExit} right={<span className="shrink-0 text-xs font-black uppercase tracking-wide text-white/55" style={poppins}>#{number}</span>} />
       <CategoryCard className="mt-3" locale={locale} category={state.category} />
-      <div className="mt-3"><ScorePanel locale={locale} remaining={state.remaining} dartsUsed={used} maxDarts={state.maxDarts} darts={state.darts} outs={state.outs} /></div>
+      <div className="mt-3"><D501ScoreStage locale={locale} remaining={state.remaining} dartsUsed={used} maxDarts={state.maxDarts} darts={state.darts} outs={state.outs} /></div>
       {!done && <div className="mt-3"><DartFeedback locale={locale} last={state.last} /></div>}
-      <DartLog className="mt-2" locale={locale} darts={state.darts} limit={4} />
+      <DartLog className="mt-2" locale={locale} darts={state.darts} limit={3} />
       {notice && <p role="alert" className="mt-3 rounded-2xl bg-brand-red-soft/15 px-4 py-3 text-sm font-semibold text-brand-red-light">{notice}</p>}
       <div className="flex-1" />
       {!done && (
