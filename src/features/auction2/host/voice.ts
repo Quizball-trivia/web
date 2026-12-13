@@ -57,6 +57,7 @@ function finish(entry: Speaking): void {
   clearTimeout(entry.watchdog);
   entry.howl.off('end');
   entry.howl.off('playerror');
+  entry.howl.off('load');
   speaking = null;
   gap = setTimeout(() => {
     gap = null;
@@ -74,9 +75,19 @@ function pump(): void {
     if (!howl) continue;
     const entry: Speaking = { cue: next.cue, howl, watchdog: setTimeout(() => { howl.stop(); finish(entry); }, STUCK_MS) };
     speaking = entry;
-    howl.once('end', () => finish(entry));
-    howl.once('playerror', () => finish(entry));
-    howl.play();
+    const start = () => {
+      if (speaking !== entry) return;
+      // A recording that took too long to arrive is as late as one that waited too long in the queue.
+      if (Date.now() - next.at > (next.cue.ttlMs ?? DEFAULT_TTL_MS)) {
+        finish(entry);
+        return;
+      }
+      howl.once('end', () => finish(entry));
+      howl.once('playerror', () => finish(entry));
+      howl.play();
+    };
+    if (howl.state() === 'loaded') start();
+    else howl.once('load', start);
     return;
   }
 }
@@ -87,12 +98,25 @@ function stopSpeaking(): void {
   clearTimeout(entry.watchdog);
   entry.howl.off('end');
   entry.howl.off('playerror');
+  entry.howl.off('load');
   entry.howl.stop();
   speaking = null;
 }
 
+let watching = false;
+function watchVisibility(): void {
+  if (watching) return;
+  watching = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hostHush();
+  });
+}
+
 export function hostSay(cues: readonly HostCue[]): void {
   if (cues.length === 0 || typeof window === 'undefined') return;
+  // Like the rest of the game's sound, he does not talk to a tab nobody is looking at.
+  if (document.hidden) return;
+  watchVisibility();
   const at = Date.now();
   for (const cue of cues) {
     if (cue.cut) {

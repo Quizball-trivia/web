@@ -137,6 +137,7 @@ export function useAuction2HostLeague(
   const live = watching && score && score.fixtureId === watching.fixtureId ? score : null;
   const home = live?.home ?? 0;
   const away = live?.away ?? 0;
+  const reported = live !== null;
   const firstChangeMatchday = state.tournamentTimeline.changeAfterMatchday ?? null;
 
   useEffect(() => {
@@ -144,7 +145,8 @@ export function useAuction2HostLeague(
       key: `${stage.kind}:${matchday ?? ''}`,
       kind: stage.kind,
       matchday,
-      fixtureId: watching?.fixtureId ?? null,
+      // Until the match on screen has reported its score there is nothing to compare a goal against.
+      fixtureId: reported ? watching?.fixtureId ?? null : null,
       home,
       away,
     };
@@ -162,5 +164,5 @@ export function useAuction2HostLeague(
       championSeatId: tournament.championSeatId,
       firstChangeMatchday,
     }, lastGame));
-  }, [away, firstChangeMatchday, home, matchday, matchdays, on, selfSeatId, stage.kind, tournament, view.resting, watching]);
+  }, [away, firstChangeMatchday, home, matchday, matchdays, on, reported, selfSeatId, stage.kind, tournament, view.resting, watching]);
 }

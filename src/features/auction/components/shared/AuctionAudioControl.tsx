@@ -81,10 +81,10 @@ export function AuctionAudioControl() {
   // enabled. Disabling both remains scoped to Auction and does not unexpectedly
   // mute the rest of the app.
   useEffect(() => {
-    if ((soundEnabled || musicEnabled) && isMuted()) {
+    if ((soundEnabled || musicEnabled || (hostPresent && hostVoiceEnabled)) && isMuted()) {
       setMuted(false, { resumeBgm: musicEnabled });
     }
-  }, [musicEnabled, soundEnabled]);
+  }, [hostPresent, hostVoiceEnabled, musicEnabled, soundEnabled]);
 
   const updatePreference = (key: 'soundEnabled' | 'musicEnabled', checked: boolean) => {
     const nextMusicEnabled = key === 'musicEnabled' ? checked : musicEnabled;
