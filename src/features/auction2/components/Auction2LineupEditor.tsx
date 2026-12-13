@@ -22,15 +22,15 @@ function Chip({ footballer, slot, lifted = false, picked = false }: { footballer
   return (
     <div className={`flex w-16 flex-col items-center ${lifted ? 'scale-110 drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]' : ''}`}>
       <div className="relative">
-        <FootballerPhoto footballer={footballer} size={44} className={picked ? 'ring-4 ring-brand-yellow' : penalty > 0 ? 'ring-2 ring-[#FF4B4B]' : 'ring-2 ring-white/90'} />
+        <FootballerPhoto footballer={footballer} size={44} className={picked ? 'ring-4 ring-brand-yellow' : penalty > 0 ? 'ring-2 ring-brand-red' : 'ring-2 ring-white/90'} />
         {played !== null && <span className="absolute -bottom-1 -right-2"><RatingChip rating={played} size="sm" /></span>}
         {penalty > 0 && (
-          <span className="absolute -right-2.5 -top-1.5 rounded-md bg-[#FF4B4B] px-1 text-[9px] leading-4 text-white shadow" style={poppins}>−{penalty}</span>
+          <span className="absolute -right-2.5 -top-1.5 rounded-md bg-brand-red px-1 text-[9px] leading-4 text-white shadow" style={poppins}>−{penalty}</span>
         )}
         <span className="absolute -left-1.5 -top-1"><VersionMark version={footballer.version} /></span>
       </div>
       <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-[10px] text-white" style={poppins}>{shortName(footballer.name)}</span>
-      <span className={`mt-0.5 rounded px-1 text-[8px] uppercase leading-3 text-white ${penalty > 0 ? 'bg-[#FF4B4B]/90' : 'bg-black/40'}`} style={poppins}>
+      <span className={`mt-0.5 rounded px-1 text-[8px] uppercase leading-3 text-white ${penalty > 0 ? 'bg-brand-red/90' : 'bg-black/40'}`} style={poppins}>
         {penalty > 0 && footballer.position ? `${footballer.position} → ${slot.slot}` : slot.slot}
       </span>
     </div>
@@ -141,7 +141,7 @@ export function Auction2LineupEditor({ formation, order, disabled = false, onCha
         </button>
       </div>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragged(null)}>
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-[#2A8334] shadow-inner" data-testid="lineup-pitch">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl shadow-inner" style={{ backgroundColor: '#2A8334' }} data-testid="lineup-pitch">
           <div className="absolute inset-0" style={{ background: 'repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 12.5%, transparent 12.5% 25%)' }} />
           <div className="absolute inset-x-0 top-1/2 h-px bg-white/25" />
           <div className="absolute inset-x-[28%] bottom-0 h-[14%] border border-b-0 border-white/25" />
