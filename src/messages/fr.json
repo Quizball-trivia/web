@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Musique de stade pendant toute la partie",
     "soundEffects": "Effets sonores",
     "soundEffectsDescription": "Enchères, indices, cloches et sons de résultat",
+    "hostVoice": "Voix de l’animateur",
+    "hostVoiceDescription": "L’animateur mène la vente à voix haute",
     "audioOn": "Activé",
     "audioOff": "Désactivé",
     "findingPlayers": "Recherche de joueurs",

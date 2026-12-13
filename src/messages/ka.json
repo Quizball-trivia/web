@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "სტადიონის მუსიკა მთელი მატჩის განმავლობაში",
     "soundEffects": "ხმოვანი ეფექტები",
     "soundEffectsDescription": "ფსონების, მინიშნებების, ზარისა და შედეგების ხმები",
+    "hostVoice": "წამყვანის ხმა",
+    "hostVoiceDescription": "წამყვანი აუქციონს ხმით უძღვება",
     "audioOn": "ჩართული",
     "audioOff": "გამორთული",
     "findingPlayers": "მოთამაშეების ძებნა",

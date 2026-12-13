@@ -14,6 +14,7 @@ import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
+import { useAuction2Host } from './host/useAuction2Host';
 import { useAuction2Audio } from './useAuction2Audio';
 import type { UseAuction2MatchResult } from './useAuction2Match';
 
@@ -63,6 +64,7 @@ export function Auction2Flow({
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
+  useAuction2Host(state, selfSeatId, match.serverOffsetMs, preMatchStage);
   // The showdown and countdown are the existing auction screens; they only need who is at the table.
   const tablePlayers = useMemo<AuctionPlayer[]>(() => state.seats.map((seat) => ({
     id: seat.seatId,

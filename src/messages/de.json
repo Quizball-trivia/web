@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Stadion-Soundtrack während des gesamten Matches",
     "soundEffects": "Soundeffekte",
     "soundEffectsDescription": "Gebote, Hinweise, Glocken und Ergebnis-Sounds",
+    "hostVoice": "Stimme des Moderators",
+    "hostVoiceDescription": "Der Moderator führt laut durch die Auktion",
     "audioOn": "Ein",
     "audioOff": "Aus",
     "findingPlayers": "Spielersuche",

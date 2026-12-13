@@ -131,7 +131,8 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
       return;
     }
 
-    const prefs: UserPreferences = {
+    // Only the switches on this page: the rest (the auction host's voice) keep what the player chose elsewhere.
+    const prefs: Partial<UserPreferences> = {
       soundEnabled,
       musicEnabled,
       invitesEnabled,

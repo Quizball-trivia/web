@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Banda sonora del estadio durante toda la partida",
     "soundEffects": "Efectos de sonido",
     "soundEffectsDescription": "Puja, pistas, campanas y sonidos de resultados",
+    "hostVoice": "Voz del presentador",
+    "hostVoiceDescription": "El presentador dirige la subasta en voz alta",
     "audioOn": "Activado",
     "audioOff": "Desactivado",
     "findingPlayers": "Buscando jugadores",

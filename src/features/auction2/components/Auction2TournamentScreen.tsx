@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { buildMatchScript, clockAt, scoreAt, type MatchScript } from '../matchSim';
 import { motion } from 'motion/react';
 import { useLocale } from '@/contexts/LocaleContext';
+import { useAuction2HostLeague } from '../host/useAuction2Host';
 import type { AvatarCustomization } from '@/types/game';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
@@ -117,6 +118,9 @@ export function Auction2TournamentScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   })), [tournament, timeline.matchdayMs]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
+  const finalId = tournament.final.fixtureId;
+  const onFinalScore = useCallback((home: number, away: number) => setLiveScore((old) => (old && old.fixtureId === finalId && old.home === home && old.away === away ? old : { fixtureId: finalId, home, away })), [finalId]);
+  useAuction2HostLeague(state, tournament, stage, selfSeat?.seatId ?? null, liveScore);
   const changedTo = (stage.kind === 'change' && localPick?.matchday === stage.matchday ? localPick.tactic : null) ?? pickedTactic;
   const self = selfSeat?.seatId ?? null;
   // The talk before the final is for the two sides that play it; before a league match, for every manager still in.
@@ -288,6 +292,7 @@ export function Auction2TournamentScreen({
             serverOffsetMs={serverOffsetMs}
             selfSeatId={self}
             shootout={stage.kind === 'shootout' ? { startedAt: leagueEndsAt + timeline.finalMs, durationMs: timeline.shootoutMs ?? 0 } : null}
+            onScore={onFinalScore}
           />
         )}
 

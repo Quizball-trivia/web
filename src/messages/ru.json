@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Атмосфера стадиона на протяжении всего матча",
     "soundEffects": "Звуковые эффекты",
     "soundEffectsDescription": "Ставки, подсказки, колокольчики и звуки результатов",
+    "hostVoice": "Голос ведущего",
+    "hostVoiceDescription": "Ведущий комментирует аукцион вслух",
     "audioOn": "Вкл",
     "audioOff": "Выкл",
     "findingPlayers": "Поиск игроков",

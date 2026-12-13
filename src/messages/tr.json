@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Maç boyunca stadyum müziği",
     "soundEffects": "Ses efektleri",
     "soundEffectsDescription": "Teklifler, ipuçları, ziller ve sonuç sesleri",
+    "hostVoice": "Sunucunun sesi",
+    "hostVoiceDescription": "Sunucu açık artırmayı sesli yönetir",
     "audioOn": "Açık",
     "audioOff": "Kapalı",
     "findingPlayers": "Oyuncular aranıyor",
