@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Stadium soundtrack throughout the match",
     "soundEffects": "Sound effects",
     "soundEffectsDescription": "Bids, clues, bells and result sounds",
+    "hostVoice": "Host's voice",
+    "hostVoiceDescription": "The host runs the auction out loud",
     "audioOn": "On",
     "audioOff": "Off",
     "findingPlayers": "Finding Players",

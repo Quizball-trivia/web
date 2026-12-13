@@ -9,6 +9,8 @@ export interface UserPreferences {
   invitesEnabled: boolean;
   questAlertsEnabled: boolean;
   pingIndicatorEnabled: boolean;
+  /** The auction host's voice, where he has been recorded for the player's language. */
+  hostVoiceEnabled: boolean;
 }
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
@@ -17,6 +19,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   invitesEnabled: true,
   questAlertsEnabled: true,
   pingIndicatorEnabled: false,
+  hostVoiceEnabled: true,
 };
 
 const USER_PREFERENCES_CHANGED = 'quizball:user_preferences_changed';

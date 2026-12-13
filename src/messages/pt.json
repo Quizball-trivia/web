@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Trilha sonora de estádio durante toda a partida",
     "soundEffects": "Efeitos sonoros",
     "soundEffectsDescription": "Lances, dicas, campainhas e sons de resultado",
+    "hostVoice": "Voz do apresentador",
+    "hostVoiceDescription": "O apresentador conduz o leilão em voz alta",
     "audioOn": "Ligado",
     "audioOff": "Desligado",
     "findingPlayers": "Encontrando jogadores",

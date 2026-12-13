@@ -2283,6 +2283,8 @@
     "backgroundMusicDescription": "Μουσική γηπέδου σε όλη τη διάρκεια του ματς",
     "soundEffects": "Ηχητικά εφέ",
     "soundEffectsDescription": "Προσφορές, στοιχεία, κουδούνια και ήχοι αποτελεσμάτων",
+    "hostVoice": "Φωνή παρουσιαστή",
+    "hostVoiceDescription": "Ο παρουσιαστής διευθύνει τη δημοπρασία φωναχτά",
     "audioOn": "Ενεργός",
     "audioOff": "Ανενεργός",
     "findingPlayers": "Εύρεση παικτών",

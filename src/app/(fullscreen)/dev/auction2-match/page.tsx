@@ -22,10 +22,12 @@ import { leagueMatchdays } from '@/features/auction2/logic';
 import type { Auction2Seat, Auction2State, Auction2Tournament } from '@/features/auction2/types';
 import type { Auction2Position } from '@/features/auction2/positions';
 import { useAuction2Audio } from '@/features/auction2/useAuction2Audio';
+import { useAuction2Host } from '@/features/auction2/host/useAuction2Host';
 
-/** The same sound a real match has: bids, folds, the last seconds, the hammer. */
+/** The same sound a real match has: bids, folds, the last seconds, the hammer, and (in Georgian) the host. */
 function PreviewAudio({ state }: { state: Auction2State }) {
   useAuction2Audio(state, state.seats[0].seatId, 0);
+  useAuction2Host(state, state.seats[0].seatId, 0, null);
   return null;
 }
 
