@@ -13,11 +13,13 @@ import { cn } from "@/lib/utils";
 import { CategorySummary } from "@/lib/domain";
 import type { DuelGameId, LobbyGameMode, LobbySeenGame, LobbySettings as LobbySettingsState, LobbyState, RoomGameId } from "@/lib/realtime/socket.types";
 import { DUEL_GAMES_ENABLED, ROOM_GAMES_ENABLED } from "@/lib/config";
-import { choicePlayable, DUEL_GAME_LABEL_KEYS, LOBBY_MODES, type LobbyModeChoice, modeChoiceKey, roomGameLabels, ROOM_GAMES, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
+import { auctionRoomSize, choicePlayable, DUEL_GAME_LABEL_KEYS, LOBBY_MODES, type LobbyModeChoice, modeChoiceKey, roomGameLabels, ROOM_GAMES, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
 import { FootballRaceOptions } from "./FootballRaceOptions";
 import { CodenamesRoomOptions } from './CodenamesRoomOptions';
 import { RoomGameOptions } from "./RoomGameOptions";
 import { GridRoomOptions } from './GridRoomOptions';
+import { AuctionRoomOptions } from './AuctionRoomOptions';
+import type { AuctionFriendlyOptions } from '@/lib/queries/auctionFriendly.queries';
 import { logger } from "@/utils/logger";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -31,6 +33,8 @@ interface LobbySettingsProps {
   onUpdateSettings: (settings: Partial<LobbySettingsState> & { isPublic?: boolean }) => void;
   /** The host's choices for the room game (which clubs, how hard); null = the game's defaults. */
   onRoomOptions?: (options: Record<string, unknown> | null) => void;
+  /** What a friendly auction room can be set to, as the server answered; null while unknown (the legacy auction then). */
+  auctionOptions?: AuctionFriendlyOptions | null;
   settingsErrorVersion?: number;
   /** Bumped when the server refused a settings change (which one it does not say). */
   settingsRefusedVersion?: number;
@@ -135,6 +139,7 @@ export function LobbySettings({
   categories,
   onUpdateSettings,
   onRoomOptions,
+  auctionOptions = null,
   settingsErrorVersion = 0,
   settingsRefusedVersion = 0,
   onSavingChange,
@@ -152,7 +157,9 @@ export function LobbySettings({
   // entirely; at exactly 3 the tabs stay and per-tab capacity gating below
   // decides what's switchable (party ⇄ auction both seat 3+).
   // With room games on, a full room can still pick between party quiz and a 2–6 room game (capacity gating below).
-  const isPartyLocked = memberCount > 3 && ROOM_GAMES_ENABLED.length === 0 && serverMode !== 'room_game';
+  // (An Auction 2.0 room seats up to ten: while the room fits it, the auction tab stays too.)
+  const auctionRoom = auctionRoomSize(auctionOptions, serverMode === 'auction' ? memberCount : 0);
+  const isPartyLocked = memberCount > Math.max(3, auctionRoom.max) && ROOM_GAMES_ENABLED.length === 0 && serverMode !== 'room_game';
   // A room holding a guest may only play the guest-allowed modes (the server enforces the same rule).
   const hasGuest = Boolean(lobby?.members.some((member) => member.isGuest));
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
@@ -747,7 +754,7 @@ export function LobbySettings({
             <div className="grid grid-cols-2 bg-surface-deep rounded-[14px] p-1 gap-1">
               {modeTabs(serverDuelGame, serverRoomGame).map(({ choice, labelKey }) => {
                 const key = modeChoiceKey(choice);
-                const overCapacity = memberCount > choicePlayable(choice);
+                const overCapacity = memberCount > choicePlayable(choice, auctionRoom);
                 const guestLocked = hasGuest && !LOBBY_MODES[choice.gameMode].guestAllowed;
                 const selected = currentChoiceKey === key;
                 return (
@@ -791,7 +798,7 @@ export function LobbySettings({
           >
             {isPartyLocked
               ? t("friend.partyDescription")
-              : t((mode === 'duel' && duelGame && DUEL_DESCRIPTION_KEYS[duelGame]) || (mode === 'room_game' && roomGame && (roomGameLabels(roomGame)?.description ?? 'friend.roomGameUnknown')) || MODE_DESCRIPTION_KEYS[mode])}
+              : (mode === 'auction' && auctionOptions?.enabled) ? t('friend.auction2Description', { max: auctionRoom.max }) : t((mode === 'duel' && duelGame && DUEL_DESCRIPTION_KEYS[duelGame]) || (mode === 'room_game' && roomGame && (roomGameLabels(roomGame)?.description ?? 'friend.roomGameUnknown')) || MODE_DESCRIPTION_KEYS[mode])}
           </p>
         </div>
 
@@ -1014,8 +1021,12 @@ export function LobbySettings({
               className="text-white/65 max-w-xs"
               style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 12, lineHeight: 1.45 }}
             >
-              {t("friend.auctionDescriptionLong")}
+              {auctionOptions?.enabled ? t("friend.auction2DescriptionLong", { max: auctionRoom.max }) : t("friend.auctionDescriptionLong")}
             </p>
+            {/* Shown once the server holds this mode, so the options edited are the room's own. Auction 2.0 only. */}
+            {serverMode === 'auction' && auctionOptions?.enabled && (
+              <AuctionRoomOptions options={settings?.roomOptions ?? null} catalog={auctionOptions} memberCount={memberCount} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
+            )}
           </div>
         )}
 

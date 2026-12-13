@@ -30,6 +30,7 @@ vi.mock("@/lib/realtime/socket-client", () => ({
 }));
 vi.mock("@/lib/queries/categories.queries", () => ({ useCategoriesList: () => ({ data: { items: [] } }) }));
 vi.mock("@/lib/queries/stats.queries", () => ({ useHeadToHead: () => ({ data: null }) }));
+vi.mock("@/lib/queries/auctionFriendly.queries", () => ({ useAuctionFriendlyOptions: () => ({ data: null }) }));
 vi.mock("@/lib/analytics/game-events", () => ({
   trackFriendInviteSent: vi.fn(), trackFriendInviteRecovery: vi.fn(), trackFriendInviteLinkOpened: vi.fn(),
   trackFriendInviteJoinAttempted: vi.fn(), trackFriendInviteJoinFailed: vi.fn(), trackFriendInviteJoinSucceeded: vi.fn(),

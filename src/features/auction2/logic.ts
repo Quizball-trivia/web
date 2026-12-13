@@ -299,6 +299,28 @@ export function tournamentStats(tournament: Auction2Tournament): TournamentStats
   return { teams, matches: fixtures.length, totalGoals, biggestWin, mostGoals };
 }
 
+/**
+ * The game a manager watches on a matchday. A table with an odd number of squads leaves one of them without a
+ * fixture each round: that manager is shown another game of the round and told they are resting. Someone who is
+ * not at the table at all simply watches the first game.
+ */
+export function matchdayView(
+  fixtures: readonly Auction2Fixture[],
+  seatIds: readonly string[],
+  selfSeatId: string | null,
+): { fixture: Auction2Fixture | null; resting: boolean } {
+  const own = selfSeatId ? fixtures.find((fixture) => fixture.homeSeatId === selfSeatId || fixture.awaySeatId === selfSeatId) : undefined;
+  if (own) return { fixture: own, resting: false };
+  return { fixture: fixtures[0] ?? null, resting: selfSeatId !== null && seatIds.includes(selfSeatId) && fixtures.length > 0 };
+}
+
+/** The squads with no game on a matchday, in table order: one with an odd table, none with an even one. */
+export function restingSeats(fixtures: readonly Auction2Fixture[], seatIds: readonly string[]): string[] {
+  if (fixtures.length === 0) return [];
+  const playing = new Set(fixtures.flatMap((fixture) => [fixture.homeSeatId, fixture.awaySeatId]));
+  return seatIds.filter((seatId) => !playing.has(seatId));
+}
+
 export function leagueMatchdays(tournament: Auction2Tournament): number {
   return new Set(tournament.league.map((fixture) => fixture.matchday)).size;
 }

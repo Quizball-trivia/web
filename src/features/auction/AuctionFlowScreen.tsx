@@ -466,7 +466,8 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         )}
         selfCustomization={avatarCustomization}
         playerClubId={authUser?.favorite_club ?? null}
-        onPlayAgain={handlePlayAgain}
+        // A friendly table's room closed with the match: playing again means a new room, not the ranked queue.
+        onPlayAgain={auction2.state.friendly ? () => { auction2.reset(); router.push('/friend/room/new?game=auction'); } : handlePlayAgain}
         onExit={handleExit}
       />
     );

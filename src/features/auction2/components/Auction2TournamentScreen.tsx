@@ -15,6 +15,8 @@ import {
   firstMeetingOf,
   formAfter,
   leagueMatchdays,
+  matchdayView,
+  restingSeats,
   winStreak,
   type FormResult,
   scoreAtMinute,
@@ -59,8 +61,9 @@ interface Auction2TournamentScreenProps {
 
 /**
  * The league and the final. The server has already played every game; this
- * screen replays them to the server's timetable so all four managers see the
- * same goal at the same moment.
+ * screen replays them to the server's timetable so every manager sees the
+ * same goal at the same moment. A ranked table is four; a friendly one is two
+ * to ten, and with an odd number one squad rests each matchday.
  */
 export function Auction2TournamentScreen({
   state,
@@ -120,10 +123,14 @@ export function Auction2TournamentScreen({
   const inFinal = self !== null && (tournament.final.homeSeatId === self || tournament.final.awaySeatId === self);
   const canChange = Boolean(selfSeat && !selfSeat.forfeited && (stage.kind !== 'change' || stage.matchday < matchdays || inFinal));
   const avatarFor = (seat: Auction2Seat) => (seat.seatId === self ? selfCustomization : null);
+  const seatIds = state.seats.map((seat) => seat.seatId);
+  // More than the ranked four: the squads are shown smaller, so the whole table fits.
+  const bigTable = state.seats.length > 4;
+  const nameOf = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
 
   return (
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
-      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? 'max-w-4xl' : 'max-w-3xl'}`}>
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || (stage.kind === 'intro' && bigTable) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? 'max-w-4xl' : 'max-w-3xl'}`}>
         <h1 className="text-center text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>
           {stage.kind === 'intro' && t('auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
@@ -136,7 +143,7 @@ export function Auction2TournamentScreen({
 
         {stage.kind === 'intro' && (
           // Every manager's eleven, side by side, with the tactic they chose now revealed.
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className={bigTable ? `grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${state.seats.length > 6 ? 'xl:grid-cols-4' : ''}` : 'grid gap-3 sm:grid-cols-2'}>
             {state.seats.map((seat, index) => {
               const team = tournament.teams.find((entry) => entry.seatId === seat.seatId);
               const tactic = seat.tactic ?? null;
@@ -158,7 +165,10 @@ export function Auction2TournamentScreen({
                     </div>
                     {team && <RatingChip rating={Math.round(team.overall)} />}
                   </div>
-                  <SquadOnPitch wide seat={seat} required={seat.required ?? state.required} />
+                  {/* A big table on a phone: the name, the shape and the numbers; ten pitches would be a long scroll for a few seconds. */}
+                  {bigTable
+                    ? <div className="hidden sm:block"><SquadOnPitch wide seat={seat} required={seat.required ?? state.required} /></div>
+                    : <SquadOnPitch wide seat={seat} required={seat.required ?? state.required} />}
                   {team && (
                     <p className="text-center text-[11px] tabular-nums text-white/60" style={poppins}>
                       GK {team.gk.toFixed(0)} · DEF {team.def.toFixed(0)} · MID {team.mid.toFixed(0)} · FWD {team.att.toFixed(0)}
@@ -172,7 +182,8 @@ export function Auction2TournamentScreen({
 
         {stage.kind === 'matchday' && (() => {
           const fixtures = tournament.league.filter((fixture) => fixture.matchday === stage.matchday);
-          const mine = fixtures.find((fixture) => fixture.homeSeatId === self || fixture.awaySeatId === self) ?? fixtures[0];
+          // With an odd table one squad has no game this matchday: its manager watches another one.
+          const { fixture: mine, resting } = matchdayView(fixtures, seatIds, self);
           if (!mine) return null;
           const minute = Math.min(90, Math.floor((stage.elapsedMs / (timeline.matchdayMs * 0.88)) * 90));
           const scoreOf = (fixture: Auction2Fixture) => {
@@ -188,6 +199,11 @@ export function Auction2TournamentScreen({
           return (
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
               <div className="flex min-w-0 flex-col gap-4">
+                {resting && (
+                  <p className="rounded-2xl border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-2 text-center text-sm text-brand-yellow" style={poppins} role="status">
+                    {t('auction2.restThisMatchday', { home: nameOf(mine.homeSeatId), away: nameOf(mine.awaySeatId) })}
+                  </p>
+                )}
                 <Auction2MatchView
                   key={mine.fixtureId}
                   state={state}
@@ -216,6 +232,8 @@ export function Auction2TournamentScreen({
                     fixture={fixture}
                     score={scoreOf(fixture)}
                     script={scripts.get(fixture.fixtureId) ?? null}
+                    // A big table has several other games: their scores, without a pitch each.
+                    pitch={others.length <= 2}
                     elapsedMs={stage.elapsedMs}
                     stageStartedAt={matchdayStartedAt(stage.matchday)}
                     serverOffsetMs={serverOffsetMs}
@@ -233,6 +251,12 @@ export function Auction2TournamentScreen({
             ))}
           </div>
         )}
+        {stage.kind === 'table' && (() => {
+          const resting = restingSeats(tournament.league.filter((fixture) => fixture.matchday === stage.matchday), seatIds);
+          return resting.length > 0 && (
+            <p className="text-center text-xs text-white/60" style={poppins}>{t('auction2.restingManagers', { names: resting.map(nameOf).join(', ') })}</p>
+          );
+        })()}
 
         {stage.kind === 'change' && (
           // The team talk before the next match: the table so far, and a few seconds to keep the tactic or change it.
@@ -301,7 +325,9 @@ export function Auction2TournamentScreen({
 }
 
 /** The game the viewer is not watching, as a live score line. */
-function OtherMatch({ state, fixture, score, script, elapsedMs, stageStartedAt, serverOffsetMs }: {
+function OtherMatch({ state, fixture, score, script, pitch = true, elapsedMs, stageStartedAt, serverOffsetMs }: {
+  /** Draw the game's own small pitch under the score. */
+  pitch?: boolean;
   state: Auction2State;
   fixture: Auction2Fixture;
   score: { home: number; away: number };
@@ -335,7 +361,7 @@ function OtherMatch({ state, fixture, score, script, elapsedMs, stageStartedAt, 
       <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{dot(fixture.awaySeatId)}<span className="truncate">{seatOf(state, fixture.awaySeatId)?.displayName}</span></span>
       {last && <span className="w-full truncate text-center text-[10px] text-white/50">{last.minute}&apos; {last.scorerName}</span>}
-      {script && <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} className="mt-1 w-full" />}
+      {script && pitch && <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} className="mt-1 w-full" />}
     </div>
   );
 }

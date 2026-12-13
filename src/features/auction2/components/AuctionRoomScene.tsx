@@ -3,6 +3,7 @@
 import { useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { roomSeating, type RoomLayout, type RoomSeating, type RoomShape, type RoomSpot, type WallRect } from '../roomLayout';
 
 /**
  * The auction house in 3D: the room, the lectern and gavel, a lit spot for
@@ -10,27 +11,10 @@ import * as THREE from 'three';
  * drawn over the canvas by AuctionRoom and pinned to these spots every frame.
  */
 
-/** Where the four managers stand (x across, z towards the camera), in metres: in a line on a wide screen. */
-export const ROOM_SPOTS: [number, number][] = [[-4.0, 2.2], [-1.7, 1.4], [1.7, 1.4], [4.0, 2.2]];
-/** On a tall (phone) screen: shoulder to shoulder, so all four fit the width. */
-/** On a wide, low screen (a phone on its side): the line moves right, the lot hangs beside it instead of above. */
-const ROOM_SPOTS_SHORT: [number, number][] = [[-1.8, 2.2], [0.5, 1.4], [3.9, 1.4], [6.2, 2.2]];
-const ROOM_SPOTS_TALL: [number, number][] = [[-2.4, 1.8], [-0.8, 1.8], [0.8, 1.8], [2.4, 1.8]];
+// Where the managers stand, and what hangs on the wall, for a table of any size: see roomLayout.ts.
+export { ROOM_SPOTS, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
 export const ROOM_AVATAR_HEIGHT = 1.85;
-/** A frame on the back wall: centre and size, in metres. */
-export interface WallRect { x: number; y: number; width: number; height: number }
 export const ROOM_WALL_Z = -4.27;
-/** What hangs on the wall: the lot, and on a wide screen the manager's squad beside it. */
-export interface RoomLayout { display: WallRect; squad: WallRect | null }
-const LAYOUT_WIDE: RoomLayout = {
-  display: { x: -3.7, y: 4.6, width: 5.2, height: 3.25 },
-  // The squad is the bigger board: it is what a manager reads between bids. It hangs clear of the lectern and low,
-  // just over the heads of the two managers in front of it.
-  squad: { x: 4.4, y: 5.15, width: 7.0, height: 6.9 },
-};
-/** Wide but low: the lot alone, low on the wall to the left of the managers. */
-const LAYOUT_SHORT: RoomLayout = { display: { x: -6.6, y: 2.3, width: 4.8, height: 3.0 }, squad: null };
-const LAYOUT_TALL: RoomLayout = { display: { x: 0, y: 5.1, width: 6.4, height: 4.0 }, squad: null };
 
 export type Project = (x: number, y: number, z: number) => { x: number; y: number };
 
@@ -52,7 +36,7 @@ export interface RoomStage {
   /** When the hammer started to fall; 0 when it is at rest. */
   soldAt: number;
   /** Called every frame with where the managers stand. */
-  onFrame: (project: Project, spots: [number, number][], now: number, layout: RoomLayout) => void;
+  onFrame: (project: Project, spots: RoomSpot[], now: number, layout: RoomLayout) => void;
 }
 
 const FOV = 34;
@@ -68,7 +52,7 @@ export function gavelAngle(t: number): number {
   return 0.06 + (rest - 0.06) * smooth((t - 0.5) / 0.6);
 }
 
-function Rig({ stage }: { stage: RefObject<RoomStage> }) {
+function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
   const size = useThree((three) => three.size);
   const gavel = useRef<THREE.Group>(null);
   const rings = useRef<(THREE.Mesh | null)[]>([]);
@@ -79,7 +63,10 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
   const groups = useRef<(THREE.Group | null)[]>([]);
   const frames = useRef<(THREE.Group | null)[]>([]);
   const lectern = useRef<THREE.Group>(null);
-  const targets = useMemo(() => ROOM_SPOTS.map(() => { const o = new THREE.Object3D(); o.position.set(0, 1, 0); return o; }), []);
+  const gallery = useRef<THREE.Group>(null);
+  const targets = useMemo(() => Array.from({ length: count }, () => { const o = new THREE.Object3D(); o.position.set(0, 1, 0); return o; }), [count]);
+  /** The seating last worked out, and the table and screen shape it is for. */
+  const seated = useRef<{ key: string; seating: RoomSeating } | null>(null);
 
   useFrame((three) => {
     const camera = three.camera as THREE.PerspectiveCamera;
@@ -94,17 +81,27 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
     const tall = (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom) < 1.05;
     // The squad hangs on the wall only when it would be big enough to read.
     const short = !tall && availH < 400;
-    const spots = tall ? ROOM_SPOTS_TALL : short ? ROOM_SPOTS_SHORT : ROOM_SPOTS;
-    const layout = tall ? LAYOUT_TALL : short ? LAYOUT_SHORT : LAYOUT_WIDE;
+    const shape: RoomShape = tall ? 'tall' : short ? 'short' : 'wide';
+    if (seated.current?.key !== `${count}:${shape}`) seated.current = { key: `${count}:${shape}`, seating: roomSeating(count, shape) };
+    const { spots, layout, lectern: lecternAt, gallery: galleryAt } = seated.current.seating;
     [layout.display, layout.squad].forEach((rect, index) => {
       const frame = frames.current[index];
       if (!frame) return;
       frame.visible = rect !== null;
       if (rect) { frame.position.set(rect.x, rect.y, 0); frame.scale.set(rect.width, rect.height, 1); }
     });
-    // On a tall screen the lectern stands behind the line, raised so the gavel shows over their heads.
-    if (lectern.current) lectern.current.position.set((spots[0][0] + spots[3][0]) / 2, tall ? 0.9 : 0, tall ? -2.6 : -1.2);
-    const key = `${size.width}:${size.height}:${s.insetRight}:${top}:${bottom}`;
+    // On a tall screen (or with someone standing in front of it) the lectern stands behind the line, raised so the gavel shows over their heads.
+    if (lectern.current) lectern.current.position.set(lecternAt[0], lecternAt[1], lecternAt[2]);
+    if (gallery.current) {
+      gallery.current.visible = galleryAt !== null;
+      if (galleryAt) {
+        gallery.current.position.set(galleryAt.x, 0, galleryAt.z);
+        gallery.current.scale.set(galleryAt.width, galleryAt.height, galleryAt.depth);
+      }
+    }
+    const left = Math.min(...spots.map((spot) => spot[0]));
+    const right = Math.max(...spots.map((spot) => spot[0]));
+    const key = `${size.width}:${size.height}:${s.insetRight}:${top}:${bottom}:${count}:${shape}`;
     if (framed.current !== key) {
       framed.current = key;
       const rects = [layout.display, layout.squad].filter((rect): rect is WallRect => rect !== null);
@@ -126,7 +123,7 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
         camera.lookAt(0, lookY, 0);
         camera.updateMatrixWorld();
         camera.updateProjectionMatrix();
-        const xs = [at(spots[0][0] - pad, 1, front).x, at(spots[3][0] + pad, 1, front).x, ...rects.flatMap((rect) => [at(rect.x - rect.width * 0.55, rect.y, ROOM_WALL_Z).x, at(rect.x + rect.width * 0.55, rect.y, ROOM_WALL_Z).x])];
+        const xs = [at(left - pad, 1, front).x, at(right + pad, 1, front).x, ...rects.flatMap((rect) => [at(rect.x - rect.width * 0.55, rect.y, ROOM_WALL_Z).x, at(rect.x + rect.width * 0.55, rect.y, ROOM_WALL_Z).x])];
         span = { top: at(0, roof, ROOM_WALL_Z).y, feet: at(0, 0, front).y, left: Math.min(...xs), right: Math.max(...xs) };
         const over = Math.max((span.feet - span.top) / availH, (span.right - span.left) / availW);
         if (Math.abs(over - 1) < 0.005) break;
@@ -149,8 +146,8 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
     const sinceSold = s.soldAt ? (now - s.soldAt) / 1000 : -1;
 
     if (gavel.current) gavel.current.rotation.z = gavelAngle(sinceSold);
-    spots.forEach(([x, z], index) => {
-      groups.current[index]?.position.set(x, 0, z);
+    spots.forEach(([x, z, y = 0], index) => {
+      groups.current[index]?.position.set(x, y, z);
       const leading = s.leader === index;
       const out = s.out[index];
       const justBid = s.bidIndex === index && sinceBid < 0.6 ? 1 - sinceBid / 0.6 : 0;
@@ -174,7 +171,7 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
   const colors = stage.current.colors;
   return (
     <>
-      {ROOM_SPOTS.map((_, index) => (
+      {targets.map((_, index) => (
         <group key={index} ref={(group) => { groups.current[index] = group; }}>
           <primitive object={targets[index]} />
           <spotLight
@@ -210,6 +207,22 @@ function Rig({ stage }: { stage: RefObject<RoomStage> }) {
           </mesh>
         </group>
       ))}
+
+      {/* The gallery a second row stands on when the screen is tall: sized every frame, hidden for a single row. */}
+      <group ref={gallery} visible={false}>
+        <mesh position={[0, 0.5, 0]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color="#3b2212" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.5, 0.505]}>
+          <planeGeometry args={[0.97, 0.9]} />
+          <meshStandardMaterial color="#58341c" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 1, 0]} scale={[1.02, 0.03, 1.06]}>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color="#d7a53a" metalness={0.75} roughness={0.3} />
+        </mesh>
+      </group>
 
       <Lectern groupRef={lectern} gavelRef={gavel} />
     </>
@@ -306,7 +319,7 @@ export function Room({ level }: { level?: RefObject<number> }) {
   );
 }
 
-export default function AuctionRoomScene({ stage }: { stage: RefObject<RoomStage> }) {
+export default function AuctionRoomScene({ stage, count = 4 }: { stage: RefObject<RoomStage>; count?: number }) {
   return (
     <Canvas
       className="!absolute inset-0"
@@ -317,7 +330,7 @@ export default function AuctionRoomScene({ stage }: { stage: RefObject<RoomStage
       <color attach="background" args={['#0c1a17']} />
       <fog attach="fog" args={['#0c1a17', 14, 34]} />
       <Room />
-      <Rig stage={stage} />
+      <Rig stage={stage} count={count} />
     </Canvas>
   );
 }

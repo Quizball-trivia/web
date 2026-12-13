@@ -3,8 +3,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { formationSpots, frameAt, shootoutFrameAt, type MatchScript, type SimKick } from '../matchSim';
 
-/** Kit colours by seat order: readable against grass and against each other. */
-export const TEAM_COLORS = ['#1CB0F6', '#FF4B4B', '#FFC800', '#CE82FF'] as const;
+/**
+ * Kit colours by seat order: readable against grass and against each other. The first four are the ranked table's;
+ * a friendly table of up to ten takes the rest in order.
+ */
+export const TEAM_COLORS = ['#1CB0F6', '#FF4B4B', '#FFC800', '#CE82FF', '#FF9600', '#F5F7FA', '#FF6FB5', '#A8E61D', '#B07A4A', '#3346C9'] as const;
 
 interface MatchPitchProps {
   script: MatchScript;

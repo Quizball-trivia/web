@@ -971,7 +971,7 @@ export function useFriendLobbyLogic({
 
   const handleRoomOptions = useCallback((options: Record<string, unknown> | null) => {
     const gameMode = activeLobby?.settings.gameMode;
-    if (!activeLobby || (gameMode !== "room_game" && gameMode !== "football_grid")) return;
+    if (!activeLobby || (gameMode !== "room_game" && gameMode !== "football_grid" && gameMode !== "auction")) return;
     getSocket().emit("lobby:room_options", { lobbyId: activeLobby.lobbyId, options });
     logger.info("Socket emit lobby:room_options", { lobbyId: activeLobby.lobbyId });
   }, [activeLobby]);

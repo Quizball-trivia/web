@@ -379,7 +379,7 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
           </div>
         </div>
         {rivals.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className={`grid gap-3 sm:grid-cols-3 ${rivals.length > 3 ? 'lg:grid-cols-4' : ''}`}>
             {rivals.map((rival) => (
               <div key={rival.seatId} className="flex flex-col gap-2 rounded-3xl border border-white/10 bg-black/30 p-3">
                 <p className="flex items-center justify-between gap-2 px-1 text-sm text-white" style={poppins}>

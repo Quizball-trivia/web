@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LobbySettings } from "../LobbySettings";
 import type { LobbyGameMode, LobbyState } from "@/lib/realtime/socket.types";
@@ -76,6 +76,66 @@ describe("LobbySettings auction mode", () => {
   it("party-locks a lobby only past auction capacity (4+ members)", () => {
     renderSettings(makeLobby("friendly_party_quiz", 4));
 
+    expect(screen.getByText("friend.partyLockedHint")).toBeTruthy();
+  });
+});
+
+describe("LobbySettings in an Auction 2.0 room", () => {
+  /** Invented packs. */
+  const AUCTION2 = {
+    enabled: true,
+    packs: [
+      { slug: "everyone", title: { en: "Everyone" }, cards: 260, maxPlayers: 10 },
+      { slug: "small-cup", title: { en: "Small Cup" }, cards: 70, maxPlayers: 4 },
+    ],
+    budgets: [150, 300, 500],
+    clocks: [7, 10, 15, 20],
+    defaults: { budget: 300, clock: 10, managers: true },
+    maxPlayers: 10,
+  };
+  const LEGACY = { ...AUCTION2, enabled: false, packs: [], budgets: [], clocks: [], maxPlayers: 0 };
+  const show = (lobby: LobbyState, auctionOptions: typeof AUCTION2 | null, isHost = true) => {
+    const onRoomOptions = vi.fn();
+    render(<LobbySettings isHost={isHost} lobby={lobby} categories={CATEGORIES} onUpdateSettings={vi.fn()} onRoomOptions={onRoomOptions} auctionOptions={auctionOptions} />);
+    return onRoomOptions;
+  };
+  const option = (name: string) => document.querySelector(`[data-auction-option="${name}"]`) as HTMLButtonElement | null;
+
+  it("lets the host set the table, and sends each choice as the room's options", () => {
+    const onRoomOptions = show(makeLobby("auction", 2), AUCTION2);
+    expect(screen.getByText('friend.auction2DescriptionLong|{"max":10}')).toBeTruthy();
+    fireEvent.click(option("budget:500")!);
+    expect(onRoomOptions).toHaveBeenLastCalledWith({ budget: 500, clock: 10, managers: true });
+    fireEvent.click(option("pack:small-cup")!);
+    expect(onRoomOptions).toHaveBeenLastCalledWith({ pack: "small-cup", budget: 500, clock: 10, managers: true });
+  });
+
+  it("shows the others what the host chose, read-only", () => {
+    const lobby = makeLobby("auction", 2);
+    lobby.settings.roomOptions = { pack: "small-cup", clock: 20 };
+    const onRoomOptions = show(lobby, AUCTION2, false);
+    expect(option("pack:small-cup")!.getAttribute("aria-pressed")).toBe("true");
+    expect(option("clock:20")!.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(option("clock:7")!);
+    expect(onRoomOptions).not.toHaveBeenCalled();
+  });
+
+  it("has nothing to set, and the three-seat copy, with the legacy auction or before the server answered", () => {
+    show(makeLobby("auction", 2), LEGACY);
+    expect(option("budget:300")).toBeNull();
+    expect(screen.getByText("friend.auctionDescriptionLong")).toBeTruthy();
+    cleanup();
+    show(makeLobby("auction", 2), null);
+    expect(option("budget:300")).toBeNull();
+  });
+
+  it("keeps the tabs, with the auction on offer, for a room of up to ten", () => {
+    show(makeLobby("friendly_party_quiz", 7), AUCTION2);
+    expect(screen.queryByText("friend.partyLockedHint")).toBeNull();
+    expect((screen.getByRole("button", { name: "friend.auction" }) as HTMLButtonElement).disabled).toBe(false);
+    cleanup();
+    // The legacy auction seats three: a room of seven is a party quiz and nothing else.
+    show(makeLobby("friendly_party_quiz", 7), LEGACY);
     expect(screen.getByText("friend.partyLockedHint")).toBeTruthy();
   });
 });
