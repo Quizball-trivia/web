@@ -24,6 +24,12 @@ export const ultimoRankedScreens = duelRankedScreens<UltimoRankedView, UltimoRan
   brand: (locale) => { const c = ultimoCopy(locale); return [c.brandA, c.brandB]; },
   home: "/ultimo",
   clock: (view) => view.phase === "turn",
+  // Each name said is a hop, a wrong one a groan.
+  moments(prev, next, cue) {
+    if (!next.last || (prev.category === next.category && prev.k === next.k)) return;
+    if (next.last.kind === "ok") cue.onCorrect(next.last.seat);
+    else if (next.last.kind === "wrong") cue.onMiss(next.last.seat);
+  },
   board: ({ view, mySeat, names, copy, finished, busy, send, secondsLeft }) => (
     <UltimoDuelBoard key={view.category} view={view} mySeat={mySeat} names={names} copy={copy} finished={finished} secondsLeft={secondsLeft} busy={busy}
       onAnswer={(text) => send({ type: "answer", cat: view.category, k: view.k, text })} />

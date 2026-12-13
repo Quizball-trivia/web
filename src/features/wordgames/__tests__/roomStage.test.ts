@@ -10,6 +10,10 @@ import { raceCues } from "@/features/football-race/race.cues";
 import type { FootballRaceServerView } from "@/features/football-race/race.server";
 import { sharedPlayerCues } from "@/features/shared-player/sharedPlayer.cues";
 import type { SharedPlayerView } from "@/features/shared-player/sharedPlayer.view";
+import { duelRankedStage } from "@/features/online-kit/duelRanked.cues";
+import type { DuelRankedView } from "@/features/online-kit/duelRanked";
+import { draftCues } from "@/features/draft/draft.cues";
+import type { DraftRoomView } from "@/features/draft/draft.room";
 import { roomCue, scoreLine, soleWinner, stageOrder } from "../RoomStage";
 
 /** A stage cue and what it was told, as "kind:seat" in the stage's own seat numbers. */
@@ -17,7 +21,7 @@ function recorder(order: number[]) {
   const cue = createStageCue(() => 0);
   const said: string[] = [];
   cue.subscribe((e) => { if (e.kind !== "board") said.push(`${e.kind}:${e.seat ?? "-"}`); });
-  return { cue, said, room: roomCue(cue, order), take: () => said.splice(0) };
+  return { cue, said, room: roomCue(cue, order, order[0] ?? null), take: () => said.splice(0) };
 }
 
 describe("a room's seats on the stage", () => {
@@ -171,5 +175,52 @@ describe("Horserace and Played for Both on the stage", () => {
     expect(take()).toEqual(["score:1"]);
     sharedPlayerCues(shared({}), shared({ phase: "reveal", reveal: result([]) }), room);
     expect(take()).toEqual(["miss:0", "miss:1"]);
+  });
+});
+
+describe("a ranked duel on the stage", () => {
+  const duel = (over: Partial<DuelRankedView & { turn: number }>): DuelRankedView => ({ phase: "turn", scores: [0, 0], seatStatus: ["in", "in"], over: false, standings: null, deadline: null, ...over });
+  const stage = duelRankedStage<DuelRankedView>((prev, next, cue) => { if (next.phase === "boom" && prev.phase !== "boom") cue.onMiss(1); });
+
+  it("walks on at 0–0, and not into a match already under way", () => {
+    const fresh = recorder([1, 0]);
+    stage.cues(null, duel({ turn: 0 } as never), fresh.room);
+    expect(fresh.take()).toEqual(["intro:-", "turn:1"]);
+    expect(fresh.cue.board).toBe("0 – 0");
+    const late = recorder([1, 0]);
+    stage.cues(null, duel({ scores: [2, 1] }), late.room);
+    expect(late.take()).toEqual([]);
+    // The viewer's score first: they sit in seat 1.
+    expect(late.cue.board).toBe("1 – 2");
+  });
+
+  it("strikes for the seat that takes the points, hops when both do, and plays the game's own moments first", () => {
+    const { room, take } = recorder([0, 1]);
+    stage.cues(duel({}), duel({ scores: [3, 0] }), room);
+    expect(take()).toEqual(["score:0"]);
+    stage.cues(duel({}), duel({ scores: [1, 1] }), room);
+    expect(take()).toEqual(["correct:0", "correct:1"]);
+    stage.cues(duel({}), duel({ phase: "boom", scores: [2, 0] }), room);
+    expect(take()).toEqual(["miss:1", "score:0"]);
+  });
+
+  it("gives the match to the one seat in first place", () => {
+    const { room, take, cue } = recorder([0, 1]);
+    stage.cues(duel({ scores: [5, 2] }), duel({ scores: [5, 2], over: true, phase: "over", standings: [{ seat: 0, points: 5, place: 1 }, { seat: 1, points: 2, place: 2 }] }), room);
+    expect(take()).toEqual(["win:0"]);
+    expect(cue.board).toBeNull();
+  });
+});
+
+describe("Football Draft rooms on the stage", () => {
+  const draft = (over: Partial<DraftRoomView>) => ({ phase: "picking", activeSeat: 0, taken: [], winner: null, ...over }) as unknown as DraftRoomView;
+  it("hops for every signing, follows who is picking, and crowns the winner", () => {
+    const { room, take } = recorder([0, 1]);
+    draftCues(null, draft({}), room);
+    expect(take()).toEqual(["intro:-", "turn:0"]);
+    draftCues(draft({}), draft({ taken: [{ playerId: "a", seat: 0 }, { playerId: "b", seat: 1 }], activeSeat: 1 }), room);
+    expect(take()).toEqual(["correct:0", "correct:1", "turn:1"]);
+    draftCues(draft({ taken: [{ playerId: "a", seat: 0 }] }), draft({ phase: "over", taken: [{ playerId: "a", seat: 0 }], winner: 1 }), room);
+    expect(take()).toEqual(["win:1"]);
   });
 });

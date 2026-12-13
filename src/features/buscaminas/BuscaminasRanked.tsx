@@ -24,6 +24,14 @@ export const buscaminasRankedScreens = duelRankedScreens<BuscaminasRankedView, B
   brand: (locale) => { const c = buscaminasCopy(locale); return [c.brandA, c.brandB]; },
   home: "/buscaminas",
   clock: (view) => view.phase === "turn",
+  // A card that fits is a hop for whoever turned it; the mine is a groan.
+  moments(prev, next, cue) {
+    if (prev.round === next.round) {
+      for (const card of next.cards) if (card.pick && card.fits === true && !prev.cards.find((c) => c.id === card.id)?.pick) cue.onCorrect(card.pick.seat);
+    }
+    const hit = next.results.length > prev.results.length ? next.results[next.results.length - 1] : null;
+    if (hit?.outcome === "mine" && hit.by !== null) cue.onMiss(hit.by);
+  },
   board: ({ view, mySeat, names, copy, finished, send }) => (
     <BuscaminasDuelBoard view={view} mySeat={mySeat} names={names} copy={copy} finished={finished}
       onPick={(cardId) => send({ type: "pick", round: view.round, at: view.pickIndex, cardId })} />

@@ -25,6 +25,11 @@ export const pistasRankedScreens = duelRankedScreens<PistasRankedView, PistasRan
   brand: (locale) => { const c = pistasCopy(locale); return [c.brandA, c.brandB]; },
   home: "/pistas",
   clock: (view) => view.phase === "clue",
+  // A wrong guess is a groan.
+  moments(prev, next, cue) {
+    if (prev.round !== next.round) return;
+    next.seats.forEach((seat, index) => { if (seat.wrong !== null && seat.wrong !== prev.seats[index]?.wrong) cue.onMiss(index); });
+  },
   board: ({ view, mySeat, names, copy, locale, finished, send }) => (
     <PistasDuelBoard key={view.round} view={view} mySeat={mySeat} names={names} copy={copy} locale={locale} finished={finished}
       onGuess={(text) => send({ type: "guess", round: view.round, text })} onPass={() => send({ type: "pass", round: view.round, clue: view.clue })} />
