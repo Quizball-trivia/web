@@ -4,6 +4,7 @@ import { useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { roomSeating, type RoomLayout, type RoomSeating, type RoomShape, type RoomSpot, type WallRect } from '../roomLayout';
+import { saleLamp } from '../saleMoment';
 
 /**
  * The auction house in 3D: the room, the lectern and gavel, a lit spot for
@@ -35,6 +36,8 @@ export interface RoomStage {
   bidAt: number;
   /** When the hammer started to fall; 0 when it is at rest. */
   soldAt: number;
+  /** The seat the lot was sold to (-1 while it is open): his lamp flares at the sale and the others dim. */
+  winner?: number;
   /** Called every frame with where the managers stand. */
   onFrame: (project: Project, spots: RoomSpot[], now: number, layout: RoomLayout) => void;
 }
@@ -158,7 +161,11 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
         ring.scale.setScalar(1 + justBid * 0.35 + (leading ? Math.sin(t * 5) * 0.03 : 0));
       }
       const lamp = lamps.current[index];
-      if (lamp) lamp.intensity = out ? 6 : leading ? 46 : 20 + justBid * 30;
+      if (lamp) {
+        const base = out ? 6 : leading ? 46 : 20 + justBid * 30;
+        // Sold: the room dims around the winner, whose lamp flares.
+        lamp.intensity = sinceSold >= 0 && (s.winner ?? -1) >= 0 ? saleLamp(base, sinceSold, s.winner === index) : base;
+      }
     });
 
     const project: Project = (x, y, z) => {
