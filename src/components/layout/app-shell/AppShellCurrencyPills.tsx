@@ -53,7 +53,7 @@ export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: 
             href="/store"
             className="flex items-center gap-1.5 pl-2 pr-3.5 py-1 rounded-full bg-brand-green-light hover:bg-brand-green-light transition-all active:scale-95"
           >
-            <Image src="/assets/ticket-1.png" alt="Tickets" width={20} height={20} className="size-5" />
+            <Image src="/assets/ticket-r2.png" alt="Tickets" width={20} height={20} className="size-5" />
             <span className="text-sm font-black text-white">{tickets}</span>
           </Link>
         )}
@@ -81,7 +81,7 @@ export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: 
           className="flex h-8 min-w-[72px] items-center gap-1.5 rounded-full bg-brand-green-light pl-1 pr-3 transition-colors hover:bg-brand-green-light active:scale-95"
         >
           <span className="flex size-6 shrink-0 items-center justify-center">
-            <img src="/assets/ticket-1.png" alt="Tickets" className="size-5 object-contain" />
+            <img src="/assets/ticket-r2.png" alt="Tickets" className="size-5 object-contain" />
           </span>
           <span className="text-sm font-black text-white tabular-nums">{tickets}</span>
         </Link>

@@ -482,7 +482,7 @@ function TicketRefundChip({ amount, label, delay }: { amount: number; label: str
       aria-label={label}
       title={label}
     >
-      <img src="/assets/ticket-1.png" alt="" aria-hidden="true" className="size-6 object-contain" />
+      <img src="/assets/ticket-r2.png" alt="" aria-hidden="true" className="size-6 object-contain" />
       +{amount}
     </motion.div>
   );

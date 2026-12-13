@@ -282,7 +282,7 @@ export function ModeConfirmModal({
               )}
           </span>
           <Image
-            src="/assets/ticket-1.png"
+            src="/assets/ticket-r2.png"
             alt=""
             width={20}
             height={20}

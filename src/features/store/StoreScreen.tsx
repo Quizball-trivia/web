@@ -187,7 +187,7 @@ function TicketStack({ count }: { count: number }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={i}
-            src="/assets/ticket_icon.webp"
+            src="/assets/ticket_icon-r2.webp"
             alt=""
             className="pointer-events-none absolute object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.4)]"
             style={{
@@ -593,7 +593,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
           price: product.priceCents.toLocaleString(),
           priceCoinsValue: product.priceCents,
           productSlug: product.slug,
-          iconAsset: "/assets/ticket_icon.webp",
+          iconAsset: "/assets/ticket_icon-r2.webp",
           disabled: disabledReason != null,
           disabledReason,
           disabledLabel:

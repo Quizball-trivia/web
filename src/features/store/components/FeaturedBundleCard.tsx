@@ -120,7 +120,7 @@ export function FeaturedBundleCard({ onBuy }: FeaturedBundleCardProps) {
             className="pointer-events-none absolute -top-[55px] -left-[10px]"
           >
             <Image
-              src="/assets/ticket_icon.webp"
+              src="/assets/ticket_icon-r2.webp"
               alt=""
               width={400}
               height={400}
@@ -158,7 +158,7 @@ export function FeaturedBundleCard({ onBuy }: FeaturedBundleCardProps) {
           {/* Ticket area */}
           <div className="relative mx-auto flex h-[230px] w-full max-w-[300px] items-center justify-center">
             <Image
-              src="/assets/ticket_icon.webp"
+              src="/assets/ticket_icon-r2.webp"
               alt=""
               width={400}
               height={400}
