@@ -57,7 +57,8 @@ export function Dartboard({ darts, className }: { darts: readonly Dart[]; classN
         initial={{ scale: 1 }}
         animate={still || hit === null ? { scale: 1 } : { scale: [1, 0.965, 1.01, 1] }}
         transition={{ delay: DART_FLIGHT_S, duration: 0.32, times: [0, 0.25, 0.65, 1], ease: "easeOut" }}
-        style={{ originX: "50px", originY: "50px" }}
+        // Origins are in the board's own (viewBox) coordinates, not the group's bounding box.
+        style={{ originX: "50px", originY: "50px", transformBox: "view-box" }}
       >
         <circle cx="50" cy="50" r="49" className="fill-black/40" />
         {Array.from({ length: SEGMENTS }, (_, i) => (
@@ -86,7 +87,7 @@ export function Dartboard({ darts, className }: { darts: readonly Dart[]; classN
           );
           if (still) {
             return (
-              <motion.g key={d.id} initial={{ opacity: 0, scale: 2.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 22 }} style={{ originX: `${x}px`, originY: `${y}px` }}>
+              <motion.g key={d.id} initial={{ opacity: 0, scale: 2.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 22 }} style={{ originX: `${x}px`, originY: `${y}px`, transformBox: "view-box" }}>
                 {dart}
               </motion.g>
             );
@@ -104,7 +105,7 @@ export function Dartboard({ darts, className }: { darts: readonly Dart[]; classN
                   opacity: { duration: DART_FLIGHT_S * 0.4 },
                   rotate: { duration: DART_FLIGHT_S + 0.5, times: [0, DART_FLIGHT_S / (DART_FLIGHT_S + 0.5), 0.55, 0.72, 0.88, 1] },
                 }}
-                style={{ originX: `${x}px`, originY: `${y}px` }}
+                style={{ originX: `${x}px`, originY: `${y}px`, transformBox: "view-box" }}
               >
                 {dart}
               </motion.g>
