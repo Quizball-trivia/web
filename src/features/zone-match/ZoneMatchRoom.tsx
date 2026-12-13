@@ -450,7 +450,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
         const picking = draft.step === 'pick' && (room.isSlotBusy(pickSlot)
           || (pendingDraftPick?.turn === draft.turn && now - pendingDraftPick.at < OPTIMISTIC_MS && !pickRetained));
         return (
-          <ScreenFrame wide>
+          <ScreenFrame wide="full">
             <ZoneMatchDraft draft={draft} deadline={state.advanceAt} now={now} categories={view.categories} seats={seats} picking={picking}
               onBan={(categoryId) => {
                 if (draft.step !== 'ban' || draft.bans.player !== null) return;
@@ -673,5 +673,7 @@ export const zoneMatchScreens: RoomGameScreens<ZoneMatchServerView, ZoneMatchCom
   Board: ({ view, snapshot, room, error }) => <ZoneMatchBoard view={view} snapshot={snapshot} room={room} error={error} />,
   Results: (props) => <Results {...props} />,
   wide: () => true,
+  // The draft's pool of big cards fills a desktop (its ScreenFrame sets the width).
+  full: (view) => view.phase === 'match' && view.match.stage === 'draft',
   cancelled: zoneMatchCancelled,
 };

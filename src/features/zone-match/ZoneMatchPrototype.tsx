@@ -630,10 +630,11 @@ export function ZoneMatchPrototype() {
 /** The showdown cards show the whole player: legs, shorts, socks and boots. */
 export const showdownFullBody: RenderCharacter = (customization, width) => <AvatarFullBody customization={customization} style={{ width }} />;
 
-export function ScreenFrame({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+/** `wide`: a two-column screen; `'full'`: one that fills a desktop (the draft's pool of big cards). */
+export function ScreenFrame({ children, wide = false }: { children: ReactNode; wide?: boolean | 'full' }) {
   return (
     <div className="min-h-dvh bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat pb-12 text-white">
-      <div className={cn('mx-auto w-full px-4 pt-6', wide ? 'max-w-5xl' : 'max-w-2xl')}>{children}</div>
+      <div className={cn('mx-auto w-full px-4 pt-6', wide === 'full' ? 'max-w-[1624px] md:px-8' : wide ? 'max-w-5xl' : 'max-w-2xl')}>{children}</div>
     </div>
   );
 }
