@@ -22,7 +22,9 @@ export type SkyShotResult = "ok" | "wrong" | "used" | "locked" | "late";
 export interface SkyShotStreak { current: number; best: number; playedToday: boolean }
 
 const BASE = "/api/v1/sky-shot";
-export const skyShotApi = createWordDailyApi<SkyShotState, SkyShotResult, { day: string; kicks: SkyShotKickResult[] }>(BASE);
+/** An answer the stored list does not know is read by a model before the server replies (up to ~8 s on the server). */
+const ANSWER_TIMEOUT_MS = 12_000;
+export const skyShotApi = createWordDailyApi<SkyShotState, SkyShotResult, { day: string; kicks: SkyShotKickResult[] }>(BASE, { answerTimeoutMs: ANSWER_TIMEOUT_MS });
 const call = createDailyGameCall(BASE);
 /** A member's own streak; guests (and a failed read) have none. */
 export const loadSkyShotStreak = (locale: string): Promise<SkyShotStreak | null> =>
