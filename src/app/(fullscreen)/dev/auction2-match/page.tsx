@@ -247,6 +247,7 @@ export default function DevAuction2MatchPage() {
           key={openedAt}
           seat={state.seats[0]}
           rivals={state.seats.slice(1)}
+          onLineup={() => {}}
           required={state.required}
           endsAtMs={openedAt + 45_000}
           serverOffsetMs={0}

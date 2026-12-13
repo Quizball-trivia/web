@@ -8,11 +8,12 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
-import { lineBySlot, OUT_OF_POSITION_PENALTY, playedRating, slotNames, type Auction2Position } from '../positions';
+import { isLineupFormation, lineBySlot, lineupSlots, lineupStrength, OUT_OF_POSITION_PENALTY, playedRating, slotNames, squadInOrder, type Auction2Position, type LineupFormation } from '../positions';
 import type { Auction2Footballer, Auction2FormationName, Auction2Seat, Auction2Tactic, PositionGroup } from '../types';
 import { styleEffect, styleName, type Auction2Manager } from '../managers';
 import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, VersionMark } from './Auction2Bits';
+import { Auction2LineupEditor } from './Auction2LineupEditor';
 import { Auction2PackDraw } from './Auction2PackDraw';
 
 export const AUCTION2_FORMATION_SHAPES: Record<Auction2FormationName, Record<PositionGroup, number>> = {
@@ -182,7 +183,7 @@ function PitchCard({ footballer, slot, delay, pending, fresh, price }: {
                 style={poppins}
                 title={t('auction2.outOfPosition', { slot: shown.slot ?? slot ?? '', position: shown.position ?? '' })}
               >
-                −{OUT_OF_POSITION_PENALTY}
+                −{shown.penalty ?? OUT_OF_POSITION_PENALTY}
               </span>
             )}
             <span className="absolute -left-1.5 -top-1"><VersionMark version={shown.version} /></span>
@@ -327,7 +328,24 @@ export function TacticPicker({ value, disabled = false, manager = null, onPick }
 }
 
 /** After the last lot: the finished eleven on the pitch, and how it will play. */
-export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, serverOffsetMs, onTactic, initialTactic = 'balanced', initialReady = false }: {
+/** The lineup a manager starts from: what the server already holds for him, or the squad as it was bought. */
+function startingLineup(seat: Auction2Seat | null, required: Record<PositionGroup, number>, held: { formation: string; order: string[] } | null | undefined): { formation: LineupFormation; order: Auction2Footballer[] } | null {
+  if (!seat) return null;
+  const squad = squadInOrder(seat, required);
+  if (held && isLineupFormation(held.formation)) {
+    const byId = new Map(squad.map((footballer) => [footballer.id, footballer]));
+    const order = held.order.map((id) => byId.get(id)).filter((footballer): footballer is Auction2Footballer => Boolean(footballer));
+    if (order.length === squad.length && new Set(order).size === squad.length && order.length === lineupSlots(held.formation).length) return { formation: held.formation, order };
+  }
+  const formation = isLineupFormation(seat.formation) ? seat.formation : null;
+  // Only a full eleven can be moved around; a squad with a gap plays as the server lays it out.
+  return formation && squad.length === lineupSlots(formation).length ? { formation, order: squad } : null;
+}
+
+export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, serverOffsetMs, onTactic, onLineup, initialLineup = null, initialTactic = 'balanced', initialReady = false }: {
+  /** The shape and the player in each of its slots, sent on every change. */
+  onLineup?: (formation: string, order: string[]) => void;
+  initialLineup?: { formation: string; order: string[] } | null;
   /** What the server already holds for this manager, when the screen is reopened after a reconnect. */
   initialTactic?: Auction2Tactic;
   initialReady?: boolean;
@@ -342,7 +360,10 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
   const { t } = useLocale();
   const [tactic, setTactic] = useState<Auction2Tactic>(initialTactic);
   const [ready, setReady] = useState(initialReady);
+  const [lineup, setLineup] = useState(() => (onLineup ? startingLineup(seat, required, initialLineup) : null));
+  const strength = lineup ? lineupStrength(lineup.order, lineup.formation) : null;
   const line = (position: PositionGroup) => {
+    if (strength) return strength[position];
     const ratings = (seat?.squad[position] ?? []).map(playedRating).filter((rating): rating is number => rating !== null);
     return ratings.length ? Math.round(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) : null;
   };
@@ -355,7 +376,17 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
         </div>
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-2">
-            {seat && <SquadOnPitch seat={seat} required={required} />}
+            {lineup ? (
+              <Auction2LineupEditor
+                formation={lineup.formation}
+                order={lineup.order}
+                disabled={ready}
+                onChange={(formation, order) => {
+                  setLineup({ formation, order });
+                  onLineup?.(formation, order.map((footballer) => footballer.id));
+                }}
+              />
+            ) : seat && <SquadOnPitch seat={seat} required={required} />}
             <div className="flex justify-around rounded-2xl border border-white/10 bg-black/30 px-2 py-2">
               {(['GK', 'DEF', 'MID', 'FWD'] as PositionGroup[]).map((position) => {
                 const value = line(position);
@@ -375,7 +406,7 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
             ) : (
               <AuctionPrimaryButton onClick={() => { setReady(true); onTactic(tactic, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
             )}
-            <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={45_000} />
+            <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={90_000} />
           </div>
         </div>
         {rivals.length > 0 && (
