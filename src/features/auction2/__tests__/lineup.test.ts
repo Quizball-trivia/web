@@ -29,6 +29,7 @@ describe('the lineup a manager sets himself', () => {
     expect(slotPenalty(card('st', 'FWD', 'ST'), 'CB', 'DEF')).toBe(6);
     expect(slotPenalty(card('lw', 'FWD', 'LW'), 'LM', 'MID')).toBe(0);
     expect(slotPenalty(card('lw', 'FWD', 'LW'), 'RM', 'MID')).toBe(3);
+    expect(slotPenalty({ ...card('cb', 'DEF', 'CB'), altPositions: ['CDM'] }, 'CDM', 'MID')).toBe(0);
     expect(slotPenalty(card('gk', 'GK', 'GK'), 'ST', 'FWD')).toBe(15);
     expect(slotPenalty(card('mid', 'MID', null), 'LM', 'MID')).toBe(0);
     expect(slotPenalty(card('mid', 'MID', null), 'ST', 'FWD')).toBe(3);

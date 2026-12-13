@@ -105,7 +105,9 @@ export function slotPenalty(footballer: Auction2Footballer, slot: Auction2Positi
   const fits = positions.some((position) => SLOT_FITS[slot].includes(position));
   if (own === line) return positions.length === 0 || fits ? 0 : OUT_OF_POSITION_PENALTY;
   if (own === 'GK' || line === 'GK') return GOALKEEPER_SWAP_PENALTY;
-  if (fits) return 0;
+  // Outside his line every position on his card counts, alternates in other lines included.
+  const declared = [footballer.position, ...(footballer.altPositions ?? [])].filter((position): position is Auction2Position => Boolean(position));
+  if (declared.some((position) => SLOT_FITS[slot].includes(position))) return 0;
   return Math.abs(LINE_ORDER.indexOf(own) - LINE_ORDER.indexOf(line)) === 1 ? NEXT_LINE_PENALTY : FAR_LINE_PENALTY;
 }
 
