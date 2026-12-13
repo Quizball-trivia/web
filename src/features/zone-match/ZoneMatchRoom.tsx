@@ -38,6 +38,9 @@ import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZONE_3D_PAINTED } from './zoneMatch3d.clock';
 import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
+import { Volume2, VolumeX } from 'lucide-react';
+import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
+import { isMuted, playBgm, stopBgm, toggleMute } from '@/lib/sounds/gameSounds';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
 import { canAnswer } from './zoneMatch.answer';
@@ -279,6 +282,15 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   useEffect(() => {
     noteGoal(snapshot.matchId, view.match);
   }, [snapshot.matchId, view.match]);
+  // The match soundtrack plays from the first screen of the match to the final whistle, and the board's speaker button
+  // mutes it with every other sound.
+  const [muted, setMuted] = useState(() => isMuted());
+  const musicOn = view.match.stage !== 'fulltime';
+  useEffect(() => {
+    if (musicOn) playBgm('kickoff');
+    else stopBgm(600);
+  }, [musicOn]);
+  useEffect(() => () => stopBgm(400), []);
   const countdownHere = view.match.stage === 'deckReveal' || view.match.stage === 'categories';
   // What the board itself reads from the clock, re-rendering only when one of these changes (never on a bare tick):
   // whether each optimistic tap is still inside its window, the connection's slots (held in refs, so re-read with the
@@ -487,8 +499,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
         state={state}
         player={seats.player}
         opponent={seats.opponent}
-        muted={false}
-        onToggleMute={() => {}}
+        muted={muted}
+        onToggleMute={() => setMuted(toggleMute())}
         onQuit={() => room.leave()}
         helplineWallet={view.helplinesPaid || view.items ? helplineWallet : undefined}
         onAnswer={(index, questionId) => {
@@ -546,6 +558,12 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <div className={sceneStage ? 'min-h-dvh text-white' : 'min-h-dvh bg-surface-page text-white'} data-zm-stage={state.stage} data-zm-step={state.battleStep} data-zm-items={view.items || undefined}>
       {body}
+      {/* The play screen has its own speaker button; every other screen with the soundtrack on gets the same one. */}
+      {musicOn && state.stage !== 'play' && (
+        <MatchHudIconButton onClick={() => setMuted(toggleMute())} aria-label={muted ? c.stage.unmute : c.stage.mute} className="fixed left-3 top-3 z-[80] sm:left-4 sm:top-4" data-zm-mute>
+          {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+        </MatchHudIconButton>
+      )}
       {tossLayer && (
         <div className={state.stage === 'lineup' ? undefined : 'fixed inset-0 z-[70] bg-surface-page'} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
           <ScreenFrame wide>
