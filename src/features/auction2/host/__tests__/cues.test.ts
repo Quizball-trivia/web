@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Auction2Fixture, Auction2Lot, Auction2Seat, Auction2State } from '../../types';
 import {
-  auctionCues, bidCue, fairPrice, hostTableSnapshot, leagueCues, newHostMemory, saleVerdict,
+  auctionCues, bidCue, fairPrice, hostTableSnapshot, leagueCues, newHostMemory, saleVerdict, tableBudget,
   type HostCue, type HostLeagueContext, type HostLeagueSnapshot,
 } from '../cues';
 import { hostKnows } from '../voice';
@@ -66,6 +66,12 @@ describe('saleVerdict', () => {
     expect(saleVerdict(95, 130 * M)).toBe('record');
     expect(saleVerdict(72, 3 * M)).toBe('filler');
     expect(saleVerdict(undefined, 40 * M)).toBe('fair');
+  });
+
+  it('reads the table budget through the fines that eat into it', () => {
+    const fined = table({ seats: [seat('a', { budget: 250 * M, paid: { f1: 44 * M } }), seat('b', { budget: 294 * M })] });
+    expect(tableBudget(fined)).toBe(300 * M);
+    expect(tableBudget(table({ seats: [seat('a', { budget: 120 * M, paid: { f1: 27 * M } })] }))).toBe(150 * M);
   });
 
   it('judges a friendly table by its own budget', () => {
@@ -144,6 +150,9 @@ describe('auctionCues', () => {
     const open = table();
     const forced = table({ phase: 'lot_result', currentLot: lot({ resolution: 'assigned', winnerSeatId: 'a', winningBid: 3 * M }) });
     expect(follow([open, forced])).toEqual([['forced-you']]);
+    // Even when this screen never saw the lot open (a reconnect), it was a lot several managers could bid on.
+    const earlier = table({ phase: 'lot_result', currentLot: lot({ lotId: 'lot-0', resolution: 'sold', winnerSeatId: 'b', winningBid: 9 * M }) });
+    expect(follow([earlier, forced])).toEqual([['forced-you']]);
     expect(follow([open, forced], 'b')).toEqual([['forced-rival']]);
     const unsold = table({ phase: 'lot_result', currentLot: lot({ resolution: 'unsold', penalties: [{ seatId: 'a', amount: 3 * M }] }) });
     expect(follow([open, unsold])).toEqual([['unsold', 'penalty-you']]);

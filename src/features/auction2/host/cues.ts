@@ -100,10 +100,18 @@ export function saleVerdict(rating: number | undefined, price: number, budget = 
   return 'pricey';
 }
 
-/** What every manager started with, read off the table: what a seat still has plus what it has spent. */
+/** The budgets a table can start with. */
+const TABLE_BUDGETS = [150 * M, 300 * M, 500 * M];
+
+/**
+ * What every manager started with, read off the table: what a seat still has plus what it has spent, taken to
+ * the nearest budget a table can have (fines are not in what a seat has paid for players, so the sum runs low).
+ */
 export function tableBudget(state: Auction2State): number {
   const totals = state.seats.map((seat) => seat.budget + Object.values(seat.paid).reduce((sum, paid) => sum + paid, 0));
-  return totals.length ? Math.max(...totals) : GUIDE_BUDGET;
+  if (totals.length === 0) return GUIDE_BUDGET;
+  const most = Math.max(...totals);
+  return TABLE_BUDGETS.reduce((best, budget) => (Math.abs(budget - most) < Math.abs(best - most) ? budget : best));
 }
 
 function squadComplete(state: Auction2State, seatId: string | null): boolean {
@@ -191,7 +199,9 @@ export function auctionCues(
     const mine = selfSeatId !== null && lot.winnerSeatId === selfSeatId;
     const who = mine ? 'you' : 'rival';
     const manager = lot.positionGroup === 'MGR';
-    const wasBidOn = before.phase === 'bidding' && before.lotId === lot.lotId;
+    // Read off the lot itself, not off what this screen happened to see of it (a reconnect can skip the bidding):
+    // only a lot with a single manager left needing the position, or an academy player, is handed over without bids.
+    const wasBidOn = lot.eligibleSeatIds.length > 1 && !lot.footballer.academy;
     const done: HostCue[] = mine && !manager && squadComplete(state, selfSeatId) ? [{ id: 'squad-done-you', ttlMs: 4_000 }] : [];
 
     if (lot.resolution === 'sold') {
