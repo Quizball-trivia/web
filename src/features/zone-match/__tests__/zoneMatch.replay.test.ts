@@ -150,6 +150,13 @@ describe('the slow-motion clock', () => {
         expect(script.beats).toBeDefined();
         const window = slowWindow(script.beats!);
         expect(window.to).toBeGreaterThan(window.from);
+        // The net has the ball before the slow part ends, and the celebration starts at full speed.
+        expect(window.to).toBeGreaterThanOrEqual(script.beats!.arrival);
+        expect(window.to).toBeLessThanOrEqual(Math.max(script.beats!.celebrate, script.beats!.arrival));
+        // Every kind of goal has its own replay angle while the ball is in flight.
+        const mid = (script.beats!.contact + script.beats!.arrival) / 2;
+        expect(script.replayCam?.(mid, 16 / 9) ?? null).not.toBeNull();
+        expect(script.replayCam?.(mid, 9 / 16) ?? null).not.toBeNull();
         const seconds = replayLength(window, REPLAY_RATE);
         expect(seconds).toBeGreaterThan(4);
         expect(seconds).toBeLessThan(11);
@@ -198,7 +205,7 @@ describe('the replay’s camera', () => {
     director.update({ ...input(false), replay: { arm } }, 100, 1 / 30, camera, 16 / 9);
     director.update({ ...input(false), replay: { arm } }, 100.03, 1 / 30, camera, 16 / 9);
     expect(arm).toHaveBeenCalledTimes(1);
-    const beats = arm.mock.calls[0][0] as { contact: number; arrival: number };
+    const beats = arm.mock.calls[0][0] as { contact: number; arrival: number; celebrate: number };
     expect(beats.arrival).toBeGreaterThan(beats.contact);
   });
 });

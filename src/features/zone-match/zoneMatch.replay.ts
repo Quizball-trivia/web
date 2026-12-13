@@ -78,8 +78,15 @@ export interface SlowWindow {
   to: number;
 }
 
-/** The slow part of a goal with these beats: the strike, the flight and the net taking the ball. */
-export const slowWindow = (beats: { contact: number; arrival: number }): SlowWindow => ({ from: Math.max(0, beats.contact - 0.12), to: beats.arrival + 0.45 });
+/**
+ * The slow part of a goal with these beats: the strike, the flight and the net taking the ball. It ends by the time
+ * the scorer starts to celebrate, so the celebration plays at full speed.
+ */
+export function slowWindow(beats: { contact: number; arrival: number; celebrate?: number }): SlowWindow {
+  const from = Math.max(0, beats.contact - 0.12);
+  const to = Math.min(beats.arrival + 0.45, beats.celebrate ?? Infinity);
+  return { from, to: Math.max(to, beats.arrival) };
+}
 
 /** How slow the slow part runs. */
 export const REPLAY_RATE = 0.4;

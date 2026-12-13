@@ -91,7 +91,8 @@ function GoalReplay({ moment, player, opponent, onDone }: { moment: GoalMoment; 
     const on = () => {
       if (painted) return;
       painted = true;
-      setPhase('preroll');
+      // Only from loading: a replay skipped before the scene drew stays on its way out.
+      setPhase((p) => (p === 'load' ? 'preroll' : p));
       later(() => {
         setPhase((p) => (p === 'preroll' ? 'goal' : p));
         later(() => { if (!armed) leave(); }, UNARMED_MS);

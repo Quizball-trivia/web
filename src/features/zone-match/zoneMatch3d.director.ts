@@ -89,7 +89,14 @@ export interface DirectorInput {
    * The full-time replay of a goal: the script's replay camera (another angle) where it has one, and `arm` is called
    * with the goal's beats as its script starts (the replay's clock slows around them).
    */
-  replay?: { arm(beats: { contact: number; arrival: number }): void };
+  replay?: { arm(beats: GoalBeats): void };
+}
+
+/** A goal's beats, in seconds from its script's start: the boot meets the ball, the ball meets the net, the scorer starts to celebrate. */
+export interface GoalBeats {
+  contact: number;
+  arrival: number;
+  celebrate: number;
 }
 
 type ClipName = string;
@@ -156,7 +163,7 @@ interface Script {
   /** Card effects on top (keeps running after `end`, while the outcome lasts). */
   fx?(t: number): ScriptFx;
   /** A goal's beats, in seconds from the script's start: the boot meets the ball, the ball meets the net. */
-  beats?: { contact: number; arrival: number };
+  beats?: GoalBeats;
   /** The full-time replay's camera (DirectorInput.replay); null hands back to `cam`. */
   replayCam?(t: number, aspect: number): CamHint | null;
 }
@@ -592,7 +599,7 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
       return { kind: 'at', x: w.x, y: Math.max(BALL_R, w.y), z: w.z };
     },
     lit: (t) => (result === 'goal' || result === 'block' || t < arrival ? A : D),
-    ...(result === 'goal' ? { beats: { contact: contactT, arrival } } : {}),
+    ...(result === 'goal' ? { beats: { contact: contactT, arrival, celebrate: celebrateAt } } : {}),
     replayCam(t, aspect) {
       // Until the net has taken the ball; then the match's own camera goes to the scorer (who runs this way).
       if (result !== 'goal' || t > arrival + REPLAY_NET_WATCH) return null;
@@ -951,7 +958,15 @@ function stealScoreScript(from: Possession, seed: number, own?: Celebrations): S
   return {
     ...base,
     kind: 'steal-score',
-    beats: { contact: contactT, arrival },
+    beats: { contact: contactT, arrival, celebrate: celebrateAt },
+    replayCam(t, aspect) {
+      // From the strike until the net has taken the ball: behind the scorer, down the line of the shot (on a tall
+      // screen straight behind and higher), instead of the match's close view of the goal.
+      if (t < strikeT - 0.25 || t > arrival + REPLAY_NET_WATCH) return null;
+      const to = Math.sign(target.x - ball0.x) || 1;
+      const from = aspect < 1 ? { x: ball0.x - to * 8.5, y: 4.6, z: ball0.z + 2.4 } : { x: ball0.x - to * 6.5, y: 3.1, z: ball0.z + 7.5 };
+      return { focus: { x: target.x - to, z: target.z * 0.6 }, span: 8, from, lookY: aspect < 1 ? 1.1 : 1.5 };
+    },
     end: Infinity,
     actor(side, t) {
       if (t < tackle.end) return base.actor(side, t);

@@ -14,7 +14,7 @@ import { AvatarDisplay } from '@/components/AvatarDisplay';
 import type { AvatarCustomization } from '@/types/game';
 import type { CardEvent, MatchState } from './zoneMatch.machine';
 import { otherZoneSide, type ZoneSide } from './zoneMatch.rules';
-import type { DirectorInput } from './zoneMatch3d.director';
+import type { DirectorInput, GoalBeats } from './zoneMatch3d.director';
 import { slowWindow, type SlowMoClock } from './zoneMatch.replay';
 import type { SceneInsets } from './ZoneMatch3DScene';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
@@ -225,7 +225,7 @@ export function ZoneMatch3D({
     const base = directorInput(state, fx, salt, celebrations);
     // As the replay's goal starts, the director hands its beats over: the clock slows from just before the boot meets
     // the ball until the net has taken it.
-    return replay ? { ...base, replay: { arm: (beats: { contact: number; arrival: number }) => replay.arm(slowWindow(beats)) } } : base;
+    return replay ? { ...base, replay: { arm: (beats: GoalBeats) => replay.arm(slowWindow(beats)) } } : base;
   }, [state, fx, salt, celebrations, replay]);
   // Season 3: home and away halves that follow the match, and both seats' tifos (from the server's loadouts in v5).
   const teams = useStandTeams(player, opponent);
