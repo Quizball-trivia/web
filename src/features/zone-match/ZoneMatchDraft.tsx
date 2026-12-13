@@ -150,7 +150,7 @@ function HandRow({ side, seat, ids, auto, byId, active, className }: { side: Due
     <section
       className={cn('flex min-w-0 items-center gap-2 rounded-[12px] px-2 py-1.5 ring-1 transition-[box-shadow,background-color] md:px-3 md:py-2', active ? cn('ring-2', SIDE_RING[side], side === 'player' ? 'bg-brand-blue/15' : 'bg-brand-red/15') : 'bg-surface-page/80 ring-white/10', className)}
       data-zm-draft-hand={side} data-active={active || undefined}>
-      <div className="flex w-[52px] shrink-0 flex-col gap-0.5 md:w-[112px] xl:w-[150px]">
+      <div className="flex w-[52px] shrink-0 flex-col gap-0.5 md:w-[80px] lg:w-[112px] xl:w-[150px]">
         <span className={cn('truncate text-[11px] uppercase leading-tight md:text-[13px] xl:text-[15px]', SIDE_TEXT[side])} style={poppins}>{side === 'player' ? c.common.you : seat.name}</span>
         <span className="flex items-center gap-1 text-[10px] tabular-nums leading-none text-white/55 md:text-[12px] xl:text-[13px]" style={poppins}>
           {ids.length}/{CATEGORY_COUNT}
