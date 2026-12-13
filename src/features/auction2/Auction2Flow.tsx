@@ -154,6 +154,8 @@ export function Auction2Flow({
           initialTactic={match.own?.tactic ?? undefined}
           initialReady={match.own?.tacticReady ?? false}
           onTactic={match.setTactic}
+          onLineup={match.setLineup}
+          initialLineup={match.own?.lineup ?? null}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
         {quitModal}

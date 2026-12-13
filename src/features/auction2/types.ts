@@ -35,6 +35,8 @@ export interface Auction2Footballer {
   slotIndex?: number;
   slot?: Auction2Position;
   outOfPosition?: boolean;
+  /** In a lineup the manager set himself: the rating points his slot costs him. */
+  penalty?: number;
 }
 
 export interface Auction2Seat {
@@ -317,7 +319,7 @@ export interface Auction2StatePayload {
   serverNow: string;
   event: Auction2StateEvent;
   /** Only when the server answers this screen's own sync: this manager's choices, hidden from the table until revealed. */
-  own?: { formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean; nextTactic?: Auction2Tactic | null };
+  own?: { formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean; nextTactic?: Auction2Tactic | null; lineup?: { formation: string; order: string[] } | null };
 }
 
 export interface Auction2FinishedPayload {
