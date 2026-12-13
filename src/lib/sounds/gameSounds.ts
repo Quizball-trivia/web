@@ -47,7 +47,8 @@ const BGM_FILES = {
   // Auction deliberately shares ranked's stadium loop so both competitive
   // modes feel like part of the same QuizBall match family.
   auction: "/sounds/ranked_demo.mp3",
-  kickoff: "/sounds/gameplay_soundtrack.m4a",
+  // "Football Quiz Anthem" (made in ElevenLabs for QuizBall, December 2026): the match soundtrack.
+  kickoff: "/sounds/football_quiz_anthem.m4a",
   search: "/sounds/quizball-search.mp3",
 } as const;
 
@@ -59,10 +60,10 @@ export const GAME_SOUND_VOLUME = {
   sfx: 0.3,
   rankedBgm: 0.025,
   auctionBgm: 0.025,
-  // The kickoff track is mastered ~8 dB louder than the search loop
-  // (-9.7 vs -17.8 LUFS), so it's played quieter to match search's
-  // perceived level. 0.025 * 10^(-8/20) ≈ 0.01.
-  kickoffBgm: 0.01,
+  // The match soundtrack is mastered ~4.5 dB louder than the search loop, so it is played quieter to sit at the
+  // same level: it measures 3.4 dB under the track it replaced (which played at 0.01), and
+  // 0.01 * 10^(3.4/20) ≈ 0.015.
+  kickoffBgm: 0.015,
   searchBgm: 0.025,
 } as const;
 // Flip to true to re-enable the ranked BGM loop. Wiring stays in place
