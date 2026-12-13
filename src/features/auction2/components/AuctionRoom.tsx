@@ -245,6 +245,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         burst.current.style.transform = `translate3d(${head.x.toFixed(1)}px, ${head.y.toFixed(1)}px, 0)`;
         // One em is the winner's height: the pieces are sized and thrown in ems.
         burst.current.style.fontSize = `${height.toFixed(1)}px`;
+        burst.current.style.visibility = 'visible';
       }
       const paddle = paddles.current[index];
       if (paddle?.group) {
@@ -410,8 +411,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       ))}
 
       {/* Sold: confetti in the winner's colour over his head as the hammer lands. */}
+      {/* Hidden until the scene has placed it over the winner: a room that is still loading must not throw it from the corner. */}
       {winner >= 0 && !still && (
-        <div key={`${lotId}-confetti`} ref={burst} className="pointer-events-none absolute left-0 top-0 z-[35]" style={{ fontSize: 120 }} aria-hidden="true" data-auction-confetti>
+        <div key={`${lotId}-confetti`} ref={burst} className="pointer-events-none absolute left-0 top-0 z-[35]" style={{ fontSize: 120, visibility: 'hidden' }} aria-hidden="true" data-auction-confetti>
           {confetti.map((piece, index) => (
             <motion.span
               key={index}
