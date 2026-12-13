@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
-import { leagueMatchdays, matchdayView, type TournamentStage } from '../logic';
+import { leagueMatchdays, matchdayView, tableAfter, type TournamentStage } from '../logic';
 import type { Auction2State, Auction2Tournament } from '../types';
 import {
   auctionCues,
@@ -11,6 +11,7 @@ import {
   HOST_BID_MIN_M,
   hostTableSnapshot,
   leagueCues,
+  newHostMemory,
   type HostLeagueSnapshot,
   type HostPreMatchStage,
   type HostTableSnapshot,
@@ -20,8 +21,15 @@ import { hostEnter, hostHush, hostPreload, hostSay, hostSetLocale, isHostPresent
 /** The languages the host has been recorded in. */
 const HOST_LOCALES = new Set(['ka']);
 const PRODUCTION_HOSTS = new Set(['quizball.io', 'www.quizball.io']);
-/** His two ways of counting the hammer down, and how long before it each has to start to be finished in time. */
-const GOING = [{ id: 'going-1', leadMs: 2_300 }, { id: 'going-2', leadMs: 3_500 }] as const;
+/** His ways of counting the hammer down, and how long before it each has to start to be finished in time. */
+const GOING = [
+  { id: 'going-1', leadMs: 2_300 },
+  { id: 'going-2', leadMs: 3_500 },
+  { id: 'going-3', leadMs: 3_500 },
+  { id: 'going-4', leadMs: 3_800 },
+] as const;
+/** How far into a lot's clock he prods a table that has not bid. */
+const NUDGE_AT = 0.45;
 const M = 1_000_000;
 
 /**
@@ -67,18 +75,21 @@ const bidIds = (fromM: number, count: number) => Array.from({ length: count }, (
 export function useAuction2Host(state: Auction2State | null, selfSeatId: string | null, serverOffsetMs: number, stage: HostPreMatchStage): void {
   const { available, on } = useHostOn();
   const previous = useRef<HostTableSnapshot | null>(null);
+  const memory = useRef(newHostMemory());
 
   useEffect(() => (available ? hostEnter() : undefined), [available]);
 
   useEffect(() => {
     if (!state) {
       previous.current = null;
+      memory.current = newHostMemory();
       return;
     }
     const before = previous.current;
     previous.current = hostTableSnapshot(state, stage);
-    if (!on) return;
-    hostSay(auctionCues(before, state, stage, selfSeatId));
+    // Worked out even while he is switched off, so that switching him on mid-lot does not replay its remarks.
+    const cues = auctionCues(before, state, stage, selfSeatId, memory.current);
+    if (on) hostSay(cues);
   }, [on, selfSeatId, stage, state]);
 
   // The calls he will need next, fetched ahead: the hammer lines once, and the amounts just above the standing bid.
@@ -87,7 +98,7 @@ export function useAuction2Host(state: Auction2State | null, selfSeatId: string 
   const highestM = Math.floor((state?.currentLot?.highestBid ?? 0) / M);
   useEffect(() => {
     if (!bidding) return;
-    hostPreload(['sold-1', 'sold-2', 'going-1', 'going-2', 'outbid-1', 'outbid-2']);
+    hostPreload(['sold', 'going']);
   }, [bidding]);
   useEffect(() => {
     if (!bidding || !lotId) return;
@@ -100,12 +111,23 @@ export function useAuction2Host(state: Auction2State | null, selfSeatId: string 
   useEffect(() => {
     if (!clockEndsAt) return;
     const leftMs = Date.parse(clockEndsAt) - (Date.now() + serverOffsetMs);
-    // The longer count when there is time for it, the short one otherwise.
-    const line = [GOING[bids % 2], GOING[0]].find((option) => leftMs >= option.leadMs);
+    // A different count each time, as long as there is time left to finish it.
+    const line = [GOING[bids % GOING.length], GOING[0]].find((option) => leftMs >= option.leadMs);
     if (!line) return;
     const id = window.setTimeout(() => hostSay([{ id: line.id, slot: 'going', ttlMs: 400 }]), leftMs - line.leadMs);
     return () => window.clearTimeout(id);
   }, [bids, clockEndsAt, serverOffsetMs]);
+
+  // A lot several managers could bid on and nobody has: he prods them, once.
+  const openEndsAt = bidding && state.currentLot && state.currentLot.bids.length === 0 && state.currentLot.eligibleSeatIds.length > 1 ? state.currentLot.clockEndsAt : null;
+  const clockMs = state?.rules.bidClockMs ?? 0;
+  useEffect(() => {
+    if (!openEndsAt || clockMs <= 0) return;
+    const inMs = Date.parse(openEndsAt) - (Date.now() + serverOffsetMs) - clockMs * (1 - NUDGE_AT);
+    if (inMs < 0) return;
+    const id = window.setTimeout(() => hostSay([{ id: 'nobid', slot: 'bid', ttlMs: 800 }]), inMs);
+    return () => window.clearTimeout(id);
+  }, [clockMs, lotId, openEndsAt, serverOffsetMs]);
 }
 
 /**
@@ -139,6 +161,14 @@ export function useAuction2HostLeague(
   const away = live?.away ?? 0;
   const reported = live !== null;
   const firstChangeMatchday = state.tournamentTimeline.changeAfterMatchday ?? null;
+  // His place in the table on screen. A manager who left is no longer told how he is doing.
+  const selfPosition = useMemo(() => {
+    const seat = state.seats.find((candidate) => candidate.seatId === selfSeatId);
+    if (stage.kind !== 'table' || matchday === null || !seat || seat.forfeited) return null;
+    const quit = new Set(state.seats.filter((candidate) => candidate.forfeited).map((candidate) => candidate.seatId));
+    return tableAfter(tournament, matchday, [], quit).find((row) => row.seatId === selfSeatId)?.position ?? null;
+  }, [matchday, selfSeatId, stage.kind, state.seats, tournament]);
+  const seatCount = state.seats.length;
 
   useEffect(() => {
     const next: HostLeagueSnapshot = {
@@ -163,6 +193,8 @@ export function useAuction2HostLeague(
       final: tournament.final,
       championSeatId: tournament.championSeatId,
       firstChangeMatchday,
+      selfPosition,
+      seatCount,
     }, lastGame));
-  }, [away, firstChangeMatchday, home, matchday, matchdays, on, reported, selfSeatId, stage.kind, tournament, view.resting, watching]);
+  }, [away, firstChangeMatchday, home, matchday, matchdays, on, reported, seatCount, selfPosition, selfSeatId, stage.kind, tournament, view.resting, watching]);
 }
