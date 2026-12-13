@@ -16,10 +16,11 @@ export const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** `lang` matters: upper-casing follows it, and Turkish turns i into İ. */
 /** `clear`: no background of its own, for a game scene drawn behind the screen (RoomGameScreens.backdrop). */
-export function Frame({ lang, wide = false, clear = false, children }: { lang: string; wide?: boolean; clear?: boolean; children: ReactNode }) {
+/** `full`: no column of its own on a desktop; the screen sets its own width (RoomGameScreens.full). */
+export function Frame({ lang, wide = false, full = false, clear = false, children }: { lang: string; wide?: boolean; full?: boolean; clear?: boolean; children: ReactNode }) {
   return (
     <div lang={lang} className={cn("fixed inset-0 z-40 flex flex-col overflow-y-auto text-white", !clear && "bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center")}>
-      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", wide && "lg:max-w-5xl lg:px-8")}>{children}</div>
+      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", full ? "lg:max-w-none lg:px-0" : wide && "lg:max-w-5xl lg:px-8")}>{children}</div>
     </div>
   );
 }

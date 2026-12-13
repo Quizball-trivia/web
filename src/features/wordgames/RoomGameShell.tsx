@@ -46,6 +46,8 @@ export interface RoomGameScreens<V, C> {
   Results: ComponentType<{ view: V; snapshot: RoomStatePayload; locale: string; onRoom: () => void; onExit: () => void }>;
   /** True while the board uses the wide (standings sidebar) layout. */
   wide: (view: V) => boolean;
+  /** True while the board fills a desktop and sets its own width (a pool of big cards): the frame adds no column. */
+  full?: (view: V) => boolean;
   /** A game that shows no clock at all: the ready gate keeps its deadline but does not count it down on screen. */
   clockless?: boolean;
   /** The game's own title and text for a cancelled match (null: the generic notice). */
@@ -151,6 +153,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
   let body: React.ReactNode;
   let results: React.ReactNode = null;
   let wide = false;
+  let full = false;
   // The board or the result of a match this seat played in: what the match stage stands behind.
   let onStage = false;
   if (fatal && snapshot) {
@@ -231,6 +234,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
   } else if (view) {
     wide = screens.wide(view);
+    full = screens.full?.(view) ?? false;
     onStage = true;
     body = <screens.Board view={view} snapshot={snapshot} room={room} locale={locale} error={error} />;
   } else {
@@ -242,7 +246,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
       {backdrop && <backdrop.Scene matchId={matchId ?? snapshot?.matchId ?? null} snapshot={snapshot} view={view} showing={sceneOn} />}
       {staged && snapshot && view
         ? <RoomStage spec={staged} snapshot={snapshot} view={view} wide={wide}>{results ?? <Frame lang={locale} wide={wide} clear>{body}</Frame>}</RoomStage>
-        : results ?? <Frame lang={locale} wide={wide} clear={sceneOn}>{body}</Frame>}
+        : results ?? <Frame lang={locale} wide={wide} full={full} clear={sceneOn}>{body}</Frame>}
     </MotionConfig>
   );
 }
