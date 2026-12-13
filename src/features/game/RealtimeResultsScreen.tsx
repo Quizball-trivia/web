@@ -48,6 +48,8 @@ export function RealtimeResultsScreen(props: RealtimeResultsScreenProps) {
     opponentQuestionResults,
     preMatchRankedProfile,
     unlockedAchievements = [],
+    playAgainDisabled = false,
+    playAgainHint = null,
     winStreakCount = null,
     qpToastSlot,
     afterActionsSlot,
@@ -61,6 +63,7 @@ export function RealtimeResultsScreen(props: RealtimeResultsScreenProps) {
     isCancelledNoContest,
     resultHeading,
     resultSubheading,
+    refundedTickets,
     totalGamesLabel,
     showRankedRpCard,
     rpChange,
@@ -226,9 +229,11 @@ export function RealtimeResultsScreen(props: RealtimeResultsScreenProps) {
         t={t}
         avatarCustomization={playerAvatarCustomization ?? { base: playerAvatar }}
         showRankedRpCard={showRankedRpCard}
+        isCancelledNoContest={isCancelledNoContest}
         rpChange={rpChange}
         coinsAwarded={coinsAwarded}
         qpAwarded={qpAwarded}
+        refundedTickets={refundedTickets}
         oldRP={oldRP}
         newRP={newRP}
         rpTierInfo={rpTierInfo}
@@ -264,6 +269,8 @@ export function RealtimeResultsScreen(props: RealtimeResultsScreenProps) {
         xpToNextLevel={projectedProgression ? xpToNextLevelAfterMatch : null}
         playerQuestionResults={playerQuestionResults}
         opponentQuestionResults={opponentQuestionResults}
+        playAgainDisabled={playAgainDisabled}
+        playAgainHint={playAgainHint}
         winStreakCount={playerWon ? winStreakCount : null}
         lossRecoveryCue={visibleLossRecoveryCue}
         onPlayAgain={() => {

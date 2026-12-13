@@ -53,7 +53,7 @@ export function ConnectionQualitySignal({ className, size = 'sm', healthOverride
       aria-label={label}
       title={title}
       className={cn(
-        // Compact pill — `sm` matches the coins pill (h-8); `xs` is
+        // Compact pill — `sm` matches the coins/tickets pills (h-8); `xs` is
         // slightly smaller for the mobile header.
         'flex shrink-0 items-center justify-center rounded-full border font-poppins font-semibold tabular-nums text-white shadow-[0_8px_26px_rgba(0,0,0,0.22)] backdrop-blur-md',
         s.box,

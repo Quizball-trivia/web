@@ -210,6 +210,7 @@ export function useAppShellViewModel() {
   const lobbyDebugMismatch = localWaitingLobbyId !== sessionWaitingLobbyId;
   const sessionStateLabel = sessionState?.state ?? 'NO_SESSION';
   const navbarCoins = storeWallet?.coins ?? 0;
+  const navbarTickets = storeWallet?.tickets ?? 0;
   // Two separate badges: the SOCIAL tab counts what that tab resolves (friend
   // requests + challenge invites); the BELL counts general notifications. The
   // old combined number double-badged every WL notification on both icons.
@@ -450,6 +451,7 @@ export function useAppShellViewModel() {
     showPartyDropoutBanner,
     // Currency + badges
     navbarCoins,
+    navbarTickets,
     socialBadgeCount,
     bellBadgeCount,
     // Realtime
