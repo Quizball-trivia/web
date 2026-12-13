@@ -35,7 +35,9 @@ import { ZONE_QUEUED_MATCH_KEY } from './ZoneMatchQueueScreen';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
-import { ZONE_3D_PAINTED } from './ZoneMatch3DScene';
+import { ZONE_3D_PAINTED } from './zoneMatch3d.clock';
+import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
+import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
 import { canAnswer } from './zoneMatch.answer';
@@ -273,6 +275,10 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   }
   const [playAt, setPlayAt] = useState<number | null>(null);
   const draftTurn = view.match.draft?.turn;
+  // Every goal is noted as it plays, for the full-time replay of the winning one (the results screen reads them).
+  useEffect(() => {
+    noteGoal(snapshot.matchId, view.match);
+  }, [snapshot.matchId, view.match]);
   const countdownHere = view.match.stage === 'deckReveal' || view.match.stage === 'categories';
   // What the board itself reads from the clock, re-rendering only when one of these changes (never on a bare tick):
   // whether each optimistic tap is still inside its window, the connection's slots (held in refs, so re-read with the
@@ -598,9 +604,18 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   // unrated match (a friends room, or Quiz Match's ranked switch off: the server answers "unrated").
   const { locale } = useLocale();
   const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED && queued);
+  // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
+  const replayGoal = useMemo(() => {
+    const { player: mine, opponent: theirs } = view.match.score;
+    const winner = verdict ? verdict.winner : mine === theirs ? null : mine > theirs ? ('player' as const) : ('opponent' as const);
+    return SEASON_3_ENABLED ? winningGoal(goalsOf(snapshot.matchId), view.match, winner, !verdict || verdict.reason === 'score') : null;
+    // The verdict is derived from view.end.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snapshot.matchId, view.match, view.end]);
   return (
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
+    <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
     {rank && rank.state !== 'unrated' && (
       <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+8px)] z-[60] flex justify-center px-4" data-zm-rank-result={rank.state}>
         <RankResultChip className="pointer-events-auto" result={rank} locale={locale} returnTo="/ranked2" />
@@ -615,6 +630,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       onExit={onExit}
       verdict={verdict}
     />
+    </GoalReplayGate>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
   );

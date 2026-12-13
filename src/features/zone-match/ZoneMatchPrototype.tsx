@@ -37,6 +37,8 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { ResultsHero } from '@/features/game/results/ResultsHero';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { FullTimeCards } from './ZoneMatchFullTimeHero';
+import { GoalReplayGate, useGoalLog, winningGoal } from './ZoneMatchGoalReplay';
+import { ZoneMatchSeedContext } from './zoneMatch.loadouts';
 import { MatchStatsDropdown } from '@/features/game/results/ResultsStatsPanel';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNumericQuestions';
@@ -162,6 +164,10 @@ export function ZoneMatchPrototype() {
   const [myDeck, setMyDeck] = useState<CardId[]>([]);
   const [muted, setMuted] = useState(() => readMuted());
   const [state, dispatch] = useReducer(reducer, IDLE);
+  const goals = useGoalLog(state);
+  // One seed per match, as a live room has (its match id): the stage and the full-time replay of a goal then pick
+  // the same shot and celebration for it.
+  const [matchSeed, setMatchSeed] = useState(1);
   const [now, setNow] = useState(() => Date.now());
   // Card Lab (dev): a staged duel around one card, played by the lab instead of the scripted opponent.
   const [lab, setLab] = useState<LabRun | null>(null);
@@ -230,6 +236,7 @@ export function ZoneMatchPrototype() {
   // Every way out of a match also leaves the Card Lab, so the next real match gets its scripted opponent back.
   const findMatch = useCallback(() => {
     setLab(null);
+    setMatchSeed(1 + Math.floor(Math.random() * 1_000_000));
     dispatch({ type: 'RESET' });
     setSearch({ startedAt: Date.now(), found: false });
     setScreen('search');
@@ -572,12 +579,18 @@ export function ZoneMatchPrototype() {
       />
     );
   } else if (state.stage === 'fulltime') {
-    body = <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} onChangeDeck={toDeck} />;
+    const { player: mine, opponent: theirs } = state.score;
+    const winner = mine === theirs ? null : mine > theirs ? 'player' : 'opponent';
+    body = (
+      <GoalReplayGate moment={SEASON_3_ENABLED ? winningGoal(goals, state, winner) : null} player={playerSeat} opponent={opponentSeat}>
+        <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} onChangeDeck={toDeck} />
+      </GoalReplayGate>
+    );
   }
 
   return (
     <div className="min-h-dvh bg-surface-page text-white" data-zm-stage={screen === 'match' ? state.stage : screen} data-zm-step={state.battleStep}>
-      {body}
+      <ZoneMatchSeedContext.Provider value={matchSeed}>{body}</ZoneMatchSeedContext.Provider>
       <DevPanel
         skill={skill}
         onSkill={setSkill}
