@@ -284,7 +284,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const prefersReduced = useMedia('(prefers-reduced-motion: reduce)');
   const reduced = reducedProp || prefersReduced;
   useEffect(() => onTier?.(shownTier), [shownTier, onTier]);
-  const ready = shownTier === '2d' || painted;
+  // No tier yet: the scene does not exist, and what is cued now would be skipped when it starts.
+  const ready = shownTier === '2d' || (shownTier !== null && painted);
   useEffect(() => onReady?.(ready), [ready, onReady]);
 
   const [root, rootRef] = useBox();

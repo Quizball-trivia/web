@@ -9,8 +9,8 @@ export function conexionesCues(prev: ConexionesServerView | null, next: Conexion
   if (!prev && next.phase === "intro") cue.onIntro();
   if (prev && next.board !== prev.board) cue.onReset();
 
-  if (prev && prev.board === next.board && next.tries.length > prev.tries.length) {
-    const attempt = next.tries[next.tries.length - 1];
+  // Every new try plays: two can arrive in one step when the stage was not ready for the first.
+  for (const attempt of prev && prev.board === next.board ? next.tries.slice(prev.tries.length) : []) {
     if (attempt.verdict === "right") cue.onCorrect(attempt.seat);
     else cue.onMiss(attempt.seat);
   }
