@@ -12,7 +12,8 @@ import { AlreadyInLobbyModal } from "./AlreadyInLobbyModal";
 import { InviteFailureScreen } from "./InviteFailureScreen";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { DuelGameId, LobbySeenGame, RoomGameId } from "@/lib/realtime/socket.types";
-import { canHostStart, choicePlayable, lobbyModeCapabilities, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
+import { auctionRoomSize, canHostStart, choicePlayable, lobbyModeCapabilities, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
+import { useAuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
 import { toast } from "sonner";
 
 type ShownGame = { lobbyId: string | null; choiceKey: string; game: LobbySeenGame };
@@ -148,9 +149,12 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   const allReady = members.length > 0 && members.every((member) => member.isReady);
   const isPartyMode =
     settings?.gameMode === "friendly_party_quiz" || (members.length > 2 && modeCaps.promotesToPartyQuiz);
-  // Seats shown by mode (lib/lobby/lobbyModes): party quiz 6, auction 3 (empty
-  // seats become bots), every 1v1 mode 2.
-  const lobbyMaxMembers = settings ? choicePlayable(settings) : modeCaps.playable;
+  // How big an auction room is, is the server's call (Auction 2.0: the room is the table, 2 to 10; legacy: 3 seats
+  // with bots). Asked for every room, so a bigger room can be offered the auction; the answer also carries what its host may set.
+  const auctionOptions = useAuctionFriendlyOptions(Boolean(settings)).data ?? null;
+  const auctionRoom = auctionRoomSize(auctionOptions, settings?.gameMode === "auction" ? members.length : 0);
+  // Seats shown by mode (lib/lobby/lobbyModes): party quiz 6, auction as above, every 1v1 mode 2.
+  const lobbyMaxMembers = settings ? choicePlayable(settings, auctionRoom) : modeCaps.playable;
   // Auction, grid and duels bring their own content: lobby quiz categories do not apply.
   const hasFriendlyCategories =
     !modeCaps.needsCategories ||
@@ -180,7 +184,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
       isCurrentHost &&
         allReady &&
         lobby?.status === "waiting" &&
-        (canHostStart(settings?.gameMode, members.length, settings?.roomGame) || soloVsBot) &&
+        (canHostStart(settings?.gameMode, members.length, settings?.roomGame, auctionRoom) || soloVsBot) &&
         hasFriendlyCategories &&
         !isStartingMatch &&
         // Not while the settings screen shows a game the server has not confirmed: it would start the other one.
@@ -202,7 +206,9 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   const statusCopy = isSittingOutRoomGame
     ? t("friend.roomGameInProgress")
     : isAuctionLobby
-    ? allReady
+    ? members.length < auctionRoom.min
+      ? t("friend.waitingMorePlayers")
+      : allReady
       ? t("friend.everyoneReady")
       : t("friend.waitingEveryoneReady")
     : allReady
@@ -344,6 +350,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
             categories={allCategories}
             onUpdateSettings={actions.handleUpdateSettings}
             onRoomOptions={actions.handleRoomOptions}
+            auctionOptions={auctionOptions}
             settingsErrorVersion={rollbackVersion}
             settingsRefusedVersion={settingsRefusedVersion}
             onSavingChange={handleSettingsBusy}

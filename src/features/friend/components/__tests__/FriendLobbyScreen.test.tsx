@@ -5,6 +5,8 @@ import type { MessageKey } from "@/lib/i18n/messages";
 
 const mocks = vi.hoisted(() => ({
   useFriendLobbyLogic: vi.fn(),
+  auctionOptions: { data: null as null | { enabled: boolean; maxPlayers: number } },
+  lobbyHeader: vi.fn(),
   handleInviteRetry: vi.fn(),
   handleInviteBack: vi.fn(),
 }));
@@ -20,7 +22,8 @@ vi.mock("@/contexts/LocaleContext", () => ({
   }),
 }));
 
-vi.mock("../LobbyHeader", () => ({ LobbyHeader: () => null }));
+vi.mock("@/lib/queries/auctionFriendly.queries", () => ({ useAuctionFriendlyOptions: () => mocks.auctionOptions }));
+vi.mock("../LobbyHeader", () => ({ LobbyHeader: (props: { maxMembers: number }) => { mocks.lobbyHeader(props.maxMembers); return null; } }));
 vi.mock("../LobbySettings", () => ({ LobbySettings: () => null }));
 vi.mock("../AlreadyInLobbyModal", () => ({ AlreadyInLobbyModal: () => null }));
 
@@ -91,5 +94,65 @@ describe("FriendLobbyScreen duel rooms", () => {
     mocks.useFriendLobbyLogic.mockReturnValue(duelRoom([member("host", true, true), member("guest", false, false)]));
     render(<FriendLobbyScreen roomCode="DUEL01" isHost />);
     expect(screen.getByRole("button", { name: "friend.startDuel" })).toBeDisabled();
+  });
+});
+
+describe("FriendLobbyScreen auction rooms", () => {
+  const member = (userId: string, isHost: boolean) => ({ userId, username: userId, avatarUrl: null, isReady: true, isHost });
+  function auctionRoom(count: number) {
+    const members = Array.from({ length: count }, (_, index) => member(index === 0 ? "host" : `friend-${index}`, index === 0));
+    return {
+      ...makeHookResult({ inviteCode: "AUCT01", reasonCode: "", messageKey: "friend.toastJoinFailed", retryable: false }),
+      inviteJoinFailure: null,
+      lobby: {
+        lobbyId: "lobby-1", mode: "friendly", status: "waiting", inviteCode: "AUCT01", displayName: "Room", isPublic: false,
+        hostUserId: "host",
+        settings: { gameMode: "auction", duelGame: null, friendlyRandom: true, friendlyCategoryAId: null, friendlyCategoryBId: null },
+        members,
+      },
+      isDuelLobby: false,
+      isAuctionLobby: true,
+      isFootballGridLobby: false,
+      members,
+      me: members[0],
+    };
+  }
+  const start = () => screen.getByRole("button", { name: "friend.startAuction" });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.auctionOptions = { data: null };
+  });
+
+  it("the legacy auction: three seats, and the host may start alone (bots fill the table)", () => {
+    mocks.auctionOptions = { data: { enabled: false, maxPlayers: 0 } };
+    mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(1));
+    render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(start()).not.toBeDisabled();
+    expect(mocks.lobbyHeader).toHaveBeenLastCalledWith(3);
+  });
+
+  it("Auction 2.0: the room is the table, two to ten, and nobody starts alone", () => {
+    mocks.auctionOptions = { data: { enabled: true, maxPlayers: 10 } };
+    mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(1));
+    const alone = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(start()).toBeDisabled();
+    expect(screen.getByText("friend.waitingMorePlayers")).toBeTruthy();
+    expect(mocks.lobbyHeader).toHaveBeenLastCalledWith(10);
+    alone.unmount();
+
+    for (const count of [2, 7, 10]) {
+      mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(count));
+      const room = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+      expect(start()).not.toBeDisabled();
+      room.unmount();
+    }
+  });
+
+  it("a room of more than three is an Auction 2.0 room even before the server said so", () => {
+    mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(6));
+    render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(start()).not.toBeDisabled();
+    expect(mocks.lobbyHeader).toHaveBeenLastCalledWith(10);
   });
 });
