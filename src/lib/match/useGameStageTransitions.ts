@@ -195,7 +195,7 @@ function hasActiveRealtimeSession(snapshot: ReturnType<typeof useRealtimeMatchSt
   );
 }
 
-export type RankedJoinRefusal = "active_match" | "unavailable";
+export type RankedJoinRefusal = "active_match" | "no_tickets";
 
 interface GameStageTransitionOptions {
   isMultiplayer: boolean;
@@ -608,14 +608,14 @@ export function useGameStageTransitions({
 
   // Only the server's definite refusal (a seat in a live room game) stops the search screen: IN_WAITING_LOBBY alone is
   // also how a ranked lobby forms, and TRANSITION_IN_PROGRESS for the same operation is a retryable busy lock.
-  // A backend rolled back to the ticket era refuses a 0-ticket player the same final way.
+  // An unaffordable ticket is final too: retrying the join only repeats the refusal and its toast.
   const rankedJoinRefusal: RankedJoinRefusal | null =
     realtimeErrorMeta?.source === "session:blocked"
       && realtimeErrorMeta.reason === "ACTIVE_MATCH"
       && realtimeErrorMeta.operation === "ranked:queue_join"
       ? "active_match"
       : realtimeErrorCode === "INSUFFICIENT_TICKETS"
-        ? "unavailable"
+        ? "no_tickets"
         : null;
   useEffect(() => {
     if (!isMultiplayer || config?.matchType !== "ranked" || stage !== "matchmaking" || !rankedJoinRefusal) return;

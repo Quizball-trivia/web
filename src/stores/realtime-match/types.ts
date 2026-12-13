@@ -97,6 +97,7 @@ export interface PartyDropoutStatus extends MatchPartyDropoutPayload {
 
 export interface CancelledMatchStatus {
   matchId: string;
+  ticketRefunded: boolean;
 }
 
 export interface DevPossessionAnimation {

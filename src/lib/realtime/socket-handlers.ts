@@ -6,6 +6,7 @@ import { useFootballGridStore } from '@/stores/footballGrid.store';
 import { useFriendDuelHandoffStore } from '@/stores/friendDuelHandoff.store';
 import { useFriendRoomHandoffStore } from '@/stores/friendRoomHandoff.store';
 import { useActiveDuelStore } from '@/stores/activeDuel.store';
+import { useGameSessionStore } from '@/stores/gameSession.store';
 import { QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { logger } from '@/utils/logger';
@@ -344,7 +345,17 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       const current = useRealtimeMatchStore.getState();
       const matchId = current.match?.matchId ?? current.sessionState?.activeMatchId;
       if (matchId) {
-        current.setMatchCancelled({ matchId });
+        const rejoinMode = current.rejoinMatch?.matchId === matchId
+          ? current.rejoinMatch.mode
+          : null;
+        const gameSession = useGameSessionStore.getState();
+        const sessionMode = gameSession.stage === 'playing'
+          ? gameSession.config?.matchType
+          : null;
+        current.setMatchCancelled({
+          matchId,
+          ticketRefunded: (current.match?.mode ?? rejoinMode ?? sessionMode) === 'ranked',
+        });
         const qc = getQueryClient();
         if (qc) {
           void qc.invalidateQueries({ queryKey: queryKeys.store.wallet() });
@@ -357,7 +368,6 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       data.code === 'RANKED_QUEUE_BLOCKED' ||
       data.code === 'RANKED_QUEUE_UNAVAILABLE' ||
       data.code === 'RANKED_QUEUE_BUSY' ||
-      // Only a backend rolled back to the ticket era still refuses this way; leave the search instead of spinning.
       data.code === 'INSUFFICIENT_TICKETS'
     ) {
       logSocketDebug('ranked socket error', {
@@ -380,6 +390,16 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       }
     }
 
+    if (data.code === 'INSUFFICIENT_TICKETS') {
+      // Localize by error code — the server message is English-only, and the
+      // errors.* namespace already carries en + ka strings for this code.
+      const locale = normalizeLocale(storage.get<string>(STORAGE_KEYS.LOCALE, 'en'));
+      toast.error(translate(locale, 'errors.INSUFFICIENT_TICKETS'));
+      const qc = getQueryClient();
+      if (qc) {
+        void qc.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+      }
+    }
     store.setError(data);
   });
 

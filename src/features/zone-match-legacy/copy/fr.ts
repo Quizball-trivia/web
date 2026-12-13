@@ -317,7 +317,7 @@ export const fr: ZoneMatchCopy = {
     stampBlocked: 'Bloquée',
     stampCancelled: 'Annulée',
   },
-  room: { kickOff: 'Coup d’envoi !', waitingFor: 'En attente de {name}…', revealedAtShowdown: 'Révélation des styles de jeu au duel · {s} s', queueNotice: 'Classé 2.0 (bêta) — file d’attente de test sans RP. Si personne d’autre ne cherche, tu joueras contre notre bot d’entraînement.', notAvailable: 'Classé 2.0 n’est pas encore disponible' },
+  room: { kickOff: 'Coup d’envoi !', waitingFor: 'En attente de {name}…', revealedAtShowdown: 'Révélation des styles de jeu au duel · {s} s', queueNotice: 'Classé 2.0 (bêta) — file d’attente de test sans RP ni tickets. Si personne d’autre ne cherche, tu joueras contre notre bot d’entraînement.', notAvailable: 'Classé 2.0 n’est pas encore disponible' },
   fullTime: {
     victory: 'Victoire',
     draw: 'Match nul',
