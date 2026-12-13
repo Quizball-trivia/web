@@ -4,11 +4,12 @@
 //   node scripts/generate-auction2-host-voice.mjs            # only the lines not recorded yet
 //   node scripts/generate-auction2-host-voice.mjs --force    # every line again
 //   node scripts/generate-auction2-host-voice.mjs sold-1     # just these lines, again
+//   node scripts/generate-auction2-host-voice.mjs --prune    # also delete recordings of lines no longer in the script
 //
 // Needs ELEVENLABS_API_KEY in the environment. The voice is found by name ("Nika") unless
 // ELEVENLABS_HOST_VOICE_ID is set. Besides the lines in hostLines.ka.json it records one call per
 // bid amount ("bid-<millions>"), from the lowest bid to HOST_BID_MAX_M.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,6 +44,13 @@ const args = process.argv.slice(2);
 if (args.includes('--list')) {
   for (const [id, text] of Object.entries(lines)) console.log(`${id}\t${text}`);
   process.exit(0);
+}
+
+// Recordings of lines that are no longer in the script.
+if (args.includes('--prune')) {
+  const stale = existsSync(outDir) ? readdirSync(outDir).filter((file) => file.endsWith('.mp3') && !(file.slice(0, -4) in lines)) : [];
+  for (const file of stale) rmSync(join(outDir, file));
+  console.log(`Removed ${stale.length} recordings no longer in the script.`);
 }
 
 const key = process.env.ELEVENLABS_API_KEY;
