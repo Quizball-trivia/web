@@ -277,6 +277,8 @@ export interface Auction2State {
   formation: string;
   required: Record<PositionGroup, number>;
   category: { id: string; slug: string; title: Record<string, string> } | null;
+  /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
+  friendly?: true;
   rules: { minBid: number; bidStep: number; bidClockMs: number };
   seats: Auction2Seat[];
   currentLot: Auction2Lot | null;
