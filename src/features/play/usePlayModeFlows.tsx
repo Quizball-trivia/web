@@ -65,7 +65,7 @@ export function usePlayModeFlows({
   trainingOffer,
   auctionTraining,
   gridTraining,
-  ticketsRemaining = 0,
+  ticketsRemaining,
 }: PlayModeFlowOptions) {
   const { t, locale } = useLocale();
   // Ranked and Friendly open the shared confirmation modal. Daily and the

@@ -267,7 +267,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
             }
             void startMatch({ mode: "quizball", matchType: "friendly" });
           }}
-          ticketsRemaining={storeWallet?.tickets ?? 0}
+          ticketsRemaining={storeWallet?.tickets}
           matchStatsSummary={matchStatsSummary}
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}

@@ -99,7 +99,7 @@ export function ModeConfirmModal({
   isOpen,
   onOpenChange,
   onConfirm,
-  ticketsRemaining = 0,
+  ticketsRemaining,
 }: ModeConfirmModalProps) {
   const { t } = useLocale();
   const { isEventMode } = useActiveEventMode();
@@ -135,7 +135,9 @@ export function ModeConfirmModal({
 
   const config = CONFIG[mode];
   const entryCost = ticketsOff(wallet) ? 0 : config.entryCost;
-  const hasTickets = ticketsRemaining >= entryCost;
+  // An unresolved wallet is not an empty one: the play flow re-checks a fresh balance before queueing.
+  const walletKnown = ticketsRemaining !== undefined;
+  const hasTickets = !walletKnown || ticketsRemaining >= entryCost;
   const needsTickets = entryCost > 0 && !hasTickets;
   const description = t(config.descriptionKey);
   const isRanked = mode === "ranked";
@@ -271,7 +273,7 @@ export function ModeConfirmModal({
       </div>
 
       {/* Tickets footer */}
-      {entryCost > 0 && (
+      {entryCost > 0 && walletKnown && (
         <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-wider text-white/80 md:text-xs">
           <span>
             {needsTickets

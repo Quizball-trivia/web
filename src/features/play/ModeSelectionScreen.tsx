@@ -341,7 +341,7 @@ export function ModeSelectionScreen({
   trainingOffer,
   auctionTraining,
   gridTraining,
-  ticketsRemaining = 0,
+  ticketsRemaining,
   matchStatsSummary = null,
   rankedProfile,
   rankedProfileLoading = false,
