@@ -156,7 +156,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
     <>
       {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
       <CategoryCard className="mt-3" locale={locale} category={view.current} />
-      {stage3d && <D501Stage className="mt-3 h-44 shrink-0 sm:h-60" darts={view.darts} tone={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
+      {stage3d && <D501Stage className="mt-3 h-44 shrink-0 sm:h-60" darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
       {board}
       {turnCard}
       {feedbackLine}

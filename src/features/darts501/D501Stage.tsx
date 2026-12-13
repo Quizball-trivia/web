@@ -1,8 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useWebGL } from "@/features/zone-match/zoneMatch3d.webgl";
@@ -23,17 +22,27 @@ export const D501_TONES = { you: "#FFE500", mine: "#38B60E", rival: "#1645FF" } 
  */
 export function useD501Stage(): boolean | null {
   const webgl = useWebGL();
-  const still = useReducedMotion();
+  const still = useSyncExternalStore(watchStill, readStill, () => false);
   return still ? false : webgl;
 }
 
+const STILL = "(prefers-reduced-motion: reduce)";
+const readStill = () => typeof window.matchMedia === "function" && window.matchMedia(STILL).matches;
+/** Follows the setting while the page is open, so turning it on mid-leg swaps the flat board in. */
+function watchStill(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(STILL);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 /** The 3D board with the leg's darts in it. Whatever is passed as children is laid over the picture. */
-export function D501Stage({ darts, tone, ring, side = false, className, children }: {
-  darts: readonly Dart[]; tone: (seat: number) => string; ring: string; side?: boolean; className?: string; children?: React.ReactNode;
+export function D501Stage({ darts, tone, ring, ringOf, side = false, className, children }: {
+  darts: readonly Dart[]; tone: (seat: number) => string; ring: string; ringOf?: (seat: number) => string; side?: boolean; className?: string; children?: React.ReactNode;
 }) {
-  const stage = useRef<D501SceneState>({ darts, tone, ring, side });
+  const stage = useRef<D501SceneState>({ darts, tone, ring, ringOf, side });
   useEffect(() => {
-    stage.current = { darts, tone, ring, side };
+    stage.current = { darts, tone, ring, ringOf, side };
   });
   return (
     <div data-d501-stage className={cn("relative isolate overflow-hidden rounded-3xl bg-surface-page ring-1 ring-white/10", className)}>

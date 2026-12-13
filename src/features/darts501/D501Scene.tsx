@@ -19,6 +19,8 @@ export interface D501SceneState {
   tone: (seat: number) => string;
   /** The light ring round the board at rest. */
   ring: string;
+  /** A seat's ring colour: the ring keeps the thrower's colour until their dart's flash is over. */
+  ringOf?: (seat: number) => string;
   /** The board sits to the left, leaving the right of the picture for the score. */
   side: boolean;
 }
@@ -194,6 +196,7 @@ function Rig({ stage }: { stage: RefObject<D501SceneState> }) {
     entries: new Map<number, Entry>(),
     throwAt: -100,
     throwCheckout: false,
+    throwRing: null as string | null,
     focus: { x: 0, y: 0 },
     hitAt: -100,
     hitShake: 0,
@@ -268,6 +271,7 @@ function Rig({ stage }: { stage: RefObject<D501SceneState> }) {
         if (thrown) {
           state.throwAt = now;
           state.throwCheckout = entry.checkout;
+          state.throwRing = s.ringOf?.(dart.by) ?? null;
           state.focus = { x: hit.x, y: hit.y };
         }
       });
@@ -334,7 +338,9 @@ function Rig({ stage }: { stage: RefObject<D501SceneState> }) {
 
     // The light ring: the thrower's colour, flashing with the hit; gold and pulsing after a checkout.
     const flash = sinceHit < 0 ? 0 : Math.max(Math.exp(-sinceHit * 3.2), sinceHit < state.flashHold ? 0.65 + 0.35 * Math.sin(sinceHit * 11) : 0);
-    tint.base.set(s.ring);
+    // In a room the turn has already passed on by the time the dart lands: the ring stays the thrower's until the flash is over.
+    const held = state.throwRing !== null && now - state.throwAt < FLIGHT_S + Math.max(1.3, state.flashHold);
+    tint.base.set(held && state.throwRing ? state.throwRing : s.ring);
     tint.mix.copy(tint.base).lerp(state.flash, Math.min(1, flash));
     if (led.current) (led.current.material as THREE.MeshBasicMaterial).color.copy(tint.mix);
     if (glow.current) {
