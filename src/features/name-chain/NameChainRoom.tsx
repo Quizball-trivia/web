@@ -17,6 +17,7 @@ import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { chainLetters } from "./chainLetter";
+import { nameChainStage } from "./nameChain.cues";
 
 /** Milliseconds until `deadlineIso` on the server's clock, refreshed often enough for a smooth bar. */
 function useMsLeft(deadlineIso: string | null, nowMs: () => number): number {
@@ -298,6 +299,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: NameChainVi
 }
 
 export const nameChainScreens: RoomGameScreens<NameChainView, NameChainCommand> = {
+  stage: nameChainStage,
   brand: (locale) => nameChainCopy(locale).brand,
   Board,
   Results,

@@ -22,6 +22,7 @@ import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPa
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { Lives, TenableTower } from "./TenableTower";
 import type { TenableCommand, TenableView } from "./tenable.view";
+import { tenableStage } from "./tenable.cues";
 
 /** What the board needs from the room connection (the playground hands in a stand-in). */
 export type TenableRoomLink = Pick<RoomConnection<TenableCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave" | "report">;
@@ -278,6 +279,7 @@ function TenableDuelResult({ view, locale, onRoom, onExit, seats, me, rival, own
 }
 
 export const tenableScreens: RoomGameScreens<TenableView, TenableCommand> = {
+  stage: tenableStage,
   brand: (locale) => tenableCopy(locale).brand,
   Board: TenableBoard,
   Results: TenableResults,
