@@ -385,6 +385,13 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   // The coin toss, in one place from its own stage through the cover (the same toss, not a second one starting over).
   const tossLayer = state.stage === 'lineup' || coverKickoff;
 
+  // The play screen has its own speaker button; every other screen with the soundtrack on shows this one.
+  const speaker = musicOn && (
+    <MatchHudIconButton onClick={() => setMuted(toggleMute())} aria-label={muted ? c.stage.unmute : c.stage.mute} className="fixed left-3 top-3 z-[80] sm:left-4 sm:top-4" data-zm-mute>
+      {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+    </MatchHudIconButton>
+  );
+
   // A match stored before loadouts were removed still waits for one: send an empty one (the server ignores it).
   const legacyLoadoutSent = useRef(false);
   useEffect(() => {
@@ -401,6 +408,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
             {view.loadoutIn.them ? c.room.kickOff : fill(c.room.waitingFor, { name: seats.opponent.name })}
           </div>
         </div>
+        {speaker}
       </ScreenFrame>
     );
   }
@@ -558,12 +566,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <div className={sceneStage ? 'min-h-dvh text-white' : 'min-h-dvh bg-surface-page text-white'} data-zm-stage={state.stage} data-zm-step={state.battleStep} data-zm-items={view.items || undefined}>
       {body}
-      {/* The play screen has its own speaker button; every other screen with the soundtrack on gets the same one. */}
-      {musicOn && state.stage !== 'play' && (
-        <MatchHudIconButton onClick={() => setMuted(toggleMute())} aria-label={muted ? c.stage.unmute : c.stage.mute} className="fixed left-3 top-3 z-[80] sm:left-4 sm:top-4" data-zm-mute>
-          {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-        </MatchHudIconButton>
-      )}
+      {state.stage !== 'play' && speaker}
       {tossLayer && (
         <div className={state.stage === 'lineup' ? undefined : 'fixed inset-0 z-[70] bg-surface-page'} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
           <ScreenFrame wide>
