@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Crown } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -15,6 +15,7 @@ import { Howl } from 'howler';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { squadCount } from '../logic';
+import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
@@ -46,6 +47,14 @@ const ARMS_WON: ArmPose = {
   L: { upper: -150, fore: -172, hand: 180, shape: 'fist' },
   R: { upper: 150, fore: 172, hand: 180, shape: 'fist' },
 };
+/** Outbid at the last: the free hand out, palm up, the paddle hanging by his side. */
+const ARMS_BEATEN: ArmPose = {
+  L: { upper: -30, fore: -64, hand: -72, shape: 'open' },
+  R: { upper: 4, fore: 8, hand: 14, shape: 'fist' },
+};
+/** The confetti over the winner: his colour, gold and white. */
+const CONFETTI_GOLD = '#F5C542';
+const CONFETTI_WHITE = '#FFFFFF';
 const easeOutBack = (k: number) => { const c = Math.max(0, Math.min(1, k)) - 1; return 1 + 2.4 * c * c * c + 1.4 * c * c; };
 const smooth = (k: number) => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
 
@@ -127,7 +136,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const paddles = useRef<({ group: SVGGElement | null; text: SVGGElement | null } | null)[]>([]);
   const bidTimes = useRef<number[]>([]);
   const stage = useRef<RoomStage>({ colors: [...TEAM_COLORS], insetRight, insetBottom, leader: -1, out: [], bidIndex: -1, bidAt: 0, soldAt: 0, onFrame: () => {} });
-  const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, forfeited: [] as boolean[] });
+  const live = useRef({ leader: -1, out: [] as boolean[], winner: -1, runnerUp: -1, forfeited: [] as boolean[] });
+  const burst = useRef<HTMLDivElement | null>(null);
+  const still = useReducedMotion();
 
   const indexOf = (seatId: string | null | undefined) => seats.findIndex((seat) => seat.seatId === seatId);
   const leader = lot && lot.resolution === null ? indexOf(lot.highestBidderSeatId) : -1;
@@ -136,11 +147,15 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const bidCount = lot?.bids.length ?? 0;
   const lotId = lot?.lotId ?? null;
   const resolution = lot?.resolution ?? null;
+  // The manager outbid last drops his shoulders when the hammer falls.
+  const runnerUp = lot && winner >= 0 && lot.resolution === 'sold' ? indexOf(runnerUpSeatId(lot.bids, lot.winnerSeatId)) : -1;
+  const confetti = useMemo(() => (lotId ? confettiBurst(hashSeed(lotId)) : []), [lotId]);
 
   useEffect(() => {
     const out = seats.map((seat) => Boolean(lot && lot.resolution === null && (lot.outSeatIds.includes(seat.seatId) || !lot.eligibleSeatIds.includes(seat.seatId))));
-    live.current = { leader, out, winner, forfeited: seats.map((seat) => seat.forfeited) };
+    live.current = { leader, out, winner, runnerUp, forfeited: seats.map((seat) => seat.forfeited) };
     stage.current.leader = winner >= 0 ? winner : leader;
+    stage.current.winner = winner;
     stage.current.out = out.map((value, index) => value || seats[index].forfeited);
     stage.current.colors = colors;
     stage.current.insetRight = insetRight;
@@ -209,11 +224,27 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
 
       const since = bidTimes.current[index] ? (now - bidTimes.current[index]) / 1000 : -1;
       const raise = paddleRaise(since, live.current.leader === index);
-      const arms = won ? mixArms(ARMS_WON, ARMS_BID, 0.5 + 0.5 * Math.sin(seconds * 9)) : mixArms(ARMS_DOWN, ARMS_BID, raise);
+      const soldAt = stage.current.soldAt;
+      const slump = soldAt && live.current.runnerUp === index ? beatenSlump((now - soldAt) / 1000) : 0;
+      const bidding = mixArms(ARMS_DOWN, ARMS_BID, raise);
+      const arms = won ? mixArms(ARMS_WON, ARMS_BID, 0.5 + 0.5 * Math.sin(seconds * 9)) : slump > 0 ? mixArms(bidding, ARMS_BEATEN, slump) : bidding;
       const parts = els.current[index];
       if (parts) {
         const pose = idlePose(seconds, index * 1.7);
-        applyFullBodyPose(parts, { ...pose, bodyY: pose.bodyY - 6 * Math.max(0, raise - 0.6), lean: pose.lean + (raise > 0.3 ? -2 : 0), arms });
+        // Beaten: he sinks a little and leans away, shaking his head (a small sway).
+        applyFullBodyPose(parts, {
+          ...pose,
+          bodyY: pose.bodyY - 6 * Math.max(0, raise - 0.6) + 7 * slump,
+          lean: pose.lean + (raise > 0.3 ? -2 : 0) + slump * (4 + 1.5 * Math.sin(seconds * 6)),
+          arms,
+        });
+      }
+      // The confetti is thrown from over the winner's head, in his own size.
+      if (won && burst.current) {
+        const height = feet.y - head.y;
+        burst.current.style.transform = `translate3d(${head.x.toFixed(1)}px, ${head.y.toFixed(1)}px, 0)`;
+        // One em is the winner's height: the pieces are sized and thrown in ems.
+        burst.current.style.fontSize = `${height.toFixed(1)}px`;
       }
       const paddle = paddles.current[index];
       if (paddle?.group) {
@@ -377,6 +408,34 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
           </AnimatePresence>
         </div>
       ))}
+
+      {/* Sold: confetti in the winner's colour over his head as the hammer lands. */}
+      {winner >= 0 && !still && (
+        <div key={`${lotId}-confetti`} ref={burst} className="pointer-events-none absolute left-0 top-0 z-[35]" style={{ fontSize: 120 }} aria-hidden="true" data-auction-confetti>
+          {confetti.map((piece, index) => (
+            <motion.span
+              key={index}
+              className="absolute left-0 top-0 block rounded-[2px]"
+              style={{ width: piece.wide ? '0.07em' : '0.04em', height: piece.wide ? '0.04em' : '0.07em', backgroundColor: [colors[winner], CONFETTI_GOLD, CONFETTI_WHITE][piece.color] }}
+              initial={{ x: '0em', y: '0em', opacity: 0, rotate: 0 }}
+              animate={{
+                x: ['0em', `${(piece.x * 0.6).toFixed(3)}em`, `${piece.x.toFixed(3)}em`],
+                y: ['0em', `${(-piece.lift).toFixed(3)}em`, `${piece.y.toFixed(3)}em`],
+                opacity: [0, 1, 1, 0],
+                rotate: piece.turn,
+              }}
+              transition={{
+                delay: SALE_LANDS_S + piece.delay,
+                duration: piece.life,
+                x: { delay: SALE_LANDS_S + piece.delay, duration: piece.life, times: [0, 0.3, 1], ease: 'easeOut' },
+                y: { delay: SALE_LANDS_S + piece.delay, duration: piece.life, times: [0, 0.3, 1], ease: ['easeOut', 'easeIn'] },
+                opacity: { delay: SALE_LANDS_S + piece.delay, duration: piece.life, times: [0, 0.08, 0.75, 1] },
+                rotate: { delay: SALE_LANDS_S + piece.delay, duration: piece.life, ease: 'linear' },
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       <AnimatePresence>
         {lot && lot.resolution !== null && (
