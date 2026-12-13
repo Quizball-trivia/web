@@ -213,14 +213,23 @@ describe("a ranked duel on the stage", () => {
 });
 
 describe("Football Draft rooms on the stage", () => {
-  const draft = (over: Partial<DraftRoomView>) => ({ phase: "picking", activeSeat: 0, taken: [], winner: null, ...over }) as unknown as DraftRoomView;
-  it("hops for every signing, follows who is picking, and crowns the winner", () => {
+  const player = {} as never;
+  const draft = (over: Partial<DraftRoomView>) => ({ phase: "picking", activeSeat: 0, taken: [], picks: [[null, null], [null, null]], winner: null, ...over }) as unknown as DraftRoomView;
+  it("hops for every signing, read from the squads, and follows who is picking", () => {
     const { room, take } = recorder([0, 1]);
     draftCues(null, draft({}), room);
     expect(take()).toEqual(["intro:-", "turn:0"]);
-    draftCues(draft({}), draft({ taken: [{ playerId: "a", seat: 0 }, { playerId: "b", seat: 1 }], activeSeat: 1 }), room);
-    expect(take()).toEqual(["correct:0", "correct:1", "turn:1"]);
-    draftCues(draft({ taken: [{ playerId: "a", seat: 0 }] }), draft({ phase: "over", taken: [{ playerId: "a", seat: 0 }], winner: 1 }), room);
-    expect(take()).toEqual(["win:1"]);
+    const first = draft({ picks: [[player, null], [null, null]], activeSeat: 1 });
+    draftCues(draft({}), first, room);
+    expect(take()).toEqual(["correct:0", "turn:1"]);
+    // The round's last signing: the round has moved on and its own list is empty again.
+    draftCues(first, draft({ picks: [[player, null], [player, null]], taken: [], activeSeat: 0 }), room);
+    expect(take()).toEqual(["correct:1", "turn:0"]);
+  });
+
+  it("leaves the winner to the result's own reveal", () => {
+    const { room, take } = recorder([0, 1]);
+    draftCues(draft({ activeSeat: 1 }), draft({ phase: "over", activeSeat: null, winner: 1 }), room);
+    expect(take()).toEqual([]);
   });
 });
