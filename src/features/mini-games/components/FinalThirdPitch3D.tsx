@@ -26,6 +26,8 @@ import { footballStyleForPlayer } from '../lib/footballActions';
 import { sampleStyledShot, SHOT_PROFILES } from '../lib/playerShotPhysics';
 import { useMatchBallTexture, useMatchBallGeometry, usePitchTurf, useStadiumArtwork } from './footballVisuals';
 import { MocapTaker } from './MocapTaker';
+import { freeKickBallSkin } from '../lib/freeKickBall';
+import { makeMatchBallMaterial, useBallSkin } from '@/features/zone-match/zoneMatch3d.balls';
 import {
   buildPlayerObject,
   disposeBuiltObject,
@@ -956,6 +958,13 @@ function Scene({
   const net = useNetTexture();
   const ballTexture = useMatchBallTexture();
   const ballGeometry = useMatchBallGeometry(0.13);
+  // The player's own ball (the one equipped for Kickoff), drawn on the sphere by its design's shader; without one,
+  // the game's tournament ball as before.
+  const ownBall = freeKickBallSkin(useBallSkin());
+  const ownBallGeometry = useMemo(() => (ownBall ? new THREE.SphereGeometry(0.13, 48, 32) : null), [ownBall]);
+  const ownBallMaterial = useMemo(() => (ownBall ? makeMatchBallMaterial(ownBall) : null), [ownBall]);
+  useEffect(() => () => ownBallGeometry?.dispose(), [ownBallGeometry]);
+  useEffect(() => () => ownBallMaterial?.dispose(), [ownBallMaterial]);
   const stadiumBackdrop = useStadiumArtwork();
   const ball = useRef<THREE.Mesh>(null);
   const ballShadow = useRef<THREE.Mesh>(null);
@@ -1177,8 +1186,8 @@ function Scene({
       })}
 
       {/* ball and a height-aware ground shadow */}
-      <mesh ref={ball} geometry={ballGeometry} position={BALL_SPOT.toArray()} castShadow>
-        <meshStandardMaterial map={ballTexture} roughness={0.48} metalness={0.03} />
+      <mesh ref={ball} geometry={ownBallGeometry ?? ballGeometry} position={BALL_SPOT.toArray()} castShadow>
+        {ownBallMaterial ? <primitive object={ownBallMaterial} attach="material" /> : <meshStandardMaterial map={ballTexture} roughness={0.48} metalness={0.03} />}
       </mesh>
       <mesh ref={ballShadow} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 9]}>
         <circleGeometry args={[0.17, 16]} />
