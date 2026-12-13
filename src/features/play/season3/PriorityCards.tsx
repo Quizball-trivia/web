@@ -6,6 +6,8 @@ import { Check, Clock3, Users } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
+import { SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
+import { KIND_COLOR } from "./gameKinds";
 import { CardBadges, useCardPlay, type CardEnv } from "./Season3Card";
 import type { Season3Card } from "./season3Cards";
 
@@ -62,7 +64,10 @@ function DailyCard({ card, env }: { card: Season3Card; env: CardEnv }) {
           </span>
         )}
       </span>
-      <ArtPanel slug={card.slug} className="hidden size-20 shrink-0 self-center overflow-hidden rounded-[14px] sm:block md:size-28" artClassName="size-[80%]" sizes="112px" />
+      {/* A still of the game where it has a preview (Sky Shot has no icon art), its art otherwise. Hidden while the card is one of two narrow columns. */}
+      {hasSnippet(card.slug)
+        ? <SnippetStage slug={card.slug} glow={KIND_COLOR[card.kind]} frame="still" className="hidden aspect-[16/10] w-40 shrink-0 self-center overflow-hidden rounded-[14px] sm:block md:hidden xl:block xl:w-52" />
+        : <ArtPanel slug={card.slug} className="hidden size-20 shrink-0 self-center overflow-hidden rounded-[14px] sm:block md:size-28" artClassName="size-[80%]" sizes="112px" />}
     </button>
   );
 }

@@ -77,7 +77,9 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const art = useCardArt();
 
   const { ranked, daily, library } = layoutPlayCards(cards);
-  const favCards = favs.map((slug) => cards.find((card) => card.slug === slug)).filter((card): card is Season3Card => Boolean(card));
+  // The daily challenge is always at the top of the page, so it is not repeated among the favourites.
+  const favCards = favs.map((slug) => cards.find((card) => card.slug === slug))
+    .filter((card): card is Season3Card => Boolean(card) && card?.slug !== daily?.slug);
 
   const openOnline = (id: OnlineModeId) => {
     if (id === "ranked") flows.openRankedFlow();
