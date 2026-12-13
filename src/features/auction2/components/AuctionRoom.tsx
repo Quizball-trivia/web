@@ -18,7 +18,8 @@ import { squadCount } from '../logic';
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2State } from '../types';
 import { FootballerPhoto, RatingChip, VersionTag } from './Auction2Bits';
-import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type RoomLayout, type RoomStage, type WallRect } from './AuctionRoomScene';
+import { ROOM_MAX_SEATS, plateGap, type RoomLayout, type RoomSpot, type WallRect } from '../roomLayout';
+import { ROOM_AVATAR_HEIGHT, ROOM_WALL_Z, type Project, type RoomStage } from './AuctionRoomScene';
 import { TEAM_COLORS } from './MatchPitch';
 
 const AuctionRoomScene = dynamic(() => import('./AuctionRoomScene'), { ssr: false, loading: () => null });
@@ -100,14 +101,14 @@ interface AuctionRoomProps {
   onWallSquadShown?: (shown: boolean) => void;
 }
 
-/** The auction house: the four managers in the room, bidding with their paddles; the hammer falls on a sale. */
+/** The auction house: the managers in the room (four at a ranked table, two to ten at a friendly one), bidding with their paddles; the hammer falls on a sale. */
 export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown }: AuctionRoomProps) {
   const wallShown = useRef<boolean | null>(null);
   const tellWall = useRef(onWallSquadShown);
   useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
-  const seats = state.seats.slice(0, ROOM_SPOTS.length);
+  const seats = state.seats.slice(0, ROOM_MAX_SEATS);
   const colors = useMemo(() => seats.map((_, index) => TEAM_COLORS[index % TEAM_COLORS.length]), [seats]);
   const customizations = useMemo(() => seats.map((seat) => (
     (seat.avatarCustomization as AvatarCustomization | null)
@@ -189,16 +190,16 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     return () => knocks.forEach((id) => window.clearTimeout(id));
   }, [lotId, playSfx, resolution]);
 
-  const onFrame = useCallback((project: Project, spots: [number, number][], now: number, layout: RoomLayout) => {
+  const onFrame = useCallback((project: Project, spots: RoomSpot[], now: number, layout: RoomLayout) => {
     const seconds = now / 1000;
     // A name plate is never wider than the gap to the next manager, so two plates cannot cover each other.
-    const feetX = spots.map(([x, z]) => project(x, 0, z).x);
-    const gap = Math.min(...feetX.slice(1).map((value, index) => value - feetX[index]));
-    spots.forEach(([x, z], index) => {
+    const feetX = spots.map(([x, z, y = 0]) => project(x, y, z).x);
+    const gap = plateGap(spots, feetX);
+    spots.forEach(([x, z, y = 0], index) => {
       const figure = figures.current[index];
       if (!figure) return;
-      const feet = project(x, 0, z);
-      const head = project(x, ROOM_AVATAR_HEIGHT, z);
+      const feet = project(x, y, z);
+      const head = project(x, y + ROOM_AVATAR_HEIGHT, z);
       const scale = (feet.y - head.y) / (BASE_H * FULL_GROUND);
       const won = live.current.winner === index;
       const hop = won ? Math.abs(Math.sin(seconds * 7)) * 0.09 * (feet.y - head.y) : 0;
@@ -260,7 +261,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const footballer = lot?.footballer ?? null;
   return (
     <div className={fill ? 'absolute inset-0 isolate overflow-hidden bg-[#0c1a17]' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0c1a17] sm:aspect-[16/7]'}>
-      <AuctionRoomScene stage={stage} />
+      <AuctionRoomScene stage={stage} count={seats.length} />
 
       {/* The lot, hanging in its frame on the back wall. */}
       <div ref={display} className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: DISPLAY_W, height: DISPLAY_H }}>

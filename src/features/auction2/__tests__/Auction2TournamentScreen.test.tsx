@@ -1,0 +1,103 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { Auction2Seat, Auction2State } from '../types';
+
+vi.mock('@/contexts/LocaleContext', () => ({
+  useLocale: () => ({
+    locale: 'en',
+    t: (key: string, params?: Record<string, unknown>) => (params ? `${key} ${JSON.stringify(params)}` : key),
+  }),
+}));
+vi.mock('@/components/AvatarPreview', () => ({ AvatarPreview: () => null }));
+vi.mock('@/features/zone-match/AvatarFullBody', () => ({ AvatarFullBody: () => null, applyFullBodyPose: () => {} }));
+vi.mock('@/features/auction/components/shared/ScreenBackdrop', () => ({ ScreenBackdrop: () => null, SCREEN_GLOW: { bidding: '', win: '' } }));
+// The pitch is a canvas; these cases are about who is shown which game.
+vi.mock('../components/MatchPitch', async (original) => ({ ...(await original<typeof import('../components/MatchPitch')>()), MatchPitch: () => <div data-testid="pitch" /> }));
+
+import { Auction2TournamentScreen } from '../components/Auction2TournamentScreen';
+import { sampleTable } from '../dev/sampleTable';
+import { restingSeats } from '../logic';
+
+const TIMELINE = { introMs: 1000, matchdayMs: 40_000, tableMs: 5000, finalMs: 14_000 };
+
+function tableOf(count: number, elapsedMs: number, phase: Auction2State['phase'] = 'tournament') {
+  const { seats, tournament } = sampleTable(count);
+  const state: Auction2State = {
+    matchId: 'm1', version: 1, phase, formation: '4-3-3', required: { GK: 1, DEF: 4, MID: 3, FWD: 3 }, category: null,
+    rules: { minBid: 0, bidStep: 0, bidClockMs: 15_000 },
+    seats: seats.map((seat): Auction2Seat => ({
+      seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null, tier: null, rp: null,
+      budget: 0, maxBid: 0, emptySlots: 0, forfeited: false, formation: '4-3-3', squad: seat.squad, paid: {},
+    })),
+    currentLot: null, lotsPlayed: 0, lotsRemaining: 0, firstLotAt: null,
+    tournament, tournamentStartedAt: new Date(Date.now() - elapsedMs).toISOString(), tournamentTimeline: TIMELINE,
+    rankings: null, createdAt: '', updatedAt: '',
+  };
+  return { state, tournament };
+}
+
+function show(count: number, selfSeatId: string, elapsedMs: number, phase: Auction2State['phase'] = 'tournament') {
+  const { state, tournament } = tableOf(count, elapsedMs, phase);
+  render(
+    <Auction2TournamentScreen
+      state={state}
+      tournament={tournament}
+      selfSeat={state.seats.find((seat) => seat.seatId === selfSeatId) ?? null}
+      serverOffsetMs={0}
+      finished={null}
+      onPlayAgain={vi.fn()}
+      onExit={vi.fn()}
+    />,
+  );
+  return { state, tournament };
+}
+
+describe('Auction2TournamentScreen with a friendly table', () => {
+  it('shows a manager with no game this matchday another game of the round, and says they rest', () => {
+    const { state, tournament } = tableOf(7, 0);
+    const first = tournament.league.filter((fixture) => fixture.matchday === 1);
+    const [resting] = restingSeats(first, state.seats.map((seat) => seat.seatId));
+    const name = (seatId: string) => state.seats.find((seat) => seat.seatId === seatId)!.displayName;
+
+    show(7, resting, 5000);
+    expect(screen.getByText(`auction2.restThisMatchday ${JSON.stringify({ home: name(first[0].homeSeatId), away: name(first[0].awaySeatId) })}`)).toBeTruthy();
+    // The live table lists the whole table, and the other games of the round are there as score lines.
+    expect(screen.getAllByRole('row')).toHaveLength(1 + 7);
+    expect(screen.getAllByText('auction2.otherMatch')).toHaveLength(first.length - 1);
+  });
+
+  it('tells a manager who has a game nothing about resting', () => {
+    const { tournament } = tableOf(7, 0);
+    show(7, tournament.league[0].homeSeatId, 5000);
+    expect(screen.queryByText(/auction2\.restThisMatchday/)).toBeNull();
+  });
+
+  it('names who rested under the results of the matchday', () => {
+    const { state, tournament } = tableOf(5, 0);
+    const [resting] = restingSeats(tournament.league.filter((fixture) => fixture.matchday === 1), state.seats.map((seat) => seat.seatId));
+    show(5, tournament.league[0].homeSeatId, TIMELINE.introMs + TIMELINE.matchdayMs + 1000);
+    expect(screen.getByText(`auction2.restingManagers ${JSON.stringify({ names: state.seats.find((seat) => seat.seatId === resting)!.displayName })}`)).toBeTruthy();
+    expect(screen.getAllByRole('row')).toHaveLength(1 + 5);
+  });
+
+  it('says nothing about resting at an even table', () => {
+    const { tournament } = tableOf(4, 0);
+    show(4, tournament.league[0].homeSeatId, TIMELINE.introMs + TIMELINE.matchdayMs + 1000);
+    expect(screen.queryByText(/auction2\.restingManagers/)).toBeNull();
+  });
+
+  it('ends with three on the podium and everyone else listed below, ten in all', () => {
+    const { state } = show(10, 'seat-1', 0, 'finished');
+    const places = screen.getAllByRole('listitem').map((item) => item.getAttribute('aria-label')).filter((label): label is string => Boolean(label && /^\d+\. /.test(label)));
+    expect(places).toHaveLength(10);
+    expect(places.map((label) => Number(label.split('.')[0])).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    for (const seat of state.seats) expect(places.some((label) => label.endsWith(` ${seat.displayName}`))).toBe(true);
+  });
+
+  it('keeps all four of a ranked table on the podium', () => {
+    show(4, 'seat-1', 0, 'finished');
+    const places = screen.getAllByRole('listitem').map((item) => item.getAttribute('aria-label')).filter((label): label is string => Boolean(label && /^\d+\. /.test(label)));
+    expect(places).toHaveLength(4);
+    expect(document.querySelector('ol[start]')).toBeNull();
+  });
+});

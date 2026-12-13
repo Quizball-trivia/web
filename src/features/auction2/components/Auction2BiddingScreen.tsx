@@ -392,7 +392,7 @@ function SeatStrip({
   const { t } = useLocale();
   const total = POSITIONS.reduce((sum, position) => sum + state.required[position], 0);
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-2 ${state.seats.length > 4 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'}`}>
       {state.seats.map((seat) => {
         const isSelf = seat.seatId === selfSeatId;
         const bidding = lot?.resolution === null;

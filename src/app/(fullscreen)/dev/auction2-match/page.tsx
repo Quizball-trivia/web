@@ -4,6 +4,9 @@
  * Dev harness: every Auction 2.0 screen in order (formation, a frozen moment
  * of bidding, tactics, then the league and final replayed from a canned
  * tournament with invented players), with buttons to jump to any of them.
+ * `?seats=7` previews a friendly table of that size (2 to 10; an odd one has a
+ * squad resting each matchday), `?self=3` sits the viewer in that seat, and
+ * `?phone=1` opens the bidding room in a phone-sized frame.
  * Guarded by NODE_ENV.
  */
 
@@ -14,6 +17,7 @@ import { Auction2BiddingScreen } from '@/features/auction2/components/Auction2Bi
 import { Auction2FormationScreen, Auction2TacticsScreen } from '@/features/auction2/components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from '@/features/auction2/components/Auction2TournamentScreen';
 import sample from '@/features/auction2/dev/sampleTournament.json';
+import { sampleTable } from '@/features/auction2/dev/sampleTable';
 import { leagueMatchdays } from '@/features/auction2/logic';
 import type { Auction2Seat, Auction2State, Auction2Tournament } from '@/features/auction2/types';
 import type { Auction2Position } from '@/features/auction2/positions';
@@ -68,6 +72,9 @@ export default function DevAuction2MatchPage() {
     // `?lot=manager` puts a manager up instead of a player.
     setManagerLot(new URLSearchParams(window.location.search).get('lot') === 'manager');
   }, []);
+  // The table on show: the ranked four of the canned sample, or a friendly table of another size built from it.
+  const [seatCount, setSeatCount] = useState(4);
+  const [selfIndex, setSelfIndex] = useState(0);
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
   const [openedAt, setOpenedAt] = useState(() => Date.now());
   // In the preview any bid wins the lot, so the signing can be watched: sold, into the squad, then the next lot.
@@ -93,7 +100,25 @@ export default function DevAuction2MatchPage() {
     return () => window.clearInterval(id);
   }, [screen, sold]);
   const [startedAt, setStartedAt] = useState(() => Date.now() - TIMELINE.introMs);
-  const tournament = (penalties ? sample.penalties : sample.normal) as unknown as Auction2Tournament;
+  // `?seats=7&self=3&phone=1&at=30`: the table's size, the viewer's seat, the phone frame, and how many seconds into the league replay to open.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const seats = Number(params.get('seats'));
+    const self = Number(params.get('self'));
+    const at = Number(params.get('at'));
+    // Read after mount so the server and the first client render agree.
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (Number.isInteger(seats) && seats >= 2 && seats <= 10) setSeatCount(seats);
+    if (Number.isInteger(self) && self >= 1 && self <= 10) setSelfIndex(self - 1);
+    if (params.get('phone') === '1') setPhone(true);
+    if (params.get('at') !== null && Number.isFinite(at)) setStartedAt(Date.now() - at * 1000);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  const table = useMemo(() => (seatCount === 4
+    ? { seats: sample.seats, tournament: (penalties ? sample.penalties : sample.normal) as unknown as Auction2Tournament }
+    : sampleTable(seatCount, penalties)), [penalties, seatCount]);
+  const tournament = table.tournament;
+  const me = Math.min(selfIndex, seatCount - 1);
   const matchdays = leagueMatchdays(tournament);
   // A team talk follows every matchday's table.
   const league = TIMELINE.introMs + matchdays * (TIMELINE.matchdayMs + TIMELINE.tableMs + TIMELINE.changeMs);
@@ -103,7 +128,7 @@ export default function DevAuction2MatchPage() {
     required: sample.required as Auction2State['required'],
     category: null,
     rules: { minBid: 0, bidStep: 0, bidClockMs: 0 },
-    seats: sample.seats.map((seat): Auction2Seat => ({
+    seats: table.seats.map((seat): Auction2Seat => ({
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: 0, maxBid: 0, emptySlots: 0, forfeited: false,
       formation: '4-3-3',
@@ -112,7 +137,7 @@ export default function DevAuction2MatchPage() {
     currentLot: null, lotsPlayed: 0, lotsRemaining: 0, firstLotAt: null,
     tournament, tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: TIMELINE,
     rankings: null, createdAt: '', updatedAt: '',
-  }), [startedAt, tournament]);
+  }), [startedAt, table, tournament]);
 
   if (process.env.NODE_ENV !== 'development') {
     return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;
@@ -126,7 +151,9 @@ export default function DevAuction2MatchPage() {
   const bought = order.slice(0, lotNumber % order.length);
   const striker = order[lotNumber % order.length];
   const rivalOrder = [2, 1, 3, 1, 2, 3];
-  const bids = Array.from({ length: rivalBids }, (_, at) => ({ seatId: state.seats[rivalOrder[at % rivalOrder.length]].seatId, amount: (12 + at * 2) * M }));
+  // At a table of another size the bids go round every rival in turn.
+  const rivalAt = (at: number) => (state.seats.length === 4 ? rivalOrder[at % rivalOrder.length] : 1 + ((at * 3) % (state.seats.length - 1)));
+  const bids = Array.from({ length: rivalBids }, (_, at) => ({ seatId: state.seats[rivalAt(at)].seatId, amount: (12 + at * 2) * M }));
   const top = bids[bids.length - 1];
   const has = (id: string) => bought.some((footballer) => footballer.id === id) || (sold && !managerLot && id === striker.id);
   const bidding: Auction2State = {
@@ -137,8 +164,8 @@ export default function DevAuction2MatchPage() {
     rules: { minBid: 3 * M, bidStep: M, bidClockMs: 10_000 },
     seats: state.seats.map((seat, index) => ({
       ...seat,
-      budget: (212 - index * 23) * M,
-      maxBid: (190 - index * 23) * M,
+      budget: Math.max(5, 212 - index * 23) * M,
+      maxBid: Math.max(0, 190 - index * 23) * M,
       emptySlots: 4,
       squad: {
         GK: seat.squad.GK.slice(0, 1),
@@ -228,7 +255,7 @@ export default function DevAuction2MatchPage() {
         <Auction2TournamentScreen
           state={state}
           tournament={tournament}
-          selfSeat={state.seats[0]}
+          selfSeat={state.seats[me]}
           serverOffsetMs={0}
           finished={null}
           onTactic={() => {}}
@@ -243,6 +270,12 @@ export default function DevAuction2MatchPage() {
         ))}
         <button type="button" onClick={() => { setPitchLimbs(!limbs); setLimbs(!limbs); }} className={`rounded-md px-2 py-1 ${limbs ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>Limbs</button>
         <button type="button" onClick={() => setPhone((value) => !value)} className={`rounded-md px-2 py-1 ${phone ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>Phone</button>
+        <label className="flex items-center gap-1 rounded-md bg-white/15 px-2 py-1">
+          Seats
+          <select value={seatCount} onChange={(event) => setSeatCount(Number(event.target.value))} className="bg-transparent text-white">
+            {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((size) => <option key={size} value={size} className="text-black">{size}</option>)}
+          </select>
+        </label>
         <span className="px-1 text-white/40">|</span>
         {stops.map(([label, offset]) => (
           <button key={label} type="button" onClick={() => jump(offset)} className="rounded-md bg-white/15 px-2 py-1 hover:bg-white/25">{label}</button>
