@@ -85,6 +85,11 @@ export interface DirectorInput {
   cards: ScriptCards;
   /** Snap everyone to the duel spots when this input starts (the dev animation lab's replay). */
   cut?: boolean;
+  /**
+   * The full-time replay of a goal: the script's replay camera (another angle) where it has one, and `arm` is called
+   * with the goal's beats as its script starts (the replay's clock slows around them).
+   */
+  replay?: { arm(beats: { contact: number; arrival: number }): void };
 }
 
 type ClipName = string;
@@ -150,6 +155,10 @@ interface Script {
   tackle?: TackleSpec;
   /** Card effects on top (keeps running after `end`, while the outcome lasts). */
   fx?(t: number): ScriptFx;
+  /** A goal's beats, in seconds from the script's start: the boot meets the ball, the ball meets the net. */
+  beats?: { contact: number; arrival: number };
+  /** The full-time replay's camera (DirectorInput.replay); null hands back to `cam`. */
+  replayCam?(t: number, aspect: number): CamHint | null;
 }
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -410,6 +419,8 @@ const NET_GIVE = 1.2;
 const NET_HOLD = 0.34;
 /** The camera stays on the net this long after the ball hits it, before going to the scorer. */
 const NET_WATCH = 0.8;
+/** The full-time replay's own angle lets go sooner: the scorer's run to celebrate would cross right in front of it. */
+const REPLAY_NET_WATCH = 0.4;
 
 /**
  * A goal's ball from the moment it meets the back of the net at `contact` (coming from `from`): it carries on into
@@ -581,6 +592,19 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'parry' | 'block
       return { kind: 'at', x: w.x, y: Math.max(BALL_R, w.y), z: w.z };
     },
     lit: (t) => (result === 'goal' || result === 'block' || t < arrival ? A : D),
+    ...(result === 'goal' ? { beats: { contact: contactT, arrival } } : {}),
+    replayCam(t, aspect) {
+      // Until the net has taken the ball; then the match's own camera goes to the scorer (who runs this way).
+      if (result !== 'goal' || t > arrival + REPLAY_NET_WATCH) return null;
+      // A close shot: behind the shooter and off his shoulder, down the line of the shot, the goal filling the frame.
+      // On a tall screen there is no room beside him: straight behind and higher, the goal above his head.
+      if (keeper && !opts.lob) {
+        const from = aspect < 1 ? { x: ballX0 - d * 8.5, y: 4.6, z: ballZ0 + 2.4 } : { x: ballX0 - d * 6.5, y: 3.1, z: ballZ0 + 7.5 };
+        return { focus: { x: d * (GOAL_X - 1), z: target.z * 0.6 }, span: 8, from, lookY: aspect < 1 ? 1.1 : 1.5 };
+      }
+      // From range or a lob (the match camera is already behind the shooter): at the goal, to see it drop in.
+      return t > contactT - 0.2 ? netCam(pocket, d) : null;
+    },
     cam(t) {
       if (result === 'goal' && t > arrival + NET_WATCH) return { focus: { x: celebrateTo.x, z: celebrateTo.z - 0.5 }, span: 5 };
       // In close on the net as the ball goes in, to see it take the ball.
@@ -927,6 +951,7 @@ function stealScoreScript(from: Possession, seed: number, own?: Celebrations): S
   return {
     ...base,
     kind: 'steal-score',
+    beats: { contact: contactT, arrival },
     end: Infinity,
     actor(side, t) {
       if (t < tackle.end) return base.actor(side, t);
@@ -1425,6 +1450,7 @@ export class DuelDirector {
       this.scriptKey = input.key;
       this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations) : null;
       this.scriptStart = now;
+      if (input.replay && this.script?.beats) input.replay.arm(this.script.beats);
       if ((wasGoal && !this.script) || input.cut) this.needsCut = true;
       for (const a of Object.values(this.actors)) a.capture = { x: a.x, z: a.z, yaw: a.yaw };
     }
@@ -1508,6 +1534,7 @@ export class DuelDirector {
     }
     const hint =
       (this.crowdShot ? this.crowdCam(aspect, split > 0) : null) ??
+      (input.replay ? active?.replayCam?.(t, aspect) : null) ??
       active?.cam?.(t) ??
       (input.mode === 'sky' ? this.skyCam(duel) : null) ??
       splitFit?.cam ??

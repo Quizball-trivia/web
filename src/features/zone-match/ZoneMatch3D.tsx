@@ -15,6 +15,7 @@ import type { AvatarCustomization } from '@/types/game';
 import type { CardEvent, MatchState } from './zoneMatch.machine';
 import { otherZoneSide, type ZoneSide } from './zoneMatch.rules';
 import type { DirectorInput } from './zoneMatch3d.director';
+import { slowWindow, type SlowMoClock } from './zoneMatch.replay';
 import type { SceneInsets } from './ZoneMatch3DScene';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
 import type { Mark } from './zoneMatch.reason';
@@ -186,7 +187,10 @@ export function ZoneMatch3D({
   moment,
   swapSides = false,
   underlay,
+  replay,
 }: {
+  /** The full-time replay of a goal: the scene runs on this clock (slow through the shot) from another camera. */
+  replay?: SlowMoClock;
   state: MatchState;
   /** The card moment the 2D pop-up shows right now (CardMoments); the scene plays its effect alongside. */
   moment: CardEvent | null;
@@ -217,7 +221,12 @@ export function ZoneMatch3D({
     const them = swapSides ? 'player' : 'opponent';
     return { ...(mine ? { [you]: mine } : {}), ...(theirs ? { [them]: theirs } : {}) };
   }, [mine, theirs, swapSides]);
-  const input = useMemo(() => directorInput(state, fx, salt, celebrations), [state, fx, salt, celebrations]);
+  const input = useMemo(() => {
+    const base = directorInput(state, fx, salt, celebrations);
+    // As the replay's goal starts, the director hands its beats over: the clock slows from just before the boot meets
+    // the ball until the net has taken it.
+    return replay ? { ...base, replay: { arm: (beats: { contact: number; arrival: number }) => replay.arm(slowWindow(beats)) } } : base;
+  }, [state, fx, salt, celebrations, replay]);
   // Season 3: home and away halves that follow the match, and both seats' tifos (from the server's loadouts in v5).
   const teams = useStandTeams(player, opponent);
   const equippedTifo = useEquippedTifo(salt);
@@ -227,7 +236,7 @@ export function ZoneMatch3D({
   const theirTifo = loadouts ? loadouts.them.tifo : undefined;
   const crowd = useMemo(() => (teams ? crowdInput(state, teams, tifo, swapSides, theirTifo) : null), [state, teams, tifo, swapSides, theirTifo]);
   // The sky shot labels each ball itself: the nameplates step out of its sky.
-  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal'} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} />;
+  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} />;
 }
 
 /** The 3D view from the director's input and the card effects directly (the match above; the dev animation lab). */

@@ -22,7 +22,7 @@ import { DuelDirector, type DirectorInput } from './zoneMatch3d.director';
 import { CutoutDriver, type CutoutRegistry } from './ZoneMatch3DCutouts';
 import type { CardFx } from './zoneMatch3d.fx';
 import { CardEffectsEngine } from './zoneMatch3d.effects';
-import { REAL_CLOCK, type SceneClock } from './zoneMatch3d.clock';
+import { REAL_CLOCK, ZONE_3D_PAINTED, type SceneClock } from './zoneMatch3d.clock';
 import { makeMatchBallMaterial, useBallSkin } from './zoneMatch3d.balls';
 import { ClothGoal } from './ZoneMatchGoal3D';
 import { useZoneCopy } from './useZoneCopy';
@@ -659,8 +659,7 @@ function CardEffects({ director, engine, fx, overlays, clock }: { director: Duel
   return <primitive object={engine.root} />;
 }
 
-/** Fired on window once the match scene has drawn its first frame (the room keeps the coin toss up until then). */
-export const ZONE_3D_PAINTED = 'zm:3d-painted';
+export { ZONE_3D_PAINTED };
 
 function PaintSignal() {
   const sent = useRef(false);

@@ -37,6 +37,7 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { ResultsHero } from '@/features/game/results/ResultsHero';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { FullTimeCards } from './ZoneMatchFullTimeHero';
+import { GoalReplayGate, useGoalLog, winningGoal } from './ZoneMatchGoalReplay';
 import { MatchStatsDropdown } from '@/features/game/results/ResultsStatsPanel';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNumericQuestions';
@@ -162,6 +163,7 @@ export function ZoneMatchPrototype() {
   const [myDeck, setMyDeck] = useState<CardId[]>([]);
   const [muted, setMuted] = useState(() => readMuted());
   const [state, dispatch] = useReducer(reducer, IDLE);
+  const goals = useGoalLog(state);
   const [now, setNow] = useState(() => Date.now());
   // Card Lab (dev): a staged duel around one card, played by the lab instead of the scripted opponent.
   const [lab, setLab] = useState<LabRun | null>(null);
@@ -572,7 +574,13 @@ export function ZoneMatchPrototype() {
       />
     );
   } else if (state.stage === 'fulltime') {
-    body = <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} onChangeDeck={toDeck} />;
+    const { player: mine, opponent: theirs } = state.score;
+    const winner = mine === theirs ? null : mine > theirs ? 'player' : 'opponent';
+    body = (
+      <GoalReplayGate moment={SEASON_3_ENABLED ? winningGoal(goals, state, winner) : null} player={playerSeat} opponent={opponentSeat}>
+        <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} onChangeDeck={toDeck} />
+      </GoalReplayGate>
+    );
   }
 
   return (
