@@ -19,7 +19,8 @@ export interface WordBoard { day: string; players: number; top: WordBoardRow[]; 
 const MOVE_TIMEOUT_MS = 5_000;
 
 /** The HTTP client of one word-game daily (the daily kit's routes): members send their session, guests the guest session. */
-export function createWordDailyApi<State extends WordRunStateBase, Result extends string, Review>(base: string) {
+/** `answerTimeoutMs`: a game whose answers can wait on a slower check (Sky Shot's judge) gives them longer than a move. */
+export function createWordDailyApi<State extends WordRunStateBase, Result extends string, Review>(base: string, opts: { answerTimeoutMs?: number } = {}) {
   const request = createDailyGameCall(base);
   const call = <T,>(path: string, method: "GET" | "POST", body: unknown, locale: string, identity: Identity = "player", timeoutMs?: number) =>
     request<T>(path, method, body, locale, { identity, timeoutMs });
@@ -34,7 +35,7 @@ export function createWordDailyApi<State extends WordRunStateBase, Result extend
     next: (run: WordRun<State>, locale: string) => call<WordRun<State>>("/next", "POST", move(run), locale, "player", MOVE_TIMEOUT_MS),
     /** `extra`: a game's own answer fields (Tenable: the id of a picked suggestion). */
     answer: (run: WordRun<State>, answer: string, locale: string, extra?: Record<string, unknown>) =>
-      call<WordRun<State> & { result: Result }>("/answer", "POST", { ...move(run), answer, ...extra }, locale, "player", MOVE_TIMEOUT_MS),
+      call<WordRun<State> & { result: Result }>("/answer", "POST", { ...move(run), answer, ...extra }, locale, "player", opts.answerTimeoutMs ?? MOVE_TIMEOUT_MS),
     pass: (run: WordRun<State>, locale: string) => call<WordRun<State>>("/pass", "POST", move(run), locale, "player", MOVE_TIMEOUT_MS),
     /** "That was right": a refused answer of the player's own run (and of which pair, where the day has pairs). True when the server took it. */
     report: (day: string, text: string, locale: string, pair?: number) =>

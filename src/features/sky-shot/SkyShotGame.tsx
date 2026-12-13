@@ -234,7 +234,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   }, [wantsBoard, day, locale, daily.boardRefresh]);
   const dayBoard = board && board.day === day ? board.data : null;
 
-  const promptText = (prompt: SkyShotPrompt | null) => (prompt ? g.prompt(prompt.family, prompt.label[lang] ?? prompt.label.en) : "");
+  const promptText = (prompt: SkyShotPrompt | null) => (prompt ? prompt.question[lang] ?? prompt.question.en : "");
   const fresh = (s: SkyShotState) => !s.done && !s.open && s.settled === null;
   const start = async () => {
     const opened = await daily.play();
@@ -412,7 +412,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             </div>
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className={cn(GLASS, "flex items-center gap-2 rounded-full p-2 shadow-2xl shadow-black/50")}>
               <input ref={input} value={draft} disabled={!canType} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
-                placeholder={note ?? c.placeholder} aria-label={c.placeholder}
+                placeholder={note ?? g.placeholder} aria-label={g.placeholder}
                 className="h-12 min-w-0 flex-1 bg-transparent px-4 text-lg font-bold text-white outline-none placeholder:text-white/45 disabled:opacity-60" style={poppins} />
               <button type="submit" disabled={!canType || !draft.trim()} aria-label={c.say}
                 className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-black shadow-[0_3px_0_#b98a00] transition-transform active:translate-y-0.5 disabled:opacity-40"><ArrowUp className="size-6" strokeWidth={3} /></button>
