@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { PartyResultsScreen, PartyScoreFlights, PartyStandingsPill, PartyStandingsSidebar, PARTY_SUCCESS_FLIGHT_MS, isUsableScoreAnchor, type PartyStandingViewModel, type ScoreFlight } from "@/features/party-kit";
 import type { MatchFinalResultsPayload, MatchParticipant } from "@/lib/realtime/socket.types";
 import type { Flair } from "@/features/flair/api";
@@ -83,7 +84,8 @@ export function PartyPage({ standings, flights, resolved, children }: { standing
       <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-0">{children}</div>
       <PartyStandingsSidebar standings={standings} roundResolved={resolved} showOptions={!resolved} />
       <PartyStandingsPill standings={standings} flyingTo={flights.map((f) => f.userId)} />
-      <PartyScoreFlights scoreFlights={flights} />
+      {/* On the page itself: flights are placed in viewport coordinates, and a staged room's panel is transformed. */}
+      {typeof document === "undefined" ? null : createPortal(<PartyScoreFlights scoreFlights={flights} />, document.body)}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { raceCopy } from "./race.copy";
 import { toServerDraft, toServerRaceView, toServerWording, type FootballRaceCommand, type FootballRaceServerView } from "./race.server";
 import { RaceBoard, RaceDraft, RaceIntro, RaceResults, RaceTrack, RevealCard } from "./RaceRoom";
+import { raceStage } from "./race.cues";
 
 /** How long the pick that crossed the line stays on screen before the result table. */
 const FINALE_MS = 3_500;
@@ -122,6 +123,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: FootballRac
 }
 
 export const footballRaceScreens: RoomGameScreens<FootballRaceServerView, FootballRaceCommand> = {
+  stage: raceStage,
   brand: (locale) => { const copy = raceCopy(locale); return [copy.brandA, copy.brandB] as const; },
   Board,
   Results,

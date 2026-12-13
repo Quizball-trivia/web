@@ -87,6 +87,8 @@ export interface MatchStageProps {
   onMode?: (mode: 'ground' | 'wings' | 'band', o: { reduced: boolean }) => void;
   /** The tier in use, as it changes (dev readouts, measurements). */
   onTier?: (tier: StageTier | null) => void;
+  /** Whether a cue called now will be played: the scene has painted, or there is none (the flat tier). */
+  onReady?: (ready: boolean) => void;
   meter?: FpsMeter;
   /**
    * A board that lies on the pitch (the game's real 2D board element, laid out `width` px wide and mapped onto the
@@ -270,7 +272,7 @@ export function StageReadout({ tier, meter, className }: { tier: StageTier | nul
   );
 }
 
-export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, meter: meterProp, ground = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
+export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, onReady, meter: meterProp, ground = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
   const { tier, onSlow } = useStageTier(choice);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [choice]);
@@ -282,6 +284,9 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const prefersReduced = useMedia('(prefers-reduced-motion: reduce)');
   const reduced = reducedProp || prefersReduced;
   useEffect(() => onTier?.(shownTier), [shownTier, onTier]);
+  // No tier yet: the scene does not exist, and what is cued now would be skipped when it starts.
+  const ready = shownTier === '2d' || (shownTier !== null && painted);
+  useEffect(() => onReady?.(ready), [ready, onReady]);
 
   const [root, rootRef] = useBox();
   const [head, headRef] = useBox();

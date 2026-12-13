@@ -18,6 +18,7 @@ import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
+import { sharedPlayerStage } from "./sharedPlayer.cues";
 
 const RACE_MS = 10_000;
 
@@ -262,6 +263,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
 }
 
 export const sharedPlayerScreens: RoomGameScreens<SharedPlayerView, SharedPlayerCommand> = {
+  stage: sharedPlayerStage,
   brand: (locale) => sharedPlayerCopy(locale).brand,
   Board,
   Results,

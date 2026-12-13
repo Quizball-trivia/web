@@ -13,6 +13,7 @@ import { conexionesCopy } from "./conexiones.copy";
 import { tryKey, type CxSeat } from "./conexiones.logic";
 import { toDuelState, type ConexionesServerView, type CxCommand } from "./conexiones.server";
 import { ConexionesDuelResult, ConexionesDuelView, type CxDuelSeat } from "./ConexionesDuel";
+import { conexionesStage } from "./conexiones.cues";
 
 type Link = Pick<RoomConnection<CxCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave">;
 
@@ -119,6 +120,7 @@ export function ConexionesResultsScreen({ view, snapshot, locale, onRoom, onExit
 
 /** The room runtime's screens: the server view, drawn by the same views the playground shows. */
 export const conexionesScreens: RoomGameScreens<ConexionesServerView, CxCommand> = {
+  stage: conexionesStage,
   brand: (locale) => conexionesCopy(locale).brand,
   Board: ({ view, snapshot, room, locale, error }) => <ConexionesBoardScreen view={view} snapshot={snapshot} room={room} locale={locale} error={error} />,
   Results: (props) => <ConexionesResultsScreen {...props} />,

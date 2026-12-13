@@ -19,6 +19,7 @@ import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
+import { datoFalsoStage } from "./datoFalso.cues";
 
 export type DfRoomLink = Pick<RoomConnection<DfCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave">;
 
@@ -236,6 +237,7 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
 
 /** The room runtime's screens: the server view, drawn by the same board and results the playground shows. */
 export const datoFalsoScreens: RoomGameScreens<DatoFalsoServerView, DfCommand> = {
+  stage: datoFalsoStage,
   brand: (locale) => datoFalsoCopy(locale).brand,
   Board: ({ view, ...rest }) => <DatoFalsoBoard view={toRoomView(view)} {...rest} />,
   Results: ({ view, ...rest }) => <DatoFalsoResults view={toRoomView(view)} {...rest} />,

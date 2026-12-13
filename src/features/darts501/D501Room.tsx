@@ -20,6 +20,7 @@ import { DartFeedback, DartLog, Dartboard, useCountTo } from "./D501Board";
 import { CategoryCard } from "./D501Solo";
 import { D501Stage, D501_TONES, useD501Stage } from "./D501Stage";
 import { d501Copy } from "./d501.copy";
+import { d501Stage } from "./d501.cues";
 import { D501_ANSWER_FLOOR, checkoutWindow } from "./d501.rules";
 import { d501Places, type D501Command, type D501Seat, type D501View } from "./d501.view";
 
@@ -251,4 +252,5 @@ export const d501Screens: RoomGameScreens<D501View, D501Command> = {
   Board: D501Board,
   Results: D501Results,
   wide: (view) => view.format === "party",
+  stage: d501Stage,
 };

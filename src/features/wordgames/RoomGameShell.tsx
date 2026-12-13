@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import type { WordSeat } from "./party";
+import { ROOM_STAGE_MAX_SEATS, RoomStage, type RoomStageSpec } from "./RoomStage";
 import { Brand, Frame, poppins } from "./ui";
 
 export type RoomConnection<C> = ReturnType<typeof useRoomConnection<C>>;
@@ -57,6 +58,11 @@ export interface RoomGameScreens<V, C> {
    * clear while `shows` says so (and the screens then draw only what goes on top); after that the scene is told it is
    * no longer showing, to fade away over the screen that follows.
    */
+  /**
+   * Season 3: the match plays on the 3D match stage (the stadium behind, the seats' figures acting out the game), for
+   * the board and the result. A game with its own `backdrop` does not use it.
+   */
+  stage?: RoomStageSpec<V>;
   backdrop?: {
     shows: (matchId: string | null, snapshot: RoomStatePayload | null, view: V | null) => boolean;
     Scene: ComponentType<RoomBackdropProps<V>>;
@@ -145,6 +151,8 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
   let body: React.ReactNode;
   let results: React.ReactNode = null;
   let wide = false;
+  // The board or the result of a match this seat played in: what the match stage stands behind.
+  let onStage = false;
   if (fatal && snapshot) {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -216,19 +224,25 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
   } else if (!snapshot.me.admitted && !snapshot.me.left) {
     body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} />;
   } else if (snapshot.status === "completed" && view) {
+    wide = screens.wide(view);
+    onStage = snapshot.me.admitted;
     results = <screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} />;
   } else if (!snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
   } else if (view) {
     wide = screens.wide(view);
+    onStage = true;
     body = <screens.Board view={view} snapshot={snapshot} room={room} locale={locale} error={error} />;
   } else {
     body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/60" /></div>;
   }
+  const staged = SEASON_3_ENABLED && !backdrop && onStage && snapshot && snapshot.seats.filter((s) => s.seat !== null).length <= ROOM_STAGE_MAX_SEATS ? screens.stage ?? null : null;
   return (
     <MotionConfig reducedMotion="user">
       {backdrop && <backdrop.Scene matchId={matchId ?? snapshot?.matchId ?? null} snapshot={snapshot} view={view} showing={sceneOn} />}
-      {results ?? <Frame lang={locale} wide={wide} clear={sceneOn}>{body}</Frame>}
+      {staged && snapshot && view
+        ? <RoomStage spec={staged} snapshot={snapshot} view={view} wide={wide}>{results ?? <Frame lang={locale} wide={wide} clear>{body}</Frame>}</RoomStage>
+        : results ?? <Frame lang={locale} wide={wide} clear={sceneOn}>{body}</Frame>}
     </MotionConfig>
   );
 }
