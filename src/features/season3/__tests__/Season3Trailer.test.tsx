@@ -60,12 +60,20 @@ describe('Season 3 trailer', () => {
     fireEvent.click(screen.getByRole('button', { name: /season3Trailer.watch/ }));
     const video = document.querySelector('video')!;
     Object.defineProperty(video, 'duration', { value: 53 });
+    let secondsPlayed = 0;
+    Object.defineProperty(video, 'played', { value: { length: 1, start: () => 0, end: () => secondsPlayed } });
     fireEvent.playing(video);
     fireEvent.playing(video);
+    video.currentTime = 53;
+    fireEvent.timeUpdate(video);
+    fireEvent.ended(video);
+    expect(fixture.track.mock.calls.flatMap(([, p]) => p.percent ?? [])).toEqual([]);
     for (const seconds of [1, 14, 14, 27, 41, 47]) {
+      secondsPlayed = seconds;
       video.currentTime = seconds;
       fireEvent.timeUpdate(video);
     }
+    secondsPlayed = 53;
     fireEvent.ended(video);
     expect(fixture.track.mock.calls.filter(([e]) => e === 'season3_trailer_started')).toHaveLength(1);
     expect(fixture.track.mock.calls.flatMap(([, p]) => p.percent ?? [])).toEqual([25, 50, 75, 100]);

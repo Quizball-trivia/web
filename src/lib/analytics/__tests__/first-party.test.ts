@@ -152,3 +152,12 @@ describe('mirrorCapture batching', () => {
     expect(bodies.flatMap((body) => JSON.parse(body).events)).toHaveLength(19);
   });
 });
+
+it('mirrors only known trailer events and keeps playback properties', () => {
+  for (const action of ['impression', 'click', 'started', 'progress', 'completed', 'skip', 'close', 'error']) {
+    const event = 'season3_trailer_' + action;
+    expect(buildMirroredEvent(pageview({ event, properties: { distinct_id: DISTINCT, placement: 'banner', percent: 75 } })))
+      .toMatchObject({ event, distinct_id: DISTINCT, props: { placement: 'banner', percent: 75 } });
+  }
+  expect(buildMirroredEvent(pageview({ event: 'season3_trailer_unknown' }))).toBeNull();
+});
