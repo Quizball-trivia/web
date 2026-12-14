@@ -8,6 +8,9 @@
   --color-fut-border: #7c5e1e;
   --color-fut-pitch: #1f4a1f;
   --color-fut-menu: #0f1a2e;
+  /* Sky Shot: its night-sky panels. */
+  --color-skyshot-night: #070b24;
+  --color-skyshot-deep: #0a0f3a;
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));

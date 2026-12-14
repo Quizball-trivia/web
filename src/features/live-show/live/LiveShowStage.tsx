@@ -25,6 +25,7 @@ import { QuestionView } from '../views/QuestionViews';
 import { ShowHeader, StageIntro } from '../views/ShowScreens';
 import { ArenaScoreSplash } from '@/components/game/ArenaScoreSplash';
 import { WlKindQuestion } from './WlKindQuestion';
+import { SkyShotShowStage } from './SkyShotShowStage';
 import {
   bigRounds, correctIdOf, showKindOf, WL_SHOW_KINDS, toBoard, toRevealStats, toShowQuestion, toStages, type LiveShowKind, type ShowRound,
 } from './showLive.adapter';
@@ -49,6 +50,8 @@ export interface LiveShowStageProps {
   onAnswer: (answer: unknown) => void;
   /** Bumps when a rejected answer unlocks the question again. */
   retryNonce: number;
+  /** The latest answer ack (Sky Shot shows a wrong typed answer from it). */
+  lastAck?: WlAnswerAck | null;
   rounds?: ShowRound[] | null;
   /** Before kickoff: the registration / host Start panel. */
   pregamePanel: ReactNode;
@@ -379,6 +382,31 @@ export function LiveShowStage(props: LiveShowStageProps) {
     panel = <PanelCard><p className="font-poppins text-lg font-black text-white">{locale === 'ka' ? 'მოემზადე…' : 'Get ready…'}</p></PanelCard>;
   }
 
+  // Sky Shot plays in its own screen (the 3D pitch and the climbing ball), with the show's clock and leaderboard.
+  if (phase === 'game' && attempt?.kind === 'sky_shot' && screen.kind !== 'cancelled' && showScreen.kind !== 'champion' && !roundBreak) {
+    return (
+      <SkyShotShowStage
+        attempt={attempt}
+        total={rounds?.[attempt.round_index]?.count ?? 10}
+        now={now}
+        intro={showScreen.kind === 'stage_intro'}
+        revealed={showScreen.kind === 'reveal'}
+        canAnswer={canAnswer}
+        eliminated={props.eliminated ?? false}
+        ack={serverAck}
+        lastAck={props.lastAck ?? null}
+        retryNonce={retryNonce}
+        onAnswer={onAnswer}
+        score={score}
+        rank={canAnswer ? rank : null}
+        alive={alive}
+        selfUserId={selfUserId}
+        board={<LiveBoard locale={locale} board={showBoard} selfUserId={selfUserId} yourScore={canAnswer ? score : null} />}
+        onExit={props.onExit}
+      />
+    );
+  }
+
   if (props.fullPage) {
     const inGame = phase === 'game' && screen.kind !== 'cancelled';
     return (
@@ -489,6 +517,8 @@ export function LiveShowStage(props: LiveShowStageProps) {
 }
 
 const BOARD_ROWS = 10;
+/** The show's winners: the top of the final board. */
+const WINNERS = 20;
 
 /** The live leaderboard: top 10, rows slide when places change, and your row is always shown (pinned when outside). */
 function LiveBoard({ locale, board, selfUserId, yourScore, title }: {
@@ -592,7 +622,7 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
   onExit: () => void;
 }) {
   const copy = SHOW_COPY[locale];
-  const top = board.slice(0, 10);
+  const top = board.slice(0, WINNERS);
   const me = selfUserId ? board.find((r) => r.id === selfUserId) : undefined;
   const meShown = me && top.some((r) => r.id === me.id);
   return (
@@ -602,6 +632,9 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
         <div className="font-poppins text-sm font-black uppercase tracking-[0.3em] text-brand-yellow">{copy.champion}</div>
         <div className="font-poppins text-3xl font-black uppercase leading-tight text-white">{board[0]?.name ?? '—'}</div>
         {board[0] && <div className="font-poppins text-base font-bold tabular-nums text-white/70">{copy.points(board[0].points)}</div>}
+        <div className="mt-2 rounded-full bg-brand-yellow/15 px-3 py-1 font-poppins text-xs font-black uppercase tracking-wider text-brand-yellow">
+          {locale === 'ka' ? `ტოპ ${WINNERS} იგებს` : `Top ${WINNERS} win`}
+        </div>
       </div>
       <ol className="flex flex-col gap-1.5">
         {top.map((r) => <BoardLine key={r.id} row={r} mine={r.id === selfUserId} />)}
