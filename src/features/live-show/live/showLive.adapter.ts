@@ -18,8 +18,8 @@ export type LiveShowKind = Extract<ShowQuestionKind, 'true_false' | 'mcq' | 'zoo
 const LIVE_KINDS: readonly LiveShowKind[] = ['true_false', 'mcq', 'zoom_out', 'evolution', 'odd_one_out', 'fake_fact'];
 
 /** Weekend League kinds a show can also play (rendered with the Weekend League question views). */
-export type WlShowKind = 'put_in_order' | 'career_path' | 'who_am_i';
-export const WL_SHOW_KINDS: ReadonlySet<string> = new Set<WlShowKind>(['put_in_order', 'career_path', 'who_am_i']);
+export type WlShowKind = 'put_in_order' | 'career_path' | 'who_am_i' | 'sky_shot';
+export const WL_SHOW_KINDS: ReadonlySet<string> = new Set<WlShowKind>(['put_in_order', 'career_path', 'who_am_i', 'sky_shot']);
 
 export interface ShowRound {
   kind: LiveShowKind | WlShowKind;

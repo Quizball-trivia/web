@@ -1955,7 +1955,7 @@ export interface NotificationUnreadCountPayload {
 // evaluation (instant answer feedback is a product decision); scoring stays
 // server-authoritative via the wl:answer ack.
 
-export type WlRoundKind = 'true_false' | 'higher_lower' | 'mcq' | 'career_path' | 'who_am_i' | 'money_drop' | 'put_in_order';
+export type WlRoundKind = 'true_false' | 'higher_lower' | 'mcq' | 'career_path' | 'who_am_i' | 'money_drop' | 'put_in_order' | 'sky_shot';
 
 /** Localized text object from the question bank. */
 export interface WlI18nText {
@@ -2102,8 +2102,9 @@ export type WlSubscribeAck = {
 export type WlAnswerAck =
   /** carry: money-drop only — the amount that survived this question. */
   /** answer_id: the option the server accepted (one-tap kinds), which a retry or second tab may not have tapped. */
-  | { accepted: true; correct: boolean; points: number; elapsedMs: number; carry?: number; answer_id?: string; correct_id?: string }
-  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' };
+  | { accepted: true; correct: boolean; points: number; elapsedMs: number; carry?: number; answer_id?: string; correct_id?: string; sky?: { name: Record<string, string>; tier: number } }
+  /** wrong / locked: Sky Shot only — type again once lock_ms has passed. */
+  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'locked'; lock_ms?: number };
 
 export interface ServerToClientEvents {
   'error': (data: ErrorPayload) => void;

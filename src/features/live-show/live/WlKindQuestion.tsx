@@ -13,6 +13,7 @@ import { QuestionCard } from '@/features/weekend-league/gauntlet/RoundChrome';
 import { CareerPathCard } from '@/features/weekend-league/gauntlet/RoundViews';
 import { PutInOrderBoard } from '@/features/weekend-league/gauntlet/PutInOrderBoard';
 import { GraceReveal, TypedKindQuestion, WhoAmIQuestion } from '@/features/weekend-league/live/WlLiveFlow';
+import { SkyShotShowQuestion } from './SkyShotShowQuestion';
 
 function pick(text: unknown, locale: Locale): string {
   if (typeof text === 'string') return text;
@@ -23,13 +24,14 @@ function pick(text: unknown, locale: Locale): string {
   return '';
 }
 
-export function WlKindQuestion({ attempt, now, canAnswer, ack, revealed, onAnswer }: {
+export function WlKindQuestion({ attempt, now, canAnswer, ack, lastAck = null, revealed, onAnswer }: {
   attempt: WlDispatchEventPayload;
   /** Server-clock now (ms). */
   now: number;
   /** Registered, not cut, and the window is open. */
   canAnswer: boolean;
   ack: WlAnswerAck | null;
+  lastAck?: WlAnswerAck | null;
   revealed: boolean;
   onAnswer: (answer: unknown) => void;
 }) {
@@ -44,6 +46,9 @@ export function WlKindQuestion({ attempt, now, canAnswer, ack, revealed, onAnswe
   const locked = !canAnswer || feedback != null || !ready || now >= attempt.deadlineAt;
   const spectator = !canAnswer && !revealed && feedback == null;
 
+  if (attempt.kind === 'sky_shot') {
+    return <SkyShotShowQuestion attempt={attempt} now={now} canAnswer={canAnswer} ack={ack} lastAck={lastAck} revealed={revealed} onAnswer={onAnswer} />;
+  }
   if (attempt.kind === 'put_in_order') {
     const secondsLeft = Math.max(0, Math.ceil((attempt.deadlineAt - now) / 1000));
     return (
