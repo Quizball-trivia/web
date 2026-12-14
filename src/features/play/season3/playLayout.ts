@@ -6,27 +6,49 @@ import type { Season3Card } from "./season3Cards";
 export const RANKED_SLUGS: readonly string[] = ["match", "auction", "mini-football-grid"];
 /** The one daily challenge the Play page puts forward, next to the streak. */
 export const DAILY_CHALLENGE_SLUG = "sky-shot";
-/** The library opens with these, in this order; every other game follows in the order it already had. */
-export const LIBRARY_FIRST_SLUGS: readonly string[] = ["football-draft", "football-darts-501"];
+/** "All games" opens with these, in this order; every other game follows in the order it already had. */
+export const GAMES_FIRST_SLUGS: readonly string[] = ["football-draft", "football-darts-501"];
+/** The friends room has its own section (one card that opens the room), so its mode card is not listed again. */
+export const FRIENDLY_SLUG = "friendly";
 
+/**
+ * The Play page's blocks, top to bottom (owner 12-14): ranked, all games, daily challenge, friendly (a single card,
+ * not a list, so it has no block here), other games.
+ */
 export interface PlayLayout {
   ranked: Season3Card[];
-  /** Null when the daily challenge game is not on the page (flagged off or cut). */
-  daily: Season3Card | null;
-  library: Season3Card[];
+  /** The full games that are not ranked. */
+  games: Season3Card[];
+  /** The daily challenge (Sky Shot) first, then the other daily challenges. */
+  daily: Season3Card[];
+  /** The small ones: the coin mini-games and one-screen minis. */
+  other: Season3Card[];
 }
 
-/** Splits the page's cards into its three blocks. A card is in exactly one of them. */
+/** A daily challenge: Sky Shot, or a game of a daily challenge type (one a day, the same for everyone). */
+function isDailyChallenge(card: Season3Card): boolean {
+  return card.slug === DAILY_CHALLENGE_SLUG || Boolean(card.mode?.dailyType);
+}
+
+/** A small game: played for coins, or a one-screen mini. */
+function isMiniGame(card: Season3Card): boolean {
+  return card.group === "coins" || card.slug.startsWith("mini-") || card.slug.startsWith("lab-");
+}
+
+/** Splits the page's cards into its blocks. A card is in exactly one of them (the friends room's mode card in none). */
 export function layoutPlayCards(cards: readonly Season3Card[]): PlayLayout {
   const bySlug = (slug: string) => cards.find((card) => card.slug === slug);
   const present = (card: Season3Card | undefined): card is Season3Card => Boolean(card);
   const ranked = RANKED_SLUGS.map(bySlug).filter(present);
-  const daily = bySlug(DAILY_CHALLENGE_SLUG) ?? null;
-  const placed = new Set([...ranked.map((card) => card.slug), ...(daily ? [daily.slug] : [])]);
-  const first = LIBRARY_FIRST_SLUGS.map(bySlug).filter(present).filter((card) => !placed.has(card.slug));
-  const firstSlugs = new Set(first.map((card) => card.slug));
-  const rest = cards.filter((card) => !placed.has(card.slug) && !firstSlugs.has(card.slug));
-  return { ranked, daily, library: [...first, ...rest] };
+  const placed = new Set([...ranked.map((card) => card.slug), FRIENDLY_SLUG]);
+  const open = cards.filter((card) => !placed.has(card.slug));
+  const challenge = open.filter((card) => card.slug === DAILY_CHALLENGE_SLUG);
+  const daily = [...challenge, ...open.filter((card) => isDailyChallenge(card) && card.slug !== DAILY_CHALLENGE_SLUG)];
+  const other = open.filter((card) => !isDailyChallenge(card) && isMiniGame(card));
+  const main = open.filter((card) => !isDailyChallenge(card) && !isMiniGame(card));
+  const first = GAMES_FIRST_SLUGS.map((slug) => main.find((card) => card.slug === slug)).filter(present);
+  const games = [...first, ...main.filter((card) => !first.includes(card))];
+  return { ranked, games, daily, other };
 }
 
 /** How a game can be played, shown as badges on its card. */

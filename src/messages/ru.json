@@ -3391,7 +3391,9 @@
     "friendsTitle": "Играть с друзьями",
     "createRoom": "Создать комнату",
     "dailyChallenge": "Вызов дня",
-    "library": "Библиотека",
+    "allGames": "Все игры",
+    "friendly": "Товарищеский матч",
+    "otherGames": "Другие игры",
     "badge": {
       "solo": "Соло",
       "friends": "Друзья"

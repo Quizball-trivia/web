@@ -3391,7 +3391,9 @@
     "friendsTitle": "Arkadaşlarınla oyna",
     "createRoom": "Oda oluştur",
     "dailyChallenge": "Günün meydan okuması",
-    "library": "Kütüphane",
+    "allGames": "Tüm oyunlar",
+    "friendly": "Dostluk maçı",
+    "otherGames": "Diğer oyunlar",
     "badge": {
       "solo": "Tek kişilik",
       "friends": "Arkadaşlar"

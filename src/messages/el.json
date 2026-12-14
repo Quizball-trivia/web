@@ -3391,7 +3391,9 @@
     "friendsTitle": "Παίξε με φίλους",
     "createRoom": "Δημιουργία δωματίου",
     "dailyChallenge": "Ημερήσια πρόκληση",
-    "library": "Βιβλιοθήκη",
+    "allGames": "Όλα τα παιχνίδια",
+    "friendly": "Φιλικό",
+    "otherGames": "Άλλα παιχνίδια",
     "badge": {
       "solo": "Σόλο",
       "friends": "Φίλοι"
