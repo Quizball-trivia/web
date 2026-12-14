@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Season3Trailer } from "@/features/season3/Season3Trailer";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
@@ -248,7 +249,12 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
     <div className="relative min-h-full overflow-hidden">
       <div className="relative z-10">
         <PlayModeScreen
-          playHomeNotice={<MobileVerificationReminderExperiment />}
+          playHomeNotice={
+            <>
+              <MobileVerificationReminderExperiment />
+              <Season3Trailer />
+            </>
+          }
           initialMode={searchParams.get("mode") === "ranked" ? "ranked" : undefined}
           onSelectMode={(mode) => {
             trackModeSelected(mode);

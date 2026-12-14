@@ -2278,6 +2278,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Έχεις ήδη ολοκληρώσει την καθημερινή πρόκληση",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Το περιεχόμενο της καθημερινής πρόκλησης δεν είναι διαθέσιμο"
   },
+  "season3Trailer": {
+    "title": "Σεζόν 3 · 21 Δεκ",
+    "watch": "Δες το τρέιλερ",
+    "later": "Αργότερα",
+    "error": "Το τρέιλερ δεν φορτώθηκε."
+  },
   "announcements": {
     "sectionTitle": "Νέα",
     "rpRebalanceTitle": "Ενημέρωση συστήματος βαθμών κατάταξης",

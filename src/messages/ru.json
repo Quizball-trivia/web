@@ -2278,6 +2278,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Ежедневное испытание уже пройдено",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Контент испытания недоступен"
   },
+  "season3Trailer": {
+    "title": "Сезон 3 · 21 декабря",
+    "watch": "Смотреть трейлер",
+    "later": "Позже",
+    "error": "Не удалось загрузить трейлер."
+  },
   "announcements": {
     "sectionTitle": "Новости",
     "rpRebalanceTitle": "Обновление системы очков рейтинга",
