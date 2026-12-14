@@ -40,27 +40,36 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
 }) {
   const [guess, setGuess] = useState('');
   const [wrongAt, setWrongAt] = useState(0);
-  const [lockUntil, setLockUntil] = useState(0);
+  const [lockedWrong, setLockedWrong] = useState(false);
   const [pending, setPending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const seenAck = useRef<WlAnswerAck | null>(lastAck);
-
-  useEffect(() => {
-    if (!lastAck || lastAck === seenAck.current) return;
-    seenAck.current = lastAck;
+  // The ack this view has already handled (the one present at mount belongs to an earlier question).
+  const [ackSeen, setAckSeen] = useState<WlAnswerAck | null>(lastAck);
+  const [lockMs, setLockMs] = useState(1_000);
+  if (lastAck && lastAck !== ackSeen) {
+    setAckSeen(lastAck);
     setPending(false);
     if (!lastAck.accepted && (lastAck.reason === 'wrong' || lastAck.reason === 'locked')) {
-      setWrongAt(Date.now());
-      setLockUntil(Date.now() + (lastAck.lock_ms ?? 1_000));
+      setWrongAt((n) => n + 1);
+      setLockedWrong(true);
+      setLockMs(lastAck.lock_ms ?? 1_000);
       setGuess('');
-      window.setTimeout(() => inputRef.current?.focus(), (lastAck.lock_ms ?? 1_000) + 20);
     }
-  }, [lastAck]);
+  }
+
+  useEffect(() => {
+    if (!lockedWrong) return;
+    const id = window.setTimeout(() => {
+      setLockedWrong(false);
+      inputRef.current?.focus();
+    }, lockMs + 20);
+    return () => window.clearTimeout(id);
+  }, [lockedWrong, wrongAt, lockMs]);
 
   const ready = now >= attempt.playableAt;
   const open = ready && now < attempt.deadlineAt && !revealed;
   const got = ack?.accepted && ack.correct ? ack : null;
-  const locked = !canAnswer || !open || got != null || pending || Date.now() < lockUntil;
+  const locked = !canAnswer || !open || got != null || pending || lockedWrong;
 
   useEffect(() => {
     if (open && canAnswer && !got) inputRef.current?.focus();
@@ -117,7 +126,7 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
             placeholder={ready ? 'ჩაწერე პასუხი…' : 'მოემზადე…'}
             className={cn(
               'min-w-0 flex-1 rounded-2xl bg-white/10 px-4 py-3.5 font-poppins text-base font-bold text-white ring-2 ring-white/15 placeholder:text-white/40 focus:outline-none focus:ring-brand-yellow',
-              Date.now() < lockUntil && 'ring-red-500',
+              lockedWrong && 'ring-red-500',
             )}
           />
           <button
@@ -130,7 +139,7 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
         </motion.form>
       )}
 
-      {!got && !revealed && canAnswer && wrongAt > 0 && Date.now() < lockUntil && (
+      {!got && !revealed && canAnswer && lockedWrong && (
         <p className="text-center font-poppins text-sm font-bold text-red-400">არასწორია — სცადე სხვა</p>
       )}
 
