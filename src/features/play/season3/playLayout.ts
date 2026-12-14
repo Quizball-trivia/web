@@ -12,8 +12,8 @@ export const GAMES_FIRST_SLUGS: readonly string[] = ["football-draft", "football
 export const FRIENDLY_SLUG = "friendly";
 
 /**
- * The Play page's blocks, top to bottom (owner 12-14): ranked, all games, daily challenge, friendly (a single card,
- * not a list, so it has no block here), other games.
+ * The Play page's blocks, top to bottom (owner 12-14): ranked, friendly (a single card, not a list, so it has no
+ * block here), all games, daily challenge, other games.
  */
 export interface PlayLayout {
   ranked: Season3Card[];
