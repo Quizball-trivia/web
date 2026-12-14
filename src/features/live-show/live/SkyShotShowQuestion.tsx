@@ -42,6 +42,7 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
   const [wrongAt, setWrongAt] = useState(0);
   const [lockedWrong, setLockedWrong] = useState(false);
   const [pending, setPending] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   // The ack this view has already handled (the one present at mount belongs to an earlier question).
   const [ackSeen, setAckSeen] = useState<WlAnswerAck | null>(lastAck);
@@ -49,11 +50,18 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
   if (lastAck && lastAck !== ackSeen) {
     setAckSeen(lastAck);
     setPending(false);
-    if (!lastAck.accepted && (lastAck.reason === 'wrong' || lastAck.reason === 'locked')) {
+    if (!lastAck.accepted && lastAck.reason === 'wrong') {
       setWrongAt((n) => n + 1);
-      setLockedWrong(true);
-      setLockMs(lastAck.lock_ms ?? 1_000);
+      setShowWrong(true);
       setGuess('');
+      if ((lastAck.lock_ms ?? 0) > 0) {
+        setLockedWrong(true);
+        setLockMs(lastAck.lock_ms!);
+      }
+    } else if (!lastAck.accepted && lastAck.reason === 'locked') {
+      // Still cooling down from the last wrong guess: keep what was typed, wait out the rest of the lock.
+      setLockedWrong(true);
+      setLockMs(lastAck.lock_ms ?? 300);
     }
   }
 
@@ -61,7 +69,8 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
     if (!lockedWrong) return;
     const id = window.setTimeout(() => {
       setLockedWrong(false);
-      inputRef.current?.focus();
+      setShowWrong(false);
+      if (document.activeElement !== inputRef.current) inputRef.current?.focus();
     }, lockMs + 20);
     return () => window.clearTimeout(id);
   }, [lockedWrong, wrongAt, lockMs]);
@@ -78,10 +87,10 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
   const submit = () => {
     const text = guess.trim();
     if (locked || text === '') return;
+    // The hook owns retries; the next ack (or a give-up, which remounts this view) clears it.
     setPending(true);
+    setShowWrong(false);
     onAnswer(text);
-    // A lost ack must not freeze the input (the hook retries on its own).
-    window.setTimeout(() => setPending(false), 5_000);
   };
 
   const found = rowsOf(attempt.evaluation?.['sky_found']);
@@ -107,8 +116,7 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
 
       {!got && !revealed && canAnswer && (
         <motion.form
-          key={wrongAt}
-          animate={wrongAt ? { x: [0, -10, 10, -6, 6, 0] } : {}}
+          animate={wrongAt ? { x: wrongAt % 2 ? [0, -10, 10, -6, 6, 0] : [0, 10, -10, 6, -6, 0] } : {}}
           transition={{ duration: 0.35 }}
           onSubmit={(e) => { e.preventDefault(); submit(); }}
           className="flex gap-2"
@@ -117,7 +125,8 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
             ref={inputRef}
             value={guess}
             onChange={(e) => setGuess(e.target.value)}
-            disabled={!open || got != null}
+            // readOnly, not disabled: a disabled input drops focus and closes the phone keyboard between guesses.
+            readOnly={!open || got != null || pending}
             maxLength={60}
             autoComplete="off"
             autoCorrect="off"
@@ -139,7 +148,7 @@ export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, rev
         </motion.form>
       )}
 
-      {!got && !revealed && canAnswer && lockedWrong && (
+      {!got && !revealed && canAnswer && showWrong && (
         <p className="text-center font-poppins text-sm font-bold text-red-400">არასწორია — სცადე სხვა</p>
       )}
 
