@@ -1,3 +1,5 @@
+// @vitest-environment node
+import { ACCESS_COOKIE, issueSession } from "../staging-access";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
@@ -5,10 +7,18 @@ import { canAccessDemos, gamePreviewFrameAncestors, isGamePreviewPath } from "..
 
 afterEach(() => vi.unstubAllEnvs());
 
+async function unlockedDemo(path: string) {
+  const host = "staging.quizball.io";
+  const secret = "a".repeat(64) + "." + "b".repeat(64);
+  vi.stubEnv("STAGING_ACCESS_SECRET", secret);
+  const cookie = ACCESS_COOKIE + "=" + encodeURIComponent(await issueSession(secret, host));
+  return middleware(new NextRequest(`https://${host}${path}`, { headers: { host, cookie } }));
+}
+
 describe("staging-only demo routes", () => {
   it.each(["/demos"])("serves %s on staging with noindex", async (path) => {
     vi.stubEnv("NODE_ENV", "production");
-    const response = await middleware(new NextRequest(`https://staging.quizball.io${path}`, { headers: { host: "staging.quizball.io" } }));
+    const response = await unlockedDemo(path);
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
@@ -32,11 +42,11 @@ describe("staging-only demo routes", () => {
 });
 
 describe("game previews inside HQ", () => {
-  const csp = async (url: string, host: string) => (await middleware(new NextRequest(url, { headers: { host } }))).headers.get("content-security-policy") ?? "";
+  const csp = async (path: string) => (await unlockedDemo(path)).headers.get("content-security-policy") ?? "";
 
   it.each(["/demos/auction", "/dev/games/preview"])("lets only the CMS (and the page itself) frame %s on staging", async (path) => {
     vi.stubEnv("NODE_ENV", "production");
-    const response = await middleware(new NextRequest(`https://staging.quizball.io${path}`, { headers: { host: "staging.quizball.io" } }));
+    const response = await unlockedDemo(path);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'self' https://cms.quizball.io https://quizball-cms.vercel.app https://staging-cms.quizball.io;");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
@@ -54,7 +64,7 @@ describe("game previews inside HQ", () => {
   it("keeps every other staging page unframeable, including paths that only look like previews", async () => {
     vi.stubEnv("NODE_ENV", "production");
     for (const path of ["/play", "/en", "/demosx", "/dev/gamesx", "/dev/leaderboard"]) {
-      expect(await csp(`https://staging.quizball.io${path}`, "staging.quizball.io")).toContain("frame-ancestors 'none'");
+      expect(await csp(path)).toContain("frame-ancestors 'none'");
     }
   });
 
