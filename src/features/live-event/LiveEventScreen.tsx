@@ -3,7 +3,7 @@
 /**
  * Host-run live event on the Events tab (Orshabatoba podcast night, every
  * Monday). Registration opens Monday in a lobby; the host account sees a
- * Start button; Start opens a 1-minute countdown during which people can
+ * Start button; Start opens a 30-second countdown during which people can
  * still register, then registration closes and everyone (host included) is on
  * the same Weekend League live screens: registered players play, anyone else
  * watches the same stream (1s delay).
