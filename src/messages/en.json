@@ -2278,6 +2278,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Daily challenge already completed",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Daily challenge content unavailable"
   },
+  "season3Trailer": {
+    "title": "Season 3 · Dec 21",
+    "watch": "Watch trailer",
+    "later": "Maybe later",
+    "error": "The trailer couldn’t load."
+  },
   "announcements": {
     "sectionTitle": "News",
     "rpRebalanceTitle": "Ranked Points System Update",

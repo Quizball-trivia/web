@@ -2278,6 +2278,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Tages-Challenge bereits abgeschlossen",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Inhalt der Tages-Challenge nicht verfügbar"
   },
+  "season3Trailer": {
+    "title": "Saison 3 · 21. Dez.",
+    "watch": "Trailer ansehen",
+    "later": "Später",
+    "error": "Der Trailer konnte nicht geladen werden."
+  },
   "announcements": {
     "sectionTitle": "Neuigkeiten",
     "rpRebalanceTitle": "Update zum Ranked-Punktesystem",
