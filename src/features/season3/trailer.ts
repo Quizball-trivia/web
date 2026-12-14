@@ -19,11 +19,12 @@ export async function claimTrailer(viewer: string): Promise<boolean> {
   try {
     const apiKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
     const session = await getSupabaseSession();
-    if (!apiKey || !base || !session || session.user.id !== viewer) return false;
+    if (!apiKey || !base || !session?.access_token) return false;
     const response = await fetch(base + '/rest/v1/rpc/claim_season3_trailer', {
       method: 'POST',
       headers: { apikey: apiKey, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-      body: '{}',
+      // The RPC checks the Quizball account against the session's linked identity.
+      body: JSON.stringify({ player_id: viewer }),
       signal: timeoutSignal(3500),
     });
     if (!response.ok) return false;

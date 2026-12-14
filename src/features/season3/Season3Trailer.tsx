@@ -21,7 +21,7 @@ function previewRequested() {
 
 function track(action: string, source: Source, percent?: number) {
   if (previewRequested()) return;
-  trackEvent('season3_trailer_' + action, { source, percent, season: 3 });
+  trackEvent('season3_trailer_' + action, { source, placement: source, percent, season: 3 });
 }
 
 export function Season3Trailer() {
@@ -144,6 +144,15 @@ function TrailerCard({ viewer, assets }: { viewer?: string; assets: string }) {
   );
 }
 
+// Count the union of played ranges. Scrubbing to the last frame is not a full watch.
+function watchedPercent(video: HTMLVideoElement) {
+  if (!video.duration || !Number.isFinite(video.duration)) return 0;
+  const ranges = video.played;
+  let seconds = 0;
+  for (let i = 0; i < ranges.length; i++) seconds += ranges.end(i) - ranges.start(i);
+  return Math.min(100, 100 * seconds / video.duration);
+}
+
 function TrailerVideo({ source, assets }: { source: Source; assets: string }) {
   const { t } = useLocale();
   const [failed, setFailed] = useState(false);
@@ -166,7 +175,7 @@ function TrailerVideo({ source, assets }: { source: Source; assets: string }) {
       }}
       onTimeUpdate={({ currentTarget: video }) => {
         if (!started.current || !video.duration || video.seeking) return;
-        const progress = 100 * video.currentTime / video.duration;
+        const progress = watchedPercent(video);
         for (const mark of [25, 50, 75]) {
           if (progress >= mark && !milestones.current.has(mark)) {
             milestones.current.add(mark);
@@ -174,8 +183,9 @@ function TrailerVideo({ source, assets }: { source: Source; assets: string }) {
           }
         }
       }}
-      onEnded={() => {
-        if (milestones.current.has(100)) return;
+      onEnded={({ currentTarget: video }) => {
+        // Allow a small decoder rounding difference at either end of the 53s file.
+        if (milestones.current.has(100) || watchedPercent(video) < 99) return;
         milestones.current.add(100);
         track('completed', source, 100);
       }}
