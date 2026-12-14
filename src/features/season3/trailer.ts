@@ -1,3 +1,4 @@
+import { timeoutSignal } from '@/lib/timeoutSignal';
 import { getSupabaseSession } from '@/lib/auth/supabase';
 
 export const trailerEnds = Date.parse('2026-12-21T00:00:00+04:00');
@@ -23,7 +24,7 @@ export async function claimTrailer(viewer: string): Promise<boolean> {
       method: 'POST',
       headers: { apikey: apiKey, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
       body: '{}',
-      signal: AbortSignal.timeout(3500),
+      signal: timeoutSignal(3500),
     });
     if (!response.ok) return false;
     const claimed: unknown = await response.json();
