@@ -239,11 +239,12 @@ describe("UnlockHost", () => {
   });
 
   it("the claim window counts from when the request was sent: a slow reply leaves only what remains of it", async () => {
-    // 6 s lease less the 5 s margin = 1 s from sending; the reply takes 0.8 s, so 0.2 s remain (not 1 s from the reply).
-    api.claimUnlocks.mockImplementationOnce(() => new Promise<UnlockClaim>((r) => setTimeout(() => r(claim([ev("e1", "one")], "tok-slow", 6_000)), 800)));
+    // 6.5 s lease less the 5 s margin = 1.5 s from sending; the reply takes 0.8 s, so 0.7 s remain. Counted from the
+    // reply it would last until ~2.3 s; checking at ~1.75 s tells the two apart, with room for a slow CI machine.
+    api.claimUnlocks.mockImplementationOnce(() => new Promise<UnlockClaim>((r) => setTimeout(() => r(claim([ev("e1", "one")], "tok-slow", 6_500)), 800)));
     mount();
     await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 2000 });
-    await sleep(500);
+    await sleep(900);
     expect(moment()).toBeNull();
     expect(api.markUnlocksSeen).not.toHaveBeenCalled();
   });

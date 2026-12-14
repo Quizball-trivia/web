@@ -179,7 +179,7 @@ export function packFromTeam(team: SeasonTeam, T: SeasonText = seasonText('en'))
   const tots = team.spots.map((spot, i) => {
     const nick = nickOf(spot.player, i, T.c.wrapped.privatePlayer);
     players[nick] = playerOf(nick, { country: spot.player.country, avatar: spot.player.avatar });
-    return { slot: spot.slot as TotsSlot, nick, stat: gameStat(spot.game, spot.params as Params, T) ?? '' };
+    return { slot: spot.slot as TotsSlot, nick, stat: gameStat(spot.game, spot.params as Params, T) ?? '', ...(spot.player.userId && !spot.player.private ? { userId: spot.player.userId } : {}) };
   });
   return { real: true, season: team.season, totals: { members: 0, d5: 0, d20: 0, placed: 0, goat: 0 }, players, wins: [], tots };
 }

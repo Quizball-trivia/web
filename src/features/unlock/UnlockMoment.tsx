@@ -16,6 +16,8 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useFlairCopy, type FlairCopy } from "@/features/flair/copy";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShowingMoment, type MomentKind } from "@/stores/moment.store";
+import { useAuthStore } from "@/stores/auth.store";
+import { TitleReveal } from "./TitleReveal";
 
 type Rarity = NonNullable<Collectible["entry"]["rarity"]>;
 
@@ -211,6 +213,10 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
     setShown(true);
   };
 
+  // A title is revealed as a nameplate (the member's name with the title stamped under it), not on the item card.
+  const titleEntry = item.slot === "title" && !face ? item.entry.title ?? null : null;
+  const nickname = useAuthStore((st) => st.user?.nickname ?? null);
+
   const doEquip = async () => {
     if (!onEquip || equip !== "idle") return;
     setOwnEquip("busy");
@@ -224,6 +230,19 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
         {position && <span className="ml-2 text-white/40">{position}</span>}
       </p>
 
+      {titleEntry ? (
+        <TitleReveal
+          title={titleEntry}
+          name={nickname ?? t("common.you")}
+          color={r.color}
+          shown={shown}
+          reduce={!!reduce}
+          onDone={() => {
+            setUp(true);
+            report();
+          }}
+        />
+      ) : (
       <div className="relative aspect-[5/7] w-[min(62vw,240px)] [perspective:1100px]">
         {shown && r.burst && !reduce && <Shards color={r.color} />}
         <motion.div
@@ -269,11 +288,12 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
           </div>
         </motion.div>
       </div>
+      )}
 
       <AnimatePresence>
         {shown && (
           <motion.div className="mt-5 flex w-full flex-col items-center text-center" aria-live="polite" initial={reduce ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduce ? 0 : 0.35, duration: 0.3 }}>
-            <h2 className="font-poppins text-[24px] font-extrabold uppercase leading-tight text-white">{item.name}</h2>
+            {!titleEntry && <h2 className="font-poppins text-[24px] font-extrabold uppercase leading-tight text-white">{item.name}</h2>}
             <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: r.color }}>{rarityLabel}</p>
             {how && <p className="mt-2 max-w-[300px] font-poppins text-[13px] font-medium leading-snug text-white/65">{how}</p>}
             <div className="mt-6 flex w-full flex-col gap-2">

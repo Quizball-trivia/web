@@ -6,7 +6,8 @@
  * Real winners come only from a local pack in development (pack.ts); otherwise an invented sample.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, Play, Trophy as TrophyIcon } from 'lucide-react';
 import { HonourCard, heldFromAward } from '@/features/awards/card/HonourCard';
@@ -116,6 +117,16 @@ function Flag({ code, className }: { code: string | null | undefined; className?
 /* ── Team of the Season, on a pitch ──────────────────────────────────── */
 
 /** The XI in a 4-3-3 on a flat pitch: each player's head, position, name and the stat that earned the spot. */
+/** A Team of the Season place opens that member's profile (private members and the prototype stay plain). */
+function SpotLink({ userId, mine, className, style, slot, children }: { userId?: string; mine: boolean; className: string; style?: CSSProperties; slot: string; children: ReactNode }) {
+  if (!userId && !mine) return <div className={className} style={style} data-tots-slot={slot}>{children}</div>;
+  return (
+    <Link href={mine ? '/profile' : `/profile/${encodeURIComponent(userId!)}`} className={cn(className, 'rounded-lg outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-white/70')} style={style} data-tots-slot={slot} data-tots-link>
+      {children}
+    </Link>
+  );
+}
+
 export function TotsPitch({ pack, you, compact = false }: { pack: S2Pack; you?: string; compact?: boolean }) {
   const T = useSeasonText();
   const xi = pack.tots ?? [];
@@ -143,7 +154,7 @@ export function TotsPitch({ pack, you, compact = false }: { pack: S2Pack; you?: 
         const p = pick ? pack.players[pick.nick] : undefined;
         const mine = !!you && pick?.nick === you;
         return (
-          <div key={spot.slot} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center" style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: compact ? 70 : 96 }} data-tots-slot={spot.slot}>
+          <SpotLink key={spot.slot} userId={pick?.userId} mine={mine} slot={spot.slot} className="absolute z-[1] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center" style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: compact ? 70 : 96 }}>
             <span className="relative">
               <span className="block overflow-hidden rounded-full" style={{ background: NAVY, border: `${mine ? 3 : 2}px solid ${mine ? GOLD_LIGHT : GOLD}` }}>
                 <AvatarDisplay customization={lookOf(p)} size={compact ? 'sm' : 'md'} className={compact ? '!size-9' : '!size-12'} />
@@ -154,7 +165,7 @@ export function TotsPitch({ pack, you, compact = false }: { pack: S2Pack; you?: 
               {p?.country && <Flag code={p.country} className="mr-0.5 !size-2.5 align-[-1px]" />}{pick?.nick ?? '—'}
             </span>
             <span className={cn('mt-0.5 max-w-full truncate font-bold leading-tight', compact ? 'text-[8.5px]' : 'text-[9.5px]')} style={{ color: GOLD_LIGHT }}>{T.game(SLOT_GAME[spot.slot] ?? spot.game)}</span>
-          </div>
+          </SpotLink>
         );
       })}
     </div>
@@ -165,14 +176,14 @@ export function TotsPitch({ pack, you, compact = false }: { pack: S2Pack; you?: 
         const p = pick ? pack.players[pick.nick] : undefined;
         const mine = !!you && pick?.nick === you;
         return (
-          <div key={spot.slot} className="flex min-w-0 flex-col items-center text-center" data-tots-slot={spot.slot}>
+          <SpotLink key={spot.slot} userId={pick?.userId} mine={mine} slot={spot.slot} className="flex min-w-0 flex-col items-center text-center">
             <span className="block overflow-hidden rounded-full" style={{ background: NAVY, border: `2px solid ${mine ? GOLD_LIGHT : spot.slot === 'mgr' ? GOLD : 'rgba(255,255,255,0.35)'}` }}>
               <AvatarDisplay customization={lookOf(p)} size="sm" className={compact ? '!size-7' : '!size-9'} />
             </span>
             <span className="mt-0.5 rounded px-1 text-[8px] font-black leading-[12px]" style={{ background: spot.slot === 'mgr' ? GOLD : 'rgba(255,255,255,0.15)', color: spot.slot === 'mgr' ? NAVY : '#fff' }}>{spot.slot === 'mgr' ? 'MANAGER' : 'SUB'}</span>
             <span className="mt-0.5 max-w-full truncate rounded px-0.5 text-[9px] font-extrabold" style={mine ? { background: GOLD, color: NAVY } : undefined}>{pick?.nick ?? '—'}</span>
             <span className="max-w-full truncate text-[8.5px] font-bold" style={{ color: GOLD_LIGHT }}>{T.game(SLOT_GAME[spot.slot] ?? spot.game)}</span>
-          </div>
+          </SpotLink>
         );
       })}
     </div>

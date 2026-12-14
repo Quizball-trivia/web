@@ -70,7 +70,9 @@ describe('season awards from the API', () => {
     expect(pack.tots).toHaveLength(3);
     expect(new Set(pack.tots!.map((t) => t.nick)).size).toBe(3);
     expect(pack.tots!.filter((t) => t.nick.startsWith('A private player'))).toHaveLength(2);
-    expect(pack.tots!.find((t) => t.slot === 'rb')!.stat).toBe('Top scorer over 59 days');
+    expect(pack.tots!.find((t) => t.slot === 'rb')!.stat).toBe('Top scorer over 59 days');    // A named member links to their profile; a private member has no link.
+    expect(pack.tots!.find((t) => t.slot === 'st')!.userId).toBe('00000000-0000-4000-8000-000000000001');
+    expect(pack.tots!.find((t) => t.slot === 'gk')!.userId).toBeUndefined();
   });
 });
 
