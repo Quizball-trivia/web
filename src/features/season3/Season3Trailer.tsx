@@ -21,7 +21,7 @@ function previewRequested() {
 
 function track(action: string, source: Source, percent?: number) {
   if (previewRequested()) return;
-  trackEvent('season3_trailer_' + action, { source, percent, season: 3 });
+  trackEvent('season3_trailer_' + action, { source, placement: source, percent, season: 3 });
 }
 
 export function Season3Trailer() {
@@ -104,13 +104,15 @@ function TrailerCard({ viewer, assets }: { viewer?: string; assets: string }) {
   return (
     <>
       <button type="button" ref={banner} onClick={() => play('banner')} aria-haspopup="dialog"
-        className="relative my-3 flex w-full items-center gap-4 overflow-hidden rounded-xl border border-white/20 bg-gradient-to-r from-blue-600 via-brand-blue to-indigo-950 px-4 py-2 text-left text-white shadow-sm hover:brightness-110 focus-visible:outline-2 focus-visible:outline-brand-yellow md:gap-6 md:px-6">
+        className="relative my-3 flex w-full items-center gap-4 overflow-hidden rounded-xl bg-brand-blue px-4 py-2 text-left text-white shadow-sm hover:brightness-110 focus-visible:outline-2 focus-visible:outline-brand-yellow md:gap-6 md:px-6">
         <span aria-hidden className="-my-2 -rotate-6 font-poppins text-7xl font-black italic leading-none text-brand-yellow drop-shadow-md">3</span>
         <span className="flex-1">
           <span className="block font-poppins text-base font-extrabold uppercase leading-tight md:text-xl">{title}</span>
-          <span className="mt-1 block text-sm font-semibold leading-tight">{watch}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold leading-tight">
+            <Play aria-hidden className="size-3.5 shrink-0 fill-current" />
+            {watch}
+          </span>
         </span>
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-brand-blue"><Play aria-hidden className="ml-0.5 size-5 fill-current" /></span>
       </button>
       <Dialog open={screen !== null} onOpenChange={open => {
         if (open) return;
@@ -142,6 +144,15 @@ function TrailerCard({ viewer, assets }: { viewer?: string; assets: string }) {
   );
 }
 
+// Count the union of played ranges. Scrubbing to the last frame is not a full watch.
+function watchedPercent(video: HTMLVideoElement) {
+  if (!video.duration || !Number.isFinite(video.duration)) return 0;
+  const ranges = video.played;
+  let seconds = 0;
+  for (let i = 0; i < ranges.length; i++) seconds += ranges.end(i) - ranges.start(i);
+  return Math.min(100, 100 * seconds / video.duration);
+}
+
 function TrailerVideo({ source, assets }: { source: Source; assets: string }) {
   const { t } = useLocale();
   const [failed, setFailed] = useState(false);
@@ -164,7 +175,7 @@ function TrailerVideo({ source, assets }: { source: Source; assets: string }) {
       }}
       onTimeUpdate={({ currentTarget: video }) => {
         if (!started.current || !video.duration || video.seeking) return;
-        const progress = 100 * video.currentTime / video.duration;
+        const progress = watchedPercent(video);
         for (const mark of [25, 50, 75]) {
           if (progress >= mark && !milestones.current.has(mark)) {
             milestones.current.add(mark);
@@ -172,8 +183,9 @@ function TrailerVideo({ source, assets }: { source: Source; assets: string }) {
           }
         }
       }}
-      onEnded={() => {
-        if (milestones.current.has(100)) return;
+      onEnded={({ currentTarget: video }) => {
+        // Allow a small decoder rounding difference at either end of the 53s file.
+        if (milestones.current.has(100) || watchedPercent(video) < 99) return;
         milestones.current.add(100);
         track('completed', source, 100);
       }}
