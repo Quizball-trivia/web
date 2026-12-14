@@ -2107,6 +2107,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Günlük meydan okuma zaten tamamlandı",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Günlük meydan okuma içeriği kullanılamıyor"
   },
+  "season3Trailer": {
+    "title": "3. Sezon · 21 Aralık",
+    "watch": "Fragmanı izle",
+    "later": "Daha sonra",
+    "error": "Fragman yüklenemedi."
+  },
   "announcements": {
     "sectionTitle": "Haberler",
     "rpRebalanceTitle": "Sıralama Puanı Sistemi Güncellemesi",

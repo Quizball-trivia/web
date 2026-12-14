@@ -2107,6 +2107,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "ყოველდღიური გამოწვევა უკვე შესრულებულია",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "ყოველდღიური გამოწვევის კონტენტი მიუწვდომელია"
   },
+  "season3Trailer": {
+    "title": "სეზონი 3 · 21 დეკემბერი",
+    "watch": "ნახე ტრეილერი",
+    "later": "მოგვიანებით",
+    "error": "ტრეილერი ვერ ჩაიტვირთა."
+  },
   "announcements": {
     "sectionTitle": "სიახლეები",
     "rpRebalanceTitle": "Ranked ქულების სისტემის განახლება",
