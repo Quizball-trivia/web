@@ -10,14 +10,18 @@ export const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, line
 export const MotionCtx = createContext(true);
 export const useMotion = () => useContext(MotionCtx);
 
+// Without matchMedia (jsdom between test stubs, very old browsers) the query reads as its server value.
+const hasMedia = () => typeof window !== "undefined" && typeof window.matchMedia === "function";
+
 function useMedia(query: string, server: boolean) {
   return useSyncExternalStore(
     (cb) => {
+      if (!hasMedia()) return () => undefined;
       const mq = window.matchMedia(query);
       mq.addEventListener("change", cb);
       return () => mq.removeEventListener("change", cb);
     },
-    () => window.matchMedia(query).matches,
+    () => (hasMedia() ? window.matchMedia(query).matches : server),
     () => server,
   );
 }

@@ -177,18 +177,26 @@ const GROUPS: Array<{ title: string; intro: string; moments: Moment[] }> = [
 
 export default function DevRewardsPage() {
   const [playing, setPlaying] = useState<Inline | null>(null);
+  const [closing, setClosing] = useState(false);
   if (process.env.NODE_ENV !== "development") {
     return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;
   }
-  const close = () => setPlaying(null);
+  // Event overlays fade out when `open` turns false; unmount only after that.
+  const close = () => {
+    setClosing(true);
+    window.setTimeout(() => {
+      setPlaying(null);
+      setClosing(false);
+    }, 450);
+  };
   let overlay: ReactNode = null;
   if (playing?.kind === "board") {
     const trophy = parseBoardTrophySlug(playing.slug);
     if (trophy) overlay = <BoardTrophyUnlockOverlay key={`${playing.slug}-${playing.place}`} trophy={trophy} place={playing.place} onClose={close} />;
   } else if (playing?.kind === "wl") {
-    overlay = <WlChampionUnlockOverlay key={`wl-${playing.place}`} place={playing.place} weekLabel="Week 1" open onClose={close} />;
+    overlay = <WlChampionUnlockOverlay key={`wl-${playing.place}`} place={playing.place} weekLabel="Week 1" open={!closing} onClose={close} />;
   } else if (playing?.kind === "wc") {
-    overlay = <WorldCupUnlockOverlay key={`wc-${playing.place}`} place={playing.place} open onClose={close} />;
+    overlay = <WorldCupUnlockOverlay key={`wc-${playing.place}`} place={playing.place} open={!closing} onClose={close} />;
   }
 
   return (
