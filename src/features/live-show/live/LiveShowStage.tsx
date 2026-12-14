@@ -517,6 +517,8 @@ export function LiveShowStage(props: LiveShowStageProps) {
 }
 
 const BOARD_ROWS = 10;
+/** The show's winners: the top of the final board. */
+const WINNERS = 20;
 
 /** The live leaderboard: top 10, rows slide when places change, and your row is always shown (pinned when outside). */
 function LiveBoard({ locale, board, selfUserId, yourScore, title }: {
@@ -620,7 +622,7 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
   onExit: () => void;
 }) {
   const copy = SHOW_COPY[locale];
-  const top = board.slice(0, 10);
+  const top = board.slice(0, WINNERS);
   const me = selfUserId ? board.find((r) => r.id === selfUserId) : undefined;
   const meShown = me && top.some((r) => r.id === me.id);
   return (
@@ -630,6 +632,9 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
         <div className="font-poppins text-sm font-black uppercase tracking-[0.3em] text-brand-yellow">{copy.champion}</div>
         <div className="font-poppins text-3xl font-black uppercase leading-tight text-white">{board[0]?.name ?? '—'}</div>
         {board[0] && <div className="font-poppins text-base font-bold tabular-nums text-white/70">{copy.points(board[0].points)}</div>}
+        <div className="mt-2 rounded-full bg-brand-yellow/15 px-3 py-1 font-poppins text-xs font-black uppercase tracking-wider text-brand-yellow">
+          {locale === 'ka' ? `ტოპ ${WINNERS} იგებს` : `Top ${WINNERS} win`}
+        </div>
       </div>
       <ol className="flex flex-col gap-1.5">
         {top.map((r) => <BoardLine key={r.id} row={r} mine={r.id === selfUserId} />)}
