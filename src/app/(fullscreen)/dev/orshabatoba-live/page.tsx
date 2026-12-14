@@ -3,7 +3,7 @@
 /**
  * /dev/orshabatoba-live?s=<state>: the ორშაბათობა show stage driven by a fake WL live stream, one frozen moment per
  * state, so every screen can be eyeballed (and screenshotted) without a server. States: lobby, host, countdown, tf,
- * mcq, zoom, evo, odd, fake, reveal, intro, final, spectator.
+ * mcq, zoom, evo, odd, fake, reveal, intro, final, spectator, sky, sky-reveal.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -48,6 +48,12 @@ const QUESTIONS: Record<string, { round: number; kind: 'mcq' | 'true_false'; que
 };
 
 const NAMES = ['Talakha', 'FleetChamp1', 'gio_10', 'nino', 'luka.k', 'sandro', 'tatia', 'beqa', 'mari', 'dato', 'ana', 'levani'];
+/** Sky Shot shows the top 20: a field longer than that, with you (u0) in fourth place. Points are show points (10 kicks). */
+const SKY_NAMES = [...NAMES, 'irakli', 'keti', 'shota', 'nika_b', 'eka', 'zura', 'temo', 'salome', 'gela', 'tamo', 'rati', 'lizi'];
+const SKY_POINTS = [720, 540, 400, 330, 300, 260, 240, 200, 190, 160, 140, 130, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 10];
+const SKY_BOARD: WlBoardRow[] = SKY_NAMES.map((n, i) => ({ user_id: i === 3 ? 'u0' : i === 0 ? 'u3' : `u${i}`, nickname: n, points: SKY_POINTS[i]!, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
+const SKY_ROUND = ROUNDS.length;
+
 const BOARD: WlBoardRow[] = NAMES.map((n, i) => ({ user_id: `u${i}`, nickname: n, points: 2100 - i * 140, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
 
 function dispatch(key: string, now: number, playableIn: number): WlDispatchEventPayload {
@@ -188,6 +194,21 @@ function DevOrshabatobaLive() {
         evaluation: { correct_id: 'a' }, answered: 240, distribution: { a: 150, b: 40, c: 30, d: 20 }, board: BOARD } as unknown as WlRevealEventPayload;
       screen = { kind: 'reveal', attempt, reveal, answer: { accepted: true, correct: true, points: 90, elapsedMs: 2100 } };
     } else if (s === 'final') screen = { kind: 'final_result', result: { type: 'final_result', tournamentId: 'dev', seq: 99, board: BOARD, champion_user_id: 'u0' } as never, champion: true };
+    else if (s === 'sky' || s === 'sky-reveal') {
+      const attempt = {
+        ...dispatch('tf', t0 - 4_000, 0), attempt_id: 'att-sky', kind: 'sky_shot', round_index: SKY_ROUND, question_index: 3,
+        question: { prompt: ka('დაასახელეთ კლუბები, რომლებიც ჩრდილოეთის ლიგის ფინალში თამაშობდნენ'), show: { kind: 'sky_shot' } },
+      } as unknown as WlDispatchEventPayload;
+      const answer = { accepted: true, correct: true, points: 30, elapsedMs: 2_000, sky: { tier: 1, name: ka('რეალ ბრიზა') } } as never;
+      if (s === 'sky') screen = { kind: 'question', attempt, answer };
+      else {
+        const row = (id: string, name: string, tier: number, count: number) => ({ id, name: ka(name), tier, points: [10, 30, 60, 85, 100][tier], count });
+        const reveal = { type: 'reveal', tournamentId: 'dev', seq: 11, attempt_id: attempt.attempt_id, game_index: 0, round_index: SKY_ROUND, question_index: 3, kind: 'sky_shot',
+          evaluation: { sky_found: [row('0', 'რეალ ბრიზა', 0, 120), row('1', 'პუერტო აზული', 1, 40)], sky_missed: [row('7', 'დეპორტივო ნუბე', 4, 0)] },
+          answered: 240, distribution: {}, board: SKY_BOARD } as unknown as WlRevealEventPayload;
+        screen = { kind: 'reveal', attempt, reveal, answer };
+      }
+    }
     else if (s === 'spectator') { canAnswer = false; screen = { kind: 'question', attempt: dispatch('tf', t0, 0), answer: null }; }
     else if (QUESTIONS[s]) screen = { kind: 'question', attempt: dispatch(s, t0 - (s === 'zoom' || s === 'evo' ? 4_500 : 1_000), 0), answer: null };
     return { phase, screen, kickoff, canAnswer };
@@ -224,8 +245,8 @@ function DevOrshabatobaLive() {
       kickoffMs={kickoff}
       registered={248}
       screen={screen}
-      board={s === 'lobby' || s === 'host' || s === 'countdown' ? [] : BOARD}
-      score={s === 'final' ? 2100 : 1240}
+      board={s === 'lobby' || s === 'host' || s === 'countdown' ? [] : s.startsWith('sky') ? SKY_BOARD : BOARD}
+      score={s === 'final' ? 2100 : s.startsWith('sky') ? 330 : 1240}
       selfUserId="u0"
       canAnswer={canAnswer}
       onAnswer={() => {}}

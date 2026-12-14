@@ -27,6 +27,12 @@ const TIER_POINTS = [10, 30, 60, 85, 100];
 
 const g = skyShotCopy('ka');
 
+/** A show score as Sky Shot's height: the round's `total` perfect kicks fill the whole sky. */
+export const skyShotHeightOf = (points: number, total: number): string => altitudeOfScore((points * MAX_SCORE) / (Math.max(1, total) * 100));
+
+/** Georgian place: 1-ლი, მე-2, მე-3… */
+const placeOf = (rank: number): string => (rank === 1 ? '1-ლი' : `მე-${rank}`);
+
 function pick(text: unknown): string {
   if (typeof text === 'string') return text;
   if (text && typeof text === 'object') {
@@ -175,7 +181,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
     const startsIn = Math.max(0, Math.ceil((attempt.playableAt - now) / 1000));
     hud = (
       <>
-        <Header onExit={onExit} pips={pips} q={null} total={total} score={score} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
+        <Header onExit={onExit} pips={pips} q={null} total={total} height={skyShotHeightOf(score, total)} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
         <div className="mt-6">
           <Logo words={g.brand} className="text-6xl" />
           <p className="mt-3 max-w-[13rem] text-xs font-bold leading-snug text-white/85 drop-shadow">{g.tag}</p>
@@ -192,7 +198,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   } else {
     hud = (
       <>
-        <Header onExit={onExit} pips={pips} q={revealed ? null : q} total={total} score={score} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
+        <Header onExit={onExit} pips={pips} q={revealed ? null : q} total={total} height={<span ref={altitude} data-sky-shot-altitude>{altitudeOfScore(banked * scale)}</span>} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
 
         <AnimatePresence>
           {!revealed && (
@@ -207,19 +213,17 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
           )}
         </AnimatePresence>
 
-        {/* A phone keyboard leaves little room: the answer box wins over the altitude counter. */}
-        {canAnswer && (banked > 0 || current) && !compact && (
-          <div className="pointer-events-none mt-3 flex flex-col items-center text-center">
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/70">{g.altitude}</p>
-            <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums drop-shadow-[0_4px_0_rgba(0,0,0,0.4)]" style={poppins} data-sky-shot-altitude>{altitudeOfScore(banked * scale)}</span>
+        {/* The height lives in the top bar (a big counter here covered the footballer); a kick's climb shows to the
+            side, clear of him. A phone keyboard leaves little room: the answer box wins. */}
+        {canAnswer && current && !compact && (
+          <div className="pointer-events-none mt-2 flex justify-end">
             <AnimatePresence>
               {landed && current && (
-                <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }} className="relative mt-2">
+                <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }} className="relative">
                   {tier !== null && tier >= 2 && <Burst colour={TIER_GLOW[tier]} />}
-                  <p className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 py-1 pl-3 pr-1 text-base font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? '#ffffff' : TIER_GLOW[tier] }} data-sky-shot-climb>
+                  <p className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-sm font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? '#ffffff' : TIER_GLOW[tier] }} data-sky-shot-climb>
                     <span aria-hidden>{tier === null ? '💨' : TIER_EMOJI[tier]}</span>
                     <span>{tier === null ? g.miss : `▲ ${formatAltitude(metresAt(heightOfScore((banked + current.points) * scale)) - metresAt(heightOfScore(banked * scale)))}`}</span>
-                    <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-black">+{current.points}</span>
                   </p>
                 </motion.div>
               )}
@@ -303,12 +307,13 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   );
 }
 
-function Header({ onExit, pips, q, total, score, rank, alive, canAnswer, eliminated }: {
+function Header({ onExit, pips, q, total, height, rank, alive, canAnswer, eliminated }: {
   onExit: () => void;
   pips: ReadonlyArray<{ tier: number | null }>;
   q: number | null;
   total: number;
-  score: number;
+  /** Your height so far (the show score, in metres). */
+  height: ReactNode;
   rank: number | null;
   alive: number;
   canAnswer: boolean;
@@ -321,8 +326,8 @@ function Header({ onExit, pips, q, total, score, rank, alive, canAnswer, elimina
       <div className="order-last flex h-8 w-full justify-center sm:order-none sm:w-auto"><div className="origin-top scale-[0.8] sm:scale-100"><Pips results={pips} current={canAnswer ? q : null} total={total} /></div></div>
       {canAnswer ? (
         <p className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-black/45 pl-1 pr-3 font-black tabular-nums backdrop-blur-md" style={poppins}>
-          <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-sm text-black">#{rank ?? '–'}</span>
-          <span className="text-lg text-brand-yellow" data-daily-score>{score}</span>
+          <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-sm text-black">{rank != null ? placeOf(rank) : '–'}</span>
+          <span className="text-lg text-brand-yellow" data-daily-score>{height}</span>
         </p>
       ) : (
         <span className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 text-sm font-black tabular-nums backdrop-blur-md" style={poppins}>
