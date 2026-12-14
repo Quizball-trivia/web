@@ -78,6 +78,7 @@ export function OrshabatobaShow({
       canAnswer={role === 'player'}
       onAnswer={(answer) => live.submitAnswer(answer)}
       retryNonce={live.retryNonce}
+      lastAck={live.lastAck}
       rounds={rounds}
       pregamePanel={pregamePanel}
       countdownPanel={countdownPanel}

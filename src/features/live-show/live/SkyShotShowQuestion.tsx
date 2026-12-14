@@ -1,0 +1,176 @@
+'use client';
+
+/**
+ * Sky Shot inside the ორშაბათობა show: one question with many right answers. Type until one is right; a wrong one
+ * shakes the input and locks it for a second. The rarer the answer, the more points (and the higher the ball flies).
+ */
+
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { cn } from '@/lib/utils';
+import type { WlAnswerAck, WlDispatchEventPayload } from '@/lib/realtime/socket.types';
+import { QuestionCard } from '@/features/weekend-league/gauntlet/RoundChrome';
+
+const TIER_LABEL = ['ცნობილი', 'კარგი', 'იშვიათი', 'ძალიან იშვიათი', 'უნიკალური'];
+const TIER_POINTS = [10, 30, 60, 85, 100];
+
+function pick(text: unknown): string {
+  if (typeof text === 'string') return text;
+  if (text && typeof text === 'object') {
+    const t = text as Record<string, unknown>;
+    return String(t['ka'] ?? t['en'] ?? Object.values(t).find((v) => typeof v === 'string') ?? '');
+  }
+  return '';
+}
+
+interface RevealRow { id: string; name: unknown; tier: number; points: number; count: number }
+
+function rowsOf(v: unknown): RevealRow[] {
+  return Array.isArray(v) ? (v as RevealRow[]) : [];
+}
+
+export function SkyShotShowQuestion({ attempt, now, canAnswer, ack, lastAck, revealed, onAnswer }: {
+  attempt: WlDispatchEventPayload;
+  now: number;
+  canAnswer: boolean;
+  ack: WlAnswerAck | null;
+  lastAck: WlAnswerAck | null;
+  revealed: boolean;
+  onAnswer: (answer: unknown) => void;
+}) {
+  const [guess, setGuess] = useState('');
+  const [wrongAt, setWrongAt] = useState(0);
+  const [lockUntil, setLockUntil] = useState(0);
+  const [pending, setPending] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const seenAck = useRef<WlAnswerAck | null>(lastAck);
+
+  useEffect(() => {
+    if (!lastAck || lastAck === seenAck.current) return;
+    seenAck.current = lastAck;
+    setPending(false);
+    if (!lastAck.accepted && (lastAck.reason === 'wrong' || lastAck.reason === 'locked')) {
+      setWrongAt(Date.now());
+      setLockUntil(Date.now() + (lastAck.lock_ms ?? 1_000));
+      setGuess('');
+      window.setTimeout(() => inputRef.current?.focus(), (lastAck.lock_ms ?? 1_000) + 20);
+    }
+  }, [lastAck]);
+
+  const ready = now >= attempt.playableAt;
+  const open = ready && now < attempt.deadlineAt && !revealed;
+  const got = ack?.accepted && ack.correct ? ack : null;
+  const locked = !canAnswer || !open || got != null || pending || Date.now() < lockUntil;
+
+  useEffect(() => {
+    if (open && canAnswer && !got) inputRef.current?.focus();
+  }, [open, canAnswer, got]);
+
+  const submit = () => {
+    const text = guess.trim();
+    if (locked || text === '') return;
+    setPending(true);
+    onAnswer(text);
+    // A lost ack must not freeze the input (the hook retries on its own).
+    window.setTimeout(() => setPending(false), 5_000);
+  };
+
+  const found = rowsOf(attempt.evaluation?.['sky_found']);
+  const missed = rowsOf(attempt.evaluation?.['sky_missed']);
+  const tier = got?.accepted ? got.sky?.tier ?? Math.max(0, TIER_POINTS.indexOf(got.points)) : null;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <QuestionCard>{pick(attempt.question['prompt'])}</QuestionCard>
+
+      {got && (
+        <motion.div
+          initial={{ y: 30, opacity: 0, scale: 0.9 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          className="rounded-2xl bg-brand-yellow px-4 py-3 text-center text-black"
+        >
+          <div className="font-poppins text-[13px] font-bold uppercase tracking-wider">
+            {tier != null ? TIER_LABEL[tier] ?? '' : ''} · +{got.points}
+          </div>
+          <div className="truncate font-poppins text-xl font-black uppercase">{pick(got.sky?.name) || guess}</div>
+        </motion.div>
+      )}
+
+      {!got && !revealed && canAnswer && (
+        <motion.form
+          key={wrongAt}
+          animate={wrongAt ? { x: [0, -10, 10, -6, 6, 0] } : {}}
+          transition={{ duration: 0.35 }}
+          onSubmit={(e) => { e.preventDefault(); submit(); }}
+          className="flex gap-2"
+        >
+          <input
+            ref={inputRef}
+            value={guess}
+            onChange={(e) => setGuess(e.target.value)}
+            disabled={!open || got != null}
+            maxLength={60}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            placeholder={ready ? 'ჩაწერე პასუხი…' : 'მოემზადე…'}
+            className={cn(
+              'min-w-0 flex-1 rounded-2xl bg-white/10 px-4 py-3.5 font-poppins text-base font-bold text-white ring-2 ring-white/15 placeholder:text-white/40 focus:outline-none focus:ring-brand-yellow',
+              Date.now() < lockUntil && 'ring-red-500',
+            )}
+          />
+          <button
+            type="submit"
+            disabled={locked || guess.trim() === ''}
+            className="rounded-2xl bg-brand-yellow px-5 font-poppins text-sm font-black uppercase text-black disabled:opacity-40"
+          >
+            OK
+          </button>
+        </motion.form>
+      )}
+
+      {!got && !revealed && canAnswer && wrongAt > 0 && Date.now() < lockUntil && (
+        <p className="text-center font-poppins text-sm font-bold text-red-400">არასწორია — სცადე სხვა</p>
+      )}
+
+      {!revealed && !got && (
+        <div className="grid grid-cols-5 gap-1 text-center font-poppins text-[11px] font-bold text-white/60">
+          {TIER_POINTS.map((p, i) => (
+            <div key={p} className="rounded-lg bg-white/5 py-1">
+              <div className="text-white">{p}</div>
+              <div className="truncate px-0.5">{TIER_LABEL[i]}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {revealed && (found.length > 0 || missed.length > 0) && (
+        <div className="rounded-2xl bg-black/30 p-3 ring-1 ring-white/10">
+          {found.length > 0 && (
+            <>
+              <div className="mb-1 font-poppins text-[12px] font-bold uppercase tracking-wider text-white/60">ყველაზე ხშირი პასუხები</div>
+              {found.map((r) => (
+                <div key={`f${r.id}`} className="flex items-center justify-between gap-2 py-0.5 font-poppins text-sm text-white">
+                  <span className="min-w-0 truncate font-bold">{pick(r.name)}</span>
+                  <span className="shrink-0 tabular-nums text-white/60">{r.count} · +{r.points}</span>
+                </div>
+              ))}
+            </>
+          )}
+          {missed.length > 0 && (
+            <>
+              <div className="mb-1 mt-2 font-poppins text-[12px] font-bold uppercase tracking-wider text-brand-yellow">იშვიათი პასუხები, რომლებიც ვერავინ თქვა</div>
+              {missed.map((r) => (
+                <div key={`m${r.id}`} className="flex items-center justify-between gap-2 py-0.5 font-poppins text-sm text-white">
+                  <span className="min-w-0 truncate font-bold">{pick(r.name)}</span>
+                  <span className="shrink-0 tabular-nums text-brand-yellow">+{r.points}</span>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -534,6 +534,9 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
                 screenRef.current = next;
                 setScreen(next);
               }
+            } else if (ack.reason === 'wrong' || ack.reason === 'locked') {
+              // Sky Shot: a wrong typed answer — the view shows it (lastAck) and the player types again.
+              answeredRef.current = null;
             } else {
               // Rejected (closed/invalid/…): leave the question unlocked so
               // the player can answer again inside the window.

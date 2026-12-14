@@ -49,6 +49,8 @@ export interface LiveShowStageProps {
   onAnswer: (answer: unknown) => void;
   /** Bumps when a rejected answer unlocks the question again. */
   retryNonce: number;
+  /** The latest answer ack (Sky Shot shows a wrong typed answer from it). */
+  lastAck?: WlAnswerAck | null;
   rounds?: ShowRound[] | null;
   /** Before kickoff: the registration / host Start panel. */
   pregamePanel: ReactNode;
@@ -314,6 +316,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
             now={now}
             canAnswer={canAnswer}
             ack={serverAck}
+            lastAck={props.lastAck ?? null}
             revealed={showScreen.kind === 'reveal'}
             onAnswer={onAnswer}
           />
