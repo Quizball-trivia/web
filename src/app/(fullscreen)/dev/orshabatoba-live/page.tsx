@@ -70,7 +70,7 @@ function dispatch(key: string, now: number, playableIn: number): WlDispatchEvent
 }
 
 
-/** ?s=demo: the whole flow, clickable. Register → registered → host Start → countdown (?cd=seconds, default 60) → every
+/** ?s=demo: the whole flow, clickable. Register → registered → host Start → countdown (?cd=seconds, default 30) → every
  *  round type with a reveal after each → final. Everything is local; nothing touches the server. */
 const DEMO_STEPS = ['tf', 'mcq', 'zoom', 'evo', 'odd', 'fake'] as const;
 const DEMO_LEAD_MS = 2_500;
@@ -83,7 +83,7 @@ function DemoFlow() {
   const copy = liveEventCopy('ka');
   const [cdMs] = useState(() => {
     const v = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('cd'));
-    return (Number.isFinite(v) && v > 0 ? v : 60) * 1000;
+    return (Number.isFinite(v) && v > 0 ? v : 30) * 1000;
   });
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
