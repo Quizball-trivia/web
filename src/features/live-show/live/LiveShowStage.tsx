@@ -25,7 +25,7 @@ import { QuestionView } from '../views/QuestionViews';
 import { ShowHeader, StageIntro } from '../views/ShowScreens';
 import { ArenaScoreSplash } from '@/components/game/ArenaScoreSplash';
 import { WlKindQuestion } from './WlKindQuestion';
-import { SkyShotShowStage } from './SkyShotShowStage';
+import { SkyShotShowStage, skyShotHeightOf } from './SkyShotShowStage';
 import {
   bigRounds, correctIdOf, showKindOf, WL_SHOW_KINDS, toBoard, toRevealStats, toShowQuestion, toStages, type LiveShowKind, type ShowRound,
 } from './showLive.adapter';
@@ -401,7 +401,9 @@ export function LiveShowStage(props: LiveShowStageProps) {
         rank={canAnswer ? rank : null}
         alive={alive}
         selfUserId={selfUserId}
-        board={<LiveBoard locale={locale} board={showBoard} selfUserId={selfUserId} yourScore={canAnswer ? score : null} />}
+        board={<LiveBoard locale={locale} board={showBoard} selfUserId={selfUserId} yourScore={canAnswer ? score : null} rows={SKY_SHOT_BOARD_ROWS}
+          // Board points add up over the whole game: they read as this round's height only when Sky Shot opens it.
+          formatPoints={attempt.round_index === 0 ? (p) => skyShotHeightOf(p, rounds?.[0]?.count ?? 10) : undefined} />}
         onExit={props.onExit}
       />
     );
@@ -517,18 +519,24 @@ export function LiveShowStage(props: LiveShowStageProps) {
 }
 
 const BOARD_ROWS = 10;
+/** Sky Shot's board: the show's winners all in view. */
+const SKY_SHOT_BOARD_ROWS = 20;
 /** The show's winners: the top of the final board. */
 const WINNERS = 20;
 
-/** The live leaderboard: top 10, rows slide when places change, and your row is always shown (pinned when outside). */
-function LiveBoard({ locale, board, selfUserId, yourScore, title }: {
+/** The live leaderboard: top 10 (or `rows`), rows slide when places change, and your row is always shown (pinned when outside). */
+function LiveBoard({ locale, board, selfUserId, yourScore, title, rows = BOARD_ROWS, formatPoints = String }: {
   locale: ShowLocale;
   board: ReturnType<typeof toBoard>;
   selfUserId: string | null;
   yourScore: number | null;
   title?: string;
+  rows?: number;
+  /** How a score reads (Sky Shot shows it as the height reached). */
+  formatPoints?: (points: number) => string;
 }) {
-  const top = board.slice(0, BOARD_ROWS);
+  const top = board.slice(0, rows);
+  const dense = rows > BOARD_ROWS;
   const me = selfUserId ? board.find((r) => r.id === selfUserId) : undefined;
   const meShown = me && top.some((r) => r.id === me.id);
   return (
@@ -541,22 +549,22 @@ function LiveBoard({ locale, board, selfUserId, yourScore, title }: {
         <p className="px-1 py-3 font-poppins text-[13px] font-semibold text-white/50">{locale === 'ka' ? 'ქულები პირველი კითხვის შემდეგ გამოჩნდება.' : 'Scores appear after the first question.'}</p>
       ) : (
         <LayoutGroup>
-          <ol className="flex flex-col gap-1">
+          <ol className={cn('flex flex-col', dense ? 'gap-0.5' : 'gap-1')}>
             {top.map((r) => (
               <motion.li key={r.id} layout transition={{ type: 'spring', stiffness: 500, damping: 40 }}>
-                <BoardLine row={r} mine={r.id === selfUserId} />
+                <BoardLine row={r} mine={r.id === selfUserId} dense={dense} formatPoints={formatPoints} />
               </motion.li>
             ))}
           </ol>
         </LayoutGroup>
       )}
       {me && !meShown && (
-        <div className="mt-2 border-t border-white/10 pt-2"><BoardLine row={me} mine /></div>
+        <div className="mt-2 border-t border-white/10 pt-2"><BoardLine row={me} mine dense={dense} formatPoints={formatPoints} /></div>
       )}
       {!me && yourScore != null && (
         <div className="mt-2 flex items-center justify-between rounded-xl bg-brand-green/20 px-3 py-2 ring-2 ring-brand-green">
           <span className="font-poppins text-sm font-bold text-white">{locale === 'ka' ? 'შენი ქულა' : 'Your score'}</span>
-          <span className="font-poppins text-sm font-bold tabular-nums text-white">{yourScore}</span>
+          <span className="font-poppins text-sm font-bold tabular-nums text-white">{formatPoints(yourScore)}</span>
         </div>
       )}
     </section>
@@ -637,7 +645,7 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
         </div>
       </div>
       <ol className="flex flex-col gap-1.5">
-        {top.map((r) => <BoardLine key={r.id} row={r} mine={r.id === selfUserId} />)}
+        {top.map((r) => <li key={r.id}><BoardLine row={r} mine={r.id === selfUserId} /></li>)}
         {me && !meShown && (
           <>
             <li className="text-center font-poppins text-xs font-bold text-white/40">…</li>
@@ -662,13 +670,13 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
   );
 }
 
-function BoardLine({ row, mine }: { row: ReturnType<typeof toBoard>[number]; mine: boolean }) {
+function BoardLine({ row, mine, dense = false, formatPoints = String }: { row: ReturnType<typeof toBoard>[number]; mine: boolean; dense?: boolean; formatPoints?: (points: number) => string }) {
   return (
-    <li className={cn('flex items-center gap-3 rounded-xl px-3 py-2', mine ? 'bg-brand-green/25 ring-2 ring-brand-green' : 'bg-white/5')}>
+    <div className={cn('flex items-center gap-3 rounded-xl px-3', dense ? 'py-1.5' : 'py-2', mine ? 'bg-brand-green/25 ring-2 ring-brand-green' : 'bg-white/5')}>
       <span className={cn('w-7 font-poppins text-base font-black tabular-nums', row.rank <= 3 ? 'text-brand-yellow' : 'text-white/60')}>{row.rank}</span>
       <span className="min-w-0 flex-1 truncate font-poppins text-sm font-black uppercase text-white">{row.name}</span>
-      <span className="font-poppins text-sm font-black tabular-nums text-white">{row.points}</span>
-    </li>
+      <span className="font-poppins text-sm font-black tabular-nums text-white">{formatPoints(row.points)}</span>
+    </div>
   );
 }
 
