@@ -25,6 +25,7 @@ import { QuestionView } from '../views/QuestionViews';
 import { ShowHeader, StageIntro } from '../views/ShowScreens';
 import { ArenaScoreSplash } from '@/components/game/ArenaScoreSplash';
 import { WlKindQuestion } from './WlKindQuestion';
+import { SkyShotShowStage } from './SkyShotShowStage';
 import {
   bigRounds, correctIdOf, showKindOf, WL_SHOW_KINDS, toBoard, toRevealStats, toShowQuestion, toStages, type LiveShowKind, type ShowRound,
 } from './showLive.adapter';
@@ -49,6 +50,8 @@ export interface LiveShowStageProps {
   onAnswer: (answer: unknown) => void;
   /** Bumps when a rejected answer unlocks the question again. */
   retryNonce: number;
+  /** The latest answer ack (Sky Shot shows a wrong typed answer from it). */
+  lastAck?: WlAnswerAck | null;
   rounds?: ShowRound[] | null;
   /** Before kickoff: the registration / host Start panel. */
   pregamePanel: ReactNode;
@@ -377,6 +380,31 @@ export function LiveShowStage(props: LiveShowStageProps) {
     );
   } else {
     panel = <PanelCard><p className="font-poppins text-lg font-black text-white">{locale === 'ka' ? 'მოემზადე…' : 'Get ready…'}</p></PanelCard>;
+  }
+
+  // Sky Shot plays in its own screen (the 3D pitch and the climbing ball), with the show's clock and leaderboard.
+  if (phase === 'game' && attempt?.kind === 'sky_shot' && screen.kind !== 'cancelled' && showScreen.kind !== 'champion' && !roundBreak) {
+    return (
+      <SkyShotShowStage
+        attempt={attempt}
+        total={rounds?.[attempt.round_index]?.count ?? 10}
+        now={now}
+        intro={showScreen.kind === 'stage_intro'}
+        revealed={showScreen.kind === 'reveal'}
+        canAnswer={canAnswer}
+        eliminated={props.eliminated ?? false}
+        ack={serverAck}
+        lastAck={props.lastAck ?? null}
+        retryNonce={retryNonce}
+        onAnswer={onAnswer}
+        score={score}
+        rank={canAnswer ? rank : null}
+        alive={alive}
+        selfUserId={selfUserId}
+        board={<LiveBoard locale={locale} board={showBoard} selfUserId={selfUserId} yourScore={canAnswer ? score : null} />}
+        onExit={props.onExit}
+      />
+    );
   }
 
   if (props.fullPage) {

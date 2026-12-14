@@ -359,9 +359,12 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         const priorAck: WlAnswerAck | null = snapshot.your_answer
           ? { accepted: true, ...snapshot.your_answer }
           : null;
+        // An answer still waiting for its ack loses it here (the retry gives up once the lock is gone): reopen the box.
+        const dropped = inFlightRef.current === attempt.attempt_id && !priorAck;
         currentAttemptRef.current = restored;
         answeredRef.current = priorAck;
         inFlightRef.current = null;
+        if (dropped) setRetryNonce((n) => n + 1);
         if (priorAck?.accepted) {
           scoredRef.current.set(attempt.attempt_id, priorAck.points);
         }
@@ -534,6 +537,9 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
                 screenRef.current = next;
                 setScreen(next);
               }
+            } else if (ack.reason === 'wrong' || ack.reason === 'locked') {
+              // Sky Shot: a wrong typed answer — the view shows it (lastAck) and the player types again.
+              answeredRef.current = null;
             } else {
               // Rejected (closed/invalid/…): leave the question unlocked so
               // the player can answer again inside the window.

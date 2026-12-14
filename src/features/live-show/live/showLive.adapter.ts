@@ -18,8 +18,8 @@ export type LiveShowKind = Extract<ShowQuestionKind, 'true_false' | 'mcq' | 'zoo
 const LIVE_KINDS: readonly LiveShowKind[] = ['true_false', 'mcq', 'zoom_out', 'evolution', 'odd_one_out', 'fake_fact'];
 
 /** Weekend League kinds a show can also play (rendered with the Weekend League question views). */
-export type WlShowKind = 'put_in_order' | 'career_path' | 'who_am_i';
-export const WL_SHOW_KINDS: ReadonlySet<string> = new Set<WlShowKind>(['put_in_order', 'career_path', 'who_am_i']);
+export type WlShowKind = 'put_in_order' | 'career_path' | 'who_am_i' | 'sky_shot';
+export const WL_SHOW_KINDS: ReadonlySet<string> = new Set<WlShowKind>(['put_in_order', 'career_path', 'who_am_i', 'sky_shot']);
 
 export interface ShowRound {
   kind: LiveShowKind | WlShowKind;
@@ -133,7 +133,7 @@ export function correctIdOf(reveal: Pick<WlRevealEventPayload, 'evaluation'> | n
 }
 
 /** The reveal's answer split, as the show's reveal stats. */
-export function toRevealStats(reveal: Pick<WlRevealEventPayload, 'answered' | 'distribution' | 'evaluation'>): RevealStats {
+export function toRevealStats(reveal: Pick<WlRevealEventPayload, 'answered' | 'distribution' | 'evaluation'> & { kind?: string }): RevealStats {
   const answered = Math.max(0, Number(reveal.answered) || 0);
   const dist = reveal.distribution ?? {};
   const total = Math.max(1, answered || Object.values(dist).reduce((s, n) => s + (Number(n) || 0), 0));
@@ -143,7 +143,8 @@ export function toRevealStats(reveal: Pick<WlRevealEventPayload, 'answered' | 'd
   return {
     shares,
     answered,
-    correctShare: correct != null ? shares[correct] ?? 0 : 0,
+    // Sky Shot has no single right answer: the studio reacts neutrally.
+    correctShare: correct != null ? shares[correct] ?? 0 : reveal.kind === 'sky_shot' ? 0.5 : 0,
     values: [],
     minesFoundAvg: 0,
     minesHitShare: 0,
@@ -172,10 +173,10 @@ export function toStages(rounds: readonly ShowRound[] | null | undefined, seen: 
     : Array.from({ length: seen.size ? Math.max(...seen.keys()) + 1 : 0 }, (_, i) => seen.get(i) ?? { kind: 'mcq' as const, count: 1 });
   return layout.map((r, i) => ({
     id: `round-${i}`,
-    title: r.title ? { en: r.title.en, ka: r.title.ka } : KIND_LABEL[isLiveKind(r.kind) ? r.kind : 'mcq'],
+    title: r.title ? { en: r.title.en, ka: r.title.ka } : KIND_LABEL[isLiveKind(r.kind) ? r.kind : r.kind === 'sky_shot' ? 'sky_shot' : 'mcq'],
     // The round card lists the kinds it plays; one is enough to label it.
     questions: Array.from({ length: r.count }, (_, q) => (
-      { id: `round-${i}-${q}`, kind: isLiveKind(r.kind) ? r.kind : 'mcq', prompt: { en: '' }, options: [], correctId: '' } as unknown as ShowQuestion
+      { id: `round-${i}-${q}`, kind: isLiveKind(r.kind) ? r.kind : r.kind === 'sky_shot' ? 'sky_shot' : 'mcq', prompt: { en: '' }, options: [], correctId: '' } as unknown as ShowQuestion
     )),
   }));
 }
