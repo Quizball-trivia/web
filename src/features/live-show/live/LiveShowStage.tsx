@@ -558,8 +558,12 @@ function LiveBoard({ locale, board, selfUserId, yourScore, title, rows = BOARD_R
           </ol>
         </LayoutGroup>
       )}
+      {/* Your own place under the top rows. Pinned to the bottom of whatever scrolls the board (the desktop panel, the
+          phone's reveal sheet), so a long board never pushes you out of view. */}
       {me && !meShown && (
-        <div className="mt-2 border-t border-white/10 pt-2"><BoardLine row={me} mine dense={dense} formatPoints={formatPoints} /></div>
+        <div className="sticky bottom-[calc(-1px-var(--sheet-pad,0px))] z-10 -mx-3 -mb-3 mt-2 rounded-b-2xl border-t border-white/10 bg-surface-page-alt px-3 pb-[calc(0.75rem+var(--sheet-pad,0px))] pt-2">
+          <BoardLine row={me} mine dense={dense} formatPoints={formatPoints} />
+        </div>
       )}
       {!me && yourScore != null && (
         <div className="mt-2 flex items-center justify-between rounded-xl bg-brand-green/20 px-3 py-2 ring-2 ring-brand-green">
@@ -649,7 +653,7 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
         {me && !meShown && (
           <>
             <li className="text-center font-poppins text-xs font-bold text-white/40">…</li>
-            <BoardLine row={me} mine />
+            <li><BoardLine row={me} mine /></li>
           </>
         )}
       </ol>
