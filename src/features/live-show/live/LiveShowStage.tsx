@@ -401,7 +401,9 @@ export function LiveShowStage(props: LiveShowStageProps) {
         rank={canAnswer ? rank : null}
         alive={alive}
         selfUserId={selfUserId}
-        board={<LiveBoard locale={locale} board={showBoard} selfUserId={selfUserId} yourScore={canAnswer ? score : null} rows={SKY_SHOT_BOARD_ROWS} formatPoints={(p) => skyShotHeightOf(p, rounds?.[attempt.round_index]?.count ?? 10)} />}
+        board={<LiveBoard locale={locale} board={showBoard} selfUserId={selfUserId} yourScore={canAnswer ? score : null} rows={SKY_SHOT_BOARD_ROWS}
+          // Board points add up over the whole game: they read as this round's height only when Sky Shot opens it.
+          formatPoints={attempt.round_index === 0 ? (p) => skyShotHeightOf(p, rounds?.[0]?.count ?? 10) : undefined} />}
         onExit={props.onExit}
       />
     );
@@ -643,7 +645,7 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
         </div>
       </div>
       <ol className="flex flex-col gap-1.5">
-        {top.map((r) => <BoardLine key={r.id} row={r} mine={r.id === selfUserId} />)}
+        {top.map((r) => <li key={r.id}><BoardLine row={r} mine={r.id === selfUserId} /></li>)}
         {me && !meShown && (
           <>
             <li className="text-center font-poppins text-xs font-bold text-white/40">…</li>

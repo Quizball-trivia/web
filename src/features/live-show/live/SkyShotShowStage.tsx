@@ -181,7 +181,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
     const startsIn = Math.max(0, Math.ceil((attempt.playableAt - now) / 1000));
     hud = (
       <>
-        <Header onExit={onExit} pips={pips} q={null} total={total} height={skyShotHeightOf(score, total)} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
+        <Header onExit={onExit} pips={pips} q={null} total={total} height={altitudeOfScore(banked * scale)} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
         <div className="mt-6">
           <Logo words={g.brand} className="text-6xl" />
           <p className="mt-3 max-w-[13rem] text-xs font-bold leading-snug text-white/85 drop-shadow">{g.tag}</p>

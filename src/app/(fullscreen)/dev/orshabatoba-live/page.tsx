@@ -52,7 +52,9 @@ const NAMES = ['Talakha', 'FleetChamp1', 'gio_10', 'nino', 'luka.k', 'sandro', '
 const SKY_NAMES = [...NAMES, 'irakli', 'keti', 'shota', 'nika_b', 'eka', 'zura', 'temo', 'salome', 'gela', 'tamo', 'rati', 'lizi'];
 const SKY_POINTS = [720, 540, 400, 330, 300, 260, 240, 200, 190, 160, 140, 130, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 10];
 const SKY_BOARD: WlBoardRow[] = SKY_NAMES.map((n, i) => ({ user_id: i === 3 ? 'u0' : i === 0 ? 'u3' : `u${i}`, nickname: n, points: SKY_POINTS[i]!, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
-const SKY_ROUND = ROUNDS.length;
+/** Sky Shot opens the dev show (its board then reads in metres). */
+const SKY_ROUND = 0;
+const SKY_ROUNDS: ShowRound[] = [{ kind: 'sky_shot', count: 10 }];
 
 const BOARD: WlBoardRow[] = NAMES.map((n, i) => ({ user_id: `u${i}`, nickname: n, points: 2100 - i * 140, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
 
@@ -251,7 +253,7 @@ function DevOrshabatobaLive() {
       canAnswer={canAnswer}
       onAnswer={() => {}}
       retryNonce={0}
-      rounds={ROUNDS}
+      rounds={s.startsWith('sky') ? SKY_ROUNDS : ROUNDS}
       lobbyLine={copy.startsWhenHostsSay}
       pregamePanel={(
         <EventLobby
