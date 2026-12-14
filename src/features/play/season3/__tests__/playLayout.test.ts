@@ -8,15 +8,20 @@ const card = (slug: string, extra: Partial<Season3Card> = {}): Season3Card => ({
 });
 
 describe("Play page layout", () => {
+  const dailyMode = (slug: string) => ({ slug, dailyType: slug.replace("daily-", "") }) as unknown as DemoModeCard;
   const cards = [
     card("match", { group: "online", online: "ranked" }),
+    card("friendly", { group: "online", online: "friendly" }),
     card("mini-football-grid", { group: "online", online: "grid" }),
     card("football-codenames", { group: "online", online: "codenames" }),
     card("auction", { group: "online", online: "auction" }),
+    card("daily-trueFalse", { mode: dailyMode("daily-trueFalse") }),
     card("sky-shot"),
     card("tenable"),
+    card("mini-final-third", { group: "coins" }),
     card("football-darts-501"),
     card("football-draft"),
+    card("lab-missing-xi"),
     card("pistas"),
   ];
 
@@ -24,23 +29,26 @@ describe("Play page layout", () => {
     expect(layoutPlayCards(cards).ranked.map((c) => c.slug)).toEqual(["match", "auction", "mini-football-grid"]);
   });
 
-  it("the daily challenge is Sky Shot, and it is not repeated in the library", () => {
-    const layout = layoutPlayCards(cards);
-    expect(layout.daily?.slug).toBe("sky-shot");
-    expect(layout.library.map((c) => c.slug)).not.toContain("sky-shot");
+  it("all games: the full games, Football Draft then Darts first, the rest in their order", () => {
+    expect(layoutPlayCards(cards).games.map((c) => c.slug)).toEqual(["football-draft", "football-darts-501", "football-codenames", "tenable", "pistas"]);
   });
 
-  it("library opens with Football Draft then Darts, the rest keep their order", () => {
-    expect(layoutPlayCards(cards).library.map((c) => c.slug)).toEqual(["football-draft", "football-darts-501", "football-codenames", "tenable", "pistas"]);
+  it("daily challenge: Sky Shot first, then the other daily challenges", () => {
+    expect(layoutPlayCards(cards).daily.map((c) => c.slug)).toEqual(["sky-shot", "daily-trueFalse"]);
   });
 
-  it("a ranked game that is switched off simply leaves the row; no card appears twice", () => {
+  it("other games: the coin games and minis", () => {
+    expect(layoutPlayCards(cards).other.map((c) => c.slug)).toEqual(["mini-final-third", "lab-missing-xi"]);
+  });
+
+  it("no card appears twice; the friends room's mode card is left to its own section", () => {
     const layout = layoutPlayCards(cards.filter((c) => c.slug !== "auction" && c.slug !== "sky-shot"));
     expect(layout.ranked.map((c) => c.slug)).toEqual(["match", "mini-football-grid"]);
-    expect(layout.daily).toBeNull();
-    const all = [...layout.ranked, ...layout.library].map((c) => c.slug);
+    expect(layout.daily.map((c) => c.slug)).toEqual(["daily-trueFalse"]);
+    const all = [...layout.ranked, ...layout.games, ...layout.daily, ...layout.other].map((c) => c.slug);
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(cards.length - 2);
+    expect(all).not.toContain("friendly");
+    expect(all).toHaveLength(cards.length - 3);
   });
 });
 

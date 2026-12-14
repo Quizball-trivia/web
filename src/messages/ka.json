@@ -3391,7 +3391,9 @@
     "friendsTitle": "ითამაშე მეგობრებთან",
     "createRoom": "ოთახის შექმნა",
     "dailyChallenge": "დღის გამოწვევა",
-    "library": "ბიბლიოთეკა",
+    "allGames": "ყველა თამაში",
+    "friendly": "ამხანაგური",
+    "otherGames": "სხვა თამაშები",
     "badge": {
       "solo": "სოლო",
       "friends": "მეგობრები"

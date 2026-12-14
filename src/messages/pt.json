@@ -3391,7 +3391,9 @@
     "friendsTitle": "Jogar com amigos",
     "createRoom": "Criar sala",
     "dailyChallenge": "Desafio diário",
-    "library": "Biblioteca",
+    "allGames": "Todos os jogos",
+    "friendly": "Amistoso",
+    "otherGames": "Outros jogos",
     "badge": {
       "solo": "Solo",
       "friends": "Amigos"

@@ -15,7 +15,7 @@ import { type OnlineModeId, type Season3Card } from "./season3Cards";
 import { useSeason3Cards } from "./useSeason3Cards";
 import { Season3GameCard, type CardEnv } from "./Season3Card";
 import { HotGames } from "./HotGames";
-import { DailyChallengeCard, FriendsCard } from "./PriorityCards";
+import { FriendsCard } from "./PriorityCards";
 import { layoutPlayCards } from "./playLayout";
 import { useRewardsState } from "@/features/rewards/useRewards";
 import { StreakStrip } from "./StreakStrip";
@@ -61,8 +61,8 @@ export function PlayStreak({ rewards }: { rewards: RewardsState | null }) {
 }
 
 /**
- * Season 3 Play page (owner 12-14): the ranked games first, then "Play with friends" beside the daily challenge and
- * its streak, then the library. No search and no filters: the page is short enough to read.
+ * Season 3 Play page (owner 12-14), five plain sections in this order: ranked, all games, daily challenge (with the
+ * streak), friendly, other games. No search, no filters and no lists by kind.
  */
 export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptions }: ModeSelectionScreenProps) {
   const { t } = useLocale();
@@ -76,10 +76,9 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const { favs, toggle } = useFavourites(cards.map((card) => card.slug));
   const art = useCardArt();
 
-  const { ranked, daily, library } = layoutPlayCards(cards);
-  // The daily challenge is always at the top of the page, so it is not repeated among the favourites.
-  const favCards = favs.map((slug) => cards.find((card) => card.slug === slug))
-    .filter((card): card is Season3Card => Boolean(card) && card?.slug !== daily?.slug);
+  const { ranked, games, daily, other } = layoutPlayCards(cards);
+  // Games a member pinned with ☆ keep their own row; without pins the row is not there.
+  const favCards = favs.map((slug) => cards.find((card) => card.slug === slug)).filter((card): card is Season3Card => Boolean(card));
 
   const openOnline = (id: OnlineModeId) => {
     if (id === "ranked") flows.openRankedFlow();
@@ -105,22 +104,35 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
 
       <div className="mt-3 space-y-6 md:space-y-8">
         <HotGames cards={ranked} env={env} trending={false} variant="ranked" />
-        <div className="grid gap-3 md:grid-cols-2 md:gap-4" data-play-section="priority">
-          <FriendsCard onOpen={flows.openFriendly} />
-          <DailyChallengeCard card={daily} env={env}>
-            <PlayStreak rewards={rewards} />
-          </DailyChallengeCard>
-        </div>
         {favCards.length > 0 && (
           <section data-play-section="fav">
             <Heading><span aria-hidden className="text-brand-yellow">★</span> {t("playSeason3.favourites")}</Heading>
             {grid(favCards, "fav")}
           </section>
         )}
-        <section data-play-section="library">
-          <Heading count={library.length}>{t("playSeason3.library")}</Heading>
-          {grid(library, "library")}
+        {games.length > 0 && (
+          <section data-play-section="games">
+            <Heading count={games.length}>{t("playSeason3.allGames")}</Heading>
+            {grid(games, "games")}
+          </section>
+        )}
+        {daily.length > 0 && (
+          <section data-play-section="daily">
+            <Heading count={daily.length}>{t("playSeason3.dailyChallenge")}</Heading>
+            <div className="mb-3 empty:hidden"><PlayStreak rewards={rewards} /></div>
+            {grid(daily, "daily")}
+          </section>
+        )}
+        <section data-play-section="friendly">
+          <Heading>{t("playSeason3.friendly")}</Heading>
+          <FriendsCard onOpen={flows.openFriendly} />
         </section>
+        {other.length > 0 && (
+          <section data-play-section="other">
+            <Heading count={other.length}>{t("playSeason3.otherGames")}</Heading>
+            {grid(other, "other")}
+          </section>
+        )}
       </div>
 
       {flows.modals}
