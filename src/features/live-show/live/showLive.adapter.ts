@@ -133,7 +133,7 @@ export function correctIdOf(reveal: Pick<WlRevealEventPayload, 'evaluation'> | n
 }
 
 /** The reveal's answer split, as the show's reveal stats. */
-export function toRevealStats(reveal: Pick<WlRevealEventPayload, 'answered' | 'distribution' | 'evaluation'>): RevealStats {
+export function toRevealStats(reveal: Pick<WlRevealEventPayload, 'answered' | 'distribution' | 'evaluation'> & { kind?: string }): RevealStats {
   const answered = Math.max(0, Number(reveal.answered) || 0);
   const dist = reveal.distribution ?? {};
   const total = Math.max(1, answered || Object.values(dist).reduce((s, n) => s + (Number(n) || 0), 0));
@@ -143,7 +143,8 @@ export function toRevealStats(reveal: Pick<WlRevealEventPayload, 'answered' | 'd
   return {
     shares,
     answered,
-    correctShare: correct != null ? shares[correct] ?? 0 : 0,
+    // Sky Shot has no single right answer: the studio reacts neutrally.
+    correctShare: correct != null ? shares[correct] ?? 0 : reveal.kind === 'sky_shot' ? 0.5 : 0,
     values: [],
     minesFoundAvg: 0,
     minesHitShare: 0,
