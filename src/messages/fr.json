@@ -2107,6 +2107,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Défi du jour déjà terminé",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Contenu du défi du jour indisponible"
   },
+  "season3Trailer": {
+    "title": "Saison 3 · 21 déc.",
+    "watch": "Voir la bande-annonce",
+    "later": "Plus tard",
+    "error": "Impossible de charger la bande-annonce."
+  },
   "announcements": {
     "sectionTitle": "Actualités",
     "rpRebalanceTitle": "Mise à jour du système de points du mode classé",

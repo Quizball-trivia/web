@@ -2107,6 +2107,12 @@
     "DAILY_CHALLENGE_ALREADY_COMPLETED": "Desafío diario ya completado",
     "DAILY_CHALLENGE_CONTENT_UNAVAILABLE": "Contenido del desafío diario no disponible"
   },
+  "season3Trailer": {
+    "title": "Temporada 3 · 21 dic",
+    "watch": "Ver tráiler",
+    "later": "Más tarde",
+    "error": "No se pudo cargar el tráiler."
+  },
   "announcements": {
     "sectionTitle": "Noticias",
     "rpRebalanceTitle": "Actualización del sistema de puntos clasificatorios",
