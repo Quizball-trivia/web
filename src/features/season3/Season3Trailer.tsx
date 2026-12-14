@@ -104,13 +104,15 @@ function TrailerCard({ viewer, assets }: { viewer?: string; assets: string }) {
   return (
     <>
       <button type="button" ref={banner} onClick={() => play('banner')} aria-haspopup="dialog"
-        className="relative my-3 flex w-full items-center gap-4 overflow-hidden rounded-xl border border-white/20 bg-gradient-to-r from-blue-600 via-brand-blue to-indigo-950 px-4 py-2 text-left text-white shadow-sm hover:brightness-110 focus-visible:outline-2 focus-visible:outline-brand-yellow md:gap-6 md:px-6">
+        className="relative my-3 flex w-full items-center gap-4 overflow-hidden rounded-xl bg-brand-blue px-4 py-2 text-left text-white shadow-sm hover:brightness-110 focus-visible:outline-2 focus-visible:outline-brand-yellow md:gap-6 md:px-6">
         <span aria-hidden className="-my-2 -rotate-6 font-poppins text-7xl font-black italic leading-none text-brand-yellow drop-shadow-md">3</span>
         <span className="flex-1">
           <span className="block font-poppins text-base font-extrabold uppercase leading-tight md:text-xl">{title}</span>
-          <span className="mt-1 block text-sm font-semibold leading-tight">{watch}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold leading-tight">
+            <Play aria-hidden className="size-3.5 shrink-0 fill-current" />
+            {watch}
+          </span>
         </span>
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-brand-blue"><Play aria-hidden className="ml-0.5 size-5 fill-current" /></span>
       </button>
       <Dialog open={screen !== null} onOpenChange={open => {
         if (open) return;
