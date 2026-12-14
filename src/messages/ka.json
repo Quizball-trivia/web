@@ -3387,6 +3387,15 @@
     "online": "ონლაინ",
     "friendlyDescription": "შექმენი ოთახი და ეთამაშე მეგობრებს კოდით ან ბმულით.",
     "hotGames": "ცხელი თამაშები",
+    "ranked": "რეიტინგული",
+    "friendsTitle": "ითამაშე მეგობრებთან",
+    "createRoom": "ოთახის შექმნა",
+    "dailyChallenge": "დღის გამოწვევა",
+    "library": "ბიბლიოთეკა",
+    "badge": {
+      "solo": "სოლო",
+      "friends": "მეგობრები"
+    },
     "trending": "პოპულარული",
     "play": "თამაში",
     "quizMatch": "Kick Off",

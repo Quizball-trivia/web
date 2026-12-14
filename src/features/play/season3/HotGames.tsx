@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Flame, Play, Star } from "lucide-react";
+import { Check, Flame, Play, Star, Trophy } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
 import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
 import { KIND_COLOR } from "./gameKinds";
-import { PreviewSheet, showsSnapshot, useCardPlay, type CardEnv } from "./Season3Card";
+import { CardBadges, PreviewSheet, showsSnapshot, useCardPlay, type CardEnv } from "./Season3Card";
 import type { Season3Card } from "./season3Cards";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
@@ -60,6 +60,7 @@ function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEn
         <div className="flex flex-1 flex-col items-center px-4 pb-4 pt-3">
           <h3 className="line-clamp-2 text-[19px] uppercase leading-[1.08] text-white md:text-[22px]" style={poppins}>{card.title}</h3>
           <p className="mt-1.5 line-clamp-3 font-poppins text-[12px] leading-snug text-white/85 md:text-[13px]">{card.description}</p>
+          <CardBadges card={card} env={env} className="mt-2 justify-center" />
           <span className={cn("mt-auto inline-flex h-10 min-w-[112px] items-center justify-center gap-1.5 rounded-[10px] px-6 pt-0 text-[15px] uppercase tracking-wide",
             play ? "bg-brand-yellow text-black" : "bg-white/[0.08] text-white/60")} style={{ ...poppins, marginTop: 14 }}>
             {card.dailyDone && !play ? <><Check className="size-4" strokeWidth={3} />{t("play.completed")}</> : t("playSeason3.play")}
@@ -90,18 +91,21 @@ function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEn
 }
 
 /**
- * The Season 3 "Hot games" row: the most played of the hot games, biggest cards on the page. `trending`: the order
- * comes from the server's popularity numbers (without them it is the hand-made order, so nothing is "Trending").
+ * The Play page's row of biggest cards. `variant`: "ranked" is the main ranked games in their fixed order (the page's
+ * first row); "hot" is the most played games. `trending`: the order comes from the server's popularity numbers
+ * (without them it is the hand-made order, so nothing is "Trending").
  */
-export function HotGames({ cards, env, trending }: { cards: Season3Card[]; env: CardEnv; trending: boolean }) {
+export function HotGames({ cards, env, trending, variant = "hot" }: { cards: Season3Card[]; env: CardEnv; trending: boolean; variant?: "hot" | "ranked" }) {
   const { t } = useLocale();
   if (cards.length === 0) return null;
+  const ranked = variant === "ranked";
   return (
-    <section data-play-section="hot">
+    <section data-play-section={variant}>
       <h2 className="mb-2.5 flex items-center gap-2 text-[15px] uppercase text-white md:text-lg" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600 }}>
-        <Flame className="size-5 fill-brand-orange text-brand-orange" />{t("playSeason3.hotGames")}
+        {ranked ? <Trophy className="size-5 text-brand-yellow" /> : <Flame className="size-5 fill-brand-orange text-brand-orange" />}
+        {t(ranked ? "playSeason3.ranked" : "playSeason3.hotGames")}
       </h2>
-      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0">
+      <div className={cn("-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide md:mx-0 md:grid md:gap-4 md:overflow-visible md:px-0", ranked ? "md:grid-cols-3" : "md:grid-cols-4")}>
         {cards.map((card, index) => <HotCard key={card.slug} card={card} env={env} rank={index} trending={trending} />)}
       </div>
     </section>

@@ -3387,6 +3387,15 @@
     "online": "Online",
     "friendlyDescription": "Crea una sala y juega con tus amigos con un código o un enlace.",
     "hotGames": "Juegos populares",
+    "ranked": "Clasificatorias",
+    "friendsTitle": "Jugar con amigos",
+    "createRoom": "Crear sala",
+    "dailyChallenge": "Desafío diario",
+    "library": "Biblioteca",
+    "badge": {
+      "solo": "Solo",
+      "friends": "Amigos"
+    },
     "trending": "Tendencia",
     "play": "Jugar",
     "quizMatch": "Kick Off",

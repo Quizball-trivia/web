@@ -3387,6 +3387,15 @@
     "online": "Online",
     "friendlyDescription": "Φτιάξε ένα δωμάτιο και παίξε με φίλους με κωδικό ή σύνδεσμο.",
     "hotGames": "Δημοφιλή παιχνίδια",
+    "ranked": "Κατάταξη",
+    "friendsTitle": "Παίξε με φίλους",
+    "createRoom": "Δημιουργία δωματίου",
+    "dailyChallenge": "Ημερήσια πρόκληση",
+    "library": "Βιβλιοθήκη",
+    "badge": {
+      "solo": "Σόλο",
+      "friends": "Φίλοι"
+    },
     "trending": "Τάση",
     "play": "Παίξε",
     "quizMatch": "Kick Off",

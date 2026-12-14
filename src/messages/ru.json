@@ -3387,6 +3387,15 @@
     "online": "Онлайн",
     "friendlyDescription": "Создайте комнату и играйте с друзьями по коду или ссылке.",
     "hotGames": "Популярные игры",
+    "ranked": "Рейтинговые",
+    "friendsTitle": "Играть с друзьями",
+    "createRoom": "Создать комнату",
+    "dailyChallenge": "Вызов дня",
+    "library": "Библиотека",
+    "badge": {
+      "solo": "Соло",
+      "friends": "Друзья"
+    },
     "trending": "В тренде",
     "play": "Играть",
     "quizMatch": "Kick Off",

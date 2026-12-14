@@ -3387,6 +3387,15 @@
     "online": "Online",
     "friendlyDescription": "Bir oda aç, arkadaşlarınla kod ya da bağlantıyla oyna.",
     "hotGames": "Popüler oyunlar",
+    "ranked": "Dereceli",
+    "friendsTitle": "Arkadaşlarınla oyna",
+    "createRoom": "Oda oluştur",
+    "dailyChallenge": "Günün meydan okuması",
+    "library": "Kütüphane",
+    "badge": {
+      "solo": "Tek kişilik",
+      "friends": "Arkadaşlar"
+    },
     "trending": "Trend",
     "play": "Oyna",
     "quizMatch": "Kick Off",

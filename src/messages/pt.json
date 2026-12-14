@@ -3387,6 +3387,15 @@
     "online": "Online",
     "friendlyDescription": "Crie uma sala e jogue com seus amigos por código ou link.",
     "hotGames": "Jogos em alta",
+    "ranked": "Ranqueadas",
+    "friendsTitle": "Jogar com amigos",
+    "createRoom": "Criar sala",
+    "dailyChallenge": "Desafio diário",
+    "library": "Biblioteca",
+    "badge": {
+      "solo": "Solo",
+      "friends": "Amigos"
+    },
     "trending": "Em alta",
     "play": "Jogar",
     "quizMatch": "Kick Off",

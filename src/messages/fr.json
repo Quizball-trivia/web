@@ -3387,6 +3387,15 @@
     "online": "En ligne",
     "friendlyDescription": "Crée un salon et joue avec tes amis grâce à un code ou un lien.",
     "hotGames": "Jeux populaires",
+    "ranked": "Classées",
+    "friendsTitle": "Jouer entre amis",
+    "createRoom": "Créer un salon",
+    "dailyChallenge": "Défi du jour",
+    "library": "Bibliothèque",
+    "badge": {
+      "solo": "Solo",
+      "friends": "Amis"
+    },
     "trending": "Tendance",
     "play": "Jouer",
     "quizMatch": "Kick Off",
