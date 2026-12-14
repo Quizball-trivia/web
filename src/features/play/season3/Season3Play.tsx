@@ -61,8 +61,8 @@ export function PlayStreak({ rewards }: { rewards: RewardsState | null }) {
 }
 
 /**
- * Season 3 Play page (owner 12-14), five plain sections in this order: ranked, all games, daily challenge (with the
- * streak), friendly, other games. No search, no filters and no lists by kind.
+ * Season 3 Play page (owner 12-14), five plain sections in this order: ranked, friendly (one of the top cards, on
+ * desktop and mobile), all games, daily challenge (with the streak), other games. No search, no filters and no lists by kind.
  */
 export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptions }: ModeSelectionScreenProps) {
   const { t } = useLocale();
@@ -104,6 +104,10 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
 
       <div className="mt-3 space-y-6 md:space-y-8">
         <HotGames cards={ranked} env={env} trending={false} variant="ranked" />
+        <section data-play-section="friendly">
+          <Heading>{t("playSeason3.friendly")}</Heading>
+          <FriendsCard onOpen={flows.openFriendly} />
+        </section>
         {favCards.length > 0 && (
           <section data-play-section="fav">
             <Heading><span aria-hidden className="text-brand-yellow">★</span> {t("playSeason3.favourites")}</Heading>
@@ -123,10 +127,6 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
             {grid(daily, "daily")}
           </section>
         )}
-        <section data-play-section="friendly">
-          <Heading>{t("playSeason3.friendly")}</Heading>
-          <FriendsCard onOpen={flows.openFriendly} />
-        </section>
         {other.length > 0 && (
           <section data-play-section="other">
             <Heading count={other.length}>{t("playSeason3.otherGames")}</Heading>
