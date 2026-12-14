@@ -359,9 +359,12 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         const priorAck: WlAnswerAck | null = snapshot.your_answer
           ? { accepted: true, ...snapshot.your_answer }
           : null;
+        // An answer still waiting for its ack loses it here (the retry gives up once the lock is gone): reopen the box.
+        const dropped = inFlightRef.current === attempt.attempt_id && !priorAck;
         currentAttemptRef.current = restored;
         answeredRef.current = priorAck;
         inFlightRef.current = null;
+        if (dropped) setRetryNonce((n) => n + 1);
         if (priorAck?.accepted) {
           scoredRef.current.set(attempt.attempt_id, priorAck.points);
         }

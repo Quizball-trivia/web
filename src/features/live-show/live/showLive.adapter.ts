@@ -173,10 +173,10 @@ export function toStages(rounds: readonly ShowRound[] | null | undefined, seen: 
     : Array.from({ length: seen.size ? Math.max(...seen.keys()) + 1 : 0 }, (_, i) => seen.get(i) ?? { kind: 'mcq' as const, count: 1 });
   return layout.map((r, i) => ({
     id: `round-${i}`,
-    title: r.title ? { en: r.title.en, ka: r.title.ka } : KIND_LABEL[isLiveKind(r.kind) ? r.kind : 'mcq'],
+    title: r.title ? { en: r.title.en, ka: r.title.ka } : KIND_LABEL[isLiveKind(r.kind) ? r.kind : r.kind === 'sky_shot' ? 'sky_shot' : 'mcq'],
     // The round card lists the kinds it plays; one is enough to label it.
     questions: Array.from({ length: r.count }, (_, q) => (
-      { id: `round-${i}-${q}`, kind: isLiveKind(r.kind) ? r.kind : 'mcq', prompt: { en: '' }, options: [], correctId: '' } as unknown as ShowQuestion
+      { id: `round-${i}-${q}`, kind: isLiveKind(r.kind) ? r.kind : r.kind === 'sky_shot' ? 'sky_shot' : 'mcq', prompt: { en: '' }, options: [], correctId: '' } as unknown as ShowQuestion
     )),
   }));
 }
