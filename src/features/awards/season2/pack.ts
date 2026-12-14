@@ -72,7 +72,8 @@ export interface S2Pack {
   players: Record<string, S2Player>;
   wins: S2Win[];
   /** Team of the Season: who stands where, and the stat that put them there. */
-  tots?: { slot: TotsSlot; nick: string; stat: string }[];
+  /** userId: the member's profile (absent for private members and in the prototype). */
+  tots?: { slot: TotsSlot; nick: string; stat: string; userId?: string }[];
 }
 
 const look = (skin: string, hair: string, jersey: string): AvatarCustomization => ({ skin, hair, jersey }) as AvatarCustomization;
