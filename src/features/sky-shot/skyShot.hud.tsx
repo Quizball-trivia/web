@@ -2,7 +2,7 @@
 
 /** Sky Shot's HUD pieces, shared by the daily game and the Monday show. */
 
-import { useEffect, useMemo, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
 import { poppins } from "@/features/wordgames/ui";
@@ -110,7 +110,9 @@ export function Chips({ names }: { names: readonly string[] }) {
 export function Sheet({ children, onClose, closeLabel, tall = false }: { children: ReactNode; onClose?: () => void; closeLabel?: string; tall?: boolean }) {
   return (
     <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 260, damping: 30 }}
-      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-skyshot-night/90 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}>
+      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-skyshot-night/90 px-5 pb-(--sheet-pad) pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}
+      // Exposed so a row pinned to the sheet's bottom can cover the padding (and sit above the home indicator).
+      style={{ "--sheet-pad": "max(env(safe-area-inset-bottom), 20px)" } as CSSProperties}>
       <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
       {onClose && <button type="button" onClick={onClose} aria-label={closeLabel} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>}
       {children}
