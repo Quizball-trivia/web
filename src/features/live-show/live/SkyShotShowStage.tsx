@@ -22,6 +22,7 @@ import type { SkyShotKick } from '@/features/sky-shot/SkyShotScene';
 const SkyShotScene = dynamic(() => import('@/features/sky-shot/SkyShotScene').then((m) => m.SkyShotScene), { ssr: false });
 
 const APEX_FALLBACK_MS = 6_500;
+const PENDING_MAX_MS = 5_000;
 const TIER_POINTS = [10, 30, 60, 85, 100];
 
 const g = skyShotCopy('ka');
@@ -66,6 +67,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
 }) {
   const { avatarCustomization } = usePlayerAvatar();
   const viewport = useVisibleViewport();
+  const compact = viewport !== null && viewport.height < 560;
   const seed = useMemo(() => seedOf(selfUserId ?? 'guest'), [selfUserId]);
   const q = attempt.question_index;
   const id = attempt.attempt_id;
@@ -76,7 +78,8 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const [kicks, setKicks] = useState<Map<number, Kicked & { id: string }>>(() => new Map());
   const got = ack?.accepted && ack.correct ? ack : null;
   const mine = kicks.get(q);
-  if (canAnswer && got && mine?.id !== id) {
+  // A reveal can beat the correct answer's ack: the hit then replaces the miss.
+  if (canAnswer && got && (mine?.id !== id || mine.tier === null)) {
     const tier = got.sky?.tier ?? Math.max(0, TIER_POINTS.indexOf(got.points));
     setKicks(new Map(kicks).set(q, { id, tier, points: got.points, name: pick(got.sky?.name) || null }));
   } else if (canAnswer && revealed && !got && mine?.id !== id) {
@@ -85,8 +88,9 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const current = mine?.id === id ? mine : null;
   let before = 0;
   for (const [i, k] of kicks) if (i < q) before += k.points;
-  // After a reconnect the earlier kicks are unknown here: the server's score still knows how high you are.
-  const banked = Math.max(before, score - (current?.points ?? 0));
+  // After a reconnect the earlier kicks are unknown here: the server's score still knows how high you are (only in a
+  // first round, where the show's score is this round's).
+  const banked = attempt.round_index === 0 ? Math.max(before, score - (current?.points ?? 0)) : before;
   const pips: Kicked[] = [];
   for (const [i, k] of kicks) pips[i] = k;
 
@@ -112,16 +116,21 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const [typed, setTyped] = useState({ id: '', text: '' });
   const draft = typed.id === id ? typed.text : '';
   const setDraft = (text: string) => setTyped({ id, text });
-  const [sent, setSent] = useState<{ id: string; text: string } | null>(null);
-  const [pending, setPending] = useState(false);
-  const [wrong, setWrong] = useState<{ n: number; text: string } | null>(null);
+  const [sentRaw, setSent] = useState<{ id: string; text: string } | null>(null);
+  const sent = sentRaw?.id === id ? sentRaw : null;
+  // An answer waiting for its ack, for this question only; one that never hears back stops blocking after a while.
+  const [pendingRaw, setPendingRaw] = useState<{ id: string; at: number } | null>(null);
+  const pending = pendingRaw !== null && pendingRaw.id === id && now - pendingRaw.at < PENDING_MAX_MS;
+  const setPending = (on: boolean) => setPendingRaw(on ? { id, at: now } : null);
+  const [wrongRaw, setWrong] = useState<{ n: number; id: string; text: string } | null>(null);
+  const wrong = wrongRaw?.id === id ? wrongRaw : null;
   const [lockedUntil, setLockedUntil] = useState(0);
   const [ackSeen, setAckSeen] = useState<WlAnswerAck | null>(lastAck);
   if (lastAck && lastAck !== ackSeen) {
     setAckSeen(lastAck);
     setPending(false);
     if (!lastAck.accepted && lastAck.reason === 'wrong') {
-      setWrong((w) => ({ n: (w?.n ?? 0) + 1, text: sent?.text ?? '' }));
+      setWrong((w) => ({ n: (w?.n ?? 0) + 1, id, text: sent?.text ?? '' }));
       setDraft('');
       if ((lastAck.lock_ms ?? 0) > 0) setLockedUntil(now + lastAck.lock_ms!);
     } else if (!lastAck.accepted && lastAck.reason === 'locked') {
@@ -138,7 +147,9 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
   const lockLeft = Math.max(0, lockedUntil - now);
   const ready = now >= attempt.playableAt;
   const open = !intro && ready && now < attempt.deadlineAt && !revealed;
-  const canType = canAnswer && open && !got && !pending && lockLeft === 0;
+  // A `duplicate` ack: the server already holds an answer for this question (another tab, a retry).
+  const closed = got !== null || (ack !== null && !ack.accepted && ack.reason === 'duplicate');
+  const canType = canAnswer && open && !closed && !pending && lockLeft === 0;
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { if (canType) input.current?.focus({ preventScroll: true }); }, [canType, id]);
   const submit = () => {
@@ -196,7 +207,8 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
           )}
         </AnimatePresence>
 
-        {canAnswer && (banked > 0 || current) && (
+        {/* A phone keyboard leaves little room: the answer box wins over the altitude counter. */}
+        {canAnswer && (banked > 0 || current) && !compact && (
           <div className="pointer-events-none mt-3 flex flex-col items-center text-center">
             <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/70">{g.altitude}</p>
             <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums drop-shadow-[0_4px_0_rgba(0,0,0,0.4)]" style={poppins} data-sky-shot-altitude>{altitudeOfScore(banked * scale)}</span>
@@ -218,7 +230,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
         <AltitudeGauge marker={canAnswer ? marker : undefined} score={banked * scale} />
         <div className="flex-1" />
 
-        {canAnswer && !revealed && !got && now < attempt.deadlineAt && (
+        {canAnswer && !revealed && !closed && now < attempt.deadlineAt && (
           <div className="pointer-events-auto">
             <div className="mb-2 min-h-6 text-center" aria-live="polite">
               <AnimatePresence mode="wait">
@@ -268,7 +280,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
                     <Chips names={missed.map((r) => pick(r.name))} />
                   </>
                 )}
-                {revealed && <div className="mt-4 lg:hidden">{board}</div>}
+                {revealed && <div className="mt-4 xl:hidden">{board}</div>}
               </div>
             </Sheet>
           )}
@@ -286,7 +298,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
         <div className="relative mx-auto flex h-full max-w-lg flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)]">{hud}</div>
       </div>
       {/* Desktop: the live leaderboard beside the game. */}
-      <div className="pointer-events-auto absolute right-6 top-6 hidden max-h-[calc(100%-3rem)] w-[340px] overflow-y-auto lg:block">{board}</div>
+      <div className="pointer-events-auto absolute right-6 top-6 hidden max-h-[calc(100%-3rem)] w-[340px] overflow-y-auto xl:block">{board}</div>
     </div>
   );
 }
