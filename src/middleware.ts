@@ -1,3 +1,4 @@
+import { checkStagingAccess } from "@/lib/staging-access";
 import { googleAnalyticsId } from "@/lib/analytics/google-analytics";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, HTML_LANG, type Locale } from "@/lib/i18n/locale";
@@ -215,7 +216,12 @@ function partnerHostResponse(req: NextRequest, partner: PartnerSlug, nonce: stri
 }
 
 export async function middleware(req: NextRequest) {
+  const access = await checkStagingAccess(req);
+  if (access) return access;
+
   const { pathname } = req.nextUrl;
+  // Additional staging matches only need the password check.
+  if (pathname.startsWith("/api/") || pathname.startsWith("/_next/") || pathname.includes(".")) return NextResponse.next();
   const nonce = generateNonce();
   const partner = partnerFromHost(req.headers.get("host"));
   const csp = buildCsp(nonce, pathname, partner, req.headers.get("host"));
@@ -363,7 +369,10 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals and static files. We still match /, /about, /terms,
-  // /privacy for redirects, and all other routes for the x-pathname header.
-  matcher: ["/((?!_next/|api/|.*\\..*).*)"],
+  matcher: [
+    "/((?!_next/|api/|.*\\..*).*)",
+    // Also protect API routes and dotted paths on staging. Leave the public
+    // Next.js runtime and image optimizer out of application middleware.
+    { source: "/((?!_next/static/|_next/image$).*)", has: [{ type: "host", value: "(?:staging\\.quizball\\.io|.+\\.vercel\\.app)" }] },
+  ],
 };

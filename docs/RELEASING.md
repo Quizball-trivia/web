@@ -17,3 +17,27 @@ All changes, including fixes, go through `staging` before `main`. At the end of 
 Merge `main` back into `staging` through a reviewed pull request. Preserve staging features, run the combined checks, and verify the staging deployment. If staging already contains additional features, bringing those to production requires their own approval. Do not discard them or silently release them to make the branches match.
 
 The workflow is a release guard, not an automatic production deployment. Staging may be ahead while changes are tested; completing a release includes bringing both environments to the same approved source tree.
+
+## Quizball staging access
+
+The web gate covers staging.quizball.io and the staging branch's Vercel aliases.
+The separate Freecroco partner host uses its own launch flow. The backend and
+CMS are separate deployments. For QA, unlock staging in the same browser before
+opening an embedded demo. Access expires after 24 hours.
+
+To rotate the password, use the following from a private terminal in the linked
+web project. Store only the random salt and scrypt verifier as a sensitive
+Preview variable scoped to the staging branch. Redeploy staging after rotation.
+The new verifier invalidates existing cookies on the new deployment.
+
+```sh
+read -rs 'password?New staging password: '
+printf '%s' "$password" | node -e '
+  const {randomBytes, scryptSync} = require("node:crypto");
+  const input = require("node:fs").readFileSync(0);
+  if (!input.length || input.length > 256) process.exit(1);
+  const salt = randomBytes(32).toString("hex");
+  process.stdout.write(salt + "." + scryptSync(input, salt, 32).toString("hex"));
+' | vercel env update STAGING_ACCESS_SECRET preview staging
+unset password
+```
