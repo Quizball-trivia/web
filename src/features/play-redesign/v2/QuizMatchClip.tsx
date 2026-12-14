@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Two fixed local sprites (ball, 50/50 badge) inside a scaled stage. */
+/* eslint-disable @next/next/no-img-element -- Fixed local sprites (ball, helpline badges) inside a scaled stage. */
 
 import { memo, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -28,7 +28,8 @@ import { Presence, useSnippetFrame } from "./snippetFrame";
 
 /*
  * Quiz Match on the 320×200 snippet stage: the night stadium, the two full-body cut-outs face to face, the attack's
- * category, a question with a 50/50, the shot and a celebration. One rAF loop (~30 fps, only while on screen) poses the
+ * category, a question with the three helplines of the loadout (the 50/50 played), the pitch zones with the ball on their
+ * side (a duel won from there is a goal), the shot and a celebration. One rAF loop (~30 fps, only while on screen) poses the
  * figures and moves the ball with transforms; React re-renders only on the dozen beats below.
  * The question is invented — quiz content never goes in code.
  */
@@ -238,7 +239,7 @@ function NameTag({ x, name, color, left, hidden = false }: { x: number; name: st
 function Banner() {
   return (
     <motion.div className="absolute left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-[7px] bg-brand-blue py-[3px] pl-1 pr-3 shadow-[0_4px_14px_rgba(0,0,0,0.45)]"
-      style={{ top: 38 }}
+      style={{ top: 42 }}
       initial={{ y: -14, opacity: 0, scale: 0.85 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ type: "spring", stiffness: 480, damping: 26 }}>
       <span className="grid size-[15px] place-items-center rounded-full bg-white"><Trophy className="size-[9px]" style={{ color: STAGE.trophyInk }} strokeWidth={2.6} /></span>
       <span className="leading-none">
@@ -280,7 +281,7 @@ function QuestionCard({ beat, still }: { beat: number; still: boolean }) {
         {OPTIONS.map((o, i) => <Answer key={o} text={o} i={i} beat={beat} />)}
       </div>
       <div className="flex items-center justify-center gap-1.5 border-t border-white/10 pt-[5px]">
-        <span className="text-[6px] font-bold uppercase tracking-[0.12em] text-white/45">Helpline</span>
+        <span className="text-[6px] font-bold uppercase tracking-[0.12em] text-white/45">Helplines</span>
         <span className={cn("relative flex h-[17px] items-center gap-[3px] rounded-full border-[1.5px] pl-[1px] pr-1.5 text-[8px] font-black uppercase text-white transition-opacity",
           beat >= B.cut ? "border-white/15 opacity-45" : "border-brand-yellow/70 bg-white/[0.06]")}>
           <img src="/assets/helplines/fifty.webp" alt="" className="size-[13px]" draggable={false} />50/50
@@ -291,8 +292,30 @@ function QuestionCard({ beat, still }: { beat: number; still: boolean }) {
             </>
           )}
         </span>
+        {/* The other two helplines of the loadout, still in hand. */}
+        {["fans", "freeze"].map((id) => (
+          <span key={id} className="grid size-[17px] place-items-center rounded-full border-[1.5px] border-brand-yellow/70 bg-white/[0.06]">
+            <img src={`/assets/helplines/${id}.webp`} alt="" className="size-[13px]" draggable={false} />
+          </span>
+        ))}
       </div>
     </motion.div>
+  );
+}
+
+/** The pitch in three zones, the ball on their side: win this duel and it is a goal. */
+function Zones({ scored }: { scored: boolean }) {
+  return (
+    <div className="absolute z-20 flex gap-[2px] rounded-full bg-black/60 p-px" style={{ left: 92, width: 136, top: 31 }} aria-hidden>
+      {["Your side", "Centre", "Their side"].map((zone, i) => {
+        const on = !scored && i === 2;
+        return (
+          <span key={zone} className={cn("flex h-[7px] flex-1 items-center justify-center gap-[2px] rounded-full text-[5px] font-black uppercase leading-none tracking-[0.06em]", on ? "bg-brand-yellow text-black" : "text-white/55")}>
+            {on && <span className="size-[3.5px] rounded-full bg-black" />}{zone}
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -386,6 +409,7 @@ export function QuizMatchClip() {
       <NameTag x={YOU_X} name="You" color="#2FB84A" left={shown >= B.out ? 2 : 3} hidden={shown >= B.goal} />
       <NameTag x={RIVAL_X} name="Rival" color="#FF4B4B" left={3} />
       <Hud score={shown >= B.goal ? 1 : 0} />
+      <Zones scored={shown >= B.goal} />
       <Presence>{shown >= B.banner && shown < B.out && <Banner key="banner" />}</Presence>
       <Presence>{shown >= B.card && shown < B.out && <QuestionCard key="card" beat={shown} still={still} />}</Presence>
       <div ref={flash} className="pointer-events-none absolute inset-0 z-30 bg-white" style={{ opacity: 0 }} />
