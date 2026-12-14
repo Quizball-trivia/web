@@ -51,7 +51,8 @@ const NAMES = ['Talakha', 'FleetChamp1', 'gio_10', 'nino', 'luka.k', 'sandro', '
 /** Sky Shot shows the top 20: a field longer than that, with you (u0) in fourth place. Points are show points (10 kicks). */
 const SKY_NAMES = [...NAMES, 'irakli', 'keti', 'shota', 'nika_b', 'eka', 'zura', 'temo', 'salome', 'gela', 'tamo', 'rati', 'lizi'];
 const SKY_POINTS = [720, 540, 400, 330, 300, 260, 240, 200, 190, 160, 140, 130, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 10];
-const SKY_BOARD: WlBoardRow[] = SKY_NAMES.map((n, i) => ({ user_id: i === 3 ? 'u0' : i === 0 ? 'u3' : `u${i}`, nickname: n, points: SKY_POINTS[i]!, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
+/** ?me=<place> puts you elsewhere on the board (default 4th; past 20 shows your pinned row). */
+const skyBoard = (me: number): WlBoardRow[] => SKY_NAMES.map((n, i) => ({ user_id: i === me - 1 ? 'u0' : i === 0 ? `u${me - 1}` : `u${i}`, nickname: i === me - 1 ? 'შენ' : n, points: SKY_POINTS[i]!, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
 /** Sky Shot opens the dev show (its board then reads in metres). */
 const SKY_ROUND = 0;
 const SKY_ROUNDS: ShowRound[] = [{ kind: 'sky_shot', count: 10 }];
@@ -174,6 +175,10 @@ function DevOrshabatobaLive() {
     const w = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('w'));
     return Number.isFinite(w) && w > 0 ? w : null;
   });
+  const [skyMe] = useState(() => {
+    const v = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('me'));
+    return Number.isInteger(v) && v >= 1 && v <= SKY_NAMES.length ? v : 4;
+  });
   const [full] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('full') === '1');
   const [t0] = useState(() => Date.now());
   const [now, setNow] = useState(t0);
@@ -207,14 +212,14 @@ function DevOrshabatobaLive() {
         const row = (id: string, name: string, tier: number, count: number) => ({ id, name: ka(name), tier, points: [10, 30, 60, 85, 100][tier], count });
         const reveal = { type: 'reveal', tournamentId: 'dev', seq: 11, attempt_id: attempt.attempt_id, game_index: 0, round_index: SKY_ROUND, question_index: 3, kind: 'sky_shot',
           evaluation: { sky_found: [row('0', 'რეალ ბრიზა', 0, 120), row('1', 'პუერტო აზული', 1, 40)], sky_missed: [row('7', 'დეპორტივო ნუბე', 4, 0)] },
-          answered: 240, distribution: {}, board: SKY_BOARD } as unknown as WlRevealEventPayload;
+          answered: 240, distribution: {}, board: skyBoard(skyMe) } as unknown as WlRevealEventPayload;
         screen = { kind: 'reveal', attempt, reveal, answer };
       }
     }
     else if (s === 'spectator') { canAnswer = false; screen = { kind: 'question', attempt: dispatch('tf', t0, 0), answer: null }; }
     else if (QUESTIONS[s]) screen = { kind: 'question', attempt: dispatch(s, t0 - (s === 'zoom' || s === 'evo' ? 4_500 : 1_000), 0), answer: null };
     return { phase, screen, kickoff, canAnswer };
-  }, [s, t0]);
+  }, [s, t0, skyMe]);
 
   if (s.startsWith('card-')) {
     const kind = s.slice(5);
@@ -247,8 +252,8 @@ function DevOrshabatobaLive() {
       kickoffMs={kickoff}
       registered={248}
       screen={screen}
-      board={s === 'lobby' || s === 'host' || s === 'countdown' ? [] : s.startsWith('sky') ? SKY_BOARD : BOARD}
-      score={s === 'final' ? 2100 : s.startsWith('sky') ? 330 : 1240}
+      board={s === 'lobby' || s === 'host' || s === 'countdown' ? [] : s.startsWith('sky') ? skyBoard(skyMe) : BOARD}
+      score={s === 'final' ? 2100 : s.startsWith('sky') ? SKY_POINTS[skyMe - 1]! : 1240}
       selfUserId="u0"
       canAnswer={canAnswer}
       onAnswer={() => {}}
