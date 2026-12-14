@@ -83,7 +83,6 @@ export function TicTacToe() {
   const won = s >= 8;
   const yourTurn = !(s === 4 || s === 5);
   const timer = s === 4 ? 1 : s === 5 ? 0.6 : s === 0 || s === 6 ? 1 : s === 1 || s === 7 ? 0.78 : s === 2 ? 0.62 : 0.55;
-  const mineCount = claims.filter((c) => c.mine).length;
   const typing = s === 2 ? `${P[3].slice(0, 4)}` : s === 7 ? P[8].slice(0, 6) : "";
   const status = s === 3 || s === 8 ? "Square claimed!" : null;
   const columns = [
@@ -131,13 +130,9 @@ export function TicTacToe() {
           </span>
           <span className="mt-0.5 text-[6px] font-bold uppercase tracking-wide text-white/50">Game 1 of 3</span>
         </div>
-        <div className="mt-[7px] flex items-center justify-between text-[10px] font-black uppercase">
-          <span style={{ color: CYAN }}>You · {mineCount}</span>
-          <span style={{ color: RED_SOFT }}>{claims.length - mineCount} · Rival</span>
-        </div>
         <span className={cn("mt-[7px] rounded-full py-[3px] text-center text-[9px] font-black uppercase tracking-wide",
           won ? "bg-brand-green text-white" : yourTurn ? "bg-brand-yellow text-black" : "bg-white/10 text-white/70")}>
-          {won ? "You win!" : yourTurn ? "Your turn" : "Rival's turn"}
+          {won ? "You take game 1" : yourTurn ? "Your turn" : "Rival's turn"}
         </span>
         <div className="mt-[7px] flex items-center gap-1.5">
           <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-white/10">
@@ -146,11 +141,11 @@ export function TicTacToe() {
           <span className="w-[18px] text-right text-[13px] font-black tabular-nums text-brand-yellow">{won ? "–" : Math.round(timer * 40)}</span>
         </div>
         <div className="mt-[7px] flex gap-1.5">
-          <span className="flex h-[22px] flex-1 items-center justify-center rounded-[7px] border-[1.5px] border-brand-red-soft/60 text-[7.5px] font-black uppercase tracking-wide text-brand-red-soft">Skip</span>
-          <span className="flex h-[22px] flex-1 items-center justify-center rounded-[7px] border-[1.5px] border-brand-orange/70 text-[7.5px] font-black uppercase tracking-wide text-brand-orange">Draw</span>
+          <span className="flex h-[22px] w-[34px] items-center justify-center rounded-[7px] border-[1.5px] border-brand-red-soft/60 text-[7.5px] font-black uppercase tracking-wide text-brand-red-soft">Skip</span>
+          <span className="flex h-[22px] flex-1 items-center justify-center rounded-[7px] border-[1.5px] border-brand-orange/70 text-[7px] font-black uppercase tracking-tight text-brand-orange">Request draw</span>
         </div>
         <div className="mt-[9px] flex h-[30px] items-center rounded-[9px] border-[1.5px] border-brand-cyan/70 bg-surface-card px-2 text-[10px] font-bold text-white">
-          {typing ? <>{typing}<span className="ml-px inline-block h-3 w-px animate-pulse bg-white" /></> : <span className="text-[7px] font-bold uppercase leading-tight text-white/45">{status ? <span className="text-brand-green">✓ {status}</span> : "Tap a square, name a footballer"}</span>}
+          {typing ? <>{typing}<span className="ml-px inline-block h-3 w-px animate-pulse bg-white" /></> : <span className="text-[7px] font-bold uppercase leading-tight text-white/45">{status ? <span className="text-brand-green">✓ {status}</span> : "Tap a cell, name a footballer who fits both"}</span>}
         </div>
       </div>
     </div>
