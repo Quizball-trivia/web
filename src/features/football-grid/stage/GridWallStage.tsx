@@ -118,17 +118,18 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   const clear = useCallback(() => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current.clear(); }, []);
   useEffect(() => clear, [clear]);
   const hits = useRef<WallHit[]>([]);
+  const [ready, setReady] = useState(false);
   const nextHit = useRef(1);
   const [landed, setLanded] = useState<{ match: string; cells: ReadonlySet<number> }>(() => ({ match: state.matchId, cells: new Set(state.claims.map((c) => c.cellIndex)) }));
   // A new game starts with what is already on its board in place (nothing, or a match resumed half way).
-  if (landed.match !== state.matchId) setLanded({ match: state.matchId, cells: new Set(state.claims.map((c) => c.cellIndex)) });
+  // Claims made while the scene was still loading have no ball to wait for either.
+  if (landed.match !== state.matchId || (!ready && state.claims.some((c) => !landed.cells.has(c.cellIndex)))) setLanded({ match: state.matchId, cells: new Set(state.claims.map((c) => c.cellIndex)) });
   const inPlace = landed.match === state.matchId ? landed.cells : NO_CELLS;
   const claims = useMemo(() => (shooting ? state.claims.filter((c) => inPlace.has(c.cellIndex)) : state.claims), [shooting, state.claims, inPlace]);
   const shown = useMemo(() => (claims === state.claims ? state : { ...state, claims }), [claims, state]);
   const [impact, setImpact] = useState<{ id: number; cell: number; tone: string; off: boolean } | null>(null);
 
   const played = useRef<{ match: string; claims: number; over: boolean; miss: string | null } | null>(null);
-  const [ready, setReady] = useState(false);
   const shoot = useCallback((seat: number, cell: number, kind: WallHit['kind']) => {
     const at = spotOf(cell);
     if (!at) return false;

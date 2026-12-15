@@ -399,26 +399,38 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />
-      {onSet && set ? (
-        <StageSetContext.Provider value={link}>
-          <div ref={headRef} className="absolute inset-x-0 top-0 z-20" style={{ background: header ? HUD_FADE_LIGHT : undefined }}>
+      {set ? (
+        // One tree from the first paint to the set (and back to the flat tier): the game in it is never remounted, so
+        // what a player is typing while the scene loads stays typed.
+        <StageSetContext.Provider value={onSet ? link : null}>
+          <div ref={headRef} className="absolute inset-x-0 top-0 z-20" style={{ background: !header ? undefined : onSet ? HUD_FADE_LIGHT : HUD_FADE }}>
             {header}
           </div>
-          <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" data-stage-pins>{set.pins}</div>
-          <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />
-          {set.dock === 'foot' ? (
-            <div className="absolute inset-x-0 bottom-0 z-20 max-h-[45%] overflow-y-auto" style={{ background: FOOT_FADE }} data-stage-foot>
-              <div className="mx-auto w-full" style={{ maxWidth: column }}>{children}</div>
-            </div>
-          ) : (
-            <div
-              className={cn('absolute z-20 flex min-h-0 flex-col overflow-y-auto overscroll-contain border-white/10', sideSet ? 'bottom-3 right-3 rounded-[24px] border' : 'inset-x-0 bottom-0 rounded-t-[24px] border-t', clearBody && 'stage-clear-body')}
-              style={{ ...(sideSet ? { width: column, top: head.h + 12 } : { height: setOpen?.bottom }), background: PANEL_BG, backdropFilter: shownTier === 'high' ? 'blur(10px)' : undefined, transform: clearBody ? 'translateZ(0)' : undefined }}
-              data-stage-body
-            >
-              {children}
-            </div>
-          )}
+          {onSet && <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" data-stage-pins>{set.pins}</div>}
+          {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />}
+          {!onSet && !wings && <Scoreboard cue={cue} className="absolute left-1/2 z-20 max-w-[60%] -translate-x-1/2 truncate" top={head.h + bandH - 34} />}
+          <div
+            className={cn(
+              'absolute z-20 flex flex-col overflow-y-auto overscroll-contain',
+              onSet && set.dock === 'foot' ? 'inset-x-0 bottom-0 max-h-[45%]'
+                : sideSet ? 'bottom-3 right-3 rounded-[24px] border border-white/10'
+                : !onSet && wings ? 'bottom-3 rounded-[24px] border border-white/10'
+                : 'inset-x-0 bottom-0 rounded-t-[24px] border-t border-white/10',
+              clearBody && 'stage-clear-body',
+            )}
+            // A full game screen's fixed frame is held inside the panel (a transform makes the panel its containing block).
+            style={onSet && set.dock === 'foot' ? { background: FOOT_FADE } : {
+              ...(sideSet ? { width: column, top: head.h + 12 } : onSet ? { height: setOpen?.bottom } : wings ? { width: column, top: head.h, left: `calc(50% - ${column / 2}px)` } : { top: head.h + bandH }),
+              background: PANEL_BG,
+              backdropFilter: shownTier === 'high' ? 'blur(10px)' : undefined,
+              transform: clearBody ? 'translateZ(0)' : undefined,
+            }}
+            data-stage-body={onSet && set.dock === 'foot' ? undefined : ''}
+            data-stage-foot={onSet && set.dock === 'foot' ? '' : undefined}
+          >
+            {!onSet && set.flat}
+            <div className="mx-auto flex w-full flex-auto flex-col" style={{ maxWidth: set.dock === 'foot' ? column : undefined }}>{children}</div>
+          </div>
           {controls && <div className="absolute bottom-3 left-3 z-30 flex items-center gap-2">{controls}</div>}
         </StageSetContext.Provider>
       ) : onGround && ground ? (
@@ -472,7 +484,6 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
               style={{ maxWidth: wings ? column : undefined, background: PANEL_BG, backdropFilter: shownTier === 'high' ? 'blur(10px)' : undefined, transform: clearBody ? 'translateZ(0)' : undefined }}
               data-stage-body
             >
-              {set?.flat}
               {ground && <div className="mx-auto w-full shrink-0 pt-3" style={{ maxWidth: ground.width }}>{ground.board}</div>}
               {children}
             </div>
@@ -480,7 +491,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
         </div>
       )}
       {!onSet && !onGround && wings && <Scoreboard cue={cue} className="absolute right-6 z-20" top={head.h + 12} />}
-      {!onSet && !onGround && wings && controls && <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2">{controls}</div>}
+      {!set && !onGround && wings && controls && <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2">{controls}</div>}
       {clearBody && <style>{CLEAR_BODY_CSS}</style>}
       {overlay}
     </div>

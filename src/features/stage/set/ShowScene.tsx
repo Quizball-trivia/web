@@ -95,8 +95,8 @@ export default function ShowScene({ state, open = false, children }: { state: Re
       if (s.clock && left > 0) {
         clock.current.scale.x = Math.max(0.001, Math.min(1, left / s.clock.total)) * CLOCK_W;
         (clock.current.material as THREE.MeshBasicMaterial).color.copy(tense ? c.to : c.gold).multiplyScalar(beat);
-        // The strip runs down by itself; ten frames a second is smooth enough for it until the end is near.
-        stageBurst(tense && !s.reduced ? 0.1 : 0.02);
+        // The strip runs down at the scene's idle rate; only the last seconds are worth full speed.
+        if (tense && !s.reduced) stageBurst(0.1);
       }
     }
     if (c.turn.getHex() !== c.to.getHex()) stageBurst(0.1);

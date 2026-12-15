@@ -8,7 +8,6 @@ import * as THREE from "three";
 import ShowScene from "@/features/stage/set/ShowScene";
 import { FX } from "@/features/stage/set/fx";
 import { SHOW, SHOW_RIVAL, SHOW_YOU, type ShowState } from "@/features/stage/set/show";
-import { stageBurst } from "@/features/stage/stageExtras";
 import { boardTexture } from "./D501Scene";
 import { DISC_R } from "./D501SetPins";
 import type { D501View } from "./d501.view";
@@ -29,7 +28,7 @@ export default function D501SetScene({ state }: { state: RefObject<ShowState<D50
     const left = turn === null ? Infinity : s.view.seats[s.order[turn]]?.remaining ?? Infinity;
     const onFinish = left > 0 && left <= CHECKOUT_MAX;
     tint.set(onFinish ? FX.gold : turn === null ? "#5d7190" : turn === 0 ? SHOW_YOU : SHOW_RIVAL);
-    if (onFinish && !s.reduced) { tint.multiplyScalar(0.65 + 0.35 * Math.sin(now * 5)); stageBurst(0.1); }
+    if (onFinish && !s.reduced) tint.multiplyScalar(0.75 + 0.25 * Math.sin(now * 2.5));
     if (rim.current) (rim.current.material as THREE.MeshBasicMaterial).color.copy(tint);
     if (board.current) {
       const hit = s.hits[s.hits.length - 1];

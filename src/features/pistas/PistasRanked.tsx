@@ -41,7 +41,7 @@ export const pistasRankedScreens = duelRankedScreens<PistasRankedView, PistasRan
   set: {
     Scene: lazy(() => import("./PistasSetScene")),
     Pins: PistasSetPins,
-    plate: (view, seat) => ({ value: String(view.scores[seat]), share: view.scores[seat] / Math.max(20, view.scores[0] + view.scores[1]), done: view.phase === "clue" && view.seats[seat]?.locked }),
+    plate: (view, seat) => ({ value: String(view.scores[seat]), share: view.scores[seat] / Math.max(20, view.scores[0] + view.scores[1]) }),
     deadline: (view) => (view.phase === "clue" ? view.deadline : null),
   },
   board: ({ view, mySeat, names, copy, locale, finished, send }) => (

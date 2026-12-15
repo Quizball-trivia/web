@@ -120,6 +120,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
         <Target className="size-3.5 shrink-0" aria-hidden />{window_ ? t.window(window_.low, window_.high) : t.maxHint}
         {window_ && view.outs != null && <span className={cn("ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px]", myTurn ? "bg-black/15" : "bg-white/15")}>{t.outs(view.outs)}</span>}
       </p>
+      {onSet && thrower && <p className={cn("mt-1 text-xs font-bold tabular-nums", myTurn ? "text-black/75" : "text-white/80")}>{t.dartsLeft(Math.max(0, view.maxDarts - thrower.dartsUsed))}</p>}
       <TimeBar className="mt-2" share={msLeft / view.turnMs} urgent={msLeft <= 5_000} />
     </div>
   );
