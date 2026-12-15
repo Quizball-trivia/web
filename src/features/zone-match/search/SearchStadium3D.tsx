@@ -2,7 +2,7 @@
 
 /**
  * The search screen (3D): the match's own stadium and avatar crowd under the evening lights, scarves twirling in the
- * stands, the camera drifting round. Your FUT card (your helplines in its slots) and a mystery player's card (a random
+ * stands, the camera drifting round. Your FUT card and a mystery player's card (a random
  * player in silhouette, "???") stand side by side, knocking a ball back and forth with street tricks (rallyPlays);
  * the helplines' tips rotate under them, the big screen counts the search. Found: the floodlights flare up, the stand
  * spells "VS <name>", the camera swoops in, the mystery card flips into the opponent's and the VS pops between them.
@@ -16,9 +16,8 @@ import { Stadium3D } from '@/features/stadium/Stadium3D';
 import { StadiumPitch } from '@/features/stadium/StadiumLab';
 import { findScene } from '@/features/stadium/crowd/scenes';
 import { cn } from '@/lib/utils';
-import { FRAME_ASPECT, FutCard, type FutSeat } from '../ZoneMatchFutCard';
+import { FRAME_ASPECT, FutCard, cardStatsHeight, hasCardStats, type FutSeat } from '../ZoneMatchFutCard';
 import { HELPLINE_BY_ID, helplineArt, type HelplineId } from '@/features/play-redesign/helplines/helplineDefs';
-import { REACTION_FOR_HELPLINE } from '../zoneMatch.picks';
 import { useMediaQuery } from '../ZoneMatchCards';
 import { CARD_BY_ID } from '../zoneMatch.cards';
 import { CancelButton, clockText, mysterySeat, useSearchSeconds, type SearchScreenProps } from './searchShared';
@@ -119,18 +118,14 @@ export function SearchStadium3D({
   deck,
   startedAt,
   opponent,
-  opponentDeck,
   onCancel,
   helplines,
-  opponentHelplines,
   mystery: givenMystery,
   reveal = false,
   still,
   hidden = false,
 }: SearchScreenProps & {
   helplines?: HelplineId[];
-  /** The opponent's helplines, in their card's slots once it turns (when the match shows them). */
-  opponentHelplines?: HelplineId[];
   /** The silhouette to rally with (the search hands its own to the room, so the same one carries on). */
   mystery?: FutSeat;
   /**
@@ -168,37 +163,15 @@ export function SearchStadium3D({
   // Near enough for the ball to carry between the two figures; the VS fits in the gap once found.
   const gap = Math.round(cardW * (phone ? 0.36 : 0.62));
   const cardH = Math.round(cardW * FRAME_ASPECT);
+  const statsH = hasCardStats(self) || (opponent && hasCardStats(opponent)) ? cardStatsHeight(cardW) : 0;
   // Until the screen is measured the cards wait (placed at a guess, they'd fly across on the first measure).
-  const lay = cardLayout(viewport ?? { w: 0, h: 0 }, phone, versus, cardW, cardH, gap);
+  const lay = cardLayout(viewport ?? { w: 0, h: 0 }, phone, versus, cardW, cardH + statsH, gap);
   const placed = viewport !== null;
   // Who you're warming up with: a random player, in silhouette until the real one is found (your tier's card).
   const [mystery] = useState<FutSeat>(() => givenMystery ?? mysterySeat(self.rankPoints));
   // The two knock a ball about until someone is found (rallyPlays).
   const rally = useRally(!opponent && !hidden);
-  // Season 3: the helplines you took sit in the card's slots (just their art: no playstyle gear on the player); the
-  // tip names one at a time, with a spark on its slot.
   const naming = helplines?.length && !opponent ? helplines[tip % helplines.length] : null;
-  const bursts = useMemo(
-    () => (naming && helplines ? [{ slot: helplines.indexOf(naming), key: tip + 1, type: CARD_BY_ID[REACTION_FOR_HELPLINE[naming]].type }] : []),
-    [naming, helplines, tip],
-  );
-  // Kept stable (by value: callers rebuild these arrays) so the memoised cards skip the clock's re-render every second.
-  const helplineKey = helplines?.join('|');
-  const deckKey = deck.slice(0, 3).join('|');
-  const opponentHelplineKey = opponentHelplines?.join('|');
-  const opponentDeckKey = opponentDeck?.slice(0, 3).join('|');
-  /* eslint-disable react-hooks/exhaustive-deps */
-  const slots = useMemo(() => (helplines ? NO_SLOTS : [deck[0] ?? null, deck[1] ?? null, deck[2] ?? null]), [helplineKey, deckKey]);
-  const slotArt = useMemo(() => (helplines ? [0, 1, 2].map((i) => (helplines[i] ? helplineArt(helplines[i]) : null)) : undefined), [helplineKey]);
-  const opponentSlots = useMemo(
-    () => (opponentHelplines ? NO_SLOTS : [opponentDeck?.[0] ?? null, opponentDeck?.[1] ?? null, opponentDeck?.[2] ?? null]),
-    [opponentHelplineKey, opponentDeckKey],
-  );
-  const opponentSlotArt = useMemo(
-    () => (opponentHelplines ? [0, 1, 2].map((i) => (opponentHelplines[i] ? helplineArt(opponentHelplines[i]) : null)) : undefined),
-    [opponentHelplineKey],
-  );
-  /* eslint-enable react-hooks/exhaustive-deps */
   const tipCount = helplines ? helplines.length : deck.length;
 
   // Keyed to being found, not to the opponent's card: a later update of their form or club repaints the card only.
@@ -289,14 +262,14 @@ export function SearchStadium3D({
           the opponent's and both fly to the VS: bigger, centred (stacked on phones, you on top). */}
       {placed && (
         <>
-          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH, x: '-50%', y: '-50%' }} initial={false} animate={{ left: lay.self.x, top: lay.self.y, scale: lay.scale }} transition={FLY}>
-            <FutCard seat={self} width={cardW} slots={slots} slotArt={slotArt} reaction={rally.reactions.player} bursts={bursts} shineKey={seconds % 5 === 0 ? seconds : 0} />
+          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH + statsH, x: '-50%', y: '-50%' }} initial={false} animate={{ left: lay.self.x, top: lay.self.y, scale: lay.scale }} transition={FLY}>
+            <FutCard seat={self} width={cardW} slots={NO_SLOTS} reaction={rally.reactions.player} shineKey={seconds % 5 === 0 ? seconds : 0} />
           </motion.div>
-          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH, x: '-50%', y: '-50%', perspective: 900 }} initial={false} animate={{ left: lay.rival.x, top: lay.rival.y, scale: lay.scale }} transition={FLY}>
+          <motion.div className="pointer-events-none absolute left-0 top-0" style={{ width: cardW, height: cardH + statsH, x: '-50%', y: '-50%', perspective: 900 }} initial={false} animate={{ left: lay.rival.x, top: lay.rival.y, scale: lay.scale }} transition={FLY}>
             <motion.div initial={false} animate={{ rotateY: opponent ? 0 : 180 }} transition={{ duration: 0.6 }} style={{ transformStyle: 'preserve-3d' }} className="relative">
               <div style={{ backfaceVisibility: 'hidden' }}>
                 {opponent ? (
-                  <FutCard seat={opponent} width={cardW} mirror slots={opponentSlots} slotArt={opponentSlotArt} />
+                  <FutCard seat={opponent} width={cardW} mirror slots={NO_SLOTS} />
                 ) : <div style={{ width: cardW, height: cardH }} />}
               </div>
               <div className="absolute inset-0" style={{ transform: 'rotateY(180deg)', backfaceVisibility: 'hidden' }}>
@@ -305,7 +278,7 @@ export function SearchStadium3D({
             </motion.div>
           </motion.div>
           {!opponent && (
-            <div className="pointer-events-none absolute" style={{ left: lay.self.x - cardW / 2, top: lay.self.y - cardH / 2, width: cardW * 2 + gap, height: cardH }}>
+            <div className="pointer-events-none absolute" style={{ left: lay.self.x - cardW / 2, top: lay.self.y - (cardH + statsH) / 2, width: cardW * 2 + gap, height: cardH }}>
               <RallyFlights play={rally.play} width={cardW} gap={gap} />
             </div>
           )}
@@ -398,7 +371,7 @@ function cardLayout(view: { w: number; h: number }, phone: boolean, versus: bool
   if (phone) {
     const top = HEADER.phone;
     const vsGap = 64;
-    const scale = Math.max(1, Math.min(1.5, (view.h - top - 28 - vsGap) / 2 / h, (view.w - 40) / w));
+    const scale = Math.max(0, Math.min(1.5, (view.h - top - 28 - vsGap) / 2 / h, (view.w - 40) / w));
     const ch = h * scale;
     const mid = top + (view.h - top - 28) / 2;
     return {

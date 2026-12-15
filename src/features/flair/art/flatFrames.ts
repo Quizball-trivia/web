@@ -9,6 +9,7 @@
  * the two shoulders (top corners) and the foot (y 252 down to the tip).
  */
 
+import { EARNED_FOOT } from "../playerLayout";
 import { CARD_PATH } from "../cardShape";
 import { BAND_LEN, alongBand, bandAt, insetTransform, place, stations } from "./band";
 
@@ -724,7 +725,7 @@ export function wlFrame(metal: MetalName, row: boolean) {
     keyW: 2.4,
     over: row
       ? earnedRowMedal(m, 0.877)
-      : `<path d="${starPath(100, 10, 7.4)}" fill="${m.light}" stroke="${INK}" stroke-width="1.4"/>` + plateAndMedal(m, { top: 0.708, height: 0.071, inset: 0.15 }, { cy: 0.877, d: 0.15 }),
+      : `<path d="${starPath(100, 10, 7.4)}" fill="${m.light}" stroke="${INK}" stroke-width="1.4"/>` + plateAndMedal(m, EARNED_FOOT.wl.plate, EARNED_FOOT.wl.medal),
   });
 }
 
@@ -747,7 +748,7 @@ export function seasonFrame(metal: MetalName, row: boolean) {
     keyW: 2.6,
     over: row
       ? earnedRowMedal(m, 0.889)
-      : stars + `<path d="${starPath(100, 9, 7.6)}" fill="${m.light}" stroke="${INK}" stroke-width="1.4"/>` + plateAndMedal(m, { top: 0.699, height: 0.085, inset: 0.13 }, { cy: 0.889, d: 0.15 }),
+      : stars + `<path d="${starPath(100, 9, 7.6)}" fill="${m.light}" stroke="${INK}" stroke-width="1.4"/>` + plateAndMedal(m, EARNED_FOOT.season.plate, EARNED_FOOT.season.medal),
   });
 }
 

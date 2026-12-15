@@ -53,6 +53,7 @@ import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { AvatarCustomization } from "@/types/game";
+import { PlayerRank } from "@/features/flair/PlayerRank";
 import { RankFrameCard } from "./RankFrameCard";
 import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
 
@@ -388,18 +389,22 @@ export function AvatarPicker({
   })();
 
   const cardPreview = (customization: AvatarCustomization, animation: Parameters<typeof RankFrameCard>[0]["animation"] = null, flairFrame: FrameRef | null = null) => (
-    <RankFrameCard
-      flairFrame={flairFrame}
-      tier={previewCard.tier}
-      tierLabel={previewCard.tierLabel}
-      rpLabel={previewCard.rpLabel}
-      rewardFrame
-      customization={customization}
-      animation={animation}
-      animationGap={PREVIEW_PLAY_GAP_S}
-      className="w-[120px] sm:w-[144px]"
-      sizes="144px"
-    />
+    <div className="flex flex-col items-center gap-2">
+      <RankFrameCard
+        portrait
+        flairFrame={flairFrame}
+        tier={previewCard.tier}
+        tierLabel={previewCard.tierLabel}
+        rpLabel={previewCard.rpLabel}
+        rewardFrame
+        customization={customization}
+        animation={animation}
+        animationGap={PREVIEW_PLAY_GAP_S}
+        className="w-[120px] sm:w-[144px]"
+        sizes="144px"
+      />
+      {SEASON_3_ENABLED && <PlayerRank tier={previewCard.tier} label={previewCard.tierLabel} rp={previewCard.rpLabel} />}
+    </div>
   );
 
   /** What a slot's grid lists: earned (never sold) parts only once owned, and

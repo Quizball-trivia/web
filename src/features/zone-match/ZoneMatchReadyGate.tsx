@@ -132,13 +132,12 @@ export function ZoneMatchStadium({ matchId, snapshot, view, showing }: RoomBackd
   const self = useMemo(() => JSON.parse(selfKey) as FutSeat, [selfKey]);
   const opponent = useMemo(() => (oppKey ? (JSON.parse(oppKey) as FutSeat) : null), [oppKey]);
   const helplines = helplinesOf(view?.loadouts?.you.helplines) ?? handoff?.helplines ?? [];
-  const opponentHelplines = helplinesOf(view?.loadouts?.them.helplines);
 
   if (!mounted) return null;
   return (
     <motion.div className={cn('fixed inset-0', showing ? 'z-40' : 'pointer-events-none z-50')} initial={false}
       animate={{ opacity: showing ? 1 : 0 }} transition={{ duration: showing ? 0 : FADE_S, ease: 'easeOut' }} aria-hidden={!showing} inert={!showing}>
-      <SearchStadium3D self={self} deck={[]} helplines={helplines} startedAt={startedAt} opponent={opponent} opponentHelplines={opponentHelplines}
+      <SearchStadium3D self={self} deck={[]} helplines={helplines} startedAt={startedAt} opponent={opponent}
         mystery={mystery} onCancel={NOOP} reveal still={handoff?.still ?? null} />
     </motion.div>
   );

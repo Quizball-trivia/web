@@ -116,16 +116,39 @@ describe("flair frames", () => {
   });
 
   it("stands the whole row figure, hair to boots, inside every frame's opening and above its foot decoration", () => {
-    const frames: (FrameRef | null)[] = [null, ...STORE_FRAMES.map((f) => ({ kind: "store", id: f.id }) as FrameRef), wlFrame(1), seasonFrame("Captain")];
+    const frames: (FrameRef | null)[] = [null, ...STORE_FRAMES.map((f) => ({ kind: "store", id: f.id }) as FrameRef), wlFrame(1), seasonFrame("Captain"),
+      { kind: "road", look: "finisher", stamp: "S3" }, { kind: "award", season: 2, look: "champion" }];
     for (const frame of frames) {
       const win = frameWindow(frame);
       const box = figureBox(win);
       const label = frame ? frame.kind + (frame.kind === "store" ? frame.id : "") : "tier";
       const width = box.height * FIGURE_RATIO;
       expect(box.height, label).toBeGreaterThan(150);
+      expect(box.height, label).toBeCloseTo(figureBox(frameWindow(null)).height);
       expect(box.left + (width * (1 - 680 / 744)) / 2, label).toBeGreaterThanOrEqual(win.inset);
       expect(box.top + (175 / 1520) * box.height, label).toBeGreaterThan(win.inset);
       expect(box.top + (1480 / 1520) * box.height, label).toBeLessThanOrEqual(win.feet + 0.01);
+    }
+  });
+
+  it("keeps the profile and match figures at tier size when switching frames", () => {
+    const frames: FrameRef[] = [
+      { kind: "tier", tier: "Captain" }, { kind: "store", id: "frame_georgia" },
+      seasonFrame("Captain"), wlFrame(1), { kind: "award", season: 2, look: "champion" },
+      { kind: "road", look: "road", stamp: "S3" },
+    ];
+    const { container } = render(<>{frames.map((frame, i) => <div key={i}>
+      <ProfileFlairCard frame={frame} tier="Captain" rpLabel="1842 RP" customization={LOOKS.green} />
+      <MatchFlairCard frame={frame} tier="Captain" rp={1842} name="Player" title={{kind:"prestige", text:"Party Starter"}} customization={LOOKS.green} width={200} />
+    </div>)}</>);
+    for (const card of container.querySelectorAll('[data-flair-card="profile"]')) {
+      expect(card.children[1].classList.contains("w-[60%]")).toBe(true);
+      expect(card.querySelector("[data-player-rank]")).toBeNull();
+      expect(card.nextElementSibling?.textContent).toContain("1842 RP");
+    }
+    for (const card of container.querySelectorAll('[data-flair-card="match"]')) {
+      expect((card.children[1] as HTMLElement).style.width).toBe("100px");
+      expect(card.textContent).toContain("Party Starter");
     }
   });
 

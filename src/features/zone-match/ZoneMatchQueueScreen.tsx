@@ -147,6 +147,7 @@ export function ZoneMatchQueueScreen() {
         // This screen started its own search meanwhile: that one stands.
         if (attemptRef.current) return;
         if (payload.state === 'searching' && payload.searchId) {
+          setCard({ form: payload.form?.slice().reverse(), clubId: payload.clubId ?? null });
           if (payload.helplines) {
             const accepted = payload.helplines.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
             // Synchronously too: a match in the same batch hands off what the server accepted.
@@ -165,7 +166,7 @@ export function ZoneMatchQueueScreen() {
       const a = attemptRef.current!;
       if (payload.state === 'searching' && payload.searchId) {
         followedRef.current.add(payload.searchId);
-        if (payload.form) setCard({ form: payload.form.slice().reverse(), clubId: payload.clubId ?? null });
+        setCard({ form: payload.form?.slice().reverse(), clubId: payload.clubId ?? null });
         if (payload.helplines) {
           const accepted = payload.helplines.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
           sentRef.current = accepted;

@@ -1,6 +1,8 @@
 "use client";
 
 import type { Flair } from "@/features/flair/api";
+import { FormPills, type FormResult } from "@/features/flair/FormPills";
+import { PlayerRank } from "@/features/flair/PlayerRank";
 import { ProfilePins, ProfileTitle } from "@/features/flair/profile/ProfileIdentity";
 import { useCardFrame } from "@/features/flair/useCardFrame";
 import { useProfileStandings } from "@/features/online-kit/useGameStandings";
@@ -54,8 +56,6 @@ import {
   RecentMatchesSection,
   StatGrid,
   StreakCard,
-  Thumb,
-  TierTag,
   type PastSeason,
 } from "./sections";
 import { useNicknameQuota } from "./useNicknameQuota";
@@ -260,9 +260,8 @@ export function ProfileSeason3({
   const rankCard = (
     <RankFrameCard
       tier={frame}
-      caption={best ? t("profileS3.bestRank") : undefined}
+      portrait
       tierLabel={best ? tierLabel(best.tier) : t("profileScreen.unranked")}
-      rpLabel={best ? `${best.rp}RP` : undefined}
       rewardFrame
       flairFrame={flairFrame}
       customization={customization}
@@ -272,32 +271,40 @@ export function ProfileSeason3({
     />
   );
 
-  const bestChip = best ? (
+  // RecentMatch only identifies ranked Kick Off results. Never attach those to another game's rank.
+  const form = best?.slug === "match" && !ranksHidden && !recentMatchesLoading && !recentMatchesError
+    ? recentMatches.filter((match) => match.competition === "ranked").slice(0, 3).reverse()
+        .map((match): FormResult => match.result === "Win" ? "W" : match.result === "Loss" ? "L" : "D")
+    : [];
+  const bestChip = ranksHidden || rankedProfileLoading ? null : best ? (
     <Link
       href={`/leaderboard?game=${best.slug}`}
-      className="inline-flex h-10 max-w-full items-center gap-2 rounded-full bg-white/[0.07] pl-1.5 pr-3.5 font-poppins text-[12px] font-bold uppercase leading-none tracking-wide text-white transition-colors hover:bg-white/[0.11]"
+      title={`${t("profileS3.bestRank")} · ${gameName(best.slug)}${best.rank == null ? "" : " #" + best.rank.toLocaleString(locale)}`}
+      className="mt-2 flex w-full flex-col items-center rounded-xl py-1 text-center hover:bg-white/10"
       data-profile-best
     >
-      <Thumb slug={best.slug} className="size-7 rounded-full" />
-      <TierTag tier={best.tier} size="size-4" className="shrink-0 text-[12px] leading-none" />
-      <span aria-hidden className="size-1 shrink-0 rounded-full bg-white/35" />
-      <span className="min-w-0 truncate">{gameName(best.slug)}</span>
-      {best.rank !== null && <span className="shrink-0 font-black tabular-nums text-brand-yellow">#{best.rank.toLocaleString(locale)}</span>}
+      <PlayerRank tier={best.tier} label={tierLabel(best.tier)} rp={`${best.rp.toLocaleString(locale)} RP`} />
+      {form.length > 0 && <FormPills form={form} size={20} />}
     </Link>
-  ) : null;
+  ) : (
+    <span className="mt-2 max-w-full rounded-full bg-white/10 px-3 py-1 text-center text-xs font-bold text-white/75">
+      {t("profileScreen.unranked")}
+    </span>
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-3 font-poppins md:px-6 lg:pt-8" data-profile-s3={viewMode}>
       <div className="relative">
       {isSelf && <ProfileStadiumPicker className="absolute right-3 top-3 z-10 md:right-4 md:top-4" />}
       <ProfileStadiumBackdrop stadium={homeStadium}>
-      <div className="flex items-center gap-4 md:gap-7">
-        <div className="relative shrink-0" data-profile-card>
+      <div className="flex items-center gap-3 md:gap-7">
+        <div className="relative flex w-[112px] shrink-0 flex-col items-center md:w-[150px]" data-profile-card>
           {isSelf ? (
             <button type="button" onClick={() => setPickerOpen(true)} aria-label={t("profileScreen.changeAvatar")} className="group block rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
               {rankCard}
             </button>
           ) : rankCard}
+          {bestChip}
         </div>
         <div className="min-w-0 flex-1">
           <NameBlock
@@ -322,13 +329,10 @@ export function ProfileSeason3({
           </div>
           {isSelf && <RoadLevelLine className="mt-2.5" />}
           <ProfilePins flair={flair} isSelf={isSelf} userId={player.id} onPinBadges={() => { setPickerTab("badges"); setPickerOpen(true); }} />
-          {bestChip && <div className="mt-3 hidden md:block">{bestChip}</div>}
         </div>
       </div>
       </ProfileStadiumBackdrop>
       </div>
-      {/* Phone: the name column is too narrow for tier + game + place on one line, so the chip gets its own row. */}
-      {bestChip && <div className="mt-3 md:hidden">{bestChip}</div>}
 
       <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} ownerCountry={country} isSelf={isSelf} overview={
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">

@@ -92,8 +92,11 @@ function usePauseOffscreen(enabled: boolean) {
  * `words`: the engraved stamp text on earned frames (card sizes only; rows show the blank plate). `size`: which
  * image to load (the 128 px row image for rows and seats).
  */
-export function FlairFrame({ frame, animate = false, words = false, size = "card", labelled = false, className }: {
+export function FlairFrame({ playerCard = false, portrait = false, frame, animate = false, words = false, size = "card", labelled = false, className }: {
   frame: FrameRef;
+  playerCard?: boolean;
+  /** A standalone portrait has no text to sit on the award plate. */
+  portrait?: boolean;
   animate?: boolean;
   words?: boolean;
   size?: "card" | "row";
@@ -122,7 +125,7 @@ export function FlairFrame({ frame, animate = false, words = false, size = "card
       {frame.kind === "wl" && <WlEarnedArt place={frame.place} size={size} stamp={words ? frame.stamp : undefined} />}
       {frame.kind === "season" && <SeasonEarnedArt tier={frame.tier} season={frame.season} size={size} stamp={words ? frame.stamp : undefined} />}
       {frame.kind === "road" && <RoadFrameArt look={frame.look} animate={moving} stamp={words ? frame.stamp : undefined} />}
-      {frame.kind === "award" && <Season2Frame look={frame.look} season={frame.season} medallion={`S${frame.season}`} still={!(animate && size === "card")} />}
+      {frame.kind === "award" && <Season2Frame layout={portrait || size === "row" ? "row" : playerCard ? "player" : "classic"} look={frame.look} season={frame.season} medallion={`S${frame.season}`} still={!(animate && size === "card")} />}
     </div>
   );
 }

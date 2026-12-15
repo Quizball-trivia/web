@@ -211,17 +211,25 @@ function Shoulder({ side, children, label, data }: { side: 'left' | 'right'; chi
 }
 
 export function HonourCard({ frame, frameOverride, look, tierLabel, rpLabel, country, club, season = 3, hold, boots, gloves, armband, kit, sleeve, scene, sceneWindow, mirror = false, className }: HonourCardProps) {
-  const L = layoutOf(frame);
+  // A bespoke completion frame supplies its own opening. All wearable frames use
+  // the same full-size player, with only the engraving and medal moving below it.
+  const base = layoutOf(frame);
+  const L = frameOverride || frame.kind === 'tier' ? base : {
+    ...base, h: LAYOUT.tier.h, top: 32,
+    text: frame.kind === 'award' ? 207 : 191,
+    name: 10, rp: 8,
+    badge: { cy: 241, d: 20 },
+  };
   const w = (L.h * FULL_W) / FULL_H;
   const crest = clubOf(club);
   const flag = normalizeCountryCode(country);
   // Completion frames (frameOverride) carry their own woven S3 tag; never add the metal medallion to them.
-  const ownMedal = frame.kind === 'season' || frame.kind === 'wl' || frameOverride != null;
+  const ownMedal = frame.kind === 'award' || frame.kind === 'season' || frame.kind === 'wl' || frameOverride != null;
   const badgeMetal = frame.kind === 'tier' ? seasonMetal(frame.tier) : 'gold';
   const Held = hold ? TROPHIES[hold.trophy].Component : null;
   return (
     <div className={cn('@container relative aspect-[200/320] w-[150px] shrink-0 select-none', className)} data-honour-card={frame.kind} data-earned={isEarned(frame) || undefined}>
-      {frameOverride ? <div className="absolute inset-0" data-card-frame-override>{frameOverride}</div> : <FlairFrame frame={frame} words labelled />}
+      {frameOverride ? <div className="absolute inset-0" data-card-frame-override>{frameOverride}</div> : <FlairFrame playerCard frame={frame} words labelled />}
       {scene && <SceneLayer frame={frame} layout={L} win={sceneWindow}>{scene}</SceneLayer>}
       <div className="absolute" style={{ left: pct(100 - w / 2, 200), width: pct(w, 200), top: pct(L.top, 320) }} data-card-figure>
         <HonourFigure look={look} hold={hold} boots={boots} gloves={gloves} armband={armband} kit={kit} className={cn('w-full', mirror && '-scale-x-100')} />

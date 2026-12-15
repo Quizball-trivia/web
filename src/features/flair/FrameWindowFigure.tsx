@@ -79,9 +79,9 @@ export function frameWindow(frame: FrameRef | null): FrameWindow {
     // The Road frames' band (season-road/art/RoadArt BAND) and the top of their plate / banner.
     case "road":
       return { inset: ROAD_BAND, feet: ROAD_FEET };
-    // Season award frames: the name plate from 165, the chevrons and medallion below (awards/season2/art).
+    // The row drawing omits the unused name plate, retaining the medal at y=284.
     case "award":
-      return { inset: ROW_BAND, feet: 164 };
+      return { inset: ROW_BAND, feet: 263 };
   }
 }
 
