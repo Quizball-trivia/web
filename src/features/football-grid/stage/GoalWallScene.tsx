@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/immutability -- scene objects and the pins' scratch point are written every frame, outside React */
+
 /**
  * The goal wall in 3D: posts, crossbar and a net that gives when a ball hits it, on a lit plinth. The nine squares and
  * the clues are the game's real board, pinned in front of it (GridWallStage); this only draws what is behind them.
@@ -68,9 +70,9 @@ export default function GoalWallScene({ input }: { input: RefObject<WallInput> }
   const leds = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
 
-  const netMap = useMemo(netTexture, []);
-  const sideMap = useMemo(netTexture, []);
-  const glow = useMemo(glowTexture, []);
+  const netMap = useMemo(() => netTexture(), []);
+  const sideMap = useMemo(() => netTexture(), []);
+  const glow = useMemo(() => glowTexture(), []);
   const sheet = useMemo(() => new THREE.PlaneGeometry(1, 1, 26, 20), []);
   const confetti = useMemo(() => new Confetti(240), []);
   const rings = useMemo(() => new Rings(6), []);

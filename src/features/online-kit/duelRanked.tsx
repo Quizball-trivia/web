@@ -10,6 +10,7 @@ import { Frame, GreenButton, QuietButton, Sheet, TopBar, poppins, useResendRetai
 import type { Locale } from "@/lib/i18n/locale";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import type { RoomCue } from "@/features/wordgames/RoomStage";
+import type { RoomSetSpec } from "@/features/stage/set/show";
 import { onlineCopy } from "./copy";
 import { duelRankedStage } from "./duelRanked.cues";
 import { forfeitLine, RankResultPanel } from "./RankResultPanel";
@@ -59,6 +60,8 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
   wide?: boolean;
   /** What only this game knows, for the match stage (a mine, a wrong name); the points and the result are played for every duel. */
   moments?: (prev: V, next: V, cue: RoomCue) => void;
+  /** The game's centre piece on the shared show set. */
+  set?: RoomSetSpec<V>;
 }): RoomGameScreens<V, C> {
   const seatsOf = (snapshot: RoomStatePayload, view: V) =>
     wordSeats(snapshot, [0, 1].map((seat) => ({ seat, status: (view.seatStatus[seat] ?? "in") as "in" | "away" | "withdrawn", score: view.scores[seat] })));
@@ -121,5 +124,5 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
     );
   }
 
-  return { brand: game.brand, Board, Results, wide: () => game.wide === true, stage: duelRankedStage<V>(game.moments) };
+  return { brand: game.brand, Board, Results, wide: () => game.wide === true, stage: duelRankedStage<V>(game.moments, game.set) };
 }

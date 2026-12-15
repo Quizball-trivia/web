@@ -49,7 +49,7 @@ function useBeat() {
 const inMs = (at: number, ms: number) => new Date(at + ms).toISOString();
 
 /** The room link the boards ask for, without a socket: answers are accepted and go nowhere. */
-function stubRoom<C>(): RoomConnection<C> {
+export function stubRoom<C>(): RoomConnection<C> {
   const link: Pick<RoomConnection<C>, 'send' | 'nowMs' | 'inFlight' | 'retained' | 'connected' | 'resendRetained' | 'leave' | 'report'> = {
     send: () => true, nowMs: () => Date.now(), inFlight: 0, retained: null, connected: true, resendRetained: () => undefined, leave: () => undefined, report: () => true,
   };
@@ -58,7 +58,7 @@ function stubRoom<C>(): RoomConnection<C> {
 const PLAYED_ROOM = stubRoom<SharedPlayerCommand>();
 const CHAIN_ROOM = stubRoom<NameChainCommand>();
 
-function stageSnapshot(game: RoomGameId, names: string[], looks: AvatarCustomization[], view: unknown): RoomStatePayload {
+export function stageSnapshot(game: RoomGameId, names: string[], looks: AvatarCustomization[], view: unknown): RoomStatePayload {
   return {
     matchId: 'stage', lobbyId: 'stage', game, stateVersion: 1, status: 'active', phaseToken: 1, phaseDeadlineAt: null, serverNow: '2031-01-01T00:00:00.000Z',
     me: { userId: 'stage-0', admitted: true, active: true, seat: 0, slot: 0, ready: true },

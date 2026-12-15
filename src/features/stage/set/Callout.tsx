@@ -15,9 +15,9 @@ export interface CalloutWord {
 }
 
 const TONE = {
-  gold: 'from-[#FFF6B0] to-brand-yellow text-black',
+  gold: 'from-yellow-200 to-brand-yellow text-black',
   you: 'from-brand-green-light to-brand-green text-white',
-  rival: 'from-[#5b84ff] to-brand-blue text-white',
+  rival: 'from-blue-400 to-brand-blue text-white',
   bad: 'from-brand-red-light to-brand-red text-white',
 } as const;
 

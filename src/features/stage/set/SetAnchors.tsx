@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/immutability -- scene objects and the pins' scratch point are written every frame, outside React */
+
 /** Writes the set's pinned DOM pieces every frame, after the camera has moved (runs inside the stage's canvas). */
 
 import { useFrame } from '@react-three/fiber';

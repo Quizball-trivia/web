@@ -59,11 +59,31 @@ export interface StageSetLink {
   set(key: string, value: unknown): void;
   /** The scene tells the board something was tapped in it. */
   onTap: ((id: string) => void) | null;
+  /** A result that plays its own reveal says when it is over: the winner celebrates then. */
+  finish: (() => void) | null;
+  /** Hang a handler on the link; returns its removal. */
+  listen(kind: 'tap', fn: (id: string) => void): () => void;
+  listen(kind: 'finish', fn: () => void): () => void;
 }
 
 export function createStageSetLink(): StageSetLink {
   const local = new Map<string, unknown>();
-  return { anchors: new Set(), local, set: (key, value) => void local.set(key, value), onTap: null };
+  const link: StageSetLink = {
+    anchors: new Set(),
+    local,
+    set: (key, value) => void local.set(key, value),
+    onTap: null,
+    finish: null,
+    listen: (kind: 'tap' | 'finish', fn: ((id: string) => void) | (() => void)) => {
+      if (kind === 'tap') link.onTap = fn as (id: string) => void;
+      else link.finish = fn as () => void;
+      return () => {
+        if (kind === 'tap' && link.onTap === fn) link.onTap = null;
+        if (kind === 'finish' && link.finish === fn) link.finish = null;
+      };
+    },
+  };
+  return link;
 }
 
 export const StageSetContext = createContext<StageSetLink | null>(null);

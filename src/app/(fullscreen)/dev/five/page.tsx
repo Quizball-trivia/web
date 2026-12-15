@@ -1,13 +1,21 @@
 'use client';
 
-/** Dev: the games with their new 3D stages, playable against a scripted rival. `?game=ttt&demo=1|win|lose&tier=&reduced=1`. */
+/** Dev: the games with their new 3D stages, playable against a scripted rival. `?game=ttt|darts|draft|clues|both&demo=1|win|lose&tier=&reduced=1`. */
 
 import dynamic from 'next/dynamic';
 import { notFound, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, type ComponentType } from 'react';
+import { useLocale } from '@/contexts/LocaleContext';
+import type { DemoProps } from '@/features/five-demo/demo';
 import type { StageTierChoice } from '@/features/stage/stageTier';
 
 const TttDemo = dynamic(() => import('@/features/five-demo/TttDemo').then((m) => m.TttDemo), { ssr: false });
+const GAMES: Record<string, ComponentType<DemoProps>> = {
+  darts: dynamic(() => import('@/features/five-demo/DartsDemo').then((m) => m.DartsDemo), { ssr: false }),
+  draft: dynamic(() => import('@/features/five-demo/DraftDemo').then((m) => m.DraftDemo), { ssr: false }),
+  clues: dynamic(() => import('@/features/five-demo/CluesDemo').then((m) => m.CluesDemo), { ssr: false }),
+  both: dynamic(() => import('@/features/five-demo/BothDemo').then((m) => m.BothDemo), { ssr: false }),
+};
 
 export default function DevFivePage() {
   if (process.env.NODE_ENV !== 'development') notFound();
@@ -18,5 +26,8 @@ function Demo() {
   const q = useSearchParams();
   const demo = q.get('demo');
   const tier = (q.get('tier') ?? 'auto') as StageTierChoice;
+  const { locale } = useLocale();
+  const Game = GAMES[q.get('game') ?? ''];
+  if (Game) return <Game auto={demo !== null} tier={tier} locale={q.get('lang') ?? locale} />;
   return <TttDemo auto={demo === '1' ? 'auto' : demo === 'win' || demo === 'lose' ? demo : false} tier={tier} reduced={q.get('reduced') === '1'} />;
 }

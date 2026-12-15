@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { GreenButton, QuietButton, TopBar, poppins } from "@/features/wordgames/ui";
 import type { AvatarCustomization } from "@/types/game";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { draftCopy, type DraftText } from "./draft.copy";
 import type { ChallengeTarget } from "./draft.engine";
 import { ShareSheet, useEscape } from "./DraftShareCard";
@@ -444,6 +445,12 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
   const hint = armed ? c.spinHint : waitingFor ? c.rivalPicking(waitingFor) : targetSlot ? c.tapFor(targetSlot.label) : c.tapPlayer;
   const short = useShortPhone();
   const purse = money;
+  // On the show set the reels and both teams are the scene; a free place is tapped on the pitch there.
+  const link = useStageSet();
+  const onSet = link !== null;
+  const slotTap = useRef<(id: string) => void>(() => undefined);
+  useEffect(() => { slotTap.current = (id) => { const slot = slots.find((x) => x.id === id); if (!slot) return; if (target === id) { setTarget(null); return; } setPos(slot.pos); setTarget(id); }; link?.set("target", target); });
+  useEffect(() => link?.listen("tap", (id) => slotTap.current(id)), [link]);
   // On a short phone a duel or room gets one status line, so the board does not jump between turns.
   const status = short && shared ? (waitingFor ? hint : feed) : feed;
   return (
@@ -456,7 +463,7 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
       {purse && <WalletStrip c={c} money={purse} total={budget} />}
       {shared && (
         <>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className={cn("mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", onSet && "hidden")}>
             {seats.map((x) => <SeatChip key={x.name} seat={x} slots={slots} c={c} hidden={hidden} tight={short} onOpen={() => setTeamSeat(x.name)} />)}
           </div>
           {short
@@ -464,7 +471,15 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
             : status && <p role="status" className="mt-1 line-clamp-2 text-center text-xs font-semibold text-brand-green-light">{status}</p>}
         </>
       )}
-      <div className="mt-2 grid grid-cols-1 gap-3 lg:mt-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
+      {onSet && (
+        <div className="mt-3">
+          <p className="text-center text-base font-black leading-tight" style={poppins}>{spin.club} <span className="text-brand-yellow">{spin.season}</span></p>
+          <p className="mb-2 mt-1 text-center text-xs font-semibold text-white/70" aria-live="polite">{hint}</p>
+          <SquadList shared={shared} roomBelow={!!notice} budget={budget} onAcademy={waitingFor ? undefined : onAcademy} c={c} players={players} slots={slots} picks={myPicks} taken={taken} variant={variant} pos={pos} onPos={changeTab}
+            target={target} onSelect={choose} onWhy={setWhy} disabled={!!waitingFor} />
+        </div>
+      )}
+      <div className={cn("mt-2 grid grid-cols-1 gap-3 lg:mt-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4", onSet && "hidden lg:hidden")}>
         <div className="min-w-0 space-y-2.5 lg:sticky lg:top-3 lg:space-y-3">
           <SpinCard c={c} spin={spin} league={league} spinning={spinning} armed={armed} pool={pool} tight={short} />
           <DraftPitch slots={slots} picks={myPicks} highlight={target ? [target] : []} hideRatings={hidden} academy={c.academy} tight={short} className={short ? "h-[14.5rem]" : "aspect-[4/3.25] lg:aspect-[3/3.4]"}

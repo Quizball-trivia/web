@@ -28,6 +28,7 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
     const id = window.setInterval(() => setNow(performance.now()), 200);
     return () => window.clearInterval(id);
   }, []);
+  // eslint-disable-next-line react-hooks/purity -- dev page: the mock match is read at the moment it changes
   const grid = useMemo(() => ({ ...gridState(state, live ? Math.max(performance.now(), state.lockedUntil) : performance.now()), matchId: `demo-${state.round}` }), [state, live]);
   const left = live ? gridState(state, Math.max(now, state.lockedUntil)).turnRemainingMs ?? 0 : grid.settings?.turnMs ?? 0;
   const missed = [...(state.events as SceneEvent[])].reverse().find((e) => e.kind === 'miss') as { id: number; by: 'you' | 'rival'; cell?: number } | undefined;
@@ -39,7 +40,7 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
   const [answer, setAnswer] = useState('');
   const mineToPlay = live && state.turn === 'you' && !auto;
   const selected = mineToPlay && picked?.turn === state.turnNumber && !state.cells[picked.cell] ? picked.cell : null;
-  const roster = useMemo(rosterOf, []);
+  const roster = useMemo(() => rosterOf(), []);
   const over = state.status === 'won' || state.status === 'drawn';
   const [result, setResult] = useState(false);
   useEffect(() => {

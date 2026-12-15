@@ -166,7 +166,7 @@ export function glowTexture(): THREE.CanvasTexture {
 /** A spotlight's beam: bright at the lamp, gone at the ground. */
 export function beamTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 4;
+  canvas.width = 64;
   canvas.height = 128;
   const g = canvas.getContext('2d');
   if (g) {
@@ -174,7 +174,14 @@ export function beamTexture(): THREE.CanvasTexture {
     grad.addColorStop(0, 'rgba(255,255,255,0.75)');
     grad.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = grad;
-    g.fillRect(0, 0, 4, 128);
+    g.fillRect(0, 0, 64, 128);
+    // Soft sides, and narrow at the lamp.
+    const px = g.getImageData(0, 0, 64, 128);
+    for (let y = 0; y < 128; y += 1) {
+      const half = 7 + 25 * (y / 127);
+      for (let x = 0; x < 64; x += 1) px.data[(y * 64 + x) * 4 + 3] *= Math.max(0, 1 - (Math.abs(x - 31.5) / half) ** 2);
+    }
+    g.putImageData(px, 0, 0);
   }
   return new THREE.CanvasTexture(canvas);
 }
@@ -192,16 +199,3 @@ export function slab(w: number, h: number, depth: number, r: number): THREE.Extr
   const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 8 });
   return geo.translate(0, 0, -depth / 2);
 }
-
-export const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
-export const easeOut = (k: number) => 1 - (1 - clamp01(k)) ** 3;
-export const easeInOut = (k: number) => { const u = clamp01(k); return u * u * (3 - 2 * u); };
-/** Overshoots a little and settles on 1. */
-export const backOut = (k: number) => { const u = clamp01(k) - 1; return 1 + 2.7 * u * u * u + 1.7 * u * u; };
-/** A heavy thing dropped: lands on 1 and bounces twice. */
-export const drop = (k: number) => {
-  const u = clamp01(k);
-  if (u < 0.55) return (u / 0.55) ** 2;
-  if (u < 0.82) return 1 - 0.12 * (1 - ((u - 0.685) / 0.135) ** 2);
-  return 1 - 0.03 * (1 - ((u - 0.91) / 0.09) ** 2);
-};

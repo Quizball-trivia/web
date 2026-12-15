@@ -13,11 +13,13 @@ import { AnswerBox, Chips, Dots, Frame, GreenButton, QuietButton, RefusedReports
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import type { SharedPlayerCommand, SharedPlayerResult, SharedPlayerView } from "./sharedPlayer.view";
+import { KICK_LAND_MS } from "@/features/stage/stageTiming";
 import { labelColon } from "@/lib/i18n/typography";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { sharedPlayerStage } from "./sharedPlayer.cues";
 
 const RACE_MS = 10_000;
@@ -44,6 +46,8 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
   const duel = view.format === "duel";
   const rival = duel ? (me === 0 ? 1 : 0) : -1;
   const racing = view.phase === "race" || view.phase === "settle";
+  // On the show set the crests and the scores are the scene.
+  const onSet = useStageSet() !== null;
   const msLeft = useMsLeft(view.deadline, room.nowMs);
   const lockLeft = useMsLeft(racing ? view.myLockedUntil : null, room.nowMs);
   const answered = view.myHit !== null;
@@ -172,15 +176,16 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
     <div className="flex flex-1 flex-col">
       <CrestPreload crests={view.crests} />
       {top}
-      <div className="mt-3 flex gap-2">
+      <div className={cn("mt-3 flex gap-2", onSet && "hidden")}>
         {mine && <SeatCard name={c.you} avatar={mine.avatar} flair={mine.flair} tone="you" active={racing && !answered} score={mine.score} marks={<Dots filled={Math.min(view.pointsToWin, mine.score)} total={view.pointsToWin} tone="you" />} />}
         {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={racing && !view.seats[rival].answered} score={theirs.score} marks={<Dots filled={Math.min(view.pointsToWin, theirs.score)} total={view.pointsToWin} tone="rival" />} />}
       </div>
-      {tiles}
+      {!onSet && tiles}
       {countdown}
+      {onSet && view.clubs && <p className="mt-4 text-center text-lg font-black leading-tight" style={poppins}>{view.clubs[0].name} <span className="text-white/40">×</span> {view.clubs[1].name}</p>}
       {race}
       {view.phase === "reveal" && result && (
-        <Sheet label={verdict ?? ""}>
+        <RoundCard inline={onSet} late={result.winners.length === 1} label={verdict ?? ""}>
           <p className="text-xs font-bold uppercase tracking-wide text-white/75">{result.clubs[0].name} × {result.clubs[1].name}</p>
           <p className="mt-2 text-2xl font-black" style={poppins}>{verdict}</p>
           <ul className="mt-2 space-y-1 text-sm font-semibold">
@@ -193,10 +198,20 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
             <span>{last ? "" : g.next}</span>
             <span className="font-black tabular-nums text-white" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</span>
           </div>
-        </Sheet>
+        </RoundCard>
       )}
       {leaveSheet}
     </div>
+  );
+}
+
+/** A round's result: a sheet over the board, or in the game's column when the show set plays it out beside it. */
+function RoundCard({ inline, late, label, children }: { inline: boolean; late: boolean; label: string; children: React.ReactNode }) {
+  if (!inline) return <Sheet label={label}>{children}</Sheet>;
+  return (
+    <motion.section aria-label={label} aria-live="polite" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: late ? KICK_LAND_MS / 1000 : 0, duration: 0.3 }} className="mt-4 rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-white">
+      {children}
+    </motion.section>
   );
 }
 
