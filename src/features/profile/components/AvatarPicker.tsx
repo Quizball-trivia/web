@@ -575,7 +575,7 @@ export function AvatarPicker({
         {tab === "jersey" && renderSlotGrid("jersey", JERSEY_PARTS)}
         {showKit && isKitSlot(tab) && renderSlotGrid(tab, getPartsBySlot(tab))}
         {tab === "frame" && (identityFrames
-          ? <IdentityFramesTab customization={draft} previewing={framePreview} onPreview={setFramePreview}
+          ? <IdentityFramesTab ballId={ballId} customization={draft} previewing={framePreview} onPreview={setFramePreview}
               onEquipped={(item) => setDraft((d) => { const next = { ...d }; if (item) next.frame = item; else delete next.frame; return next; })} />
           : FramesTab)}
         {tab === "title" && <IdentityTitleTab />}

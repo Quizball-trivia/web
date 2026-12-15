@@ -926,6 +926,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
           username: oppInfo.username,
           avatar: showdownOpponentAvatar,
           avatarCustomization: oppInfo.avatarCustomization,
+          ballId: oppInfo.ballId,
           rankPoints: opponentRankPoints ?? 0,
           tier: tierFromRp(opponentRankPoints ?? 0),
           country: oppCountry,

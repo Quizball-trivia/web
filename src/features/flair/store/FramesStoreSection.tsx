@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useGameStandings } from "@/features/online-kit/useGameStandings";
 import { PlayerRank } from "../PlayerRank";
+import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { profileRanks } from "@/features/profile/season3/rankRows";
 import { BuyButton, TickIcon } from "@/features/store/components/BuyButton";
@@ -46,6 +47,7 @@ const FAILURE_KEY = {
 const ORDER = (f: StoreFrameDef) => (f.group === "starter" ? 0 : f.rarity === "common" ? 1 : f.rarity === "rare" ? 2 : f.rarity === "epic" ? 3 : 4);
 
 export function FramesStoreSection() {
+  const ballId = useOwnedBall();
   const { t, locale } = useLocale();
   const { copy } = useFlairCopy();
   const tierLabel = useTierLabel();
@@ -67,7 +69,7 @@ export function FramesStoreSection() {
 
   // The same card the profile shows: the best tier held in any game, else unranked.
   const best = profileRanks(ranked ?? null, null, null, standings).best;
-  const card = { tier: best?.tier ?? "Academy", tierLabel: best ? tierLabel(best.tier) : t("profileScreen.unranked"), rpLabel: best ? `${best.rp}RP` : undefined };
+  const card = { ballId, tier: best?.tier ?? "Academy", tierLabel: best ? tierLabel(best.tier) : t("profileScreen.unranked"), rpLabel: best ? `${best.rp}RP` : undefined };
   const customization: AvatarCustomization = user?.avatar_customization ?? {};
   const coins = (n: number) => n.toLocaleString(locale);
   const preview = (def: StoreFrameDef, width: string) => (

@@ -963,7 +963,7 @@ export const FutCard = memo(function FutCard({
       </div>
       {showStats && (
         <div data-fut-stats className="flex items-end justify-center" style={{ height: cardStatsHeight(width) }}>
-          <div className="flex items-center justify-center rounded-full bg-[#061320]/90 font-black leading-none text-white shadow-sm [&>span]:mt-0"
+          <div className="flex items-center justify-center rounded-full bg-surface-card-deeper/90 font-black leading-none text-white shadow-sm [&>span]:mt-0"
             style={{ ...poppins, gap: s(0.048), padding: s(0.031), fontSize: s(0.081) }}>
             {seat.rankPoints != null && (
               <span data-fut-rank title={tierName} className="flex items-center whitespace-nowrap tabular-nums" style={{ gap: s(0.02) }}>
