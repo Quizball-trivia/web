@@ -34,18 +34,18 @@ interface SeatFlairAvatarProps {
 
 function SeatFlairAvatarS3({ customization, flair, ballId = flair?.ball, width, fallback, className }: SeatFlairAvatarProps) {
   const frameOf = useFrameResolver();
-  if (!customization && !ballId && !flair?.frame) return <>{fallback}</>;
+  if (!customization) return <>{fallback}</>;
   // No tier card on these surfaces (no RP in play here): a frame the player chose, or the surface's own avatar.
   const frame = frameOf(customization, flair, null);
   if (frame.kind === "tier") {
     return (
       <div className={cn("flex shrink-0 justify-center", className)} style={{ width, height: Math.round(width * 1.4) }}>
-        <CardRig customization={customization ?? {}} ballId={ballId ?? null} frame={POSTER} style={{ height: "100%" }} />
+        <CardRig customization={customization} ballId={ballId ?? null} frame={POSTER} style={{ height: "100%" }} />
       </div>
     );
   }
   // Not labelled: the player's name sits beside it, and frame names are English-only (features/flair FlairFrame frameLabel).
-  return <RowFlairAvatar ballId={ballId} frame={frame} customization={customization ?? {}} width={width} className={className} />;
+  return <RowFlairAvatar ballId={ballId} frame={frame} customization={customization} width={width} className={className} />;
 }
 
 interface SeatFlairTitleProps {

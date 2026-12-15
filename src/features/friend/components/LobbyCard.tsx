@@ -44,7 +44,7 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
         {/* Host Avatar */}
         <div className="relative shrink-0">
           <SeatFlairAvatar
-            customization={lobby.host.avatarCustomization}
+            customization={lobby.host.avatarCustomization ?? { base: lobby.host.avatarUrl }}
             flair={lobby.host.flair}
             width={34}
             fallback={<AvatarDisplay customization={lobby.host.avatarCustomization ?? { base: lobby.host.avatarUrl }} size="sm" />}

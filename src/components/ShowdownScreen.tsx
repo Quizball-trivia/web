@@ -1,7 +1,8 @@
 "use client";
 
 import Image from 'next/image';
-import { useEffect, type ReactNode } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
+import { useContext, useEffect, type ReactNode } from 'react';
 import { Wifi } from 'lucide-react';
 import { motion } from 'motion/react';
 import { CardRig } from "@/features/card-animations/CardFigure";
@@ -413,7 +414,22 @@ function PlayerSide({
   );
 }
 
-export function ShowdownScreen({
+export function ShowdownScreen(props: ShowdownScreenProps) {
+  // Standalone training and previews can render without the account query provider.
+  const client = useContext(QueryClientContext);
+  if (!client || !SEASON_3_ENABLED || props.renderCharacter || props.playerInfo?.ballId !== undefined) {
+    return <ShowdownView {...props} />;
+  }
+  return <AccountShowdown {...props} />;
+}
+
+function AccountShowdown(props: ShowdownScreenProps) {
+  const ballId = useOwnedBall();
+  return <ShowdownView {...props} ownedBall={ballId} />;
+}
+
+function ShowdownView({
+  ownedBall,
   playerUsername,
   playerAvatar,
   opponentUsername,
@@ -425,7 +441,7 @@ export function ShowdownScreen({
   renderCharacter,
   wrapperClassName = 'min-h-screen',
   variant = 'auto',
-}: ShowdownScreenProps) {
+}: ShowdownScreenProps & { ownedBall?: string | null }) {
   const { t } = useLocale();
   const { pingIndicatorEnabled } = useUserPreferences();
   const connectionHealth = useRealtimeConnectionHealth();
@@ -439,7 +455,6 @@ export function ShowdownScreen({
   const isMobile = useIsMobile();
   const resolvedVariant = variant === 'auto' ? (isMobile ? 'vertical' : 'horizontal') : variant;
 
-  const ownedBall = useOwnedBall(!renderCharacter);
   const playerData: ShowdownPlayerInfo = { ballId: ownedBall, ...playerInfo, username: playerUsername, avatar: playerAvatar };
   const opponentData: ShowdownPlayerInfo = { ...opponentInfo, username: opponentUsername, avatar: opponentAvatar };
   const localPingMs = connectionHealth.rttMs;

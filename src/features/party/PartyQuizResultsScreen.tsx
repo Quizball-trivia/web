@@ -201,14 +201,14 @@ function PodiumBlock({ standing, displayIndex, count, palette = 'medals', detail
       >
         {/* Season 3: the player's frame in a box as tall as the avatar (64 / 96 px). */}
         <SeatFlairAvatar
-          customization={standing.avatarCustomization}
+          customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
           flair={standing.flair}
           width={46}
           className="sm:hidden"
           fallback={<AvatarDisplay customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }} size="lg" className="size-16 sm:size-24" />}
         />
         <SeatFlairAvatar
-          customization={standing.avatarCustomization}
+          customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
           flair={standing.flair}
           width={68}
           className="hidden sm:block"
@@ -308,7 +308,7 @@ function RankRow({ standing, displayIndex, palette = 'medals', detail }: { stand
         </span>
 
         <SeatFlairAvatar
-          customization={standing.avatarCustomization}
+          customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }}
           flair={standing.flair}
           width={34}
           fallback={<AvatarDisplay customization={standing.avatarCustomization ?? { base: standing.avatarUrl ?? undefined }} size="sm" className="shrink-0" />}

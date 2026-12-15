@@ -89,7 +89,7 @@ export function PartyQuizStandingsSidebar({
                   data-party-score-anchor-placement="desktop"
                 >
                   <SeatFlairAvatar
-                    customization={player.avatarCustomization}
+                    customization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
                     flair={player.flair}
                     width={34}
                     fallback={

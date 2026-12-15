@@ -94,9 +94,10 @@ export function zoneStadiumShows(matchId: string | null, snapshot: RoomStatePayl
 const helplinesOf = (ids: readonly string[] | undefined): HelplineId[] | undefined =>
   ids?.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
 
-function seatCard(seat: RoomStatePayload['seats'][number]): FutSeat {
+function seatCard(seat: RoomStatePayload['seats'][number], ballId?: string | null): FutSeat {
   // The server sends the form newest first; the card reads it oldest first.
   return {
+    ballId: seat.flair?.ball ?? ballId,
     name: seat.username, avatarCustomization: seat.avatarCustomization ?? null, rankPoints: null, form: seat.form ? [...seat.form].reverse() : undefined, clubId: seat.clubId ?? null,
     ...(seat.flair !== undefined ? { flair: seat.flair } : {}),
   };
@@ -126,7 +127,7 @@ export function ZoneMatchStadium({ matchId, snapshot, view, showing }: RoomBackd
   const mine = snapshot?.seats.find((s) => s.userId === snapshot.me.userId);
   const theirs = snapshot ? opponentSeat(snapshot) : null;
   // The room's own seat once it is here (the same name, form and club the search showed); before that the search's card.
-  const selfKey = JSON.stringify(mine ? seatCard(mine) : handoff?.self ?? { name: authUser?.nickname ?? c.common.you, avatarCustomization: authUser?.avatar_customization ?? null, rankPoints: null });
+  const selfKey = JSON.stringify(mine ? seatCard(mine, handoff?.self.ballId) : handoff?.self ?? { name: authUser?.nickname ?? c.common.you, avatarCustomization: authUser?.avatar_customization ?? null, rankPoints: null });
   // Revealed once the match is on (the showdown); kept for the fade.
   const oppKey = theirs && (snapshot?.status === 'active' || snapshot?.status === 'completed') ? JSON.stringify(seatCard(theirs)) : null;
   const self = useMemo(() => JSON.parse(selfKey) as FutSeat, [selfKey]);

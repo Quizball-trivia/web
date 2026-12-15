@@ -238,7 +238,7 @@ export function LobbyHeader({
                 <div className="flex items-center gap-3">
                   <div className="relative shrink-0">
                     <SeatFlairAvatar
-                      customization={member.avatarCustomization}
+                      customization={member.avatarCustomization ?? { base: avatarBase }}
                       flair={member.flair}
                       width={52}
                       fallback={

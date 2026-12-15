@@ -270,6 +270,10 @@ const SILHOUETTE = 'brightness(0.18) saturate(0.4) drop-shadow(0 0 1.5px rgba(12
 function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silhouette = false }: { customization: AvatarCustomization | null; reaction: FutReaction | null; mirror: boolean; seed: number; gear: Gear; silhouette?: boolean; ballId?: string | null }) {
   const [els, setEls] = useState<FullBodyEls | null>(null);
   const figure = useRef<HTMLDivElement>(null);
+  const ballArt = SEASON_3_ENABLED ? (
+    // eslint-disable-next-line @next/next/no-img-element -- small, locally bundled ball sprite
+    <img src={ballImage(portraitBall(ballId))} alt="" draggable={false} className="size-full" />
+  ) : <BallArt />;
   const ball = useRef<HTMLDivElement>(null);
   const ballSpin = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -667,23 +671,20 @@ function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silho
           <div ref={restBalls} className="pointer-events-none absolute inset-0" style={{ display: 'none' }}>
             {SECOND_BALL_REST.map(([x, y]) => (
               <div key={x} className="absolute" style={{ left: `${((x - REACTION_BALL_R) / FULL_W) * 100}%`, top: `${((y - REACTION_BALL_R) / FULL_H) * 100}%`, width: `${((2 * REACTION_BALL_R) / FULL_W) * 100}%`, aspectRatio: '1' }}>
-                <BallArt />
+                {ballArt}
               </div>
             ))}
           </div>
           <div ref={ball2} className="absolute" style={{ display: 'none', width: `${((2 * REACTION_BALL_R) / FULL_W) * 100}%`, aspectRatio: '1' }}>
             <div ref={ball2Spin} className="size-full">
-              <BallArt />
+              {ballArt}
             </div>
           </div>
           <div ref={ball} className="absolute" style={{ display: 'none', width: `${((2 * REACTION_BALL_R) / FULL_W) * 100}%`, aspectRatio: '1' }}>
             {/* The touch killing the ball's pace: a soft ring. */}
             <div ref={ring} className="absolute inset-[-30%] rounded-full border-2 border-white/90 shadow-[0_0_10px_rgba(255,255,255,0.8)]" style={{ opacity: 0 }} />
             <div ref={ballSpin} className="size-full">
-              {SEASON_3_ENABLED ? (
-                // eslint-disable-next-line @next/next/no-img-element -- small, locally bundled ball sprite
-                <img src={ballImage(portraitBall(ballId))} alt="" draggable={false} className="size-full" />
-              ) : <BallArt />}
+              {ballArt}
             </div>
           </div>
         </div>
