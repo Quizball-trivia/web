@@ -1,0 +1,81 @@
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { GameplayPreview } from "../GameplayPreview";
+
+vi.mock("@/features/play-redesign/v2/Snippets", () => ({
+  SnippetStage: ({ slug }: { slug: string }) => <span>{slug}</span>,
+}));
+
+let intersect: (visible: boolean) => void;
+const motion = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  motion.matches = false;
+  vi.stubGlobal("matchMedia", () => motion);
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+      intersect = (isIntersecting) => callback([{ isIntersecting }]);
+    }
+    observe() {}
+    disconnect() {}
+  });
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+it("only loads the visible selection and pauses when it leaves the screen", () => {
+  const view = render(<GameplayPreview key="match" slug="match" glow="blue" />);
+  const previous = view.container.querySelector("video")!;
+  intersect(true);
+  view.rerender(<GameplayPreview key="auction" slug="auction" glow="blue" />);
+  const video = view.container.querySelector("video")!;
+  vi.advanceTimersByTime(200);
+  expect(previous.src).toBe("");
+  expect(video.src).toBe("");
+  intersect(true);
+  vi.advanceTimersByTime(200);
+  expect(video.src).toMatch(/v5\/auction\.mp4$/);
+  expect(video.muted).toBe(true);
+  expect(video.play).toHaveBeenCalledTimes(1);
+  vi.mocked(video.pause).mockClear();
+  intersect(false);
+  expect(video.pause).toHaveBeenCalledOnce();
+});
+
+it("keeps the gameplay poster for reduced motion", () => {
+  motion.matches = true;
+  const { container } = render(<GameplayPreview slug="sky-shot" glow="yellow" />);
+  const video = container.querySelector("video")!;
+  intersect(true);
+  vi.advanceTimersByTime(500);
+  expect(video.poster).toMatch(/v5\/sky-shot\.webp$/);
+  expect(video.src).toBe("");
+});
+
+it("keeps a fallback when a clip fails", () => {
+  const view = render(<GameplayPreview slug="tenable" glow="blue" />);
+  fireEvent.error(view.container.querySelector("video")!);
+  expect(view.getByText("tenable")).toBeTruthy();
+});
+
+it.each(["auction", "mini-football-grid", "football-chess", "sky-shot"])(
+  "fits the entire %s recording and poster inside the standard frame",
+  (slug) => {
+    const { container } = render(<GameplayPreview slug={slug} glow="orange" />);
+    const video = container.querySelector("video")!;
+    expect(video.width / video.height).toBe(4 / 3);
+    expect(video.style.objectFit).toBe("contain");
+    expect(video.poster).toContain(`/v5/${slug}.webp`);
+    intersect(true);
+    vi.advanceTimersByTime(200);
+    expect(video.src).toContain(`/v5/${slug}.mp4`);
+  },
+);

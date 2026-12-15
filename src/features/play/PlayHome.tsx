@@ -7,7 +7,7 @@ import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { PlayModeScreen } from "@/features/play/PlayModeScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useQueryClient } from "@tanstack/react-query";
@@ -37,9 +37,10 @@ import { useTrainingCompletion } from "@/features/training/hooks/useTrainingComp
 const RANKED_TICKET_COST = 1;
 
 /** The Play screen body, shared by /play (members) and the locale hubs (guests). */
-export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
+export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFooter?: ReactNode } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const introBelowGames = SEASON_3_ENABLED && !searchParams.get("layout");
   // Public pages send guests here with ?signin=1: open the sign-in dialog at once.
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const authStatus = useAuthStore((state) => state.status);
@@ -246,13 +247,14 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
   };
 
   return (
-    <div className="relative min-h-full overflow-hidden">
+    <div className="relative min-h-full overflow-clip">
       <div className="relative z-10">
+        {!introBelowGames && intro}
         <PlayModeScreen
           playHomeNotice={
             <>
               <MobileVerificationReminderExperiment />
-              <Season3Trailer />
+              {!searchParams.get("view") && !searchParams.get("layout") && <Season3Trailer />}
             </>
           }
           initialMode={searchParams.get("mode") === "ranked" ? "ranked" : undefined}
@@ -277,7 +279,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
           matchStatsSummary={matchStatsSummary}
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}
-          beforeFooter={beforeFooter}
+          beforeFooter={introBelowGames && intro ? <>{intro}{beforeFooter}</> : beforeFooter}
           adSlot={<ManualAdSlot placement="lobby" />}
           trainingOffer={{ shouldOffer: shouldOfferTraining, onPlayTraining: startTraining, onSkip: skipTraining }}
           auctionTraining={{ shouldOffer: shouldOfferAuctionTraining, onPlay: startAuctionTraining, onSkip: skipAuctionTraining }}

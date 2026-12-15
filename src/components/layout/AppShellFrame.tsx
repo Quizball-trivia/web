@@ -1,5 +1,7 @@
 "use client";
 
+import { AppLogo } from "@/components/AppLogo";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { Sidebar } from "@/components/layout/Sidebar";
 
 import type { AppShellProps } from "./app-shell/appShell.types";
@@ -16,7 +18,7 @@ import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { useChangeLanguage } from "@/lib/i18n/useChangeLanguage";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
-import { hubPath, isGuestAllowedPath, publicLocaleOf } from "@/lib/routes/publicHub";
+import { hubPath, isGuestAllowedPath, isHubPath, publicLocaleOf } from "@/lib/routes/publicHub";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useLocale } from "@/contexts/LocaleContext";
 import { DeferredShellRealtime } from "./app-shell/DeferredShellRealtime";
@@ -44,6 +46,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   // Signed-out visitors stay on their locale hub; the geo redirect on "/" is
   // never the logo target, and members go to their Play.
+  const playHub = SEASON_3_ENABLED && (vm.currentPath === "/play" || isHubPath(vm.currentPath));
   const publicLocale = publicLocaleOf(vm.currentPath);
   const homeHref = isGuest ? hubPath(publicLocale ?? locale) : "/play";
   const guestNavGuard = (event: React.MouseEvent) => {
@@ -154,15 +157,17 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
           {/* MOBILE / TABLET HEADER (< xl) */}
           {showHeader && (
             <div className="xl:hidden">
-              <div className="px-4 pb-5 pt-6">
-                <div className="relative mb-3 flex items-center justify-between gap-2">
+              <div className={playHub ? "px-4 max-md:bg-[#0B1020] max-[375px]:px-2 md:pb-5 md:pt-6" : "px-4 pb-5 pt-6"}>
+                <div className={`relative flex items-center justify-between gap-2 ${playHub ? "max-md:h-20 max-md:gap-1 md:mb-3" : "mb-3"}`}>
+                  {playHub && <AppLogo size="sm" className="mr-auto shrink-0 md:hidden" />}
                   {/* min-w-0 lets a long username truncate rather than push the
                       right cluster (incl. the bell) off-screen on narrow phones. */}
-                  <div className="z-10 flex min-w-0 items-center gap-2">
+                  <div className={`z-10 flex min-w-0 items-center gap-2 ${playHub ? "max-md:order-last max-md:shrink-0" : ""}`}>
                     {!isGuest && (
                       <>
                         <AppShellProfileMenu
                           variant="mobile"
+                          compactOnPhone={playHub}
                           playerStats={playerStats}
                           authUserCountry={authUser?.country}
                           onRequestLogout={() => setShowLogoutConfirm(true)}
@@ -191,7 +196,8 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
           )}
 
           {/* Shared page mount: chrome can be responsive, but route children must only mount once. */}
-          <div className="min-h-0 flex-1 overflow-y-auto pb-20 xl:overflow-y-auto xl:overscroll-contain xl:pb-0 xl:scrollbar-hide">
+          {/* Below xl the document scrolls. Let the two-column game preview stick to that scrollport. */}
+          <div className="min-h-0 flex-1 overflow-y-auto pb-20 lg:max-xl:has-[[data-play-index-aside]]:overflow-clip xl:overscroll-contain xl:pb-0 xl:scrollbar-hide">
             <div className="hidden xl:block">
               <AppShellBanners variant="desktop" vm={vm} />
             </div>
@@ -211,6 +217,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
       {showNav && (
         <div className="xl:hidden" onClickCapture={guestNavGuard}>
           <AppShellMobileBottomNav
+            playHub={playHub}
             isPathActive={isPathActive}
             homeHref={homeHref}
             prefetchRoutes={!isGuest}

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -24,6 +25,8 @@ import { openStreakSheet } from "@/features/streaks/streakSheetStore";
 import { isStreakState, type RewardsState } from "@/features/rewards/rewards.api";
 import { useFavourites } from "./useFavourites";
 import { setCardArt, useCardArt } from "./cardArt";
+import { BigTypeIndex } from "./BigTypeIndex";
+import { BandsPlay } from "./BandsPlay";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 const GRID = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4";
@@ -75,6 +78,11 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const rewards = useRewardsState();
   const { favs, toggle } = useFavourites(cards.map((card) => card.slug));
   const art = useCardArt();
+  const searchParams = useSearchParams();
+  const layoutParam = searchParams.get("layout");
+  const searchView = searchParams.get("view");
+  const indexVariant = layoutParam === "cards" || !layoutParam ? null : layoutParam === "index" ? "index" : "words";
+  const bands = !layoutParam;
 
   const { ranked, games, daily, other } = layoutPlayCards(cards);
   // Games a member pinned with ☆ keep their own row; without pins the row is not there.
@@ -98,10 +106,22 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-6 pt-2 md:px-6 md:pt-4 xl:px-0" data-play-season3>
-      {playHomeNotice}
-      <PlayAnnouncements />
+    <div className={`mx-auto max-w-6xl px-4 pb-6 md:px-6 md:pt-4 xl:px-0 ${bands ? "max-md:flex max-md:flex-col" : "pt-2"}`} data-play-season3>
+      <div className={bands ? "max-md:order-first empty:hidden" : "contents"}>{playHomeNotice}</div>
+      {bands && !searchView && <PlayAnnouncements />}
 
+      {bands ? (
+        <div className="max-md:order-first max-md:flex max-md:flex-col-reverse max-md:gap-4 md:mt-3 md:space-y-3">
+          {!searchView && <div className="empty:hidden"><PlayStreak rewards={rewards} /></div>}
+          <BandsPlay layout={{ ranked, games, daily, other }} env={env} onOpenFriendly={flows.openFriendly}
+            rp={isGuest ? undefined : flowOptions.rankedProfile?.rp} />
+        </div>
+      ) : indexVariant ? (
+        <div className="mt-3 space-y-5 md:space-y-6">
+          <div className="empty:hidden"><PlayStreak rewards={rewards} /></div>
+          <BigTypeIndex variant={indexVariant} layout={{ ranked, games, daily, other }} env={env} onOpenFriendly={flows.openFriendly} />
+        </div>
+      ) : (
       <div className="mt-3 space-y-6 md:space-y-8">
         <HotGames cards={ranked} env={env} trending={false} variant="ranked" />
         <section data-play-section="friendly">
@@ -134,11 +154,12 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
           </section>
         )}
       </div>
+      )}
 
       {flows.modals}
       {cardModals}
       {onlineDialog.dialog}
-      {process.env.NODE_ENV !== "production" && (
+      {process.env.NODE_ENV !== "production" && !bands && (
         <button type="button" data-play-art-toggle onClick={() => setCardArt(art === "snapshot" ? "icon" : "snapshot")}
           className="fixed bottom-20 right-3 z-40 rounded-full bg-black/75 px-3 py-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white ring-1 ring-white/20 backdrop-blur md:bottom-4">
           Cards: {art === "snapshot" ? "game snapshot" : "icon art"} ⇄

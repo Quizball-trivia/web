@@ -110,6 +110,8 @@ export const HOT_ROW_SIZE = 4;
 
 /** What the Play page is drawn from: each row's order, and the games to mark as new. */
 export interface PlayOrder {
+  /** Seven-day reach by API game key, shared by all three Play lists. */
+  weeklyPlayers?: Record<string, number>;
   /** Null when there were no numbers for that row: it keeps its hand-made order. */
   daily: string[] | null;
   coins: string[] | null;
@@ -131,7 +133,10 @@ export function playOrderFrom(popularity: PlayPopularity | null, now: Date): Pla
   const ranked = (slugs: string[]) =>
     slugs.some((slug) => stats[slug]) ? rankPlayGames(slugs, stats, PLAY_RELEASED_ON, now).map((row) => row.slug) : null;
   const daily = ranked(DAILY_CHALLENGE_SLUGS);
-  return { daily: daily && pinLast(daily), coins: ranked(PLAY_WITH_COINS_SLUGS), hot: hotOrder(popularity), newSlugs };
+  const weeklyPlayers = Object.fromEntries(
+    Object.entries(popularity.games).flatMap(([key, row]) => row ? [[key, row.players_7d]] : []),
+  );
+  return { weeklyPlayers, daily: daily && pinLast(daily), coins: ranked(PLAY_WITH_COINS_SLUGS), hot: hotOrder(popularity), newSlugs };
 }
 
 function hotOrder(popularity: PlayPopularity): string[] | null {
