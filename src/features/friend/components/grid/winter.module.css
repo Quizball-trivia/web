@@ -1,0 +1,29 @@
+.stage{position:relative;height:260px;isolation:isolate;overflow:hidden;border-radius:0 0 20px 20px;background:#0b2449;box-shadow:inset 0 -1px #729bcc44}
+.village,.flakes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.flakes i{position:absolute;top:-6px;background:white;border-radius:50%;aspect-ratio:1;opacity:.85;animation:drift 8s linear infinite}
+@keyframes drift{0%{transform:translate(-12px,0)}45%{transform:translate(12px,132px)}100%{transform:translate(-4px,280px)}}
+.player{opacity:0;transition:opacity .16s;position:absolute;top:0;left:0;will-change:transform}
+.person{filter:drop-shadow(0 2px 1px #13234755)}
+.shadow,.ballShade{position:absolute;left:50%;bottom:-4px;background:radial-gradient(ellipse,#182e58aa,transparent 70%);width:125%;height:14px;transform:translateX(-50%)}
+.ball,.ballShade{position:absolute;left:0;top:0;will-change:transform}
+.ball{z-index:2;background:url('/assets/balls/toon/winter.webp') center/contain no-repeat;filter:drop-shadow(0 1px 1px #1a2a58a6);border-radius:50%}
+.name{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:20px;white-space:nowrap;font-size:12px;font-weight:600;background:#0d213de6;text-overflow:ellipsis;overflow:hidden;text-align:center;color:#fff}
+.host{color:#ffe272}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#cde3ff;margin:0 0 12px}
+.controls button{padding:6px 11px;background:#1c3046;border-radius:9px;font-weight:600}
+.controls button[aria-pressed=true]{background:#1645ff;color:white}
+.controls button:last-child{margin-left:auto}
+@media(max-width:600px){.controls button{padding:6px 9px}.name{font-size:10px;padding:3px 5px}}
+@media(prefers-reduced-motion:reduce){.flakes i{animation:none}}
+
+.stage[data-paused=true] .flakes i{animation-play-state:paused}
+@media(max-width:600px){.village{width:100%;height:100%}}
+
+.player[data-loaded=true]{opacity:1}
+
+.stage{container-type:inline-size}
+.mobileLights{display:none}
+@container (max-width:740px){.mobileLights{display:block}}
+.player[data-seated=true] .shadow{bottom:32%;height:9px}
+.player[data-seated=true] .name{top:auto;bottom:calc(100% + 2px);font-size:10px;padding:2px 7px;background:#07162ee6}
+@container(max-width:600px){.player[data-seated=true] .name{font-size:9px;bottom:100%;padding:1px 3px}}

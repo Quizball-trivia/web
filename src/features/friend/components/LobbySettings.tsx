@@ -1,19 +1,18 @@
 /* eslint-disable @next/next/no-img-element -- Category images are runtime CMS URLs. */
 
 import { DraftRoomOptions } from './DraftRoomOptions';
-import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
-import { useAuthPromptStore } from "@/stores/authPrompt.store";
+import { LobbyGamePicker, type MobilePicker } from "./LobbyGamePicker";
 import { optimizedRemoteImageProps } from "@/lib/images/remoteImage";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { Check, Crosshair, Eye, EyeOff, Gavel, Grid3X3, Lock, Search, Shuffle, Swords, Trophy } from "lucide-react";
+import { Check, Eye, EyeOff, Lock, Search, Shuffle, Swords, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { CategorySummary } from "@/lib/domain";
 import type { DuelGameId, LobbyGameMode, LobbySeenGame, LobbySettings as LobbySettingsState, LobbyState, RoomGameId } from "@/lib/realtime/socket.types";
 import { DUEL_GAMES_ENABLED, ROOM_GAMES_ENABLED } from "@/lib/config";
-import { auctionRoomSize, choicePlayable, DUEL_GAME_LABEL_KEYS, LOBBY_MODES, type LobbyModeChoice, modeChoiceKey, roomGameLabels, ROOM_GAMES, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
+import { auctionRoomSize, DUEL_GAME_LABEL_KEYS, LOBBY_MODES, type LobbyModeChoice, modeChoiceKey, roomGameLabels, ROOM_GAMES, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
 import { FootballRaceOptions } from "./FootballRaceOptions";
 import { CodenamesRoomOptions } from './CodenamesRoomOptions';
 import { RoomGameOptions } from "./RoomGameOptions";
@@ -24,9 +23,10 @@ import { logger } from "@/utils/logger";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { trackCategorySelected } from "@/lib/analytics/game-events";
-import { AUCTION_PURPLE } from "@/features/auction/constants/auction.constants";
 
 interface LobbySettingsProps {
+  mobilePicker?: MobilePicker;
+  layout?: (setup: React.ReactNode, controls: React.ReactNode) => React.ReactNode;
   isHost: boolean;
   lobby: LobbyState | null;
   categories: CategorySummary[];
@@ -139,6 +139,8 @@ export function LobbySettings({
   categories,
   onUpdateSettings,
   onRoomOptions,
+  layout,
+  mobilePicker,
   auctionOptions = null,
   settingsErrorVersion = 0,
   settingsRefusedVersion = 0,
@@ -162,8 +164,6 @@ export function LobbySettings({
   const isPartyLocked = memberCount > Math.max(3, auctionRoom.max) && ROOM_GAMES_ENABLED.length === 0 && serverMode !== 'room_game';
   // A room holding a guest may only play the guest-allowed modes (the server enforces the same rule).
   const hasGuest = Boolean(lobby?.members.some((member) => member.isGuest));
-  const openAuthPrompt = useAuthPromptStore((state) => state.open);
-  const principal = useRealtimePrincipal();
   const serverIsPublic = lobby?.isPublic ?? false;
   const serverIsRandom = settings?.friendlyRandom ?? true;
 
@@ -696,9 +696,8 @@ export function LobbySettings({
     }
   };
 
-  // --- Render ---
-  return (
-    <div className="rounded-[20px]">
+  const setup = (
+    <div data-setup="" className="rounded-[20px]">
       <div className="px-3 pb-1 flex items-center justify-between">
         <h2
           className="uppercase text-white"
@@ -751,306 +750,40 @@ export function LobbySettings({
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 bg-surface-deep rounded-[14px] p-1 gap-1">
-              {modeTabs(serverDuelGame, serverRoomGame).map(({ choice, labelKey }) => {
-                const key = modeChoiceKey(choice);
-                const overCapacity = memberCount > choicePlayable(choice, auctionRoom);
-                const guestLocked = hasGuest && !LOBBY_MODES[choice.gameMode].guestAllowed;
-                const selected = currentChoiceKey === key;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => {
-                      if (guestLocked) {
-                        if (principal.kind === 'guest') openAuthPrompt();
-                        else toast.error(t("friend.errorModeRequiresAccount"));
-                        return;
-                      }
-                      handleModeChange(choice);
-                    }}
-                    // A guest may always tap a locked mode: the tap opens sign-up, never a settings change.
-                    disabled={guestLocked && principal.kind === 'guest' ? overCapacity : !canEdit || overCapacity}
-                    aria-pressed={selected}
-                    data-guest-locked={guestLocked || undefined}
-                    title={overCapacity ? t("friend.errorModeCapacity") : guestLocked ? t("friend.errorModeRequiresAccount") : undefined}
-                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
-                    className={cn(
-                      "py-2.5 rounded-[10px] uppercase transition-colors",
-                      selected
-                        ? "bg-brand-blue text-white"
-                        : overCapacity
-                          ? "text-white/25 cursor-not-allowed"
-                          : guestLocked
-                            ? "text-white/30"
-                            : "text-white/55 hover:text-white"
-                    )}
-                  >
-                    {guestLocked && <Lock className="mr-1 inline size-3 align-[-1px]" aria-hidden="true" />}
-                    {t(labelKey)}
-                  </button>
-                );
-              })}
-            </div>
+            <LobbyGamePicker
+              mobile={mobilePicker}
+              key={lobbyId}
+              tabs={modeTabs(serverDuelGame, serverRoomGame)}
+              selectedKey={currentChoiceKey}
+              description={(mode === 'auction' && auctionOptions?.enabled) ? t('friend.auction2Description', { max: auctionRoom.max }) : t((mode === 'duel' && duelGame && DUEL_DESCRIPTION_KEYS[duelGame]) || (mode === 'room_game' && roomGame && (roomGameLabels(roomGame)?.description ?? 'friend.roomGameUnknown')) || MODE_DESCRIPTION_KEYS[mode])}
+              memberCount={memberCount}
+              auctionRoom={auctionRoom}
+              hasGuest={hasGuest}
+              canEdit={canEdit}
+              onSelect={handleModeChange}
+            />
           )}
-          <p
-            className="text-white/75"
-            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 12, lineHeight: 1.4 }}
-          >
-            {isPartyLocked
-              ? t("friend.partyDescription")
-              : (mode === 'auction' && auctionOptions?.enabled) ? t('friend.auction2Description', { max: auctionRoom.max }) : t((mode === 'duel' && duelGame && DUEL_DESCRIPTION_KEYS[duelGame]) || (mode === 'room_game' && roomGame && (roomGameLabels(roomGame)?.description ?? 'friend.roomGameUnknown')) || MODE_DESCRIPTION_KEYS[mode])}
-          </p>
+          {isPartyLocked && <p className="text-xs text-white/75">{t("friend.partyDescription")}</p>}
         </div>
 
-        {/* Lobby Visibility */}
-        <div className="space-y-4">
-          <span
-            className="text-brand-slate uppercase"
-            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
-          >
-            {t("friend.lobbyVisibility")}
-          </span>
-          <button
-            onClick={handleVisibilityClick}
-            disabled={!canEdit}
-            className={cn(
-              "w-full flex items-center justify-between p-3.5 rounded-[14px] border-2 border-brand-green bg-transparent transition-colors",
-              !canEdit && "opacity-50 cursor-not-allowed"
-            )}
-          >
-            <div className="flex items-center gap-3">
-              <div className={cn(
-                "size-9 rounded-[10px] flex items-center justify-center",
-                isPublic ? "bg-brand-green" : "bg-surface-card-tint"
-              )}>
-                {isPublic ? <Eye className="size-4 text-white" /> : <EyeOff className="size-4 text-brand-slate" />}
-              </div>
-              <div className="text-left">
-                <div
-                  className="text-white"
-                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
-                >
-                  {isPublic ? t('friend.lobbyVisibilityPublic') : t('friend.lobbyVisibilityPrivate')}
-                </div>
-                <div
-                  className="leading-snug text-white/70"
-                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
-                >
-                  {isPublic
-                    ? t('friend.lobbyVisibilityPublicHint')
-                    : t('friend.lobbyVisibilityPrivateHint')}
-                </div>
-              </div>
-            </div>
-            <div className={cn(
-              "w-10 h-6 rounded-full transition-colors relative",
-              isPublic ? "bg-brand-green" : "bg-surface-card-tint"
-            )}>
-              <div className={cn(
-                "absolute top-0.5 size-5 rounded-full bg-white transition-all shadow-sm",
-                isPublic ? "left-[18px]" : "left-0.5"
-              )} />
-            </div>
-          </button>
-        </div>
-
-        {/* Categories (Friendly Only) */}
-        {isFriendlyMode && (
-          <div className="space-y-4">
-            <span
-              className="text-brand-slate uppercase"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
-            >
-              {t("friend.categoriesTitle")}
-            </span>
-            <button
-              onClick={handleRandomToggle}
-              disabled={!canEdit}
-              className={cn(
-                "w-full flex items-center justify-between p-3.5 rounded-[14px] border-2 border-brand-yellow bg-transparent transition-colors",
-                !canEdit && "opacity-50 cursor-not-allowed"
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <div className={cn(
-                  "size-9 rounded-[10px] flex items-center justify-center",
-                  isRandom ? "bg-brand-yellow" : "bg-surface-card-tint"
-                )}>
-                  <Shuffle className={cn("size-4", isRandom ? "text-surface-page" : "text-brand-slate")} />
-                </div>
-                <div className="text-left">
-                  <div
-                    className="text-white"
-                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
-                  >
-                    {t("friend.randomCategories")}
-                  </div>
-                  <div
-                    className="leading-snug text-white/70"
-                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
-                  >
-                    {isRandom ? t("friend.randomCategoriesOn") : t("friend.randomCategoriesOff")}
-                  </div>
-                </div>
-              </div>
-              <div className={cn(
-                "w-10 h-6 rounded-full transition-colors relative",
-                isRandom ? "bg-brand-yellow" : "bg-surface-card-tint"
-              )}>
-                <div className={cn(
-                  "absolute top-0.5 size-5 rounded-full bg-white transition-all shadow-sm",
-                  isRandom ? "left-[18px]" : "left-0.5"
-                )} />
-              </div>
-            </button>
-
-            {!isRandom && (
-              <>
-                <p
-                  className="leading-snug text-white/70"
-                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
-                >
-                  {mode === 'friendly_party_quiz'
-                    ? t("friend.pickCategoryParty")
-                    : t("friend.pickCategoryClassic")}
-                </p>
-                <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-white/45" />
-                  <input
-                    type="text"
-                    placeholder={t("friend.searchCategoryPlaceholder")}
-                    value={categorySearch}
-                    onChange={(e) => setCategorySearch(e.target.value)}
-                    className="h-11 w-full rounded-[14px] border-2 border-brand-blue bg-transparent pl-10 pr-3 text-sm uppercase text-white outline-none placeholder:text-white/40 placeholder:tracking-[0.06em] focus:outline-none"
-                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.04em' }}
-                  />
-                </div>
-                <div className="max-h-72 overflow-y-auto space-y-2 pr-1 scrollbar-thin scrollbar-thumb-[#243B44] scrollbar-track-transparent">
-                  {filteredCategories.length === 0 ? (
-                    <p
-                      className="py-6 text-center text-brand-slate uppercase"
-                      style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
-                    >
-                      {t("friend.noCategoryMatchesSearch", { query: categorySearch })}
-                    </p>
-                  ) : filteredCategories.map(cat => {
-                    const isFirstHalf = selectedCategoryId === cat.id;
-                    const isSecondHalf = supportsSecondHalf && selectedCategoryBId === cat.id;
-                    const isSelected = isFirstHalf || isSecondHalf;
-                    // The next tap on an unselected card fills whichever slot is
-                    // open — surfaced as a ghost badge so the outcome is visible
-                    // before committing.
-                    const isNextSecondHalf = supportsSecondHalf
-                      && !isSelected
-                      && Boolean(selectedCategoryId)
-                      && !selectedCategoryBId;
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => toggleCategory(cat.id)}
-                        disabled={!canEdit || isRandom}
-                        aria-pressed={isSelected}
-                        style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.02em' }}
-                        className={cn(
-                          "w-full flex items-center gap-3 px-3 py-3.5 rounded-[14px] transition-colors border-2 bg-white/[0.04] hover:bg-white/[0.08]",
-                          isFirstHalf
-                            ? "border-brand-green text-white"
-                            : isSecondHalf
-                              ? "border-brand-yellow text-white"
-                              : "border-brand-blue text-white/70 hover:text-white",
-                          (!canEdit || isRandom) && "opacity-50 cursor-not-allowed"
-                        )}
-                      >
-                        <div className="size-9 overflow-hidden shrink-0 flex items-center justify-center">
-                          {cat.imageUrl
-                            ? <img {...optimizedRemoteImageProps(cat.imageUrl, 72)} alt={cat.name} loading="lazy" decoding="async" className="size-full object-contain" />
-                            : <span className="text-xl">{cat.icon}</span>
-                          }
-                        </div>
-                        <span className="flex-1 text-left text-sm truncate">{cat.name}</span>
-                        {supportsSecondHalf && (isSelected || isNextSecondHalf) && (
-                          <span
-                            className={cn(
-                              "shrink-0 rounded-full px-2 py-0.5 uppercase",
-                              isFirstHalf
-                                ? "bg-brand-green/20 text-brand-green"
-                                : isSecondHalf
-                                  ? "bg-brand-yellow/20 text-brand-yellow"
-                                  : "bg-white/10 text-white/45"
-                            )}
-                            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 9, letterSpacing: '0.06em' }}
-                          >
-                            {isFirstHalf
-                              ? t("friend.firstHalfBadge")
-                              : isSecondHalf
-                                ? t("friend.secondHalfBadge")
-                                : t("friend.secondHalfOptional")}
-                          </span>
-                        )}
-                        {isSelected && (
-                          <Check className={cn(
-                            "size-4 shrink-0",
-                            isFirstHalf ? "text-brand-green" : "text-brand-yellow"
-                          )} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Auction Info — categories don't apply, so this replaces the picker. */}
+        {/* Edit options only after the server confirms which game owns them. */}
         {isAuctionMode && (
-          <div className="p-5 rounded-[14px] bg-white/[0.05] flex flex-col items-center text-center gap-2.5">
-            <div
-              className="size-14 rounded-full flex items-center justify-center"
-              style={{ background: AUCTION_PURPLE }}
-            >
-              <Gavel className="size-7 text-white" strokeWidth={2.5} />
-            </div>
-            <h4
-              className="text-white uppercase"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
-            >
-              {t("friend.auctionHeader")}
-            </h4>
-            <p
-              className="text-white/65 max-w-xs"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 12, lineHeight: 1.45 }}
-            >
+          <div className="space-y-3 rounded-[14px] bg-surface-deep p-4">
+            {serverMode === 'auction' && auctionOptions?.enabled && (
+              <AuctionRoomOptions compact={!!mobilePicker} options={settings?.roomOptions ?? null} catalog={auctionOptions} memberCount={memberCount} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
+            )}
+            <p className="text-xs leading-relaxed text-white/70">
               {auctionOptions?.enabled ? t("friend.auction2DescriptionLong", { max: auctionRoom.max }) : t("friend.auctionDescriptionLong")}
             </p>
-            {/* Shown once the server holds this mode, so the options edited are the room's own. Auction 2.0 only. */}
-            {serverMode === 'auction' && auctionOptions?.enabled && (
-              <AuctionRoomOptions options={settings?.roomOptions ?? null} catalog={auctionOptions} memberCount={memberCount} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
-            )}
           </div>
         )}
 
         {isFootballGridMode && (
-          <div className="flex flex-col items-center gap-2.5 rounded-[14px] border border-brand-blue/30 bg-brand-blue/10 p-5 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-blue">
-              <Grid3X3 className="size-7 text-brand-yellow" strokeWidth={2.5} />
-            </div>
-            <h4
-              className="uppercase text-white"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
-            >
-              {t("friend.footballGrid")}
-            </h4>
-            <p
-              className="max-w-xs text-white/65"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 12, lineHeight: 1.45 }}
-            >
-              {t("friend.footballGridDescriptionLong")}
-            </p>
-            {/* Shown once the server holds this mode, so the options edited are the room's own. */}
+          <div className="space-y-3 rounded-[14px] bg-surface-deep p-4">
             {serverMode === 'football_grid' && settings?.gridRules === true && (
               <GridRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
+            <p className="text-xs leading-relaxed text-white/70">{t("friend.footballGridDescriptionLong")}</p>
           </div>
         )}
 
@@ -1068,27 +801,19 @@ export function LobbySettings({
           </div>
         )}
 
-        {mode === 'room_game' && (
-          <div className="flex flex-col items-center gap-2.5 rounded-[14px] border border-brand-blue/30 bg-brand-blue/10 p-5 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-blue">
-              <Crosshair className="size-7 text-brand-yellow" strokeWidth={2.5} />
-            </div>
-            <h4
-              className="uppercase text-white"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
-            >
-              {t(roomGameLabels(roomGame ?? ROOM_GAMES[0])?.title ?? 'friend.roomGameUnknown')}
-            </h4>
-            {roomGame === 'shared_player' && roomGame === serverRoomGame && (
+        {mode === 'room_game' && roomGame && roomGame === serverRoomGame &&
+          ['shared_player', 'codenames', 'draft', 'football_race'].includes(roomGame) && (
+          <div className="rounded-[14px] bg-surface-deep p-4">
+            {roomGame === 'shared_player' && (
               <RoomGameOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
-            {roomGame === 'codenames' && roomGame === serverRoomGame && (
+            {roomGame === 'codenames' && (
               <CodenamesRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
-            {roomGame === 'draft' && roomGame === serverRoomGame && (
+            {roomGame === 'draft' && (
               <DraftRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} hostOnly={t("friend.roomOptionsHostOnly")} onChange={(options) => onRoomOptions?.(options)} onPendingChange={onRoomOptionsPending} onAbandoned={onSettingsAbandoned} refusedVersion={settingsErrorVersion} />
             )}
-            {roomGame === 'football_race' && roomGame === serverRoomGame && (
+            {roomGame === 'football_race' && (
               <FootballRaceOptions options={settings?.roomOptions ?? null} memberCount={memberCount} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
           </div>
@@ -1117,4 +842,210 @@ export function LobbySettings({
       </div>
     </div>
   );
+
+  const controls = (
+    <div className="min-w-0 space-y-4">
+      {/* Lobby Visibility */}
+      <div className="space-y-4">
+        <span
+          className="text-brand-slate uppercase"
+          style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+        >
+          {t("friend.lobbyVisibility")}
+        </span>
+        <button
+          onClick={handleVisibilityClick}
+          disabled={!canEdit}
+          className={cn(
+            "w-full flex items-center justify-between gap-2 p-3 rounded-[14px] border-2 border-brand-green bg-transparent transition-colors",
+            !canEdit && "opacity-50 cursor-not-allowed"
+          )}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <div className={cn(
+              "size-9 shrink-0 rounded-[10px] flex items-center justify-center",
+              isPublic ? "bg-brand-green" : "bg-surface-card-tint"
+            )}>
+              {isPublic ? <Eye className="size-4 text-white" /> : <EyeOff className="size-4 text-brand-slate" />}
+            </div>
+            <div className="min-w-0 text-left [overflow-wrap:anywhere]">
+              <div
+                className="text-white"
+                style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
+              >
+                {isPublic ? t('friend.lobbyVisibilityPublic') : t('friend.lobbyVisibilityPrivate')}
+              </div>
+              <div
+                className="leading-snug text-white/70"
+                style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
+              >
+                {isPublic
+                  ? t('friend.lobbyVisibilityPublicHint')
+                  : t('friend.lobbyVisibilityPrivateHint')}
+              </div>
+            </div>
+          </div>
+          <div className={cn(
+            "w-10 h-6 shrink-0 rounded-full transition-colors relative",
+            isPublic ? "bg-brand-green" : "bg-surface-card-tint"
+          )}>
+            <div className={cn(
+              "absolute top-0.5 size-5 rounded-full bg-white transition-all shadow-sm",
+              isPublic ? "left-[18px]" : "left-0.5"
+            )} />
+          </div>
+        </button>
+      </div>
+
+      {/* Categories (Friendly Only) */}
+      {isFriendlyMode && (
+        <div className="space-y-4">
+          <span
+            className="text-brand-slate uppercase"
+            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+          >
+            {t("friend.categoriesTitle")}
+          </span>
+          <button
+            onClick={handleRandomToggle}
+            disabled={!canEdit}
+            className={cn(
+              "w-full flex items-center justify-between gap-2 p-3 rounded-[14px] border-2 border-brand-yellow bg-transparent transition-colors",
+              !canEdit && "opacity-50 cursor-not-allowed"
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <div className={cn(
+                "size-9 shrink-0 rounded-[10px] flex items-center justify-center",
+                isRandom ? "bg-brand-yellow" : "bg-surface-card-tint"
+              )}>
+                <Shuffle className={cn("size-4", isRandom ? "text-surface-page" : "text-brand-slate")} />
+              </div>
+              <div className="min-w-0 text-left [overflow-wrap:anywhere]">
+                <div
+                  className="text-white"
+                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
+                >
+                  {t("friend.randomCategories")}
+                </div>
+                <div
+                  className="leading-snug text-white/70"
+                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
+                >
+                  {isRandom ? t("friend.randomCategoriesOn") : t("friend.randomCategoriesOff")}
+                </div>
+              </div>
+            </div>
+            <div className={cn(
+              "w-10 h-6 shrink-0 rounded-full transition-colors relative",
+              isRandom ? "bg-brand-yellow" : "bg-surface-card-tint"
+            )}>
+              <div className={cn(
+                "absolute top-0.5 size-5 rounded-full bg-white transition-all shadow-sm",
+                isRandom ? "left-[18px]" : "left-0.5"
+              )} />
+            </div>
+          </button>
+
+          {!isRandom && (
+            <>
+              <p
+                className="leading-snug text-white/70"
+                style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
+              >
+                {mode === 'friendly_party_quiz'
+                  ? t("friend.pickCategoryParty")
+                  : t("friend.pickCategoryClassic")}
+              </p>
+              <div className="relative">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-white/45" />
+                <input
+                  type="text"
+                  placeholder={t("friend.searchCategoryPlaceholder")}
+                  value={categorySearch}
+                  onChange={(e) => setCategorySearch(e.target.value)}
+                  className="h-11 w-full rounded-[14px] border-2 border-brand-blue bg-transparent pl-10 pr-3 text-sm uppercase text-white outline-none placeholder:text-white/40 placeholder:tracking-[0.06em] focus:outline-none"
+                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.04em' }}
+                />
+              </div>
+              <div className="max-h-72 overflow-y-auto space-y-2 pr-1 scrollbar-thin scrollbar-thumb-[#243B44] scrollbar-track-transparent">
+                {filteredCategories.length === 0 ? (
+                  <p
+                    className="py-6 text-center text-brand-slate uppercase"
+                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+                  >
+                    {t("friend.noCategoryMatchesSearch", { query: categorySearch })}
+                  </p>
+                ) : filteredCategories.map(cat => {
+                  const isFirstHalf = selectedCategoryId === cat.id;
+                  const isSecondHalf = supportsSecondHalf && selectedCategoryBId === cat.id;
+                  const isSelected = isFirstHalf || isSecondHalf;
+                  // The next tap on an unselected card fills whichever slot is
+                  // open — surfaced as a ghost badge so the outcome is visible
+                  // before committing.
+                  const isNextSecondHalf = supportsSecondHalf
+                    && !isSelected
+                    && Boolean(selectedCategoryId)
+                    && !selectedCategoryBId;
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => toggleCategory(cat.id)}
+                      disabled={!canEdit || isRandom}
+                      aria-pressed={isSelected}
+                      style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.02em' }}
+                      className={cn(
+                        "w-full flex min-w-0 items-center gap-2 px-3 py-3.5 rounded-[14px] transition-colors border-2 bg-white/[0.04] hover:bg-white/[0.08]",
+                        isFirstHalf
+                          ? "border-brand-green text-white"
+                          : isSecondHalf
+                            ? "border-brand-yellow text-white"
+                            : "border-brand-blue text-white/70 hover:text-white",
+                        (!canEdit || isRandom) && "opacity-50 cursor-not-allowed"
+                      )}
+                    >
+                      <div className="size-9 overflow-hidden shrink-0 flex items-center justify-center">
+                        {cat.imageUrl
+                          ? <img {...optimizedRemoteImageProps(cat.imageUrl, 72)} alt={cat.name} loading="lazy" decoding="async" className="size-full object-contain" />
+                          : <span className="text-xl">{cat.icon}</span>
+                        }
+                      </div>
+                      <span className="flex-1 text-left text-sm truncate">{cat.name}</span>
+                      {supportsSecondHalf && (isSelected || isNextSecondHalf) && (
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-full px-2 py-0.5 uppercase",
+                            isFirstHalf
+                              ? "bg-brand-green/20 text-brand-green"
+                              : isSecondHalf
+                                ? "bg-brand-yellow/20 text-brand-yellow"
+                                : "bg-white/10 text-white/45"
+                          )}
+                          style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 9, letterSpacing: '0.06em' }}
+                        >
+                          {isFirstHalf
+                            ? t("friend.firstHalfBadge")
+                            : isSecondHalf
+                              ? t("friend.secondHalfBadge")
+                              : t("friend.secondHalfOptional")}
+                        </span>
+                      )}
+                      {isSelected && (
+                        <Check className={cn(
+                          "size-4 shrink-0",
+                          isFirstHalf ? "text-brand-green" : "text-brand-yellow"
+                        )} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  return layout ? layout(setup, controls) : <>{setup}{controls}</>;
 }

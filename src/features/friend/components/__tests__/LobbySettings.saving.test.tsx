@@ -1,3 +1,4 @@
+import { gameButton } from "./lobbyGamePicker.helpers";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CategorySummary } from "@/lib/domain";
@@ -40,8 +41,8 @@ function mount(initial: LobbyState) {
     onUpdateSettings, saving, shown,
     server: (next: LobbyState) => { lobby = next; view.rerender(ui()); },
     refuse: () => { errorVersion += 1; view.rerender(ui()); },
-    pressed: (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed"),
-    click: (name: string) => fireEvent.click(screen.getByRole("button", { name })),
+    pressed: (name: string) => gameButton(name).getAttribute("aria-pressed"),
+    click: (name: string) => fireEvent.click(typeof name === "string" ? gameButton(name) : screen.getByRole("button", { name })),
   };
 }
 

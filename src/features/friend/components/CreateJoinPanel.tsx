@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { trackFriendInviteAccepted } from "@/lib/analytics/game-events";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
+import { defaultFriendGame } from "@/lib/lobby/lobbyModes";
 import { useLocale } from "@/contexts/LocaleContext";
 import { extractFriendInviteCode } from "@/lib/friend/inviteCode";
 import { useLobbyCommandMachine } from "../hooks/useLobbyCommandMachine";
@@ -49,7 +50,7 @@ export function CreateJoinPanel({ onActionTriggered }: CreateJoinPanelProps) {
     setCreatePressed(true);
     createTimerRef.current = setTimeout(() => setCreatePressed(false), 600);
     toast.info(t("friend.creatingRoom"));
-    void createLobby({ mode: "friendly", isPublic }).then((result) => {
+    void createLobby({ mode: "friendly", isPublic, ...defaultFriendGame() }).then((result) => {
       if (!result || result.ok) return;
       toast.error(result.message);
     });

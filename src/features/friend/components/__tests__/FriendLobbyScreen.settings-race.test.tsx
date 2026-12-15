@@ -1,3 +1,4 @@
+import { gameButton } from "./lobbyGamePicker.helpers";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DuelGameId, LobbyGameMode, LobbyState, RoomGameId } from "@/lib/realtime/socket.types";
@@ -7,7 +8,10 @@ import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 // `sent` until `deliver()` hands it to a model of the lobby server, whose answers reach the screen as they do in
 // production (a new lobby state in the store, or an error).
 
-const mocks = vi.hoisted(() => ({ socketEmit: vi.fn(), toastError: vi.fn() }));
+vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => mocks.mobile }));
+vi.mock("../grid/WinterPitch", () => ({ WinterPitch: () => null }));
+
+const mocks = vi.hoisted(() => ({ mobile: false, socketEmit: vi.fn(), toastError: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { id: "host" } }) }));
@@ -140,8 +144,8 @@ async function openRoom(game: Game, ready: { host: boolean; guest: boolean }, ro
     serverRefuses: async (code: string) => { await act(async () => { refuse(code); await Promise.resolve(); }); },
     /** Something the server does on its own (the other player, another tab), pushed to this screen. */
     serverDoes: async (change: () => void) => { await act(async () => { change(); push(); await Promise.resolve(); }); },
-    pressed: (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed"),
-    click: (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name })),
+    pressed: (name: string) => gameButton(name).getAttribute("aria-pressed"),
+    click: (name: string | RegExp) => fireEvent.click(typeof name === "string" ? gameButton(name) : screen.getByRole("button", { name })),
     readyButton: () => screen.getByRole("button", { name: /friend\.(markReady|readyTapToUnready|savingSettings)/ }),
     startButton: () => screen.getByRole("button", { name: /^friend\.start/ }),
   };
@@ -153,7 +157,25 @@ describe("lobby: Ready and Start wait until the server holds the game the screen
     vi.clearAllMocks();
     useRealtimeMatchStore.getState().reset();
   });
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => { mocks.mobile = false; vi.useRealTimers(); });
+
+  it("mobile grid opens setup after selection and holds Ready until the selected game is confirmed", async () => {
+    mocks.mobile = true;
+    const room = await openRoom(SHARED_PLAYER, { host: false, guest: true });
+    expect(screen.getByRole("button", { name: "friend.gridGames" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "friend.duelTabPistas" }));
+    expect(screen.getByRole("button", { name: "friend.gridSetup" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(room.readyButton());
+    expect(room.readyButton()).toHaveAttribute("aria-busy", "true");
+    await room.deliver();
+    await room.settle();
+    expect(room.waiting()).toEqual([readyOn(PISTAS)]);
+    await room.deliver();
+    await room.serverDoes(() => { room.server.ready.guest = true; });
+    fireEvent.click(room.startButton());
+    await room.deliver();
+    expect(room.server.started).toEqual(PISTAS);
+  });
 
   it("a Ready on a Codenames room says which board it was pressed on (a Ready for Pictures cannot land on Words)", async () => {
     const CODENAMES: Game = { gameMode: "room_game", duelGame: null, roomGame: "codenames" };

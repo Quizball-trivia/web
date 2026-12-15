@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FriendLobbyScreen } from "../FriendLobbyScreen";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   handleInviteBack: vi.fn(),
 }));
 
+vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => false }));
 vi.mock("../../hooks/useFriendLobbyLogic", () => ({
   useFriendLobbyLogic: mocks.useFriendLobbyLogic,
 }));
@@ -23,8 +24,18 @@ vi.mock("@/contexts/LocaleContext", () => ({
 }));
 
 vi.mock("@/lib/queries/auctionFriendly.queries", () => ({ useAuctionFriendlyOptions: () => mocks.auctionOptions }));
-vi.mock("../LobbyHeader", () => ({ LobbyHeader: (props: { maxMembers: number }) => { mocks.lobbyHeader(props.maxMembers); return null; } }));
-vi.mock("../LobbySettings", () => ({ LobbySettings: () => null }));
+vi.mock("../grid/WinterPitch", () => ({
+  WinterPitch: ({ paused }: { paused: boolean }) => <div data-testid="pitch" data-paused={paused} />,
+}));
+vi.mock("../LobbyHeader", () => ({
+  LobbyHeader: (props: { maxMembers: number; rosterScene: React.ReactNode }) => {
+    mocks.lobbyHeader(props.maxMembers);
+    return props.rosterScene;
+  },
+}));
+vi.mock("../LobbySettings", () => ({
+  LobbySettings: ({ layout }: { layout: (setup: null, controls: null) => React.ReactNode }) => layout(null, null),
+}));
 vi.mock("../AlreadyInLobbyModal", () => ({ AlreadyInLobbyModal: () => null }));
 
 function makeHookResult(
@@ -122,6 +133,16 @@ describe("FriendLobbyScreen auction rooms", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.auctionOptions = { data: null };
+  });
+
+  it("shows the animated roster on desktop and lets players pause and resume it", () => {
+    mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(2));
+    render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(screen.getByTestId("pitch")).toHaveAttribute("data-paused", "false");
+    fireEvent.click(screen.getByRole("button", { name: "friend.gridPause" }));
+    expect(screen.getByTestId("pitch")).toHaveAttribute("data-paused", "true");
+    fireEvent.click(screen.getByRole("button", { name: "friend.gridPlay" }));
+    expect(screen.getByTestId("pitch")).toHaveAttribute("data-paused", "false");
   });
 
   it("the legacy auction: three seats, and the host may start alone (bots fill the table)", () => {

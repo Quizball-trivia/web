@@ -77,7 +77,7 @@ export const ROOM_GAME_LABEL_KEYS: Readonly<Record<RoomGameId, { tab: MessageKey
   conexiones: { tab: "friend.roomTabConexiones", title: "friend.roomConexiones", description: "friend.roomConexionesDescription" },
   darts501: { tab: "friend.roomTabDarts501", title: "friend.roomDarts501", description: "friend.roomDarts501Description" },
   draft: { tab: "friend.roomTabDraft", title: "friend.roomDraft", description: "friend.roomDraftDescription" },
-  zone_match: { tab: "friend.roomTabZoneMatch", title: "friend.roomZoneMatch", description: "friend.roomZoneMatchDescription" },
+  zone_match: { tab: "playSeason3.quizMatch", title: "playSeason3.quizMatch", description: "friend.roomZoneMatchDescription" },
 };
 
 /** Labels of a room game, or null for one this build does not know (a lobby set up by a newer client). */
@@ -134,4 +134,9 @@ export function settingsChoiceKey(settings: { gameMode: LobbyGameMode; duelGame?
     duelGame: gameMode === "duel" ? settings?.duelGame ?? null : null,
     roomGame: gameMode === "room_game" ? settings?.roomGame ?? null : null,
   });
+}
+
+/** Generic friend rooms start in Kick Off when that game is offered. Explicit game links take precedence. */
+export function defaultFriendGame() {
+  return isRoomGameEnabled("zone_match") ? { gameMode: "room_game", roomGame: "zone_match" } as const : {};
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { AuctionFriendlyOptions, AuctionFriendlyPack } from "@/lib/queries/auctionFriendly.queries";
@@ -69,7 +69,8 @@ const wallClock = () => Date.now();
 const keyOf = (o: AuctionRoomOptionsValue) => `${o.pack ?? ""}:${o.budget}:${o.clock}:${o.managers ? 1 : 0}`;
 
 /** The host picks; everyone else sees what was picked. */
-export function AuctionRoomOptions({ options, catalog, memberCount, canEdit, onChange }: {
+export function AuctionRoomOptions({ compact, options, catalog, memberCount, canEdit, onChange }: {
+  compact?: boolean;
   options: Record<string, unknown> | null;
   /** What the server offers (`GET /auction/friendly-options`). */
   catalog: AuctionFriendlyOptions;
@@ -79,6 +80,7 @@ export function AuctionRoomOptions({ options, catalog, memberCount, canEdit, onC
   onChange: (options: Record<string, unknown>) => void;
 }) {
   const { t, locale } = useLocale();
+  const [showAll,setShowAll] = useState(false);
   const current = readAuctionRoomOptions(options, catalog);
   // The host's latest choice, ahead of the server's echo: a second choice made before the first comes back builds
   // on it (pack, then budget) instead of undoing it.
@@ -121,13 +123,16 @@ export function AuctionRoomOptions({ options, catalog, memberCount, canEdit, onC
       </div>
     </fieldset>
   );
+  const firstFour = catalog.packs.slice(0, 4);
+  const packs = !compact || showAll ? catalog.packs
+    : played && !firstFour.includes(played) ? [...firstFour.slice(0, 3), played] : firstFour;
   return (
     <div className="mt-1 flex w-full flex-col gap-3 text-left">
       {catalog.packs.length > 0 && (
         <fieldset disabled={!canEdit} className="min-w-0">
           <legend className={LEGEND}>{t("friend.auctionOptionPack")}</legend>
-          <div className="flex flex-col gap-1.5">
-            {catalog.packs.map((pack) => {
+          <div className="grid max-h-56 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
+            {packs.map((pack) => {
               // What the room plays is marked: the host's pack, or the one dealt while none is chosen.
               const selected = played?.slug === pack.slug;
               const tooSmall = pack.maxPlayers < memberCount;
@@ -142,14 +147,14 @@ export function AuctionRoomOptions({ options, catalog, memberCount, canEdit, onC
                   title={tooSmall ? t("friend.auctionPackTooSmall", { players: pack.maxPlayers, count: memberCount }) : undefined}
                   onClick={() => set({ pack: pack.slug })}
                   className={cn(
-                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors",
+                    "flex min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded-xl px-3 py-2 text-left transition-colors",
                     selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/80",
                     canEdit && !selected && !tooSmall && "hover:bg-white/[0.12]",
                     (tooSmall || (!canEdit && !selected)) && "opacity-45",
                     tooSmall && "cursor-not-allowed",
                   )}
                 >
-                  <span className="min-w-0 truncate text-xs font-bold">{titleOf(pack)}</span>
+                  <span className="min-w-0 text-xs font-bold">{titleOf(pack)}</span>
                   <span className={cn("shrink-0 text-right text-[11px] font-semibold tabular-nums", selected ? "text-white/85" : "text-white/55")}>
                     {tooSmall
                       ? t("friend.auctionPackTooSmall", { players: pack.maxPlayers, count: memberCount })
@@ -159,6 +164,11 @@ export function AuctionRoomOptions({ options, catalog, memberCount, canEdit, onC
               );
             })}
           </div>
+          {compact && catalog.packs.length > 4 && (
+            <button type="button" data-more="" aria-expanded={showAll} onClick={()=>setShowAll(!showAll)}>
+              {showAll ? t("friend.gridFewer") : t("friend.gridPacks", { count: catalog.packs.length })}
+            </button>
+          )}
           {replaced && chosen && (
             <p role="alert" className="mt-1.5 rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-brand-yellow">
               {played

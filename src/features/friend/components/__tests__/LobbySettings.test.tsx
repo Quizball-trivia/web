@@ -139,3 +139,34 @@ describe("LobbySettings in an Auction 2.0 room", () => {
     expect(screen.getByText("friend.partyLockedHint")).toBeTruthy();
   });
 });
+
+describe("Compact lobby picker", () => {
+  it("starts expanded, combines filters with search, and closes on selection", () => {
+    renderSettings(makeLobby("friendly_possession"));
+    const toggle = screen.getByRole("button", { name: "friend.closePicker" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "AUC TION" } });
+    expect(screen.queryByRole("button", { name: "friend.classic" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "friend.filterQuiz" }));
+    expect(screen.getByText("friend.noGamesFound")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "friend.filterAll" }));
+    fireEvent.click(screen.getByRole("button", { name: "friend.auction" }));
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.getByRole("heading", { name: "friend.auction" })).toBeTruthy();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("dismisses with Escape without changing the game and clears stale searches", () => {
+    renderSettings(makeLobby("football_grid"));
+    const toggle = screen.getByRole("button", { name: "friend.closePicker" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "xyz" } });
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("");
+    expect(screen.getByRole("button", { name: "friend.footballGrid" }).getAttribute("aria-pressed")).toBe("true");
+  });
+});

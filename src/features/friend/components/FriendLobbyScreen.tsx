@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEnsureGuestPrincipal } from "@/lib/realtime/realtime-principal";
 import { ZONE_BOT_ENABLED } from "@/lib/config";
-import { CheckCircle2, Loader2, LogOut, RotateCw } from "lucide-react";
+import { CheckCircle2, Loader2, LogOut, Pause, Play, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/useMobile";
+import { MobileLobby, useGridNavigation } from "./grid/MobileLobby";
+import { WinterPitch } from "./grid/WinterPitch";
 import { LobbyHeader } from "./LobbyHeader";
 import { LobbySettings } from "./LobbySettings";
 import { type FriendLobbyInviteSource, useFriendLobbyLogic } from "../hooks/useFriendLobbyLogic";
@@ -146,6 +149,9 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   const settings = lobby?.settings;
   const modeCaps = lobbyModeCapabilities(settings?.gameMode);
   const isCurrentHost = Boolean(me?.isHost) || (isHost && roomCode.trim().toLowerCase() === "new");
+  const mobile = useIsMobile();
+  const [paused, setPaused] = useState(false);
+  const navigation = useGridNavigation(isCurrentHost);
   const allReady = members.length > 0 && members.every((member) => member.isReady);
   const isPartyMode =
     settings?.gameMode === "friendly_party_quiz" || (members.length > 2 && modeCaps.promotesToPartyQuiz);
@@ -331,166 +337,189 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   }
 
   return (
-    <div className="container mx-auto max-w-5xl px-3 py-6 animate-in fade-in space-y-6 lg:px-0">
+    <div className={mobile ? undefined : "container mx-auto max-w-5xl px-3 py-6 animate-in fade-in space-y-6 lg:px-0"}>
 
-      <LobbyHeader
+      {!mobile && <LobbyHeader
+        rosterScene={members.length ? <>
+          <WinterPitch members={members} paused={paused}/>
+          <button type="button" aria-label={t(paused ? "friend.gridPlay" : "friend.gridPause")}
+            onClick={() => setPaused(!paused)}
+            className="absolute top-2 right-2 grid size-11 place-items-center rounded-xl bg-black/65 text-white">
+            {paused ? <Play size={16}/> : <Pause size={16}/>}
+          </button>
+        </> : undefined}
         lobbyName={lobby?.displayName}
         lobbyCode={lobbyCode}
         me={me}
         members={members}
         h2hSummary={h2hSummary}
         maxMembers={lobbyMaxMembers}
-      />
+      />}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <LobbySettings
-            isHost={isCurrentHost}
-            lobby={lobby}
-            categories={allCategories}
-            onUpdateSettings={actions.handleUpdateSettings}
-            onRoomOptions={actions.handleRoomOptions}
-            auctionOptions={auctionOptions}
-            settingsErrorVersion={rollbackVersion}
-            settingsRefusedVersion={settingsRefusedVersion}
-            onSavingChange={handleSettingsBusy}
-            onSettingsAbandoned={handleSettingsAbandoned}
-            onGameShown={handleGameShown}
-          />
-        </div>
-
-        <div className="space-y-6">
-          <div className="rounded-[20px]">
-            <div className="pb-3">
-              <h2
-                className="text-white uppercase"
-                style={{ fontFamily: poppins, fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
-              >
-                {t("friend.readyCheck")}
-              </h2>
-            </div>
-            <div
-              className="rounded-[20px] px-7 py-7 space-y-5 lg:mt-6"
-              style={{
-                background: 'linear-gradient(180deg, #1645FF 35%, #1a35a1 100%)',
-              }}
-            >
-              <p
-                className="text-white/90"
-                style={{ fontFamily: poppins, fontWeight: 500, fontSize: 13, lineHeight: 1.45 }}
-              >
-                {readyCopy}
-              </p>
-
-              <button
-                onClick={handleReadyClick}
-                disabled={!lobby || isSittingOutRoomGame}
-                aria-busy={heldValid}
-                className={cn(
-                  "w-full min-h-14 rounded-[20px] uppercase transition-colors flex items-center justify-center gap-3 py-3 px-4 disabled:opacity-60 active:scale-[0.98]",
-                  displayedReady
-                    ? "bg-black/30 text-white/70 hover:bg-black/40"
-                    : "bg-surface-page text-white hover:bg-surface-page/90"
-                )}
-                style={{
-                  fontFamily: poppins,
-                  fontWeight: 600,
-                  fontSize: 15,
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {heldValid ? (
-                  <Loader2 className="size-7 shrink-0 animate-spin text-brand-yellow" />
-                ) : (
-                  <CheckCircle2
-                    className={cn(
-                      "size-7 shrink-0",
-                      displayedReady ? "text-brand-green-light" : "text-brand-yellow"
-                    )}
-                    strokeWidth={displayedReady ? 2 : 2.5}
-                  />
-                )}
-                <span className="text-center leading-tight">
-                  {heldValid ? t("friend.savingSettings") : displayedReady ? t("friend.readyTapToUnready") : t("friend.markReady")}
-                </span>
+      <LobbySettings
+        mobilePicker={mobile ? navigation.picker : undefined}
+        isHost={isCurrentHost}
+        lobby={lobby}
+        categories={allCategories}
+        onUpdateSettings={actions.handleUpdateSettings}
+        onRoomOptions={actions.handleRoomOptions}
+        auctionOptions={auctionOptions}
+        settingsErrorVersion={rollbackVersion}
+        settingsRefusedVersion={settingsRefusedVersion}
+        onSavingChange={handleSettingsBusy}
+        onSettingsAbandoned={handleSettingsAbandoned}
+        onGameShown={handleGameShown}
+        layout={(setup, controls) => mobile ? (
+          <MobileLobby navigation={navigation} setup={setup} controls={controls} name={lobby?.displayName}
+            code={lobbyCode} members={members} capacity={lobbyMaxMembers} h2h={h2hSummary}
+            host={isCurrentHost} ready={displayedReady} held={heldValid} onReady={handleReadyClick}
+            disabled={!lobby || isSittingOutRoomGame || matchIsStarting}
+            status={matchIsStarting ? t("friend.preparingMatchSpinner") : statusCopy}
+            onLeave={actions.handleLeaveLobby} leaving={!lobby || isLeaving}
+            start={isCurrentHost && isHostStartableMode && allReady && (
+              <button onClick={handleStartClick} disabled={!canStartMatch}>
+                {isStartingMatch ? t("friend.startingMatch") : startLabel}
               </button>
-
-              {isHostStartableMode && (
-                <button
-                  onClick={handleStartClick}
-                  disabled={!canStartMatch}
-                  className={cn(
-                    "w-full h-14 rounded-[20px] uppercase transition-all flex items-center justify-center gap-2 active:scale-[0.98]",
-                    canStartMatch
-                      ? "bg-brand-green text-white hover:bg-brand-green-deep"
-                      : "bg-black/20 text-white/35 cursor-not-allowed",
-                    isStartingMatch && "cursor-wait opacity-90"
-                  )}
+            )}
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="min-w-0 lg:col-span-2">{setup}</div>
+            <div className="min-w-0 space-y-4">
+              <div className="rounded-[20px]">
+                <div className="pb-3">
+                  <h2
+                    className="text-white uppercase"
+                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
+                  >
+                    {t("friend.readyCheck")}
+                  </h2>
+                </div>
+                <div
+                  className="rounded-[20px] px-7 py-7 space-y-5 lg:mt-6"
                   style={{
-                    fontFamily: poppins,
-                    fontWeight: 600,
-                    fontSize: 14,
-                    letterSpacing: '0.04em',
+                    background: 'linear-gradient(180deg, #1645FF 35%, #1a35a1 100%)',
                   }}
                 >
-                  {isStartingMatch ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      {t("friend.startingMatch")}
-                    </>
-                  ) : (
-                    startLabel
-                  )}
-                </button>
-              )}
-
-              {matchIsStarting && (
-                <div className="bg-black/30 rounded-[14px] py-2 px-3 text-center animate-pulse flex items-center justify-center gap-2">
-                  <Loader2 className="size-4 animate-spin text-brand-yellow" />
-                  <span
-                    className="text-brand-yellow uppercase"
-                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 11, letterSpacing: '0.1em' }}
+                  <p
+                    className="text-white/90"
+                    style={{ fontFamily: poppins, fontWeight: 500, fontSize: 13, lineHeight: 1.45 }}
                   >
-                    {t("friend.preparingMatchSpinner")}
-                  </span>
-                </div>
-              )}
+                    {readyCopy}
+                  </p>
 
-              <button
-                onClick={actions.handleLeaveLobby}
-                disabled={!lobby || isLeaving}
-                aria-busy={isLeaving}
-                className="w-full h-12 rounded-[20px] bg-brand-red text-white uppercase transition-all hover:bg-brand-red/90 disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
-                style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
-              >
-                {isLeaving ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    {t("friend.leavingLobby")}
-                  </>
-                ) : (
-                  <>
-                    <LogOut className="size-4" />
-                    {t("friend.leaveLobby")}
-                  </>
-                )}
-              </button>
+                  <button
+                    onClick={handleReadyClick}
+                    disabled={!lobby || isSittingOutRoomGame}
+                    aria-busy={heldValid}
+                    className={cn(
+                      "w-full min-h-14 rounded-[20px] uppercase transition-colors flex items-center justify-center gap-3 py-3 px-4 disabled:opacity-60 active:scale-[0.98]",
+                      displayedReady
+                        ? "bg-black/30 text-white/70 hover:bg-black/40"
+                        : "bg-surface-page text-white hover:bg-surface-page/90"
+                    )}
+                    style={{
+                      fontFamily: poppins,
+                      fontWeight: 600,
+                      fontSize: 15,
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    {heldValid ? (
+                      <Loader2 className="size-7 shrink-0 animate-spin text-brand-yellow" />
+                    ) : (
+                      <CheckCircle2
+                        className={cn(
+                          "size-7 shrink-0",
+                          displayedReady ? "text-brand-green-light" : "text-brand-yellow"
+                        )}
+                        strokeWidth={displayedReady ? 2 : 2.5}
+                      />
+                    )}
+                    <span className="text-center leading-tight">
+                      {heldValid ? t("friend.savingSettings") : displayedReady ? t("friend.readyTapToUnready") : t("friend.markReady")}
+                    </span>
+                  </button>
 
-              <div className="py-1 text-center">
-                <span
-                  className={cn(
-                    "uppercase",
-                    allReady ? "text-brand-green-light" : "text-white/80"
+                  {isHostStartableMode && (
+                    <button
+                      onClick={handleStartClick}
+                      disabled={!canStartMatch}
+                      className={cn(
+                        "w-full h-14 rounded-[20px] uppercase transition-all flex items-center justify-center gap-2 active:scale-[0.98]",
+                        canStartMatch
+                          ? "bg-brand-green text-white hover:bg-brand-green-deep"
+                          : "bg-black/20 text-white/35 cursor-not-allowed",
+                        isStartingMatch && "cursor-wait opacity-90"
+                      )}
+                      style={{
+                        fontFamily: poppins,
+                        fontWeight: 600,
+                        fontSize: 14,
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      {isStartingMatch ? (
+                        <>
+                          <Loader2 className="size-4 animate-spin" />
+                          {t("friend.startingMatch")}
+                        </>
+                      ) : (
+                        startLabel
+                      )}
+                    </button>
                   )}
-                  style={{ fontFamily: poppins, fontWeight: 600, fontSize: 11, letterSpacing: '0.1em' }}
-                >
-                  {statusCopy}
-                </span>
+
+                  {matchIsStarting && (
+                    <div className="bg-black/30 rounded-[14px] py-2 px-3 text-center animate-pulse flex items-center justify-center gap-2">
+                      <Loader2 className="size-4 animate-spin text-brand-yellow" />
+                      <span
+                        className="text-brand-yellow uppercase"
+                        style={{ fontFamily: poppins, fontWeight: 600, fontSize: 11, letterSpacing: '0.1em' }}
+                      >
+                        {t("friend.preparingMatchSpinner")}
+                      </span>
+                    </div>
+                  )}
+
+                  <button
+                    onClick={actions.handleLeaveLobby}
+                    disabled={!lobby || isLeaving}
+                    aria-busy={isLeaving}
+                    className="w-full h-12 rounded-[20px] bg-brand-red text-white uppercase transition-all hover:bg-brand-red/90 disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
+                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
+                  >
+                    {isLeaving ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        {t("friend.leavingLobby")}
+                      </>
+                    ) : (
+                      <>
+                        <LogOut className="size-4" />
+                        {t("friend.leaveLobby")}
+                      </>
+                    )}
+                  </button>
+
+                  <div className="py-1 text-center">
+                    <span
+                      className={cn(
+                        "uppercase",
+                        allReady ? "text-brand-green-light" : "text-white/80"
+                      )}
+                      style={{ fontFamily: poppins, fontWeight: 600, fontSize: 11, letterSpacing: '0.1em' }}
+                    >
+                      {statusCopy}
+                    </span>
+                  </div>
+                </div>
               </div>
+              {controls}
             </div>
           </div>
-        </div>
-      </div>
+        )}
+      />
 
       <AlreadyInLobbyModal
         currentLobbyCode={lobby?.inviteCode ?? null}

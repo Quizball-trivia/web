@@ -22,16 +22,24 @@ describe("LobbySettings — guest rooms", () => {
     toastError.mockClear();
   });
 
-  it("locks Friendly match and Party quiz when a guest is in the room; a member host gets a toast", async () => {
+  it("locks Party quiz when a guest is in the room; a member host gets a toast", async () => {
     useAuthStore.setState({ status: "authenticated", user: { id: "host" } } as never);
     const onUpdateSettings = vi.fn();
     render(<LobbySettings isHost lobby={lobby([member("host", false, true), member("g1", true)])} categories={[]} onUpdateSettings={onUpdateSettings} />);
-    const classic = screen.getByRole("button", { name: /friend\.classic/ });
-    expect(classic.getAttribute("data-guest-locked")).toBe("true");
-    fireEvent.click(classic);
+    const party = screen.getByRole("button", { name: /friend\.partyQuiz/ });
+    expect(party.getAttribute("data-guest-locked")).toBe("true");
+    fireEvent.click(party);
     expect(toastError).toHaveBeenCalledWith("friend.errorModeRequiresAccount");
     expect(onUpdateSettings).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /friend\.auction/ }));
     await waitFor(() => expect(onUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ gameMode: "auction" })));
   });
+});
+
+it("offers a single Kick Off choice and sends the friendly zone game", async () => {
+  const onUpdateSettings = vi.fn();
+  render(<LobbySettings isHost lobby={lobby([member("host", false, true), member("g1", true)])} categories={[]} onUpdateSettings={onUpdateSettings} />);
+  expect(screen.queryByRole("button", { name: /^friend\.(classic|rankedSim|roomTabZoneMatch)$/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "playSeason3.quizMatch" }));
+  await waitFor(() => expect(onUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ gameMode: "room_game", roomGame: "zone_match" })));
 });

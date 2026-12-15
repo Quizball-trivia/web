@@ -44,6 +44,6 @@ describe("LobbySettings duel rooms", () => {
   it("duel tabs are open to guest rooms and closed past two players", () => {
     renderSettings(makeLobby("football_grid", null, [{}, { guest: true }]));
     expect(screen.getByRole("button", { name: "friend.duelTabBuscaminas" }).getAttribute("data-guest-locked")).toBeNull();
-    expect(screen.getByRole("button", { name: /friend.classic/ }).getAttribute("data-guest-locked")).toBe("true");
+    expect(screen.getByRole("button", { name: /friend.partyQuiz/ }).getAttribute("data-guest-locked")).toBe("true");
   });
 });

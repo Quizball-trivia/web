@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { DEFAULT_AVATAR_PRIMARY, DEFAULT_AVATAR_SECONDARY } from "@/lib/avatars";
@@ -6,12 +7,13 @@ import type { LobbyMember } from "@/lib/realtime/socket.types";
 import { buildFriendInvitePath, buildFriendInviteUrl } from "@/lib/auth/postAuthRedirect";
 import { copyToClipboard } from "@/utils/clipboard";
 import { cn } from "@/lib/utils";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { trackFriendInviteSent } from "@/lib/analytics/game-events";
 
 interface LobbyHeaderProps {
+  rosterScene?: React.ReactNode;
   lobbyName?: string | null;
   lobbyCode: string | null;
   me?: LobbyMember;
@@ -65,6 +67,7 @@ function InviteCopyButton({
 }
 
 export function LobbyHeader({
+  rosterScene,
   lobbyName,
   lobbyCode,
   me,
@@ -102,6 +105,7 @@ export function LobbyHeader({
     }
   };
 
+  const [details, setDetails] = useState(false);
   const roster = members.length > 0 ? members : me ? [me] : [];
   const opponents = roster.filter((member) => member.userId !== me?.userId);
   const showHeadToHead = Boolean(h2hSummary && opponents.length === 1 && h2hSummary.total > 0);
@@ -109,8 +113,8 @@ export function LobbyHeader({
   const poppins = "'Poppins', sans-serif";
 
   return (
-    <div className="rounded-[20px] bg-surface-card/40 p-5">
-      <div className="flex flex-col gap-6">
+    <>
+      <div className="rounded-t-[20px] bg-surface-card/40 p-5 pb-3 mb-0!">
         <div className="flex flex-row items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h1
@@ -209,7 +213,18 @@ export function LobbyHeader({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      </div>
+      {rosterScene && (
+        <div className="relative mb-0!">
+          {rosterScene}
+          <button type="button" aria-expanded={details} onClick={() => setDetails(!details)}
+            className="absolute top-2 left-2 flex min-h-11 items-center gap-2 rounded-xl bg-black/65 px-3 text-xs text-white">
+            <Users size={16}/>{t("friend.lobbySize")} {roster.length}/{maxMembers}
+          </button>
+        </div>
+      )}
+      {(!rosterScene || details) && <div className="sticky top-0 z-20 flex gap-5 overflow-x-auto rounded-b-[20px] bg-surface-card/95 px-5 py-3 backdrop-blur-md xl:top-16">
+
           {roster.map((member) => {
             const isMe = member.userId === me?.userId;
             const avatarBase =
@@ -218,10 +233,10 @@ export function LobbyHeader({
             return (
               <div
                 key={member.userId}
-                className="flex flex-col items-start"
+                className="flex shrink-0 items-center"
               >
-                <div className="flex w-16 flex-col items-center">
-                  <div className="relative mb-2">
+                <div className="flex items-center gap-3">
+                  <div className="relative shrink-0">
                     <SeatFlairAvatar
                       customization={member.avatarCustomization}
                       flair={member.flair}
@@ -253,8 +268,9 @@ export function LobbyHeader({
                     ) : null}
                   </div>
 
+                  <div className="max-w-28">
                   <div
-                    className="truncate text-white text-center max-w-full"
+                    className="truncate text-white max-w-full"
                     style={{ fontFamily: poppins, fontWeight: 600, fontSize: 14 }}
                   >
                     {member.username}
@@ -274,12 +290,12 @@ export function LobbyHeader({
                   >
                     {isMe ? t("friend.you") : member.isReady ? t("friend.ready") : t("friend.waiting")}
                   </div>
+                  </div>
                 </div>
               </div>
             );
           })}
-        </div>
-      </div>
-    </div>
+      </div>}
+    </>
   );
 }

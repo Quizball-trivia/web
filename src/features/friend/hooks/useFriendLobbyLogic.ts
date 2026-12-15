@@ -4,6 +4,7 @@ import { useAuthPromptStore } from '@/stores/authPrompt.store';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { defaultFriendGame } from "@/lib/lobby/lobbyModes";
 import { useLocale } from "@/contexts/LocaleContext";
 
 const LOBBY_LOCALES = ["en", "ka", "es", "pt", "de", "fr", "el", "tr", "ru"] as const;
@@ -429,7 +430,7 @@ export function useFriendLobbyLogic({
             ? { mode: "friendly", isPublic: false, gameMode: "room_game", roomGame: newRoomRoomGame }
             : newRoomGameMode
               ? { mode: "friendly", isPublic: false, gameMode: newRoomGameMode }
-              : { mode: "friendly" },
+              : { mode: "friendly", ...defaultFriendGame() },
       ).then((result) => {
         // null = skipped as a duplicate of the create still in flight: that one clears the flag when it answers.
         if (result) createInFlightRef.current = false;

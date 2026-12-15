@@ -1,0 +1,156 @@
+import { useId, useRef, useState } from "react";
+import { ChevronDown, Lock, Search } from "lucide-react";
+import { toast } from "sonner";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { choicePlayable, LOBBY_MODES, modeChoiceKey, type AuctionRoomSize, type LobbyModeChoice } from "@/lib/lobby/lobbyModes";
+import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
+import { useAuthPromptStore } from "@/stores/authPrompt.store";
+import { cn } from "@/lib/utils";
+
+const filters = ["filterAll", "filterQuiz", "filterGuess", "filterStrategy", "filterPuzzle"] as const;
+type Filter = typeof filters[number];
+const catalog: Record<string, [string, Exclude<Filter, "filterAll">]> = {
+  friendly_possession: ["quiz-match", "filterQuiz"],
+  friendly_party_quiz: ["countdown", "filterQuiz"],
+  ranked_sim: ["football-treble", "filterQuiz"],
+  football_grid: ["mini-football-grid", "filterPuzzle"],
+  auction: ["auction", "filterStrategy"],
+  aproximado: ["closest-wins", "filterGuess"],
+  shared_player: ["shared-player", "filterGuess"],
+  name_chain: ["name-chain", "filterGuess"],
+  tenable: ["tenable", "filterGuess"],
+  football_race: ["football-horserace", "filterStrategy"],
+  codenames: ["football-codenames", "filterPuzzle"],
+  dato_falso: ["dato-falso", "filterPuzzle"],
+  conexiones: ["conexiones-futboleras", "filterPuzzle"],
+  darts501: ["football-darts-501", "filterGuess"],
+  draft: ["football-draft", "filterStrategy"],
+  zone_match: ["quiz-match", "filterQuiz"],
+  buscaminas: ["buscaminas", "filterPuzzle"],
+  pistas: ["pistas", "filterGuess"],
+  ultimo: ["ultimo", "filterQuiz"],
+  minuto: ["minuto", "filterGuess"],
+};
+
+export type MobilePicker = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+};
+
+type Props = {
+  mobile?: MobilePicker;
+  tabs: { choice: LobbyModeChoice; labelKey: MessageKey }[];
+  selectedKey: string;
+  description: string;
+  memberCount: number;
+  auctionRoom: AuctionRoomSize;
+  hasGuest: boolean;
+  canEdit: boolean;
+  onSelect: (choice: LobbyModeChoice) => void;
+};
+
+export function LobbyGamePicker({ mobile, tabs, selectedKey, description, memberCount, auctionRoom, hasGuest, canEdit, onSelect }: Props) {
+  const { t, locale } = useLocale();
+  const principal = useRealtimePrincipal();
+  const openAuthPrompt = useAuthPromptStore((state) => state.open);
+  const [expanded, setExpanded] = useState(true);
+  const open = mobile?.open ?? expanded;
+  const setOpen = mobile?.setOpen ?? setExpanded;
+  const [filter, setFilter] = useState<Filter>("filterAll");
+  const [query, setQuery] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const normalize = (text: string) => text.toLocaleLowerCase(locale).normalize("NFD").replace(/\p{M}/gu, "").replace(/[\s-]/g, "");
+  const entries = tabs.map(({ choice, labelKey }) => {
+    const [art, group] = catalog[choice.roomGame ?? choice.duelGame ?? choice.gameMode] ?? catalog.friendly_possession;
+    return { choice, key: modeChoiceKey(choice), group, label: t(labelKey), src: `/assets/play-redesign/art/${art}.webp` };
+  });
+  const current = entries.find(game => game.key === selectedKey);
+  // An older room may still be playing Classic or Ranked Sim. Show its actual selection
+  // until the host changes it, without offering those modes in a Kick Off lobby.
+  const kickoff = entries.find(game => game.choice.roomGame === "zone_match");
+  const games = kickoff
+    ? [kickoff, ...entries.filter(game => game !== kickoff && game.key !== "friendly_possession" && game.key !== "ranked_sim")]
+    : entries;
+  const matches = games.filter(game => (filter === "filterAll" || game.group === filter) && normalize(game.label).includes(normalize(query)));
+  if (mobile) {
+    const full = (choice: LobbyModeChoice) => Number(memberCount > choicePlayable(choice, auctionRoom));
+    matches.sort((a,b) => full(a.choice) - full(b.choice));
+  }
+  const search = t("friend.searchGames", { count: games.length });
+  function close() {
+    setOpen(false);
+    setQuery("");
+    setFilter("filterAll");
+    trigger.current?.focus();
+  }
+  const panel = (
+        <div id={id} data-catalog="" className="space-y-2 rounded-[14px] bg-surface-deep p-2.5">
+          <div className="relative">
+            <Search aria-hidden className="pointer-events-none absolute top-3 left-3 size-4 text-white/70" />
+            <input type="search" aria-label={search} placeholder={search} value={query}
+              onChange={event => setQuery(event.target.value)}
+              className="h-10 w-full rounded-[10px] border-2 border-brand-blue bg-black/40 pr-3 pl-9 text-base text-white placeholder:text-white/65 focus:ring-2 focus:ring-brand-blue focus:outline-none sm:text-sm" />
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {filters.filter(f => f === "filterAll" || games.some(game => game.group === f)).map(f => (
+              <button type="button" key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}
+                className={cn("min-h-8 rounded-full px-2.5 text-xs font-semibold", filter === f ? "bg-brand-yellow text-black" : "bg-white/10 text-white/85 hover:bg-white/15")}>
+                {t(`friend.${f}`)}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            {matches.map(({ key, choice, label, src }) => {
+              const overCapacity = memberCount > choicePlayable(choice, auctionRoom);
+              const guestLocked = hasGuest && !LOBBY_MODES[choice.gameMode].guestAllowed;
+              return (
+                <button type="button" key={key} aria-pressed={selectedKey === key} data-guest-locked={guestLocked || undefined}
+                  disabled={guestLocked && principal.kind === "guest" ? overCapacity : !canEdit || overCapacity}
+                  title={overCapacity ? t("friend.errorModeCapacity") : guestLocked ? t("friend.errorModeRequiresAccount") : undefined}
+                  onClick={() => {
+                    if (guestLocked) {
+                      if (principal.kind === "guest") openAuthPrompt();
+                      else toast.error(t("friend.errorModeRequiresAccount"));
+                      return;
+                    }
+                    onSelect(choice);
+                    close();
+                  }}
+                  className={cn("flex min-h-12 scroll-mt-44 items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-xs font-semibold text-white disabled:cursor-not-allowed sm:text-[13px]",
+                    selectedKey === key ? "bg-brand-blue" : "bg-white/5 enabled:hover:bg-white/10", overCapacity && "opacity-40")}>
+                  <span aria-hidden className="size-7 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${src})` }} />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{mobile ? label.replace(/(\d)–(\d)/g,"$1‑$2") : label}</span>
+                  {guestLocked && <Lock aria-hidden className="ml-auto size-3 shrink-0" />}
+                </button>
+              );
+            })}
+            {!matches.length && <p role="status" className="col-span-2 p-3 text-sm text-white/75">{t("friend.noGamesFound")}</p>}
+          </div>
+        </div>
+  );
+  return (
+    <div data-picker="" className="space-y-2" onKeyDown={event => {
+      if (open && event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    }}>
+      <div data-current="" className="flex flex-wrap items-center gap-3 rounded-[14px] border border-white/15 bg-surface-deep p-3">
+        {current && <span aria-hidden className="size-11 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${current.src})` }} />}
+        <div className="min-w-36 flex-1">
+          <h3 className="text-sm font-semibold text-white">{current?.label ?? t("friend.roomGameUnknown")}</h3>
+          <p className="mt-1 line-clamp-2 text-xs text-white/75" title={description}>{description}</p>
+        </div>
+        <button ref={trigger} type="button" aria-expanded={open} aria-controls={open ? id : undefined}
+          onClick={() => open ? close() : setOpen(true)}
+          className="ml-auto flex min-h-10 items-center gap-1 rounded-[10px] bg-brand-blue px-3 text-xs font-semibold text-white">
+          {t(open ? "friend.closePicker" : "friend.changeGame")}
+          <ChevronDown aria-hidden className={cn("size-4", open && "rotate-180")} />
+        </button>
+      </div>
+      {open && panel}
+    </div>
+  );
+}
