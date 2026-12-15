@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { useEffect, type ReactNode } from 'react';
 import { Wifi } from 'lucide-react';
 import { motion } from 'motion/react';
+import { CardRig } from "@/features/card-animations/CardFigure";
+import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { CountryFlag } from '@/components/CountryFlag';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -16,6 +18,7 @@ import { getClub } from '@/lib/clubs';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { useIsMobile } from '@/hooks/useMobile';
 import { cn } from '@/lib/utils';
+import { useOwnedBall } from '@/features/zone-match/api/zoneItems';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { useHideRank } from '@/contexts/HideRankContext';
 
@@ -23,6 +26,7 @@ import { useHideRank } from '@/contexts/HideRankContext';
 // the card; the flag sits top-left and the club badge top-right, both inside
 // the frame. The character stands in the frame's body.
 function FramedAvatar({
+  ballId,
   frameSrc,
   customization,
   countryCode,
@@ -32,6 +36,7 @@ function FramedAvatar({
   className,
   renderCharacter,
 }: {
+  ballId?: string | null;
   frameSrc: string;
   customization: AvatarCustomization;
   countryCode?: string | null;
@@ -62,7 +67,7 @@ function FramedAvatar({
         <div className={cn('absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
           {renderCharacter
             ? renderCharacter(customization, Math.round(frameW * 0.6))
-            : <AvatarPreview customization={customization} width={Math.round(frameW * 0.6)} fullBody />}
+            : <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: Math.round(frameW * 0.6) }} />}
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
@@ -112,6 +117,7 @@ export type RenderCharacter = (customization: AvatarCustomization, width: number
 type MatchResultLetter = 'W' | 'L' | 'D';
 
 interface ShowdownPlayerInfo {
+  ballId?: string | null;
   username: string;
   avatar: string;
   avatarCustomization?: AvatarCustomization | null;
@@ -268,6 +274,7 @@ function PlayerSide({
         {/* Rank-frame avatar — frame is the card; flag + club sit inside it. */}
         {isVertical ? (
           <FramedAvatar
+            ballId={info.ballId}
             frameSrc={frameSrc}
             customization={avatarCustomization}
             countryCode={countryCode}
@@ -279,6 +286,7 @@ function PlayerSide({
         ) : (
           <>
             <FramedAvatar
+              ballId={info.ballId}
               frameSrc={frameSrc}
               customization={avatarCustomization}
               countryCode={countryCode}
@@ -289,6 +297,7 @@ function PlayerSide({
               className="sm:hidden"
             />
             <FramedAvatar
+              ballId={info.ballId}
               frameSrc={frameSrc}
               customization={avatarCustomization}
               countryCode={countryCode}
@@ -299,6 +308,7 @@ function PlayerSide({
               className="hidden sm:block md:hidden"
             />
             <FramedAvatar
+              ballId={info.ballId}
               frameSrc={frameSrc}
               customization={avatarCustomization}
               countryCode={countryCode}
@@ -429,7 +439,8 @@ export function ShowdownScreen({
   const isMobile = useIsMobile();
   const resolvedVariant = variant === 'auto' ? (isMobile ? 'vertical' : 'horizontal') : variant;
 
-  const playerData: ShowdownPlayerInfo = { ...playerInfo, username: playerUsername, avatar: playerAvatar };
+  const ownedBall = useOwnedBall(!renderCharacter);
+  const playerData: ShowdownPlayerInfo = { ballId: ownedBall, ...playerInfo, username: playerUsername, avatar: playerAvatar };
   const opponentData: ShowdownPlayerInfo = { ...opponentInfo, username: opponentUsername, avatar: opponentAvatar };
   const localPingMs = connectionHealth.rttMs;
   const playerPingMs = playerData.pingMs ?? localPingMs;

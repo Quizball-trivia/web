@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
 import { CardFigure, headTopOf } from "../CardFigure";
-import { FULL_H, FULL_W } from "@/features/zone-match/zoneMatch.fullBody";
-import { BALL_R, HEAD_TOP } from "../moves";
+import { groundPoints, FULL_H, FULL_W, GROUND_Y } from "@/features/zone-match/zoneMatch.fullBody";
+import { BALL_R, HEAD_TOP, PORTRAIT_POSE, POSTER, partPoint, playFrame, moveFor } from "../moves";
 import { FigurePlayBudgetProvider } from "../playBudget";
 
 const CUSTOMIZATION = { skin: "skin_male_white", jersey: "jersey_green", hair: "hair_boy_basic" };
@@ -63,6 +63,36 @@ const ballOf = (container: HTMLElement) => {
 const visible = (on: boolean) => act(() => observe?.([{ isIntersecting: on }]));
 
 describe("CardFigure", () => {
+  it("keeps the compact ball beside both planted boots at the same ground level", () => {
+    expect(POSTER.ball.y).toBe(PORTRAIT_POSE.ball.y);
+    const soles = groundPoints(POSTER.body).slice(2);
+    expect(POSTER.ball.x - BALL_R).toBeGreaterThan(Math.max(...soles.map(([x]) => x)));
+    for (const boot of [soles.slice(0, soles.length / 2), soles.slice(soles.length / 2)]) {
+      // Allow one art unit for the leg solver's rounding.
+      expect(Math.abs(Math.max(...boot.map(([, y]) => y)) - GROUND_Y)).toBeLessThan(1);
+    }
+  });
+
+  it("plants the boot on the ball before and after a portrait trick", () => {
+    const { x, y } = PORTRAIT_POSE.ball;
+    for (const frame of [PORTRAIT_POSE, ...[0, moveFor("keepy-ups").duration].map(t => playFrame("keepy-ups", t, 0, HEAD_TOP, true))]) {
+      const [cx, cy] = partPoint(frame, "soleR");
+      expect(cx).toBeCloseTo(x);
+      expect(cy).toBeCloseTo(y);
+      expect(frame.ball.x).toBeCloseTo(x);
+      expect(frame.ball.y).toBeCloseTo(y);
+    }
+  });
+
+  it("keeps each portrait's own ball and falls back to Classic", () => {
+    const { container } = render(<>{[null, "winter", "unavailable"].map(id =>
+      <CardFigure key={id ?? "free"} customization={CUSTOMIZATION} animation={null} ballId={id} />
+    )}</>);
+    const balls = [...container.querySelectorAll(".isolate > div:last-child img")];
+    expect(balls).toHaveLength(3);
+    balls.forEach((el, i) => expect(decodeURIComponent(el.getAttribute("src")!)).toContain(i === 1 ? "/winter.webp" : "/classic.webp"));
+  });
+
   it("draws the plain figure without an animation", () => {
     const { container } = render(<CardFigure customization={CUSTOMIZATION} animation={null} />);
     expect(container.querySelector("[data-card-animation]")).toBeNull();

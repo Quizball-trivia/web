@@ -2,12 +2,14 @@
 
 /**
  * A seat's flair on the game screens (queue VS, room ready gates, party standings and results, lobby cards): the
- * framed figure where the player wears a store or earned frame, else the surface's own avatar, and the earned title.
+ * framed figure where the player wears a store or earned frame, else the same pose without a shield, and the earned title.
  * Season 3 only; with the flag off both draw what the surface drew before.
  */
 
 import type { ReactNode } from "react";
 
+import { CardRig } from "../card-animations/CardFigure";
+import { POSTER } from "../card-animations/moves";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
@@ -34,9 +36,15 @@ function SeatFlairAvatarS3({ customization, flair, width, fallback, className }:
   if (!customization) return <>{fallback}</>;
   // No tier card on these surfaces (no RP in play here): a frame the player chose, or the surface's own avatar.
   const frame = frameOf(customization, flair, null);
-  if (frame.kind === "tier") return <>{fallback}</>;
+  if (frame.kind === "tier") {
+    return (
+      <div className={cn("flex shrink-0 justify-center", className)} style={{ width, height: Math.round(width * 1.4) }}>
+        <CardRig customization={customization} ballId={flair?.ball ?? null} frame={POSTER} style={{ height: "100%" }} />
+      </div>
+    );
+  }
   // Not labelled: the player's name sits beside it, and frame names are English-only (features/flair FlairFrame frameLabel).
-  return <RowFlairAvatar frame={frame} customization={customization} width={width} className={className} />;
+  return <RowFlairAvatar ballId={flair?.ball} frame={frame} customization={customization} width={width} className={className} />;
 }
 
 interface SeatFlairTitleProps {

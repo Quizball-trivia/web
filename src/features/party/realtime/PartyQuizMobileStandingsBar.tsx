@@ -11,6 +11,7 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 
+import { SeatFlairAvatar } from "@/features/flair/SeatFlair";
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -72,11 +73,11 @@ export function PartyQuizMobileStandingsBar({
                 data-party-score-anchor={player.userId}
                 data-party-score-anchor-placement="mobile-bottom"
               >
-                <AvatarDisplay
+                <SeatFlairAvatar customization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }} flair={player.flair} width={20} fallback={<AvatarDisplay
                   customization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
                   size="xs"
                   className="size-7 shrink-0"
-                />
+                />} />
                 {player.isSelf && (
                   <span
                     className="absolute -top-1.5 -right-1.5 -rotate-[8deg] rounded-md bg-brand-orange px-1 py-[1px] text-white shadow-[0_1px_3px_rgba(0,0,0,0.35)] font-poppins font-black uppercase"

@@ -134,6 +134,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                         // One full-body figure per row (they are heavy), shrunk to the phone size below `sm`.
                         <div className="h-[62px] w-[44px] shrink-0 sm:h-[81px] sm:w-[58px]">
                           <TierFrameAvatar
+                            ballId={entry.flair?.ball}
                             tier={entry.tier}
                             frameAlt={tierLabelOf(entry.tier)}
                             avatarCustomization={entry.avatarCustomization}
@@ -148,6 +149,8 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                         <>
                           <div className={compact ? "block" : "block sm:hidden"}>
                             <TierFrameAvatar
+                              ballId={entry.flair?.ball}
+                              flairFrame={SEASON_3_ENABLED ? frameOf(entry.avatarCustomization, entry.flair, entry.tier) : undefined}
                               tier={entry.tier}
                               frameAlt={tierLabelOf(entry.tier)}
                               avatarCustomization={entry.avatarCustomization}
@@ -160,6 +163,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                           {!(SEASON_3_ENABLED && compact) && (
                             <div className={compact ? "hidden" : "hidden sm:block"}>
                               <TierFrameAvatar
+                                ballId={entry.flair?.ball}
                                 tier={entry.tier}
                                 frameAlt={tierLabelOf(entry.tier)}
                                 avatarCustomization={entry.avatarCustomization}

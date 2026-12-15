@@ -9,7 +9,7 @@ import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { onFigureFrame } from "@/features/card-animations/ticker";
 import { PREVIEW_PLAY_GAP_S, type CardAnimationId } from "@/features/card-animations/catalog";
 import { TifoPatch } from "@/features/locker-games/art";
-import { ballSrc, celebrationOf, tifoSignature } from "@/features/locker-games/items";
+import { celebrationOf, tifoSignature } from "@/features/locker-games/items";
 import { YOU } from "@/features/locker-games/fixtures";
 import { celebrationRigFrame, LockerRig, STILL_FRAME } from "@/features/locker-games/LockerRig";
 import { MoveChip, peakTime, useRig } from "@/features/locker-games/scenes/shared";
@@ -77,6 +77,7 @@ export function LookPreview({ look, scene, replay = 0, name = "You", compact = f
       tierLabel=""
       customization={look.customization}
       flairFrame={look.frame}
+      ballId={look.ball}
       animation={animated ? animation : null}
       animationGap={PREVIEW_PLAY_GAP_S}
       className={width}
@@ -100,8 +101,6 @@ export function LookPreview({ look, scene, replay = 0, name = "You", compact = f
         <div className="relative flex flex-col items-center gap-1.5">
           <TifoPatch sig={sig} cols={sig.sprite ? 44 : 26} rows={13} className="absolute -inset-x-6 -top-2 h-[72%] w-[calc(100%+48px)] rounded-[6px] opacity-90" />
           <div className="relative">{card(false, compact ? "w-[96px]" : "w-[124px] sm:w-[140px]")}</div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- your ball at your feet */}
-          <img src={ballSrc(look.ball)} alt="" className={cn("absolute bottom-[18%] right-[-10px] drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)]", compact ? "size-6" : "size-8")} />
           <span className="relative font-poppins text-[13px] font-bold text-white">{name}</span>
           {title}
         </div>

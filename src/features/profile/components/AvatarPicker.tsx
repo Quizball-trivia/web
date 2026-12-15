@@ -1,5 +1,6 @@
 "use client";
 
+import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { IdentityBadgesTab, IdentityFramesTab, IdentityTitleTab } from "@/features/flair/editor/IdentityTabs";
 import { useIdentityLoadout, useSetIdentityLoadout } from "@/features/flair/api";
 import { useFlairCopy } from "@/features/flair/copy";
@@ -95,6 +96,7 @@ export function AvatarPicker({
   card,
 }: AvatarPickerProps) {
   const isMobile = useIsMobile();
+  const ballId = useOwnedBall(open && !localPreview);
   const queryClient = useQueryClient();
   const { t } = useLocale();
   const { data: inventoryData } = useStoreInventory(!localPreview);
@@ -360,6 +362,7 @@ export function AvatarPicker({
   const shownFrame = wlFramePart(framePreview ?? draft.frame);
   const FramesTab = (
     <FrameTiles
+      ballId={ballId}
       owned={(id) => ownedPartIds.has(id)}
       ownershipKnown={ownershipKnown}
       customization={draft}
@@ -392,6 +395,7 @@ export function AvatarPicker({
     <div className="flex flex-col items-center gap-2">
       <RankFrameCard
         portrait
+        ballId={ballId}
         flairFrame={flairFrame}
         tier={previewCard.tier}
         tierLabel={previewCard.tierLabel}

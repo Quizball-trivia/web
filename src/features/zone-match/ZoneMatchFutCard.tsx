@@ -9,6 +9,8 @@
  * little spin and a reaction from the player.
  */
 
+import { BALL_R, PORTRAIT_POSE } from '@/features/card-animations/moves';
+import { ballImage, portraitBall } from './zoneMatch.ballSkin';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { FormPills, type FormResult } from '@/features/flair/FormPills';
 import { BadgeMedal } from '@/features/flair/BadgeMedal';
@@ -102,6 +104,7 @@ export interface FutSeat {
   clubId?: string | null;
   /** Season 3: frame + stamp, earned title, pin 1 (undefined: this surface has none). */
   flair?: Flair | null;
+  ballId?: string | null;
 }
 
 /** A landing burst on a slot. */
@@ -264,7 +267,7 @@ const GOLD_LEFT = { L: GOLD_BOOTS };
 /** A player not known yet (the search's mystery card): a dark shape with a cool rim light. */
 const SILHOUETTE = 'brightness(0.18) saturate(0.4) drop-shadow(0 0 1.5px rgba(120,210,255,0.95)) drop-shadow(0 0 7px rgba(28,176,246,0.6))';
 
-function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = false }: { customization: AvatarCustomization | null; reaction: FutReaction | null; mirror: boolean; seed: number; gear: Gear; silhouette?: boolean }) {
+function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silhouette = false }: { customization: AvatarCustomization | null; reaction: FutReaction | null; mirror: boolean; seed: number; gear: Gear; silhouette?: boolean; ballId?: string | null }) {
   const [els, setEls] = useState<FullBodyEls | null>(null);
   const figure = useRef<HTMLDivElement>(null);
   const ball = useRef<HTMLDivElement>(null);
@@ -325,6 +328,9 @@ function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = 
       if (reaction && started.current.key !== reaction.key) started.current = { key: reaction.key, at: now };
       const t = reaction ? now - started.current.at : Infinity;
       let f = reactionFrame(reaction, t, now);
+      if (SEASON_3_ENABLED && !silhouette && !gear.bus && !gear.balls && (!reaction || t >= reactionLength(reaction))) {
+        f = { ...f, body: PORTRAIT_POSE.body, ball: { ...PORTRAIT_POSE.ball, scale: BALL_R / REACTION_BALL_R, ring: 0 } };
+      }
       // Gear taken off since the last frame: throw it away.
       const before = gearSeen.current;
       if (before) for (const [key, item] of THROWN) if (before[key] && !gear[key]) discards.current.push({ item, at: now });
@@ -512,7 +518,7 @@ function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = 
       cancelAnimationFrame(raf);
       observer?.disconnect();
     };
-  }, [els, reaction, gear, mirror, ghostEls]);
+  }, [els, reaction, gear, mirror, ghostEls, silhouette]);
   return (
     <div ref={root} className="absolute inset-0">
       {/* Park the Bus: the bus behind him (it doesn't move with him). */}
@@ -674,7 +680,10 @@ function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = 
             {/* The touch killing the ball's pace: a soft ring. */}
             <div ref={ring} className="absolute inset-[-30%] rounded-full border-2 border-white/90 shadow-[0_0_10px_rgba(255,255,255,0.8)]" style={{ opacity: 0 }} />
             <div ref={ballSpin} className="size-full">
-              <BallArt />
+              {SEASON_3_ENABLED ? (
+                // eslint-disable-next-line @next/next/no-img-element -- small, locally bundled ball sprite
+                <img src={ballImage(portraitBall(ballId))} alt="" draggable={false} className="size-full" />
+              ) : <BallArt />}
             </div>
           </div>
         </div>
@@ -875,7 +884,7 @@ export const FutCard = memo(function FutCard({
           {/* The player: their own avatar art, as a paper cut-out that reacts to each landing. */}
           {/* Full body centred in the shield, feet on the name plate; jumps stay inside the card. */}
           <div className="absolute" style={{ left: '50%', top: s(0.065), width: s(0.66), height: Math.round(height * 0.6), translate: '-50% 0', transform: 'translateZ(14px)' }}>
-            <CardCutout customization={seat.avatarCustomization} reaction={reaction} mirror={mirror} seed={mirror ? 3 : 0} gear={gear} silhouette={mystery} />
+            <CardCutout ballId={seat.flair?.ball ?? seat.ballId} customization={seat.avatarCustomization} reaction={reaction} mirror={mirror} seed={mirror ? 3 : 0} gear={gear} silhouette={mystery} />
           </div>
           {/* The landing card's own effect on the card. */}
           {reaction?.card && <CardReactionFx key={reaction.key} card={reaction.card} customization={seat.avatarCustomization} frameMask={frameMask} mirror={mirror} duet={!!reaction.duet} art={reactionArt} />}

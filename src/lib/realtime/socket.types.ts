@@ -868,6 +868,7 @@ export interface PublicAuctionTeam {
 }
 
 export interface PublicAuctionPlayer {
+  ballId?: string;
   seatId: string;
   userId?: string | null;
   displayName: string;

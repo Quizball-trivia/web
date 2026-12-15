@@ -55,6 +55,7 @@ export interface Footballer {
 }
 
 export interface AuctionPlayer {
+  ballId?: string | null;
   id: string;
   username: string;
   avatarSeed: string;

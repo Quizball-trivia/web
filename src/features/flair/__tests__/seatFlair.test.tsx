@@ -28,15 +28,16 @@ const wrap = (node: React.ReactNode) => render(<FixedLocaleProvider locale="en">
 describe("seat flair (Season 3 on)", () => {
   afterEach(cleanup);
 
-  it("draws the frame and the title where the seat wears them, the surface's own avatar where it doesn't", () => {
+  it("draws the frame and the title where the seat wears them, the same ball pose without a shield otherwise", () => {
     wrap(
       <>
-        <SeatFlairAvatar customization={LOOK} flair={FRAMED} width={46} fallback={<div data-testid="fallback" />} />
+        <SeatFlairAvatar customization={LOOK} flair={{ ...FRAMED, ball: "winter" }} width={46} fallback={<div data-testid="fallback" />} />
         <SeatFlairTitle flair={FRAMED} />
       </>,
     );
     expect(document.querySelector('[data-flair-frame="frame_chalk"]')).not.toBeNull();
     expect(screen.queryByTestId("fallback")).toBeNull();
+    expect(document.querySelector('img[src*="winter.webp"]')).not.toBeNull();
     expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
     cleanup();
     wrap(
@@ -45,7 +46,8 @@ describe("seat flair (Season 3 on)", () => {
         <SeatFlairTitle flair={PLAIN} />
       </>,
     );
-    expect(screen.getByTestId("fallback")).toBeInTheDocument();
+    expect(screen.queryByTestId("fallback")).toBeNull();
+    expect(document.querySelector('img[src*="classic.webp"]')).not.toBeNull();
     expect(document.querySelector("[data-flair-frame]")).toBeNull();
     expect(document.querySelector("[data-title-kind]")).toBeNull();
   });
@@ -84,7 +86,7 @@ describe("seat flair (Season 3 on)", () => {
     expect(screen.getByText("You")).toBeInTheDocument();
     expect(screen.getByText("Player 1")).toBeInTheDocument();
     expect(document.querySelectorAll('[data-flair-frame="frame_chalk"]')).toHaveLength(1);
-    expect(screen.getAllByTestId("plain-avatar")).toHaveLength(1);
+    expect(document.querySelectorAll('img[src*="classic.webp"]')).toHaveLength(2);
     expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
   });
 });

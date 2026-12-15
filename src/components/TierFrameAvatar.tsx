@@ -30,6 +30,8 @@ interface TierFrameAvatarProps {
   size?: 'sm' | 'md' | 'lg';
   /** Horizontally mirror only the avatar character (not the frame). */
   mirrorAvatar?: boolean;
+  ballId?: string | null;
+  featured?: boolean;
   /** Season 3: a store, Weekend League or season frame (features/flair) drawn instead of the tier card. */
   flairFrame?: FrameRef | null;
   className?: string;
@@ -49,6 +51,8 @@ export function TierFrameAvatar({
   countryCode,
   size = 'md',
   mirrorAvatar = false,
+  ballId,
+  featured = false,
   flairFrame = null,
   className,
 }: TierFrameAvatarProps) {
@@ -75,6 +79,8 @@ export function TierFrameAvatar({
             />
           )}
           <FrameWindowFigure
+            ballId={ballId}
+            featured={featured}
             frame={flair}
             customization={avatarCustomization ?? { base: avatarFallback }}
             cardWidth={cardW}

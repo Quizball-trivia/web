@@ -50,6 +50,7 @@ interface RankFrameCardProps {
   flairFrame?: FrameRef | null;
   /** On the profile and editor, the surrounding layout displays the rank. */
   portrait?: boolean;
+  ballId?: string | null;
   /** `next/image` sizes hint — keep in sync with the width set via
    *  `className`. Defaults to the profile card widths (96px / 160px). */
   sizes?: string;
@@ -81,6 +82,7 @@ export function RankFrameCard({
   animationStill = false,
   animationHold = false,
   flairFrame = null,
+  ballId,
   portrait = false,
   className,
 }: RankFrameCardProps) {
@@ -139,8 +141,8 @@ export function RankFrameCard({
           "absolute left-1/2 -translate-x-1/2",
           SEASON_3_ENABLED ? "top-[1.25%] w-[49%]" : framePlace ? "top-[8%] w-[62%]" : "top-[11.5%] w-[76%]",
         )}>
-          {SEASON_3_ENABLED && animation ? (
-            <CardFigure customization={customization} animation={animation} gap={animationGap} still={animationStill} hold={animationHold} className={cn(mirrored && "-scale-x-100")} />
+          {SEASON_3_ENABLED ? (
+            <CardFigure ballId={ballId ?? null} customization={customization} animation={animation} gap={animationGap} still={animationStill} hold={animationHold} className={cn(mirrored && "-scale-x-100")} />
           ) : (
             <AvatarPreview
               customization={customization}

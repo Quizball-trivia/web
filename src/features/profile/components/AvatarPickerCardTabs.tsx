@@ -41,6 +41,7 @@ function Tick() {
  * the card above (owned or not); only owned ones can be equipped, from the preview. Never purchasable.
  */
 export function FrameTiles({
+  ballId,
   owned,
   ownershipKnown,
   customization,
@@ -50,6 +51,7 @@ export function FrameTiles({
   onNone,
   onPreview,
 }: {
+  ballId?: string | null;
   owned: (id: string) => boolean;
   /** False while the inventory loads: no frame is drawn locked yet. */
   ownershipKnown: boolean;
@@ -107,7 +109,7 @@ export function FrameTiles({
               </span>
             )}
             <div className={cn("relative", locked && "opacity-60 saturate-[.8]")}>
-              <WlFrameAvatar place={frame.place} customization={customization} size="md" />
+              <WlFrameAvatar ballId={ballId} place={frame.place} customization={customization} size="md" />
             </div>
             {locked && (
               <span className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-black/70" aria-hidden>

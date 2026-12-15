@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
 import { CardFigure } from "@/features/card-animations/CardFigure";
+import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { PodiumRally } from "../PodiumRally";
 
 let frames: Map<number, FrameRequestCallback>;
@@ -94,11 +95,12 @@ describe.each([false, true])("PodiumRally (low-end device: %s)", (weak) => {
     act(() => observers.forEach((cb) => cb([{ isIntersecting: true }])));
     // The podium and a card figure: one requestAnimationFrame loop between them.
     expect(frames.size).toBe(1);
+    expect(rig.apply).toHaveBeenLastCalledWith(PORTRAIT_POSE);
     rig.apply.mockClear();
     act(() => tick(1));
-    // Standing about: ~20 poses a second (also when the shared loop runs at ~30 fps).
-    expect(rig.apply.mock.calls.length).toBeGreaterThanOrEqual(18);
-    expect(rig.apply.mock.calls.length).toBeLessThanOrEqual(22);
+    // The boot-on-ball portrait is static. No writes until the shared rally starts.
+    expect(rig.apply).not.toHaveBeenCalled();
+    expect(document.querySelector<HTMLElement>("[data-podium-ball]")!.style.visibility).toBe("hidden");
     expect(frames.size).toBe(1);
     // A play (by 2.4 s): the ball comes out and moves every frame.
     const ball = document.querySelector<HTMLElement>("[data-podium-ball]")!;

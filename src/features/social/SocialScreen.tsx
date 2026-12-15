@@ -146,8 +146,8 @@ function CardAvatar({ player }: { player: SocialPlayer }) {
   if (framePlace && player.avatarCustomization) {
     return (
       <div className="shrink-0">
-        <div className="block sm:hidden"><WlFrameAvatar place={framePlace} customization={player.avatarCustomization} size="xs" /></div>
-        <div className="hidden sm:block"><WlFrameAvatar place={framePlace} customization={player.avatarCustomization} size="sm" /></div>
+        <div className="block sm:hidden"><WlFrameAvatar ballId={player.ballId} place={framePlace} customization={player.avatarCustomization} size="xs" /></div>
+        <div className="hidden sm:block"><WlFrameAvatar ballId={player.ballId} place={framePlace} customization={player.avatarCustomization} size="sm" /></div>
       </div>
     );
   }
@@ -155,6 +155,7 @@ function CardAvatar({ player }: { player: SocialPlayer }) {
     <div className="shrink-0">
       <div className="block sm:hidden">
         <TierFrameAvatar
+          ballId={player.ballId}
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
           flairFrame={flairFrame}
@@ -163,6 +164,7 @@ function CardAvatar({ player }: { player: SocialPlayer }) {
       </div>
       <div className="hidden sm:block">
         <TierFrameAvatar
+          ballId={player.ballId}
           tier={tier}
           avatarCustomization={player.avatarCustomization ?? { base: player.avatarUrl ?? undefined }}
           flairFrame={flairFrame}

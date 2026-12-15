@@ -44,6 +44,7 @@ export interface Auction2Seat {
   userId: string | null;
   displayName: string;
   avatarUrl: string | null;
+  ballId?: string | null;
   avatarCustomization: unknown | null;
   tier: string | null;
   rp: number | null;

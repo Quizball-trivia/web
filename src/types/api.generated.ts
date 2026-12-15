@@ -1844,6 +1844,7 @@ export interface paths {
                                             };
                                         }[];
                                         stadium?: string | null;
+                                        ball?: string;
                                     } | null;
                                 };
                             }[];
@@ -1996,6 +1997,7 @@ export interface paths {
                                         };
                                     }[];
                                     stadium?: string | null;
+                                    ball?: string;
                                 } | null;
                                 rp: number;
                                 /** @enum {string} */
@@ -2113,6 +2115,7 @@ export interface paths {
                                     };
                                 }[];
                                 stadium?: string | null;
+                                ball?: string;
                             } | null;
                             rp: number;
                             /** @enum {string} */
@@ -7833,6 +7836,7 @@ export interface paths {
                                 } | null;
                                 /** @enum {string} */
                                 friendStatus: "none" | "pending_sent" | "pending_received" | "friends";
+                                ballId?: string;
                             }[];
                         };
                     };
@@ -7975,6 +7979,7 @@ export interface paths {
                                 } | null;
                                 /** @enum {string} */
                                 friendStatus: "friends";
+                                ballId?: string;
                             }[];
                         };
                     };
@@ -8065,6 +8070,7 @@ export interface paths {
                                     } | null;
                                     /** @enum {string} */
                                     friendStatus: "pending_sent" | "pending_received";
+                                    ballId?: string;
                                 };
                             }[];
                             outgoing: {
@@ -8110,6 +8116,7 @@ export interface paths {
                                     } | null;
                                     /** @enum {string} */
                                     friendStatus: "pending_sent" | "pending_received";
+                                    ballId?: string;
                                 };
                             }[];
                             incomingCount: number;
@@ -10573,6 +10580,7 @@ export interface paths {
                                 rank: number;
                                 username: string;
                                 avatarCustomization?: unknown;
+                                ballId?: string;
                                 country: string | null;
                                 score: number;
                             }[];
@@ -15404,6 +15412,7 @@ export interface paths {
                                         };
                                     }[];
                                     stadium?: string | null;
+                                    ball?: string;
                                 } | null;
                                 auctionPoints: number;
                                 country: string | null;
@@ -15516,6 +15525,7 @@ export interface paths {
                                     };
                                 }[];
                                 stadium?: string | null;
+                                ball?: string;
                             } | null;
                             auctionPoints: number;
                             country: string | null;
@@ -16318,6 +16328,7 @@ export interface paths {
                                         };
                                     }[];
                                     stadium?: string | null;
+                                    ball?: string;
                                 } | null;
                                 ticTacToePoints: number;
                                 country: string | null;
@@ -16430,6 +16441,7 @@ export interface paths {
                                     };
                                 }[];
                                 stadium?: string | null;
+                                ball?: string;
                             } | null;
                             ticTacToePoints: number;
                             country: string | null;
@@ -17461,6 +17473,7 @@ export interface components {
                 };
             }[];
             stadium?: string | null;
+            ball?: string;
         };
         IdentityLoadoutResponse: {
             enabled: boolean;
@@ -18143,6 +18156,7 @@ export interface components {
                     };
                 }[];
                 stadium?: string | null;
+                ball?: string;
             } | null;
         };
         AccountDeletionResponse: {
@@ -18247,6 +18261,7 @@ export interface components {
                 } | null;
                 /** @enum {string} */
                 friendStatus: "friends";
+                ballId?: string;
             }[];
         };
         FriendRequestsResponse: {
@@ -18293,6 +18308,7 @@ export interface components {
                     } | null;
                     /** @enum {string} */
                     friendStatus: "pending_sent" | "pending_received";
+                    ballId?: string;
                 };
             }[];
             outgoing: {
@@ -18338,6 +18354,7 @@ export interface components {
                     } | null;
                     /** @enum {string} */
                     friendStatus: "pending_sent" | "pending_received";
+                    ballId?: string;
                 };
             }[];
             incomingCount: number;

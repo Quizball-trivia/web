@@ -6,7 +6,8 @@
  * Each frame leaves the same space for the figure.
  */
 
-import { AvatarPreview } from "@/components/AvatarPreview";
+import { CardRig } from "@/features/card-animations/CardFigure";
+import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { getTierAccent } from "@/utils/tierVisuals";
@@ -22,11 +23,12 @@ import { PlayerTitle } from "./PlayerTitle";
 const TEXT_SHADOW = "0 1px 2px rgba(0,0,0,0.6), 0 0 6px rgba(0,0,0,0.3)";
 
 /** The profile portrait owns its full shield. The rank stays legible below it. */
-export function ProfileFlairCard({ frame, tier, rpLabel, customization, caption, animate = true, className }: {
+export function ProfileFlairCard({ frame, tier, rpLabel, ballId, customization, caption, animate = true, className }: {
   frame: FrameRef;
   tier: Tier;
   rpLabel?: string;
   customization: AvatarCustomization;
+  ballId?: string | null;
   caption?: string;
   animate?: boolean;
   className?: string;
@@ -36,7 +38,7 @@ export function ProfileFlairCard({ frame, tier, rpLabel, customization, caption,
       <div className="@container relative aspect-[200/320] w-full" data-flair-card="profile">
         <FlairFrame portrait frame={frame} animate={animate} words labelled />
         <div className={PROFILE_FIGURE}>
-          <AvatarPreview customization={customization} width="100%" fullBody />
+          <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: "100%" }} />
         </div>
       </div>
       <div className="mt-2">
@@ -53,7 +55,7 @@ export interface MatchBadge {
 }
 
 /** Quiz Match VS / ready gate / full-time card. `width` in px. */
-export function MatchFlairCard({ frame, tier, rp, name, title, badge, customization, mirror = false, animate = true, width }: {
+export function MatchFlairCard({ frame, tier, rp, name, title, badge, ballId, customization, mirror = false, animate = true, width }: {
   frame: FrameRef;
   tier: Tier;
   rp: number;
@@ -61,6 +63,7 @@ export function MatchFlairCard({ frame, tier, rp, name, title, badge, customizat
   title?: PlayerTitleValue | null;
   badge?: MatchBadge | null;
   customization: AvatarCustomization;
+  ballId?: string | null;
   mirror?: boolean;
   animate?: boolean;
   width: number;
@@ -74,7 +77,7 @@ export function MatchFlairCard({ frame, tier, rp, name, title, badge, customizat
     <div className="relative shrink-0 select-none" style={{ width, height }} data-flair-card="match" role="group" aria-label={`${name}, ${tierLabel(tier)}, ${rp} RP`}>
       <FlairFrame playerCard frame={frame} animate={animate} words labelled />
       <div className="absolute" style={{ left: s(MATCH_FIGURE.left), top: Math.round(height * MATCH_FIGURE.top), width: s(figureW) }}>
-        <AvatarPreview customization={customization} width={s(figureW)} fullBody className={cn(mirror && "-scale-x-100")} />
+        <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: s(figureW) }} className={cn(mirror && "-scale-x-100")} />
       </div>
       <div className="absolute flex flex-col items-center font-poppins leading-none text-white" style={{ left: s(custom ? 0.15 : 0.11), top: s(0.24), textShadow: TEXT_SHADOW }}>
         <span className="font-black tracking-tight tabular-nums" style={{ fontSize: s(rp >= 1000 ? 0.095 : 0.12) }}>{rp}</span>
@@ -106,9 +109,10 @@ export function MatchFlairCard({ frame, tier, rp, name, title, badge, customizat
  * The small framed avatar for lobby seats, friends and editor previews: a box 1.4× as tall as wide, the card drawn
  * inside it, the player from hair to boots in the frame's opening (FrameWindowFigure). No motion and no stamp words here.
  */
-export function RowFlairAvatar({ frame, customization, width = 44, labelled = false, className }: {
+export function RowFlairAvatar({ frame, customization, ballId, width = 44, labelled = false, className }: {
   frame: FrameRef;
   customization: AvatarCustomization;
+  ballId?: string | null;
   width?: number;
   labelled?: boolean;
   className?: string;
@@ -119,7 +123,7 @@ export function RowFlairAvatar({ frame, customization, width = 44, labelled = fa
     <div className={cn("relative shrink-0", className)} style={{ width, height: boxH }} data-flair-card="row">
       <div className="absolute top-0 h-full" style={{ left: (width - cardW) / 2, width: cardW }}>
         <FlairFrame frame={frame} size="row" labelled={labelled} />
-        <FrameWindowFigure frame={frame.kind === "tier" ? null : frame} customization={customization} cardWidth={cardW} />
+        <FrameWindowFigure ballId={ballId} frame={frame.kind === "tier" ? null : frame} customization={customization} cardWidth={cardW} />
       </div>
     </div>
   );

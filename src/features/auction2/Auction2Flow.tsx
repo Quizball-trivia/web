@@ -69,6 +69,7 @@ export function Auction2Flow({
   const tablePlayers = useMemo<AuctionPlayer[]>(() => state.seats.map((seat) => ({
     id: seat.seatId,
     username: seat.displayName,
+    ballId: seat.ballId,
     avatarSeed: seat.seatId,
     avatarCustomization: (seat.avatarCustomization as AvatarCustomization | null)
       ?? (seat.seatId === selfSeatId ? selfCustomization ?? undefined : undefined)

@@ -1,5 +1,6 @@
 "use client";
 
+import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import type { Flair } from "@/features/flair/api";
 import { FormPills, type FormResult } from "@/features/flair/FormPills";
 import { PlayerRank } from "@/features/flair/PlayerRank";
@@ -145,6 +146,7 @@ export function ProfileSeason3({
   const tierLabel = useTierLabel();
   const gameName = useGameName();
   const isSelf = viewMode === "self";
+  const ballId = useOwnedBall(isSelf);
   // Preferences sit in the aside on desktop and under the matches on phones; one copy only, so an open picker menu never belongs to a hidden twin.
   const isDesktop = useIsDesktop();
   // Season 3 per-game ranks; another player's only as far as their Stats visibility lets the viewer see them.
@@ -261,6 +263,7 @@ export function ProfileSeason3({
     <RankFrameCard
       tier={frame}
       portrait
+      ballId={isSelf ? ballId : flair?.ball}
       tierLabel={best ? tierLabel(best.tier) : t("profileScreen.unranked")}
       rewardFrame
       flairFrame={flairFrame}

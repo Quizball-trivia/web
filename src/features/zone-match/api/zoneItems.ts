@@ -127,6 +127,12 @@ export function useZoneLocker(enabled = true) {
   return { signedIn, locker: on ? query.data ?? null : null, loading: on && query.isLoading, failed: on && !query.data && query.isError && !accountChanged(query.error) };
 }
 
+/** Self-only surfaces. Other accounts always use that player's public flair. */
+export function useOwnedBall(enabled = true): string | null {
+  const { locker } = useZoneLocker(enabled);
+  return locker?.enabled && locker.owned.ball.includes(locker.equipped.ball) ? locker.equipped.ball : null;
+}
+
 /** Catalogue prices per web id (from the store's products: slug zm_<kind>_<id>, the exact web id in the metadata). */
 export interface ZoneCatalogue {
   helpline: Partial<Record<HelplineId, { slug: string; price: number }>>;
