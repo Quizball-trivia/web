@@ -1,7 +1,7 @@
 'use client';
 
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
-import { GUEST_LOBBIES_ENABLED } from '@/lib/config';
+import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
 import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -14,6 +14,9 @@ import { footballGridAssetUrl } from '@/lib/football-grid/assets';
 import { FootballGridPortrait } from './components/FootballGridPortrait';
 import { GridWinLine } from './components/GridWinLine';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
+import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
+import { LiveGridStage } from './stage/LiveGridStage';
+import type { GridMiss } from './stage/GridWallStage';
 import {
   loadGridTypeaheadRoster,
   searchGridPlayers,
@@ -2413,7 +2416,7 @@ export function FootballGridFlowScreen() {
   const showingWinLine = winLine !== null && finishedMatchId !== null && finishedMatchId === watchedMatchId && finishedMatchId !== lineShownMatchId;
   useEffect(() => {
     if (!showingWinLine || !finishedMatchId) return;
-    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), GRID_WIN_LINE_HOLD_MS);
+    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), SEASON_3_ENABLED ? GRID_WALL_WIN_HOLD_MS : GRID_WIN_LINE_HOLD_MS);
     return () => window.clearTimeout(timer);
   }, [finishedMatchId, showingWinLine]);
 
@@ -2826,18 +2829,7 @@ export function FootballGridFlowScreen() {
   const cellOptions = grid.options && grid.options.matchId === state.matchId && grid.options.turnNumber === state.turnNumber
     ? grid.options
     : null;
-  return (
-    <>
-      <MiniGameShell
-        title={copy.title}
-        accent="#1CB0F6"
-        hideHeader
-        disclaimer={false}
-        backgroundImageUrl={GRID_BACKGROUND}
-        wide
-        scrollable
-      >
-        <div className="mx-auto mt-14 flex w-full max-w-[26rem] flex-1 flex-col sm:mt-16 sm:max-w-[28rem]">
+  const hud = (
         <GridHud
           selfRankPoints={player.rankPoints ?? null}
           opponentRankPoints={grid.opponent?.rp ?? null}
@@ -2855,16 +2847,19 @@ export function FootballGridFlowScreen() {
           onSkip={handlePass}
           onOfferDraw={() => { grid.actions.offerDraw(); }}
         />
+  );
+  const drawOffer = (
         <AnimatePresence>
           {state.drawOffer && state.drawOffer.byUserId !== selfUserId && state.phase === 'turn' && (
             <DrawOfferPrompt key="draw-offer" copy={copy} pending={Boolean(grid.pendingCommandId)} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
           )}
         </AnimatePresence>
-        <div className="mt-3" />
-        <div className="relative">
-          <MatchBoard state={state} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
-          {showingWinLine && winLine && <GridWinLine cells={winLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
-        </div>
+  );
+  const boardFor = (shown: FootballGridState) => (
+    <MatchBoard state={shown} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
+  );
+  const panels = (
+    <>
           {state.phase !== 'terminal' && <FootballGridTurnPanel
             state={state}
             locale={locale}
@@ -2888,6 +2883,10 @@ export function FootballGridFlowScreen() {
           />}
           <GridRulesPanel board={state.board} locale={locale} />
         {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
+    </>
+  );
+  const strips = (
+    <>
           {/* Non-blocking transport warning during live play (auction parity):
               the paused overlay only appears once the SERVER pauses the match,
               which lags the local drop — this strip covers that gap. */}
@@ -2900,11 +2899,61 @@ export function FootballGridFlowScreen() {
             </div>
           )}
           <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
-        </div>
-      </MiniGameShell>
+    </>
+  );
+  const chrome = (
+    <>
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setShowQuit(true)} />
       <AuctionAudioControl />
       <QuitMatchModal open={showQuit} onOpenChange={setShowQuit} onConfirm={() => { setShowQuit(false); grid.actions.forfeit(); }} description={copy.quit} />
+    </>
+  );
+  if (SEASON_3_ENABLED) {
+    const resolved = grid.turnResolved;
+    const wall: GridMiss | null = resolved && resolved.matchId === state.matchId && (resolved.outcome === 'wrong' || resolved.outcome === 'already_used' || resolved.outcome === 'timeout')
+      ? { key: `${resolved.matchId}:${resolved.state.stateVersion}`, userId: resolved.actorUserId, cell: resolved.outcome === 'timeout' ? null : resolved.cellIndex }
+      : null;
+    return (
+      <LiveGridStage
+        me={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar } }}
+        rival={{ name: grid.opponent?.username ?? copy.opponent, look: grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined } }}
+        state={state}
+        selfUserId={selfUserId}
+        locale={locale}
+        selectedCell={selectedCellIsClaimed ? null : selectedCell}
+        miss={wall}
+        tense={state.phase === 'turn' && remaining > 0 && remaining <= 5_000}
+        header={<div className="mx-auto w-full max-w-[28rem] px-12 pt-1 sm:px-2">{hud}{drawOffer}</div>}
+        board={boardFor}
+        foot={panels}
+        overlay={<>{strips}{chrome}</>}
+      />
+    );
+  }
+  return (
+    <>
+      <MiniGameShell
+        title={copy.title}
+        accent="#1CB0F6"
+        hideHeader
+        disclaimer={false}
+        backgroundImageUrl={GRID_BACKGROUND}
+        wide
+        scrollable
+      >
+        <div className="mx-auto mt-14 flex w-full max-w-[26rem] flex-1 flex-col sm:mt-16 sm:max-w-[28rem]">
+        {hud}
+        {drawOffer}
+        <div className="mt-3" />
+        <div className="relative">
+          {boardFor(state)}
+          {showingWinLine && winLine && <GridWinLine cells={winLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
+        </div>
+        {panels}
+        {strips}
+        </div>
+      </MiniGameShell>
+      {chrome}
     </>
   );
 }

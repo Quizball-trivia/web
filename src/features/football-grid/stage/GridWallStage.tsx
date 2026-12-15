@@ -1,0 +1,320 @@
+'use client';
+
+/**
+ * Tic Tac Toe on its goal wall. The match's own state drives it: a new claim is a run-up and a shot that smashes into
+ * its square (the square shows its footballer once the ball is in), a wrong answer comes back off the wall, two in a
+ * line lights the square that would win, and the line that wins gets the overhead kick, the net and the celebration.
+ * With no 3D (or less motion) the same board sits flat in the page and claims show at once.
+ */
+
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { MatchStage, type StageSeat, type StageTheme } from '@/features/stage/MatchStage';
+import { Callout, type CalloutWord } from '@/features/stage/set/Callout';
+import { SetPin } from '@/features/stage/set/SetPin';
+import type { AnchorPoint } from '@/features/stage/set/stageSet';
+import { useStageCue } from '@/features/stage/stageCue';
+import { stageBurst, type StageShot } from '@/features/stage/stageExtras';
+import type { StageTierChoice } from '@/features/stage/stageTier';
+import { KICK_LAND_MS } from '@/features/stage/stageTiming';
+import type { Locale } from '@/lib/i18n/messages';
+import type { FootballGridState } from '@/lib/realtime/socket.types';
+import { GridWinLine } from '../components/GridWinLine';
+import { gridWinLine } from '../winLine';
+import type { WallHit, WallInput } from './GoalWallScene';
+import { MATCH_POINT } from './gridStage.copy';
+import { WALL_W, WALL_Z, onWall, threats, wallBottom, wallLayout, type WallRect } from './gridWall';
+
+const GoalWallScene = lazy(() => import('./GoalWallScene'));
+
+export interface GridMiss {
+  /** Changes with every refused answer. */
+  key: string;
+  userId: string;
+  cell: number | null;
+}
+
+export interface GridWallStageProps {
+  state: FootballGridState;
+  selfUserId: string;
+  locale: Locale;
+  seats: StageSeat[];
+  theme?: StageTheme | null;
+  header: ReactNode;
+  /** Under the wall: the turn panel and its sheet. */
+  foot: ReactNode;
+  overlay?: ReactNode;
+  /** The game's board for the claims that are already in. */
+  board: (state: FootballGridState) => ReactNode;
+  selectedCell: number | null;
+  miss: GridMiss | null;
+  /** The clock is in its last seconds. */
+  tense: boolean;
+  tier?: StageTierChoice;
+  reduced?: boolean;
+}
+
+const YOU = '#1CB0F6';
+const RIVAL = '#FF4B4B';
+const NO_CELLS: ReadonlySet<number> = new Set();
+
+interface Boxes {
+  w: number;
+  h: number;
+  cells: WallRect[];
+}
+
+/** The board's own layout: its size and the nine squares in it (px, before the wall scales it). */
+function readBoxes(host: HTMLElement): Boxes {
+  const cells = Array.from({ length: 9 }, (_, i) => {
+    const el = host.querySelector<HTMLElement>(`[data-grid-anchor="cell-${i}"]`);
+    let x = 0;
+    let y = 0;
+    for (let node: HTMLElement | null = el; node && node !== host; node = node.offsetParent as HTMLElement | null) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+    }
+    return { x, y, w: el?.offsetWidth ?? 0, h: el?.offsetHeight ?? 0 };
+  });
+  return { w: host.offsetWidth, h: host.offsetHeight, cells };
+}
+
+const sameBoxes = (a: Boxes | null, b: Boxes) => !!a && a.w === b.w && a.h === b.h && a.cells.every((c, i) => c.x === b.cells[i].x && c.y === b.cells[i].y && c.w === b.cells[i].w && c.h === b.cells[i].h);
+
+export function GridWallStage({ state, selfUserId, locale, seats, theme = null, header, foot, overlay, board, selectedCell, miss, tense, tier = 'auto', reduced = false }: GridWallStageProps) {
+  const cue = useStageCue();
+  const [mode, setMode] = useState<{ wall: boolean; reduced: boolean }>({ wall: false, reduced });
+  const onMode = useCallback((m: string, o: { reduced: boolean }) => setMode((cur) => (cur.wall === (m === 'set') && cur.reduced === o.reduced ? cur : { wall: m === 'set', reduced: o.reduced })), []);
+  const shooting = mode.wall && !mode.reduced;
+  const seatOf = useCallback((userId: string | null) => (userId === null ? null : userId === selfUserId ? 0 : 1), [selfUserId]);
+
+  /* ── the wall's measurements ── */
+  const [boxes, setBoxes] = useState<Boxes | null>(null);
+  const host = useRef<HTMLDivElement | null>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const attach = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    host.current = el;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const read = () => setBoxes((cur) => { const next = readBoxes(el); return sameBoxes(cur, next) ? cur : next; });
+    observer.current = new ResizeObserver(read);
+    observer.current.observe(el);
+    read();
+  }, []);
+  const tallRef = useRef(true);
+  const ratio = boxes && boxes.w > 0 ? boxes.h / boxes.w : 1.06;
+  const layout = useCallback((tall: boolean) => {
+    tallRef.current = tall;
+    return wallLayout(tall, ratio);
+  }, [ratio]);
+  const spotOf = useCallback((cell: number) => (boxes ? onWall(boxes.cells[cell], boxes, tallRef.current) : null), [boxes]);
+
+  /* ── balls in the air ── */
+  const timers = useRef(new Set<number>());
+  const later = useCallback((ms: number, run: () => void) => {
+    const id = window.setTimeout(() => { timers.current.delete(id); run(); }, ms);
+    timers.current.add(id);
+  }, []);
+  const clear = useCallback(() => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current.clear(); }, []);
+  useEffect(() => clear, [clear]);
+  const hits = useRef<WallHit[]>([]);
+  const nextHit = useRef(1);
+  const [landed, setLanded] = useState<{ match: string; cells: ReadonlySet<number> }>(() => ({ match: state.matchId, cells: new Set(state.claims.map((c) => c.cellIndex)) }));
+  // A new game starts with what is already on its board in place (nothing, or a match resumed half way).
+  if (landed.match !== state.matchId) setLanded({ match: state.matchId, cells: new Set(state.claims.map((c) => c.cellIndex)) });
+  const inPlace = landed.match === state.matchId ? landed.cells : NO_CELLS;
+  const claims = useMemo(() => (shooting ? state.claims.filter((c) => inPlace.has(c.cellIndex)) : state.claims), [shooting, state.claims, inPlace]);
+  const shown = useMemo(() => (claims === state.claims ? state : { ...state, claims }), [claims, state]);
+  const [impact, setImpact] = useState<{ id: number; cell: number; tone: string; off: boolean } | null>(null);
+
+  const played = useRef<{ match: string; claims: number; over: boolean; miss: string | null } | null>(null);
+  const [ready, setReady] = useState(false);
+  const shoot = useCallback((seat: number, cell: number, kind: WallHit['kind']) => {
+    const at = spotOf(cell);
+    if (!at) return false;
+    cue.onShoot(seat, { x: at.x, y: at.y, z: WALL_Z }, { off: kind === 'off', finisher: kind === 'win' });
+    const id = nextHit.current++;
+    const color = seat === 0 ? YOU : RIVAL;
+    hits.current = [...hits.current, { id, at: (performance.now() + KICK_LAND_MS) / 1000, x: at.x, y: at.y, color, kind }].slice(-6);
+    later(KICK_LAND_MS, () => setImpact({ id, cell, tone: kind === 'off' ? RIVAL : color, off: kind === 'off' }));
+    return true;
+  }, [cue, later, spotOf]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const prev = played.current;
+    const fresh = !prev || prev.match !== state.matchId;
+    const over = state.phase === 'terminal';
+    const lineWon = over && gridWinLine(state.claims.map((c) => ({ cellIndex: c.cellIndex, owner: c.claimantUserId })), state.winnerUserId) !== null;
+    if (fresh) {
+      clear();
+      hits.current = [];
+      if (prev) cue.onReset();
+      if (!over && state.claims.length === 0) cue.onIntro();
+      played.current = { match: state.matchId, claims: state.claims.length, over, miss: miss?.key ?? null };
+      return;
+    }
+    const added = state.claims.filter((c) => !inPlace.has(c.cellIndex));
+    if (state.claims.length > prev.claims) {
+      const match = state.matchId;
+      added.slice(-(state.claims.length - prev.claims)).forEach((c) => {
+        const seat = seatOf(c.claimantUserId) ?? 1;
+        const flies = shooting && shoot(seat, c.cellIndex, lineWon && c.claimantUserId === state.winnerUserId ? 'win' : 'in');
+        if (!flies) cue.onCorrect(seat);
+        const put = () => setLanded((l) => (l.match === match ? { match, cells: new Set([...l.cells, c.cellIndex]) } : l));
+        if (flies) later(KICK_LAND_MS, put);
+        else put();
+      });
+    }
+    if (miss && miss.key !== prev.miss) {
+      const seat = seatOf(miss.userId) ?? 1;
+      if (shooting && miss.cell !== null && shoot(seat, miss.cell, 'off')) later(KICK_LAND_MS + 60, () => cue.onMiss(seat));
+      else cue.onMiss(seat);
+    }
+    if (over && !prev.over) {
+      const winner = seatOf(state.winnerUserId);
+      if (shooting && lineWon) later(KICK_LAND_MS + 500, () => cue.onWin(winner));
+      else cue.onWin(winner);
+    }
+    played.current = { match: state.matchId, claims: state.claims.length, over, miss: miss?.key ?? null };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one step per new state; what is in place is read as it is
+  }, [ready, state, miss, shooting]);
+
+  useEffect(() => {
+    cue.onTurn(state.phase === 'turn' ? seatOf(state.currentPlayerUserId) : null);
+  }, [cue, seatOf, state.phase, state.currentPlayerUserId, state.matchId]);
+
+  /* ── what is at stake ── */
+  const line = state.phase === 'terminal' ? gridWinLine(claims.map((c) => ({ cellIndex: c.cellIndex, owner: c.claimantUserId })), state.winnerUserId) : null;
+  const owned = claims.map((c) => ({ cellIndex: c.cellIndex, owner: c.claimantUserId }));
+  const rivalId = state.players.find((p) => p.userId !== selfUserId)?.userId ?? '';
+  const mine = state.phase === 'terminal' ? [] : threats(owned, selfUserId);
+  const theirs = state.phase === 'terminal' ? [] : threats(owned, rivalId);
+  const threatKey = `${state.matchId}:${mine.join()}|${theirs.join()}`;
+  const word = useMemo<CalloutWord | null>(() => {
+    if (!mine.length && !theirs.length) return null;
+    return { key: threatKey, text: MATCH_POINT[locale] ?? MATCH_POINT.en, tone: mine.length ? 'gold' : 'bad', delayMs: 250 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the threats themselves
+  }, [threatKey, locale]);
+
+  /* ── the scene ── */
+  const mouth = useMemo<WallRect>(() => {
+    if (!boxes) return { x: 0, y: 0, w: 0, h: 0 };
+    const a = boxes.cells[0];
+    const b = boxes.cells[8];
+    return { x: a.x, y: a.y, w: b.x + b.w - a.x, h: b.y + b.h - a.y };
+  }, [boxes]);
+  const input = useRef<WallInput>({ tall: true, mouth: { x: 0, y: 0, w: 0, h: 0 }, hits: [], turn: null, tense: false });
+  const turnSeat = state.phase === 'turn' ? seatOf(state.currentPlayerUserId) : null;
+  useLayoutEffect(() => {
+    input.current = {
+      tall: tallRef.current,
+      mouth: boxes ? onWall(mouth, boxes, tallRef.current) : { x: 0, y: 0, w: 0, h: 0 },
+      hits: hits.current,
+      turn: turnSeat === null ? null : turnSeat === 0 ? YOU : RIVAL,
+      tense: tense && !mode.reduced,
+    };
+    stageBurst(0.2);
+  });
+  const scene = useMemo(() => <Suspense fallback={null}><GoalWallScene input={input} /></Suspense>, []);
+
+  // The camera leans in on the square you picked.
+  const shot = useRef<StageShot | null>(null);
+  useEffect(() => {
+    const at = selectedCell !== null && boxes && !mode.reduced ? spotOf(selectedCell) : null;
+    if (!at) {
+      shot.current = null;
+    } else {
+      const f = wallLayout(tallRef.current, ratio).frame;
+      const back = Math.max(f.h / 0.65, (f.w / 0.65) * (tallRef.current ? 1.35 : 0.5)) * 0.9;
+      shot.current = { pos: [at.x * 0.5, f.y + (at.y - f.y) * 0.5, back], look: [at.x * 0.35, f.y + (at.y - f.y) * 0.35, WALL_Z] };
+    }
+    stageBurst(0.8);
+  }, [selectedCell, boxes, ratio, spotOf, mode.reduced]);
+
+  const place = useCallback((now: number, out: AnchorPoint) => {
+    const hit = hits.current[hits.current.length - 1];
+    const t = hit ? now - hit.at : -1;
+    const shake = t > 0 && t < 0.6 ? Math.exp(-t * 8) * Math.sin(t * 48) * (hit.kind === 'win' ? 0.12 : 0.06) : 0;
+    out.x = shake;
+    out.y = wallBottom(tallRef.current) + (WALL_W * ratio) / 2;
+    out.z = WALL_Z;
+    return true;
+  }, [ratio]);
+
+  const inner = (
+    <div className="relative">
+      {board(shown)}
+      {line && <GridWinLine cells={line} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
+      {boxes && !line && [...mine.map((cell) => [cell, YOU] as const), ...theirs.map((cell) => [cell, RIVAL] as const)].map(([cell, tone]) => (
+        <span key={`${tone}-${cell}`} aria-hidden data-grid-threat={cell} className="pointer-events-none absolute animate-pulse rounded-[18px] border-[3px]" style={{ left: boxes.cells[cell].x, top: boxes.cells[cell].y, width: boxes.cells[cell].w, height: boxes.cells[cell].h, borderColor: tone, boxShadow: `0 0 22px ${tone}, inset 0 0 18px ${tone}55` }} />
+      ))}
+      {impact && boxes && mode.wall && <Impact key={impact.id} box={boxes.cells[impact.cell]} tone={impact.tone} off={impact.off} />}
+    </div>
+  );
+  return (
+    <MatchStage
+      seats={seats}
+      cue={cue}
+      theme={theme}
+      tier={tier}
+      reduced={reduced}
+      column={448}
+      header={header}
+      onMode={onMode}
+      onReady={setReady}
+      scene={scene}
+      shot={shot}
+      overlay={overlay}
+      set={{
+        layout,
+        dock: 'foot',
+        flat: <div className="mx-auto w-full max-w-[28rem] px-3 pt-3"><div ref={mode.wall ? undefined : attach} className="relative">{inner}</div></div>,
+        pins: (
+          <>
+            <SetPin at={place} width={WALL_W} className="pointer-events-auto">
+              <style>{WALL_CSS}</style>
+              <div ref={mode.wall ? attach : undefined} className="relative w-[360px] sm:w-[470px]" data-grid-wall>{inner}</div>
+            </SetPin>
+            <Callout word={word} className="absolute inset-x-0 top-[24%] z-10" />
+          </>
+        ),
+      }}
+    >
+      <div className="mx-auto flex w-full max-w-[28rem] flex-col px-3 pb-3 pt-1">{foot}</div>
+    </MatchStage>
+  );
+}
+
+/** The ball arriving: a ring off the square and pieces of it flying (red and short when it comes back out). */
+function Impact({ box, tone, off }: { box: WallRect; tone: string; off: boolean }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute z-20" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
+      <motion.span className="absolute inset-0 rounded-[18px]" style={{ background: off ? tone : '#fff' }} initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: off ? 0.5 : 0.35 }} />
+      <motion.span className="absolute inset-0 rounded-full border-[5px]" style={{ borderColor: tone }} initial={{ scale: 0.3, opacity: 1 }} animate={{ scale: off ? 1.3 : 2.1, opacity: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }} />
+      {Array.from({ length: off ? 6 : 14 }, (_, i) => {
+        const a = (i / (off ? 6 : 14)) * Math.PI * 2 + 0.3;
+        const d = box.w * (off ? 0.6 : 0.95 + (i % 3) * 0.2);
+        return (
+          <motion.span key={i} className="absolute left-1/2 top-1/2 h-2.5 w-1.5 rounded-sm" style={{ background: i % 3 === 0 ? '#fff' : tone }}
+            initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }} animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d + 24, opacity: 0, rotate: 260 }} transition={{ duration: 0.7, ease: [0.15, 0.8, 0.4, 1] }} />
+        );
+      })}
+    </span>
+  );
+}
+
+const TARGET = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke='white' stroke-opacity='.38' stroke-width='1.6'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Ccircle cx='30' cy='30' r='7'/%3E%3Cpath d='M30 6v10M30 44v10M6 30h10M44 30h10'/%3E%3C/svg%3E\")";
+/** The real board as the goal wall: room for the posts between the clues and the squares, and the squares as targets. */
+const WALL_CSS = [
+  '[data-grid-wall] [data-grid-anchor="board"] { gap: 9px; }',
+  '[data-grid-wall] [data-grid-anchor="board"] > :nth-child(4n+1) { margin-right: 7px; }',
+  '[data-grid-wall] [data-grid-anchor="board"] > :nth-child(-n+4) { margin-bottom: 7px; }',
+  '[data-grid-wall] [data-grid-anchor^="cell-"] { opacity: 1 !important; backdrop-filter: none; }',
+  `[data-grid-wall] [data-grid-anchor^="cell-"]:not([class*="border-brand"]):not(:hover):not(:focus-visible) { border-color: rgba(255,255,255,0.5); }`,
+  `[data-grid-wall] [data-grid-anchor^="cell-"]:not(:has(.line-clamp-3)) { background: rgba(7,18,43,0.5) ${TARGET} center / 62% no-repeat; }`,
+  '[data-grid-wall] [data-grid-anchor^="cell-"]:has(.line-clamp-3).border-brand-cyan { background: linear-gradient(160deg, rgba(28,176,246,0.92), rgba(16,66,160,0.94)); }',
+  '[data-grid-wall] [data-grid-anchor^="cell-"]:has(.line-clamp-3).border-brand-red-soft { background: linear-gradient(160deg, rgba(255,75,75,0.92), rgba(140,20,40,0.94)); }',
+  '[data-grid-wall] [data-grid-anchor^="cell-"] .line-clamp-3 { color: #fff; font-size: 11px; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }',
+  '[data-grid-wall] [data-grid-anchor^="cell-"] > .text-lg { visibility: hidden; }',
+].join('\n');

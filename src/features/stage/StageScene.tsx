@@ -30,6 +30,8 @@ import { FUTSAL_THEME, FutsalCourt } from './FutsalHall';
 import type { CrowdHalf } from './stageCrowd';
 import type { StageCue, StageProp } from './stageCue';
 import { GROUND_FAR, GROUND_HEIGHT, STAGE_FOV, StageDirector, type BallState, type StageGround, type StageLayout, type StageSeatItems } from './stage.director';
+import { SetAnchors } from './set/SetAnchors';
+import type { StageSetLayout, StageSetLink } from './set/stageSet';
 import { layoutBox, mapQuad, quadMatrix3d } from './homography';
 
 export interface StageSeatView {
@@ -49,6 +51,8 @@ export interface StageSceneInput {
    * onto the ground every time the view changes; `world` is its size on the pitch.
    */
   ground: { el: HTMLElement | null; w: number; h: number; world: StageGround; uprights: { el: HTMLElement; anchor: HTMLElement }[] } | null;
+  /** The game's own set: where the seats stand and what the camera keeps in view. */
+  set?: { layout: StageSetLayout; link: StageSetLink } | null;
 }
 
 export interface StageSceneProps {
@@ -66,6 +70,8 @@ export interface StageSceneProps {
   ballStyles: BallStyle[];
   /** Over the game's UI: with a ground board, the figures and the flying ball go here (they stand on the board's edge). */
   front?: HTMLElement | null;
+  /** The set's pinned DOM pieces (placed after the camera). */
+  pins?: StageSetLink | null;
   /** The game's own 3D pieces, drawn inside the canvas (a dartboard, a track, a podium). */
   extra?: ReactNode;
   /** A camera shot the game holds (null: the director's camera). */
@@ -123,7 +129,7 @@ function Driver({ director, input, onBase, sides, lite, shot }: { director: Stag
     const width = Math.max(1, state.size.width);
     const height = Math.max(1, state.size.height);
     const l = inp.layout;
-    director.setLayout({ ...l, width, height }, t, inp.ground ? inp.ground.world : null);
+    director.setLayout({ ...l, width, height }, t, inp.ground ? inp.ground.world : null, inp.set?.layout ?? null);
     const openW = Math.min(width, Math.max(120, width - l.left - l.right));
     const openH = Math.min(height, Math.max(90, height - l.top - l.bottom));
     camera.setViewOffset(openW, openH, -l.left, -l.top, width, height);
@@ -222,7 +228,7 @@ function Balls({ director, input, count, shadows }: { director: StageDirector; i
       if (!mesh) continue;
       const b = director.ball(i, t, state);
       // Over a ground board the ball is DOM (FrontBalls): a mesh would pass under the board's element.
-      mesh.visible = b.visible && !inp.ground;
+      mesh.visible = b.visible && !inp.ground && !inp.set;
       if (!mesh.visible) continue;
       const style = inp.items[i]?.ball ?? 'classic';
       if (styles.current[i] !== style) {
@@ -401,7 +407,7 @@ function Projector({ director, figures, props, balls, cue, count }: { director: 
     for (let i = 0; i < count; i += 1) {
       const img = balls[i];
       if (!img) continue;
-      const b = inp.ground ? director.ball(i, t, ball) : null;
+      const b = inp.ground || inp.set ? director.ball(i, t, ball) : null;
       const at = b?.visible ? toScreen(camera, size, b.x, b.y, b.z) : null;
       setStyle(img, 'opacity', at ? '1' : '0');
       if (b && at) {
@@ -498,7 +504,7 @@ function TrophyArt() {
   );
 }
 
-function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFailure, tifos, ballStyles, front, extra, shot, stadium = null, kicks = 'match', arena = 'stadium' }: StageSceneProps) {
+function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFailure, tifos, ballStyles, front, pins, extra, shot, stadium = null, kicks = 'match', arena = 'stadium' }: StageSceneProps) {
   // Eight figure slots: the most seats any game has.
   const count = Math.min(seats.length, 8);
   const [director] = useState(() => {
@@ -578,12 +584,13 @@ function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFai
           {futsal ? <FutsalCourt /> : <StadiumPitch />}
           <Suspense fallback={null}>
             <Stands tier={tier} teams={teams} base={base} sides={sides} stadium={futsal ? FUTSAL_THEME : stadium} />
-            {extra}
           </Suspense>
+          <Suspense fallback={null}>{extra}</Suspense>
           <Balls director={director} input={input} count={count} shadows={spec.shadows} />
           <Teammates director={director} colors={colors} count={count} />
           <TurnRing director={director} seats={seats} />
           <Projector director={director} figures={figures} props={props} balls={frontBalls} cue={input} count={count} />
+          {pins && <SetAnchors link={pins} />}
           <StageFrameDriver wantFps={wantFps} onFrameloop={setFrameloop} />
           <StageWatchdog onSlow={onSlow} />
           <StageMeter meter={meter} />
