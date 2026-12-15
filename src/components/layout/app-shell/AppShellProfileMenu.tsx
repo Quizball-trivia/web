@@ -6,6 +6,7 @@
  * headers; only the trigger layout + dropdown alignment differs.
  */
 
+import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useRankedProfile } from '@/lib/queries/ranked.queries';
@@ -41,6 +42,7 @@ export function AppShellProfileMenu({
   onRequestLogout,
 }: AppShellProfileMenuProps) {
   const router = useRouter();
+  const ballId = useOwnedBall();
   const { t } = useLocale();
   const isDesktop = variant === 'desktop';
   const align = isDesktop ? 'end' : 'start';
@@ -51,6 +53,7 @@ export function AppShellProfileMenu({
     <button data-qb-profile-trigger="desktop" className="flex items-center gap-3 rounded-full px-1 py-1 hover:bg-white/5 transition-colors focus:outline-none">
       <TierFrameAvatar
         tier={tier}
+        ballId={ballId}
         avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
         avatarFallback={playerStats.avatar}
         countryCode={authUserCountry ?? undefined}
@@ -69,6 +72,7 @@ export function AppShellProfileMenu({
     <button data-qb-profile-trigger="mobile" className="flex min-w-0 items-center gap-2 rounded-full focus:outline-none">
       <TierFrameAvatar
         tier={tier}
+        ballId={ballId}
         avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
         avatarFallback={playerStats.avatar}
         countryCode={authUserCountry ?? undefined}

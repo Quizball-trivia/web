@@ -32,6 +32,7 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
       {/* Avatar + trophy badge */}
       <div className="relative shrink-0">
         <TierFrameAvatar
+          ballId={userEntry.flair?.ball}
           tier={userEntry.tier}
           avatarCustomization={userEntry.avatarCustomization ?? { base: userEntry.avatar || "avatar-1" }}
           avatarFallback={userEntry.avatar || "avatar-1"}

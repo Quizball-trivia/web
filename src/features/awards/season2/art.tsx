@@ -53,7 +53,7 @@ const PITCH_DARK = '#145C34';
  * - champion: solid gold, three stars on the tab, a laurel under the plate;
  * - tots: a pitch (stripes, halfway line, centre circle) inside a gold rim.
  */
-export function Season2Frame({ live, look, tab, medallion = 'S2', season = 2, still = false }: { live?: boolean; look?: SeasonFrameLook; tab?: string; medallion?: string; season?: number; /** No motion (static previews, rows). */ still?: boolean }) {
+export function Season2Frame({ layout = "classic", live, look, tab, medallion = 'S2', season = 2, still = false }: { layout?: "classic" | "player" | "row"; live?: boolean; look?: SeasonFrameLook; tab?: string; medallion?: string; season?: number; /** No motion (static previews, rows). */ still?: boolean }) {
   const kind: SeasonFrameLook = look ?? (live ? 'regular' : 'member');
   const reduce = useReducedMotion();
   const moving = !still && !reduce;
@@ -96,13 +96,16 @@ export function Season2Frame({ live, look, tab, medallion = 'S2', season = 2, st
       {/* The tab at the top (stars on the Champion's). */}
       <path d={wide ? 'M40 3 H160 L154 21 H46 Z' : 'M62 3 H138 L132 21 H68 Z'} fill={kind === 'champion' ? NAVY : rim} />
       <text x="100" y="15.6" textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight="800" fontSize={words.length > 14 ? 7 : 8.4} letterSpacing={words.length > 14 ? 1 : 2} fill={kind === 'champion' ? GOLD_LIGHT : NAVY}>{words}</text>
-      {kind === 'champion' && [84, 100, 116].map((x) => (
-        <path key={x} transform={`translate(${x - 6} 26) scale(0.75)`} d="M8 0 l2.35 4.76 5.25.77-3.8 3.7.9 5.23L8 11.99l-4.7 2.47.9-5.23-3.8-3.7 5.25-.77z" fill={GOLD_LIGHT} stroke={GOLD_DARK} strokeWidth="1" />
+      {kind === 'champion' && (layout === 'classic' ? [84, 100, 116] : [60, 100, 140]).map((x) => (
+        <path key={x} transform={`translate(${x - 6} ${layout === 'classic' ? 26 : 20}) scale(0.75)`} d="M8 0 l2.35 4.76 5.25.77-3.8 3.7.9 5.23L8 11.99l-4.7 2.47.9-5.23-3.8-3.7 5.25-.77z" fill={GOLD_LIGHT} stroke={GOLD_DARK} strokeWidth="1" />
       ))}
-      {/* The name plate under the figure. */}
+      {/* Player cards reserve the top 64% for the avatar. Tiny rows need no empty plate. */}
+      {layout !== 'row' && <g transform={layout === 'player' ? 'translate(0 37)' : undefined}>
       <rect x="16" y="165" width="168" height="54" rx="7" fill={plate} />
       <rect x="16" y="165" width="168" height="2.4" fill={kind === 'champion' ? NAVY : rim} />
       <rect x="16" y="216.6" width="168" height="2.4" fill={kind === 'champion' ? NAVY : rim} />
+      </g>}
+      {layout !== 'row' && <g transform={layout === 'player' ? 'translate(0 184) scale(1 .32)' : undefined}>
       {kind === 'champion' ? (
         // A laurel instead of the chevrons.
         <g fill="none" stroke={NAVY} strokeWidth="3" strokeLinecap="round">
@@ -120,6 +123,7 @@ export function Season2Frame({ live, look, tab, medallion = 'S2', season = 2, st
           <path key={i} d={`M${54 + i * 10} ${250 + i * 6} L100 ${272 + i * 6} L${146 - i * 10} ${250 + i * 6}`} fill="none" stroke={i === 1 ? rim : rimDark} strokeWidth="3" strokeLinejoin="round" />
         ))
       )}
+      </g>}
       <circle cx="100" cy="284" r="17" fill={kind === 'champion' ? NAVY : rimDark} />
       <circle cx="100" cy="284" r="14" fill={kind === 'champion' ? GOLD_LIGHT : rim} />
       <text x="100" y="289.2" textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight="900" fontSize="13" fill={NAVY}>{medallion}</text>

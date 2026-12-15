@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, LoaderCircle } from 'lucide-react';
+import { CardRig } from "@/features/card-animations/CardFigure";
+import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { CountryFlag } from '@/components/CountryFlag';
 import { getTierFrameSrc } from '@/utils/tierVisuals';
@@ -19,6 +21,7 @@ import { poppins } from '../constants/auction.constants';
 
 function FramedAvatar({
   avatarSeed,
+  ballId,
   customization,
   width,
   mirror,
@@ -27,6 +30,7 @@ function FramedAvatar({
   clubId,
 }: {
   avatarSeed: string;
+  ballId?: string | null;
   customization?: AvatarCustomization | null;
   width: number;
   mirror?: boolean;
@@ -51,7 +55,7 @@ function FramedAvatar({
       />
       {SEASON_3_ENABLED ? (
         <div className={cn('absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center', mirror && '-scale-x-100')}>
-          <AvatarPreview customization={customization ?? { base: avatarSeed || 'avatar-1' }} width={Math.round(frameW * 0.6)} fullBody />
+          <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization ?? { base: avatarSeed || 'avatar-1' }} style={{ width: Math.round(frameW * 0.6) }} />
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">
@@ -151,6 +155,7 @@ function PlayerSide({
         </motion.div>
         <FramedAvatar
           avatarSeed={player.avatarSeed}
+          ballId={player.ballId}
           customization={player.avatarCustomization}
           width={88}
           mirror={mirror}
@@ -160,6 +165,7 @@ function PlayerSide({
         />
         <FramedAvatar
           avatarSeed={player.avatarSeed}
+          ballId={player.ballId}
           customization={player.avatarCustomization}
           width={180}
           mirror={mirror}
@@ -169,6 +175,7 @@ function PlayerSide({
         />
         <FramedAvatar
           avatarSeed={player.avatarSeed}
+          ballId={player.ballId}
           customization={player.avatarCustomization}
           width={220}
           mirror={mirror}

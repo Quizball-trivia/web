@@ -12,9 +12,6 @@ import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { useEquippedCelebration } from '@/features/play-redesign/helplines/locker';
 import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
-import { helplineArt } from '@/features/play-redesign/helplines/helplineDefs';
-import { helplineForCard } from './zoneMatch.picks';
-import type { CardId } from './zoneMatch.cards';
 import { FutCard, type FormResult, type FutReaction, type FutSeat } from './ZoneMatchFutCard';
 import { CELEBRATION_LIST, CLASSIC_CELEBRATION, type Celebration } from './zoneMatch.celebrations';
 import { useZoneCopy } from './useZoneCopy';
@@ -71,7 +68,6 @@ export function FullTimeCards({
   playerScore,
   opponentScore,
   countsForm,
-  decks,
 }: {
   player: FutSeat;
   opponent: FutSeat;
@@ -84,8 +80,6 @@ export function FullTimeCards({
   opponentScore: number;
   /** A queue match: it joins each player's form (friends rooms don't count). */
   countsForm: boolean;
-  /** Each side's helplines in the match (engine card ids). */
-  decks?: Record<DuelSide, CardId[]>;
 }) {
   const { c } = useZoneCopy();
   const [ref, width] = useWidth();
@@ -100,15 +94,6 @@ export function FullTimeCards({
   const theirs = loadouts?.them.celebration ?? null;
   const celebration = winner === null ? null : winner === 'player' ? (CELEBRATION_LIST.find((x) => x.id === equipped) ?? CLASSIC_CELEBRATION) : (CELEBRATION_LIST.find((x) => x.id === theirs) ?? CLASSIC_CELEBRATION);
   const reaction = useCelebration(celebration);
-
-  // The helplines each player took into the match, in their card's slots (as on the search and VS cards).
-  const slotsOf = (side: DuelSide): (CardId | null)[] => [0, 1, 2].map((i) => decks?.[side][i] ?? null);
-  const artOf = (side: DuelSide): (string | null)[] =>
-    [0, 1, 2].map((i) => {
-      const card = decks?.[side][i];
-      const id = card ? helplineForCard(card) : undefined;
-      return id ? helplineArt(id) : null;
-    });
 
   const seatOf = (side: DuelSide): FutSeat => {
     const seat = side === 'player' ? { ...player, name: c.common.you } : opponent;
@@ -143,7 +128,7 @@ export function FullTimeCards({
                 aria-label={c.fullTime.winner}
                 className="pointer-events-none absolute left-1/2 top-0 z-20 h-[9%] w-[26%] text-brand-yellow drop-shadow-[0_0_10px_rgba(255,229,0,0.55)]"
                 initial={{ scale: 0, y: 10, x: '-50%' }}
-                animate={{ scale: 1, y: '-62%', x: '-50%' }}
+                animate={{ scale: 1, y: '-78%', x: '-50%' }}
                 transition={{ delay: 0.45, type: 'spring', stiffness: 320, damping: 16 }}
               >
                 {/* A plain three-point crown: one flat shape, no outline, no gems. */}
@@ -151,7 +136,7 @@ export function FullTimeCards({
                 <rect x="4" y="27.5" width="40" height="3.5" rx="1.75" fill="currentColor" />
               </motion.svg>
           )}
-          <FutCard seat={seatOf(side)} width={cardW} slots={slotsOf(side)} slotArt={artOf(side)} emptyClosed mirror={side === 'opponent'} reaction={won ? reaction : null} />
+          <FutCard seat={seatOf(side)} width={cardW} slots={[]} mirror={side === 'opponent'} reaction={won ? reaction : null} />
         </motion.div>
       </div>
     );

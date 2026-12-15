@@ -2676,6 +2676,7 @@ export function FootballGridFlowScreen() {
             username: opponent.username,
             avatar: opponent.avatarUrl ?? '',
             avatarCustomization: opponent.avatarCustomization,
+            ballId: opponent.ballId,
             isAi: opponent.isAiOpponent,
             pingMs: opponent.pingMs,
           }}

@@ -300,7 +300,7 @@ export function DressingRoom({
       <div className={cn("sticky top-0 z-[40] -mx-4 bg-surface-page px-4 pb-2 pt-2", collapsed && "shadow-[0_6px_20px_rgba(0,0,0,0.45)]")}>
         {collapsed && (
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="mb-2 flex h-14 w-full items-center gap-3 rounded-[12px] border border-white/10 bg-surface-card-deeper px-3 text-left" data-browse-strip-collapsed>
-            <RankFrameCard tier="Academy" tierLabel="" customization={t.look.customization} flairFrame={t.look.frame} className="w-[30px] shrink-0" sizes="30px" />
+            <RankFrameCard tier="Academy" tierLabel="" customization={t.look.customization} flairFrame={t.look.frame} ballId={t.look.ball} className="w-[30px] shrink-0" sizes="30px" />
             <span className="min-w-0 flex-1">
               <span className="block text-[10px] font-bold uppercase tracking-wide text-white/50">{selectedItem ? c.tryingOn : slotName(slot)}</span>
               <span className="block truncate font-poppins text-[13px] font-semibold text-white">{selectedItem ? selectedItem.name : fill(c.ownedCount, { owned, total })}</span>

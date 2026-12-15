@@ -9,6 +9,7 @@ vi.mock("@/lib/config", async (importOriginal) => ({ ...(await importOriginal<ty
 vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => <div data-testid="plain-avatar" />, AvatarFlag: () => null }));
 vi.mock("@/components/AvatarPreview", () => ({ AvatarPreview: () => <div data-testid="figure" /> }));
 
+const { FutCard } = await import("@/features/zone-match/ZoneMatchFutCard");
 const { SeatFlairAvatar, SeatFlairTitle } = await import("../SeatFlair");
 const { wordSeats } = await import("@/features/wordgames/RoomGameShell");
 const { toPartyStandings } = await import("@/features/wordgames/party");
@@ -28,15 +29,16 @@ const wrap = (node: React.ReactNode) => render(<FixedLocaleProvider locale="en">
 describe("seat flair (Season 3 on)", () => {
   afterEach(cleanup);
 
-  it("draws the frame and the title where the seat wears them, the surface's own avatar where it doesn't", () => {
+  it("draws the frame and the title where the seat wears them, the same ball pose without a shield otherwise", () => {
     wrap(
       <>
-        <SeatFlairAvatar customization={LOOK} flair={FRAMED} width={46} fallback={<div data-testid="fallback" />} />
+        <SeatFlairAvatar customization={LOOK} flair={{ ...FRAMED, ball: "winter" }} width={46} fallback={<div data-testid="fallback" />} />
         <SeatFlairTitle flair={FRAMED} />
       </>,
     );
     expect(document.querySelector('[data-flair-frame="frame_chalk"]')).not.toBeNull();
     expect(screen.queryByTestId("fallback")).toBeNull();
+    expect(document.querySelector('img[src*="winter.webp"]')).not.toBeNull();
     expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
     cleanup();
     wrap(
@@ -45,9 +47,27 @@ describe("seat flair (Season 3 on)", () => {
         <SeatFlairTitle flair={PLAIN} />
       </>,
     );
-    expect(screen.getByTestId("fallback")).toBeInTheDocument();
+    expect(screen.queryByTestId("fallback")).toBeNull();
+    expect(document.querySelector('img[src*="classic.webp"]')).not.toBeNull();
     expect(document.querySelector("[data-flair-frame]")).toBeNull();
     expect(document.querySelector("[data-title-kind]")).toBeNull();
+  });
+
+  it("preserves the caller's avatar when no look is available even with a frame and ball", () => {
+    wrap(<SeatFlairAvatar customization={null} flair={{ ...FRAMED, ball: "winter" }} width={46} fallback={<div data-testid="fallback" />} />);
+    expect(screen.getByTestId("fallback")).toBeInTheDocument();
+  });
+
+  it("uses the seat's ball on the primary, second and both resting sprites", () => {
+    const { container } = wrap(
+      <FutCard width={140} slots={[]} seat={{
+        name: "Rival", avatarCustomization: LOOK, rankPoints: null,
+        ballId: "leather", flair: { ...PLAIN, ball: "winter" },
+      }} />,
+    );
+    const sprites = container.querySelectorAll('img[src*="/assets/balls/toon/"]');
+    expect(sprites).toHaveLength(4);
+    for (const sprite of sprites) expect(sprite.getAttribute("src")).toContain("/winter.webp");
   });
 
   it("room seats carry their flair into the party standings and the results table", () => {
@@ -84,7 +104,7 @@ describe("seat flair (Season 3 on)", () => {
     expect(screen.getByText("You")).toBeInTheDocument();
     expect(screen.getByText("Player 1")).toBeInTheDocument();
     expect(document.querySelectorAll('[data-flair-frame="frame_chalk"]')).toHaveLength(1);
-    expect(screen.getAllByTestId("plain-avatar")).toHaveLength(1);
+    expect(document.querySelectorAll('img[src*="classic.webp"]')).toHaveLength(2);
     expect(screen.getByText("Hat-Trick Hero")).toBeInTheDocument();
   });
 });

@@ -5,7 +5,8 @@
  */
 
 import { AvatarFlag } from "@/components/AvatarDisplay";
-import { AvatarPreview } from "@/components/AvatarPreview";
+import { CardRig } from "@/features/card-animations/CardFigure";
+import { PORTRAIT_POSE, POSTER } from "@/features/card-animations/moves";
 import { FIGURE_RATIO } from "@/components/AvatarFigure";
 import { normalizeCountryCode } from "@/lib/geo/countryCode";
 import { cn } from "@/lib/utils";
@@ -79,9 +80,9 @@ export function frameWindow(frame: FrameRef | null): FrameWindow {
     // The Road frames' band (season-road/art/RoadArt BAND) and the top of their plate / banner.
     case "road":
       return { inset: ROAD_BAND, feet: ROAD_FEET };
-    // Season award frames: the name plate from 165, the chevrons and medallion below (awards/season2/art).
+    // The row drawing omits the unused name plate, retaining the medal at y=284.
     case "award":
-      return { inset: ROW_BAND, feet: 164 };
+      return { inset: ROW_BAND, feet: 263 };
   }
 }
 
@@ -170,10 +171,13 @@ const FLAG_AT = [198, 280] as const;
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
 
 /** Draws over a card box (`absolute inset-0` of it); `cardWidth` in px. `frame` null: the tier card. */
-export function FrameWindowFigure({ frame, customization, cardWidth, mirror = false, countryCode, flagSize }: {
+export function FrameWindowFigure({ frame, customization, ballId, cardWidth, featured = cardWidth >= 100, mirror = false, countryCode, flagSize }: {
   frame: FrameRef | null;
   customization: AvatarCustomization;
   cardWidth: number;
+  /** Podiums keep the featured stance even in their compact layout. */
+  featured?: boolean;
+  ballId?: string | null;
   mirror?: boolean;
   /** A flag badge at the card's lower right corner, on the band beside the boots. */
   countryCode?: string | null;
@@ -192,7 +196,7 @@ export function FrameWindowFigure({ frame, customization, cardWidth, mirror = fa
         data-frame-figure={frame?.kind ?? "tier"}
       >
         <div className="absolute" style={{ left: pct(box.left, VIEW_W), top: pct(box.top, VIEW_H) }}>
-          <AvatarPreview customization={customization} width={figureW} fullBody className={cn(mirror && "-scale-x-100")} />
+          <CardRig customization={customization} frame={featured ? PORTRAIT_POSE : POSTER} ballId={ballId ?? null} style={{ width: figureW }} className={cn(mirror && "-scale-x-100")} />
         </div>
       </div>
       {flag && flagSize ? (

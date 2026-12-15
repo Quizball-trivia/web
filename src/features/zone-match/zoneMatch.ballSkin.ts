@@ -193,6 +193,10 @@ export function useBallSkin(): BallStyle {
 }
 
 /** A design's 2D picture: the toon ball rendered once per design (/dev/balls-toon?render=1, scripts/balls/render-toon.mjs). */
+const knownBalls = new Set<string>(BALL_STYLES.map(({ id }) => id));
+/** A public card never inherits the viewing account's equipped ball. */
+export const portraitBall = (id?: string | null): BallStyle => id && knownBalls.has(id) ? id as BallStyle : 'classic';
+
 export const ballImage = (style: BallStyle) => `/assets/balls/toon/${style}.webp`;
 
 /** The match's 2D ball before Season 3: the brand picture. */

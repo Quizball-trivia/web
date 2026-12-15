@@ -54,7 +54,8 @@ function useSave() {
   return { save, busy };
 }
 
-export function IdentityFramesTab({ customization, previewing, onPreview, onEquipped }: {
+export function IdentityFramesTab({ customization, ballId, previewing, onPreview, onEquipped }: {
+  ballId?: string | null;
   customization: AvatarCustomization;
   /** The frame on the preview card (the tapped one). */
   previewing: string | null;
@@ -82,7 +83,7 @@ export function IdentityFramesTab({ customization, previewing, onPreview, onEqui
   const preview = (item: string) => {
     const f = owned.get(item);
     const ref = f ? frameRefOf({ item, kind: f.kind, stamp: f.stamps[0] ? { ref: f.stamps[0].ref, kind: f.kind === "season" ? "season" : "wl", params: f.stamps[0].params } : null }, copy, locale) : STORE_FRAME_BY_ID[item as keyof typeof STORE_FRAME_BY_ID] ? { kind: "store" as const, id: item as keyof typeof STORE_FRAME_BY_ID } : null;
-    return ref ? <RowFlairAvatar frame={ref} customization={customization} width={52} /> : null;
+    return ref ? <RowFlairAvatar ballId={ballId} frame={ref} customization={customization} width={52} /> : null;
   };
   const shownStamps = previewing ? owned.get(previewing)?.stamps ?? [] : [];
 

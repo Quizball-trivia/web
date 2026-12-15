@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
-import { BALL_ART_FILL, BALL_SHADE, BALL_SRC, usePrefersReducedMotion, type CardRigApi } from "@/features/card-animations/CardFigure";
+import { PORTRAIT_POSE } from "@/features/card-animations/moves";
+import { ballImage, portraitBall } from "@/features/zone-match/zoneMatch.ballSkin";
+import { BALL_SHADE, usePrefersReducedMotion, type CardRigApi } from "@/features/card-animations/CardFigure";
 import { onFigureFrame } from "@/features/card-animations/ticker";
 import { HOME_FACING, planPodiumPlay, podiumIdle, type Facings, type PodiumFrame, type PodiumLayout, type PodiumSequence, type Rank } from "../podiumPlay";
 
@@ -11,9 +13,7 @@ import { HOME_FACING, planPodiumPlay, podiumIdle, type Facings, type PodiumFrame
 const IDLE_GAP_S: [number, number] = [1.2, 3.2];
 /** The very first play waits a little less. */
 const FIRST_PLAY_S: [number, number] = [1.2, 2.4];
-/** The idle pose's frame interval (ms). */
-const IDLE_FRAME_MS = 48;
-/** The figures' rigs carry no ball of their own: this frame keeps theirs off. */
+/** Hide personal balls during the shared rally. */
 const NO_BALL = { x: -999, y: -999, rot: 0, behind: false, opacity: 0 };
 
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min);
@@ -50,7 +50,7 @@ interface Playback {
  * and passing to #2 or #3, who controls it, does a trick and plays it back (podiumPlay). This layer drives the three
  * rigs and draws the one ball. Still with reduced motion; paused while the podium is off screen or the tab hidden.
  */
-export function PodiumRally({ ranks, rigs, headTop }: { ranks: Rank[]; rigs: Partial<Record<Rank, CardRigApi>>; headTop: Partial<Record<Rank, number>> }) {
+export function PodiumRally({ ranks, rigs, headTop, ballId }: { ballId?: string; ranks: Rank[]; rigs: Partial<Record<Rank, CardRigApi>>; headTop: Partial<Record<Rank, number>> }) {
   const layerRef = useRef<HTMLDivElement | null>(null);
   const ballRef = useRef<HTMLDivElement | null>(null);
   const spinRef = useRef<HTMLDivElement | null>(null);
@@ -112,15 +112,16 @@ export function PodiumRally({ ranks, rigs, headTop }: { ranks: Rank[]; rigs: Par
       }
       return turns[rank];
     };
-    const apply = (frame: PodiumFrame) => {
+    const apply = (frame: PodiumFrame, resting = false) => {
       for (const rank of ranks) {
         const figure = frame.figures[rank];
         if (!figure) continue;
-        rigsRef.current[rank]?.apply({ ...figure.body, ball: NO_BALL });
+        rigsRef.current[rank]?.apply(resting ? PORTRAIT_POSE : { ...figure.body, ball: NO_BALL });
         const turn = turnOf(rank);
         if (turn) turn.style.transform = Math.abs(figure.c - 1) < 1e-4 ? "" : `scaleX(${figure.c.toFixed(3)})`;
       }
-      const ball = frame.ball;
+      const ball = resting ? null : frame.ball;
+      if (ballRef.current && !ball) ballRef.current.style.visibility = "hidden";
       if (ballRef.current && ball) {
         const el = ballRef.current;
         // The size is the layout's (set once): rewriting it every frame would re-run layout.
@@ -133,7 +134,7 @@ export function PodiumRally({ ranks, rigs, headTop }: { ranks: Rank[]; rigs: Par
         el.style.visibility = "";
         layer.style.zIndex = ball.behind ? "5" : "";
       }
-      if (spinRef.current && ball) spinRef.current.style.transform = `rotate(${ball.rot.toFixed(0)}deg) scale(${BALL_ART_FILL})`;
+      if (spinRef.current && ball) spinRef.current.style.transform = `rotate(${ball.rot.toFixed(0)}deg)`;
     };
 
     const pb = playback.current;
@@ -144,14 +145,13 @@ export function PodiumRally({ ranks, rigs, headTop }: { ranks: Rank[]; rigs: Par
     }
     if (reduce) {
       pb.seq = null;
-      apply(podiumIdle(layout, HOME_FACING, 0));
+      apply(podiumIdle(layout, HOME_FACING, 0), true);
       return;
     }
     // Paused (off screen, hidden tab) where it was.
-    apply(pb.seq ? pb.seq.frame(Math.min(pb.seq.duration, pb.clock - pb.start)) : podiumIdle(layout, pb.facing, pb.clock, pb.rot));
+    apply(pb.seq ? pb.seq.frame(Math.min(pb.seq.duration, pb.clock - pb.start)) : podiumIdle(layout, pb.facing, pb.clock, pb.rot), !pb.seq);
     if (!active) return;
 
-    let idleDue = -1;
     let lastMs = performance.now();
     // On the figures' shared frame loop: their adaptive ~30 fps on a slow device, one loop for every figure on the page.
     return onFigureFrame((ms) => {
@@ -167,18 +167,14 @@ export function PodiumRally({ ranks, rigs, headTop }: { ranks: Rank[]; rigs: Par
         const t = pb.clock - pb.start;
         if (t < pb.seq.duration) {
           apply(pb.seq.frame(t));
-          idleDue = ms + IDLE_FRAME_MS;
           return;
         }
         pb.facing = pb.seq.facing;
         pb.rot = pb.seq.endRot;
         pb.seq = null;
         pb.nextAt = pb.clock + between(IDLE_GAP_S);
+        apply(podiumIdle(layout, pb.facing, pb.clock, pb.rot), true);
       }
-      // The idle is slow: ~20 fps is plenty (on a deadline, so the shared loop's ~30 fps mode keeps the same 20).
-      if (ms < idleDue) return;
-      idleDue = Math.max(idleDue, ms - IDLE_FRAME_MS) + IDLE_FRAME_MS;
-      apply(podiumIdle(layout, pb.facing, pb.clock, pb.rot));
     });
     // `ranks` and `rigs` are read through rankKey / ready (the rig APIs are stable once set).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -188,8 +184,8 @@ export function PodiumRally({ ranks, rigs, headTop }: { ranks: Rank[]; rigs: Par
     <div ref={layerRef} aria-hidden className="pointer-events-none absolute inset-0 z-20" data-podium-rally>
       <div ref={ballRef} className="absolute left-0 top-0" style={{ visibility: "hidden" }} data-podium-ball>
         <div className="absolute inset-0 rounded-full" style={BALL_SHADE} />
-        <div ref={spinRef} className="relative size-full" style={{ transform: `scale(${BALL_ART_FILL})` }}>
-          <Image src={BALL_SRC} alt="" width={36} height={36} className="size-full" />
+        <div ref={spinRef} className="relative size-full">
+          <Image src={ballImage(portraitBall(ballId))} alt="" width={36} height={36} className="size-full" />
         </div>
       </div>
     </div>

@@ -138,6 +138,7 @@ export interface DraftResumePayload {
 }
 
 export interface OpponentInfo {
+  ballId?: string;
   id: string;
   username: string;
   avatarUrl: string | null;
@@ -868,6 +869,7 @@ export interface PublicAuctionTeam {
 }
 
 export interface PublicAuctionPlayer {
+  ballId?: string;
   seatId: string;
   userId?: string | null;
   displayName: string;

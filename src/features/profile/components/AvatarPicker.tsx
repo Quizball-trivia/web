@@ -1,5 +1,6 @@
 "use client";
 
+import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { IdentityBadgesTab, IdentityFramesTab, IdentityTitleTab } from "@/features/flair/editor/IdentityTabs";
 import { useIdentityLoadout, useSetIdentityLoadout } from "@/features/flair/api";
 import { useFlairCopy } from "@/features/flair/copy";
@@ -53,6 +54,7 @@ import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { AvatarCustomization } from "@/types/game";
+import { PlayerRank } from "@/features/flair/PlayerRank";
 import { RankFrameCard } from "./RankFrameCard";
 import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
 
@@ -94,6 +96,7 @@ export function AvatarPicker({
   card,
 }: AvatarPickerProps) {
   const isMobile = useIsMobile();
+  const ballId = useOwnedBall(open && !localPreview);
   const queryClient = useQueryClient();
   const { t } = useLocale();
   const { data: inventoryData } = useStoreInventory(!localPreview);
@@ -359,6 +362,7 @@ export function AvatarPicker({
   const shownFrame = wlFramePart(framePreview ?? draft.frame);
   const FramesTab = (
     <FrameTiles
+      ballId={ballId}
       owned={(id) => ownedPartIds.has(id)}
       ownershipKnown={ownershipKnown}
       customization={draft}
@@ -388,18 +392,23 @@ export function AvatarPicker({
   })();
 
   const cardPreview = (customization: AvatarCustomization, animation: Parameters<typeof RankFrameCard>[0]["animation"] = null, flairFrame: FrameRef | null = null) => (
-    <RankFrameCard
-      flairFrame={flairFrame}
-      tier={previewCard.tier}
-      tierLabel={previewCard.tierLabel}
-      rpLabel={previewCard.rpLabel}
-      rewardFrame
-      customization={customization}
-      animation={animation}
-      animationGap={PREVIEW_PLAY_GAP_S}
-      className="w-[120px] sm:w-[144px]"
-      sizes="144px"
-    />
+    <div className="flex flex-col items-center gap-2">
+      <RankFrameCard
+        portrait
+        ballId={ballId}
+        flairFrame={flairFrame}
+        tier={previewCard.tier}
+        tierLabel={previewCard.tierLabel}
+        rpLabel={previewCard.rpLabel}
+        rewardFrame
+        customization={customization}
+        animation={animation}
+        animationGap={PREVIEW_PLAY_GAP_S}
+        className="w-[120px] sm:w-[144px]"
+        sizes="144px"
+      />
+      {SEASON_3_ENABLED && <PlayerRank tier={previewCard.tier} label={previewCard.tierLabel} rp={previewCard.rpLabel} />}
+    </div>
   );
 
   /** What a slot's grid lists: earned (never sold) parts only once owned, and
@@ -566,7 +575,7 @@ export function AvatarPicker({
         {tab === "jersey" && renderSlotGrid("jersey", JERSEY_PARTS)}
         {showKit && isKitSlot(tab) && renderSlotGrid(tab, getPartsBySlot(tab))}
         {tab === "frame" && (identityFrames
-          ? <IdentityFramesTab customization={draft} previewing={framePreview} onPreview={setFramePreview}
+          ? <IdentityFramesTab ballId={ballId} customization={draft} previewing={framePreview} onPreview={setFramePreview}
               onEquipped={(item) => setDraft((d) => { const next = { ...d }; if (item) next.frame = item; else delete next.frame; return next; })} />
           : FramesTab)}
         {tab === "title" && <IdentityTitleTab />}

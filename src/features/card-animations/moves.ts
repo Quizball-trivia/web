@@ -1350,6 +1350,14 @@ export function idleValues(now: number): number[] {
   return v;
 }
 
+// A planted left boot and a bent right knee. ON_BALL places the sole at the top of the sphere.
+const PORTRAIT_X = 401;
+const portraitValues = channels({ ...REST_KEY, bx: -12, by: 8, lean: -2, arms: IDLE_ARMS, R: ON_BALL(PORTRAIT_X) });
+export const PORTRAIT_POSE: CardFrame = {
+  ...bodyOf(portraitValues, ["open", "open"]),
+  ball: { x: PORTRAIT_X, y: GROUND_Y - BALL_R, rot: 0, behind: true, opacity: 1 },
+};
+
 export function idleFrame(now: number, rot = 0): CardFrame {
   const f = bodyOf(idleValues(now), ["open", "open"]);
   return { ...f, ball: { x: REST_BALL[0], y: REST_BALL[1], rot, behind: false, opacity: 1 } };
@@ -1363,12 +1371,12 @@ const BLEND_IN = 0.22;
 const BLEND_OUT = 0.3;
 
 /** A move `t` s in, blended out of the idle at its start and back into it at its end (`now`: the idle's clock). */
-export function playFrame(id: CardAnimationId, t: number, now: number, headTop = HEAD_TOP): CardFrame {
+export function playFrame(id: CardAnimationId, t: number, now: number, headTop = HEAD_TOP, portrait = false): CardFrame {
   const move = moveFor(id, headTop);
   const own = move.frame(t);
   const k = Math.min(smooth(t / BLEND_IN), smooth((move.duration - t) / BLEND_OUT));
   if (k >= 1) return own;
-  const idle = idleValues(now);
+  const idle = portrait ? portraitValues : idleValues(now);
   const mine = channels({
     bx: own.body.bodyX,
     by: own.body.bodyY,
@@ -1383,7 +1391,8 @@ export function playFrame(id: CardAnimationId, t: number, now: number, headTop =
   });
   const mixed = mine.map((v, i) => lerp(idle[i], v, k));
   const shapes: [HandShape, HandShape] = [own.body.arms!.L.shape, own.body.arms!.R.shape];
-  return { ...bodyOf(mixed, shapes), ball: own.ball };
+  const ball = portrait ? { ...own.ball, x: lerp(PORTRAIT_X, own.ball.x, k) } : own.ball;
+  return { ...bodyOf(mixed, shapes), ball };
 }
 
 /** A foot's target back from a pose (its ankle, and its pitch against level). */

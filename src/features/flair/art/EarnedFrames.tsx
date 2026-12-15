@@ -5,6 +5,7 @@
  * showing through the arch. Flat vector art (art/flatFrames), the same drawing in gold, silver and bronze.
  */
 
+import { EARNED_FOOT as GEOMETRY } from "../playerLayout";
 import { getTierFrameSrc } from "@/utils/tierVisuals";
 import { seasonMetal, type Metal, type Tier } from "../catalog";
 import { seasonFrameUri, seasonOpeningMask, wlFrameUri } from "./flatFrames";
@@ -15,13 +16,6 @@ export interface StampText {
   /** Big line: what it was ("Starting 11", "Champion · 15 Nov"). */
   bottom: string;
 }
-
-/** Plate face and medallion centre, in fractions of the card, measured on the art. */
-type Geometry = { plate: { top: number; height: number; inset: number }; medal: { cx: number; cy: number; d: number } };
-const GEOMETRY: Record<"wl" | "season", Geometry> = {
-  wl: { plate: { top: 0.708, height: 0.071, inset: 0.15 }, medal: { cx: 0.5, cy: 0.877, d: 0.15 } },
-  season: { plate: { top: 0.699, height: 0.085, inset: 0.13 }, medal: { cx: 0.5, cy: 0.889, d: 0.15 } },
-};
 
 export const METAL_INK: Record<Metal, { light: string; mid: string }> = {
   gold: { light: "#FFF4C2", mid: "#F1CB70" },
@@ -67,10 +61,11 @@ export function StampWords({ kind, stamp, metal }: { kind: "wl" | "season"; stam
     <div
       className="absolute flex flex-col items-center justify-center overflow-hidden text-center font-poppins uppercase leading-none"
       style={{ top: `${plate.top * 100}%`, height: `${plate.height * 100}%`, left: `${plate.inset * 100}%`, right: `${plate.inset * 100}%`, color: c.mid, textShadow: "0 1px 0 rgba(0,0,0,0.55)" }}
+      title={`${stamp.top} · ${stamp.bottom}`}
       data-flair-stamp
     >
-      <span className="max-w-full truncate font-bold leading-[1.1] tracking-[0.02em]" style={{ fontSize: fitCqw(stamp.top, plate.inset, 3.6), color: c.light, opacity: 0.85 }}>{stamp.top}</span>
-      <span className="max-w-full truncate font-black leading-[1.1] tracking-[0.02em]" style={{ fontSize: fitCqw(stamp.bottom, plate.inset, 5) }}>{stamp.bottom}</span>
+      <span className="sr-only">{stamp.top}</span>
+      <span className="max-w-full truncate font-black leading-[1.1] tracking-[0.02em]" style={{ fontSize: fitCqw(stamp.bottom, plate.inset, 7.6) }}>{stamp.bottom}</span>
     </div>
   );
 }

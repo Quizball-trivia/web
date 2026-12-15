@@ -11,6 +11,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 
 export interface SocialPlayer {
+  ballId?: string;
   id: string;
   nickname: string | null;
   avatarUrl: string | null;
@@ -39,6 +40,7 @@ function toSocialPlayer(player: SocialPlayerResponse): SocialPlayer {
     nickname: player.nickname,
     avatarUrl: player.avatarUrl,
     avatarCustomization: player.avatarCustomization,
+    ballId: player.ballId,
     level: player.level,
     pendingDeletion: player.pendingDeletion,
     ranked: player.ranked,

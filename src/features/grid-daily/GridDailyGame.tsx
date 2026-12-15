@@ -2,6 +2,8 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import {
   FOOTBALL_GRID_COPY,
@@ -531,7 +533,7 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
                 {[...board.top.slice(0, 10), ...(board.me && !board.top.slice(0, 10).some((row) => row.userId === board.me!.userId) ? [board.me] : [])].map((row) => (
                   <li key={row.userId} className={cn("flex items-center gap-3 border-b border-white/5 px-3 py-2 last:border-b-0", row.userId === myId && "bg-brand-blue/25")}>
                     <span className="w-6 text-center text-sm font-black tabular-nums text-white/60">{row.rank}</span>
-                    <AvatarDisplay customization={row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }} size="sm" shape="square" />
+                    {SEASON_3_ENABLED ? <TierFrameAvatar tier={row.tier ?? "Academy"} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl ?? undefined} ballId={row.ballId} size="sm" /> : <AvatarDisplay customization={row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }} size="sm" shape="square" />}
                     <span className="min-w-0 flex-1 truncate text-sm font-bold">{row.username}</span>
                     <span className="text-sm font-black tabular-nums text-brand-yellow">{row.score}/{TOTAL_CELLS}</span>
                     <span className="w-14 text-right text-xs tabular-nums text-white/55">{rowTime(row.speed)}</span>

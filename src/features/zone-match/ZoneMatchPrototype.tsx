@@ -706,7 +706,6 @@ export function FullTime({
             playerScore={mine}
             opponentScore={theirs}
             countsForm={playAgainLabel !== 'rematch'}
-            decks={state.deck}
           />
         ) : (
           <ResultsHero

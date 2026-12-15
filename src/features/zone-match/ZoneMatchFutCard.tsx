@@ -9,9 +9,13 @@
  * little spin and a reaction from the player.
  */
 
+import { BALL_R, PORTRAIT_POSE } from '@/features/card-animations/moves';
+import { ballImage, portraitBall } from './zoneMatch.ballSkin';
 import { SEASON_3_ENABLED } from '@/lib/config';
+import { FormPills, type FormResult } from '@/features/flair/FormPills';
 import { BadgeMedal } from '@/features/flair/BadgeMedal';
-import { FlairFrame, isEarned } from '@/features/flair/FlairFrame';
+import { MATCH_FOOTER } from '@/features/flair/playerLayout';
+import { FlairFrame } from '@/features/flair/FlairFrame';
 import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import { useFlairCopy } from '@/features/flair/copy';
 import { badgeView, titleView } from '@/features/flair/display';
@@ -23,7 +27,7 @@ import { AvatarFullBody, KeeperGloves, applyFullBodyPose, type FullBodyEls } fro
 import { celebratePose, crouchPose, divePose, idlePose, keeperSetPose, mixPose, stepOverPose, strikePose } from './zoneMatch.fullBody';
 import type { AvatarCustomization } from '@/types/game';
 import { tierFromRp } from '@/utils/rankedTier';
-import { getTierAccent, getTierFrameSrc } from '@/utils/tierVisuals';
+import { getTierAccent, getTierFrameSrc, getTierVisual } from '@/utils/tierVisuals';
 import { cn } from '@/lib/utils';
 import { CARD_BY_ID, DECK_SIZE, type CardId, type CardType } from './zoneMatch.cards';
 import { CARD_TYPE_THEME, PlaystyleBadge } from './ZoneMatchCardFace';
@@ -72,13 +76,12 @@ const HEX = 'polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%)';
 
 /** The tier frame art's proportions (public/assets/ranks/*_frame.png, 200×321). */
 export const FRAME_ASPECT = 321 / 200;
-/**
- * The top corners' contents, in card widths: the frame's shoulders slope down from the middle (its outline is at
- * ~0.13 w down at 15 % across, ~0.165 w at 10 %, the same on the right), and its rim is ~0.03 w thick, so the RP
- * block and the club crest start below and inside that with a margin — on every tier's frame and at every size.
- */
-const RP_BLOCK = { left: 0.115, top: 0.225 };
-const CREST = { right: 0.11, top: 0.215, size: 0.125 };
+export const hasCardStats = (seat: FutSeat) => seat.rankPoints != null || !!seat.form?.length;
+export const cardStatsHeight = (width: number) => Math.round(width * 0.25);
+
+// Keep the crest inside the shoulder of every shield.
+const CORNER_X = 0.205;
+const CORNER_Y = 0.153;
 /** Light text on every tier frame: the frames run from pale cream to near black, so a soft dark shadow carries it. */
 const CARD_TEXT = '#FFFFFF';
 const CARD_TEXT_SHADOW = '0 1px 2px rgba(0,0,0,0.55), 0 0 6px rgba(0,0,0,0.25)';
@@ -89,7 +92,7 @@ function tierLook(rankPoints: number | null) {
   return { tier, frame: getTierFrameSrc(tier), accent: getTierAccent(tier) };
 }
 
-export type FormResult = 'W' | 'D' | 'L';
+export { FormPills, type FormResult } from '@/features/flair/FormPills';
 
 export interface FutSeat {
   name: string;
@@ -101,25 +104,7 @@ export interface FutSeat {
   clubId?: string | null;
   /** Season 3: frame + stamp, earned title, pin 1 (undefined: this surface has none). */
   flair?: Flair | null;
-}
-
-const FORM_COLOR: Record<FormResult | '?', string> = { W: '#58CC02', D: '#8A94A6', L: '#FF4B4B', '?': 'rgba(138,148,166,0.75)' };
-
-/** The last results as pills, oldest on the left, newest on the right. */
-export function FormPills({ form, size }: { form: (FormResult | '?')[]; size: number }) {
-  return (
-    <span className="mt-1 flex items-center justify-center" style={{ gap: size * 0.22 }} data-fut-form>
-      {form.slice(-3).map((r, i) => (
-        <span
-          key={i}
-          className="grid place-items-center rounded-full font-black leading-none text-white"
-          style={{ width: size, height: size, fontSize: size * 0.6, background: FORM_COLOR[r], boxShadow: '0 1px 2px rgba(0,0,0,0.45), inset 0 -1px 0 rgba(0,0,0,0.2)', textShadow: 'none' }}
-        >
-          {r}
-        </span>
-      ))}
-    </span>
-  );
+  ballId?: string | null;
 }
 
 /** A landing burst on a slot. */
@@ -282,9 +267,13 @@ const GOLD_LEFT = { L: GOLD_BOOTS };
 /** A player not known yet (the search's mystery card): a dark shape with a cool rim light. */
 const SILHOUETTE = 'brightness(0.18) saturate(0.4) drop-shadow(0 0 1.5px rgba(120,210,255,0.95)) drop-shadow(0 0 7px rgba(28,176,246,0.6))';
 
-function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = false }: { customization: AvatarCustomization | null; reaction: FutReaction | null; mirror: boolean; seed: number; gear: Gear; silhouette?: boolean }) {
+function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silhouette = false }: { customization: AvatarCustomization | null; reaction: FutReaction | null; mirror: boolean; seed: number; gear: Gear; silhouette?: boolean; ballId?: string | null }) {
   const [els, setEls] = useState<FullBodyEls | null>(null);
   const figure = useRef<HTMLDivElement>(null);
+  const ballArt = SEASON_3_ENABLED ? (
+    // eslint-disable-next-line @next/next/no-img-element -- small, locally bundled ball sprite
+    <img src={ballImage(portraitBall(ballId))} alt="" draggable={false} className="size-full" />
+  ) : <BallArt />;
   const ball = useRef<HTMLDivElement>(null);
   const ballSpin = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -343,6 +332,9 @@ function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = 
       if (reaction && started.current.key !== reaction.key) started.current = { key: reaction.key, at: now };
       const t = reaction ? now - started.current.at : Infinity;
       let f = reactionFrame(reaction, t, now);
+      if (SEASON_3_ENABLED && !silhouette && !gear.bus && !gear.balls && (!reaction || t >= reactionLength(reaction))) {
+        f = { ...f, body: PORTRAIT_POSE.body, ball: { ...PORTRAIT_POSE.ball, scale: BALL_R / REACTION_BALL_R, ring: 0 } };
+      }
       // Gear taken off since the last frame: throw it away.
       const before = gearSeen.current;
       if (before) for (const [key, item] of THROWN) if (before[key] && !gear[key]) discards.current.push({ item, at: now });
@@ -530,7 +522,7 @@ function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = 
       cancelAnimationFrame(raf);
       observer?.disconnect();
     };
-  }, [els, reaction, gear, mirror, ghostEls]);
+  }, [els, reaction, gear, mirror, ghostEls, silhouette]);
   return (
     <div ref={root} className="absolute inset-0">
       {/* Park the Bus: the bus behind him (it doesn't move with him). */}
@@ -679,20 +671,20 @@ function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = 
           <div ref={restBalls} className="pointer-events-none absolute inset-0" style={{ display: 'none' }}>
             {SECOND_BALL_REST.map(([x, y]) => (
               <div key={x} className="absolute" style={{ left: `${((x - REACTION_BALL_R) / FULL_W) * 100}%`, top: `${((y - REACTION_BALL_R) / FULL_H) * 100}%`, width: `${((2 * REACTION_BALL_R) / FULL_W) * 100}%`, aspectRatio: '1' }}>
-                <BallArt />
+                {ballArt}
               </div>
             ))}
           </div>
           <div ref={ball2} className="absolute" style={{ display: 'none', width: `${((2 * REACTION_BALL_R) / FULL_W) * 100}%`, aspectRatio: '1' }}>
             <div ref={ball2Spin} className="size-full">
-              <BallArt />
+              {ballArt}
             </div>
           </div>
           <div ref={ball} className="absolute" style={{ display: 'none', width: `${((2 * REACTION_BALL_R) / FULL_W) * 100}%`, aspectRatio: '1' }}>
             {/* The touch killing the ball's pace: a soft ring. */}
             <div ref={ring} className="absolute inset-[-30%] rounded-full border-2 border-white/90 shadow-[0_0_10px_rgba(255,255,255,0.8)]" style={{ opacity: 0 }} />
             <div ref={ballSpin} className="size-full">
-              <BallArt />
+              {ballArt}
             </div>
           </div>
         </div>
@@ -720,7 +712,7 @@ function CardCutout({ customization, reaction, mirror, seed, gear, silhouette = 
 
 /** Slot geometry, as fractions of the card width (left/size) and height (top). */
 export function slotLayout(index: number) {
-  return { left: 0.075, top: 0.335 + index * 0.13, size: 0.175 };
+  return { left: 0.105, top: 0.36 + index * 0.092, size: 0.14 };
 }
 
 // Memoised: the search screen re-renders every second (its clock) and the cards' figures are heavy.
@@ -736,7 +728,6 @@ export const FutCard = memo(function FutCard({
   shineKey = 0,
   reaction = null,
   reactionArt = null,
-  slotArt,
   mirror = false,
   mystery = false,
   footer,
@@ -744,8 +735,6 @@ export const FutCard = memo(function FutCard({
 }: {
   /** Not known yet (the search's mystery player): his figure a silhouette, no RP. */
   mystery?: boolean;
-  /** Pictures shown in the slots instead of the playstyle badges (Season 3 helplines). */
-  slotArt?: (string | null)[];
   /** A picture for the reaction's sticker instead of the playstyle's own. */
   reactionArt?: string | null;
   seat: FutSeat;
@@ -787,13 +776,13 @@ export const FutCard = memo(function FutCard({
   );
   const { t } = useLocale();
   const { tier, frame, accent } = tierLook(seat.rankPoints);
+  const { Icon: RankIcon } = getTierVisual(tier);
   const tierName = t(`tiers.${tier}`);
   // Season 3: the seat's frame (store, or earned with its stamp) instead of the tier art; text and figure make room.
   const frameOf = useFrameResolver();
   const { copy: flairCopy, locale: flairLocale } = useFlairCopy();
   const flairFrame = mystery || !SEASON_3_ENABLED ? null : frameOf(seat.avatarCustomization, seat.flair, tier);
   const drawn = flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;
-  const earnedFrame = drawn ? isEarned(drawn) : false;
   const title = SEASON_3_ENABLED && !mystery && seat.flair?.title ? titleView(seat.flair.title, flairCopy, flairLocale) : null;
   const pin = SEASON_3_ENABLED && !mystery && seat.flair?.pins[0] ? badgeView(seat.flair.pins[0], flairCopy, flairLocale) : null;
   // The sheen and the shine sweep are cut to the frame art's own outline, and only lighten it (never recolour it).
@@ -844,146 +833,149 @@ export const FutCard = memo(function FutCard({
     setIdleKey((k) => k + 1);
   };
 
-  const rp = seat.rankPoints ?? 0;
-  const crest = getClub(seat.clubId)?.logo ?? null;
+  const showStats = !mystery && hasCardStats(seat);
+  const club = getClub(seat.clubId);
   const s = (fraction: number) => Math.round(width * fraction);
 
   return (
-    <div
-      className={className}
-      style={{ width, height, perspective: 900 }}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      aria-label={fill(c.loadout.playerCard, { name: seat.name })}
-    >
-      <motion.div className="relative size-full" style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}>
-        {/* Glow behind the card, in the tier's accent. */}
-        <div className="absolute inset-[4%] rounded-[30%] blur-2xl" style={{ background: accent, opacity: 0.4 }} />
-        {/* The tier's own card design. */}
-        {drawn ? (
-          <div className="absolute inset-0" data-fut-frame={drawn.kind}><FlairFrame frame={drawn} words labelled /></div>
-        ) : (
-          <div className="absolute inset-0" style={{ backgroundImage: `url(${frame})`, backgroundSize: '100% 100%' }} data-fut-frame={frame} />
-        )}
-        {/* A soft sheen and glare that follow the tilt, on the frame's outline. */}
-        <div className="absolute inset-0 overflow-hidden" style={frameMask}>
-          <motion.div
-            className="absolute inset-0 mix-blend-soft-light"
-            style={{
-              opacity: 0.55,
-              backgroundImage: 'linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.75) 45%, rgba(255,255,255,0.35) 55%, transparent 75%)',
-              backgroundSize: '260% 260%',
-              backgroundPosition: sheenPos,
-            }}
-          />
-          <motion.div
-            className="absolute inset-0 mix-blend-soft-light"
-            style={{ backgroundImage: 'radial-gradient(40% 30% at center, rgba(255,255,255,0.6), transparent 70%)', backgroundSize: '200% 200%', backgroundPosition: glarePos }}
-          />
-          {/* The shine sweep when a playstyle lands. */}
-          {shineKey > 0 && (
-            <motion.div
-              key={shineKey}
-              className="absolute inset-y-[-20%] w-[45%]"
-              style={{ background: 'linear-gradient(100deg, transparent, rgba(255,255,255,0.7), transparent)', rotate: 18 }}
-              initial={{ left: '-60%' }}
-              animate={{ left: '130%' }}
-              transition={{ duration: 0.75, ease: 'easeInOut' }}
-            />
-          )}
-        </div>
-
-        {/* The player: their own avatar art, as a paper cut-out that reacts to each landing. */}
-        {/* Full body between the RP column and the edge, feet on the name plate; jumps stay inside the card. */}
-        <div className="absolute" style={{ left: s(0.27), top: s(0.13), width: s(0.66), height: Math.round(height * (earnedFrame ? 0.37 : drawn ? 0.54 : 0.6)), transform: 'translateZ(14px)' }}>
-          <CardCutout customization={seat.avatarCustomization} reaction={reaction} mirror={mirror} seed={mirror ? 3 : 0} gear={gear} silhouette={mystery} />
-        </div>
-        {/* The landing card's own effect on the card. */}
-        {reaction?.card && <CardReactionFx key={reaction.key} card={reaction.card} customization={seat.avatarCustomization} frameMask={frameMask} mirror={mirror} duet={!!reaction.duet} art={reactionArt} />}
-
-        {/* RP and tier, top left: below the frame's sloping shoulder, so the number sits fully inside the card. */}
-        <div className="absolute flex flex-col items-center leading-none" style={{ left: s(RP_BLOCK.left), top: s(RP_BLOCK.top), color: CARD_TEXT, textShadow: CARD_TEXT_SHADOW, transform: 'translateZ(20px)', ...poppins }}>
-          <span className="font-black tracking-tight" style={{ fontSize: s(mystery ? 0.12 : rp >= 10000 ? 0.078 : rp >= 1000 ? 0.095 : 0.12) }}>{mystery ? '?' : rp}</span>
-          <span className="font-extrabold opacity-90" style={{ fontSize: s(0.055) }}>RP</span>
-          <span className="mt-1 h-0.5 w-full rounded-full" style={{ background: accent, boxShadow: '0 1px 2px rgba(0,0,0,0.4)' }} />
-          {/* On a dark chip: some frames are near white at the top. */}
-          <span className="mt-1 max-w-[5.5em] rounded-md px-1 py-px text-center font-extrabold uppercase" style={{ fontSize: s(0.042), background: 'rgba(0,0,0,0.32)' }}>{tierName}</span>
-        </div>
-
-        {/* The favourite club's crest, top right (clear of the head). */}
-        {!mystery && crest && (
-          <div
-            className="absolute grid place-items-center rounded-full"
-            style={{ right: s(CREST.right), top: s(CREST.top), width: s(CREST.size), height: s(CREST.size), padding: s(0.016), background: 'rgba(255,255,255,0.92)', boxShadow: `0 0 0 ${Math.max(1, s(0.008))}px ${accent}, 0 2px 4px rgba(0,0,0,0.35)`, transform: 'translateZ(22px)' }}
-            data-fut-club={seat.clubId}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={crest} alt="" className="size-full object-contain" />
-          </div>
-        )}
-
-        {/* PlayStyle slots down the side. */}
-        {Array.from({ length: DECK_SIZE }, (_, index) => {
-          const layout = slotLayout(index);
-          const id = slots[index] ?? null;
-          const size = s(layout.size);
-          const burst = bursts.filter((b) => b.slot === index);
-          return (
-            <div
-              key={index}
-              ref={(el) => slotRef?.(index, el)}
-              className="absolute"
-              style={{ left: s(layout.left), top: Math.round(height * layout.top), width: size, height: size * 0.9, transform: 'translateZ(24px)' }}
-            >
-              {slotArt?.[index] ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={slotArt[index]!} alt="" className="size-full object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]" data-fut-slot-art />
-              ) : id ? (
-                <button
-                  type="button"
-                  onClick={() => onSlotClick?.(index)}
-                  aria-label={fill(c.loadout.remove, { card: c.cards[id].name })}
-                  disabled={!onSlotClick || blockedSlots?.[index] === true}
-                  className={cn(blockedSlots?.[index] === true && 'opacity-35')}
-                >
-                  <PlaystyleBadge id={id} size={size} showName={false} showCost={!CARD_BY_ID[id].item} />
-                </button>
-              ) : (
-                <div className={cn('size-full transition-opacity', emptyClosed && 'opacity-30')} style={{ clipPath: HEX, background: accent }}>
-                  <div className="absolute grid place-items-center" style={{ inset: 2, clipPath: HEX, background: 'rgba(8,14,22,0.55)', color: 'rgba(255,255,255,0.7)', fontSize: size * 0.32, ...poppins, fontWeight: 800 }}>
-                    {emptyClosed ? '–' : index + 1}
-                  </div>
-                </div>
-              )}
-              {burst.map((b) => (
-                <SlotBurstFx key={b.key} color={CARD_TYPE_THEME[b.type].color} size={size} />
-              ))}
-            </div>
-          );
-        })}
-
-        {/* Name plate. */}
-        <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: Math.round(height * (earnedFrame ? 0.45 : drawn ? 0.64 : 0.72)), color: CARD_TEXT, textShadow: CARD_TEXT_SHADOW, ...poppins }}>
-          {/* Long names shrink to fit (down to a floor), then wrap to a second line. */}
-          <span className="line-clamp-2 max-w-[80%] break-words text-center font-black uppercase leading-[1.05]" style={{ fontSize: s(Math.max(0.056, Math.min(0.085, 0.85 / Math.max(10, seat.name.length)))) }}>
-            {seat.name}
-          </span>
-          <span className="my-1 h-0.5 w-[62%] rounded-full" style={{ background: accent, boxShadow: '0 1px 2px rgba(0,0,0,0.4)' }} />
-          {/* With a title the tier stays in the RP block only: the line under the name is the title (and pin 1). */}
-          {title || pin ? (
-            <span className="flex max-w-[90%] items-center justify-center gap-1 rounded-full px-1.5 py-[2px]" style={{ background: 'rgba(0,0,0,0.55)', textShadow: 'none' }} data-fut-title>
-              {pin && <span data-fut-badge={pin.ref}><BadgeMedal art={pin.art} grade={pin.grade} size={Math.max(16, Math.min(22, s(0.1)))} tiny label={pin.name} /></span>}
-              {title && <PlayerTitle title={title} fontSize={Math.max(9, s(0.046))} />}
-            </span>
+    <div className={className} style={{ width }}>
+      <div
+        style={{ width, height, perspective: 900 }}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+        aria-label={fill(c.loadout.playerCard, { name: seat.name })}
+      >
+        <motion.div className="relative size-full" style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}>
+          {/* Glow behind the card, in the tier's accent. */}
+          <div className="absolute inset-[4%] rounded-[30%] blur-2xl" style={{ background: accent, opacity: 0.4 }} />
+          {/* The tier's own card design. */}
+          {drawn ? (
+            <div className="absolute inset-0" data-fut-frame={drawn.kind}><FlairFrame playerCard frame={drawn} words labelled /></div>
           ) : (
-            <span className="rounded-full px-2 py-px font-extrabold uppercase tracking-wide" style={{ fontSize: s(0.042), background: 'rgba(0,0,0,0.32)' }}>
-              {tierName}
-            </span>
+            <div className="absolute inset-0" style={{ backgroundImage: `url(${frame})`, backgroundSize: '100% 100%' }} data-fut-frame={frame} />
           )}
-          {mystery ? <FormPills form={['?', '?', '?']} size={s(0.08)} /> : seat.form?.length ? <FormPills form={seat.form} size={s(0.08)} /> : null}
-          {footer && <div className="mt-1" style={{ fontSize: s(0.042) }}>{footer}</div>}
+          {/* A soft sheen and glare that follow the tilt, on the frame's outline. */}
+          <div className="absolute inset-0 overflow-hidden" style={frameMask}>
+            <motion.div
+              className="absolute inset-0 mix-blend-soft-light"
+              style={{
+                opacity: 0.55,
+                backgroundImage: 'linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.75) 45%, rgba(255,255,255,0.35) 55%, transparent 75%)',
+                backgroundSize: '260% 260%',
+                backgroundPosition: sheenPos,
+              }}
+            />
+            <motion.div
+              className="absolute inset-0 mix-blend-soft-light"
+              style={{ backgroundImage: 'radial-gradient(40% 30% at center, rgba(255,255,255,0.6), transparent 70%)', backgroundSize: '200% 200%', backgroundPosition: glarePos }}
+            />
+            {/* The shine sweep when a playstyle lands. */}
+            {shineKey > 0 && (
+              <motion.div
+                key={shineKey}
+                className="absolute inset-y-[-20%] w-[45%]"
+                style={{ background: 'linear-gradient(100deg, transparent, rgba(255,255,255,0.7), transparent)', rotate: 18 }}
+                initial={{ left: '-60%' }}
+                animate={{ left: '130%' }}
+                transition={{ duration: 0.75, ease: 'easeInOut' }}
+              />
+            )}
+          </div>
+
+          {/* The player: their own avatar art, as a paper cut-out that reacts to each landing. */}
+          {/* Full body centred in the shield, feet on the name plate; jumps stay inside the card. */}
+          <div className="absolute" style={{ left: '50%', top: s(0.065), width: s(0.66), height: Math.round(height * 0.6), translate: '-50% 0', transform: 'translateZ(14px)' }}>
+            <CardCutout ballId={seat.flair?.ball ?? seat.ballId} customization={seat.avatarCustomization} reaction={reaction} mirror={mirror} seed={mirror ? 3 : 0} gear={gear} silhouette={mystery} />
+          </div>
+          {/* The landing card's own effect on the card. */}
+          {reaction?.card && <CardReactionFx key={reaction.key} card={reaction.card} customization={seat.avatarCustomization} frameMask={frameMask} mirror={mirror} duet={!!reaction.duet} art={reactionArt} />}
+
+          {!mystery && club && (
+            <div
+              className="absolute grid place-items-center rounded-full bg-white shadow-md"
+              style={{ right: width * CORNER_X, top: height * CORNER_Y, transform: 'translate(50%, -50%) translateZ(22px)', width: s(0.18), height: s(0.18), padding: s(0.015) }}
+              data-fut-club={seat.clubId}
+              title={club.label}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={club.logo} alt={club.label} className="size-full object-contain" />
+            </div>
+          )}
+
+          {/* PlayStyle slots down the side. */}
+          {Array.from({ length: DECK_SIZE }, (_, index) => {
+            const layout = slotLayout(index);
+            const id = slots[index] ?? null;
+            if (!id && !slotRef && !onSlotClick && !bursts.some((burst) => burst.slot === index)) return null;
+            const size = s(layout.size);
+            const burst = bursts.filter((b) => b.slot === index);
+            return (
+              <div
+                key={index}
+                ref={(el) => slotRef?.(index, el)}
+                className="absolute"
+                style={{ left: s(layout.left), top: Math.round(height * layout.top), width: size, height: size * 0.9, transform: 'translateZ(24px)' }}
+              >
+                {id ? (
+                  <button
+                    type="button"
+                    onClick={() => onSlotClick?.(index)}
+                    aria-label={fill(c.loadout.remove, { card: c.cards[id].name })}
+                    disabled={!onSlotClick || blockedSlots?.[index] === true}
+                    className={cn(blockedSlots?.[index] === true && 'opacity-35')}
+                  >
+                    <PlaystyleBadge id={id} size={size} showName={false} showCost={!CARD_BY_ID[id].item} />
+                  </button>
+                ) : (
+                  <div className={cn('size-full transition-opacity', emptyClosed && 'opacity-30')} style={{ clipPath: HEX, background: accent }}>
+                    <div className="absolute grid place-items-center" style={{ inset: 2, clipPath: HEX, background: 'rgba(8,14,22,0.55)', color: 'rgba(255,255,255,0.7)', fontSize: size * 0.32, ...poppins, fontWeight: 800 }}>
+                      {emptyClosed ? '–' : index + 1}
+                    </div>
+                  </div>
+                )}
+                {burst.map((b) => (
+                  <SlotBurstFx key={b.key} color={CARD_TYPE_THEME[b.type].color} size={size} />
+                ))}
+              </div>
+            );
+          })}
+
+          {/* Name plate. */}
+          <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: Math.round(height * MATCH_FOOTER), color: CARD_TEXT, textShadow: CARD_TEXT_SHADOW, ...poppins }}>
+            {/* A single name line leaves the same space for the title and ribbon on every frame. */}
+            <span title={seat.name} className="max-w-[80%] truncate text-center font-black uppercase leading-[1.05]" style={{ fontSize: s(Math.max(0.056, Math.min(0.085, 0.85 / Math.max(10, seat.name.length)))) }}>
+              {seat.name}
+            </span>
+            <span className="my-px h-px w-[62%] rounded-full" style={{ background: accent, boxShadow: '0 1px 2px rgba(0,0,0,0.4)' }} />
+            {/* With a title the tier stays in the RP block only: the line under the name is the title (and pin 1). */}
+            {title || pin ? (
+              <span className="flex max-w-[76%] items-center justify-center gap-0.5 rounded-full px-1 py-[2px]" style={{ background: 'rgba(0,0,0,0.55)', textShadow: 'none' }} data-fut-title>
+                {pin && <span data-fut-badge={pin.ref}><BadgeMedal art={pin.art} grade={pin.grade} size={s(0.085)} tiny label={pin.name} /></span>}
+                {title && <PlayerTitle title={title} fontSize={Math.max(8, s(0.046))} />}
+              </span>
+            ) : seat.rankPoints != null && !mystery ? (
+              <span className="rounded-full px-2 py-px font-extrabold uppercase tracking-wide" style={{ fontSize: s(0.042), background: 'rgba(0,0,0,0.32)' }}>
+                {tierName}
+              </span>
+            ) : null}
+            {footer && <div className="mt-1" style={{ fontSize: s(0.042) }}>{footer}</div>}
+          </div>
+        </motion.div>
+      </div>
+      {showStats && (
+        <div data-fut-stats className="flex items-end justify-center" style={{ height: cardStatsHeight(width) }}>
+          <div className="flex items-center justify-center rounded-full bg-surface-card-deeper/90 font-black leading-none text-white shadow-sm [&>span]:mt-0"
+            style={{ ...poppins, gap: s(0.048), padding: s(0.031), fontSize: s(0.081) }}>
+            {seat.rankPoints != null && (
+              <span data-fut-rank title={tierName} className="flex items-center whitespace-nowrap tabular-nums" style={{ gap: s(0.02) }}>
+                <RankIcon weight="fill" color={accent} size={s(0.108)} aria-label={tierName} />
+                {seat.rankPoints} RP
+              </span>
+            )}
+            {!!seat.form?.length && <FormPills form={seat.form} size={s(0.115)} />}
+          </div>
         </div>
-      </motion.div>
+      )}
     </div>
   );
 });

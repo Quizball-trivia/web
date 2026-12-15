@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Image from "next/image";
 
+import { ballImage, portraitBall } from "@/features/zone-match/zoneMatch.ballSkin";
 import { AvatarPreview } from "@/components/AvatarPreview";
 import { FIGURE_ASPECT } from "@/components/AvatarFigure";
 import { laceColor, laceless } from "@/components/KitItemArt";
@@ -13,7 +14,7 @@ import { kitColors } from "@/lib/avatars/kit";
 import { getAvatarPart } from "@/lib/avatars/parts";
 import type { AvatarCustomization } from "@/types/game";
 import { cardAnimation, playedCardAnimation, PROFILE_PLAY_GAP_S, type CardMoveId } from "./catalog";
-import { BALL_R, HEAD_TOP, idleFrame, moveFor, PIVOT, playFrame, POSTER, type CardFrame } from "./moves";
+import { BALL_R, HEAD_TOP, idleFrame, moveFor, PIVOT, playFrame, PORTRAIT_POSE, POSTER, type CardFrame } from "./moves";
 import { useFigurePlayBudget, type PlayMember } from "./playBudget";
 import { RIG_BOTTOM, RIG_LEFT, RIG_WIDTH } from "./rigBox";
 import { onFigureFrame } from "./ticker";
@@ -99,6 +100,7 @@ export const CardRig = memo(function CardRig({
   onRig,
   className,
   style,
+  ballId,
   withBall = true,
 }: {
   customization: AvatarCustomization;
@@ -108,7 +110,9 @@ export const CardRig = memo(function CardRig({
   style?: CSSProperties;
   /** False: the figure alone (a ball shared between several figures is drawn by their scene). */
   withBall?: boolean;
+  ballId?: string | null;
 }) {
+  const ballScale = ballId === undefined ? BALL_ART_FILL : 1;
   const [els, setEls] = useState<FullBodyEls | null>(null);
   const figure = useRef<HTMLDivElement>(null);
   const ball = useRef<HTMLDivElement>(null);
@@ -134,7 +138,7 @@ export const CardRig = memo(function CardRig({
         if (ball.current.style.zIndex !== z) ball.current.style.zIndex = z;
         ball.current.style.opacity = b.opacity < 0.999 ? b.opacity.toFixed(2) : "";
       }
-      if (spin.current) spin.current.style.transform = `rotate(${b.rot.toFixed(0)}deg) scale(${BALL_ART_FILL})`;
+      if (spin.current) spin.current.style.transform = `rotate(${b.rot.toFixed(0)}deg) scale(${ballScale})`;
       // Shadows on the grass: the ball's shrinks and fades as it rises; his follows his hips.
       const up = Math.max(0, GROUND_Y - BALL_R - b.y);
       if (ballShadow.current) {
@@ -148,15 +152,15 @@ export const CardRig = memo(function CardRig({
         shadow.current.style.transform = `translateX(${ownPct((x / HIS_SHADOW_W) * 100 - 50)}) scale(${k.toFixed(2)})`;
       }
     },
-    [els],
+    [els, ballScale],
   );
 
   useEffect(() => {
     if (!els) return;
-    apply(frame ?? POSTER);
+    apply(frame ?? (ballId === undefined ? POSTER : PORTRAIT_POSE));
     onRig?.(frame ? null : { apply });
     return () => onRig?.(null);
-  }, [els, apply, frame, onRig]);
+  }, [els, apply, frame, onRig, ballId]);
 
   return (
     <div className={`relative ${className ?? ""}`} style={{ aspectRatio: FIGURE_ASPECT, ...style }}>
@@ -166,13 +170,13 @@ export const CardRig = memo(function CardRig({
           {withBall && <div ref={ballShadow} className="absolute left-0 h-[70%] rounded-[50%] bg-black" style={{ width: pctX(BALL_SHADOW_W), top: "15%", opacity: 0 }} />}
         </div>
         <div ref={figure} className="relative z-[1]" style={{ transformOrigin: `${pctX(PIVOT[0])} ${pctY(PIVOT[1])}` }}>
-          <AvatarFullBody customization={customization} kit={kit} onEls={setEls} movingArms style={{ width: "100%" }} />
+          <AvatarFullBody customization={customization} kit={kit} onEls={setEls} movingArms={frame !== PORTRAIT_POSE && frame !== POSTER} style={{ width: "100%" }} />
         </div>
         {withBall && (
           <div ref={ball} className="absolute" style={BALL_BOX} aria-hidden>
             <div className="absolute inset-0 rounded-full" style={BALL_SHADE} />
-            <div ref={spin} className="relative size-full" style={{ transform: `scale(${BALL_ART_FILL})` }}>
-              <Image src={BALL_SRC} alt="" width={48} height={48} className="size-full" />
+            <div ref={spin} className="relative size-full" style={{ transform: `scale(${ballScale})` }}>
+              <Image src={ballId === undefined ? BALL_SRC : ballImage(portraitBall(ballId))} alt="" width={48} height={48} className="size-full" />
             </div>
           </div>
         )}
@@ -208,6 +212,7 @@ export function useOnScreen(el: HTMLElement | null): boolean {
 }
 
 interface CardFigureProps {
+  ballId?: string | null;
   customization: AvatarCustomization;
   /** The move to play; null draws the still figure exactly as before. */
   /** A catalogue animation or an earned Road move (which plays its borrowed trick). */
@@ -248,7 +253,7 @@ interface Playback {
  * still with reduced motion. Hovering it plays the move. Without an animation it is the plain AvatarPreview.
  * Inside a FigurePlayBudgetProvider (the store's grid) it plays only on its turn and holds a still pose otherwise.
  */
-export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S, className, style, speed = 1, replay, still = false, hold = false }: CardFigureProps) {
+export function CardFigure({ customization, ballId, animation, gap = PROFILE_PLAY_GAP_S, className, style, speed = 1, replay, still = false, hold = false }: CardFigureProps) {
   const def = cardAnimation(playedCardAnimation(animation));
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [rig, setRig] = useState<CardRigApi | null>(null);
@@ -330,7 +335,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
       if (pb.start === null) pb.nextAt = pb.clock;
     }
     if (reduce) {
-      rig.apply(POSTER);
+      rig.apply(ballId === undefined ? POSTER : PORTRAIT_POSE);
       return;
     }
     if (!running) return;
@@ -353,7 +358,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
       if (pb.start !== null) {
         const t = pb.clock - pb.start;
         if (t < move.duration) {
-          const f = playFrame(def.id, t, pb.clock, headTop);
+          const f = playFrame(def.id, t, pb.clock, headTop, ballId !== undefined);
           pb.rot = pb.rotBase + f.ball.rot;
           rig.apply({ ...f, ball: { ...f.ball, rot: pb.rot } });
           last = ms;
@@ -364,7 +369,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
           // Its turn is over: it holds the idle pose the move blended back into (also when a long frame skipped
           // the move's last frames) until its next turn.
           pb.nextAt = Infinity;
-          rig.apply(idleFrame(pb.clock, pb.rot));
+          rig.apply(ballId === undefined ? idleFrame(pb.clock, pb.rot) : PORTRAIT_POSE);
           budget.done(member.current);
           return;
         }
@@ -373,7 +378,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
       // The idle is slow: ~20 fps is plenty.
       if (ms - last < 48) return;
       last = ms;
-      rig.apply(idleFrame(pb.clock, pb.rot));
+      rig.apply(ballId === undefined ? idleFrame(pb.clock, pb.rot) : PORTRAIT_POSE);
     });
     return () => {
       stop();
@@ -381,12 +386,12 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
       if (budget && pb.start !== null) {
         pb.start = null;
         pb.rot = pb.rotBase;
-        rig.apply(idleFrame(pb.clock, pb.rot));
+        rig.apply(ballId === undefined ? idleFrame(pb.clock, pb.rot) : PORTRAIT_POSE);
       }
     };
     // `gap` is read through gapKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rig, def, reduce, running, gapKey, speed, headTop, budget, still]);
+  }, [rig, def, reduce, running, gapKey, speed, headTop, budget, still, ballId]);
 
   useEffect(() => {
     const was = holding.current;
@@ -404,6 +409,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
   }, [replay]);
 
   if (!def) {
+    if (ballId !== undefined) return <CardRig customization={customization} frame={PORTRAIT_POSE} ballId={ballId} className={className} style={style} />;
     return (
       <div className={className} style={style}>
         <AvatarPreview customization={customization} width="100%" fullBody />
@@ -422,7 +428,7 @@ export function CardFigure({ customization, animation, gap = PROFILE_PLAY_GAP_S,
         if (pb.start === null) pb.nextAt = pb.clock;
       }}
     >
-      <CardRig customization={customization} onRig={setRig} />
+      <CardRig customization={customization} ballId={ballId} onRig={setRig} />
     </div>
   );
 }

@@ -214,6 +214,7 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
           })}
           {SEASON_3_ENABLED && (
             <PodiumRally
+              ballId={first.flair?.ball}
               ranks={players.filter((player) => player.entry).map((player) => player.rank)}
               rigs={rigs}
               headTop={Object.fromEntries(players.flatMap(({ entry, rank }) => (entry ? [[rank, headTopOf(lookOf(entry, rank))]] : [])))}
@@ -260,6 +261,8 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
               <div className="relative mb-2 sm:mb-3 z-10 shrink-0">
                 <div className="hidden sm:block">
                   <TierFrameAvatar
+                    featured
+                    ballId={entry.flair?.ball}
                     tier={entry.tier}
                     frameAlt={tierLabelOf(entry.tier)}
                     avatarCustomization={entry.avatarCustomization}
@@ -270,6 +273,8 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                 </div>
                 <div className="block sm:hidden">
                   <TierFrameAvatar
+                    featured
+                    ballId={entry.flair?.ball}
                     tier={entry.tier}
                     frameAlt={tierLabelOf(entry.tier)}
                     avatarCustomization={entry.avatarCustomization}
@@ -333,7 +338,7 @@ function PodiumFigure({ entry, rank, onRig }: { entry: LeaderboardEntry; rank: P
     <div className="relative z-10 shrink-0" data-podium-figure={rank}>
       <div className={PODIUM_FIGURE} data-podium-body>
         <div data-podium-turn style={{ transformOrigin: `${(TURN_ORIGIN * 100).toFixed(2)}% 50%`, transform: HOME_FACING[rank] < 0 ? "scaleX(-1)" : undefined }}>
-          <CardRig customization={customization} onRig={onRig} withBall={false} />
+          <CardRig customization={customization} onRig={onRig} ballId={entry.flair?.ball ?? null} />
         </div>
       </div>
       {/* On the side it faces away from, clear of the ball it receives. */}

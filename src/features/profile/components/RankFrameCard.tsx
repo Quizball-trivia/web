@@ -11,7 +11,8 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import { getTierAccent, getTierFrameSrc } from "@/utils/tierVisuals";
 import type { AvatarCustomization } from "@/types/game";
 import { CardFigure } from "@/features/card-animations/CardFigure";
-import { FlairFrame, isEarned, type FrameRef } from "@/features/flair/FlairFrame";
+import { PROFILE_FIGURE, PROFILE_FOOTER } from "@/features/flair/playerLayout";
+import { FlairFrame, type FrameRef } from "@/features/flair/FlairFrame";
 import type { CardMoveId } from "@/features/card-animations/catalog";
 
 interface RankFrameCardProps {
@@ -47,6 +48,9 @@ interface RankFrameCardProps {
    * frame or none keeps the tier art; `rewardFrame` is then ignored.
    */
   flairFrame?: FrameRef | null;
+  /** On the profile and editor, the surrounding layout displays the rank. */
+  portrait?: boolean;
+  ballId?: string | null;
   /** `next/image` sizes hint — keep in sync with the width set via
    *  `className`. Defaults to the profile card widths (96px / 160px). */
   sizes?: string;
@@ -78,12 +82,14 @@ export function RankFrameCard({
   animationStill = false,
   animationHold = false,
   flairFrame = null,
+  ballId,
+  portrait = false,
   className,
 }: RankFrameCardProps) {
   const { t } = useLocale();
+  const showPortrait = SEASON_3_ENABLED && (portrait || !tierLabel);
   const frameSrc = getTierFrameSrc(tier);
   const flair = SEASON_3_ENABLED && flairFrame && flairFrame.kind !== "tier" ? flairFrame : null;
-  const flairEarned = flair ? isEarned(flair) : false;
   const framePlace = !flair && rewardFrame ? wlFramePlace(customization.frame) : null;
   // Figma shrinks long tier names (e.g. WORLD-CLASS, two-line Georgian names).
   const nameSize =
@@ -119,7 +125,7 @@ export function RankFrameCard({
         }
       >
         {flair ? (
-          <FlairFrame frame={flair} animate={!blurred} words labelled />
+          <FlairFrame portrait={showPortrait} playerCard frame={flair} animate={!blurred} words labelled />
         ) : framePlace ? (
           <div className="absolute inset-0"><WlFrameArt place={framePlace} fill /></div>
         ) : (
@@ -131,20 +137,12 @@ export function RankFrameCard({
             className="object-contain"
           />
         )}
-        {/* Character: Figma x23 y37 w152 of 200×320 */}
-        {/* A Weekend League frame keeps its bottom ribbon for the title, so the
-            figure and the rank text sit higher and a little smaller. */}
-        {/* Season 3: the whole figure, hair under the caption chip to boots just above the divider. */}
-        <div
-          className={cn(
-            "absolute left-1/2 -translate-x-1/2",
-            SEASON_3_ENABLED
-              ? flair ? (flairEarned ? "top-[4%] w-[34%]" : "top-[3%] w-[44%]") : framePlace ? "top-[3.25%] w-[38%]" : "top-[1.25%] w-[49%]"
-              : framePlace ? "top-[8%] w-[62%]" : "top-[11.5%] w-[76%]",
-          )}
-        >
-          {SEASON_3_ENABLED && animation ? (
-            <CardFigure customization={customization} animation={animation} gap={animationGap} still={animationStill} hold={animationHold} className={cn(mirrored && "-scale-x-100")} />
+        <div className={showPortrait ? PROFILE_FIGURE : cn(
+          "absolute left-1/2 -translate-x-1/2",
+          SEASON_3_ENABLED ? "top-[1.25%] w-[49%]" : framePlace ? "top-[8%] w-[62%]" : "top-[11.5%] w-[76%]",
+        )}>
+          {SEASON_3_ENABLED ? (
+            <CardFigure ballId={ballId ?? null} customization={customization} animation={animation} gap={animationGap} still={animationStill} hold={animationHold} className={cn(mirrored && "-scale-x-100")} />
           ) : (
             <AvatarPreview
               customization={customization}
@@ -157,23 +155,25 @@ export function RankFrameCard({
       </div>
 
       {/* Label zone — Figma: divider y206, name y216, RP y248. Kept crisp when blurred. */}
-      <div className={cn("absolute inset-x-0 flex flex-col items-center text-center", flair ? (flairEarned ? "top-[46.5%]" : "top-[58.5%]") : framePlace ? "top-[52%]" : "top-[64.4%]")}>
-        <div className="h-[1.5cqw] min-h-px w-[70%] bg-brand-yellow" />
-        <div
-          className={cn(
-            "mt-[3.5cqw] max-w-[92%] font-poppins font-semibold uppercase leading-none text-white [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]",
-            singleWord && "whitespace-nowrap",
-            framePlace || flair ? framedNameSize : nameSize,
-          )}
-        >
-          {tierLabel}
-        </div>
-        {rpLabel ? (
-          <div className="mt-[1.5cqw] font-poppins text-[9.5cqw] font-semibold uppercase tabular-nums leading-none text-brand-yellow [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]">
-            {rpLabel}
+      {!showPortrait && (
+        <div className={cn("absolute inset-x-0 flex flex-col items-center text-center", framePlace ? "top-[52%]" : PROFILE_FOOTER)}>
+          <div className="h-[1.5cqw] min-h-px w-[70%] bg-brand-yellow" />
+          <div
+            className={cn(
+              "mt-[3.5cqw] max-w-[92%] font-poppins font-semibold uppercase leading-none text-white [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]",
+              singleWord && "whitespace-nowrap",
+              framePlace ? framedNameSize : nameSize,
+            )}
+          >
+            {tierLabel}
           </div>
-        ) : null}
-      </div>
+          {rpLabel ? (
+            <div className="mt-[1.5cqw] font-poppins text-[9.5cqw] font-semibold uppercase tabular-nums leading-none text-brand-yellow [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]">
+              {rpLabel}
+            </div>
+          ) : null}
+        </div>
+      )}
 
       {framePlace ? (
         <span
@@ -185,7 +185,7 @@ export function RankFrameCard({
       ) : null}
 
       {/* Context chip (profile: CURRENT / NEXT / ACHIEVED) */}
-      {caption ? (
+      {caption && !showPortrait ? (
         <div className="absolute inset-x-0 top-[3.5%] flex justify-center">
           <span className="rounded-full bg-black/50 px-[5cqw] py-[1.5cqw] font-poppins text-[6.5cqw] font-semibold uppercase tracking-wide leading-none text-white/90">
             {caption}

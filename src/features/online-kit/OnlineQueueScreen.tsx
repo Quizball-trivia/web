@@ -8,6 +8,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { DuelAvatar, seatAvatar } from "@/features/duel/DuelAvatar";
 import type { Flair } from "@/features/flair/api";
+import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { Brand, Frame, GreenButton, QuietButton, poppins } from "@/features/wordgames/ui";
 import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
@@ -55,6 +56,7 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
   const reduced = useReducedMotion() ?? false;
   const queue = useRoomQueue(game.id);
   const principal = useRealtimePrincipal();
+  const ballId = useOwnedBall(principal.kind !== "guest");
   const authUser = useAuthStore((state) => state.user);
   const me = principal.kind === "guest"
     ? { userId: principal.userId, name: principal.guest.nickname ?? c.you, avatarCustomization: principal.guest.avatarCustomization ?? null, avatarUrl: null, isGuest: true }
@@ -110,7 +112,7 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
           </div>
 
           <div className="grid w-full max-w-sm grid-cols-[1fr_auto_1fr] items-center gap-3">
-            <Seat name={c.you} sub={me.name === c.you ? null : me.name} avatar={<SeatAvatar customization={seatAvatar(me)} flair={found ? queue.selfFlair : undefined} />} flair={found ? queue.selfFlair : null} highlight />
+            <Seat name={c.you} sub={me.name === c.you ? null : me.name} avatar={<SeatAvatar customization={seatAvatar(me)} ballId={found && queue.selfFlair ? queue.selfFlair.ball : ballId} flair={found ? queue.selfFlair : undefined} />} flair={found ? queue.selfFlair : null} highlight />
             <span className="text-lg font-black uppercase text-white/50" style={poppins}>vs</span>
             <AnimatePresence mode="wait" initial={false}>
               {found && queue.opponent ? (
@@ -146,8 +148,8 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
 }
 
 /** The 96 px avatar, or (Season 3) the player's frame in a box of the same height. */
-function SeatAvatar({ customization, flair }: { customization: AvatarCustomization; flair: Flair | null | undefined }) {
-  return <SeatFlairAvatar customization={customization} flair={flair} width={68} fallback={<DuelAvatar size="lg" customization={customization} />} />;
+function SeatAvatar({ customization, flair, ballId }: { ballId?: string | null; customization: AvatarCustomization; flair: Flair | null | undefined }) {
+  return <SeatFlairAvatar ballId={ballId} customization={customization} flair={flair} width={68} fallback={<DuelAvatar size="lg" customization={customization} />} />;
 }
 
 function Seat({ name, sub, avatar, flair = null, highlight = false }: { name: string; sub: string | null; avatar: React.ReactNode; flair?: Flair | null; highlight?: boolean }) {

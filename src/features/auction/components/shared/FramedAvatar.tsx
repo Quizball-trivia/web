@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { CardRig } from "@/features/card-animations/CardFigure";
+import { POSTER } from "@/features/card-animations/moves";
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { getTierFrameSrc } from '@/utils/tierVisuals';
 import { SEASON_3_ENABLED } from '@/lib/config';
@@ -26,6 +28,7 @@ export function framedAvatarHeight(width: number): number {
 export function FramedAvatar({
   width,
   filled = true,
+  ballId,
   customization,
   avatarSeed,
   tier,
@@ -34,6 +37,7 @@ export function FramedAvatar({
   width: number;
   filled?: boolean;
   /** Layered avatar to render (preferred). Falls back to avatarSeed. */
+  ballId?: string | null;
   customization?: AvatarCustomization | null;
   avatarSeed?: string | null;
   /** Ranked tier → the card frame art. Falls back to the neutral frame. */
@@ -62,7 +66,7 @@ export function FramedAvatar({
       />
       {SEASON_3_ENABLED ? (
         <div className="absolute inset-x-0 bottom-[9%] top-[12%] z-10 flex items-end justify-center">
-          <AvatarPreview customization={resolved} width={Math.round(width * 0.6)} fullBody />
+          <CardRig frame={POSTER} ballId={ballId ?? null} customization={resolved} style={{ width: Math.round(width * 0.6) }} />
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-[8%] top-[22%] z-10 flex items-center justify-center overflow-hidden">

@@ -55,14 +55,16 @@ export function ZoneMatchQueueScreen() {
   // driven here (nothing else on this screen opens it).
   useEnsureGuestPrincipal(locale);
   const principal = useRealtimePrincipal();
+  const items = useQuizMatchItems();
+  const ballId = items.signedIn && items.my?.balls.includes(items.my.ball) ? items.my.ball : null;
   const authUser = useAuthStore((state) => state.user);
   // Form and club arrive with the server's 'searching' state (form newest first there; the card reads oldest first).
   const [card, setCard] = useState<Pick<FutSeat, 'form' | 'clubId'>>({});
   // The player's own name and avatar on the search screen (a guest's or a member's).
   const self: FutSeat = useMemo(() => {
     if (principal.kind === 'guest') return { name: principal.guest.nickname ?? c.common.you, avatarCustomization: principal.guest.avatarCustomization, rankPoints: null, ...card };
-    return { name: authUser?.nickname ?? c.common.you, avatarCustomization: authUser?.avatar_customization ?? null, rankPoints: null, ...card };
-  }, [principal, authUser, c, card]);
+    return { name: authUser?.nickname ?? c.common.you, avatarCustomization: authUser?.avatar_customization ?? null, rankPoints: null, ballId, ...card };
+  }, [principal, authUser, c, card, ballId]);
   useRealtimeConnection({ enabled: principal.kind !== 'none', selfUserId: principal.userId });
   /**
    * This screen's search: its own attempt id (sent with the start), the server's search id once it answers, and the
@@ -147,6 +149,7 @@ export function ZoneMatchQueueScreen() {
         // This screen started its own search meanwhile: that one stands.
         if (attemptRef.current) return;
         if (payload.state === 'searching' && payload.searchId) {
+          setCard({ form: payload.form?.slice().reverse(), clubId: payload.clubId ?? null });
           if (payload.helplines) {
             const accepted = payload.helplines.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
             // Synchronously too: a match in the same batch hands off what the server accepted.
@@ -165,7 +168,7 @@ export function ZoneMatchQueueScreen() {
       const a = attemptRef.current!;
       if (payload.state === 'searching' && payload.searchId) {
         followedRef.current.add(payload.searchId);
-        if (payload.form) setCard({ form: payload.form.slice().reverse(), clubId: payload.clubId ?? null });
+        setCard({ form: payload.form?.slice().reverse(), clubId: payload.clubId ?? null });
         if (payload.helplines) {
           const accepted = payload.helplines.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
           sentRef.current = accepted;
@@ -264,7 +267,6 @@ export function ZoneMatchQueueScreen() {
 
   // Season 3: before the search, take up to 3 helplines from your account's bag (last match's picks come back if you
   // still have them). A guest has none: "Sign in to use helplines", and plays without.
-  const items = useQuizMatchItems();
   const { owned } = items;
   const [picks, setPicks] = useState<HelplineId[] | null>(null);
   const picked = (picks ?? readPicks() ?? []).filter((id) => owned[id] > 0);
