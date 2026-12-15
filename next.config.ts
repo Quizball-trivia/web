@@ -60,7 +60,8 @@ const PARTNER_HOST_RULE = {
 };
 
 const nextConfig: NextConfig = {
-  productionBrowserSourceMaps: true,
+  // Keep the preview webpack worker within Vercel’s memory limit. Production retains source maps.
+  productionBrowserSourceMaps: process.env.VERCEL_ENV !== "preview",
   // A custom webpack hook (the staging experiments below) turns Next's separate build worker off by default, so the
   // client, server and edge compiles share one heap: the Season 3 app no longer fits in it (staging OOM 2026-12-11).
   ...(startupRequestLimitEnabled(process.env) || deferredShellChromeEnabled(process.env)
