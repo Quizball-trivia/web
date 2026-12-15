@@ -122,7 +122,7 @@
   .rank {
     display: inline-block;
     color: var(--gold);
-    background: #080d1b;
+    background: var(--color-play-nav);
     border-radius: 999px;
     padding: .5em .7em;
     min-width: 3rem;

@@ -17,9 +17,9 @@ import type { Season3Card } from "./season3Cards";
 
 /** Light brand colours, so dark text reads on every one. */
 const TINTS = [colors.blue.base, colors.green.light, colors.yellow.base, colors.orange.base, colors.purple.base];
-const INK = "#0B1020";
-const LINE = "#232C4F";
-const MUTED = "#A9B4D6";
+const INK = "var(--color-play-ink)";
+const LINE = "var(--color-play-divider)";
+const MUTED = "var(--color-play-muted)";
 const heavy = { fontFamily: "'Poppins', sans-serif", fontWeight: 900 } as const;
 
 type PlayAction = (event: MouseEvent) => void;
@@ -74,7 +74,7 @@ export function FilterBar({ cards, env, filter, onFilter, query, onQuery }: {
           <button key={key} type="button" aria-pressed={active} onClick={() => onFilter({ ...filter, [key]: !active })}
             data-play-index-filter={key} title={label}
             className={cn("flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 font-poppins text-[13px] font-extrabold uppercase tracking-wide focus-visible:outline-2 focus-visible:outline-white sm:gap-2 sm:px-3 md:px-4",
-              active ? "bg-brand-yellow text-[#0B1020]" : "bg-[#141B33] text-white hover:bg-[#1c2547]")}>
+              active ? "bg-brand-yellow text-play-ink" : "bg-play-panel text-white hover:bg-play-panel-hover")}>
             <Icon aria-hidden className={cn("size-4", key === "favourites" && "fill-current", !active && (key === "favourites" ? "text-brand-yellow" : "text-brand-cyan"))} />
             <span className="max-sm:sr-only">{label}</span>
             <span className="tabular-nums">{count}</span>
@@ -103,7 +103,7 @@ interface Look {
 
 function lookOf(entry: Entry, index: number): Look {
   if (entry.type === "friends") return { tint: colors.blue.brand, fg: "#fff", pick: "#6F8BFF" };
-  if (entry.type === "library") return { tint: "#141B33", fg: "#fff", pick: colors.yellow.base };
+  if (entry.type === "library") return { tint: "var(--color-play-panel)", fg: "#fff", pick: colors.yellow.base };
   const tint = TINTS[index % TINTS.length];
   return { tint, fg: INK, pick: tint };
 }
@@ -192,7 +192,7 @@ function GameBody({ card, env, look, play, compact }: { card: Season3Card; env: 
           <div className="font-poppins text-[11px] font-extrabold uppercase tracking-[0.16em]">{t(KIND_LABEL_KEY[card.kind])}</div>
           {!compact && <h2 className="mt-1 text-balance text-[30px] uppercase leading-none tracking-[-0.02em] [overflow-wrap:anywhere]" style={heavy}>{card.title}</h2>}
         </div>
-        <FavStar card={card} env={env} className={cn("size-9 bg-black/10", env.favs.includes(card.slug) ? "!text-[#0B1020]" : "!text-[#0B1020]/60 hover:!text-[#0B1020]")} />
+        <FavStar card={card} env={env} className={cn("size-9 bg-black/10", env.favs.includes(card.slug) ? "!text-play-ink" : "!text-play-ink/60 hover:!text-play-ink")} />
       </div>
       <div className={cn("relative flex aspect-[4/3] w-full shrink-0 items-center self-center overflow-hidden", compact ? "order-first rounded-[14px]" : "rounded-2xl")} style={{ background: INK }}>
         <GameplayPreview key={card.slug} slug={card.slug} glow={KIND_COLOR[card.kind]} />
@@ -210,11 +210,11 @@ function FriendsBody({ look, play, compact }: { look: Look; play: PlayAction; co
   const { t } = useLocale();
   return (
     <>
-      <div className={cn("flex flex-col justify-center gap-4 bg-[#1A2FB8] p-5", compact ? "min-h-[150px] rounded-[14px]" : "min-h-[260px] rounded-[20px]")}>
+      <div className={cn("flex flex-col justify-center gap-4 bg-play-room p-5", compact ? "min-h-[150px] rounded-[14px]" : "min-h-[260px] rounded-[20px]")}>
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="flex size-14 items-center justify-center rounded-full bg-brand-yellow text-[#0B1020]"><User className="size-6" strokeWidth={2.4} /></span>
+          <span className="flex size-14 items-center justify-center rounded-full bg-brand-yellow text-play-ink"><User className="size-6" strokeWidth={2.4} /></span>
           {[0, 1, 2].map((slot) => (
-            <span key={slot} aria-hidden className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-[#C9D2FF] text-white"><Plus className="size-6" /></span>
+            <span key={slot} aria-hidden className="flex size-14 items-center justify-center rounded-full border-2 border-dashed border-play-invite text-white"><Plus className="size-6" /></span>
           ))}
         </div>
       </div>
@@ -298,7 +298,7 @@ function Row({ entry, look, selected, open, env, play, onSelect, onToggle }: {
           className={cn("flex min-h-[52px] min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 lg:gap-5",
             entry.size === "xl" ? "py-2 lg:py-3" : "py-2 lg:py-2.5")}
           style={{ color: selected || open ? look.pick : idle }}>
-          {entry.no !== undefined && <span className="w-6 shrink-0 font-poppins text-xs font-extrabold tabular-nums text-[#7C89B5] lg:w-8 lg:text-sm">{String(entry.no).padStart(2, "0")}</span>}
+          {entry.no !== undefined && <span className="w-6 shrink-0 font-poppins text-xs font-extrabold tabular-nums text-play-ordinal lg:w-8 lg:text-sm">{String(entry.no).padStart(2, "0")}</span>}
           <span className={cn("min-w-0 flex-1 text-balance uppercase tracking-[-0.03em] [overflow-wrap:anywhere]", WORD_SIZE[entry.size], "leading-[1.05]")} style={heavy}>
             <Word entry={entry} />
           </span>

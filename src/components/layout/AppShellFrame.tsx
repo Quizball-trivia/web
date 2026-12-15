@@ -157,7 +157,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
           {/* MOBILE / TABLET HEADER (< xl) */}
           {showHeader && (
             <div className="xl:hidden">
-              <div className={playHub ? "px-4 max-md:bg-[#0B1020] max-[375px]:px-2 md:pb-5 md:pt-6" : "px-4 pb-5 pt-6"}>
+              <div className={playHub ? "px-4 max-md:bg-play-ink max-[375px]:px-2 md:pb-5 md:pt-6" : "px-4 pb-5 pt-6"}>
                 <div className={`relative flex items-center justify-between gap-2 ${playHub ? "max-md:h-20 max-md:gap-1 md:mb-3" : "mb-3"}`}>
                   {playHub && <AppLogo size="sm" className="mr-auto shrink-0 md:hidden" />}
                   {/* min-w-0 lets a long username truncate rather than push the

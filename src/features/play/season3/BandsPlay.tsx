@@ -22,7 +22,7 @@ import { FilterBar, WordList, passes, type Actions, type Entry, type IndexFilter
 
 import styles from "./BandsPlay.module.css";
 
-const INK = "#0B1020";
+const INK = "var(--color-play-ink)";
 const heavy = { fontFamily: "'Poppins', sans-serif", fontWeight: 900 } as const;
 
 interface Tone {
@@ -35,7 +35,7 @@ const TONES = {
   friends: { bg: colors.blue.brand, fg: "#fff", kicker: colors.yellow.base },
   ranked: { bg: colors.green.base, fg: INK, kicker: INK },
   daily: { bg: colors.yellow.base, fg: INK, kicker: INK },
-  library: { bg: "#141B33", fg: "#fff", kicker: "#A9B4D6" },
+  library: { bg: "var(--color-play-panel)", fg: "#fff", kicker: "var(--color-play-muted)" },
 } satisfies Record<string, Tone>;
 
 type View = "ranked" | "daily" | "library";
@@ -136,20 +136,20 @@ export function FriendsBand({ isGuest }: { isGuest: boolean }) {
       </button>
       <div className={cn(styles.room, "flex min-w-0 flex-[1_1_360px] flex-col gap-2")}>
         <div className={cn(styles.slots, "flex flex-wrap items-center gap-2.5")}>
-          <span className="flex size-9 md:max-lg:hidden items-center justify-center rounded-full bg-brand-yellow text-[#0B1020]"><span className="md:hidden">{t("common.you")}</span><User className="hidden size-5 md:block" strokeWidth={2.4} /></span>
+          <span className="flex size-9 md:max-lg:hidden items-center justify-center rounded-full bg-brand-yellow text-play-ink"><span className="md:hidden">{t("common.you")}</span><User className="hidden size-5 md:block" strokeWidth={2.4} /></span>
           {[0, 1, 2].map((slot) => (
-            <span key={slot} aria-hidden className="flex size-9 md:max-lg:hidden items-center justify-center rounded-full border-2 border-dashed border-[#C9D2FF]"><Plus className="size-5" /></span>
+            <span key={slot} aria-hidden className="flex size-9 md:max-lg:hidden items-center justify-center rounded-full border-2 border-dashed border-play-invite"><Plus className="size-5" /></span>
           ))}
           <span className="min-w-0 flex-[1_1_160px] font-poppins text-[13px] font-semibold leading-snug text-white/90"><span className="md:hidden">{t("playSeason3.roomHint")}</span><span className="hidden md:inline">{t("playSeason3.friendlyDescription")}</span></span>
         </div>
         <button type="button" disabled={pending} onClick={() => enterRoom()} data-play-band-create
-          className="h-11 rounded-2xl md:rounded-xl bg-brand-yellow text-lg uppercase text-[#0B1020] transition-transform hover:scale-[1.01] active:scale-[0.99]" style={heavy}>
+          className="h-11 rounded-2xl md:rounded-xl bg-brand-yellow text-lg uppercase text-play-ink transition-transform hover:scale-[1.01] active:scale-[0.99]" style={heavy}>
           {t("playSeason3.createRoom")}
         </button>
         <form onSubmit={join} className="flex gap-2">
           <input value={code} onChange={(event) => setCode(event.target.value)} placeholder={t("friend.roomCodePlaceholder")}
             aria-label={t("friend.roomCodePlaceholder")} disabled={pending} autoCapitalize="characters" autoComplete="off"
-            className="h-12 md:h-11 min-w-0 flex-1 rounded-xl bg-white px-4 font-poppins text-[15px] font-extrabold uppercase tracking-[0.12em] text-[#0B1020] placeholder:text-[#0B1020]/40 focus:outline-none focus:ring-2 focus:ring-brand-yellow" />
+            className="h-12 md:h-11 min-w-0 flex-1 rounded-xl bg-white px-4 font-poppins text-[15px] font-extrabold uppercase tracking-[0.12em] text-play-ink placeholder:text-play-ink/40 focus:outline-none focus:ring-2 focus:ring-brand-yellow" />
           <button type="submit" disabled={pending || !code.trim()} className="h-12 md:h-11 rounded-xl px-5 font-poppins text-[15px] font-extrabold uppercase text-white disabled:opacity-50" style={{ background: INK }}>
             {t("friendPlay.join")}
           </button>
@@ -171,13 +171,13 @@ function SubPage({ view, source, env, actions, onBack }: { view: View; source: S
     <div className="space-y-3 pt-2 md:space-y-5" data-play-band-page={view}>
       <div className="flex items-center gap-3">
         <button type="button" onClick={onBack} data-play-band-back
-          className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#141B33] font-poppins text-[13px] font-extrabold uppercase tracking-wide text-white hover:bg-[#1c2547] md:w-auto md:pl-3 md:pr-4">
+          className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full bg-play-panel font-poppins text-[13px] font-extrabold uppercase tracking-wide text-white hover:bg-play-panel-hover md:w-auto md:pl-3 md:pr-4">
           <ArrowLeft className="size-[18px]" aria-hidden />
           <span className="max-md:sr-only">{t("common.back")}</span>
         </button>
         <h2 className="flex min-w-0 items-center gap-3 text-xl uppercase leading-tight tracking-tight text-white md:text-3xl" style={heavy}>
           <span className="min-w-0 text-balance [overflow-wrap:anywhere]">{title}</span>
-          <span className="rounded-full bg-[#141B33] px-3 py-1 text-sm font-bold tabular-nums tracking-normal text-[#A9B4D6]">{source.length}</span>
+          <span className="rounded-full bg-play-panel px-3 py-1 text-sm font-bold tabular-nums tracking-normal text-play-muted">{source.length}</span>
         </h2>
       </div>
       {view === "library" && <FilterBar cards={source} env={env} filter={filter} onFilter={setFilter} query={query} onQuery={setQuery} />}

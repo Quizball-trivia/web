@@ -29,7 +29,7 @@ export function AppShellMobileBottomNav({ playHub, isPathActive, homeHref = '/pl
   const moreId = useId();
   return (
     <div
-      className={cn("fixed bottom-0 left-0 right-0 z-20 bg-background border-t border-border/50", playHub && "max-md:border-0 max-md:bg-[#080D1B]")}
+      className={cn("fixed bottom-0 left-0 right-0 z-20 bg-background border-t border-border/50", playHub && "max-md:border-0 max-md:bg-play-nav")}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {playHub && (
@@ -46,7 +46,7 @@ export function AppShellMobileBottomNav({ playHub, isPathActive, homeHref = '/pl
             {socialBadgeCount > 0 && <span className="absolute right-0 top-2 size-2 rounded-full bg-brand-red" />}
           </button>
           <div id={moreId} popover="auto" onClickCapture={(e) => e.currentTarget.hidePopover()}
-            className="fixed inset-auto bottom-[calc(4rem+env(safe-area-inset-bottom))] right-3 m-0 min-w-40 rounded-2xl border border-white/15 bg-[#141B33] p-2 text-sm text-white shadow-xl">
+            className="fixed inset-auto bottom-[calc(4rem+env(safe-area-inset-bottom))] right-3 m-0 min-w-40 rounded-2xl border border-white/15 bg-play-panel p-2 text-sm text-white shadow-xl">
             <Link href="/events" prefetch={prefetchRoutes} className="flex min-h-12 items-center px-3">{t("navigation.events")}</Link>
             <Link href="/social" prefetch={prefetchRoutes} className="flex min-h-12 items-center justify-between gap-4 px-3">
               {t("navigation.social")}{socialBadgeCount > 0 && <span className="text-brand-yellow">{socialBadgeCount}</span>}
