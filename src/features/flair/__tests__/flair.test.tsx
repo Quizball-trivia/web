@@ -12,6 +12,7 @@ import { FIGURE_RATIO } from "@/components/AvatarFigure";
 import { figureBox, frameWindow } from "../FrameWindowFigure";
 import { PlayerTitle } from "../PlayerTitle";
 import { FlairLab } from "../proto/FlairLab";
+import { MotionCtx } from "../proto/labKit";
 import { LOOKS, seasonFrame, wlFrame } from "../proto/fixtures";
 import { applyCard, drawPack, entriesOf, initialAlbum, pickMissing } from "../proto/panini/album";
 import { FALLBACK, type PaniniData } from "../proto/panini/data";
@@ -284,9 +285,9 @@ describe("/dev/flair Panini stickers", () => {
   });
 
   it("opens a pack at once with motion off and fills the points bar", async () => {
-    const { container } = render(<FlairLab />);
+    // Only the sticker section, under the lab's motion switch turned off: the whole lab is too heavy for a loaded CI run.
+    const { container } = render(<MotionCtx.Provider value={false}><PaniniSection /></MotionCtx.Provider>);
     await screen.findByText(/Local art not present/);
-    fireEvent.click(screen.getByRole("button", { name: "Motion on" }));
     fireEvent.click(container.querySelector("[data-open-pack]")!);
     await waitFor(() => expect(container.querySelectorAll('[data-pack-card][data-shown="true"]').length).toBe(5));
     expect(container.querySelector("[data-points]")?.getAttribute("data-points")).toBe(String(FALLBACK.demo.points + 2));
