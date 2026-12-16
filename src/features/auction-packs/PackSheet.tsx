@@ -33,11 +33,6 @@ function Shell({ open, busy, onClose, children, label }: { open: boolean; busy: 
   useModalFocus(dialog, open);
   useEffect(() => {
     if (!open) return;
-    const returnTo = document.activeElement as HTMLElement | null;
-    return () => returnTo?.focus?.();
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !busy) onClose();
     };
