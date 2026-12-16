@@ -49,7 +49,8 @@ import {
   trackFootballGridPlayStarted,
   trackFootballGridViewed,
 } from '@/features/mini-games/footballGrid.analytics';
-import { MiniGameShell } from '@/features/mini-games/components/MiniGameShell';
+import { gridUprights } from './GridPitch';
+import { LiveGridStage } from './LiveGridStage';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { CoinRewardChip, RewardChip } from '@/features/game/results/RankedProgressionPanel';
@@ -2932,80 +2933,80 @@ export function FootballGridFlowScreen() {
     : null;
   return (
     <>
-      <MiniGameShell
-        title={copy.title}
-        accent="#1CB0F6"
-        hideHeader
-        disclaimer={false}
-        backgroundImageUrl={GRID_BACKGROUND}
-        wide
-        scrollable
-      >
-        <div className="mx-auto mt-14 flex w-full max-w-[26rem] flex-1 flex-col sm:mt-16 sm:max-w-[28rem]">
-        <GridHud
-          selfRankPoints={player.rankPoints ?? null}
-          opponentRankPoints={grid.opponent?.rp ?? null}
-          state={state}
-          series={grid.series}
-          selfUserId={selfUserId}
-          selfName={player.username}
-          selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
-          opponent={grid.opponent}
-          remaining={remaining}
-          isMyTurn={isMyTurn}
-          copy={copy}
-          pendingCommand={Boolean(grid.pendingCommandId)}
-          myOfferPending={state.drawOffer?.byUserId === selfUserId}
-          onSkip={handlePass}
-          onOfferDraw={() => { grid.actions.offerDraw(); }}
-        />
-        <AnimatePresence>
-          {state.drawOffer && state.drawOffer.byUserId !== selfUserId && state.phase === 'turn' && (
-            <DrawOfferPrompt key="draw-offer" copy={copy} pending={Boolean(grid.pendingCommandId)} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
-          )}
-        </AnimatePresence>
-        <div className="mt-3" />
-        <div className="relative">
-          <MatchBoard state={state} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
-          {showingWinLine && winLine && <GridWinLine cells={winLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
-        </div>
-          {state.phase !== 'terminal' && <FootballGridTurnPanel
+      <LiveGridStage
+        key={state.matchId}
+        state={state}
+        me={selfUserId}
+        self={{ name: player.username, look: player.avatarCustomization ?? { base: player.avatar } }}
+        rival={{ name: grid.opponent?.username ?? copy.opponent, look: grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined } }}
+        header={<>
+          <GridHud
+            selfRankPoints={player.rankPoints ?? null}
+            opponentRankPoints={grid.opponent?.rp ?? null}
             state={state}
-            locale={locale}
+            series={grid.series}
+            selfUserId={selfUserId}
+            selfName={player.username}
+            selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
+            opponent={grid.opponent}
+            remaining={remaining}
             isMyTurn={isMyTurn}
-            selectedCell={selectedCellIsClaimed ? null : selectedCell}
-            answer={answer}
-            onAnswerChange={setAnswer}
-            onSubmit={handleSubmit}
-            onCancel={() => { setSelectedCell(null); setAnswer(''); }}
-            pending={Boolean(grid.pendingCommandId)}
-            feedback={feedback}
-            reportableAttempt={reportableAttempt}
-            alreadyReported={alreadyReported}
-            onReport={grid.actions.reportMissingAnswer}
-            choice={state.settings?.answerMode === 'choice' ? {
-              options: selectedCell !== null ? cellOptions?.byCell[selectedCell] : undefined,
-              onPick: (option) => {
-                if (selectedCell !== null && grid.actions.submitAnswer(selectedCell, option.name, option.playerId)) statsRef.current.answers += 1;
-              },
-            } : undefined}
-          />}
-          <GridRulesPanel board={state.board} locale={locale} />
+            copy={copy}
+            pendingCommand={Boolean(grid.pendingCommandId)}
+            myOfferPending={state.drawOffer?.byUserId === selfUserId}
+            onSkip={handlePass}
+            onOfferDraw={() => { grid.actions.offerDraw(); }}
+          />
+          <AnimatePresence>
+            {state.drawOffer && state.drawOffer.byUserId !== selfUserId && state.phase === 'turn' && (
+              <DrawOfferPrompt key="draw-offer" copy={copy} pending={Boolean(grid.pendingCommandId)} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
+            )}
+          </AnimatePresence>
+        </>}
+        uprights={gridUprights(state.board, state.matchId, locale, CriterionHeader)}
+        board={
+          <div className="relative">
+            <MatchBoard state={state} selfUserId={selfUserId} locale={locale} selectedCell={selectedCell} onSelect={(cell) => { statsRef.current.selections += 1; setSelectedCell(cell); setAnswer(''); grid.actions.clearCommandFeedback(); }} />
+            {showingWinLine && winLine && <GridWinLine cells={winLine} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
+          </div>
+        }
+      >
+        {state.phase !== 'terminal' && <FootballGridTurnPanel
+          state={state}
+          locale={locale}
+          isMyTurn={isMyTurn}
+          selectedCell={selectedCellIsClaimed ? null : selectedCell}
+          answer={answer}
+          onAnswerChange={setAnswer}
+          onSubmit={handleSubmit}
+          onCancel={() => { setSelectedCell(null); setAnswer(''); }}
+          pending={Boolean(grid.pendingCommandId)}
+          feedback={feedback}
+          reportableAttempt={reportableAttempt}
+          alreadyReported={alreadyReported}
+          onReport={grid.actions.reportMissingAnswer}
+          choice={state.settings?.answerMode === 'choice' ? {
+            options: selectedCell !== null ? cellOptions?.byCell[selectedCell] : undefined,
+            onPick: (option) => {
+              if (selectedCell !== null && grid.actions.submitAnswer(selectedCell, option.name, option.playerId)) statsRef.current.answers += 1;
+            },
+          } : undefined}
+        />}
+        <GridRulesPanel board={state.board} locale={locale} />
         {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
-          {/* Non-blocking transport warning during live play (auction parity):
-              the paused overlay only appears once the SERVER pauses the match,
-              which lags the local drop — this strip covers that gap. */}
-          {connectionDegraded && state.phase !== 'paused' && (
-            <div className="pointer-events-none absolute inset-x-0 top-2 z-40 flex justify-center">
-              <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-sm">
-                <LoaderCircle className="size-3.5 animate-spin text-brand-yellow" aria-hidden="true" />
-                <span className="font-poppins text-[11px] font-black uppercase tracking-wide text-white">{copy.reconnectingStrip}</span>
-              </div>
-            </div>
-          )}
-          <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
+      </LiveGridStage>
+      {/* Non-blocking transport warning during live play (auction parity):
+          the paused overlay only appears once the SERVER pauses the match,
+          which lags the local drop — this strip covers that gap. */}
+      {connectionDegraded && state.phase !== 'paused' && (
+        <div className="pointer-events-none absolute inset-x-0 top-2 z-40 flex justify-center">
+          <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-full bg-black/70 px-4 py-1.5 shadow-lg backdrop-blur-sm">
+            <LoaderCircle className="size-3.5 animate-spin text-brand-yellow" aria-hidden="true" />
+            <span className="font-poppins text-[11px] font-black uppercase tracking-wide text-white">{copy.reconnectingStrip}</span>
+          </div>
         </div>
-      </MiniGameShell>
+      )}
+      <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setShowQuit(true)} />
       <AuctionAudioControl />
       <QuitMatchModal open={showQuit} onOpenChange={setShowQuit} onConfirm={() => { setShowQuit(false); grid.actions.forfeit(); }} description={copy.quit} />
