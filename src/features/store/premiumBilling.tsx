@@ -10,6 +10,8 @@ import { useAuthStore } from "@/stores/auth.store";
 
 export type Plan = "year" | "month";
 export interface Membership {
+  mode?: "test" | "live";
+  checkoutEnabled?: boolean;
   active: boolean;
   plan: Plan | null;
   state: string;
@@ -25,7 +27,7 @@ type Post<B, R> = {
   delete?: never;
   post: { requestBody: Json<B>; responses: { 200: Json<R> } };
 };
-// Local-only endpoints are absent from the public generated schema.
+// Premium endpoints are absent from the public generated schema.
 declare module "@/types/api.generated" {
   interface paths {
     "/api/v1/store/premium/checkout": Post<{ plan: Plan }, { url: string }>;
@@ -77,12 +79,14 @@ function accountHeaders() {
   return expectedUserHeaders(viewer);
 }
 
-export function TestCheckout({
+export function PremiumCheckout({
+  mode = "test",
   plan,
   price,
   onPending,
 }: {
   plan: Plan;
+  mode?: "live" | "test";
   price: string;
   onPending: (busy: boolean) => void;
 }) {
@@ -95,8 +99,8 @@ export function TestCheckout({
         headers: accountHeaders(),
       });
       const url = new URL(result.url);
-      if (url.origin !== "https://checkout.stripe.com" || !url.pathname.includes("/cs_test_"))
-        throw new Error("Invalid test checkout");
+      if (url.origin !== "https://checkout.stripe.com" || !url.pathname.split("/").at(-1)?.startsWith(`cs_${mode}_`))
+        throw new Error("Invalid Stripe checkout");
       if (!owner || owner !== useAuthStore.getState().user?.id) throw new Error("Account changed");
       try {
         sessionStorage.setItem(unlockKey(owner), plan + ":" + Date.now());
@@ -120,9 +124,11 @@ export function TestCheckout({
         {checkout.isPending || checkout.isSuccess ? "Opening Stripe…" : `Get Premium for ${price}`}
       </button>
       <p className="mt-2 text-center text-sm font-medium">Renews every {plan} until canceled.</p>
-      <p className="mt-2 text-center text-xs font-bold text-brand-yellow">
-        Stripe test mode · No real charges
-      </p>
+      {mode === "test" && (
+        <p className="mt-2 text-center text-xs font-bold text-brand-yellow">
+          Stripe test mode · No real charges
+        </p>
+      )}
       {checkout.isError && (
         <p role="alert">Checkout couldn’t open. Check your subscription in Store and try again.</p>
       )}
@@ -168,7 +174,7 @@ export function PremiumAccount({ membership }: { membership: Membership }) {
       } catch {
         /* Storage disabled. */
       }
-      queueMicrotask(() => setNotice("Checkout canceled. No payment was made."));
+      queueMicrotask(() => setNotice("Checkout canceled."));
     }
   }, [mutate]);
   const pending = membership.state === "pending";
@@ -182,14 +188,14 @@ export function PremiumAccount({ membership }: { membership: Membership }) {
               Quizball Premium · {membership.plan === "year" ? "Yearly" : "Monthly"}
             </strong>
             <span>
-              Test mode · {membership.cancelAtEnd ? "Ends" : "Renews"}{" "}
+              {membership.mode !== "live" && "Test mode · "}{membership.cancelAtEnd ? "Ends" : "Renews"}{" "}
               {new Date(membership.paidUntil!).toLocaleDateString()}
             </span>
           </>
         )}
         {!membership.active && hasSubscription(membership) && (
           <p>
-            Premium test subscription ·{" "}
+            {"Premium "}{membership.mode !== "live" && "test "}subscription ·{" "}
             {membership.state === "active" ? "Renewal pending" : membership.state.replaceAll("_", " ")}
             {membership.cancelAtEnd && " · Renewal off"}
           </p>
@@ -199,7 +205,7 @@ export function PremiumAccount({ membership }: { membership: Membership }) {
         ) : isPending ? (
           "Checking with Stripe…"
         ) : (
-          notice || (pending ? "Test checkout pending" : "")
+          notice || (pending ? "Checkout pending" : "")
         )}
       </div>
       {hasSubscription(membership) && (
