@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocale } from "@/contexts/LocaleContext";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Phones: two cards per row (three crammed the art and titles); tablets up: three.
@@ -12,6 +13,7 @@ export const CARD_WIDTH =
  *  appear only when there is something to scroll to, and only on pointer
  *  devices (touch keeps the clean swipe surface). */
 export function CardScroller({ children }: { children: React.ReactNode }) {
+  const { locale } = useLocale();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -50,7 +52,7 @@ export function CardScroller({ children }: { children: React.ReactNode }) {
       {canScrollLeft && (
         <button
           type="button"
-          aria-label="Scroll left"
+          aria-label={locale === "it" ? "Scorri a sinistra" : "Scroll left"}
           onClick={() => scrollByPage(-1)}
           className={`${arrowBase} left-0 -translate-x-1/2`}
         >
@@ -67,7 +69,7 @@ export function CardScroller({ children }: { children: React.ReactNode }) {
       {canScrollRight && (
         <button
           type="button"
-          aria-label="Scroll right"
+          aria-label={locale === "it" ? "Scorri a destra" : "Scroll right"}
           onClick={() => scrollByPage(1)}
           className={`${arrowBase} right-0 translate-x-1/2`}
         >

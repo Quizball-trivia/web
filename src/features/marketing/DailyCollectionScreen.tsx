@@ -11,7 +11,7 @@ export function DailyCollectionScreen({ locale }: { locale: SeoPageLocale }) {
   const home = HOME_COPY[locale];
   return (
     <PublicPageFrame>
-      <nav aria-label="Breadcrumb" className="text-xs font-semibold uppercase tracking-wide text-white/55">
+      <nav aria-label={locale === "it" ? "Percorso di navigazione" : "Breadcrumb"} className="text-xs font-semibold uppercase tracking-wide text-white/55">
         <ol className="flex items-center gap-1">
           <li><Link href={`/${locale}`} className="hover:text-white">{home.nav.games}</Link></li>
           <li aria-hidden><ChevronRight className="size-3" /></li>

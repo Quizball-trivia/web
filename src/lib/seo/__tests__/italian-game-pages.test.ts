@@ -67,3 +67,19 @@ it("keeps all game canonicals reciprocal and serves each fixed page outside the 
   }
   expect(fixed).toBe(8);
 });
+
+it("distinguishes Italian game names and explains the public practice rules", () => {
+  const details = (slug: string) => GAME_PAGE_DETAILS[slug]?.it?.join(" ") ?? "";
+  expect(details("pass-chain")).toContain("Catena di passaggi");
+  expect(details("football-name-chain")).toContain("Catena di calciatori");
+  expect(details("squad-spin")).toContain("Gira la rosa");
+  expect(GAME_PAGES.find(game => game.slug === "squad-spin")?.copy.it.howToPlay[0]).toContain("anteprima giochi con 3 rulli");
+  expect(details("free-kicks")).toContain("le zone aperte tornano a due");
+  expect(details("road-to-goal")).toContain("puoi ancora avanzare con probabilità ridotte");
+  for (const slug of ["free-kicks", "road-to-goal", "trivia-mines", "squad-spin"]) {
+    expect(details(slug), slug).toContain("monete di prova");
+  }
+  const reward = GAME_PAGES.find(game => game.slug === "guess-the-goal")?.copy.it.reward;
+  expect(reward).toContain("la prima volta che indovini");
+  expect(reward).not.toContain("primo tentativo");
+});

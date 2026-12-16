@@ -445,7 +445,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
       />
       <header className="sticky top-0 z-50 bg-surface-page-alt/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
-          <Link href={`/${locale}`} aria-label="QuizBall home" className="shrink-0">
+          <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : "QuizBall home"} className="shrink-0">
             <Image
               src="/assets/brand/quizball-logo.webp"
               alt="QuizBall"
@@ -764,7 +764,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
 
       <footer className="relative z-10 bg-surface-page-alt/80 px-4 py-10 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
-          <Link href={`/${locale}`} aria-label="QuizBall home">
+          <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : "QuizBall home"}>
             <Image
               src="/assets/brand/quizball-logo.webp"
               alt="QuizBall"

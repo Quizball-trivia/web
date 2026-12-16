@@ -639,7 +639,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
     },
     it: {
       metaTitle: "Higher or Lower – Confronta le statistiche di calcio | Quizball",
-      metaDescription: "Due calciatori, una statistica. Chi ha il valore più alto? Mantieni viva la tua serie nella sfida giornaliera Più o meno.",
+      metaDescription: "Due calciatori, una statistica. Chi ha il valore più alto? Mantieni viva la tua serie nella sfida giornaliera Higher or Lower.",
       title: "Higher or Lower",
       intro: "Due calciatori affiancati e una statistica. Indovina chi ha il valore più alto e allunga la tua serie.",
       howToPlay: ["Leggi la statistica messa a confronto.", "Scegli il calciatore che secondo te ha il valore più alto.", "Con ogni risposta corretta, la sfida continua."],
@@ -1623,11 +1623,11 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
     },
     it: {
       metaTitle: "Calci di punizione – Rispondi e tira in porta | Quizball",
-      metaDescription: "Rispondi alle domande sul calcio per aprire le zone della porta, poi calcia la punizione. Gioca per vincere monete in Calci di punizione su Quizball.",
+      metaDescription: "Rispondi alle domande sul calcio per aprire le zone della porta, poi calcia la punizione. Sfida il portiere gratis con monete di prova.",
       title: "Calci di punizione",
-      intro: "Ogni risposta corretta apre una zona della porta. Poi vai sul pallone e calcia per vincere monete.",
-      howToPlay: ["Punta monete per iniziare un turno.", "Rispondi alle domande per aprire le zone.", "Calcia: più zone sono aperte, maggiori sono le probabilità."],
-      reward: "Vinci monete a ogni punizione trasformata in gol.",
+      intro: "Ogni risposta corretta apre una zona della porta. Scegli dove tirare e prova a battere il portiere.",
+      howToPlay: ["Punta monete per iniziare un turno.", "Apri fino a 6 zone. Se sbagli o scade il tempo, ne restano aperte solo 2.", "Calcia: più zone sono aperte, maggiori sono le probabilità."],
+      reward: "Dopo ogni gol scegli se incassare o rischiare il montepremi. Da ospite usi solo monete di prova.",
     },
     fr: {
       metaTitle: "Jeu de coup franc : réponds juste, puis tire | QuizBall",
@@ -1705,11 +1705,11 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
     },
     it: {
       metaTitle: "Verso il gol – Quiz di calcio sul campo | Quizball",
-      metaDescription: "Avanza sul campo con una risposta corretta alla volta, incassa o punta al gol. Gioca a La strada verso il gol per vincere monete.",
+      metaDescription: "Sfida 10 difensori e il portiere in Verso il gol. Rispondi alle domande di calcio per aumentare le probabilità di avanzare. Prova gratis su Quizball.",
       title: "Verso il gol",
-      intro: "Parti dalla tua metà campo. Ogni risposta corretta fa avanzare il pallone e aumenta la vincita. Incassa o punta al gol.",
-      howToPlay: ["Punta monete e dai il calcio d’inizio.", "Rispondi per avanzare, zona dopo zona.", "Incassa quando vuoi o segna per ottenere il moltiplicatore più alto."],
-      reward: "Vinci monete a ogni passo in avanti.",
+      intro: "Parti dalla tua metà campo. Una risposta esatta aumenta le probabilità di superare la zona. Dopo ogni dribbling scegli se incassare o continuare.",
+      howToPlay: ["Punta monete e dai il calcio d’inizio.", "Rispondi a una domanda per zona. Anche se sbagli puoi passare, ma hai meno possibilità.", "Incassa tra una zona e l’altra o prova a battere il portiere per ottenere il moltiplicatore massimo."],
+      reward: "Il moltiplicatore cresce a ogni zona superata. Da ospite giochi con monete di prova.",
     },
     fr: {
       metaTitle: "Direction le but : réponds et avance | QuizBall",
@@ -1791,7 +1791,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       title: "Indovina il gol",
       intro: "Un gol famoso viene ricostruito sulla lavagna tattica, azione dopo azione, con i nomi nascosti. Segui i passaggi e i movimenti, poi scegli di quale gol si tratta prima che la conclusione lo sveli.",
       howToPlay: ["Segui lo sviluppo dell’azione sulla lavagna.", "Scegli il gol tra quattro opzioni.", "Guarda il filmato originale, poi rispondi alla domanda bonus.", "Cinque gol al giorno."],
-      reward: "Gioca gratis senza account; accedi per ottenere monete e PE per ogni gol indovinato al primo tentativo.",
+      reward: "Gioca gratis senza account. Accedi per guadagnare XP la prima volta che indovini ciascun gol.",
     },
     fr: {
       metaTitle: "Devine le but : reconnais le but de légende | QuizBall",
@@ -2938,8 +2938,8 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Apri le caselle, evita i quattro difensori e fai crescere il montepremi. Rispondi a domande sul calcio per scoprire dove si nascondono. Allenati come ospite o gioca per monete con un account.",
       title: "Quiz trappola",
       intro: "Venticinque caselle nascondono quattro difensori. Apri le caselle sicure per far crescere il montepremi, rispondi a domande sul calcio per individuare i pericoli e incassa prima che un difensore ti fermi.",
-      howToPlay: ["Scegli la posta (se giochi come ospite, usi punti di pratica).", "Apri una casella: se è sicura, il montepremi cresce; se trovi un difensore, il turno finisce.", "Puoi fare fino a tre ricerche rispondendo a una domanda sul calcio.", "Puoi incassare quando vuoi, dopo aver trovato la prima casella sicura."],
-      reward: "Per le monete di gioco serve un account; le partite da ospite usano solo punti di pratica.",
+      howToPlay: ["Scegli la puntata. Da ospite usi monete di prova.", "Apri una casella: se è sicura, il montepremi cresce; se trovi un difensore, il turno finisce.", "Puoi fare fino a tre ricerche rispondendo a una domanda sul calcio.", "Puoi incassare quando vuoi, dopo aver trovato la prima casella sicura."],
+      reward: "Da ospite giochi con monete di prova. Per usare le monete del tuo account, accedi.",
     },
     fr: {
       metaTitle: "Terrain miné : le quiz foot aux défenseurs cachés | QuizBall",
@@ -3017,11 +3017,11 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
     },
     it: {
       metaTitle: "Gira la rosa – Indovina il calciatore dai simboli | Quizball",
-      metaDescription: "Gira la ruota: club, ruolo e nazionalità, poi indovina un calciatore che corrisponda a tutti e tre entro 15 secondi. Allenati come ospite; per giocare con le monete serve un account.",
+      metaDescription: "Club, ruolo e nazionalità: trova in 15 secondi un calciatore che soddisfi tutti gli indizi. Prova Gira la rosa gratis su Quizball.",
       title: "Gira la rosa",
-      intro: "Le ruote si fermano su un club, un ruolo e una nazionalità. Indovina un calciatore che corrisponda a ogni ruota prima che scada il tempo; ogni risposta esatta moltiplica il montepremi.",
-      howToPlay: ["Scegli 3, 4 o 5 ruote: più ruote, indizi più difficili e un moltiplicatore più alto.", "Scrivi entro 15 secondi il nome di un calciatore che corrisponda a tutte le ruote.", "Incassa o gira di nuovo prima che escano le ruote successive.", "Un errore mette fine alla partita."],
-      reward: "Per le monete di gioco serve un account; le partite da ospite usano solo punti di pratica.",
+      intro: "I rulli mostrano un club, un ruolo e una nazionalità. Trova un calciatore che soddisfi tutti gli indizi prima che scada il tempo. Ogni risposta esatta moltiplica il montepremi.",
+      howToPlay: ["Nell’anteprima giochi con 3 rulli. Dopo l’accesso puoi sceglierne anche 4 o 5.", "Scrivi entro 15 secondi il nome di un calciatore che soddisfi tutti gli indizi.", "Decidi se incassare o girare di nuovo prima di vedere i prossimi indizi.", "Un errore mette fine alla partita."],
+      reward: "Da ospite giochi con monete di prova. Per usare le monete del tuo account, accedi.",
     },
     fr: {
       metaTitle: "La roue du foot : tourne et cite le bon joueur | QuizBall",

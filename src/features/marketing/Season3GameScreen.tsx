@@ -162,7 +162,7 @@ export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: 
   const boardTitle = `${labels.top10} — ${copy.title}`;
   return (
     <PublicPageFrame>
-      <nav aria-label="Breadcrumb" className="text-xs font-semibold uppercase tracking-wide text-white/55">
+      <nav aria-label={locale === "it" ? "Percorso di navigazione" : "Breadcrumb"} className="text-xs font-semibold uppercase tracking-wide text-white/55">
         <ol className="flex flex-wrap items-center gap-1">
           <li><Link href={`/${locale}`} className="hover:text-white">{home.nav.games}</Link></li>
           <li aria-hidden><ChevronRight className="size-3" /></li>

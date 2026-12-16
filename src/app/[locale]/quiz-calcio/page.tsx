@@ -5,7 +5,6 @@ import { CampaignQuizHub } from '@/features/campaign-quiz/CampaignQuizHub';
 import { campaignHubAlternates, hasCampaignHub } from '@/features/campaign-quiz/campaignQuiz.editions';
 import {
   SITE_NAME,
-  SITE_OG_IMAGE_ALT,
   SITE_OG_IMAGE_PATH,
   SITE_URL,
 } from '@/lib/seo/site';
@@ -38,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         url: SITE_OG_IMAGE_PATH,
         width: 1200,
         height: 630,
-        alt: SITE_OG_IMAGE_ALT,
+        alt: 'Quizball – Il quiz di calcio 1 contro 1',
       }],
     },
     twitter: {
