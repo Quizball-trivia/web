@@ -1,15 +1,9 @@
 "use client";
 
-import { useStoreWallet } from "@/lib/queries/store.queries";
 import { StoreRoadBoundary } from "@/features/season-road/SeasonRoadEntry";
 import type { Membership } from "./premiumBilling";
 import { PremiumBanner } from "./PremiumPreview";
 import { SeasonPassRow } from "./season-road/SeasonPassRow";
-
-export function PremiumStoreOffer() {
-  const { data } = useStoreWallet();
-  return <StoreOffers membership={data?.premium} />;
-}
 
 export function StoreOffers({ membership, onPreview, previewPlans }: {
   membership?: Membership;
