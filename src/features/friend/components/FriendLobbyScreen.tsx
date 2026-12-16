@@ -153,7 +153,19 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
 
   const settings = lobby?.settings;
   const modeCaps = lobbyModeCapabilities(settings?.gameMode);
-  const isCurrentHost = Boolean(me?.isHost) || (isHost && roomCode.trim().toLowerCase() === "new");
+  const isCurrentHost = me?.isHost ?? (isHost && roomCode.trim().toLowerCase() === "new");
+  const readyButton = useRef<HTMLButtonElement>(null);
+  const hostedRoom = useRef<string | null>(null);
+  useEffect(() => {
+    // The acknowledgement and the roster update can arrive in either order. The host controls
+    // disappear on the roster update, even if the sheet already restored focus to its opener.
+    const handedOver = lobbyId && hostedRoom.current === lobbyId && me?.isHost === false;
+    hostedRoom.current = me?.isHost ? lobbyId : null;
+    const focused = document.activeElement;
+    if (handedOver && (focused === document.body || focused?.closest("[data-change-host-sheet]"))) {
+      readyButton.current?.focus();
+    }
+  }, [lobbyId, me?.isHost]);
   const mobile = useIsMobile();
   const [paused, setPaused] = useState(false);
   const navigation = useGridNavigation(isCurrentHost);
@@ -376,7 +388,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
           <MobileLobby navigation={navigation} setup={setup} controls={controls} name={lobby?.displayName}
             code={lobbyCode} members={members} capacity={lobbyMaxMembers} h2h={h2hSummary}
             myUserId={me?.userId ?? null} hostStrip={hostStrip} onPickHost={pickHost}
-            host={isCurrentHost} ready={displayedReady} held={heldValid} onReady={handleReadyClick}
+            host={isCurrentHost} readyButton={readyButton} ready={displayedReady} held={heldValid} onReady={handleReadyClick}
             disabled={!lobby || isSittingOutRoomGame || matchIsStarting}
             status={matchIsStarting ? t("friend.preparingMatchSpinner") : statusCopy}
             onLeave={actions.handleLeaveLobby} leaving={!lobby || isLeaving}
@@ -405,6 +417,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                   </p>
 
                   <button
+                    ref={readyButton}
                     onClick={handleReadyClick}
                     disabled={!lobby || isSittingOutRoomGame}
                     aria-busy={heldValid}

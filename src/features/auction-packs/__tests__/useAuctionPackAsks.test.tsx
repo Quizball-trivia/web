@@ -13,7 +13,11 @@ const socket = vi.hoisted(() => {
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
 const toast = vi.hoisted(() => ({ message: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string, vars?: Record<string, unknown>) => (vars ? `${key}:${JSON.stringify(vars)}` : key), locale: "en" }) }));
+const language = vi.hoisted(() => ({ locale: "en" }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => {
+  const locale = language.locale;
+  return { t: (key: string) => `${locale}:${key}`, locale };
+} }));
 
 const { useAuctionPackAsks } = await import("../useAuctionPackAsks");
 const { usePackAskStore } = await import("../packAsk.store");
@@ -24,6 +28,7 @@ const ask = (data: Parameters<Handler>[0]) => socket.handlers.get("lobby:auction
 
 describe("useAuctionPackAsks", () => {
   beforeEach(() => {
+    language.locale = "en";
     vi.clearAllMocks();
     socket.handlers.clear();
     usePackAskStore.getState().clear();
@@ -38,6 +43,23 @@ describe("useAuctionPackAsks", () => {
     action.onClick();
     expect(showPacks).toHaveBeenCalledTimes(1);
     expect(usePackAskStore.getState().requested).toEqual({ lobbyId: "room-1", slug: "moon-cup" });
+  });
+
+  it("keeps the same host's open ask and toast action across a language change", () => {
+    const showPacks = vi.fn();
+    const { rerender } = renderHook(() => useAuctionPackAsks("room-1", true, PACKS, showPacks));
+    const data = { lobbyId: "room-1", pack: "moon-cup", userId: "u2", username: "Guest" };
+    ask(data);
+    const action = toast.message.mock.calls[0][1].action;
+    usePackAskStore.getState().request("room-1", "first");
+    language.locale = "fr";
+    rerender();
+    expect(usePackAskStore.getState().requested?.slug).toBe("first");
+    action.onClick();
+    expect(showPacks).toHaveBeenCalledOnce();
+    expect(usePackAskStore.getState().requested?.slug).toBe("moon-cup");
+    ask(data);
+    expect(toast.message.mock.calls[1][1].action.label).toBe("fr:auctionPacks.seePack");
   });
 
   it("leaving the room or hosting drops an ask the host chose to look at", () => {

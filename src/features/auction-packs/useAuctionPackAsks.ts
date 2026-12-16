@@ -14,10 +14,10 @@ import { usePackAskStore } from "./packAsk.store";
  */
 export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, packs: readonly AuctionFriendlyPack[], showPacks: () => void) {
   const { t, locale } = useLocale();
-  const latest = useRef({ packs, showPacks, locale });
+  const latest = useRef({ packs, showPacks, locale, t });
   useEffect(() => {
-    latest.current = { packs, showPacks, locale };
-  }, [packs, showPacks, locale]);
+    latest.current = { packs, showPacks, locale, t };
+  }, [packs, showPacks, locale, t]);
 
   useEffect(() => {
     if (!lobbyId || !listening) return;
@@ -25,8 +25,9 @@ export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, p
     const socket = getSocket();
     const onAsked = (data: { lobbyId: string; pack: string; userId: string; username: string }) => {
       if (data.lobbyId !== lobbyId) return;
-      const pack = latest.current.packs.find((entry) => entry.slug === data.pack);
-      toast.message(t("auctionPacks.askedBanner", { name: data.username, pack: pack ? packTitle(pack, latest.current.locale) : data.pack }), {
+      const { packs, locale, t } = latest.current;
+      const pack = packs.find((entry) => entry.slug === data.pack);
+      toast.message(t("auctionPacks.askedBanner", { name: data.username, pack: pack ? packTitle(pack, locale) : data.pack }), {
         duration: 10_000,
         action: {
           label: t("auctionPacks.seePack"),
@@ -45,5 +46,5 @@ export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, p
       // Another room, or no longer hosting: an ask looked at here is not opened there.
       usePackAskStore.getState().clear();
     };
-  }, [lobbyId, listening, t]);
+  }, [lobbyId, listening]);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CheckCircle2, Copy, Link2, LogOut, Pause, Play, SlidersHorizontal, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
@@ -36,6 +36,7 @@ interface Props {
   capacity: number;
   host: boolean;
   ready: boolean;
+  readyButton?: RefObject<HTMLButtonElement | null>;
   onReady: () => void;
   held?: boolean;
   disabled?: boolean;
@@ -53,7 +54,7 @@ interface Props {
 }
 
 export function MobileLobby({ navigation, setup, controls, members, name, code, capacity, host, ready,
-  onReady, held, disabled, status, start, onLeave, leaving, h2h, resizeTeam, myUserId = null, hostStrip, onPickHost }: Props) {
+  readyButton, onReady, held, disabled, status, start, onLeave, leaving, h2h, resizeTeam, myUserId = null, hostStrip, onPickHost }: Props) {
   const { t } = useLocale();
   const { section, navigate, scroll } = navigation;
   const [paused, setPaused] = useState(false);
@@ -120,7 +121,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
     </div>
     <footer className={styles.dock} data-lobby-dock={!resizeTeam || undefined}>
       <div aria-live="polite"><strong>{t("friend.ready")} · {members.filter(m=>m.isReady).length}/{count}</strong><small>{status}</small></div>
-      <button aria-pressed={ready} aria-busy={held} disabled={disabled} onClick={onReady}><CheckCircle2 size={19}/>{t(held?"friend.savingSettings":ready?"friend.readyTapToUnready":"friend.markReady")}</button>
+      <button ref={readyButton} aria-pressed={ready} aria-busy={held} disabled={disabled} onClick={onReady}><CheckCircle2 size={19}/>{t(held?"friend.savingSettings":ready?"friend.readyTapToUnready":"friend.markReady")}</button>
       {start}
     </footer>
   </div>;
