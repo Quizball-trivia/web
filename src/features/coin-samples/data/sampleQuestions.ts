@@ -23,8 +23,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "tr": "1990 FIFA Dünya Kupası yarı finalinde Diego Maradona ve Arjantin, penaltılarda hangi ev sahibi ülkeyi mağlup etti?",
       "ru": "Какую страну-хозяйку Диего Марадона и Аргентина победили по пенальти в полуфинале ЧМ-1990?",
       "pt": "Na semifinal da Copa do Mundo FIFA de 1990, Diego Maradona e a Argentina venceram qual país-sede nos pênaltis?",
-      "de": "Bei welchem Gastgeberland setzten sich Diego Maradona und Argentinien im Halbfinale der FIFA-Weltmeisterschaft 1990 im Elfmeterschießen durch?",
-      "it": "Quale nazionale ospitante eliminarono ai rigori Diego Maradona e l’Argentina nella semifinale dei Mondiali del 1990?"
+      "de": "Gegen welches Gastgeberland gewannen Diego Maradona und Argentinien im Halbfinale der WM 1990 im Elfmeterschießen?",
+      "it": "Contro quale nazionale ospitante vinsero ai rigori Diego Maradona e l’Argentina nella semifinale dei Mondiali del 1990?"
     },
     "options": [
       {
@@ -2157,7 +2157,7 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая страна-хозяйка выбила Испанию в четвертьфинале ЧМ-1934?",
       "pt": "Qual país-sede eliminou a Espanha nas quartas de final da Copa do Mundo de 1934?",
       "de": "Welches Gastgeberland warf Spanien im Viertelfinale der WM 1934 aus dem Turnier?",
-      "it": "Quale paese ospitante eliminò la Spagna ai quarti di finale dei Mondiali del 1934?"
+      "it": "Da quale nazionale ospitante fu eliminata la Spagna ai quarti di finale dei Mondiali del 1934?"
     },
     "options": [
       {
@@ -2229,14 +2229,14 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "it": "Mondiali di Germania 2006"
     },
     "prompt": {
-      "en": "Who scored the first goal for Germany in their penalty shootout victory against Argentina at the World Cup 2006?",
+      "en": "Who converted Germany’s first penalty in the shootout against Argentina at the 2006 World Cup?",
       "ka": "ვინ გაიტანა პირველი პენალტი გერმანიისთვის არგენტინის წინააღმდეგ მოგებულ სერიაში 2006 წლის მსოფლიო ჩემპიონატზე?",
-      "es": "¿Quién marcó el primer gol para Alemania en su victoria en la tanda de penaltis contra Argentina en el Mundial de 2006?",
-      "tr": "2006 Dünya Kupası'nda Almanya'nın Arjantin'e karşı penaltı atışları zaferinde Almanya'nın ilk golünü kim attı?",
+      "es": "¿Quién convirtió el primer penalti de Alemania en la tanda contra Argentina en el Mundial de 2006?",
+      "tr": "2006 Dünya Kupası’nda Arjantin’e karşı seri penaltılarda Almanya’nın ilk penaltısını kim gole çevirdi?",
       "ru": "Кто забил первый гол Германии в серии пенальти против Аргентины на ЧМ-2006?",
-      "pt": "Quem marcou o primeiro gol da Alemanha na vitória sobre a Argentina nos pênaltis na Copa do Mundo de 2006?",
+      "pt": "Quem converteu a primeira cobrança da Alemanha na disputa de pênaltis contra a Argentina na Copa do Mundo de 2006?",
       "de": "Wer verwandelte Deutschlands ersten Elfmeter beim Sieg im Elfmeterschießen gegen Argentinien bei der WM 2006?",
-      "it": "Chi segnò il primo gol della Germania nella vittoria ai rigori contro l’Argentina ai Mondiali del 2006?"
+      "it": "Chi trasformò il primo tiro della Germania nella serie di rigori contro l’Argentina ai Mondiali del 2006?"
     },
     "options": [
       {
@@ -2472,7 +2472,7 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "tr": "2014 Dünya Kupası son 16 turunda Kolombiya, hangi takımı 2-0 mağlup etti?",
       "ru": "Какую команду Колумбия обыграла со счётом 2:0 в 1/8 финала чемпионата мира 2014 года?",
       "pt": "Qual time a Colômbia venceu por 2 a 0 nas oitavas de final da Copa do Mundo de 2014?",
-      "de": "Welche Mannschaft besiegte Kolumbien im Achtelfinale der WM 2014 mit 2:0?",
+      "de": "Gegen welche Mannschaft gewann Kolumbien im Achtelfinale der WM 2014 mit 2:0?",
       "it": "Contro quale squadra vinse 2-0 la Colombia agli ottavi dei Mondiali del 2014?"
     },
     "options": [
@@ -2625,10 +2625,10 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
     },
     "prompt": {
       "en": "At the 1958 World Cup final in Sweden, Brazil crushed the hosts 5–2 — their first ever title. Who scored Brazil's first two goals of that final?",
-      "ka": "1958 წლის მსოფლიო ჩემპიონატის ფინალში შვედეთში, ბრაზილიამ მასპინძლები 5–2 გაანადგურა — ეს მათი პირველი ტიტული იყო. ვინ გახდა ამ ფინალის ბომბარდირი ორი გატანილი გოლით?",
-      "es": "En la final de la Copa Mundial de 1958 en Suecia, Brasil aplastó a los anfitriones 5-2, su primer título. ¿Quién fue el máximo goleador de esa final, anotando dos veces?",
-      "tr": "1958 İsveç'teki Dünya Kupası finalinde Brezilya ev sahibi ülkeyi 5-2 yenerek ilk şampiyonluğunu kazandı. O finalde iki gol atan oyunculardan biri kimdi?",
-      "ru": "Кто оформил дубль за сборную Бразилии в финале чемпионата мира 1958 года против Швеции (5:2)?",
+      "ka": "1958 წლის მსოფლიო ჩემპიონატის ფინალში ბრაზილიამ მასპინძელი შვედეთი 5–2 დაამარცხა და პირველად გახდა მსოფლიო ჩემპიონი. ვინ გაიტანა ბრაზილიის პირველი ორი გოლი?",
+      "es": "Brasil venció 5-2 a la anfitriona Suecia en la final del Mundial de 1958 y ganó su primer título. ¿Quién marcó los dos primeros goles de Brasil?",
+      "tr": "1958 Dünya Kupası finalinde ev sahibi İsveç’i 5-2 yenen Brezilya ilk şampiyonluğunu kazandı. Brezilya’nın ilk iki golünü kim attı?",
+      "ru": "В финале чемпионата мира 1958 года Бразилия обыграла хозяев турнира, шведов, со счётом 5:2 и впервые завоевала титул. Кто забил первые два гола бразильцев?",
       "pt": "Na final da Copa do Mundo de 1958, na Suécia, o Brasil venceu os anfitriões por 5–2 e conquistou seu primeiro título. Quem marcou os dois primeiros gols do Brasil nessa final?",
       "de": "Brasilien besiegte Schweden im Finale der WM 1958 mit 5:2 und holte seinen ersten Titel. Wer erzielte die ersten beiden brasilianischen Tore?",
       "it": "Nella finale dei Mondiali del 1958 in Svezia, il Brasile travolse i padroni di casa per 5-2, conquistando il suo primo titolo. Chi segnò i primi due gol del Brasile in quella finale?"
@@ -3177,14 +3177,14 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "it": "Paesi Bassi"
     },
     "prompt": {
-      "en": "Which player is the second all-time top scorer for the Netherlands behind Van Persie?",
-      "ka": "რომელი მოთამაშეა ნიდერლანდების ნაკრების ყველა დროის მეორე ბომბარდირი ვან პერსის შემდეგ?",
-      "es": "¿Qué jugador es el segundo máximo goleador de todos los tiempos de los Países Bajos, por detrás de Van Persie?",
-      "tr": "Van Persie'nin ardından Hollanda'nın en golcü ikinci oyuncusu kimdir?",
-      "ru": "Кто занимает второе место в списке лучших бомбардиров сборной Нидерландов после ван Перси?",
-      "pt": "Qual jogador é o segundo maior artilheiro da história dos Países Baixos, atrás de Van Persie?",
-      "de": "Welcher Spieler liegt in der ewigen Torschützenliste der Niederlande hinter Van Persie auf Platz zwei?",
-      "it": "Quale calciatore è il secondo miglior marcatore di sempre dei Paesi Bassi, dopo Van Persie?"
+      "en": "Which player finished his international career with 42 goals for the Netherlands?",
+      "ka": "რომელმა ფეხბურთელმა დაასრულა სანაკრებო კარიერა ნიდერლანდების ნაკრებში გატანილი 42 გოლით?",
+      "es": "¿Qué futbolista terminó su carrera internacional con 42 goles en la selección de los Países Bajos?",
+      "tr": "Hangi futbolcu millî takım kariyerini Hollanda formasıyla 42 gol atarak tamamladı?",
+      "ru": "Кто завершил карьеру в сборной Нидерландов с 42 голами за национальную команду?",
+      "pt": "Qual jogador encerrou a carreira na seleção dos Países Baixos com 42 gols?",
+      "de": "Welcher Spieler beendete seine Karriere in der niederländischen Nationalmannschaft mit 42 Toren?",
+      "it": "Quale calciatore ha chiuso la carriera in nazionale con 42 gol per i Paesi Bassi?"
     },
     "options": [
       {
@@ -4278,14 +4278,14 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "it": "Champions League"
     },
     "prompt": {
-      "en": "How many times has a team won the UEFA Champions League on their home stadium (as of 2026)?",
-      "ka": "რამდენჯერ მოიგო გუნდმა უეფას ჩემპიონთა ლიგა საკუთარ სტადიონზე (2026 წლის მონაცემებით)?",
-      "es": "¿Cuántas veces ha ganado un equipo la UEFA Champions League en su estadio (a partir de 2026)?",
-      "tr": "Bir takım, kendi sahasında kaç kez UEFA Şampiyonlar Ligi'ni kazanmıştır (2026 itibarıyla)?",
-      "ru": "Сколько раз команда выигрывала UEFA Champions League на своем домашнем стадионе (на 2026 год)?",
-      "pt": "Quantas vezes um time venceu a UEFA Champions League em seu próprio estádio (até 2026)?",
-      "de": "Wie oft hat eine Mannschaft die UEFA Champions League im eigenen Stadion gewonnen (Stand: 2026)?",
-      "it": "Quante volte una squadra ha vinto la UEFA Champions League nel proprio stadio (al 2026)?"
+      "en": "Through 2012, how many clubs had played a European Cup or UEFA Champions League final in their own stadium?",
+      "ka": "2012 წლის ჩათვლით რამდენმა კლუბმა ითამაშა ევროპის ჩემპიონთა თასის ან უეფას ჩემპიონთა ლიგის ფინალი საკუთარ სტადიონზე?",
+      "es": "¿Cuántos clubes habían disputado una final de la Copa de Europa o de la UEFA Champions League en su propio estadio hasta 2012 inclusive?",
+      "tr": "2012 yılı dâhil olmak üzere kaç kulüp Avrupa Şampiyon Kulüpler Kupası veya UEFA Şampiyonlar Ligi finalini kendi stadında oynadı?",
+      "ru": "Сколько клубов сыграло финал Кубка европейских чемпионов или Лиги чемпионов УЕФА на своём стадионе по 2012 год включительно?",
+      "pt": "Até 2012, inclusive, quantos clubes disputaram uma final da Copa dos Campeões da Europa ou da UEFA Champions League no próprio estádio?",
+      "de": "Wie viele Vereine bestritten bis einschließlich 2012 ein Finale im Europapokal der Landesmeister oder in der UEFA Champions League im eigenen Stadion?",
+      "it": "Fino al 2012 compreso, quanti club hanno disputato una finale di Coppa dei Campioni o di UEFA Champions League nel proprio stadio?"
     },
     "options": [
       {
