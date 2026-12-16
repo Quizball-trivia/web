@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
+import { HostCrown } from "./host/HostControls";
 import { DEFAULT_AVATAR_PRIMARY, DEFAULT_AVATAR_SECONDARY } from "@/lib/avatars";
 import type { HeadToHeadSummary } from "@/lib/domain";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
@@ -21,6 +22,8 @@ interface LobbyHeaderProps {
   h2hSummary: HeadToHeadSummary | null;
   /** Max players for the current mode (classic 2, party quiz 6, ranked sim 2). */
   maxMembers: number;
+  /** The host taps another member to hand them the room; absent for everyone else. */
+  onPickHost?: (userId: string) => void;
 }
 
 const labelStyle = {
@@ -74,6 +77,7 @@ export function LobbyHeader({
   members,
   h2hSummary,
   maxMembers,
+  onPickHost,
 }: LobbyHeaderProps) {
   const { t } = useLocale();
   const inviteUrl = lobbyCode ? buildFriendInviteUrl(lobbyCode) : null;
@@ -229,6 +233,7 @@ export function LobbyHeader({
             const isMe = member.userId === me?.userId;
             const avatarBase =
               member.avatarUrl ?? (isMe ? DEFAULT_AVATAR_PRIMARY : DEFAULT_AVATAR_SECONDARY);
+            const pickable = Boolean(onPickHost) && !isMe;
 
             return (
               <div
@@ -237,6 +242,11 @@ export function LobbyHeader({
               >
                 <div className="flex items-center gap-3">
                   <div className="relative shrink-0">
+                    {pickable && (
+                      <button type="button" data-pick-host={member.userId} onClick={() => onPickHost?.(member.userId)}
+                        aria-label={`${t("lobbyHost.makeHost")}: ${member.username}`} title={t("lobbyHost.makeHost")}
+                        className="absolute inset-0 z-30 rounded-full ring-brand-yellow transition-shadow hover:ring-2 focus-visible:ring-2 focus-visible:outline-none" />
+                    )}
                     <SeatFlairAvatar
                       customization={member.avatarCustomization ?? { base: avatarBase }}
                       flair={member.flair}
@@ -258,14 +268,7 @@ export function LobbyHeader({
                         <Check className="size-4" strokeWidth={3.5} />
                       </span>
                     ) : null}
-                    {member.isHost ? (
-                      <span
-                        className="absolute -top-2 -right-2 rounded-full bg-brand-orange px-1.5 py-[2px] uppercase text-white"
-                        style={{ fontFamily: poppins, fontWeight: 600, fontSize: 8, letterSpacing: '0.06em' }}
-                      >
-                        {t("friend.host")}
-                      </span>
-                    ) : null}
+                    {member.isHost ? <HostCrown className="absolute -top-2 -right-3 z-20" /> : null}
                   </div>
 
                   <div className="max-w-28">

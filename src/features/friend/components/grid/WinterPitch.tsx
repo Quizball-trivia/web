@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
+import { Crown } from "lucide-react";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
 import { FULL_H, FULL_W, HIP_Y, bootPoint } from "@/features/zone-match/zoneMatch.fullBody";
@@ -21,7 +22,8 @@ const PlayerBody = memo(function PlayerBody({id, customization, seed, rigs}: {
 });
 
 const ground=207;
-export function WinterPitch({members,paused}:{members:LobbyMember[];paused:boolean}){
+/** `onPickHost` (host only, before the start): another player's figure becomes a button that opens "Make host". */
+export function WinterPitch({members,paused,onPickHost,pickLabel}:{members:LobbyMember[];paused:boolean;onPickHost?:(userId:string)=>void;pickLabel?:(name:string)=>string}){
   const root=useRef<HTMLDivElement>(null);
   const rigs=useRef(new Map<string,FullBodyEls>());
   const ball=useRef<HTMLDivElement>(null);
@@ -161,7 +163,9 @@ export function WinterPitch({members,paused}:{members:LobbyMember[];paused:boole
     {members.map((m,i)=><div key={m.userId} data-player={m.userId} data-seated={onRail(i,members.length)} className={styles.player}>
       <div className={styles.shadow}/>
       <PlayerBody id={m.userId} customization={m.avatarCustomization} seed={i} rigs={rigs} />
-      <span className={styles.name} style={{maxWidth:"var(--label)"}}>{m.isHost&&<span className={styles.host}>★ </span>}{m.username}{m.isReady?" ✓":""}</span>
+      <span className={styles.name} data-host={m.isHost||undefined} style={{maxWidth:"var(--label)"}}>{m.isHost&&<Crown aria-label="Host" className={styles.host} size={12} strokeWidth={2.75}/>}{m.username}{m.isReady?" ✓":""}</span>
+      {onPickHost&&!m.isHost&&<button type="button" data-pick-host={m.userId} className={styles.pick}
+        aria-label={pickLabel?.(m.username)??m.username} title={pickLabel?.(m.username)} onClick={()=>onPickHost(m.userId)}/>}
     </div>)}
     <div ref={ball} hidden={!members.length} className={styles.ball} aria-hidden/>
   </div>

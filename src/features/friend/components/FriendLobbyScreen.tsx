@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEnsureGuestPrincipal } from "@/lib/realtime/realtime-principal";
 import { ZONE_BOT_ENABLED } from "@/lib/config";
-import { CheckCircle2, Loader2, LogOut, Pause, Play, RotateCw } from "lucide-react";
+import { CheckCircle2, Crown, Loader2, LogOut, Pause, Play, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useMobile";
 import { MobileLobby, useGridNavigation } from "./grid/MobileLobby";
@@ -13,6 +13,8 @@ import { LobbyHeader } from "./LobbyHeader";
 import { LobbySettings } from "./LobbySettings";
 import { type FriendLobbyInviteSource, useFriendLobbyLogic } from "../hooks/useFriendLobbyLogic";
 import { AlreadyInLobbyModal } from "./AlreadyInLobbyModal";
+import { ChangeHostSheet, HostStrip } from "./host/HostControls";
+import { useHostTransfer } from "./host/useHostTransfer";
 import { InviteFailureScreen } from "./InviteFailureScreen";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { DuelGameId, LobbySeenGame, RoomGameId } from "@/lib/realtime/socket.types";
@@ -153,6 +155,12 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   const mobile = useIsMobile();
   const [paused, setPaused] = useState(false);
   const navigation = useGridNavigation(isCurrentHost);
+  const hostTransfer = useHostTransfer(lobby?.lobbyId ?? null, me?.userId ?? null, members);
+  /** Open with the member tapped on the roster (or nobody, from "Change host"). */
+  const [hostSheet, setHostSheet] = useState<{ initial: string | null } | null>(null);
+  const canHandOver = isCurrentHost && lobby?.status === "waiting" && members.length > 1;
+  const pickHost = canHandOver ? (userId: string) => setHostSheet({ initial: userId }) : undefined;
+  const hostStrip = lobby ? <HostStrip members={members} myUserId={me?.userId ?? null} onChangeHost={() => setHostSheet({ initial: null })} /> : null;
   const allReady = members.length > 0 && members.every((member) => member.isReady);
   const isPartyMode =
     settings?.gameMode === "friendly_party_quiz" || (members.length > 2 && modeCaps.promotesToPartyQuiz);
@@ -321,7 +329,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
 
       {!mobile && <LobbyHeader
         rosterScene={members.length ? <>
-          <WinterPitch members={members} paused={paused}/>
+          <WinterPitch members={members} paused={paused} onPickHost={pickHost} pickLabel={(name) => t("lobbyHost.confirm", { name })}/>
           <button type="button" aria-label={t(paused ? "friend.gridPlay" : "friend.gridPause")}
             onClick={() => setPaused(!paused)}
             className="absolute top-2 right-2 grid size-11 place-items-center rounded-xl bg-black/65 text-white">
@@ -334,7 +342,18 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
         members={members}
         h2hSummary={h2hSummary}
         maxMembers={lobbyMaxMembers}
+        onPickHost={pickHost}
       />}
+
+      <ChangeHostSheet
+        open={hostSheet !== null && canHandOver}
+        members={members}
+        myUserId={me?.userId ?? null}
+        initial={hostSheet?.initial ?? null}
+        busy={hostTransfer.busy}
+        onConfirm={(userId) => void hostTransfer.transfer(userId).then((done) => { if (done) setHostSheet(null); })}
+        onClose={() => setHostSheet(null)}
+      />
 
       <LobbySettings
         mobilePicker={mobile ? navigation.picker : undefined}
@@ -352,6 +371,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
         layout={(setup, controls) => mobile ? (
           <MobileLobby navigation={navigation} setup={setup} controls={controls} name={lobby?.displayName}
             code={lobbyCode} members={members} capacity={lobbyMaxMembers} h2h={h2hSummary}
+            myUserId={me?.userId ?? null} hostStrip={hostStrip} onPickHost={pickHost}
             host={isCurrentHost} ready={displayedReady} held={heldValid} onReady={handleReadyClick}
             disabled={!lobby || isSittingOutRoomGame || matchIsStarting}
             status={matchIsStarting ? t("friend.preparingMatchSpinner") : statusCopy}
@@ -367,16 +387,8 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
             <div className="min-w-0 lg:col-span-2">{setup}</div>
             <div className="min-w-0 space-y-4">
               <div className="rounded-[20px]">
-                <div className="pb-3">
-                  <h2
-                    className="text-white uppercase"
-                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
-                  >
-                    {t("friend.readyCheck")}
-                  </h2>
-                </div>
                 <div
-                  className="rounded-[20px] px-7 py-7 space-y-5 lg:mt-6"
+                  className="rounded-[20px] px-7 py-7 space-y-5 lg:mt-5"
                   style={{
                     background: 'linear-gradient(180deg, #1645FF 35%, #1a35a1 100%)',
                   }}
@@ -460,6 +472,19 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                         {t("friend.preparingMatchSpinner")}
                       </span>
                     </div>
+                  )}
+
+                  {canHandOver && (
+                    <button
+                      type="button"
+                      data-change-host=""
+                      onClick={() => setHostSheet({ initial: null })}
+                      className="w-full h-12 rounded-[20px] bg-brand-yellow text-black uppercase transition-[filter] hover:brightness-105 flex items-center justify-center gap-2 active:scale-[0.98]"
+                      style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
+                    >
+                      <Crown className="size-4" strokeWidth={2.5} />
+                      {t("lobbyHost.changeHost")}
+                    </button>
                   )}
 
                   <button

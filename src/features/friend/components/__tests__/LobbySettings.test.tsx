@@ -85,13 +85,14 @@ describe("LobbySettings in an Auction 2.0 room", () => {
   const AUCTION2 = {
     enabled: true,
     packs: [
-      { slug: "everyone", title: { en: "Everyone" }, cards: 260, maxPlayers: 10 },
-      { slug: "small-cup", title: { en: "Small Cup" }, cards: 70, maxPlayers: 4 },
+      { slug: "everyone", title: { en: "Everyone" }, cards: 260, maxPlayers: 10, paid: false, priceCents: 0, productSlug: null, cover: [] },
+      { slug: "small-cup", title: { en: "Small Cup" }, cards: 70, maxPlayers: 4, paid: false, priceCents: 0, productSlug: null, cover: [] },
     ],
     budgets: [150, 300, 500],
     clocks: [7, 10, 15, 20],
     defaults: { budget: 300, clock: 10, managers: true },
     maxPlayers: 10,
+    bundle: null,
   };
   const LEGACY = { ...AUCTION2, enabled: false, packs: [], budgets: [], clocks: [], maxPlayers: 0 };
   const show = (lobby: LobbyState, auctionOptions: typeof AUCTION2 | null, isHost = true) => {
@@ -141,7 +142,14 @@ describe("LobbySettings in an Auction 2.0 room", () => {
 });
 
 describe("Compact lobby picker", () => {
-  it("starts expanded, combines filters with search, and closes on selection", () => {
+  it("stays open after picking a game other than the auction", () => {
+    renderSettings(makeLobby("friendly_possession"));
+    fireEvent.click(screen.getByRole("button", { name: "friend.footballGrid" }));
+    expect(screen.getByRole("searchbox")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "friend.closePicker" }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("starts expanded, combines filters with search, and closes on picking the auction", () => {
     renderSettings(makeLobby("friendly_possession"));
     const toggle = screen.getByRole("button", { name: "friend.closePicker" });
     expect(toggle.getAttribute("aria-expanded")).toBe("true");

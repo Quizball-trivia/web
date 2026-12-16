@@ -27,3 +27,8 @@
 .player[data-seated=true] .shadow{bottom:32%;height:9px}
 .player[data-seated=true] .name{top:auto;bottom:calc(100% + 2px);font-size:10px;padding:2px 7px;background:#07162ee6}
 @container(max-width:600px){.player[data-seated=true] .name{font-size:9px;bottom:100%;padding:1px 3px}}
+/* The host's label: yellow with a crown, so who hosts reads at a glance. */
+.name[data-host]{background:#ffe500;color:#000;font-weight:800}
+.name[data-host] .host{display:inline;vertical-align:-1px;margin-right:3px;color:#000}
+.pick{position:absolute;inset:0 0 -14px;cursor:pointer;border-radius:14px;background:transparent;outline:none;transition:box-shadow .15s}
+.pick:hover,.pick:focus-visible{box-shadow:0 0 0 2px var(--color-brand-yellow,#ffe500)}

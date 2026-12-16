@@ -1,0 +1,185 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { MessageKey } from "@/lib/i18n/messages";
+import type { AuctionFriendlyPack, AuctionPackBundle } from "@/lib/queries/auctionFriendly.queries";
+import type { Auction2Footballer } from "@/features/auction2/types";
+import { getSocket } from "@/lib/realtime/socket-client";
+import { useAuthPromptStore } from "@/stores/authPrompt.store";
+import { AuctionPacksPanel } from "./AuctionPacksPanel";
+import { PackSheet, type SheetTarget } from "./PackSheet";
+import { PackOpening, type OpeningPack } from "./PackOpening";
+import { bundleWorthIt, packInPlay, packTitle } from "./packs";
+import { MY_AUCTION_PACKS_KEY, fetchPackPreview, openedInReturnTab, useAuctionPackCheckout, type CheckoutFailure } from "./useAuctionPackCheckout";
+
+const FAILURE_KEY: Record<Exclude<CheckoutFailure, "signIn" | "popupBlocked">, MessageKey> = {
+  owned: "auctionPacks.owned",
+  busy: "auctionPacks.checkoutOpen",
+  refunded: "auctionPacks.refundedOwned",
+  failed: "auctionPacks.failed",
+};
+
+/** The cards an opening shows: a single's headline five, or the best card of each of a bundle's first five packs. */
+async function openingCards(packs: readonly string[]): Promise<Auction2Footballer[]> {
+  if (packs.length === 1) return fetchPackPreview(packs[0]);
+  const firsts = await Promise.all(packs.slice(0, 5).map(async (slug) => (await fetchPackPreview(slug))[0]));
+  return firsts.filter((card): card is Auction2Footballer => Boolean(card));
+}
+
+type RoomPacksProps = {
+  lobbyId: string | null;
+  packs: readonly AuctionFriendlyPack[];
+  bundle: AuctionPackBundle | null;
+  /** The host's pick as stored on the room; null when none. */
+  chosen: string | null;
+  /** The paid packs the host holds (from the room's state). */
+  unlocked: readonly string[] | undefined;
+  memberCount: number;
+  isHost: boolean;
+  onSelect: (slug: string) => void;
+};
+
+/**
+ * The Auction room's packs: what plays, what the host may pick, and buying the rest (a single or the bundle), then the
+ * pack opening. The host's packs count for the whole room; a member who is not the host asks the host for one.
+ * With nothing for sale (paid packs off) it is the plain pick, with no checkout behind it.
+ */
+export function AuctionRoomPacks(props: RoomPacksProps) {
+  const { packs, chosen, memberCount, isHost, onSelect } = props;
+  if (packs.some((pack) => pack.paid)) return <PaidRoomPacks {...props} />;
+  const none = new Set<string>();
+  return (
+    <AuctionPacksPanel packs={packs} bundle={null} playing={packInPlay(packs, chosen, none, memberCount)?.slug ?? null} unlocked={none}
+      isHost={isHost} memberCount={memberCount} asked={null} onSelect={onSelect} onOpenPack={() => undefined} onOpenBundle={() => undefined} onAsk={() => undefined} />
+  );
+}
+
+function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList, memberCount, isHost, onSelect }: RoomPacksProps) {
+  const { t, locale } = useLocale();
+  const openAuthPrompt = useAuthPromptStore((state) => state.open);
+  const unlockedKey = (unlockedList ?? []).join(",");
+  const unlocked = useMemo(() => new Set(unlockedKey ? unlockedKey.split(",") : []), [unlockedKey]);
+  const [target, setTarget] = useState<SheetTarget | null>(null);
+  const [opening, setOpening] = useState<{ packs: OpeningPack[]; cards: Auction2Footballer[] } | null>(null);
+  const [asked, setAsked] = useState<string | null>(null);
+  const titleOf = useCallback((slug: string) => {
+    const pack = packs.find((entry) => entry.slug === slug);
+    return pack ? packTitle(pack, locale) : slug;
+  }, [packs, locale]);
+
+  const onUnlocked = useCallback((bought: string[], sessionId: string) => {
+    setTarget(null);
+    if (openedInReturnTab(sessionId)) {
+      toast.success(bought.length === 1 ? t("auctionPacks.unlocked", { pack: titleOf(bought[0]) }) : t("auctionPacks.unlockedAll", { count: bought.length }));
+      return;
+    }
+    void openingCards(bought).then((cards) => setOpening({ packs: bought.map((slug) => ({ slug, title: titleOf(slug), faces: packs.find((pack) => pack.slug === slug)?.cover })), cards }));
+  }, [titleOf, t, packs]);
+  const onFailure = useCallback((failure: Exclude<CheckoutFailure, "popupBlocked">) => {
+    if (failure === "signIn") {
+      toast.message(t("auctionPacks.signInToBuy"));
+      openAuthPrompt();
+      return;
+    }
+    toast.error(t(FAILURE_KEY[failure]));
+    setTarget(null);
+  }, [openAuthPrompt, t]);
+  const handlers = useMemo(() => ({ onUnlocked, onFailure }), [onUnlocked, onFailure]);
+  const checkout = useAuctionPackCheckout(handlers);
+
+  const queryClient = useQueryClient();
+  // Bought, refunded or given back elsewhere: the server also re-sends the room's state.
+  useEffect(() => {
+    const socket = getSocket();
+    const onChanged = () => void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
+    socket.on("auction:packs_changed", onChanged);
+    return () => {
+      socket.off("auction:packs_changed", onChanged);
+    };
+  }, [queryClient]);
+
+  // Everyone in the room sees a member's ask; the host gets the pack's sheet one tap away.
+  useEffect(() => {
+    const socket = getSocket();
+    const onAsked = (data: { lobbyId: string; pack: string; userId: string; username: string }) => {
+      if (data.lobbyId !== lobbyId || !isHost) return;
+      toast.message(t("auctionPacks.askedBanner", { name: data.username, pack: titleOf(data.pack) }), {
+        duration: 10_000,
+        action: { label: t("auctionPacks.seePack"), onClick: () => setTarget({ kind: "pack", slug: data.pack }) },
+      });
+    };
+    socket.on("lobby:auction_pack_asked", onAsked);
+    return () => {
+      socket.off("lobby:auction_pack_asked", onAsked);
+    };
+  }, [lobbyId, isHost, t, titleOf]);
+
+  const playing = packInPlay(packs, chosen, unlocked, memberCount)?.slug ?? null;
+  const ask = (slug: string) => {
+    if (!lobbyId) return;
+    getSocket().emit("lobby:auction_pack_ask", { lobbyId, pack: slug });
+    setAsked(slug);
+    toast.message(t("auctionPacks.askSent"));
+  };
+  const singleBought = opening && opening.packs.length === 1 ? opening.packs[0].slug : null;
+
+  return (
+    <>
+      <AuctionPacksPanel
+        packs={packs}
+        bundle={bundle}
+        playing={playing}
+        unlocked={unlocked}
+        isHost={isHost}
+        memberCount={memberCount}
+        asked={asked}
+        onSelect={onSelect}
+        onOpenPack={(slug) => setTarget({ kind: "pack", slug })}
+        onOpenBundle={() => setTarget({ kind: "bundle" })}
+        onAsk={ask}
+      />
+      <PackSheet
+        target={checkout.paying ? null : target}
+        packs={packs}
+        bundle={isHost ? bundleWorthIt(packs, bundle, unlocked) : null}
+        unlocked={unlocked}
+        busy={checkout.starting}
+        onBuy={(productSlug) => void checkout.buy(productSlug)}
+        onClose={() => setTarget(null)}
+      />
+      {checkout.paying && typeof document !== "undefined" && createPortal(
+        <div role="status" data-pack-paying="" className="fixed inset-x-4 bottom-24 z-[85] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-surface-map-panel px-4 py-3 shadow-lg md:bottom-8">
+          <Loader2 className="size-5 shrink-0 animate-spin text-brand-yellow" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <b className="block text-[13px] font-black text-white">{t(checkout.checkoutUrl ? "auctionPacks.popupBlocked" : "auctionPacks.paying")}</b>
+            {!checkout.checkoutUrl && <span className="block text-xs text-white/65">{t("auctionPacks.payingSub")}</span>}
+          </span>
+          {checkout.checkoutUrl && (
+            <a href={checkout.checkoutUrl} target="_blank" rel="noopener noreferrer"
+              className="shrink-0 rounded-full bg-brand-yellow px-3 py-1.5 text-xs font-black text-black">
+              {t("auctionPacks.openPayment")}
+            </a>
+          )}
+          <button type="button" onClick={checkout.cancel} className="shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white">
+            {t("auctionPacks.cancelWait")}
+          </button>
+        </div>,
+        document.body,
+      )}
+      <PackOpening
+        packs={opening?.packs ?? null}
+        cards={opening?.cards ?? []}
+        onPlay={isHost && singleBought ? () => {
+          onSelect(singleBought);
+          setOpening(null);
+        } : undefined}
+        onClose={() => setOpening(null)}
+      />
+    </>
+  );
+}

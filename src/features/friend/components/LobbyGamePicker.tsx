@@ -50,15 +50,17 @@ type Props = {
   hasGuest: boolean;
   canEdit: boolean;
   onSelect: (choice: LobbyModeChoice) => void;
+  /** Desktop: the parent owns whether the list is open (else it starts open). */
+  expanded?: MobilePicker;
 };
 
-export function LobbyGamePicker({ mobile, tabs, selectedKey, description, memberCount, auctionRoom, hasGuest, canEdit, onSelect }: Props) {
+export function LobbyGamePicker({ mobile, tabs, selectedKey, description, memberCount, auctionRoom, hasGuest, canEdit, onSelect, expanded: controlled }: Props) {
   const { t, locale } = useLocale();
   const principal = useRealtimePrincipal();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const [expanded, setExpanded] = useState(true);
-  const open = mobile?.open ?? expanded;
-  const setOpen = mobile?.setOpen ?? setExpanded;
+  const open = mobile?.open ?? controlled?.open ?? expanded;
+  const setOpen = mobile?.setOpen ?? controlled?.setOpen ?? setExpanded;
   const [filter, setFilter] = useState<Filter>("filterAll");
   const [query, setQuery] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
@@ -72,9 +74,12 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
   // An older room may still be playing Classic or Ranked Sim. Show its actual selection
   // until the host changes it, without offering those modes in a Kick Off lobby.
   const kickoff = entries.find(game => game.choice.roomGame === "zone_match");
-  const games = kickoff
+  const rest = kickoff
     ? [kickoff, ...entries.filter(game => game !== kickoff && game.key !== "friendly_possession" && game.key !== "ranked_sim")]
     : entries;
+  // Auction leads the list (owner 2026-12-16), then Kick Off.
+  const auction = rest.find(game => game.choice.gameMode === "auction");
+  const games = auction ? [auction, ...rest.filter(game => game !== auction)] : rest;
   const matches = games.filter(game => (filter === "filterAll" || game.group === filter) && normalize(game.label).includes(normalize(query)));
   if (mobile) {
     const full = (choice: LobbyModeChoice) => Number(memberCount > choicePlayable(choice, auctionRoom));
@@ -88,7 +93,7 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
     trigger.current?.focus();
   }
   const panel = (
-        <div id={id} data-catalog="" className="space-y-2 rounded-[14px] bg-surface-deep p-2.5">
+        <div id={id} data-catalog="" className="space-y-2 rounded-[14px] border border-white/10 bg-white/[0.03] p-2.5 backdrop-blur-sm">
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute top-3 left-3 size-4 text-white/70" />
             <input type="search" aria-label={search} placeholder={search} value={query}
@@ -118,7 +123,9 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
                       return;
                     }
                     onSelect(choice);
-                    close();
+                    // Desktop: the list stays open to browse on (owner 2026-12-16); Auction closes it so its packs
+                    // show. The phone grid is its own step and always hands over to the game's setup.
+                    if (mobile || choice.gameMode === "auction") close();
                   }}
                   className={cn("flex min-h-12 scroll-mt-44 items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-xs font-semibold text-white disabled:cursor-not-allowed sm:text-[13px]",
                     selectedKey === key ? "bg-brand-blue" : "bg-white/5 enabled:hover:bg-white/10", overCapacity && "opacity-40")}>
@@ -139,7 +146,7 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
         close();
       }
     }}>
-      <div data-current="" className="flex flex-wrap items-center gap-3 rounded-[14px] border border-white/15 bg-surface-deep p-3">
+      <div data-current="" className="flex flex-wrap items-center gap-3 rounded-[14px] border border-white/15 bg-white/[0.04] p-3 backdrop-blur-sm">
         {current && <span aria-hidden className="size-11 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${current.src})` }} />}
         <div className="min-w-36 flex-1">
           <h3 className="text-sm font-semibold text-white">{current?.label ?? t("friend.roomGameUnknown")}</h3>

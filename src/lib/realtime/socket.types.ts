@@ -91,6 +91,10 @@ export interface LobbyState {
   members: LobbyMember[];
 }
 
+export type LobbyTransferHostResult =
+  | { ok: true }
+  | { ok: false; code: 'NOT_IN_LOBBY' | 'NOT_HOST' | 'LOBBY_NOT_WAITING' | 'NOT_FRIENDLY' | 'NOT_MEMBER' | 'MEMBER_AWAY' | 'SAME_USER' | 'RATE_LIMITED' | 'LOBBY_BUSY' | 'TRANSFER_FAILED'; message: string };
+
 export interface LobbySettings {
   gameMode: LobbyGameMode;
   /** The game of a duel room; null for every other mode. */
@@ -101,6 +105,8 @@ export interface LobbySettings {
   roomOptions?: Record<string, unknown> | null;
   /** This backend lets a Tic Tac Toe room set its own rules; absent on an older backend. */
   gridRules?: boolean;
+  /** Auction rooms with paid packs on: the paid packs the host holds. */
+  auctionPacksUnlocked?: string[];
   friendlyRandom: boolean;
   friendlyCategoryAId: string | null;
   friendlyCategoryBId: string | null;
@@ -1905,6 +1911,10 @@ export interface ClientToServerEvents {
     friendlyCategoryBId?: string | null;
     isPublic?: boolean;
   }) => void;
+  /** Host only, waiting friend rooms: hand the host role to another member who is here. */
+  'lobby:transfer_host': (data: { lobbyId?: string; toUserId: string }, ack?: (result: LobbyTransferHostResult) => void) => void;
+  /** A member (not the host) of an Auction room asks the host to unlock a paid pack. */
+  'lobby:auction_pack_ask': (data: { lobbyId?: string; pack: string }) => void;
   'lobby:start': (data?: { lobbyId?: string; seen?: LobbySeenGame; locale?: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' }) => void;
   'ranked:queue_join': (data?: RankedQueueJoinPayload) => void;
   'ranked:queue_leave': () => void;
@@ -2204,6 +2214,11 @@ export interface ServerToClientEvents {
   'session:blocked': (data: SessionBlockedPayload) => void;
   'auth:force_logout': (data: ForceLogoutPayload) => void;
   'lobby:state': (data: LobbyState) => void;
+  /** The room has a new host (handed over by the old one). The room's state follows. */
+  'lobby:host_changed': (data: { lobbyId: string; fromUserId: string; toUserId: string; username: string }) => void;
+  'lobby:auction_pack_asked': (data: { lobbyId: string; pack: string; userId: string; username: string }) => void;
+  /** This account's paid Auction packs changed (bought, refunded, restored). */
+  'auction:packs_changed': (data: { packs: string[] }) => void;
   'lobby:challenge_created': (data: LobbyChallengeCreatedPayload) => void;
   'lobby:challenge_received': (data: LobbyChallengeInvitePayload) => void;
   'lobby:challenge_status': (data: LobbyChallengeStatusPayload) => void;

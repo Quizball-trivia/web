@@ -1,0 +1,196 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api/api";
+import { ApiError } from "@/lib/api/api";
+import { fetchRealMoneyPurchase, startRealMoneyCheckout, type RealMoneyPurchase } from "@/features/store/coins/realMoney";
+import type { Auction2Footballer } from "@/features/auction2/types";
+import { useAuthStore } from "@/stores/auth.store";
+
+/*
+ * Paid Auction packs (owner 2026-12-16): All-Stars is free, the other packs are $0.99 each or all of them for $4.99.
+ * Bought from the Auction room. Stripe opens in a new tab so the buyer keeps their seat; this tab follows the payment
+ * and opens the pack as soon as it lands.
+ */
+
+export interface AuctionPackOffer {
+  slug: string;
+  packs: string[];
+  quoteHash: string;
+}
+
+export interface MyAuctionPacks {
+  held: string[];
+  offers: AuctionPackOffer[];
+}
+
+export const MY_AUCTION_PACKS_KEY = ["auction", "packs", "mine"] as const;
+
+function parseMine(raw: unknown): MyAuctionPacks {
+  const body = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const strings = (value: unknown) => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : []);
+  const offers = (Array.isArray(body.offers) ? body.offers : []).flatMap((entry): AuctionPackOffer[] => {
+    const offer = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
+    return typeof offer.slug === "string" && typeof offer.quoteHash === "string"
+      ? [{ slug: offer.slug, packs: strings(offer.packs), quoteHash: offer.quoteHash }]
+      : [];
+  });
+  return { held: strings(body.held), offers };
+}
+
+/** The signed-in account's packs and what is still on sale to it; nothing for a guest. */
+export function useMyAuctionPacks(enabled: boolean) {
+  const userId = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id ?? null : null));
+  return useQuery({
+    queryKey: [...MY_AUCTION_PACKS_KEY, userId],
+    // The generated API types predate this route.
+    queryFn: async () => parseMine(await api.GET("/api/v1/auction/packs/mine" as never)),
+    enabled: enabled && userId !== null,
+    staleTime: 30_000,
+  });
+}
+
+/** A pack's five headline cards, for its opening. Empty when it can't be read: the opening then shows the pack alone. */
+export async function fetchPackPreview(slug: string): Promise<Auction2Footballer[]> {
+  try {
+    const raw = (await api.GET(`/api/v1/auction/packs/${encodeURIComponent(slug)}/preview` as never)) as { cards?: unknown };
+    return Array.isArray(raw?.cards) ? (raw.cards as Auction2Footballer[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const OPENED_KEY = (sessionId: string) => `qb:auction-pack-opened:${sessionId}`;
+
+/** The payment tab opened this purchase's pack (it lands there first): the room then only says it is unlocked. */
+export function markOpenedInReturnTab(sessionId: string): void {
+  try {
+    window.localStorage.setItem(OPENED_KEY(sessionId), String(Date.now()));
+  } catch {
+    // Storage off: both tabs open the pack.
+  }
+}
+
+export function openedInReturnTab(sessionId: string): boolean {
+  try {
+    return window.localStorage.getItem(OPENED_KEY(sessionId)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "refunded" | "failed";
+
+const POLL_MS = 2_000;
+const GIVE_UP_MS = 15 * 60_000;
+
+/** What the room needs to buy a pack: start, follow, and the packs a landed payment unlocked. */
+export function useAuctionPackCheckout(handlers: {
+  onUnlocked: (packs: string[], sessionId: string) => void;
+  onFailure: (failure: Exclude<CheckoutFailure, "popupBlocked">) => void;
+}) {
+  const queryClient = useQueryClient();
+  const userId = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id ?? null : null));
+  const [starting, setStarting] = useState(false);
+  const [session, setSession] = useState<{ id: string; url: string; owner: string; since: number; tabOpened: boolean } | null>(null);
+  const handlersRef = useRef(handlers);
+  useEffect(() => {
+    handlersRef.current = handlers;
+  }, [handlers]);
+
+  const purchase = useQuery({
+    queryKey: ["auction", "packs", "purchase", session?.id ?? null],
+    queryFn: () => fetchRealMoneyPurchase(session!.id),
+    enabled: session !== null && session.owner === userId,
+    retry: false,
+    refetchInterval: (q) => {
+      const data = q.state.data as RealMoneyPurchase | undefined;
+      if (data && (data.status === "completed" || data.status === "refunded" || data.voided)) return false;
+      return session && Date.now() - session.since > GIVE_UP_MS ? false : POLL_MS;
+    },
+  });
+
+  const done = purchase.data?.status === "completed" || purchase.data?.status === "refunded" || Boolean(purchase.data?.voided);
+  const settledFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!session || !done || settledFor.current === session.id) return;
+    const packs = (purchase.data?.result as { packs?: string[] } | null | undefined)?.packs ?? [];
+    settledFor.current = session.id;
+    void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
+    const id = session.id;
+    if (purchase.data?.status === "completed" && packs.length > 0) {
+      // The buyer is still in the payment tab: open the pack once they are back here (that tab may have opened it).
+      const reveal = () => handlersRef.current.onUnlocked(packs, id);
+      if (document.visibilityState === "visible") reveal();
+      else {
+        const onVisible = () => {
+          if (document.visibilityState !== "visible") return;
+          document.removeEventListener("visibilitychange", onVisible);
+          reveal();
+        };
+        document.addEventListener("visibilitychange", onVisible);
+      }
+    } else handlersRef.current.onFailure(purchase.data?.voided ? "failed" : "refunded");
+    setSession(null);
+  }, [session, done, purchase.data, queryClient]);
+
+  // Another account signed in meanwhile: what was being paid was the other account's.
+  useEffect(() => {
+    if (session && session.owner !== userId) setSession(null);
+  }, [session, userId]);
+
+  /** Call straight from the click: the new tab must open before anything is awaited, or the browser blocks it. */
+  const buy = useCallback(async (productSlug: string) => {
+    const fail = (failure: Exclude<CheckoutFailure, "popupBlocked">) => handlersRef.current.onFailure(failure);
+    if (!userId) {
+      fail("signIn");
+      return;
+    }
+    if (starting) return;
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    setStarting(true);
+    try {
+      const mine = await queryClient.fetchQuery({ queryKey: [...MY_AUCTION_PACKS_KEY, userId], queryFn: async () => parseMine(await api.GET("/api/v1/auction/packs/mine" as never)), staleTime: 0 });
+      const offer = mine.offers.find((entry) => entry.slug === productSlug);
+      if (!offer) {
+        tab?.close();
+        fail("owned");
+        return;
+      }
+      const started = (await startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId })) as { url: string; sessionId?: string };
+      const sessionId = started.sessionId ?? new URL(started.url).pathname.split("/").pop() ?? "";
+      if (useAuthStore.getState().user?.id !== userId) {
+        tab?.close();
+        return;
+      }
+      if (tab) tab.location.href = started.url;
+      setSession({ id: sessionId, url: started.url, owner: userId, since: Date.now(), tabOpened: tab !== null });
+    } catch (error) {
+      tab?.close();
+      const status = error instanceof ApiError ? error.status : 0;
+      const code = error instanceof ApiError && typeof error.data === "object" && error.data !== null ? (error.data as { code?: unknown }).code : undefined;
+      if (status === 401) fail("signIn");
+      else if (code === "already_owned") fail("owned");
+      else if (code === "CONFLICT") fail("busy");
+      else fail("failed");
+      if (code === "already_owned" || code === "price_changed") void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
+    } finally {
+      setStarting(false);
+    }
+  }, [queryClient, starting, userId]);
+
+  /** Stop waiting here. A payment made later still unlocks the pack (the room refreshes when it lands). */
+  const cancel = useCallback(() => setSession(null), []);
+
+  return {
+    buy,
+    cancel,
+    starting,
+    /** Waiting for the payment in the other tab. */
+    paying: session !== null,
+    /** The checkout page, for a pop-up blocker: the buyer opens it with a real click. */
+    checkoutUrl: session && !session.tabOpened ? session.url : null,
+  };
+}

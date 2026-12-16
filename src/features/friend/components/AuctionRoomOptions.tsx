@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
-import type { AuctionFriendlyOptions, AuctionFriendlyPack } from "@/lib/queries/auctionFriendly.queries";
+import type { AuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
 import { formatMoney } from "@/features/auction/data";
+import { AuctionRoomPacks } from "@/features/auction-packs/AuctionRoomPacks";
+import { packInPlay, packTitle } from "@/features/auction-packs/packs";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,26 +38,6 @@ export function writeAuctionRoomOptions(value: AuctionRoomOptionsValue): Record<
   return { ...(value.pack ? { pack: value.pack } : {}), budget: value.budget, clock: value.clock, managers: value.managers };
 }
 
-/** The first pack that can seat this many: what the server deals when the host's pack cannot (or none was chosen). */
-export function auctionPackFor(packs: readonly AuctionFriendlyPack[], memberCount: number): AuctionFriendlyPack | null {
-  return packs.find((pack) => pack.maxPlayers >= memberCount) ?? null;
-}
-
-/**
- * The pack the room will be dealt as things stand, and whether that is not the one the host chose (the room grew
- * past it, or it is gone).
- */
-export function auctionPackInPlay(packs: readonly AuctionFriendlyPack[], chosenSlug: string | null, memberCount: number): {
-  chosen: AuctionFriendlyPack | null;
-  played: AuctionFriendlyPack | null;
-  replaced: boolean;
-} {
-  const chosen = packs.find((pack) => pack.slug === chosenSlug) ?? null;
-  const fits = chosen !== null && chosen.maxPlayers >= memberCount;
-  const played = fits ? chosen : auctionPackFor(packs, memberCount);
-  return { chosen, played, replaced: chosen !== null && !fits };
-}
-
 const chip = (selected: boolean, canEdit: boolean) => cn(
   "min-h-9 rounded-full px-3 text-xs font-bold transition-colors",
   selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/75",
@@ -69,18 +51,21 @@ const wallClock = () => Date.now();
 const keyOf = (o: AuctionRoomOptionsValue) => `${o.pack ?? ""}:${o.budget}:${o.clock}:${o.managers ? 1 : 0}`;
 
 /** The host picks; everyone else sees what was picked. */
-export function AuctionRoomOptions({ compact, options, catalog, memberCount, canEdit, onChange }: {
-  compact?: boolean;
+export function AuctionRoomOptions({ lobbyId = null, options, catalog, unlocked, memberCount, canEdit, isHost = canEdit, onChange }: {
+  lobbyId?: string | null;
   options: Record<string, unknown> | null;
+  /** The paid packs the room's host holds (the room's state). */
+  unlocked?: readonly string[];
   /** What the server offers (`GET /auction/friendly-options`). */
   catalog: AuctionFriendlyOptions;
   /** People in the room now: a pack that cannot seat them cannot be chosen. */
   memberCount: number;
   canEdit: boolean;
+  /** The host (may be unable to edit right now, e.g. everyone is ready): buys packs, is never asked for one. */
+  isHost?: boolean;
   onChange: (options: Record<string, unknown>) => void;
 }) {
   const { t, locale } = useLocale();
-  const [showAll,setShowAll] = useState(false);
   const current = readAuctionRoomOptions(options, catalog);
   // The host's latest choice, ahead of the server's echo: a second choice made before the first comes back builds
   // on it (pack, then budget) instead of undoing it.
@@ -108,8 +93,10 @@ export function AuctionRoomOptions({ compact, options, catalog, memberCount, can
     onChange(writeAuctionRoomOptions(next));
   };
 
-  const titleOf = (pack: AuctionFriendlyPack) => pack.title[locale] ?? pack.title.en ?? pack.slug;
-  const { chosen, played, replaced } = auctionPackInPlay(catalog.packs, current.pack, memberCount);
+  const unlockedSet = new Set(unlocked ?? []);
+  const chosen = catalog.packs.find((pack) => pack.slug === current.pack) ?? null;
+  const played = packInPlay(catalog.packs, current.pack, unlockedSet, memberCount);
+  const chosenLocked = chosen !== null && chosen.paid && !unlockedSet.has(chosen.slug);
   const chips = <T extends number | boolean>(legend: MessageKey, field: "budget" | "clock" | "managers", values: readonly T[], label: (value: T) => string) => (
     <fieldset disabled={!canEdit} className="min-w-0">
       <legend className={LEGEND}>{t(legend)}</legend>
@@ -123,65 +110,33 @@ export function AuctionRoomOptions({ compact, options, catalog, memberCount, can
       </div>
     </fieldset>
   );
-  const firstFour = catalog.packs.slice(0, 4);
-  const packs = !compact || showAll ? catalog.packs
-    : played && !firstFour.includes(played) ? [...firstFour.slice(0, 3), played] : firstFour;
   return (
     <div className="mt-1 flex w-full flex-col gap-3 text-left">
       {catalog.packs.length > 0 && (
-        <fieldset disabled={!canEdit} className="min-w-0">
-          <legend className={LEGEND}>{t("friend.auctionOptionPack")}</legend>
-          <div className="grid max-h-56 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
-            {packs.map((pack) => {
-              // What the room plays is marked: the host's pack, or the one dealt while none is chosen.
-              const selected = played?.slug === pack.slug;
-              const tooSmall = pack.maxPlayers < memberCount;
-              return (
-                <button
-                  key={pack.slug}
-                  type="button"
-                  aria-pressed={selected}
-                  // Never a pack the server would swap out at the start.
-                  disabled={!canEdit || tooSmall}
-                  data-auction-option={`pack:${pack.slug}`}
-                  title={tooSmall ? t("friend.auctionPackTooSmall", { players: pack.maxPlayers, count: memberCount }) : undefined}
-                  onClick={() => set({ pack: pack.slug })}
-                  className={cn(
-                    "flex min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded-xl px-3 py-2 text-left transition-colors",
-                    selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/80",
-                    canEdit && !selected && !tooSmall && "hover:bg-white/[0.12]",
-                    (tooSmall || (!canEdit && !selected)) && "opacity-45",
-                    tooSmall && "cursor-not-allowed",
-                  )}
-                >
-                  <span className="min-w-0 text-xs font-bold">{titleOf(pack)}</span>
-                  <span className={cn("shrink-0 text-right text-[11px] font-semibold tabular-nums", selected ? "text-white/85" : "text-white/55")}>
-                    {tooSmall
-                      ? t("friend.auctionPackTooSmall", { players: pack.maxPlayers, count: memberCount })
-                      : t("friend.auctionPackMeta", { cards: pack.cards, players: pack.maxPlayers })}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {compact && catalog.packs.length > 4 && (
-            <button type="button" data-more="" aria-expanded={showAll} onClick={()=>setShowAll(!showAll)}>
-              {showAll ? t("friend.gridFewer") : t("friend.gridPacks", { count: catalog.packs.length })}
-            </button>
-          )}
-          {replaced && chosen && (
-            <p role="alert" className="mt-1.5 rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-brand-yellow">
-              {played
-                ? t("friend.auctionPackWarning", { pack: titleOf(chosen), players: chosen.maxPlayers, count: memberCount, fallback: titleOf(played) })
-                : t("friend.auctionNoPackWarning", { count: memberCount })}
-            </p>
-          )}
-          {!chosen && !played && (
-            <p role="alert" className="mt-1.5 rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-brand-yellow">
-              {t("friend.auctionNoPackWarning", { count: memberCount })}
-            </p>
-          )}
-        </fieldset>
+        <AuctionRoomPacks
+          lobbyId={lobbyId}
+          packs={catalog.packs}
+          bundle={catalog.bundle}
+          chosen={current.pack}
+          unlocked={unlocked}
+          memberCount={memberCount}
+          isHost={isHost}
+          onSelect={(pack) => set({ pack })}
+        />
+      )}
+      {chosen && played?.slug !== chosen.slug && (
+        <p role="alert" className="rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-brand-yellow">
+          {!played
+            ? t("friend.auctionNoPackWarning", { count: memberCount })
+            : chosenLocked
+              ? t("auctionPacks.lockedStart", { fallback: packTitle(played, locale) })
+              : t("friend.auctionPackWarning", { pack: packTitle(chosen, locale), players: chosen.maxPlayers, count: memberCount, fallback: packTitle(played, locale) })}
+        </p>
+      )}
+      {catalog.packs.length > 0 && !chosen && !played && (
+        <p role="alert" className="rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-[11px] font-semibold leading-snug text-brand-yellow">
+          {t("friend.auctionNoPackWarning", { count: memberCount })}
+        </p>
       )}
       {chips("friend.auctionOptionBudget", "budget", catalog.budgets, (value) => formatMoney(value * 1_000_000))}
       {chips("friend.auctionOptionClock", "clock", catalog.clocks, (value) => t("friend.gridTurnSeconds", { n: value }))}

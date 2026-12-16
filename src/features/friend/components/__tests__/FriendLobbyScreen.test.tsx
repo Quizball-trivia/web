@@ -144,6 +144,25 @@ describe("FriendLobbyScreen auction rooms", () => {
     mocks.auctionOptions = { data: null };
   });
 
+  it("desktop: Change host sits in the Ready Check card, only for the host with someone to hand over to", () => {
+    mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(1));
+    const alone = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(screen.queryByRole("button", { name: "lobbyHost.changeHost" })).toBeNull();
+    alone.unmount();
+
+    const room = auctionRoom(2);
+    mocks.useFriendLobbyLogic.mockReturnValue(room);
+    const hosting = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(document.querySelector("[data-host-strip]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "lobbyHost.changeHost" }));
+    expect(document.querySelector("[data-change-host-sheet]")).not.toBeNull();
+    hosting.unmount();
+
+    mocks.useFriendLobbyLogic.mockReturnValue({ ...room, me: room.members[1] });
+    render(<FriendLobbyScreen roomCode="AUCT01" isHost={false} />);
+    expect(screen.queryByRole("button", { name: "lobbyHost.changeHost" })).toBeNull();
+  });
+
   it("shows the animated roster on desktop and lets players pause and resume it", () => {
     mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(2));
     render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
