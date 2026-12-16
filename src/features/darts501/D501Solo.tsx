@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { cn } from "@/lib/utils";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import { DailyEnd } from "@/features/wordgames/daily/WordDailyShell";
@@ -36,11 +37,15 @@ export function D501PlayView({ locale, number, state, pending, notice, lookup, o
   const d = wordDailyCopy(locale);
   const used = dartsThrown(state.darts);
   const done = state.status === "done";
+  // The giant board behind shows what is left and where the darts went; this column keeps the darts in hand.
+  const onSet = useStageSet() !== null;
   return (
     <div className="flex flex-1 flex-col">
       <TopBar wrap brand={c.brand} exitLabel={d.exit} onExit={onExit} right={<span className="shrink-0 text-xs font-black uppercase tracking-wide text-white/55" style={poppins}>#{number}</span>} />
       <CategoryCard className="mt-3" locale={locale} category={state.category} />
-      <div className="mt-3"><D501ScoreStage locale={locale} remaining={state.remaining} dartsUsed={used} maxDarts={state.maxDarts} darts={state.darts} outs={state.outs} /></div>
+      {onSet
+        ? !done && <p className="mt-2 flex items-baseline justify-between px-1 text-xs font-bold text-white/80 tabular-nums"><span><span className="text-2xl font-black text-white" style={poppins}>{Math.max(0, state.remaining)}</span> {c.left}</span><span>{c.dartsLeft(Math.max(0, state.maxDarts - used))}</span></p>
+        : <div className="mt-3"><D501ScoreStage locale={locale} remaining={state.remaining} dartsUsed={used} maxDarts={state.maxDarts} darts={state.darts} outs={state.outs} /></div>}
       {!done && <div className="mt-3"><DartFeedback locale={locale} last={state.last} /></div>}
       <DartLog className="mt-2" locale={locale} darts={state.darts} limit={3} />
       {notice && <p role="alert" className="mt-3 rounded-2xl bg-brand-red-soft/15 px-4 py-3 text-sm font-semibold text-brand-red-light">{notice}</p>}

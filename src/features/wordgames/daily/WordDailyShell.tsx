@@ -162,7 +162,7 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
 }
 
 /** The states every word-game daily shares around its play and end screens. */
-export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, play, end, wide = false, picker, secondary, archive, banner }: {
+export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, play, end, wide = false, picker, secondary, archive, banner, stage }: {
   game: WordDailyGame; locale: string;
   daily: {
     versions: Record<string, number> | null | undefined; authReady: boolean; day: string | null; days: string[]; today: string; view: "intro" | "play" | "end" | "archive";
@@ -185,6 +185,8 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
   archive?: ReactNode;
   /** A note on the intro (DailyIntro's `banner`). */
   banner?: ReactNode;
+  /** Puts the play screen on the show set (SoloStage). */
+  stage?: (screen: ReactNode) => ReactNode;
 }) {
   const c = wordDailyCopy(locale);
   const { day } = daily;
@@ -223,5 +225,7 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
         guestOnPastBoard={daily.guestOnPastBoard} guestLockedOut={daily.guestLockedOut} onStart={onStart} onArchive={() => daily.setView("archive")} onExit={onExit} picker={picker} secondary={secondary} banner={banner} />
     );
   }
-  return <Frame lang={locale} wide={wide && daily.view === "play" && play !== null}>{body}</Frame>;
+  const playing = body === play && play !== null;
+  const screen = <Frame lang={locale} wide={wide && playing}>{body}</Frame>;
+  return playing && stage ? stage(screen) : screen;
 }

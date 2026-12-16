@@ -2,10 +2,14 @@
 import "@/styles/application-utilities.css";
 
 import { sharedPlayerDailyGame } from "@/features/wordgames/daily/wordDaily.games";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, X } from "lucide-react";
 import { ClubTile } from "@/features/wordgames/ClubTile";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { OffSet, OnSet } from "@/features/stage/set/OffSet";
+import { sharedPlayerStage } from "./sharedPlayer.cues";
+import { soloSharedView } from "./sharedPlayer.solo";
 import { sharedPlayerCopy, sharedPlayerDailyCopy, wordDailyCopy, wordSharedCopy, asWordLocale } from "@/features/wordgames/copy";
 import { createWordDailyApi, type WordRunStateBase } from "@/features/wordgames/daily/wordDaily.api";
 import { isLiveDay, puzzleNumber, SHARED_PLAYER_CALENDAR } from "@/features/wordgames/daily/wordDaily.logic";
@@ -66,6 +70,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
   };
   const status = state?.done ? "done" : state && (state.pair > 0 || state.open || state.settled) ? "started" : "new";
   const club = (c2: ClubName) => ({ key: c2.key, name: (c2.name[lang] ?? c2.name.en), crest: c2.crest });
+  const onStage = useMemo(() => (state ? soloSharedView(state, (x) => ({ key: x.key, name: x.name[lang] ?? x.name.en, crest: x.crest })) : null), [state, lang]);
 
   let play = null;
   // The run is finished by its last answer: that answer's own result stays on screen until the player moves on.
@@ -83,6 +88,8 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
       <div className="flex flex-1 flex-col">
         <TopBar brand={game.brand} seconds={state.open ? Math.ceil(msLeft / 1000) : null} exitLabel={c.exit} onExit={() => (onExit ? onExit() : daily.setView("intro"))}
           right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">{gd.pair(state.pair + 1, state.totalPairs)}</span>} />
+        {/* The crests and the score are up on the set when there is one. */}
+        <OffSet>
         <div className="mt-3 flex items-center justify-between rounded-2xl bg-white/[0.05] px-4 py-2">
           <span className="text-xs font-bold uppercase tracking-wide text-white/60">{d.points}</span>
           <span className="text-2xl font-black tabular-nums" style={poppins} data-daily-score>{state.score}</span>
@@ -92,6 +99,8 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
           <X className="size-5 shrink-0 text-white/40" aria-hidden />
           <ClubTile club={state.clubs ? club(state.clubs[1]) : null} />
         </div>
+        </OffSet>
+        <OnSet>{state.clubs && <p className="mt-3 text-center text-lg font-black leading-tight" style={poppins}>{club(state.clubs[0]).name} <span className="text-white/40">×</span> {club(state.clubs[1]).name}</p>}</OnSet>
         {state.open && (
           <>
             <div className="mt-4 rounded-2xl bg-brand-green px-4 py-3 text-white shadow-lg shadow-black/20">
@@ -170,7 +179,8 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
     </DailyEnd>
   ) : null;
 
-  return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end} />;
+  return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end}
+    stage={(screen) => (onStage ? <SoloStage spec={sharedPlayerStage} view={onStage} run={runScope} locale={locale} clock={daily.clock}>{screen}</SoloStage> : screen)} />;
 }
 
 export { SharedPlayerDailyBoard } from "@/features/wordgames/daily/WordDailyPageBoards";

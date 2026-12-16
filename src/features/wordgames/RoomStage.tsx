@@ -76,7 +76,7 @@ export function soleWinner(standings: ReadonlyArray<{ seat: number; place: numbe
 /** The stage's most seats: a bigger room plays without it. */
 export const ROOM_STAGE_MAX_SEATS = 6;
 
-export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs = Date.now, tier, children }: { spec: RoomStageSpec<V>; snapshot: RoomStatePayload; view: V; wide: boolean; locale?: string; /** The server's clock. */ nowMs?: () => number; tier?: StageTierChoice; children: ReactNode }) {
+export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs = Date.now, tier, solo = false, children }: { spec: RoomStageSpec<V>; snapshot: RoomStatePayload; view: V; wide: boolean; locale?: string; /** The server's clock. */ nowMs?: () => number; tier?: StageTierChoice; /** A daily played alone: one seat, the same set (SoloStage). */ solo?: boolean; children: ReactNode }) {
   const cue = useStageCue();
   const admitted = useMemo(() => snapshot.seats.filter((s) => s.seat !== null), [snapshot.seats]);
   const orderKey = stageOrder(admitted.map((s) => s.seat!), snapshot.me.seat).join(",");
@@ -99,7 +99,7 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   const [ready, setReady] = useState(false);
 
   /* ── the show set ── */
-  const set = order.length === 2 ? spec.set ?? null : null;
+  const set = order.length === 2 || (solo && order.length === 1) ? spec.set ?? null : null;
   const layout = set?.layout ?? SHOW_LAYOUT;
   const [mode, setMode] = useState({ set: false, reduced: false });
   const onMode = useCallback((m: string, o: { reduced: boolean }) => setMode((cur) => (cur.set === (m === "set") && cur.reduced === o.reduced ? cur : { set: m === "set", reduced: o.reduced })), []);
@@ -159,7 +159,8 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
       const left = Math.max(1, Date.parse(deadline) - nowMs());
       clock.current = { iso: deadline, ends: performance.now() + left, total: left };
     } else if (!deadline) clock.current = null;
-    state.current = { view: shown, order, hits: hits.current, plates, turn: cue.active, clock: clock.current, reduced: mode.reduced };
+    // Alone on the set, both towers are yours.
+    state.current = { view: shown, order, hits: hits.current, plates: solo && plates.length === 1 ? [plates[0], plates[0]] : plates, turn: cue.active, clock: clock.current, reduced: mode.reduced };
     stageBurst(0.4);
   });
   // The turn is told to the stage in an effect: the set reads it from the cue itself.

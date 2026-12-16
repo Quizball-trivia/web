@@ -23,6 +23,10 @@ import { clearRun, finishedFromServer, finishedScores, inProgressDays, loadRun, 
 import { pistasCopy, textFor } from "./pistas.copy";
 import { TONE_BAR, TONE_CHIP, TONE_ON_CARD } from "./pistas.tones";
 import { encodePistasShare } from "./pistas.share";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { pistasStage } from "./pistas.stage";
+import { soloCluesView } from "./pistas.solo";
 import { PistasLeaderboard } from "./PistasLeaderboard";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
 import { trackActionError, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./pistas.analytics";
@@ -332,7 +336,8 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
     setView(target === day && state?.done ? "end" : "intro");
   };
 
-  return (
+  const onStage = useMemo(() => (view === "play" && day && state ? soloCluesView(state, locale, c.missed) : null), [view, day, state, locale, c.missed]);
+  const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3">
         {versions === null ? (
@@ -362,6 +367,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
       </div>
     </div>
   );
+  return onStage ? <SoloStage spec={pistasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -511,6 +517,8 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
         })}
       </ol>
 
+      {/* The points, the badges and the score are up on the set when there is one. */}
+      <OffSet>
       <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2">
         <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-yellow text-black">
           <motion.span key={settled ? "s" : state.pointsInPlay} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="text-2xl font-black leading-none tabular-nums" style={poppins}>
@@ -534,6 +542,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
           <p className="text-lg font-black tabular-nums" style={poppins}>{state.score}</p>
         </div>
       </div>
+      </OffSet>
 
       <ol className="mt-3 flex flex-col gap-1.5" aria-label={c.kinds.fact}>
         {Array.from({ length: CLUES_PER_ROUND }, (_, i) => {
