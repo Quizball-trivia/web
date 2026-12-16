@@ -158,22 +158,22 @@ export const it: ZoneMatchCopy = {
       effect: "Solo da centrocampo: se indovini, segni. Se sbagli, l’avversario recupera palla.",
     },
     "ask-the-fans": {
-      name: "Ask the Fans",
+      name: "Chiedi ai tifosi",
       short: "Sondaggio dei tifosi",
       effect: "Scopri come hanno risposto i tifosi a questa domanda.",
     },
     "freeze-frame": {
-      name: "Freeze Frame",
+      name: "Ferma il tempo",
       short: "+5 s per te",
       effect: "Hai 5 secondi in più per rispondere a questa domanda.",
     },
     "crowd-noise": {
-      name: "Crowd Noise",
+      name: "Boato della curva",
       short: "Risposte ballerine",
       effect: "Le risposte dell’avversario tremano per 3 secondi.",
     },
     "shuffle-press": {
-      name: "Shuffle Press",
+      name: "Pressing a sorpresa",
       short: "Risposte mescolate",
       effect: "Alla prossima domanda, le risposte dell’avversario appariranno in un ordine diverso.",
     },
