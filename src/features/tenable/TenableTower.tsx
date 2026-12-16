@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { poppins } from "@/features/wordgames/ui";
 import type { AvatarCustomization } from "@/types/game";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { cn } from "@/lib/utils";
 import type { TenableList, TenableSlot } from "./tenable.view";
 
@@ -28,6 +29,8 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
   stateLabels?: { found: string; missed: string };
 }) {
   const reduced = useReducedMotion();
+  // Beside the show set's own tower only the list's title is left here (the result sheet, which wraps names, keeps it all).
+  const onSet = useStageSet() !== null && !wrapNames;
   return (
     <section className={cn("rounded-3xl border border-white/10 bg-black/20", compact ? "p-2" : "p-2.5")} aria-label={list.title}>
       <header className={cn("px-2 text-center", compact ? "pb-2" : "pb-2.5 pt-1")}>
@@ -36,7 +39,7 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
         {list.note && <p className="mt-0.5 text-[11px] font-semibold text-white/70">{list.note}</p>}
         {list.asOf && <p className="mt-0.5 text-[11px] font-semibold text-white/50">{asOfLabel(list.asOf)}</p>}
       </header>
-      <ol className={cn("relative", compact ? "space-y-1" : "space-y-1.5")}>
+      <ol className={cn("relative", onSet && "min-[900px]:hidden", compact ? "space-y-1" : "space-y-1.5")}>
         {slots.map((slot) => {
           const shown = slot.name !== null;
           const mine = shown && !slot.missed && slot.by === mySeat;
@@ -49,6 +52,8 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
                 "relative flex items-center gap-2.5 rounded-2xl px-2 transition-colors",
                 wrapNames ? (compact ? "min-h-9 py-1" : "min-h-11 py-1.5") : dense ? "h-8 lg:h-9" : compact ? "h-9" : "h-11",
                 !shown && "bg-white/[0.05]",
+                // On a phone the stage has the whole tower: only the names already found are repeated where they can be read.
+                !shown && onSet && "hidden",
                 mine && "bg-brand-green/20 ring-1 ring-brand-green",
                 theirs && "bg-brand-blue/30 ring-1 ring-brand-blue",
                 slot.missed && "border border-dashed border-white/25",

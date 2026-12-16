@@ -19,6 +19,7 @@ import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
+import { OffSet } from "@/features/stage/set/OffSet";
 import { datoFalsoStage } from "./datoFalso.cues";
 
 export type DfRoomLink = Pick<RoomConnection<DfCommand>, "send" | "nowMs" | "inFlight" | "retained" | "connected" | "resendRetained" | "leave">;
@@ -178,10 +179,10 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
   return (
     <div className="flex flex-1 flex-col">
       {top}
-      <div className="mt-3 flex gap-2">
+      <OffSet><div className="mt-3 flex gap-2">
         {mineSeat && <SeatCard name={c.you} avatar={mineSeat.avatar} flair={mineSeat.flair} tone="you" active={false} score={mineSeat.score} />}
         {theirs && <SeatCard name={theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={false} score={theirs.score} marks={status(rival)} />}
-      </div>
+      </div></OffSet>
       {body}
       {leaveSheet}
     </div>

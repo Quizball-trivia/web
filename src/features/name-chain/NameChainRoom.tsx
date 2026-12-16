@@ -17,6 +17,7 @@ import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { chainLetters } from "./chainLetter";
+import { OffSet } from "@/features/stage/set/OffSet";
 import { nameChainStage } from "./nameChain.cues";
 
 /** Milliseconds until `deadlineIso` on the server's clock, refreshed often enough for a smooth bar. */
@@ -221,12 +222,12 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
   return (
     <div className="flex flex-1 flex-col">
       {top}
-      <div className="mt-3 flex gap-2">
+      <OffSet><div className="mt-3 flex gap-2">
         {mine && <SeatCard name={c.you} avatar={mine.avatar} flair={mine.flair} tone="you" active={myTurn} score={mine.score} marks={<Dots filled={Math.min(view.pointsToWin, mine.score)} total={view.pointsToWin} tone="you" />} />}
         {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={view.phase === "turn" && view.turn === rival} score={theirs.score} marks={<Dots filled={Math.min(view.pointsToWin, theirs.score)} total={view.pointsToWin} tone="rival" />} />}
-      </div>
+      </div></OffSet>
       {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
-      {nameCard}
+      <OffSet>{nameCard}</OffSet>
       {turnCard}
       {feedbackLine}
       {chips}
