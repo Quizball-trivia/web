@@ -517,6 +517,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         onCancel={() => { setSelectedCell(null); setAnswer(""); setRepeatTried(false); }}
         pending={pending}
         sheetNotice={feedback === "ambiguous" ? copy.ambiguous : null}
+          portalSheet={SEASON_3_ENABLED}
       />
       {confirmFinish ? (
         <div role="dialog" aria-label={fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })} className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center">

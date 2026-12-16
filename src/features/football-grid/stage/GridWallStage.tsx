@@ -137,7 +137,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   const shown = useMemo(() => (claims === state.claims ? state : { ...state, claims }), [claims, state]);
   const [impact, setImpact] = useState<{ id: number; cell: number; tone: string; off: boolean } | null>(null);
 
-  const played = useRef<{ match: string; claims: number; over: boolean; miss: string | null } | null>(null);
+  const played = useRef<{ match: string; claims: ReadonlySet<number>; over: boolean; miss: string | null } | null>(null);
   const shoot = useCallback((seat: number, cell: number, kind: WallHit['kind']) => {
     const at = spotOf(cell);
     if (!at) return false;
@@ -161,13 +161,14 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       hits.current = [];
       if (prev) cue.onReset();
       if (!over && state.claims.length === 0) cue.onIntro();
-      played.current = { match: state.matchId, claims: state.claims.length, over, miss: miss?.key ?? null };
+      played.current = { match: state.matchId, claims: new Set(state.claims.map((c) => c.cellIndex)), over, miss: miss?.key ?? null };
       return;
     }
-    const added = state.claims.filter((c) => !inPlace.has(c.cellIndex));
-    if (state.claims.length > prev.claims) {
+    // By square, not by position: the daily lists its squares in board order, and a ball may still be in the air.
+    const added = state.claims.filter((c) => !prev.claims.has(c.cellIndex));
+    if (added.length) {
       const match = state.matchId;
-      added.slice(-(state.claims.length - prev.claims)).forEach((c) => {
+      added.forEach((c) => {
         const seat = seatOf(c.claimantUserId) ?? 1;
         const flies = shooting && shoot(seat, c.cellIndex, lineWon && (full || c.claimantUserId === state.winnerUserId) ? 'win' : 'in');
         if (!flies) cue.onCorrect(seat);
@@ -188,7 +189,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       else if (shooting && lineWon) later(KICK_LAND_MS + 500, () => cue.onWin(winner));
       else cue.onWin(winner);
     }
-    played.current = { match: state.matchId, claims: state.claims.length, over, miss: miss?.key ?? null };
+    played.current = { match: state.matchId, claims: new Set(state.claims.map((c) => c.cellIndex)), over, miss: miss?.key ?? null };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one step per new state; what is in place is read as it is
   }, [ready, state, miss, shooting]);
 

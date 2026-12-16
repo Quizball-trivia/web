@@ -4,6 +4,7 @@ import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
 import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -1714,6 +1715,7 @@ export function FootballGridTurnPanel({
   prefersTyping: givenPrefersTyping,
   onPrefersTypingChange,
   sheetNotice,
+  portalSheet = false,
 }: {
   state: FootballGridState;
   locale: Locale;
@@ -1740,6 +1742,8 @@ export function FootballGridTurnPanel({
   onPrefersTypingChange?: (value: boolean) => void;
   /** Said inside the open sheet, where the player is looking (a name that could be several footballers). */
   sheetNotice?: string | null;
+  /** The panel sits in a blurred or scrolling box, which would hold the fixed sheet inside it: draw it on the page. */
+  portalSheet?: boolean;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
   // The player may always type instead; the choice is remembered for the rest of the match.
@@ -1836,52 +1840,7 @@ export function FootballGridTurnPanel({
     localizedCriterionLabel(criterion, locale)
   );
 
-  return (
-    <div className="mt-3 flex-1">
-      <AnimatePresence mode="wait">
-        {!isMyTurn ? (
-          <motion.div
-            key="opponent-turn"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            // Gone at once when the turn comes back: a fade here kept "Opponent is thinking" up under "Your turn".
-            exit={{ opacity: 0, transition: { duration: 0 } }}
-            className="rounded-2xl border-2 border-brand-red-soft/30 bg-brand-red-soft/[0.06] p-3 text-center"
-          >
-            <span className="inline-flex items-baseline font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">
-              <span aria-hidden>{copy.opponentThinking.replace(/[….]+$/, '')}</span>
-              <ThinkingDots />
-              <span className="sr-only">{copy.opponentThinking}</span>
-            </span>
-          </motion.div>
-        ) : (
-          <motion.div key="my-turn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center">
-            {!cellPicked && (
-              <p className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">{copy.tapCellHint}</p>
-            )}
-            <div className="mt-2 min-h-4 font-poppins text-[11px] font-bold">
-              {feedback === 'correct' && <span className="text-brand-green-light"><Check className="mr-1 inline size-3.5" />{copy.correct}</span>}
-              {feedback === 'wrong' && <span className="text-brand-red-soft">{copy.wrong}</span>}
-              {feedback === 'ambiguous' && <span className="text-brand-yellow">{copy.ambiguous}</span>}
-              {feedback === 'already_used' && <span className="text-brand-red-soft">{copy.alreadyUsed}</span>}
-            </div>
-            {reportableAttempt && feedback !== 'correct' && feedback !== 'pass' && !feedback?.startsWith('draw_') && onReport && (
-              <button
-                type="button"
-                disabled={alreadyReported}
-                onClick={() => onReport(reportableAttempt)}
-                className="mt-1 w-full text-center font-poppins text-[10px] font-bold text-white/40 underline decoration-white/20 underline-offset-4 disabled:no-underline"
-              >
-                {alreadyReported ? copy.reported : copy.report}
-              </button>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Player search sheet — slides up from the bottom once a cell is picked
-          (Tiki-Taka-Toe style): criteria recap, search box, inline suggestions,
-          cancel + submit. Closes when the turn resolves or the player cancels. */}
+  const sheet = (
       <AnimatePresence>
         {isMyTurn && cellPicked && selectedRow && selectedColumn && (
           <motion.div
@@ -2038,6 +1997,54 @@ export function FootballGridTurnPanel({
           </motion.div>
         )}
       </AnimatePresence>
+  );
+  return (
+    <div className="mt-3 flex-1">
+      <AnimatePresence mode="wait">
+        {!isMyTurn ? (
+          <motion.div
+            key="opponent-turn"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            // Gone at once when the turn comes back: a fade here kept "Opponent is thinking" up under "Your turn".
+            exit={{ opacity: 0, transition: { duration: 0 } }}
+            className="rounded-2xl border-2 border-brand-red-soft/30 bg-brand-red-soft/[0.06] p-3 text-center"
+          >
+            <span className="inline-flex items-baseline font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">
+              <span aria-hidden>{copy.opponentThinking.replace(/[….]+$/, '')}</span>
+              <ThinkingDots />
+              <span className="sr-only">{copy.opponentThinking}</span>
+            </span>
+          </motion.div>
+        ) : (
+          <motion.div key="my-turn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center">
+            {!cellPicked && (
+              <p className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">{copy.tapCellHint}</p>
+            )}
+            <div className="mt-2 min-h-4 font-poppins text-[11px] font-bold">
+              {feedback === 'correct' && <span className="text-brand-green-light"><Check className="mr-1 inline size-3.5" />{copy.correct}</span>}
+              {feedback === 'wrong' && <span className="text-brand-red-soft">{copy.wrong}</span>}
+              {feedback === 'ambiguous' && <span className="text-brand-yellow">{copy.ambiguous}</span>}
+              {feedback === 'already_used' && <span className="text-brand-red-soft">{copy.alreadyUsed}</span>}
+            </div>
+            {reportableAttempt && feedback !== 'correct' && feedback !== 'pass' && !feedback?.startsWith('draw_') && onReport && (
+              <button
+                type="button"
+                disabled={alreadyReported}
+                onClick={() => onReport(reportableAttempt)}
+                className="mt-1 w-full text-center font-poppins text-[10px] font-bold text-white/40 underline decoration-white/20 underline-offset-4 disabled:no-underline"
+              >
+                {alreadyReported ? copy.reported : copy.report}
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Player search sheet — slides up from the bottom once a cell is picked
+          (Tiki-Taka-Toe style): criteria recap, search box, inline suggestions,
+          cancel + submit. Closes when the turn resolves or the player cancels. */}
+      {portalSheet ? createPortal(sheet, document.body) : sheet}
     </div>
   );
 }
