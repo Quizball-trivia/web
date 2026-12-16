@@ -3473,7 +3473,102 @@
       "pause": "Önizlemeyi durdur",
       "previewLabel": "Oyun önizlemesi",
       "notRanked": "Henüz sıralamada değilsin. Tabloya girmek için bir oyun oyna.",
-      "notFound": "Bu oyun kullanılamıyor."
+      "notFound": "Bu oyun kullanılamıyor.",
+      "record": {
+        "title": "Sicilin",
+        "modes": "Oyun türleri",
+        "mode": {
+          "solo": "Tek",
+          "online": "Online",
+          "friends": "Arkadaşlar"
+        },
+        "loadFailed": "Sicilin yüklenemedi.",
+        "empty": "Sicilini başlatmak için ilk oyununu oyna.",
+        "games": "Oyun",
+        "average": "Ortalama",
+        "best": "En iyi",
+        "matches": "Maç",
+        "winRate": "Galibiyet oranı",
+        "bestStreak": "En iyi seri",
+        "success": {
+          "perfect": "Kusursuz oyun",
+          "checkout": "Bitiriş",
+          "solved": "Çözülen",
+          "won": "Kazanılan yarış",
+          "correct": "Doğru"
+        },
+        "reached": {
+          "perfect": "Kusursuz",
+          "checkout": "Bitiriş",
+          "solved": "Çözüldü",
+          "won": "Kazandı",
+          "correct": "Doğru"
+        },
+        "notReached": "Kaçırdı",
+        "stat": {
+          "lives": "En çok kalan can",
+          "darts": "En az dart",
+          "secs": "En hızlı çözüm",
+          "exact": "En çok tam isabet",
+          "longest": "En uzun zincir",
+          "rights": "En çok sahte bulma",
+          "perfects": "En çok kusursuz tur",
+          "solved": "En çok çözülen",
+          "answers": "En çok sayılan",
+          "picks": "En az seçim",
+          "misses": "En az hata",
+          "wins": "En çok galibiyet"
+        },
+        "statShort": {
+          "lives": "Can",
+          "darts": "Dart",
+          "secs": "Süre",
+          "exact": "Tam",
+          "longest": "En uzun",
+          "rights": "Bulunan",
+          "perfects": "Kusursuz",
+          "solved": "Çözülen",
+          "answers": "Sayılan",
+          "picks": "Seçim",
+          "misses": "Hata",
+          "wins": "Galibiyet"
+        },
+        "lastScores": "Son 10 skor",
+        "lastResults": "Son 10 sonuç",
+        "trend": "önceki 5'e göre {value}",
+        "steady": "Sabit",
+        "wdl": "{wins}G · {draws}B · {losses}M",
+        "onStreak": "Üst üste {count} galibiyet",
+        "versus": "{name} ile",
+        "room": "{count} oyuncu",
+        "place": "{seats} kişide {place}.",
+        "left": "Erken ayrıldı",
+        "rivalLead": "{name} karşısında öndesin: {score}",
+        "rivalTrail": "{name} senin karşında önde: {score}",
+        "rivalLevel": "{name} ile berabere: {score}",
+        "draws": "Beraberlik: {count}",
+        "letter": {
+          "W": "Galibiyet",
+          "D": "Beraberlik",
+          "L": "Mağlubiyet"
+        },
+        "short": {
+          "W": "G",
+          "D": "B",
+          "L": "M"
+        },
+        "player": "Oyuncu",
+        "deleted": "Silinmiş oyuncu",
+        "col": {
+          "game": "Oyun",
+          "opponent": "Rakip",
+          "score": "Skor"
+        },
+        "capped": "Son {count} oyunun sayılıyor.",
+        "recent": "Son oyunlar",
+        "more": "Tümünü gör ({count})",
+        "less": "Daha az göster"
+      }
     }
   },
   "footballChess": {

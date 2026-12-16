@@ -3473,7 +3473,102 @@
       "pause": "Arrêter l’aperçu",
       "previewLabel": "Aperçu du jeu",
       "notRanked": "Pas encore classé. Joue une partie pour entrer au classement.",
-      "notFound": "Ce jeu n’est pas disponible."
+      "notFound": "Ce jeu n’est pas disponible.",
+      "record": {
+        "title": "Ton bilan",
+        "modes": "Modes de jeu",
+        "mode": {
+          "solo": "Solo",
+          "online": "En ligne",
+          "friends": "Amis"
+        },
+        "loadFailed": "Impossible de charger ton bilan.",
+        "empty": "Joue ta première partie pour lancer ton bilan.",
+        "games": "Parties",
+        "average": "Moyenne",
+        "best": "Record",
+        "matches": "Matchs",
+        "winRate": "Taux de victoire",
+        "bestStreak": "Meilleure série",
+        "success": {
+          "perfect": "Parties parfaites",
+          "checkout": "Finitions",
+          "solved": "Résolues",
+          "won": "Courses gagnées",
+          "correct": "Bonnes réponses"
+        },
+        "reached": {
+          "perfect": "Parfaite",
+          "checkout": "Finition",
+          "solved": "Résolue",
+          "won": "Gagnée",
+          "correct": "Bonne réponse"
+        },
+        "notReached": "Raté",
+        "stat": {
+          "lives": "Le plus de vies restantes",
+          "darts": "Le moins de fléchettes",
+          "secs": "Plus rapide",
+          "exact": "Le plus d’exacts",
+          "longest": "Plus longue chaîne",
+          "rights": "Le plus d’intrus trouvés",
+          "perfects": "Le plus de manches parfaites",
+          "solved": "Le plus de résolus",
+          "answers": "Le plus de noms",
+          "picks": "Le moins de choix",
+          "misses": "Le moins d’erreurs",
+          "wins": "Le plus de victoires"
+        },
+        "statShort": {
+          "lives": "Vies",
+          "darts": "Fléchettes",
+          "secs": "Temps",
+          "exact": "Exacts",
+          "longest": "Plus longue",
+          "rights": "Trouvés",
+          "perfects": "Parfaites",
+          "solved": "Résolus",
+          "answers": "Noms",
+          "picks": "Choix",
+          "misses": "Erreurs",
+          "wins": "Victoires"
+        },
+        "lastScores": "10 derniers scores",
+        "lastResults": "10 derniers résultats",
+        "trend": "{value} par rapport aux 5 précédentes",
+        "steady": "Stable",
+        "wdl": "{wins}V · {draws}N · {losses}D",
+        "onStreak": "{count} victoires d’affilée",
+        "versus": "contre {name}",
+        "room": "{count} joueurs",
+        "place": "{place}e sur {seats}",
+        "left": "Parti avant la fin",
+        "rivalLead": "Tu mènes face à {name} {score}",
+        "rivalTrail": "{name} mène face à toi {score}",
+        "rivalLevel": "À égalité avec {name} : {score}",
+        "draws": "Nuls : {count}",
+        "letter": {
+          "W": "Victoire",
+          "D": "Nul",
+          "L": "Défaite"
+        },
+        "short": {
+          "W": "V",
+          "D": "N",
+          "L": "D"
+        },
+        "player": "Joueur",
+        "deleted": "Joueur supprimé",
+        "col": {
+          "game": "Partie",
+          "opponent": "Adversaire",
+          "score": "Score"
+        },
+        "capped": "Seules tes {count} dernières parties sont comptées.",
+        "recent": "Parties récentes",
+        "more": "Tout voir ({count})",
+        "less": "Voir moins"
+      }
     }
   },
   "footballChess": {

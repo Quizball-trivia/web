@@ -4,32 +4,22 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, CalendarDays, Check, ChevronRight, Play, Swords, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Play, Swords, Users } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
-import { usePlayer } from "@/contexts/PlayerContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
-import { isGameBoard, type LeaderboardMode } from "@/features/leaderboard/boards";
-import { BoardContext } from "@/features/leaderboard/components/BoardContext";
-import { BoardSkeleton } from "@/features/leaderboard/components/BoardSkeleton";
-import type { BoardStanding } from "@/lib/domain/leaderboard";
-import { LeaderboardTable } from "@/features/leaderboard/components/LeaderboardTable";
-import { UserRankStrip } from "@/features/leaderboard/components/UserRankStrip";
 import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
 import { guestCardHref } from "@/lib/seo/public-games";
-import { profileHandle } from "@/lib/hooks/useProfileNavigation";
-import { useBoard, useBoardRank } from "@/lib/queries/leaderboard.queries";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { KIND_COLOR, KIND_LABEL_KEY } from "../gameKinds";
 import type { Season3Card } from "../season3Cards";
 import { useSeason3Cards } from "../useSeason3Cards";
-import { gameActions, gameBoard, type GameAction, type GameActionKind } from "./gameActions";
+import { gameActions, type GameAction, type GameActionKind } from "./gameActions";
+import { GameRecord, recordModes } from "./GameRecord";
 
-const WORLD = { kind: "global" } as const;
-const BOARD_SIZE = 5;
 const ICON: Record<GameActionKind, typeof Play> = { online: Swords, friends: Users, daily: CalendarDays, play: Play };
 
 const rise = (delay: number) => ({
@@ -40,7 +30,7 @@ const rise = (delay: number) => ({
 
 /**
  * A game's own page for members (Season 3), opened from its Play card: the game's live snapshot, its name and one
- * line on how it plays, one button per way to play and the top of its leaderboard. Guests go to the public page.
+ * line on how it plays, one button per way to play, and the member's record in it (owner 12-16: no leaderboard here; the Leaderboard page has it). Guests go to the public page.
  */
 export function Season3GamePage({ slug }: { slug: string }) {
   const router = useRouter();
@@ -59,7 +49,6 @@ export function Season3GamePage({ slug }: { slug: string }) {
   if (authStatus !== "authenticated") return <GamePageSkeleton />;
   if (!card) return <GameNotFound />;
   const actions = orderActions(gameActions(card, { openOnline }));
-  const board = gameBoard(card.slug, openOnline);
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-[calc(100dvh-4rem)]" data-game-page={card.slug}>
@@ -72,11 +61,9 @@ export function Season3GamePage({ slug }: { slug: string }) {
               <motion.div {...rise(0.12)} className="mt-4 md:mt-7"><GameActions actions={actions} /></motion.div>
             </div>
           </section>
-          {board && (
-            <motion.div {...rise(0.2)} className="mt-5 md:mt-10">
-              <GameBoard slug={card.slug} board={board} />
-            </motion.div>
-          )}
+          <motion.div {...rise(0.16)} className="mt-6 empty:hidden md:mt-10">
+            <GameRecord slug={card.slug} modes={recordModes(actions)} />
+          </motion.div>
         </div>
       </div>
     </MotionConfig>
@@ -189,67 +176,6 @@ function ActionButton({ action, primary }: { action: GameAction; primary: boolea
           : "min-h-12 bg-transparent py-2 text-center text-[14px] leading-tight text-white ring-1 ring-inset ring-white/25 hover:bg-white/[0.06]")}>
       <Icon className={cn("shrink-0", primary ? "size-5" : "size-4")} strokeWidth={2.25} />{label}
     </Link>
-  );
-}
-
-/** The main Leaderboard's rows (Season 3 frames and figures): the top 5, your own rank strip above it, as on the Leaderboard page. */
-function GameBoard({ slug, board }: { slug: string; board: LeaderboardMode }) {
-  const { t } = useLocale();
-  const router = useRouter();
-  const { player } = usePlayer();
-  const member = useAuthStore((state) => state.status) === "authenticated";
-  const playerId = member ? player.id : undefined;
-  const entries = useBoard(board, WORLD, playerId, undefined, true);
-  const rank = useBoardRank(board, WORLD, playerId, undefined, member);
-  const top = entries.data?.slice(0, BOARD_SIZE);
-  const mine = rank.data?.entry ?? null;
-  const standing: BoardStanding | null = rank.data
-    ? { rank: rank.data.entry.rank, total: rank.data.entry.total, nextTarget: rank.data.nextTarget, topTenSlot: null, topTenGap: null }
-    : null;
-  const unit = board === "auction" ? t("leaderboard.colAP") : board === "ticTacToe" ? t("leaderboard.colTP") : t("leaderboard.colRP");
-  const open = (userId: string) => {
-    const nickname = top?.find((entry) => entry.id === userId)?.username ?? (mine?.id === userId ? mine.username : undefined);
-    router.push(`/profile/${profileHandle(userId, nickname)}`);
-  };
-  return (
-    <section aria-labelledby="game-board-title" data-game-page-board={board}>
-      <div className="mb-2 flex items-center justify-between gap-3 pl-1">
-        <h2 id="game-board-title" className="font-poppins text-[20px] font-bold tracking-[-0.01em] text-white md:text-[22px]">{t("playSeason3.gamePage.board")}</h2>
-        <Link href={`/leaderboard?game=${encodeURIComponent(slug)}`}
-          className="inline-flex h-11 shrink-0 items-center gap-0.5 font-poppins text-[13px] font-semibold text-white/60 transition-colors hover:text-white">
-          {t("playSeason3.gamePage.fullBoard")}<ChevronRight className="size-4" />
-        </Link>
-      </div>
-      {member && rank.isSuccess && (
-        <div className="mb-4 space-y-2" data-game-page-mine>
-          {mine
-            ? (
-              <>
-                <UserRankStrip userEntry={mine} pointsUnit={unit} hideTier={board !== "ranked" && !isGameBoard(board)} />
-                <BoardContext kind="global" value={null} standing={standing} pointsUnit={unit} />
-              </>
-            )
-            : (
-              <div className="rounded-[10px] border-2 border-white/10 px-4 py-4 text-center" data-game-page-unranked>
-                <p className="font-fun text-xs font-black uppercase tracking-wide text-white/60">{t("playSeason3.gamePage.notRanked")}</p>
-              </div>
-            )}
-        </div>
-      )}
-      {!top && entries.isError ? (
-        <div className="rounded-[10px] border-2 border-brand-red-soft/40 bg-brand-red-soft/10 px-4 py-6 text-center">
-          <p className="font-fun text-sm font-black uppercase tracking-wide text-brand-red-soft">{t("leaderboard.loadFailed")}</p>
-        </div>
-      ) : !top ? (
-        <BoardSkeleton withPodium={false} />
-      ) : top.length === 0 ? (
-        <div className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center">
-          <p className="font-fun text-sm font-black uppercase tracking-wide text-white/60">{t("leaderboard.boardEmpty")}</p>
-        </div>
-      ) : (
-        <LeaderboardTable entries={top} currentUserId={playerId} onEntryClick={open} pointsLabel={unit} />
-      )}
-    </section>
   );
 }
 
