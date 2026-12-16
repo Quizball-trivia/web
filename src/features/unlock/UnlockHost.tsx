@@ -398,14 +398,23 @@ export function UnlockHost() {
     const open = (playing ?? []).filter((h) => !revealedIds.current.has(h.event.id));
     if (open.length === 0) return;
     const first = Math.min(...open.map((h) => h.deadline));
-    const id = window.setTimeout(() => {
+    let id: number;
+    const checkExpiry = () => {
+      const pending = open.filter((h) => !revealedIds.current.has(h.event.id));
+      if (pending.length === 0) return;
       const now = Date.now();
-      const expired = open.filter((h) => h.deadline <= now && !revealedIds.current.has(h.event.id));
-      if (expired.length === 0) return;
-        setPlaying(null);
+      const expired = pending.filter((h) => h.deadline <= now);
+      if (expired.length === 0) {
+        // Timers can wake just before the wall-clock deadline, or the earliest card may have
+        // been revealed. Keep watching the next unseen card until its claim actually expires.
+        id = window.setTimeout(checkExpiry, Math.min(...pending.map((h) => h.deadline)) - now);
+        return;
+      }
+      setPlaying(null);
       setQueue((q) => q.filter((h) => h.deadline > now));
       markLapsed(expired);
-    }, Math.max(0, first - Date.now()));
+    };
+    id = window.setTimeout(checkExpiry, Math.max(0, first - Date.now()));
     return () => window.clearTimeout(id);
   }, [playing, markLapsed]);
 
