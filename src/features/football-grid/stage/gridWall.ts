@@ -14,7 +14,17 @@ export const GRID_WALL_WIN_HOLD_MS = 6_200;
 /** The wall's lower edge: over the players' heads on a phone (they stand under it), near the grass on a wide screen. */
 export const wallBottom = (tall: boolean) => (tall ? 3.5 : 0.55);
 
-export function wallLayout(tall: boolean, ratio: number): StageSetLayout {
+export function wallLayout(tall: boolean, ratio: number, solo = false): StageSetLayout {
+  if (solo) {
+    // One player and no rival to make room for: the wall stands low, you beside it, and a phone gives it most of the picture.
+    const top = wallBottom(false) + WALL_W * ratio;
+    return {
+      spots: [{ x: -WALL_W / 2 - (tall ? 1 : 1.9), z: tall ? 1.8 : 1 }],
+      frame: { x: tall ? -0.95 : -1.1, y: top / 2, z: WALL_Z, w: WALL_W + (tall ? 3 : 6), h: top + 0.6, tilt: 0.05 },
+      kickFrom: 'side',
+      share: 0.62,
+    };
+  }
   const h = WALL_W * ratio;
   const top = wallBottom(tall) + h;
   const frame: SetFrame = tall

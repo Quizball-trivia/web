@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { LoaderCircle, X } from "lucide-react";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
@@ -24,6 +24,11 @@ import { fillDaily, GRID_DAILY_COPY } from "./gridDaily.copy";
 import { candidateDays, elapsedFromSpeed, formatClock, missLanded, puzzleNumber, refusalKey, releaseDay, shareGrid, TOTAL_CELLS } from "./gridDaily.logic";
 import { criterionLabel } from "@/features/football-grid/criterionLabel";
 import { localizedPlayerName } from "@/lib/football-grid/playerName";
+import type { GridMiss } from "@/features/football-grid/stage/GridWallStage";
+import { GRID_WALL_WIN_HOLD_MS } from "@/features/football-grid/stage/gridWall";
+import type { StageTierChoice } from "@/features/stage/stageTier";
+import { KICK_LAND_MS } from "@/features/stage/stageTiming";
+import { DailyGridStage, HiddenBoard, hiddenState } from "./DailyGridStage";
 
 const SELF = "daily-me";
 /** A run past the hour has no exact time on the board. */
@@ -78,7 +83,7 @@ function useElapsed(startedAt: number | null, finishedAt: number | null, clockOf
   return Math.max(0, (finishedAt ?? now + clockOffsetMs) - startedAt);
 }
 
-export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; initialDay?: string | null; onExit: () => void }) {
+export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, tier }: { locale: Locale; initialDay?: string | null; onExit: () => void; /** The dev page's board in place of the server. */ api?: typeof gridDailyApi; tier?: StageTierChoice }) {
   const copy = GRID_DAILY_COPY[locale];
   const gridCopy = FOOTBALL_GRID_COPY[locale];
   const authStatus = useAuthStore((state) => state.status);
@@ -95,6 +100,12 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
   /** The last guess was refused because the run had moved on elsewhere (another tab): nothing was spent. */
   const [movedElsewhere, setMovedElsewhere] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
+  /** The last guess that spent a try without filling its square: the ball that comes back off the wall. */
+  const [miss, setMiss] = useState<GridMiss | null>(null);
+  /** On the goal wall the result waits for the last shot (and, with all nine filled, for the celebration). */
+  const [settling, setSettling] = useState(false);
+  const settleTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
   /** The name typed was already refused for this square on this device: it was not sent, so nothing was spent. */
   const [repeatTried, setRepeatTried] = useState<false | "tried" | "maybe">(false);
   /**
@@ -123,16 +134,19 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     setAnswer("");
     setFeedback(undefined);
     setRefusal(null);
+    setMiss(null);
+    window.clearTimeout(settleTimer.current);
+    setSettling(false);
     setRepeatTried(false);
     refusedKeys.current = new Map();
     try {
-      const { days } = await gridDailyApi.boards(locale);
+      const { days } = await api.boards(locale);
       const candidates = candidateDays(days, member);
       const wanted = initialDay && days[initialDay] ? [initialDay, ...candidates.filter((day) => day !== initialDay)] : candidates;
       let refused = false;
       for (const day of wanted) {
         try {
-          const run = await gridDailyApi.start(day, locale);
+          const run = await api.start(day, locale);
           if (mine !== generation.current) return;
           clockOffset.current = run.serverNow - Date.now();
           setLoad({ kind: "ready", day, run });
@@ -148,7 +162,7 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     } catch {
       if (mine === generation.current) setLoad({ kind: "unavailable" });
     }
-  }, [initialDay, locale, member]);
+  }, [api, initialDay, locale, member]);
 
   useEffect(() => {
     if (authStatus === "loading") return;
@@ -162,9 +176,9 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
   useEffect(() => {
     if (!day || !done) return;
     let cancelled = false;
-    gridDailyApi.leaderboard(day, locale).then((data) => { if (!cancelled) setBoard({ day, data }); }, () => { if (!cancelled) setBoard({ day, data: null }); });
+    api.leaderboard(day, locale).then((data) => { if (!cancelled) setBoard({ day, data }); }, () => { if (!cancelled) setBoard({ day, data: null }); });
     return () => { cancelled = true; };
-  }, [boardAttempt, day, done, locale, myId]);
+  }, [api, boardAttempt, day, done, locale, myId]);
 
   // A finished grid left open overnight: when the player comes back to the tab on a new day, that day's grid loads.
   useEffect(() => {
@@ -192,7 +206,11 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
   const board = boardEntry?.data ?? null;
   const boardFailed = boardEntry !== null && boardEntry.data === null;
   const elapsed = useElapsed(run?.state.startedAt ?? null, run?.state.finishedAt ?? null, clockOffset.current);
-  const state = useMemo(() => (run ? boardState(run, locale) : null), [locale, run]);
+  const state = useMemo(() => {
+    if (!run) return null;
+    // Before the kick-off there is no board to show; the goal wall stands there with its squares covered.
+    return boardState(run, locale) ?? (SEASON_3_ENABLED ? hiddenState(run.state.day, SELF) : null);
+  }, [locale, run]);
 
   /** Shows a run the server returned for this load of this day; anything else arrived too late to matter. */
   const apply = (next: GridDailyRun, mine: number): boolean => {
@@ -212,7 +230,7 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     setAnswer("");
     setFeedback(undefined);
     try {
-      const fresh = await gridDailyApi.start(load.day, locale);
+      const fresh = await api.start(load.day, locale);
       return apply(fresh, mine) ? fresh : null;
     } catch {
       if (mine === generation.current) setLoad({ kind: "unavailable" });
@@ -253,9 +271,14 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     pendingRef.current = true;
     setPending(true);
     try {
-      const result = await gridDailyApi.guess({ day, runId: run.run.id, version: run.run.version, cellIndex, text }, locale);
+      const result = await api.guess({ day, runId: run.run.id, version: run.run.version, cellIndex, text }, locale);
       if (!apply(result, mine)) return;
       setFeedback(result.outcome);
+      if (SEASON_3_ENABLED && result.state.done) {
+        setSettling(true);
+        settleTimer.current = window.setTimeout(() => setSettling(false), result.state.score === TOTAL_CELLS ? GRID_WALL_WIN_HOLD_MS : KICK_LAND_MS + 1_200);
+      }
+      if (result.outcome === "wrong" || result.outcome === "already_used") setMiss({ key: `${result.run.id}:${result.run.version}`, userId: SELF, cell: cellIndex });
       if (result.outcome === "wrong") {
         refusedKeys.current.set(refusalKey(cellIndex, text), "wrong");
         setRefusal({ cellIndex, text, status: "idle" });
@@ -288,7 +311,7 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     setPending(true);
     setKickOffFailed(false);
     try {
-      apply(await gridDailyApi.kickOff({ runId: run.run.id, version: run.run.version }, locale), mine);
+      apply(await api.kickOff({ runId: run.run.id, version: run.run.version }, locale), mine);
     } catch {
       // The kick-off may have landed all the same (a lost answer, or another tab made it): only a run the server
       // still holds as not started is a failure to tell the player about.
@@ -308,7 +331,7 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     setPending(true);
     setConfirmFinish(false);
     try {
-      if (apply(await gridDailyApi.finish({ runId: run.run.id, version: run.run.version }, locale), mine)) setSelectedCell(null);
+      if (apply(await api.finish({ runId: run.run.id, version: run.run.version }, locale), mine)) setSelectedCell(null);
     } catch {
       await resync(mine);
     } finally {
@@ -322,7 +345,7 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     const mine = generation.current;
     const sent = refusal;
     setRefusal({ ...sent, status: "sending" });
-    const ok = await gridDailyApi.report({ day, cellIndex: sent.cellIndex, text: sent.text }, locale);
+    const ok = await api.report({ day, cellIndex: sent.cellIndex, text: sent.text }, locale);
     if (mine !== generation.current) return;
     setRefusal((current) => (current && current.cellIndex === sent.cellIndex && current.text === sent.text ? { ...current, status: ok ? "sent" : "failed" } : current));
   };
@@ -342,8 +365,35 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
     } catch { /* the share sheet was dismissed */ }
   };
 
+  // The pieces both looks share: the plain page, and the goal wall with them under it.
+  const guestNote = member ? null : (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-blue px-4 py-3">
+      <p className="min-w-0 flex-1 text-sm font-semibold text-white/90">{copy.guestNote}</p>
+      <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black uppercase text-black">{copy.signIn}</button>
+    </div>
+  );
+  const kickOffPanel = (
+    <>
+      <p className="mx-auto mt-5 max-w-xs text-center text-sm font-semibold text-white/70">{copy.kickOffNote}</p>
+      {kickOffFailed && <p role="alert" data-daily-kickoff-error className="mx-auto mt-3 max-w-xs text-center text-sm font-bold text-brand-red-soft">{copy.kickOffFailed}</p>}
+      <button type="button" disabled={pending} onClick={() => void kickOff()} data-daily-action="kickoff"
+        className="mt-4 h-14 w-full rounded-2xl bg-brand-green text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50">
+        {copy.kickOff}
+      </button>
+    </>
+  );
+  const stageHeader = (n: number, under: ReactNode) => (
+    <div className="mx-auto w-full max-w-[28rem] px-3 pt-2">
+      <div className="relative flex min-h-10 items-center justify-center px-12 text-center">
+        <button type="button" onClick={onExit} aria-label={copy.back} className="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-surface-card/90 text-white/80 transition-colors hover:text-white"><X className="size-5" aria-hidden="true" /></button>
+        <h1 className="font-poppins text-lg font-black uppercase leading-tight">{copy.title} <span className="text-white/55">#{n}</span></h1>
+      </div>
+      {under}
+    </div>
+  );
+
   // Before the kick-off the squares are not on this device at all: the first look and the clock start together.
-  if (load.kind === "ready" && run && day && !run.state.done && run.state.startedAt === null) {
+  if (!SEASON_3_ENABLED && load.kind === "ready" && run && day && !run.state.done && run.state.startedAt === null) {
     return (
       <main className="min-h-dvh bg-surface-page-alt bg-cover bg-center bg-no-repeat px-4 pb-16 pt-6 text-white" style={GRID_BACKGROUND_STYLE} data-daily-grid="intro">
         <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
@@ -352,23 +402,13 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
             <h1 className="mt-1 text-3xl font-black uppercase leading-tight">{copy.title} <span className="text-white/45">#{puzzleNumber(day)}</span></h1>
             <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/60">{copy.subtitle}</p>
           </header>
-          {!member && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-blue px-4 py-3">
-              <p className="min-w-0 flex-1 text-sm font-semibold text-white/90">{copy.guestNote}</p>
-              <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black uppercase text-black">{copy.signIn}</button>
-            </div>
-          )}
+          {guestNote}
           <div aria-hidden="true" className="mx-auto mt-6 grid w-full max-w-[17rem] grid-cols-3 gap-2">
             {Array.from({ length: TOTAL_CELLS }, (_, index) => (
               <span key={index} className="grid aspect-square place-items-center rounded-[18px] border-2 border-white/10 bg-white/[0.03] text-2xl font-black text-white/20">?</span>
             ))}
           </div>
-          <p className="mx-auto mt-5 max-w-xs text-center text-sm font-semibold text-white/70">{copy.kickOffNote}</p>
-          {kickOffFailed && <p role="alert" data-daily-kickoff-error className="mx-auto mt-3 max-w-xs text-center text-sm font-bold text-brand-red-soft">{copy.kickOffFailed}</p>}
-          <button type="button" disabled={pending} onClick={() => void kickOff()} data-daily-action="kickoff"
-            className="mt-4 h-14 w-full rounded-2xl bg-brand-green text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50">
-            {copy.kickOff}
-          </button>
+          {kickOffPanel}
           <button type="button" onClick={onExit} className="mt-5 text-center text-sm font-bold text-white/55 underline underline-offset-4">{copy.back}</button>
         </div>
       </main>
@@ -423,6 +463,132 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
   ) : null;
   const feedbackLine = feedback === "correct" ? copy.correct : feedback === "wrong" ? copy.wrong
     : feedback === "ambiguous" ? copy.ambiguous : feedback === "already_used" ? copy.alreadyUsed : null;
+  const stats = (
+    <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+      {[
+        { label: copy.guesses, value: `${run.state.guessesLeft}`, key: "guesses" },
+        { label: copy.filled, value: `${run.state.score}/${TOTAL_CELLS}`, key: "score" },
+        { label: copy.time, value: formatClock(elapsed), key: "time" },
+      ].map((stat) => (
+        <div key={stat.key} className="rounded-xl bg-surface-card/80 px-2 py-2" data-daily-stat={stat.key}>
+          <dt className="text-[10px] font-bold uppercase tracking-wide text-white/50">{stat.label}</dt>
+          <dd className="text-xl font-black tabular-nums text-brand-yellow">{stat.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  const result = done ? (
+    <section className="mt-4 rounded-2xl border border-white/10 bg-surface-card/80 p-4 text-center" data-daily-result>
+      <h2 className={cn("text-3xl font-black uppercase", run.state.score === TOTAL_CELLS ? "text-brand-green" : "text-brand-yellow")}>
+        {run.state.score === TOTAL_CELLS ? copy.resultPerfect : fillDaily(copy.resultTitle, { score: run.state.score })}
+      </h2>
+      <p className="mt-1 text-sm font-semibold text-white/65">{fillDaily(copy.resultTime, { time: formatClock(elapsed) })}</p>
+      {/* The other tab finished the run while this one was sending a guess: the result alone would not say where it went. */}
+      {movedElsewhere && <p role="status" data-daily-feedback="moved" className="mt-2 text-xs font-bold text-brand-yellow">{copy.movedElsewhereDone}</p>}
+      <p className="mt-2 text-xs font-bold text-white/55">
+        {run.state.ranked && run.state.rank ? fillDaily(copy.rank, { rank: run.state.rank }) : run.state.ranked ? "" : copy.practice}
+      </p>
+      <button type="button" onClick={() => void share()} data-daily-action="share"
+        className="mt-3 h-12 w-full rounded-2xl bg-brand-green text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep">
+        {copied ? copy.copied : copy.share}
+      </button>
+      <p className="mt-2 text-xs text-white/45">{copy.comeBack}</p>
+    </section>
+  ) : null;
+  const boardOf = (shown: FootballGridState) => (
+    <MatchBoard state={shown} selfUserId={SELF} locale={locale} selectedCell={selectedCell}
+      onSelect={(cell) => { if (!pending) { setSelectedCell(cell); setAnswer(""); setFeedback(undefined); setMovedElsewhere(false); setRepeatTried(false); } }} />
+  );
+  const play = (
+    <>
+      <p role="status" data-daily-feedback={movedElsewhere ? "moved" : repeatTried ? "repeat" : feedback ?? ""} className={cn("mt-3 min-h-5 text-center text-xs font-bold",
+        movedElsewhere || repeatTried || feedback === "ambiguous" ? "text-brand-yellow" : feedback === "correct" ? "text-brand-green-light" : feedback ? "text-brand-red-soft" : "text-white/55")}>
+        {movedElsewhere ? copy.movedElsewhere : repeatTried === "maybe" ? copy.maybeTried : repeatTried ? copy.alreadyTried : feedbackLine ?? (SEASON_3_ENABLED ? null : copy.tapCell)}
+      </p>
+      {reportRow}
+      <FootballGridTurnPanel
+        state={state}
+        locale={locale}
+        isMyTurn
+        selectedCell={selectedCell}
+        answer={answer}
+        onAnswerChange={(value) => { setAnswer(value); setRepeatTried(false); }}
+        onSubmit={(event) => { void submit(event); }}
+        onCancel={() => { setSelectedCell(null); setAnswer(""); setRepeatTried(false); }}
+        pending={pending}
+        sheetNotice={feedback === "ambiguous" ? copy.ambiguous : null}
+      />
+      {confirmFinish ? (
+        <div role="dialog" aria-label={fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })} className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center">
+          <p className="text-sm font-black uppercase tracking-wide text-brand-orange">{fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })}</p>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" data-daily-action="finish-yes" onClick={() => void finish()} className="h-10 flex-1 rounded-xl bg-brand-green text-xs font-black uppercase text-white">{copy.yes}</button>
+            <button type="button" autoFocus onClick={() => { setConfirmFinish(false); window.requestAnimationFrame(() => finishButton.current?.focus()); }}
+              className="h-10 flex-1 rounded-xl border-2 border-white/15 text-xs font-black uppercase text-white/80">{copy.no}</button>
+          </div>
+        </div>
+      ) : (
+        <button ref={finishButton} type="button" disabled={pending} onClick={() => setConfirmFinish(true)} data-daily-action="finish"
+          className="mt-3 h-10 w-full rounded-xl border-2 border-white/15 text-xs font-black uppercase tracking-wide text-white/70 transition-colors hover:bg-white/5 disabled:opacity-40">
+          {copy.finish}
+        </button>
+      )}
+    </>
+  );
+  const rankings = done ? (
+    <section className="mt-6" aria-label={copy.leaderboard} data-daily-leaderboard>
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h2 className="text-lg font-black uppercase">{copy.leaderboard}</h2>
+        {board && board.players > 0 && <span className="text-xs text-white/60">{fillDaily(copy.players, { n: board.players })}</span>}
+      </div>
+      {boardFailed ? (
+        <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/5 px-4 py-6 text-center">
+          <p className="text-sm text-white/75">{copy.leaderboardFailed}</p>
+          <button type="button" onClick={() => { setBoard(null); setBoardAttempt((current) => current + 1); }} data-daily-action="leaderboard-retry"
+            className="h-10 rounded-xl border-2 border-white/15 px-5 text-xs font-black uppercase tracking-wide text-white/80">{copy.retry}</button>
+        </div>
+      ) : !board ? (
+        <div className="h-40 animate-pulse rounded-2xl bg-white/5" />
+      ) : board.top.length === 0 ? (
+        <p className="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm text-white/75">{copy.empty}</p>
+      ) : (
+        <ol className="overflow-hidden rounded-2xl bg-surface-card/80">
+          {[...board.top.slice(0, 10), ...(board.me && !board.top.slice(0, 10).some((row) => row.userId === board.me!.userId) ? [board.me] : [])].map((row) => (
+            <li key={row.userId} className={cn("flex items-center gap-3 border-b border-white/5 px-3 py-2 last:border-b-0", row.userId === myId && "bg-brand-blue/25")}>
+              <span className="w-6 text-center text-sm font-black tabular-nums text-white/60">{row.rank}</span>
+              {SEASON_3_ENABLED ? <TierFrameAvatar tier={row.tier ?? "Academy"} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl ?? undefined} ballId={row.ballId} size="sm" /> : <AvatarDisplay customization={row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }} size="sm" shape="square" />}
+              <span className="min-w-0 flex-1 truncate text-sm font-bold">{row.username}</span>
+              <span className="text-sm font-black tabular-nums text-brand-yellow">{row.score}/{TOTAL_CELLS}</span>
+              <span className="w-14 text-right text-xs tabular-nums text-white/55">{rowTime(row.speed)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  ) : null;
+
+  if (SEASON_3_ENABLED) {
+    const intro = !done && run.state.startedAt === null;
+    return (
+      <DailyGridStage
+        state={state}
+        selfUserId={SELF}
+        locale={locale}
+        selectedCell={selectedCell}
+        miss={miss}
+        tier={tier}
+        header={stageHeader(puzzleNumber(day), intro || (done && !settling) ? null : stats)}
+        board={(shown) => (intro ? <HiddenBoard /> : boardOf(shown))}
+        foot={
+          <div className="font-poppins" data-daily-grid={intro ? "intro" : done ? "done" : "play"}>
+            {intro ? <><p className="text-center text-sm text-white/75">{copy.subtitle}</p>{guestNote}{kickOffPanel}</>
+              : done ? !settling && <>{result}{reportRow}{rankings}<GridRulesPanel board={state.board} locale={locale} /></>
+              : <>{play}<GridRulesPanel board={state.board} locale={locale} /></>}
+          </div>
+        }
+      />
+    );
+  }
   return (
     <main className="min-h-dvh bg-surface-page-alt bg-cover bg-center bg-no-repeat px-4 pb-16 pt-6 text-white" style={GRID_BACKGROUND_STYLE} data-daily-grid={done ? "done" : "play"}>
       <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
@@ -431,118 +597,19 @@ export function GridDailyGame({ locale, initialDay, onExit }: { locale: Locale; 
           <h1 className="mt-1 text-3xl font-black uppercase leading-tight">{copy.title} <span className="text-white/45">#{puzzleNumber(day)}</span></h1>
           {!done && <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/60">{copy.subtitle}</p>}
         </header>
-        {!member && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-blue px-4 py-3">
-            <p className="min-w-0 flex-1 text-sm font-semibold text-white/90">{copy.guestNote}</p>
-            <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black uppercase text-black">{copy.signIn}</button>
-          </div>
-        )}
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-          {[
-            { label: copy.guesses, value: `${run.state.guessesLeft}`, key: "guesses" },
-            { label: copy.filled, value: `${run.state.score}/${TOTAL_CELLS}`, key: "score" },
-            { label: copy.time, value: formatClock(elapsed), key: "time" },
-          ].map((stat) => (
-            <div key={stat.key} className="rounded-xl bg-surface-card/80 px-2 py-2" data-daily-stat={stat.key}>
-              <dt className="text-[10px] font-bold uppercase tracking-wide text-white/50">{stat.label}</dt>
-              <dd className="text-xl font-black tabular-nums text-brand-yellow">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {guestNote}
+        {stats}
 
-        {done && (
-          <section className="mt-4 rounded-2xl border border-white/10 bg-surface-card/80 p-4 text-center" data-daily-result>
-            <h2 className={cn("text-3xl font-black uppercase", run.state.score === TOTAL_CELLS ? "text-brand-green" : "text-brand-yellow")}>
-              {run.state.score === TOTAL_CELLS ? copy.resultPerfect : fillDaily(copy.resultTitle, { score: run.state.score })}
-            </h2>
-            <p className="mt-1 text-sm font-semibold text-white/65">{fillDaily(copy.resultTime, { time: formatClock(elapsed) })}</p>
-            {/* The other tab finished the run while this one was sending a guess: the result alone would not say where it went. */}
-            {movedElsewhere && <p role="status" data-daily-feedback="moved" className="mt-2 text-xs font-bold text-brand-yellow">{copy.movedElsewhereDone}</p>}
-            <p className="mt-2 text-xs font-bold text-white/55">
-              {run.state.ranked && run.state.rank ? fillDaily(copy.rank, { rank: run.state.rank }) : run.state.ranked ? "" : copy.practice}
-            </p>
-            <button type="button" onClick={() => void share()} data-daily-action="share"
-              className="mt-3 h-12 w-full rounded-2xl bg-brand-green text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep">
-              {copied ? copy.copied : copy.share}
-            </button>
-            <p className="mt-2 text-xs text-white/45">{copy.comeBack}</p>
-          </section>
-        )}
+        {result}
 
         <div className="mt-4">
-          <MatchBoard state={state} selfUserId={SELF} locale={locale} selectedCell={selectedCell}
-            onSelect={(cell) => { if (!pending) { setSelectedCell(cell); setAnswer(""); setFeedback(undefined); setMovedElsewhere(false); setRepeatTried(false); } }} />
+          {boardOf(state)}
         </div>
         {done && reportRow}
 
-        {!done && (
-          <>
-            <p role="status" data-daily-feedback={movedElsewhere ? "moved" : repeatTried ? "repeat" : feedback ?? ""} className={cn("mt-3 min-h-5 text-center text-xs font-bold",
-              movedElsewhere || repeatTried || feedback === "ambiguous" ? "text-brand-yellow" : feedback === "correct" ? "text-brand-green-light" : feedback ? "text-brand-red-soft" : "text-white/55")}>
-              {movedElsewhere ? copy.movedElsewhere : repeatTried === "maybe" ? copy.maybeTried : repeatTried ? copy.alreadyTried : feedbackLine ?? copy.tapCell}
-            </p>
-            {reportRow}
-            <FootballGridTurnPanel
-              state={state}
-              locale={locale}
-              isMyTurn
-              selectedCell={selectedCell}
-              answer={answer}
-              onAnswerChange={(value) => { setAnswer(value); setRepeatTried(false); }}
-              onSubmit={(event) => { void submit(event); }}
-              onCancel={() => { setSelectedCell(null); setAnswer(""); setRepeatTried(false); }}
-              pending={pending}
-              sheetNotice={feedback === "ambiguous" ? copy.ambiguous : null}
-            />
-            {confirmFinish ? (
-              <div role="dialog" aria-label={fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })} className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center">
-                <p className="text-sm font-black uppercase tracking-wide text-brand-orange">{fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })}</p>
-                <div className="mt-2.5 flex gap-2">
-                  <button type="button" data-daily-action="finish-yes" onClick={() => void finish()} className="h-10 flex-1 rounded-xl bg-brand-green text-xs font-black uppercase text-white">{copy.yes}</button>
-                  <button type="button" autoFocus onClick={() => { setConfirmFinish(false); window.requestAnimationFrame(() => finishButton.current?.focus()); }}
-                    className="h-10 flex-1 rounded-xl border-2 border-white/15 text-xs font-black uppercase text-white/80">{copy.no}</button>
-                </div>
-              </div>
-            ) : (
-              <button ref={finishButton} type="button" disabled={pending} onClick={() => setConfirmFinish(true)} data-daily-action="finish"
-                className="mt-3 h-10 w-full rounded-xl border-2 border-white/15 text-xs font-black uppercase tracking-wide text-white/70 transition-colors hover:bg-white/5 disabled:opacity-40">
-                {copy.finish}
-              </button>
-            )}
-          </>
-        )}
+        {!done && play}
 
-        {done && (
-          <section className="mt-6" aria-label={copy.leaderboard} data-daily-leaderboard>
-            <div className="mb-2 flex items-baseline justify-between gap-2">
-              <h2 className="text-lg font-black uppercase">{copy.leaderboard}</h2>
-              {board && board.players > 0 && <span className="text-xs text-white/60">{fillDaily(copy.players, { n: board.players })}</span>}
-            </div>
-            {boardFailed ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/5 px-4 py-6 text-center">
-                <p className="text-sm text-white/75">{copy.leaderboardFailed}</p>
-                <button type="button" onClick={() => { setBoard(null); setBoardAttempt((current) => current + 1); }} data-daily-action="leaderboard-retry"
-                  className="h-10 rounded-xl border-2 border-white/15 px-5 text-xs font-black uppercase tracking-wide text-white/80">{copy.retry}</button>
-              </div>
-            ) : !board ? (
-              <div className="h-40 animate-pulse rounded-2xl bg-white/5" />
-            ) : board.top.length === 0 ? (
-              <p className="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm text-white/75">{copy.empty}</p>
-            ) : (
-              <ol className="overflow-hidden rounded-2xl bg-surface-card/80">
-                {[...board.top.slice(0, 10), ...(board.me && !board.top.slice(0, 10).some((row) => row.userId === board.me!.userId) ? [board.me] : [])].map((row) => (
-                  <li key={row.userId} className={cn("flex items-center gap-3 border-b border-white/5 px-3 py-2 last:border-b-0", row.userId === myId && "bg-brand-blue/25")}>
-                    <span className="w-6 text-center text-sm font-black tabular-nums text-white/60">{row.rank}</span>
-                    {SEASON_3_ENABLED ? <TierFrameAvatar tier={row.tier ?? "Academy"} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl ?? undefined} ballId={row.ballId} size="sm" /> : <AvatarDisplay customization={row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }} size="sm" shape="square" />}
-                    <span className="min-w-0 flex-1 truncate text-sm font-bold">{row.username}</span>
-                    <span className="text-sm font-black tabular-nums text-brand-yellow">{row.score}/{TOTAL_CELLS}</span>
-                    <span className="w-14 text-right text-xs tabular-nums text-white/55">{rowTime(row.speed)}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        )}
+        {rankings}
 
         <GridRulesPanel board={state.board} locale={locale} />
         <button type="button" onClick={onExit} className="mt-5 text-center text-sm font-bold text-white/55 underline underline-offset-4">{copy.back}</button>

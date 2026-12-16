@@ -50,6 +50,8 @@ export interface GridWallStageProps {
   miss: GridMiss | null;
   /** The clock is in its last seconds. */
   tense: boolean;
+  /** The daily: one player filling all nine squares. No lines to win and no rival; a full board is the win. */
+  solo?: boolean;
   tier?: StageTierChoice;
   reduced?: boolean;
 }
@@ -81,7 +83,7 @@ function readBoxes(host: HTMLElement): Boxes {
 
 const sameBoxes = (a: Boxes | null, b: Boxes) => !!a && a.w === b.w && a.h === b.h && a.cells.every((c, i) => c.x === b.cells[i].x && c.y === b.cells[i].y && c.w === b.cells[i].w && c.h === b.cells[i].h);
 
-export function GridWallStage({ state, selfUserId, locale, seats, theme = null, header, foot, overlay, board, selectedCell, miss, tense, tier = 'auto', reduced = false }: GridWallStageProps) {
+export function GridWallStage({ state, selfUserId, locale, seats, theme = null, header, foot, overlay, board, selectedCell, miss, tense, solo = false, tier = 'auto', reduced = false }: GridWallStageProps) {
   const cue = useStageCue();
   const [mode, setMode] = useState<{ wall: boolean; reduced: boolean }>({ wall: false, reduced });
   const onMode = useCallback((m: string, o: { reduced: boolean }) => setMode((cur) => (cur.wall === (m === 'set') && cur.reduced === o.reduced ? cur : { wall: m === 'set', reduced: o.reduced })), []);
@@ -104,10 +106,16 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   const tallRef = useRef(true);
   const ratio = boxes && boxes.w > 0 ? boxes.h / boxes.w : 1.06;
   const layout = useCallback((tall: boolean) => {
-    tallRef.current = tall;
-    return wallLayout(tall, ratio);
-  }, [ratio]);
+    tallRef.current = tall && !solo; // alone, the wall always stands low
+    return wallLayout(tall, ratio, solo);
+  }, [ratio, solo]);
   const spotOf = useCallback((cell: number) => (boxes ? onWall(boxes.cells[cell], boxes, tallRef.current) : null), [boxes]);
+
+  // The squares can change under the same board size (the daily's kick-off puts the clues up): measure them again.
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (el) setBoxes((cur) => { const next = readBoxes(el); return sameBoxes(cur, next) ? cur : next; });
+  }, [state.phase, state.matchId]);
 
   /* ── balls in the air ── */
   const timers = useRef(new Set<number>());
@@ -146,7 +154,8 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     const prev = played.current;
     const fresh = !prev || prev.match !== state.matchId;
     const over = state.phase === 'terminal';
-    const lineWon = over && gridWinLine(state.claims.map((c) => ({ cellIndex: c.cellIndex, owner: c.claimantUserId })), state.winnerUserId) !== null;
+    const full = solo && over && state.claims.length === 9;
+    const lineWon = full || over && gridWinLine(state.claims.map((c) => ({ cellIndex: c.cellIndex, owner: c.claimantUserId })), state.winnerUserId) !== null;
     if (fresh) {
       clear();
       hits.current = [];
@@ -160,7 +169,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       const match = state.matchId;
       added.slice(-(state.claims.length - prev.claims)).forEach((c) => {
         const seat = seatOf(c.claimantUserId) ?? 1;
-        const flies = shooting && shoot(seat, c.cellIndex, lineWon && c.claimantUserId === state.winnerUserId ? 'win' : 'in');
+        const flies = shooting && shoot(seat, c.cellIndex, lineWon && (full || c.claimantUserId === state.winnerUserId) ? 'win' : 'in');
         if (!flies) cue.onCorrect(seat);
         const put = () => setLanded((l) => (l.match === match ? { match, cells: new Set([...l.cells, c.cellIndex]) } : l));
         if (flies) later(KICK_LAND_MS, put);
@@ -173,8 +182,10 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       else cue.onMiss(seat);
     }
     if (over && !prev.over) {
-      const winner = seatOf(state.winnerUserId);
-      if (shooting && lineWon) later(KICK_LAND_MS + 500, () => cue.onWin(winner));
+      const winner = full ? 0 : seatOf(state.winnerUserId);
+      // A daily that ends short of nine is not a defeat (nor a draw): the player just stops there.
+      if (solo && !full) cue.onTurn(null);
+      else if (shooting && lineWon) later(KICK_LAND_MS + 500, () => cue.onWin(winner));
       else cue.onWin(winner);
     }
     played.current = { match: state.matchId, claims: state.claims.length, over, miss: miss?.key ?? null };
@@ -189,14 +200,16 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   const line = state.phase === 'terminal' ? gridWinLine(claims.map((c) => ({ cellIndex: c.cellIndex, owner: c.claimantUserId })), state.winnerUserId) : null;
   const owned = claims.map((c) => ({ cellIndex: c.cellIndex, owner: c.claimantUserId }));
   const rivalId = state.players.find((p) => p.userId !== selfUserId)?.userId ?? '';
-  const mine = state.phase === 'terminal' ? [] : threats(owned, selfUserId);
-  const theirs = state.phase === 'terminal' ? [] : threats(owned, rivalId);
+  const mine = solo || state.phase === 'terminal' ? [] : threats(owned, selfUserId);
+  const theirs = solo || state.phase === 'terminal' ? [] : threats(owned, rivalId);
   const threatKey = `${state.matchId}:${mine.join()}|${theirs.join()}`;
+  const count = solo && impact && !impact.off ? claims.length : 0;
   const word = useMemo<CalloutWord | null>(() => {
+    if (count) return { key: `${state.matchId}:${count}`, text: `${count}/9`, tone: 'gold' };
     if (!mine.length && !theirs.length) return null;
     return { key: threatKey, text: MATCH_POINT[locale] ?? MATCH_POINT.en, tone: mine.length ? 'gold' : 'bad', delayMs: 250 };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the threats themselves
-  }, [threatKey, locale]);
+  }, [threatKey, locale, count]);
 
   /* ── the scene ── */
   const mouth = useMemo<WallRect>(() => {
@@ -269,7 +282,8 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       overlay={overlay}
       set={{
         layout,
-        dock: 'foot',
+        // The daily has more to say under the board (its result, the rankings): beside the wall on a wide screen.
+        dock: solo ? 'side' : 'foot',
         flat: <div className="mx-auto w-full max-w-[28rem] px-3 pt-3"><div ref={mode.wall ? undefined : attach} className="relative">{inner}</div></div>,
         pins: (
           <>

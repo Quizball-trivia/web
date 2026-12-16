@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WALL_W, onWall, threats, wallBottom } from './gridWall';
+import { WALL_W, onWall, threats, wallBottom, wallLayout } from './gridWall';
 
 describe('threats', () => {
   const c = (cellIndex: number, owner: string) => ({ cellIndex, owner });
@@ -22,5 +22,14 @@ describe('onWall', () => {
     const bottomRight = onWall({ x: 300, y: 300, w: 100, h: 100 }, board, true);
     expect(bottomRight.x).toBeGreaterThan(0);
     expect(bottomRight.y).toBeLessThan(all.y);
+  });
+
+  it('gives the daily one spot, in the picture, with the whole wall beside it', () => {
+    for (const tall of [true, false]) {
+      const { spots, frame } = wallLayout(tall, 1.06, true);
+      expect(spots).toHaveLength(1);
+      expect(spots[0].x).toBeGreaterThan(frame.x - frame.w / 2);
+      expect(frame.x + frame.w / 2).toBeGreaterThan(WALL_W / 2);
+    }
   });
 });
