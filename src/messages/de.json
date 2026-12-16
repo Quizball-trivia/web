@@ -3473,7 +3473,102 @@
       "pause": "Vorschau stoppen",
       "previewLabel": "Spielvorschau",
       "notRanked": "Noch nicht platziert. Spiel eine Runde, um in die Rangliste zu kommen.",
-      "notFound": "Dieses Spiel ist nicht verfügbar."
+      "notFound": "Dieses Spiel ist nicht verfügbar.",
+      "record": {
+        "title": "Deine Bilanz",
+        "modes": "Spielarten",
+        "mode": {
+          "solo": "Solo",
+          "online": "Online",
+          "friends": "Freunde"
+        },
+        "loadFailed": "Deine Bilanz konnte nicht geladen werden.",
+        "empty": "Spiel deine erste Partie, um deine Bilanz zu starten.",
+        "games": "Spiele",
+        "average": "Schnitt",
+        "best": "Bestwert",
+        "matches": "Partien",
+        "winRate": "Siegquote",
+        "bestStreak": "Beste Serie",
+        "success": {
+          "perfect": "Perfekte Spiele",
+          "checkout": "Checkouts",
+          "solved": "Gelöst",
+          "won": "Rennen gewonnen",
+          "correct": "Richtig"
+        },
+        "reached": {
+          "perfect": "Perfekt",
+          "checkout": "Checkout",
+          "solved": "Gelöst",
+          "won": "Gewonnen",
+          "correct": "Richtig"
+        },
+        "notReached": "Verfehlt",
+        "stat": {
+          "lives": "Meiste Leben übrig",
+          "darts": "Wenigste Darts",
+          "secs": "Schnellste Lösung",
+          "exact": "Meiste exakt",
+          "longest": "Längste Kette",
+          "rights": "Meiste Fakes entlarvt",
+          "perfects": "Meiste perfekte Runden",
+          "solved": "Meiste gelöst",
+          "answers": "Meiste genannt",
+          "picks": "Wenigste Züge",
+          "misses": "Wenigste Fehler",
+          "wins": "Meiste Siege"
+        },
+        "statShort": {
+          "lives": "Leben",
+          "darts": "Darts",
+          "secs": "Zeit",
+          "exact": "Exakt",
+          "longest": "Längste",
+          "rights": "Entlarvt",
+          "perfects": "Perfekt",
+          "solved": "Gelöst",
+          "answers": "Genannt",
+          "picks": "Züge",
+          "misses": "Fehler",
+          "wins": "Siege"
+        },
+        "lastScores": "Letzte 10 Ergebnisse",
+        "lastResults": "Letzte 10 Partien",
+        "trend": "{value} ggü. den 5 davor",
+        "steady": "Konstant",
+        "wdl": "{wins}S · {draws}U · {losses}N",
+        "onStreak": "{count} Siege in Folge",
+        "versus": "gegen {name}",
+        "room": "{count} Spieler",
+        "place": "Platz {place} von {seats}",
+        "left": "Vorzeitig verlassen",
+        "rivalLead": "Du führst gegen {name} {score}",
+        "rivalTrail": "{name} führt gegen dich {score}",
+        "rivalLevel": "Gleichstand mit {name}: {score}",
+        "draws": "Unentschieden: {count}",
+        "letter": {
+          "W": "Sieg",
+          "D": "Unentschieden",
+          "L": "Niederlage"
+        },
+        "short": {
+          "W": "S",
+          "D": "U",
+          "L": "N"
+        },
+        "player": "Spieler",
+        "deleted": "Gelöschter Spieler",
+        "col": {
+          "game": "Spiel",
+          "opponent": "Gegner",
+          "score": "Ergebnis"
+        },
+        "capped": "Gezählt werden deine letzten {count} Spiele.",
+        "recent": "Letzte Spiele",
+        "more": "Alle {count} ansehen",
+        "less": "Weniger anzeigen"
+      }
     }
   },
   "footballChess": {

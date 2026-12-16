@@ -3473,7 +3473,102 @@
       "pause": "Stop preview",
       "previewLabel": "Gameplay preview",
       "notRanked": "Not ranked yet. Play a game to get on the board.",
-      "notFound": "This game isn’t available."
+      "notFound": "This game isn’t available.",
+      "record": {
+        "title": "Your record",
+        "modes": "Ways to play",
+        "mode": {
+          "solo": "Solo",
+          "online": "Online",
+          "friends": "Friends"
+        },
+        "loadFailed": "Couldn’t load your record.",
+        "empty": "Play your first game to start your record.",
+        "games": "Games",
+        "average": "Average",
+        "best": "Best",
+        "matches": "Matches",
+        "winRate": "Win rate",
+        "bestStreak": "Best streak",
+        "success": {
+          "perfect": "Perfect games",
+          "checkout": "Checkouts",
+          "solved": "Solved",
+          "won": "Races won",
+          "correct": "Correct"
+        },
+        "reached": {
+          "perfect": "Perfect",
+          "checkout": "Checkout",
+          "solved": "Solved",
+          "won": "Won",
+          "correct": "Correct"
+        },
+        "notReached": "Missed",
+        "stat": {
+          "lives": "Most lives left",
+          "darts": "Fewest darts",
+          "secs": "Fastest solve",
+          "exact": "Most exact",
+          "longest": "Longest chain",
+          "rights": "Most fakes found",
+          "perfects": "Most perfect rounds",
+          "solved": "Most solved",
+          "answers": "Most named",
+          "picks": "Fewest picks",
+          "misses": "Fewest misses",
+          "wins": "Most wins"
+        },
+        "statShort": {
+          "lives": "Lives",
+          "darts": "Darts",
+          "secs": "Time",
+          "exact": "Exact",
+          "longest": "Longest",
+          "rights": "Found",
+          "perfects": "Perfect",
+          "solved": "Solved",
+          "answers": "Named",
+          "picks": "Picks",
+          "misses": "Misses",
+          "wins": "Wins"
+        },
+        "lastScores": "Last 10 scores",
+        "lastResults": "Last 10 results",
+        "trend": "{value} vs the 5 before",
+        "steady": "Steady",
+        "wdl": "{wins}W · {draws}D · {losses}L",
+        "onStreak": "{count} wins in a row",
+        "versus": "vs {name}",
+        "room": "{count} players",
+        "place": "#{place} of {seats}",
+        "left": "Left early",
+        "rivalLead": "You lead {name} {score}",
+        "rivalTrail": "{name} leads you {score}",
+        "rivalLevel": "Level with {name} at {score}",
+        "draws": "{count} drawn",
+        "letter": {
+          "W": "Win",
+          "D": "Draw",
+          "L": "Loss"
+        },
+        "short": {
+          "W": "W",
+          "D": "D",
+          "L": "L"
+        },
+        "player": "Player",
+        "deleted": "Deleted player",
+        "col": {
+          "game": "Game",
+          "opponent": "Opponent",
+          "score": "Score"
+        },
+        "capped": "Counting your latest {count} games.",
+        "recent": "Recent games",
+        "more": "View all {count}",
+        "less": "Show less"
+      }
     }
   },
   "footballChess": {

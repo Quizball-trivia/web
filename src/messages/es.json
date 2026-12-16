@@ -3473,7 +3473,102 @@
       "pause": "Detener vista previa",
       "previewLabel": "Vista previa del juego",
       "notRanked": "Aún sin clasificar. Juega una partida para entrar en la tabla.",
-      "notFound": "Este juego no está disponible."
+      "notFound": "Este juego no está disponible.",
+      "record": {
+        "title": "Tu historial",
+        "modes": "Formas de jugar",
+        "mode": {
+          "solo": "Solo",
+          "online": "Online",
+          "friends": "Amigos"
+        },
+        "loadFailed": "No se pudo cargar tu historial.",
+        "empty": "Juega tu primera partida para empezar tu historial.",
+        "games": "Partidas",
+        "average": "Promedio",
+        "best": "Mejor",
+        "matches": "Partidos",
+        "winRate": "% de victorias",
+        "bestStreak": "Mejor racha",
+        "success": {
+          "perfect": "Partidas perfectas",
+          "checkout": "Cierres",
+          "solved": "Resueltos",
+          "won": "Carreras ganadas",
+          "correct": "Aciertos"
+        },
+        "reached": {
+          "perfect": "Perfecta",
+          "checkout": "Cierre",
+          "solved": "Resuelto",
+          "won": "Ganada",
+          "correct": "Acierto"
+        },
+        "notReached": "Fallado",
+        "stat": {
+          "lives": "Más vidas restantes",
+          "darts": "Menos dardos",
+          "secs": "Más rápido",
+          "exact": "Más exactos",
+          "longest": "Cadena más larga",
+          "rights": "Más falsos encontrados",
+          "perfects": "Más rondas perfectas",
+          "solved": "Más resueltos",
+          "answers": "Más nombrados",
+          "picks": "Menos elecciones",
+          "misses": "Menos fallos",
+          "wins": "Más victorias"
+        },
+        "statShort": {
+          "lives": "Vidas",
+          "darts": "Dardos",
+          "secs": "Tiempo",
+          "exact": "Exactos",
+          "longest": "Más larga",
+          "rights": "Encontrados",
+          "perfects": "Perfectas",
+          "solved": "Resueltos",
+          "answers": "Nombrados",
+          "picks": "Elecciones",
+          "misses": "Fallos",
+          "wins": "Victorias"
+        },
+        "lastScores": "Últimas 10 puntuaciones",
+        "lastResults": "Últimos 10 resultados",
+        "trend": "{value} frente a las 5 anteriores",
+        "steady": "Estable",
+        "wdl": "{wins}G · {draws}E · {losses}P",
+        "onStreak": "{count} victorias seguidas",
+        "versus": "vs {name}",
+        "room": "{count} jugadores",
+        "place": "#{place} de {seats}",
+        "left": "Abandonó",
+        "rivalLead": "Le ganas a {name} {score}",
+        "rivalTrail": "{name} te gana {score}",
+        "rivalLevel": "Empatado con {name} {score}",
+        "draws": "Empates: {count}",
+        "letter": {
+          "W": "Victoria",
+          "D": "Empate",
+          "L": "Derrota"
+        },
+        "short": {
+          "W": "G",
+          "D": "E",
+          "L": "P"
+        },
+        "player": "Jugador",
+        "deleted": "Jugador eliminado",
+        "col": {
+          "game": "Partida",
+          "opponent": "Rival",
+          "score": "Marcador"
+        },
+        "capped": "Se cuentan tus últimas {count} partidas.",
+        "recent": "Partidas recientes",
+        "more": "Ver las {count}",
+        "less": "Ver menos"
+      }
     }
   },
   "footballChess": {
