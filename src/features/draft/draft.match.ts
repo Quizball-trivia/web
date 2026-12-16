@@ -8,6 +8,9 @@ import { rng, type MatchGoal, type Slot } from "./draft.rules";
 export interface BallStop { at: number; x: number; y: number; /** The ball crosses the line here. */ goal?: "mine" | "theirs" }
 export const MATCH_MINUTES = 90;
 
+/** The least time between two touches, and what the two passes before a goal need. */
+const TOUCH = 0.35;
+const BUILD_UP = TOUCH * 3;
 const GOAL_X = { mine: 1.012, theirs: -0.012 } as const;
 
 /** `beat`: minutes between touches, so a fast match gets fewer, readable passes instead of a blur. */
@@ -15,18 +18,24 @@ export function ballPath(seed: string, goals: Pick<MatchGoal, "minute" | "mine">
   const r = rng(`${seed}|ball`);
   const path: BallStop[] = [{ at: 0, x: 0.5, y: 0.5 }];
   let t = 0;
-  const to = (at: number, x: number, y: number, goal?: BallStop["goal"]) => { t = Math.max(t + 0.35, at); path.push({ at: t, x, y, ...(goal ? { goal } : {}) }); };
+  const to = (at: number, x: number, y: number, goal?: BallStop["goal"]) => { t = Math.max(t + TOUCH, at); path.push({ at: t, x, y, ...(goal ? { goal } : {}) }); };
   let side = r() < 0.5 ? 1 : -1;
-  for (const g of [...goals].sort((a, b) => a.minute - b.minute)) {
-    while (t + beat * 1.6 < g.minute) { side = -side; to(t + beat * (0.8 + r() * 0.5), 0.5 + side * (0.06 + r() * 0.24), 0.16 + r() * 0.68); }
+  const inOrder = [...goals].sort((a, b) => a.minute - b.minute);
+  // Every goal has to be seen before the whistle: goals on top of each other (89', 90', 90') are shown a touch earlier.
+  // Elsewhere a goal right after another one waits for the restart instead.
+  const room = Math.max(TOUCH, beat * 0.3) + TOUCH + BUILD_UP;
+  const shownAt = inOrder.map((g, i) => Math.min(g.minute, MATCH_MINUTES - room * (inOrder.length - 1 - i)));
+  for (const [i, g] of inOrder.entries()) {
+    const minute = shownAt[i];
+    while (t + beat * 1.6 < minute && t + beat * 1.3 <= minute - BUILD_UP) { side = -side; to(t + beat * (0.8 + r() * 0.5), 0.5 + side * (0.06 + r() * 0.24), 0.16 + r() * 0.68); }
     const x = (v: number) => (g.mine ? v : 1 - v);
     const wing = r() < 0.5 ? 0.2 : 0.8;
-    to(g.minute - beat * 0.75, x(0.7), wing);
-    to(g.minute - beat * 0.3, x(0.86), 0.5 + (0.5 - wing) * 0.35);
-    to(g.minute, g.mine ? GOAL_X.mine : GOAL_X.theirs, 0.45 + r() * 0.1, g.mine ? "mine" : "theirs");
+    to(minute - Math.max(TOUCH * 2, beat * 0.75), x(0.7), wing);
+    to(minute - Math.max(TOUCH, beat * 0.3), x(0.86), 0.5 + (0.5 - wing) * 0.35);
+    to(minute, g.mine ? GOAL_X.mine : GOAL_X.theirs, 0.45 + r() * 0.1, g.mine ? "mine" : "theirs");
     // In the net for a moment, then back to the spot.
     to(t + beat * 0.3, path[path.length - 1].x, path[path.length - 1].y);
-    to(t + 0.35, 0.5, 0.5);
+    to(t + TOUCH, 0.5, 0.5);
   }
   while (t < MATCH_MINUTES) { side = -side; to(t + beat * (0.8 + r() * 0.5), 0.5 + side * (0.08 + r() * 0.28), 0.16 + r() * 0.68); }
   return path;

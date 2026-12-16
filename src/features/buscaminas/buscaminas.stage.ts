@@ -9,8 +9,8 @@ import { MineSetPins, tilePoint } from "./MineSetPins";
 /** Football Minesweeper on the show set: the match against an opponent and the daily played alone. */
 type View = BuscaminasDuelView & DuelRankedView;
 
-/** Every pick is a ball at its tile: a fit is a hop, a mine goes off. Returns true when the mine's own moment stands for the points too. */
-export function buscaminasMoments(prev: View, next: View, cue: RoomCue): boolean {
+/** Every pick is a ball at its tile: a fit is a hop, a mine goes off. When the mine's own moment stands for the points too, returns how long it takes. */
+export function buscaminasMoments(prev: View, next: View, cue: RoomCue): boolean | number {
   if (prev.round === next.round) {
     next.cards.forEach((card, i) => {
       if (!card.pick || card.fits !== true || prev.cards.find((c) => c.id === card.id)?.pick) return;
@@ -30,7 +30,7 @@ export function buscaminasMoments(prev: View, next: View, cue: RoomCue): boolean
     cue.set.say(`+${next.scores[gained] - prev.scores[gained]}`, gained === cue.me ? "you" : "rival", land + 350);
     cue.set.after(land + 350, () => cue.onCorrect(gained));
   }
-  return true;
+  return land + 350;
 }
 
 export const buscaminasSet: RoomSetSpec<View> = {

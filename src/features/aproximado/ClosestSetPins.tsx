@@ -61,12 +61,12 @@ export function ClosestSetPins({ view, order, locale, state }: { view: ClosestSe
   const unit = displayUnit(view.unit, locale);
   return (
     <>
-      <SetPin width={5} at={(now, out) => { out.x = SHOW.x + wobble(now); out.y = 5.75; out.z = SHOW.z + 0.45; return true; }}>
+      <SetPin width={5} at={(now, out) => { out.x = SHOW.x + wobble(now); out.y = 5.86; out.z = SHOW.z + 0.45; return true; }}>
         <motion.div key={`${view.round}-${answer !== null}`} data-closest-readout initial={{ scale: 0.7 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 340, damping: 16 }} className="flex h-[168px] w-[420px] flex-col items-center justify-center text-center font-poppins font-black">
           <span className={cn("leading-none tabular-nums", answer !== null ? "text-brand-yellow" : "text-white", long > 9 ? "text-[58px]" : long > 5 ? "text-[78px]" : "text-[104px]")}>
             {answer !== null ? <CountUp key={key} view={view} locale={locale} reduced={state.current.reduced} /> : text}
           </span>
-          {unit && <span className="mt-2 text-[24px] uppercase leading-none text-white/75">{unit}</span>}
+          {unit && <span className="mt-1.5 text-[22px] uppercase leading-none text-white/75">{unit}</span>}
         </motion.div>
       </SetPin>
       {scale && view.marks.map((m) => {

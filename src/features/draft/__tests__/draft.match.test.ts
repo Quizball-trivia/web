@@ -33,3 +33,15 @@ describe("isBigMatch", () => {
     expect(matchMs(season("Someone", 2), 7)).toBe(SEASON_PACE.match);
   });
 });
+
+describe("goals on top of each other", () => {
+  it.each([0.4, 1.5, 4, 9])("every one is in the net by the whistle (beat %s)", (beat) => {
+    for (let n = 0; n < 20; n += 1) {
+      const path = ballPath(`late-${n}`, [{ minute: 88, mine: true }, { minute: 89, mine: false }, { minute: 90, mine: true }, { minute: 90, mine: true }], beat);
+      const goals = path.filter((p) => p.goal);
+      expect(goals.map((g) => g.goal)).toEqual(["mine", "theirs", "mine", "mine"]);
+      expect(goals.at(-1)!.at).toBeLessThanOrEqual(90 + 1e-9);
+      expect(path.every((p, i) => i === 0 || p.at > path[i - 1].at)).toBe(true);
+    }
+  });
+});

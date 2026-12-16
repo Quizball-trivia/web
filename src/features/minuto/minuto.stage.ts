@@ -10,7 +10,7 @@ import { MinutoSetPins, minutePoint } from "./MinutoSetPins";
 type View = MinutoDuelView & DuelRankedView;
 
 /** At the reveal whoever took points strikes at the goal's minute; a goal nobody came near is a groan. */
-export function minutoMoments(prev: View, next: View, cue: RoomCue): boolean {
+export function minutoMoments(prev: View, next: View, cue: RoomCue): boolean | number {
   if (!next.settled || next.results.length <= prev.results.length || !cue.set) return false;
   const answer = next.settled.answer.base + next.settled.answer.added;
   const seats = next.seatStatus.map((_, i) => i);
@@ -22,7 +22,7 @@ export function minutoMoments(prev: View, next: View, cue: RoomCue): boolean {
   const land = cue.set.shoot(best, minutePoint(answer, 1.9), next.over ? "win" : "big", true);
   if (land === 0) cue.onCorrect(best);
   cue.set.say(`+${next.settled.points[best]}`, best === cue.me ? "you" : "rival", land);
-  return true;
+  return land;
 }
 
 export const minutoSet: RoomSetSpec<View> = {

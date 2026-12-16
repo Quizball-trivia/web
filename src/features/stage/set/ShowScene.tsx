@@ -29,7 +29,8 @@ export default function ShowScene({ state, open = false, children }: { state: Re
   const rings = useMemo(() => new Rings(8), []);
   const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: '#16243f', roughness: 0.45, metalness: 0.5 }), []);
   const c = useMemo(() => ({ turn: new THREE.Color('#5d7190'), to: new THREE.Color(), gold: new THREE.Color(FX.gold) }), []);
-  const seen = useRef(0);
+  // By hit, not up to a hit: two balls in the air need not land in the order they were struck.
+  const seen = useRef(new Set<number>());
   const party = useRef(-100);
   const levels = useRef([0, 0]);
   const last = useRef(0);
@@ -45,8 +46,10 @@ export default function ShowScene({ state, open = false, children }: { state: Re
     last.current = now;
     const s = state.current;
     for (const hit of s.hits) {
-      if (hit.id <= seen.current || now < hit.at) continue;
-      seen.current = hit.id;
+      if (now < hit.at || seen.current.has(hit.id)) continue;
+      seen.current.add(hit.id);
+      // Landed before this scene was up: long over.
+      if (now - hit.at > 1.5) continue;
       const off = hit.kind === 'off';
       const big = hit.kind === 'big' || hit.kind === 'win';
       rings.fire(now, hit.x, hit.y, hit.z + 0.25, off ? FX.red : hit.color, big ? 5 : 2.6, big ? 0.9 : 0.6);

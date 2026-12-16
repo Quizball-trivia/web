@@ -73,6 +73,23 @@ describe('whole matches on the show set', () => {
   });
 });
 
+describe('the last shot of a duel', () => {
+  it('What Minute: the trophy waits for the ball that won it', () => {
+    vi.useFakeTimers();
+    let view = minuteGame.start();
+    view = { ...view, round: 1, totalRounds: 2 };
+    view = minuteGame.send(view, { type: 'guess', round: 1, minute: 45 });
+    const end = { ...minuteGame.tick(view, 2_000, false), over: true, standings: [{ seat: 0, points: 3, place: 1 }, { seat: 1, points: 0, place: 2 }] };
+    const r = recorder();
+    minutoRankedScreens.stage!.cues(view, end, r.cue);
+    expect(r.shots).toHaveLength(1);
+    expect(r.on.onWin).not.toHaveBeenCalled();
+    r.land();
+    expect(r.on.onWin).toHaveBeenCalledWith(0);
+    vi.useRealTimers();
+  });
+});
+
 describe('dailies on the show set', () => {
   it('Name Chain: every name is yours, and a clock that ran out breaks the chain', () => {
     const run = { chain: 0, totalChains: 3, chainCap: 10, links: [{ name: 'A B', game: 'B', given: true }, { name: 'B C', game: 'C', given: false }], letter: 'C', turnMs: 1, attempt: 0, last: null, open: true, settled: null, score: 4, done: false, deadline: null } as unknown as Parameters<typeof soloChainView>[0];

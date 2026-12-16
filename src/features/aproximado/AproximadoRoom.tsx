@@ -283,6 +283,8 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       {view.phase === "guess" && <p className="sr-only" aria-live="polite">{copy.answeredOf(active.filter((s) => s.answered).length, active.length)}</p>}
       {!connected && <p role="status" className="rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
       {layout === "classic" && <RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} />}
+      {/* The set keeps the score on its own plates; a device without it reads it here. */}
+      {layout === "stage" && <OffSet><RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} /></OffSet>}
       <QuestionCard question={view.question} copy={copy} />
       <RoundDots view={view} />
       {/* Phones keep the guess box near the thumb; reveals and desktop follow the question (no gap, nothing pushed off-screen). */}
