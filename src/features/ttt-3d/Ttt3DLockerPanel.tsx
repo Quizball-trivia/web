@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { TTT_LOOKS } from './ttt3d.fixtures';
 import { useLocale } from '@/contexts/LocaleContext';
 import { CARD_ANIMATIONS, CARD_ANIMATION_NAME_KEY } from '@/features/card-animations/catalog';
-import { DEFAULT_CELEBRATIONS, TRICK_OF } from '@/features/locker-games/shuffle';
+import { TRICK_OF } from '@/features/locker-games/shuffle';
 
 export interface TttItems {
   celebration: string;
