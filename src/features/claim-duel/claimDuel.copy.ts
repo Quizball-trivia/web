@@ -108,13 +108,13 @@ const COPY: Record<WordLocale, ClaimCopy> = {
       brand: ["Cite le plus", "de joueurs"], rule: "La même liste pour vous deux. Le premier à donner une réponse la garde.", listOf: (n, of) => `Liste ${n} / ${of}`,
       found: (n, of) => `${n} sur ${of} trouvées`, placeholder: "Saisis une réponse", nothing: "Aucune réponse pour l’instant",
       refused: { not_on_list: "Pas dans la liste", already_taken: "Ton adversaire l’a déjà", already_yours: "Tu l’as déjà" },
-      closed: "Temps écoulé", cleared: "Toutes les réponses sont trouvées !", missed: "Personne n’a trouvé", next: "La liste suivante arrive…", last: "C’était la dernière liste", stat: "Réponses",
+      closed: "Temps écoulé", cleared: "Toutes les réponses sont trouvées !", missed: "Personne n’a trouvé", next: "La liste suivante arrive…", last: "C’était la dernière liste", stat: "Réponses",
     },
     career: {
       brand: ["Parcours", "du joueur"], rule: "Le même parcours pour vous deux. Le premier à nommer le joueur marque le point.", careerOf: (n, of) => `${n} / ${of}`,
-      question: "À qui est ce parcours ?", tries: (n) => (n === 1 ? "Encore 1 essai" : `Encore ${n} essais`), wrong: (n) => (n === 1 ? "Ce n’est pas lui. Encore 1 essai" : `Ce n’est pas lui. Encore ${n} essais`),
+      question: "À qui est ce parcours ?", tries: (n) => (n === 1 ? "Encore 1 essai" : `Encore ${n} essais`), wrong: (n) => (n === 1 ? "Ce n’est pas lui. Encore 1 essai" : `Ce n’est pas lui. Encore ${n} essais`),
       pass: "Je ne sais pas", passed: "Tu as passé. Ton adversaire réfléchit encore…", out: "Plus d’essais. Ton adversaire réfléchit encore…", rivalOut: "Ton adversaire est éliminé sur celui-ci",
-      you: "Tu as trouvé en premier !", rival: "Ton adversaire a trouvé en premier", nobody: "Personne n’a trouvé", next: "Le parcours suivant arrive…", last: "C’était le dernier", stat: "Parcours trouvés",
+      you: "Tu as trouvé en premier !", rival: "Ton adversaire a trouvé en premier", nobody: "Personne n’a trouvé", next: "Le parcours suivant arrive…", last: "C’était le dernier", stat: "Parcours trouvés",
     },
   },
   el: {

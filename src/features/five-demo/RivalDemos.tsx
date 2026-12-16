@@ -7,6 +7,8 @@ import { AproximadoBoard, AproximadoFrame, AproximadoPodium } from '@/features/a
 import { closestStage } from '@/features/aproximado/closest.stage';
 import { roomClosestView } from '@/features/aproximado/closest.view';
 import { buscaminasRankedScreens } from '@/features/buscaminas/BuscaminasRanked';
+import { careerDuelScreens } from '@/features/claim-duel/CareerDuelRoom';
+import { countdownDuelScreens } from '@/features/claim-duel/CountdownDuelRoom';
 import { datoFalsoScreens } from '@/features/dato-falso/DatoFalsoRoom';
 import { minutoRankedScreens } from '@/features/minuto/MinutoRanked';
 import { nameChainScreens } from '@/features/name-chain/NameChainRoom';
@@ -14,13 +16,16 @@ import { useSecondsLeft } from '@/features/duel/useDuel';
 import { tenableScreens } from '@/features/tenable/TenableRoom';
 import type { DemoProps } from './demo';
 import { RivalDemo, RivalStage, useRivalGame } from './RivalDemo';
-import { chainGame, closestGame, mineGame, minuteGame, oddGame, tenableGame } from './rivalGames';
+import { careerGame, chainGame, closestGame, countdownGame, mineGame, minuteGame, oddGame, tenableGame } from './rivalGames';
 
 export const ChainDemo = (p: DemoProps) => <RivalDemo {...p} game={chainGame} screens={nameChainScreens} />;
 export const OddDemo = (p: DemoProps) => <RivalDemo {...p} game={oddGame} screens={datoFalsoScreens} />;
 export const TenableDemo = (p: DemoProps) => <RivalDemo {...p} game={tenableGame} screens={tenableScreens} />;
 export const MineDemo = (p: DemoProps) => <RivalDemo {...p} game={mineGame} screens={buscaminasRankedScreens} />;
 export const MinuteDemo = (p: DemoProps) => <RivalDemo {...p} game={minuteGame} screens={minutoRankedScreens} wide />;
+
+export const CountdownDuelDemo = (p: DemoProps) => <RivalDemo {...p} game={countdownGame} screens={countdownDuelScreens} />;
+export const CareerDuelDemo = (p: DemoProps) => <RivalDemo {...p} game={careerGame} screens={careerDuelScreens} />;
 
 export function ClosestDemo({ auto, tier, locale }: DemoProps) {
   const { view, setView, snapshot, send } = useRivalGame(closestGame, auto);

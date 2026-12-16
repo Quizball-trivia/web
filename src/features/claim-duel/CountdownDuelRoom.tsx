@@ -63,7 +63,7 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
           {view.phase === "reveal" && (
             <div className="mt-3 rounded-2xl bg-white/[0.07] px-4 py-3 text-center" data-cd-reveal>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-white/60" style={poppins}>{view.missed?.length === 0 ? t.cleared : t.closed}</p>
-              <p className="mt-1 text-3xl font-black tabular-nums" style={poppins}><span className="text-brand-green-light">{here(me)}</span> – <span className="text-[#8fb0ff]">{view.seats.find((s) => s.seat !== me)?.here ?? 0}</span></p>
+              <p className="mt-1 text-3xl font-black tabular-nums" style={poppins}><span className="text-brand-green-light">{here(me)}</span> – <span className="text-brand-blue-light">{view.seats.find((s) => s.seat !== me)?.here ?? 0}</span></p>
               <p className="mt-1 text-xs font-bold text-white/60">{view.list + 1 < view.totalLists ? t.next : t.last}</p>
             </div>
           )}

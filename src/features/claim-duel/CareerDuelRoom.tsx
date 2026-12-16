@@ -9,7 +9,7 @@ import { useStageSet } from "@/features/stage/set/stageSet";
 import { CareerChip } from "@/features/weekend-league/gauntlet/RoundViews";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import type { RoomConnection, RoomGameScreens } from "@/features/wordgames/RoomGameShell";
-import { AnswerBox, CountIn, Dots, QuietButton, TimeBar, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
+import { AnswerBox, CountIn, Dots, TimeBar, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { brandOf, claimCopy } from "./claimDuel.copy";
@@ -74,14 +74,15 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
         <p className="mt-4 rounded-2xl bg-white/[0.07] px-4 py-4 text-center text-sm font-bold text-white/80" role="status" data-cp-out>{me.passed ? t.passed : t.out}</p>
       ) : (
         <>
-          <div className="mt-4 flex items-center justify-center gap-2" role="status">
+          <div className="mt-3 flex items-center gap-2">
             <Dots filled={left} total={view.maxTries} tone="you" />
-            <span key={me.tries} className={cn("text-sm font-bold", me.tries > 0 ? "text-brand-red-light" : "text-white/70")} data-cp-tries={left}>{me.tries > 0 ? t.wrong(left) : t.tries(left)}</span>
+            <span role="status" className={cn("text-sm font-bold", me.tries > 0 ? "text-brand-red-light" : "text-white/70")} data-cp-tries={left}>{me.tries > 0 ? t.wrong(left) : t.tries(left)}</span>
+            <button type="button" disabled={busy || !room.connected} onClick={() => room.send({ type: "pass", career: view.career })}
+              className="ml-auto min-h-11 shrink-0 rounded-full bg-white/10 px-4 text-xs font-black uppercase tracking-wide text-white hover:bg-white/15 disabled:opacity-50" style={poppins}>{t.pass}</button>
           </div>
           {rival.out && <p className="mt-1 text-center text-xs font-bold text-brand-green-light">{t.rivalOut}</p>}
           <AnswerBox key={view.career} placeholder={c.placeholder} say={c.say} disabled={busy || !room.connected} note={room.connected ? null : c.offline}
             onSubmit={(text) => room.send({ type: "guess", career: view.career, n: me.tries, text: text.trim().slice(0, 60) })} />
-          <QuietButton className="mt-1" onClick={() => { if (!busy && room.connected) room.send({ type: "pass", career: view.career }); }}>{t.pass}</QuietButton>
         </>
       ))}
       {error && <p role="alert" className="mt-2 text-center text-sm font-semibold text-brand-red-light">{errors[error] ?? errors.default}</p>}

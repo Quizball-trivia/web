@@ -5,6 +5,8 @@ import { buscaminasRankedScreens } from '@/features/buscaminas/BuscaminasRanked'
 import { roadPoints } from '@/features/daily/stage/CareerSetPins';
 import { careerCues } from '@/features/daily/stage/career.stage';
 import { countdownCues } from '@/features/daily/stage/countdown.stage';
+import { careerDuelScreens } from '@/features/claim-duel/CareerDuelRoom';
+import { countdownDuelScreens } from '@/features/claim-duel/CountdownDuelRoom';
 import { datoFalsoScreens } from '@/features/dato-falso/DatoFalsoRoom';
 import { soloOddView } from '@/features/dato-falso/datoFalso.solo';
 import { minutoRankedScreens } from '@/features/minuto/MinutoRanked';
@@ -16,7 +18,7 @@ import { emptySlots } from '@/features/tenable/tenable.view';
 import type { StatSniperQuestion } from '@/lib/domain/dailyChallenge';
 import type { RoomCue, RoomStageSpec } from '@/features/wordgames/RoomStage';
 import type { RivalGame } from './RivalDemo';
-import { chainGame, closestGame, mineGame, minuteGame, oddGame, tenableGame } from './rivalGames';
+import { careerGame, chainGame, closestGame, countdownGame, mineGame, minuteGame, oddGame, tenableGame } from './rivalGames';
 
 type Shot = { seat: number; x: number; y: number; kind: string };
 function recorder() {
@@ -51,6 +53,7 @@ const closest = { ...closestStage, cues: (p: Parameters<typeof closestGame.over>
 const GAMES: Array<[string, RivalGame<never, never>, RoomStageSpec<never>]> = [
   ['Name Chain', chainGame, nameChainScreens.stage], ['Odd One Out', oddGame, datoFalsoScreens.stage], ['Tenable', tenableGame, tenableScreens.stage],
   ['Minesweeper', mineGame, buscaminasRankedScreens.stage], ['What Minute', minuteGame, minutoRankedScreens.stage], ['Closest Wins', closestGame, closest],
+  ['Countdown', countdownGame, countdownDuelScreens.stage], ['Career Path', careerGame, careerDuelScreens.stage],
 ] as never;
 
 describe('whole matches on the show set', () => {

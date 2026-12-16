@@ -28,7 +28,7 @@ export function roadPoints(count: number): Array<{ x: number; y: number; s: numb
   const rows = Math.max(1, Math.ceil(count / PER_ROW));
   const per = Math.ceil(count / rows);
   const pitch = rows === 1 ? 0 : rows === 2 ? 1.75 : 1.2;
-  const s = rows > 2 ? 0.74 : per <= 3 ? 1.65 : per === 4 ? 1.25 : 1;
+  const s = rows > 2 ? 0.74 : per <= 3 ? (rows === 1 ? 1.65 : 1.3) : per === 4 ? 1.25 : 1;
   return Array.from({ length: count }, (_, i) => {
     const row = Math.floor(i / per);
     const inRow = row === rows - 1 ? count - row * per : per;
