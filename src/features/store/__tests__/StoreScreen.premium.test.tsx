@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { beforeAll, expect, it, vi } from "vitest";
 import type { Membership } from "../premiumBilling";
 import { StoreScreen } from "../StoreScreen";
 
@@ -19,6 +19,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/store",
 }));
 vi.mock("../season-road/SeasonPassRow", () => ({ SeasonPassRow: () => <div>Season Pass</div> }));
+
+// Load the real lazy module before the first query so CI transform time doesn't
+// consume the UI assertion timeout. StoreScreen still decides whether to show it.
+beforeAll(async () => {
+  await import("../PremiumStoreOffer");
+});
 
 const offer: Membership = {
   mode: "test", checkoutEnabled: true, active: false, state: "none", plan: null, paidUntil: null, cancelAtEnd: false,
