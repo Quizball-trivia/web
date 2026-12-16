@@ -2090,7 +2090,8 @@
       "hintCelebration": "Se joue quand tu marques et quand tu gagnes, dans chaque jeu.",
       "hintTifo": "Déployé dans les tribunes au coup d’envoi, dans chaque jeu.",
       "getMore": "Plus d’articles dans la boutique",
-      "equipFailed": "Échec de l’enregistrement — réessaie"
+      "equipFailed": "Échec de l’enregistrement — réessaie",
+      "lockerError": "Impossible de charger tes objets — réessaie dans un instant"
     },
     "purchase": {
       "confirmTitle": "Confirmer l’achat",

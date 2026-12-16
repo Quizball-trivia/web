@@ -13,6 +13,7 @@ import type { MosaicSprite } from "@/features/stadium/crowd/sprites";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { CELEBRATION_LIST, CLASSIC_CELEBRATION, type Celebration } from "@/features/zone-match/zoneMatch.celebrations";
 import { findTifo, MATCHDAY_MIX } from "@/features/zone-match/zoneMatch.tifos";
+import { roadTifoScene } from "@/features/season-road/art/roadTifoScenes";
 
 export const CELEBRATIONS: CosmeticItem[] = CELEBRATION_ITEMS;
 export const BALLS: CosmeticItem[] = BALL_ITEMS;
@@ -107,7 +108,8 @@ export interface TifoSignature {
 export function tifoSignature(id: string, team: [string, string]): TifoSignature {
   const def = findTifo(id);
   const name = def?.name ?? id;
-  const base = def?.scene ? findScene(def.scene) : findScene("copenhagen-lion");
+  // Season Road tifos are earned, not in the shop's list: their own card mosaics.
+  const base = roadTifoScene(id) ?? (def?.scene ? findScene(def.scene) : findScene("copenhagen-lion"));
   const scene: CrowdScene = def?.team ? recolorScene(base, team, team.join("")) : base;
   const raw = scene.sprite;
   const sprite = typeof raw === "function" ? raw(scene.text ?? "") : (raw ?? null);

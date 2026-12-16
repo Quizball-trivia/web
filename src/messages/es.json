@@ -2090,7 +2090,8 @@
       "hintCelebration": "Suena cuando marcas y cuando ganas, en todos los juegos.",
       "hintTifo": "Se alza en la grada al saque inicial, en todos los juegos.",
       "getMore": "Consigue más en la tienda",
-      "equipFailed": "No se pudo guardar — inténtalo de nuevo"
+      "equipFailed": "No se pudo guardar — inténtalo de nuevo",
+      "lockerError": "No se pudieron cargar tus objetos — inténtalo en un momento"
     },
     "purchase": {
       "confirmTitle": "Confirmar compra",

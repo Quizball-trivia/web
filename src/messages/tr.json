@@ -2090,7 +2090,8 @@
       "hintCelebration": "Gol attığında ve kazandığında oynar, her oyunda.",
       "hintTifo": "Başlama vuruşunda tribünde açılır, her oyunda.",
       "getMore": "Mağazada daha fazlası",
-      "equipFailed": "Kaydedilemedi — tekrar dene"
+      "equipFailed": "Kaydedilemedi — tekrar dene",
+      "lockerError": "Eşyaların yüklenemedi — birazdan tekrar dene"
     },
     "purchase": {
       "confirmTitle": "Satın Alımı Onayla",

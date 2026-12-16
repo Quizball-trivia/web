@@ -2090,7 +2090,8 @@
       "hintCelebration": "Läuft, wenn du triffst und wenn du gewinnst – in jedem Spiel.",
       "hintTifo": "Beim Anpfiff in der Kurve – in jedem Spiel.",
       "getMore": "Mehr im Shop",
-      "equipFailed": "Speichern fehlgeschlagen – versuch es noch mal"
+      "equipFailed": "Speichern fehlgeschlagen – versuch es noch mal",
+      "lockerError": "Deine Items konnten nicht geladen werden – versuch es gleich noch mal"
     },
     "purchase": {
       "confirmTitle": "Kauf bestätigen",

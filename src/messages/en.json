@@ -2090,7 +2090,8 @@
       "hintCelebration": "Plays when you score and when you win, in every game.",
       "hintTifo": "Raised in the stands at kick-off, in every game.",
       "getMore": "Get more in the store",
-      "equipFailed": "Couldn't save that — try again"
+      "equipFailed": "Couldn't save that — try again",
+      "lockerError": "Couldn't load your items — try again in a moment"
     },
     "purchase": {
       "confirmTitle": "Confirm Purchase",

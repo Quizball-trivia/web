@@ -6,6 +6,7 @@
 import type { StadiumTheme, ThemeDetail } from "@/features/stadium/theme";
 import type { StageTier } from "@/features/stage/stageQuality";
 import type { StadiumId } from "./art/scenes";
+import type { HomeStadiumId } from "./catalog";
 
 /** The stage's quality tier → how much of the ground it draws (low: colours only; LiteStands takes `seats`). */
 export const THEME_DETAIL: Record<Exclude<StageTier, "2d">, ThemeDetail> = { high: "full", medium: "shape", low: "colors" };
@@ -193,3 +194,21 @@ export const THEMES: Record<StadiumId, StadiumTheme> = {
     accent: "#c3cad1",
   },
 };
+
+/**
+ * The Season 3 Stadium (Season Pass L45, catalog id "road"), drawn flat in season-road/art/RoadStadium: a closed navy
+ * bowl with a gold ring of seats, a light roof ring and four corner floodlight masts.
+ */
+export const ROAD_THEME: StadiumTheme = {
+  id: "road",
+  seats: { steps: ["#14275E", "#1A2E66"], riser: "#0C1A40", wall: "#0C1A40", band: "#E3B23C" },
+  stands: { tiers: [3.4], lift: 1.2 },
+  roof: { kind: "ring", color: "#e6eaf0", reach: 7 },
+  facade: { kind: "plain", color: "#14275E", accent: "#E3B23C" },
+  floodlights: "masts",
+  signature: [],
+  accent: "#E3B23C",
+};
+
+/** Every home stadium a player can equip, as its 3D theme. */
+export const HOME_THEMES: Record<HomeStadiumId, StadiumTheme> = { ...THEMES, road: ROAD_THEME };

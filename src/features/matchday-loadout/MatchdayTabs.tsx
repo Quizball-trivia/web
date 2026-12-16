@@ -22,7 +22,6 @@ import type { BrowseItem } from "@/features/store-browse/catalog";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import type { AvatarCustomization } from "@/types/game";
 import { useMatchdayEquipped, useMatchdaySlot } from "./state";
-import { LOCKER_ERROR } from "@/features/play-redesign/helplines/quizMatchItems";
 import type { MessageKey } from "@/lib/i18n/messages";
 
 const PURPLE = "#BA02E8";
@@ -129,7 +128,7 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
     <div className="space-y-4" data-matchday-tab={kind}>
       <p className="font-poppins text-[12px] font-semibold text-white/55">{t(HINT_KEY[kind])}</p>
       {failed ? (
-        <p className="font-poppins text-[12px] font-semibold text-brand-red" role="alert">{LOCKER_ERROR}</p>
+        <p className="font-poppins text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>
       ) : !ready ? (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4" aria-busy>
           {Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[140px] animate-pulse rounded-2xl bg-surface-card sm:h-[156px]" />)}
@@ -156,7 +155,7 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
                   <Art item={artOf(kind, item.id)} customization={customization} />
                 </span>
                 <span className="max-w-full px-1 text-center text-[10px] font-black uppercase leading-tight tracking-wider text-white/80">{name(item)}</span>
-                <span className="text-[9px] font-bold uppercase tracking-wide" style={{ color: RARITY_COLOR[item.rarity] }}>{item.rarity}</span>
+                <span className="text-[9px] font-bold uppercase tracking-wide" style={{ color: RARITY_COLOR[item.rarity] }}>{t(`cosmetics.rarity.${item.rarity}` as MessageKey)}</span>
                 {inUse && (
                   <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: PURPLE }}>
                     <Check className="size-3 text-white" strokeWidth={3} />

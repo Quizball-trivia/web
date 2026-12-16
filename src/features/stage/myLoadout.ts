@@ -6,13 +6,12 @@
  * A dev pick for any slot (/dev/stage-games' My items, this browser only) wins, so every item can be tried unbought.
  */
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useIdentityLoadout } from '@/features/flair/api';
-import { useMyCosmetics } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useMyCosmetics, useMyCosmeticsReady } from '@/features/play-redesign/helplines/quizMatchItems';
 import { STADIUMS, type HomeStadiumId } from '@/features/stadiums/catalog';
 import { stadiumLoadout } from '@/features/stadiums/store/StadiumsStoreSection';
-import { THEMES } from '@/features/stadiums/themes';
-import type { StadiumId } from '@/features/stadiums/art/scenes';
+import { HOME_THEMES } from '@/features/stadiums/themes';
 import { LOCAL_STORE_KEY, readLocalStore } from '@/features/store/localStorePreview';
 import { MATCHDAY_MIX } from '@/features/zone-match/zoneMatch.tifos';
 import type { BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
@@ -86,7 +85,7 @@ function localStoreLook(): AvatarCustomization | null {
   }
 }
 
-const DRAWN = new Set(Object.keys(THEMES));
+const DRAWN = new Set<string>(Object.keys(HOME_THEMES));
 
 export interface MyLoadout {
   look: AvatarCustomization;
@@ -96,6 +95,21 @@ export interface MyLoadout {
   stadium: HomeStadiumId | null;
   /** The stage theme for MatchStage (null: the default bowl). */
   theme: StageTheme | null;
+  /** Your items are known (or 2.5 s have passed): a stage's one-time walk-on waits for this, so it raises your tifo. */
+  ready: boolean;
+}
+
+const ITEMS_WAIT_MS = 2500;
+
+function useItemsReady(): boolean {
+  const known = useMyCosmeticsReady();
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    if (known) return;
+    const id = window.setTimeout(() => setTimedOut(true), ITEMS_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [known]);
+  return known || timedOut;
 }
 
 /** A tifo as the stage raises it: Matchday Mix (a match's random kick-off scene) is shown as the Roaring Lion. */
@@ -107,7 +121,7 @@ export function useMyStadium(): { stadium: HomeStadiumId | null; theme: StageThe
   const dev = useDevPicks();
   const owned = stadiumLoadout(loadout).equipped;
   const stadium = dev.stadium === 'none' ? null : dev.stadium ?? owned ?? null;
-  const theme = stadium && DRAWN.has(stadium) ? { id: stadium, stadium: THEMES[stadium as StadiumId] } : null;
+  const theme = stadium && DRAWN.has(stadium) ? { id: stadium, stadium: HOME_THEMES[stadium] } : null;
   return { stadium, theme };
 }
 
@@ -116,6 +130,7 @@ export function useMyLoadout(fallbackLook: AvatarCustomization): MyLoadout {
   const user = useAuthStore((s) => s.user);
   const locker = useMyCosmetics();
   const { stadium, theme } = useMyStadium();
+  const ready = useItemsReady();
   const dev = useDevPicks();
   const base = (user?.avatar_customization as AvatarCustomization | null | undefined) ?? localStoreLook() ?? fallbackLook;
   const look = dev.jersey ? { ...base, jersey: dev.jersey } : base;
@@ -126,6 +141,7 @@ export function useMyLoadout(fallbackLook: AvatarCustomization): MyLoadout {
     tifo: dev.tifo ?? stageTifo(locker.tifo),
     stadium,
     theme,
+    ready,
   };
 }
 

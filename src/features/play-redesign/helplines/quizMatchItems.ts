@@ -191,6 +191,18 @@ export function useQuizMatchItems(): QuizMatchItems {
   }, [local, tifo, sandbox, proto, protoLocker, signedIn, authLoading, failed, coins, server, serverMy, catalogue, bySlug, equipServer, busy, equipping]);
 }
 
+/**
+ * Your equipped items are known: a guest, off Season 3, a sandbox page, or the account's locker loaded (or given up on).
+ * A one-time moment that shows them (a stage's walk-on tifo) waits for this.
+ */
+export function useMyCosmeticsReady(): boolean {
+  const sandbox = useContext(QuizMatchItemsSandbox);
+  const authLoading = useAuthStore((st) => st.status === "loading");
+  const { signedIn, locker, failed } = useZoneLocker(!sandbox);
+  if (!SEASON_3_ENABLED || sandbox) return true;
+  return !authLoading && (!signedIn || locker !== null || failed);
+}
+
 /** Your celebration for a match: the one you equipped (a guest: the free one). Off Season 3, null. In a v5 match the server sends both seats'; this is the fallback outside one. */
 export function useEquippedCelebration(): string | null {
   const { celebration } = useMyCosmetics();

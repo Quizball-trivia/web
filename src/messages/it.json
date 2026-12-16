@@ -2054,7 +2054,8 @@
       "hintCelebration": "Parte quando segni e quando vinci, in ogni gioco.",
       "hintTifo": "Si alza sugli spalti al calcio d'inizio, in ogni gioco.",
       "getMore": "Scoprine altri nello store",
-      "equipFailed": "Salvataggio non riuscito — riprova"
+      "equipFailed": "Salvataggio non riuscito — riprova",
+      "lockerError": "Impossibile caricare i tuoi oggetti — riprova tra poco"
     },
     "purchase": {
       "confirmTitle": "Conferma acquisto",
