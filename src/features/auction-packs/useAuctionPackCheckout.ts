@@ -211,12 +211,16 @@ export function useAuctionPackCheckout(handlers: {
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     setStarting(true);
+    const mineKey = [...MY_AUCTION_PACKS_KEY, userId];
     try {
-      const mine = await withinStart(queryClient.fetchQuery({ queryKey: [...MY_AUCTION_PACKS_KEY, userId], queryFn: async () => parseMine(await api.GET("/api/v1/auction/packs/mine" as never)), staleTime: 0 }));
+      const mine = await withinStart(queryClient.fetchQuery({ queryKey: mineKey, queryFn: async () => parseMine(await api.GET("/api/v1/auction/packs/mine" as never)), staleTime: 0 }));
       const offer = mine.offers.find((entry) => entry.slug === productSlug);
       if (!offer) {
         tab?.close();
-        fail("owned");
+        // Not on sale any more: owned only if every pack is really held (else it was pulled, or a refund is open).
+        const held = new Set(mine.held);
+        fail(shown && shown.packs.every((slug) => held.has(slug)) ? "owned" : "changed");
+        void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
         return;
       }
       const priceMoved = shown?.priceCents !== undefined && offer.priceCents !== null && offer.priceCents !== shown.priceCents;
@@ -237,6 +241,8 @@ export function useAuctionPackCheckout(handlers: {
     } catch (error) {
       tab?.close();
       if (error instanceof StartTimeout) {
+        // A retry must ask again, not join the request that hung.
+        void queryClient.cancelQueries({ queryKey: mineKey });
         fail("failed");
         return;
       }

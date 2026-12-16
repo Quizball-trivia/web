@@ -63,6 +63,34 @@ describe("useAuctionPackCheckout", () => {
     await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith("refunded"));
   });
 
+  it("opening the checkout hangs: the buyer is freed after 20 s, and Buy again asks afresh", async () => {
+    vi.useFakeTimers();
+    try {
+      api.GET.mockReturnValueOnce(new Promise(() => undefined));
+      api.GET.mockResolvedValueOnce({ held: [], offers: [] });
+      const onFailure = vi.fn();
+      const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+      let first: Promise<void> = Promise.resolve();
+      act(() => { first = result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(20_000); await first; });
+      expect(onFailure).toHaveBeenCalledWith("failed");
+      expect(result.current.starting).toBe(false);
+      await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+      expect(api.GET).toHaveBeenCalledTimes(2);
+      expect(onFailure).toHaveBeenLastCalledWith("changed");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("not on sale and every pack already held: told they own it", async () => {
+    api.GET.mockResolvedValue({ held: ["legends"], offers: [] });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+    expect(onFailure).toHaveBeenCalledWith("owned");
+  });
+
   it("a replaced checkout (failed) stops the waiting and says the payment didn't go through", async () => {
     api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
     realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_2", sessionId: "cs_2" });
