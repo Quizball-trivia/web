@@ -528,7 +528,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   /** Every block of the page by id; STORE_ORDER (Season 3) / LEGACY_ORDER place them. */
   const sections: Record<StoreBlockId, ReactNode> = {
     new: null,
-    seasonRoad: searchEnabled && <SeasonRoadEntry />,
+    seasonRoad: searchEnabled && <SeasonRoadEntry membership={remoteWallet?.premium} />,
     crates: searchEnabled && <StoreCrates />,
     stickers: searchEnabled && <StoreStickers />,
     coins: <>{searchEnabled && <SearchAwareCoins />}</>,
