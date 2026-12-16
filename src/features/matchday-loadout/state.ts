@@ -41,7 +41,7 @@ type Saves = { owner: string | null; slots: Partial<Record<CosmeticKind, SlotSav
 const EMPTY: Saves = { owner: null, slots: {} };
 let saves: Saves = EMPTY;
 const listeners = new Set<() => void>();
-const running: Partial<Record<CosmeticKind, boolean>> = {};
+const running = new Set<string>();
 const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l));
 
 function setSlot(owner: string, kind: CosmeticKind, next: SlotSave) {
@@ -59,8 +59,9 @@ function useSlotSave(kind: CosmeticKind): SlotSave {
 }
 
 async function saveLatest(owner: string, kind: CosmeticKind, equip: (kind: CosmeticKind, id: string) => Promise<boolean>) {
-  if (running[kind]) return;
-  running[kind] = true;
+  const job = `${owner}:${kind}`;
+  if (running.has(job)) return;
+  running.add(job);
   try {
     let ok = true;
     let sent: string | undefined;
@@ -70,11 +71,12 @@ async function saveLatest(owner: string, kind: CosmeticKind, equip: (kind: Cosme
     while (latest() && latest() !== sent) {
       sent = latest()!;
       ok = await equip(kind, sent);
-      if (!ok) break;
+      // A failed save stops here unless a newer tap is waiting: that one is tried next.
+      if (!ok && latest() === sent) break;
     }
     if (saves.owner === owner) setSlot(owner, kind, ok ? {} : { failed: true });
   } finally {
-    running[kind] = false;
+    running.delete(job);
   }
 }
 

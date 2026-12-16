@@ -189,6 +189,9 @@ export function useBallStyle(): BallStyle {
  */
 export function useBallSkin(): BallStyle {
   const style = useBallStyle();
+  // Season 3: a guest plays the free classic ball (owner 12-16: guests get the free defaults); dev pickers still work locally.
+  const guest = useAuthStore((s) => s.status !== 'authenticated');
+  if (SEASON_3_ENABLED && guest && process.env.NODE_ENV !== 'development') return 'classic';
   return SEASON_3_ENABLED || process.env.NODE_ENV === 'development' ? style : 'classic';
 }
 

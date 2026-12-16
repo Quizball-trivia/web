@@ -8,6 +8,7 @@ import { Check } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { RARITY_COLOR, type CosmeticItem, type CosmeticKind } from "@/features/play-redesign/helplines/locker";
 import { cosmeticName } from "@/features/play-redesign/helplines/cosmeticNames";
+import { ROAD_COPY } from "@/features/season-road/copy";
 import { Art } from "@/features/store-browse/ItemThumb";
 import { useEffect, useMemo } from "react";
 import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
@@ -122,7 +123,7 @@ function BallStage({ id, customization }: { id: string; customization: AvatarCus
 export function MatchdayTabContent({ kind, customization, onPicked }: { kind: MatchdayTab; customization: AvatarCustomization; onPicked: () => void }) {
   const { locale, t } = useLocale();
   const { owned, equipped, ready, failed, saveFailed, equip } = useMatchdaySlot(kind);
-  const name = (item: CosmeticItem) => cosmeticName(kind, item.id, locale) ?? item.name;
+  const name = (item: CosmeticItem) => cosmeticName(kind, item.id, locale) ?? (ROAD_COPY[locale]?.items as Record<string, string> | undefined)?.[item.id] ?? item.name;
 
   return (
     <div className="space-y-4" data-matchday-tab={kind}>
