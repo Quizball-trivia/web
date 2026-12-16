@@ -187,6 +187,27 @@ describe("AuctionRoomOptions with paid packs", () => {
     expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("asked");
   });
 
+  it("handed a room whose pick they may not play: the new host can pick the pack in play, and a budget change drops the pick", () => {
+    const onChange = vi.fn();
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={{ pack: "legends", budget: 300 }} catalog={PAID} unlocked={[]} memberCount={3} canEdit isHost onChange={onChange} />));
+    expect(option("pack:everyone").getAttribute("data-pack-tag")).toBe("playing");
+    expect(option("pack:everyone").disabled).toBe(false);
+    fireEvent.click(option("budget:500"));
+    expect(onChange).toHaveBeenLastCalledWith({ budget: 500, clock: 10, managers: true });
+    fireEvent.click(option("pack:everyone"));
+    expect(onChange).toHaveBeenLastCalledWith({ pack: "everyone", budget: 500, clock: 10, managers: true });
+  });
+
+  it("everyone ready (the host can't edit): free and held packs can't be picked, buying stays open", () => {
+    const onChange = vi.fn();
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={["small-cup"]} memberCount={3} canEdit={false} isHost onChange={onChange} />));
+    expect(option("pack:small-cup").disabled).toBe(true);
+    expect(option("pack:legends").disabled).toBe(false);
+    fireEvent.click(option("pack:legends"));
+    expect(document.querySelector('[data-pack-sheet="legends"]')).not.toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("warns when the host's pick is no longer theirs, naming what the room plays", () => {
     render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={{ pack: "legends" }} catalog={PAID} unlocked={[]} memberCount={3} canEdit onChange={vi.fn()} />));
     expect(screen.getByRole("alert").textContent).toBe('auctionPacks.lockedStart {"fallback":"Todos"}');

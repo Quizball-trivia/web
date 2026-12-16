@@ -1,0 +1,57 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const api = vi.hoisted(() => ({ GET: vi.fn() }));
+vi.mock("@/lib/api/api", () => ({ api, ApiError: class ApiError extends Error { status = 0; data: unknown = null; } }));
+const realMoney = vi.hoisted(() => ({ startRealMoneyCheckout: vi.fn(), fetchRealMoneyPurchase: vi.fn() }));
+vi.mock("@/features/store/coins/realMoney", () => realMoney);
+vi.mock("@/stores/auth.store", () => {
+  const state = { status: "authenticated", user: { id: "buyer" } };
+  const useAuthStore = Object.assign((select: (s: typeof state) => unknown) => select(state), { getState: () => state });
+  return { useAuthStore };
+});
+
+const { useAuctionPackCheckout } = await import("../useAuctionPackCheckout");
+
+/** Invented packs. */
+const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
+
+describe("useAuctionPackCheckout", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(window, "open").mockReturnValue({ close: vi.fn(), location: { href: "" }, opener: null } as never);
+  });
+
+  it("the bundle lost a pack since the sheet opened: nothing is bought, the buyer is asked to look again", async () => {
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_all", packs: ["small-cup"], quoteHash: "h" }] });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_all", ["small-cup", "legends"]); });
+    expect(realMoney.startRealMoneyCheckout).not.toHaveBeenCalled();
+    expect(onFailure).toHaveBeenCalledWith("changed");
+  });
+
+  it("the offer is what the sheet showed: checkout starts with its quote", async () => {
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_all", packs: ["legends", "small-cup"], quoteHash: "h" }] });
+    realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_1", sessionId: "cs_1" });
+    realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "pending" });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_all", ["small-cup", "legends"]); });
+    expect(realMoney.startRealMoneyCheckout).toHaveBeenCalledWith(expect.objectContaining({ productSlug: "auction_pack_all", quoteHash: "h" }));
+    expect(onFailure).not.toHaveBeenCalled();
+    expect(result.current.paying).toBe(true);
+  });
+
+  it("a replaced checkout (failed) stops the waiting and says the payment didn't go through", async () => {
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+    realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_2", sessionId: "cs_2" });
+    realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "failed", result: null, voided: null });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_legends", ["legends"]); });
+    await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith("failed"));
+    expect(result.current.paying).toBe(false);
+  });
+});

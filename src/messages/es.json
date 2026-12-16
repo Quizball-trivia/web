@@ -4692,7 +4692,9 @@
     "backToRoom": "Volver a tu sala",
     "closedNothingCharged": "Pago cerrado. No se cobró nada.",
     "closeTab": "Ya puedes cerrar esta pestaña.",
-    "waiting": "Confirmando tu pago…"
+    "waiting": "Confirmando tu pago…",
+    "offerChanged": "Esta oferta ha cambiado. Revisa lo que incluye y vuelve a tocar Comprar.",
+    "notConfirmed": "Aún no pudimos confirmar el pago. Si pagaste, el pack se desbloquea en la sala en cuanto llegue."
   },
   "lobbyHost": {
     "host": "Anfitrión",

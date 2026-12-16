@@ -4692,7 +4692,9 @@
     "backToRoom": "Odana dön",
     "closedNothingCharged": "Ödeme kapatıldı. Hesabından para çekilmedi.",
     "closeTab": "Bu sekmeyi kapatabilirsin.",
-    "waiting": "Ödemen onaylanıyor…"
+    "waiting": "Ödemen onaylanıyor…",
+    "offerChanged": "Bu teklif değişti. İçeriğini kontrol et ve yeniden Satın al'a dokun.",
+    "notConfirmed": "Ödemeyi henüz doğrulayamadık. Ödediysen paket, ödeme ulaşır ulaşmaz odada açılır."
   },
   "lobbyHost": {
     "host": "Ev sahibi",

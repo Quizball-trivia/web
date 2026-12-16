@@ -81,6 +81,8 @@ export interface MatchParticipant {
 
 export interface LobbyState {
   lobbyId: string;
+  /** Server ms when a broadcast read the room (absent on snapshots from acks and older servers). */
+  snapshotAtMs?: number;
   mode: MatchMode;
   status: LobbyStatus;
   inviteCode: string | null;

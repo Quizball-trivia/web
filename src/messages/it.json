@@ -4692,7 +4692,9 @@
     "backToRoom": "Torna alla tua stanza",
     "closedNothingCharged": "Pagamento chiuso. Non è stato addebitato nulla.",
     "closeTab": "Puoi chiudere questa scheda.",
-    "waiting": "Conferma del pagamento in corso…"
+    "waiting": "Conferma del pagamento in corso…",
+    "offerChanged": "Questa offerta è cambiata. Controlla cosa contiene, poi tocca di nuovo Acquista.",
+    "notConfirmed": "Non abbiamo ancora potuto confermare il pagamento. Se hai pagato, il pacchetto si sblocca nella stanza appena arriva."
   },
   "lobbyHost": {
     "host": "Host",

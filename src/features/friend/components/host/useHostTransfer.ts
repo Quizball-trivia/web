@@ -50,6 +50,11 @@ export function useHostTransfer(lobbyId: string | null, myUserId: string | null,
     const name = membersRef.current.find((member) => member.userId === toUserId)?.username ?? "";
     setBusy(true);
     let settled = false;
+    const socket = getSocket();
+    // Never queued for a reconnect: a hand-over reported as failed must not happen later. A late answer is covered by
+    // the room's own state push, which shows who hosts.
+    const offline = !socket.connected;
+    const timer = window.setTimeout(() => finish(null), offline ? 0 : ACK_TIMEOUT_MS);
     const finish = (result: LobbyTransferHostResult | null) => {
       if (settled) return;
       settled = true;
@@ -63,8 +68,7 @@ export function useHostTransfer(lobbyId: string | null, myUserId: string | null,
       toast.error(t(key, { name }));
       resolve(false);
     };
-    const timer = window.setTimeout(() => finish(null), ACK_TIMEOUT_MS);
-    getSocket().emit("lobby:transfer_host", { lobbyId, toUserId }, finish);
+    if (!offline) socket.volatile.emit("lobby:transfer_host", { lobbyId, toUserId }, finish);
   }), [lobbyId, busy, t]);
 
   return { transfer, busy };

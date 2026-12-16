@@ -11,9 +11,9 @@
 .top button:first-of-type{font:600 13px monospace;color:#d3e5f4}
 .scene{position:relative;border-radius:18px;overflow:hidden;margin-bottom:12px}
 .scene [data-winter-pitch]{zoom:.79}
-.scene button{position:absolute;top:5px;min-width:44px;padding:0 10px;border-radius:16px;font-size:12px;background:#071320ca}
-.scene button:first-of-type{left:5px}
-.scene button:last-child{right:5px}
+.scene>button{position:absolute;top:5px;min-width:44px;padding:0 10px;border-radius:16px;font-size:12px;background:#071320ca}
+.scene>button:first-of-type{left:5px}
+.scene>button:last-child{right:5px}
 .tabs{margin-bottom:12px;color:#a7baca;border-bottom:1px solid #243647}
 .tabs button{flex:1;border-bottom:3px solid transparent}
 .tabs button[aria-pressed=true]{border-color:var(--gold);color:white}
@@ -66,7 +66,7 @@
 .phone [data-current] h3{grid-column:2;overflow-wrap:anywhere}
 .phone [data-current] button{grid-column:3;grid-row:1}
 .phone [data-setup] [data-more]{width:100%;color:#ffea4f;font-size:13px}
-.scene:has([data-seated=true]) button{top:0;padding:0 5px;min-width:44px;background:linear-gradient(#071320eb 70%,transparent 70%);border-radius:0;align-items:flex-start;padding-top:6px}
+.scene:has([data-seated=true])>button{top:0;padding:0 5px;min-width:44px;background:linear-gradient(#071320eb 70%,transparent 70%);border-radius:0;align-items:flex-start;padding-top:6px}
 @media(max-width:360px){.phone [data-catalog]>:nth-child(2){flex-wrap:wrap}.phone [data-current]{grid-template-columns:32px 1fr auto}.phone [data-current]>span{width:32px;height:32px}}
 .phone[data-preview=false]{position:fixed;inset:0;max-width:none;z-index:25;padding-top:env(safe-area-inset-top)}
 .top h1{overflow-wrap:anywhere;line-height:1.2}

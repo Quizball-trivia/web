@@ -88,6 +88,10 @@ export function AuctionRoomOptions({ lobbyId = null, options, catalog, unlocked,
       latest.current = current;
     }
     const next = { ...latest.current, ...change };
+    // A pick the host may not play (handed the room, or a refund) is not sent back with another change: the room
+    // plays its fallback, which the server accepts.
+    const pickedPack = catalog.packs.find((pack) => pack.slug === next.pack);
+    if (!("pack" in change) && pickedPack?.paid && !new Set(unlocked ?? []).has(pickedPack.slug)) next.pack = null;
     latest.current = next;
     awaiting.current = { key: keyOf(next), since: wallClock() };
     onChange(writeAuctionRoomOptions(next));
@@ -121,6 +125,7 @@ export function AuctionRoomOptions({ lobbyId = null, options, catalog, unlocked,
           unlocked={unlocked}
           memberCount={memberCount}
           isHost={isHost}
+          canPick={canEdit}
           onSelect={(pack) => set({ pack })}
         />
       )}

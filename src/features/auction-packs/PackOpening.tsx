@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useUserPreferences } from "@/lib/preferences/userPreferences";
 import { preloadSfx, type SoundName } from "@/lib/sounds/gameSounds";
@@ -174,6 +174,8 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
   const packWidth = short ? "w-[150px]" : "w-[200px] sm:w-[230px]";
 
   return createPortal(
+    // Reduced motion: the opening shows the cards at once, and no spring moves anything.
+    <MotionConfig reducedMotion="user">
     <AnimatePresence>
       {packs && first && (
         <motion.div
@@ -374,7 +376,8 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
           </div>
         </motion.div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </MotionConfig>,
     document.body,
   );
 }

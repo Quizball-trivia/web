@@ -73,7 +73,7 @@ export function SnowCap({ className }: { className?: string }) {
 
 export function PackWrapper({ slug, size = "md", title, countLabel, faces, lit, locked, tilt, delay = 0, snow = size !== "sm", className, style }: PackWrapperProps) {
   const move = (event: React.PointerEvent<HTMLSpanElement>) => {
-    if (!tilt || event.pointerType !== "mouse") return;
+    if (!tilt || event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = event.currentTarget;
     const box = el.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width;

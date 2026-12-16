@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader2, Users } from "lucide-react";
@@ -27,6 +28,20 @@ export interface PackSheetProps {
 }
 
 function Shell({ open, busy, onClose, children, label }: { open: boolean; busy: boolean; onClose: () => void; children: React.ReactNode; label: string }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const returnTo = document.activeElement as HTMLElement | null;
+    dialog.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      returnTo?.focus?.();
+    };
+  }, [open, busy, onClose]);
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>
@@ -43,11 +58,13 @@ function Shell({ open, busy, onClose, children, label }: { open: boolean; busy: 
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 340, damping: 30 }}
+            ref={dialog}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={label}
             onClick={(event) => event.stopPropagation()}
-            className="relative max-h-[92vh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-brand-blue pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_30px_80px_rgba(22,69,255,0.45)] ring-1 ring-white/20 sm:rounded-[28px]"
+            className="relative max-h-[92vh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-brand-blue outline-none pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_30px_80px_rgba(22,69,255,0.45)] ring-1 ring-white/20 sm:rounded-[28px]"
             style={{ backgroundImage: "radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,0.18), transparent 60%), linear-gradient(180deg, transparent 40%, rgba(6,16,61,0.55) 100%)" }}
           >
             <div className="absolute right-3 top-3 z-10">
@@ -96,18 +113,18 @@ export function PackSheet({ target, packs, bundle, unlocked, busy, onBuy, onClos
       {pack && pack.productSlug && (
         <div data-pack-sheet={pack.slug}>
           <div className="relative px-6 pb-5 pt-8">
-            <div className="relative flex items-center gap-5">
+            <div className="relative flex flex-col items-start gap-4 min-[360px]:flex-row min-[360px]:items-center min-[360px]:gap-5">
               <PackWrapper slug={pack.slug} size="lg" title={packTitle(pack, locale)} faces={pack.cover} tilt lit className="w-[132px] shrink-0 sm:w-[148px]" />
               <span className="min-w-0 pr-6">
                 <span className="block text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">{t("auctionPacks.title")}</span>
-                <h2 className="mt-1 text-[28px] font-black leading-[1.02] text-white">{packTitle(pack, locale)}</h2>
+                <h2 className="mt-1 text-[24px] font-black leading-[1.02] text-white [overflow-wrap:anywhere] min-[400px]:text-[28px]">{packTitle(pack, locale)}</h2>
                 <span className="mt-1.5 block text-sm font-semibold text-white/85">{t("auctionPacks.cards", { count: pack.cards.toLocaleString(locale) })}</span>
                 {pack.cover.length > 0 && (
                   <span className="mt-3 flex flex-col gap-1">
                     {pack.cover.map((star) => (
                       <span key={star.imageUrl} className="flex items-center gap-2 text-[13px] font-bold text-white">
                         {/* eslint-disable-next-line @next/next/no-img-element -- remote player photos of unknown size */}
-                        <img src={star.imageUrl} alt="" className="size-6 shrink-0 rounded-full bg-white/10 object-cover object-top ring-1 ring-white/30" />
+                        <img src={star.imageUrl} alt="" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} className="size-6 shrink-0 rounded-full bg-white/10 object-cover object-top ring-1 ring-white/30" />
                         <span className="truncate">{star.name}</span>
                       </span>
                     ))}

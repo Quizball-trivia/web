@@ -80,9 +80,15 @@ export function openedInReturnTab(sessionId: string): boolean {
   }
 }
 
-export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "refunded" | "failed";
+/** changed: the offer is no longer what the sheet showed (a pack left the bundle); timeout: no answer in time. */
+export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "refunded" | "failed" | "changed" | "timeout";
 
 const POLL_MS = 2_000;
+
+/** A purchase whose outcome is known: paid (or refunded), voided, or failed (its checkout was replaced or expired). */
+function settledStatus(data: RealMoneyPurchase): boolean {
+  return data.status === "completed" || data.status === "refunded" || data.status === "failed" || Boolean(data.voided);
+}
 const GIVE_UP_MS = 15 * 60_000;
 
 /** What the room needs to buy a pack: start, follow, and the packs a landed payment unlocked. */
@@ -106,12 +112,12 @@ export function useAuctionPackCheckout(handlers: {
     retry: false,
     refetchInterval: (q) => {
       const data = q.state.data as RealMoneyPurchase | undefined;
-      if (data && (data.status === "completed" || data.status === "refunded" || data.voided)) return false;
+      if (data && settledStatus(data)) return false;
       return session && Date.now() - session.since > GIVE_UP_MS ? false : POLL_MS;
     },
   });
 
-  const done = purchase.data?.status === "completed" || purchase.data?.status === "refunded" || Boolean(purchase.data?.voided);
+  const done = purchase.data !== undefined && settledStatus(purchase.data);
   const settledFor = useRef<string | null>(null);
   useEffect(() => {
     if (!session || !done || settledFor.current === session.id) return;
@@ -131,9 +137,27 @@ export function useAuctionPackCheckout(handlers: {
         };
         document.addEventListener("visibilitychange", onVisible);
       }
-    } else handlersRef.current.onFailure(purchase.data?.voided ? "failed" : "refunded");
+    } else handlersRef.current.onFailure(purchase.data?.status === "refunded" && !purchase.data.voided ? "refunded" : "failed");
     setSession(null);
   }, [session, done, purchase.data, queryClient]);
+
+  // The status can't be read (signed out, gone), or no answer in time: stop waiting and say so. A payment that lands
+  // later still unlocks the pack (the room refreshes when it does).
+  const unreadable = purchase.isError;
+  useEffect(() => {
+    if (!session || !unreadable) return;
+    const status = purchase.error instanceof ApiError ? purchase.error.status : 0;
+    handlersRef.current.onFailure(status === 401 ? "signIn" : "timeout");
+    setSession(null);
+  }, [session, unreadable, purchase.error]);
+  useEffect(() => {
+    if (!session) return;
+    const id = window.setTimeout(() => {
+      handlersRef.current.onFailure("timeout");
+      setSession(null);
+    }, Math.max(0, session.since + GIVE_UP_MS - Date.now()));
+    return () => window.clearTimeout(id);
+  }, [session]);
 
   // Another account signed in meanwhile: what was being paid was the other account's.
   useEffect(() => {
@@ -141,7 +165,8 @@ export function useAuctionPackCheckout(handlers: {
   }, [session, userId]);
 
   /** Call straight from the click: the new tab must open before anything is awaited, or the browser blocks it. */
-  const buy = useCallback(async (productSlug: string) => {
+  /** `shown`: the packs the sheet showed for this product; if the offer no longer matches, nothing is bought. */
+  const buy = useCallback(async (productSlug: string, shown?: readonly string[]) => {
     const fail = (failure: Exclude<CheckoutFailure, "popupBlocked">) => handlersRef.current.onFailure(failure);
     if (!userId) {
       fail("signIn");
@@ -157,6 +182,12 @@ export function useAuctionPackCheckout(handlers: {
       if (!offer) {
         tab?.close();
         fail("owned");
+        return;
+      }
+      if (shown && [...shown].sort().join(",") !== [...offer.packs].sort().join(",")) {
+        tab?.close();
+        fail("changed");
+        void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
         return;
       }
       const started = (await startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId })) as { url: string; sessionId?: string };

@@ -14,6 +14,10 @@ export interface AuctionPacksPanelProps {
   bundle: AuctionPackBundle | null;
   /** The pack the room plays as things stand. */
   playing: string | null;
+  /** The pick stored on the room (may differ from `playing`: a pack the host may not use plays its fallback). */
+  chosen?: string | null;
+  /** The host may change the pick now (false while everyone is ready); buying stays open. Default: the host. */
+  canPick?: boolean;
   /** Paid packs the host may use (theirs). */
   unlocked: ReadonlySet<string>;
   isHost: boolean;
@@ -137,8 +141,12 @@ function TagPill({ tag }: { tag: Tag }) {
 }
 
 /** The host picks and buys; everyone else sees what plays and can ask the host for a pack. */
-export function AuctionPacksPanel({ packs, bundle, playing, unlocked, isHost, memberCount, asked, onSelect, onOpenPack, onOpenBundle, onAsk }: AuctionPacksPanelProps) {
+export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unlocked, isHost, memberCount, asked, onSelect, onOpenPack, onOpenBundle, onAsk }: AuctionPacksPanelProps) {
   const { t } = useLocale();
+  const picks = isHost && canPick !== false;
+  // The fallback playing in place of a pick the host may not use: picking it makes it the room's own pick.
+  const pickable = (pack: AuctionFriendlyPack, tag: Tag) =>
+    picks && (tag.kind === "free" || tag.kind === "yours" || tag.kind === "seats" || (tag.kind === "playing" && chosen !== undefined && pack.slug !== chosen));
   const anyPaid = packs.some((pack) => pack.paid);
   const tagOf = (pack: AuctionFriendlyPack): Tag => {
     if (pack.slug === playing) return { kind: "playing", label: t("auctionPacks.playing") };
@@ -152,7 +160,7 @@ export function AuctionPacksPanel({ packs, bundle, playing, unlocked, isHost, me
   const click = (pack: AuctionFriendlyPack, tag: Tag) => {
     if (tag.kind === "price") onOpenPack(pack.slug);
     else if (tag.kind === "ask") onAsk(pack.slug);
-    else if (isHost && (tag.kind === "free" || tag.kind === "yours" || tag.kind === "seats")) onSelect(pack.slug);
+    else if (pickable(pack, tag)) onSelect(pack.slug);
   };
   const offeredBundle = isHost ? bundleWorthIt(packs, bundle, unlocked) : null;
   return (
@@ -165,7 +173,7 @@ export function AuctionPacksPanel({ packs, bundle, playing, unlocked, isHost, me
       <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-x-3 xl:grid-cols-5">
         {packs.map((pack, index) => {
           const tag = tagOf(pack);
-          const actionable = tag.kind === "price" || tag.kind === "ask" || (isHost && (tag.kind === "free" || tag.kind === "yours" || tag.kind === "seats"));
+          const actionable = tag.kind === "price" || tag.kind === "ask" || pickable(pack, tag);
           return <PackTile key={pack.slug} pack={pack} tag={tag} index={index} selected={tag.kind === "playing"} disabled={!actionable} onClick={() => click(pack, tag)} />;
         })}
       </div>

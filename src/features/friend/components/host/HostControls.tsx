@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Crown, Loader2 } from "lucide-react";
@@ -73,7 +73,24 @@ export function ChangeHostSheet({ open, members, myUserId, initial, busy, onConf
     setPickedFor({ open, initial });
     setPicked(initial);
   }
-  const choice = others.find((member) => member.userId === picked) ?? (others.length === 1 ? others[0] : null);
+  // One other member is picked for you; a picked member who left clears the pick (never moves it to someone else).
+  const choice = picked !== null
+    ? others.find((member) => member.userId === picked) ?? null
+    : others.length === 1 ? others[0] : null;
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const returnTo = document.activeElement as HTMLElement | null;
+    dialog.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      returnTo?.focus?.();
+    };
+  }, [open, busy, onClose]);
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>
@@ -83,9 +100,9 @@ export function ChangeHostSheet({ open, members, myUserId, initial, busy, onConf
           onClick={() => !busy && onClose()}>
           <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 340, damping: 30 }}
-            role="dialog" aria-modal="true" aria-labelledby="change-host-title" data-change-host-sheet=""
+            ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="change-host-title" data-change-host-sheet=""
             onClick={(event) => event.stopPropagation()}
-            className="relative flex max-h-[88vh] w-full max-w-[440px] flex-col rounded-t-[28px] bg-brand-blue px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 shadow-[0_30px_80px_rgba(22,69,255,0.45)] ring-1 ring-white/20 sm:rounded-[28px]"
+            className="relative flex max-h-[88vh] w-full max-w-[440px] flex-col rounded-t-[28px] bg-brand-blue outline-none px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 shadow-[0_30px_80px_rgba(22,69,255,0.45)] ring-1 ring-white/20 sm:rounded-[28px]"
             style={{ backgroundImage: "radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,0.18), transparent 60%), linear-gradient(180deg, transparent 40%, rgba(6,16,61,0.55) 100%)" }}>
             <div className="absolute right-3 top-3">
               <ModalCloseButton onClose={() => !busy && onClose()} />

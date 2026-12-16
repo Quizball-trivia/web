@@ -53,7 +53,7 @@ export function AuctionPackReturn() {
     retry: false,
     refetchInterval: (q) => {
       const data = q.state.data as RealMoneyPurchase | undefined;
-      if (data && (data.status === "completed" || data.status === "refunded" || data.voided)) return false;
+      if (data && (data.status === "completed" || data.status === "refunded" || data.status === "failed" || data.voided)) return false;
       return wallClock() - startedAt > GIVE_UP_MS ? false : 1_500;
     },
   });
@@ -86,7 +86,14 @@ export function AuctionPackReturn() {
     return { slug, title: pack ? packTitle(pack, locale) : slug, faces: pack?.cover };
   });
   const opening = unlocked && cards !== null && !closed;
-  const failed = Boolean(purchase.data?.voided) || purchase.data?.status === "refunded" || (purchase.data?.status === "completed" && packs.length === 0);
+  const failed = Boolean(purchase.data?.voided) || purchase.data?.status === "refunded" || purchase.data?.status === "failed" || (purchase.data?.status === "completed" && packs.length === 0);
+  // Not readable (signed out, gone) or no answer in time: stop the spinner, say what happens next.
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setGaveUp(true), Math.max(0, startedAt + GIVE_UP_MS - wallClock()));
+    return () => window.clearTimeout(id);
+  }, [startedAt]);
+  const stuck = !failed && !unlocked && (purchase.isError || gaveUp || (Boolean(sessionId) && !signedIn));
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
@@ -97,7 +104,12 @@ export function AuctionPackReturn() {
         </>
       ) : failed ? (
         <>
-          <p className="max-w-sm text-lg font-black text-white">{t(purchase.data?.voided ? "auctionPacks.failed" : "auctionPacks.refundedOwned")}</p>
+          <p className="max-w-sm text-lg font-black text-white">{t(purchase.data?.status === "refunded" && !purchase.data.voided ? "auctionPacks.refundedOwned" : "auctionPacks.failed")}</p>
+          <BackToRoom />
+        </>
+      ) : stuck ? (
+        <>
+          <p className="max-w-sm text-lg font-black text-white">{t("auctionPacks.notConfirmed")}</p>
           <BackToRoom />
         </>
       ) : unlocked && closed ? (

@@ -150,7 +150,7 @@
 .foil {
   position: absolute;
   inset: 0;
-  background: conic-gradient(from var(--spin), #ff5ea8, #ffe500, #5effc8, #5ea8ff, #c55eff, #ff5ea8);
+  background: conic-gradient(from var(--spin, 0deg), #ff5ea8, #ffe500, #5effc8, #5ea8ff, #c55eff, #ff5ea8);
   mix-blend-mode: color-dodge;
   opacity: 0.22;
   animation: spin 6s linear infinite;
@@ -199,7 +199,7 @@
   isolation: isolate;
   border-radius: 22px;
   padding: 2px;
-  background: conic-gradient(from var(--spin), #ffe500, #1645ff 25%, #ffe500 50%, #1645ff 75%, #ffe500);
+  background: conic-gradient(from var(--spin, 0deg), #ffe500, #1645ff 25%, #ffe500 50%, #1645ff 75%, #ffe500);
   animation: spin 5s linear infinite;
 }
 .bundleInner {

@@ -4692,7 +4692,9 @@
     "backToRoom": "Back to your room",
     "closedNothingCharged": "Payment closed. Nothing was charged.",
     "closeTab": "You can close this tab.",
-    "waiting": "Confirming your payment…"
+    "waiting": "Confirming your payment…",
+    "offerChanged": "This offer changed. Check what's in it, then tap Buy again.",
+    "notConfirmed": "We couldn't confirm the payment yet. If you paid, the pack unlocks in the room as soon as it lands."
   },
   "lobbyHost": {
     "host": "Host",

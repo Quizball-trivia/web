@@ -22,6 +22,8 @@ const FAILURE_KEY: Record<Exclude<CheckoutFailure, "signIn" | "popupBlocked">, M
   busy: "auctionPacks.checkoutOpen",
   refunded: "auctionPacks.refundedOwned",
   failed: "auctionPacks.failed",
+  changed: "auctionPacks.offerChanged",
+  timeout: "auctionPacks.notConfirmed",
 };
 
 /** The cards an opening shows: a single's headline five, or the best card of each of a bundle's first five packs. */
@@ -41,6 +43,8 @@ type RoomPacksProps = {
   unlocked: readonly string[] | undefined;
   memberCount: number;
   isHost: boolean;
+  /** The host may change the pick now (not while everyone is ready). */
+  canPick?: boolean;
   onSelect: (slug: string) => void;
 };
 
@@ -50,16 +54,16 @@ type RoomPacksProps = {
  * With nothing for sale (paid packs off) it is the plain pick, with no checkout behind it.
  */
 export function AuctionRoomPacks(props: RoomPacksProps) {
-  const { packs, chosen, memberCount, isHost, onSelect } = props;
+  const { packs, chosen, memberCount, isHost, canPick, onSelect } = props;
   if (packs.some((pack) => pack.paid)) return <PaidRoomPacks {...props} />;
   const none = new Set<string>();
   return (
     <AuctionPacksPanel packs={packs} bundle={null} playing={packInPlay(packs, chosen, none, memberCount)?.slug ?? null} unlocked={none}
-      isHost={isHost} memberCount={memberCount} asked={null} onSelect={onSelect} onOpenPack={() => undefined} onOpenBundle={() => undefined} onAsk={() => undefined} />
+      chosen={chosen} canPick={canPick} isHost={isHost} memberCount={memberCount} asked={null} onSelect={onSelect} onOpenPack={() => undefined} onOpenBundle={() => undefined} onAsk={() => undefined} />
   );
 }
 
-function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList, memberCount, isHost, onSelect }: RoomPacksProps) {
+function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList, memberCount, isHost, canPick, onSelect }: RoomPacksProps) {
   const { t, locale } = useLocale();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const unlockedKey = (unlockedList ?? []).join(",");
@@ -134,6 +138,8 @@ function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList,
         packs={packs}
         bundle={bundle}
         playing={playing}
+        chosen={chosen}
+        canPick={canPick}
         unlocked={unlocked}
         isHost={isHost}
         memberCount={memberCount}
@@ -149,7 +155,10 @@ function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList,
         bundle={isHost ? bundleWorthIt(packs, bundle, unlocked) : null}
         unlocked={unlocked}
         busy={checkout.starting}
-        onBuy={(productSlug) => void checkout.buy(productSlug)}
+        onBuy={(productSlug) => {
+          const shown = bundle?.productSlug === productSlug ? bundle.packs : packs.filter((pack) => pack.productSlug === productSlug).map((pack) => pack.slug);
+          void checkout.buy(productSlug, shown);
+        }}
         onClose={() => setTarget(null)}
       />
       {checkout.paying && typeof document !== "undefined" && createPortal(

@@ -4692,7 +4692,9 @@
     "backToRoom": "Zurück zu deinem Raum",
     "closedNothingCharged": "Zahlung geschlossen. Es wurde nichts abgebucht.",
     "closeTab": "Du kannst diesen Tab schließen.",
-    "waiting": "Zahlung wird bestätigt…"
+    "waiting": "Zahlung wird bestätigt…",
+    "offerChanged": "Dieses Angebot hat sich geändert. Prüfe den Inhalt und tippe dann erneut auf Kaufen.",
+    "notConfirmed": "Wir konnten die Zahlung noch nicht bestätigen. Wenn du bezahlt hast, wird das Paket im Raum freigeschaltet, sobald sie eingeht."
   },
   "lobbyHost": {
     "host": "Gastgeber",

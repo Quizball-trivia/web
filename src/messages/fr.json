@@ -4692,7 +4692,9 @@
     "backToRoom": "Retour à ton salon",
     "closedNothingCharged": "Paiement fermé. Rien n’a été débité.",
     "closeTab": "Tu peux fermer cet onglet.",
-    "waiting": "Confirmation de ton paiement…"
+    "waiting": "Confirmation de ton paiement…",
+    "offerChanged": "Cette offre a changé. Vérifie son contenu, puis touche à nouveau Acheter.",
+    "notConfirmed": "Nous n’avons pas encore pu confirmer le paiement. Si tu as payé, le pack se débloque dans le salon dès qu’il arrive."
   },
   "lobbyHost": {
     "host": "Hôte",
