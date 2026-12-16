@@ -17,6 +17,7 @@ import { FootballRaceOptions } from "./FootballRaceOptions";
 import { CodenamesRoomOptions } from './CodenamesRoomOptions';
 import { RoomGameOptions } from "./RoomGameOptions";
 import { GridRoomOptions } from './GridRoomOptions';
+import { usePackAskStore } from "@/features/auction-packs/packAsk.store";
 import { AuctionRoomOptions } from './AuctionRoomOptions';
 import type { AuctionFriendlyOptions } from '@/lib/queries/auctionFriendly.queries';
 import { logger } from "@/utils/logger";
@@ -171,6 +172,14 @@ export function LobbySettings({
   const [optimisticMode, setOptimisticMode] = useState<LobbyModeChoice | null>(null);
   // An Auction room opens with the list closed so its packs show; the packs hide while the list is open.
   const [pickerExpanded, setPickerExpanded] = useState(() => serverMode !== 'auction');
+  const requested = usePackAskStore((state) => state.requested);
+  const [pickerContext, setPickerContext] = useState({ mode: serverMode, requested });
+  if (pickerContext.mode !== serverMode || pickerContext.requested !== requested) {
+    setPickerContext({ mode: serverMode, requested });
+    if (serverMode === 'auction' && (pickerContext.mode !== serverMode || requested?.lobbyId === lobby?.lobbyId)) {
+      setPickerExpanded(false);
+    }
+  }
   const pickerOpen = mobilePicker ? mobilePicker.open : pickerExpanded;
   const [optimisticPublic, setOptimisticPublic] = useState<boolean | null>(null);
   const [optimisticRandom, setOptimisticRandom] = useState<boolean | null>(null);
@@ -244,6 +253,7 @@ export function LobbySettings({
   if (lobbyId !== displayedLobbyId) {
     // Another room: nothing chosen in the previous one is shown for it.
     setDisplayedLobbyId(lobbyId);
+    setPickerExpanded(serverMode !== 'auction');
     setOptimisticMode(null);
     setOptimisticPublic(null);
     setOptimisticRandom(null);
@@ -765,10 +775,10 @@ export function LobbySettings({
         </div>
 
         {/* Edit options only after the server confirms which game owns them. */}
-        {isAuctionMode && !pickerOpen && (
-          <div className="space-y-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
+        {isAuctionMode && (
+          <div hidden={pickerOpen} className="space-y-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
             {serverMode === 'auction' && auctionOptions?.enabled && (
-              <AuctionRoomOptions lobbyId={lobbyId} hostUserId={lobby?.members.find((member) => member.isHost)?.userId ?? null} options={settings?.roomOptions ?? null} catalog={auctionOptions} unlocked={settings?.auctionPacksUnlocked} memberCount={memberCount} canEdit={canEdit} isHost={isHost} onChange={(options) => onRoomOptions?.(options)} />
+              <AuctionRoomOptions key={lobbyId} lobbyId={lobbyId} hostUserId={lobby?.members.find((member) => member.isHost)?.userId ?? null} options={settings?.roomOptions ?? null} catalog={auctionOptions} unlocked={settings?.auctionPacksUnlocked} memberCount={memberCount} canEdit={canEdit} isHost={isHost} onChange={(options) => onRoomOptions?.(options)} />
             )}
             <p className="text-xs leading-relaxed text-white/70">
               {auctionOptions?.enabled ? t("friend.auction2DescriptionLong", { max: auctionRoom.max }) : t("friend.auctionDescriptionLong")}

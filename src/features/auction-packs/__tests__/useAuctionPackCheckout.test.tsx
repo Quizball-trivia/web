@@ -6,8 +6,9 @@ const api = vi.hoisted(() => ({ GET: vi.fn() }));
 vi.mock("@/lib/api/api", () => ({ api, ApiError: class ApiError extends Error { status = 0; data: unknown = null; } }));
 const realMoney = vi.hoisted(() => ({ startRealMoneyCheckout: vi.fn(), fetchRealMoneyPurchase: vi.fn() }));
 vi.mock("@/features/store/coins/realMoney", () => realMoney);
+const auth = vi.hoisted(() => ({ status: "authenticated", user: { id: "buyer" } }));
 vi.mock("@/stores/auth.store", () => {
-  const state = { status: "authenticated", user: { id: "buyer" } };
+  const state = auth;
   const useAuthStore = Object.assign((select: (s: typeof state) => unknown) => select(state), { getState: () => state });
   return { useAuthStore };
 });
@@ -57,16 +58,46 @@ describe("useAuctionPackCheckout", () => {
     expect(realMoney.startRealMoneyCheckout).toHaveBeenCalledWith(expect.objectContaining({ replaces: ["previous"] }));
   });
 
-  it("does not announce a new unlock for a duplicate charge awaiting its refund", async () => {
+  it.each([
+    [{ result: { packs: ["legends"], redundantOf: "original" } }, "refunded"],
+    [{ result: { packs: ["legends"], duplicateOf: "original" } }, "refunded"],
+    [{ reversalOpen: true }, "refundPending"],
+    [{ voided: { reason: "tier_mismatch" } }, "failed"],
+  ] as const)("does not announce a new unlock for %j", async (overrides, reason) => {
     api.GET.mockResolvedValue({ offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
     realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_5", sessionId: "cs_5" });
-    realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "completed", result: { packs: ["legends"], redundantOf: "original" } });
+    realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "completed", result: { packs: ["legends"] }, ...overrides });
     const onFailure = vi.fn();
     const onUnlocked = vi.fn();
     const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked, onFailure }), { wrapper });
     await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
-    await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith("refunded"));
+    await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith(reason));
     expect(onUnlocked).not.toHaveBeenCalled();
+  });
+
+  it("does not reveal the previous buyer's pack after switching accounts in a hidden tab", async () => {
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    try {
+      api.GET.mockResolvedValue({ offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+      realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_6", sessionId: "cs_6" });
+      realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "completed", result: { packs: ["legends"] } });
+      const onUnlocked = vi.fn();
+      const client = new QueryClient();
+      const { result, rerender } = renderHook(() => useAuctionPackCheckout({ onUnlocked, onFailure: vi.fn() }), {
+        wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+      });
+      await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+      await vi.waitFor(() => expect(client.getQueryData(["auction", "packs", "purchase", "buyer", "cs_6"])).toMatchObject({ status: "completed" }));
+      auth.user.id = "another";
+      rerender();
+      visibility.mockReturnValue("visible");
+      act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+      expect(result.current.paying).toBe(false);
+      expect(onUnlocked).not.toHaveBeenCalled();
+    } finally {
+      auth.user.id = "buyer";
+      visibility.mockRestore();
+    }
   });
 
   it("the price moved since the sheet opened: nothing is bought", async () => {

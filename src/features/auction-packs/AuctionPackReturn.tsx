@@ -13,7 +13,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { PackArt } from "./emblems";
 import { PackOpening } from "./PackOpening";
 import { packTitle } from "./packs";
-import { fetchPackPreview, markOpenedInReturnTab, refundOutcome } from "./useAuctionPackCheckout";
+import { fetchPackPreview, markOpenedInReturnTab, refundOutcome, unlockedPacks } from "./useAuctionPackCheckout";
 
 const GIVE_UP_MS = 10 * 60_000;
 const RETURN_FAILURE_KEY = { owned: "auctionPacks.refundedOwned", refunded: "auctionPacks.refundedDone", open: "auctionPacks.refundPending", failed: "auctionPacks.failed" } as const;
@@ -39,7 +39,8 @@ export function AuctionPackReturn() {
   const params = useSearchParams();
   const sessionId = checkoutSessionFromParams(params);
   const cancelled = params.get("purchase") === "cancelled";
-  const signedIn = useAuthStore((s) => s.status === "authenticated");
+  const buyerId = useAuthStore((s) => s.status === "authenticated" ? s.user?.id : null);
+  const signedIn = Boolean(buyerId);
   const [startedAt] = useState(wallClock);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -48,7 +49,7 @@ export function AuctionPackReturn() {
   }, []);
   const catalog = useAuctionFriendlyOptions(true).data;
   const purchase = useQuery({
-    queryKey: ["auction", "packs", "return", sessionId],
+    queryKey: ["auction", "packs", "return", buyerId, sessionId],
     queryFn: () => fetchRealMoneyPurchase(sessionId!),
     enabled: Boolean(sessionId) && signedIn,
     retry: false,
@@ -58,10 +59,10 @@ export function AuctionPackReturn() {
       return wallClock() - startedAt > GIVE_UP_MS ? false : 1_500;
     },
   });
-  const packs = (purchase.data?.result as { packs?: string[] } | null | undefined)?.packs ?? [];
+  const packs = unlockedPacks(purchase.data);
   const [cards, setCards] = useState<Auction2Footballer[] | null>(null);
   const [closed, setClosed] = useState(false);
-  const unlocked = purchase.data?.status === "completed" && packs.length > 0 && !purchase.data.result?.redundantOf;
+  const unlocked = signedIn && packs.length > 0;
   const packsKey = packs.join(",");
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export function AuctionPackReturn() {
       ? fetchPackPreview(slugs[0])
       : Promise.all(slugs.slice(0, 5).map(async (slug) => (await fetchPackPreview(slug))[0])).then((firsts) => firsts.filter((card): card is Auction2Footballer => Boolean(card)))
     ).then((found) => {
-      if (!live) return;
+      if (!live || useAuthStore.getState().user?.id !== buyerId) return;
       // Marked only as the opening shows here: a tab closed before that leaves the opening to the room.
       markOpenedInReturnTab(sessionId);
       setCards(found);
@@ -80,7 +81,7 @@ export function AuctionPackReturn() {
     return () => {
       live = false;
     };
-  }, [unlocked, sessionId, packsKey]);
+  }, [buyerId, unlocked, sessionId, packsKey]);
 
   const titleOf = (slug: string) => {
     const pack = catalog?.packs.find((entry) => entry.slug === slug);
@@ -102,7 +103,7 @@ export function AuctionPackReturn() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-      {cancelled || !sessionId ? (
+      {cancelled ? (
         <>
           <p className="max-w-sm text-lg font-black text-white">{t("auctionPacks.closedNothingCharged")}</p>
           <BackToRoom />
@@ -112,7 +113,7 @@ export function AuctionPackReturn() {
           <p className="max-w-sm text-lg font-black text-white">{t(RETURN_FAILURE_KEY[refundOutcome(purchase.data) ?? "failed"])}</p>
           <BackToRoom />
         </>
-      ) : stuck ? (
+      ) : !sessionId || stuck ? (
         <>
           <p className="max-w-sm text-lg font-black text-white">{t("auctionPacks.notConfirmed")}</p>
           <BackToRoom />

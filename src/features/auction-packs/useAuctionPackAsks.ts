@@ -21,6 +21,7 @@ export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, p
 
   useEffect(() => {
     if (!lobbyId || !listening) return;
+    let active = true;
     const socket = getSocket();
     const onAsked = (data: { lobbyId: string; pack: string; userId: string; username: string }) => {
       if (data.lobbyId !== lobbyId) return;
@@ -30,6 +31,7 @@ export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, p
         action: {
           label: t("auctionPacks.seePack"),
           onClick: () => {
+            if (!active) return;
             latest.current.showPacks();
             usePackAskStore.getState().request(lobbyId, data.pack);
           },
@@ -38,6 +40,7 @@ export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, p
     };
     socket.on("lobby:auction_pack_asked", onAsked);
     return () => {
+      active = false;
       socket.off("lobby:auction_pack_asked", onAsked);
       // Another room, or no longer hosting: an ask looked at here is not opened there.
       usePackAskStore.getState().clear();

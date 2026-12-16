@@ -175,6 +175,24 @@ describe("AuctionRoomOptions with paid packs", () => {
     expect(document.querySelector('[data-pack-sheet="legends"]')).not.toBeNull();
   });
 
+  it("closes the former host's pack sheet on handover and keeps it closed when they return", () => {
+    const show = (host: boolean) => withQuery(<AuctionRoomOptions lobbyId="room" options={null} catalog={PAID} memberCount={2} canEdit={host} isHost={host} onChange={vi.fn()} />);
+    const { rerender } = render(show(true));
+    fireEvent.click(option("pack:legends"));
+    expect(document.querySelector("[data-pack-sheet]")).not.toBeNull();
+    rerender(show(false));
+    expect(document.querySelector("[data-pack-sheet]")).toBeNull();
+    rerender(show(true));
+    expect(document.querySelector("[data-pack-sheet]")).toBeNull();
+  });
+
+  it("does not offer Ask host for an unavailable pack", () => {
+    const catalog = { ...PAID, packs: PAID.packs.map((pack) => ({ ...pack, productSlug: null })) };
+    render(withQuery(<AuctionRoomOptions lobbyId="room" options={null} catalog={catalog} memberCount={2} canEdit={false} onChange={vi.fn()} />));
+    expect(option("pack:legends").disabled).toBe(true);
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("locked");
+  });
+
   it("offers the bundle while it beats the missing packs one by one", () => {
     render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={[]} memberCount={3} canEdit onChange={vi.fn()} />));
     expect(document.querySelector("[data-auction-bundle]")?.textContent).toContain('auctionPacks.save {"percent":24}');

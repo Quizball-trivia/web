@@ -10,6 +10,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { AuctionFriendlyPack, AuctionPackBundle } from "@/lib/queries/auctionFriendly.queries";
 import type { Auction2Footballer } from "@/features/auction2/types";
 import { getSocket } from "@/lib/realtime/socket-client";
+import { useAuthStore } from "@/stores/auth.store";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { AuctionPacksPanel } from "./AuctionPacksPanel";
 import { PackSheet, type SheetTarget } from "./PackSheet";
@@ -61,7 +62,8 @@ type RoomPacksProps = {
  */
 export function AuctionRoomPacks(props: RoomPacksProps) {
   const { packs, chosen, memberCount, isHost, canPick, onSelect } = props;
-  if (packs.some((pack) => pack.paid)) return <PaidRoomPacks {...props} />;
+  const buyerId = useAuthStore((s) => s.user?.id);
+  if (packs.some((pack) => pack.paid)) return <PaidRoomPacks key={JSON.stringify([props.lobbyId, buyerId])} {...props} />;
   const none = new Set<string>();
   return (
     <AuctionPacksPanel packs={packs} bundle={null} playing={packInPlay(packs, chosen, none, memberCount)?.slug ?? null} unlocked={none}
@@ -75,6 +77,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
   const unlockedKey = (unlockedList ?? []).join(",");
   const unlocked = useMemo(() => new Set(unlockedKey ? unlockedKey.split(",") : []), [unlockedKey]);
   const [target, setTarget] = useState<SheetTarget | null>(null);
+  if (!isHost && target) setTarget(null);
   const [opening, setOpening] = useState<{ packs: OpeningPack[]; cards: Auction2Footballer[] } | null>(null);
   // An ask belongs to the host it went to, holding the packs it held: a hand-over or a purchase clears it.
   const askScope = `${hostUserId ?? ""}|${unlockedKey}`;
@@ -93,7 +96,9 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
       sayUnlocked();
       return;
     }
+    const buyer = useAuthStore.getState().user?.id;
     void openingCards(bought).then((cards) => {
+      if (useAuthStore.getState().user?.id !== buyer) return;
       // Asked again once the cards are in: the payment tab may have shown the opening meanwhile.
       if (openedInReturnTab(sessionId)) {
         sayUnlocked();
@@ -166,7 +171,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
         onOpenBundle={() => setTarget({ kind: "bundle" })}
         onAsk={ask}
       />
-      <PackSheet
+      {isHost && <PackSheet
         target={checkout.paying ? null : shownTarget}
         packs={packs}
         bundle={isHost ? bundleWorthIt(packs, bundle, unlocked) : null}
@@ -185,7 +190,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
           setTarget(null);
           clearRequested();
         }}
-      />
+      />}
       {checkout.paying && typeof document !== "undefined" && createPortal(
         <div role="status" data-pack-paying="" className="fixed inset-x-4 bottom-24 z-[85] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-surface-map-panel px-4 py-3 shadow-lg md:bottom-8">
           <Loader2 className="size-5 shrink-0 animate-spin text-brand-yellow" aria-hidden="true" />
@@ -208,7 +213,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
       <PackOpening
         packs={opening?.packs ?? null}
         cards={opening?.cards ?? []}
-        onPlay={isHost && singleBought ? () => {
+        onPlay={isHost && canPick !== false && singleBought && packs.some((pack) => pack.slug === singleBought && pack.maxPlayers >= memberCount) ? () => {
           onSelect(singleBought);
           setOpening(null);
         } : undefined}

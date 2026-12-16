@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Loader2, Users } from "lucide-react";
@@ -29,18 +30,19 @@ export interface PackSheetProps {
 
 function Shell({ open, busy, onClose, children, label }: { open: boolean; busy: boolean; onClose: () => void; children: React.ReactNode; label: string }) {
   const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog, open);
   useEffect(() => {
     if (!open) return;
     const returnTo = document.activeElement as HTMLElement | null;
-    dialog.current?.focus();
+    return () => returnTo?.focus?.();
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !busy) onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      returnTo?.focus?.();
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open, busy, onClose]);
   if (typeof document === "undefined") return null;
   return createPortal(

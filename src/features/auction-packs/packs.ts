@@ -14,7 +14,7 @@ export function bundleSeparateCents(packs: readonly AuctionFriendlyPack[], bundl
 
 export function bundleSavePercent(packs: readonly AuctionFriendlyPack[], bundle: AuctionPackBundle, unlocked: ReadonlySet<string> = NONE): number {
   const separate = bundleSeparateCents(packs, bundle, unlocked);
-  return separate > bundle.priceCents ? Math.floor((1 - bundle.priceCents / separate) * 100) : 0;
+  return separate > bundle.priceCents ? Math.floor(((separate - bundle.priceCents) * 100) / separate) : 0;
 }
 
 /**

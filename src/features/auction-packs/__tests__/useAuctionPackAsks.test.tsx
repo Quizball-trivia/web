@@ -47,6 +47,16 @@ describe("useAuctionPackAsks", () => {
     expect(usePackAskStore.getState().requested).toBeNull();
   });
 
+  it("ignores See pack on a toast left over from the previous host", () => {
+    const showPacks = vi.fn();
+    const { unmount } = renderHook(() => useAuctionPackAsks("room-1", true, PACKS, showPacks));
+    ask({ lobbyId: "room-1", pack: "moon-cup", userId: "u2", username: "Guest" });
+    unmount();
+    toast.message.mock.calls[0][1].action.onClick();
+    expect(showPacks).not.toHaveBeenCalled();
+    expect(usePackAskStore.getState().requested).toBeNull();
+  });
+
   it("asks for another room are ignored", () => {
     renderHook(() => useAuctionPackAsks("room-1", true, PACKS, vi.fn()));
     ask({ lobbyId: "room-2", pack: "moon-cup", userId: "u2", username: "Guest" });

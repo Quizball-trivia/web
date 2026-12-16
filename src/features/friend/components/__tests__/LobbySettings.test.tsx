@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { usePackAskStore } from "@/features/auction-packs/packAsk.store";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LobbySettings } from "../LobbySettings";
 import type { LobbyGameMode, LobbyState } from "@/lib/realtime/socket.types";
@@ -101,6 +102,22 @@ describe("LobbySettings in an Auction 2.0 room", () => {
     return onRoomOptions;
   };
   const option = (name: string) => document.querySelector(`[data-auction-option="${name}"]`) as HTMLButtonElement | null;
+
+  it("shows a late Auction room, closes the desktop picker on request and keeps unconfirmed options", () => {
+    const onRoomOptions = vi.fn();
+    const view = (lobby: LobbyState | null) => <LobbySettings isHost lobby={lobby} categories={CATEGORIES} onUpdateSettings={vi.fn()} onRoomOptions={onRoomOptions} auctionOptions={AUCTION2} />;
+    const { rerender } = render(view(null));
+    rerender(view(makeLobby("auction", 2)));
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(option("budget:500")!);
+    fireEvent.click(screen.getByRole("button", { name: "friend.changeGame" }));
+    expect(screen.getByRole("searchbox")).toBeTruthy();
+    act(() => usePackAskStore.getState().request("lobby-1", "small-cup"));
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(option("clock:20")!);
+    expect(onRoomOptions).toHaveBeenLastCalledWith({ budget: 500, clock: 20, managers: true });
+    act(() => usePackAskStore.getState().clear());
+  });
 
   it("lets the host set the table, and sends each choice as the room's options", () => {
     const onRoomOptions = show(makeLobby("auction", 2), AUCTION2);

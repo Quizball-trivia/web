@@ -120,6 +120,12 @@ export function refundOutcome(data: RealMoneyPurchase | undefined): "owned" | "r
   return data.status === "refunded" ? "refunded" : null;
 }
 
+/** Both tabs must agree that the payment actually granted packs to this account. */
+export function unlockedPacks(data: RealMoneyPurchase | undefined): string[] {
+  if (!data || data.status !== "completed" || data.voided || refundOutcome(data)) return [];
+  return data.result?.packs ?? [];
+}
+
 const POLL_MS = 2_000;
 
 /** A purchase whose outcome is known: paid (or refunded), voided, or failed (its checkout was replaced or expired). */
@@ -156,7 +162,7 @@ export function useAuctionPackCheckout(handlers: {
   }, [handlers]);
 
   const purchase = useQuery({
-    queryKey: ["auction", "packs", "purchase", session?.id ?? null],
+    queryKey: ["auction", "packs", "purchase", userId, session?.id ?? null],
     queryFn: () => fetchRealMoneyPurchase(session!.id),
     enabled: session !== null && session.owner === userId,
     retry: false,
@@ -170,48 +176,49 @@ export function useAuctionPackCheckout(handlers: {
   const done = purchase.data !== undefined && settledStatus(purchase.data);
   const settledFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!session || !done || settledFor.current === session.id) return;
-    const packs = (purchase.data?.result as { packs?: string[] } | null | undefined)?.packs ?? [];
-    settledFor.current = session.id;
-    void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
-    const id = session.id;
-    if (purchase.data?.status === "completed" && packs.length > 0 && !purchase.data.result?.redundantOf) {
-      // The buyer is still in the payment tab: open the pack once they are back here (that tab may have opened it).
-      const reveal = () => handlersRef.current.onUnlocked(packs, id);
-      if (document.visibilityState === "visible") reveal();
-      else {
-        const onVisible = () => {
-          if (document.visibilityState !== "visible") return;
-          document.removeEventListener("visibilitychange", onVisible);
-          reveal();
-        };
-        document.addEventListener("visibilitychange", onVisible);
+    if (!session || session.owner !== userId || !done || settledFor.current === session.id) return;
+    const packs = unlockedPacks(purchase.data);
+    const settle = () => {
+      const auth = useAuthStore.getState();
+      if (auth.status !== "authenticated" || auth.user?.id !== session.owner || settledFor.current === session.id) return;
+      settledFor.current = session.id;
+      setSession(null);
+      void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
+      if (packs.length > 0) {
+        handlersRef.current.onUnlocked(packs, session.id);
+        return;
       }
-    } else {
       // Paid but nothing left to give (every pack already held): that payment is refunded, not "never charged".
       const outcome = refundOutcome(purchase.data);
       handlersRef.current.onFailure(outcome === "owned" ? "refunded" : outcome === "refunded" ? "refundedDone" : outcome === "open" ? "refundPending" : "failed");
+    };
+    if (packs.length === 0 || document.visibilityState === "visible") {
+      settle();
+      return;
     }
-    setSession(null);
-  }, [session, done, purchase.data, queryClient]);
+    // Keep the owner and session until reveal. Switching accounts or leaving removes the listener.
+    const onVisible = () => { if (document.visibilityState === "visible") settle(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [session, userId, done, purchase.data, queryClient]);
 
   // The status can't be read (signed out, gone), or no answer in time: stop waiting and say so. A payment that lands
   // later still unlocks the pack (the room refreshes when it does).
   const unreadable = purchase.isError;
   useEffect(() => {
-    if (!session || !unreadable) return;
+    if (!session || session.owner !== userId || done || !unreadable) return;
     const status = purchase.error instanceof ApiError ? purchase.error.status : 0;
     handlersRef.current.onFailure(status === 401 ? "signIn" : "timeout");
     setSession(null);
-  }, [session, unreadable, purchase.error]);
+  }, [session, userId, done, unreadable, purchase.error]);
   useEffect(() => {
-    if (!session) return;
+    if (!session || done || session.owner !== userId) return;
     const id = window.setTimeout(() => {
       handlersRef.current.onFailure("timeout");
       setSession(null);
     }, Math.max(0, session.since + GIVE_UP_MS - Date.now()));
     return () => window.clearTimeout(id);
-  }, [session]);
+  }, [session, userId, done]);
 
   // Another account signed in meanwhile: what was being paid was the other account's.
   useEffect(() => {
@@ -237,6 +244,10 @@ export function useAuctionPackCheckout(handlers: {
     const deadline = window.setTimeout(() => attempt.abort(), START_TIMEOUT_MS);
     try {
       const mine = parseMine(await untilAborted(api.GET("/api/v1/auction/packs/mine" as never, { signal: attempt.signal } as never), attempt.signal));
+      if (useAuthStore.getState().user?.id !== userId) {
+        tab?.close();
+        return;
+      }
       queryClient.setQueryData([...MY_AUCTION_PACKS_KEY, userId], mine);
       const offer = mine.offers.find((entry) => entry.slug === productSlug);
       if (!offer) {

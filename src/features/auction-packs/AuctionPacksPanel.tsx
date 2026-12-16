@@ -154,7 +154,8 @@ export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unl
     // With nothing for sale (paid packs off) "Free" says nothing: the table size does.
     if (!pack.paid) return anyPaid ? { kind: "free", label: t("auctionPacks.free") } : { kind: "seats", label: t("auctionPacks.fits", { players: pack.maxPlayers }) };
     if (unlocked.has(pack.slug)) return isHost ? { kind: "yours", label: t("auctionPacks.yours") } : { kind: "hostOwns", label: t("auctionPacks.hostOwns") };
-    if (isHost) return pack.productSlug ? { kind: "price", label: formatUsd(pack.priceCents) } : { kind: "locked", label: t("auctionPacks.locked") };
+    if (!pack.productSlug) return { kind: "locked", label: t("auctionPacks.locked") };
+    if (isHost) return { kind: "price", label: formatUsd(pack.priceCents) };
     return asked === pack.slug ? { kind: "asked", label: t("auctionPacks.asked") } : { kind: "ask", label: t("auctionPacks.askHost") };
   };
   const click = (pack: AuctionFriendlyPack, tag: Tag) => {

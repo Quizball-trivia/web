@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -117,6 +118,8 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
   const [stage, setStage] = useState<Stage>(still ? "done" : "sealed");
   const timers = useRef<number[]>([]);
   const first = packs?.[0] ?? null;
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog, Boolean(first));
   const bundle = (packs?.length ?? 0) > 1;
   const shown = cards.slice(0, 5);
 
@@ -183,6 +186,8 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          ref={dialog}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={bundle ? t("auctionPacks.unlockedAll", { count: packs.length }) : t("auctionPacks.unlocked", { pack: first.title })}
