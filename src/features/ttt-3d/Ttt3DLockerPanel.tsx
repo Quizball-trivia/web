@@ -42,6 +42,10 @@ export interface TttPicks {
   tifo: string | null;
   kicks: string;
   ball: string;
+  /** The equipped tifo before the stage swaps Matchday Mix for the Lion. */
+  equippedTifo?: string;
+  /** Kinds a `?c= &b= &t=` preset fixed instead of the profile. */
+  preset?: { celebration?: boolean; tifo?: boolean; ball?: boolean };
 }
 
 const TIFOS = TIFO_ITEMS.filter((t) => t.id !== MATCHDAY_MIX);
@@ -65,9 +69,10 @@ function OwnChip({ label, on, onToggle, note, dot }: { label: string; on: boolea
 }
 
 /** The game's pick for a kind, and whether it comes from the default set. */
-type PickSource = 'equipped' | 'bought' | 'defaults';
+type PickSource = 'equipped' | 'preset' | 'bought' | 'defaults';
 const PICK_SOURCE: Record<PickSource, string> = {
   equipped: ' · equipped in your profile',
+  preset: ' · fixed by the URL',
   bought: ' · random from what you bought',
   defaults: ' · default set (nothing bought)',
 };
@@ -219,7 +224,7 @@ export function Ttt3DLockerPanel({
               </button>
             }
           >
-            <PickLine text={CELEBRATION_ITEMS.find((c) => c.id === picks.celebration)?.name ?? picks.celebration} source="equipped" />
+            <PickLine text={CELEBRATION_ITEMS.find((c) => c.id === picks.celebration)?.name ?? picks.celebration} source={picks.preset?.celebration ? 'preset' : 'equipped'} />
           </Section>
           <Section title="Card animations you bought (your kicks)">
             <PickLine text={picks.kicks} source={shuffle.owned.cards.some((id) => TRICK_OF[id]) ? 'bought' : 'defaults'} />
@@ -237,14 +242,17 @@ export function Ttt3DLockerPanel({
               </button>
             }
           >
-            <PickLine text={TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? 'Matchday Mix'} source="equipped" />
+            <PickLine
+              text={picks.preset?.tifo ? TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? String(picks.tifo) : picks.equippedTifo === MATCHDAY_MIX ? 'Matchday Mix (raised as the Roaring Lion)' : TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? String(picks.tifo)}
+              source={picks.preset?.tifo ? 'preset' : 'equipped'}
+            />
           </Section>
         </>
       )}
 
       {shuffle && picks && (
         <Section title="Your ball (equipped: Profile → Match day; lands in your squares)">
-          <PickLine text={BALL_ITEMS.find((b) => b.id === picks.ball)?.name ?? picks.ball} source="equipped" />
+          <PickLine text={BALL_ITEMS.find((b) => b.id === picks.ball)?.name ?? picks.ball} source={picks.preset?.ball ? 'preset' : 'equipped'} />
         </Section>
       )}
 

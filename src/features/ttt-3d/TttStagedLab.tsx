@@ -578,7 +578,7 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
   const { hud, board, body, act, state, uprights, live, covered } = useTttStaged({ cue, you: { look, celebration: itemPreset?.celebration ?? youCelebration }, rivalCelebration, demo: playground ? false : demo, reduced: mode.reduced, kicking: mode.mode === 'ground' && !mode.reduced && flat !== true, manual: playground, street, tricks: { you: youTricks.length > 0, rival: RIVAL_TRICKS.length > 0 } });
   // Seeded per game shown (a new series doesn't replay the same picks).
   const game = state.round;
-  // `?c= &b= &t=` (screenshots) fix the item instead of the shuffle.
+  // `?c= &b= &t=` (screenshots) fix the item instead of the equipped one.
   const picks = useMemo(() => {
     const tricks = trickFor(owned.cards, seedOf(`ttt:${game}:you:kick`));
     return {
@@ -587,6 +587,8 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
       ball: (itemPreset?.ball ?? mine.ball) as BallStyle,
       tricks,
       kicks: tricks.length ? `${TRICK_LABEL[tricks[0]]}, every claim this game` : 'Pass, drive, chip, volley, header (+ backheel, overhead)',
+      equippedTifo: mine.tifo,
+      preset: { celebration: !!itemPreset?.celebration, tifo: !!itemPreset?.tifo, ball: !!itemPreset?.ball },
     };
   }, [owned, game, youCelebration, mine.tifo, mine.ball, itemPreset?.celebration, itemPreset?.tifo, itemPreset?.ball]);
   const seats = useMemo<StageSeat[]>(
