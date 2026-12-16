@@ -38,7 +38,7 @@ export function DuelSeats({ snapshot, seats: rows, me, locale, outLabel }: { sna
       {ordered.map((s) => (
         <SeatCard key={s.seat} name={s.seat === me ? c.you : s.name} avatar={s.avatar} flair={s.flair} tone={s.seat === me ? "you" : "rival"} active={false} score={s.score}
           marks={s.status === "away" ? <span role="img" aria-label={c.away} className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-red-soft/80"><WifiOff className="size-3.5" aria-hidden /></span>
-            : outLabel && rows.find((r) => r.seat === s.seat)?.out ? <span role="img" aria-label={outLabel} className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15"><Check className="size-3.5" aria-hidden /></span> : undefined} />
+            : outLabel && s.seat !== me && rows.find((r) => r.seat === s.seat)?.out ? <span role="img" aria-label={outLabel} className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15"><Check className="size-3.5" aria-hidden /></span> : undefined} />
       ))}
     </div>
   );

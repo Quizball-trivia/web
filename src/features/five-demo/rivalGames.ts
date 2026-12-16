@@ -279,7 +279,7 @@ export const careerGame: RivalGame<CareerDuelView, CareerDuelCommand> = {
     // The rival tries once and misses, then finds the second career.
     if (age > 4_000 && v.seats[1].tries === 0) return careerMiss(v, 1);
     if (age > (auto ? 3_000 : 9_000) && v.career === 1) return careerClose(v, 1);
-    return auto && age > 3_000 ? careerClose(v, 0) : v;
+    return auto && age > 3_000 && !v.seats[0].out ? careerClose(v, 0) : v;
   },
   send: (v, c) => {
     if (v.phase !== 'career' || v.seats[0].out) return v;
