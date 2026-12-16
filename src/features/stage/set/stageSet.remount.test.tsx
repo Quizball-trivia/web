@@ -5,7 +5,7 @@ import { SHOW_LAYOUT } from './show';
 
 let paint: (() => void) | null = null;
 vi.mock('next/dynamic', () => ({ default: () => function Scene({ onPainted }: { onPainted: () => void }) { paint = onPainted; return null; } }));
-vi.mock('../stageTier', async (original) => ({ ...(await original<object>()), useStageTier: () => ({ tier: 'low', onSlow: () => undefined, stepped: 0 }) }));
+vi.mock('../stageTier', async (original) => ({ ...(await original<object>()), useCadenceReady: () => true, useStageTier: () => ({ tier: 'low', onSlow: () => undefined, stepped: 0 }) }));
 
 describe('a game on a set', () => {
   it('keeps what the player typed while the scene was loading', async () => {

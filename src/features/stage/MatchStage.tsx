@@ -24,7 +24,7 @@ import type { StageShot } from './stageExtras';
 import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/stageSet';
 import type { AvatarCustomization } from '@/types/game';
 import { cn } from '@/lib/utils';
-import { createFpsMeter, useFpsReading, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
+import { createFpsMeter, useFpsReading, useCadenceReady, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
 import type { StageCue, StageEvent } from './stageCue';
 import type { StageLayout } from './stage.director';
 import type { StageSceneInput, StageSeatView } from './StageScene';
@@ -388,7 +388,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   useSwell(cue, swellEl, colors, reduced);
   const onPainted = useCallback(() => setPaintedTier(shownTier), [shownTier]);
   const onFailure = useCallback(() => setFailed(true), []);
-  const live3d = shownTier !== null && shownTier !== '2d' && root.w > 0;
+  const timed = useCadenceReady();
+  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0;
 
   return (
     <div ref={rootRef} className="relative h-dvh w-full overflow-hidden bg-surface-page font-poppins text-white" data-match-stage={mode} data-stage-painted={painted ? 'yes' : 'no'} data-stage-tier={shownTier ?? ''}>
