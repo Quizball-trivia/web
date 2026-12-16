@@ -1,5 +1,7 @@
 'use client';
 
+import { useStoreWallet } from '@/lib/queries/store.queries';
+import { useAuthStore } from '@/stores/auth.store';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { reopenAdPrivacyChoices, whenConsentReady } from './googleConsent';
@@ -14,6 +16,13 @@ export function ManualAdSlot({ placement }: { placement: keyof typeof SLOTS }) {
   const enabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true';
   const allowed = pathname === (placement === 'lobby' ? '/play' : '/game');
   if (!enabled || !allowed) return null;
+  return <EligibleAd placement={placement} />;
+}
+
+function EligibleAd({placement}: {placement: keyof typeof SLOTS}) {
+  const status = useAuthStore(state => state.status);
+  const {data, isFetchedAfterMount, isFetching} = useStoreWallet();
+  if (status === 'loading' || data?.premium?.active || (status === 'authenticated' && (!data || (!isFetchedAfterMount && isFetching)))) return null;
   return <DisplayAd key={placement} slot={SLOTS[placement]} />;
 }
 

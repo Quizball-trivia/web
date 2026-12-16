@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { BoardKind, BoardScope, BoardView, LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { LEADERBOARD_GAMES, leaderboardGame, type LeaderboardMode } from "../boards";
 import { LeaderboardView } from "../LeaderboardView";
-import { GamePlayCta, GameSelector, useGameName } from "../components/GameSelector";
+import { GamePlayCta, GameSelector } from "../components/GameSelector";
 import { BoardTrophyCard, BoardTrophyUnlockOverlay } from "@/components/shared/BoardTrophy";
 import {
   BOARDS,
@@ -53,7 +53,6 @@ const SCENARIOS: Record<string, Scenario> = {
 export function LeaderboardPreview({ scenario, member, game: linkedGame }: { scenario: string; member: boolean; game?: string | null }) {
   const start = SCENARIOS[scenario] ?? SCENARIOS.global;
   const guest = !member;
-  const gameName = useGameName();
   const [game, setGame] = useState(leaderboardGame(linkedGame)?.slug ?? (start.soon ? "tenable" : "match"));
   const gameIndex = LEADERBOARD_GAMES.findIndex((item) => item.slug === game);
   const gameBoard = leaderboardGame(game)?.board ?? null;
@@ -144,7 +143,6 @@ export function LeaderboardPreview({ scenario, member, game: linkedGame }: { sce
         onSignIn={guest ? () => {} : undefined}
         isEventMode={false}
         modeTabs={start.games ? <GameSelector value={game} onChange={setGame} /> : undefined}
-        subtitle={start.games ? gameName(game) : undefined}
         noBoard={noBoard}
         playCta={start.games ? <GamePlayCta slug={game} soon={noBoard} /> : undefined}
       />

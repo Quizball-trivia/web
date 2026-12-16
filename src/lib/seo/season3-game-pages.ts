@@ -21,7 +21,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "On your attack, pick one of your categories. Win the question and the ball moves one zone forward; win it in your rival's half and you score.",
         "Both right? A number question decides it: the closest guess wins. Level after ten rounds? Penalties.",
       ],
-      reward: "With an account, matches count toward ranked points and the leaderboard; guest matches do not.",
+      reward: "Sign up to earn ranked points and get on the leaderboard.",
     },
     ka: {
       metaTitle: "Kick Off — ცოცხალი საფეხბურთო ქვიზი 1-1-ზე | QuizBall",
@@ -34,7 +34,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "შენს შეტევაზე აირჩიე შენი ერთ-ერთი კატეგორია. მოიგე კითხვა და ბურთი ერთი ზონით წინ მიდის; მოიგე მეტოქის ნახევარზე და გოლს გაიტან.",
         "ორივე სწორია? წყვეტს რიცხვითი კითხვა: იგებს უახლოესი პასუხი. ათი რაუნდის შემდეგ ფრეა? პენალტები.",
       ],
-      reward: "ანგარიშით მატჩები რეიტინგულ ქულებსა და ლიდერბორდში ითვლება; სტუმრის მატჩები — არა.",
+      reward: "დარეგისტრირდი, დააგროვე რეიტინგული ქულები და მოხვდი ლიდერბორდზე.",
     },
     es: {
       metaTitle: "Kick Off — Quiz de fútbol 1 contra 1 en vivo | QuizBall",
@@ -47,7 +47,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "En tu ataque, elige una de tus categorías. Gana la pregunta y el balón avanza una zona; gánala en el campo rival y marcas.",
         "¿Aciertan los dos? Decide una pregunta numérica: gana la respuesta más cercana. ¿Empate tras diez rondas? Penaltis.",
       ],
-      reward: "Con cuenta, los partidos suman puntos de clasificación y cuentan para la tabla; los de invitado no.",
+      reward: "Regístrate para ganar puntos de clasificación y entrar en la tabla.",
     },
     tr: {
       metaTitle: "Kick Off — Canlı 1'e 1 Futbol Bilgi Yarışması | QuizBall",
@@ -60,7 +60,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "Kendi atağında kategorilerinden birini seç. Soruyu kazanırsan top bir bölge ilerler; rakip yarı sahada kazanırsan gol atarsın.",
         "İkiniz de doğru mu bildiniz? Sayı sorusu karar verir: en yakın tahmin kazanır. On raunttan sonra eşitlik mi? Penaltılar.",
       ],
-      reward: "Hesapla oynanan maçlar dereceli puana ve liderlik tablosuna sayılır; misafir maçları sayılmaz.",
+      reward: "Kaydol, dereceli puan kazan ve liderlik tablosuna gir.",
     },
     ru: {
       metaTitle: "Kick Off — футбольный квиз 1 на 1 онлайн | QuizBall",
@@ -73,7 +73,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "В своей атаке выбери одну из своих категорий. Выиграл вопрос — мяч продвигается на одну зону; выиграл на половине соперника — гол.",
         "Оба ответили верно? Решает числовой вопрос: побеждает самый близкий ответ. Ничья после десяти раундов? Пенальти.",
       ],
-      reward: "С аккаунтом матчи приносят рейтинговые очки и место в таблице; гостевые матчи не учитываются.",
+      reward: "Зарегистрируйся, чтобы зарабатывать рейтинговые очки и попасть в рейтинг.",
     },
     pt: {
       metaTitle: "Kick Off — Quiz de futebol 1x1 ao vivo | QuizBall",
@@ -86,7 +86,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "No seu ataque, escolha uma das suas categorias. Ganhe a pergunta e a bola avança uma zona; ganhe no campo do rival e é gol.",
         "Os dois acertaram? Uma pergunta numérica decide: vence o palpite mais próximo. Empate depois de dez rodadas? Pênaltis.",
       ],
-      reward: "Com conta, as partidas valem pontos de ranking e contam para a classificação; as de convidado, não.",
+      reward: "Cadastre-se para ganhar pontos no ranking e entrar na classificação.",
     },
     de: {
       metaTitle: "Kick Off — Live-Fußballquiz 1 gegen 1 | QuizBall",
@@ -99,7 +99,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "Bei deinem Angriff wählst du eine deiner Kategorien. Gewinnst du die Frage, rückt der Ball eine Zone vor; gewinnst du sie in der gegnerischen Hälfte, ist es ein Tor.",
         "Beide richtig? Eine Schätzfrage entscheidet: Die nächste Schätzung gewinnt. Nach zehn Runden unentschieden? Elfmeterschießen.",
       ],
-      reward: "Mit Konto zählen Matches für Ranked-Punkte und die Rangliste; Gast-Matches nicht.",
+      reward: "Melde dich an, sammle Ranked-Punkte und komm in die Rangliste.",
     },
     it: {
       metaTitle: "Kick Off: quiz di calcio 1 contro 1 in diretta | QuizBall",
@@ -125,7 +125,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "Sur ton attaque, choisis une de tes catégories. Gagne la question et le ballon avance d’une zone ; gagne-la dans le camp adverse et tu marques.",
         "Vous avez juste tous les deux ? Une question à chiffre tranche : la réponse la plus proche gagne. Égalité après dix manches ? Tirs au but.",
       ],
-      reward: "Avec un compte, les matchs rapportent des points en mode classé et comptent pour le classement ; ceux des invités, non.",
+      reward: "Inscris-toi pour gagner des points en mode classé et figurer au classement.",
     },
     el: {
       metaTitle: "Kick Off — ζωντανό ποδοσφαιρικό κουίζ 1v1 | QuizBall",
@@ -138,7 +138,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
         "Στην επίθεσή σου διάλεξε μία από τις κατηγορίες σου. Κέρδισε την ερώτηση και η μπάλα προχωρά μία ζώνη· κέρδισέ την στο μισό του αντιπάλου και σκοράρεις.",
         "Σωστοί και οι δύο; Αποφασίζει μια αριθμητική ερώτηση: κερδίζει η πιο κοντινή απάντηση. Ισοπαλία μετά από δέκα γύρους; Πέναλτι.",
       ],
-      reward: "Με λογαριασμό οι αγώνες μετράνε για βαθμούς κατάταξης και την κατάταξη· οι αγώνες επισκεπτών όχι.",
+      reward: "Κάνε εγγραφή για να κερδίσεις βαθμούς κατάταξης και να μπεις στην κατάταξη.",
     },
   },
   "football-treble": {

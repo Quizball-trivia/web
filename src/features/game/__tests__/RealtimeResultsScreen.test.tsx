@@ -177,6 +177,17 @@ describe('RealtimeResultsScreen — result heading branches', () => {
 });
 
 describe('RealtimeResultsScreen — ranked vs friendly branching', () => {
+  it('offers the opponent action for a ranked result only', () => {
+    const ranked = renderResults({ matchType: 'ranked' });
+    expect(screen.getByRole('button', { name: /add friend opponent/i })).toBeEnabled();
+    ranked.unmount();
+    const cancelled = renderResults({ matchType: 'ranked', cancelledNoContest: true });
+    expect(screen.queryByRole('button', { name: /add friend/i })).toBeNull();
+    cancelled.unmount();
+    renderResults({ matchType: 'friendly' });
+    expect(screen.queryByRole('button', { name: /add friend/i })).toBeNull();
+  });
+
   const buildRankedOutcome = (
     overrides: Partial<RankedMatchOutcomePayload['byUserId'][string]> = {},
   ): RankedMatchOutcomePayload => ({

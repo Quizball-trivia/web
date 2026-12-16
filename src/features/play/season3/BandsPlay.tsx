@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Plus, User } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { toast } from "sonner";
 import { extractFriendInviteCode } from "@/lib/friend/inviteCode";
+import { ensureGuestPrincipal } from "@/lib/realtime/realtime-principal";
 import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
@@ -100,11 +101,10 @@ function LinkBand({ tone, kicker, word, onOpen, names, testId, rp }: { rp?: numb
   );
 }
 
-export function FriendsBand({ isGuest }: { isGuest: boolean }) {
-  const { t } = useLocale();
+export function useRoomEntry(isGuest: boolean) {
+  const { t, locale } = useLocale();
   const router = useRouter();
   const [code, setCode] = useState("");
-  const tone = TONES.friends;
   const [pending, navigate] = useTransition();
   const openAuth = useAuthPromptStore((state) => state.open);
   const enterRoom = (invite?: string) => {
@@ -115,6 +115,8 @@ export function FriendsBand({ isGuest }: { isGuest: boolean }) {
       openAuth();
       return;
     }
+    // Overlap guest setup with navigation. The room reuses the in-flight request.
+    if (isGuest) void ensureGuestPrincipal(locale);
     if (invite) trackFriendInviteAccepted(invite);
     // The room route owns the socket command and replaces /new with the host's invite URL.
     navigate(() => router.push(invite ? `${path}?source=manual_code&web=1` : path));
@@ -126,8 +128,16 @@ export function FriendsBand({ isGuest }: { isGuest: boolean }) {
       toast.error(t("friend.enterValidCode"));
       return;
     }
+    event.currentTarget.closest("dialog")?.close();
     enterRoom(invite);
   };
+  return { pending, code, setCode, enterRoom, join };
+}
+
+export function FriendsBand({ isGuest }: { isGuest: boolean }) {
+  const { t } = useLocale();
+  const tone = TONES.friends;
+  const { pending, code, setCode, enterRoom, join } = useRoomEntry(isGuest);
   return (
     <section data-play-band="friends" className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-[24px] px-6 py-3 lg:px-8" style={{ background: tone.bg, color: tone.fg }}>
       <button type="button" disabled={pending} onClick={() => enterRoom()} className="min-w-0 flex-[1_1_380px] text-left focus-visible:outline-none">

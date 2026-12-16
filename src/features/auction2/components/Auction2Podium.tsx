@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { AddOpponentFriendButton } from '@/features/game/results/AddOpponentFriendButton';
 import { Crown, Trophy } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
@@ -148,7 +149,7 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
               <div className={`flex w-full flex-col items-center justify-start rounded-t-xl bg-gradient-to-b pt-1.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.35)] ${step.height} ${step.face}`}>
                 <span className={`text-2xl leading-none tabular-nums sm:text-4xl ${step.text}`}>{rank + 1}</span>
               </div>
-              <div className="flex w-full flex-col items-center gap-1 pb-4 pt-2">
+              <div className="@container flex w-full flex-col items-center gap-1 pb-4 pt-2">
                 <p className={`flex max-w-full items-center gap-1.5 text-xs sm:text-sm ${mine ? 'text-brand-yellow' : 'text-white'}`}>
                   <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seat.seatId) }} aria-hidden="true" />
                   <span className="truncate">{seat.displayName}</span>
@@ -156,6 +157,9 @@ export function Auction2Podium({ state, tournament, selfSeatId, selfCustomizatio
                 {team && <RatingChip rating={Math.round(team.overall)} size="sm" />}
                 {forfeited && <span className="text-[9px] uppercase text-white/50">{t('auction2.left')}</span>}
                 {mine && rewards}
+                {state.phase === 'finished' && !state.friendly && selfSeatId && !mine && seat.canAddFriend && seat.userId && (
+                  <AddOpponentFriendButton compact opponentId={seat.userId} opponentUsername={seat.displayName} />
+                )}
               </div>
             </motion.li>
           );

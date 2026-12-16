@@ -74,6 +74,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
     handleReturnToLobby,
     handleReturnToRankedLobby,
     handleLeaveLobby,
+    leavingLobby,
     handleRejoinMatch,
     handleReturnToDraft,
     handleForfeitRejoin,
@@ -315,16 +316,17 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-green text-white hover:bg-brand-green-deep`}
                   onClick={handleReturnToLobby}
-                  disabled={!lobbyCode}
+                  disabled={leavingLobby || !lobbyCode}
                 >
                   {t(lobbyReturnLabel)} {isDesktop && arrow}
                 </Button>
                 <Button
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  disabled={leavingLobby}
                   onClick={handleLeaveLobby}
                 >
-                  {t('appShell.leave')} {isDesktop && xIcon}
+                  {t(leavingLobby ? 'friend.leavingLobby' : 'appShell.leave')} {isDesktop && xIcon}
                 </Button>
               </div>
             </div>
@@ -360,6 +362,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 <Button
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-blue text-white hover:bg-brand-blue/90`}
+                  disabled={leavingLobby}
                   onClick={handleReturnToRankedLobby}
                 >
                   {t(rankedReturnLabel)} {isDesktop && arrow}
@@ -367,9 +370,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 <Button
                   size="sm"
                   className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  disabled={leavingLobby}
                   onClick={handleLeaveLobby}
                 >
-                  {t('appShell.leave')} {isDesktop && xIcon}
+                  {t(leavingLobby ? 'friend.leavingLobby' : 'appShell.leave')} {isDesktop && xIcon}
                 </Button>
               </div>
             </div>

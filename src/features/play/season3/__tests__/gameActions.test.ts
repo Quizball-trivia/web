@@ -37,7 +37,7 @@ describe("game page actions", () => {
   });
 
   it("gives Tic Tac Toe and Auction their matchmaking, a private room and Tic Tac Toe's daily grid", () => {
-    expect(summary("mini-football-grid")).toEqual(["online /tic-tac-toe?source=matchmaking&pack=european", "friends /friend/room/new?game=football_grid", "daily /daily-grid"]);
+    expect(summary("mini-football-grid")).toEqual(["online /tic-tac-toe?source=matchmaking&pack=european", "friends /friend/room/new?game=football_grid", "play /daily-grid"]);
     expect(summary("auction")).toEqual(["online /auction", "friends /friend/room/new?game=auction"]);
   });
 
@@ -47,8 +47,15 @@ describe("game page actions", () => {
     expect(summary("tenable")).toContain("friends /friend/room/new?room=tenable");
   });
 
+  it("reserves the daily button for Sky Shot", () => {
+    const actions = gameActions({ ...card("tenable"), slug: "sky-shot" }, { openOnline: new Set() });
+    expect(actions.map(a => a.kind)).toEqual(["daily"]);
+    expect(summary("tenable").some(a => a.startsWith("play "))).toBe(true);
+    expect(summary("football-codenames")).toContain("play /codenames");
+  });
+
   it("marks a finished daily as done and keeps a page game's own page", () => {
-    expect(summary("daily-careerPath", [], (slug) => slug === "daily-careerPath")).toEqual(["daily(done) /daily/challenges/career-path"]);
+    expect(summary("daily-careerPath", [], (slug) => slug === "daily-careerPath")).toEqual(["play(done) /daily/challenges/career-path"]);
     expect(summary("football-treble")).toEqual(["play /football-treble"]);
   });
 

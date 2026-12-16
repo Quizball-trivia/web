@@ -19,7 +19,9 @@ export type Identity = "player" | "optional" | "none";
  * The HTTP client every daily game shares (Buscaminas' identity rules): members send their session, guests the
  * site-wide guest session; a stale guest token is forgotten and the call retried once.
  */
-export function createDailyGameCall(base: string, error: (message: string, status: number) => Error = (m, s) => new DailyGameApiError(m, s)) {
+export function createDailyGameCall(base: string, error: (message: string, status: number) => Error = (m, s) => new DailyGameApiError(m, s),
+  guest = { getGuestToken, peekGuestToken, forgetGuestToken },
+) {
   return async function call<T>(
     path: string, method: "GET" | "POST", body: unknown, locale: string,
     opts: { identity?: Identity; timeoutMs?: number } = {}, retried = false,
@@ -34,10 +36,10 @@ export function createDailyGameCall(base: string, error: (message: string, statu
       if (member && !bearer) throw error("session_unavailable", 0);
       if (bearer) headers.set("Authorization", `Bearer ${bearer}`);
       else if (identity === "player") {
-        guestToken = await getGuestToken(locale);
+        guestToken = await guest.getGuestToken(locale);
         headers.set(GUEST_TOKEN_HEADER, guestToken);
       } else {
-        guestToken = peekGuestToken();
+        guestToken = guest.peekGuestToken();
         if (guestToken) headers.set(GUEST_TOKEN_HEADER, guestToken);
       }
     }
@@ -48,7 +50,7 @@ export function createDailyGameCall(base: string, error: (message: string, statu
       signal: timeoutSignal(opts.timeoutMs ?? 15_000),
     });
     if (response.status === 401 && guestToken) {
-      forgetGuestToken(guestToken);
+      guest.forgetGuestToken(guestToken);
       if (!retried) return call<T>(path, method, body, locale, opts, true);
     }
     const payload = await response.json().catch(() => null);

@@ -76,6 +76,7 @@ export function useStreakPurchase() {
     queryClient.setQueryData<RewardsState | null>(rewardsQueryKey(owner), (old) => (old ? { ...old, streak: { ...old.streak, ...state } } : old));
     void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
     void queryClient.invalidateQueries({ queryKey: REWARDS_QUERY_KEY });
+    if (state.rule === "sky_shot") void queryClient.invalidateQueries({ queryKey: ["sky-shot", "streak", owner] });
   };
 
   const run = async (

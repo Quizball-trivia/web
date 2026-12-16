@@ -4,9 +4,14 @@ import dynamic from "next/dynamic";
 
 import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
 
-const Entry = dynamic(() => import("@/features/season-road/SeasonRoadEntry").then((m) => m.SeasonRoadEntry), { ssr: false });
+const Premium = process.env.NODE_ENV === "development"
+  ? dynamic(() => import("../PremiumStoreOffer").then(m => m.PremiumStoreOffer), { ssr: false })
+  : null;
 
-/** Mount point under "New" for the free Season Road strip; the Road lives in features/season-road (/store/road). */
+const Entry = dynamic(() => import("./SeasonPassRow").then((m) => m.SeasonPassRow), { ssr: false });
+
+/** Keep test-mode subscriptions local. All builds can show the server-priced coin pass. */
 export function SeasonRoadEntry() {
-  return SEASON_ROAD_ENABLED ? <Entry /> : null;
+  if (!SEASON_ROAD_ENABLED) return null;
+  return Premium ? <Premium /> : <Entry />;
 }

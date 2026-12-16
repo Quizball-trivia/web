@@ -6,6 +6,7 @@
  * Hidden while the server says items are off. The store search shows and hides each card (`SearchItem`).
  */
 
+import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
@@ -62,10 +63,11 @@ export function FramesStoreSection() {
   const { data: wallet } = useStoreWallet({ enabled: signedIn });
   const [pending, setPending] = useState<{ def: StoreFrameDef; slug: string; price: number } | null>(null);
 
-  const owned = new Set((loadout?.frame.owned ?? []).filter((f) => f.kind === "store").map((f) => f.item));
-  const equipped = loadout?.frame.equipped?.item ?? null;
+  const local = useLocalCosmetic("frame", loadout?.enabled === false);
+  const owned = new Set(local ? STORE_FRAMES.map(f => f.id) : (loadout?.frame.owned ?? []).filter((f) => f.kind === "store").map((f) => f.item));
+  const equipped = local?.selected ?? loadout?.frame.equipped?.item ?? null;
   const frames = STORE_FRAMES.filter((f) => owned.has(f.id) || catalogue.items[f.id]).sort((a, b) => ORDER(a) - ORDER(b));
-  if (loadout?.enabled === false || frames.length === 0) return null;
+  if ((!local && loadout?.enabled === false) || frames.length === 0) return null;
 
   // The same card the profile shows: the best tier held in any game, else unranked.
   const best = profileRanks(ranked ?? null, null, null, standings).best;
@@ -87,6 +89,11 @@ export function FramesStoreSection() {
   );
 
   const equip = async (id: string) => {
+    if (local) {
+      if (local.choose(id)) toast.success(copy.ui.equipped);
+      else toast.error(copy.ui.saveFailed);
+      return;
+    }
     const result = await set({ frame: id });
     if (!result.ok) {
       toast.error(copy.ui.saveFailed);

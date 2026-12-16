@@ -8,6 +8,7 @@ import type {
 import type {
   LobbyBannerSuppressionReason,
   LobbyChallengeInvite,
+  SentChallenge,
   RealtimeState,
 } from './types';
 import { shouldClearLobbyOnSessionChange } from './reducers';
@@ -26,6 +27,7 @@ import { shouldClearLobbyOnSessionChange } from './reducers';
 export interface LobbySlice {
   lobby: LobbyState | null;
   challengeInvites: LobbyChallengeInvite[];
+  sentChallenges: SentChallenge[];
   pendingLobbyHandoffCode: string | null;
   suppressLobbyBannerUntil: number | null;
   suppressLobbyBannerReason: LobbyBannerSuppressionReason | null;
@@ -35,6 +37,7 @@ export interface LobbySlice {
   setSelfUserId: (userId: string | null) => void;
   setLobby: (lobby: LobbyState) => void;
   addChallengeInvite: (invite: LobbyChallengeInvite) => void;
+  recordSentChallenge: (item: SentChallenge) => void;
   removeChallengeInvite: (invitationId: string) => void;
   beginLobbyHandoff: (inviteCode: string) => void;
   clearLobbyHandoff: () => void;
@@ -47,6 +50,7 @@ export interface LobbySlice {
 export const lobbyInitialState = {
   lobby: null,
   challengeInvites: [],
+  sentChallenges: [],
   pendingLobbyHandoffCode: null,
   suppressLobbyBannerUntil: null,
   suppressLobbyBannerReason: null,
@@ -57,6 +61,7 @@ export const lobbyInitialState = {
   LobbySlice,
   | 'lobby'
   | 'challengeInvites'
+  | 'sentChallenges'
   | 'pendingLobbyHandoffCode'
   | 'suppressLobbyBannerUntil'
   | 'suppressLobbyBannerReason'
@@ -99,9 +104,17 @@ export const createLobbySlice: StateCreator<RealtimeState, [], [], LobbySlice> =
     });
   },
 
+  // The invite route remounts the shell, so the Sent label belongs to the session.
+  recordSentChallenge: (item) => {
+    set((state) => ({
+      sentChallenges: [...state.sentChallenges.filter(prev => prev.invitationId !== item.invitationId), item],
+    }));
+  },
+
   removeChallengeInvite: (invitationId) => {
     logger.info('Realtime store remove challenge invite', { invitationId });
     set((state) => ({
+      sentChallenges: state.sentChallenges.filter((item) => item.invitationId !== invitationId),
       challengeInvites: state.challengeInvites.filter((invite) => invite.invitationId !== invitationId),
     }));
   },

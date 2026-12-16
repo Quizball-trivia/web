@@ -86,10 +86,10 @@ describe("buying a freeze where it matters", () => {
     expect(one.querySelector("[data-streak-moment-buy-freeze]")).toBeNull();
   });
 
-  it("warning with no freeze: Play online, Buy a freeze, Later", () => {
+  it("warning with no freeze: Play, Buy a freeze, Later", () => {
     const { baseElement } = render(<StreakMoment data={{ ...saved, kind: "warning", until: new Date(Date.now() + 3_600_000).toISOString() }} onClose={() => undefined} onPlay={() => undefined} onBuyFreeze={() => undefined} />);
     const labels = [...baseElement.querySelectorAll("[data-streak-moment] button")].map((b) => b.textContent);
-    expect(labels.slice(1)).toEqual(["Play online", "Buy a freeze500", "Later"]);
+    expect(labels.slice(1)).toEqual(["Play", "Buy a freeze500", "Later"]);
   });
 
   it("the evening card: Play is a link, the freeze is a sibling button that opens the purchase", async () => {
@@ -125,7 +125,7 @@ describe("Your streak sheet", () => {
     act(() => openStreakSheet());
     const sheet = baseElement.querySelector("[data-streak-sheet]")!;
     expect(sheet.getAttribute("data-streak-sheet")).toBe("view");
-    expect(sheet.textContent).toContain("Your streak");
+    expect(sheet.textContent).toContain("Sky Shot streak");
     expect(sheet.querySelector("[data-streak-panel-days]")?.getAttribute("data-streak-panel-days")).toBe("4");
     expect(sheet.querySelector("[data-streak-buy-freeze]")?.textContent).toMatch(/Buy.*500/);
     expect(sheet.querySelector("[data-streak-panel-repair]")).toBeNull();

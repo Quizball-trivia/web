@@ -94,7 +94,7 @@ const PACK_TAG: Record<string, CoinPackView["tag"]> = { s3_coins_18000: "popular
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-export function coinPacksFrom(products: StoreProductDTO[]): CoinPackView[] {
+export function coinPacksFrom(products: Pick<StoreProductDTO, "slug" | "type" | "metadata" | "priceCents">[]): CoinPackView[] {
   return products
     .filter((p) => p.type === "coin_pack" && isRecord(p.metadata) && p.metadata.season === 3 && typeof p.metadata.coins === "number")
     .sort((a, b) => a.priceCents - b.priceCents)

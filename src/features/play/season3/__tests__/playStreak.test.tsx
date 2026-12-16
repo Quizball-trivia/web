@@ -22,9 +22,9 @@ describe("Play page streak strip (Season 3)", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("shows the rewards streak with the online-win rule", () => {
+  it("shows the rewards streak with the Sky Shot rule even for older payloads", () => {
     const { container } = render(<PlayStreak rewards={{ streak } as unknown as RewardsState} />);
     expect(container.querySelector("[data-streak-days]")?.getAttribute("data-streak-days")).toBe("4");
-    expect(container.textContent).toContain("Win online today");
+    expect(container.textContent).toContain("Finish today’s Sky Shot");
   });
 });

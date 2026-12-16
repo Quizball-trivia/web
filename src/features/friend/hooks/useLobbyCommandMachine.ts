@@ -80,7 +80,8 @@ function isActiveOrComplete(state: LobbyCommandState): boolean {
     state.status === "creating" ||
     state.status === "joining" ||
     state.status === "leaving" ||
-    state.status === "success"
+    // Leave has one shared command key across all rooms. Only deduplicate it in flight.
+    (state.status === "success" && state.operation !== "leave")
   );
 }
 

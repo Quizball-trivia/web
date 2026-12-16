@@ -16,6 +16,7 @@ export function notifyFinish(key: FinishKey): void {
 
 /** The rewards source a daily-game API base speaks for (the backend's finish source). */
 const DAILY_SOURCES: Record<string, string> = {
+  "/api/v1/sky-shot": "sky_shot",
   "/api/v1/pistas": "pistas",
   "/api/v1/ultimo": "ultimo",
   "/api/v1/shared-player": "shared_player",

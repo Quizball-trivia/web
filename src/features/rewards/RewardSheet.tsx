@@ -158,7 +158,7 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
             <span className="min-w-0">
               <span className="block">{tr("rewards.streak", { count: state.streak.days })}</span>
               <span className={cn("block text-[11px] font-bold uppercase tracking-wide", state.streak.countedToday ? "text-brand-green-light" : "text-white/45")}>
-                {state.streak.countedToday ? tr("streak.wonToday") : tr(state.streak.rule === "play" ? "streak.needPlay" : "streak.needWin")}
+                {tr(state.streak.countedToday ? "streak.skyDone" : "streak.skyNeed")}
               </span>
             </span>
             {state.streak.freezes > 0 && (

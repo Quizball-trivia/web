@@ -21,7 +21,7 @@ import { SHOW_TICKETS, ticketsOff } from "@/lib/tickets";
 import { useStoreWallet } from "@/lib/queries/store.queries";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { RankedTicketOffer } from "@/features/store/tickets/RankedTicketOffer";
 import {
   Dialog,
   DialogContent,
@@ -104,7 +104,6 @@ export function ModeConfirmModal({
   const { t } = useLocale();
   const { isEventMode } = useActiveEventMode();
   const isMobile = useIsMobile();
-  const router = useRouter();
   const { data: wallet } = useStoreWallet();
   // Pressed-state feedback: between PLAY and the route change there is
   // otherwise ZERO acknowledgement (route compile/navigation can take a
@@ -139,17 +138,16 @@ export function ModeConfirmModal({
   const walletKnown = ticketsRemaining !== undefined;
   const hasTickets = !walletKnown || ticketsRemaining >= entryCost;
   const needsTickets = entryCost > 0 && !hasTickets;
+  if (needsTickets) {
+    if (starting) setStarting(false);
+    return isOpen ? <RankedTicketOffer onClose={() => onOpenChange(false)} /> : null;
+  }
   const description = t(config.descriptionKey);
   const isRanked = mode === "ranked";
   const titleRest =
     isEventMode && isRanked ? t("modeConfirm.rankedTitleRestEvent") : t(config.titleRestKey);
   const handlePrimaryClick = () => {
     if (starting) return;
-    if (needsTickets) {
-      onOpenChange(false);
-      router.push("/store");
-      return;
-    }
 
     setStarting(true);
     onConfirm();
@@ -230,11 +228,8 @@ export function ModeConfirmModal({
           className={cn(
             "w-full h-14 rounded-2xl text-base font-black uppercase tracking-wide transition-all sm:h-16 sm:text-lg md:h-[72px] md:text-xl",
             "relative z-20",
-            needsTickets
-              ? "bg-brand-yellow text-black hover:bg-brand-yellow/90 active:translate-y-[2px]"
-              : hasTickets
-              ? cn("bg-black text-white hover:bg-black/90 active:translate-y-[2px]", isEventMode && "border-2 border-brand-yellow/30")
-              : "bg-black/60 text-white/50 cursor-not-allowed",
+            "bg-black text-white hover:bg-black/90 active:translate-y-[2px]",
+            isEventMode && "border-2 border-brand-yellow/30",
             starting && "opacity-80 cursor-wait",
           )}
         >
@@ -246,8 +241,6 @@ export function ModeConfirmModal({
               />
               {t("common.play")}
             </span>
-          ) : needsTickets ? (
-            t("modeConfirm.buyTickets")
           ) : entryCost === 0 ? (
             t("common.play")
           ) : (
@@ -276,12 +269,10 @@ export function ModeConfirmModal({
       {entryCost > 0 && walletKnown && (
         <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-wider text-white/80 md:text-xs">
           <span>
-            {needsTickets
-              ? t("modeConfirm.notEnoughTickets")
-              : t(
-                ticketsRemaining === 1 ? "modeConfirm.youHaveTicket" : "modeConfirm.youHaveTickets",
-                { count: ticketsRemaining },
-              )}
+            {t(
+              ticketsRemaining === 1 ? "modeConfirm.youHaveTicket" : "modeConfirm.youHaveTickets",
+              { count: ticketsRemaining },
+            )}
           </span>
           <Image
             src="/assets/ticket-r2.png"

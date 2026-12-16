@@ -7,6 +7,7 @@ import { usePublicProfile, useResolveNickname, useUserAchievements } from "@/lib
 import { useRecentMatches } from "@/lib/queries/stats.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { ProfileWeb, toProfileRecentMatch } from "@/features/profile/ProfileWeb";
+import { AddOpponentFriendButton } from "@/features/game/results/AddOpponentFriendButton";
 import { ProfileSeason3 } from "@/features/profile/season3/ProfileSeason3";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { MAX_MATCHES_COUNT } from "@/lib/constants/matches";
@@ -94,6 +95,7 @@ function ProfileErrorState({ is404 }: { is404: boolean }) {
 function PublicProfileContent({ userId }: { userId: string }) {
   const router = useRouter();
   const { t } = useLocale();
+  const viewerId = useAuthStore((state) => state.status === "authenticated" ? state.user?.id : undefined);
   const { data: profile, isLoading, error } = usePublicProfile(userId);
   const { data: achievements = [] } = useUserAchievements(userId);
   const {
@@ -171,18 +173,29 @@ function PublicProfileContent({ userId }: { userId: string }) {
   const recentMatchesErrorMessage =
     recentMatchesError instanceof Error && recentMatches.length === 0 ? recentMatchesError.message : null;
 
+  const profileActions = (
+    <div className={SEASON_3_ENABLED
+      ? "mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 pt-4 md:px-6"
+      : "container mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 pt-4 lg:px-6"}
+    >
+      <button
+        type="button"
+        onClick={() => router.back()}
+        className="flex shrink-0 items-center gap-2 font-poppins text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        {t("common.back")}
+      </button>
+      {viewerId && viewerId !== profile.id && (
+        <AddOpponentFriendButton key={profile.id} opponentId={profile.id} opponentUsername={playerStats.username} />
+      )}
+    </div>
+  );
+
   if (SEASON_3_ENABLED) {
     return (
       <div>
-        <div className="mx-auto max-w-6xl px-4 pt-4 md:px-6">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-2 font-poppins text-sm font-bold text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" />
-            {t("common.back")}
-          </button>
-        </div>
+        {profileActions}
         <ProfileSeason3
           viewMode="other"
           player={playerStats}
@@ -207,15 +220,7 @@ function PublicProfileContent({ userId }: { userId: string }) {
 
   return (
     <div>
-      <div className="container mx-auto max-w-7xl px-4 pt-4 lg:px-6">
-        <button
-          onClick={() => router.back()}
-          className="flex items-center gap-2 text-sm font-fun font-bold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-4" />
-          Back
-        </button>
-      </div>
+      {profileActions}
       <ProfileWeb
         viewMode="other"
         player={playerStats}

@@ -119,7 +119,7 @@ export function useZoneLocker(enabled = true) {
     return () => channel.close();
   }, [enabled, signedIn, queryClient]);
   // The equipped ball follows the account: the 3D ball and the shop read the local ball store.
-  const ball = query.data?.equipped.ball;
+  const ball = process.env.NODE_ENV === "development" && query.data?.enabled === false ? undefined : query.data?.equipped.ball;
   useEffect(() => {
     if (viewer && ball && BALL_STYLES.some((b) => b.id === ball)) setBallStyle(ball as BallStyle, viewer);
   }, [ball, viewer]);

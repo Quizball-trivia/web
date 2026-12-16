@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
-import { PlayAnnouncements } from "@/features/play/PlayAnnouncements";
 import { usePlayCardModals } from "@/features/play/PlayCardModals";
 import { useOnlineGameDialog } from "@/features/online-kit/OnlineGameDialog";
 import { usePlayModeFlows } from "@/features/play/usePlayModeFlows";
@@ -27,6 +26,7 @@ import { useFavourites } from "./useFavourites";
 import { setCardArt, useCardArt } from "./cardArt";
 import { BigTypeIndex } from "./BigTypeIndex";
 import { BandsPlay } from "./BandsPlay";
+import { IllustratedPlay } from "./redesign/IllustratedPlay";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 const GRID = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4";
@@ -55,7 +55,6 @@ export function PlayStreak({ rewards }: { rewards: RewardsState | null }) {
       <StreakStrip
         days={rewards.streak.days}
         wonToday={!!rewards.streak.countedToday}
-        rule={rewards.streak.rule}
         onOpen={full ? (el) => openStreakSheet("view", el) : undefined}
       />
       {full && <div className="mt-2 empty:hidden"><StreakNotices streak={rewards.streak} /></div>}
@@ -64,8 +63,7 @@ export function PlayStreak({ rewards }: { rewards: RewardsState | null }) {
 }
 
 /**
- * Season 3 Play page (owner 12-14), five plain sections in this order: ranked, friendly (one of the top cards, on
- * desktop and mobile), all games, daily challenge (with the streak), other games. No search, no filters and no lists by kind.
+ * The illustrated Play home shares its actions with the existing lists and alternate layouts.
  */
 export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptions }: ModeSelectionScreenProps) {
   const { t } = useLocale();
@@ -82,6 +80,8 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const layoutParam = searchParams.get("layout");
   const searchView = searchParams.get("view");
   const indexVariant = layoutParam === "cards" || !layoutParam ? null : layoutParam === "index" ? "index" : "words";
+  const preview = process.env.NODE_ENV === "development" && searchParams.get("sample") === "1";
+  const illustrated = !layoutParam && !searchView;
   const bands = !layoutParam;
 
   const { ranked, games, daily, other } = layoutPlayCards(cards);
@@ -108,9 +108,15 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   return (
     <div className={`mx-auto max-w-6xl px-4 pb-6 md:px-6 md:pt-4 xl:px-0 ${bands ? "max-md:flex max-md:flex-col" : "pt-2"}`} data-play-season3>
       <div className={bands ? "max-md:order-first empty:hidden" : "contents"}>{playHomeNotice}</div>
-      {bands && !searchView && <PlayAnnouncements />}
 
-      {bands ? (
+      {illustrated ? (
+        <>
+          {!isGuest && rewards && isStreakState(rewards.streak) && (
+            <div className="mb-3 empty:hidden"><StreakNotices streak={rewards.streak} /></div>
+          )}
+          <IllustratedPlay cards={cards} env={env} preview={preview} />
+        </>
+      ) : bands ? (
         <div className="max-md:order-first max-md:flex max-md:flex-col-reverse max-md:gap-4 md:mt-3 md:space-y-3">
           {!searchView && <div className="empty:hidden"><PlayStreak rewards={rewards} /></div>}
           <BandsPlay layout={{ ranked, games, daily, other }} env={env} onOpenFriendly={flows.openFriendly}
@@ -159,7 +165,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
       {flows.modals}
       {cardModals}
       {onlineDialog.dialog}
-      {process.env.NODE_ENV !== "production" && !bands && (
+      {process.env.NODE_ENV !== "production" && !bands && !illustrated && (
         <button type="button" data-play-art-toggle onClick={() => setCardArt(art === "snapshot" ? "icon" : "snapshot")}
           className="fixed bottom-20 right-3 z-40 rounded-full bg-black/75 px-3 py-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white ring-1 ring-white/20 backdrop-blur md:bottom-4">
           Cards: {art === "snapshot" ? "game snapshot" : "icon art"} ⇄

@@ -21,6 +21,7 @@ describe("GuestProgressCard", () => {
     const blocked = vi.fn();
     render(<GuestProgressCard locale="en" onBlocked={blocked} />);
     expect(blocked).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByText("Checking your guest progress")).toBeNull();
     answer(json({ games: [{ game: "tenable", placed: true, placement: { played: 3, needed: 3 }, rp: 581, tier: "Reserve" }], coins: 300 }));
     await waitFor(() => expect(blocked).toHaveBeenLastCalledWith(false));
     expect(screen.getByText(/Reserve · 581 RP · \+300 coins/)).toBeTruthy();

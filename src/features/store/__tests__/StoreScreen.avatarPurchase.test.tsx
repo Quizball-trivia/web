@@ -41,7 +41,7 @@ vi.mock("@/lib/auth/devUnlimited", () => ({ isUnlimitedDevEmail: () => false }))
 vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { avatarCustomization: null }, updateStats: vi.fn() }) }));
 vi.mock("@/lib/analytics/game-events", () => ({ trackAvatarPartEquipped: vi.fn(), trackItemPurchased: vi.fn(), trackPurchaseCancelled: vi.fn(), trackPurchaseModalOpened: vi.fn(), trackStoreViewed: vi.fn() }));
 vi.mock("@/lib/queries/store.queries", () => ({
-  useStoreProducts: () => ({ data: { items: [product("avatar_jersey_barcelona", 5_000)] } }),
+  useStoreProducts: () => ({ data: { items: [product("avatar_jersey_barcelona", 5_000), { ...product("ticket_pack_1", 2000), type: "ticket_pack", metadata: { tickets: 1 } }] } }),
   useStoreWallet: () => ({ data: mocks.wallet }),
   useStoreInventory: () => ({ data: { items: [] } }),
 }));
@@ -68,6 +68,25 @@ async function buyBarcelona() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.wallet = { coins: 9_000, coinDebt: 0 };
+});
+
+it("ignores retired ticket packs even if the catalogue is stale", () => {
+  const { container } = renderStore();
+  expect(container.querySelector('[data-dressing-nav="tickets"]')).toBeNull();
+  expect(mocks.purchaseStoreWithCoins).not.toHaveBeenCalled();
+});
+
+it("starts store groups collapsed and toggles Kit Bag", () => {
+  const { container } = renderStore();
+  const group = container.querySelector('[data-store-group="kitBag"]')!;
+  expect(container.querySelector('[data-dressing-nav="premium"]')).toBeNull();
+  expect(group).toHaveAttribute("aria-expanded", "false");
+  expect(container.querySelector('[data-dressing-nav="jerseys"]')).toBeNull();
+  fireEvent.click(group);
+  expect(group).toHaveAttribute("aria-expanded", "true");
+  expect(container.querySelector('[data-dressing-nav="jerseys"]')).toBeVisible();
+  fireEvent.click(group);
+  expect(container.querySelector('[data-dressing-nav="jerseys"]')).toBeNull();
 });
 
 describe("Season 3 avatar-part purchase", () => {

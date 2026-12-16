@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Loader2, X } from "lucide-react";
 
+import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { useFlairCopy } from "@/features/flair/copy";
 import { cn } from "@/lib/utils";
 import { ChevronIcon, TickIcon } from "./art/RoadArt";
@@ -18,12 +19,12 @@ const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, letterSpaci
 const NAVY = "#0E1B3D";
 const CREAM = "#F2EAD3";
 
-/** Notches where the cream stub tears off, like the Premium band's ticket. `--stub` is the stub's height. */
+/** Notches where the cream stub tears off, like the pass band's ticket. `--stub` is the stub's height. */
 const STUB_NOTCHES =
   "[mask:radial-gradient(circle_10px_at_0_calc(100%-var(--stub)),transparent_98%,#000_100%)_left/51%_100%_no-repeat,radial-gradient(circle_10px_at_100%_calc(100%-var(--stub)),transparent_98%,#000_100%)_right/51%_100%_no-repeat]";
 
 /**
- * The Season Pass buy window (owner 12-04: the ticket look with the spotlight layout): the Premium ticket opened up, one
+ * The Season Pass buy window (owner 12-04: the ticket look with the spotlight layout): the pass ticket opened up, one
  * item big and moving, every item as a picker beside it, and the cream stub as the pay strip.
  */
 export function PassSheet({ open, road, price, busy, onClose, onConfirm }: { open: boolean; road: RoadModel; price: string; busy: boolean; onClose: () => void; onConfirm: () => void }) {
@@ -67,7 +68,7 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
     level,
     id: entry.server.key,
     reward: entry.reward,
-    owned: entry.server.state !== "locked",
+    owned: !!entry.server.equip || (entry.server.state !== "locked" && !entry.server.owed),
     name: rewardName(entry.reward, roadCopy, flair, locale),
     // Every skin moves; a reward this build has no art for is a still tile.
     moves: !reduce && entry.reward.kind === "item",
@@ -82,6 +83,7 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
       <button
         type="button"
         onClick={onClose}
+        disabled={busy}
         aria-label={locale === "it" ? "Chiudi" : "Close"}
         className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >
@@ -90,7 +92,7 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto sm:flex-row" style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES }}>
         <div className="flex shrink-0 flex-col px-5 pb-4 pt-5 sm:w-[44%] sm:border-r sm:border-white/10 sm:p-7">
           <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
-            {copy.name} · <span className="text-brand-yellow">{copy.premium}</span>
+            <span className="text-brand-yellow">{copy.name}</span>
           </p>
           <div className="relative mx-auto mt-3 aspect-[4/3] w-full max-w-[240px] sm:my-auto sm:max-w-none" data-pass-spotlight={row.id}>
             <RewardFit key={row.id} reward={row.reward} playing={row.moves ? true : undefined} className="size-full" />
@@ -131,14 +133,14 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
       <div className="relative flex h-[var(--stub)] shrink-0 items-center justify-between gap-4 px-5 pb-[env(safe-area-inset-bottom)] sm:px-7 sm:pb-0" style={{ backgroundColor: CREAM, color: NAVY }}>
         <span className="absolute inset-x-4 top-0 border-t-2 border-dashed border-[#0E1B3D]/30" aria-hidden />
         <span className="flex flex-col">
-          <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{copy.premium}</span>
-          <span className="mt-1 text-[28px]" style={HEAD}>{price}</span>
+          <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{copy.name}</span>
+          <span className="mt-1 inline-flex items-center gap-1 text-xl sm:text-[28px]" style={HEAD}><CoinIcon size={22} />{price}</span>
         </span>
         <button
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-6 font-poppins text-[13px] font-bold uppercase tracking-[0.08em] transition-colors hover:bg-brand-blue disabled:opacity-60"
+          className="inline-flex h-12 items-center gap-1 rounded-full px-3 font-poppins text-[12px] sm:px-6 sm:text-[13px] font-bold uppercase tracking-[0.08em] transition-colors hover:bg-brand-blue disabled:opacity-60"
           style={{ backgroundColor: NAVY, color: CREAM }}
           data-pass-buy
         >

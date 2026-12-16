@@ -58,7 +58,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Football auction",
         body:
-          "Use a €350M budget to bid on mystery footballers and build a seven-player squad. Smart prices, profit and squad chemistry decide the winner.",
+          "Football Auction gives you €300M to sign 11 players. Outbid three rivals, set your tactics and finish in the top two to reach the final.",
       },
     ],
     rankedEyebrow: "Competitive mode",
@@ -114,7 +114,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "საფეხბურთო აუქციონი",
         body:
-          "€350M ბიუჯეტით ივაჭრე უცნობ ფეხბურთელებზე და შექმენი შვიდკაციანი გუნდი. გამარჯვებულს ჭკვიანი ფასები, მოგება და გუნდის ქიმია განსაზღვრავს.",
+          "საფეხბურთო აუქციონში €300 მილიონით 11 ფეხბურთელი შეიძინე. შეარჩიე ტაქტიკა და მოხვდი საუკეთესო ორ გუნდში, რომ ფინალში ითამაშო.",
       },
     ],
     rankedEyebrow: "შეჯიბრებითი რეჟიმი",
@@ -170,7 +170,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Subasta futbolera",
         body:
-          "Usa un presupuesto de €350M para pujar por futbolistas misteriosos y crear una plantilla de siete jugadores. El precio, el beneficio y la química deciden al ganador.",
+          "En la subasta futbolera tienes 300 M€ para fichar a 11 jugadores. Elige tu táctica y acaba entre los dos primeros para disputar la final.",
       },
     ],
     rankedEyebrow: "Modo competitivo",
@@ -226,7 +226,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Futbol açık artırması",
         body:
-          "350M€ bütçeyle gizemli futbolculara teklif ver ve yedi oyunculuk bir kadro kur. Akıllı fiyatlar, kâr ve kadro uyumu kazananı belirler.",
+          "Futbol müzayedesinde 300 milyon avroyla 11 oyuncu al. Taktiğini seç ve finale çıkmak için ligi ilk ikide bitir.",
       },
     ],
     rankedEyebrow: "Rekabetçi mod",
@@ -282,7 +282,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Футбольный аукцион",
         body:
-          "Используй бюджет в €350M, чтобы побороться за неизвестных футболистов и собрать состав из семи игроков. Победителя определят выгодные цены, прибыль и сыгранность состава.",
+          "На футбольном аукционе у тебя 300 млн евро на 11 игроков. Выбери тактику и займи одно из первых двух мест в лиге, чтобы выйти в финал.",
       },
     ],
     rankedEyebrow: "Соревновательный режим",
@@ -338,7 +338,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Leilão de jogadores",
         body:
-          "Use um orçamento de €350M para dar lances por jogadores misteriosos e montar um time com sete jogadores. Preços inteligentes, lucro e entrosamento do time definem quem vence.",
+          "No leilão de futebol, contrate 11 jogadores com €300 milhões. Escolha sua tática e termine a liga entre os dois primeiros para chegar à final.",
       },
     ],
     rankedEyebrow: "Modo competitivo",
@@ -394,7 +394,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Fußball-Auktion",
         body:
-          "Nutze ein Budget von €350M, um auf unbekannte Fußballspieler zu bieten und einen Kader aus sieben Spielern zusammenzustellen. Preise, Überschuss und Teamchemie entscheiden über den Sieg.",
+          "Bei der Fußballauktion hast du 300 Mio. € für elf Spieler. Wähle deine Taktik und erreiche als Erster oder Zweiter das Finale.",
       },
     ],
     rankedEyebrow: "Wettkampfmodus",
@@ -506,7 +506,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Enchères foot",
         body:
-          "Utilise un budget de €350M pour choisir des footballeurs mystères et composer un effectif de sept joueurs. Tes prix, le bénéfice et la cohésion de l’effectif déterminent le vainqueur.",
+          "Aux enchères foot, recrute onze joueurs avec 300 M€. Choisis ta tactique et termine parmi les deux premiers du championnat pour jouer la finale.",
       },
     ],
     rankedEyebrow: "Mode compétitif",
@@ -562,7 +562,7 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
         id: "auction",
         title: "Δημοπρασία ποδοσφαιριστών",
         body:
-          "Χρησιμοποίησε προϋπολογισμό 350 εκατ. € για να αποκτήσεις μυστηριώδεις ποδοσφαιριστές και να φτιάξεις ομάδα επτά παικτών. Η σωστή τιμολόγηση, η υπεραξία και η χημεία της ομάδας κρίνουν τον νικητή.",
+          "Στη δημοπρασία ποδοσφαιριστών έχεις 300 εκατ. € για 11 παίκτες. Διάλεξε τακτική και τερμάτισε στην πρώτη δυάδα για να παίξεις στον τελικό.",
       },
     ],
     rankedEyebrow: "Ανταγωνιστικός τρόπος παιχνιδιού",

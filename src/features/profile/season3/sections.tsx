@@ -137,58 +137,29 @@ function RankRowView({ row, open, onToggle, panel }: { row: RankRow; open?: bool
   );
 }
 
-/**
- * Games without a place: one compact line; yours open into small "Play" tiles. Games with a table ask you to play for a
- * rank; games whose table hasn't started say so instead of promising a rank.
- */
-function UnrankedGames({ unranked, soon, isSelf }: { unranked: string[]; soon: string[]; isSelf: boolean }) {
+function UnrankedGames({ unranked, isSelf }: { unranked: string[]; isSelf: boolean }) {
   const { t } = useLocale();
   const gameName = useGameName();
   const hrefOf = useGameHref();
-  const [open, setOpen] = useState(false);
-  const slugs = [...unranked, ...soon];
-  if (!isSelf) {
-    if (unranked.length === 0) return null;
-    return (
-      <div className="rounded-[12px] border border-dashed border-white/12 px-3 py-3 font-poppins text-[12px] font-semibold text-white/50" data-profile-unranked>
-        {t("profileS3.moreGamesOther", { count: unranked.length })}
-      </div>
-    );
-  }
-  if (slugs.length === 0) return null;
   return (
-    <div data-profile-unranked>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-[12px] border border-dashed border-white/12 px-3 py-3 text-left font-poppins text-[12px] font-semibold text-white/55 hover:border-white/25 hover:text-white"
-      >
-        <span>{t("profileS3.moreGames", { count: slugs.length })}</span>
-        {open ? <ChevronUp className="size-4 shrink-0" /> : <ChevronRight className="size-4 shrink-0" />}
-      </button>
-      {open && (
-        <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          {slugs.map((slug) => {
-            const href = hrefOf(slug);
-            const isSoon = soon.includes(slug);
-            return (
-              <div key={slug} className="flex items-center gap-2.5 rounded-[10px] bg-white/[0.035] py-1.5 pl-1.5 pr-2" data-profile-play-cta={slug}>
-                <Thumb slug={slug} className="size-9 rounded-[8px]" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-poppins text-[12px] font-bold uppercase text-white">{gameName(slug)}</span>
-                  <span className="block truncate font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/40">{isSoon ? t("leaderboard.soonTitle") : t("profileScreen.unranked")}</span>
-                </span>
-                {href && (
-                  <Link href={href} className="shrink-0 rounded-[8px] bg-brand-yellow px-2.5 py-1.5 font-poppins text-[10px] font-black uppercase text-black hover:opacity-90">
-                    {t("common.play")}
-                  </Link>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+    <div className="grid gap-1.5 p-1.5 sm:grid-cols-2" data-profile-unranked>
+      {unranked.map((slug) => {
+        const href = isSelf ? hrefOf(slug) : null;
+        return (
+          <div key={slug} className="flex items-center gap-2.5 rounded-[10px] bg-white/[0.035] py-1.5 pl-1.5 pr-2" data-profile-unranked-game={slug}>
+            <Thumb slug={slug} className="size-9 rounded-[8px]" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-poppins text-[12px] font-bold uppercase text-white [overflow-wrap:anywhere]">{gameName(slug)}</span>
+              <span className="block font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/50">{t("profileScreen.unranked")}</span>
+            </span>
+            {href && (
+              <Link href={href} data-profile-play-cta={slug} className="shrink-0 rounded-[8px] bg-brand-yellow px-2.5 py-1.5 font-poppins text-[10px] font-black uppercase text-black hover:opacity-90">
+                {t("common.play")}
+              </Link>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -197,10 +168,9 @@ function UnrankedGames({ unranked, soon, isSelf }: { unranked: string[]; soon: s
  * My ranks (owner 12-04: "merge this and clean it up"): one card. A game with this season's record opens in place to its
  * season detail (matches, W/D/L, past seasons, leaderboard); the rank, tier and RP stay on the row only.
  */
-export function RanksSection({ rows, unranked, soon, rankedCount, isSelf, seasonNumber = null, season, past = [] }: {
+export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber = null, season, past = [] }: {
   rows: RankRow[];
   unranked: string[];
-  soon: string[];
   rankedCount: number;
   isSelf: boolean;
   seasonNumber?: number | null;
@@ -237,12 +207,6 @@ export function RanksSection({ rows, unranked, soon, rankedCount, isSelf, season
   const bySlug = new Map<string, SeasonGame>((season?.games ?? []).map((g) => [g.slug, g]));
   // Until the player taps, the season's main game is open.
   const openSlug = picked === undefined ? season?.defaultSlug ?? null : picked;
-  // Owner 12-04 ("how will it show if I have ranks in all of them"): the first five, plus the open game, then "Show N more".
-  const [allRows, setAllRows] = useState(false);
-  const CAP = 5;
-  const collapsed = rows.length > CAP + 1 ? rows.filter((r, i) => i < CAP || r.slug === openSlug) : rows;
-  const hiddenCount = rows.length - collapsed.length;
-  const shownRows = allRows ? rows : collapsed;
   const count = rankedCount > 0 && !pastShown ? <span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/40">{t("profileS3.rankedCount", { count: rankedCount })}</span> : null;
   return (
     <section data-profile-ranks>
@@ -267,7 +231,7 @@ export function RanksSection({ rows, unranked, soon, rankedCount, isSelf, season
         </div>
       ) : (
       <div className={cn(card, "p-1.5 md:p-2")}>
-        {shownRows.map((row) => {
+        {rows.map((row) => {
           const game = seasonNumber !== null ? bySlug.get(row.slug) : undefined;
           if (!game) return <RankRowView key={row.slug} row={row} />;
           const open = openSlug === row.slug;
@@ -281,14 +245,7 @@ export function RanksSection({ rows, unranked, soon, rankedCount, isSelf, season
             />
           );
         })}
-        {hiddenCount > 0 && (
-          <button type="button" onClick={() => setAllRows((v) => !v)} aria-expanded={allRows}
-            className="flex w-full items-center justify-center gap-1 rounded-[10px] py-2.5 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-ranks-more>
-            {allRows ? t("profileScreen.showLess") : t("profileScreen.showMore", { count: hiddenCount })}
-            <ChevronDown className={cn("size-3.5 transition-transform", allRows && "rotate-180")} aria-hidden />
-          </button>
-        )}
-        <div className="p-1.5"><UnrankedGames unranked={unranked} soon={soon} isSelf={isSelf} /></div>
+        {unranked.length > 0 && <UnrankedGames unranked={unranked} isSelf={isSelf} />}
       </div>
       )}
     </section>

@@ -11,7 +11,7 @@ vi.mock("../useRoad", async (orig) => {
   const state = { road, progress: roadProgress(road), xpPerGame: 85, member: true, loading: false, off: false, failed: false, viewer: "member", retry: () => undefined };
   return { ...(await orig<object>()), useRoad: () => state };
 });
-vi.mock("../usePass", async (orig) => ({ ...(await orig<object>()), useSeasonPass: () => ({ state: "locked", offer: null, priceCents: 799, loading: false, dev: false }) }));
+vi.mock("../usePass", async (orig) => ({ ...(await orig<object>()), useSeasonPass: () => ({ state: "locked", offer: null, loading: false, dev: false }) }));
 vi.mock("../PassPanel", () => ({ PassPanel: () => null, PassCheckout: () => null, openPassSheet: () => undefined }));
 
 import { SeasonRoad } from "../SeasonRoad";

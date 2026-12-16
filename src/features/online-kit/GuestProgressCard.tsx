@@ -36,6 +36,7 @@ export function GuestProgressCard({ locale, className, onBlocked }: { locale: st
     const token = SEASON_3_ENABLED && typeof window !== "undefined" ? peekGuestToken() : null;
     return token ? { kind: "loading", token } : { kind: "none" };
   });
+  const [slow, setSlow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const loadingToken = state.kind === "loading" ? state.token : null;
@@ -44,6 +45,7 @@ export function GuestProgressCard({ locale, className, onBlocked }: { locale: st
     if (!loadingToken) return;
     let alive = true;
     const abort = new AbortController();
+    const hint = window.setTimeout(() => setSlow(true), 600);
     const timer = window.setTimeout(() => abort.abort(), PREVIEW_TIMEOUT_MS);
     void fetch(`${API_BASE_URL}/api/v1/guest/rank-progress`, { headers: { [GUEST_TOKEN_HEADER]: loadingToken }, signal: abort.signal })
       .then(async (res) => {
@@ -56,7 +58,7 @@ export function GuestProgressCard({ locale, className, onBlocked }: { locale: st
       })
       .catch(() => { if (alive) setState({ kind: "failed", token: loadingToken }); })
       .finally(() => window.clearTimeout(timer));
-    return () => { alive = false; abort.abort(); window.clearTimeout(timer); };
+    return () => { alive = false; window.clearTimeout(hint); abort.abort(); window.clearTimeout(timer); };
   }, [loadingToken, attempt]);
 
   // (Also while a skip is on its way: a sign-in started now could overtake it and claim what was just refused.)
@@ -83,6 +85,7 @@ export function GuestProgressCard({ locale, className, onBlocked }: { locale: st
   const shell = "rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3 text-center";
   const link = "min-h-8 font-poppins text-[12px] font-bold text-white/70 underline-offset-4 hover:text-white hover:underline disabled:opacity-50";
   if (state.kind === "loading") {
+    if (!slow) return null;
     return (
       <div className={className} data-guest-progress="loading">
         <p className={`${shell} flex items-center justify-center gap-2 font-poppins text-[13px] font-semibold text-white/85`} aria-live="polite">

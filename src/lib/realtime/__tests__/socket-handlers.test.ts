@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { toast } from 'sonner';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
@@ -105,6 +106,21 @@ describe('registerSocketHandlers', () => {
 
   afterEach(() => {
     __setSocketOverride(null);
+  });
+
+  it('only warns about the player’s own ticket shortage, not a shared draft refusal', () => {
+    registerSocketHandlers();
+    const warning = vi.spyOn(toast, 'error').mockImplementation(() => 'test');
+    try {
+      const error = { code: 'INSUFFICIENT_TICKETS', message: 'Ticket check failed' };
+      mockSocket.fire('error', { ...error, meta: { source: 'ranked_ticket_check' } });
+      expect(warning).not.toHaveBeenCalled();
+      expect(useRealtimeMatchStore.getState().error?.code).toBe(error.code);
+      mockSocket.fire('error', { ...error, meta: { source: 'ranked_queue_join_preflight', tickets: 0 } });
+      expect(warning).toHaveBeenCalledTimes(1);
+    } finally {
+      warning.mockRestore();
+    }
   });
 
   // A partner ranked entry rebuilds the socket (token source); leaving and entering again must not leave the new

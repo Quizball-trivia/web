@@ -19,6 +19,7 @@ import { poppins } from "@/features/wordgames/ui";
 import { usePlayerAvatar } from "@/hooks/usePlayerAvatar";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { cn } from "@/lib/utils";
+import { SkyShotBoard } from "./SkyShotBoard";
 import { skyShotCopy } from "./skyShot.copy";
 import { loadSkyShotStreak, skyShotApi, type SkyShotKickResult, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
 import { ALTITUDE_MARKS, ballSkinFor, betterThan, BALL_SKINS, formatAltitude, heightOfScore, metresAt, MISS_EMOJI, nextBallSkin, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y, verdictOf } from "./skyShot.logic";
@@ -74,7 +75,7 @@ function useNextDayCountdown(active: boolean) {
 }
 
 const GLASS = "border border-white/15 bg-skyshot-night/70 backdrop-blur-md";
-const CTA = "flex h-16 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-lg font-black uppercase italic tracking-wide text-black shadow-[0_6px_0_#b98a00,0_14px_34px_rgba(255,210,74,0.45)] transition-transform active:translate-y-1 active:shadow-[0_2px_0_#b98a00] disabled:opacity-50";
+const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold uppercase text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
 const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
 
 function Logo({ words, className }: { words: readonly [string, string]; className?: string }) {
@@ -149,29 +150,6 @@ function Burst({ colour }: { colour: string }) {
 
 function Chips({ names }: { names: readonly string[] }) {
   return <div className="mt-1.5 flex flex-wrap gap-1.5">{names.map((name) => <span key={name} className="rounded-full bg-white/12 px-3 py-1 text-sm font-semibold">{name}</span>)}</div>;
-}
-
-/** The day's ranking, drawn for this game. */
-function Board({ board, title, empty, players }: { board: WordBoard | null; title: string; empty: string; players: (n: number) => string }) {
-  const rows = board ? (board.me && !board.top.some((row) => row.userId === board.me?.userId) ? [...board.top.slice(0, 9), board.me] : board.top.slice(0, 10)) : [];
-  return (
-    <section data-sky-shot-board>
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white/60">{title}</h2>
-        {board && board.players > 0 && <span className="text-xs text-white/45">{players(board.players)}</span>}
-      </div>
-      {board && rows.length === 0 && <p className="mt-2 text-sm text-white/60">{empty}</p>}
-      <ol className="mt-2 space-y-1">
-        {rows.map((row) => (
-          <li key={row.userId} className={cn("flex h-11 items-center gap-3 rounded-2xl px-3 text-sm", row.userId === board?.me?.userId ? "bg-brand-yellow font-black text-black" : "bg-white/[0.07]")}>
-            <span className="w-7 shrink-0 text-center font-black tabular-nums" style={poppins}>{row.rank <= 3 ? ["🥇", "🥈", "🥉"][row.rank - 1] : row.rank}</span>
-            <span className="min-w-0 flex-1 truncate font-semibold">{row.username}</span>
-            <span className="shrink-0 font-black tabular-nums" style={poppins}>{row.score}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
 }
 
 /** A panel that rises from the bottom edge over the scene. */
@@ -343,8 +321,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <button type="button" onClick={onExit} aria-label={c.exit} className={cn(ROUND, "pointer-events-auto")}><X className="size-5" /></button>
         <div className="pointer-events-auto m-auto flex flex-col items-center gap-4 text-center">
           <Logo words={g.brand} className="text-7xl" />
-          <p className={cn(GLASS, "rounded-2xl px-4 py-3 text-sm text-white/85")}>{daily.guestLockedOut ? d.guestToday : d.soon}</p>
-          {daily.guestLockedOut && signIn("lobby", cn(CTA, "px-8 text-base"), d.playToday)}
+          <p className={cn(GLASS, "rounded-2xl px-4 py-3 text-sm text-white/85")}>{d.soon}</p>
         </div>
       </>
     );
@@ -490,7 +467,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
               {nextBall && <p className="mt-2 text-xs text-white/70">{g.unlockIn(nextBall.days, g.balls[nextBall.skin.id])}</p>}
             </div>
           )}
-          {daily.guestOnPastBoard && <div className="mt-3">{signIn("end", "flex h-12 w-full items-center justify-center rounded-full bg-white text-sm font-black uppercase text-black", d.playToday)}</div>}
+          {!member && <div className="mt-3">{signIn("end", "block text-center text-sm font-semibold text-brand-yellow", g.guestPrompt)}</div>}
 
           <button type="button" onClick={() => void share()} className={cn(CTA, "mt-4")} style={poppins} aria-live="polite"><Share2 className="size-5" aria-hidden />{copied ? d.copied : d.share}</button>
 
@@ -507,7 +484,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             </li>
           ))}</ul>
 
-          <div className="mt-6"><Board board={dayBoard} title={d.board.title} empty={d.board.empty} players={d.board.players} /></div>
+          <div className="mt-6"><SkyShotBoard board={dayBoard} title={d.board.title} empty={d.board.empty} players={d.board.players} /></div>
           <button type="button" onClick={() => daily.setView("archive")} className="mx-auto mt-5 flex min-h-10 items-center gap-2 text-sm font-bold text-white/60 hover:text-white"><CalendarDays className="size-4" aria-hidden />{d.archive}</button>
         </Sheet>
       </>
@@ -533,15 +510,10 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
               <Flame className="size-4 shrink-0 text-brand-yellow" aria-hidden />{shownStreak.current > 0 ? g.streakKeep(shownStreak.current) : g.streakStart}
             </p>
           )}
-          {daily.guestOnPastBoard && (
-            <div className={cn(GLASS, "rounded-2xl px-4 py-2.5 text-xs text-white/85")}>
-              <p>{daily.guestLockedOut ? d.guestToday : d.guestPast}</p>
-              {signIn("lobby", "mt-1 inline-block font-black text-brand-yellow underline underline-offset-4", d.playToday)}
-            </div>
-          )}
+          {!member && signIn("lobby", "block px-2 py-1 text-center text-sm font-semibold text-white hover:underline", g.guestPrompt)}
           {alert}
           <button type="button" disabled={busy} onClick={() => void start()} className={CTA} style={poppins} data-sky-shot-start>
-            {status === "done" ? d.seeResult : status === "started" ? d.resume : <>⚽ {g.kickOff}</>}
+            {status === "done" ? d.seeResult : status === "started" ? d.resume : g.kickOff}
           </button>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setPanel("board")} className={cn(GLASS, "flex h-12 items-center justify-center gap-2 rounded-full text-sm font-black hover:bg-black/60")}><Trophy className="size-4 text-brand-yellow" aria-hidden />{d.board.title}</button>
@@ -551,8 +523,8 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <AnimatePresence>
           {panel === "board" && (
             <Sheet key="board" tall onClose={() => setPanel(null)} closeLabel={d.back}>
-              <Board board={dayBoard} title={d.board.title} empty={d.board.empty} players={d.board.players} />
-              {!member && <div className="mt-4 text-center text-sm text-white/70"><p>{d.board.join}</p>{signIn("board", "mt-2 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black", d.board.joinButton)}</div>}
+              <SkyShotBoard board={dayBoard} title={d.board.title} empty={d.board.empty} players={d.board.players} />
+              {!member && <div className="mt-4 text-center text-sm text-white/70"><p>{g.guestPrompt}</p>{signIn("board", "mt-2 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black", d.board.joinButton)}</div>}
             </Sheet>
           )}
           {view === "archive" && day && (

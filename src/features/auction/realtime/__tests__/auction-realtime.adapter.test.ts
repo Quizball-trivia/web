@@ -477,3 +477,13 @@ describe('localized clue text', () => {
     expect(clientState.currentRound?.clues[0]).toBe('Won a major European trophy');
   });
 });
+
+it('carries only eligible opponent account IDs to the result, never a seat ID', () => {
+  const state = matchState({ phase: 'finished', seats: [
+    { ...player('me', 'Me', 'account-me'), canAddFriend: true },
+    { ...player('rival', 'Rival', 'account-rival'), canAddFriend: true },
+    player('other', 'Other', 'roster-id'),
+  ] });
+  expect(toClientAuctionState(state, { humanSeatId: 'me' }).players.map((p) => p.friendTargetId))
+    .toEqual([undefined, 'account-rival', undefined]);
+});

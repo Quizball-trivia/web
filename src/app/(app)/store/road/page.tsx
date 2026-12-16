@@ -2,10 +2,12 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { ChevronIcon } from "@/features/season-road/art/RoadArt";
+import { StoreRoadBoundary } from "@/features/season-road/SeasonRoadEntry";
+import { useRoadFixture } from "@/features/season-road/useRoad";
 import { SeasonRoad } from "@/features/season-road/SeasonRoad";
 import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
 
@@ -21,9 +23,28 @@ export default function SeasonRoadPage() {
           {t("navigation.store")}
         </Link>
         <Suspense>
-          <SeasonRoad />
+          <StoreTrack />
         </Suspense>
       </div>
     </div>
+  );
+}
+
+function StoreTrack() {
+  const params = useSearchParams();
+  return (
+    <StoreRoadBoundary skipPreview={params.has("purchase") || params.has("session")}>
+      <TrackContent />
+    </StoreRoadBoundary>
+  );
+}
+
+function TrackContent() {
+  const preview = useRoadFixture();
+  return (
+    <>
+      {preview && <p className="mb-4 text-sm font-bold text-brand-yellow">Local preview · Sample XP and rewards · No charges</p>}
+      <SeasonRoad />
+    </>
   );
 }

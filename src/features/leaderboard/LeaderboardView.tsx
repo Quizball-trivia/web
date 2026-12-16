@@ -89,7 +89,7 @@ export interface LeaderboardViewProps {
   /** Replaces the Ranked/Auction/Tic-Tac-Toe tabs (per-game tables prototype). */
   modeTabs?: React.ReactNode;
   title?: string;
-  subtitle?: React.ReactNode;
+  subtitle?: string;
   /** Season 3: the game has no ranked table yet, so the board stays empty under the chosen filter. */
   noBoard?: boolean;
   /** Season 3: shown where the rank strip goes when the viewer has no rank on this game (always, for `noBoard`). */
@@ -113,7 +113,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   // A per-game ranked table (Season 3): RP and tiers like Quiz Match's, no season picker yet.
   const isGame = rankLayer || isGameBoard(mode);
   const pointsUnit = isAuction ? t("leaderboard.colAP") : isTicTacToe ? t("leaderboard.colTP") : t("leaderboard.colRP");
-  const subtitle = subtitleOverride ?? (isAuction ? t("leaderboard.auctionSubtitle") : isTicTacToe ? t("leaderboard.ticTacToeSubtitle") : t("leaderboard.subtitle"));
+  const subtitle = subtitleOverride ?? (modeTabs ? null : isAuction ? t("leaderboard.auctionSubtitle") : isTicTacToe ? t("leaderboard.ticTacToeSubtitle") : t("leaderboard.subtitle"));
   const accentHex = isEventMode ? "#FF6C0A" : undefined;
 
   const groupKind = scope.kind === "global" ? null : scope.kind;
@@ -154,7 +154,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
             <h1 className="text-4xl sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
               {titleOverride ?? t("leaderboard.title")}
             </h1>
-            <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>
+            {subtitle && <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>}
           </div>
           {userEntry && (
             <div

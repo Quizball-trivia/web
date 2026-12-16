@@ -4,10 +4,20 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { StreakState } from "@/features/rewards/rewards.api";
 import { useAuthStore } from "@/stores/auth.store";
+import { AppShellCurrencyPills } from "@/components/layout/app-shell/AppShellCurrencyPills";
 import { StreakPanel } from "../StreakPanel";
 import { StreakNotices } from "../StreakNotices";
 import { StreakSheetHost } from "../StreakSheet";
 import { closeStreakSheet, openStreakSheet } from "../streakSheetStore";
+
+const cash = vi.hoisted(() => ({ checkout: vi.fn() }));
+vi.mock("@/features/store/coins/realMoney", async (orig) => ({
+  ...(await orig<typeof import("@/features/store/coins/realMoney")>()),
+  useRealMoneyOffers: () => ({ data: { offers: [{
+    slug: "s3_streak_freezes_3", quoteHash: "signed-quote", quote: { kind: "freeze_pack", priceCents: 99, currency: "usd" },
+  }] } }),
+  startRealMoneyCheckout: cash.checkout,
+}));
 
 const api = vi.hoisted(() => ({ buyStreakFreeze: vi.fn(), repairStreak: vi.fn() }));
 vi.mock("@/features/rewards/rewards.api", async (orig) => ({ ...(await orig<typeof import("@/features/rewards/rewards.api")>()), ...api }));
@@ -38,6 +48,21 @@ beforeEach(() => {
   signIn("user-a");
 });
 afterEach(() => act(() => closeStreakSheet()));
+
+it.each(["desktop", "mobile"] as const)("keeps the %s wallet limited to coins and tickets", (variant) => {
+  const { container } = wrap(<AppShellCurrencyPills variant={variant} coins={5000} tickets={3} showTickets />);
+  expect(container.querySelectorAll("a")).toHaveLength(2);
+  expect(container.querySelector("button, [data-nav-streak]")).toBeNull();
+  expect(container).not.toHaveTextContent("🔥");
+});
+
+it("closes the member streak on account change", async () => {
+  const { baseElement } = wrap(<StreakSheetHost streak={{ ...base, days: 12 }} coins={5000} />);
+  act(() => openStreakSheet("view"));
+  await waitFor(() => expect(baseElement.querySelectorAll("[data-streak-sheet]")).toHaveLength(1));
+  signIn("user-b");
+  await waitFor(() => expect(baseElement.querySelector("[data-streak-sheet]")).toBeNull());
+});
 
 describe("streak purchases stay with the account that opened them", () => {
   it("one account: the freeze and the repair go out for that account", async () => {
@@ -103,4 +128,26 @@ describe("streak purchases stay with the account that opened them", () => {
     await waitFor(() => expect(api.repairStreak).toHaveBeenCalledTimes(1));
     expect(api.repairStreak.mock.calls[0]!.slice(1)).toEqual(["2026-12-01", "user-a"]);
   });
+});
+
+it("offers the quoted three-pack only with three open slots and submits for the signed-in buyer", async () => {
+  const partial = wrap(<StreakPanel streak={base} coins={0} />);
+  expect(partial.container.querySelector("[data-streak-buy-pack]")).toBeNull();
+  partial.unmount();
+  const empty = wrap(<StreakPanel streak={{ ...base, freezes: 0 }} coins={0} />);
+  const buy = empty.container.querySelector("[data-streak-buy-pack]")!;
+  expect(buy).toHaveTextContent("$0.99");
+  cash.checkout.mockRejectedValueOnce(new Error("offline"));
+  fireEvent.click(buy);
+  await waitFor(() => expect(buy).toBeEnabled());
+  expect(cash.checkout).toHaveBeenCalledWith(expect.objectContaining({
+    productSlug: "s3_streak_freezes_3", quoteHash: "signed-quote", expectedUser: "user-a", standard: true,
+  }));
+  signOut();
+  expect(empty.container.querySelector("[data-streak-buy-pack]")).toBeNull();
+});
+
+it("shows the demo price without enabling Stripe checkout", () => {
+  const demo = wrap(<StreakPanel streak={{ ...base, freezes: 0 }} coins={0} demo />);
+  expect(demo.container.querySelector("[data-streak-buy-pack]")).toBeDisabled();
 });

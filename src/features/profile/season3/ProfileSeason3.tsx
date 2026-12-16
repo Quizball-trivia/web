@@ -1,7 +1,9 @@
 "use client";
 
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
-import type { Flair } from "@/features/flair/api";
+import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
+import { STORE_FRAMES } from "@/features/flair/catalog";
+import { useIdentityLoadout, type Flair } from "@/features/flair/api";
 import { FormPills, type FormResult } from "@/features/flair/FormPills";
 import { PlayerRank } from "@/features/flair/PlayerRank";
 import { ProfilePins, ProfileTitle } from "@/features/flair/profile/ProfileIdentity";
@@ -25,14 +27,14 @@ import { isCardMoveId, type CardMoveId } from "@/features/card-animations/catalo
 import { RoadLevelLine } from "@/features/season-road/RoadLevelLine";
 import { countryLabel } from "@/features/leaderboard/boards";
 import { useGameName } from "@/features/leaderboard/components/GameSelector";
-import { useDailyStreak } from "@/features/play/season3/dailyStreak";
+import { skyShotStreakQuery } from "@/features/play/season3/gamePage/skyShotBoardQuery";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import type { HeadToHeadSummary, MatchStatsSummary, PreviousNickname, RankPosition } from "@/lib/domain";
 import { useUserEventAwards } from "@/lib/queries/eventAwards.queries";
 import { useSeasonHonours } from "@/lib/queries/seasonRecap.queries";
 import { SeasonHonoursLive, type EventAwardLike } from "./SeasonHonoursLive";
-import { useDailyChallenges } from "@/lib/queries/dailyChallenges.queries";
+import { useQuery } from "@tanstack/react-query";
 import { useLeaderboardSeasons, useUserRank } from "@/lib/queries/leaderboard.queries";
 import type { RankedProfileResponse } from "@/lib/repositories/ranked.repo";
 import { cn } from "@/lib/utils";
@@ -159,7 +161,11 @@ export function ProfileSeason3({
 
   // Own card: the locker answers at once after a change; others see what their public profile says.
   const { locker } = useCardAnimationLocker(isSelf);
-  const animation: CardMoveId | null = isSelf && locker
+  const { loadout } = useIdentityLoadout(isSelf);
+  const frameChoice = useLocalCosmetic("frame", isSelf && loadout?.enabled === false);
+  const localFrame = STORE_FRAMES.find(def => def.id === frameChoice?.selected);
+  const move = useLocalCosmetic("card-animation", isSelf && locker?.enabled === false);
+  const animation: CardMoveId | null = isCardMoveId(move?.selected) ? move.selected : isSelf && locker
     ? (locker.enabled && locker.on ? locker.equipped : null)
     : isCardMoveId(cardAnimation) ? cardAnimation : null;
 
@@ -185,10 +191,9 @@ export function ProfileSeason3({
     [rankedProfile, globalRank, boards, seasonRecord, hasPastSeasons],
   );
 
-  const { data: dailyChallenges = [] } = useDailyChallenges();
-  const playedToday = !isSelf || dailyChallenges.length === 0 ? null : dailyChallenges.some((c) => c.completedToday);
-  const streak = useDailyStreak(playedToday);
   const rewards = useRewardsState();
+  const { data: skyStreak } = useQuery(skyShotStreakQuery(isSelf && !rewards ? player.id : undefined, locale));
+  const streak = skyStreak?.current ?? null;
 
   const { data: eventAwards } = useUserEventAwards(player.id);
   const { data: honours, isLoading: honoursLoading } = useSeasonHonours(player.id);
@@ -266,7 +271,7 @@ export function ProfileSeason3({
       ballId={isSelf ? ballId : flair?.ball}
       tierLabel={best ? tierLabel(best.tier) : t("profileScreen.unranked")}
       rewardFrame
-      flairFrame={flairFrame}
+      flairFrame={localFrame ? { kind: "store", id: localFrame.id } : flairFrame}
       customization={customization}
       animation={animation}
       className="w-[112px] md:w-[150px]"
@@ -345,7 +350,7 @@ export function ProfileSeason3({
           ) : ranksHidden ? (
             <section data-profile-ranks><Label>{t("profileS3.ranks")}</Label><Hidden visibility={ranksHidden} name={player.username} kind="stats" /></section>
           ) : (
-            <RanksSection rows={ranks.rows} unranked={ranks.unranked} soon={ranks.soon} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
+            <RanksSection rows={ranks.rows} unranked={ranks.unranked} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
           {seasonHonours ?? liveHonours ?? (!honoursHidden && !honoursLoading && (eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>

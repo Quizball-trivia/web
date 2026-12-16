@@ -19,9 +19,9 @@ export interface FinishStreak { day: string; days: number; extended: boolean; mi
 
 export type StreakDayState = "win" | "freeze" | "repair" | "missed" | "today" | "pending" | "future" | "before";
 
-/** The daily streak: one online win a day (or one online game, by the owner's switch). Backend `streak.service.ts`. */
+/** The daily streak: complete today’s Sky Shot. Backend `streak.service.ts`. */
 export interface StreakState {
-  rule: "win" | "play";
+  rule: "win" | "play" | "sky_shot";
   /** The player's streak day now (local date). */
   today?: string;
   days: number;

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Play } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { useLocale } from '@/contexts/LocaleContext';
 import { trackEvent } from '@/lib/posthog';
 import { useAuthStore } from '@/stores/auth.store';
@@ -25,6 +26,10 @@ function track(action: string, source: Source, percent?: number) {
 }
 
 export function Season3Trailer() {
+  return useIsDesktop() ? <DesktopTrailer /> : null;
+}
+
+function DesktopTrailer() {
   const status = useAuthStore(s => s.status);
   const viewer = useAuthStore(s => s.user?.id);
   const busy = useRealtimeMatchStore(s => !!(s.lobby || s.draft || s.rejoinMatch || s.forfeitPending ||

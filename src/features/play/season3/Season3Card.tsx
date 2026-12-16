@@ -217,11 +217,11 @@ export function useCardPlay(card: CardData, env: CardEnv): PlayAction | null {
   const href = mode ? playCardHref(mode, env.isGuest, locale) : null;
   // Season 3 games with their own landing page: a guest lands there (rules, Play now, ranked, top 10) instead of a
   // dialog or the sign-in prompt.
-  const memberPage = memberGamePage(card, env);
-  if (memberPage) {
+  const detailPage = detailPagePath(card, env);
+  if (detailPage) {
     return () => {
       trackPlayCardClicked({ slug: card.slug, group: playCardGroup(card.slug), destination: "route" });
-      router.push(memberPage);
+      router.push(detailPage);
     };
   }
   const guestPage = env.isGuest && GUEST_PAGE_SLUGS.has(card.slug) ? guestCardHref({ slug: card.slug }, locale) : null;
@@ -251,10 +251,11 @@ export function useCardPlay(card: CardData, env: CardEnv): PlayAction | null {
   };
 }
 
-const GUEST_PAGE_SLUGS = new Set(["match", "football-treble", "football-chess"]);
+const GUEST_PAGE_SLUGS = new Set(["match", "football-treble", "football-chess", "auction", "mini-football-grid", "football-codenames"]);
 
-/** Members open every game's own page (online, friends, daily and its leaderboard) instead of a dialog; not a preview. */
-const memberGamePage = (card: CardData, env: CardEnv): string | null => (env.isGuest || card.soon ? null : gamePagePath(card.slug));
+/** Sky Shot and Career Path have no dedicated public game landing page. */
+const detailPagePath = (card: CardData, env: CardEnv): string | null =>
+  card.soon || (env.isGuest && card.slug !== "sky-shot" && card.slug !== "daily-careerPath") ? null : gamePagePath(card.slug);
 
 /** A page card's link: guests sign in first (the page needs an account), members go straight to the page. */
 function usePageCardClick() {
@@ -347,11 +348,11 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
   );
 
   let surface: ReactNode;
-  const memberPage = memberGamePage(card, env);
+  const detailPage = detailPagePath(card, env);
   const guestPage = env.isGuest && GUEST_PAGE_SLUGS.has(card.slug) ? guestCardHref({ slug: card.slug }, locale) : null;
-  if (memberPage) {
+  if (detailPage) {
     surface = (
-      <Link href={memberPage} data-play-card={card.slug} onClick={() => trackPlayCardClicked({ slug: card.slug, group: playCardGroup(card.slug), destination: "route" })}
+      <Link href={detailPage} data-play-card={card.slug} onClick={() => trackPlayCardClicked({ slug: card.slug, group: playCardGroup(card.slug), destination: "route" })}
         className={cn(SURFACE, tone)}>
         {inner}
       </Link>

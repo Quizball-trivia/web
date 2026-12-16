@@ -52,6 +52,14 @@ export const LEADERBOARD_GAMES: readonly LeaderboardGame[] = [
   { slug: "auction", board: "auction" },
 ];
 
+/** The leaderboard and profile ranks share the same three tables. */
+export const RANKED_GAMES = LEADERBOARD_GAMES.filter(({ board }) => board && MODES.includes(board));
+export const RANKED_SLUGS = RANKED_GAMES.map(({ slug }) => slug);
+
+export function rankedSelection(slug: string | null): string | null {
+  return slug && RANKED_SLUGS.includes(slug) ? slug : null;
+}
+
 export const DEFAULT_LEADERBOARD_GAME = "match";
 
 export function leaderboardGame(slug: string | null | undefined): LeaderboardGame | null {

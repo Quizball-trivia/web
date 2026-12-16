@@ -12,6 +12,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useIdentityLoadout, useSetIdentityLoadout } from "@/features/flair/api";
 import { cn } from "@/lib/utils";
 import { STADIUMS, type HomeStadiumId } from "./catalog";
+import { useStadiumPreview } from "./useStadiumPreview";
 import { StadiumPicture } from "./StadiumPicture";
 import { stadiumLoadout, stadiumName, useStadiumCatalogue } from "./store/StadiumsStoreSection";
 
@@ -27,7 +28,8 @@ export function ProfileStadiumPicker({ className }: { className?: string }) {
   const catalogue = useStadiumCatalogue();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const mine = stadiumLoadout(loadout);
+  const preview = useStadiumPreview(loadout?.enabled === false);
+  const mine = preview ?? stadiumLoadout(loadout);
   const owned = STADIUMS.filter((s) => mine.owned.includes(s.id));
 
   useEffect(() => {
@@ -37,11 +39,11 @@ export function ProfileStadiumPicker({ className }: { className?: string }) {
     return () => window.removeEventListener("keydown", key);
   }, [open]);
 
-  if (loadout?.enabled === false) return null;
+  if (loadout?.enabled === false && !preview) return null;
 
   const pick = async (id: HomeStadiumId | null) => {
     if (busy || id === mine.equipped) return;
-    const result = await set({ stadium: id });
+    const result = preview ? { ok: preview.choose(id) } : await set({ stadium: id });
     if (!result.ok) {
       toast.error(t("store.purchaseFailed"));
       return;
@@ -96,7 +98,7 @@ export function ProfileStadiumPicker({ className }: { className?: string }) {
                   <div className="pr-14">
                     <div>
                       <h2 id="stadium-picker-title" className="font-poppins text-[22px] font-semibold leading-tight sm:text-[26px]">{tr("profileS3.stadiumTitle")}</h2>
-                      <p className="mt-2 font-poppins text-[14px] font-medium text-white/60">{tr("profileS3.stadiumHint")}</p>
+                      <p className="mt-2 font-poppins text-[14px] font-medium text-white/60">{preview ? "Local preview · Saved in this browser" : tr("profileS3.stadiumHint")}</p>
                     </div>
                   </div>
 

@@ -50,6 +50,12 @@ it("only loads the visible selection and pauses when it leaves the screen", () =
   expect(video.pause).toHaveBeenCalledOnce();
 });
 
+it("starts the visible detail video without the hover delay", () => {
+  const { container } = render(<GameplayPreview slug="auction" glow="orange" detail />);
+  intersect(true);
+  expect(container.querySelector("video")!.play).toHaveBeenCalledOnce();
+});
+
 it("keeps the gameplay poster for reduced motion", () => {
   motion.matches = true;
   const { container } = render(<GameplayPreview slug="sky-shot" glow="yellow" />);
@@ -60,10 +66,11 @@ it("keeps the gameplay poster for reduced motion", () => {
   expect(video.src).toBe("");
 });
 
-it("keeps a fallback when a clip fails", () => {
+it("keeps a fallback when a clip fails", async () => {
+  vi.useRealTimers();
   const view = render(<GameplayPreview slug="tenable" glow="blue" />);
   fireEvent.error(view.container.querySelector("video")!);
-  expect(view.getByText("tenable")).toBeTruthy();
+  expect(await view.findByText("tenable")).toBeTruthy();
 });
 
 it.each(["auction", "mini-football-grid", "football-chess", "sky-shot"])(

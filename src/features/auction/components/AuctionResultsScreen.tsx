@@ -25,6 +25,7 @@ import { POS_COLORS, poppins, medalColor, MEDAL_COLORS } from '../constants/auct
 import { ChemistryBadge, ChemistryBreakdown } from './shared/ChemistryPanel';
 import { ScreenBackdrop, SCREEN_GLOW } from './shared/ScreenBackdrop';
 import { AuctionPrimaryButton } from './shared/AuctionPrimaryButton';
+import { AddOpponentFriendButton } from '@/features/game/results/AddOpponentFriendButton';
 import { useLocale } from '@/contexts/LocaleContext';
 import { cn } from '@/lib/utils';
 
@@ -44,6 +45,7 @@ function PodiumColumn({
   score,
   chemistry,
   multiplier,
+  showFriendActions,
   delay,
 }: {
   player: AuctionPlayer;
@@ -53,6 +55,7 @@ function PodiumColumn({
   score: number;
   chemistry: number;
   multiplier: number;
+  showFriendActions: boolean;
   delay: number;
 }) {
   const { t } = useLocale();
@@ -62,7 +65,7 @@ function PodiumColumn({
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, type: 'spring', stiffness: 300, damping: 24 }}
-      className={cn('flex min-w-0 flex-col items-center justify-end', s.order)}
+      className={cn('@container flex min-w-0 flex-col items-center justify-end', s.order)}
     >
       {/* Avatar (no ring) + crown for the winner */}
       <div className="relative mb-2">
@@ -99,6 +102,13 @@ function PodiumColumn({
           {score > 0 && multiplier > 1 ? ` · ×${multiplier.toFixed(1)}` : ''}
         </span>
       </div>
+      {showFriendActions && (
+        <div className="mt-2 flex h-9 w-full items-center justify-center">
+          {!isHuman && player.friendTargetId && (
+            <AddOpponentFriendButton compact opponentId={player.friendTargetId} opponentUsername={player.username} />
+          )}
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -308,6 +318,7 @@ export function AuctionResultsScreen({
                 score={player.adjustedProfit}
                 chemistry={player.chemistry}
                 multiplier={player.multiplier}
+                showFriendActions={rankedPlayers.some((p) => p.id !== humanPlayerId && p.friendTargetId)}
                 delay={0.3 + i * 0.12}
               />
             ))}

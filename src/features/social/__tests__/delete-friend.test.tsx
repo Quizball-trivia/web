@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 
 import { SocialScreen } from '../SocialScreen';
-import { LocaleProvider } from '@/contexts/LocaleContext';
+import { FixedLocaleProvider } from '@/contexts/LocaleContext';
 import * as socialQueries from '@/lib/queries/social.queries';
 import * as socialRepo from '@/lib/repositories/social.repo';
 
@@ -100,10 +100,10 @@ describe('Delete Friend Feature', () => {
   function renderScreen() {
     return render(
       <QueryClientProvider client={queryClient}>
-        <LocaleProvider>
+        <FixedLocaleProvider locale="en">
           <SocialScreen />
-        </LocaleProvider>
-      </QueryClientProvider>
+        </FixedLocaleProvider>
+      </QueryClientProvider>,
     );
   }
 
@@ -112,10 +112,12 @@ describe('Delete Friend Feature', () => {
       () =>
         new Promise((resolve) => {
           setTimeout(() => resolve({ success: true }), 100);
-        })
+        }),
     );
 
     renderScreen();
+    expect(screen.queryByText('Challenge')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Friends.*1/i, expanded: false }));
 
     const deleteButton = screen.getAllByRole('button').find((btn) => btn.title === 'Remove friend');
     expect(deleteButton).not.toBeDisabled();
@@ -132,11 +134,64 @@ describe('Delete Friend Feature', () => {
 
   it('emits lobby challenge instead of navigating to profile', () => {
     renderScreen();
+    expect(screen.queryByText('Challenge')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Friends.*1/i, expanded: false }));
 
     fireEvent.click(screen.getByText('Challenge'));
 
-    expect(mockSocket.emit).toHaveBeenCalledWith('lobby:challenge', { toUserId: 'friend-id-123' });
+    expect(mockSocket.emit).toHaveBeenCalledWith('lobby:challenge', {
+      toUserId: 'friend-id-123',
+      requireIdle: true,
+    });
     expect(mockPush).not.toHaveBeenCalledWith('/profile/friend-id-123');
     expect(toast.info).toHaveBeenCalledWith('Creating challenge...');
+  });
+
+  it('shows requests and online friends first, then restores expanded sections after search', async () => {
+    const player = (nickname: string) => ({ ...mockFriend, id: nickname, nickname });
+    const [nika, gio, ana, luka, mariam, marko] = ['Nika', 'Gio', 'Ana', 'Luka', 'Mariam', 'Marko'].map(
+      player,
+    );
+    vi.mocked(socialQueries.useSocialFriends).mockReturnValue({
+      data: [gio, nika],
+      isSuccess: true,
+    } as unknown as ReturnType<typeof socialQueries.useSocialFriends>);
+    queryClient.setQueryData(['friend-activity', null], [{ friendId: 'Nika', status: 'online' }]);
+    vi.mocked(socialQueries.useFriendRequests).mockReturnValue({
+      data: {
+        incoming: [mariam, luka].map((user) => ({ requestId: user.id, user })),
+        outgoing: [{ requestId: ana.id, user: ana }],
+        incomingCount: 2,
+      },
+      isSuccess: true,
+    } as unknown as ReturnType<typeof socialQueries.useFriendRequests>);
+    vi.mocked(socialQueries.useSocialSearch).mockImplementation(
+      (q) =>
+        ({
+          data:
+            q === 'ma'
+              ? [
+                  { ...marko, friendStatus: 'none' },
+                  { ...mariam, friendStatus: 'pending_received' },
+                ]
+              : [],
+        }) as unknown as ReturnType<typeof socialQueries.useSocialSearch>,
+    );
+    const { container } = renderScreen();
+    const field = screen.getByRole('textbox', { name: /search by username/i });
+    expect(screen.getAllByRole('button', { name: 'Accept' })).toHaveLength(2);
+    expect(screen.queryByText('Ana')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Sent Requests/i, expanded: false }));
+    fireEvent.click(screen.getByRole('button', { name: /Friends.*2/i, expanded: false }));
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(container.textContent).toMatch(/Nika.*Gio/);
+    fireEvent.change(field, { target: { value: 'ma' } });
+    expect(await screen.findByText('Marko')).toBeInTheDocument();
+    expect(screen.queryByText('Ana')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(field).toHaveFocus();
+    expect(screen.queryByText('Marko')).toBeNull();
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(screen.getByText('Gio')).toBeInTheDocument();
   });
 });

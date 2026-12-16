@@ -1,3 +1,4 @@
+import { MAX_TICKETS, nextTicketMs, ticketsOff } from "@/lib/tickets";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -156,7 +157,7 @@ export const getStoreWalletQuery = () => ({
   queryKey: queryKeys.store.wallet(),
   queryFn: async (): Promise<StoreWalletResponse> => {
     const ownerId = currentOwnerId();
-    const wallet = await getStoreWallet();
+    const wallet: StoreWalletResponse = await getStoreWallet();
     // A balance read for an account that has since signed out of this tab must not seed the next one.
     if (!SEASON_3_ENABLED) writeCachedWallet(wallet);
     else if (ownerId && currentOwnerId() === ownerId) writeCachedWallet(wallet, ownerId);
@@ -167,24 +168,8 @@ export const getStoreWalletQuery = () => ({
     if (!cached) return undefined;
     return {
       coins: cached.coins,
-      tickets: cached.tickets,
-      // Normalize instead of `??`: a wallet cached before the economy-v3
-      // deploy has a cooldown object WITHOUT ticketsRemainingInWindow — merge
-      // field-by-field so the declared StoreWalletResponse shape always holds.
-      ticketPurchaseCooldown: {
-        canBuy: cached.ticketPurchaseCooldown?.canBuy ?? true,
-        nextAvailableAt: cached.ticketPurchaseCooldown?.nextAvailableAt ?? null,
-        remainingSeconds:
-          typeof cached.ticketPurchaseCooldown?.remainingSeconds === "number"
-            ? cached.ticketPurchaseCooldown.remainingSeconds
-            : 0,
-        ticketsRemainingInWindow:
-          typeof cached.ticketPurchaseCooldown?.ticketsRemainingInWindow === "number"
-            ? cached.ticketPurchaseCooldown.ticketsRemainingInWindow
-            : cached.ticketPurchaseCooldown?.canBuy === false
-              ? 0
-              : 5,
-      },
+      tickets: Math.min(cached.tickets, MAX_TICKETS),
+      ticketPurchaseCooldown: { canBuy: false, nextAvailableAt: null, remainingSeconds: 0, ticketsRemainingInWindow: 0 },
       // Season 3 without tickets: kept so the first paint (from this cache) shows no ticket gate either.
       ...(cached.ticketsEnabled === false ? { ticketsEnabled: false as const } : {}),
     };
@@ -197,6 +182,14 @@ export function useStoreWallet(options?: { enabled?: boolean }) {
   const authStatus = useAuthStore((state) => state.status);
   return useQuery<StoreWalletResponse>({
     ...getStoreWalletQuery(),
+    // Refresh after the scheduled grant commits, including on the ranked rematch screen.
+    refetchInterval: ({ state: { data } }) => {
+      if (data?.premium?.active && data.premium.paidUntil) {
+        return Math.max(1000, Math.min(300_000, Date.parse(data.premium.paidUntil) - Date.now() + 500));
+      }
+      if (data?.premium?.state === "pending") return 30_000;
+      return data && !ticketsOff(data) && data.tickets < MAX_TICKETS ? nextTicketMs(Date.now()) + 3000 : false;
+    },
     enabled: authStatus === "authenticated" && options?.enabled !== false,
   });
 }

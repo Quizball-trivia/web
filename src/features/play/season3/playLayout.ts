@@ -27,9 +27,9 @@ export interface PlayLayout {
 }
 
 /** Keep the curated order for equal counts and when popularity is unavailable. */
-export function orderPlayList(cards: readonly Season3Card[], favourites: readonly string[], weeklyPlayers: PlayOrder["weeklyPlayers"]) {
+export function orderPlayList<T extends { slug: string }>(cards: readonly T[], favourites: readonly string[], weeklyPlayers: PlayOrder["weeklyPlayers"]) {
   const pinned = new Set(favourites);
-  const reach = (card: Season3Card) => weeklyPlayers?.[playPopularityKey(card.slug)] ?? 0;
+  const reach = (card: T) => weeklyPlayers?.[playPopularityKey(card.slug)] ?? 0;
   return [...cards].sort((a, b) =>
     Number(pinned.has(b.slug)) - Number(pinned.has(a.slug)) || reach(b) - reach(a),
   );

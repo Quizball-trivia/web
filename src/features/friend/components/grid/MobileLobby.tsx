@@ -8,6 +8,7 @@ import { copyToClipboard } from "@/utils/clipboard";
 import { trackFriendInviteSent } from "@/lib/analytics/game-events";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useImmersiveStore } from "@/stores/immersive.store";
+import { ConnectingPitch } from "./ConnectingPitch";
 import { WinterPitch } from "./WinterPitch";
 import styles from "./mobile.module.css";
 
@@ -84,9 +85,11 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
         {resizeTeam && <button aria-label="Preview controls" onClick={()=>preview.current?.showModal()}><SlidersHorizontal size={17}/></button>}
       </header>
       <div className={styles.scene}>
+        {count ? <>
         <WinterPitch members={members} paused={paused}/>
         <button aria-expanded={section==="players"} aria-label={t("friend.lobbySize")+" "+count+"/"+capacity} onClick={()=>navigate(section==="players"?"setup":"players")}><Users size={15}/>{count}/{capacity}</button>
         <button aria-label={t(paused?"friend.gridPlay":"friend.gridPause")} onClick={()=>setPaused(!paused)}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>
+        </> : <ConnectingPitch message={t("friend.creatingRoom")}/> }
       </div>
       <nav className={styles.tabs} aria-label={t("friend.gameSetup")}>
         <button onClick={()=>navigate("games")} aria-pressed={section==="games"}>{t("friend.gridGames")}</button>
@@ -102,7 +105,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
         <div className={styles.options}>{controls}</div>
       </div>
     </div>
-    <footer className={styles.dock}>
+    <footer className={styles.dock} data-lobby-dock={!resizeTeam || undefined}>
       <div aria-live="polite"><strong>{t("friend.ready")} · {members.filter(m=>m.isReady).length}/{count}</strong><small>{status}</small></div>
       <button aria-pressed={ready} aria-busy={held} disabled={disabled} onClick={onReady}><CheckCircle2 size={19}/>{t(held?"friend.savingSettings":ready?"friend.readyTapToUnready":"friend.markReady")}</button>
       {start}

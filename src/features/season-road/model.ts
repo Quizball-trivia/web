@@ -33,6 +33,7 @@ export interface RoadModel {
   lastLevel: number;
   complete: boolean;
   passOwned: boolean;
+  coinPass?: RoadView["coinPass"];
   /** XP needed to reach each level, by level (level 1: 0). */
   thresholds: ReadonlyMap<number, number>;
   levels: ReadonlyMap<number, readonly RoadEntry[]>;
@@ -93,6 +94,7 @@ export function toRoadModel(view: RoadView): RoadModel | null {
     lastLevel: view.maxLevel,
     complete: view.complete,
     passOwned: view.passOwned,
+    coinPass: view.coinPass,
     thresholds,
     levels,
     itemLevels: ordered.filter((l) => levels.get(l)!.some((e) => isItemReward(e.reward))),

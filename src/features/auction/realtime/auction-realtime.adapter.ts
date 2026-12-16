@@ -159,6 +159,7 @@ function toClientPlayer(
 
   return {
     id: player.seatId,
+    friendTargetId: !isHuman && player.canAddFriend && player.userId ? player.userId : undefined,
     username: player.displayName,
     avatarSeed,
     avatarCustomization,

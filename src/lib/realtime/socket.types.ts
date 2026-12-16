@@ -870,6 +870,7 @@ export interface PublicAuctionTeam {
 
 export interface PublicAuctionPlayer {
   ballId?: string;
+  canAddFriend?: true;
   seatId: string;
   userId?: string | null;
   displayName: string;
@@ -1701,7 +1702,7 @@ export interface LobbyChallengeInvitePayload {
   inviteCode: string;
   fromUser: LobbyChallengeUser;
   expiresAt: string;
-  gameMode: LobbyChallengeGameMode;
+  gameMode: LobbyGameMode;
 }
 
 export interface LobbyChallengeCreatedPayload {
@@ -1709,7 +1710,7 @@ export interface LobbyChallengeCreatedPayload {
   lobbyId: string;
   inviteCode: string;
   toUserId: string;
-  gameMode: LobbyChallengeGameMode;
+  gameMode: LobbyGameMode;
 }
 
 export interface LobbyChallengeStatusPayload {
@@ -1857,6 +1858,7 @@ export interface DuelCommandResultPayload {
 }
 
 export interface ClientToServerEvents {
+  'friends:command': (command: import('./friend-chat.types').FriendsCommand, ack: (result: import('./friend-chat.types').FriendsResult) => void) => void;
   'wl:subscribe': (
     data: { tournament_id: string; role: 'player' | 'spectator'; last_seq?: number },
     ack?: (result: WlSubscribeAck) => void
@@ -1879,7 +1881,8 @@ export interface ClientToServerEvents {
     },
     ack?: (result: LobbyCreateResult) => void
   ) => void;
-  'lobby:challenge': (data: { toUserId: string; gameMode?: LobbyChallengeGameMode }) => void;
+  'lobby:invite_friend': (data: { toUserId: string; existingLobbyId: string }) => void;
+  'lobby:challenge': (data: { toUserId: string; requireIdle?: boolean; gameMode?: LobbyChallengeGameMode }) => void;
   'lobby:challenge_accept': (data: { invitationId: string }) => void;
   'lobby:challenge_decline': (data: { invitationId: string }) => void;
   'lobby:join_by_code': (
@@ -2181,6 +2184,7 @@ export type WlAnswerAck =
   | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'locked'; lock_ms?: number };
 
 export interface ServerToClientEvents {
+  'friends:changed': (event: { friendId: string; read?: boolean }) => void;
   'error': (data: ErrorPayload) => void;
   /** Partner (Freecroco) socket: its partner session ended; the socket closes right after. */
   'partner:session_ended': (data: { reason: string }) => void;

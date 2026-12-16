@@ -1,3 +1,4 @@
+import { memo } from "react";
 import styles from "./winter.module.css";
 
 const range=(n:number)=>Array.from({length:n},(_,i)=>i);
@@ -23,7 +24,7 @@ function Block({x,y,w,brick}:{x:number;y:number;w:number;brick:string}){
   </g>
 }
 
-export function StreetCourt(){
+export const StreetCourt = memo(function StreetCourt(){
   return <>
     <svg aria-hidden className={styles.village} viewBox="0 0 1024 260" preserveAspectRatio="xMidYMax slice">
       <defs>
@@ -112,4 +113,4 @@ export function StreetCourt(){
     </svg>
     <div aria-hidden className={styles.flakes}>{range(65).map(i=><i key={i} style={{left:(i*37.17%100)+"%",width:1+i%4,animationDelay:-(i*1.719%12)+"s",animationDuration:7+(i*13%8)+"s"}}/>)}</div>
   </>
-}
+});

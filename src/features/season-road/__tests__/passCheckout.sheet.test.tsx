@@ -6,8 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth.store";
 import { setPassMoments, usePassMoments } from "../usePass";
 
-const checkout = vi.hoisted(() => ({ start: vi.fn(async () => ({ url: "https://checkout.invalid/s" })) }));
-vi.mock("@/features/store/coins/realMoney", async (orig) => ({ ...(await orig<object>()), startRealMoneyCheckout: checkout.start }));
+const checkout = vi.hoisted(() => ({ start: vi.fn(async () => ({ wallet: { coins: 100 } })) }));
+vi.mock("@/lib/api/client", async (orig) => ({ ...(await orig<object>()), apiFetch: checkout.start }));
 vi.mock("@/features/store/coins/CoinsSection", () => ({
   errorCode: () => null,
   readStandard: () => false,
@@ -26,7 +26,7 @@ vi.mock("../useRoad", async (orig) => ({ ...(await orig<object>()), useRoad: () 
 const offer = vi.hoisted(() => ({ loading: false }));
 vi.mock("../usePass", async (orig) => ({
   ...(await orig<object>()),
-  useSeasonPass: () => ({ state: "locked", offer: offer.loading ? null : { slug: "s3_season_pass", quoteHash: "h", quote: { priceCents: 799 } }, priceCents: 799, loading: offer.loading, dev: false }),
+  useSeasonPass: () => ({ state: "locked", offer: offer.loading ? null : { slug: "s3_season_pass", price: 10000 }, loading: offer.loading, dev: false }),
 }));
 // The sheet itself is drawn elsewhere: here it is only its confirm button, noting the URL it opened on.
 const seen = vi.hoisted(() => ({ urls: [] as string[] }));
@@ -71,8 +71,9 @@ describe("the Season Pass sheet belongs to the account that opened it", () => {
     show();
     act(() => openPassSheet());
     await act(async () => { fireEvent.click(document.querySelector("[data-confirm]")!); });
-    expect(checkout.start).toHaveBeenCalledWith(expect.objectContaining({ productSlug: "s3_season_pass", expectedUser: "member-a" }));
-    expect(assign).toHaveBeenCalledWith("https://checkout.invalid/s");
+    expect(checkout.start).toHaveBeenCalledWith("post", "/api/v1/store/purchase-coins", { body: { productSlug: "s3_season_pass", maxPrice: 10000 }, headers: { "X-Expected-User": "member-a" } });
+    expect(assign).not.toHaveBeenCalled();
+    expect(getPassMomentsForTest().unlock).toBeTypeOf("number");
   });
 
   it("another account signing in closes it, and nothing is started for that account", async () => {
@@ -92,16 +93,17 @@ describe("the Season Pass sheet belongs to the account that opened it", () => {
     expect(document.querySelector("[data-sheet]")!.getAttribute("data-sheet")).toBe("closed");
   });
 
-  it("an account switch after Stripe answered never carries the new account to the old checkout", async () => {
+  it("an account switch after the coin response never unlocks the pass on the new account", async () => {
     show();
     act(() => openPassSheet());
     checkout.start.mockImplementationOnce(async () => {
       useAuthStore.setState({ status: "authenticated", user: { id: "member-b" } as never });
-      return { url: "https://checkout.invalid/a" };
+      return { wallet: { coins: 100 } };
     });
     await act(async () => { fireEvent.click(document.querySelector("[data-confirm]")!); });
-    expect(checkout.start).toHaveBeenCalledWith(expect.objectContaining({ expectedUser: "member-a" }));
+    expect(checkout.start).toHaveBeenCalledWith("post", "/api/v1/store/purchase-coins", expect.objectContaining({ headers: { "X-Expected-User": "member-a" } }));
     expect(assign).not.toHaveBeenCalled();
+    expect(getPassMomentsForTest().unlock).toBeNull();
   });
 
   it("opened as A, left, B signs in, back on the Road: the sheet stays shut and B's checkout is never started", async () => {
@@ -122,7 +124,7 @@ describe("the Season Pass sheet belongs to the account that opened it", () => {
     // B opening it now is B's.
     act(() => openPassSheet());
     await act(async () => { fireEvent.click(document.querySelector("[data-confirm]")!); });
-    expect(checkout.start).toHaveBeenCalledWith(expect.objectContaining({ expectedUser: "member-b" }));
+    expect(checkout.start).toHaveBeenCalledWith("post", "/api/v1/store/purchase-coins", expect.objectContaining({ headers: { "X-Expected-User": "member-b" } }));
   });
 
   // The state is replaced with null so Next's replaceState wrapper (absent in jsdom) keeps its own state and brings

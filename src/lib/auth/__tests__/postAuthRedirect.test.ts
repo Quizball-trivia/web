@@ -37,6 +37,7 @@ describe('post-auth redirect helpers', () => {
 
   it('accepts internal game entry points and public locale pages, nothing else', () => {
     expect(normalizePostAuthRedirect('/play')).toBe('/play');
+    expect(normalizePostAuthRedirect('/play/friend')).toBe('/play/friend');
     expect(normalizePostAuthRedirect('/auction')).toBe('/auction');
     expect(normalizePostAuthRedirect('/pistas')).toBe('/pistas');
     expect(normalizePostAuthRedirect('/ultimo')).toBe('/ultimo');

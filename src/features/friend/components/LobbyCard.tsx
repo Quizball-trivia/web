@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { PublicLobby } from "@/lib/domain/lobby";
-import { ArrowRight, Grid3X3, Loader2, Swords, Trophy, Users } from "lucide-react";
+import { ArrowRight, Loader2, Users } from "lucide-react";
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { useLocale } from "@/contexts/LocaleContext";
-import { DUEL_GAME_LABEL_KEYS } from "@/lib/lobby/lobbyModes";
+import { gameNames } from "@/lib/lobby/lobbyModes";
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 
@@ -40,7 +39,7 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
 
   return (
     <Card className="group relative overflow-hidden border-2 border-brand-green bg-transparent transition-all hover:bg-brand-green/5">
-      <div className="flex items-center gap-4 p-4">
+      <div className="flex items-center gap-2 p-3 sm:gap-3 sm:p-4">
         {/* Host Avatar */}
         <div className="relative shrink-0">
           <SeatFlairAvatar
@@ -56,27 +55,13 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-           <div className="flex items-center gap-2 mb-1">
-             <span className="truncate text-base" style={poppins}>{lobby.displayName}</span>
-             {lobby.gameMode === 'ranked_sim' && (
-                <Badge variant="secondary" className="px-1.5 py-0 h-5 text-[10px] gap-1 bg-yellow-500/10 text-yellow-500 border-yellow-500/20">
-                   <Trophy className="size-3" /> Ranked
-                </Badge>
-             )}
-             {lobby.gameMode === 'football_grid' && (
-                <Badge variant="secondary" className="h-5 gap-1 border-brand-blue/20 bg-brand-blue/10 px-1.5 py-0 text-[10px] text-brand-blue-light">
-                   <Grid3X3 className="size-3" /> Grid
-                </Badge>
-             )}
-             {lobby.gameMode === 'duel' && lobby.duelGame && (
-                <Badge variant="secondary" className="h-5 gap-1 border-brand-blue/20 bg-brand-blue/10 px-1.5 py-0 text-[10px] text-brand-blue-light">
-                   <Swords className="size-3" /> {t(DUEL_GAME_LABEL_KEYS[lobby.duelGame])}
-                </Badge>
-             )}
+           <bdi title={lobby.displayName} className="block truncate text-base" style={poppins}>{lobby.displayName}</bdi>
+           <div className="mb-1 text-xs text-white/75 [overflow-wrap:anywhere]">
+             {t(gameNames[lobby.roomGame ?? lobby.duelGame ?? lobby.gameMode] ?? "friendHub.title")}
            </div>
            <SeatFlairTitle flair={lobby.host.flair} className="mb-1" />
 
-           <div className="flex items-center gap-3 text-sm text-muted-foreground">
+           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <span className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-xs">
                 {lobby.inviteCode}
               </span>
@@ -92,7 +77,7 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
            size="sm"
            style={poppins}
            className={cn(
-             "transition-all gap-2 disabled:cursor-not-allowed",
+             "transition-all gap-2 disabled:cursor-not-allowed max-w-[40%] h-auto min-h-9 whitespace-normal [overflow-wrap:anywhere]",
              isFull
                ? "bg-transparent border-2 border-white/15 text-white/50"
                : "bg-brand-green text-white hover:bg-brand-green-deep"
@@ -102,18 +87,30 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
            onClick={handleClick}
         >
            {isFull ? (
-             "Full"
+             t("friendsPanel.full")
            ) : joining ? (
              <>
-               Joining <Loader2 className="size-4 animate-spin" />
+               {t("friend.joining")} <Loader2 className="size-4 animate-spin" />
              </>
            ) : (
              <>
-               Join <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
+               {t("friendPlay.join")} <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
              </>
            )}
         </Button>
       </div>
+      {!!lobby.participantAvatars?.length && (
+        <div aria-hidden="true" className="flex flex-wrap gap-y-1 px-4 pb-3">
+          {lobby.participantAvatars.slice(0, 9).map((avatar, seat) => (
+            <AvatarDisplay
+              key={seat}
+              customization={avatar ?? {}}
+              size="xs"
+              className="relative -mr-1 bg-surface-page ring-2 ring-surface-page"
+            />
+          ))}
+        </div>
+      )}
     </Card>
   );
 }

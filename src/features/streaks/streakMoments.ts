@@ -1,7 +1,7 @@
 import { isStreakState, type RewardsState, type StreakState } from "@/features/rewards/rewards.api";
 import type { StreakMomentData } from "./StreakMoment";
 
-/** The moment a finish earns: the first online win of the day (a milestone when it reached one). Null otherwise. */
+/** The moment a finish earns: the daily Sky Shot completion (a milestone when it reached one). Null otherwise. */
 export function momentForFinish(state: RewardsState): StreakMomentData | null {
   const streak = state.finish?.streak;
   if (!streak?.extended || !isStreakState(state.streak)) return null;

@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Coins, Loader2, TrendingDown, TrendingUp } from "lucide-react";
+import { SIGN_UP_PATH } from "@/lib/seo/public-game-runtime";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { poppins } from "@/features/wordgames/ui";
 import { useTierLabel } from "@/hooks/useTierLabel";
@@ -97,7 +98,7 @@ export function RankResultPanel({ result, locale, returnTo, className }: { resul
         <div className="mt-4 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3" data-rank-guest>
           <p className="text-sm font-black text-white" style={poppins}>{(result.guestCoins ?? 0) > 0 ? c.guestTitleCoins(result.guestCoins!) : c.guestTitle}</p>
           <p className="mt-1 text-sm text-white/80">{c.guestBody}</p>
-          <SignInLink placement="ranked_result" modeId={result.game} returnTo={returnTo}
+          <SignInLink href={SIGN_UP_PATH} placement="ranked_result" modeId={result.game} returnTo={returnTo}
             className="mt-3 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">
             {c.signUp}
           </SignInLink>
@@ -137,7 +138,7 @@ export function RankResultChip({ result, locale, returnTo, className }: { result
       {result.coinsNote === "daily_limit" && <span className="font-bold text-white/65">{c.coinLimit}</span>}
       {result.coinsNote === "held" && <span className="font-bold text-white/65">{c.coinsPending(result.pendingCoins ?? 0)}</span>}
       {result.provisional && (
-        <SignInLink placement="ranked_result_chip" modeId={result.game} returnTo={returnTo} className="text-brand-yellow underline underline-offset-2">
+        <SignInLink href={SIGN_UP_PATH} placement="ranked_result_chip" modeId={result.game} returnTo={returnTo} className="text-brand-yellow underline underline-offset-2">
           {(result.guestCoins ?? 0) > 0 ? c.guestTitleCoins(result.guestCoins!) : c.guestTitle}
         </SignInLink>
       )}

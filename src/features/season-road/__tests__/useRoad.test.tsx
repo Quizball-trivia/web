@@ -64,6 +64,7 @@ describe("useRoad", () => {
     api.apiFetch.mockResolvedValue({ enabled: false });
     const { result } = mount();
     await waitFor(() => expect(result.current.off).toBe(true));
+    expect(result.current.serverDisabled).toBe(true);
     expect(result.current.road).toBeNull();
     expect(result.current.failed).toBe(false);
   });
@@ -78,6 +79,7 @@ describe("useRoad", () => {
     api.apiFetch.mockRejectedValueOnce(new ApiError("forbidden", 403, null));
     const first = mount();
     await waitFor(() => expect(first.result.current.off).toBe(true));
+    expect(first.result.current.serverDisabled).toBe(false);
     expect(first.result.current.failed).toBe(false);
 
     // A server error is retried (twice, with backoff) before the page offers its own retry.

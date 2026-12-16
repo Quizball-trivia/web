@@ -40,6 +40,7 @@ export interface Auction2Footballer {
 }
 
 export interface Auction2Seat {
+  canAddFriend?: true;
   seatId: string;
   userId: string | null;
   displayName: string;

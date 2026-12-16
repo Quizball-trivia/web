@@ -142,3 +142,14 @@ export function settingsChoiceKey(settings: { gameMode: LobbyGameMode; duelGame?
 export function defaultFriendGame() {
   return isRoomGameEnabled("zone_match") ? { gameMode: "room_game", roomGame: "zone_match" } as const : {};
 }
+
+/** Localized names shared by live presence and public room cards. */
+export const gameNames: Record<string, MessageKey> = {
+  friendly_possession: "playSeason3.quizMatch",
+  friendly_party_quiz: "friend.partyQuiz",
+  football_grid: "friend.footballGrid",
+  auction: "friend.auction",
+  ranked_sim: "playSeason3.ranked",
+  ...DUEL_GAME_LABEL_KEYS,
+  ...Object.fromEntries(Object.entries(ROOM_GAME_LABEL_KEYS).map(([id, labels]) => [id, labels.title])),
+};

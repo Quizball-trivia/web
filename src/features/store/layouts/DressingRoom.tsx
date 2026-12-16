@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { ChevronDown } from "lucide-react";
 
-import { AvatarPreview } from "@/components/AvatarPreview";
+import { DressingRoomPlayer } from "./DressingRoomPlayer";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -30,6 +30,8 @@ const GROUPS: ReadonlyArray<{ id: string; title: MessageKey | null; ids: readonl
   { id: "matchDay", title: "store.dressingRoom.matchDay", ids: ["balls", "celebrations", "tifos", "stadiums"] },
   { id: "coins", title: null, ids: ["coins"] },
 ];
+
+const outsideSearch = new Set(["crates", "stickers", "coins"]);
 
 interface Props {
   /** Every block of the page by id (STORE_ORDER's and the split slots'). */
@@ -90,8 +92,10 @@ export function DressingRoom({ sections, present, counts, header, customization 
   const searchKey = search?.applied ?? "";
   const [pick, setPick] = useState<{ key: string; id: string } | null>(null);
   const scope = searching && pick?.key === searchKey && all.includes(pick.id) ? pick.id : null;
+  const clearSearch = search?.clear;
   const choose = (id: string) => {
-    if (searching) setPick(scope === id ? null : { key: searchKey, id });
+    if (outsideSearch.has(id)) clearSearch?.();
+    else if (searching) setPick(scope === id ? null : { key: searchKey, id });
     writeHash(id);
     setListOpen(false);
     toTop();
@@ -111,38 +115,69 @@ export function DressingRoom({ sections, present, counts, header, customization 
       const id = ALIAS[raw] ?? raw;
       if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.search || !ids.includes(id)) return;
       e.preventDefault();
+      if (outsideSearch.has(id)) clearSearch?.();
+      else if (searchKey) setPick({ key: searchKey, id });
       writeHash(id);
       toTop();
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [allKey]);
+  }, [allKey, searchKey, clearSearch]);
   const shownGroup = groups.find((g) => shown && g.ids.includes(shown));
   const ShownIcon = shown ? STORE_ICON[shown] : undefined;
   const titleOf = (id: string) =>
     id === "crates" ? t("crates.title") : id === "stickers" ? t("stickers.storeTitle") : SPLIT_TITLE[id] ? t(SPLIT_TITLE[id]) : isStoreSectionId(id) ? t(STORE_SECTION_TITLE[id] as MessageKey) : id;
 
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const room = useRef<HTMLDivElement>(null);
+  const selectFromPlayer = (id: string) => {
+    const group = groups.find(g => g.ids.includes(id));
+    if (!group) return;
+    clearSearch?.();
+    setPick(null);
+    setExpanded(prev => ({ ...prev, [group.id]: true }));
+    writeHash(id);
+    requestAnimationFrame(() => {
+      const root = room.current;
+      if (!root) return;
+      root.scrollIntoView?.({ block: "start" });
+      const row = root.querySelector<HTMLElement>(`[data-dressing-nav="${id}"]`);
+      row?.scrollIntoView?.({ block: "nearest" });
+    });
+  };
+  const renderGroups = (blue: boolean) => groups.map(group => {
+    const open = !group.title || !!expanded[group.id];
+    const selected = searching ? scope : shown;
+    const active = selected != null && group.ids.includes(selected);
+    return (
+      <div key={group.id} className="pt-2">
+        {group.title && (
+          <button type="button" aria-expanded={open} data-store-group={group.id}
+            onClick={() => setExpanded(prev => ({ ...prev, [group.id]: !prev[group.id] }))}
+            className={cn("flex min-h-11 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left font-poppins text-xs font-bold uppercase tracking-[0.1em] hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brand-yellow",
+              active ? "text-brand-yellow" : blue ? "text-white" : "text-white/75")}>
+            {t(group.title)}
+            <ChevronDown aria-hidden className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+          </button>
+        )}
+        {open && group.ids.map(id => (
+          <Row key={id} id={id} active={id === selected} onClick={() => choose(id)} title={titleOf(id)}
+            count={group.title ? counts[id] : undefined} blue={blue} />
+        ))}
+      </div>
+    );
+  });
+
   return (
     <>
       {header}
       {sections.seasonRoad}
-      <div className="md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
-        <aside>
-          <div className="sticky top-4 flex flex-row items-center gap-4 rounded-[18px] bg-white/[0.05] p-4 md:max-h-[calc(100dvh-140px)] md:flex-col md:items-stretch md:overflow-y-auto md:[scrollbar-width:thin]">
-            <div className="flex shrink-0 justify-center">
-              <AvatarPreview customization={customization} width={96} fullBody className="hidden md:block" />
-              <AvatarPreview customization={customization} width={78} fullBody className="md:hidden" />
-            </div>
-            <nav aria-label={t("store.dressingRoom.sections")} className="min-w-0 flex-1 max-md:hidden">
-              {groups.map((g) => (
-                <div key={g.id} className="pt-2">
-                  {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{t(g.title)}</div>}
-                  {g.ids.map((id) => (
-                    <Row key={id} id={id} active={searching ? id === scope : id === shown} onClick={() => choose(id)} title={titleOf(id)}
-                      count={id === "crates" || id === "stickers" || id === "coins" ? undefined : counts[id]} />
-                  ))}
-                </div>
-              ))}
+      <div ref={room} className="scroll-mt-4 md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
+        <aside className="md:sticky md:top-4 md:self-start">
+          <div className="flex flex-row items-center gap-4 rounded-[18px] bg-white/[0.05] p-4 md:max-h-[calc(100dvh-112px)] md:flex-col md:items-stretch">
+            <DressingRoomPlayer customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
+            <nav aria-label={t("store.dressingRoom.sections")} className="min-h-0 min-w-0 flex-auto overflow-y-auto [scrollbar-width:thin] max-md:hidden">
+              {renderGroups(false)}
             </nav>
             {/* Phone: the open section on one big button; the whole list opens in a sheet (no sideways scrolling). */}
             <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:hidden">
@@ -161,7 +196,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
           </div>
         </aside>
         <div className={cn("mt-6 min-w-0 md:mt-0", css.compact, css.row3, searching && "space-y-12")} data-dressing-section={searching ? (scope ?? "search") : shown}>
-          {searching ? (scope ? [scope] : all).filter((id) => id !== "crates" && id !== "stickers").map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
+          {searching ? (scope ? [scope] : all.filter((id) => id !== "crates" && id !== "stickers")).map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && sections[shown]}
         </div>
       </div>
       <Sheet open={listOpen} onOpenChange={setListOpen}>
@@ -169,15 +204,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
           className="mx-auto max-h-[85dvh] w-full max-w-lg gap-0 rounded-t-2xl border-white/15 bg-brand-blue text-white md:hidden">
           <SheetTitle className="px-5 pb-1 pt-3 font-poppins text-[18px] font-black uppercase tracking-wide text-white">{t("store.dressingRoom.sections")}</SheetTitle>
           <nav className="overflow-y-auto px-3 pb-[max(16px,env(safe-area-inset-bottom))]" data-dressing-sheet>
-            {groups.map((g) => (
-              <div key={g.id} className="pt-2">
-                {g.title && <div className="mb-1 px-3 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/65">{t(g.title)}</div>}
-                {g.ids.map((id) => (
-                  <Row key={id} id={id} active={searching ? id === scope : id === shown} onClick={() => choose(id)} title={titleOf(id)}
-                    count={id === "crates" || id === "stickers" || id === "coins" ? undefined : counts[id]} blue />
-                ))}
-              </div>
-            ))}
+            {renderGroups(true)}
           </nav>
         </SheetContent>
       </Sheet>

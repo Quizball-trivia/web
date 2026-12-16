@@ -18,6 +18,7 @@ import type { AuthFieldErrors } from '@/lib/auth/validation';
 
 interface WelcomeLoginDialogProps {
   open: boolean;
+  showGuestProgress?: boolean;
   googleClientId: string;
   disableGoogleIdentityOverlay: boolean;
   authMode: AuthPanelMode;
@@ -60,6 +61,7 @@ interface WelcomeLoginDialogProps {
 
 export function WelcomeLoginDialog({
   open,
+  showGuestProgress = true,
   googleClientId,
   disableGoogleIdentityOverlay,
   authMode,
@@ -103,7 +105,8 @@ export function WelcomeLoginDialog({
   const { t, locale } = useLocale();
   // Season 3: no sign-up while this browser's guest progress is still being read (or could not be): the visitor always
   // chooses first whether that progress is theirs.
-  const [guestBlocked, setGuestBlocked] = useState(false);
+  const [progressPending, setGuestBlocked] = useState(false);
+  const guestBlocked = showGuestProgress && progressPending;
   // Phone is no longer its own tab — it lives under Sign In as an Email|Phone
   // method toggle (only one form shows at a time, keeping the modal short).
   // Two tabs remain; coerce any legacy 'phone' mode to 'signin'.
@@ -166,7 +169,7 @@ export function WelcomeLoginDialog({
             {!inOtpStep ? (
               <>
                 {/* Season 3: what this browser's guest session would add to the account, with "Not mine — skip". */}
-                <GuestProgressCard locale={locale} className="mt-5" onBlocked={setGuestBlocked} />
+                {showGuestProgress && <GuestProgressCard locale={locale} className="mt-5" onBlocked={setGuestBlocked} />}
                 <div className={`mt-6 space-y-3 ${guestBlocked ? 'opacity-50' : ''}`} inert={guestBlocked} data-signin-blocked={guestBlocked || undefined}>
                   <WelcomeGoogleButton
                     clientId={googleClientId}

@@ -2,9 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-import { SEASON_3_ENABLED } from "@/lib/config";
-import { readStandard } from "@/features/store/coins/CoinsSection";
-import { useRealMoneyOffers, type RealMoneyOffer } from "@/features/store/coins/realMoney";
 import type { PassState } from "./pass";
 import { useRoad, useRoadFixture } from "./useRoad";
 
@@ -45,43 +42,16 @@ export function usePassMoments(): PassMoments {
 
 /* ── the pass ──────────────────────────────────────────────────────────── */
 
-/** A /dev preview's price (no offer behind it). */
-export const PLACEHOLDER_PRICE_CENTS = 799;
-
-export interface SeasonPass {
-  state: PassState;
-  offer: RealMoneyOffer | null;
-  priceCents: number;
-  loading: boolean;
-  /** A /dev preview: no real offer behind it, paying is simulated. */
-  dev: boolean;
-}
-
-const isPassOffer = (offer: RealMoneyOffer) => offer.quote.kind === "season_pass";
-
-/**
- * The Season Pass for this member: owned as the server's Road says (`passOwned`), else on sale while the store offers
- * it. A guest sees it locked (buying asks them to sign in). On /dev pages its state can be forced.
- */
-export function useSeasonPass(): SeasonPass {
+// Only the Road can offer a pass. A Premium subscription never changes its ownership.
+export function useSeasonPass() {
   const dev = useRoadFixture();
-  const { road, member } = useRoad();
-  const moments = usePassMoments();
-  const query = useRealMoneyOffers(SEASON_3_ENABLED && member && !dev, typeof window !== "undefined" && readStandard());
-  const offer = dev ? null : query.data?.offers.find(isPassOffer) ?? null;
-  if (dev) {
-    return { state: moments.forced ?? (road?.passOwned ? "owned" : "locked"), offer: null, priceCents: PLACEHOLDER_PRICE_CENTS, loading: false, dev: true };
-  }
-  const state: PassState = !member
-    ? "locked"
-    : road?.passOwned
-      ? "owned"
-      : !offer
-        ? "unavailable"
-        : offer.claimRefunded
-          ? "refunded"
-          : offer.claimed
-            ? "owned"
-            : "locked";
-  return { state, offer, priceCents: offer?.quote.priceCents ?? PLACEHOLDER_PRICE_CENTS, loading: member && query.isLoading, dev: false };
+  const { road, loading } = useRoad();
+  const { forced } = usePassMoments();
+  // Inventory can also be complete through free levels or previous grants.
+  const allHeld = !!road?.passItems.length && road.passItems.every(({ entry }) =>
+    dev ? entry.server.state !== "locked" : !!entry.server.equip
+  );
+  const offer = allHeld ? undefined : dev ? { slug: "s3_season_pass", price: 10000 } : road?.coinPass;
+  const state: PassState = dev && forced ? forced : road?.passOwned ? "owned" : offer ? "locked" : "unavailable";
+  return { state, offer, loading, dev, allHeld };
 }

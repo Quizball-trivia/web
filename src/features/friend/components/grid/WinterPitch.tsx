@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
 import { FULL_H, FULL_W, HIP_Y, bootPoint } from "@/features/zone-match/zoneMatch.fullBody";
@@ -8,6 +8,17 @@ import { StreetCourt } from "./StreetCourt";
 import { StreetMoves, facing, onRail, seatedFrame } from "./streetMoves";
 import { BALL_R, PIVOT, type CardBall } from "@/features/card-animations/moves";
 import styles from "./winter.module.css";
+
+// Ready changes should only update the name tag, not rebuild the layered avatar.
+const PlayerBody = memo(function PlayerBody({id, customization, seed, rigs}: {
+  id: string;
+  customization: LobbyMember["avatarCustomization"];
+  seed: number;
+  rigs: React.RefObject<Map<string, FullBodyEls>>;
+}) {
+  return <div data-body><AvatarFullBody customization={customization??null} movingArms seed={seed}
+    onEls={els=>{rigs.current.set(id,els)}} className={styles.person} /></div>;
+});
 
 const ground=207;
 export function WinterPitch({members,paused}:{members:LobbyMember[];paused:boolean}){
@@ -40,8 +51,11 @@ export function WinterPitch({members,paused}:{members:LobbyMember[];paused:boole
     }
     const n=seats.length;
     if(!n)return ()=>controller.abort();
+    const bodies=seats.map(el=>el.querySelector<HTMLElement>("[data-body]")!);
+    bodies.forEach(body=>{body.style.transformOrigin="50% "+PIVOT[1]/FULL_H*100+"%"});
     const moves=s.motion??=new StreetMoves();
     s.centres.length=n;
+    let layoutWidth=-1;
     const tick=(now:number)=>{
       const stopped=paused||motion.matches;
       const dt=previous&&!stopped?Math.min(.05,(now-previous)/1000):0;
@@ -50,9 +64,15 @@ export function WinterPitch({members,paused}:{members:LobbyMember[];paused:boole
       const u=moves.elapsed/moves.duration;
       const front=n===10?6:n;
       const span=Math.min(width*.714,Math.max(0,width-(front===2?156:100)),(front-1)*322);
+      if(layoutWidth!==width){
+        layoutWidth=width;
+        const label=Math.min(132,width/front*.84)+"px";
+        seats.forEach(el=>el.style.setProperty("--label",label));
+      }
       const targetHeight=Math.min(127,width/(front*.83),front>1?span/(front-1)*1.13:127);
       const ease=stopped||!moves.time?1:1-Math.exp(-dt*8);
       s.height+=(targetHeight-s.height)*ease;
+      if(Math.abs(targetHeight-s.height)<.01)s.height=targetHeight;
       const scale=s.height/FULL_H;
 
       const dir=(i:number)=>{
@@ -88,14 +108,12 @@ export function WinterPitch({members,paused}:{members:LobbyMember[];paused:boole
         }
         const rig=rigs.current.get(el.dataset.player!);
         if(rig)applyFullBodyPose(rig,f.body);
-        const person=el.querySelector<HTMLElement>("[data-body]")!;
-        person.style.transformOrigin="50% "+PIVOT[1]/FULL_H*100+"%";
+        const person=bodies[i];
         person.style.transform=`scaleX(${dir(i)}) translate(${f.shift*unit}px,${-f.lift*unit}px) rotate(${f.tilt}deg)`;
         el.style.zIndex=seated?"0":i===moves.from&&f.ball.behind&&!moves.passing?"3":"1";
         el.style.width=FULL_W*unit+"px";
         el.style.transform=`translate3d(${s.centres[i]-FULL_W*unit/2}px,${seated?railTop:ground-s.height}px,0)`;
 
-        el.style.setProperty("--label",Math.min(132,width/front*.84)+"px");
       });
       const point=(seat:number,b:CardBall)=>{
         if(onRail(seat,n)){
@@ -139,13 +157,12 @@ export function WinterPitch({members,paused}:{members:LobbyMember[];paused:boole
   },[members,paused]);
   return <div ref={root} className={styles.stage} data-paused={paused} data-winter-pitch>
     <StreetCourt/>
-    <div ref={shade} className={styles.ballShade}/>
+    <div ref={shade} hidden={!members.length} className={styles.ballShade}/>
     {members.map((m,i)=><div key={m.userId} data-player={m.userId} data-seated={onRail(i,members.length)} className={styles.player}>
       <div className={styles.shadow}/>
-      <div data-body><AvatarFullBody customization={m.avatarCustomization??null} movingArms seed={i}
-        onEls={els=>{rigs.current.set(m.userId,els)}} className={styles.person} /></div>
+      <PlayerBody id={m.userId} customization={m.avatarCustomization} seed={i} rigs={rigs} />
       <span className={styles.name} style={{maxWidth:"var(--label)"}}>{m.isHost&&<span className={styles.host}>★ </span>}{m.username}{m.isReady?" ✓":""}</span>
     </div>)}
-    <div ref={ball} className={styles.ball} aria-hidden/>
+    <div ref={ball} hidden={!members.length} className={styles.ball} aria-hidden/>
   </div>
 }

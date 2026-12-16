@@ -20,7 +20,7 @@ export interface StreakMomentData {
   kind: StreakMomentKind;
   /** The streak now (extended / milestone: after the win; lost: the streak that ended). */
   days: number;
-  rule: "win" | "play";
+  rule: "win" | "play" | "sky_shot";
   week: Array<{ day: string; state: StreakDayState }>;
   /** The day whose box fills in (today's win, the frozen day). */
   revealDay?: string | null;
@@ -78,7 +78,7 @@ function useClock(instant: boolean) {
 }
 
 /**
- * The streak's big moments, full screen: extended (first online win of the day), milestone, saved (a freeze held it),
+ * The streak's big moments, full screen: extended (daily Sky Shot completion), milestone, saved (a freeze held it),
  * warning (evening, today not won yet) and lost (with the repair offer). Skip / Esc close at once; a tap anywhere
  * jumps to the end; reduced motion shows the end with no motion. Actions are inert until they have appeared.
  */
@@ -145,7 +145,7 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[repeating-linear-gradient(90deg,transparent_0_46px,hsl(var(--brand-green)/0.045)_46px_92px)] [mask-image:linear-gradient(to_top,black,transparent)]" aria-hidden />
 
       <header className="relative flex items-center justify-between pl-4 pr-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] md:pl-8 md:pr-5">
-        <span className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{tr("streak.kicker")}</span>
+        <span className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{tr("streak.skyTitle")}</span>
         <button
           ref={skipRef} type="button" onClick={(e) => { e.stopPropagation(); onClose(); }}
           className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
@@ -180,7 +180,6 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
     : kind === "milestone" && at(T.milestone.gold) ? "gold"
     : rolls && !at(0.12) ? "dim" : "lit";
   const fade = (delay: number) => (instant ? { initial: false as const } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.25 } });
-  const playRule = data.rule === "play";
   const coveredDay = data.revealDay ? new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(`${data.revealDay}T00:00:00Z`)) : "";
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -194,15 +193,15 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
     extended: tr("streak.extendedTitle"),
     milestone: data.days === 7 ? tr("streak.milestoneTitle7") : data.days === 30 ? tr("streak.milestoneTitle30") : tr("streak.milestoneTitle", { days: data.days }),
     saved: tr("streak.savedTitle"),
-    warning: protectedTonight ? tr("streak.warningTitleFreeze") : tr(playRule ? "streak.warningTitlePlay" : "streak.warningTitle", { days: data.days }),
+    warning: protectedTonight ? tr("streak.warningTitleFreeze") : tr("streak.skyNeed"),
     lost: tr("streak.lostTitle"),
   }[kind];
   const body = {
-    extended: tr(playRule ? "streak.extendedBodyPlay" : "streak.extendedBody", { next: data.days + 1 }),
-    milestone: tr(playRule ? "streak.milestoneBodyPlay" : "streak.milestoneBody", { days: data.days }),
+    extended: tr("streak.skyDone"),
+    milestone: tr("streak.skyDone"),
     saved: tr("streak.savedBody", { day: coveredDay }),
-    warning: protectedTonight ? tr("streak.warningBodyFreeze", { days: data.days }) : null,
-    lost: data.lost?.pending ? tr("streak.repairPending") : tr("streak.lostBody"),
+    warning: tr("streak.skyHint"),
+    lost: tr("streak.skyNeed"),
   }[kind];
   const big = kind === "milestone" ? 96 : kind === "warning" ? 72 : 124;
 
@@ -349,7 +348,7 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, onBuyFreeze, re
   } else if (data.kind === "warning") {
     body = (
       <div className="flex flex-col gap-2">
-        {onPlay && <button type="button" onClick={onPlay} disabled={!shown} className={cn(primary, green)} data-streak-play>{tr("streak.playOnline")}</button>}
+        {onPlay && <button type="button" onClick={onPlay} disabled={!shown} className={cn(primary, green)} data-streak-play>{tr("streak.play")}</button>}
         {offerFreeze && freezeButton(tr("streak.buyAFreeze"))}
         <button type="button" onClick={onClose} disabled={!shown} className={quiet}>{tr("streak.later")}</button>
       </div>

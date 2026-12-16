@@ -85,9 +85,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const owner = authStatus === "authenticated" && userId ? userId : "guest";
   const authReady = authStatus !== "loading";
   const newest = days[0] ?? null;
-  const guestLockedOut = owner === "guest" && newest !== null && !isClosedDay(newest, today);
-  // Guests only open closed days; members also open today's (ranked) board.
-  const openableDays = useMemo(() => (owner === "guest" ? days.filter((d) => isClosedDay(d, today)) : days), [days, owner, today]);
+  const pastOnly = owner === "guest" && !api.practice;
+  const guestLockedOut = pastOnly && newest !== null && !isClosedDay(newest, today);
+  const openableDays = useMemo(() => (pastOnly ? days.filter((d) => isClosedDay(d, today)) : days), [days, pastOnly, today]);
   const day = (chosenDay && openableDays.includes(chosenDay) ? chosenDay : null) ?? openableDays[0] ?? null;
   const guestOnPastBoard = owner === "guest" && day !== null && isClosedDay(day, today);
   const contentVersion = day && versions ? versions[day] : undefined;
@@ -174,7 +174,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const [closeReadAttempt, setCloseReadAttempt] = useState(0);
   useEffect(() => {
     if (!authReady || !day || contentVersion === undefined) return;
-    if (owner === "guest" && !peekGuestToken()) return;
+    if (owner === "guest" && !(api.practice ?? { peekGuestToken }).peekGuestToken()) return;
     let cancelled = false;
     api.current(day, locale)
       .then((data) => {

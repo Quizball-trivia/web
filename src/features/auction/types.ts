@@ -56,6 +56,8 @@ export interface Footballer {
 
 export interface AuctionPlayer {
   ballId?: string | null;
+  /** Account ID for the result action. The player ID itself is a seat ID. */
+  friendTargetId?: string;
   id: string;
   username: string;
   avatarSeed: string;

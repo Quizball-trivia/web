@@ -40,6 +40,7 @@ const URL_DELAY_MS = 1000;
 
 interface SearchSnapshot {
   applied: string;
+  clear: () => void;
   setApplied: (query: string) => void;
   /** The last query set from outside the bar (`?q=` changed on the mounted store): the bar puts it in its field. */
   external: { query: string; seq: number };
@@ -195,6 +196,10 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, children
     for (const [section, keys] of hits ?? []) order.set(section, new Map([...keys.keys()].map((key, i) => [key, i])));
     return {
       applied: deferred,
+      clear: () => {
+        setApplied("");
+        setExternal((prev) => ({ query: "", seq: prev.seq + 1 }));
+      },
       setApplied,
       external,
       hits,

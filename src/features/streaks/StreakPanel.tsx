@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Snowflake } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
+import { formatUsd, startRealMoneyCheckout, useRealMoneyOffers } from "@/features/store/coins/realMoney";
+import { useAuthStore } from "@/stores/auth.store";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import type { StreakState } from "@/features/rewards/rewards.api";
 import { useRewardsViewer } from "@/features/rewards/useRewards";
@@ -18,8 +20,8 @@ import { useStreakPurchase } from "./useStreakPurchase";
  * Everything about the streak in one place (owner 12-04: laid out like Duolingo's streak screen, flat): the repair while
  * it is open, the big number and the flame, the week as a joined track, and the freezes held with a way to buy one. `openFreeze`: start with the freeze purchase up.
  */
-export function StreakPanel({ streak, coins, openFreeze = false }: { streak: StreakState; coins: number | null; openFreeze?: boolean }) {
-  const { t } = useLocale();
+export function StreakPanel({ streak, coins, openFreeze = false, demo = false }: { streak: StreakState; coins: number | null; openFreeze?: boolean; demo?: boolean }) {
+  const { t, locale } = useLocale();
   const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
   const purchase = useStreakPurchase();
   const viewer = useRewardsViewer();
@@ -34,12 +36,26 @@ export function StreakPanel({ streak, coins, openFreeze = false }: { streak: Str
   const setConfirm = (kind: "freeze" | "repair" | null, lostDay: string | null = null) =>
     setOpen(kind ? { kind, owner: viewer, lostDay } : null);
   const full = streak.freezes >= streak.freezesMax;
+  const fitsPack = streak.freezesMax - streak.freezes >= 3;
+  const offers = useRealMoneyOffers(!demo && !!viewer && fitsPack);
+  const pack = offers.data?.offers.find(o => o.quote.kind === "freeze_pack" && o.slug === "s3_streak_freezes_3" && o.quote.priceCents === 99 && o.quote.currency === "usd");
+  const [starting, setStarting] = useState(false);
+  async function buyPack() {
+    if (!pack || !viewer || starting || demo || !fitsPack || useAuthStore.getState().user?.id !== viewer) return;
+    setStarting(true);
+    try {
+      const { url } = await startRealMoneyCheckout({ productSlug: pack.slug, quoteHash: pack.quoteHash, standard: true, locale, expectedUser: viewer });
+      if (useAuthStore.getState().user?.id === viewer) window.location.assign(url);
+    } catch {
+      toast.error(tr("store.rm.startFailed"));
+    } finally {
+      setStarting(false);
+    }
+  }
   const repairable = streak.lost?.canRepair ? streak.lost : null;
   const price = confirm === "repair" ? repairable?.repairCoins ?? 0 : streak.freezeCoins;
   const alive = streak.days > 0;
-  const line = streak.countedToday
-    ? tr(streak.rule === "play" ? "streak.extendedBodyPlay" : "streak.extendedBody", { next: streak.days + 1 })
-    : alive ? tr(streak.rule === "play" ? "streak.needPlay" : "streak.needWin") : tr("streak.startHint");
+  const line = tr(streak.countedToday ? "streak.skyDone" : "streak.skyHint");
 
   // After mount, not during it: the sheet focuses its own close button first, so the confirm returns focus there.
   useEffect(() => {
@@ -69,7 +85,7 @@ export function StreakPanel({ streak, coins, openFreeze = false }: { streak: Str
             <p className="font-poppins text-[13px] font-bold text-white">{tr("streak.repairTitle", { days: repairable.days })}</p>
             <p className="font-poppins text-[12px] font-bold text-brand-yellow">{timeLeft(repairable.repairUntil) ? tr("streak.repairLeft", { time: timeLeft(repairable.repairUntil)! }) : tr("streak.repairHow")}</p>
           </div>
-          <button type="button" onClick={() => setConfirm("repair", repairable.lostDay)} disabled={purchase.pending !== null}
+          <button type="button" onClick={() => setConfirm("repair", repairable.lostDay)} disabled={starting || purchase.pending !== null}
             className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-yellow px-4 min-[400px]:w-auto font-poppins text-[12px] font-bold uppercase tracking-wide text-[#0E1B3D] hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             data-streak-panel-repair-buy>
             {tr("streak.repairStore")}
@@ -107,7 +123,7 @@ export function StreakPanel({ streak, coins, openFreeze = false }: { streak: Str
         </div>
         {!full && (
           <button
-            type="button" disabled={purchase.pending !== null} onClick={() => setConfirm("freeze")}
+            type="button" disabled={starting || purchase.pending !== null} onClick={() => setConfirm("freeze")}
             className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-brand-yellow px-4 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             data-streak-buy-freeze
           >
@@ -116,6 +132,16 @@ export function StreakPanel({ streak, coins, openFreeze = false }: { streak: Str
           </button>
         )}
       </section>
+
+      {fitsPack && (demo || (viewer && pack)) && (
+        <button type="button" data-streak-buy-pack disabled={demo || starting || purchase.pending !== null}
+          onClick={buyPack} aria-busy={starting}
+          className="flex min-h-12 items-center gap-2 rounded-full bg-brand-yellow px-4 py-2 font-poppins text-sm font-bold text-black hover:brightness-105 disabled:cursor-default">
+          <Snowflake aria-hidden className="size-5 shrink-0 text-brand-blue" />
+          <span className="text-left">{tr("streak.freezePack")}</span>
+          <span className="ml-auto whitespace-nowrap">{starting ? "…" : formatUsd(pack?.quote.priceCents ?? 99, locale)}</span>
+        </button>
+      )}
 
       <StreakConfirm
         open={confirm !== null} kind={confirm === "repair" ? "repair" : "freeze"}

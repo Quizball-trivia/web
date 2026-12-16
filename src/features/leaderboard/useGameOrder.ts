@@ -6,7 +6,7 @@ import { usePlayOrder } from "@/features/play/PlayOrderProvider";
 import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { useBoardRank } from "@/lib/queries/leaderboard.queries";
 import { useAuthStore } from "@/stores/auth.store";
-import { LEADERBOARD_GAMES, leaderboardGame, rankLayerBoardOf, type LeaderboardMode } from "./boards";
+import { RANKED_SLUGS, LEADERBOARD_GAMES, leaderboardGame, rankLayerBoardOf, type LeaderboardMode } from "./boards";
 import { useRankGames, useRankLayerBoardRank } from "./rankLayerBoards";
 import { orderLeaderboardGames, popularityOrder } from "./gameOrder";
 
@@ -73,7 +73,7 @@ export function useLeaderboardGameOrder(enabled: boolean): string[] | null {
       const slug = slugOf(mode);
       if (slug && member) ranks[slug] = query.data?.entry.rank;
     }
-    const order = orderLeaderboardGames(LEADERBOARD_GAMES.map((game) => game.slug), popularityOrder(playOrder, shownOnPlay), ranks);
+    const order = orderLeaderboardGames(RANKED_SLUGS, popularityOrder(playOrder, shownOnPlay), ranks);
     setKept({ viewer, order });
     return order;
   }

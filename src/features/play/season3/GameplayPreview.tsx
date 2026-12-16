@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
+import dynamic from "next/dynamic";
+
+const SnippetStage = dynamic(() => import("@/features/play-redesign/v2/Snippets").then(m => m.SnippetStage));
+const ExtraPreview = dynamic(() => import("./gamePage/ExtraPreview"));
 
 // Posters and clips use the same 4:3 layout as the card. Keep the whole frame visible.
 const recordings = new Set([
@@ -33,7 +36,22 @@ const recordings = new Set([
   "tenable",
 ]);
 
-export function GameplayPreview({ slug, glow }: { slug: string; glow: string }) {
+const aliases: Record<string, string> = {
+  "dato-falso": "dato-falso-futbolero",
+  "daily-missingXi": "lab-missing-xi",
+  "guess-the-goal": "mini-guess-the-goal",
+};
+
+export function GameDetailPreview({ slug }: { slug: string }) {
+  const game = aliases[slug] ?? slug;
+  return (
+    <div data-game-preview={game} className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0b1020]">
+      <GameplayPreview key={game} slug={game} glow="#1645ff" detail />
+    </div>
+  );
+}
+
+export function GameplayPreview({ slug, glow, detail = false }: { slug: string; glow: string; detail?: boolean }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
   const path = `/assets/play-previews/v5/${slug}`;
@@ -41,7 +59,9 @@ export function GameplayPreview({ slug, glow }: { slug: string; glow: string }) 
   useEffect(() => {
     const video = ref.current;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!video || connection?.saveData || !window.IntersectionObserver) return;
+    if (!video) return;
+    if (detail && !video.src) video.src = path + ".mp4";
+    if (connection?.saveData || !window.IntersectionObserver) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
@@ -54,13 +74,15 @@ export function GameplayPreview({ slug, glow }: { slug: string; glow: string }) 
         return;
       }
       // Moving down the list can briefly select several games in succession.
-      timer = window.setTimeout(() => {
+      const play = () => {
         if (!video.src) video.src = path + ".mp4";
         video.muted = true;
         void video.play().catch(() => {
           // Some browsers block autoplay even when muted. Keep the poster.
         });
-      }, 150);
+      };
+      if (detail) play();
+      else timer = window.setTimeout(play, 150);
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -77,8 +99,9 @@ export function GameplayPreview({ slug, glow }: { slug: string; glow: string }) 
       motion.removeEventListener("change", syncPlayback);
       video.pause();
     };
-  }, [path, failed]);
+  }, [path, failed, detail]);
 
+  if (detail && !recordings.has(slug)) return <ExtraPreview slug={slug} />;
   if (failed || !recordings.has(slug)) {
     return <SnippetStage slug={slug} glow={glow} frame="still" />;
   }
@@ -90,7 +113,8 @@ export function GameplayPreview({ slug, glow }: { slug: string; glow: string }) 
       height={600}
       className="absolute inset-0 size-full"
       style={{ objectFit: "contain" }}
-      aria-hidden="true"
+      controls={detail}
+      aria-hidden={detail ? undefined : true}
       muted
       playsInline
       loop

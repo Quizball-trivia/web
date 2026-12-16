@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { ArrowLeft, CalendarDays, Check, Play, Swords, Users } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
-import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { SnippetStage } from "@/features/play-redesign/v2/Snippets";
+import { GameDetailPreview } from "../GameplayPreview";
+import { SkyShotGuestPage } from "./SkyShotGuestPage";
+import { SkyShotDailyBoard, SkyShotStreakSummary } from "./SkyShotDailyBoard";
 import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
 import { guestCardHref } from "@/lib/seo/public-games";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,7 @@ const rise = (delay: number) => ({
 
 /**
  * A game's own page for members (Season 3), opened from its Play card: the game's live snapshot, its name and one
- * line on how it plays, one button per way to play, and the member's record in it (owner 12-16: no leaderboard here; the Leaderboard page has it). Guests go to the public page.
+ * line on how it plays, one button per way to play and the member's record. Sky Shot and Career Path also welcome guests.
  */
 export function Season3GamePage({ slug }: { slug: string }) {
   const router = useRouter();
@@ -40,30 +41,42 @@ export function Season3GamePage({ slug }: { slug: string }) {
   const openOnline = useOpenOnlineSlugs();
   const card = cards.find((entry) => entry.slug === slug) ?? null;
 
+  const skyShot = slug === "sky-shot";
+  const guestQuiz = slug === "daily-careerPath" ? guestCardHref({ slug }, locale) : null;
+  const sharedPage = skyShot || !!guestQuiz;
   useEffect(() => {
-    if (authStatus !== "anonymous") return;
+    if (authStatus !== "anonymous" || sharedPage) return;
     router.replace(guestCardHref({ slug }, locale) ?? "/play");
-  }, [authStatus, slug, locale, router]);
+  }, [authStatus, slug, locale, router, sharedPage]);
 
   // Until the session is known (and while a visitor is sent on) nothing playable shows.
-  if (authStatus !== "authenticated") return <GamePageSkeleton />;
+  if (authStatus !== "authenticated" && !(sharedPage && authStatus === "anonymous")) return <GamePageSkeleton />;
   if (!card) return <GameNotFound />;
-  const actions = orderActions(gameActions(card, { openOnline }));
+  if (skyShot && authStatus === "anonymous") return <SkyShotGuestPage card={card} />;
+  const actions: GameAction[] = guestQuiz && authStatus === "anonymous"
+    ? [{ kind: "play", href: guestQuiz }]
+    : orderActions(gameActions(card, { openOnline }));
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-[calc(100dvh-4rem)]" data-game-page={card.slug}>
         <div className="relative mx-auto max-w-[1040px] px-4 pb-28 pt-3 md:px-6 md:pb-14 md:pt-6 xl:px-0">
           <BackLink />
-          <section className="mt-1 grid items-center gap-5 md:mt-6 md:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] md:gap-10 lg:gap-12" data-game-page-hero>
-            <motion.div {...rise(0)} className="order-2 md:order-none"><Snapshot card={card} /></motion.div>
-            <div className="order-1 min-w-0 md:order-none">
+          <section className="mt-1 grid items-center gap-5 md:mt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] md:gap-10 lg:gap-12" data-game-page-hero>
+            <div className="min-w-0">
               <motion.div {...rise(0.06)}><GameHeading card={card} /></motion.div>
               <motion.div {...rise(0.12)} className="mt-4 md:mt-7"><GameActions actions={actions} /></motion.div>
             </div>
+            <motion.div {...rise(0)} className="min-w-0">
+              <GameDetailPreview slug={slug} />
+            </motion.div>
           </section>
-          <motion.div {...rise(0.16)} className="mt-6 empty:hidden md:mt-10">
-            <GameRecord slug={card.slug} modes={recordModes(actions)} />
-          </motion.div>
+          {skyShot && <SkyShotDailyBoard />}
+          {authStatus === "authenticated" && (
+            <motion.div {...rise(0.16)} className="mt-6 empty:hidden md:mt-10">
+              <GameRecord slug={card.slug} modes={recordModes(actions)} />
+            </motion.div>
+          )}
+          {slug === "auction" && <AuctionRules />}
         </div>
       </div>
     </MotionConfig>
@@ -85,37 +98,20 @@ function BackLink() {
   );
 }
 
-/** The Play card's picture at hero size: a still frame of the game that plays its clip on hover or tap. */
-function Snapshot({ card }: { card: Season3Card }) {
+function AuctionRules() {
   const { t } = useLocale();
-  const reduce = useReducedMotion();
-  // "auto": hovering plays it; a tap or the strip switches it on or off outright.
-  const [choice, setChoice] = useState<"auto" | "on" | "off">("auto");
-  const [hover, setHover] = useState(false);
-  const live = !reduce && (choice === "on" || (choice === "auto" && hover));
-  const toggle = () => setChoice(live ? "off" : "on");
-  const color = KIND_COLOR[card.kind];
-  const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
   return (
-    <div className="relative">
-      <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[40px] opacity-50 blur-3xl md:-inset-10"
-        style={{ background: `radial-gradient(closest-side, ${color}66, transparent)` }} />
-      <div className="relative overflow-hidden rounded-[20px] bg-surface-play-card shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] ring-2 ring-brand-blue">
-        {/* Resting the mouse on it plays the clip; a tap, Enter or Space switches it on or off. */}
-        <div role="button" tabIndex={reduce ? -1 : 0} aria-pressed={live} data-game-page-watch
-          aria-label={reduce ? t("playSeason3.gamePage.previewLabel") : t(live ? "playSeason3.gamePage.pause" : "playSeason3.gamePage.watch")}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse" && canHover()) { setHover(true); setChoice((value) => (value === "off" ? "auto" : value)); } }}
-          onPointerLeave={() => { setHover(false); setChoice((value) => (value === "off" ? "auto" : value)); }}
-          onClick={() => !reduce && toggle()}
-          onKeyDown={(event) => { if (!reduce && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); toggle(); } }}
-          className={cn("focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60", !reduce && "cursor-pointer")}>
-          {/* The snippet draws buttons of its own: they are a picture here, never focus or click targets. */}
-          <div aria-hidden inert className="pointer-events-none">
-            <SnippetStage key={live ? "live" : "still"} slug={card.slug} glow={color} frame={live ? "resume" : "still"} />
-          </div>
-        </div>
-      </div>
-    </div>
+    <section className="mt-8">
+      <h2 className="text-xl font-bold uppercase">{t("play.auctionRulesTitle")}</h2>
+      <ol className="mt-4 space-y-3">
+        {([1, 2, 3, 4, 5, 6, 7] as const).map(n => (
+          <li key={n} className="flex items-start gap-3 text-white/85">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-yellow font-bold text-black">{n}</span>
+            <span>{t(`play.auctionRule${n}` as const)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -128,12 +124,8 @@ function GameHeading({ card }: { card: Season3Card }) {
         <span className="size-2 rounded-full" style={{ background: color }} />{t(KIND_LABEL_KEY[card.kind])}
       </span>
       <h1 className="mt-2 font-poppins text-[32px] font-bold leading-[1.05] tracking-[-0.02em] text-white [overflow-wrap:anywhere] md:text-[44px]">{card.title}</h1>
+      {card.slug === "sky-shot" && <SkyShotStreakSummary />}
       {card.description && <p className="mt-2 max-w-[44ch] font-poppins text-[15px] leading-[22px] text-white/70 md:mt-3 md:text-[16px] md:leading-[25px]">{card.description}</p>}
-      {card.dailyCoins != null && !card.dailyDone && (
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 py-1 font-poppins text-[12px] font-semibold text-white/85">
-          <CoinIcon size={14} />{t("playSeason3.dailyReward", { count: card.dailyCoins })}
-        </p>
-      )}
     </header>
   );
 }
@@ -193,7 +185,7 @@ function GamePageSkeleton() {
   return (
     <div className="mx-auto max-w-[1040px] px-4 pt-3 md:px-6 md:pt-6 xl:px-0">
       <BackLink />
-      <div aria-hidden className="mt-4 grid items-center gap-6 md:mt-6 md:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] md:gap-10 lg:gap-12">
+      <div aria-hidden className="mt-4 grid items-center gap-6 md:mt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] md:gap-10 lg:gap-12">
         <div className="aspect-[16/10] animate-pulse rounded-[20px] bg-white/[0.04]" />
         <div className="space-y-3">
           <div className="h-3 w-32 animate-pulse rounded bg-white/[0.06]" />

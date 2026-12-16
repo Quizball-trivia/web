@@ -30,7 +30,7 @@ export function GuestAuthDialog() {
   const setModeRef = useRef(auth.handleAuthModeChange);
   useLayoutEffect(() => { setModeRef.current = auth.handleAuthModeChange; });
   useEffect(() => {
-    if (isOpen) setModeRef.current(intent === "signup" ? "signup" : "signin");
+    if (isOpen) setModeRef.current(intent === "signin" ? "signin" : "signup");
   }, [isOpen, intent]);
   const phoneAuthAvailability = useGeorgianPhoneAuthAvailability();
 
@@ -38,6 +38,7 @@ export function GuestAuthDialog() {
     <>
       <WelcomeLoginDialog
         open={isOpen}
+        showGuestProgress={intent !== "social"}
         googleClientId={auth.googleClientId}
         disableGoogleIdentityOverlay={auth.disableGoogleIdentityOverlay}
         authMode={auth.authMode}

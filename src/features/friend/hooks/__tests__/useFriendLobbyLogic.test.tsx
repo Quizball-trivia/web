@@ -449,6 +449,23 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(mocks.socketEmit).not.toHaveBeenCalledWith('lobby:join_by_code', expect.anything(), expect.any(Function));
   });
 
+  it('opens the challenge room already joined as host and leaves without rejoining by code', async () => {
+    const code = 'N3K5UZ';
+    useRealtimeMatchStore.getState().setLobby(makeLobby(code));
+    useRealtimeMatchStore.getState().beginLobbyHandoff(code);
+    const { result, rerender } = renderHook(() =>
+      useFriendLobbyLogic({ roomCode: code, isHost: false, inviteSource: 'challenge' }),
+    );
+    expect(result.current.lobby?.inviteCode).toBe(code);
+    expect(useRealtimeMatchStore.getState().pendingLobbyHandoffCode).toBeNull();
+    await act(async () => { result.current.actions.handleLeaveLobby(); });
+    rerender();
+    expect(mocks.routerReplace).toHaveBeenCalledWith('/play');
+    expect(useRealtimeMatchStore.getState().lobby).toBeNull();
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:leave')).toHaveLength(1);
+    expect(mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:join_by_code' || event === 'lobby:create')).toHaveLength(0);
+  });
+
   it('cancels pending invite retries when the user leaves from the resolving state', async () => {
     act(() => {
       useRealtimeMatchStore.getState().setLobby(makeLobby('N3K5UZ'));
