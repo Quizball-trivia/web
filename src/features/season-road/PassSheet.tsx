@@ -30,15 +30,15 @@ const STUB_NOTCHES =
 export function PassSheet({ open, road, price, busy, onClose, onConfirm }: { open: boolean; road: RoadModel; price: string; busy: boolean; onClose: () => void; onConfirm: () => void }) {
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [open, busy, onClose]);
+  }, [open, onClose]);
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/85 sm:items-center sm:p-4" onClick={() => !busy && onClose()}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/85 sm:items-center sm:p-4" onClick={onClose}>
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -83,7 +83,6 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
       <button
         type="button"
         onClick={onClose}
-        disabled={busy}
         aria-label={locale === "it" ? "Chiudi" : "Close"}
         className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >

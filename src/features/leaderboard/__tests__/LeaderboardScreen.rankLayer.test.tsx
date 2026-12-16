@@ -235,7 +235,7 @@ describe('LeaderboardScreen: Kick Off / Tic Tac Toe on the rank layer', () => {
 
     nav.held = [];
     await user.click(await screen.findByRole('radio', { name: 'Kick Off' }));
-    await user.click(screen.getByRole('radio', { name: 'Football Tic-Tac-Toe' }));
+    await user.click(screen.getByRole('radio', { name: 'Tic-Tac-Toe' }));
     expect(window.location.search).toBe('?game=mini-football-grid');
     expect(replaceState.mock.calls.map((call) => String(call[2]))).toEqual(['/leaderboard?game=match', '/leaderboard?game=mini-football-grid']);
 
@@ -244,7 +244,7 @@ describe('LeaderboardScreen: Kick Off / Tic Tac Toe on the rank layer', () => {
     nav.held = null;
     for (const value of held) act(() => nav.publish(value));
     await new Promise((r) => setTimeout(r, 50));
-    expect(screen.getByRole('radio', { name: 'Football Tic-Tac-Toe' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Tic-Tac-Toe' })).toHaveAttribute('aria-checked', 'true');
     expect(window.location.search).toBe('?game=mini-football-grid');
     expect(nav.search).toBe('game=mini-football-grid');
     // No further writes: no loop.
@@ -262,7 +262,7 @@ describe('LeaderboardScreen: Kick Off / Tic Tac Toe on the rank layer', () => {
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Auction' })).toHaveAttribute('aria-checked', 'true'));
   });
 
-  const TTT = 'Football Tic-Tac-Toe';
+  const TTT = 'Tic-Tac-Toe';
   const checked = (name: string) => expect(screen.getByRole('radio', { name })).toHaveAttribute('aria-checked', 'true');
   /** Back/forward: the browser's URL moves, the event fires, and Next hands the search over afterwards. */
   const popTo = async (value: string, publish = true) => {

@@ -222,6 +222,12 @@ export function usePlayModeFlows({
 
   const handleConfirm = () => {
     if (!selectedMode) return;
+    // A ranked deep link can reach this dialog without going through Find opponents.
+    if (selectedMode === 'ranked' && isGuest) {
+      setSelectedMode(null);
+      findRankedOpponents();
+      return;
+    }
     // Keep the modal OPEN: the PLAY button switches to its starting spinner
     // while onSelectMode does its pre-navigation work (ranked refetches the
     // live wallet before router.push) and the game route loads. Closing the

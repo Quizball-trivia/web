@@ -126,11 +126,11 @@ export function useLiveFriends(viewer: string, peer: string | null, rosterVersio
   const send = useMutation({
     mutationFn: (data: { friendId: string; preset: FriendPreset }) => command({ op: "send", ...data }),
     retry: false,
-    onSuccess: (_, data) => {
-      void client.invalidateQueries(
-        { queryKey: ["friend-thread", viewer, data.friendId] },
-        { cancelRefetch: false },
-      );
+    onSuccess: async (_, data) => {
+      const thread = { queryKey: ["friend-thread", viewer, data.friendId] };
+      // Also cancel an initial, data-less request that predates the send.
+      await client.cancelQueries(thread);
+      await client.invalidateQueries(thread);
     },
     onError: () => toast.error(t("errors.INTERNAL_ERROR")),
   });

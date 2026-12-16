@@ -6,6 +6,7 @@ import { PublicPageFrame } from "@/features/marketing/public/PublicCards";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { skyShotCopy } from "@/features/sky-shot/skyShot.copy";
 import { KICKS_PER_DAY, KICK_SECONDS } from "@/features/sky-shot/skyShot.game";
+import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { GameDetailPreview } from "../GameplayPreview";
 import type { Season3Card } from "../season3Cards";
 import { SkyShotDailyBoard } from "./SkyShotDailyBoard";
@@ -28,7 +29,7 @@ export function SkyShotGuestPage({ card }: { card: Season3Card }) {
             <h1 className="text-3xl font-black uppercase leading-tight md:text-5xl">{card.title}</h1>
             <p className="mt-4 text-base leading-relaxed text-white/80 md:text-lg">{card.description}</p>
             <p className="mt-3 text-sm font-semibold text-brand-yellow">{t("playSeason3.dailyChallenge")}</p>
-            <Link href="/sky-shot" className="mt-6 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-brand-green px-8 text-base font-bold uppercase tracking-wide text-white hover:bg-brand-green-deep">
+            <Link href="/sky-shot" onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} className="mt-6 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-brand-green px-8 text-base font-bold uppercase tracking-wide text-white hover:bg-brand-green-deep">
               <Play aria-hidden className="size-5" />{t("playSeason3.gamePage.daily")}
             </Link>
             <p className="mt-3 text-sm text-white/75">{t("playSeason3.gamePage.freePlay")}</p>

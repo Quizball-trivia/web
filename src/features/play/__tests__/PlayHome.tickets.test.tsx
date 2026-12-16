@@ -2,11 +2,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n/messages";
+import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { PlayHome } from "../PlayHome";
 
 // Keep PlayHome, its mode flow, the real confirmation/offer, query cache and session store together.
 const mocks = vi.hoisted(() => ({
+  guest: false,
   push: vi.fn(),
   wallet: vi.fn(),
   reset: vi.fn(),
@@ -27,14 +29,14 @@ vi.mock("@/contexts/LocaleContext", () => ({
 }));
 vi.mock("@/stores/auth.store", () => ({
   useAuthStore: Object.assign(
-    (read: (state: object) => unknown) => read({ status: "authenticated", user: { id: "player" } }),
+    (read: (state: object) => unknown) => read(mocks.guest ? { status: "anonymous" } : { status: "authenticated", user: { id: "player" } }),
     { getState: () => ({ user: { id: "player" } }) },
   ),
 }));
 vi.mock("@/stores/realtimeMatch.store", () => ({
   useRealtimeMatchStore: Object.assign(() => mocks.reset, { getState: () => ({ sessionState: null }) }),
 }));
-vi.mock("@/lib/auth/useIsGuest", () => ({ useIsGuest: () => false }));
+vi.mock("@/lib/auth/useIsGuest", () => ({ useIsGuest: () => mocks.guest }));
 vi.mock("@/lib/repositories/store.repo", () => ({ getStoreWallet: mocks.wallet }));
 vi.mock("@/lib/queries/categories.queries", () => ({ useCategoriesList: () => ({}) }));
 vi.mock("@/lib/queries/featuredCategories.queries", () => ({ useFeaturedCategories: () => ({}) }));
@@ -85,6 +87,8 @@ vi.mock("../PlayModeScreen", async () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.guest = false;
+  useAuthPromptStore.getState().close();
   mocks.search = new URLSearchParams();
   mocks.wallet.mockResolvedValue({ coins: 0, tickets: 1 });
   useGameSessionStore.getState().reset();
@@ -113,6 +117,17 @@ it("opens the ticket sheet on an empty live balance and keeps the player's room 
   expect(await screen.findByText(/out of tickets/i)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Get Premium" }));
   expect(screen.getByText(/Preview only/)).toBeVisible();
+  expect(mocks.reset).not.toHaveBeenCalled();
+  expect(mocks.push).not.toHaveBeenCalled();
+});
+
+it("closes the ranked deep-link confirmation and prompts a signed-out visitor before starting", async () => {
+  mocks.guest = true;
+  mocks.search.set("mode", "ranked");
+  await openPlay();
+  fireEvent.click(screen.getByRole("button", { name: /Play for/i }));
+  expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: "signin" });
+  expect(screen.queryByRole("button", { name: /Play for/i })).toBeNull();
   expect(mocks.reset).not.toHaveBeenCalled();
   expect(mocks.push).not.toHaveBeenCalled();
 });

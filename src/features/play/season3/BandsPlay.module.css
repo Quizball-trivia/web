@@ -77,6 +77,10 @@
     background: var(--gold) !important;
   }
 
+  .bands > [data-play-band="friends"] > button {
+    flex: none;
+  }
+
   .room {
     flex: none;
     width: 100%;

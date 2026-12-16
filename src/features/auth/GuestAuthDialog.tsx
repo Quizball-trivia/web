@@ -38,7 +38,7 @@ export function GuestAuthDialog() {
     <>
       <WelcomeLoginDialog
         open={isOpen}
-        showGuestProgress={intent !== "social"}
+        requireGuestConfirmation={intent === "social"}
         googleClientId={auth.googleClientId}
         disableGoogleIdentityOverlay={auth.disableGoogleIdentityOverlay}
         authMode={auth.authMode}

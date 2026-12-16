@@ -10,7 +10,7 @@ export const ConnectingPitch = memo(function ConnectingPitch({ message }: { mess
   const guest = useGuestPrincipalStore(state => state.guest);
   const id = user?.id ?? guest?.userId;
   return (
-    <div className="relative overflow-hidden rounded-[20px]" aria-busy="true">
+    <div className="relative overflow-hidden rounded-[20px]">
       <WinterPitch paused={false} members={id ? [{
         userId: id,
         username: (user ? user.nickname : guest?.nickname) ?? "",

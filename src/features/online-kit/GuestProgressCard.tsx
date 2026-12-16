@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { GUEST_TOKEN_HEADER, peekGuestToken, retireGuestToken } from "@/lib/guest/guestSession";
@@ -29,7 +29,12 @@ const PREVIEW_TIMEOUT_MS = 8_000;
  * it. Nothing is ever claimed or dropped silently. Without the Season 3 flag or a guest session it draws nothing and
  * blocks nothing.
  */
-export function GuestProgressCard({ locale, className, onBlocked }: { locale: string; className?: string; onBlocked?: (blocked: boolean) => void }) {
+export function GuestProgressCard({ locale, className, onBlocked, requireConfirmation = false }: {
+  locale: string;
+  className?: string;
+  onBlocked?: (blocked: boolean) => void;
+  requireConfirmation?: boolean;
+}) {
   const c = onlineCopy(locale).guestProgress;
   const tierLabel = useTierLabel();
   const [state, setState] = useState<State>(() => {
@@ -62,8 +67,10 @@ export function GuestProgressCard({ locale, className, onBlocked }: { locale: st
   }, [loadingToken, attempt]);
 
   // (Also while a skip is on its way: a sign-in started now could overtake it and claim what was just refused.)
-  const blocked = state.kind === "loading" || state.kind === "failed" || busy;
-  useEffect(() => {
+  const [confirmedToken, setConfirmedToken] = useState<string | null>(null);
+  const needsConfirmation = requireConfirmation && state.kind === "ready" && confirmedToken !== state.token;
+  const blocked = state.kind === "loading" || state.kind === "failed" || busy || needsConfirmation;
+  useLayoutEffect(() => {
     onBlocked?.(blocked);
     return () => onBlocked?.(false);
   }, [blocked, onBlocked]);
@@ -117,7 +124,15 @@ export function GuestProgressCard({ locale, className, onBlocked }: { locale: st
   return (
     <div className={className} data-guest-progress="ready">
       <div className={shell}>
-        <p className="font-poppins text-[13px] font-semibold text-white">{c.title}{parts.length > 0 && <>: <span className="font-black text-brand-yellow">{parts.join(" · ")}</span></>}</p>
+        {needsConfirmation ? (
+          <>
+            {parts.length > 0 && <p className="font-poppins text-[13px] font-black text-brand-yellow">{parts.join(" · ")}</p>}
+            <button type="button" disabled={busy} className="mx-auto mt-2 block min-h-10 rounded-full bg-brand-yellow px-4 text-sm font-bold text-black disabled:opacity-50"
+              onClick={() => setConfirmedToken(state.token)}>{c.title}</button>
+          </>
+        ) : (
+          <p className="font-poppins text-[13px] font-semibold text-white">{c.title}{parts.length > 0 && <>: <span className="font-black text-brand-yellow">{parts.join(" · ")}</span></>}</p>
+        )}
         <button type="button" data-guest-progress-skip disabled={busy} className={`mt-1.5 ${link}`} onClick={() => decline(state.token, true)}>{c.skip}</button>
       </div>
     </div>

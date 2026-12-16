@@ -285,7 +285,7 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
                     a.status !== "offline" && (
                       <button
                         className="yellow"
-                        disabled={busy || invited || !visible || (!hosting && inSession) || !!pending}
+                        disabled={busy || a.canInvite === false || invited || !visible || (!hosting && inSession) || !!pending}
                         onClick={() => invite(player.id)}
                       >
                         {joined

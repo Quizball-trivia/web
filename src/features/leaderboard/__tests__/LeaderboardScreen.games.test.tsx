@@ -94,7 +94,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
   it('sends Tic-Tac-Toe and Auction to the Play page, where their dialogs start them, unless their card is off', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('radio', { name: 'Football Tic-Tac-Toe' }));
+    await user.click(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' }));
     expect(await screen.findByRole('link', { name: 'Play Football Tic-Tac-Toe' })).toHaveAttribute('href', '/play');
     await user.click(screen.getByRole('radio', { name: 'Auction' }));
     expect(await screen.findByRole('link', { name: 'Play Auction' })).toHaveAttribute('href', '/play');
@@ -148,7 +148,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
   it('switches to the Tic Tac Toe table and remembers the choice', async () => {
     const user = userEvent.setup();
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('radio', { name: 'Football Tic-Tac-Toe' }));
+    await user.click(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' }));
     await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ticTacToe', { kind: 'global' }, 50, 0, undefined));
     await waitFor(() => expect(urls().at(-1)).toBe('/leaderboard?game=mini-football-grid'));
     expect(window.localStorage.getItem('quizball:leaderboard-game')).toBe('mini-football-grid');
@@ -165,7 +165,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     vi.clearAllMocks();
     nav.search = 'mode=ticTacToe';
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect(await screen.findByRole('radio', { name: 'Football Tic-Tac-Toe' })).toHaveAttribute('aria-checked', 'true');
+    expect(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' })).toHaveAttribute('aria-checked', 'true');
     await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ticTacToe', { kind: 'global' }, 50, 0, undefined));
     expect(getBoardMock).not.toHaveBeenCalledWith('auction', expect.anything(), 50, 0, undefined);
   });

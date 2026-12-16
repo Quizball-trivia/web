@@ -80,7 +80,7 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
       >
         {games.map((slug) => {
           const on = slug === value;
-          const name = gameName(slug);
+          const name = slug === "mini-football-grid" ? t("leaderboard.tabTicTacToe") : gameName(slug);
           const art = ranked.find((entry) => entry.slug === slug);
           return (
             <button
@@ -99,7 +99,7 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
             >
               {art && <Image unoptimized src={ART + art.image} width={44} height={44} alt="" className="size-11 shrink-0 object-contain" />}
               <span className="min-w-0 [overflow-wrap:anywhere]">
-                {slug === "mini-football-grid" ? t("leaderboard.tabTicTacToe") : name}
+                {name}
               </span>
             </button>
           );

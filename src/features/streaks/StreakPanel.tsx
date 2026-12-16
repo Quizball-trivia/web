@@ -37,7 +37,7 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
     setOpen(kind ? { kind, owner: viewer, lostDay } : null);
   const full = streak.freezes >= streak.freezesMax;
   const fitsPack = streak.freezesMax - streak.freezes >= 3;
-  const offers = useRealMoneyOffers(!demo && !!viewer && fitsPack);
+  const offers = useRealMoneyOffers(!demo && !!viewer && fitsPack, true);
   const pack = offers.data?.offers.find(o => o.quote.kind === "freeze_pack" && o.slug === "s3_streak_freezes_3" && o.quote.priceCents === 99 && o.quote.currency === "usd");
   const [starting, setStarting] = useState(false);
   async function buyPack() {

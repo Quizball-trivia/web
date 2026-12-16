@@ -140,7 +140,7 @@ export function FriendsBand({ isGuest }: { isGuest: boolean }) {
   const { pending, code, setCode, enterRoom, join } = useRoomEntry(isGuest);
   return (
     <section data-play-band="friends" className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-[24px] px-6 py-3 lg:px-8" style={{ background: tone.bg, color: tone.fg }}>
-      <button type="button" disabled={pending} onClick={() => enterRoom()} className="min-w-0 flex-[1_1_380px] text-left focus-visible:outline-none">
+      <button type="button" disabled={pending} onClick={() => enterRoom()} className="min-w-0 flex-[1_1_380px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
         <MobileLabel word={t("playSeason3.badge.friends")}>{t("playSeason3.roomAction")}</MobileLabel>
         <span className="hidden md:block"><BandText tone={tone} kicker={t("playSeason3.friendsTitle")} word={t("playSeason3.badge.friends")} /></span>
       </button>

@@ -25,7 +25,7 @@ const NAV: { id: Page; label: string; Icon: typeof Gamepad2 }[] = [
 /** Header profile: avatar in its rank frame + name. */
 function ProfileChip({ onClick, active }: { onClick: () => void; active?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={cn("flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors lg:gap-2.5 lg:pr-3", active ? "bg-white/[0.08]" : "hover:bg-white/[0.05]")}>
+    <button type="button" aria-label={`Profile · ${ME.username}`} onClick={onClick} className={cn("flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors lg:gap-2.5 lg:pr-3", active ? "bg-white/[0.08]" : "hover:bg-white/[0.05]")}>
       <TierFrameAvatar tier={PROTO_TIER} avatarCustomization={PROTO_AVATAR} avatarFallback="avatar-2" countryCode={ME.country} size="sm" />
       <span className="min-w-0 text-left max-[410px]:hidden">
         <span className="block max-w-[8.5rem] truncate text-sm font-black uppercase tracking-[0.03em] text-white">{ME.username}</span>

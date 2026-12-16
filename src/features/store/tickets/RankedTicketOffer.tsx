@@ -38,11 +38,12 @@ function NextTicket() {
 interface Props {
   onClose: () => void;
   onPlayFriends?: () => void;
+  returnFocusRef?: React.RefObject<HTMLButtonElement | null>;
   tickets?: number;
   demo?: boolean;
 }
 
-export function RankedTicketOffer({ onClose, onPlayFriends, tickets = 0, demo = false }: Props) {
+export function RankedTicketOffer({ onClose, onPlayFriends, returnFocusRef, tickets = 0, demo = false }: Props) {
   const { t } = useLocale();
   const [demoPlan, setDemoPlan] = useState<Plan | null>(null);
   const [plans, setPlans] = useState(false);
@@ -61,7 +62,13 @@ export function RankedTicketOffer({ onClose, onPlayFriends, tickets = 0, demo = 
 
   return (
     <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
-      <DialogContent ref={dialog} className={`font-poppins ${styles.dialog} ${plans ? styles.plans : ""}`}>
+      <DialogContent ref={dialog} onCloseAutoFocus={(event) => {
+        const trigger = returnFocusRef?.current;
+        if (trigger?.isConnected) {
+          event.preventDefault();
+          trigger.focus({ preventScroll: true });
+        }
+      }} className={`font-poppins ${styles.dialog} ${plans ? styles.plans : ""}`}>
         {plans ? <>
           <button className={styles.back} onClick={() => openPlans(false)}><ArrowLeft size={19} />{t("common.back")}</button>
           <DialogTitle className="sr-only">Quizball Premium</DialogTitle>

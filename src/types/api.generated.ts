@@ -3356,6 +3356,14 @@ export interface paths {
                                 cardCountry: string | null;
                             } | null;
                             wallet: {
+                                premium?: {
+                                    active: boolean;
+                                    /** @enum {string|null} */
+                                    plan: "month" | "year" | null;
+                                    state: string;
+                                    paidUntil: string | null;
+                                    cancelAtEnd: boolean;
+                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -3439,6 +3447,14 @@ export interface paths {
                     content: {
                         "application/json": {
                             wallet: {
+                                premium?: {
+                                    active: boolean;
+                                    /** @enum {string|null} */
+                                    plan: "month" | "year" | null;
+                                    state: string;
+                                    paidUntil: string | null;
+                                    cancelAtEnd: boolean;
+                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -3910,6 +3926,14 @@ export interface paths {
                     content: {
                         "application/json": {
                             wallet: {
+                                premium?: {
+                                    active: boolean;
+                                    /** @enum {string|null} */
+                                    plan: "month" | "year" | null;
+                                    state: string;
+                                    paidUntil: string | null;
+                                    cancelAtEnd: boolean;
+                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -4034,6 +4058,14 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            premium?: {
+                                active: boolean;
+                                /** @enum {string|null} */
+                                plan: "month" | "year" | null;
+                                state: string;
+                                paidUntil: string | null;
+                                cancelAtEnd: boolean;
+                            };
                             coins: number;
                             coinDebt?: number;
                             tickets: number;
@@ -4174,6 +4206,14 @@ export interface paths {
                     content: {
                         "application/json": {
                             wallet: {
+                                premium?: {
+                                    active: boolean;
+                                    /** @enum {string|null} */
+                                    plan: "month" | "year" | null;
+                                    state: string;
+                                    paidUntil: string | null;
+                                    cancelAtEnd: boolean;
+                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -4265,6 +4305,14 @@ export interface paths {
                         "application/json": {
                             applied: boolean;
                             wallet: {
+                                premium?: {
+                                    active: boolean;
+                                    /** @enum {string|null} */
+                                    plan: "month" | "year" | null;
+                                    state: string;
+                                    paidUntil: string | null;
+                                    cancelAtEnd: boolean;
+                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -5204,6 +5252,189 @@ export interface paths {
                 };
                 /** @description X-Expected-User names another account (account_mismatch) */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/play/history/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's record in one game by its Play card slug: solo runs, online (queue) and friend matches, the latest plays */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    game: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The record (null per mode never played) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            game: string;
+                            supports: ("solo" | "online" | "friends")[];
+                            modes: ("solo" | "online" | "friends")[];
+                            stat: {
+                                key: string;
+                                /** @enum {string} */
+                                better: "high" | "low";
+                            } | null;
+                            solo: {
+                                plays: number;
+                                average: number | null;
+                                best: number | null;
+                                max: number | null;
+                                successes: number | null;
+                                bestStat: number | null;
+                                last: (number | null)[];
+                                trend: number | null;
+                                recent: {
+                                    at: string;
+                                    day: string | null;
+                                    value: number | null;
+                                    max: number | null;
+                                    stat: number | null;
+                                    success: boolean | null;
+                                }[];
+                            } | null;
+                            online: {
+                                plays: number;
+                                wins: number;
+                                draws: number;
+                                losses: number;
+                                winRate: number | null;
+                                currentStreak: number;
+                                bestStreak: number;
+                                last: ("W" | "D" | "L" | null)[];
+                                recent: {
+                                    id: string;
+                                    at: string;
+                                    /** @enum {string|null} */
+                                    outcome: "win" | "loss" | "draw" | null;
+                                    walkedOut: boolean;
+                                    place: number | null;
+                                    seats: number;
+                                    points: number | null;
+                                    opponents: {
+                                        id: string | null;
+                                        name: string | null;
+                                        deleted: boolean;
+                                        avatarUrl: string | null;
+                                        avatarCustomization?: unknown;
+                                        points: number | null;
+                                        place: number | null;
+                                    }[];
+                                }[];
+                            } | null;
+                            friends: {
+                                plays: number;
+                                wins: number;
+                                draws: number;
+                                losses: number;
+                                winRate: number | null;
+                                currentStreak: number;
+                                bestStreak: number;
+                                last: ("W" | "D" | "L" | null)[];
+                                recent: {
+                                    id: string;
+                                    at: string;
+                                    /** @enum {string|null} */
+                                    outcome: "win" | "loss" | "draw" | null;
+                                    walkedOut: boolean;
+                                    place: number | null;
+                                    seats: number;
+                                    points: number | null;
+                                    opponents: {
+                                        id: string | null;
+                                        name: string | null;
+                                        deleted: boolean;
+                                        avatarUrl: string | null;
+                                        avatarCustomization?: unknown;
+                                        points: number | null;
+                                        place: number | null;
+                                    }[];
+                                }[];
+                                rival: {
+                                    player: {
+                                        id: string | null;
+                                        name: string | null;
+                                        deleted: boolean;
+                                        avatarUrl: string | null;
+                                        avatarCustomization?: unknown;
+                                        points: number | null;
+                                        place: number | null;
+                                    };
+                                    wins: number;
+                                    draws: number;
+                                    losses: number;
+                                } | null;
+                            } | null;
+                            capped: ("solo" | "online" | "friends")[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Guests keep favourites in their browser */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Switched off (feature_disabled), or a game with no record (NOT_FOUND) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description X-Expected-User names another account (account_mismatch) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A malformed game slug */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -17380,6 +17611,14 @@ export interface components {
             granted: string[];
         };
         StoreWalletResponse: {
+            premium?: {
+                active: boolean;
+                /** @enum {string|null} */
+                plan: "month" | "year" | null;
+                state: string;
+                paidUntil: string | null;
+                cancelAtEnd: boolean;
+            };
             coins: number;
             coinDebt?: number;
             tickets: number;
@@ -17457,6 +17696,14 @@ export interface components {
         };
         PurchaseWithCoinsResponse: {
             wallet: {
+                premium?: {
+                    active: boolean;
+                    /** @enum {string|null} */
+                    plan: "month" | "year" | null;
+                    state: string;
+                    paidUntil: string | null;
+                    cancelAtEnd: boolean;
+                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;
@@ -17488,6 +17735,14 @@ export interface components {
         ManualAdjustmentResponse: {
             applied: boolean;
             wallet: {
+                premium?: {
+                    active: boolean;
+                    /** @enum {string|null} */
+                    plan: "month" | "year" | null;
+                    state: string;
+                    paidUntil: string | null;
+                    cancelAtEnd: boolean;
+                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;
@@ -17629,6 +17884,14 @@ export interface components {
         };
         OpenCrateResponse: {
             wallet: {
+                premium?: {
+                    active: boolean;
+                    /** @enum {string|null} */
+                    plan: "month" | "year" | null;
+                    state: string;
+                    paidUntil: string | null;
+                    cancelAtEnd: boolean;
+                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;
@@ -17728,6 +17991,14 @@ export interface components {
         ResetTicketWindowResponse: {
             voided: number;
             wallet: {
+                premium?: {
+                    active: boolean;
+                    /** @enum {string|null} */
+                    plan: "month" | "year" | null;
+                    state: string;
+                    paidUntil: string | null;
+                    cancelAtEnd: boolean;
+                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;
@@ -17804,6 +18075,107 @@ export interface components {
         PlayDoneTodayResponse: {
             day: string;
             games: string[];
+        };
+        PlayHistoryResponse: {
+            game: string;
+            supports: ("solo" | "online" | "friends")[];
+            modes: ("solo" | "online" | "friends")[];
+            stat: {
+                key: string;
+                /** @enum {string} */
+                better: "high" | "low";
+            } | null;
+            solo: {
+                plays: number;
+                average: number | null;
+                best: number | null;
+                max: number | null;
+                successes: number | null;
+                bestStat: number | null;
+                last: (number | null)[];
+                trend: number | null;
+                recent: {
+                    at: string;
+                    day: string | null;
+                    value: number | null;
+                    max: number | null;
+                    stat: number | null;
+                    success: boolean | null;
+                }[];
+            } | null;
+            online: {
+                plays: number;
+                wins: number;
+                draws: number;
+                losses: number;
+                winRate: number | null;
+                currentStreak: number;
+                bestStreak: number;
+                last: ("W" | "D" | "L" | null)[];
+                recent: {
+                    id: string;
+                    at: string;
+                    /** @enum {string|null} */
+                    outcome: "win" | "loss" | "draw" | null;
+                    walkedOut: boolean;
+                    place: number | null;
+                    seats: number;
+                    points: number | null;
+                    opponents: {
+                        id: string | null;
+                        name: string | null;
+                        deleted: boolean;
+                        avatarUrl: string | null;
+                        avatarCustomization?: unknown;
+                        points: number | null;
+                        place: number | null;
+                    }[];
+                }[];
+            } | null;
+            friends: {
+                plays: number;
+                wins: number;
+                draws: number;
+                losses: number;
+                winRate: number | null;
+                currentStreak: number;
+                bestStreak: number;
+                last: ("W" | "D" | "L" | null)[];
+                recent: {
+                    id: string;
+                    at: string;
+                    /** @enum {string|null} */
+                    outcome: "win" | "loss" | "draw" | null;
+                    walkedOut: boolean;
+                    place: number | null;
+                    seats: number;
+                    points: number | null;
+                    opponents: {
+                        id: string | null;
+                        name: string | null;
+                        deleted: boolean;
+                        avatarUrl: string | null;
+                        avatarCustomization?: unknown;
+                        points: number | null;
+                        place: number | null;
+                    }[];
+                }[];
+                rival: {
+                    player: {
+                        id: string | null;
+                        name: string | null;
+                        deleted: boolean;
+                        avatarUrl: string | null;
+                        avatarCustomization?: unknown;
+                        points: number | null;
+                        place: number | null;
+                    };
+                    wins: number;
+                    draws: number;
+                    losses: number;
+                } | null;
+            } | null;
+            capped: ("solo" | "online" | "friends")[];
         };
         ZoneLockerResponse: {
             enabled: boolean;
