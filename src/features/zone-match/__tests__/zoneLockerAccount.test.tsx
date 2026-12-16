@@ -15,10 +15,9 @@ vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/c
 const signIn = (id: string) => act(() => { useAuthStore.setState({ status: "authenticated", user: { id } as never }); });
 const lockerWith = (ball: string) => ({ enabled: true, helplines: {}, owned: { ball: [ball], tifo: [], celebration: [] }, equipped: { ball, tifo: "matchday-mix", celebration: "classic" } });
 
-function mount() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function mount(enabled = true, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-  return { client, ...renderHook(() => ({ ...useZoneLocker(), ball: useBallStyle() }), { wrapper }) };
+  return { client, ...renderHook(() => ({ ...useZoneLocker(enabled), ball: useBallStyle() }), { wrapper }) };
 }
 
 beforeEach(() => {
@@ -77,5 +76,21 @@ describe("the Kick Off locker is per account", () => {
     act(() => { useAuthStore.setState({ status: "anonymous", user: null }); });
     expect(result.current.locker).toBeNull();
     expect(api.apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("a disabled locker (the sandbox) never writes a cached locker's ball; an enabled one still does", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData([...LOCKER_KEY, "member-a"], lockerWith("road-ball"));
+    api.apiFetch.mockResolvedValue(lockerWith("road-ball"));
+    const off = mount(false, client);
+    expect(off.result.current.locker).toBeNull();
+    expect(off.result.current.ball).toBe("classic");
+    expect(window.localStorage.getItem("zm-ball-style:member-a")).not.toBe("road-ball");
+    expect(api.apiFetch).not.toHaveBeenCalled();
+    off.unmount();
+
+    const on = mount(true, client);
+    await waitFor(() => expect(on.result.current.ball).toBe("road-ball"));
+    expect(on.result.current.locker).not.toBeNull();
   });
 });

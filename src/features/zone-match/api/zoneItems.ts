@@ -118,12 +118,13 @@ export function useZoneLocker(enabled = true) {
     };
     return () => channel.close();
   }, [enabled, signedIn, queryClient]);
-  // The equipped ball follows the account: the 3D ball and the shop read the local ball store.
-  const ball = process.env.NODE_ENV === "development" && query.data?.enabled === false ? undefined : query.data?.equipped.ball;
+  const on = enabled && signedIn && SEASON_3_ENABLED;
+  // The equipped ball follows the account: the 3D ball and the shop read the local ball store. A disabled locker (the
+  // prototype sandbox) can still see cached data, and must not write it over the sandbox ball.
+  const ball = !on || (process.env.NODE_ENV === "development" && query.data?.enabled === false) ? undefined : query.data?.equipped.ball;
   useEffect(() => {
     if (viewer && ball && BALL_STYLES.some((b) => b.id === ball)) setBallStyle(ball as BallStyle, viewer);
   }, [ball, viewer]);
-  const on = enabled && signedIn && SEASON_3_ENABLED;
   return { signedIn, locker: on ? query.data ?? null : null, loading: on && query.isLoading, failed: on && !query.data && query.isError && !accountChanged(query.error) };
 }
 

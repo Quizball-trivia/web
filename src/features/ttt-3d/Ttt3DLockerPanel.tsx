@@ -26,8 +26,8 @@ export interface TttItems {
 }
 
 /**
- * What you have bought (owner 12-08): none of a kind plays the default set; otherwise each game picks at random from
- * these — the win's celebration, the tifo, and the claim kicks (card animations that have a kick).
+ * What you have bought. The celebration, tifo and ball are the ones equipped in the profile (owner 12-16); the claim
+ * kicks (card animations that have a kick) still pick at random from the bought cards.
  */
 export interface TttOwned {
   celebrations: string[];
@@ -65,11 +65,18 @@ function OwnChip({ label, on, onToggle, note, dot }: { label: string; on: boolea
 }
 
 /** The game's pick for a kind, and whether it comes from the default set. */
-function PickLine({ text, fromDefaults }: { text: string; fromDefaults: boolean }) {
+type PickSource = 'equipped' | 'bought' | 'defaults';
+const PICK_SOURCE: Record<PickSource, string> = {
+  equipped: ' · equipped in your profile',
+  bought: ' · random from what you bought',
+  defaults: ' · default set (nothing bought)',
+};
+
+function PickLine({ text, source }: { text: string; source: PickSource }) {
   return (
     <p className="text-[11px] font-semibold text-white/75">
       This game: <span className="font-extrabold text-white">{text}</span>
-      <span className="text-white/50">{fromDefaults ? ' · default set (nothing bought)' : ' · random from what you bought'}</span>
+      <span className="text-white/50">{PICK_SOURCE[source]}</span>
     </p>
   );
 }
@@ -212,10 +219,10 @@ export function Ttt3DLockerPanel({
               </button>
             }
           >
-            <PickLine text={CELEBRATION_ITEMS.find((c) => c.id === picks.celebration)?.name ?? picks.celebration} fromDefaults={false} />
+            <PickLine text={CELEBRATION_ITEMS.find((c) => c.id === picks.celebration)?.name ?? picks.celebration} source="equipped" />
           </Section>
           <Section title="Card animations you bought (your kicks)">
-            <PickLine text={picks.kicks} fromDefaults={!shuffle.owned.cards.some((id) => TRICK_OF[id])} />
+            <PickLine text={picks.kicks} source={shuffle.owned.cards.some((id) => TRICK_OF[id]) ? 'bought' : 'defaults'} />
             <div className="grid grid-cols-2 gap-1.5">
               {SOLD_CARDS.map((card) => (
                 <OwnChip key={card.id} label={t(CARD_ANIMATION_NAME_KEY[card.id])} note={TRICK_OF[card.id] ? undefined : 'card only'} on={shuffle.owned.cards.includes(card.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, cards: toggle(shuffle.owned.cards, card.id) })} />
@@ -230,14 +237,14 @@ export function Ttt3DLockerPanel({
               </button>
             }
           >
-            <PickLine text={TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? 'Matchday Mix'} fromDefaults={false} />
+            <PickLine text={TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? 'Matchday Mix'} source="equipped" />
           </Section>
         </>
       )}
 
       {shuffle && picks && (
         <Section title="Your ball (equipped: Profile → Match day; lands in your squares)">
-          <PickLine text={BALL_ITEMS.find((b) => b.id === picks.ball)?.name ?? picks.ball} fromDefaults={false} />
+          <PickLine text={BALL_ITEMS.find((b) => b.id === picks.ball)?.name ?? picks.ball} source="equipped" />
         </Section>
       )}
 
