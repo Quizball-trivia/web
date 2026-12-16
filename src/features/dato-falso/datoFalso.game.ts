@@ -2,8 +2,8 @@ import type { WordDailyGame } from "@/features/wordgames/daily/wordDaily.games";
 import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.logic";
 import { datoFalsoCopy } from "./datoFalso.copy";
 
-/** Same calendar as the backend (dato-falso.days.ts): staging dates, re-dated with the seed before the production release. */
-export const DATO_FALSO_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-17", rankedStart: "2026-10-19", publishedDays: 50 };
+/** Same calendar as the backend (dato-falso.days.ts): open-ended, a day exists once it is seeded. */
+export const DATO_FALSO_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-17", rankedStart: "2026-10-19", publishedDays: "open" };
 
 export const datoFalsoDailyGame = (locale: string): WordDailyGame => {
   const c = datoFalsoCopy(locale);

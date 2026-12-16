@@ -8,9 +8,9 @@ export { addDays, releaseDay, RELEASE_TIME_ZONE };
  */
 export interface WordDailyCalendar { contentStart: string; rankedStart: string; publishedDays: number | "open" }
 
-/** Same calendars as the backend (shared-player-daily.days.ts, name-chain-daily.days.ts). */
-export const SHARED_PLAYER_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-06", rankedStart: "2026-10-08", publishedDays: 75 };
-export const NAME_CHAIN_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-06", rankedStart: "2026-10-08", publishedDays: 75 };
+/** Same calendars as the backend (shared-player-daily.days.ts, name-chain-daily.days.ts): open-ended. */
+export const SHARED_PLAYER_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-06", rankedStart: "2026-10-08", publishedDays: "open" };
+export const NAME_CHAIN_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-06", rankedStart: "2026-10-08", publishedDays: "open" };
 
 const DAY_MS = 86_400_000;
 export const OPEN_END = "9999-12-31";
