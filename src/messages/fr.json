@@ -630,9 +630,9 @@
     "close": "Fermer les amis",
     "collapse": "Réduire la liste des amis",
     "hello": "Dis bonjour à {name}",
-    "game": "On joue ?",
-    "again": "Encore une ?",
-    "come": "Rejoins mon salon !",
+    "game": "On joue ?",
+    "again": "Encore une ?",
+    "come": "Rejoins mon salon !",
     "requests": "Demandes d’amis",
     "invitation": "{name} t’invite à jouer à {game}",
     "dismiss": "Masquer l’invitation",
@@ -640,9 +640,9 @@
     "empty": "Aucun ami trouvé",
     "noOffline": "Aucun ami hors ligne",
     "noOnline": "Aucun ami en ligne",
-    "expand": "Afficher les amis, {count} en ligne, notifications : {alerts}",
+    "expand": "Afficher les amis, {count} en ligne, notifications : {alerts}",
     "more": "Voir plus d’amis ({count})",
-    "trigger": "Amis, {count} en ligne, notifications : {alerts}"
+    "trigger": "Amis, {count} en ligne, notifications : {alerts}"
   },
   "socialScreen": {
     "friends": "Amis",
@@ -1415,7 +1415,7 @@
     "srDescription": "Crée un salon ou rejoins un salon existant avec un code d’invitation."
   },
   "premiumUnlock": {
-    "title": "Premium débloqué !",
+    "title": "Premium débloqué !",
     "month": "Abonnement mensuel",
     "year": "Abonnement annuel",
     "replay": "Rejouer",

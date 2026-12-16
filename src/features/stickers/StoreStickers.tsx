@@ -33,12 +33,12 @@ export function StoreStickers() {
       {process.env.NODE_ENV === "development" && data === null && (
         <div className="grid gap-3 sm:grid-cols-2">
           {([[1, 300], [3, 750]] as const).map(([packs, price]) => (
-            <a key={packs} href="/dev/sticker-pack?style=packet" className="flex flex-col items-center gap-3 rounded-[20px] bg-store-card p-4 font-bold hover:bg-white/10">
+            <Link prefetch={false} key={packs} href="/dev/sticker-pack?style=packet" className="flex flex-col items-center gap-3 rounded-[20px] bg-store-card p-4 font-bold hover:bg-white/10">
               <PackStack packs={packs} />
               <span className="uppercase">{t(packs === 1 ? "stickers.offerOne" : "stickers.offerMany", { count: String(packs) })}</span>
               <span className="flex items-center gap-2"><CoinIcon size={18} />{price.toLocaleString()}</span>
               <span className="w-full rounded-[10px] bg-brand-yellow py-2 text-center text-black">Preview opening</span>
-            </a>
+            </Link>
           ))}
         </div>
       )}

@@ -21,7 +21,7 @@ interface CreateJoinPanelProps {
 const triggerStyle =
   "flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-2xl px-2 py-3 text-center font-poppins text-sm font-bold leading-tight transition hover:brightness-110 active:scale-[.98] disabled:opacity-50 sm:px-5";
 const dialogStyle =
-  "max-h-[90dvh] overflow-y-auto rounded-3xl border-white/10 bg-linear-to-b from-brand-blue to-[#1a35a1] font-poppins text-white sm:max-w-md";
+  "max-h-[90dvh] overflow-y-auto rounded-3xl border-white/10 bg-linear-to-b from-brand-blue to-lobby-deep font-poppins text-white sm:max-w-md";
 const submitStyle =
   "flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-yellow px-4 py-3 text-base font-bold text-black transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50";
 

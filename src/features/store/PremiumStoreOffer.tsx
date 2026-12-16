@@ -18,7 +18,7 @@ export function StoreOffers({ membership, onPreview, previewPlans }: {
 }) {
   return (
     <div className="space-y-3">
-      <section className="overflow-hidden rounded-[20px] bg-gradient-to-br from-brand-blue to-[#102256]">
+      <section className="overflow-hidden rounded-[20px] bg-gradient-to-br from-brand-blue to-premium-deep">
         <PremiumBanner membership={membership} defaultOpen={previewPlans} />
       </section>
       <StoreRoadBoundary>

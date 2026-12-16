@@ -34,7 +34,7 @@ it.each(LOCALES)("renders the friends panel in $code", ({ code }) => {
   expect(panel.getByText(copy.empty)).toBeTruthy();
   fireEvent.change(panel.getByLabelText(copy.search), { target: { value: "nik" } });
   fireEvent.click(panel.getByLabelText(copy.chat.replace("{name}", "Nika")));
-  fireEvent.click(panel.getByText(copy.again));
+  fireEvent.click(panel.getByText(copy.again, { normalizer: (text) => text.trim() }));
   expect(panel.getByRole("log").textContent).toBe(copy.again);
   fireEvent.click(panel.getByLabelText(copy.back));
   expect(panel.getByLabelText(copy.collapse)).toBeTruthy();

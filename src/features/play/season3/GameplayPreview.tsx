@@ -45,7 +45,7 @@ const aliases: Record<string, string> = {
 export function GameDetailPreview({ slug }: { slug: string }) {
   const game = aliases[slug] ?? slug;
   return (
-    <div data-game-preview={game} className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0b1020]">
+    <div data-game-preview={game} className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-play-ink">
       <GameplayPreview key={game} slug={game} glow="#1645ff" detail />
     </div>
   );

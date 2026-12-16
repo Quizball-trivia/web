@@ -44,7 +44,7 @@ export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: 
     <>
       <button type="button" aria-label={`${t('store.ticketsTitle')} · ${tickets}`} aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={`flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1 text-sm font-black tabular-nums text-white transition-transform active:scale-95 ${tickets === 0 ? 'bg-[#ff3600]' : 'bg-brand-green-light'}`}>
+        className={`flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1 text-sm font-black tabular-nums text-white transition-transform active:scale-95 ${tickets === 0 ? 'bg-ticket-empty' : 'bg-brand-green-light'}`}>
         <Ticket size={17} aria-hidden strokeWidth={2.7} />
         {tickets}
       </button>

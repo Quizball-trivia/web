@@ -58,7 +58,8 @@ export function usePremiumUnlock(membership?: Membership) {
       }
       if (membership.active && membership.plan && membership.plan === plan) {
         sessionStorage.removeItem(key);
-        setReceipt({ owner, plan: membership.plan });
+        const receipt = { owner, plan: membership.plan };
+        queueMicrotask(() => setReceipt(receipt));
       }
     } catch {
       /* Private browsing can disable session storage. */
@@ -167,7 +168,7 @@ export function PremiumAccount({ membership }: { membership: Membership }) {
       } catch {
         /* Storage disabled. */
       }
-      setNotice("Checkout canceled. No payment was made.");
+      queueMicrotask(() => setNotice("Checkout canceled. No payment was made."));
     }
   }, [mutate]);
   const pending = membership.state === "pending";

@@ -51,8 +51,10 @@ afterEach(() => act(() => closeStreakSheet()));
 
 it.each(["desktop", "mobile"] as const)("keeps the %s wallet limited to coins and tickets", (variant) => {
   const { container } = wrap(<AppShellCurrencyPills variant={variant} coins={5000} tickets={3} showTickets />);
-  expect(container.querySelectorAll("a")).toHaveLength(2);
-  expect(container.querySelector("button, [data-nav-streak]")).toBeNull();
+  expect(container.querySelectorAll("a")).toHaveLength(1);
+  expect(container.querySelectorAll("button")).toHaveLength(1);
+  expect(container.querySelector('button[aria-haspopup="dialog"]')).toHaveTextContent("3");
+  expect(container.querySelector("[data-nav-streak]")).toBeNull();
   expect(container).not.toHaveTextContent("🔥");
 });
 

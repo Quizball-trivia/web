@@ -94,7 +94,7 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
               aria-label={name}
               className={cn(
                 "flex min-w-0 flex-col items-center justify-center gap-1 rounded-[13px] px-1 py-2 font-poppins text-[10px] font-black uppercase leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-row sm:gap-2.5 sm:px-2 sm:text-[13px]",
-                on ? "bg-brand-yellow text-play-ink" : "bg-[#1a2337] text-white hover:bg-[#263552]",
+                on ? "bg-brand-yellow text-play-ink" : "bg-rank-panel text-white hover:bg-rank-panel-hover",
               )}
             >
               {art && <Image unoptimized src={ART + art.image} width={44} height={44} alt="" className="size-11 shrink-0 object-contain" />}

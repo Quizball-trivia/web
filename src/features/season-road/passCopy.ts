@@ -3,7 +3,7 @@
 import { useLocale } from "@/contexts/LocaleContext";
 import type { Locale } from "@/lib/i18n/locale-config";
 
-/** The Season Pass's paid side ("Premium": every cosmetic now; the free track stays level by level). */
+/** The coin pass unlocks cosmetics immediately. Free rewards still follow levels. */
 export interface PassCopy {
   name: string;
   headline: string;
@@ -11,7 +11,7 @@ export interface PassCopy {
   orFree: string;
   orFreeShort: string;
   get: string;
-  /** The ticket stub's button and the sheet's pay button (replaces "Get Premium", owner 12-03). */
+  /** Shared by the ticket stub and purchase sheet. */
   unlock: string;
   active: string;
   activeLine: string;
@@ -162,31 +162,30 @@ const es: PassCopy = {
 
 const it: PassCopy = {
   name: "Pass stagionale",
-  premium: "Premium",
   headline: "Sblocca subito tutti gli {n} oggetti estetici",
   headlineShort: "Tutti i {n} elementi estetici, subito",
   orFree: "Oppure ottienili gratis, livello dopo livello.",
   orFreeShort: "Ottienili gratis salendo di livello.",
-  get: "Ottieni Premium",
+  get: "Ottieni il Pass stagionale",
   unlock: "Sblocca tutto",
-  active: "Premium attivo",
+  active: "Pass attivo",
   activeLine: "Tutti i {n} elementi estetici sbloccati",
   sheetTitle: "Tutti i {n} elementi estetici della Stagione 3",
   keeps: "Titoli, distintivo, monete e aiuti si sbloccano salendo di livello.",
   owned: "Già ottenuti",
-  included: "Tutti i {n} inclusi con Premium",
+  included: "Tutti i {n} inclusi nel pass",
   ownedSplit: "{owned} già ottenuti · {left} da sbloccare ora",
   freeAt: "Gratis al livello {n}",
-  unlocked: "Premium sbloccato",
+  unlocked: "Pass stagionale sbloccato",
   rewardsUnlocked: "Hai {n} elementi estetici",
   skip: "Salta",
   go: "Andiamo",
   levelUnlocked: "Livello {n} sbloccato",
   orLevel: "Pass o livello {n}",
   level: "L{n}",
-  unlockNow: "Sblocca ora con Premium",
+  unlockNow: "Sblocca ora con il Pass stagionale",
   allYours: "Hai già tutti gli elementi estetici del Pass stagionale",
-  refunded: "Il tuo acquisto Premium è stato rimborsato",
+  refunded: "Il tuo Pass stagionale è stato rimborsato",
   processing: "Conferma del pagamento in corso…",
   storeLine: "Sblocca subito {n} elementi estetici",
   open: "Apri",

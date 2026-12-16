@@ -1566,6 +1566,32 @@ export interface paths {
                                 guests: number;
                                 total: number;
                             }[];
+                            breakdown?: {
+                                quizball: {
+                                    totalUsers: number;
+                                    dau: number;
+                                    wau: number;
+                                    mau: number;
+                                };
+                                tableDerby: {
+                                    day: string;
+                                    updatedAt: string;
+                                    totalUsers: number;
+                                    newUsers: number;
+                                    dau: number;
+                                    wau: number;
+                                    mau: number;
+                                    matches: number;
+                                    dauSeries: {
+                                        day: string;
+                                        count: number;
+                                    }[];
+                                    signupsPerDay: {
+                                        day: string;
+                                        count: number;
+                                    }[];
+                                } | null;
+                            };
                             generatedAt: string;
                             /** @enum {string} */
                             timezone: "Asia/Tbilisi";
@@ -1746,6 +1772,504 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics/tiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard tiles the database can answer (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tile ids */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ids: string[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/tiles/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Batch of dashboard tiles in one cached round-trip (admin) */
+        get: {
+            parameters: {
+                query: {
+                    ids: string;
+                    fresh?: "1";
+                    cachedOnly?: "1";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Loaded tiles keyed by id, plus unported ids and per-tile errors */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            tiles: {
+                                [key: string]: {
+                                    /** @enum {string} */
+                                    engine?: "clickhouse";
+                                    id: string;
+                                    columns: string[];
+                                    rows: {
+                                        [key: string]: string | number | unknown | unknown;
+                                    }[];
+                                    note: string | null;
+                                    computedAt: string;
+                                };
+                            };
+                            missing: string[];
+                            errors: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid tile ids list */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/tiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One dashboard tile's rows, Georgia days (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    fresh?: "1";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Rows named like the PostHog query the tile replaces */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            engine?: "clickhouse";
+                            id: string;
+                            columns: string[];
+                            rows: {
+                                [key: string]: string | number | unknown | unknown;
+                            }[];
+                            note: string | null;
+                            computedAt: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Tile not ported yet */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/persons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Persons catalog: members, playing guests or Freecroco players (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    kind?: "member" | "guest" | "freecroco";
+                    search?: string;
+                    hideInternal?: "true" | "false";
+                    sort?: "newest" | "oldest";
+                    limit?: number;
+                    offset?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page plus the total count */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            total: number;
+                            persons: {
+                                /** @enum {string} */
+                                kind: "member" | "guest" | "freecroco";
+                                id: string;
+                                name: string | null;
+                                email: string | null;
+                                country: string | null;
+                                firstSeen: string;
+                                lastSeen: string | null;
+                                lastSeenIsDay: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/persons/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One person: profile, stats, games and properties (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: "registered" | "guest";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The person */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            kind: "registered" | "guest";
+                            id: string;
+                            name: string | null;
+                            email: string | null;
+                            country: string | null;
+                            avatarUrl: string | null;
+                            createdAt: string | null;
+                            distinctIds: string[];
+                            linkedGuests: string[];
+                            identityTruncated: boolean;
+                            mergedInto: string | null;
+                            tracked: boolean;
+                            stats: {
+                                [key: string]: string | number | boolean | {
+                                    currency: string;
+                                    cents: number;
+                                }[] | unknown;
+                            };
+                            games: {
+                                mode: string;
+                                plays: number;
+                                days: number;
+                                lastDay: string;
+                            }[];
+                            matchModes: {
+                                mode: string;
+                                matches: number;
+                                wins: number;
+                            }[];
+                            properties: {
+                                [key: string]: string | number | boolean | unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such person */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid kind or id */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/persons/{kind}/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One person's tracked events, newest first (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    kind: "registered" | "guest";
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of events and the cursor for the next */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            events: {
+                                id: string;
+                                at: string;
+                                event: string;
+                                /** @enum {string} */
+                                source: "web" | "server";
+                                path: string | null;
+                                host: string | null;
+                                country: string | null;
+                                browser: string | null;
+                                os: string | null;
+                                deviceType: string | null;
+                                props: {
+                                    [key: string]: string | number | boolean | unknown;
+                                };
+                            }[];
+                            nextBefore: string | null;
+                            tracked: boolean;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Admin role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No such person */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid kind, id, cursor (before) or limit */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lobbies/public": {
         parameters: {
             query?: never;
@@ -1784,11 +2308,26 @@ export interface paths {
                                 /** @enum {string|null} */
                                 duelGame: "buscaminas" | "pistas" | "ultimo" | "minuto" | null;
                                 /** @enum {string|null} */
-                                roomGame: "aproximado" | "shared_player" | "name_chain" | "tenable" | "football_race" | "codenames" | "dato_falso" | "conexiones" | "darts501" | "zone_match" | "draft" | "minuto" | "buscaminas" | "pistas" | "ultimo" | null;
+                                roomGame: "aproximado" | "shared_player" | "name_chain" | "tenable" | "football_race" | "codenames" | "dato_falso" | "conexiones" | "darts501" | "zone_match" | "draft" | "minuto" | "buscaminas" | "pistas" | "ultimo" | "countdown" | "career_path" | null;
                                 isPublic: boolean;
                                 /** Format: date-time */
                                 createdAt: string;
                                 memberCount: number;
+                                participantAvatars: ({
+                                    skin?: string;
+                                    jersey?: string;
+                                    hair?: string;
+                                    glasses?: string;
+                                    facialHair?: string;
+                                    headwear?: string;
+                                    earwear?: string;
+                                    frame?: string;
+                                    shorts?: string;
+                                    socks?: string;
+                                    boots?: string;
+                                    /** @enum {string} */
+                                    hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
+                                } | null)[];
                                 maxMembers: number;
                                 host: {
                                     /** Format: uuid */
@@ -2788,6 +3327,8 @@ export interface paths {
                                 totalCoins: number;
                             };
                             result: {
+                                freezes?: number;
+                                nothingLeft?: boolean;
                                 coins: number;
                                 items: {
                                     slug: string;
@@ -2806,8 +3347,6 @@ export interface paths {
                                 }[];
                                 totalCoins: number;
                                 /** Format: uuid */
-                                freezes?: number;
-                                nothingLeft?: boolean;
                                 duplicateOf?: string;
                                 skipped?: string[];
                             } | null;
@@ -4111,7 +4650,10 @@ export interface paths {
                             nextLevelXp: number | null;
                             complete: boolean;
                             passOwned: boolean;
-                            coinPass?: { slug: string; price: number };
+                            coinPass?: {
+                                slug: string;
+                                price: number;
+                            };
                             levels: {
                                 level: number;
                                 xp: number;
@@ -6203,7 +6745,14 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @default [] */
+                        trophyIds?: string[];
+                    };
+                };
+            };
             responses: {
                 /** @description Acknowledged */
                 200: {
@@ -7965,6 +8514,7 @@ export interface paths {
                                     /** @enum {string} */
                                     hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                 } | null;
+                                ballId?: string;
                                 level: number;
                                 pendingDeletion: boolean;
                                 ranked: {
@@ -7982,7 +8532,6 @@ export interface paths {
                                 } | null;
                                 /** @enum {string} */
                                 friendStatus: "friends";
-                                ballId?: string;
                             }[];
                         };
                     };
@@ -8056,6 +8605,7 @@ export interface paths {
                                         /** @enum {string} */
                                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                     } | null;
+                                    ballId?: string;
                                     level: number;
                                     pendingDeletion: boolean;
                                     ranked: {
@@ -8073,7 +8623,6 @@ export interface paths {
                                     } | null;
                                     /** @enum {string} */
                                     friendStatus: "pending_sent" | "pending_received";
-                                    ballId?: string;
                                 };
                             }[];
                             outgoing: {
@@ -8102,6 +8651,7 @@ export interface paths {
                                         /** @enum {string} */
                                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                                     } | null;
+                                    ballId?: string;
                                     level: number;
                                     pendingDeletion: boolean;
                                     ranked: {
@@ -8119,7 +8669,6 @@ export interface paths {
                                     } | null;
                                     /** @enum {string} */
                                     friendStatus: "pending_sent" | "pending_received";
-                                    ballId?: string;
                                 };
                             }[];
                             incomingCount: number;
@@ -11666,6 +12215,7 @@ export interface paths {
                             ru?: string;
                             pt?: string;
                             de?: string;
+                            it?: string;
                             fr?: string;
                             el?: string;
                         };
@@ -11677,6 +12227,7 @@ export interface paths {
                             ru?: string;
                             pt?: string;
                             de?: string;
+                            it?: string;
                             fr?: string;
                             el?: string;
                         };
@@ -12541,7 +13092,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a compressed/any-date TEST tournament (admin, non-prod) */
+        /**
+         * Create a compressed/any-date TEST tournament (admin, non-prod)
+         * @description config.event_date is refused (400): it keys the weekly host-run show, one per slug and date.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -16713,6 +17267,32 @@ export interface components {
                 guests: number;
                 total: number;
             }[];
+            breakdown?: {
+                quizball: {
+                    totalUsers: number;
+                    dau: number;
+                    wau: number;
+                    mau: number;
+                };
+                tableDerby: {
+                    day: string;
+                    updatedAt: string;
+                    totalUsers: number;
+                    newUsers: number;
+                    dau: number;
+                    wau: number;
+                    mau: number;
+                    matches: number;
+                    dauSeries: {
+                        day: string;
+                        count: number;
+                    }[];
+                    signupsPerDay: {
+                        day: string;
+                        count: number;
+                    }[];
+                } | null;
+            };
             generatedAt: string;
             /** @enum {string} */
             timezone: "Asia/Tbilisi";
@@ -18223,6 +18803,7 @@ export interface components {
             registered: number;
             guestsPlayed: number;
             converters: number;
+            tableDerby?: number;
             total: number;
         };
         FriendsResponse: {
@@ -18247,6 +18828,7 @@ export interface components {
                     /** @enum {string} */
                     hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                 } | null;
+                ballId?: string;
                 level: number;
                 pendingDeletion: boolean;
                 ranked: {
@@ -18264,7 +18846,6 @@ export interface components {
                 } | null;
                 /** @enum {string} */
                 friendStatus: "friends";
-                ballId?: string;
             }[];
         };
         FriendRequestsResponse: {
@@ -18294,6 +18875,7 @@ export interface components {
                         /** @enum {string} */
                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                     } | null;
+                    ballId?: string;
                     level: number;
                     pendingDeletion: boolean;
                     ranked: {
@@ -18311,7 +18893,6 @@ export interface components {
                     } | null;
                     /** @enum {string} */
                     friendStatus: "pending_sent" | "pending_received";
-                    ballId?: string;
                 };
             }[];
             outgoing: {
@@ -18340,6 +18921,7 @@ export interface components {
                         /** @enum {string} */
                         hairColor?: "natural" | "platinum" | "ginger" | "silver" | "blue_tips" | "pink_streaks";
                     } | null;
+                    ballId?: string;
                     level: number;
                     pendingDeletion: boolean;
                     ranked: {
@@ -18357,7 +18939,6 @@ export interface components {
                     } | null;
                     /** @enum {string} */
                     friendStatus: "pending_sent" | "pending_received";
-                    ballId?: string;
                 };
             }[];
             incomingCount: number;

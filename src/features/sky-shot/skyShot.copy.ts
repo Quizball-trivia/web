@@ -358,6 +358,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   it: {
+    guestPrompt: "Registrati per salvare i progressi ed entrare in classifica.",
     brand: ["SKY", "SHOT"],
     tag: "Più rara è la risposta, più in alto sale il pallone",
     lines: (kicks, seconds) => [

@@ -507,11 +507,11 @@ export default function DevTimersPage() {
   const [loaderVisible, setLoaderVisible] = useState(false);
   const [loaderDurationMs, setLoaderDurationMs] = useState(5_000);
   const [loaderRunId, setLoaderRunId] = useState(0);
-  const [unlock, setUnlock] = useState<"month" | "year" | null>(null);
-  useEffect(() => {
+  const [unlock, setUnlock] = useState<"month" | "year" | null>(() => {
+    if (typeof window === 'undefined') return null;
     const plan = new URLSearchParams(window.location.search).get("unlock");
-    if (plan === "month" || plan === "year") setUnlock(plan);
-  }, []);
+    return plan === "month" || plan === "year" ? plan : null;
+  });
   const [ticketModalOpen, setTicketModalOpen] = useState(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tickets') === '0',
   );
