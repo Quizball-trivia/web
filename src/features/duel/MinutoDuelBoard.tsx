@@ -9,6 +9,7 @@ import { GoalCard, GoalPicture } from "@/features/minuto/MinutoCard";
 import { MinuteInput } from "@/features/minuto/MinuteInput";
 import { formatMinute } from "@/features/minuto/minuto.logic";
 import { minutoCopy } from "@/features/minuto/minuto.copy";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import type { DuelCopy } from "./duel.copy";
 import type { MinutoDuelView, Seat } from "./duel.views";
 import { DuelAvatar } from "./DuelAvatar";
@@ -86,6 +87,9 @@ export function MinutoDuelBoard({ view, mySeat, names, avatars, copy, locale, fi
   finished: boolean; paused?: boolean; busy: boolean; onGuess: (minute: number) => void;
 }) {
   const c = minutoCopy(locale);
+  // On the show set the clock, the guesses and the scores are up there and this is a narrow column at every width.
+  const onSet = useStageSet() !== null;
+  const w = (classes: string) => (onSet ? classes.replace(/\S*lg:\S+/g, "") : classes);
   const rival: Seat = mySeat === 0 ? 1 : 0;
   const open = !finished && view.phase === "guess";
   const settled = view.phase === "guess" ? null : view.settled;
@@ -110,47 +114,51 @@ export function MinutoDuelBoard({ view, mySeat, names, avatars, copy, locale, fi
   const bottomBar = "col-span-2 row-start-3 self-end pb-1 pt-1 lg:col-span-1 lg:p-0";
 
   return (
-    <div className="grid flex-1 grid-cols-2 grid-rows-[auto_auto_1fr] gap-x-2 gap-y-3 lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_1fr_auto] lg:items-start lg:gap-x-6 lg:gap-y-4">
+    <div className={w("grid flex-1 grid-cols-2 grid-rows-[auto_auto_1fr] gap-x-2 gap-y-3 lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_1fr_auto] lg:items-start lg:gap-x-6 lg:gap-y-4")}>
       {/* Desktop column cards behind each player's header, box (and, for you, the input). */}
-      <div aria-hidden className={cn("hidden rounded-3xl border border-t-4 border-white/15 bg-transparent lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:block lg:self-stretch", SEAT_TOP.me)} />
-      <div aria-hidden className={cn("hidden rounded-3xl border border-t-4 border-white/15 bg-transparent lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block lg:self-stretch", SEAT_TOP.rival)} />
+      <div aria-hidden className={cn(w("hidden rounded-3xl border border-t-4 border-white/15 bg-transparent lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:block lg:self-stretch"), SEAT_TOP.me)} />
+      <div aria-hidden className={cn(w("hidden rounded-3xl border border-t-4 border-white/15 bg-transparent lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block lg:self-stretch"), SEAT_TOP.rival)} />
 
-      <SeatHeader name={copy.you} avatar={avatars[mySeat]} score={view.scores[mySeat]} scoreLabel={c.seatScore(copy.you, view.scores[mySeat])} className="relative lg:col-start-1 lg:row-start-1 lg:mx-4 lg:mt-5" />
-      <SeatHeader name={names[rival]} avatar={avatars[rival]} score={view.scores[rival]} scoreLabel={c.seatScore(names[rival], view.scores[rival])} className="relative lg:col-start-3 lg:row-start-1 lg:mx-4 lg:mt-5" />
+      {!onSet && <>
+      <SeatHeader name={copy.you} avatar={avatars[mySeat]} score={view.scores[mySeat]} scoreLabel={c.seatScore(copy.you, view.scores[mySeat])} className={w("relative lg:col-start-1 lg:row-start-1 lg:mx-4 lg:mt-5")} />
+      <SeatHeader name={names[rival]} avatar={avatars[rival]} score={view.scores[rival]} scoreLabel={c.seatScore(names[rival], view.scores[rival])} className={w("relative lg:col-start-3 lg:row-start-1 lg:mx-4 lg:mt-5")} />
+      </>}
 
-      <div className="col-span-2 row-start-1 flex min-w-0 flex-col lg:col-span-1 lg:col-start-2 lg:row-span-4 lg:row-start-1">
-        <div className="flex items-center justify-end gap-2 lg:justify-center">
-          <p aria-hidden className="mr-auto hidden text-2xl font-black uppercase tracking-tight lg:mr-2 lg:block" style={poppins}>{c.brandA} <span className="text-brand-orange">{c.brandB}</span></p>
-          <span className="rounded-full bg-surface-page px-3 py-1 text-xs font-black uppercase tabular-nums lg:text-sm" style={poppins}>{copy.round(view.round + 1, view.totalRounds)}</span>
-          <span className="hidden rounded-full border border-white/30 px-3 py-1 text-xs font-black uppercase text-white/80 lg:inline lg:text-sm" style={poppins}>{c.withData}</span>
+      <div className={w("col-span-2 row-start-1 flex min-w-0 flex-col lg:col-span-1 lg:col-start-2 lg:row-span-4 lg:row-start-1")}>
+        <div className={w("flex items-center justify-end gap-2 lg:justify-center")}>
+          <p aria-hidden className={w("mr-auto hidden text-2xl font-black uppercase tracking-tight lg:mr-2 lg:block")} style={poppins}>{c.brandA} <span className="text-brand-orange">{c.brandB}</span></p>
+          <span className={w("rounded-full bg-surface-page px-3 py-1 text-xs font-black uppercase tabular-nums lg:text-sm")} style={poppins}>{copy.round(view.round + 1, view.totalRounds)}</span>
+          <span className={w("hidden rounded-full border border-white/30 px-3 py-1 text-xs font-black uppercase text-white/80 lg:inline lg:text-sm")} style={poppins}>{c.withData}</span>
         </div>
-        <GoalCard goal={view.goal} locale={locale} minute={settled ? settled.answer : null} className="mt-2 lg:mt-3" />
-        <GoalPicture goal={view.goal} locale={locale} minute={settled ? settled.answer : null} className="mt-3 lg:aspect-[21/9]" />
+        <GoalCard goal={view.goal} locale={locale} minute={settled ? settled.answer : null} className={w("mt-2 lg:mt-3")} />
+        {!onSet && <GoalPicture goal={view.goal} locale={locale} minute={settled ? settled.answer : null} className={w("mt-3 lg:aspect-[21/9]")} />}
         <div className="mt-3"><RoundDots view={view} mySeat={mySeat} /></div>
       </div>
 
+      {!onSet && <>
       <SeatMinute name={copy.you} heading={c.minuteBox} answered={meAnswered || myGuess !== null} minute={myGuess} revealed={Boolean(settled)} side="me" points={settled ? settled.points[mySeat] : null}
         status={settled ? (myGuess === null ? copy.md.noAnswer : `${myGuess}'`) : myGuess !== null ? `${myGuess}'` : meAnswered ? copy.md.answered : copy.md.thinking}
-        className="relative col-start-1 row-start-2 lg:mx-4" />
+        className={w("relative col-start-1 row-start-2 lg:mx-4")} />
       <SeatMinute name={names[rival]} heading={c.minuteBox} answered={rivalAnswered || theirGuess !== null} minute={theirGuess} revealed={Boolean(settled)} side="rival" points={settled ? settled.points[rival] : null}
         status={settled ? (theirGuess === null ? copy.md.noAnswer : `${theirGuess}'`) : rivalAnswered ? copy.md.answered : copy.md.thinking}
-        className="relative col-start-2 row-start-2 lg:col-start-3 lg:mx-4 lg:mb-5" />
+        className={w("relative col-start-2 row-start-2 lg:col-start-3 lg:mx-4 lg:mb-5")} />
+      </>}
 
       {open && !meAnswered && (
-        <div className={cn(bottomBar, "lg:relative lg:col-start-1 lg:row-start-3 lg:mx-4 lg:mb-5")}>
-          <MinuteInput key={view.round} locale={locale} busy={busy || paused} onSubmit={onGuess} id={`minuto-duel-${view.round}`} stackOnDesktop />
+        <div className={w(cn(bottomBar, "lg:relative lg:col-start-1 lg:row-start-3 lg:mx-4 lg:mb-5"))}>
+          <MinuteInput key={view.round} locale={locale} busy={busy || paused} onSubmit={onGuess} id={`minuto-duel-${view.round}`} stackOnDesktop={!onSet} />
         </div>
       )}
       {open && meAnswered && (
-        <div className={cn(bottomBar, "lg:relative lg:col-start-1 lg:row-start-3 lg:mx-4 lg:mb-5")}>
-          <p role="status" className="rounded-2xl bg-white/[0.07] px-4 py-3 text-center text-sm font-bold text-white/80">{rivalAnswered ? copy.md.revealing : copy.md.waitingRival(names[rival])}</p>
+        <div className={w(cn(bottomBar, "lg:relative lg:col-start-1 lg:row-start-3 lg:mx-4 lg:mb-5"))}>
+          <p role="status" className="rounded-2xl bg-white/[0.07] px-4 py-3 text-center text-sm font-bold text-white/80">{onSet && myGuess !== null && <span className="block text-2xl font-black tabular-nums text-white" style={poppins}>{`${myGuess}'`}</span>}{rivalAnswered ? copy.md.revealing : copy.md.waitingRival(names[rival])}</p>
         </div>
       )}
       {settled && (
-        <div className={cn(bottomBar, "lg:col-start-2 lg:row-start-5")}>
+        <div className={w(cn(bottomBar, "lg:col-start-2 lg:row-start-5"))}>
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} role="status" className="rounded-2xl bg-white/[0.07] px-4 py-3 text-center">
-            <p className="text-base font-black text-brand-yellow lg:text-xl" style={poppins}>{verdict}</p>
-            <p className="mt-0.5 text-lg font-black uppercase lg:text-2xl" style={poppins}>{copy.md.was(formatMinute(settled.answer))}</p>
+            <p className={w("text-base font-black text-brand-yellow lg:text-xl")} style={poppins}>{verdict}</p>
+            <p className={w("mt-0.5 text-lg font-black uppercase lg:text-2xl")} style={poppins}>{copy.md.was(formatMinute(settled.answer))}</p>
           </motion.div>
         </div>
       )}

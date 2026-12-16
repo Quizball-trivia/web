@@ -14,6 +14,9 @@ import { GameFeedbackSlot } from "@/features/feedback/GameFeedback";
 import { fetchTenablePractice, sendTenableFeedback, tenableDailyApi, type TenableServerRun } from "./tenable.api";
 import { tenableCopy } from "./tenable.copy";
 import { toSoloState } from "./tenable.adapt";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { tenableStage } from "./tenable.cues";
+import { soloTowerView } from "./tenable.solo";
 import { TENABLE_CALENDAR, TenableEndView, TenablePlayView, tenableDailyGame } from "./TenableSolo";
 
 const loadBoard = (day: string, locale: string) => tenableDailyApi.leaderboard(day, locale);
@@ -41,6 +44,7 @@ export function TenableDaily({ locale, onExit, onEvent, initialDay, onDay }: {
   const daily = useWordDaily<TenableServerRun, never>({ api: tenableDailyApi, calendar: TENABLE_CALENDAR, locale, initialDay, onDay, onEvent, resendStaleAnswers: true });
   const { state, day } = daily;
   const solo = useMemo(() => (state ? toSoloState(state, locale) : null), [state, locale]);
+  const onStage = useMemo(() => (solo ? soloTowerView(solo) : null), [solo]);
   // The end sheet stays on the play screen until the player asks for the result (the last answer's moment).
   const [resultFor, setResultFor] = useState<string | null>(null);
   // Compared with the current run's key: a result seen on another day or account does not carry over.
@@ -99,6 +103,7 @@ export function TenableDaily({ locale, onExit, onEvent, initialDay, onDay }: {
       onStart={() => { void daily.play().then((run) => { if (run) daily.setView(run.state.done && resultFor === runKey ? "end" : "play"); }); }}
       onExit={onExit}
       secondary={status !== "started" ? practice?.("") : undefined}
+      stage={(screen) => (onStage ? <SoloStage spec={tenableStage} view={onStage} run={runKey} locale={locale}>{screen}</SoloStage> : screen)}
       play={play} end={daily.view === "end" ? end : null} />
   );
 }

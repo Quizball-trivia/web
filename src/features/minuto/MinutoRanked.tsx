@@ -15,7 +15,7 @@ import { Frame, GreenButton, QuietButton, Sheet, TopBar, poppins, useResendRetai
 import type { Locale } from "@/lib/i18n/locale";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { minutoCopy } from "./minuto.copy";
-import { duelRankedStage } from "@/features/online-kit/duelRanked.cues";
+import { minutoStage } from "./minuto.stage";
 
 /**
  * "What Minute?" as a ranked 1v1 table (Season 3). The rules and the board are the friend duel's; the match runs on
@@ -117,5 +117,5 @@ export const minutoRankedScreens: RoomGameScreens<MinutoRankedView, MinutoRanked
   Board,
   Results,
   wide: () => true,
-  stage: duelRankedStage<MinutoRankedView>(),
+  stage: minutoStage,
 };

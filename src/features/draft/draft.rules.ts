@@ -524,8 +524,15 @@ export function matchDayGoals(seed: string, goals: readonly [number, number], sl
 }
 
 /** How long one match stays on screen: about a second, longer while a perfect run is alive near the end. */
-export const SEASON_PACE = { match: 1000, tense: 1600, tenseLast: 8, runEnded: 2000, end: 1500 };
-export function matchMs(season: { games: number; matches: MatchResult[] }, index: number): number {
+export const SEASON_PACE = { match: 1000, tense: 1600, big: 3000, tenseLast: 8, runEnded: 2000, end: 3000 };
+/** Worth slowing down for: the last day, and a meeting with the team you are racing for the title in the second half. Known before kick-off, so the pace gives no result away. */
+export function isBigMatch(season: { games: number; matches: MatchResult[]; race?: RaceStep[] }, index: number): boolean {
+  if (index === season.games - 1) return true;
+  const before = season.race?.[index - 1];
+  return !!before && index >= season.games / 2 && before.position <= 3 && before.leader === season.matches[index]?.opponent.name;
+}
+export function matchMs(season: { games: number; matches: MatchResult[]; race?: RaceStep[] }, index: number): number {
+  if (isBigMatch(season, index)) return SEASON_PACE.big;
   const stillPerfect = season.matches.slice(0, index).every((m) => m.gf > m.ga);
   return stillPerfect && index >= season.games - SEASON_PACE.tenseLast ? SEASON_PACE.tense : SEASON_PACE.match;
 }

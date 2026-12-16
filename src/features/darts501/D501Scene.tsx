@@ -39,7 +39,7 @@ const SPARKS = 80;
 /** Darts are drawn larger than life so they read on a phone. */
 const DART_SCALE = 1.45;
 
-function boardTexture(): THREE.CanvasTexture {
+export function boardTexture(): THREE.CanvasTexture {
   const S = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = S;

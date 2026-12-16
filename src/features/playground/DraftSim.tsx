@@ -7,14 +7,15 @@ import { randomBotAvatar } from "@/features/auction/data/botAvatars";
 import { draftCopy } from "@/features/draft/draft.copy";
 import { activeSeat, botPick, finish, isShared, leagueOf, newDraft, pick, respin, signAcademy, slotsOf, type ChallengeTarget, type DraftMode, type DraftState, type DraftUniverse } from "@/features/draft/draft.engine";
 import { FREE_RESPINS, RESPIN_COST, SEASON_PACE, lines, matchDay, matchMs, pickSeconds, predictSeason, rankKey, type Era, type FormationId, type MatchDay, type SeasonResult, type Variant } from "@/features/draft/draft.rules";
-import { ChallengeIntro, DraftBoard, DraftIntro, DraftLeaderboard, DraftSetup, type DraftSetupValues, MatchDayView, RoomTable, SeasonResultView, SeasonTicker, TeamSheet, XiReady, type BoardRow, type BoardSeat } from "@/features/draft/DraftViews";
+import { ChallengeIntro, DraftBoard, DraftIntro, DraftLeaderboard, DraftSetup, type DraftSetupValues, MatchDayView, RoomTable, SeasonResultView, TeamSheet, XiReady, type BoardRow, type BoardSeat } from "@/features/draft/DraftViews";
+import { SeasonTicker } from "@/features/draft/DraftSeason";
 import { Frame } from "@/features/wordgames/ui";
 import { LEAGUES, RIVAL_NAMES, opponents, otherClubOf, otherSeasonOf, spinFrom } from "./fixtures/draft";
 import { REAL_PACK_URL, realUniverse, type RealPack } from "./fixtures/draftReal";
 
 export const UNIVERSE: DraftUniverse = { leagues: LEAGUES, spin: spinFrom, otherClub: otherClubOf, otherSeason: otherSeasonOf, opponents };
 /** How long the reels roll. */
-const ROLL_MS = 1000;
+const ROLL_MS = 700;
 /** A placeholder for the real short link; the real game encodes the draw on the server. */
 export const challengeLink = (t: Pick<ChallengeTarget, "seed">) => `quizball.io/d/${t.seed.replace(/[^a-z0-9]/gi, "").slice(-8)}`;
 type Log = (action: string, ...args: unknown[]) => void;
@@ -127,7 +128,12 @@ function DraftSimInner({ config, locale, log, u, onMoment, clear }: { config: Dr
   const [versus, setVersus] = useState<{ seat: BoardSeat; match: MatchDay; seed: string } | null>(null);
   const [s, setS] = useState<DraftState>(() => make(config.mode, { seats: config.seats }));
   const [rolling, setRolling] = useState<string | null>(null);
+  const [rollingSeason, setRollingSeason] = useState(false);
   const spinning = rolling !== null;
+  const [fast, setFast] = useState(false);
+  const [matchSpeed, setMatchSpeed] = useState(1);
+  const fastRef = useRef(fast);
+  useEffect(() => { fastRef.current = fast; }, [fast]);
   const [upTo, setUpTo] = useState(0);
   const multi = isShared(s.mode);
   const clock = pickSeconds(s.seats.length);
@@ -156,12 +162,12 @@ function DraftSimInner({ config, locale, log, u, onMoment, clear }: { config: Dr
       sfx("spin");
     } else setArmed(true);
   }, [screen, s.phase, s.mode, s.spin.id, sfx]);
-  const spinNow = () => { setArmed(false); setUndoFrom(null); setRolling(s.spin.id); sfx("spin"); };
+  const spinNow = () => { setRollingSeason(false); setArmed(false); setUndoFrom(null); setRolling(s.spin.id); sfx("spin"); };
   useEffect(() => {
     if (!rolling) return;
-    const t = setTimeout(() => { setRolling(null); sfx("land"); }, ROLL_MS / config.speed);
+    const t = setTimeout(() => setRolling(null), ROLL_MS / config.speed);
     return () => clearTimeout(t);
-  }, [rolling, config.speed, sfx]);
+  }, [rolling, config.speed]);
 
   // Bots pick after a short think; my own clock (duel/room) auto-picks for me at zero.
   const seat = activeSeat(s);
@@ -216,9 +222,9 @@ function DraftSimInner({ config, locale, log, u, onMoment, clear }: { config: Dr
     const season = s.seasons[0];
     if (upTo >= season.games) { sfx("fullTime"); const t = setTimeout(() => setScreen("result"), SEASON_PACE.end / config.speed); return () => clearTimeout(t); }
     if (holding) { const t = setTimeout(() => setHeldFor(season), SEASON_PACE.runEnded / config.speed); return () => clearTimeout(t); }
-    const t = setTimeout(() => setUpTo((v) => v + 1), matchMs(season, upTo) / config.speed);
+    const t = setTimeout(() => { setUpTo((v) => v + 1); setMatchSpeed(fastRef.current ? 2 : 1); }, matchMs(season, upTo) / config.speed / matchSpeed);
     return () => clearTimeout(t);
-  }, [screen, upTo, holding, s.seasons, s.mode, config.speed, sfx]);
+  }, [screen, upTo, holding, s.seasons, s.mode, config.speed, matchSpeed, sfx]);
 
   // The result's own sound, once per result screen.
   useEffect(() => {
@@ -230,7 +236,7 @@ function DraftSimInner({ config, locale, log, u, onMoment, clear }: { config: Dr
     if (s.coinsEarned > 0) { const t = setTimeout(() => sfx("coins"), 1200); return () => clearTimeout(t); }
   }, [screen, s.seasons, s.mode, s.match, s.coinsEarned, sfx]);
 
-  const begin = (next: DraftState) => { lastSpin.current = ""; setClockLeft({ key: "", left: clock }); setArmed(false); setRolling(null); setUndoFrom(null); setS(next); setScreen("draft"); };
+  const begin = (next: DraftState) => { lastSpin.current = ""; setRollingSeason(false); setClockLeft({ key: "", left: clock }); setArmed(false); setRolling(null); setUndoFrom(null); setS(next); setScreen("draft"); };
   const restart = (mode: DraftMode = s.mode) => {
     setTarget(null);
     const done = mode === "daily" && config.intro ? readAttempt(variant, dailyKey()) : null;
@@ -302,7 +308,7 @@ function DraftSimInner({ config, locale, log, u, onMoment, clear }: { config: Dr
       ) : screen === "draft" ? (
         <DraftBoard locale={locale} slots={slots} spin={s.spin} league={league} variant={s.variant} round={s.round} seats={boardSeats(s)} myPicks={s.seats[0].picks}
           taken={takenView(s, c.you)} respins={s.respins} respinCost={s.mode === "free" ? RESPIN_COST : null} coins={s.mode === "free" ? s.coins : null} mode={s.mode} notice={notice}
-          spinning={spinning} armed={armed} onSpin={spinNow} pool={pool} feed={multi ? feedText : null} seconds={multi && !s.seats[seat].bot ? seconds : null} waitingFor={multi && s.seats[seat].bot ? s.seats[seat].name : null}
+          spinning={spinning && rollingSeason ? "season" : spinning} onReelStop={() => sfx("land")} armed={armed} onSpin={spinNow} pool={pool} feed={multi ? feedText : null} seconds={multi && !s.seats[seat].bot ? seconds : null} waitingFor={multi && s.seats[seat].bot ? s.seats[seat].name : null}
           undoName={undoFrom?.name ?? null} onUndo={undo}
           onPick={(playerId, slotId) => {
             log("onPick", playerId, slotId);
@@ -317,11 +323,11 @@ function DraftSimInner({ config, locale, log, u, onMoment, clear }: { config: Dr
             log("onRespin", kind); sfx("respin");
             // A refused re-spin changes nothing: it must not make the next squad roll by itself.
             const next = respin(u, s, kind);
-            if (next.spin.id !== s.spin.id) { respinPressed.current = true; setUndoFrom(null); }
+            if (next.spin.id !== s.spin.id) { respinPressed.current = true; setRollingSeason(kind === "season"); setUndoFrom(null); }
             setS(next);
           }} onExit={exit} />
       ) : screen === "season" && s.seasons ? (
-        <SeasonTicker locale={locale} seed={s.seed} season={s.seasons[0]} slots={slots} picks={s.seats[0].picks} variant={s.variant} upTo={upTo} matchTime={matchMs(s.seasons[0], upTo) / config.speed} holding={holding} onGoal={(mine) => { sfx(mine ? "goal" : "conceded"); moment({ kind: "goal", mine }); }} onSkip={() => setScreen("result")} />
+        <SeasonTicker locale={locale} seed={s.seed} season={s.seasons[0]} slots={slots} picks={s.seats[0].picks} variant={s.variant} upTo={upTo} matchTime={matchMs(s.seasons[0], upTo) / config.speed / matchSpeed} fast={fast} onFast={() => setFast((v) => !v)} holding={holding} onGoal={(mine) => { sfx(mine ? "goal" : "conceded"); moment({ kind: "goal", mine }); }} onSkip={() => setScreen("result")} />
       ) : screen === "versus" && versus ? (
         <MatchDayView key={versus.seed} locale={locale} match={versus.match} me={boardSeats(s)[0]} rival={versus.seat} slots={slots} seed={versus.seed} reveal={!seenVersus.includes(versus.seed)} onFinish={(won) => { if (!seenVersus.includes(versus.seed)) { sfx(won ? "matchWin" : "defeat"); setSeenVersus((x) => [...x, versus.seed]); } }} onGoal={(mine) => sfx(mine ? "goal" : "conceded")} onBack={() => setScreen("result")} onExit={exit} />
       ) : s.seasons && s.mode === "duel" && s.match ? (

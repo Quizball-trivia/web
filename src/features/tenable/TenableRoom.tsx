@@ -22,6 +22,7 @@ import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPa
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { Lives, TenableTower } from "./TenableTower";
 import type { TenableCommand, TenableView } from "./tenable.view";
+import { OffSet, OnSet } from "@/features/stage/set/OffSet";
 import { tenableStage } from "./tenable.cues";
 
 /** What the board needs from the room connection (the playground hands in a stand-in). */
@@ -183,11 +184,13 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   return (
     <div className="flex flex-1 flex-col">
       {top}
-      <div className="mt-3 flex gap-2">
+      <OffSet><div className="mt-3 flex gap-2">
         {mine && <SeatCard name={c.you} avatar={mine.avatar} flair={mine.flair} tone="you" active={myTurn} score={mine.score} marks={<Lives lives={view.seats[me].lives} max={view.maxLives} label={t.livesLeft(view.seats[me].lives)} small />} />}
         {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={view.phase === "turn" && view.turn === rival} score={theirs.score}
           marks={<Lives lives={view.seats[rival].lives} max={view.maxLives} label={t.livesLeft(view.seats[rival].lives)} small />} />}
-      </div>
+      </div></OffSet>
+      {/* On the set the lives are dots on the towers: said here for a screen reader. */}
+      <OnSet><p className="sr-only">{c.you}: {t.livesLeft(view.seats[me].lives)}. {theirs?.name ?? c.rival}: {t.livesLeft(view.seats[rival].lives)}.</p></OnSet>
       {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
       {turnCard}
       {feedbackLine}

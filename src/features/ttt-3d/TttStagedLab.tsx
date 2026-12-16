@@ -566,8 +566,8 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
 
   const cue = useStageCue();
   const look = TTT_LOOKS.find((l) => l.id === items.look)?.look ?? TTT_LOOKS[0].look;
-  const [mode, setMode] = useState<{ mode: 'ground' | 'wings' | 'band'; reduced: boolean }>({ mode: 'band', reduced });
-  const onMode = useCallback((m: 'ground' | 'wings' | 'band', o: { reduced: boolean }) => setMode({ mode: m, reduced: o.reduced }), []);
+  const [mode, setMode] = useState<{ mode: 'set' | 'ground' | 'wings' | 'band'; reduced: boolean }>({ mode: 'band', reduced });
+  const onMode = useCallback((m: 'set' | 'ground' | 'wings' | 'band', o: { reduced: boolean }) => setMode({ mode: m, reduced: o.reduced }), []);
   const youCelebration = useCallback((game: number) => celebrationFor(owned.celebrations, seedOf(`ttt:${game}:you`)), [owned.celebrations]);
   const rivalCelebration = useCallback((game: number) => celebrationFor(RIVAL_OWNED.celebrations, seedOf(`ttt:${game}:rival`)), []);
   const youTricks = useMemo(() => tricksOf(owned.cards), [owned.cards]);

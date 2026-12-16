@@ -245,7 +245,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     <MotionConfig reducedMotion="user">
       {backdrop && <backdrop.Scene matchId={matchId ?? snapshot?.matchId ?? null} snapshot={snapshot} view={view} showing={sceneOn} />}
       {staged && snapshot && view
-        ? <RoomStage spec={staged} snapshot={snapshot} view={view} wide={wide}>{results ?? <Frame lang={locale} wide={wide} clear>{body}</Frame>}</RoomStage>
+        ? <RoomStage key={snapshot.matchId} spec={staged} snapshot={snapshot} view={view} wide={wide} locale={locale} nowMs={room.nowMs}>{results ?? <Frame lang={locale} wide={wide} clear>{body}</Frame>}</RoomStage>
         : results ?? <Frame lang={locale} wide={wide} full={full} clear={sceneOn}>{body}</Frame>}
     </MotionConfig>
   );

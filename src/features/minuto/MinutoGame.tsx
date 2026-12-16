@@ -13,6 +13,10 @@ import { findPublicGameByModeId, publicGamePath, relatedPublishedGames } from "@
 import { PublicCardGrid } from "@/features/marketing/public/PublicCards";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { minutoStage } from "./minuto.stage";
+import { soloMinuteView } from "./minuto.solo";
 import type { Locale } from "@/lib/i18n/locale";
 import { MinutoApiError, isNetworkFailure, minutoApi, type MinutoReview, type MinutoRun, type MinutoRunState } from "@/lib/repositories/minuto.repo";
 import {
@@ -368,7 +372,8 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     setView(target === day && state?.done ? "end" : "intro");
   };
 
-  return (
+  const onStage = useMemo(() => (view === "play" && state ? soloMinuteView(state) : null), [view, state]);
+  const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
       <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", view === "play" && "lg:max-w-4xl lg:px-8", view === "end" && "md:max-w-3xl md:px-6")}>
         {versions === null ? (
@@ -398,6 +403,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
       </div>
     </div>
   );
+  return onStage ? <SoloStage spec={minutoStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -513,15 +519,17 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onGu
         })}
       </ol>
 
+      <OffSet>
       <div className="mt-3 flex items-center justify-between text-sm">
         <span className="font-bold text-white/60">{c.score}</span>
         <span className="text-xl font-black tabular-nums" style={poppins}>{state.score}<span className="text-sm text-white/45"> / {MAX_SCORE}</span></span>
       </div>
+      </OffSet>
 
       {goal ? (
         <div className="mt-2 flex flex-col gap-3">
           <GoalCard goal={goal} locale={locale} minute={settled ? settled.answer : null} />
-          <GoalPicture goal={goal} locale={locale} minute={settled ? settled.answer : null} className="lg:aspect-[21/9]" />
+          <OffSet><GoalPicture goal={goal} locale={locale} minute={settled ? settled.answer : null} className="lg:aspect-[21/9]" /></OffSet>
         </div>
       ) : (
         <p className="mt-6 text-center text-sm text-white/60">{c.loading}</p>

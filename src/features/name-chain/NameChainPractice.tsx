@@ -1,13 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import { nameChainCopy, wordDailyCopy, wordSharedCopy } from "@/features/wordgames/copy";
 import { AnswerBox, Chips, Frame, GreenButton, QuietButton, TopBar, poppins } from "@/features/wordgames/ui";
 import { createDailyGameCall, DailyGameApiError } from "@/lib/repositories/dailyGameApi";
 import { cn } from "@/lib/utils";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
 import { Lettered } from "./Lettered";
+import { nameChainStage } from "./nameChain.cues";
+import { soloPracticeView } from "./nameChain.solo";
 import { nameChainPracticeCopy } from "./nameChainPractice.copy";
 import { applyPractice, bestOf, emptyPractice, namedIn, practiceRequest, type PracticeRequest, type PracticeState, type PracticeStepResponse } from "./nameChainPractice.logic";
 
@@ -89,7 +93,10 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
   // The letter the chain ended on: the "could have said" names answer it.
   const endedLetter = state.letter;
 
+  const onStage = useMemo(() => soloPracticeView(state), [state]);
+
   return (
+    <SoloStage spec={nameChainStage} view={onStage} run="practice" locale={locale}>
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-name-chain-practice>
         <TopBar brand={brand} seconds={null} exitLabel={c.exit} onExit={onBack}
@@ -99,6 +106,7 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
           <span className="text-xs font-bold uppercase tracking-wide text-white/60">{p.inChain(named)}</span>
           {best > 0 && <span className="text-xs font-bold text-white/60">{p.best(best)}</span>}
         </div>
+        <OffSet>
         {current && (
           <div className="mt-3 rounded-2xl border border-white/10 px-4 py-4 text-center">
             <p className="text-[11px] font-black uppercase tracking-wide text-white/55">{current.given ? g.supplied : c.you}</p>
@@ -116,6 +124,7 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
             )}
           </div>
         )}
+        </OffSet>
         {open && (
           <>
             <div className="mt-3 rounded-2xl bg-brand-green px-4 py-3 text-white shadow-lg shadow-black/20">
@@ -167,5 +176,6 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
         )}
       </div>
     </Frame>
+    </SoloStage>
   );
 }

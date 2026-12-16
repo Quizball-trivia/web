@@ -21,9 +21,10 @@ import type { PlayerTitleValue } from '@/features/flair/catalog';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme } from '@/features/stadium/theme';
 import type { StageShot } from './stageExtras';
+import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/stageSet';
 import type { AvatarCustomization } from '@/types/game';
 import { cn } from '@/lib/utils';
-import { createFpsMeter, useFpsReading, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
+import { createFpsMeter, useFpsReading, useCadenceReady, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
 import type { StageCue, StageEvent } from './stageCue';
 import type { StageLayout } from './stage.director';
 import type { StageSceneInput, StageSeatView } from './StageScene';
@@ -84,7 +85,7 @@ export interface MatchStageProps {
    */
   clearBody?: boolean;
   /** How the stage is laid out right now ('ground': the board lies on the pitch and kicks land in it). */
-  onMode?: (mode: 'ground' | 'wings' | 'band', o: { reduced: boolean }) => void;
+  onMode?: (mode: 'set' | 'ground' | 'wings' | 'band', o: { reduced: boolean }) => void;
   /** The tier in use, as it changes (dev readouts, measurements). */
   onTier?: (tier: StageTier | null) => void;
   /** Whether a cue called now will be played: the scene has painted, or there is none (the flat tier). */
@@ -96,10 +97,24 @@ export interface MatchStageProps {
    * (the low one kicks fewer ways); with no canvas it sits flat at the top of the body.
    */
   ground?: { board: ReactNode; width: number; uprights?: GroundUpright[] } | null;
+  /**
+   * The game's own set (features/stage/set): its 3D piece is the middle of the picture. `layout` gives the seats' spots
+   * and the camera's frame (`tall`: a phone's picture); `pins` are its DOM pieces pinned into the scene. `dock` says
+   * where the game's UI goes: under the picture, or in a column beside it on a wide screen.
+   */
+  set?: StageSet | null;
   /** The game's own 3D pieces inside the canvas (memoise it: a new node re-renders the scene). */
   scene?: ReactNode;
   /** A camera shot the game holds; null gives the camera back to the director. */
   shot?: RefObject<StageShot | null>;
+}
+
+export interface StageSet {
+  layout: (tall: boolean) => StageSetLayout;
+  dock: 'foot' | 'side';
+  pins?: ReactNode;
+  /** Shown in the body while the set is not (no 3D, still loading): the game's flat board. */
+  flat?: ReactNode;
 }
 
 /**
@@ -272,7 +287,7 @@ export function StageReadout({ tier, meter, className }: { tier: StageTier | nul
   );
 }
 
-export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, onReady, meter: meterProp, ground = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
+export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, onReady, meter: meterProp, ground = null, set = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
   const { tier, onSlow } = useStageTier(choice);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [choice]);
@@ -310,17 +325,21 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   // Once on the pitch the board stays there through a tier change (a remount would drop the kick in flight).
   const [latched, setLatched] = useState(false);
   const onGround = !!ground && (painted || latched) && shownTier !== null && shownTier !== '2d' && !failed;
+  const onSet = !!set && (painted || latched) && shownTier !== null && shownTier !== '2d' && !failed;
+  const [link] = useState(createStageSetLink);
   useEffect(() => {
-    if (onGround) setLatched(true);
-    else if (!ground || failed || shownTier === '2d') setLatched(false);
-  }, [onGround, ground, failed, shownTier]);
+    if (onGround || onSet) setLatched(true);
+    else if ((!ground && !set) || failed || shownTier === '2d') setLatched(false);
+  }, [onGround, onSet, ground, set, failed, shownTier]);
   const wings = root.w - column >= 2 * WINGS_MIN;
   // A wide screen without wings (a wide game) gets a taller band: the figures stay a readable size.
   // band ≤ 1 is a share of the screen's height (a 3D variant whose stage is the game).
   const bandPx = band <= 1 ? Math.round(root.h * band) : band;
   const bandH = wings ? 0 : root.w > 900 ? Math.max(bandPx, Math.round(root.h * 0.24)) : bandPx;
 
-  const mode = onGround ? 'ground' : wings ? 'wings' : 'band';
+  const sideSet = onSet && set?.dock === 'side' && root.w >= 900;
+  const footH = sideSet || !onSet ? 0 : set?.dock === 'foot' ? (root.w > 640 ? GROUND_FOOT_WIDE : GROUND_FOOT_PHONE) : 0;
+  const mode = onSet ? 'set' : onGround ? 'ground' : wings ? 'wings' : 'band';
   useEffect(() => onMode?.(mode, { reduced }), [mode, reduced, onMode]);
 
   const looks = seats.map((s) => s.look);
@@ -336,7 +355,17 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const tifos = useMemo(() => seats.map((s) => s.items.tifo), [seats]);
   const balls = useMemo(() => seats.map((s) => s.items.ball), [seats]);
 
-  const layout: StageLayout = onGround
+  const setOpen = onSet && set
+    ? (() => {
+        const right = sideSet ? column + 24 : 0;
+        const share = set.layout(true).share ?? 0.44;
+        const bottom = set.dock === 'foot' ? footH : sideSet ? 0 : Math.round((root.h - head.h) * (1 - share));
+        return { right, bottom, layout: set.layout((root.w - right) / Math.max(1, root.h - head.h - bottom) < 1) };
+      })()
+    : null;
+  const layout: StageLayout = setOpen
+    ? { width: root.w, height: root.h, top: head.h, bottom: setOpen.bottom, left: 0, right: setOpen.right, clear: 0 }
+    : onGround
     // A fixed reserve under the board: the controls there change height with every turn, the camera must not follow.
     ? { width: root.w, height: root.h, top: head.h, bottom: root.w > 640 ? GROUND_FOOT_WIDE : GROUND_FOOT_PHONE, left: 0, right: 0, clear: 0 }
     : wings
@@ -348,6 +377,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
     items: seats.map((s) => ({ celebration: s.items.celebration, tifo: s.items.tifo, ball: s.items.ball, tricks: s.items.tricks })),
     reduced,
     ground: onGround && ground && board.h > 0 ? { el: boardEl, w: board.w, h: board.h, world: { w: GROUND_WORLD_W, ratio: board.h / board.w }, uprights } : null,
+    set: setOpen ? { layout: setOpen.layout, link } : null,
   };
   const [input] = useState(() => ({ current: sceneInput }));
   useLayoutEffect(() => {
@@ -358,18 +388,53 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   useSwell(cue, swellEl, colors, reduced);
   const onPainted = useCallback(() => setPaintedTier(shownTier), [shownTier]);
   const onFailure = useCallback(() => setFailed(true), []);
-  const live3d = shownTier !== null && shownTier !== '2d' && root.w > 0;
+  const timed = useCadenceReady();
+  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0;
 
   return (
     <div ref={rootRef} className="relative h-dvh w-full overflow-hidden bg-surface-page font-poppins text-white" data-match-stage={mode} data-stage-painted={painted ? 'yes' : 'no'} data-stage-tier={shownTier ?? ''}>
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene key={shownTier} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround ? front : null} extra={scene} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
+          <StageScene key={shownTier} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />
-      {onGround && ground ? (
+      {set ? (
+        // One tree from the first paint to the set (and back to the flat tier): the game in it is never remounted, so
+        // what a player is typing while the scene loads stays typed.
+        <StageSetContext.Provider value={onSet ? link : null}>
+          <div ref={headRef} className="absolute inset-x-0 top-0 z-20" style={{ background: !header ? undefined : onSet ? HUD_FADE_LIGHT : HUD_FADE }}>
+            {header}
+          </div>
+          {onSet && <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" data-stage-pins>{set.pins}</div>}
+          {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />}
+          {!onSet && !wings && <Scoreboard cue={cue} className="absolute left-1/2 z-20 max-w-[60%] -translate-x-1/2 truncate" top={head.h + bandH - 34} />}
+          <div
+            className={cn(
+              'absolute z-20 flex flex-col overflow-y-auto overscroll-contain',
+              onSet && set.dock === 'foot' ? 'inset-x-0 bottom-0 max-h-[45%]'
+                : sideSet ? 'bottom-3 right-3 rounded-[24px] border border-white/10'
+                : !onSet && wings ? 'bottom-3 rounded-[24px] border border-white/10'
+                : 'inset-x-0 bottom-0 rounded-t-[24px] border-t border-white/10',
+              clearBody && 'stage-clear-body',
+            )}
+            // A full game screen's fixed frame is held inside the panel (a transform makes the panel its containing block).
+            style={onSet && set.dock === 'foot' ? { background: FOOT_FADE } : {
+              ...(sideSet ? { width: column, top: head.h + 12 } : onSet ? { height: setOpen?.bottom } : wings ? { width: column, top: head.h, left: `calc(50% - ${column / 2}px)` } : { top: head.h + bandH }),
+              background: PANEL_BG,
+              backdropFilter: shownTier === 'high' ? 'blur(10px)' : undefined,
+              transform: clearBody ? 'translateZ(0)' : undefined,
+            }}
+            data-stage-body={onSet && set.dock === 'foot' ? undefined : ''}
+            data-stage-foot={onSet && set.dock === 'foot' ? '' : undefined}
+          >
+            {!onSet && set.flat}
+            <div className="mx-auto flex w-full flex-auto flex-col" style={{ maxWidth: set.dock === 'foot' ? column : undefined }}>{children}</div>
+          </div>
+          {controls && <div className="absolute bottom-3 left-3 z-30 flex items-center gap-2">{controls}</div>}
+        </StageSetContext.Provider>
+      ) : onGround && ground ? (
         <>
           <div ref={headRef} className="absolute inset-x-0 top-0 z-20" style={{ background: HUD_FADE_LIGHT }}>
             {header}
@@ -426,8 +491,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
           </div>
         </div>
       )}
-      {!onGround && wings && <Scoreboard cue={cue} className="absolute right-6 z-20" top={head.h + 12} />}
-      {!onGround && wings && controls && <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2">{controls}</div>}
+      {!onSet && !onGround && wings && <Scoreboard cue={cue} className="absolute right-6 z-20" top={head.h + 12} />}
+      {!set && !onGround && wings && controls && <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2">{controls}</div>}
       {clearBody && <style>{CLEAR_BODY_CSS}</style>}
       {overlay}
     </div>

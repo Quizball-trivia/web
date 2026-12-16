@@ -24,6 +24,10 @@ import type { AproximadoRoomView, RoomSeatView } from "./aproximado.views";
 import { useRoom } from "./useRoom";
 import { RoomConnecting } from "@/features/room/RoomConnecting";
 import { MotionConfig } from "motion/react";
+import { RoomStage } from "@/features/wordgames/RoomStage";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { closestStage } from "./closest.stage";
+import { roomClosestView } from "./closest.view";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
@@ -109,6 +113,11 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   const toRoom = () => router.push(roomPath);
   const exit = () => router.push(online?.home ?? "/play");
 
+  // Season 3: two players meet on the show set, board and result alike. A bigger table keeps its party screen.
+  const duel = snapshot?.seats.filter((s) => s.seat !== null).length === 2;
+  const onStage = useMemo(() => (view && duel ? roomClosestView(snapshot?.status === "completed" ? { ...view, phase: "over" } : view, deadline ?? null) : null), [view, duel, snapshot?.status, deadline]);
+  const staged = SEASON_3_ENABLED && onStage !== null && (snapshot?.status === "active" || snapshot?.status === "completed") && !fatal && layout === "party";
+
   let body: React.ReactNode;
   if (fatal && snapshot) {
     // The match is gone or not this player's any more: whatever was on screen is not playable.
@@ -138,7 +147,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   } else if (snapshot.status === "completed" && view) {
     // Its own full screen, outside AproximadoFrame: it needs the same reduced-motion policy.
     // (A ranked 1v1 uses the podium with the rank panel; the party screen is for rooms.)
-    if (layout === "party" && !online) return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
+    if (layout === "party" && !online && !staged) return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
     body = <AproximadoPodium view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit}
       extra={online ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" /> : null} roomLabel={online ? onlineCopy(locale).result.findNew : undefined} />;
   } else if (!snapshot.me.active) {
@@ -148,13 +157,19 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   } else if (view) {
     body = (
       <AproximadoBoard view={view} locale={locale} secondsLeft={secondsLeft} busy={room.inFlight > 0} connected={room.connected} error={error}
-        onGuess={(value) => room.guess(view.round, value)} onLeave={room.leave} retry={room.retained?.round === view.round ? room.retained.value : null} layout={layout} />
+        onGuess={(value) => room.guess(view.round, value)} onLeave={room.leave} retry={room.retained?.round === view.round ? room.retained.value : null} layout={staged ? "stage" : layout} />
     );
   } else {
     body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/60" /></div>;
   }
   const boardShown = snapshot?.status === "active" && snapshot.me.active && view && view.phase !== "intro" && !fatal;
-  return <AproximadoFrame wide={layout === "party" && Boolean(boardShown)}>{body}</AproximadoFrame>;
+  const screen = <AproximadoFrame wide={layout === "party" && Boolean(boardShown) && !staged}>{body}</AproximadoFrame>;
+  if (!staged || !onStage) return screen;
+  return (
+    <div className="fixed inset-0 z-40">
+      <RoomStage key={snapshot!.matchId} spec={closestStage} snapshot={snapshot!} view={onStage} wide={false} locale={locale} nowMs={room.nowMs}>{screen}</RoomStage>
+    </div>
+  );
 }
 
 /** The ready gate: everyone in the room, who has joined the match screen, and the clock. */

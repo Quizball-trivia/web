@@ -58,6 +58,51 @@ export function initialTier(): StageTier {
   return phone ? 'medium' : 'high';
 }
 
+/* ── the browser's own frame rate ────────────────────────────────────── */
+
+/** Average frame time (ms) above which a 60 Hz page is not keeping up. */
+const SLOW_FRAME_MS = 24;
+/** A page whose quickest frames come this far apart (ms) is being held to ~30 a second by the browser. */
+const CAPPED_GAP_MS = 28;
+
+/**
+ * The slow-frame limit, given the gaps between frames seen before the 3D scene drew anything. A browser saving battery
+ * (Chrome's Energy Saver, iOS Low Power Mode) holds every page to 30 fps: there a steady 33 ms is on time, and stepping
+ * the quality down would buy nothing. A busy page still shows some quick frames, so the quick end of the gaps decides.
+ */
+export function slowFrameMs(gaps: number[]): number {
+  if (gaps.length < 10) return SLOW_FRAME_MS;
+  const quick = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length * 0.2)];
+  return quick >= CAPPED_GAP_MS && quick <= 40 ? quick * 1.45 : SLOW_FRAME_MS;
+}
+
+const cadence: number[] = [];
+let sampling = false;
+/** Frames timed before a scene may draw: enough for slowFrameMs, about a fifth of a second at 60 Hz. */
+const BASELINE_FRAMES = 12;
+const waiting = new Set<() => void>();
+/**
+ * Times the page's first frames, once per page, while the scene's code is still loading. The scene waits for
+ * them (useCadenceReady), so none of these gaps is its own: a device that only draws it at 30 fps is still stepped down.
+ */
+function sampleCadence() {
+  if (sampling || typeof requestAnimationFrame !== 'function') return;
+  sampling = true;
+  let last = 0;
+  const tick = (ms: number) => {
+    if (last && document.visibilityState !== 'hidden') cadence.push(ms - last);
+    last = ms;
+    if (cadence.length < BASELINE_FRAMES) requestAnimationFrame(tick);
+    else waiting.forEach((tell) => tell());
+  };
+  requestAnimationFrame(tick);
+}
+const onCadence = (tell: () => void) => { waiting.add(tell); return () => void waiting.delete(tell); };
+/** Whether the page's own frame rate has been timed, so a 3D scene may start drawing. */
+export const useCadenceReady = () => useSyncExternalStore(onCadence, () => cadence.length >= BASELINE_FRAMES, () => false);
+/** The limit for this page (see slowFrameMs). */
+export const pageSlowFrameMs = () => slowFrameMs(cadence);
+
 const noSubscribe = () => () => {};
 let startTier: StageTier | null = null;
 /** Picked once per page: a window resized across a breakpoint must not swap the canvas (or step a tier up). */
@@ -73,6 +118,7 @@ export function useStageTier(choice: StageTierChoice): { tier: StageTier | null;
   const start = useInitialTier();
   const [stepped, setStepped] = useState(0);
   const onSlow = useCallback(() => setStepped((n) => n + 1), []);
+  useEffect(sampleCadence, []);
   if (choice !== 'auto') return { tier: start === '2d' && choice !== '2d' ? '2d' : start === null ? null : choice, onSlow, stepped };
   if (start === null) return { tier: null, onSlow, stepped };
   let tier = start;

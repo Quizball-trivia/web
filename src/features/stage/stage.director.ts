@@ -12,7 +12,8 @@ import type { StandTeams } from '@/features/stadium/Stadium3D';
 import { StageCrowd, type CrowdHalf } from './stageCrowd';
 import { KICKS, kickPose, pickKick, type KickKind } from './kicks';
 import type { StageEvent } from './stageCue';
-import { KICK_LAND_MS, STREET_KICK_LAND_MS } from './stageTiming';
+import { KICK_LAND_MS, QUICK_SHOT_LAND_MS, STREET_KICK_LAND_MS } from './stageTiming';
+import { frameDistance, type StageSetLayout } from './set/stageSet';
 import { ALL_TRICKS, STREET, STREET_BALL_R, pickStreet, streetBall, streetLength, streetPose, streetRelease, streetShift, type StreetTrick } from './streetKicks';
 
 export const STAGE_FOV = 36;
@@ -250,7 +251,7 @@ export class StageDirector {
   private shots: { at: number; shot: Shot }[] = [];
   private active: number | null = null;
   private focus = 0;
-  private balls: ({ t0: number; t1: number; from: THREE.Vector3; to: THREE.Vector3; arc?: number; r?: number; before?: 'feet' | 'toss' | 'flick'; shown?: number; foot?: THREE.Vector3; trick?: { kind: StreetTrick; t0: number; x: number; z: number; face: 1 | -1 } } | null)[] = [];
+  private balls: ({ t0: number; t1: number; from: THREE.Vector3; to: THREE.Vector3; arc?: number; r?: number; before?: 'feet' | 'toss' | 'flick'; shown?: number; foot?: THREE.Vector3; trick?: { kind: StreetTrick; t0: number; x: number; z: number; face: 1 | -1 }; off?: boolean } | null)[] = [];
   private lineups: (number | null)[] = [];
   readonly camPos = new THREE.Vector3(0, 3, 20);
   readonly camLook = new THREE.Vector3(0, 2, 0);
@@ -264,6 +265,9 @@ export class StageDirector {
     this.screenToGround = fn;
   }
   private groundFit: ReturnType<typeof fitGround> | null = null;
+  /** The game's own set (its spots and camera), when it has one on the stage. */
+  private set: StageSetLayout | null = null;
+  private setAspect = 1;
 
   constructor(teams: StandTeams, seats: number) {
     this.crowd = new StageCrowd(teams);
@@ -296,14 +300,19 @@ export class StageDirector {
   }
 
   /** Recomputes the spots and camera when the open area changes. */
-  setLayout(layout: StageLayout, now: number, ground: StageGround | null = null) {
-    const key = `${layout.width}x${layout.height}:${layout.top},${layout.bottom},${layout.left},${layout.right},${layout.clear}:${this.actors.length}:${ground ? `${ground.w}x${ground.ratio.toFixed(3)}` : '-'}`;
+  setLayout(layout: StageLayout, now: number, ground: StageGround | null = null, set: StageSetLayout | null = null) {
+    const key = `${layout.width}x${layout.height}:${layout.top},${layout.bottom},${layout.left},${layout.right},${layout.clear}:${this.actors.length}:${ground ? `${ground.w}x${ground.ratio.toFixed(3)}` : '-'}:${set ? JSON.stringify(set) : '-'}`;
     if (key === this.layoutKey) return;
     this.layoutKey = key;
     this.fit = fitStage(layout, this.actors.length);
     this.ground = ground;
     this.groundFit = ground ? fitGround(layout, this.actors.length, ground) : null;
-    this.home = this.groundFit
+    this.set = set;
+    this.setAspect = Math.max(120, layout.width - layout.left - layout.right) / Math.max(90, layout.height - layout.top - layout.bottom);
+    const spots = set ? this.actors.map((_, i) => set.spots[i] ?? set.spots[set.spots.length - 1]) : null;
+    this.home = spots
+      ? spots.map((s) => ({ x: s.x, z: s.z, face: s.x <= 0 ? 1 : -1 }))
+      : this.groundFit
       ? this.groundFit.xs.map((x) => ({ x, z: this.groundFit!.near, face: x <= 0 ? 1 : -1 }))
       : this.fit.xs.map((x) => ({ x, z: LINE_Z, face: x <= 0 ? 1 : -1 }));
     if (!ground) this.balls = this.balls.map((b) => (b && b.shown !== undefined ? null : b));
@@ -355,6 +364,7 @@ export class StageDirector {
       else if (e.kind === 'score' && valid) this.score(s, now);
       // Timed from when the game sent it (the 2D board shows the claim KICK_LAND_MS after that).
       else if (e.kind === 'kick' && valid && e.target) this.kick(s, e.target, Math.max(now - 0.5, Math.min(now, e.at / 1000)), !!e.finisher);
+      else if (e.kind === 'shoot' && valid && e.point) this.shoot(s, e.point, Math.max(now - 0.5, Math.min(now, e.at / 1000)), e);
       else if (e.kind === 'win' && valid) this.win(s, now);
       else if (e.kind === 'draw') this.draw(now);
       else if (e.kind === 'celebrate' && valid) this.preview(s, now);
@@ -372,7 +382,7 @@ export class StageDirector {
 
   private intro(now: number) {
     const r = this.reduced;
-    const edge = (this.fit.openW / 2 + this.fit.figPx) / this.fit.ppu;
+    const edge = this.set ? this.set.frame.w / 2 + 3 : (this.fit.openW / 2 + this.fit.figPx) / this.fit.ppu;
     this.actors.forEach((a, i) => {
       a.segments = [];
       if (r) return;
@@ -384,7 +394,7 @@ export class StageDirector {
     const tifo = this.items[0]?.tifo;
     const raised = tifo ? this.crowd.raiseTifo('you', tifo, now, 6) : false;
     this.shots = [];
-    this.shot(-100, { kind: raised && !r && !this.ground ? 'stand' : 'game' });
+    this.shot(-100, { kind: raised && !r && !this.ground && !this.set ? 'stand' : 'game' });
     if (!r) this.shot(now + 1.8, { kind: 'game' });
     this.keepBusy(now + 4);
     this.placed = r;
@@ -471,6 +481,44 @@ export class StageDirector {
     this.keepBusy(Math.max(land + 0.5, back + 0.1));
   }
 
+  /** At the game's set: a run-up and one of the kicks (or a short strike), the ball flying to the point and, if it is off, back out. */
+  private shoot(seat: number, point: { x: number; y: number; z: number }, now: number, o: { off?: boolean; quick?: boolean; finisher?: boolean }) {
+    const land = now + (o.quick ? QUICK_SHOT_LAND_MS : KICK_LAND_MS) / 1000;
+    this.crowd.react(halfOf(seat), o.off ? 'ooh' : o.finisher ? 'erupt' : 'applause', land, 2.4);
+    if (this.reduced) {
+      this.keepBusy(now + 0.4);
+      return;
+    }
+    const to = new THREE.Vector3(point.x, point.y, point.z);
+    const a = this.actors[seat];
+    const h = this.home[seat];
+    a.segments = a.segments.filter((s) => s.t1 <= now);
+    if (o.quick) {
+      const contact = land - 0.58;
+      this.act(seat, contact - CONTACT_S, STRIKE_S, 'strike', point.x >= h.x ? 1 : -1);
+      const foot = new THREE.Vector3(h.x + (point.x >= h.x ? 0.5 : -0.5), 0.36, h.z + 0.1);
+      this.balls[seat] = { t0: contact, t1: land, from: foot, to, arc: 0.7, r: 0.42, shown: now, off: o.off };
+      this.keepBusy(land + 1.2);
+      return;
+    }
+    const kind = pickKick({ finisher: !!o.finisher, last: this.lastKick[seat] ?? null, lite: this.lite, rand: Math.random });
+    this.lastKick[seat] = kind;
+    const k = KICKS[kind];
+    const side = h.x <= 0 ? -1 : 1;
+    const stand = k.away ? -side : side;
+    // Struck from between the seat's own spot and below the target, so the ball always has somewhere to go.
+    const spot = this.set?.kickFrom === 'side' ? { x: h.x * 0.9, z: h.z + 1.2 } : { x: h.x * 0.45 + point.x * 0.3, z: h.z + 0.5 };
+    const runS = Math.max(0.3, KICK_LAND_MS / 1000 - k.contact - k.flight);
+    a.segments.push({ t0: now, t1: now + runS, from: this.endPoint(a), to: spot, clip: 'run' });
+    const towards: 1 | -1 = point.x >= spot.x ? 1 : -1;
+    const end = this.act(seat, now + runS, k.length, `kick_${kind}`, k.away ? (-towards as 1 | -1) : towards);
+    const contact = now + runS + k.contact;
+    const from = new THREE.Vector3(spot.x - stand * 0.45, k.strikeY, spot.z - 0.2);
+    this.balls[seat] = { t0: contact, t1: contact + k.flight, from, to, arc: Math.min(0.8, k.arc), r: 0.42, before: k.before, shown: now + runS, foot: new THREE.Vector3(spot.x - stand * 0.45, 0.5, spot.z - 0.2), off: o.off };
+    const back = this.run(seat, end, h);
+    this.keepBusy(Math.max(land + 1.2, back + 0.1));
+  }
+
   /** A street trick on the spot below the square; the ball leaves for it at the trick's last touch. */
   private streetKick(seat: number, to: THREE.Vector3, now: number, finisher: boolean, pool: readonly StreetTrick[]) {
     const g = this.ground!;
@@ -517,6 +565,7 @@ export class StageDirector {
   /** Where a celebration plays: out front in the middle of a band; in a wing, a step forward on the spot. */
   private celebrateSpot(seat: number): { x: number; z: number } {
     const h = this.home[seat];
+    if (this.set) return { x: h.x * (this.set.kickFrom === 'side' ? 0.95 : 0.55), z: h.z + 1.2 };
     if (this.groundFit) return this.groundFit.wide ? { x: h.x, z: h.z + 1.6 } : { x: h.x * 0.3, z: h.z + 0.4 };
     return this.fit.wings ? { x: h.x, z: h.z + 1.2 } : { x: h.x * 0.25, z: h.z + 1.4 };
   }
@@ -678,6 +727,19 @@ export class StageDirector {
     const b = this.balls[seat];
     out.visible = false;
     if (!b || now < (b.shown ?? b.t0 - 0.5)) return out;
+    if (b.off && now > b.t1 && now < b.t1 + 0.95) {
+      // Off the set and back down onto the grass.
+      const t = now - b.t1;
+      const away = Math.sign(b.to.x - b.from.x) || 1;
+      out.visible = true;
+      out.r = b.r ?? 0.42;
+      out.behind = false;
+      out.x = b.to.x - away * 1.6 * t;
+      out.y = Math.max(out.r, b.to.y + 2.6 * t - 9.5 * t * t);
+      out.z = b.to.z + 5.5 * t;
+      out.spin = 14 - t * 9;
+      return out;
+    }
     if (now > b.t1) {
       this.balls[seat] = null;
       return out;
@@ -754,7 +816,19 @@ export class StageDirector {
     this.focus += (focusGoal - this.focus) * fk;
     if (Math.abs(focusGoal - this.focus) < 0.005) this.focus = focusGoal;
     else this.keepBusy(now + 0.1);
-    if (this.groundFit) {
+    if (this.set) {
+      const fr = this.set.frame;
+      const d = frameDistance(fr, this.setAspect, STAGE_FOV);
+      if (shot.kind === 'celebrate') {
+        const s = this.celebrateSpot(shot.seat);
+        // A step in and towards the winner, with the whole set still in the picture (what won is on it).
+        this.goalPos.set(fr.x + (s.x - fr.x) * 0.45, fr.y + 0.2, fr.z + d * 0.97);
+        this.goalLook.set(fr.x + (s.x - fr.x) * 0.12, fr.y, fr.z);
+      } else {
+        this.goalPos.set(fr.x + this.focus * 0.5, fr.y + Math.sin(fr.tilt) * d, fr.z + Math.cos(fr.tilt) * d);
+        this.goalLook.set(fr.x + this.focus * 0.2, fr.y, fr.z);
+      }
+    } else if (this.groundFit) {
       this.goalPos.copy(this.groundFit.pos);
       this.goalLook.copy(this.groundFit.target);
     } else if (shot.kind === 'stand') {

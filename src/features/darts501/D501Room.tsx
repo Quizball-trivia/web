@@ -18,6 +18,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { DartFeedback, DartLog, Dartboard, useCountTo } from "./D501Board";
 import { CategoryCard } from "./D501Solo";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { D501Stage, D501_TONES, useD501Stage } from "./D501Stage";
 import { d501Copy } from "./d501.copy";
 import { d501Stage } from "./d501.cues";
@@ -83,6 +84,8 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   const busy = room.inFlight > 0 || unconfirmed;
   const [leaving, setLeaving] = useState(false);
   const stage3d = useD501Stage();
+  // On the show set the giant board and the score plates are the scene: the column keeps only what is played with.
+  const onSet = useStageSet() !== null;
   // My flights are green, everyone else's blue; the light ring is the colour of whoever is at the oche.
   const flightTone = (seat: number) => (seat === me ? D501_TONES.mine : D501_TONES.rival);
   const legsToWin = duel ? Math.floor(view.legs / 2) + 1 : view.legs;
@@ -117,6 +120,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
         <Target className="size-3.5 shrink-0" aria-hidden />{window_ ? t.window(window_.low, window_.high) : t.maxHint}
         {window_ && view.outs != null && <span className={cn("ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px]", myTurn ? "bg-black/15" : "bg-white/15")}>{t.outs(view.outs)}</span>}
       </p>
+      {onSet && thrower && <p className={cn("mt-1 text-xs font-bold tabular-nums", myTurn ? "text-black/75" : "text-white/80")}>{t.dartsLeft(Math.max(0, view.maxDarts - thrower.dartsUsed))}</p>}
       <TimeBar className="mt-2" share={msLeft / view.turnMs} urgent={msLeft <= 5_000} />
     </div>
   );
@@ -157,14 +161,14 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
     <>
       {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
       <CategoryCard className="mt-3" locale={locale} category={view.current} />
-      {stage3d && <D501Stage className="mt-3 h-44 shrink-0 sm:h-60" darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
-      {board}
+      {stage3d && !onSet && <D501Stage className="mt-3 h-44 shrink-0 sm:h-60" darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
+      {!onSet && board}
       {turnCard}
       {feedbackLine}
       {legEnd}
       <div className="mt-3 flex items-start gap-3">
-        {stage3d === false && <Dartboard darts={view.darts} className="hidden size-24 shrink-0 sm:block" />}
-        <DartLog className="min-w-0 flex-1" locale={locale} darts={view.darts} who={nameOf} limit={stage3d ? 2 : 3} />
+        {stage3d === false && !onSet && <Dartboard darts={view.darts} className="hidden size-24 shrink-0 sm:block" />}
+        <DartLog className="min-w-0 flex-1" locale={locale} darts={view.darts} who={nameOf} limit={onSet ? 4 : stage3d ? 2 : 3} />
       </div>
       <div className="flex-1" />
       {answerBox}

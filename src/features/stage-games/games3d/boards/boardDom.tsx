@@ -90,6 +90,7 @@ export function boardCue(cue: StageCue, rig: Rig): StageCue & { dispose: () => v
     timers.add(id);
   };
   return {
+    onShoot: cue.onShoot,
     onIntro() {
       cue.onIntro();
       rig.push({ kind: 'intro' });

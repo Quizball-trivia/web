@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 
-export type StageEventKind = 'intro' | 'turn' | 'correct' | 'miss' | 'score' | 'kick' | 'win' | 'draw' | 'celebrate' | 'lineup' | 'reset' | 'board';
+export type StageEventKind = 'intro' | 'turn' | 'correct' | 'miss' | 'score' | 'kick' | 'shoot' | 'win' | 'draw' | 'celebrate' | 'lineup' | 'reset' | 'board';
 
 /** Something a figure can hold up: a bidder's paddle (in its owner's tifo) or a trophy. */
 export type StageProp = 'paddle' | 'trophy';
@@ -22,6 +22,11 @@ export interface StageEvent {
   at: number;
   /** A kick's target: a point on screen (px in the stage's box) over the ground board, where the ball lands. */
   target?: { x: number; y: number };
+  /** A shot at the game's own set: the world point it is aimed at, and whether it goes in or comes back off it. */
+  point?: { x: number; y: number; z: number };
+  off?: boolean;
+  /** A short shot from where the seat stands (no run-up). */
+  quick?: boolean;
   /** A kick that wins the game (the overhead kick). */
   finisher?: boolean;
 }
@@ -44,6 +49,11 @@ export interface StageCue {
    * point (groundTarget(cell) gives a cell's), landing after KICK_LAND_MS.
    */
   onKick(seat: number, target: { x: number; y: number }, opts?: { finisher?: boolean }): void;
+  /**
+   * With a set on the stage (MatchStage `set`): the seat kicks their ball at a point of it. It lands KICK_LAND_MS after
+   * the cue (`quick`: QUICK_SHOT_LAND_MS) and, when `off`, bounces back out.
+   */
+  onShoot(seat: number, point: { x: number; y: number; z: number }, opts?: { off?: boolean; quick?: boolean; finisher?: boolean }): void;
   /** The match is won (null: a draw). The winner's tifo, the winner's celebration, the loser's groan. */
   onWin(seat: number | null): void;
   /** Just the celebration (a preview, a title). */
@@ -74,8 +84,8 @@ export function createStageCue(now: () => number = () => performance.now()): Sta
   const props = new Map<number, StageProp>();
   let board: string | null = null;
   const listeners = new Set<Listener>();
-  const push = (kind: StageEventKind, seat: number | null, target?: StageEvent['target'], finisher?: boolean) => {
-    const e: StageEvent = { id: nextId++, kind, seat, at: now(), ...(target ? { target } : {}), ...(finisher ? { finisher } : {}) };
+  const push = (kind: StageEventKind, seat: number | null, target?: StageEvent['target'], finisher?: boolean, more?: Partial<StageEvent>) => {
+    const e: StageEvent = { id: nextId++, kind, seat, at: now(), ...(target ? { target } : {}), ...(finisher ? { finisher } : {}), ...more };
     events = [...events, e].slice(-MAX_EVENTS);
     listeners.forEach((fn) => fn(e));
   };
@@ -90,6 +100,7 @@ export function createStageCue(now: () => number = () => performance.now()): Sta
     onMiss: (seat) => push('miss', seat),
     onScore: (seat) => push('score', seat),
     onKick: (seat, target, opts) => push('kick', seat, target, opts?.finisher),
+    onShoot: (seat, point, opts) => push('shoot', seat, undefined, opts?.finisher, { point, off: opts?.off, quick: opts?.quick }),
     onWin(seat) {
       active = null;
       push(seat === null ? 'draw' : 'win', seat);

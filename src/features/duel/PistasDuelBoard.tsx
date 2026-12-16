@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Footprints, Globe2, Lightbulb, Lock, Shirt } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import type { Locale } from "@/lib/i18n/locale";
 import { pistasCopy } from "@/features/pistas/pistas.copy";
 import type { DuelCopy } from "./duel.copy";
@@ -20,6 +21,8 @@ export function PistasDuelBoard({ view, mySeat, names, copy, locale, finished, o
   const me = view.seats[mySeat];
   const them = view.seats[rival];
   const open = !finished && view.phase === "clue";
+  // On the show set the card in the middle carries the prize and the answer; the words of it stay here, a ball later.
+  const onSet = useStageSet() !== null;
   const [draft, setDraft] = useState("");
   const newest = useRef<HTMLLIElement | null>(null);
 
@@ -44,7 +47,7 @@ export function PistasDuelBoard({ view, mySeat, names, copy, locale, finished, o
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2">
+      <div className={cn("flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2", onSet && "hidden")}>
         <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-yellow text-black">
           <span className="text-2xl font-black leading-none tabular-nums" style={poppins}>{view.settled ? view.settled.points : view.pointsInPlay}</span>
         </div>
@@ -63,7 +66,7 @@ export function PistasDuelBoard({ view, mySeat, names, copy, locale, finished, o
             <span className="text-[15px] leading-snug text-white/90">{clue.text}</span>
           </li>
         ))}
-        {open && Array.from({ length: Math.max(0, 10 - view.clues.length) }, (_, i) => {
+        {open && !onSet && Array.from({ length: Math.max(0, 10 - view.clues.length) }, (_, i) => {
           const n = view.clues.length + i + 1;
           const beyond = n > view.ceiling;
           return (
@@ -76,7 +79,7 @@ export function PistasDuelBoard({ view, mySeat, names, copy, locale, finished, o
       </ol>
 
       {view.settled && (
-        <div className="mt-3 rounded-2xl bg-brand-blue px-4 py-3 text-center">
+        <div className={cn("mt-3 rounded-2xl bg-brand-blue px-4 py-3 text-center", onSet && view.settled.winner !== null && "animate-in fade-in fill-mode-backwards delay-[2300ms] duration-300 motion-reduce:delay-0")}>
           <p className="text-sm font-black uppercase" style={poppins}>
             {view.settled.winner === null
               ? copy.pf.nobody

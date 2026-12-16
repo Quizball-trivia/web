@@ -4,6 +4,7 @@ import type { PistasDuelView } from "@/features/duel/duel.views";
 import { PistasDuelBoard } from "@/features/duel/PistasDuelBoard";
 import { duelRankedScreens, type DuelRankedView } from "@/features/online-kit/duelRanked";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
+import { pistasMoments, pistasSet } from "./pistas.stage";
 import { pistasCopy } from "./pistas.copy";
 
 /** Clues as a ranked 1v1 table (Season 3): the friend duel's board on the room runtime. */
@@ -25,11 +26,8 @@ export const pistasRankedScreens = duelRankedScreens<PistasRankedView, PistasRan
   brand: (locale) => { const c = pistasCopy(locale); return [c.brandA, c.brandB]; },
   home: "/pistas",
   clock: (view) => view.phase === "clue",
-  // A wrong guess is a groan.
-  moments(prev, next, cue) {
-    if (prev.round !== next.round) return;
-    next.seats.forEach((seat, index) => { if (seat.wrong !== null && seat.wrong !== prev.seats[index]?.wrong) cue.onMiss(index); });
-  },
+  moments: pistasMoments,
+  set: pistasSet,
   board: ({ view, mySeat, names, copy, locale, finished, send }) => (
     <PistasDuelBoard key={view.round} view={view} mySeat={mySeat} names={names} copy={copy} locale={locale} finished={finished}
       onGuess={(text) => send({ type: "guess", round: view.round, text })} onPass={() => send({ type: "pass", round: view.round, clue: view.clue })} />

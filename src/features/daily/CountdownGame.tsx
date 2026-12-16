@@ -11,6 +11,12 @@ import { useDailyAttempt } from "./verified/useDailyAttempt";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import { Check, Lightbulb, ArrowRight, Send, X } from "lucide-react";
 import type { CountdownSession } from "@/lib/domain/dailyChallenge";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { useStageDeadline } from "./stage/useStageDeadline";
+import { countdownStage } from "./stage/countdown.stage";
+import type { CountdownSetView } from "./stage/CountdownSetPins";
 import { useLocale } from "@/contexts/LocaleContext";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import {
@@ -39,7 +45,7 @@ interface CountdownGameProps {
 }
 
 export function CountdownGame({ session, onBack, onComplete, practice = false }: CountdownGameProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const TIME_PER_ROUND = session.secondsPerRound;
   // Season 3: a server-verified attempt — guesses are judged on the server, a round's answers arrive once it is over.
   const verified = useDailyAttempt(session);
@@ -188,7 +194,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
 
       const matchedDisplay = countdownMatch(answer, currentQuestion.answerGroups, foundAnswers);
       if (matchedDisplay) {
-        setFoundAnswers((prev) => [...prev, matchedDisplay]);
+        setFoundAnswers((prev) => (prev.includes(matchedDisplay) ? prev : [...prev, matchedDisplay]));
         setRecentAnswer(matchedDisplay);
         setTimeout(() => setRecentAnswer(null), 1500);
         return true;
@@ -259,6 +265,13 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     handleRoundEnd();
   };
 
+  // Season 3: the rounds play on the show set; the clock and the answers found are up there.
+  const deadline = useStageDeadline(SEASON_3_ENABLED && currentQuestion && !finished && timeRemaining > 0 ? `${currentRound}` : null, timeRemaining);
+  const foundBefore = allRoundAnswers.reduce((sum, arr) => sum + arr.length, 0);
+  const onStage = useMemo<CountdownSetView>(() => ({
+    round: currentRound, rounds: totalRounds, found: foundAnswers, score: foundBefore + foundAnswers.length, deadline, seconds: timeRemaining, total: TIME_PER_ROUND,
+  }), [currentRound, totalRounds, foundAnswers, foundBefore, deadline, timeRemaining, TIME_PER_ROUND]);
+
   // When the game has finished, render only the result modal over a clean
   // backdrop — never fall through to the "loading questions" fallback below.
   if (finished) {
@@ -294,8 +307,8 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     );
   }
 
-  return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white">
+  const game = (
+    <div className={SEASON_3_ENABLED ? "flex w-full flex-1 flex-col font-poppins text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white"}>
       {/* Header + gameplay travel together inside the shared stage. */}
       <DailyGameStage
         header={
@@ -322,13 +335,19 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
           onSkip={handleSkipRound}
         />
       </DailyGameStage>
+    </div>
+  );
+
+  return (
+    <>
+      <SoloStage spec={countdownStage} view={onStage} run={`countdown:${questions[0].id}`} locale={locale}>{game}</SoloStage>
 
       <QuitGameDialog
         open={showQuitDialog}
         onOpenChange={setShowQuitDialog}
         onQuit={onBack}
       />
-    </div>
+    </>
   );
 }
 
@@ -475,7 +494,7 @@ export function CountdownBoard({
     </div>
 
     {/* Recent Answer Feedback */}
-    {recentAnswer && (
+    {recentAnswer && <OffSet>
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 animate-in fade-in zoom-in duration-300">
         <div className="bg-surface-card rounded-[20px] border border-brand-green-light/40 p-6 px-8">
           <div className="flex items-center gap-3">
@@ -489,7 +508,7 @@ export function CountdownBoard({
           </div>
         </div>
       </div>
-    )}
+    </OffSet>}
 
     {/* Answers found — soft list with green chips, matching ranked. */}
     <div className="px-1.5 sm:px-0">
