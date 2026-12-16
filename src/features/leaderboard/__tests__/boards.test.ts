@@ -35,7 +35,7 @@ describe('board URLs', () => {
     expect(LEADERBOARD_GAMES.at(-1)).toEqual({ slug: 'auction', board: 'auction' });
     expect(LEADERBOARD_GAMES.filter((game) => game.board && !game.rankKey).map((game) => game.slug)).toEqual(['match', 'mini-football-grid', 'auction']);
     // Rank-layer tables (Season 3 ranked games): drawn only while the backend lists the game's ranked queue.
-    expect(LEADERBOARD_GAMES.filter((game) => game.rankKey).map((game) => game.slug).sort()).toEqual(['buscaminas', 'conexiones-futboleras', 'daily-statSniper', 'dato-falso-futbolero', 'football-darts-501', 'football-draft', 'football-horserace', 'minuto', 'name-chain', 'pistas', 'shared-player', 'tenable', 'ultimo']);
+    expect(LEADERBOARD_GAMES.filter((game) => game.rankKey).map((game) => game.slug).sort()).toEqual(['buscaminas', 'conexiones-futboleras', 'daily-careerPath', 'daily-countdown', 'daily-statSniper', 'dato-falso-futbolero', 'football-darts-501', 'football-draft', 'football-horserace', 'minuto', 'name-chain', 'pistas', 'shared-player', 'tenable', 'ultimo']);
     expect(new Set(LEADERBOARD_GAMES.map((game) => game.slug)).size).toBe(LEADERBOARD_GAMES.length);
   });
 });

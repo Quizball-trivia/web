@@ -27,6 +27,8 @@ export const ONLINE_GAMES: readonly OnlineGameEntry[] = [
   { id: "ultimo", slug: "ultimo", home: "/ultimo" },
   { id: "buscaminas", slug: "buscaminas", route: "minesweeper", home: "/buscaminas" },
   { id: "minuto", slug: "minuto", route: "what-minute", home: "/minuto" },
+  { id: "countdown", slug: "daily-countdown", route: "countdown", home: "/play" },
+  { id: "career_path", slug: "daily-careerPath", route: "career-path", home: "/play" },
   { id: "darts501", slug: "football-darts-501", home: "/football-darts-501" },
 ];
 

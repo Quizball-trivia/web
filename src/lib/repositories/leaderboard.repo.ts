@@ -154,7 +154,7 @@ export async function getLeaderboardSeasons() {
 }
 
 /** "tenable": a Season 3 per-game board (rank layer); more games join as their ranked queues ship. */
-export type BoardMode = "ranked" | "auction" | "ticTacToe" | "tenable" | "shared_player" | "draft" | "darts501" | "aproximado" | "minuto" | "buscaminas" | "dato_falso" | "name_chain" | "conexiones" | "football_race" | "pistas" | "ultimo";
+export type BoardMode = "ranked" | "auction" | "ticTacToe" | "tenable" | "shared_player" | "draft" | "darts501" | "aproximado" | "minuto" | "buscaminas" | "dato_falso" | "name_chain" | "conexiones" | "football_race" | "pistas" | "ultimo" | "countdown" | "career_path";
 
 const BOARD_PATHS: Record<BoardMode, string> = {
   ranked: "/api/v1/ranked/leaderboard",
@@ -173,6 +173,8 @@ const BOARD_PATHS: Record<BoardMode, string> = {
   football_race: "/api/v1/rank/games/football_race/board",
   pistas: "/api/v1/rank/games/pistas/board",
   ultimo: "/api/v1/rank/games/ultimo/board",
+  countdown: "/api/v1/rank/games/countdown/board",
+  career_path: "/api/v1/rank/games/career_path/board",
 };
 const LEGACY_BOARDS: readonly BoardMode[] = ["ranked", "auction", "ticTacToe"];
 

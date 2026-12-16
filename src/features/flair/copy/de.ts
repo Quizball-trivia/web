@@ -225,6 +225,8 @@ export const de: FlairCopy = {
     shared_player: "Spieler für beide Vereine",
     name_chain: "Fußballer-Wortkette",
     dato_falso: "Welche Aussage ist falsch?",
+    countdown: "Countdown",
+    career_path: "Karrierestationen",
     football_race: "Nationen-Rennen",
     aproximado: "Schätzfragen",
     grid_daily: "Tagesraster",

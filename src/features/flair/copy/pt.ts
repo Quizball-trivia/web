@@ -225,6 +225,8 @@ export const pt: FlairCopy = {
     shared_player: "Jogou nos Dois",
     name_chain: "Corrente de Nomes do Futebol",
     dato_falso: "Qual é o Falso?",
+    countdown: "Contagem regressiva",
+    career_path: "Caminho da carreira",
     football_race: "Corrida das Seleções",
     aproximado: "Quem Chega Mais Perto",
     grid_daily: "A Grade",

@@ -94,6 +94,21 @@ describe("useRoomConnection", () => {
     expect(result.current.isSlotBusy("0")).toBe(true);
   });
 
+  it("several commands at once: each is settled, refused or retried by its own answer", () => {
+    const names: RoomClientRules<Word> = { slot: (c) => c.text, settled: () => false, acceptSettles: true };
+    const { result } = renderHook(() => useRoomConnection("m1", GAMES, () => names as RoomClientRules<never>));
+    act(() => socket.fire("room:state", snapshot(1, "word_game", { attempt: 0 })));
+    act(() => { for (const text of ["a", "b", "c"]) result.current.send({ type: "word", attempt: 0, text } as never); });
+    const ids = sent("room:command").map((c) => c.commandId);
+    act(() => socket.fire("room:command_result", { matchId: "m1", commandId: ids[0], ok: true }));
+    act(() => socket.fire("room:command_result", { matchId: "m1", commandId: ids[1], ok: false, code: "not_on_list" }));
+    expect(result.current.error).toBe("not_on_list");
+    expect(result.current.refused).toEqual({ type: "word", attempt: 0, text: "b" });
+    // Only the one whose answer never came is sent again when the connection returns.
+    act(() => socket.fire("connect", undefined));
+    expect(sent("room:command").slice(3).map((c) => c.commandId)).toEqual([ids[2]]);
+  });
+
   it("a refused command frees its slot at once", () => {
     const { result } = renderHook(() => useRoomConnection("m1", GAMES, rulesFor));
     act(() => socket.fire("room:state", snapshot(1, "word_game", { attempt: 0 })));

@@ -1,6 +1,8 @@
 /** Dev: the scripted opponents of /dev/five. Small stand-ins for the servers' rules, good enough to see every moment. */
 
 import type { BuscaminasRankedCommand, BuscaminasRankedView } from '@/features/buscaminas/BuscaminasRanked';
+import type { CareerDuelCommand, CareerDuelView } from '@/features/claim-duel/careerDuel.view';
+import type { CountdownDuelCommand, CountdownDuelView } from '@/features/claim-duel/countdownDuel.view';
 import type { DatoFalsoServerView } from '@/features/dato-falso/datoFalso.server';
 import type { DfCommand } from '@/features/dato-falso/datoFalso.view';
 import type { MinutoRankedCommand, MinutoRankedView } from '@/features/minuto/MinutoRanked';
@@ -218,4 +220,70 @@ export const closestGame: RivalGame<ClosestDemoView, { type: 'guess'; value: num
     return { ...v, phase: 'reveal', reveal, results: [...v.results, reveal], seats: v.seats.map((s) => ({ ...s, answered: true, score: s.score + reveal.entries[s.seat].points })), deadline: inMs(8_000) };
   },
   send: (v, c) => (v.phase === 'guess' && v.myGuess === null ? { ...v, myGuess: c.value, seats: v.seats.map((s) => (s.seat === 0 ? { ...s, answered: true } : s)) } : v),
+};
+
+/* ── Countdown ── */
+const LISTS: Array<{ prompt: string; names: string[] }> = [
+  { prompt: 'Clubs that have won the Champions League since 2000', names: ['Real Madrid', 'Bayern Munich', 'AC Milan', 'Porto', 'Liverpool', 'Barcelona', 'Manchester United', 'Inter', 'Chelsea', 'Manchester City', 'Paris Saint-Germain'] },
+  { prompt: 'Countries that have won the World Cup', names: ['Brazil', 'Germany', 'Italy', 'Argentina', 'France', 'Uruguay', 'England', 'Spain'] },
+  { prompt: 'Ballon d’Or winners since 2000', names: ['Luís Figo', 'Michael Owen', 'Ronaldo', 'Pavel Nedvěd', 'Andriy Shevchenko', 'Ronaldinho', 'Fabio Cannavaro', 'Kaká', 'Cristiano Ronaldo', 'Lionel Messi', 'Luka Modrić', 'Karim Benzema', 'Rodri', 'Ousmane Dembélé'] },
+];
+const LIST_MS = 45_000;
+const listStart = (list: number, scores: number[], results: number[][]): CountdownDuelView => ({
+  phase: 'list', list, totalLists: LISTS.length, listMs: LIST_MS, current: { id: `list-${list}`, prompt: LISTS[list].prompt, answers: LISTS[list].names.length }, claims: [], missed: null,
+  seats: scores.map((score, seat) => ({ seat, status: 'in', score, here: 0 })), mySeat: 0, results, standings: null, deadline: inMs(LIST_MS),
+});
+const listClaim = (v: CountdownDuelView, seat: number, name: string): CountdownDuelView => ({
+  ...v, claims: [...v.claims, { seat, name }], seats: v.seats.map((s) => (s.seat === seat ? { ...s, score: s.score + 1, here: s.here + 1 } : s)),
+});
+const listLeft = (v: CountdownDuelView) => LISTS[v.list].names.filter((n) => !v.claims.some((c) => c.name === n));
+export const countdownGame: RivalGame<CountdownDuelView, CountdownDuelCommand> = {
+  start: () => listStart(0, [0, 0], []),
+  over: (v) => v.phase === 'over',
+  tick: (v, age, auto) => {
+    if (v.phase === 'over') return v;
+    if (v.phase === 'reveal') return !past(v.deadline) ? v : v.list + 1 < LISTS.length ? listStart(v.list + 1, v.seats.map((s) => s.score), v.results) : { ...v, phase: 'over', standings: demoStandings(v.seats.map((s) => s.score)), deadline: null };
+    const left = listLeft(v);
+    if (past(v.deadline) || left.length === 0) return { ...v, phase: 'reveal', missed: left, results: [...v.results, v.seats.map((s) => s.here)], deadline: inMs(7_000) };
+    // The rival knows four of each list; left to itself the demo types too.
+    if (auto && age > 1_700) return listClaim(v, v.claims.length % 3 === 2 ? 1 : 0, left[0]);
+    return !auto && age > 5_000 && v.seats[1].here < 4 ? listClaim(v, 1, left[left.length - 1]) : v;
+  },
+  send: (v, c) => { const name = v.phase === 'list' ? listLeft(v).find((n) => sameName(c.text, n)) : undefined; return name ? listClaim(v, 0, name) : v; },
+};
+
+/* ── Career Path ── */
+const CAREERS: Array<{ name: string; clubs: string[] }> = [
+  { name: 'Zlatan Ibrahimović', clubs: ['Malmö', 'Ajax', 'Juventus', 'Inter', 'Barcelona', 'AC Milan', 'Paris Saint-Germain', 'Manchester United', 'LA Galaxy'] },
+  { name: 'Luis Suárez', clubs: ['Nacional', 'Groningen', 'Ajax', 'Liverpool', 'Barcelona', 'Atlético Madrid'] },
+  { name: 'Andrea Pirlo', clubs: ['Brescia', 'Inter', 'AC Milan', 'Juventus', 'New York City'] },
+  { name: 'Samuel Eto’o', clubs: ['Real Madrid', 'Mallorca', 'Barcelona', 'Inter', 'Anzhi', 'Chelsea', 'Everton'] },
+];
+const CAREER_MS = 25_000;
+const careerStart = (career: number, scores: number[], results: CareerDuelView['results']): CareerDuelView => ({
+  phase: 'career', career, totalCareers: CAREERS.length, careerMs: CAREER_MS, maxTries: 3, current: { id: `career-${career}`, clubs: CAREERS[career].clubs.map((label) => ({ label, matchName: label })) },
+  seats: scores.map((score, seat) => ({ seat, status: 'in', score, tries: 0, passed: false, out: false })), mySeat: 0, reveal: null, results, standings: null, deadline: inMs(CAREER_MS),
+});
+const careerClose = (v: CareerDuelView, winner: number | null): CareerDuelView => {
+  const reveal = { career: v.career, name: CAREERS[v.career].name, winner };
+  return { ...v, phase: 'reveal', reveal, results: [...v.results, reveal], seats: v.seats.map((s) => (s.seat === winner ? { ...s, score: s.score + 1 } : s)), deadline: inMs(5_000) };
+};
+const careerMiss = (v: CareerDuelView, seat: number): CareerDuelView => ({ ...v, seats: v.seats.map((s) => (s.seat === seat ? { ...s, tries: s.tries + 1, out: s.tries + 1 >= v.maxTries } : s)) });
+export const careerGame: RivalGame<CareerDuelView, CareerDuelCommand> = {
+  start: () => careerStart(0, [0, 0], []),
+  over: (v) => v.phase === 'over',
+  tick: (v, age, auto) => {
+    if (v.phase === 'over') return v;
+    if (v.phase === 'reveal') return !past(v.deadline) ? v : v.career + 1 < CAREERS.length ? careerStart(v.career + 1, v.seats.map((s) => s.score), v.results) : { ...v, phase: 'over', reveal: null, standings: demoStandings(v.seats.map((s) => s.score)), deadline: null };
+    if (past(v.deadline) || v.seats.every((s) => s.out)) return careerClose(v, null);
+    // The rival tries once and misses, then finds the second career.
+    if (age > 4_000 && v.seats[1].tries === 0) return careerMiss(v, 1);
+    if (age > (auto ? 3_000 : 9_000) && v.career === 1) return careerClose(v, 1);
+    return auto && age > 3_000 && !v.seats[0].out ? careerClose(v, 0) : v;
+  },
+  send: (v, c) => {
+    if (v.phase !== 'career' || v.seats[0].out) return v;
+    if (c.type === 'pass') return { ...v, seats: v.seats.map((s) => (s.seat === 0 ? { ...s, passed: true, out: true } : s)) };
+    return sameName(c.text, CAREERS[v.career].name) ? careerClose(v, 0) : careerMiss(v, 0);
+  },
 };

@@ -231,6 +231,8 @@ export const en = {
     shared_player: "Played for Both",
     name_chain: "Name Chain",
     dato_falso: "Football Odd One Out",
+    countdown: "Countdown",
+    career_path: "Career Path",
     football_race: "Football Horserace",
     aproximado: "Closest Wins",
     grid_daily: "Tic Tac Toe",

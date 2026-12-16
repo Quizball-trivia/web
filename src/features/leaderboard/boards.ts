@@ -8,7 +8,7 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 export const SHOW_PLAYER_COUNTS = false;
 
 /** Boards of the Season 3 per-game rank layer (one per ranked game, read from /api/v1/rank). */
-export const GAME_BOARD_MODES = ["tenable", "shared_player", "draft", "darts501", "aproximado", "minuto", "buscaminas", "dato_falso", "name_chain", "conexiones", "football_race", "pistas", "ultimo"] as const;
+export const GAME_BOARD_MODES = ["tenable", "shared_player", "draft", "darts501", "aproximado", "minuto", "buscaminas", "dato_falso", "name_chain", "conexiones", "football_race", "pistas", "ultimo", "countdown", "career_path"] as const;
 export type GameBoardMode = (typeof GAME_BOARD_MODES)[number];
 export const isGameBoard = (mode: string | null | undefined): mode is GameBoardMode => (GAME_BOARD_MODES as readonly string[]).includes(mode ?? "");
 
@@ -47,6 +47,8 @@ export const LEADERBOARD_GAMES: readonly LeaderboardGame[] = [
   { slug: "conexiones-futboleras", board: "conexiones", rankKey: "conexiones" },
   { slug: "pistas", board: "pistas", rankKey: "pistas" },
   { slug: "ultimo", board: "ultimo", rankKey: "ultimo" },
+  { slug: "daily-countdown", board: "countdown", rankKey: "countdown" },
+  { slug: "daily-careerPath", board: "career_path", rankKey: "career_path" },
   { slug: "auction", board: "auction" },
 ];
 

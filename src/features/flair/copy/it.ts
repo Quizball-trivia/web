@@ -236,6 +236,8 @@ export const it: FlairCopy = {
     shared_player: "Doppio ex",
     name_chain: "Catena di calciatori",
     dato_falso: "Trova l’intruso",
+    countdown: "Conto alla rovescia",
+    career_path: "Carriera del calciatore",
     football_race: "Corsa delle nazionali",
     aproximado: "Vince chi si avvicina di più",
     grid_daily: "Tris di calcio",

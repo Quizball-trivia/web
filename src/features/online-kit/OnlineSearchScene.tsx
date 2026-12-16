@@ -44,6 +44,28 @@ export function OnlineSearchScene({ gameId, active, reduced }: { gameId: string;
       </div>
     );
   }
+  if (gameId === "countdown") {
+    // Countdown: a ring of marks going out one by one.
+    return (
+      <div aria-hidden className="relative size-14" data-search-scene="countdown">
+        {Array.from({ length: 12 }, (_, i) => (
+          <motion.span key={i} className="absolute left-1/2 top-1/2 h-2.5 w-1 rounded-full bg-brand-yellow" style={{ transform: `translate(-50%, -50%) rotate(${i * 30}deg) translateY(-22px)` }}
+            animate={active && !reduced ? { opacity: [1, 0.2, 1] } : { opacity: 0.7 }} transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.2, ease: "linear" }} />
+        ))}
+      </div>
+    );
+  }
+  if (gameId === "career_path") {
+    // Career Path: club after club, up to the player nobody has named yet.
+    return (
+      <div aria-hidden className="flex items-center gap-1.5" data-search-scene="career_path">
+        {[0, 1, 2, 3].map((i) => (
+          <motion.span key={i} className={i === 3 ? "size-5 rounded-md border-2 border-brand-yellow" : "size-4 rounded-full bg-white/40"}
+            animate={active && !reduced ? { opacity: [0.25, 1, 0.25] } : { opacity: 0.7 }} transition={{ duration: 2, repeat: Infinity, delay: i * 0.3, ease: "easeInOut" }} />
+        ))}
+      </div>
+    );
+  }
   if (gameId === "minuto") {
     // What Minute?: a match clock's hand going round.
     return (

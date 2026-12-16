@@ -30,7 +30,7 @@ export const ZONE_BOT_ENABLED = process.env.NEXT_PUBLIC_ZONE_BOT === "true" || p
 export const RANKED_V2_ENABLED = process.env.NEXT_PUBLIC_RANKED_V2 === "true" || process.env.NEXT_PUBLIC_RANKED_V2 === "1";
 /** Season 3 Play page (game grid by kind, favourites, previews) in place of today's mode screen. Off unless NEXT_PUBLIC_SEASON_3=1. */
 export const SEASON_3_ENABLED = process.env.NEXT_PUBLIC_SEASON_3 === "1";
-const ALL_ROOM_GAMES: readonly RoomGameId[] = ["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match"];
+const ALL_ROOM_GAMES: readonly RoomGameId[] = ["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match", ...(SEASON_3_ENABLED ? (["countdown", "career_path"] as const) : [])];
 const ROOM_GAMES_DISABLED = (process.env.NEXT_PUBLIC_ROOM_GAMES_DISABLED ?? "").split(",").map((game) => game.trim());
 /** Room games (2–6 players) offered in friend rooms: all of them, minus NEXT_PUBLIC_ROOM_GAMES_DISABLED (as the backend's room.config.ts). */
 export const ROOM_GAMES_ENABLED: readonly RoomGameId[] = ALL_ROOM_GAMES.filter((game) => !ROOM_GAMES_DISABLED.includes(game));

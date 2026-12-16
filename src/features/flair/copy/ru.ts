@@ -225,6 +225,8 @@ export const ru: FlairCopy = {
     shared_player: "Играл за оба клуба",
     name_chain: "Цепочка футболистов",
     dato_falso: "Ложный факт",
+    countdown: "Обратный отсчет",
+    career_path: "Путь карьеры",
     football_race: "Футбольные скачки",
     aproximado: "Кто ближе",
     grid_daily: "Ежедневная сетка",

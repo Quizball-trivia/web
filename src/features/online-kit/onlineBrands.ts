@@ -8,6 +8,7 @@ import { raceCopy } from "@/features/football-race/race.copy";
 import { pistasCopy } from "@/features/pistas/pistas.copy";
 import { ultimoCopy } from "@/features/ultimo/ultimo.copy";
 import { minutoCopy } from "@/features/minuto/minuto.copy";
+import { brandOf, claimCopy } from "@/features/claim-duel/claimDuel.copy";
 import { tenableCopy } from "@/features/tenable/tenable.copy";
 import { nameChainCopy, sharedPlayerCopy } from "@/features/wordgames/copy";
 
@@ -26,5 +27,7 @@ export function onlineBrand(gameId: string, locale: string): readonly string[] {
   if (gameId === "football_race") { const c = raceCopy(locale); return [c.brandA, c.brandB]; }
   if (gameId === "pistas") { const c = pistasCopy(locale); return [c.brandA, c.brandB]; }
   if (gameId === "ultimo") { const c = ultimoCopy(locale); return [c.brandA, c.brandB]; }
+  if (gameId === "countdown") return brandOf(claimCopy(locale).countdown.brand);
+  if (gameId === "career_path") return brandOf(claimCopy(locale).career.brand);
   return [gameId];
 }

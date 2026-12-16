@@ -225,6 +225,8 @@ export const es: FlairCopy = {
     shared_player: "Jugador en común",
     name_chain: "Cadena de futbolistas",
     dato_falso: "Dato falso",
+    countdown: "Contrarreloj futbolera",
+    career_path: "Trayectoria",
     football_race: "Carrera de caballos",
     aproximado: "Aproximado",
     grid_daily: "La Cuadrícula",

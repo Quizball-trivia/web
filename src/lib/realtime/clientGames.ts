@@ -6,10 +6,10 @@
 // The Season 3 switch (SEASON_3_ENABLED in @/lib/config), read here directly: the socket client must not depend on config.
 const SEASON_3 = process.env.NEXT_PUBLIC_SEASON_3 === "1";
 
-/** Season 3 adds the online-only ranked tables of the duel games; off, the handshake is exactly the pre-Season 3 one. */
+/** Season 3 adds the Countdown and Career Path duels and the online-only ranked tables of the duel games; off, the handshake is exactly the pre-Season 3 one. */
 export const CLIENT_ROOM_GAMES: readonly string[] = [
   "aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match",
-  ...(SEASON_3 ? ["minuto", "buscaminas", "pistas", "ultimo"] : []),
+  ...(SEASON_3 ? ["countdown", "career_path", "minuto", "buscaminas", "pistas", "ultimo"] : []),
 ];
 /**
  * Newer versions of a game this build draws (`<game>@<version>`): Codenames word boards (2) and turn timers (3), the

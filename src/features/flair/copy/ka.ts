@@ -225,6 +225,8 @@ export const ka: FlairCopy = {
     shared_player: "საერთო ფეხბურთელი",
     name_chain: "ფეხბურთელობანა",
     dato_falso: "ყალბი ფაქტი",
+    countdown: "უკუთვლა",
+    career_path: "კარიერული გზა",
     football_race: "ფეხბურთის დოღი",
     aproximado: "სტატ სნაიპერი",
     grid_daily: "დღის დაფა",
