@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { DailyAnswerInput } from "./components/DailyAnswerInput";
 import type { CareerPathSession } from "@/lib/domain/dailyChallenge";
@@ -147,8 +147,12 @@ export function CareerPathGame({
     setResolved(true);
   }, [answer, currentQuestion, resolved, fire, pending, verified, currentQuestionIndex, resolveGuess]);
 
+  // The clock runs by itself: typing (a new submitAnswer per letter) must not restart its second.
+  const submitRef = useRef(submitAnswer);
+  useEffect(() => { submitRef.current = submitAnswer; }, [submitAnswer]);
+  const playing = !resolved && currentQuestion !== undefined;
   useEffect(() => {
-    if (resolved || !currentQuestion) {
+    if (!playing) {
       return;
     }
 
@@ -156,7 +160,7 @@ export function CareerPathGame({
       setTimeLeft((previous) => {
         if (previous <= 1) {
           window.clearInterval(timer);
-          window.setTimeout(() => submitAnswer(), 0);
+          window.setTimeout(() => submitRef.current(), 0);
           return 0;
         }
         return previous - 1;
@@ -164,7 +168,7 @@ export function CareerPathGame({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [currentQuestion, resolved, submitAnswer]);
+  }, [playing, currentQuestionIndex]);
 
   // No auto-advance: the revealed player stays on screen until the player taps Next.
 

@@ -24,6 +24,7 @@ export function tenableCues(prev: TenableView | null, next: TenableView, cue: Ro
       else if (cue.set && last.rank !== null) cue.set.say(`#${last.rank}`, last.rank === 1 ? "gold" : "you", land);
     } else if (last.kind === "wrong") {
       const off = cue.set?.shoot(last.seat, { x: 1.6, y: 4.2 }, "off") ?? 0;
+      land = off;
       if (cue.set && off > 0) cue.set.after(off, () => cue.onMiss(last.seat));
       else cue.onMiss(last.seat);
     } else if (last.kind === "time") cue.onMiss(last.seat);

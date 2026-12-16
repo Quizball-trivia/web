@@ -22,9 +22,10 @@ type Shot = { seat: number; x: number; y: number; kind: string };
 function recorder() {
   const shots: Shot[] = [];
   const pending: (() => void)[] = [];
+  const delays: number[] = [];
   const on = { onIntro: vi.fn(), onTurn: vi.fn(), onCorrect: vi.fn(), onMiss: vi.fn(), onScore: vi.fn(), onWin: vi.fn(), onCelebrate: vi.fn(), onReset: vi.fn(), setBoard: vi.fn() };
-  const set = { locale: 'en', say: vi.fn(), after: (_ms: number, run: () => void) => void pending.push(run), shoot: (seat: number, at: { x: number; y: number }, kind: string) => { shots.push({ seat, ...at, kind }); return kind === 'in' || kind === 'off' ? 1300 : 2300; } };
-  return { cue: { me: 0, ...on, set } as unknown as RoomCue, flat: { me: 0, ...on } as unknown as RoomCue, on, set, shots, land: () => { while (pending.length) pending.shift()!(); } };
+  const set = { locale: 'en', say: vi.fn(), after: (ms: number, run: () => void) => { delays.push(ms); pending.push(run); }, shoot: (seat: number, at: { x: number; y: number }, kind: string) => { shots.push({ seat, ...at, kind }); return kind === 'in' || kind === 'off' ? 1300 : 2300; } };
+  return { cue: { me: 0, ...on, set } as unknown as RoomCue, flat: { me: 0, ...on } as unknown as RoomCue, on, set, shots, delays, land: () => { while (pending.length) pending.shift()!(); } };
 }
 
 /** Plays a whole scripted match through the game's own cues. */
@@ -84,6 +85,8 @@ describe('the last shot of a duel', () => {
     minutoRankedScreens.stage!.cues(view, end, r.cue);
     expect(r.shots).toHaveLength(1);
     expect(r.on.onWin).not.toHaveBeenCalled();
+    // Half a second after the ball lands.
+    expect(r.delays.at(-1)).toBe(2_300 + 500);
     r.land();
     expect(r.on.onWin).toHaveBeenCalledWith(0);
     vi.useRealTimers();

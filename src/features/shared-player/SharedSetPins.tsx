@@ -30,7 +30,9 @@ export function SharedSetPins({ view, order, state }: { view: SharedPlayerView; 
   const seen = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     const now = performance.now() / 1000;
-    if (key !== seen.current) { crestClock.fall = seen.current === undefined ? -100 : now; crestClock.open = key !== null; seen.current = key; }
+    if (key !== seen.current) { crestClock.fall = seen.current === undefined ? -100 : now; seen.current = key; }
+    // (On every run: a replayed effect clears it on the way out.)
+    crestClock.open = key !== null;
     if (joined !== crestClock.joined) { crestClock.joined = joined; crestClock.join = now; }
     stageBurst(1.6);
   }, [key, joined]);

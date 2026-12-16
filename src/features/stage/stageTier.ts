@@ -78,15 +78,22 @@ export function slowFrameMs(gaps: number[]): number {
 
 const cadence: number[] = [];
 let sampling = false;
-/** Times the page's first frames, once per page, while the scene's code is still loading. */
+let drawing = false;
+/** The 3D scene is up: frame times from here on are its own. */
+export const endCadence = () => { drawing = true; };
+/**
+ * Times the page's first frames, once per page, while the scene's code is still loading. Only frames from before the
+ * scene draws are counted (endCadence): a device that can only draw the scene at 30 fps must still be stepped down.
+ */
 function sampleCadence() {
   if (sampling || typeof requestAnimationFrame !== 'function') return;
   sampling = true;
   let last = 0;
   const tick = (ms: number) => {
+    if (drawing) return;
     if (last && document.visibilityState !== 'hidden') cadence.push(ms - last);
     last = ms;
-    if (cadence.length < 30) requestAnimationFrame(tick);
+    if (!drawing && cadence.length < 30) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }

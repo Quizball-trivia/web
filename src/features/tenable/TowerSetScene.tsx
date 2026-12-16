@@ -8,14 +8,13 @@ import * as THREE from "three";
 import ShowScene from "@/features/stage/set/ShowScene";
 import { FX, slab } from "@/features/stage/set/fx";
 import { clamp01 } from "@/features/stage/set/fx.ease";
-import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
+import { SHOW, type ShowState } from "@/features/stage/set/show";
 import { FLOOR_PITCH, FLOOR_W, floorPoint, towerClock } from "./TowerSetPins";
 import type { TenableView } from "./tenable.view";
 
 const RUN_S = 0.6;
 
 export default function TowerSetScene({ state }: { state: RefObject<ShowState<TenableView>> }) {
-  const tower = useRef<THREE.Group>(null);
   const floors = useRef<THREE.Group>(null);
   const geo = useMemo(() => slab(FLOOR_W, FLOOR_PITCH - 0.1, 0.7, 0.14), []);
   const tone = useMemo(() => new THREE.Color(), []);
@@ -41,13 +40,12 @@ export default function TowerSetScene({ state }: { state: RefObject<ShowState<Te
       const out = lit ? 0.16 + (fresh && !s.reduced ? Math.max(0, 1 - (run - 1) * 1.2) * 0.35 * clamp01(run) : 0) : 0;
       floor.position.z += (SHOW.z + out - floor.position.z) * (s.reduced ? 1 : 0.25);
     });
-    if (tower.current) tower.current.position.x = s.reduced ? 0 : jolt(now, s.hits);
   });
   const top = floorPoint(1).y;
   const bottom = floorPoint(10).y;
   return (
     <ShowScene state={state}>
-      <group ref={tower}>
+      <group>
         <mesh position={[SHOW.x, (top + bottom) / 2, SHOW.z - 0.5]}><boxGeometry args={[FLOOR_W + 0.35, top - bottom + FLOOR_PITCH + 0.3, 0.3]} /><meshStandardMaterial color="#0c1730" roughness={0.5} metalness={0.5} /></mesh>
         <group ref={floors}>
           {Array.from({ length: 10 }, (_, i) => <mesh key={i} geometry={geo} position={[SHOW.x, floorPoint(i + 1).y, SHOW.z]}><meshStandardMaterial roughness={0.35} metalness={0.3} /></mesh>)}

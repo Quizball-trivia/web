@@ -47,7 +47,7 @@ function LeagueClimb({ season, played }: { season: SeasonResult; played: number 
           <rect x="0" y={y(last - 2.5)} width={W} height={H - y(last - 2.5)} className="fill-brand-red-soft/25" />
           {steps.length > 1 && <path d={line} fill="none" className="stroke-white" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
         </svg>
-        {at && <motion.span initial={false} animate={at} transition={{ type: "spring", stiffness: 260, damping: 24 }} className={cn("absolute -ml-2 -mt-2 size-4 rounded-full ring-[3px] ring-white", now?.position === 1 ? "bg-brand-yellow" : "bg-brand-green")} />}
+        {at && <motion.span initial={false} animate={at} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 24 }} className={cn("absolute -ml-2 -mt-2 size-4 rounded-full ring-[3px] ring-white", now?.position === 1 ? "bg-brand-yellow" : "bg-brand-green")} />}
       </div>
     </div>
   );

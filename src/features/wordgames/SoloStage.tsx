@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { MotionConfig } from "motion/react";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { useAuthStore } from "@/stores/auth.store";
@@ -32,8 +33,10 @@ export function SoloStage<V>({ spec, view, run, locale, clock, tier, children }:
   const nowMs = useMemo(() => (clock ? () => clock.serverMs + (performance.now() - clock.perfMs) : undefined), [clock]);
   if (!SEASON_3_ENABLED) return children;
   return (
+    <MotionConfig reducedMotion="user">
     <div className="fixed inset-0 z-40" data-solo-stage>
       <RoomStage key={run} solo spec={spec} snapshot={snapshot} view={view} wide={false} locale={locale} nowMs={nowMs} tier={tier}>{children}</RoomStage>
     </div>
+    </MotionConfig>
   );
 }

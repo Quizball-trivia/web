@@ -8,13 +8,12 @@ import * as THREE from "three";
 import ShowScene from "@/features/stage/set/ShowScene";
 import { FX } from "@/features/stage/set/fx";
 import { clamp01 } from "@/features/stage/set/fx.ease";
-import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
+import { SHOW, type ShowState } from "@/features/stage/set/show";
 import { ROAD_STEP_S, roadClock, roadPoints, type CareerSetView } from "./CareerSetPins";
 
 const MAX = 20;
 
 export default function CareerSetScene({ state }: { state: RefObject<ShowState<CareerSetView>> }) {
-  const rig = useRef<THREE.Group>(null);
   const road = useRef<THREE.Group>(null);
   useFrame(() => {
     const now = performance.now() / 1000;
@@ -35,11 +34,10 @@ export default function CareerSetScene({ state }: { state: RefObject<ShowState<C
       const m = (line as THREE.Mesh).material as THREE.MeshBasicMaterial;
       m.color.set(s.view.answer === null ? FX.gold : s.view.correct ? FX.green : FX.red).lerp(WHITE, pulse * 0.75);
     });
-    if (rig.current) rig.current.position.x = s.reduced ? 0 : jolt(now, s.hits);
   });
   return (
     <ShowScene state={state}>
-      <group ref={rig}>
+      <group>
         <mesh position={[SHOW.x, 3.2, SHOW.z - 0.3]}><boxGeometry args={[6.2, 3.9, 0.3]} /><meshStandardMaterial color="#14284f" roughness={0.5} metalness={0.4} /></mesh>
         {[-1, 1].map((e) => <mesh key={e} position={[SHOW.x, 3.2 + e * 1.98, SHOW.z - 0.25]}><boxGeometry args={[6.3, 0.08, 0.36]} /><meshBasicMaterial color={FX.gold} toneMapped={false} /></mesh>)}
         <group ref={road}>{Array.from({ length: MAX }, (_, i) => <mesh key={i} visible={false}><boxGeometry args={[1, 0.14, 0.08]} /><meshBasicMaterial toneMapped={false} /></mesh>)}</group>
