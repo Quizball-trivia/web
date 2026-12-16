@@ -62,7 +62,11 @@ export function GameRecord({ slug, modes: offered, preview }: { slug: string; mo
   );
   // A game the server keeps no record of yet looks the same, with nothing played.
   const untracked = query.error instanceof PlayApiError && query.error.status === 404 && query.error.code !== "feature_disabled";
-  const [picked, setPicked] = useState<HistoryMode | null>(null);
+  // A pick belongs to the account and game it was made on: another member signing in opens on their own latest.
+  const scope = `${owner ?? ""}:${slug}`;
+  const [pick, setPick] = useState<{ scope: string; mode: HistoryMode } | null>(null);
+  const picked = pick?.scope === scope ? pick.mode : null;
+  const setPicked = (mode: HistoryMode) => setPick({ scope, mode });
   const panelId = useId();
 
   // Signed out or the Play data switched off on the server: no section.
@@ -165,8 +169,8 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
           <ol className="mt-2.5 flex gap-1.5" data-record-strip="goals">
             {solo.recent.slice(0, 10).reverse().map((entry, i) => (
               <li key={i} className="min-w-0 flex-1">
-                <Mark ok={entry.success === true} />
-                <span className="sr-only">{t(entry.success && success ? `playSeason3.gamePage.record.reached.${success}` as MessageKey : "playSeason3.gamePage.record.notReached")}</span>
+                {entry.success === null ? <span className="grid h-8 place-items-center rounded-[7px] bg-white/[0.06] font-poppins text-white/45">–</span> : <Mark ok={entry.success} />}
+                <span className="sr-only">{entry.success === null ? "–" : t(entry.success && success ? `playSeason3.gamePage.record.reached.${success}` as MessageKey : "playSeason3.gamePage.record.notReached")}</span>
               </li>
             ))}
           </ol>
@@ -187,7 +191,7 @@ function SoloRow({ entry, stat, success, binary }: { entry: SoloHistoryEntry; st
     !binary && entry.success && success ? t(`playSeason3.gamePage.record.reached.${success}` as MessageKey) : null,
     stat && entry.stat !== null && (entry.success !== false || stat !== "darts") ? `${t(`playSeason3.gamePage.record.statShort.${stat}` as MessageKey)} ${statText(stat, entry.stat)}` : null,
   ].filter(Boolean);
-  const tone: Tone = binary ? (entry.success ? "win" : "loss") : best ? "win" : "none";
+  const tone: Tone = binary ? (entry.success === true ? "win" : entry.success === false ? "loss" : "none") : best ? "win" : "none";
   return (
     <Row tone={tone} data-record-row="solo">
       <div className="min-w-0 flex-1">
@@ -201,8 +205,9 @@ function SoloRow({ entry, stat, success, binary }: { entry: SoloHistoryEntry; st
           </span>
         ) : "–"}
       </ScoreCell>
-      {binary && <ResultCell>{entry.success ? <ResultBadge tone="win"><Check className="size-4" strokeWidth={3.5} aria-hidden /><span className="sr-only">{t(`playSeason3.gamePage.record.reached.${success}` as MessageKey)}</span></ResultBadge>
-        : <ResultBadge tone="loss"><X className="size-4" strokeWidth={3.5} aria-hidden /><span className="sr-only">{t("playSeason3.gamePage.record.notReached")}</span></ResultBadge>}</ResultCell>}
+      {binary && <ResultCell>{entry.success === true ? <ResultBadge tone="win"><Check className="size-4" strokeWidth={3.5} aria-hidden /><span className="sr-only">{t(`playSeason3.gamePage.record.reached.${success}` as MessageKey)}</span></ResultBadge>
+        : entry.success === false ? <ResultBadge tone="loss"><X className="size-4" strokeWidth={3.5} aria-hidden /><span className="sr-only">{t("playSeason3.gamePage.record.notReached")}</span></ResultBadge>
+        : <ResultBadge tone="none">–</ResultBadge>}</ResultCell>}
     </Row>
   );
 }

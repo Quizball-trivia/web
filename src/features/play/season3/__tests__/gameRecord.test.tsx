@@ -7,8 +7,9 @@ import type { GameHistory } from "../playApi";
 vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ locale: "en", t: (key: never, params?: Record<string, string | number>) => translate("en", key, params) }),
 }));
+const auth = vi.hoisted(() => ({ id: "member-1" }));
 vi.mock("@/stores/auth.store", () => ({
-  useAuthStore: (select: (state: unknown) => unknown) => select({ status: "authenticated", user: { id: "member-1" } }),
+  useAuthStore: (select: (state: unknown) => unknown) => select({ status: "authenticated", user: { id: auth.id } }),
 }));
 const fetchGameHistory = vi.hoisted(() => vi.fn());
 /** A rejection goes around the spy (vitest tracks a spy's settled promise and reports its rejection). */
@@ -43,15 +44,38 @@ const HISTORY: GameHistory = {
   capped: [],
 };
 
-function show(modes: Array<"solo" | "online" | "friends"> = ["solo", "friends"]) {
+function show(modes: Array<"solo" | "online" | "friends"> = ["solo", "friends"], slug = "shared-player") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}><GameRecord slug="shared-player" modes={modes} /></QueryClientProvider>);
+  const view = (s: string) => <QueryClientProvider client={client}><GameRecord slug={s} modes={modes} /></QueryClientProvider>;
+  const out = render(view(slug));
+  return { ...out, rerenderAs: (s: string) => out.rerender(view(s)) };
 }
 
 describe("GameRecord", () => {
   beforeEach(() => {
     fetchGameHistory.mockReset();
     impl.current = null;
+    auth.id = "member-1";
+  });
+
+  it("a tab picked by one member is not kept for the next one signed in", async () => {
+    fetchGameHistory.mockResolvedValue(HISTORY);
+    const { rerenderAs } = show();
+    fireEvent.click(await screen.findByRole("tab", { name: "Solo" }));
+    expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Solo");
+    auth.id = "member-2";
+    rerenderAs("shared-player");
+    await waitFor(() => expect(fetchGameHistory).toHaveBeenCalledWith("member-2", "shared-player", expect.any(AbortSignal)));
+    await waitFor(() => expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Friends"));
+  });
+
+  it("a pass/fail goal with no result shows a dash, not a miss", async () => {
+    const entry = { at: iso(0), day: null, value: 3, max: null, stat: null, success: null };
+    fetchGameHistory.mockResolvedValue({ ...HISTORY, game: "football-darts-501", modes: ["solo"], solo: { ...HISTORY.solo!, max: null, successes: 0, recent: [entry] }, friends: null });
+    const { container } = show(["solo"], "football-darts-501");
+    await waitFor(() => expect(container.querySelector('[data-record-row="solo"]')).toBeTruthy());
+    expect(container.querySelector('[data-record-row="solo"]')?.textContent).toContain("–");
+    expect(screen.queryByText("Missed")).toBeNull();
   });
 
   it("opens on the mode last played, with its summary, last results and latest plays", async () => {
