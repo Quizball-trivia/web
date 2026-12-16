@@ -37,7 +37,7 @@ export interface GamePageEntry {
 }
 
 /** Locales with a public game page body; the rest (tr today) get the hub only and English pages from the cards. */
-export const SEO_PAGE_LOCALES = ["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el"] as const satisfies readonly Locale[];
+export const SEO_PAGE_LOCALES = ["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it"] as const satisfies readonly Locale[];
 export type SeoPageLocale = (typeof SEO_PAGE_LOCALES)[number];
 export const isSeoPageLocale = (locale: Locale): locale is SeoPageLocale => (SEO_PAGE_LOCALES as readonly Locale[]).includes(locale);
 
@@ -51,51 +51,51 @@ export const isSeoPageLocale = (locale: Locale): locale is SeoPageLocale => (SEO
  * FR (docs/SEO-GAME-NAMING-FR-2026-11-06.md): French search names, accents stripped, apostrophes as hyphens.
  */
 const LOCALIZED_SLUGS: Record<string, Partial<Record<Locale, string>>> = {
-  "football-tic-tac-toe": { es: "tiki-taka-toe", tr: "futbol-xox", ru: "futbolnye-krestiki-noliki", pt: "jogo-da-velha-de-futebol", de: "fussball-tic-tac-toe" , fr: "morpion-foot", el: "podosfairiki-triliza" },
-  auction: { es: "subasta", ru: "futbolnyy-auktsion", pt: "leilao-de-jogadores", de: "fussball-auktion" , fr: "encheres-foot", el: "dimoprasia-podosfairiston" },
-  friendly: { es: "partido-amistoso", ru: "viktorina-s-drugom", pt: "quiz-de-futebol-com-amigos", de: "fussball-quiz-mit-freunden" , fr: "quiz-foot-entre-amis", el: "podosfairiko-kouiz-me-filous" },
-  "true-or-false-football": { es: "verdadero-o-falso", ru: "pravda-ili-lozh", pt: "verdadeiro-ou-falso-futebol", de: "wahr-oder-falsch-fussball" , fr: "vrai-ou-faux-foot", el: "sosto-i-lathos-podosfairo" },
-  "higher-or-lower": { es: "higher-or-lower-futbolero", ru: "higher-or-lower", pt: "higher-or-lower", de: "higher-or-lower" , fr: "higher-or-lower", el: "higher-or-lower" },
-  "card-detective": { es: "cartas-de-jugadores", ru: "ugaday-po-kartochke", pt: "adivinhe-o-jogador-pela-carta", de: "spielerkarte-erraten" , fr: "devine-la-carte-foot", el: "vres-ton-paikti-apo-tin-karta" },
-  "guess-the-goal": { es: "adivina-el-gol", ru: "ugaday-gol", pt: "adivinhe-o-gol", de: "tor-erraten" , fr: "devine-le-but", el: "vres-to-gkol" },
-  "who-am-i": { es: "quien-soy", ru: "ugaday-futbolista-po-faktam", pt: "quem-sou-eu-futebol", de: "wer-bin-ich-fussball" , fr: "qui-suis-je-foot", el: "poios-eimai-podosfairo" },
-  "career-path": { es: "trayectoria-del-jugador", ru: "ugaday-futbolista-po-karere", pt: "adivinhe-o-jogador-pela-carreira", de: "karrierestationen-erraten" , fr: "devine-le-joueur-avec-les-clubs", el: "vres-ton-paikti-apo-tin-kariera" },
-  "football-timeline": { es: "linea-de-tiempo", ru: "chto-bylo-ranshe", pt: "o-que-aconteceu-primeiro", de: "fussball-zeitstrahl" , fr: "frise-chronologique-foot", el: "podosfairiki-xronogrammi" },
-  "football-logic": { es: "logica-futbolera", ru: "futbolnye-zagadki", pt: "charadas-de-futebol", de: "fussballer-bilderraetsel" , fr: "rebus-foot", el: "podosfairikoi-grifoi" },
-  "missing-xi": { es: "adivina-el-11", ru: "ugaday-sostav", pt: "adivinhe-a-escalacao", de: "aufstellung-erraten" , fr: "devine-le-11", el: "poios-leipei-apo-tin-endekada" },
-  "pass-chain": { es: "conectando-jugadores", ru: "soedini-futbolistov", pt: "conectando-jogadores", de: "fussballer-verbinden" , fr: "relie-les-joueurs", el: "syndese-tous-podosfairistes" },
+  "football-tic-tac-toe": { it: "tris-di-calcio", es: "tiki-taka-toe", tr: "futbol-xox", ru: "futbolnye-krestiki-noliki", pt: "jogo-da-velha-de-futebol", de: "fussball-tic-tac-toe" , fr: "morpion-foot", el: "podosfairiki-triliza" },
+  auction: { it: "asta-calciatori", es: "subasta", ru: "futbolnyy-auktsion", pt: "leilao-de-jogadores", de: "fussball-auktion" , fr: "encheres-foot", el: "dimoprasia-podosfairiston" },
+  friendly: { it: "quiz-calcio-con-amici", es: "partido-amistoso", ru: "viktorina-s-drugom", pt: "quiz-de-futebol-com-amigos", de: "fussball-quiz-mit-freunden" , fr: "quiz-foot-entre-amis", el: "podosfairiko-kouiz-me-filous" },
+  "true-or-false-football": { it: "vero-o-falso-calcio", es: "verdadero-o-falso", ru: "pravda-ili-lozh", pt: "verdadeiro-ou-falso-futebol", de: "wahr-oder-falsch-fussball" , fr: "vrai-ou-faux-foot", el: "sosto-i-lathos-podosfairo" },
+  "higher-or-lower": { it: "higher-or-lower-calcio", es: "higher-or-lower-futbolero", ru: "higher-or-lower", pt: "higher-or-lower", de: "higher-or-lower" , fr: "higher-or-lower", el: "higher-or-lower" },
+  "card-detective": { it: "indovina-la-carta", es: "cartas-de-jugadores", ru: "ugaday-po-kartochke", pt: "adivinhe-o-jogador-pela-carta", de: "spielerkarte-erraten" , fr: "devine-la-carte-foot", el: "vres-ton-paikti-apo-tin-karta" },
+  "guess-the-goal": { it: "indovina-il-gol", es: "adivina-el-gol", ru: "ugaday-gol", pt: "adivinhe-o-gol", de: "tor-erraten" , fr: "devine-le-but", el: "vres-to-gkol" },
+  "who-am-i": { it: "chi-sono", es: "quien-soy", ru: "ugaday-futbolista-po-faktam", pt: "quem-sou-eu-futebol", de: "wer-bin-ich-fussball" , fr: "qui-suis-je-foot", el: "poios-eimai-podosfairo" },
+  "career-path": { it: "indovina-il-calciatore-dalla-carriera", es: "trayectoria-del-jugador", ru: "ugaday-futbolista-po-karere", pt: "adivinhe-o-jogador-pela-carreira", de: "karrierestationen-erraten" , fr: "devine-le-joueur-avec-les-clubs", el: "vres-ton-paikti-apo-tin-kariera" },
+  "football-timeline": { it: "cronologia-calcio", es: "linea-de-tiempo", ru: "chto-bylo-ranshe", pt: "o-que-aconteceu-primeiro", de: "fussball-zeitstrahl" , fr: "frise-chronologique-foot", el: "podosfairiki-xronogrammi" },
+  "football-logic": { it: "rebus-calcio", es: "logica-futbolera", ru: "futbolnye-zagadki", pt: "charadas-de-futebol", de: "fussballer-bilderraetsel" , fr: "rebus-foot", el: "podosfairikoi-grifoi" },
+  "missing-xi": { it: "missing-11-indovina-la-formazione", es: "adivina-el-11", ru: "ugaday-sostav", pt: "adivinhe-a-escalacao", de: "aufstellung-erraten" , fr: "devine-le-11", el: "poios-leipei-apo-tin-endekada" },
+  "pass-chain": { it: "catena-di-passaggi", es: "conectando-jugadores", ru: "soedini-futbolistov", pt: "conectando-jogadores", de: "fussballer-verbinden" , fr: "relie-les-joueurs", el: "syndese-tous-podosfairistes" },
   // en/tr renamed 2026-10-05 to what people search ("closest wins", "en yakın tahmin oyunu"); ka keeps the brand slug.
-  "stat-sniper": { es: "aproximado-futbolero", en: "closest-wins", tr: "en-yakin-tahmin-oyunu", ru: "ugaday-statistiku", pt: "quem-chega-mais-perto", de: "schaetzfragen-fussball" , fr: "au-plus-proche-foot", el: "poios-plisiazei-perissotero" },
-  ranked: { es: "quien-sabe-mas-de-futbol", ru: "viktorina-s-sopernikom", pt: "quem-sabe-mais-de-futebol", de: "fussball-quiz-duell" , fr: "quiz-foot-1v1", el: "podosfairiko-kouiz-1v1" },
-  "free-kicks": { es: "tiros-libres", ru: "shtrafnye-udary", pt: "cobranca-de-falta", de: "freistoss-spiel" , fr: "jeu-de-coup-franc", el: "ekteleseis-faoul" },
-  "road-to-goal": { es: "camino-al-gol", ru: "doroga-k-golu", pt: "rumo-ao-gol", de: "weg-zum-tor" , fr: "direction-le-but", el: "dromos-gia-to-gkol" },
-  "trivia-mines": { es: "minas-con-preguntas", ru: "minnoe-pole", pt: "minas-de-perguntas", de: "quiz-minenfeld" , fr: "quiz-terrain-mine", el: "narkopedio-erotiseon" },
-  "football-minesweeper": { es: "buscaminas-futbolero", tr: "futbol-mayin-tarlasi", ru: "futbolnyy-saper", pt: "campo-minado-de-futebol", de: "fussball-minesweeper" , fr: "demineur-foot", el: "podosfairikos-narkalieftis" },
-  "football-clues": { es: "pistas-futboleras", tr: "futbolcu-tahmin-etme-oyunu", ru: "ugaday-futbolista-po-podskazkam", pt: "adivinhe-o-jogador-pelas-dicas", de: "fussballer-erraten-mit-hinweisen" , fr: "devine-le-joueur-avec-des-indices", el: "vres-ton-podosfairisti-me-stoixeia" },
-  "last-answer-standing": { es: "ultimo-en-pie-futbolero", tr: "futbolcu-sayma-oyunu", ru: "kto-bolshe-nazovet", pt: "quem-lembra-mais", de: "nenne-alle" , fr: "cite-les-tous", el: "vres-tous-olous" },
-  "guess-the-goal-minute": { es: "adivina-el-minuto-exacto-del-gol", tr: "gol-dakikasi-tahmin-oyunu", ru: "na-kakoy-minute-gol", pt: "em-que-minuto-foi-o-gol", de: "in-welcher-minute-fiel-das-tor" , fr: "a-quelle-minute", el: "se-poio-lepto-mpike-to-gkol" },
-  "squad-spin": { es: "ruleta-futbolera", tr: "futbol-carki", ru: "futbolnaya-ruletka", pt: "roleta-de-futebol", de: "fussball-gluecksrad" , fr: "roue-du-foot", el: "podosfairikos-troxos" },
+  "stat-sniper": { it: "chi-si-avvicina-di-piu", es: "aproximado-futbolero", en: "closest-wins", tr: "en-yakin-tahmin-oyunu", ru: "ugaday-statistiku", pt: "quem-chega-mais-perto", de: "schaetzfragen-fussball" , fr: "au-plus-proche-foot", el: "poios-plisiazei-perissotero" },
+  ranked: { it: "quiz-calcio-1v1", es: "quien-sabe-mas-de-futbol", ru: "viktorina-s-sopernikom", pt: "quem-sabe-mais-de-futebol", de: "fussball-quiz-duell" , fr: "quiz-foot-1v1", el: "podosfairiko-kouiz-1v1" },
+  "free-kicks": { it: "calci-di-punizione", es: "tiros-libres", ru: "shtrafnye-udary", pt: "cobranca-de-falta", de: "freistoss-spiel" , fr: "jeu-de-coup-franc", el: "ekteleseis-faoul" },
+  "road-to-goal": { it: "verso-il-gol", es: "camino-al-gol", ru: "doroga-k-golu", pt: "rumo-ao-gol", de: "weg-zum-tor" , fr: "direction-le-but", el: "dromos-gia-to-gkol" },
+  "trivia-mines": { it: "quiz-trappola", es: "minas-con-preguntas", ru: "minnoe-pole", pt: "minas-de-perguntas", de: "quiz-minenfeld" , fr: "quiz-terrain-mine", el: "narkopedio-erotiseon" },
+  "football-minesweeper": { it: "campo-minato-calcio", es: "buscaminas-futbolero", tr: "futbol-mayin-tarlasi", ru: "futbolnyy-saper", pt: "campo-minado-de-futebol", de: "fussball-minesweeper" , fr: "demineur-foot", el: "podosfairikos-narkalieftis" },
+  "football-clues": { it: "indovina-il-calciatore", es: "pistas-futboleras", tr: "futbolcu-tahmin-etme-oyunu", ru: "ugaday-futbolista-po-podskazkam", pt: "adivinhe-o-jogador-pelas-dicas", de: "fussballer-erraten-mit-hinweisen" , fr: "devine-le-joueur-avec-des-indices", el: "vres-ton-podosfairisti-me-stoixeia" },
+  "last-answer-standing": { it: "ultimo-in-gioco", es: "ultimo-en-pie-futbolero", tr: "futbolcu-sayma-oyunu", ru: "kto-bolshe-nazovet", pt: "quem-lembra-mais", de: "nenne-alle" , fr: "cite-les-tous", el: "vres-tous-olous" },
+  "guess-the-goal-minute": { it: "indovina-il-minuto-del-gol", es: "adivina-el-minuto-exacto-del-gol", tr: "gol-dakikasi-tahmin-oyunu", ru: "na-kakoy-minute-gol", pt: "em-que-minuto-foi-o-gol", de: "in-welcher-minute-fiel-das-tor" , fr: "a-quelle-minute", el: "se-poio-lepto-mpike-to-gkol" },
+  "squad-spin": { it: "ruota-del-calcio", es: "ruleta-futbolera", tr: "futbol-carki", ru: "futbolnaya-ruletka", pt: "roleta-de-futebol", de: "fussball-gluecksrad" , fr: "roue-du-foot", el: "podosfairikos-troxos" },
   // Names follow what people search (2026-10-08): "played for both clubs", "jugador en común", "ortak futbolcu oyunu",
   // "football name chain", "son harfle futbolcu". KA follows EN.
-  "played-for-both-clubs": { es: "jugador-en-comun", tr: "ortak-futbolcu-oyunu", ru: "igravshie-za-oba-kluba", pt: "jogador-em-comum", de: "spieler-fuer-beide-vereine" , fr: "joueur-en-commun", el: "epaiksan-kai-stis-dyo-omades" },
-  "football-name-chain": { es: "cadena-de-futbolistas", tr: "son-harfle-futbolcu", ru: "futbolisty-na-poslednyuyu-bukvu", pt: "jogo-da-ultima-letra", de: "fussballer-wortkette" , fr: "jeu-de-la-derniere-lettre", el: "alysida-podosfairiston" },
-  "money-drop": { ru: "monety-na-otvety", pt: "moedas-nas-respostas", de: "muenzen-verteilen" , fr: "repartis-tes-pieces", el: "moirase-ta-nomismata" },
-  countdown: { ru: "nazovi-futbolistov", pt: "fale-jogadores-de-futebol", de: "fussballer-aufzaehlen" , fr: "cite-le-plus-de-joueurs", el: "onomase-podosfairistes" },
-  imposter: { ru: "naydi-lishnego", pt: "encontre-o-intruso", de: "wer-passt-nicht-in-die-reihe" , fr: "trouve-l-intrus-foot", el: "poios-den-tairiazei" },
+  "played-for-both-clubs": { it: "doppio-ex", es: "jugador-en-comun", tr: "ortak-futbolcu-oyunu", ru: "igravshie-za-oba-kluba", pt: "jogador-em-comum", de: "spieler-fuer-beide-vereine" , fr: "joueur-en-commun", el: "epaiksan-kai-stis-dyo-omades" },
+  "football-name-chain": { it: "catena-di-calciatori", es: "cadena-de-futbolistas", tr: "son-harfle-futbolcu", ru: "futbolisty-na-poslednyuyu-bukvu", pt: "jogo-da-ultima-letra", de: "fussballer-wortkette" , fr: "jeu-de-la-derniere-lettre", el: "alysida-podosfairiston" },
+  "money-drop": { it: "money-drop-calcio", ru: "monety-na-otvety", pt: "moedas-nas-respostas", de: "muenzen-verteilen" , fr: "repartis-tes-pieces", el: "moirase-ta-nomismata" },
+  countdown: { it: "conto-alla-rovescia", ru: "nazovi-futbolistov", pt: "fale-jogadores-de-futebol", de: "fussballer-aufzaehlen" , fr: "cite-le-plus-de-joueurs", el: "onomase-podosfairistes" },
+  imposter: { it: "impostore-calcio", ru: "naydi-lishnego", pt: "encontre-o-intruso", de: "wer-passt-nicht-in-die-reihe" , fr: "trouve-l-intrus-foot", el: "poios-den-tairiazei" },
   // Google Suggest 2026-10-15: "adivina el top 10 de fútbol" (ar/es/mx), "futbol top 10" (tr); en/ka "football tenable"; ru "угадай топ-10".
-  "football-tenable": { es: "adivina-el-top-10", tr: "futbol-top-10", ru: "ugaday-top-10", pt: "acerte-o-top-10", de: "top-10-erraten" , fr: "quiz-top-10-foot", el: "vres-to-top-10" },
-  "football-horserace": { es: "carrera-de-caballos-futbolera", tr: "futbol-at-yarisi", ru: "futbolnye-skachki", pt: "corrida-das-selecoes", de: "nationen-rennen" , fr: "course-des-nations", el: "koursa-ethnikon" },
-  "football-codenames": { es: "codenames-futbolero", tr: "futbol-codenames", ru: "kodovye-imena-futbol", pt: "codenames-futebol", de: "fussball-codenames" , fr: "codenames-foot", el: "codenames-podosfairou" },
-  "football-odd-one-out": { es: "dato-falso-futbolero", tr: "hangisi-yanlis", ru: "lozhnyj-fakt", pt: "qual-e-a-mentira", de: "welche-aussage-ist-falsch" , fr: "trouve-le-faux", el: "poio-einai-to-psema" },
-  "football-connections": { es: "conexiones-futboleras", tr: "futbol-connections", ru: "futbolnye-svyazi", pt: "conexoes-do-futebol", de: "fussball-connections" , fr: "connections-foot", el: "connections-podosfairou" },
+  "football-tenable": { it: "football-tenable", es: "adivina-el-top-10", tr: "futbol-top-10", ru: "ugaday-top-10", pt: "acerte-o-top-10", de: "top-10-erraten" , fr: "quiz-top-10-foot", el: "vres-to-top-10" },
+  "football-horserace": { it: "corsa-delle-nazionali", es: "carrera-de-caballos-futbolera", tr: "futbol-at-yarisi", ru: "futbolnye-skachki", pt: "corrida-das-selecoes", de: "nationen-rennen" , fr: "course-des-nations", el: "koursa-ethnikon" },
+  "football-codenames": { it: "codenames-calcio", es: "codenames-futbolero", tr: "futbol-codenames", ru: "kodovye-imena-futbol", pt: "codenames-futebol", de: "fussball-codenames" , fr: "codenames-foot", el: "codenames-podosfairou" },
+  "football-odd-one-out": { it: "trova-l-intruso-calcio", es: "dato-falso-futbolero", tr: "hangisi-yanlis", ru: "lozhnyj-fakt", pt: "qual-e-a-mentira", de: "welche-aussage-ist-falsch" , fr: "trouve-le-faux", el: "poio-einai-to-psema" },
+  "football-connections": { it: "connections-calcio", es: "conexiones-futboleras", tr: "futbol-connections", ru: "futbolnye-svyazi", pt: "conexoes-do-futebol", de: "fussball-connections" , fr: "connections-foot", el: "connections-podosfairou" },
   // Owner brief 2026-10-28: every name keeps the word for darts. KA follows EN.
-  "football-darts-501": { es: "dardos-futboleros-501", tr: "futbol-dart-oyunu", ru: "futbolnyy-darts-501", pt: "dardos-com-jogadores-de-futebol", de: "fussball-darts-501" , fr: "flechettes-foot-501", el: "podosfairika-velakia-501" },
+  "football-darts-501": { it: "freccette-calcio-501", es: "dardos-futboleros-501", tr: "futbol-dart-oyunu", ru: "futbolnyy-darts-501", pt: "dardos-com-jogadores-de-futebol", de: "fussball-darts-501" , fr: "flechettes-foot-501", el: "podosfairika-velakia-501" },
   // Working names: the owner has not chosen the final ones. KA follows EN.
-  "football-draft-game": { es: "draft-de-futbol", tr: "futbol-draft-oyunu", ru: "futbolnyy-draft", pt: "draft-de-futebol", de: "fussball-draft-spiel", fr: "draft-de-foot", el: "podosfairiko-draft" },
+  "football-draft-game": { it: "draft-calcio", es: "draft-de-futbol", tr: "futbol-draft-oyunu", ru: "futbolnyy-draft", pt: "draft-de-futebol", de: "fussball-draft-spiel", fr: "draft-de-foot", el: "podosfairiko-draft" },
   // Season 3 (pages only with the flag on). Working slugs from the in-game names; the owner has not chosen SEO names yet.
-  "quiz-match": { tr: "quiz-maci", ru: "kviz-match" },
-  "football-treble": { es: "triplete-futbolero", tr: "futbol-treble", ru: "futbolnyy-trebl", pt: "triplice-do-futebol", de: "fussball-triple", fr: "triple-du-foot", el: "podosfairiko-trempl" },
-  "football-chess": { es: "ajedrez-futbolero", tr: "futbol-satranci", ru: "futbolnye-shakhmaty", pt: "xadrez-do-futebol", de: "fussball-schach", fr: "echecs-du-foot", el: "podosfairiko-skaki" },
+  "quiz-match": { it: "quiz-match", tr: "quiz-maci", ru: "kviz-match" },
+  "football-treble": { it: "triplete", es: "triplete-futbolero", tr: "futbol-treble", ru: "futbolnyy-trebl", pt: "triplice-do-futebol", de: "fussball-triple", fr: "triple-du-foot", el: "podosfairiko-trempl" },
+  "football-chess": { it: "scacchi-calcio", es: "ajedrez-futbolero", tr: "futbol-satranci", ru: "futbolnye-shakhmaty", pt: "xadrez-do-futebol", de: "fussball-schach", fr: "echecs-du-foot", el: "podosfairiko-skaki" },
 };
 
 /** Earlier ES slugs; the middleware 308s them so indexed pages keep their ranking. */
@@ -115,7 +115,7 @@ const PREVIOUS_FOLDER: Partial<Record<Locale, { folder: string; dailyCollection:
   tr: { folder: "football-games", dailyCollection: "daily-challenges" },
 };
 
-const cta = { en: "Play now", ka: "ითამაშე ახლავე", es: "Jugar ahora", tr: "Hemen oyna", ru: "Играть", pt: "Jogar agora", de: "Jetzt spielen", fr: "Jouer maintenant", el: "Παίξε τώρα" } as const;
+const cta = { en: "Play now", ka: "ითამაშე ახლავე", es: "Jugar ahora", tr: "Hemen oyna", ru: "Играть", pt: "Jogar agora", de: "Jetzt spielen", it: "Gioca ora", fr: "Jouer maintenant", el: "Παίξε τώρα" } as const;
 
 function daily(
   type: keyof typeof DAILY_CHALLENGE_SLUGS,
@@ -135,6 +135,7 @@ function daily(
       ru: { ...copy.ru, cta: cta.ru },
       pt: { ...copy.pt, cta: cta.pt },
       de: { ...copy.de, cta: cta.de },
+      it: { ...copy.it, cta: cta.it },
       fr: { ...copy.fr, cta: cta.fr },
       el: { ...copy.el, cta: cta.el },
     },
@@ -161,6 +162,7 @@ function mode(
       ru: { ...copy.ru, cta: cta.ru },
       pt: { ...copy.pt, cta: cta.pt },
       de: { ...copy.de, cta: cta.de },
+      it: { ...copy.it, cta: cta.it },
       fr: { ...copy.fr, cta: cta.fr },
       el: { ...copy.el, cta: cta.el },
     },
@@ -224,6 +226,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Fünf Hinweise zu einem Fußballer. Nenne den Spieler so früh wie möglich: Je weniger Hinweise du brauchst, desto mehr Punkte bekommst du.",
       howToPlay: ["Lies den ersten Hinweis und gib deine Antwort ein.", "Falsch? Der nächste Hinweis wird freigeschaltet und bringt weniger Punkte.", "Errate alle fünf Spieler, bevor die Zeit abläuft."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    it: {
+      metaTitle: "Chi sono? Indovina il calciatore da cinque indizi | Quizball",
+      metaDescription: "Indovina il calciatore con cinque indizi. Meno indizi usi, più punti fai. Ogni giorno ti aspetta una nuova sfida di Chi sono?",
+      title: "Chi sono? — Indovina il calciatore",
+      intro: "Cinque indizi su un calciatore. Indovina il suo nome il prima possibile: meno indizi ti servono, più punti fai.",
+      howToPlay: ["Leggi il primo indizio e scrivi la tua risposta.", "Hai sbagliato? Si sblocca l’indizio successivo, che vale meno punti.", "Indovina tutti e cinque i calciatori prima che scada il tempo."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
     },
     fr: {
       metaTitle: "Qui suis-je ? Devine le joueur de foot en 5 indices",
@@ -299,6 +309,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Frage und ihre vier Antwortmöglichkeiten.", "Verteile Münzen auf eine oder mehrere Antworten.", "Nur die Münzen auf der richtigen Antwort bleiben. Nimm sie durch fünf Fragen mit."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    it: {
+      metaTitle: "Money Drop – Quiz di calcio a eliminazione | Quizball",
+      metaDescription: "Distribuisci le monete su quattro risposte e tieni ciò che finisce su quella corretta. Cinque domande di calcio, un montepremi giornaliero.",
+      title: "Money Drop",
+      intro: "Parti con un montepremi. Distribuiscilo sulle risposte che ritieni giuste: ciò che resta sulla risposta corretta passa alla domanda successiva.",
+      howToPlay: ["Leggi la domanda e le quattro opzioni.", "Distribuisci il denaro su una o più risposte.", "Solo il denaro sulla risposta corretta supera il turno. Cerca di conservarlo per tutte e cinque le domande."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
+    },
     fr: {
       metaTitle: "Répartis tes pièces : le quiz foot | QuizBall",
       metaDescription: "Répartis tes pièces sur les réponses d’un quiz de football. Cinq questions, quatre réponses et un nouveau défi quotidien à jouer chaque jour sur QuizBall.",
@@ -372,6 +390,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Eine Aussage über Fußball, 15 Sekunden und zwei Schaltflächen. Vertraue deinem Instinkt und sammle richtige Antworten.",
       howToPlay: ["Lies die Aussage.", "Tippe auf „Wahr“ oder „Falsch“, bevor die Zeit abläuft.", "Jede richtige Antwort zählt für deine Tageswertung."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    it: {
+      metaTitle: "Vero o falso – Quiz sul calcio | Quizball",
+      metaDescription: "Curiosità sul calcio, quindici secondi per ciascuna. Vero o falso? Ogni giorno trovi una nuova serie.",
+      title: "Vero o falso",
+      intro: "Un’affermazione sul calcio, quindici secondi e due pulsanti. Fidati del tuo istinto e accumula risposte corrette.",
+      howToPlay: ["Leggi l’affermazione.", "Premi Vero o Falso prima che scada il tempo.", "Ogni risposta corretta contribuisce al tuo punteggio giornaliero."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
     },
     fr: {
       metaTitle: "Vrai ou faux foot : le quiz | QuizBall",
@@ -447,6 +473,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Kategorie, zum Beispiel die Startelf von Manchester United im Finale 2008.", "Tippe die Antworten einzeln ein; jede richtige erscheint in deiner Liste.", "Deine Punktzahl entspricht der Zahl gültiger Antworten über alle Runden."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    it: {
+      metaTitle: "Conto alla rovescia – Quanti calciatori conosci? | Quizball",
+      metaDescription: "Sfida il tempo: scrivi tutte le risposte valide che riesci a trovare per ogni categoria. Ogni giorno c’è una nuova sfida Conto alla rovescia.",
+      title: "Conto alla rovescia",
+      intro: "Una categoria, il timer che scorre e una casella vuota. Scrivi tutte le risposte valide che ti vengono in mente prima che scada il tempo.",
+      howToPlay: ["Leggi la categoria, per esempio la formazione titolare del Manchester United nella finale del 2008.", "Scrivi le risposte una alla volta: ogni risposta corretta compare nella tua lista.", "Il punteggio corrisponde al numero di risposte valide date in tutti i turni."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
+    },
     fr: {
       metaTitle: "Cite le plus de joueurs possible avant la fin du chrono",
       metaDescription: "Une catégorie de football, un chrono : cite un maximum de réponses valides avant la fin du temps. Un nouveau défi t’attend chaque jour sur QuizBall.",
@@ -520,6 +554,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Eine Reihe von Vereinswappen, vom ältesten zum neuesten. Zu welchem Fußballer gehört diese Karriere? Tippe den Namen ein und finde es heraus.",
       howToPlay: ["Sieh dir die Reihenfolge der Vereine an.", "Tippe den Spieler ein, an den du denkst.", "Richtige Antworten zählen für deine Tageswertung."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    it: {
+      metaTitle: "Indovina il calciatore dalla carriera e dai club | Quizball",
+      metaDescription: "Osserva gli stemmi delle squadre in ordine e indovina il calciatore che ha seguito quel percorso. Ogni giorno ti aspetta una nuova sfida Percorso di carriera.",
+      title: "Indovina il calciatore dalla carriera",
+      intro: "Una serie di stemmi di squadre, dal più vecchio al più recente. Di quale calciatore è la carriera? Scrivi il nome e scopri la risposta.",
+      howToPlay: ["Studia la sequenza delle squadre.", "Scrivi il nome del calciatore che pensi sia.", "Le risposte corrette contribuiscono al tuo punteggio giornaliero."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
     },
     fr: {
       metaTitle: "Devine le joueur avec les clubs : retrouve-le grâce à son parcours",
@@ -595,6 +637,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die verglichene Statistik.", "Wähle den Spieler, dessen Wert deiner Meinung nach höher ist.", "Mit jeder richtigen Wahl geht die Runde weiter."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    it: {
+      metaTitle: "Higher or Lower – Confronta le statistiche di calcio | Quizball",
+      metaDescription: "Due calciatori, una statistica. Chi ha il valore più alto? Mantieni viva la tua serie nella sfida giornaliera Più o meno.",
+      title: "Higher or Lower",
+      intro: "Due calciatori affiancati e una statistica. Indovina chi ha il valore più alto e allunga la tua serie.",
+      howToPlay: ["Leggi la statistica messa a confronto.", "Scegli il calciatore che secondo te ha il valore più alto.", "Con ogni risposta corretta, la sfida continua."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
+    },
     fr: {
       metaTitle: "Higher or Lower foot : qui vaut le plus cher ? | QuizBall",
       metaDescription: "Compare la valeur marchande, les buts et les stats de joueurs de football. Joue au défi Higher or Lower du jour et prolonge ta série sur QuizBall.",
@@ -668,6 +718,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Jede Option klingt plausibel, aber einige gehören nicht dazu. Wähle genau die passenden Antworten aus und keine weitere.",
       howToPlay: ["Lies die Frage und die Antwortliste.", "Tippe auf jede Option, die deiner Meinung nach stimmt.", "Sende deine Auswahl ab; nur eine exakt passende Auswahl zählt."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    it: {
+      metaTitle: "L’impostore – Trova gli intrusi nel quiz di calcio | Quizball",
+      metaDescription: "Un elenco di risposte, alcune delle quali sono impostori. Seleziona tutte e sole quelle corrette. Ogni giorno una nuova sfida con L’impostore.",
+      title: "L’impostore nel calcio: trova gli intrusi",
+      intro: "Ogni opzione sembra plausibile, ma alcune non c’entrano. Seleziona tutte e sole quelle giuste.",
+      howToPlay: ["Leggi la domanda e l’elenco delle opzioni.", "Tocca ogni opzione che ritieni corretta.", "Invia la risposta: ottieni punti solo se coincide esattamente."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
     },
     fr: {
       metaTitle: "Trouve l’intrus : le quiz foot | QuizBall",
@@ -743,6 +801,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Zahlenfrage: Ablöse, Marktwert, Tore eines Spielers oder Zuschauerzahl.", "Gib deine Schätzung ab: Schiebe den Regler in der Tages-Challenge oder tippe sie beim Spiel mit Freunden ein.", "Die genaueste Schätzung bringt die meisten Punkte; eine exakte Antwort gibt extra Punkte."],
       reward: "Sammle Münzen und XP in der Tages-Challenge und steige in der Rangliste auf; mit Freunden spielst du um den Spitzenplatz.",
     },
+    it: {
+      metaTitle: "Chi si avvicina di più? Quiz sulle statistiche di calcio | Quizball",
+      metaDescription: "Indovina numeri reali del calcio: costi dei trasferimenti, valori di mercato, gol stagionali e spettatori. Gioca da solo alla sfida giornaliera o in diretta con 2–6 amici: vince chi si avvicina di più.",
+      title: "Chi si avvicina di più?",
+      intro: "Dieci numeri reali del calcio, dai costi dei trasferimenti al pubblico delle finali di coppa. Avvicinati il più possibile: gioca da solo nella sfida giornaliera o contro gli amici; chi si avvicina di più vince il turno.",
+      howToPlay: ["Leggi la domanda sul numero: un costo di trasferimento, un valore di mercato, i gol di un calciatore o il pubblico di una partita.", "Fai la tua stima: nella sfida giornaliera scorri fino al numero, mentre contro gli amici inseriscilo.", "Chi si avvicina di più ottiene più punti; se indovini esattamente, ne guadagni altri."],
+      reward: "Ottieni monete e XP nella sfida giornaliera e scala la classifica; contro gli amici giochi per il podio.",
+    },
     fr: {
       metaTitle: "Au plus proche : devine les chiffres du foot | QuizBall",
       metaDescription: "Devine les chiffres du football : transferts, affluences et buts. Joue au défi du jour ou avec des amis ; le plus proche gagne la manche, pour toi.",
@@ -816,6 +882,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Zwei Spieler, eine Kette. Verbinde sie über Mitspieler, die mit ihnen im selben Verein gespielt haben, bis du das Ziel erreichst.",
       howToPlay: ["Tippe einen Spieler ein, der mit dem letzten Spieler der Kette im selben Verein war.", "Fahre fort, bis jemand in der Kette mit dem Zielspieler im selben Verein gespielt hat.", "Bilde für die volle Punktzahl die kürzestmögliche Kette."],
       reward: "Sammle Münzen und XP für jede abgeschlossene Kette.",
+    },
+    it: {
+      metaTitle: "Catena di passaggi – Collega i compagni di squadra | Quizball",
+      metaDescription: "Due catene al giorno. Collega il calciatore iniziale a quello obiettivo passando per compagni che hanno giocato nello stesso club. Meno passaggi fai, più punti ottieni.",
+      title: "Catena di passaggi",
+      intro: "Due calciatori, una catena. Passa per i compagni di squadra che hanno giocato nello stesso club, fino a raggiungere l’obiettivo.",
+      howToPlay: ["Scrivi il nome di un calciatore che ha giocato nello stesso club dell’ultimo della catena.", "Continua la catena finché un calciatore non avrà condiviso un club con quello obiettivo.", "Trova la catena più corta possibile per ottenere il punteggio perfetto."],
+      reward: "Ottieni monete e XP per ogni catena completata.",
     },
     fr: {
       metaTitle: "Relie les joueurs : de coéquipier en coéquipier",
@@ -891,6 +965,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Tippe auf ein leeres Trikot auf dem Spielfeld.", "Tippe den Spieler ein, der dort in der Startelf stand – der Nachname reicht.", "Nenne alle 11, bevor die Zeit abläuft oder deine drei Fehlversuche aufgebraucht sind."],
       reward: "Sammle Münzen und XP für jedes Trikot, das du richtig benennst.",
     },
+    it: {
+      metaTitle: "Missing 11 – Indovina la formazione titolare | Quizball",
+      metaDescription: "Tre formazioni titolari famose al giorno. Tocca una maglia, scrivi il nome del calciatore che è partito titolare in quella posizione e completa la formazione prima che scada il tempo.",
+      title: "Missing 11 – Indovina la formazione",
+      intro: "Una formazione titolare leggendaria, con i nomi nascosti. Completa ogni maglia a memoria.",
+      howToPlay: ["Tocca una maglia vuota sul campo.", "Scrivi il nome del calciatore titolare in quella posizione: basta il cognome.", "Completa tutti gli 11 posti prima che scada il tempo o finiscano i tre tentativi."],
+      reward: "Ottieni monete e XP per ogni maglia che completi.",
+    },
     fr: {
       metaTitle: "Devine le 11 : retrouve les compos de légende",
       metaDescription: "Retrouve des compos et des onze de légende dans ce quiz de football. Complète les équipes de finales avant la fin du chrono, avec un nouveau défi chaque jour.",
@@ -964,6 +1046,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Zwei Bilder, ein versteckter Fußballer. Füge die Hinweise zusammen und tippe den Namen ein.",
       howToPlay: ["Sieh dir beide Bilder an.", "Finde heraus, auf welchen Spieler sie hinweisen.", "Tippe den Namen ein, bevor die Zeit abläuft."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    it: {
+      metaTitle: "Rebus di calcio – Indovina il calciatore dalle immagini | Quizball",
+      metaDescription: "Due immagini rimandano a un calciatore. Risolvi l’enigma visivo nella sfida giornaliera Indovina il calciatore.",
+      title: "Rebus di calcio",
+      intro: "Due immagini, un calciatore nascosto. Metti insieme gli indizi e scrivi il nome.",
+      howToPlay: ["Guarda entrambe le immagini.", "Indovina a quale calciatore rimandano.", "Scrivi il nome prima che scada il tempo."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
     },
     fr: {
       metaTitle: "Rébus foot : 2 images, 1 joueur | QuizBall",
@@ -1039,6 +1129,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies, was die Runde ordnen soll, zum Beispiel Ablösesummen.", "Ziehe die Elemente in die richtige Reihenfolge.", "Sende deine Antwort ab; jede vollständig richtige Runde bringt Punkte."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    it: {
+      metaTitle: "Cronologia del calcio – Metti gli eventi in ordine | Quizball",
+      metaDescription: "Trascina eventi calcistici, trasferimenti e record nell’ordine corretto. Ogni giorno una nuova sfida per mettere tutto in ordine.",
+      title: "Cronologia del calcio",
+      intro: "Quattro elementi calcistici nell’ordine sbagliato. Trascinali nella sequenza corretta prima che scada il tempo.",
+      howToPlay: ["Leggi cosa devi mettere in ordine, per esempio i costi dei trasferimenti.", "Trascina gli elementi nell’ordine corretto.", "Invia la risposta: ottieni punti per ogni turno completato senza errori."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
+    },
     fr: {
       metaTitle: "Frise chronologique du foot : remets les événements dans l’ordre",
       metaDescription: "Replace des événements de l’histoire du football dans le bon ordre : transferts, records et moments marquants dans une nouvelle manche chaque jour.",
@@ -1112,6 +1210,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Eine Spielerkarte, auf der alle Felder gesperrt sind. Jeder Hinweis kostet Münzen: Decke so wenig wie möglich auf und errate dann den Spieler.",
       howToPlay: ["Öffne einen Hinweis: Bewertung, Position, Verein oder Nation – jeder hat seinen Preis in Münzen.", "Tippe den Spieler ein, sobald du ihn erkennst.", "Je mehr Münzen du behältst, desto mehr Punkte bekommst du."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    it: {
+      metaTitle: "Indovina la carta del calciatore dagli indizi | Quizball",
+      metaDescription: "Ogni spazio sulla carta del calciatore nasconde un indizio bloccato e ha un prezzo. Compra gli indizi che ti servono e indovina il calciatore conservando più monete possibile. Dieci carte al giorno.",
+      title: "Indovina la carta",
+      intro: "Una carta del calciatore con tutti gli spazi bloccati. Ogni indizio costa monete: scoprine il meno possibile, poi indovina il calciatore.",
+      howToPlay: ["Apri un indizio: valutazione, ruolo, club o nazionalità hanno ciascuno un prezzo.", "Scrivi il nome del calciatore appena lo riconosci.", "Più monete conservi, più punti ottieni."],
+      reward: "Guadagna monete e XP ogni giorno che giochi.",
     },
     fr: {
       metaTitle: "Devine la carte : quel joueur se cache derrière ? | QuizBall",
@@ -1187,6 +1293,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Stelle dich der Suche und finde in Sekunden einen Gegner.", "Antworte schneller und genauer, um den Ballbesitz zu halten.", "Gewinne das Match, steige in den Ligen auf und klettere in der Rangliste."],
       reward: "Sammle Ranked-Punkte, Münzen und XP pro Match.",
     },
+    it: {
+      metaTitle: "Quiz di calcio 1 contro 1 – Sfida classificata | Quizball",
+      metaDescription: "Sfida un avversario vero in un quiz di calcio 1 contro 1 in diretta. Turni basati sul possesso palla, rigori, punti in classifica e classifiche.",
+      title: "Sfida classificata 1 contro 1",
+      intro: "Il cuore di Quizball: quiz di calcio testa a testa in diretta contro un avversario reale, con possesso palla, rigori e una classifica a livelli.",
+      howToPlay: ["Mettiti in coda e trova un avversario in pochi secondi.", "Rispondi più in fretta e con maggiore precisione per mantenere il possesso.", "Vinci per salire di divisione e scalare la classifica."],
+      reward: "Ottieni punti in classifica, monete e XP a ogni partita.",
+    },
     fr: {
       metaTitle: "Quiz foot 1v1 : le duel en ligne | QuizBall",
       metaDescription: "Affronte un véritable adversaire dans un duel de quiz de football 1v1. Joue la possession, marque des points de classement et progresse dans les divisions.",
@@ -1260,6 +1374,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Stelle dein Fußballteam bei einer Auktion zusammen. Gib Gebote ab, behalte dein verfügbares Budget im Blick und wähle deine Spieler. Lies vor dem Start die Rundenregeln. Du kannst auch ohne Konto als Gast spielen.",
       howToPlay: ["Die Spieler erscheinen nacheinander mit Hinweisen zu ihrer Identität.", "Biete gegen die anderen Trainer; das höchste Gebot holt den Spieler.", "Stelle deine Aufstellung innerhalb des Budgets zusammen.", "Das stärkste vollständige Team gewinnt das Match."],
       reward: "Münzen und Rang gibt es mit Konto; Auktionen als Gast dienen zum Üben.",
+    },
+    it: {
+      metaTitle: "Asta di calcio online – Crea la tua squadra | Quizball",
+      metaDescription: "Gioca online ad Asta su Quizball. Fai offerte per i calciatori e costruisci la tua squadra. Puoi giocare come ospite senza creare un account.",
+      title: "Asta di calcio",
+      intro: "Costruisci una squadra di calcio con un’asta. Fai le tue offerte, tieni d’occhio il budget disponibile e scegli i calciatori che vuoi. Leggi le regole del turno prima di iniziare e gioca come ospite senza creare un account.",
+      howToPlay: ["I calciatori vengono proposti uno alla volta, con indizi sulla loro identità.", "Fai un’offerta contro gli altri allenatori: il miglior offerente si aggiudica il calciatore.", "Completa la formazione titolare rispettando il budget.", "Vince la squadra completa con la valutazione più alta."],
+      reward: "Per ricevere monete e scalare la classifica serve un account; le aste da ospite sono solo allenamento.",
     },
     fr: {
       metaTitle: "Enchères foot : recrute ton équipe de rêve | QuizBall",
@@ -1335,6 +1457,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Erstelle einen Raum und teile den Einladungslink oder tritt dem Raum eines Freundes bei.", "Beide beantworten dieselben Fußballfragen gegen die Uhr.", "Schnellere richtige Antworten bringen mehr Punkte.", "Wer nach der letzten Frage mehr Punkte hat, gewinnt."],
       reward: "Freundschafts-Matches bringen keine Ranked-Punkte – spiel um den Spaß und zum Angeben.",
     },
+    it: {
+      metaTitle: "Quiz di calcio con amici – Sfida un amico online | Quizball",
+      metaDescription: "Sfida un amico a un quiz sul calcio su Quizball. Crea una partita amichevole o unisciti a una nel browser, senza registrarti.",
+      title: "Quiz di calcio con amici",
+      intro: "Gioca a un quiz sul calcio con un amico. Crea una stanza o unisciti a una con l’opzione d’invito, poi sfidatevi testa a testa. I punti in classifica e i premi della Weekend League fanno parte delle rispettive modalità competitive.",
+      howToPlay: ["Crea una stanza e condividi il link d’invito, oppure unisciti alla stanza di un amico.", "Entrambi rispondete alle stesse domande sul calcio entro il tempo limite.", "Le risposte corrette più veloci valgono più punti.", "Vince chi totalizza più punti dopo l’ultima domanda."],
+      reward: "Le partite amichevoli non assegnano punti in classifica: gioca per la gloria.",
+    },
     fr: {
       metaTitle: "Quiz foot entre amis | QuizBall",
       metaDescription: "Joue à un quiz de football entre amis dans un salon privé. Crée un salon ou rejoins-le avec un lien d’invitation, sans inscription. Invite tes amis !",
@@ -1408,6 +1538,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Miss dein Fußballwissen am Spielfeld. Wähle ein Feld, nenne einen Spieler, der zu beiden Kategorien passt, und verbinde drei in einer Reihe. Starte als Gast und wähle aus den verfügbaren Spieloptionen.",
       howToPlay: ["Wähle ein Feld: Zeile und Spalte geben zwei Kategorien vor, etwa Verein und Nation.", "Nenne einen Spieler, der zu beiden passt. Nachnamen und kleine Schreibfehler werden akzeptiert.", "Mit einem richtigen Namen gehört das Feld dir; drei in einer Reihe gewinnen das Spiel.", "Bei knappen Matches entscheidet eine Best-of-three-Serie."],
       reward: "Für Ranked-Punkte brauchst du ein Konto; Gast-Matches sind zum Üben da.",
+    },
+    it: {
+      metaTitle: "Tris di calcio – Gioca a Tiki Taka Toe online | Quizball",
+      metaDescription: "Gioca online a Tris di calcio. Indica calciatori che corrispondono a entrambe le categorie della griglia, conquista le caselle e fai tris. Inizia senza account.",
+      title: "Tris di calcio",
+      intro: "Metti alla prova le tue conoscenze sul calcio con la griglia. Scegli una casella, indica un calciatore che corrisponde a entrambe le categorie e punta a fare tris. Inizia come ospite e scegli la partita tra le opzioni disponibili.",
+      howToPlay: ["Scegli una casella: la riga e la colonna indicano due categorie, per esempio una squadra e una nazione.", "Indica un calciatore che corrisponde a entrambe. Sono accettati i cognomi e piccoli errori di battitura.", "Con una risposta corretta conquisti la casella; fai tris per vincere la partita.", "Le serie al meglio delle tre partite decidono le sfide più combattute."],
+      reward: "Per ricevere i premi in punti classifica serve un account; le partite da ospite sono solo allenamento.",
     },
     fr: {
       metaTitle: "Morpion foot en ligne | QuizBall",
@@ -1483,6 +1621,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Wähle Münzen für die Runde.", "Beantworte Fragen, um Zonen zu öffnen.", "Schieß: Je mehr Zonen offen sind, desto besser deine Chance."],
       reward: "Bei jedem verwandelten Freistoß erhältst du Münzen.",
     },
+    it: {
+      metaTitle: "Calci di punizione – Rispondi e tira in porta | Quizball",
+      metaDescription: "Rispondi alle domande sul calcio per aprire le zone della porta, poi calcia la punizione. Gioca per vincere monete in Calci di punizione su Quizball.",
+      title: "Calci di punizione",
+      intro: "Ogni risposta corretta apre una zona della porta. Poi vai sul pallone e calcia per vincere monete.",
+      howToPlay: ["Punta monete per iniziare un turno.", "Rispondi alle domande per aprire le zone.", "Calcia: più zone sono aperte, maggiori sono le probabilità."],
+      reward: "Vinci monete a ogni punizione trasformata in gol.",
+    },
     fr: {
       metaTitle: "Jeu de coup franc : réponds juste, puis tire | QuizBall",
       metaDescription: "Réponds à des questions de football pour ouvrir une zone du but, puis tire un coup franc. Joue aux Coups francs et remporte des pièces dans QuizBall.",
@@ -1556,6 +1702,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Du startest in der eigenen Hälfte. Jede richtige Antwort bringt den Ball weiter nach vorn; mit jedem Schritt wächst der Münzvorrat. Sichere ihn oder geh bis zum Tor.",
       howToPlay: ["Wähle Münzen und stoße an.", "Antworte, um dich Zone für Zone vorzuarbeiten.", "Sichere deine Münzen jederzeit oder triff für den höchsten Multiplikator."],
       reward: "Mit jedem Schritt nach vorn kannst du Münzen sammeln.",
+    },
+    it: {
+      metaTitle: "Verso il gol – Quiz di calcio sul campo | Quizball",
+      metaDescription: "Avanza sul campo con una risposta corretta alla volta, incassa o punta al gol. Gioca a La strada verso il gol per vincere monete.",
+      title: "Verso il gol",
+      intro: "Parti dalla tua metà campo. Ogni risposta corretta fa avanzare il pallone e aumenta la vincita. Incassa o punta al gol.",
+      howToPlay: ["Punta monete e dai il calcio d’inizio.", "Rispondi per avanzare, zona dopo zona.", "Incassa quando vuoi o segna per ottenere il moltiplicatore più alto."],
+      reward: "Vinci monete a ogni passo in avanti.",
     },
     fr: {
       metaTitle: "Direction le but : réponds et avance | QuizBall",
@@ -1631,6 +1785,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Sieh zu, wie der Spielzug auf dem Board entsteht.", "Wähle das Tor aus vier Möglichkeiten.", "Sieh den echten Clip und beantworte danach die Bonusfrage.", "Jeden Tag gibt es fünf Tore."],
       reward: "Spiele ohne Konto kostenlos; melde dich an und sammle Münzen und XP für jedes Tor, das du beim ersten Versuch errätst.",
     },
+    it: {
+      metaTitle: "Indovina il gol dalla lavagna tattica | Quizball",
+      metaDescription: "Una rete leggendaria rivive su una lavagna tattica: passaggi, movimenti e conclusione. Indovina il gol e guarda il filmato originale. Cinque gol al giorno, gratis.",
+      title: "Indovina il gol",
+      intro: "Un gol famoso viene ricostruito sulla lavagna tattica, azione dopo azione, con i nomi nascosti. Segui i passaggi e i movimenti, poi scegli di quale gol si tratta prima che la conclusione lo sveli.",
+      howToPlay: ["Segui lo sviluppo dell’azione sulla lavagna.", "Scegli il gol tra quattro opzioni.", "Guarda il filmato originale, poi rispondi alla domanda bonus.", "Cinque gol al giorno."],
+      reward: "Gioca gratis senza account; accedi per ottenere monete e PE per ogni gol indovinato al primo tentativo.",
+    },
     fr: {
       metaTitle: "Devine le but : reconnais le but de légende | QuizBall",
       metaDescription: "Reconnais des buts mythiques de football sur un tableau tactique : observe les passes, les courses et la finition, puis découvre le clip. 5 buts par jour.",
@@ -1704,6 +1866,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "In jeder Runde siehst du 16 Fußballer und einen Hinweis. Zwölf passen dazu, vier sind Minen. Finde die richtigen Spieler, sichere deine Punkte, bevor du auf eine Mine trittst. Das Tagesspiel hat 5 schnelle Runden; wer mehr will, spielt danach 15 schwerere Runden.",
       howToPlay: ["Lies den Hinweis: eine Vereinssaison, der Kader für ein Finale, ein Geburtsort …", "Tippe auf die passenden Spieler. Jeder Treffer bringt einen Punkt in die Runde.", "Bei einer Mine verlierst du die Punkte der Runde. Sichere sie jederzeit.", "Finde alle 12 für eine perfekte Runde und 3 Bonuspunkte. Teile deine 5 Felder."],
       reward: "Spiele das Feld von gestern ohne Konto; melde dich für das heutige Feld an, halte deine Serie und steige in die tägliche Rangliste auf.",
+    },
+    it: {
+      metaTitle: "Campo minato – Trova i calciatori giusti | Quizball",
+      metaDescription: "Un Campo minato di calcio al giorno: 5 turni rapidi con 16 calciatori ciascuno, più una sfida estesa facoltativa. Tocca i 12 che corrispondono all’indizio ed evita le 4 mine. Ogni giorno una nuova griglia.",
+      title: "Campo minato",
+      intro: "Ogni turno presenta 16 calciatori e un indizio. Dodici corrispondono, quattro sono mine. Trova quelli giusti e metti al sicuro i punti prima di toccare una mina. La partita giornaliera prevede 5 turni rapidi; se vuoi continuare, seguono 15 turni più difficili nella sfida estesa.",
+      howToPlay: ["Leggi l’indizio: una stagione in un club, la formazione titolare di una finale, il luogo di nascita…", "Tocca i calciatori che corrispondono all’indizio. Ogni risposta giusta aggiunge un punto al montepremi del turno.", "Seleziona una mina e perdi i punti del turno. Incassa quando vuoi per conservarli.", "Trova tutti e 12 per un turno perfetto e un bonus di +3. Condividi i tuoi 5 riquadri."],
+      reward: "Gioca alla griglia di ieri senza account; accedi per giocare a quella di oggi, mantenere la serie e comparire nella classifica giornaliera.",
     },
     fr: {
       metaTitle: "Démineur foot | QuizBall",
@@ -1779,6 +1949,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Der erste Hinweis ist gratis: Nationalität, Position, ein vager Fakt …", "Decke Hinweise einzeln auf. Jeder Hinweis senkt die erreichbare Punktzahl von 10 auf 1.", "Tippe den Nachnamen ein; Umlaute und Akzente sind egal. Bei einem Fehler hast du noch einen Versuch und kannst höchstens drei weitere Hinweise öffnen.", "Zehn Spieler pro Tag, höchstens 100 Punkte. Teile deine zehn Felder."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Hinweise an, halte deine Serie und steige in die tägliche Rangliste auf.",
     },
+    it: {
+      metaTitle: "Indovina il calciatore dagli indizi – Quiz di calcio | Quizball",
+      metaDescription: "Un quiz giornaliero di calcio: 10 calciatori nascosti, 10 indizi ciascuno. Indovina al primo indizio per fare 10 punti o sfida un amico online in una partita 1 contro 1.",
+      title: "Indovina il calciatore",
+      intro: "Un calciatore nascosto e dieci indizi, dal più difficile al più facile. Scoprili uno alla volta, scrivi il cognome appena lo riconosci e fai fino a 10 punti per calciatore. Ogni giorno ti aspettano dieci nuovi calciatori.",
+      howToPlay: ["Il primo indizio è gratis: nazionalità, ruolo, un fatto poco noto…", "Scopri gli indizi uno alla volta. Ogni indizio che apri riduce i punti in palio da 10 a 1.", "Scrivi il cognome (gli accenti non contano). Se sbagli, hai un altro tentativo e puoi aprire al massimo altri tre indizi.", "Dieci calciatori al giorno, 100 punti al massimo. Condividi le tue dieci caselle."],
+      reward: "Gioca ai quiz dei giorni passati senza account; accedi per gli indizi di oggi, mantenere la serie e comparire nella classifica giornaliera.",
+    },
     fr: {
       metaTitle: "Devine le joueur avec 10 indices | QuizBall",
       metaDescription: "Devine le joueur de football grâce à 10 indices, du plus difficile au plus facile. Retrouve 10 joueurs par jour et marque jusqu’à 10 points par joueur.",
@@ -1852,6 +2030,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Ein berühmtes Tor, das Match und der Torschütze: Nenne die Minute. Jeden Tag gibt es zehn Tore aus WM-Finals, Champions-League-Abenden und Copa-América-Klassikern. Die exakte Minute zählt 3 Punkte, eine knappe Schätzung ebenfalls. Fordere einen Freund zum 1-gegen-1-Duell heraus – die genaueste Schätzung holt das Tor.",
       howToPlay: ["Lies die Karte: Match, Endstand, Runde und Torschütze.", "Tippe die Minute ein, in der das Tor deiner Meinung nach fiel. Nachspielzeit zählt dazu: 90+3 ist Minute 93.", "Exakte Minute: 3 Punkte. Höchstens 2 Minuten daneben: 2. Höchstens 5: 1.", "Zehn Tore pro Tag, höchstens 30 Punkte. Teile deine zehn Felder oder fordere einen Freund zum 1 gegen 1 heraus."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Tore an, halte deine Serie und steige in die tägliche Rangliste auf.",
+    },
+    it: {
+      metaTitle: "Indovina il minuto del gol – 10 gol famosi al giorno | Quizball",
+      metaDescription: "Un gioco online di calcio: ogni giorno 10 gol famosi dai Mondiali, dalla Champions League e dalla Copa América. Indovina il minuto di ogni gol: quello esatto vale 3 punti. Gioca da solo o sfida un amico 1 contro 1.",
+      title: "Indovina il minuto del gol",
+      intro: "Un gol famoso, la partita e il marcatore: indovina il minuto. Ogni giorno 10 gol dalle finali dei Mondiali, dalle notti di Champions League e dai classici della Copa América. Il minuto esatto vale 3 punti, ma fai punti anche se ci vai vicino. Puoi sfidare un amico in un duello 1 contro 1: vince chi indovina il minuto più vicino.",
+      howToPlay: ["Leggi la scheda: la partita, il risultato finale, la fase del torneo e il marcatore.", "Scrivi il minuto in cui pensi sia stato segnato il gol. Si conta il recupero: 90+3 corrisponde al minuto 93.", "Minuto esatto: 3 punti. Entro 2 minuti: 2. Entro 5: 1.", "Dieci gol al giorno, 30 punti al massimo. Condividi le tue dieci caselle o sfida un amico 1 contro 1."],
+      reward: "Gioca ai gol dei giorni passati senza account; accedi per i gol di oggi, mantenere la serie e comparire nella classifica giornaliera.",
     },
     fr: {
       metaTitle: "À quelle minute ? Devine la minute du but | QuizBall",
@@ -1927,6 +2113,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Kategorie: Die Liste ist festgelegt, jede Antwort ist also richtig oder falsch.", "Nenne die Antworten nacheinander. Die Uhr startet bei 20 Sekunden und zählt pro Antwort bis auf 6 herunter.", "Drei Fehler in Folge oder ein Zeitablauf beenden die Kategorie. Jede Antwort zählt 1 Punkt.", "Nenne die ganze Liste für 5 Bonuspunkte. Teile deine fünf Felder."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Kategorien an, halte deine Serie und steige in die tägliche Rangliste auf.",
     },
+    it: {
+      metaTitle: "Ultimo in gioco – Elenca i calciatori per categoria | Quizball",
+      metaDescription: "Un gioco quotidiano di liste di calcio: 5 categorie con elenchi chiusi, come una rosa dei Mondiali o le squadre vincitrici della Libertadores. Trova le risposte mentre il conto alla rovescia scende da 20 a 6 secondi, oppure sfida un amico 1 contro 1.",
+      title: "Ultimo in gioco",
+      intro: "Ogni giorno trovi cinque categorie di calcio con un elenco chiuso: una rosa dei Mondiali, le squadre vincitrici della Copa Libertadores, i migliori marcatori di un club. Dai le risposte una dopo l’altra mentre il tempo a disposizione si riduce, da 20 a 6 secondi. Tre errori di fila o il tempo scaduto chiudono la categoria.",
+      howToPlay: ["Leggi la categoria: l’elenco è chiuso, quindi ogni risposta è giusta o sbagliata.", "Trova le risposte una dopo l’altra. Parti da 20 secondi e il tempo si riduce a ogni risposta, fino a 6.", "Tre errori di fila o il tempo scaduto chiudono la categoria. Ogni risposta vale 1 punto.", "Indovina l’intero elenco per un bonus di +5. Condividi i tuoi cinque riquadri."],
+      reward: "Gioca ai giorni passati senza un account; accedi per le categorie di oggi, la tua serie di vittorie e la classifica giornaliera.",
+    },
     fr: {
       metaTitle: "Cite-les tous ! Les listes du foot contre la montre",
       metaDescription: "Trouve toutes les réponses des listes fermées de ce quiz de football. 5 catégories par jour et un chrono qui raccourcit de 20 à 6 secondes sur QuizBall.",
@@ -2000,6 +2194,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Zwei Vereine erscheinen auf dem Bildschirm: Arsenal und Barcelona, AC Mailand und Inter Mailand, Galatasaray und Fenerbahçe. Du hast 20 Sekunden, um einen Fußballer zu nennen, der für beide gespielt hat. Jeden Tag gibt es zehn Paare, einen Punkt pro Treffer und eine Rangliste für die Schnellsten.",
       howToPlay: ["Die Wappen zweier Vereine erscheinen gleichzeitig.", "Nenne einen Fußballer, der für beide Vereine gespielt hat. Der Nachname reicht; kleine Schreibfehler werden verziehen.", "Du hast 20 Sekunden pro Paar. Eine falsche Antwort sperrt dich 1 Sekunde, wildes Raten hilft also nicht.", "Finde ein Paar für 1 Punkt. Bei Gleichstand steht der schnellere Spieler weiter vorn. Teile dein Ergebnis oder fordere Freunde in einem Raum heraus."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen zehn Paare und die tägliche Rangliste an.",
+    },
+    it: {
+      metaTitle: "Doppio ex – Chi ha giocato in entrambe le squadre? | Quizball",
+      metaDescription: "Un gioco quotidiano di calcio: compaiono due club e hai 20 secondi per trovare un calciatore che abbia giocato in entrambi. 10 coppie al giorno, oppure sfida online fino a 5 amici in una stanza.",
+      title: "Doppio ex",
+      intro: "Compaiono due club: Arsenal e Barcellona, Milan e Inter, Galatasaray e Fenerbahçe. Hai 20 secondi per scrivere il nome di un calciatore che abbia giocato in entrambi. Ogni giorno trovi dieci coppie: ottieni un punto per ciascuna e la classifica giornaliera premia chi risponde più in fretta.",
+      howToPlay: ["Gli stemmi di due club vengono rivelati nello stesso momento.", "Scrivi il nome di un calciatore che ha giocato in entrambi i club. Basta il cognome e non serve preoccuparsi di qualche piccolo errore di battitura.", "Hai 20 secondi per ogni coppia. Una risposta sbagliata ti blocca per 1 secondo, quindi sparare a caso non conviene.", "Indovina una coppia per 1 punto. A parità di punti, chi risponde più in fretta si piazza meglio. Condividi il risultato o sfida i tuoi amici in una stanza."],
+      reward: "Gioca ai giorni passati senza un account; accedi per le dieci coppie di oggi e la classifica giornaliera.",
     },
     fr: {
       metaTitle: "Joueur en commun : qui a joué dans les deux clubs ?",
@@ -2075,6 +2277,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Das Spiel nennt einen Startspieler und zeigt dir den Buchstaben, den du brauchst.", "Tippe einen Fußballer ein, dessen Vor- oder Nachname mit diesem Buchstaben beginnt. Anthony Martial zählt für A und M.", "Du hast 10 Sekunden pro Name; alle fünf Namen wird die Zeit um 1 Sekunde kürzer. Kein Spieler darf doppelt vorkommen.", "Läuft die Zeit ab, endet die Kette und eine neue beginnt. Drei pro Tag; deine Punktzahl entspricht der Zahl deiner genannten Spieler."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Ketten und die tägliche Rangliste an.",
     },
+    it: {
+      metaTitle: "Catena di calciatori – Gioca con l’ultima lettera | Quizball",
+      metaDescription: "Il gioco della catena di calciatori: trova un calciatore il cui nome inizi con l’ultima lettera del precedente. 10 secondi per ogni nome, tre catene al giorno, oppure gioca con un massimo di 5 amici.",
+      title: "Catena di calciatori",
+      intro: "Ti diamo il nome di un calciatore; tu ne trovi un altro il cui nome inizi con l’ultima lettera del precedente. Kane, poi Eto’o, poi Özil, poi Lewandowski. Hai 10 secondi per ogni nome e il tempo diminuisce man mano che la catena si allunga. Tre catene al giorno: quanti calciatori riesci a trovare?",
+      howToPlay: ["Il gioco ti dà il nome del calciatore da cui partire e mostra la lettera che ti serve.", "Scrivi un calciatore il cui nome o cognome inizi con quella lettera. Anthony Martial vale sia per la A che per la M.", "Hai 10 secondi per ogni nome; ogni cinque nomi il tempo si riduce di un secondo. Non puoi usare due volte lo stesso calciatore.", "Quando il tempo scade, la catena finisce e ne inizia una nuova. Tre catene al giorno: il tuo punteggio è il numero di calciatori che hai trovato."],
+      reward: "Gioca ai giorni passati senza un account; accedi per le catene di oggi e la classifica giornaliera.",
+    },
     fr: {
       metaTitle: "Le jeu de la dernière lettre : enchaîne les joueurs de foot",
       metaDescription: "Enchaîne les joueurs de football selon la dernière lettre de leur nom. 10 secondes par joueur, 3 séries par jour ou joue avec jusqu’à 5 amis.",
@@ -2148,6 +2358,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Wähle eine Nation in einem Turnier: Dänemark bei der EM oder Marokko bei der WM. Drei gegnerische Nationen treten gegen dich an. Wähle eine Statistik, in der deine Nation vorn liegt, etwa die meisten Tore in einem Spiel oder die wenigsten Gegentore. Liegt deine Wahl richtig, rückt deine Flagge ein Feld vor. Sonst rückt die Nation vor, die tatsächlich führt.",
       howToPlay: ["Das Tagesrennen nutzt ein Turnier und dieselben vier Nationen für alle. Wähle deine Nation; die anderen drei sind Gegner. Du brauchst fünf Felder, jeder Gegner drei.", "Wähle eine Statistik aus der Liste oder tippe eine ein: Siege, Elfmeter, Zu-null-Spiele, rote Karten, Comebacks und mehr. Alle Werte sind echte Turnierrekorde.", "Die Nation mit dem besten Wert rückt ein Feld vor – unabhängig davon, wer sie gewählt hat. Bei Gleichstand rücken alle führenden Nationen vor.", "Erreiche das Ziel vor den Gegnern und brauche dafür so wenige Wahlen wie möglich. Fünf richtige Wahlen ergeben ein perfektes Rennen."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für das heutige Rennen und die tägliche Rangliste an.",
+    },
+    it: {
+      metaTitle: "Corsa delle nazionali – Sfida di statistiche sul calcio | Quizball",
+      metaDescription: "Il gioco Corsa delle nazionali: la tua nazionale sfida altre tre in un torneo. Scegli le statistiche in cui è in testa e corri verso il traguardo. Una sfida al giorno, oppure gioca in una stanza con 2–4 amici.",
+      title: "Corsa delle nazionali",
+      intro: "Scegli una nazionale in un torneo: la Danimarca agli Europei, il Marocco ai Mondiali. Tre nazionali rivali gareggiano contro di te. Scegli una statistica in cui pensi che la tua sia in testa, come il maggior numero di gol segnati in una partita o il minor numero di gol subiti. Se indovini, la tua bandiera avanza di una casella; se sbagli, avanza la nazionale che è davvero in testa.",
+      howToPlay: ["La sfida del giorno si gioca su un torneo e quattro nazionali, uguali per tutti: scegli la tua e le altre tre saranno le tue rivali. A te servono cinque caselle, a ciascuna rivale tre.", "Scegli una statistica dall’elenco o scrivine una: vittorie, rigori, partite senza subire gol, cartellini rossi, rimonte e altro. Ogni statistica corrisponde a un dato reale del torneo.", "La nazionale in testa alla statistica avanza di una casella, chiunque l’abbia scelta. In caso di parità, avanzano tutte le nazionali a pari merito.", "Raggiungi il traguardo prima delle rivali, con il minor numero possibile di scelte. Fare cinque su cinque è una sfida perfetta."],
+      reward: "Gioca ai giorni passati senza un account; accedi per la sfida di oggi e la classifica giornaliera.",
     },
     fr: {
       metaTitle: "Course des nations : choisis la stat, fais avancer ton drapeau",
@@ -2223,6 +2441,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Das Tagesfeld hat 20 Karten und ist für alle gleich: 8 gehören dir, 7 dem Gegner, 4 sind neutral und eine ist das Eigentor. Nur der Hinweisgeber kennt die Zuordnung.", "Der Bot-Hinweisgeber gibt dir drei Hinweise, einen nach dem anderen: ein Fußballwort und eine Zahl, etwa „Real Madrid · 3“. Die Zahl sagt, auf wie viele deiner Karten der Hinweis passt.", "Dreh eine Karte um, die deiner Meinung nach passt. Bei einem Treffer geht der Hinweis weiter; eine gegnerische oder neutrale Karte beendet ihn und der nächste Hinweis folgt.", "Finde alle 8 Karten, bevor die Hinweise aufgebraucht sind. Das Eigentor beendet das Match sofort. Teile dein Feld und steige in der täglichen Rangliste auf."],
       reward: "Spiele frühere Felder ohne Konto; melde dich für das heutige Feld und die tägliche Rangliste an.",
     },
+    it: {
+      metaTitle: "Codenames di calcio – Indovina le carte dagli indizi | Quizball",
+      metaDescription: "Il gioco Codenames di calcio: 20 carte illustrate, un indizio calcistico e un numero. Trova le tue 8 carte ed evita l’Autogol. Ogni giorno una nuova griglia, oppure gioca in squadre con 2–8 amici.",
+      title: "Codenames di calcio",
+      intro: "Venti carte illustrate sul calcio: caricature di leggende, stadi famosi e meme calcistici. Il tuo scout dà un indizio calcistico e un numero, come «Ferguson · 2» o «Mano di Dio · 1», e tu trovi le carte indicate. Otto carte appartengono alla tua squadra e una è l’Autogol: se la giri, la partita finisce.",
+      howToPlay: ["La griglia del giorno ha 20 carte ed è uguale per tutti: 8 sono della tua squadra, 7 della squadra avversaria, 4 sono neutrali e una è l’Autogol. Solo lo scout sa quali sono.", "Lo scout del bot ti dà tre indizi, uno alla volta: una parola legata al calcio e un numero, come «Real Madrid · 3». Il numero indica quante delle tue carte corrispondono all’indizio.", "Gira una carta che pensi sia giusta. Se appartiene alla tua squadra, puoi continuare con l’indizio; una carta avversaria o neutrale chiude l’indizio e fa passare al successivo.", "Trova tutte e 8 le carte prima che finiscano gli indizi. L’Autogol chiude subito la partita. Condividi la griglia e scala la classifica giornaliera."],
+      reward: "Gioca ai giorni passati senza un account; accedi per la griglia di oggi e la classifica giornaliera.",
+    },
     fr: {
       metaTitle: "Codenames foot : cartes images, un indice, deux équipes",
       metaDescription: "Joue à ce jeu de société version foot : 20 cartes images de football, un indice, un nombre. Trouve tes 8 cartes sans le but contre son camp, avec 2 à 8 amis.",
@@ -2296,6 +2522,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Ein Fußballer, eine Aussage und fünf Optionen: „spielte bei ALLEN diesen Vereinen“, „trug ALLE diese Rückennummern“. Vier Aussagen stimmen, eine ist falsch. Finde den Ausreißer, bevor die 30 Sekunden ablaufen.",
       howToPlay: ["Jede Karte zeigt einen Fußballer und eine Aussage, etwa zu seinen Vereinen, Ligen, WM-Kadern, Rückennummern oder Titeln. Darunter stehen fünf Optionen.", "Vier Optionen stimmen, eine ist falsch. Tippe auf die falsche und bestätige deine Wahl. Du hast 30 Sekunden pro Karte.", "Eine richtige Antwort bringt 1 Punkt. Zwei Joker, je einmal pro Tag: „2 entfernen“ blendet zwei richtige Optionen aus; „Doppelt oder nichts“ bringt +2 bei richtig und −1 bei falsch.", "Zehn Karten pro Tag, für alle gleich. Beende das Spiel, sieh deinen Punktestand, teile dein Feld und steige in der täglichen Rangliste auf."],
       reward: "Spiele Karten früherer Tage ohne Konto; melde dich für die heutigen Karten und die tägliche Rangliste an.",
+    },
+    it: {
+      metaTitle: "Trova l’intruso – Quale risposta sul calcio è falsa? | Quizball",
+      metaDescription: "Trova l’intruso: un calciatore, un’affermazione e cinque opzioni. Quattro sono vere, una è falsa. 10 schede al giorno, due jolly, oppure sfida da 2 a 6 amici in una stanza.",
+      title: "Trova l’intruso",
+      intro: "Un calciatore, un’affermazione e cinque opzioni: «ha giocato in TUTTI questi club», «ha indossato TUTTI questi numeri di maglia». Quattro opzioni sono vere e una è falsa. Trova quella falsa prima che scadano i 30 secondi.",
+      howToPlay: ["Ogni scheda mostra un calciatore e un’affermazione, per esempio tutti i club in cui ha giocato, i campionati a cui ha partecipato, le rose dei Mondiali in cui è stato convocato, i numeri di maglia che ha indossato o i trofei che ha vinto. Sotto trovi cinque opzioni.", "Quattro opzioni sono vere e una è falsa. Tocca quella che pensi sia falsa e conferma la scelta. Hai 30 secondi per scheda.", "Una risposta giusta vale +1. Hai due jolly, utilizzabili una volta ciascuno al giorno: «Elimina 2» oscura due opzioni vere; «Raddoppia o niente» vale +2 se indovini e −1 se sbagli.", "Ogni giorno ci sono dieci schede, uguali per tutti. Completa la sfida per vedere il tuo punteggio, condividere la griglia e scalare la classifica giornaliera."],
+      reward: "Gioca ai giorni passati senza un account; accedi per le schede di oggi e la classifica giornaliera.",
     },
     fr: {
       metaTitle: "Trouve le faux : quelle info foot est fausse ? | QuizBall",
@@ -2371,6 +2605,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Jedes Brett zeigt 16 Fußballer, die 4 Gruppen mit je 4 Spielern verstecken. Wähle 4 Spieler mit einer gemeinsamen Verbindung und tippe auf Abschicken.", "Eine richtige Gruppe rastet ein. Ein falscher Versuch kostet einen Fehler, und stimmen drei von vier, erscheint „Einer fehlt!“. Vier Fehler beenden das Brett. Ein Vierer, den du schon versucht hast, kostet nichts.", "Das Tagesbrett ist für alle gleich. Die Rangliste zählt zuerst die gefundenen Gruppen, dann die wenigsten Fehler, dann die Zeit. Teile am Ende dein Raster; frühere Bretter kannst du jederzeit noch einmal spielen.", "Mit einem Freund spielst du ein 1-gegen-1 über 5 Bretter. Ihr seid abwechselnd dran, pro Zug gibt es einen Versuch, Treffer oder Fehlschlag. Sind drei Gruppen gefunden, nennt der Spieler am Zug die letzte Verbindung aus 4 Optionen und bekommt dafür einen Punkt. Es stehen weder Münzen noch RP auf dem Spiel."],
       reward: "Spiele frühere Bretter ohne Konto; melde dich für das heutige Brett und die tägliche Rangliste an.",
     },
+    it: {
+      metaTitle: "Connessioni di calcio – Trova i 4 gruppi di calciatori | Quizball",
+      metaDescription: "Connessioni di calcio: 16 calciatori nascondono 4 gruppi da 4. Trova il legame di ciascun gruppo prima di commettere 4 errori. Ogni giorno una nuova griglia, oppure sfida un amico 1 contro 1.",
+      title: "Connessioni di calcio",
+      intro: "Sedici calciatori, quattro gruppi nascosti da quattro e un legame in comune per ogni gruppo. Scopri cosa li unisce, scegli i quattro nomi e invia la risposta. Attento alle trappole: alcuni calciatori sembrano appartenere a due gruppi.",
+      howToPlay: ["Ogni griglia nasconde 4 gruppi da 4 tra 16 calciatori. Scegli 4 nomi che hanno qualcosa in comune e premi Invia.", "Un gruppo corretto viene confermato. Un tentativo sbagliato ti costa un errore; se tre dei quattro nomi sono giusti, ricevi il messaggio «Te ne manca uno…». Quattro errori chiudono la griglia. Riprovare una combinazione di quattro nomi che hai già scelto non costa nulla.", "Ogni giorno tutti ricevono la stessa griglia. La classifica premia prima chi trova più gruppi, poi chi commette meno errori e infine chi impiega meno tempo. A fine partita condividi la griglia e rigioca quando vuoi quelle dei giorni passati.", "Sfida un amico in una partita 1 contro 1 su 5 griglie. Fate a turno, con un tentativo ciascuno: giusto o sbagliato. Quando restano tre gruppi da trovare, chi è di turno sceglie il legame dell’ultimo gruppo tra 4 opzioni e può guadagnare un punto. Non sono in palio monete o RP."],
+      reward: "Gioca ai giorni passati senza un account; accedi per la griglia di oggi e la classifica giornaliera.",
+    },
     fr: {
       metaTitle: "Connections foot : trouve les 4 groupes de joueurs",
       metaDescription: "16 joueurs, 4 groupes : trouve le point commun dans ce quiz de football avant 4 erreurs. Un nouveau plateau chaque jour ou un duel 1v1 avec un ami.",
@@ -2444,6 +2686,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Darts mit Fußballern. Du startest bei 501, und jeder Pfeil ist ein Spieler aus der Kategorie des Tages: seine Zahl darin wird von deinem Punktestand abgezogen. Lande zwischen 0 und −10, um mit möglichst wenigen Pfeilen auszuchecken.",
       howToPlay: ["Du startest bei 501. Nenne einen Spieler aus der Kategorie: Er ist dein Pfeil, und seine Zahl (Spiele, Tore oder was die Kategorie zählt) wird von deinem Punktestand abgezogen.", "Ausgecheckt hast du, wenn du zwischen 0 und −10 landest. Eine Zahl über 180 zählt nichts, und unter −10 zu rutschen ist ein Bust: Der Pfeil ist verbraucht, dein Punktestand bleibt. Auch ein Name, der nicht in der Kategorie ist, verbraucht einen Pfeil und zählt nichts.", "Du hast 10 Pfeile. Ein Name, den du schon geworfen hast, oder einer, den wir nicht finden, kostet nichts: Prüfe die Schreibweise und wirf noch einmal. Die Tagesrangliste zählt zuerst die wenigsten Pfeile, dann die Nähe zu 0.", "Mit Freunden öffnest du einen Raum für 2 bis 6 Spieler. Ihr werft abwechselnd, jeder auf seine eigenen 501. Checkt jemand aus, wird die Runde zu Ende gespielt, und wer am nächsten an 0 ist, gewinnt das Leg. Gespielt wird Best of 3."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für das heutige Spiel und die tägliche Rangliste an.",
+    },
+    it: {
+      metaTitle: "Freccette 501 – Gioca con le statistiche dei calciatori | Quizball",
+      metaDescription: "Freccette 501: parti da 501, trova calciatori della categoria e sottrai i loro numeri dal tuo punteggio. Chiudi arrivando da 0 a −10. Una manche al giorno, oppure stanze da 2 a 6 giocatori.",
+      title: "Freccette 501",
+      intro: "Gioca a freccette con i calciatori. Parti da 501 e scegli un calciatore della categoria di oggi per ogni tiro. Il suo valore si sottrae al punteggio. Arriva tra 0 e −10 con meno freccette possibile.",
+      howToPlay: ["Si parte da 501. Trova un calciatore della categoria: sarà la tua freccetta e il suo numero nella categoria (presenze, gol o il dato richiesto) verrà sottratto dal tuo punteggio.", "Chiudi arrivando a un punteggio compreso tra 0 e −10. Un numero superiore a 180 non vale punti; scendere sotto −10 è uno sballo: usi la freccetta, ma il punteggio resta invariato. Anche un nome che non appartiene alla categoria consuma una freccetta e non vale punti.", "Hai 10 freccette. Un nome già usato o che non troviamo non ti costa nulla: controlla come si scrive e riprova. La classifica giornaliera premia prima chi usa meno freccette e poi chi si avvicina di più a 0.", "Gioca con gli amici in una stanza da 2 a 6 persone. Fate a turno, ciascuno con il proprio punteggio di 501. Quando qualcuno chiude, la manche finisce e vince chi è più vicino a 0. Si gioca al meglio delle 3 manche."],
+      reward: "Gioca ai giorni passati senza un account; accedi per la partita di oggi e la classifica giornaliera.",
     },
     fr: {
       metaTitle: "Fléchettes foot 501 | QuizBall",
@@ -2519,6 +2769,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Dreh einen echten Verein und eine Saison und verpflichte einen seiner Spieler. Wiederhole das, bis alle 11 Plätze deiner Elf besetzt sind.", "Du hast 300 Mio. € für deine Elf. Bessere Spieler kosten mehr, ein Schnäppchen mit niedrigerer Wertung kann also der kluge Kauf sein, und ein Jugendspieler mit Wertung 50 ist immer gratis.", "Dann spielt dein Team eine simulierte Ligasaison. Jeden Tag gibt es einen neuen Draft, mit denselben Drehs für alle und einer Rangliste. Hast du heute gespielt, kannst du jedes Team der Rangliste öffnen und mit deiner Elf dagegen antreten.", "Im freien Spiel wählst du Liga (Premier League, LaLiga, Serie A, Bundesliga oder Ligue 1), Ära und Formation. Mit Freunden forderst du jemanden mit denselben Drehs heraus oder öffnest einen Live-Raum für 2 bis 6, in dem ein vergebener Spieler weg ist. Team gegen Team wird in Hin- und Rückspiel entschieden."],
       reward: "Kostenlos und ohne Download. Spiele frühere Tage und das freie Spiel ohne Konto; melde dich für den heutigen Draft und die Rangliste an.",
     },
+    it: {
+      metaTitle: "Draft di calcio – Crea la tua formazione titolare | Quizball",
+      metaDescription: "Draft calcistico: estrai un club e una stagione reali, ingaggia un calciatore, crea la tua formazione titolare e poi gioca un campionato. Ogni giorno un nuovo draft; disponibili anche il gioco libero e stanze da 2 a 6 giocatori.",
+      title: "Draft di calcio",
+      intro: "Fai girare la ruota per scoprire un club reale e una stagione, poi ingaggia uno dei suoi calciatori. Ripeti finché non hai una formazione titolare completa di 11.",
+      howToPlay: ["Fai girare la ruota per scoprire un club reale e una stagione, poi ingaggia uno dei suoi calciatori. Ripeti finché tutti gli 11 posti della formazione titolare sono occupati.", "Hai €300M per acquistare la tua formazione titolare. I calciatori più forti costano di più, quindi un affare con una valutazione più bassa può essere un acquisto intelligente. Un giovane del vivaio valutato 50 è sempre gratis.", "La tua squadra disputa poi una stagione di campionato simulata. Ogni giorno c'è una nuova selezione, con gli stessi sorteggi per tutti e un'unica classifica. Dopo aver giocato la sfida di oggi, scegli una squadra in classifica e affrontala con la tua formazione titolare.", "Nella partita libera scegli il campionato (Premier League, LaLiga, Serie A, Bundesliga o Ligue 1), l'epoca e la formazione. Con gli amici, sfida qualcuno con gli stessi sorteggi oppure apri una stanza in diretta da 2 a 6 giocatori: un calciatore scelto non è più disponibile e il confronto tra squadre si decide su due partite, andata e ritorno."],
+      reward: "Gratis e senza download. Gioca ai giorni passati e alle partite libere senza un account; accedi per la selezione di oggi e la classifica.",
+    },
     fr: {
       metaTitle: "Draft foot : compose ton onze avec de vraies saisons | QuizBall",
       metaDescription: "Fais tourner un vrai club et une saison, recrute un joueur, compose ton onze et joue la saison. Un draft par jour, mode libre et salons de 2 à 6 entre amis.",
@@ -2592,6 +2850,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Jeden Tag gibt es eine versteckte Top-10-Liste: die Torschützen der Champions League, die teuersten Transfers oder die Trainer mit den meisten Titeln. Nenne die Gesuchten. Jede richtige Antwort rückt auf ihren Platz im Turm; bei drei Fehlern gewinnt der Turm. Schaffst du alle zehn?",
       howToPlay: ["Lies den Titel der heutigen Liste: Er verrät genau, was die zehn Einträge gemeinsam haben.", "Tippe einen Namen ein oder wähle einen Vorschlag. Bei einer richtigen Antwort erscheint er mit seinem Wert auf dem passenden Rang im Turm.", "Ein echter Spieler, der nicht auf der Liste steht, kostet ein Leben. Ein Name, der schon im Turm steht oder den wir nicht kennen, kostet nichts. Du hast 3 Leben.", "Deine Punktzahl entspricht der Zahl der gefundenen Einträge. Teile deinen Turm oder spiel mit Freunden: Ihr seid abwechselnd am selben Turm; jeder Platz zählt so viele Punkte wie seine Nummer."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutige Liste und die tägliche Rangliste an.",
+    },
+    it: {
+      metaTitle: "Football Tenable – Indovina la top 10 di calcio | Quizball",
+      metaDescription: "Tenable di calcio: ogni giorno una top 10 nascosta. Indovina i calciatori, gli allenatori, le squadre o le nazionali presenti in classifica prima che sia la torre a batterti. Hai 3 vite e una classifica giornaliera; puoi anche sfidare gli amici in stanze da 2 a 6.",
+      title: "Football Tenable",
+      intro: "Ogni giorno ti aspetta una top 10 nascosta: i migliori marcatori della Champions League, i trasferimenti più costosi, gli allenatori con più titoli. Indovina chi è in lista. Ogni risposta esatta sale alla posizione corrispondente sulla torre; con tre errori vince la torre. Riesci a trovarli tutti e dieci?",
+      howToPlay: ["Leggi il titolo della lista di oggi: ti dice esattamente cosa hanno in comune i dieci nomi.", "Scrivi un nome o sceglilo tra i suggerimenti. Se la risposta è esatta, appare nella posizione in classifica con il relativo dato.", "Indovinare un calciatore reale che non compare nella lista ti costa una vita. Un nome già presente nella torre o che il gioco non riconosce non costa nulla. Hai 3 vite.", "Il punteggio dipende da quanti dei dieci hai trovato. Condividi la tua torre oppure gioca la stessa sfida con gli amici: fate a turno sulla stessa torre e ogni posizione vale tanti punti quanto il suo numero."],
+      reward: "Gioca ai giorni passati senza un account; accedi per la lista di oggi e la classifica giornaliera.",
     },
     fr: {
       metaTitle: "Quiz top 10 foot : devine le classement caché | QuizBall",
@@ -2667,6 +2933,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Wähle die Münzzahl für die Runde; als Gast spielst du mit Übungspunkten.", "Öffne ein Feld: Ist es sicher, wächst dein Münzvorrat; ein Verteidiger beendet die Runde.", "Finde bis zu dreimal durch eine Fußballfrage heraus, wo Gefahr lauert.", "Nach deinem ersten sicheren Feld kannst du deine Münzen jederzeit sichern."],
       reward: "Für Münzen brauchst du ein Konto; als Gast spielst du nur mit Übungspunkten.",
     },
+    it: {
+      metaTitle: "Quiz trappola – Evita i difensori nascosti | Quizball",
+      metaDescription: "Apri le caselle, evita i quattro difensori e fai crescere il montepremi. Rispondi a domande sul calcio per scoprire dove si nascondono. Allenati come ospite o gioca per monete con un account.",
+      title: "Quiz trappola",
+      intro: "Venticinque caselle nascondono quattro difensori. Apri le caselle sicure per far crescere il montepremi, rispondi a domande sul calcio per individuare i pericoli e incassa prima che un difensore ti fermi.",
+      howToPlay: ["Scegli la posta (se giochi come ospite, usi punti di pratica).", "Apri una casella: se è sicura, il montepremi cresce; se trovi un difensore, il turno finisce.", "Puoi fare fino a tre ricerche rispondendo a una domanda sul calcio.", "Puoi incassare quando vuoi, dopo aver trovato la prima casella sicura."],
+      reward: "Per le monete di gioco serve un account; le partite da ospite usano solo punti di pratica.",
+    },
     fr: {
       metaTitle: "Terrain miné : le quiz foot aux défenseurs cachés | QuizBall",
       metaDescription: "Ouvre 25 cases, évite 4 défenseurs et réponds à des questions de football pour repérer le danger. Joue en invité ou sécurise tes pièces avec un compte.",
@@ -2740,6 +3014,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Die Walzen zeigen einen Verein, eine Position und eine Nation. Nenne einen Spieler, auf den alles zutrifft, bevor die Zeit abläuft; jede richtige Antwort vervielfacht den Münzvorrat.",
       howToPlay: ["Wähle 3, 4 oder 5 Walzen: mehr Walzen bedeuten genauere Hinweise und einen höheren Multiplikator.", "Tippe innerhalb von 15 Sekunden einen Spieler ein, auf den alle Walzen zutreffen.", "Sichere deine Münzen oder dreh weiter, bevor die nächsten Walzen erscheinen.", "Ein Fehler beendet die Serie."],
       reward: "Für Münzen brauchst du ein Konto; als Gast spielst du nur mit Übungspunkten.",
+    },
+    it: {
+      metaTitle: "Gira la rosa – Indovina il calciatore dai simboli | Quizball",
+      metaDescription: "Gira la ruota: club, ruolo e nazionalità, poi indovina un calciatore che corrisponda a tutti e tre entro 15 secondi. Allenati come ospite; per giocare con le monete serve un account.",
+      title: "Gira la rosa",
+      intro: "Le ruote si fermano su un club, un ruolo e una nazionalità. Indovina un calciatore che corrisponda a ogni ruota prima che scada il tempo; ogni risposta esatta moltiplica il montepremi.",
+      howToPlay: ["Scegli 3, 4 o 5 ruote: più ruote, indizi più difficili e un moltiplicatore più alto.", "Scrivi entro 15 secondi il nome di un calciatore che corrisponda a tutte le ruote.", "Incassa o gira di nuovo prima che escano le ruote successive.", "Un errore mette fine alla partita."],
+      reward: "Per le monete di gioco serve un account; le partite da ospite usano solo punti di pratica.",
     },
     fr: {
       metaTitle: "La roue du foot : tourne et cite le bon joueur | QuizBall",

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { partnerFromHost } from "@/features/partner/partnerHosts";
 import { isLoadFailure, reloadRestores } from "@/lib/recovery/loadFailure";
 
-type Language = "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+type Language = "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
 type Way = "reload" | "home" | "relaunch";
 
 // This screen replaces the root layout, so it has no providers, stylesheet or dictionaries to lean on.
@@ -72,6 +72,15 @@ const COPY: Record<Language, { title: string; loadFailed: string; crashed: strin
     reload: "Neu laden",
     back: "Zurück zu Quizball",
   },
+  it: {
+    title: "Si è verificato un errore",
+    loadFailed: "Una parte della pagina non è stata caricata. Controlla la connessione e ricarica.",
+    crashed: "Si è verificato un problema con la pagina. Di solito basta ricaricarla.",
+    home: "Impossibile caricare questa schermata. Torna a Quizball per rientrare nella partita.",
+    relaunch: "Impossibile caricare questa schermata. Ricarica, poi riapri il gioco dal sito da cui provieni.",
+    reload: "Ricarica",
+    back: "Torna a Quizball",
+  },
   fr: {
     title: "Une erreur s’est produite",
     loadFailed: "Une partie de la page ne s’est pas chargée. Vérifie ta connexion et recharge la page.",
@@ -94,7 +103,7 @@ const COPY: Record<Language, { title: string; loadFailed: string; crashed: strin
 
 /** Kept local: this screen must not depend on the app's locale modules. */
 const documentLang = (language: Language): string => (language === "pt" ? "pt-BR" : language);
-const isLanguage = (value: unknown): value is Language => value === "en" || value === "ka" || value === "es" || value === "tr" || value === "ru" || value === "pt" || value === "de" || value === "fr" || value === "el";
+const isLanguage = (value: unknown): value is Language => value === "en" || value === "ka" || value === "es" || value === "tr" || value === "ru" || value === "pt" || value === "de" || value === "fr" || value === "el" || value === "it";
 
 function readLanguage(documentLanguage: string): Language {
   const fromPath = window.location.pathname.split("/")[1];

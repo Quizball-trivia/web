@@ -2,6 +2,11 @@ import fontAssets from "./word-game-font-assets.json";
 
 // Public word-game pages only: do not add speculative preloads to other screens.
 const WORD_GAME_PATHS = new Set([
+  "/it/giochi-di-calcio/trova-l-intruso-calcio",
+  "/it/giochi-di-calcio/doppio-ex",
+  "/it/giochi-di-calcio/corsa-delle-nazionali",
+  "/it/giochi-di-calcio/codenames-calcio",
+  "/it/giochi-di-calcio/catena-di-calciatori",
   "/en/football-games/football-name-chain",
   "/en/football-games/played-for-both-clubs",
   "/es/juegos-de-futbol/cadena-de-futbolistas",
@@ -30,6 +35,7 @@ const WORD_GAME_PATHS = new Set([
   "/pt/jogos-de-futebol/conexoes-do-futebol",
   "/de/fussballspiele/fussball-connections",
   "/fr/jeux-de-foot/connections-foot",
+  "/it/giochi-di-calcio/connections-calcio",
   "/el/podosfairika-paixnidia/connections-podosfairou",
   "/el/podosfairika-paixnidia/epaiksan-kai-stis-dyo-omades",
   "/el/podosfairika-paixnidia/koursa-ethnikon",
@@ -42,6 +48,7 @@ const WORD_GAME_PATHS = new Set([
   "/pt/jogos-de-futebol/dardos-com-jogadores-de-futebol",
   "/de/fussballspiele/fussball-darts-501",
   "/fr/jeux-de-foot/flechettes-foot-501",
+  "/it/giochi-di-calcio/freccette-calcio-501",
   "/el/podosfairika-paixnidia/podosfairika-velakia-501",
   "/en/football-games/football-draft-game",
   "/ka/football-games/football-draft-game",
@@ -51,6 +58,7 @@ const WORD_GAME_PATHS = new Set([
   "/pt/jogos-de-futebol/draft-de-futebol",
   "/de/fussballspiele/fussball-draft-spiel",
   "/fr/jeux-de-foot/draft-de-foot",
+  "/it/giochi-di-calcio/draft-calcio",
   "/el/podosfairika-paixnidia/podosfairiko-draft",
 ]);
 

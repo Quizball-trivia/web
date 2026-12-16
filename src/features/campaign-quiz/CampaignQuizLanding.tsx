@@ -223,6 +223,32 @@ const COPY = {
     playQuiz: 'Spielen',
     footer: '© 2026 QuizBall. Fußballquiz für echten Wettbewerb.',
   },
+  it: {
+    rankedTrivia: "Quiz di calcio in modalità classificata",
+    playRanked: "Gioca in modalità classificata",
+    home: "Home",
+    footballQuiz: "Quiz di calcio",
+    verifiedQuestions: "domande verificate",
+    startQuiz: "Inizia il quiz",
+    noLogin: "Non serve effettuare l’accesso",
+    easy: "facile",
+    medium: "media",
+    hard: "difficile",
+    soloWarmup: "Riscaldamento in solitaria",
+    answerPrompt: "Scegli una risposta per ogni domanda. Scopri subito il tuo punteggio.",
+    factChecked: "Domande verificate",
+    updated: "Aggiornato il {date}",
+    fiveMinutes: "Circa 5 minuti",
+    instantScore: "Punteggio immediato",
+    readyRanked: "Pronto per la modalità classificata?",
+    fairPlay: "Pensato per un gioco equo",
+    publicOnly: "Queste domande pubbliche di riscaldamento restano separate da quelle della modalità classificata.",
+    keepPlaying: "Continua a giocare",
+    relatedQuizzes: "Quiz di calcio correlati",
+    allQuizzes: "Tutti i quiz di calcio",
+    playQuiz: "Gioca",
+    footer: "© 2026 Quizball. Quiz di calcio pensati per vere competizioni.",
+  },
   fr: {
     rankedTrivia: 'Quiz de foot en mode classé',
     playRanked: 'Jouer en mode classé',
@@ -343,6 +369,7 @@ const GREEK_SINGULAR = {
 function countLabel(locale: CampaignQuizLocale, count: number, key: keyof typeof RUSSIAN_COUNT_FORMS): string {
   if (locale === 'pt' && count === 1) return PORTUGUESE_SINGULAR[key];
   if (locale === 'de' && count === 1) return GERMAN_SINGULAR[key];
+  if (locale === 'it' && count === 1) return { verifiedQuestions: 'domanda verificata', easy: 'domanda facile', medium: 'domanda di media difficoltà', hard: 'domanda difficile' }[key];
   if (locale === 'fr' && count <= 1) return FRENCH_SINGULAR[key];
   if (locale === 'el' && count === 1) return GREEK_SINGULAR[key];
   if (locale !== 'ru') return COPY[locale][key];
@@ -372,7 +399,7 @@ function groupAboutBlocks(blocks: CampaignQuizAboutBlock[]): AboutSection[] {
 }
 
 const DATE_LOCALE: Record<CampaignQuizLocale, string> = {
-  en: 'en-GB', ka: 'ka-GE', es: 'es-ES', ru: 'ru-RU', pt: 'pt-BR', de: 'de-DE', tr: 'tr-TR', fr: 'fr-FR', el: 'el-GR',
+  en: 'en-GB', ka: 'ka-GE', es: 'es-ES', ru: 'ru-RU', pt: 'pt-BR', de: 'de-DE', tr: 'tr-TR', it: "it-IT", fr: 'fr-FR', el: 'el-GR',
 };
 
 /** The date the page's content last changed, for the visible "Updated" line (UTC, so server and client agree). */

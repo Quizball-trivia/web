@@ -100,6 +100,17 @@ const L: Record<SeoPageLocale, Labels> = {
     rankedSoon: "Ranked startet mit Saison 3. Bis dahin sind Spiele gegen den Computer nur zum Spaß.",
     top10: "Top 10", soon: "Ranked startet mit Saison 3", fullBoard: "Ganze Rangliste",
   },
+  it: {
+    howTo: "Come si gioca", details: "Regole e dettagli", related: "Giochi correlati", all: "Tutti i giochi di calcio", playNow: "Gioca ora",
+    quick: "Partita rapida", cpu: "Contro il computer",
+    quickNote: "Non serve un account. Le partite da ospite non valgono per la classifica e per usare gli aiuti serve un account.",
+    quickNoteSignIn: "Accedi per trovare una partita in diretta contro un altro giocatore.",
+    cpuNote: "Non serve un account. Giochi nel browser contro il computer; le partite non valgono per la classifica.",
+    quickNoteMember: "Giochi con il tuo account e gli aiuti a disposizione.", cpuNoteMember: "Giochi nel browser contro il computer; le partite non valgono per la classifica.", rankedTextMember: "Gioca con il tuo account per scalare la classifica di Kick Off.",
+    ranked: "Gioca in classifica", rankedText: "Registrati per ottenere punti in classifica e scalarla.",
+    rankedSoon: "Le partite classificate iniziano con la Stagione 3. Fino ad allora, le sfide contro il computer sono solo per divertimento.",
+    top10: "Top 10", soon: "Le partite classificate iniziano con la Stagione 3", fullBoard: "Classifica completa",
+  },
   fr: {
     howTo: "Comment jouer", details: "Règles et détails", related: "Jeux similaires", all: "Tous les jeux de football", playNow: "Jouer",
     quick: "Match rapide", cpu: "Contre l’ordinateur",

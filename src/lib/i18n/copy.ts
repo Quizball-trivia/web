@@ -826,6 +826,118 @@ const de: LocaleCopy = {
   },
 };
 
+const it: LocaleCopy = {
+  about: {
+    metaTitle: "Quizball: gioco multiplayer di quiz sul calcio",
+    metaDescription:
+      "Scopri Quizball, il gioco multiplayer di quiz sul calcio in cui i tifosi rispondono alle domande, conquistano il possesso, segnano gol e sfidano gli amici.",
+    title: "Cos’è Quizball",
+    subtitle: "Quiz multiplayer sul calcio: più simile a una partita che a un quiz",
+    paragraphs: [
+      "Quizball è un gioco multiplayer di quiz sul calcio in cui le risposte corrette ti fanno conquistare il possesso, creare occasioni e segnare gol. Gioca partite in diretta 1 contro 1, sfida gli amici, torna per le modalità giornaliere e scala la classifica.",
+    ],
+  },
+  terms: {
+    metaTitle: "Termini di servizio – Quizball",
+    metaDescription:
+      "Leggi i Termini di servizio di Quizball: le regole per giocare al nostro quiz sul calcio e usare la piattaforma.",
+    title: "Termini di servizio",
+    updated: "Ultimo aggiornamento: 30 gennaio 2026",
+    sections: [
+      {
+        title: "1. Accettazione dei termini",
+        body: "Accedendo o usando Quizball (il «Servizio»), accetti di rispettare questi Termini di servizio. Se non sei d’accordo con una qualsiasi parte dei termini, non puoi accedere al Servizio.",
+      },
+      {
+        title: "2. Descrizione del servizio",
+        body: "Quizball è un gioco multiplayer di quiz sul calcio in tempo reale. Offriamo una piattaforma in cui gli utenti possono sfidarsi in partite a quiz, ottenere valutazioni e tenere traccia dei propri progressi. Ci riserviamo il diritto di modificare o interrompere il Servizio in qualsiasi momento e senza preavviso.",
+      },
+      {
+        title: "3. Account utente",
+        body: "Sei responsabile della riservatezza delle credenziali del tuo account. Accetti di assumerti la responsabilità di tutte le attività svolte tramite il tuo account. Ci riserviamo il diritto di chiudere gli account che violano le nostre linee guida della community o barano nelle sfide competitive.",
+      },
+      {
+        title: "4. Valuta virtuale e oggetti",
+        body: "Il Servizio può includere valuta virtuale («Monete») o oggetti. Questi elementi non hanno valore nel mondo reale e non possono essere convertiti in denaro. Non garantiamo la conservazione dei dati degli utenti o degli oggetti virtuali e non ne siamo responsabili.",
+      },
+      {
+        title: "5. Condotte vietate",
+        body: "Accetti di non usare il Servizio per scopi illeciti e di non:",
+        bullets: [
+          "Molestare, insultare o danneggiare altre persone.",
+          "Usare bot, trucchi o software di automazione.",
+          "Interferire con il corretto funzionamento del Servizio.",
+        ],
+      },
+      {
+        title: "6. Limitazione di responsabilità",
+        body: "In nessun caso Quizball, i suoi dirigenti, dipendenti, partner, agenti, fornitori o società affiliate saranno responsabili di danni indiretti, accidentali, speciali, consequenziali o punitivi, inclusi, a titolo esemplificativo, la perdita di profitti, dati, uso, avviamento o altri beni immateriali.",
+      },
+      {
+        title: "7. Modifiche ai termini",
+        body: "Ci riserviamo il diritto, a nostra esclusiva discrezione, di modificare o sostituire questi Termini in qualsiasi momento. In caso di modifiche sostanziali, cercheremo di avvisarti almeno 30 giorni prima della loro entrata in vigore.",
+      },
+      {
+        title: "8. Contattaci",
+        body: "Per qualsiasi domanda su questi Termini, contattaci all’indirizzo nika@quizball.io.",
+      },
+    ],
+  },
+  privacy: {
+    metaTitle: "Informativa sulla privacy – Quizball",
+    metaDescription:
+      "Leggi l’Informativa sulla privacy di Quizball: come raccogliamo, usiamo e proteggiamo i dati quando giochi al nostro quiz sul calcio.",
+    title: "Informativa sulla privacy",
+    updated: "Ultimo aggiornamento: 30 gennaio 2026",
+    sections: [
+      {
+        title: "1. Introduzione",
+        body: "Quizball («noi», «ci» o «nostro») gestisce il sito web quizball.io e l’applicazione mobile (il «Servizio»). Questa pagina ti informa sulle nostre politiche relative alla raccolta, all’uso e alla divulgazione dei dati personali quando usi il Servizio, nonché sulle opzioni a tua disposizione in relazione a tali dati.",
+      },
+      {
+        title: "2. Raccolta e uso delle informazioni",
+        body: "Raccogliamo diversi tipi di informazioni per vari scopi, così da fornirti e migliorare il Servizio:",
+        bullets: [
+          "Dati personali: durante l’utilizzo del Servizio, potremmo chiederti di fornire alcune informazioni che ti identificano (ad esempio, indirizzo email e nickname).",
+          "Dati di utilizzo: potremmo inoltre raccogliere informazioni su come accedi al Servizio e lo utilizzi (ad esempio, statistiche di gioco e informazioni sul dispositivo).",
+        ],
+      },
+      {
+        title: "3. Utilizzo dei dati",
+        body: "Quizball utilizza i dati raccolti per diversi scopi:",
+        bullets: [
+          "Per fornire e mantenere il Servizio",
+          "Per informarti sulle modifiche al Servizio",
+          "Per consentirti di partecipare alle funzionalità interattive",
+          "Per offrirti assistenza e supporto",
+          "Per monitorare l’utilizzo del Servizio",
+        ],
+      },
+      {
+        title: "4. Sicurezza dei dati",
+        body: "La sicurezza dei tuoi dati è importante per noi, ma ricorda che nessun metodo di trasmissione su Internet o di archiviazione elettronica è sicuro al 100%. Ci impegniamo a proteggere i tuoi dati personali con mezzi commercialmente adeguati, ma non possiamo garantirne la sicurezza assoluta.",
+      },
+      {
+        title: "5. Servizi di terze parti",
+        body: "Potremmo avvalerci di aziende e persone di terze parti per agevolare il Servizio («Fornitori di servizi»), fornirlo per nostro conto o aiutarci ad analizzarne l’utilizzo. Queste terze parti possono accedere ai tuoi dati personali solo per svolgere tali attività per nostro conto e sono tenute a non divulgarli né utilizzarli per altri scopi.",
+      },
+      {
+        title: "6. Conservazione ed eliminazione dei dati",
+        body: "Puoi chiedere l’eliminazione del tuo account Quizball e dei relativi dati personali accedendo al tuo account, aprendo Impostazioni, andando su Account e sicurezza e selezionando Elimina account. L’account viene disattivato subito e ne viene programmata l’eliminazione. Per ricevere assistenza con la richiesta, puoi anche contattarci all’indirizzo nika@quizball.io.",
+      },
+    ],
+  },
+  landing: {
+    metaTitle: "Quizball – Quiz di calcio multigiocatore",
+    metaDescription:
+      "Gioca sfide di quiz di calcio in diretta con i tuoi amici. Rispondi alle domande, conquista il possesso, segna gol e scala la classifica.",
+    languageSwitch: "ქართული",
+    aboutLink: "Chi siamo",
+    termsLink: "Termini",
+    privacyLink: "Privacy",
+  },
+};
+
 const fr: LocaleCopy = {
   about: {
     metaTitle: "À propos de QuizBall – Quiz de football multijoueur",
@@ -1050,7 +1162,7 @@ const el: LocaleCopy = {
   },
 };
 
-const copy: Record<Locale, LocaleCopy> = { en, ka, es, tr, ru, pt, de, fr, el };
+const copy: Record<Locale, LocaleCopy> = { en, ka, es, tr, ru, pt, de, it, fr, el };
 
 export function getCopy(locale: Locale): LocaleCopy {
   return copy[locale];
