@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FriendLobbyScreen } from "../FriendLobbyScreen";
 import type { MessageKey } from "@/lib/i18n/messages";
 
 const mocks = vi.hoisted(() => ({
+  mobile: false,
   useFriendLobbyLogic: vi.fn(),
   auctionOptions: { data: null as null | { enabled: boolean; maxPlayers: number } },
   lobbyHeader: vi.fn(),
@@ -11,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   handleInviteBack: vi.fn(),
 }));
 
-vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => mocks.mobile }));
 vi.mock("../../hooks/useFriendLobbyLogic", () => ({
   useFriendLobbyLogic: mocks.useFriendLobbyLogic,
 }));
@@ -141,7 +142,46 @@ describe("FriendLobbyScreen auction rooms", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.mobile = false;
     mocks.auctionOptions = { data: null };
+  });
+
+  it("desktop: Change host sits in the Ready Check card, only for the host with someone to hand over to", () => {
+    mocks.useFriendLobbyLogic.mockReturnValue(auctionRoom(1));
+    const alone = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(screen.queryByRole("button", { name: "lobbyHost.changeHost" })).toBeNull();
+    alone.unmount();
+
+    const room = auctionRoom(2);
+    mocks.useFriendLobbyLogic.mockReturnValue(room);
+    const hosting = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    expect(document.querySelector("[data-host-strip]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "lobbyHost.changeHost" }));
+    expect(document.querySelector("[data-change-host-sheet]")).not.toBeNull();
+    hosting.unmount();
+
+    mocks.useFriendLobbyLogic.mockReturnValue({ ...room, me: room.members[1] });
+    render(<FriendLobbyScreen roomCode="AUCT01" isHost={false} />);
+    expect(screen.queryByRole("button", { name: "lobbyHost.changeHost" })).toBeNull();
+  });
+
+  it.each([false, true])("returns focus to Ready after the host hands over (mobile=%s)", async (mobile) => {
+    mocks.mobile = mobile;
+    const room = auctionRoom(2);
+    mocks.useFriendLobbyLogic.mockReturnValue(room);
+    const { rerender } = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
+    const opener = screen.getByRole("button", { name: "lobbyHost.changeHost" });
+    opener.focus();
+    fireEvent.click(opener);
+    const sheet = screen.getByRole("dialog");
+    await waitFor(() => expect(sheet.contains(document.activeElement)).toBe(true));
+    const members = [member("host", false), member("friend-1", true)];
+    mocks.useFriendLobbyLogic.mockReturnValue({
+      ...room, members, me: members[0], lobby: { ...room.lobby, members, hostUserId: "friend-1" },
+    });
+    rerender(<FriendLobbyScreen roomCode="AUCT01" isHost={false} />);
+    expect(opener.isConnected).toBe(false);
+    expect(screen.getByRole("button", { name: "friend.readyTapToUnready" })).toHaveFocus();
   });
 
   it("shows the animated roster on desktop and lets players pause and resume it", () => {

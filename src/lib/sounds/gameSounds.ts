@@ -40,6 +40,16 @@ export const SOUND_FILES = {
   auctionFinished: "/sounds/auction/mixkit-free/finish-crowd-ovation.mp3",
   // Synthesised for Quizball (scratch generator, stdlib only); no third-party audio.
   codenamesOwnGoal: "/sounds/codenames/own-goal.mp3",
+  // Winter pack opening, synthesised by scripts/generate-pack-sounds.py.
+  packShake: "/sounds/packs/shake.mp3",
+  packTear: "/sounds/packs/tear.mp3",
+  packFlip1: "/sounds/packs/flip-1.mp3",
+  packFlip2: "/sounds/packs/flip-2.mp3",
+  packFlip3: "/sounds/packs/flip-3.mp3",
+  packFlip4: "/sounds/packs/flip-4.mp3",
+  packFlip5: "/sounds/packs/flip-5.mp3",
+  packCascade: "/sounds/packs/cascade.mp3",
+  packReveal: "/sounds/packs/reveal.mp3",
 } as const;
 
 const BGM_FILES = {
@@ -91,6 +101,15 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
   auctionWarning: 0.28,
   auctionFinished: 0.22,
   codenamesOwnGoal: 0.6,
+  packShake: 0.42,
+  packTear: 0.4,
+  packFlip1: 0.38,
+  packFlip2: 0.38,
+  packFlip3: 0.38,
+  packFlip4: 0.38,
+  packFlip5: 0.38,
+  packCascade: 0.36,
+  packReveal: 0.42,
 };
 
 function getSound(name: SoundName): Howl {
@@ -182,8 +201,8 @@ export function preloadSfx(...names: SoundName[]) {
 export function preloadAll() {
   ensureMutePreferenceLoaded();
   if (_muted) return;
-  // Football Draft preloads its own clips, so other games do not download them.
-  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !name.startsWith("draft")).forEach(getSound);
+  // Football Draft and the pack opening preload their own clips, so other screens do not download them.
+  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !name.startsWith("draft") && !name.startsWith("pack")).forEach(getSound);
 }
 
 /** Unload all sounds (cleanup) */

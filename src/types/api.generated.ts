@@ -2861,7 +2861,7 @@ export interface paths {
                                 id: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -2992,6 +2992,7 @@ export interface paths {
                         /** @enum {string} */
                         locale?: "en" | "de" | "el" | "es" | "fr" | "it" | "ka" | "pt" | "ru" | "tr";
                         withdrawalWaiver?: boolean;
+                        replaces?: string[];
                     };
                 };
             };
@@ -3009,7 +3010,7 @@ export interface paths {
                                 /** @enum {number} */
                                 v: 2;
                                 /** @enum {string} */
-                                kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack";
+                                kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack" | "auction_pack";
                                 productSlug: string;
                                 /** Format: uuid */
                                 productId: string;
@@ -3036,8 +3037,10 @@ export interface paths {
                                     coins: number;
                                 }[];
                                 totalCoins: number;
+                                packs?: string[];
                             };
                             quoteHash?: string;
+                            sessionId?: string;
                         };
                     };
                 };
@@ -3137,7 +3140,7 @@ export interface paths {
                                     /** @enum {number} */
                                     v: 2;
                                     /** @enum {string} */
-                                    kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack";
+                                    kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack" | "auction_pack";
                                     productSlug: string;
                                     /** Format: uuid */
                                     productId: string;
@@ -3164,6 +3167,7 @@ export interface paths {
                                         coins: number;
                                     }[];
                                     totalCoins: number;
+                                    packs?: string[];
                                 };
                                 quoteHash: string;
                                 standardPriceCents: number;
@@ -3179,7 +3183,7 @@ export interface paths {
                                         /** @enum {number} */
                                         v: 2;
                                         /** @enum {string} */
-                                        kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack";
+                                        kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack" | "auction_pack";
                                         productSlug: string;
                                         /** Format: uuid */
                                         productId: string;
@@ -3206,6 +3210,7 @@ export interface paths {
                                             coins: number;
                                         }[];
                                         totalCoins: number;
+                                        packs?: string[];
                                     };
                                     quoteHash: string;
                                 }[] | null;
@@ -3293,12 +3298,12 @@ export interface paths {
                             status: "pending" | "completed" | "failed" | "refunded";
                             productSlug: string;
                             /** @enum {string} */
-                            productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                            productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                             quote: {
                                 /** @enum {number} */
                                 v: 2;
                                 /** @enum {string} */
-                                kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack";
+                                kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack" | "auction_pack";
                                 productSlug: string;
                                 /** Format: uuid */
                                 productId: string;
@@ -3325,6 +3330,7 @@ export interface paths {
                                     coins: number;
                                 }[];
                                 totalCoins: number;
+                                packs?: string[];
                             };
                             result: {
                                 freezes?: number;
@@ -3349,7 +3355,11 @@ export interface paths {
                                 /** Format: uuid */
                                 duplicateOf?: string;
                                 skipped?: string[];
+                                packs?: string[];
+                                /** Format: uuid */
+                                redundantOf?: string;
                             } | null;
+                            reversalOpen?: boolean;
                             voided: {
                                 /** @enum {string} */
                                 reason: "tier_mismatch" | "quote_mismatch" | "claim_taken" | "authorization_lost";
@@ -3475,7 +3485,7 @@ export interface paths {
                                 requestId: string;
                                 productSlug: string;
                                 /** @enum {string} */
-                                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                                 coinsSpent: number;
                                 granted: {
                                     [key: string]: number;
@@ -4131,7 +4141,7 @@ export interface paths {
                                 productId: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -5661,7 +5671,7 @@ export interface paths {
                         "application/json": {
                             slug: string;
                             /** @enum {string} */
-                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                             listPrice: number;
                             price: number;
                             worth: number;
@@ -5867,7 +5877,7 @@ export interface paths {
                         "application/json": {
                             slug: string;
                             /** @enum {string} */
-                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                             listPrice: number;
                             price: number;
                             worth: number;
@@ -17554,7 +17564,7 @@ export interface components {
                 id: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -17640,7 +17650,7 @@ export interface components {
                 productId: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -17664,7 +17674,7 @@ export interface components {
                 /** @enum {number} */
                 v: 2;
                 /** @enum {string} */
-                kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack";
+                kind: "coin_pack" | "chest" | "season_pass" | "freeze_pack" | "auction_pack";
                 productSlug: string;
                 /** Format: uuid */
                 productId: string;
@@ -17691,8 +17701,10 @@ export interface components {
                     coins: number;
                 }[];
                 totalCoins: number;
+                packs?: string[];
             };
             quoteHash?: string;
+            sessionId?: string;
         };
         PurchaseWithCoinsResponse: {
             wallet: {
@@ -17724,7 +17736,7 @@ export interface components {
                 requestId: string;
                 productSlug: string;
                 /** @enum {string} */
-                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
                 coinsSpent: number;
                 granted: {
                     [key: string]: number;
@@ -18209,7 +18221,7 @@ export interface components {
         ZoneQuoteResponse: {
             slug: string;
             /** @enum {string} */
-            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest";
+            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
             listPrice: number;
             price: number;
             worth: number;

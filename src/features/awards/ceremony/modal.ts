@@ -14,7 +14,10 @@ export function useModalFocus(ref: RefObject<HTMLElement | null>, active = true)
   useEffect(() => {
     const el = ref.current;
     if (!active || !el) return;
-    const opener = before instanceof HTMLElement && before !== document.body && !el.contains(before) ? before : null;
+    // A persistent dialog can open long after mounting. Capture the current trigger on each open,
+    // using the pre-mount element only if autofocus has already moved focus into the dialog.
+    const trigger = el.contains(document.activeElement) ? before : document.activeElement;
+    const opener = trigger instanceof HTMLElement && trigger !== document.body && !el.contains(trigger) ? trigger : null;
 
     // Inert every sibling on the way up to <body>, so only the dialog's own branch stays live.
     const inerted: Element[] = [];
@@ -40,7 +43,7 @@ export function useModalFocus(ref: RefObject<HTMLElement | null>, active = true)
       }
       const [first, last] = [items[0]!, items[items.length - 1]!];
       const at = document.activeElement;
-      if (e.shiftKey && (at === first || !el.contains(at))) {
+      if (e.shiftKey && (at === first || at === el || !el.contains(at))) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && (at === last || !el.contains(at))) {

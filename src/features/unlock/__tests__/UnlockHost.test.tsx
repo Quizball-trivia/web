@@ -225,28 +225,42 @@ describe("UnlockHost", () => {
     await waitFor(() => expect(moment()).toBe("p:one"));
   });
 
-  it("an expired claim stops the moment and is never acknowledged; queued cards past expiry are dropped unplayed", async () => {
-    // Expiry margin is 5 s: 5.4 s from the server leaves 0.4 s here.
-    api.claimUnlocks.mockResolvedValueOnce(claim([ev("e1", "one"), ev("e2", "two")], "tok-short", 5_400));
-    mount();
-    await waitFor(() => expect(moment()).toBe("p:one"));
-    await sleep(600);
-    expect(moment()).toBeNull();
-    // A late reveal of the stopped moment cannot happen; the queue is gone too.
-    await sleep(1200);
-    expect(moment()).toBeNull();
-    expect(api.markUnlocksSeen).not.toHaveBeenCalled();
-  });
-
-  it("the claim window counts from when the request was sent: a slow reply leaves only what remains of it", async () => {
-    // 6.5 s lease less the 5 s margin = 1.5 s from sending; the reply takes 0.8 s, so 0.7 s remain. Counted from the
-    // reply it would last until ~2.3 s; checking at ~1.75 s tells the two apart, with room for a slow CI machine.
-    api.claimUnlocks.mockImplementationOnce(() => new Promise<UnlockClaim>((r) => setTimeout(() => r(claim([ev("e1", "one")], "tok-slow", 6_500)), 800)));
-    mount();
-    await waitFor(() => expect(moment()).toBe("p:one"), { timeout: 2000 });
-    await sleep(900);
-    expect(moment()).toBeNull();
-    expect(api.markUnlocksSeen).not.toHaveBeenCalled();
+  it.each([
+    { lease: 5_400, latency: 0, early: 0 },
+    { lease: 6_500, latency: 800, early: 0 },
+    { lease: 6_500, latency: 800, early: 1 },
+  ])("expires unseen cards from request time (reply after $latency ms, timer $early ms early)", async ({ lease, latency, early }) => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
+    const advance = async (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+    let sentAt = 0;
+    api.claimUnlocks.mockImplementationOnce(async () => {
+      sentAt = Date.now();
+      if (latency) await sleep(latency);
+      return claim([ev("e1", "one"), ev("e2", "two")], "tok-short", lease);
+    });
+    const view = mount();
+    try {
+      await advance(1);
+      expect(api.claimUnlocks).toHaveBeenCalledOnce();
+      if (latency) {
+        expect(moment()).toBeNull();
+        await advance(latency);
+      }
+      expect(moment()).toBe("p:one");
+      // A timeout can run just before the wall clock reaches the deadline.
+      if (early) vi.setSystemTime(Date.now() - early);
+      const deadline = sentAt + lease - 5_000;
+      await advance(deadline - Date.now() - 1);
+      expect(moment()).toBe("p:one");
+      await advance(1);
+      expect(moment()).toBeNull();
+      await advance(1_200);
+      expect(moment()).toBeNull();
+      expect(api.markUnlocksSeen).not.toHaveBeenCalled();
+    } finally {
+      view.unmount();
+      vi.useRealTimers();
+    }
   });
 
   it("another account signing in drops the queue: A's unlocks are never shown to B", async () => {

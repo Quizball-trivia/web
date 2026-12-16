@@ -9,6 +9,21 @@ export interface AuctionFriendlyPack {
   cards: number;
   /** The largest table the pack can seat. */
   maxPlayers: number;
+  /** Bought for real money (else free for everyone). */
+  paid: boolean;
+  /** USD cents; 0 when it is free or not on sale. */
+  priceCents: number;
+  /** The store product that sells it alone; null for a free pack, or a paid one not on sale (locked). */
+  productSlug: string | null;
+  /** The pack's best players with a photo, for its wrapper (no ratings). */
+  cover: { name: string; imageUrl: string }[];
+}
+
+/** Every paid pack at once, while that beats buying them one by one. */
+export interface AuctionPackBundle {
+  productSlug: string;
+  priceCents: number;
+  packs: string[];
 }
 
 /**
@@ -24,6 +39,7 @@ export interface AuctionFriendlyOptions {
   clocks: number[];
   defaults: { budget: number; clock: number; managers: boolean };
   maxPlayers: number;
+  bundle: AuctionPackBundle | null;
 }
 
 const numbers = (value: unknown): number[] => (Array.isArray(value) ? value.filter((entry): entry is number => typeof entry === 'number' && Number.isFinite(entry)) : []);
@@ -41,8 +57,19 @@ export function parseAuctionFriendlyOptions(raw: unknown): AuctionFriendlyOption
       title: Object.fromEntries(Object.entries(title).filter((pair): pair is [string, string] => typeof pair[1] === 'string')),
       cards: typeof pack.cards === 'number' ? pack.cards : 0,
       maxPlayers: typeof pack.maxPlayers === 'number' ? pack.maxPlayers : 0,
+      paid: pack.paid === true,
+      priceCents: pack.paid === true && typeof pack.priceCents === 'number' ? pack.priceCents : 0,
+      productSlug: pack.paid === true && typeof pack.productSlug === 'string' ? pack.productSlug : null,
+      cover: (Array.isArray(pack.cover) ? pack.cover : []).flatMap((star) => {
+        const { name, imageUrl } = (star && typeof star === 'object' ? star : {}) as Record<string, unknown>;
+        return typeof name === 'string' && typeof imageUrl === 'string' && /^https:\/\//.test(imageUrl) ? [{ name, imageUrl }] : [];
+      }).slice(0, 3),
     }];
   });
+  const rawBundle = (body.bundle && typeof body.bundle === 'object' ? body.bundle : null) as Record<string, unknown> | null;
+  const bundle = rawBundle && typeof rawBundle.productSlug === 'string' && typeof rawBundle.priceCents === 'number' && Array.isArray(rawBundle.packs)
+    ? { productSlug: rawBundle.productSlug, priceCents: rawBundle.priceCents, packs: rawBundle.packs.filter((slug): slug is string => typeof slug === 'string') }
+    : null;
   return {
     enabled: body.enabled === true,
     packs,
@@ -54,6 +81,7 @@ export function parseAuctionFriendlyOptions(raw: unknown): AuctionFriendlyOption
       managers: defaults.managers !== false,
     },
     maxPlayers: typeof body.maxPlayers === 'number' ? body.maxPlayers : 0,
+    bundle,
   };
 }
 

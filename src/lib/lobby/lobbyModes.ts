@@ -138,9 +138,9 @@ export function settingsChoiceKey(settings: { gameMode: LobbyGameMode; duelGame?
   });
 }
 
-/** Generic friend rooms start in Kick Off when that game is offered. Explicit game links take precedence. */
+/** Generic friend rooms start in Auction (owner 2026-12-16). Explicit game links take precedence. */
 export function defaultFriendGame() {
-  return isRoomGameEnabled("zone_match") ? { gameMode: "room_game", roomGame: "zone_match" } as const : {};
+  return { gameMode: "auction" } as const;
 }
 
 /** Localized names shared by live presence and public room cards. */

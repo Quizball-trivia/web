@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CheckCircle2, Copy, Link2, LogOut, Pause, Play, SlidersHorizontal, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
@@ -10,6 +10,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useImmersiveStore } from "@/stores/immersive.store";
 import { ConnectingPitch } from "./ConnectingPitch";
 import { WinterPitch } from "./WinterPitch";
+import { HostCrown } from "../host/HostControls";
 import styles from "./mobile.module.css";
 
 export function useGridNavigation(host: boolean) {
@@ -35,6 +36,7 @@ interface Props {
   capacity: number;
   host: boolean;
   ready: boolean;
+  readyButton?: RefObject<HTMLButtonElement | null>;
   onReady: () => void;
   held?: boolean;
   disabled?: boolean;
@@ -44,10 +46,15 @@ interface Props {
   leaving?: boolean;
   h2h?: HeadToHeadSummary | null;
   resizeTeam?: (n: number) => void;
+  myUserId?: string | null;
+  /** "Host: Ana" / "Change host". */
+  hostStrip?: ReactNode;
+  /** The host taps another member to hand them the room; absent for everyone else. */
+  onPickHost?: (userId: string) => void;
 }
 
 export function MobileLobby({ navigation, setup, controls, members, name, code, capacity, host, ready,
-  onReady, held, disabled, status, start, onLeave, leaving, h2h, resizeTeam }: Props) {
+  readyButton, onReady, held, disabled, status, start, onLeave, leaving, h2h, resizeTeam, myUserId = null, hostStrip, onPickHost }: Props) {
   const { t } = useLocale();
   const { section, navigate, scroll } = navigation;
   const [paused, setPaused] = useState(false);
@@ -86,7 +93,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
       </header>
       <div className={styles.scene}>
         {count ? <>
-        <WinterPitch members={members} paused={paused}/>
+        <WinterPitch members={members} paused={paused} onPickHost={onPickHost} pickLabel={(name)=>t("lobbyHost.confirm",{name})}/>
         <button aria-expanded={section==="players"} aria-label={t("friend.lobbySize")+" "+count+"/"+capacity} onClick={()=>navigate(section==="players"?"setup":"players")}><Users size={15}/>{count}/{capacity}</button>
         <button aria-label={t(paused?"friend.gridPlay":"friend.gridPause")} onClick={()=>setPaused(!paused)}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>
         </> : <ConnectingPitch message={t("friend.creatingRoom")}/> }
@@ -97,9 +104,16 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
       </nav>
       {section==="players" && <div className={styles.roster}>
         {h2h && count===2 && h2h.total>0 && <p>{t("friend.headToHead")}<span>{h2h.winsA} – {h2h.winsB}</span></p>}
-        {members.map(m=><p key={m.userId}>{m.username}{m.isHost?" · "+t("friend.host"):""}<span>{t(m.isReady?"friend.ready":"friend.waiting")}</span></p>)}
+        {hostStrip}
+        {members.map(m=>{
+          const label = <>{m.username}{m.isHost && <HostCrown className="ml-2 align-middle"/>}<span>{t(m.isReady?"friend.ready":"friend.waiting")}</span></>;
+          return onPickHost && m.userId !== myUserId
+            ? <p key={m.userId}><button type="button" data-pick-host={m.userId} aria-label={`${t("lobbyHost.makeHost")}: ${m.username}`} onClick={()=>onPickHost(m.userId)} className="flex w-full items-center justify-between gap-2 text-left">{label}</button></p>
+            : <p key={m.userId}>{label}</p>;
+        })}
       </div>}
       <div hidden={section==="players"} data-browsing={section==="games"}>
+        {hostStrip && <div className="mb-2">{hostStrip}</div>}
         {!host && <p className="mb-2 text-xs text-white/75">{t("friend.hostOnly")}</p>}
         {setup}
         <div className={styles.options}>{controls}</div>
@@ -107,7 +121,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
     </div>
     <footer className={styles.dock} data-lobby-dock={!resizeTeam || undefined}>
       <div aria-live="polite"><strong>{t("friend.ready")} · {members.filter(m=>m.isReady).length}/{count}</strong><small>{status}</small></div>
-      <button aria-pressed={ready} aria-busy={held} disabled={disabled} onClick={onReady}><CheckCircle2 size={19}/>{t(held?"friend.savingSettings":ready?"friend.readyTapToUnready":"friend.markReady")}</button>
+      <button ref={readyButton} aria-pressed={ready} aria-busy={held} disabled={disabled} onClick={onReady}><CheckCircle2 size={19}/>{t(held?"friend.savingSettings":ready?"friend.readyTapToUnready":"friend.markReady")}</button>
       {start}
     </footer>
   </div>;

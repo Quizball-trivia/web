@@ -1,4 +1,5 @@
 import { getSocket, getSocketDebugSnapshot, isTokenSourceRealtime, logSocketDebug } from './socket-client';
+import { noteServerTime } from './serverClock';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
 import { useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
@@ -90,6 +91,8 @@ function clearGridCancelBusy(): void {
 const _lastGridResyncAtByMatchId = new Map<string, number>();
 /** Accepted lobby:state updates (a counter): did the server speak about the lobby since we asked? */
 let lobbyStateReceipts = 0;
+/** Newest broadcast applied per room (server ms), to drop one that arrives late. */
+const lobbySnapshotAt = new Map<string, number>();
 /** A room match end seen while its room still shows active: reopen it only on the server's confirming answer. */
 let pendingRoomReopen: { lobbyId: string; endedAt: number; lobbyMark: number } | null = null;
 /** The room:active of the read whose room:sitting_out comes next (same `asOf`), and whether it was taken. */
@@ -235,6 +238,17 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
         cancelledAt: rankedState.rankedCancelRequestedAt,
       });
       return;
+    }
+    // A broadcast that stalled behind a newer one (e.g. a Ready push overtaken by a host change) would restore the
+    // room as it was before.
+    if (typeof data.snapshotAtMs === 'number') {
+      const newest = lobbySnapshotAt.get(data.lobbyId);
+      if (newest !== undefined && data.snapshotAtMs < newest) {
+        logger.warn('Ignoring lobby state older than one already applied', { lobbyId: data.lobbyId, snapshotAtMs: data.snapshotAtMs, newest });
+        return;
+      }
+      lobbySnapshotAt.set(data.lobbyId, data.snapshotAtMs);
+      noteServerTime(data.snapshotAtMs);
     }
     lobbyStateReceipts += 1;
     store.setLobby(data);

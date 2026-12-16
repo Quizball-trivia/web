@@ -914,7 +914,7 @@ export function useFriendLobbyLogic({
     }
     // The server failed the change before writing it (no rollback: the screen keeps the choice until it times out).
     if (error.code === "LOBBY_SETTINGS_ERROR") queueMicrotask(() => setSettingsRefusedVersion((current) => current + 1));
-    if (error.code === "LOBBY_SETTINGS_CHANGED") {
+    if (error.code === "LOBBY_SETTINGS_CHANGED" || error.code === "LOBBY_SETTINGS_LOCKED") {
       // The refused Ready never happened: without this the button would keep showing it.
       queueMicrotask(() => setOptimisticReadyState(null));
     }
@@ -951,7 +951,11 @@ export function useFriendLobbyLogic({
     if (!game) return undefined;
     // Codenames' board (pictures or words) is part of what a Ready agrees to: one pressed on the old board is refused.
     // The board shown is the room's stored one (its picker appears once the room is on Codenames); otherwise Pictures.
-    // Football Draft's version, league, era and formation are agreed the same way.
+    // Football Draft's version, league, era and formation are agreed the same way, and so are Auction's pack and table.
+    // The table as the room shows it, "none set" included (the server compares the same: none while Auction 2.0 is off).
+    if (game.gameMode === "auction") {
+      return { ...game, roomOptions: roomOptionsKey(settings?.gameMode === "auction" ? settings.roomOptions ?? null : null) };
+    }
     if (game.gameMode !== "room_game" || (game.roomGame !== "codenames" && game.roomGame !== "draft")) return game;
     const options = settings?.gameMode === "room_game" && settings.roomGame === game.roomGame ? settings.roomOptions ?? null : null;
     return { ...game, roomOptions: roomOptionsKey(options) };

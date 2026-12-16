@@ -101,17 +101,12 @@ describe("CreateJoinPanel", () => {
     fireEvent.click(dialog.getByRole("button", { name: "friend.createRoom" }));
 
     expect(onActionTriggered).toHaveBeenCalledOnce();
-    expect(mocks.socketEmit).toHaveBeenCalledWith(
-      "lobby:create",
-      {
-        mode: "friendly",
-        gameMode: "room_game",
-        roomGame: "zone_match",
-        isPublic: false,
-        correlationId: expect.any(String),
-      },
-      expect.any(Function),
-    );
+    expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:create", {
+      mode: "friendly",
+      gameMode: "auction",
+      isPublic: false,
+      correlationId: expect.any(String),
+    }, expect.any(Function));
   });
 
   it("joins a manually entered code through the ack-driven command machine", () => {

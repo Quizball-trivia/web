@@ -17,6 +17,7 @@ import { FootballRaceOptions } from "./FootballRaceOptions";
 import { CodenamesRoomOptions } from './CodenamesRoomOptions';
 import { RoomGameOptions } from "./RoomGameOptions";
 import { GridRoomOptions } from './GridRoomOptions';
+import { usePackAskStore } from "@/features/auction-packs/packAsk.store";
 import { AuctionRoomOptions } from './AuctionRoomOptions';
 import type { AuctionFriendlyOptions } from '@/lib/queries/auctionFriendly.queries';
 import { logger } from "@/utils/logger";
@@ -169,6 +170,17 @@ export function LobbySettings({
 
   // --- Optimistic local state for instant toggle feedback ---
   const [optimisticMode, setOptimisticMode] = useState<LobbyModeChoice | null>(null);
+  // An Auction room opens with the list closed so its packs show; the packs hide while the list is open.
+  const [pickerExpanded, setPickerExpanded] = useState(() => serverMode !== 'auction');
+  const requested = usePackAskStore((state) => state.requested);
+  const [pickerContext, setPickerContext] = useState({ mode: serverMode, requested });
+  if (pickerContext.mode !== serverMode || pickerContext.requested !== requested) {
+    setPickerContext({ mode: serverMode, requested });
+    if (serverMode === 'auction' && (pickerContext.mode !== serverMode || requested?.lobbyId === lobby?.lobbyId)) {
+      setPickerExpanded(false);
+    }
+  }
+  const pickerOpen = mobilePicker ? mobilePicker.open : pickerExpanded;
   const [optimisticPublic, setOptimisticPublic] = useState<boolean | null>(null);
   const [optimisticRandom, setOptimisticRandom] = useState<boolean | null>(null);
 
@@ -241,6 +253,7 @@ export function LobbySettings({
   if (lobbyId !== displayedLobbyId) {
     // Another room: nothing chosen in the previous one is shown for it.
     setDisplayedLobbyId(lobbyId);
+    setPickerExpanded(serverMode !== 'auction');
     setOptimisticMode(null);
     setOptimisticPublic(null);
     setOptimisticRandom(null);
@@ -698,22 +711,16 @@ export function LobbySettings({
 
   const setup = (
     <div data-setup="" className="rounded-[20px]">
-      <div className="px-3 pb-1 flex items-center justify-between">
-        <h2
-          className="uppercase text-white"
-          style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
-        >
-          {t("friend.gameSetup")}
-        </h2>
-        {!isHost && (
+      {!isHost && (
+        <div className="px-3 pb-1 flex items-center justify-end">
           <span
             className="flex items-center gap-1.5 text-brand-slate uppercase"
             style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 10, letterSpacing: '0.08em' }}
           >
             <Lock className="size-3" /> {t("friend.hostOnly")}
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="rounded-[20px] px-3 py-5 space-y-4">
         {/* Mode Selector */}
@@ -725,7 +732,7 @@ export function LobbySettings({
             {t("friend.matchMode")}
           </span>
           {isPartyLocked ? (
-            <div className="rounded-[14px] bg-surface-deep p-1.5">
+            <div className="rounded-[14px] border border-white/10 bg-white/[0.03] p-1.5 backdrop-blur-sm">
               <div className="flex items-center justify-between rounded-[10px] bg-brand-blue px-4 py-3 text-white">
                 <div>
                   <div
@@ -761,6 +768,7 @@ export function LobbySettings({
               hasGuest={hasGuest}
               canEdit={canEdit}
               onSelect={handleModeChange}
+              expanded={{ open: pickerExpanded, setOpen: setPickerExpanded }}
             />
           )}
           {isPartyLocked && <p className="text-xs text-white/75">{t("friend.partyDescription")}</p>}
@@ -768,9 +776,9 @@ export function LobbySettings({
 
         {/* Edit options only after the server confirms which game owns them. */}
         {isAuctionMode && (
-          <div className="space-y-3 rounded-[14px] bg-surface-deep p-4">
+          <div hidden={pickerOpen} className="space-y-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
             {serverMode === 'auction' && auctionOptions?.enabled && (
-              <AuctionRoomOptions compact={!!mobilePicker} options={settings?.roomOptions ?? null} catalog={auctionOptions} memberCount={memberCount} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
+              <AuctionRoomOptions key={lobbyId} lobbyId={lobbyId} hostUserId={lobby?.members.find((member) => member.isHost)?.userId ?? null} options={settings?.roomOptions ?? null} catalog={auctionOptions} unlocked={settings?.auctionPacksUnlocked} memberCount={memberCount} canEdit={canEdit} isHost={isHost} onChange={(options) => onRoomOptions?.(options)} />
             )}
             <p className="text-xs leading-relaxed text-white/70">
               {auctionOptions?.enabled ? t("friend.auction2DescriptionLong", { max: auctionRoom.max }) : t("friend.auctionDescriptionLong")}
@@ -779,7 +787,7 @@ export function LobbySettings({
         )}
 
         {isFootballGridMode && (
-          <div className="space-y-3 rounded-[14px] bg-surface-deep p-4">
+          <div className="space-y-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
             {serverMode === 'football_grid' && settings?.gridRules === true && (
               <GridRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
@@ -803,7 +811,7 @@ export function LobbySettings({
 
         {mode === 'room_game' && roomGame && roomGame === serverRoomGame &&
           ['shared_player', 'codenames', 'draft', 'football_race'].includes(roomGame) && (
-          <div className="rounded-[14px] bg-surface-deep p-4">
+          <div className="rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
             {roomGame === 'shared_player' && (
               <RoomGameOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
