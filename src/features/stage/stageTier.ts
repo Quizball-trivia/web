@@ -78,25 +78,28 @@ export function slowFrameMs(gaps: number[]): number {
 
 const cadence: number[] = [];
 let sampling = false;
-let drawing = false;
-/** The 3D scene is up: frame times from here on are its own. */
-export const endCadence = () => { drawing = true; };
+/** Frames timed before a scene may draw: enough for slowFrameMs, about a fifth of a second at 60 Hz. */
+const BASELINE_FRAMES = 12;
+const waiting = new Set<() => void>();
 /**
- * Times the page's first frames, once per page, while the scene's code is still loading. Only frames from before the
- * scene draws are counted (endCadence): a device that can only draw the scene at 30 fps must still be stepped down.
+ * Times the page's first frames, once per page, while the scene's code is still loading. The scene waits for
+ * them (useCadenceReady), so none of these gaps is its own: a device that only draws it at 30 fps is still stepped down.
  */
 function sampleCadence() {
   if (sampling || typeof requestAnimationFrame !== 'function') return;
   sampling = true;
   let last = 0;
   const tick = (ms: number) => {
-    if (drawing) return;
     if (last && document.visibilityState !== 'hidden') cadence.push(ms - last);
     last = ms;
-    if (!drawing && cadence.length < 30) requestAnimationFrame(tick);
+    if (cadence.length < BASELINE_FRAMES) requestAnimationFrame(tick);
+    else waiting.forEach((tell) => tell());
   };
   requestAnimationFrame(tick);
 }
+const onCadence = (tell: () => void) => { waiting.add(tell); return () => void waiting.delete(tell); };
+/** Whether the page's own frame rate has been timed, so a 3D scene may start drawing. */
+export const useCadenceReady = () => useSyncExternalStore(onCadence, () => cadence.length >= BASELINE_FRAMES, () => false);
 /** The limit for this page (see slowFrameMs). */
 export const pageSlowFrameMs = () => slowFrameMs(cadence);
 

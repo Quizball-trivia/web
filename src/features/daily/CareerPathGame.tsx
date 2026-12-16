@@ -150,7 +150,8 @@ export function CareerPathGame({
   // The clock runs by itself: typing (a new submitAnswer per letter) must not restart its second.
   const submitRef = useRef(submitAnswer);
   useEffect(() => { submitRef.current = submitAnswer; }, [submitAnswer]);
-  const playing = !resolved && currentQuestion !== undefined;
+  // (A question still on its way has no clock yet.)
+  const playing = !resolved && Boolean(currentQuestion);
   useEffect(() => {
     if (!playing) {
       return;

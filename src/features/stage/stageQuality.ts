@@ -4,7 +4,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { endCadence, pageSlowFrameMs, type FpsMeter } from './stageTier';
+import { pageSlowFrameMs, type FpsMeter } from './stageTier';
 
 export * from './stageTier';
 
@@ -24,7 +24,6 @@ export function StageWatchdog({ onSlow }: { onSlow: () => void }) {
     cur.over = 0;
     cur.warm = 0;
   }, [frameloop]);
-  useEffect(endCadence, []);
   useFrame((_, delta) => {
     const cur = w.current;
     if (cur.fired || frameloop !== 'always') return;
