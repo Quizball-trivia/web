@@ -28,10 +28,12 @@ function CountUp({ view, locale, reduced }: { view: ClosestSetView; locale: stri
   useEffect(() => {
     if (answer === null || !scale || reduced) return;
     const from = performance.now();
+    // A scale may reach below zero around a small number; nobody scored minus three goals.
+    const start = answer >= 0 ? Math.max(0, scale.lo) : scale.lo;
     let frame = 0;
     const tick = () => {
       const k = clamp01((performance.now() - from) / (SWEEP_S * 1000));
-      setShown(k >= 1 ? answer : scale.lo + (answer - scale.lo) * easeInOut(k));
+      setShown(k >= 1 ? answer : start + (answer - start) * easeInOut(k));
       if (k < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
