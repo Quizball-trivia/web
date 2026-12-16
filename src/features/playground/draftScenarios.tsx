@@ -3,7 +3,8 @@
 import { draftCopy } from "@/features/draft/draft.copy";
 import { activeSeat, botPick, finish, leagueOf, newDraft, respin, slotsOf, type ChallengeTarget, type DraftMode, type DraftState } from "@/features/draft/draft.engine";
 import { RESPIN_COST, lines, matchDay, rankKey, type Era, type Variant } from "@/features/draft/draft.rules";
-import { ChallengeIntro, DraftBoard, DraftIntro, DraftLeaderboard, DraftSetup, MatchDayView, RoomTable, SeasonResultView, SeasonTicker, XiReady } from "@/features/draft/DraftViews";
+import { ChallengeIntro, DraftBoard, DraftIntro, DraftLeaderboard, DraftSetup, MatchDayView, RoomTable, SeasonResultView, XiReady } from "@/features/draft/DraftViews";
+import { SeasonTicker } from "@/features/draft/DraftSeason";
 import { Frame } from "@/features/wordgames/ui";
 import { DraftSim, UNIVERSE, boardRows, boardSeats, challengeLink, seatsFor, takenView, type DraftSimConfig } from "./DraftSim";
 import { scenario, type Scenario } from "./types";

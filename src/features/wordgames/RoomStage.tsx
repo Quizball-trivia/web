@@ -8,13 +8,11 @@ import { useMyLoadout } from "@/features/stage/myLoadout";
 import { Callout, type CalloutWord } from "@/features/stage/set/Callout";
 import { SHOW, SHOW_LAYOUT, SHOW_RIVAL, SHOW_YOU, type RoomSetSpec, type SetCue, type ShowHit, type ShowState } from "@/features/stage/set/show";
 import { ShowPlates } from "@/features/stage/set/ShowPlates";
-import { useStageSet } from "@/features/stage/set/stageSet";
 import { stageBurst, type StageShot } from "@/features/stage/stageExtras";
 import type { StageTierChoice } from "@/features/stage/stageTier";
 import { KICK_LAND_MS, QUICK_SHOT_LAND_MS } from "@/features/stage/stageTiming";
 import { useStageCue, type StageCue } from "@/features/stage/stageCue";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
-import { cn } from "@/lib/utils";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 
 /**
@@ -173,7 +171,6 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   const scene = useMemo(() => (Scene ? <Suspense fallback={null}><Scene state={state} /></Suspense> : null), [Scene]);
   const Pins = set?.Pins;
   const balls = useMemo(() => seats.map((s) => ballImage(s.items.ball)), [seats]);
-  const winner = set?.winner?.(view) ?? null;
   return (
     <MatchStage seats={seats} cue={cue} theme={loadout.theme} tier={tier} onReady={setReady} onMode={onMode} clearBody column={wide && !mode.set ? 1100 : 448} band={wide ? 140 : 128} scene={scene} shot={shot}
       set={set ? {
@@ -183,8 +180,7 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
           <>
             {Pins && <Pins view={shown} order={order} locale={locale} state={state} balls={balls} />}
             <ShowPlates plates={plates} layout={layout} />
-            <FinishLink run={() => cue.onWin(winner === null || order.indexOf(winner) < 0 ? null : order.indexOf(winner))} />
-            <CalloutOver word={word} low={set.word === "low"} />
+            <CalloutOver word={word} />
           </>
         ),
       } : null}>
@@ -193,16 +189,7 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   );
 }
 
-/** Lets a result that plays its own reveal start the celebration when it is done. */
-function FinishLink({ run }: { run: () => void }) {
-  const link = useStageSet();
-  const latest = useRef(run);
-  useEffect(() => { latest.current = run; });
-  useEffect(() => link?.listen("finish", () => latest.current()), [link]);
-  return null;
-}
-
 /** The callout over the picture (beside the game's column on a wide screen, over the scene's share on a phone). */
-function CalloutOver({ word, low }: { word: CalloutWord | null; low: boolean }) {
-  return <Callout word={word} className={cn("absolute inset-x-0 z-20 min-[900px]:right-[472px]", low ? "top-[17%] min-[900px]:top-[30%]" : "top-[4%] min-[900px]:top-[9%]")} />;
+function CalloutOver({ word }: { word: CalloutWord | null }) {
+  return <Callout word={word} className="absolute inset-x-0 top-[4%] z-20 min-[900px]:right-[472px] min-[900px]:top-[9%]" />;
 }

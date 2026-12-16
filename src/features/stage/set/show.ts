@@ -79,8 +79,6 @@ export interface RoomSetSpec<V> {
   /** The winner, for a result that plays its own reveal first and then calls the link's `finish`. */
   winner?: (view: V) => number | null;
   layout?: StageSetLayout;
-  /** Where the big word goes: over the set, or lower where the top of the picture is busy. */
-  word?: 'high' | 'low';
 }
 
 /** The sideways shiver of the set after a hit. */

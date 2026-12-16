@@ -13,7 +13,6 @@ import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
-import { useStageSet } from "@/features/stage/set/stageSet";
 import { draftStage } from "./draft.cues";
 
 function useSecondsLeft(deadline: number, nowMs: () => number, live: boolean): number | null {
@@ -86,12 +85,11 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: DraftRoomVi
   const ranked = snapshot.lobbyId === null && onlineGameById(snapshot.game) !== null;
   const rank = useRankResult(snapshot.matchId, ranked);
   const [shownResult, setShownResult] = useState(false);
-  const link = useStageSet();
   if (view.tie && view.seats === 2) {
     const tie = me === 0 ? view.tie : flipTie(view.tie);
     // Someone who left lost, whatever the legs said.
     const shown = view.winner === me && tie.winner !== 0 ? { ...tie, winner: 0 as const } : view.winner !== me && tie.winner === 0 ? { ...tie, winner: 1 as const } : tie;
-    return <Frame lang={locale}><MatchDayView locale={locale} match={shown} me={seats[me]} rival={seats[1 - me]} slots={slots} seed={snapshot.matchId} reveal onFinish={() => { setShownResult(true); link?.finish?.(); }} onBack={onRoom} backLabel={ranked ? onlineCopy(locale).result.findNew : shared.backToRoom} resultNote={view.status[1 - me] === "withdrawn" ? shared.rivalLeft : null} onExit={onExit} />
+    return <Frame lang={locale}><MatchDayView locale={locale} match={shown} me={seats[me]} rival={seats[1 - me]} slots={slots} seed={snapshot.matchId} reveal onFinish={() => setShownResult(true)} onBack={onRoom} backLabel={ranked ? onlineCopy(locale).result.findNew : shared.backToRoom} resultNote={view.status[1 - me] === "withdrawn" ? shared.rivalLeft : null} onExit={onExit} />
       {ranked && shownResult && <RankResultPanel className="mx-auto mt-4 w-full max-w-md" result={rank} locale={locale} returnTo="/football-draft" />}
     </Frame>;
   }

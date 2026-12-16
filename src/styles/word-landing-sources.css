@@ -168,7 +168,11 @@
 @source "../features/demos/DemoModeIcon.tsx";
 @source "../features/demos/WordGameHeroImage.tsx";
 @source "../features/draft/DraftBoardPage.tsx";
+@source "../features/draft/DraftMatchCanvas.tsx";
+@source "../features/draft/DraftReels.tsx";
+@source "../features/draft/DraftSeason.tsx";
 @source "../features/draft/DraftShareCard.tsx";
+@source "../features/draft/DraftSigning.tsx";
 @source "../features/draft/DraftViews.tsx";
 @source "../features/draft/draft.api.ts";
 @source "../features/draft/draft.copy.ts";
