@@ -6,6 +6,7 @@ import { api } from "@/lib/api/api";
 import { ApiError } from "@/lib/api/api";
 import { fetchRealMoneyPurchase, startRealMoneyCheckout, type RealMoneyPurchase } from "@/features/store/coins/realMoney";
 import type { Auction2Footballer } from "@/features/auction2/types";
+import { serverNowMs } from "@/lib/realtime/serverClock";
 import { useAuthStore } from "@/stores/auth.store";
 
 /*
@@ -103,7 +104,19 @@ export function openedInReturnTab(sessionId: string): boolean {
  * changed: the offer is no longer what the sheet showed (a pack left the bundle, the price moved); timeout: no answer in
  * time; refundPending: a refund or dispute for it is still open.
  */
-export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "refunded" | "failed" | "changed" | "timeout" | "refundPending";
+export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "refunded" | "refundedDone" | "failed" | "changed" | "timeout" | "refundPending";
+
+/**
+ * How a settled purchase that unlocked nothing ended: "owned" (paid for packs already held: that payment is refunded),
+ * "refunded" (refunded or disputed for another reason), or null (never charged, or failed).
+ */
+export function refundOutcome(data: RealMoneyPurchase | undefined): "owned" | "refunded" | null {
+  if (!data || data.voided) return null;
+  const result = data.result;
+  if (result && (result.nothingLeft || result.duplicateOf || result.redundantOf)) return "owned";
+  if (data.status === "completed" && (result?.packs?.length ?? 0) === 0) return "owned";
+  return data.status === "refunded" ? "refunded" : null;
+}
 
 const POLL_MS = 2_000;
 
@@ -174,8 +187,8 @@ export function useAuctionPackCheckout(handlers: {
       }
     } else {
       // Paid but nothing left to give (every pack already held): that payment is refunded, not "never charged".
-      const refunded = (purchase.data?.status === "refunded" && !purchase.data.voided) || purchase.data?.status === "completed";
-      handlersRef.current.onFailure(refunded ? "refunded" : "failed");
+      const outcome = refundOutcome(purchase.data);
+      handlersRef.current.onFailure(outcome === "owned" ? "refunded" : outcome === "refunded" ? "refundedDone" : "failed");
     }
     setSession(null);
   }, [session, done, purchase.data, queryClient]);
@@ -217,6 +230,8 @@ export function useAuctionPackCheckout(handlers: {
     setStarting(true);
     // This attempt's own requests: a later Buy never shares or cancels them.
     const attempt = new AbortController();
+    // On the server's clock: a checkout opened after this moment (another tab, a later Buy) is never expired by it.
+    const startedAt = serverNowMs();
     const deadline = window.setTimeout(() => attempt.abort(), START_TIMEOUT_MS);
     try {
       const mine = parseMine(await untilAborted(api.GET("/api/v1/auction/packs/mine" as never, { signal: attempt.signal } as never), attempt.signal));
@@ -240,7 +255,7 @@ export function useAuctionPackCheckout(handlers: {
         void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
         return;
       }
-      const started = (await untilAborted(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId, signal: attempt.signal }), attempt.signal)) as { url: string; sessionId?: string };
+      const started = (await untilAborted(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId, signal: attempt.signal, startedAt }), attempt.signal)) as { url: string; sessionId?: string };
       const sessionId = started.sessionId ?? new URL(started.url).pathname.split("/").pop() ?? "";
       if (useAuthStore.getState().user?.id !== userId) {
         tab?.close();

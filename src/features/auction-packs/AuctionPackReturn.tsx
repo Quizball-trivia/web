@@ -13,9 +13,10 @@ import { useAuthStore } from "@/stores/auth.store";
 import { PackArt } from "./emblems";
 import { PackOpening } from "./PackOpening";
 import { packTitle } from "./packs";
-import { fetchPackPreview, markOpenedInReturnTab } from "./useAuctionPackCheckout";
+import { fetchPackPreview, markOpenedInReturnTab, refundOutcome } from "./useAuctionPackCheckout";
 
 const GIVE_UP_MS = 10 * 60_000;
+const RETURN_FAILURE_KEY = { owned: "auctionPacks.refundedOwned", refunded: "auctionPacks.refundedDone", failed: "auctionPacks.failed" } as const;
 /** Read in callbacks and effects only (never while rendering). */
 const wallClock = () => Date.now();
 
@@ -108,7 +109,7 @@ export function AuctionPackReturn() {
         </>
       ) : failed ? (
         <>
-          <p className="max-w-sm text-lg font-black text-white">{t((purchase.data?.status === "refunded" && !purchase.data.voided) || purchase.data?.status === "completed" ? "auctionPacks.refundedOwned" : "auctionPacks.failed")}</p>
+          <p className="max-w-sm text-lg font-black text-white">{t(RETURN_FAILURE_KEY[refundOutcome(purchase.data) ?? "failed"])}</p>
           <BackToRoom />
         </>
       ) : stuck ? (

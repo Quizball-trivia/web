@@ -42,7 +42,7 @@ const CHECKOUT_LOCALES: readonly CheckoutLocale[] = ["en", "de", "el", "es", "fr
 
 /** `locale` localises Stripe's page and the withdrawal-waiver line above its pay button (paying there is the consent). */
 /** `expectedUser`: the account the checkout is for; the server refuses it (409 account_mismatch) if another one signs it. */
-export async function startRealMoneyCheckout(input: { productSlug: string; quoteHash: string; choice?: string; standard: boolean; locale: string; expectedUser?: string; signal?: AbortSignal }) {
+export async function startRealMoneyCheckout(input: { productSlug: string; quoteHash: string; choice?: string; standard: boolean; locale: string; expectedUser?: string; signal?: AbortSignal; startedAt?: number | null }) {
   const locale = CHECKOUT_LOCALES.find((l) => l === input.locale);
   return apiFetch("post", "/api/v1/store/checkout", {
     ...(input.signal ? { signal: input.signal } : {}),
@@ -52,6 +52,7 @@ export async function startRealMoneyCheckout(input: { productSlug: string; quote
       ...(locale ? { locale } : {}),
       ...(input.choice ? { choice: input.choice } : {}),
       ...(input.standard ? { tier: "standard" as const } : {}),
+      ...(input.startedAt ? { startedAt: Math.floor(input.startedAt) } : {}),
     },
     headers: expectedUserHeaders(input.expectedUser),
   });

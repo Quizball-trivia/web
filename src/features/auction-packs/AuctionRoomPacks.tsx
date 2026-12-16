@@ -22,6 +22,7 @@ const FAILURE_KEY: Record<Exclude<CheckoutFailure, "signIn" | "popupBlocked">, M
   owned: "auctionPacks.owned",
   busy: "auctionPacks.checkoutOpen",
   refunded: "auctionPacks.refundedOwned",
+  refundedDone: "auctionPacks.refundedDone",
   failed: "auctionPacks.failed",
   changed: "auctionPacks.offerChanged",
   timeout: "auctionPacks.notConfirmed",
@@ -86,6 +87,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
 
   const onUnlocked = useCallback((bought: string[], sessionId: string) => {
     setTarget(null);
+    usePackAskStore.getState().clear();
     const sayUnlocked = () => toast.success(bought.length === 1 ? t("auctionPacks.unlocked", { pack: titleOf(bought[0]) }) : t("auctionPacks.unlockedAll", { count: bought.length }));
     if (openedInReturnTab(sessionId)) {
       sayUnlocked();
@@ -108,6 +110,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
     }
     toast.error(t(FAILURE_KEY[failure]));
     setTarget(null);
+    usePackAskStore.getState().clear();
   }, [openAuthPrompt, t]);
   const handlers = useMemo(() => ({ onUnlocked, onFailure }), [onUnlocked, onFailure]);
   const checkout = useAuctionPackCheckout(handlers);
@@ -126,7 +129,8 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
   // A member's ask the host chose to look at (heard by the room screen, useAuctionPackAsks): its sheet opens here.
   const requested = usePackAskStore((state) => state.requested);
   const clearRequested = usePackAskStore((state) => state.clear);
-  const shownTarget: SheetTarget | null = target ?? (isHost && requested ? { kind: "pack", slug: requested } : null);
+  const requestedHere = requested && requested.lobbyId === lobbyId ? requested.slug : null;
+  const shownTarget: SheetTarget | null = target ?? (isHost && requestedHere ? { kind: "pack", slug: requestedHere } : null);
 
   const playing = packInPlay(packs, chosen, unlocked, memberCount)?.slug ?? null;
   const ask = (slug: string) => {

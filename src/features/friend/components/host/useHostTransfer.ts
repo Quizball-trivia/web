@@ -9,6 +9,8 @@ import { serverNowMs } from "@/lib/realtime/serverClock";
 import type { LobbyMember, LobbyTransferHostResult } from "@/lib/realtime/socket.types";
 
 const ACK_TIMEOUT_MS = 8_000;
+/** The server's last moment to save it, ahead of the wait's end: its commit and answer still get here in time. */
+const SERVER_DEADLINE_MS = ACK_TIMEOUT_MS - 2_000;
 
 const REFUSAL_KEY: Partial<Record<Extract<LobbyTransferHostResult, { ok: false }>["code"], MessageKey>> = {
   MEMBER_AWAY: "lobbyHost.away",
@@ -73,7 +75,7 @@ export function useHostTransfer(lobbyId: string | null, myUserId: string | null,
     // The server refuses it once this page has stopped waiting, so a request a dying connection delivers late is not
     // carried out after the player was told it failed.
     const now = serverNowMs();
-    const deadline = now === null ? {} : { deadlineAt: Math.floor(now + ACK_TIMEOUT_MS) };
+    const deadline = now === null ? {} : { deadlineAt: Math.floor(now + SERVER_DEADLINE_MS) };
     if (!offline) socket.volatile.emit("lobby:transfer_host", { lobbyId, toUserId, ...deadline }, finish);
   }), [lobbyId, busy, t]);
 

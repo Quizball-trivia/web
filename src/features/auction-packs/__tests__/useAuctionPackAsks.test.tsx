@@ -37,7 +37,14 @@ describe("useAuctionPackAsks", () => {
     const { action } = toast.message.mock.calls[0][1] as { action: { onClick: () => void } };
     action.onClick();
     expect(showPacks).toHaveBeenCalledTimes(1);
-    expect(usePackAskStore.getState().requested).toBe("moon-cup");
+    expect(usePackAskStore.getState().requested).toEqual({ lobbyId: "room-1", slug: "moon-cup" });
+  });
+
+  it("leaving the room or hosting drops an ask the host chose to look at", () => {
+    const { rerender } = renderHook(({ lobbyId }) => useAuctionPackAsks(lobbyId, true, PACKS, vi.fn()), { initialProps: { lobbyId: "room-1" } });
+    usePackAskStore.getState().request("room-1", "moon-cup");
+    rerender({ lobbyId: "room-2" });
+    expect(usePackAskStore.getState().requested).toBeNull();
   });
 
   it("asks for another room are ignored", () => {

@@ -2992,6 +2992,7 @@ export interface paths {
                         /** @enum {string} */
                         locale?: "en" | "de" | "el" | "es" | "fr" | "it" | "ka" | "pt" | "ru" | "tr";
                         withdrawalWaiver?: boolean;
+                        startedAt?: number;
                     };
                 };
             };
@@ -3349,6 +3350,9 @@ export interface paths {
                                 /** Format: uuid */
                                 duplicateOf?: string;
                                 skipped?: string[];
+                                packs?: string[];
+                                /** Format: uuid */
+                                redundantOf?: string;
                             } | null;
                             voided: {
                                 /** @enum {string} */

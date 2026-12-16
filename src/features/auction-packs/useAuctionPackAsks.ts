@@ -31,7 +31,7 @@ export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, p
           label: t("auctionPacks.seePack"),
           onClick: () => {
             latest.current.showPacks();
-            usePackAskStore.getState().request(data.pack);
+            usePackAskStore.getState().request(lobbyId, data.pack);
           },
         },
       });
@@ -39,6 +39,8 @@ export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, p
     socket.on("lobby:auction_pack_asked", onAsked);
     return () => {
       socket.off("lobby:auction_pack_asked", onAsked);
+      // Another room, or no longer hosting: an ask looked at here is not opened there.
+      usePackAskStore.getState().clear();
     };
   }, [lobbyId, listening, t]);
 }
