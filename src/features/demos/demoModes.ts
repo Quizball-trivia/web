@@ -2,7 +2,7 @@ import type { DailyChallengeType } from "@/lib/domain/dailyChallenge";
 import type { Locale } from "@/lib/i18n/messages";
 import { FIFA_MODES } from "@/features/fifa-universe/registry";
 
-export type DemoI18nText = { en: string; ka: string; es?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; el?: string };
+export type DemoI18nText = { en: string; ka: string; es?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; el?: string };
 
 export interface DemoModeCard {
   slug: string;
@@ -19,7 +19,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   // Retired 2026-10-26 per owner: Conexiones futboleras is the real game; /demos/lab-connections-race still opens.
   {
     slug: "lab-connections-race",
-    title: { en: "Connections Race", ka: "კავშირების რბოლა", es: "Carrera de Conexiones", tr: "Bağlantılar Yarışı", ru: "Connections Race", pt: "Corrida de Conexões", de: "Gruppenjagd", fr: "Chasse aux groupes", el: "Κούρσα συνδέσεων" },
+    title: { en: "Connections Race", ka: "კავშირების რბოლა", es: "Carrera de Conexiones", tr: "Bağlantılar Yarışı", ru: "Connections Race", pt: "Corrida de Conexões", de: "Gruppenjagd", it: "Corsa delle connessioni", fr: "Chasse aux groupes", el: "Κούρσα συνδέσεων" },
     description: {
       en: "16 players hide four secret groups — find them before your rival.",
       ka: "16 ფეხბურთელში ოთხი ფარული ჯგუფია — იპოვე მეტოქეზე ადრე.",
@@ -28,6 +28,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "16 игроков скрывают четыре секретные группы — найди их быстрее соперника.",
       pt: "16 jogadores escondem quatro grupos secretos — encontre-os antes do rival.",
       de: "16 Spieler verbergen vier geheime Gruppen — finde sie vor deinem Gegner.",
+      it: "16 calciatori nascondono quattro gruppi segreti: trovali prima del tuo rivale.",
       fr: "16 joueurs cachent quatre groupes secrets — trouve-les avant ton rival.",
       el: "16 ποδοσφαιριστές κρύβουν τέσσερις μυστικές ομάδες — βρες τις πριν από τον αντίπαλό σου.",
     },
@@ -36,7 +37,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   // Retired 2026-10-28: Football Darts 501 is the real game; /demos/lab-stat-501 still opens.
   {
     slug: "lab-stat-501",
-    title: { en: "Stat 501", ka: "სტატ 501", es: "Estadística 501", tr: "İstatistik 501", ru: "Stat 501", pt: "Estatísticas 501", de: "Statistik 501", fr: "Statistiques 501", el: "Στατιστικά 501", },
+    title: { en: "Stat 501", ka: "სტატ 501", es: "Estadística 501", tr: "İstatistik 501", ru: "Stat 501", pt: "Estatísticas 501", de: "Statistik 501", it: "501 di calcio", fr: "Statistiques 501", el: "Στατιστικά 501", },
     description: {
       en: "Darts with footballers — count down from 501 using real career stats.",
       ka: "დარტსი ფეხბურთელებით — ჩამოდი 501-დან რეალური სტატისტიკით.",
@@ -45,6 +46,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Дартс с футболистами — обнули 501 очко, используя реальную статистику их карьеры.",
       pt: "Dardos com jogadores de futebol — conte de 501 até zero usando estatísticas reais da carreira.",
       de: "Darts mit Fußballspielern — zähle mit echten Karrierestatistiken von 501 herunter.",
+      it: "Freccette con i calciatori: parti da 501 e scendi usando le statistiche reali della loro carriera.",
       fr: "Joue aux fléchettes avec des joueurs de foot — décompte depuis 501 avec leurs statistiques de carrière réelles.",
       el: "Βελάκια με ποδοσφαιριστές — μέτρα αντίστροφα από το 501 με βάση τα πραγματικά στατιστικά της καριέρας τους.",
     },
@@ -53,7 +55,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   // The live Guess the Goal runs on its own public page (guest session) and /guess-the-goal, not through the demo hub.
   {
     slug: "guess-the-goal",
-    title: { en: "Guess the Goal", ka: "გამოიცანი გოლი", es: "Adivina el gol", tr: "Golü Tahmin Et", ru: "Угадай гол", pt: "Adivinhe o gol", de: "Tor erraten", fr: "Devine le but", el: "Βρες το γκολ" },
+    title: { en: "Guess the Goal", ka: "გამოიცანი გოლი", es: "Adivina el gol", tr: "Golü Tahmin Et", ru: "Угадай гол", pt: "Adivinhe o gol", de: "Tor erraten", it: "Indovina il gol", fr: "Devine le but", el: "Βρες το γκολ" },
     description: {
       en: "A legendary goal replays on the tactics board. Name it, then watch the clip.",
       ka: "ლეგენდარული გოლი ტაქტიკურ დაფაზე მეორდება. გამოიცანი და ნახე ვიდეო.",
@@ -62,6 +64,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Легендарный гол повторяется на тактической доске. Угадай его, а потом посмотри видео.",
       pt: "Um gol lendário é revisto no quadro tático. Diga qual é e assista ao lance.",
       de: "Ein legendäres Tor läuft auf der Taktiktafel erneut. Errate es und sieh dir dann den Clip an.",
+      it: "Un gol leggendario viene ricostruito sulla lavagna tattica. Indovina quale, poi guarda il filmato.",
       fr: "Un but légendaire se rejoue sur le tableau tactique. Devine lequel, puis regarde le clip.",
       el: "Ένα θρυλικό γκολ ξαναπαίζεται στον τακτικό πίνακα. Μάντεψε ποιο είναι και μετά δες το βίντεο.",
     },
@@ -70,7 +73,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   // Buscaminas futbolero runs on its own public page and /buscaminas, not through the demo hub.
   {
     slug: "buscaminas",
-    title: { en: "Football Minesweeper", ka: "საფეხბურთო მაღაროები", es: "Buscaminas futbolero", tr: "Futbol Mayın Tarlası", ru: "Футбольный сапер", pt: "Campo Minado do Futebol", de: "Fußball-Minesweeper", fr: "Démineur foot", el: "Ποδοσφαιρικός ναρκαλιευτής", },
+    title: { en: "Football Minesweeper", ka: "საფეხბურთო მაღაროები", es: "Buscaminas futbolero", tr: "Futbol Mayın Tarlası", ru: "Футбольный сапер", pt: "Campo Minado do Futebol", de: "Fußball-Minesweeper", it: "Campo minato", fr: "Démineur foot", el: "Ποδοσφαιρικός ναρκαλιευτής", },
     description: {
       en: "16 players, 12 fit the clue, 4 are mines. 5 quick rounds a day, plus an optional extended challenge.",
       ka: "16 მოთამაშე, 12 შეესაბამება, 4 მაღაროა. დღეში 5 სწრაფი რაუნდი და სურვილისამებრ გაფართოებული გამოწვევა.",
@@ -79,6 +82,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "16 игроков: 12 подходят под описание, 4 — мины. 5 быстрых раундов в день и расширенный челлендж по желанию.",
       pt: "16 jogadores, 12 se encaixam na dica e 4 são minas. 5 rodadas rápidas por dia e um desafio estendido opcional.",
       de: "16 Spieler, 12 passen zum Hinweis, 4 sind Minen. 5 schnelle Runden am Tag und eine freiwillige Extra-Herausforderung.",
+      it: "16 calciatori, 12 corrispondono all’indizio, 4 sono mine. 5 turni rapidi al giorno, più una sfida estesa facoltativa.",
       fr: "16 joueurs, 12 correspondent à l’indice, 4 sont des mines. 5 manches rapides par jour et un défi prolongé en option.",
       el: "16 ποδοσφαιριστές, 12 ταιριάζουν στο στοιχείο, 4 είναι νάρκες. 5 γρήγοροι γύροι τη μέρα και προαιρετική εκτεταμένη πρόκληση.",
     },
@@ -86,7 +90,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "pistas",
-    title: { en: "Football Clues", ka: "საფეხბურთო მინიშნებები", es: "Pistas futboleras", tr: "Futbolcu Tahmin Etme Oyunu", ru: "Футбольные подсказки", pt: "Dicas de Futebol", de: "Fußballer erraten", fr: "Devine le joueur", el: "Βρες τον ποδοσφαιριστή", },
+    title: { en: "Football Clues", ka: "საფეხბურთო მინიშნებები", es: "Pistas futboleras", tr: "Futbolcu Tahmin Etme Oyunu", ru: "Футбольные подсказки", pt: "Dicas de Futebol", de: "Fußballer erraten", it: "Indovina il calciatore", fr: "Devine le joueur", el: "Βρες τον ποδοσφαιριστή", },
     description: {
       en: "10 players a day, 10 clues each. Guess early for more points.",
       ka: "დღეში 10 მოთამაშე, თითოეულს 10 მინიშნება. რაც ადრე გამოიცნობ, მით მეტი ქულა.",
@@ -95,6 +99,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "10 игроков в день, по 10 подсказок на каждого. Угадывай быстрее, чтобы получить больше очков.",
       pt: "10 jogadores por dia, 10 dicas para cada um. Adivinhe cedo para ganhar mais pontos.",
       de: "10 Spieler täglich, je 10 Hinweise. Rate früh für mehr Punkte.",
+      it: "10 calciatori al giorno, 10 indizi ciascuno. Indovina subito per fare più punti.",
       fr: "10 joueurs par jour, 10 indices chacun. Devine tôt pour marquer plus de points.",
       el: "10 ποδοσφαιριστές τη μέρα, 10 στοιχεία για τον καθένα. Μάντεψε νωρίς για περισσότερους πόντους.",
     },
@@ -102,7 +107,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "minuto",
-    title: { en: "What Minute?", ka: "რომელ წუთზე?", es: "¿En qué minuto?", tr: "Kaçıncı Dakika?", ru: "На какой минуте?", pt: "Em que minuto?", de: "In welcher Minute?", fr: "À quelle minute ?", el: "Σε ποιο λεπτό;", },
+    title: { en: "What Minute?", ka: "რომელ წუთზე?", es: "¿En qué minuto?", tr: "Kaçıncı Dakika?", ru: "На какой минуте?", pt: "Em que minuto?", de: "In welcher Minute?", it: "A che minuto?", fr: "À quelle minute ?", el: "Σε ποιο λεπτό;", },
     description: {
       en: "10 famous goals a day: guess the minute each one went in.",
       ka: "დღეში 10 ცნობილი გოლი: გამოიცანი, რომელ წუთზე გავიდა.",
@@ -111,6 +116,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Каждый день — 10 знаменитых голов: угадай, на какой минуте забили каждый.",
       pt: "10 gols famosos por dia: adivinhe em que minuto cada um aconteceu.",
       de: "10 berühmte Tore täglich: Errate die Minute jedes Tores.",
+      it: "10 gol famosi al giorno: indovina il minuto in cui è stato segnato ciascuno.",
       fr: "10 buts célèbres par jour : devine à quelle minute chacun a été marqué.",
       el: "10 διάσημα γκολ τη μέρα: βρες το λεπτό που μπήκε το καθένα.",
     },
@@ -118,7 +124,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "shared-player",
-    title: { en: "Played for Both", ka: "საერთო ფეხბურთელი", es: "Jugador en común", tr: "Ortak Futbolcu", ru: "Играл за обоих", pt: "Jogou pelos Dois", de: "Spieler für beide Vereine", fr: "Joueur en commun", el: "Έπαιξαν και στις δύο", },
+    title: { en: "Played for Both", ka: "საერთო ფეხბურთელი", es: "Jugador en común", tr: "Ortak Futbolcu", ru: "Играл за обоих", pt: "Jogou pelos Dois", de: "Spieler für beide Vereine", it: "Doppio ex", fr: "Joueur en commun", el: "Έπαιξαν και στις δύο", },
     description: {
       en: "Two clubs, 20 seconds: name a footballer who played for both. 10 pairs a day.",
       ka: "ორი კლუბი, 20 წამი: დაასახელე ფეხბურთელი, რომელმაც ორივეში ითამაშა. დღეში 10 წყვილი.",
@@ -127,6 +133,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Два клуба, 20 секунд: назови футболиста, который играл за оба. Каждый день — 10 пар.",
       pt: "Dois clubes, 20 segundos: diga o nome de um jogador que atuou pelos dois. 10 pares por dia.",
       de: "Zwei Vereine, 20 Sekunden: Nenne einen Spieler, der für beide gespielt hat. 10 Paare täglich.",
+      it: "Due club, 20 secondi: nomina un calciatore che ha giocato in entrambi. 10 coppie al giorno.",
       fr: "Deux clubs, 20 secondes : cite un joueur qui a joué dans les deux. 10 paires par jour.",
       el: "Δύο σύλλογοι, 20 δευτερόλεπτα: ονόμασε ποδοσφαιριστή που έπαιξε και στους δύο. 10 ζευγάρια τη μέρα.",
     },
@@ -134,7 +141,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "tenable",
-    title: { en: "Football Tenable", ka: "ფეხბურთის ტოპ 10", es: "Adivina el Top 10", tr: "Futbol Top 10", ru: "Угадай топ-10", pt: "Acerte o Top 10", de: "Top 10 erraten", fr: "Devine le top 10", el: "Βρες το Top 10" },
+    title: { en: "Football Tenable", ka: "ფეხბურთის ტოპ 10", es: "Adivina el Top 10", tr: "Futbol Top 10", ru: "Угадай топ-10", pt: "Acerte o Top 10", de: "Top 10 erraten", it: "Football Tenable", fr: "Devine le top 10", el: "Βρες το Top 10" },
     description: {
       en: "One hidden top 10 a day. Name who is on it before the tower beats you.",
       ka: "ყოველდღე ერთი დამალული ტოპ 10. დაასახელე, ვინ არის მასში.",
@@ -143,6 +150,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Каждый день — скрытый топ-10. Назови тех, кто в нём, пока башня не победила.",
       pt: "Um Top 10 escondido por dia. Diga quem está nele antes que a torre vença.",
       de: "Jeden Tag eine versteckte Top 10. Nenne die Spieler, bevor der Turm dich besiegt.",
+      it: "Una top 10 nascosta al giorno. Indovina chi ne fa parte prima che la torre ti sconfigga.",
       fr: "Un top 10 caché par jour. Cite les joueurs qui y figurent avant que la tour ne te batte.",
       el: "Ένα κρυφό Top 10 τη μέρα. Ονόμασε τους παίκτες της λίστας πριν σε νικήσει ο πύργος.",
     },
@@ -150,7 +158,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "name-chain",
-    title: { en: "Football Name Chain", ka: "ფეხბურთელობანა", es: "Cadena de futbolistas", tr: "Son Harfle Futbolcu", ru: "Цепочка футболистов", pt: "Corrente de Nomes do Futebol", de: "Fußballer-Wortkette", fr: "La dernière lettre", el: "Αλυσίδα ποδοσφαιριστών", },
+    title: { en: "Football Name Chain", ka: "ფეხბურთელობანა", es: "Cadena de futbolistas", tr: "Son Harfle Futbolcu", ru: "Цепочка футболистов", pt: "Corrente de Nomes do Futebol", de: "Fußballer-Wortkette", it: "Catena di calciatori", fr: "La dernière lettre", el: "Αλυσίδα ποδοσφαιριστών", },
     description: {
       en: "Name a footballer starting with the last letter of the previous one. 3 chains a day.",
       ka: "დაასახელე ფეხბურთელი წინა სახელის ბოლო ასოზე. დღეში 3 ჯაჭვი.",
@@ -159,6 +167,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Назови футболиста, имя которого начинается на последнюю букву имени предыдущего. Каждый день — 3 цепочки.",
       pt: "Diga o nome de um jogador que comece com a última letra do nome anterior. 3 sequências por dia.",
       de: "Nenne einen Spieler, dessen Name mit dem letzten Buchstaben des vorherigen beginnt. 3 Ketten täglich.",
+      it: "Nomina un calciatore il cui nome inizia con l’ultima lettera del precedente. 3 catene al giorno.",
       fr: "Cite un joueur dont le nom commence par la dernière lettre du nom précédent. 3 suites par jour.",
       el: "Ονόμασε ποδοσφαιριστή που αρχίζει από το τελευταίο γράμμα του προηγούμενου ονόματος. 3 αλυσίδες τη μέρα.",
     },
@@ -166,7 +175,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "football-horserace",
-    title: { en: "Football Horserace", ka: "ფეხბურთის დოღი", es: "Carrera de caballos futbolera", tr: "Futbol At Yarışı", ru: "Футбольные скачки", pt: "Corrida das Seleções", de: "Nationen-Rennen", fr: "Course des nations", el: "Κούρσα εθνικών" },
+    title: { en: "Football Horserace", ka: "ფეხბურთის დოღი", es: "Carrera de caballos futbolera", tr: "Futbol At Yarışı", ru: "Футбольные скачки", pt: "Corrida das Seleções", de: "Nationen-Rennen", it: "Corsa delle nazionali", fr: "Course des nations", el: "Κούρσα εθνικών" },
     description: {
       en: "Your nation against three: pick the stats it leads and race to the line. One race a day.",
       ka: "შენი ნაკრები სამის წინააღმდეგ: აირჩიე სტატისტიკა, რომელშიც ლიდერობს, და მიდი ფინიშისკენ. ერთი დოღი დღეში.",
@@ -175,6 +184,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Твоя сборная против трёх: выбирай статистику, где она лидирует, и мчись к финишу. Одна гонка в день.",
       pt: "Sua seleção contra outras três: escolha as estatísticas em que ela lidera e corra até a linha de chegada. Uma corrida por dia.",
       de: "Deine Nationalmannschaft gegen drei andere: Wähle die Werte, bei denen sie führt, und bring sie ins Ziel. Ein Rennen täglich.",
+      it: "La tua nazionale sfida altre tre: scegli le statistiche in cui è in testa e corri al traguardo. Una gara al giorno.",
       fr: "Ta sélection contre trois autres : choisis les statistiques où elle est en tête et fonce vers l’arrivée. Une course par jour.",
       el: "Η εθνική σου απέναντι σε άλλες τρεις: διάλεξε τα στατιστικά όπου προηγείται και τρέξε ως τον τερματισμό. Μία κούρσα τη μέρα.",
     },
@@ -182,7 +192,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "football-codenames",
-    title: { en: "Football Codenames", ka: "ფეხბურთის Codenames", es: "Codenames Futbolero", tr: "Futbol Codenames", ru: "Кодовые имена: футбол", pt: "Codenames de Futebol", de: "Fußball-Codenames", fr: "Codenames foot", el: "Codenames ποδοσφαίρου" },
+    title: { en: "Football Codenames", ka: "ფეხბურთის Codenames", es: "Codenames Futbolero", tr: "Futbol Codenames", ru: "Кодовые имена: футбол", pt: "Codenames de Futebol", de: "Fußball-Codenames", it: "Codenames di calcio", fr: "Codenames foot", el: "Codenames ποδοσφαίρου" },
     description: {
       en: "20 picture cards, one football clue from the Scout. Find your 8 and dodge the Own Goal. A new board every day.",
       ka: "20 სურათიანი ბარათი და სკაუტის ერთი საფეხბურთო მინიშნება. იპოვე შენი 8 და აარიდე თავი ავტოგოლს. ყოველდღე ახალი დაფა.",
@@ -191,6 +201,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "20 карточек с картинками и одна футбольная подсказка от Скаута. Найди свои 8 и не открой Автогол. Новое поле каждый день.",
       pt: "20 cartas com imagens e uma dica de futebol do Scout. Encontre as suas 8 e fuja do gol contra. Um novo tabuleiro por dia.",
       de: "20 Bildkarten, ein Fußball-Hinweis vom Scout. Finde deine 8 und meide das Eigentor. Jeden Tag ein neues Spielfeld.",
+      it: "20 carte illustrate, un indizio calcistico dello Scout. Trova le tue 8 ed evita l’autogol. Una nuova griglia ogni giorno.",
       fr: "20 cartes illustrées, un indice de foot de l’éclaireur. Trouve tes 8 cartes et évite le but contre ton camp. Un nouveau plateau chaque jour.",
       el: "20 κάρτες με εικόνες, ένα ποδοσφαιρικό στοιχείο από τον σκάουτερ. Βρες τις 8 κάρτες σου και απόφυγε το αυτογκόλ. Νέο ταμπλό κάθε μέρα.",
     },
@@ -198,7 +209,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "conexiones-futboleras",
-    title: { en: "Football Connections", ka: "ფეხბურთული კავშირები", es: "Conexiones futboleras", tr: "Futbol Connections", ru: "Футбольные связи", pt: "Conexões do futebol", de: "Fußball Connections", fr: "Connections foot", el: "Connections ποδοσφαίρου" },
+    title: { en: "Football Connections", ka: "ფეხბურთული კავშირები", es: "Conexiones futboleras", tr: "Futbol Connections", ru: "Футбольные связи", pt: "Conexões do futebol", de: "Fußball Connections", it: "Connessioni di calcio", fr: "Connections foot", el: "Connections ποδοσφαίρου" },
     description: {
       en: "16 footballers, 4 hidden links. Find the groups of four: one board a day, or a 1v1 with a friend.",
       ka: "16 ფეხბურთელი, 4 დამალული კავშირი. იპოვე ოთხეულები: ყოველდღე ახალი დაფა, ან 1-1-ზე მეგობართან.",
@@ -207,6 +218,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "16 футболистов, 4 скрытые связи. Найди четвёрки: одно поле в день или 1 на 1 с другом.",
       pt: "16 jogadores, 4 conexões escondidas. Encontre os grupos de quatro: um tabuleiro por dia ou um 1v1 com um amigo.",
       de: "16 Spieler, 4 versteckte Verbindungen. Finde die Vierergruppen: ein Brett pro Tag oder 1-gegen-1 mit Freunden.",
+      it: "16 calciatori, 4 legami nascosti. Trova i gruppi di quattro: una griglia al giorno o una sfida 1 contro 1 con un amico.",
       fr: "16 joueurs, 4 liens cachés. Trouve les groupes de quatre : un plateau par jour ou un duel 1 contre 1 avec un ami.",
       el: "16 ποδοσφαιριστές, 4 κρυφές συνδέσεις. Βρες τις τετράδες: ένα ταμπλό τη μέρα ή 1v1 με φίλο.",
     },
@@ -214,7 +226,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "football-darts-501",
-    title: { en: "Football Darts 501", ka: "საფეხბურთო დარტსი 501", es: "Dardos futboleros 501", tr: "Futbol Dart Oyunu 501", ru: "Футбольный дартс 501", pt: "Dardos de futebol 501", de: "Fußball-Darts 501", fr: "Fléchettes foot 501", el: "Ποδοσφαιρικά βελάκια 501" },
+    title: { en: "Football Darts 501", ka: "საფეხბურთო დარტსი 501", es: "Dardos futboleros 501", tr: "Futbol Dart Oyunu 501", ru: "Футбольный дартс 501", pt: "Dardos de futebol 501", de: "Fußball-Darts 501", it: "Freccette 501", fr: "Fléchettes foot 501", el: "Ποδοσφαιρικά βελάκια 501" },
     description: {
       en: "Darts with footballers: start on 501, name a player and his number comes off. Check out between 0 and −10. One leg a day, or rooms of 2–6 with friends.",
       ka: "დარტსი ფეხბურთელებით: იწყებ 501-დან, ასახელებ ფეხბურთელს და მისი რიცხვი გაკლდება. დაასრულე 0-დან −10-მდე. ყოველდღე ერთი ლეგი ან 2–6 მეგობრის ოთახი.",
@@ -223,6 +235,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Дартс с футболистами: начинаешь с 501, называешь игрока, и его число вычитается. Закрой от 0 до −10. Один лег в день или комнаты на 2–6 друзей.",
       pt: "Dardos com jogadores de futebol: comece no 501, cite um jogador e o número dele sai da pontuação. Feche entre 0 e −10. Uma partida por dia ou salas de 2 a 6 amigos.",
       de: "Darts mit Fußballern: Starte bei 501, nenne einen Spieler und seine Zahl wird abgezogen. Checke zwischen 0 und −10 aus. Ein Leg pro Tag oder Räume für 2–6 Freunde.",
+      it: "Freccette con i calciatori: parti da 501, nomina un calciatore e sottrai il suo numero. Chiudi con un punteggio tra 0 e −10. Una manche al giorno o stanze da 2–6 con gli amici.",
       fr: "Fléchettes avec des joueurs de foot : pars de 501, cite un joueur et déduis son numéro. Termine entre 0 et −10. Une manche par jour ou des salons de 2 à 6 amis.",
       el: "Βελάκια με ποδοσφαιριστές: ξεκίνα από το 501, ονόμασε έναν παίκτη και αφαίρεσε τον αριθμό του. Τελείωσε από 0 έως −10. Ένα παιχνίδι τη μέρα ή δωμάτια για 2–6 φίλους.",
     },
@@ -230,7 +243,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "football-draft",
-    title: { en: "Football Draft", ka: "ფეხბურთის დრაფტი", es: "Draft futbolero", tr: "Futbol Draftı", ru: "Футбольный драфт", pt: "Draft de futebol", de: "Fußball-Draft", fr: "Draft foot", el: "Football Draft" },
+    title: { en: "Football Draft", ka: "ფეხბურთის დრაფტი", es: "Draft futbolero", tr: "Futbol Draftı", ru: "Футбольный драфт", pt: "Draft de futebol", de: "Fußball-Draft", it: "Draft di calcio", fr: "Draft foot", el: "Football Draft" },
     description: {
       en: "Spin a real club and season, sign one player, repeat until your XI is full, then play the league season. A new draft every day, or with friends.",
       ka: "დაატრიალე ნამდვილი კლუბი და სეზონი, აიყვანე ერთი ფეხბურთელი და გაიმეორე, სანამ 11 არ შეივსება. მერე შენი გუნდი ლიგის სეზონს თამაშობს. ყოველდღე ახალი დრაფტი ან მეგობრებთან ერთად.",
@@ -239,6 +252,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Крути реальный клуб и сезон, бери одного игрока и повторяй, пока не соберёшь состав из 11. Затем твоя команда играет сезон в лиге. Новый драфт каждый день или с друзьями.",
       pt: "Gire um clube e uma temporada reais, contrate um jogador e repita até fechar seu time de 11. Depois, ele joga a temporada da liga. Um draft novo por dia ou com amigos.",
       de: "Dreh einen echten Verein und eine Saison, verpflichte einen Spieler und wiederhole das, bis deine Elf steht. Dann spielt dein Team eine Ligasaison. Jeden Tag ein neuer Draft oder mit Freunden.",
+      it: "Pesca un club e una stagione reali, ingaggia un calciatore e ripeti finché la tua formazione titolare è completa, poi gioca la stagione di campionato. Una nuova asta ogni giorno o con gli amici.",
       fr: "Fais tourner un vrai club et une saison, recrute un joueur et recommence jusqu’à former ton onze. Ton équipe joue ensuite une saison de championnat. Un nouveau draft chaque jour ou entre amis.",
       el: "Γύρισε σε πραγματικό σύλλογο και σεζόν, πάρε έναν παίκτη και επανάλαβε ώσπου να συμπληρώσεις την ενδεκάδα σου. Έπειτα παίξε τη σεζόν του πρωταθλήματος. Νέο draft κάθε μέρα ή με φίλους.",
     },
@@ -246,7 +260,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "dato-falso-futbolero",
-    title: { en: "Football Odd One Out", ka: "ყალბი ფაქტი", es: "Dato falso futbolero", tr: "Hangisi Yanlış?", ru: "Ложный факт", pt: "O Intruso do Futebol", de: "Welche Aussage ist falsch?", fr: "Trouve le faux", el: "Ποιο είναι το ψέμα;" },
+    title: { en: "Football Odd One Out", ka: "ყალბი ფაქტი", es: "Dato falso futbolero", tr: "Hangisi Yanlış?", ru: "Ложный факт", pt: "O Intruso do Futebol", de: "Welche Aussage ist falsch?", it: "Trova l’intruso", fr: "Trouve le faux", el: "Ποιο είναι το ψέμα;" },
     description: {
       en: "One footballer, five facts, one of them fake. Spot it: 10 cards a day, two jokers.",
       ka: "ერთი ფეხბურთელი, ხუთი ფაქტი, ერთი ყალბია. იპოვე: დღეში 10 ბარათი და ორი ჯოკერი.",
@@ -255,6 +269,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Один футболист, пять фактов, один ложный. Найди его: 10 карточек в день и две подсказки.",
       pt: "Um jogador, cinco fatos e um deles é falso. Descubra qual: 10 cartas por dia e dois curingas.",
       de: "Ein Spieler, fünf Fakten, einer davon ist falsch. Finde ihn: 10 Karten täglich, zwei Joker.",
+      it: "Un calciatore, cinque fatti, uno falso. Scovalo: 10 carte al giorno, due jolly.",
       fr: "Un joueur, cinq faits, dont un faux. Repère-le : 10 cartes par jour, deux jokers.",
       el: "Ένας ποδοσφαιριστής, πέντε στοιχεία, ένα από αυτά ψεύτικο. Βρες το: 10 κάρτες τη μέρα και δύο βοήθειες.",
     },
@@ -262,7 +277,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "ultimo",
-    title: { en: "Last Answer Standing", ka: "ბოლომდე დარჩენილი", es: "Último en pie futbolero", tr: "Futbolcu Sayma Oyunu", ru: "Последний ответ", pt: "Última Resposta em Pé", de: "Nenne alle!", fr: "Cite-les tous !", el: "Βρες τους όλους!", },
+    title: { en: "Last Answer Standing", ka: "ბოლომდე დარჩენილი", es: "Último en pie futbolero", tr: "Futbolcu Sayma Oyunu", ru: "Последний ответ", pt: "Última Resposta em Pé", de: "Nenne alle!", it: "Ultimo in gioco", fr: "Cite-les tous !", el: "Βρες τους όλους!", },
     description: {
       en: "5 football lists a day. Name answers before the shrinking clock runs out.",
       ka: "დღეში 5 საფეხბურთო სია. დაასახელე პასუხები, სანამ დრო ამოიწურება.",
@@ -271,6 +286,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "5 футбольных списков в день. Называй ответы, пока не вышло время на таймере.",
       pt: "5 listas de futebol por dia. Diga as respostas antes que o tempo acabe.",
       de: "5 Fußballlisten täglich. Nenne Antworten, bevor die Zeit abläuft.",
+      it: "5 liste di calcio al giorno. Nomina le risposte prima che scada il conto alla rovescia.",
       fr: "5 listes de foot par jour. Cite les réponses avant la fin du chrono.",
       el: "5 λίστες ποδοσφαίρου τη μέρα. Ονόμασε απαντήσεις πριν τελειώσει ο χρόνος.",
     },
@@ -278,7 +294,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "match",
-    title: { en: "1v1 Match", ka: "1v1 მატჩი", es: "Partido 1v1", tr: "1v1 Maç", ru: "Матч 1 на 1", pt: "Partida 1v1", de: "1v1-Match", fr: "Match en 1 contre 1", el: "Αγώνας 1v1" },
+    title: { en: "1v1 Match", ka: "1v1 მატჩი", es: "Partido 1v1", tr: "1v1 Maç", ru: "Матч 1 на 1", pt: "Partida 1v1", de: "1v1-Match", it: "Sfida 1 contro 1", fr: "Match en 1 contre 1", el: "Αγώνας 1v1" },
     description: {
       en: "The flagship head-to-head quiz duel — bans, halves and a live scoreboard.",
       ka: "მთავარი რეჟიმი — პირისპირ ქვიზ-დუელი ბანებით, ტაიმებით და ცოცხალი ანგარიშით.",
@@ -287,6 +303,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
       ru: "Главная дуэль в формате викторины: баны, таймы и счет в реальном времени.",
       pt: "O principal duelo de quiz frente a frente — banimentos, dois tempos e placar ao vivo.",
       de: "Das wichtigste Quizduell: Sperren, zwei Halbzeiten und ein Live-Spielstand.",
+      it: "La sfida a quiz testa a testa per eccellenza: esclusioni, tempi e tabellone in tempo reale.",
       fr: "Un duel de quiz en face à face : joueurs interdits, deux mi-temps et score en direct.",
       el: "Το βασικό κουίζ μονομαχίας πρόσωπο με πρόσωπο — απαγορευμένοι παίκτες, δύο ημίχρονα και ζωντανό σκορ.",
     },
@@ -297,7 +314,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
 export const FEATURED_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "weekend-league",
-    title: { en: "Weekend League", ka: "შაბათ-კვირის ლიგა", es: "Weekend League", tr: "Weekend League", ru: "Weekend League", pt: "Weekend League", de: "Weekend League", fr: "Weekend League", el: "Weekend League", },
+    title: { en: "Weekend League", ka: "შაბათ-კვირის ლიგა", es: "Weekend League", tr: "Weekend League", ru: "Weekend League", pt: "Weekend League", de: "Weekend League", it: "Weekend League", fr: "Weekend League", el: "Weekend League", },
     description: {
       en: "Live multiplayer tournament — 1,000 players answer the same quiz at the same time.",
       ka: "ლაივ მულტიპლეიერ ტურნირი — 1000 მოთამაშე ერთდროულად პასუხობს ერთსა და იმავე კითხვებს.",
@@ -306,6 +323,7 @@ export const FEATURED_DEMO_MODES: DemoModeCard[] = [
       ru: "Сетевой турнир в прямом эфире: 1000 игроков отвечают на одни и те же вопросы одновременно.",
       pt: "Torneio multijogador ao vivo — 1.000 jogadores respondem ao mesmo quiz ao mesmo tempo.",
       de: "Live-Multiplayer-Turnier — 1.000 Spieler beantworten gleichzeitig dasselbe Quiz.",
+      it: "Torneo multigiocatore in diretta: 1,000 giocatori rispondono allo stesso quiz nello stesso momento.",
       fr: "Tournoi multijoueur en direct — 1 000 joueurs répondent au même quiz au même moment.",
       el: "Ζωντανό τουρνουά για πολλούς παίκτες — 1.000 παίκτες απαντούν στο ίδιο κουίζ ταυτόχρονα.",
     },
@@ -313,7 +331,7 @@ export const FEATURED_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "auction",
-    title: { en: "Auction", ka: "აუქციონი", es: "Subasta futbolera", tr: "Müzayede", ru: "Аукцион", pt: "Leilão de Futebol", de: "Fußball-Auktion", fr: "Enchères foot", el: "Δημοπρασία ποδοσφαιριστών", },
+    title: { en: "Auction", ka: "აუქციონი", es: "Subasta futbolera", tr: "Müzayede", ru: "Аукцион", pt: "Leilão de Futebol", de: "Fußball-Auktion", it: "Asta", fr: "Enchères foot", el: "Δημοπρασία ποδοσφαιριστών", },
     description: {
       en: "Bid against rivals to sign mystery footballers and build the best squad.",
       ka: "ივაჭრე მეტოქეების წინააღმდეგ იდუმალ ფეხბურთელებზე და ააწყვე საუკეთესო გუნდი.",
@@ -322,6 +340,7 @@ export const FEATURED_DEMO_MODES: DemoModeCard[] = [
       ru: "Делай ставки против соперников, чтобы подписать секретных футболистов и собрать лучший состав.",
       pt: "Dê lances contra os rivais para contratar jogadores misteriosos e montar o melhor elenco.",
       de: "Tritt gegen Gegner an, verpflichte unbekannte Spieler und stelle den besten Kader zusammen.",
+      it: "Fai offerte contro i rivali per ingaggiare calciatori misteriosi e creare la rosa migliore.",
       fr: "Affronte tes rivaux pour recruter des joueurs mystères et former la meilleure équipe.",
       el: "Αντιμετώπισε τους αντιπάλους σου για να αποκτήσεις άγνωστους ποδοσφαιριστές και να φτιάξεις την καλύτερη ομάδα.",
     },
@@ -334,7 +353,7 @@ export const FEATURED_DEMO_MODES: DemoModeCard[] = [
 const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "mini-final-third",
-    title: { en: "Free Kicks", ka: "თავისუფალი დარტყმები", es: "Tiros Libres", tr: "Free Kicks", ru: "Штрафные удары", pt: "Cobranças de Falta", de: "Freistoß-Spiel", fr: "Coups francs", el: "Εκτελέσεις φάουλ" },
+    title: { en: "Free Kicks", ka: "თავისუფალი დარტყმები", es: "Tiros Libres", tr: "Free Kicks", ru: "Штрафные удары", pt: "Cobranças de Falta", de: "Freistoß-Spiel", it: "Calci di punizione", fr: "Coups francs", el: "Εκτελέσεις φάουλ" },
     description: {
       en: "Know football, read the goal, take the shot — cash out or ride the multiplier.",
       ka: "ფეხბურთის ცოდნით ამოიცანი მეკარის ზონა და დაარტყი — აიღე მოგება ან გარისკე მეტ მამრავლზე.",
@@ -343,6 +362,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Знай футбол, читай ворота, бей — забирай выигрыш или рискни ради множителя.",
       pt: "Conheça o futebol, leia o gol e chute — receba seus ganhos ou continue pelo multiplicador.",
       de: "Beweise dein Fußballwissen, lies das Spiel und schieß — sichere deine Punkte oder spiel mit höherem Multiplikator weiter.",
+      it: "Conosci il calcio, leggi la traiettoria e tira: incassa o continua con il moltiplicatore.",
       fr: "Connais le foot, lis le jeu, frappe — sécurise tes pièces ou continue avec un multiplicateur plus élevé.",
       el: "Δείξε ότι ξέρεις ποδόσφαιρο, διάβασε το παιχνίδι, σούταρε — κλείδωσε τα νομίσματα ή συνέχισε με μεγαλύτερο πολλαπλασιαστή.",
     },
@@ -350,7 +370,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-road-to-goal",
-    title: { en: "Road to Goal", ka: "გზა გოლისკენ", es: "Road to Goal", tr: "Road to Goal", ru: "Путь к воротам", pt: "Caminho até o Gol", de: "Weg zum Tor", fr: "Direction le but", el: "Δρόμος για το γκολ", },
+    title: { en: "Road to Goal", ka: "გზა გოლისკენ", es: "Road to Goal", tr: "Road to Goal", ru: "Путь к воротам", pt: "Caminho até o Gol", de: "Weg zum Tor", it: "Verso il gol", fr: "Direction le but", el: "Δρόμος για το γκολ", },
     description: {
       en: "Beat 11 defenders with 11 football questions — bank each zone or risk the tackle.",
       ka: "აჯობე 11 მცველს 11 საფეხბურთო კითხვით — აიღე მოგება ან გარისკე ჩაჭრაზე.",
@@ -359,6 +379,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Обыграй 11 защитников, ответив на 11 вопросов — сохраняй прогресс в зонах или рискуй всем.",
       pt: "Supere 11 defensores com 11 perguntas de futebol — garanta cada zona ou arrisque o desarme.",
       de: "Besiege 11 Verteidiger mit 11 Fußballfragen — sichere dir jede Zone oder riskiere den Ballverlust.",
+      it: "Rispondi a 11 domande per superare 10 difensori e il portiere. Dopo ogni zona puoi incassare o rischiare.",
       fr: "Bats 11 défenseurs avec 11 questions de foot — sécurise chaque zone ou risque le tacle.",
       el: "Πέρασε 11 αμυντικούς με 11 ερωτήσεις ποδοσφαίρου — κλείδωσε κάθε ζώνη ή ρίσκαρε το τάκλιν.",
     },
@@ -366,7 +387,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-squad-spin",
-    title: { en: "Squad Spin", ka: "Squad Spin", es: "Ruleta futbolera", tr: "Futbol Çarkı", ru: "Спин состава", pt: "Giro do Elenco", de: "Fußball-Glücksrad", fr: "La roue du foot", el: "Ποδοσφαιρικός τροχός", },
+    title: { en: "Squad Spin", ka: "Squad Spin", es: "Ruleta futbolera", tr: "Futbol Çarkı", ru: "Спин состава", pt: "Giro do Elenco", de: "Fußball-Glücksrad", it: "Gira la rosa", fr: "La roue du foot", el: "Ποδοσφαιρικός τροχός", },
     description: {
       en: "Spin the reels — club, position, nation — then name a player who fits.",
       ka: "დაატრიალე — კლუბი, პოზიცია, ქვეყანა — და დაასახელე შესაბამისი ფეხბურთელი.",
@@ -375,6 +396,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Крути барабаны — клуб, позиция, страна — и назови подходящего игрока.",
       pt: "Gire os rolos — clube, posição, seleção — e diga o nome de um jogador que combine.",
       de: "Dreh die Walzen — Verein, Position, Land — und nenne dann einen passenden Spieler.",
+      it: "Gira i rulli e trova un calciatore che corrisponda a club, ruolo e nazionalità.",
       fr: "Fais tourner la roue — club, poste, sélection — puis cite un joueur qui correspond.",
       el: "Γύρισε τους τροχούς — σύλλογος, θέση, εθνική ομάδα — και ονόμασε ποδοσφαιριστή που ταιριάζει.",
     },
@@ -382,7 +404,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-trivia-spin",
-    title: { en: "Trivia Spin", ka: "Trivia Spin", es: "Trivia Spin", tr: "Trivia Çarkı", ru: "Trivia Spin", pt: "Giro de Perguntas", de: "Quiz-Spin", fr: "Roue quiz", el: "Τροχός κουίζ" },
+    title: { en: "Trivia Spin", ka: "Trivia Spin", es: "Trivia Spin", tr: "Trivia Çarkı", ru: "Trivia Spin", pt: "Giro de Perguntas", de: "Quiz-Spin", it: "Gira e rispondi", fr: "Roue quiz", el: "Τροχός κουίζ" },
     description: {
       en: "Answer to earn spins, then let the wheel decide your payout.",
       ka: "უპასუხე, მოაგროვე დატრიალებები და ბორბალმა გადაწყვიტოს შენი მოგება.",
@@ -391,6 +413,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Отвечай, чтобы получить спины, и пусть колесо определит твой выигрыш.",
       pt: "Responda para ganhar giros e deixe a roleta decidir seu prêmio.",
       de: "Beantworte Fragen für Drehungen und lass das Rad über deine Punkte entscheiden.",
+      it: "Rispondi per ottenere giri, poi lascia che la ruota decida la tua vincita.",
       fr: "Réponds pour obtenir des tours de roue, puis laisse la roue déterminer ta récompense.",
       el: "Απάντησε για να κερδίσεις περιστροφές και άφησε τον τροχό να καθορίσει την ανταμοιβή σου.",
     },
@@ -398,7 +421,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-penalty-shootout",
-    title: { en: "Penalty Shootout", ka: "პენალტების სერია", es: "Tanda de penaltis", tr: "Penaltı Atışları", ru: "Серия пенальти", pt: "Disputa de Pênaltis", de: "Elfmeterschießen", fr: "Tirs au but", el: "Διαδικασία πέναλτι", },
+    title: { en: "Penalty Shootout", ka: "პენალტების სერია", es: "Tanda de penaltis", tr: "Penaltı Atışları", ru: "Серия пенальти", pt: "Disputa de Pênaltis", de: "Elfmeterschießen", it: "Calci di rigore", fr: "Tirs au but", el: "Διαδικασία πέναλτι", },
     description: {
       en: "Answer to earn a shot, pick your corner against the keeper — five rounds.",
       ka: "უპასუხე, მოიგე დარტყმა და აირჩიე კუთხე მეკარის წინააღმდეგ — ხუთი რაუნდი.",
@@ -407,6 +430,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Отвечай, чтобы пробить по воротам, и выбери угол — впереди пять раундов.",
       pt: "Responda para ganhar uma cobrança, escolha o canto contra o goleiro — cinco rodadas.",
       de: "Beantworte Fragen für einen Schuss und wähle gegen den Torwart deine Ecke — fünf Runden.",
+      it: "Rispondi per guadagnarti un tiro, scegli l’angolo contro il portiere: cinque turni.",
       fr: "Réponds pour obtenir un tir, puis choisis ton angle face au gardien — cinq manches.",
       el: "Απάντησε για να κερδίσεις μια εκτέλεση, διάλεξε τη γωνία σου απέναντι στον τερματοφύλακα — πέντε γύροι.",
     },
@@ -414,7 +438,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-daily-jackpot",
-    title: { en: "Daily Jackpot", ka: "Daily Jackpot", es: "Jackpot Diario", tr: "Günlük Jackpot", ru: "Ежедневный джекпот", pt: "Jackpot Diário", de: "Tagespreis", fr: "Défi du jour", el: "Καθημερινή πρόκληση", },
+    title: { en: "Daily Jackpot", ka: "Daily Jackpot", es: "Jackpot Diario", tr: "Günlük Jackpot", ru: "Ежедневный джекпот", pt: "Jackpot Diário", de: "Tagespreis", it: "Jackpot giornaliero", fr: "Défi du jour", el: "Καθημερινή πρόκληση", },
     description: {
       en: "One hard question a day — a pot that climbs until someone cracks it.",
       ka: "დღეში ერთი რთული კითხვა — ჯექპოტი იზრდება, სანამ ვინმე გატეხავს.",
@@ -423,6 +447,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Один сложный вопрос в день — банк растет, пока кто-то его не заберет.",
       pt: "Uma pergunta difícil por dia — um prêmio que cresce até alguém levá-lo.",
       de: "Eine schwierige Frage pro Tag — der Tagespreis steigt, bis ihn jemand holt.",
+      it: "Una domanda difficile al giorno: il montepremi cresce finché qualcuno non la indovina.",
       fr: "Une question difficile par jour — la récompense augmente jusqu’à ce qu’un joueur trouve la réponse.",
       el: "Μία δύσκολη ερώτηση τη μέρα — η ανταμοιβή αυξάνεται ώσπου κάποιος να βρει την απάντηση.",
     },
@@ -430,7 +455,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-pass-chain",
-    title: { en: "Pass Chain", ka: "Pass Chain", es: "Conectando jugadores", tr: "Futbolcu Bağlantı Zinciri", ru: "Цепочка пасов", pt: "Corrente de Passes", de: "Fußballer verbinden", fr: "Relie les joueurs", el: "Σύνδεσε τους παίκτες", },
+    title: { en: "Pass Chain", ka: "Pass Chain", es: "Conectando jugadores", tr: "Futbolcu Bağlantı Zinciri", ru: "Цепочка пасов", pt: "Corrente de Passes", de: "Fußballer verbinden", it: "Catena di passaggi", fr: "Relie les joueurs", el: "Σύνδεσε τους παίκτες", },
     description: {
       en: "Link two players through shared clubs — fewer links score higher.",
       ka: "დააკავშირე ორი ფეხბურთელი საერთო კლუბებით — ნაკლები რგოლი, მეტი ქულა.",
@@ -439,6 +464,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Свяжи двух игроков через общие клубы — чем меньше звеньев, тем выше балл.",
       pt: "Conecte dois jogadores por clubes em comum — menos conexões valem mais pontos.",
       de: "Verbinde zwei Spieler über gemeinsame Vereine — je weniger Verbindungen, desto mehr Punkte.",
+      it: "Collega due calciatori attraverso i club in comune: meno passaggi fai, più punti ottieni.",
       fr: "Relie deux joueurs par leurs clubs en commun — moins il y a de liens, plus tu marques de points.",
       el: "Σύνδεσε δύο παίκτες μέσω κοινών συλλόγων — όσο λιγότερες συνδέσεις, τόσο περισσότεροι πόντοι.",
     },
@@ -446,7 +472,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-accumulator",
-    title: { en: "Accumulator", ka: "ექსპრესი", es: "Acumulador", tr: "Kombine", ru: "Аккумулятор", pt: "Acumulador", de: "Ergebnis-Serie", fr: "Série de résultats", el: "Σερί αποτελεσμάτων", },
+    title: { en: "Accumulator", ka: "ექსპრესი", es: "Acumulador", tr: "Kombine", ru: "Аккумулятор", pt: "Acumulador", de: "Ergebnis-Serie", it: "Multipla", fr: "Série de résultats", el: "Σερί αποτελεσμάτων", },
     description: {
       en: "Pick 5 legs, one stake, all must land — odds multiply, cash out late.",
       ka: "აირჩიე 5 პასუხი ერთი ფსონით — კოეფიციენტები მრავლდება, დროულად დააქეშაუთე.",
@@ -455,6 +481,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Выбери 5 событий: одна ставка, все должны совпасть — кэфы растут.",
       pt: "Escolha 5 resultados e faça uma única aposta. Todos precisam acertar: as odds se multiplicam; retire mais tarde.",
       de: "Wähle 5 Spielergebnisse und einen Punktwert. Alle müssen stimmen — der Multiplikator steigt. Entscheide spät.",
+      it: "Scegli 5 eventi e una puntata: devono verificarsi tutti. Le quote si moltiplicano; incassa più tardi.",
       fr: "Choisis 5 résultats et une valeur en points. Tous doivent être corrects — le multiplicateur augmente. Décide tard.",
       el: "Διάλεξε 5 αποτελέσματα και έναν αριθμό πόντων. Πρέπει να είναι όλα σωστά — ο πολλαπλασιαστής ανεβαίνει. Κλείδωσε τα νομίσματα αργότερα.",
     },
@@ -462,7 +489,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-squad-collection",
-    title: { en: "Squad Collection", ka: "Squad Collection", es: "Colección de Plantilla", tr: "Kadroyu Topla", ru: "Коллекция состава", pt: "Coleção de Elenco", de: "Kader-Sammlung", fr: "Collection d’effectif", el: "Συλλογή ομάδας", },
+    title: { en: "Squad Collection", ka: "Squad Collection", es: "Colección de Plantilla", tr: "Kadroyu Topla", ru: "Коллекция состава", pt: "Coleção de Elenco", de: "Kader-Sammlung", it: "Collezione di calciatori", fr: "Collection d’effectif", el: "Συλλογή ομάδας", },
     description: {
       en: "Answer to pull player cards and fill your formation — pack-opening reveals.",
       ka: "უპასუხე, ამოიღე ბარათები და შეავსე შენი შემადგენლობა — პაკეტების გახსნით.",
@@ -471,6 +498,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Отвечай, чтобы открывать паки с карточками и заполнять свою расстановку.",
       pt: "Responda para ganhar cartas de jogadores e completar sua formação — com revelações ao abrir pacotes.",
       de: "Beantworte Fragen, um Spielerkarten zu sammeln und deine Aufstellung zu vervollständigen — entdecke sie beim Öffnen der Packs.",
+      it: "Rispondi per ottenere carte calciatore e completare la formazione: scopri le carte aprendo i pacchetti.",
       fr: "Réponds pour obtenir des cartes de joueurs et compléter ta composition — découvre-les en ouvrant les paquets.",
       el: "Απάντησε για να πάρεις κάρτες παικτών και να συμπληρώσεις τη διάταξή σου — δες τι κρύβουν ανοίγοντας τα πακέτα.",
     },
@@ -478,7 +506,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-bet-slip-booster",
-    title: { en: "Bet Slip Booster", ka: "Bet Slip Booster", es: "Mejorador de Boleto de Apuesta", tr: "Bahis Kuponu Yükseltici", ru: "Бустер купона", pt: "Impulsionador de Apostas", de: "Match-Booster", fr: "Boost de match", el: "Ενίσχυση αγώνα", },
+    title: { en: "Bet Slip Booster", ka: "Bet Slip Booster", es: "Mejorador de Boleto de Apuesta", tr: "Bahis Kuponu Yükseltici", ru: "Бустер купона", pt: "Impulsionador de Apostas", de: "Match-Booster", it: "Potenziatore della schedina", fr: "Boost de match", el: "Ενίσχυση αγώνα", },
     description: {
       en: "A 3-leg slip — answer club questions to boost each leg's odds.",
       ka: "3-პოზიციანი ტალონი — უპასუხე კლუბების კითხვებს და გაზარდე კოეფიციენტები.",
@@ -487,6 +515,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Купон из 3 событий — отвечай на вопросы о клубах, чтобы повысить коэффициенты.",
       pt: "Um bilhete com 3 seleções — responda a perguntas sobre clubes para aumentar as odds de cada seleção.",
       de: "Drei Spielergebnisse: Beantworte Vereinsfragen, um den Multiplikator jedes Ergebnisses zu erhöhen.",
+      it: "Una schedina con 3 eventi: rispondi a domande sui club per aumentare le quote di ciascuno.",
       fr: "Une sélection de 3 matchs — réponds aux questions sur les clubs pour augmenter le multiplicateur de chaque match.",
       el: "3 αγώνες — απάντησε σε ερωτήσεις για τους συλλόγους και αύξησε τον πολλαπλασιαστή κάθε αγώνα.",
     },
@@ -494,7 +523,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-half-time-trivia",
-    title: { en: "Half-Time Trivia", ka: "Half-Time Trivia", es: "Trivia del Descanso", tr: "Devre Arası Trivia", ru: "Викторина в перерыве", pt: "Trivia no Intervalo", de: "Halbzeit-Quiz", fr: "Quiz de la mi-temps", el: "Κουίζ ημιχρόνου" },
+    title: { en: "Half-Time Trivia", ka: "Half-Time Trivia", es: "Trivia del Descanso", tr: "Devre Arası Trivia", ru: "Викторина в перерыве", pt: "Trivia no Intervalo", de: "Halbzeit-Quiz", it: "Quiz dell’intervallo", fr: "Quiz de la mi-temps", el: "Κουίζ ημιχρόνου" },
     description: {
       en: "A live match at half-time — a 60-second quiz above the markets.",
       ka: "მატჩის შესვენება — 60-წამიანი ქვიზი მარკეტების თავზე.",
@@ -503,6 +532,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Живой матч в перерыве — 60-секундный квиз прямо над рынками ставок.",
       pt: "Partida ao vivo no intervalo — um quiz de 60 segundos acima dos mercados.",
       de: "Ein Live-Match zur Halbzeit — ein 60-Sekunden-Quiz während der Spielpause.",
+      it: "Una partita in diretta all’intervallo: un quiz di 60 secondi sulle quote.",
       fr: "Un match en direct à la mi-temps — un quiz de 60 secondes sur les statistiques du match.",
       el: "Ζωντανός αγώνας στο ημίχρονο — κουίζ 60 δευτερολέπτων με στατιστικά του αγώνα.",
     },
@@ -510,7 +540,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-odds-board",
-    title: { en: "Odds Board", ka: "Odds Board", es: "Marcador de cuotas", tr: "Oran Tablosu", ru: "Доска коэффициентов", pt: "Painel de Cotações", de: "Wertetafel", fr: "Tableau des valeurs", el: "Πίνακας πολλαπλασιαστών", },
+    title: { en: "Odds Board", ka: "Odds Board", es: "Marcador de cuotas", tr: "Oran Tablosu", ru: "Доска коэффициентов", pt: "Painel de Cotações", de: "Wertetafel", it: "Tabellone delle quote", fr: "Tableau des valeurs", el: "Πίνακας πολλαπλασιαστών", },
     description: {
       en: "Every answer is priced like a market — obvious pays 1.2x, contrarian 6x.",
       ka: "ყველა პასუხი მარკეტივით ფასდება — აშკარა 1.2x-ს იხდის, სარისკო 6x-ს.",
@@ -519,6 +549,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Каждый ответ имеет цену — очевидный дает 1.2x, рискованный — 6x.",
       pt: "Cada resposta tem uma cotação de mercado — o óbvio paga 1.2x, o improvável paga 6x.",
       de: "Jede Antwort hat einen Wert: Eine naheliegende bringt 1,2x, eine überraschende 6x.",
+      it: "Ogni risposta ha una quota, come al mercato: quelle ovvie pagano 1,2x, quelle controcorrente 6x.",
       fr: "Chaque réponse a un multiplicateur : 1,2x pour une réponse évidente, 6x pour une réponse inattendue.",
       el: "Κάθε απάντηση έχει πολλαπλασιαστή: 1,2x για την προφανή, 6x για την απρόσμενη.",
     },
@@ -526,7 +557,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-football-grid",
-    title: { en: "Football Tic Tac Toe", ka: "საფეხბურთო იქს-ნული", es: "Tic Tac Toe futbolero", tr: "Futbol XOX", ru: "Футбольные крестики-нолики", pt: "Jogo da Velha do Futebol", de: "Fußball Tic Tac Toe", fr: "Morpion foot", el: "Ποδοσφαιρική τρίλιζα", },
+    title: { en: "Football Tic Tac Toe", ka: "საფეხბურთო იქს-ნული", es: "Tic Tac Toe futbolero", tr: "Futbol XOX", ru: "Футбольные крестики-нолики", pt: "Jogo da Velha do Futebol", de: "Fußball Tic Tac Toe", it: "Tris di calcio", fr: "Morpion foot", el: "Ποδοσφαιρική τρίλιζα", },
     description: {
       en: "Tic-tac-toe on a club × nation grid — claim cells by naming players.",
       ka: "იქს-ნული კლუბი × ქვეყანა ბადეზე — დაიკავე უჯრები ფეხბურთელების დასახელებით.",
@@ -535,6 +566,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Крестики-нолики на сетке «клуб × страна» — занимай клетки, называя игроков.",
       pt: "Jogo da velha numa grade de clube × seleção — conquiste casas dizendo nomes de jogadores.",
       de: "Tic-Tac-Toe auf einem Raster aus Verein × Land — besetze Felder, indem du Spieler nennst.",
+      it: "Gioca a tris su una griglia squadra × nazione: conquista le caselle nominando i calciatori.",
       fr: "Un morpion sur un plateau club × sélection — occupe les cases en citant des joueurs.",
       el: "Τρίλιζα σε πλέγμα συλλόγου × εθνικής ομάδας — κατέλαβε κελιά ονομάζοντας ποδοσφαιριστές.",
     },
@@ -542,7 +574,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-survivor",
-    title: { en: "Survivor", ka: "სურვაივერი", es: "Superviviente", tr: "Hayatta Kalan", ru: "Выживание", pt: "Sobrevivente", de: "Überleben", fr: "Dernier survivant", el: "Επιβίωση", },
+    title: { en: "Survivor", ka: "სურვაივერი", es: "Superviviente", tr: "Hayatta Kalan", ru: "Выживание", pt: "Sobrevivente", de: "Überleben", it: "Sopravvivenza", fr: "Dernier survivant", el: "Επιβίωση", },
     description: {
       en: "Sudden death — questions get harder until one mistake ends the run.",
       ka: "უეცარი სიკვდილი — კითხვები მძიმდება, ერთი შეცდომა ამთავრებს სერიას.",
@@ -551,6 +583,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Игра на вылет — вопросы становятся сложнее, пока одна ошибка не завершит путь.",
       pt: "Morte súbita — as perguntas ficam mais difíceis até um erro acabar com a sequência.",
       de: "K.-o.-Modus — Fragen werden schwieriger, bis ein Fehler deinen Lauf beendet.",
+      it: "Morte improvvisa: le domande diventano sempre più difficili, finché un errore non mette fine alla sfida.",
       fr: "Mort subite — les questions deviennent plus difficiles jusqu’à ce qu’une erreur mette fin à ta partie.",
       el: "Ξαφνικός θάνατος — οι ερωτήσεις δυσκολεύουν ώσπου ένα λάθος να τελειώσει την προσπάθειά σου.",
     },
@@ -558,7 +591,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-trivia-mines",
-    title: { en: "Trivia Mines", ka: "Trivia Mines", es: "Trivia Mines", tr: "Trivia Mayınları", ru: "Минное поле знаний", pt: "Minas da Trivia", de: "Quiz-Minenfeld", fr: "Terrain miné", el: "Ναρκοπέδιο ερωτήσεων", },
+    title: { en: "Trivia Mines", ka: "Trivia Mines", es: "Trivia Mines", tr: "Trivia Mayınları", ru: "Минное поле знаний", pt: "Minas da Trivia", de: "Quiz-Minenfeld", it: "Quiz trappola", fr: "Terrain miné", el: "Ναρκοπέδιο ερωτήσεων", },
     description: {
       en: "Dribble past hidden defenders — scout them out with your knowledge.",
       ka: "გაუარე დამალულ მცველებს — დაზვერე ისინი შენი ცოდნით.",
@@ -567,6 +600,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Обыгрывай скрытых защитников — используй свои знания для разведки.",
       pt: "Drible pelos defensores escondidos — descubra-os com seu conhecimento.",
       de: "Dribble an versteckten Verteidigern vorbei — finde sie mit deinem Wissen.",
+      it: "Dribbla i difensori nascosti: scovali con la tua conoscenza del calcio.",
       fr: "Passe les défenseurs cachés — repère-les grâce à tes connaissances.",
       el: "Πέρασε τους κρυμμένους αμυντικούς — εντόπισέ τους με τις γνώσεις σου.",
     },
@@ -574,7 +608,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-quiz-board",
-    title: { en: "Quiz Board", ka: "ქვიზის დაფა", es: "Tablero Quiz", tr: "Quiz Tahtası", ru: "Доска викторины", pt: "Tabuleiro de Quiz", de: "Quiztafel", fr: "Plateau quiz", el: "Ταμπλό κουίζ", },
+    title: { en: "Quiz Board", ka: "ქვიზის დაფა", es: "Tablero Quiz", tr: "Quiz Tahtası", ru: "Доска викторины", pt: "Tabuleiro de Quiz", de: "Quiztafel", it: "Tabellone del quiz", fr: "Plateau quiz", el: "Ταμπλό κουίζ", },
     description: {
       en: "Jeopardy-style value board vs the AI — steal tiles when it slips.",
       ka: "ჯეპარდის სტილის დაფა AI-ს წინააღმდეგ — მოიპარე უჯრები, როცა შეცდება.",
@@ -583,6 +617,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Битва против ИИ в стиле «Своей игры» — забирай плитки, когда соперник ошибается.",
       pt: "Tabuleiro de valores no estilo Jeopardy contra a IA — roube casas quando ela errar.",
       de: "Quiztafel im Jeopardy-Stil gegen die KI — hol dir Felder, wenn sie patzt.",
+      it: "Sfida l’IA su un tabellone a punti in stile Jeopardy: ruba le caselle quando sbaglia.",
       fr: "Un quiz à catégories et points face à l’IA — récupère les cases quand elle se trompe.",
       el: "Ταμπλό κατηγοριών και πόντων τύπου Jeopardy απέναντι στο AI — πάρε τα πλακίδια όταν κάνει λάθος.",
     },
@@ -590,7 +625,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-last-one-standing",
-    title: { en: "Last One Standing", ka: "უკანასკნელი გადარჩენილი", es: "El último en pie", tr: "Son Ayakta Kalan", ru: "Последний герой", pt: "Último em Pé", de: "Als Letzter übrig", fr: "Dernier survivant", el: "Ο τελευταίος που μένει", },
+    title: { en: "Last One Standing", ka: "უკანასკნელი გადარჩენილი", es: "El último en pie", tr: "Son Ayakta Kalan", ru: "Последний герой", pt: "Último em Pé", de: "Als Letzter übrig", it: "L’ultimo a restare in gioco", fr: "Dernier survivant", el: "Ο τελευταίος που μένει", },
     description: {
       en: "100 players, nine cuts, one survivor — answer fast to stay alive.",
       ka: "100 მოთამაშე, ცხრა გადარჩევა, ერთი გადარჩენილი — უპასუხე სწრაფად.",
@@ -599,6 +634,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "100 игроков, девять этапов, один победитель — отвечай быстро, чтобы выжить.",
       pt: "100 jogadores, nove eliminações, um sobrevivente — responda rápido para continuar no jogo.",
       de: "100 Spieler, neun Runden, ein Sieger — antworte schnell, um dabei zu bleiben.",
+      it: "100 calciatori, nove eliminazioni, un solo superstite: rispondi in fretta per restare in gioco.",
       fr: "100 joueurs, neuf éliminations, un survivant — réponds vite pour rester en jeu.",
       el: "100 παίκτες, εννέα αποκλεισμοί, ένας που μένει — απάντησε γρήγορα για να συνεχίσεις.",
     },
@@ -606,7 +642,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-golden-goal",
-    title: { en: "Golden Goal", ka: "ოქროს გოლი", es: "Gol de Oro", tr: "Altın Gol", ru: "Золотой гол", pt: "Gol de Ouro", de: "Golden Goal", fr: "But en or", el: "Χρυσό γκολ", },
+    title: { en: "Golden Goal", ka: "ოქროს გოლი", es: "Gol de Oro", tr: "Altın Gol", ru: "Золотой гол", pt: "Gol de Ouro", de: "Golden Goal", it: "Gol d’oro", fr: "But en or", el: "Χρυσό γκολ", },
     description: {
       en: "Blitz duel — speed and accuracy push the ball; first goal wins.",
       ka: "ბლიც-დუელი — სისწრაფე და სიზუსტე წევს ბურთს; პირველი გოლი იგებს.",
@@ -615,6 +651,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Блиц-дуэль — скорость и точность двигают мяч; побеждает тот, кто забьет первым.",
       pt: "Duelo relâmpago — velocidade e precisão avançam a bola; o primeiro gol vence.",
       de: "Blitzduell — Tempo und Genauigkeit bringen den Ball nach vorn; das erste Tor entscheidet.",
+      it: "Duello lampo: velocità e precisione spingono il pallone; vince chi segna per primo.",
       fr: "Duel éclair — vitesse et précision font avancer le ballon ; le premier but décide.",
       el: "Μονομαχία αστραπή — η ταχύτητα και η ακρίβεια προωθούν την μπάλα· κερδίζει όποιος σκοράρει πρώτος.",
     },
@@ -622,7 +659,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-career-race",
-    title: { en: "Career Race", ka: "კარიერის რბოლა", es: "Carrera Profesional", tr: "Kariyer Yarışı", ru: "Карьерная гонка", pt: "Corrida de Carreira", de: "Karriere-Rennen", fr: "Course de carrière", el: "Κούρσα καριέρας", },
+    title: { en: "Career Race", ka: "კარიერის რბოლა", es: "Carrera Profesional", tr: "Kariyer Yarışı", ru: "Карьерная гонка", pt: "Corrida de Carreira", de: "Karriere-Rennen", it: "Corsa alla carriera", fr: "Course de carrière", el: "Κούρσα καριέρας", },
     description: {
       en: "Transfer trail reveals club by club — buzz before your rival.",
       ka: "კარიერა იხსნება კლუბ-კლუბ — დააჭირე ზარს მეტოქეზე ადრე.",
@@ -631,6 +668,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Трансферный путь открывает клуб за клубом — жми кнопку раньше соперника.",
       pt: "O caminho das transferências revela um clube de cada vez — aperte o botão antes do rival.",
       de: "Der Transferweg zeigt nach und nach die Vereine — drück vor deinem Gegner.",
+      it: "Ripercorri i trasferimenti, squadra dopo squadra, e rispondi prima del tuo avversario.",
       fr: "Le parcours des transferts révèle les clubs un à un — appuie avant ton rival.",
       el: "Η διαδρομή των μεταγραφών αποκαλύπτει τους συλλόγους έναν έναν — πάτησε πριν από τον αντίπαλό σου.",
     },
@@ -638,7 +676,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-guess-the-goal",
-    title: { en: "Guess the Goal", ka: "გამოიცანი გოლი", es: "Guess the Goal", tr: "Guess the Goal", ru: "Угадай гол", pt: "Adivinhe o Gol", de: "Tor erraten", fr: "Devine le but", el: "Βρες το γκολ", },
+    title: { en: "Guess the Goal", ka: "გამოიცანი გოლი", es: "Guess the Goal", tr: "Guess the Goal", ru: "Угадай гол", pt: "Adivinhe o Gol", de: "Tor erraten", it: "Indovina il gol", fr: "Devine le but", el: "Βρες το γκολ", },
     description: {
       en: "An iconic goal replays on the tactics board — name it early for more points.",
       ka: "ლეგენდარული გოლი ტაქტიკურ დაფაზე — ადრე გამოიცანი და მეტი ქულა აიღე.",
@@ -647,6 +685,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Легендарный гол на тактической доске — назови его быстрее, чтобы набрать больше очков.",
       pt: "Um gol icônico é revisto no quadro tático — adivinhe rápido para ganhar mais pontos.",
       de: "Ein legendäres Tor läuft auf der Taktiktafel erneut — errate es früh und hol mehr Punkte.",
+      it: "Un gol iconico si rivive sulla lavagna tattica: indovinalo subito per fare più punti.",
       fr: "Un but mythique est rejoué sur le tableau tactique — devine-le tôt pour marquer plus de points.",
       el: "Ένα εμβληματικό γκολ ξαναπαίζεται στον τακτικό πίνακα — μάντεψε νωρίς για περισσότερους πόντους.",
     },
@@ -654,7 +693,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "mini-stat-sniper",
-    title: { en: "Closest Wins", ka: "სტატ სნაიპერი", es: "Aproximado futbolero", tr: "En Yakın Tahmin", ru: "Кто ближе", pt: "Quem Chegar Mais Perto", de: "Schätzfragen", fr: "Au plus proche", el: "Ποιος πλησιάζει περισσότερο;", },
+    title: { en: "Closest Wins", ka: "სტატ სნაიპერი", es: "Aproximado futbolero", tr: "En Yakın Tahmin", ru: "Кто ближе", pt: "Quem Chegar Mais Perto", de: "Schätzfragen", it: "Vince chi si avvicina di più", fr: "Au plus proche", el: "Ποιος πλησιάζει περισσότερο;", },
     description: {
       en: "No options — slide to your best guess and score on proximity.",
       ka: "ვარიანტების გარეშე — გაასრიალე შენი ვარაუდი და დააგროვე სიზუსტით.",
@@ -663,6 +702,7 @@ const ALL_MINI_GAME_DEMO_MODES: DemoModeCard[] = [
       ru: "Без вариантов ответа — двигай слайдер к своей догадке и забивай за счет точности.",
       pt: "Sem opções — deslize até seu melhor palpite e marque pontos pela proximidade.",
       de: "Keine Auswahl — zieh den Regler auf deine beste Schätzung. Je näher, desto mehr Punkte.",
+      it: "Nessuna opzione: scorri fino alla tua miglior stima e fai punti avvicinandoti alla risposta.",
       fr: "Aucune option — fais glisser le curseur vers ta meilleure estimation et marque des points selon ta précision.",
       el: "Χωρίς επιλογές — σύρε το ρυθμιστικό στην καλύτερη εκτίμησή σου και πάρε πόντους ανάλογα με την ακρίβεια.",
     },
@@ -691,7 +731,7 @@ const HIDDEN_MINI_MODES: DemoModeCard[] = ALL_MINI_GAME_DEMO_MODES.filter((mode)
 export const LAB_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "lab-own-goal",
-    title: { en: "Own Goal", ka: "ავტოგოლი", es: "Gol en Propia Puerta", tr: "Kendi Kalesine Gol", ru: "Автогол", pt: "Gol Contra", de: "Eigentor", fr: "But contre son camp", el: "Αυτογκόλ", },
+    title: { en: "Own Goal", ka: "ავტოგოლი", es: "Gol en Propia Puerta", tr: "Kendi Kalesine Gol", ru: "Автогол", pt: "Gol Contra", de: "Eigentor", it: "Autogol", fr: "But contre son camp", el: "Αυτογκόλ", },
     description: {
       en: "Football Codenames — claim your team's meme cards and dodge the Own Goal.",
       ka: "საფეხბურთო Codenames — დაიკავე შენი გუნდის ბარათები და აარიდე თავი ავტოგოლს.",
@@ -700,6 +740,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
       ru: "Футбольные кодовые имена — собирай мем-карты своей команды и избегай Автогола.",
       pt: "Codenames de futebol — conquiste as cartas de memes do seu time e fuja do gol contra.",
       de: "Fußball-Codenames — sichere dir die Meme-Karten deines Teams und meide das Eigentor.",
+      it: "Nomi in codice del calcio: conquista le carte meme della tua squadra e schiva l’autogol.",
       fr: "Codenames foot — récupère les cartes de mèmes de ton équipe et évite le but contre ton camp.",
       el: "Codenames ποδοσφαίρου — πάρε τις κάρτες memes της ομάδας σου και απόφυγε το αυτογκόλ.",
     },
@@ -707,7 +748,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "lab-say-it-with-memes",
-    title: { en: "Say It With Memes", ka: "თქვი მემებით", es: "Dilo Con Memes", tr: "Mizahla Anlat", ru: "Скажи это мемом", pt: "Fale com Memes", de: "Sag es mit Memes", fr: "Fais deviner avec des mèmes", el: "Πες το με memes", },
+    title: { en: "Say It With Memes", ka: "თქვი მემებით", es: "Dilo Con Memes", tr: "Mizahla Anlat", ru: "Скажи это мемом", pt: "Fale com Memes", de: "Sag es mit Memes", it: "Spiegalo con i meme", fr: "Fais deviner avec des mèmes", el: "Πες το με memes", },
     description: {
       en: "Explain footballers using only meme cards — no words allowed.",
       ka: "ახსენი ფეხბურთელი მხოლოდ მემ-ბარათებით — სიტყვების გარეშე.",
@@ -716,6 +757,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
       ru: "Объясняй футболистов только с помощью мем-карт — слова запрещены.",
       pt: "Explique jogadores de futebol usando apenas cartas de memes — sem palavras.",
       de: "Erkläre Fußballspieler nur mit Meme-Karten — Worte sind tabu.",
+      it: "Descrivi i calciatori usando solo carte meme: non puoi parlare.",
       fr: "Fais deviner des joueurs uniquement avec des cartes de mèmes — sans parler.",
       el: "Εξήγησε ποδοσφαιριστές μόνο με κάρτες memes — χωρίς λόγια.",
     },
@@ -723,7 +765,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "lab-draft-battle",
-    title: { en: "Draft Battle", ka: "დრაფტ-ბრძოლა", es: "Duelo de Draft", tr: "Draft Savaşı", ru: "Драфт-битва", pt: "Batalha de Draft", de: "Draft-Duell", fr: "Défi de composition", el: "Μάχη draft", },
+    title: { en: "Draft Battle", ka: "დრაფტ-ბრძოლა", es: "Duelo de Draft", tr: "Draft Savaşı", ru: "Драфт-битва", pt: "Batalha de Draft", de: "Draft-Duell", it: "Sfida di draft", fr: "Défi de composition", el: "Μάχη draft", },
     description: {
       en: "Spin for legendary squads, draft an XI, prove you know them, chase the cup.",
       ka: "დაატრიალე ლეგენდარული შემადგენლობები, ააწყვე XI, დაამტკიცე ცოდნა და იბრძოლე თასზე.",
@@ -732,6 +774,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
       ru: "Крути колесо для выбора легендарных составов, собери XI, докажи знания и забери кубок.",
       pt: "Gire para conseguir elencos lendários, monte um XI, prove que você os conhece e vá atrás da taça.",
       de: "Dreh für legendäre Mannschaften, stelle eine Startelf zusammen, zeig dein Wissen und hol den Pokal.",
+      it: "Pesca squadre leggendarie, scegli una formazione titolare, dimostra di conoscerla e punta alla coppa.",
       fr: "Fais tourner la roue pour obtenir des équipes légendaires, compose un XI, montre que tu les connais et vise la coupe.",
       el: "Γύρισε τον τροχό για να πάρεις θρυλικές ομάδες, φτιάξε ενδεκάδα, δείξε τις γνώσεις σου και πάρε το κύπελλο.",
     },
@@ -739,7 +782,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "lab-top-10-knockout",
-    title: { en: "Top 10 Knockout", ka: "ტოპ 10 ნოკაუტი", es: "Top 10 KO", tr: "İlk 10 Eleme", ru: "Топ-10 на вылет", pt: "Nocaute do Top 10", de: "Top-10-K.-o.", fr: "Top 10 à élimination", el: "Νοκ άουτ Top 10", },
+    title: { en: "Top 10 Knockout", ka: "ტოპ 10 ნოკაუტი", es: "Top 10 KO", tr: "İlk 10 Eleme", ru: "Топ-10 на вылет", pt: "Nocaute do Top 10", de: "Top-10-K.-o.", it: "Sfida a eliminazione Top 10", fr: "Top 10 à élimination", el: "Νοκ άουτ Top 10", },
     description: {
       en: "Take turns naming players from a hidden Top 10 list — three lives each.",
       ka: "რიგრიგობით დაასახელეთ ფეხბურთელები დამალული ტოპ 10-იდან — სამ-სამი სიცოცხლე.",
@@ -748,6 +791,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
       ru: "Называйте по очереди игроков из скрытого Топ-10 — у каждого по три жизни.",
       pt: "Revezem para dizer nomes de jogadores de uma lista Top 10 escondida — três vidas para cada um.",
       de: "Nenne abwechselnd Spieler aus einer geheimen Top-10-Liste. Du hast drei Leben.",
+      it: "A turno, nomina i calciatori di una Top 10 nascosta: hai tre vite.",
       fr: "À tour de rôle, cite les joueurs d’un top 10 caché — trois vies chacun.",
       el: "Ονομάζετε με τη σειρά παίκτες από μια κρυφή λίστα Top 10 — τρεις ζωές ο καθένας.",
     },
@@ -756,7 +800,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
   {
     slug: "lab-missing-xi",
     dailyType: "missingXi",
-    title: { en: "Missing XI", ka: "დაკარგული XI", es: "Adivina el 11", tr: "İlk 11 Tahmin Etme", ru: "Missing XI", pt: "XI Desaparecido", de: "Aufstellung erraten", fr: "Devine le 11", el: "Ποιος λείπει από την ενδεκάδα;", },
+    title: { en: "Missing XI", ka: "დაკარგული XI", es: "Adivina el 11", tr: "İlk 11 Tahmin Etme", ru: "Missing XI", pt: "XI Desaparecido", de: "Aufstellung erraten", it: "Missing 11", fr: "Devine le 11", el: "Ποιος λείπει από την ενδεκάδα;", },
     description: {
       en: "Rebuild a legendary starting XI shirt by shirt against a rival.",
       ka: "აღადგინე ლეგენდარული შემადგენლობა პოზიცია-პოზიცია მეტოქესთან ბრძოლაში.",
@@ -765,6 +809,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
       ru: "Воссоздай легендарный стартовый состав против соперника, выбирая футболку за футболкой.",
       pt: "Remonte um XI titular lendário, camisa por camisa, contra um rival.",
       de: "Stelle gegen einen Gegner eine legendäre Startelf wieder her, Trikot für Trikot.",
+      it: "Ricostruisci una formazione titolare leggendaria, maglia dopo maglia, contro un avversario.",
       fr: "Recompose un onze de départ légendaire, maillot par maillot, face à un rival.",
       el: "Φτιάξε ξανά μια θρυλική ενδεκάδα, φανέλα τη φανέλα, απέναντι σε αντίπαλο.",
     },
@@ -772,7 +817,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "lab-ball-knowledge",
-    title: { en: "Ball Knowledge", ka: "ღრმა ცოდნა", es: "Conocimiento de Balón", tr: "Futbol Bilgisi", ru: "Ball Knowledge", pt: "Conhecimento de Futebol", de: "Fußballwissen", fr: "Connaissance du foot", el: "Γνώση ποδοσφαίρου" },
+    title: { en: "Ball Knowledge", ka: "ღრმა ცოდნა", es: "Conocimiento de Balón", tr: "Futbol Bilgisi", ru: "Ball Knowledge", pt: "Conhecimento de Futebol", de: "Fußballwissen", it: "Conoscenza del calcio", fr: "Connaissance du foot", el: "Γνώση ποδοσφαίρου" },
     description: {
       en: "Rare answers score big, obvious ones score small — who really knows football?",
       ka: "იშვიათი პასუხი მეტ ქულას იძლევა, აშკარა — ნაკლებს. ვინ იცის ფეხბურთი მართლა?",
@@ -781,6 +826,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
       ru: "Редкие ответы приносят максимум очков, очевидные — минимум. Кто здесь настоящий эксперт?",
       pt: "Respostas raras valem muitos pontos; as óbvias valem poucos — quem realmente entende de futebol?",
       de: "Seltene Antworten bringen viele Punkte, offensichtliche wenige — wer kennt sich wirklich mit Fußball aus?",
+      it: "Le risposte rare fanno guadagnare tanti punti, quelle ovvie pochi: chi conosce davvero il calcio?",
       fr: "Les réponses rares rapportent beaucoup de points, les évidentes peu — qui connaît vraiment le foot ?",
       el: "Οι σπάνιες απαντήσεις δίνουν πολλούς πόντους, οι προφανείς λίγους — ποιος ξέρει πραγματικά ποδόσφαιρο;",
     },
@@ -788,7 +834,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "lab-bingo-battle",
-    title: { en: "Bingo Battle", ka: "ბინგო-ბრძოლა", es: "Duelo de Bingo", tr: "Bingo Savaşı", ru: "Bingo Battle", pt: "Batalha de Bingo", de: "Bingo-Duell", fr: "Bataille de bingo", el: "Μάχη bingo", },
+    title: { en: "Bingo Battle", ka: "ბინგო-ბრძოლა", es: "Duelo de Bingo", tr: "Bingo Savaşı", ru: "Bingo Battle", pt: "Batalha de Bingo", de: "Bingo-Duell", it: "Sfida a bingo", fr: "Bataille de bingo", el: "Μάχη bingo", },
     description: {
       en: "Place each player on a category square — first to complete a line wins.",
       ka: "დააყენე ფეხბურთელი შესაბამის უჯრაზე — ვინც ხაზს პირველი შეავსებს, იგებს.",
@@ -797,6 +843,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
       ru: "Распределяй игроков по категориям на поле — побеждает тот, кто первым соберет линию.",
       pt: "Coloque cada jogador numa casa por categoria — vence quem completar uma linha primeiro.",
       de: "Ordne jeden Spieler einem Kategorienfeld zu — wer zuerst eine Reihe füllt, gewinnt.",
+      it: "Inserisci ogni calciatore in una casella per categoria: vince chi completa per primo una riga.",
       fr: "Place chaque joueur dans la case de sa catégorie — le premier à compléter une ligne gagne.",
       el: "Τοποθέτησε κάθε παίκτη στο κελί της κατηγορίας του — κερδίζει όποιος συμπληρώσει πρώτος μια γραμμή.",
     },
@@ -806,7 +853,7 @@ export const LAB_DEMO_MODES: DemoModeCard[] = [
 
 const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; description: DemoI18nText }> = {
   moneyDrop: {
-    title: { en: "Money Drop", ka: "ფულის ვარდნა", es: "Money Drop", tr: "Money Drop", ru: "Монеты на ответы", pt: "Queda de Moedas", de: "Münzen verteilen", fr: "Répartis tes pièces", el: "Μοίρασε τα νομίσματα" },
+    title: { en: "Money Drop", ka: "ფულის ვარდნა", es: "Money Drop", tr: "Money Drop", ru: "Монеты на ответы", pt: "Queda de Moedas", de: "Münzen verteilen", it: "Money Drop", fr: "Répartis tes pièces", el: "Μοίρασε τα νομίσματα" },
     description: {
       en: "Protect your prize money — every wrong answer costs you.",
       ka: "დაიცავი შენი საპრიზო თანხა — ყოველი შეცდომა ძვირად დაგიჯდება.",
@@ -815,12 +862,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Защити свой призовой фонд — каждый неверный ответ стоит тебе денег.",
       pt: "Proteja seu prêmio em dinheiro — cada resposta errada custa caro.",
       de: "Sichere dir deinen Punktestand — jede falsche Antwort kostet dich Punkte.",
+      it: "Proteggi il montepremi: ogni risposta sbagliata ti costa.",
       fr: "Protège tes pièces : chaque mauvaise réponse t’en fait perdre.",
       el: "Προστάτευσε τα νομίσματά σου — κάθε λάθος απάντηση σου κοστίζει.",
     },
   },
   trueFalse: {
-    title: { en: "True or False", ka: "მართალია თუ ტყუილი", es: "Verdadero o falso futbolero", tr: "Doğru mu Yanlış mı", ru: "Правда или ложь", pt: "Verdadeiro ou Falso", de: "Wahr oder falsch", fr: "Vrai ou faux", el: "Σωστό ή λάθος" },
+    title: { en: "True or False", ka: "მართალია თუ ტყუილი", es: "Verdadero o falso futbolero", tr: "Doğru mu Yanlış mı", ru: "Правда или ложь", pt: "Verdadeiro ou Falso", de: "Wahr oder falsch", it: "Vero o falso", fr: "Vrai ou faux", el: "Σωστό ή λάθος" },
     description: {
       en: "Quick-fire football statements — call them true or false.",
       ka: "სწრაფი საფეხბურთო მტკიცებები — მართალია თუ ტყუილი?",
@@ -829,12 +877,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Быстрые футбольные факты — определи, правда это или ложь.",
       pt: "Afirmações rápidas sobre futebol — diga se são verdadeiras ou falsas.",
       de: "Schnelle Fußballaussagen — entscheide, ob sie wahr oder falsch sind.",
+      it: "Domande lampo sul calcio: indica se ogni affermazione è vera o falsa.",
       fr: "Des affirmations de foot à toute vitesse — réponds vrai ou faux.",
       el: "Γρήγορες ποδοσφαιρικές δηλώσεις — πες αν είναι σωστές ή λάθος.",
     },
   },
   clues: {
-    title: { en: "Who Am I?", ka: "ვინ ვარ მე?", es: "¿Quién soy?", tr: "Ben Kimim?", ru: "Кто я?", pt: "Quem sou eu?", de: "Wer bin ich?", fr: "Qui suis-je ?", el: "Ποιος είμαι;", },
+    title: { en: "Who Am I?", ka: "ვინ ვარ მე?", es: "¿Quién soy?", tr: "Ben Kimim?", ru: "Кто я?", pt: "Quem sou eu?", de: "Wer bin ich?", it: "Chi sono?", fr: "Qui suis-je ?", el: "Ποιος είμαι;", },
     description: {
       en: "Clues reveal one by one — guess the player before they run out.",
       ka: "მინიშნებები სათითაოდ იხსნება — გამოიცანი ფეხბურთელი ვიდრე ამოიწურება.",
@@ -843,12 +892,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Подсказки открываются одна за другой — угадай игрока, пока они не закончились.",
       pt: "As dicas aparecem uma a uma — adivinhe o jogador antes que elas acabem.",
       de: "Hinweise erscheinen nacheinander — errate den Spieler, bevor sie aufgebraucht sind.",
+      it: "Gli indizi arrivano uno alla volta: indovina il calciatore prima che finiscano.",
       fr: "Les indices se dévoilent un à un — devine le joueur avant qu’ils ne soient épuisés.",
       el: "Τα στοιχεία αποκαλύπτονται ένα ένα — μάντεψε τον ποδοσφαιριστή πριν τελειώσουν.",
     },
   },
   countdown: {
-    title: { en: "Countdown", ka: "უკუთვლა", es: "Contrarreloj futbolera", tr: "Geri Sayım", ru: "Обратный отсчет", pt: "Contagem Regressiva", de: "Countdown", fr: "Cite le plus de joueurs", el: "Ονόμασε ποδοσφαιριστές", },
+    title: { en: "Countdown", ka: "უკუთვლა", es: "Contrarreloj futbolera", tr: "Geri Sayım", ru: "Обратный отсчет", pt: "Contagem Regressiva", de: "Countdown", it: "Conto alla rovescia", fr: "Cite le plus de joueurs", el: "Ονόμασε ποδοσφαιριστές", },
     description: {
       en: "Name as many correct answers as you can before the clock hits zero.",
       ka: "დაასახელე რაც შეიძლება მეტი სწორი პასუხი, სანამ დრო ამოიწურება.",
@@ -857,12 +907,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Назови как можно больше правильных ответов, пока время не истекло.",
       pt: "Diga o máximo de respostas corretas que conseguir antes que o relógio chegue a zero.",
       de: "Nenne so viele richtige Antworten wie möglich, bevor die Zeit abläuft.",
+      it: "Nomina più risposte corrette che puoi prima che il tempo scada.",
       fr: "Cite autant de bonnes réponses que possible avant la fin du chrono.",
       el: "Δώσε όσο το δυνατόν περισσότερες σωστές απαντήσεις πριν μηδενίσει το χρονόμετρο.",
     },
   },
   putInOrder: {
-    title: { en: "Put In Order", ka: "დაალაგე რიგზე", es: "Pon en orden", tr: "Sıraya Koy", ru: "Расставь по порядку", pt: "Coloque em Ordem", de: "Richtig ordnen", fr: "Frise du foot", el: "Ποδοσφαιρική χρονογραμμή", },
+    title: { en: "Put In Order", ka: "დაალაგე რიგზე", es: "Pon en orden", tr: "Sıraya Koy", ru: "Расставь по порядку", pt: "Coloque em Ordem", de: "Richtig ordnen", it: "Metti in ordine", fr: "Frise du foot", el: "Ποδοσφαιρική χρονογραμμή", },
     description: {
       en: "Drag and drop to rank players and clubs in the right order.",
       ka: "გადაათრიე და დაალაგე მოთამაშეები და კლუბები სწორი თანმიმდევრობით.",
@@ -871,12 +922,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Перетаскивай игроков и клубы, чтобы расставить их в правильном порядке.",
       pt: "Arraste e solte para ordenar jogadores e clubes corretamente.",
       de: "Zieh Spieler und Vereine per Drag-and-drop in die richtige Reihenfolge.",
+      it: "Trascina i calciatori e le squadre per metterli nell’ordine giusto.",
       fr: "Fais glisser les joueurs et les clubs pour les classer dans le bon ordre.",
       el: "Σύρε τους παίκτες και τους συλλόγους στη σωστή σειρά.",
     },
   },
   imposter: {
-    title: { en: "Imposter", ka: "იმპოსტერი", es: "Impostor", tr: "Sahte", ru: "Самозванец", pt: "Impostor", de: "Wer passt nicht?", fr: "Trouve l’intrus", el: "Ποιος δεν ταιριάζει;", },
+    title: { en: "Imposter", ka: "იმპოსტერი", es: "Impostor", tr: "Sahte", ru: "Самозванец", pt: "Impostor", de: "Wer passt nicht?", it: "L’impostore", fr: "Trouve l’intrus", el: "Ποιος δεν ταιριάζει;", },
     description: {
       en: "Spot every real answer — and don't get fooled by the imposters.",
       ka: "იპოვე ყველა ნამდვილი პასუხი — არ მოტყუვდე იმპოსტერებზე.",
@@ -885,12 +937,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Найди все верные ответы и не дай обманщикам себя запутать.",
       pt: "Encontre todas as respostas verdadeiras e não caia na armadilha dos impostores.",
       de: "Finde alle richtigen Antworten und lass dich nicht von den falschen täuschen.",
+      it: "Trova tutte le risposte vere senza farti ingannare dagli impostori.",
       fr: "Sélectionne toutes les bonnes réponses et laisse les intrus de côté.",
       el: "Βρες όλες τις σωστές απαντήσεις — και μην πέσεις στην παγίδα των απατεώνων.",
     },
   },
   careerPath: {
-    title: { en: "Career Path", ka: "კარიერის გზა", es: "Trayectoria", tr: "Kariyer Yolu", ru: "Карьерный путь", pt: "Caminho da Carreira", de: "Karrierestationen", fr: "Parcours du joueur", el: "Βρες τον παίκτη από την καριέρα", },
+    title: { en: "Career Path", ka: "კარიერის გზა", es: "Trayectoria", tr: "Kariyer Yolu", ru: "Карьерный путь", pt: "Caminho da Carreira", de: "Karrierestationen", it: "Indovina il calciatore dalla carriera", fr: "Parcours du joueur", el: "Βρες τον παίκτη από την καριέρα", },
     description: {
       en: "Follow the transfer trail and name the player behind the career.",
       ka: "მიჰყევი ტრანსფერების კვალს და გამოიცანი ვისი კარიერაა.",
@@ -899,12 +952,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Пройди по пути трансферов и назови игрока по его карьере.",
       pt: "Siga o caminho das transferências e descubra o jogador por trás da carreira.",
       de: "Verfolge die Transferstationen und nenne den Spieler hinter dieser Karriere.",
+      it: "Segui la scia dei trasferimenti e indovina il calciatore.",
       fr: "Suis le parcours des transferts et cite le joueur qui se cache derrière cette carrière.",
       el: "Ακολούθησε τη διαδρομή των μεταγραφών και ονόμασε τον ποδοσφαιριστή που κρύβεται πίσω από αυτή την καριέρα.",
     },
   },
   highLow: {
-    title: { en: "Higher or Lower", ka: "მეტი თუ ნაკლები", es: "Higher or Lower futbolero", tr: "Higher or Lower Futbolcu", ru: "Больше или меньше", pt: "Maior ou Menor", de: "Higher or Lower", fr: "Higher or Lower", el: "Higher or Lower", },
+    title: { en: "Higher or Lower", ka: "მეტი თუ ნაკლები", es: "Higher or Lower futbolero", tr: "Higher or Lower Futbolcu", ru: "Больше или меньше", pt: "Maior ou Menor", de: "Higher or Lower", it: "Higher or Lower", fr: "Higher or Lower", el: "Higher or Lower", },
     description: {
       en: "Compare the stats — pick which side is higher and keep the chain alive.",
       ka: "შეადარე სტატისტიკა — აირჩიე მეტი და შეინარჩუნე ჯაჭვი.",
@@ -913,12 +967,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Сравнивай статистику: выбирай, чей показатель выше, и не прерывай серию.",
       pt: "Compare as estatísticas — escolha qual lado tem o valor maior e mantenha a sequência.",
       de: "Vergleiche die Werte — wähle die höhere Seite und halte die Serie am Laufen.",
+      it: "Confronta le statistiche, scegli il valore più alto e continua la serie.",
       fr: "Compare les statistiques — choisis le côté avec la valeur la plus élevée et poursuis la série.",
       el: "Σύγκρινε στατιστικά — διάλεξε ποιος έχει την υψηλότερη τιμή και συνέχισε το σερί.",
     },
   },
   footballLogic: {
-    title: { en: "Football Logic", ka: "საფეხბურთო ლოგიკა", es: "Acertijos de fútbol", tr: "Futbol Bilmeceleri", ru: "Футбольная логика", pt: "Lógica do Futebol", de: "Bilderrätsel", fr: "Rébus foot", el: "Ποδοσφαιρικοί γρίφοι", },
+    title: { en: "Football Logic", ka: "საფეხბურთო ლოგიკა", es: "Acertijos de fútbol", tr: "Futbol Bilmeceleri", ru: "Футбольная логика", pt: "Lógica do Futebol", de: "Bilderrätsel", it: "Rebus di calcio", fr: "Rébus foot", el: "Ποδοσφαιρικοί γρίφοι", },
     description: {
       en: "Two pictures, one player — decode the visual riddle.",
       ka: "ორი სურათი, ერთი ფეხბურთელი — ამოხსენი ვიზუალური თავსატეხი.",
@@ -927,12 +982,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Две картинки, один игрок — разгадай визуальную загадку.",
       pt: "Duas imagens, um jogador — decifre o enigma visual.",
       de: "Zwei Bilder, ein Spieler — löse das Bilderrätsel.",
+      it: "Due immagini, un calciatore: risolvi l’indovinello visivo.",
       fr: "Deux images, un joueur — déchiffre le rébus visuel.",
       el: "Δύο εικόνες, ένας ποδοσφαιριστής — λύσε τον οπτικό γρίφο.",
     },
   },
   cardDetective: {
-    title: { en: "Card Detective", ka: "ბარათის დეტექტივი", es: "Adivina el jugador por su carta", tr: "Kart Dedektifi", ru: "Карточный детектив", pt: "Detetive de Cartas", de: "Spielerkarte erraten", fr: "Devine la carte", el: "Βρες τον παίκτη από την κάρτα", },
+    title: { en: "Card Detective", ka: "ბარათის დეტექტივი", es: "Adivina el jugador por su carta", tr: "Kart Dedektifi", ru: "Карточный детектив", pt: "Detetive de Cartas", de: "Spielerkarte erraten", it: "Indovina la carta", fr: "Devine la carte", el: "Βρες τον παίκτη από την κάρτα", },
     description: {
       en: "Every slot on the card is a locked clue with a price — name the player with the most coins left.",
       ka: "ბარათის ყველა უჯრა დახურული მინიშნებაა ფასით — გამოიცანი მოთამაშე რაც შეიძლება მეტი ქოინის შენარჩუნებით.",
@@ -941,12 +997,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Каждое поле на карточке — платная улика. Назови игрока, сохранив как можно больше монет.",
       pt: "Cada espaço da carta esconde uma dica com um custo — diga o nome do jogador e preserve o máximo de moedas.",
       de: "Jedes Kartenfeld verbirgt einen gesperrten Hinweis mit Kosten — nenne den Spieler mit den meisten verbleibenden Münzen.",
+      it: "Ogni casella della carta nasconde un indizio con un costo: indovina il calciatore conservando più monete.",
       fr: "Chaque case de la carte cache un indice verrouillé qui coûte des pièces — cite le joueur qui t’en laisse le plus.",
       el: "Κάθε πεδίο της κάρτας κρύβει ένα κλειδωμένο στοιχείο που κοστίζει νομίσματα — βρες τον ποδοσφαιριστή κρατώντας όσο το δυνατόν περισσότερα.",
     },
   },
   statSniper: {
-    title: { en: "Closest Wins", ka: "სტატ სნაიპერი", es: "Aproximado futbolero", tr: "En Yakın Tahmin", ru: "Кто ближе", pt: "Quem Chegar Mais Perto", de: "Schätzfragen", fr: "Au plus proche", el: "Ποιος πλησιάζει περισσότερο;", },
+    title: { en: "Closest Wins", ka: "სტატ სნაიპერი", es: "Aproximado futbolero", tr: "En Yakın Tahmin", ru: "Кто ближе", pt: "Quem Chegar Mais Perto", de: "Schätzfragen", it: "Vince chi si avvicina di più", fr: "Au plus proche", el: "Ποιος πλησιάζει περισσότερο;", },
     description: {
       en: "Ten football numbers — slide to your guess, the closer the better.",
       ka: "დღეში ათი რიცხვი — მიიტანე სლაიდერი ვარაუდამდე, რაც უფრო ახლოს, მით უკეთესი.",
@@ -955,12 +1012,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Десять футбольных чисел — двигай ползунок к своей догадке. Чем ближе, тем лучше.",
       pt: "Dez números do futebol — deslize até seu palpite; quanto mais perto, melhor.",
       de: "Zehn Fußballzahlen — zieh den Regler zu deiner Schätzung. Je näher, desto besser.",
+      it: "Dieci numeri del calcio: scorri fino alla tua stima; più ti avvicini, meglio è.",
       fr: "Dix chiffres du foot — fais glisser le curseur vers ton estimation ; plus elle est proche, mieux c’est.",
       el: "Δέκα ποδοσφαιρικά στατιστικά — σύρε το ρυθμιστικό στην εκτίμησή σου· όσο πιο κοντά, τόσο καλύτερα.",
     },
   },
   passChain: {
-    title: { en: "Pass Chain", ka: "პასების ჯაჭვი", es: "Conectando jugadores", tr: "Futbolcu Bağlantı Zinciri", ru: "Цепочка пасов", pt: "Corrente de Passes", de: "Fußballer verbinden", fr: "Relie les joueurs", el: "Σύνδεσε τους παίκτες", },
+    title: { en: "Pass Chain", ka: "პასების ჯაჭვი", es: "Conectando jugadores", tr: "Futbolcu Bağlantı Zinciri", ru: "Цепочка пасов", pt: "Corrente de Passes", de: "Fußballer verbinden", it: "Catena di passaggi", fr: "Relie les joueurs", el: "Σύνδεσε τους παίκτες", },
     description: {
       en: "Link two players through shared clubs — fewer links score higher.",
       ka: "დააკავშირე ორი ფეხბურთელი საერთო კლუბებით — ნაკლები რგოლი, მეტი ქულა.",
@@ -969,12 +1027,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Свяжи двух игроков через общие клубы — чем меньше звеньев, тем выше балл.",
       pt: "Conecte dois jogadores por clubes em comum — menos conexões valem mais pontos.",
       de: "Verbinde zwei Spieler über gemeinsame Vereine — je weniger Verbindungen, desto mehr Punkte.",
+      it: "Collega due calciatori attraverso i club in comune: meno passaggi fai, più punti ottieni.",
       fr: "Relie deux joueurs par leurs clubs en commun — moins il y a de liens, plus tu marques de points.",
       el: "Σύνδεσε δύο παίκτες μέσω κοινών συλλόγων — όσο λιγότεροι κρίκοι, τόσο περισσότερους πόντους παίρνεις.",
     },
   },
   missingXi: {
-    title: { en: "Missing XI", ka: "დაკარგული XI", es: "Adivina el 11", tr: "İlk 11 Tahmin Etme", ru: "Missing XI", pt: "XI Desaparecido", de: "Aufstellung erraten", fr: "Devine le 11", el: "Ποιος λείπει από την ενδεκάδα;", },
+    title: { en: "Missing XI", ka: "დაკარგული XI", es: "Adivina el 11", tr: "İlk 11 Tahmin Etme", ru: "Missing XI", pt: "XI Desaparecido", de: "Aufstellung erraten", it: "Missing 11", fr: "Devine le 11", el: "Ποιος λείπει από την ενδεκάδα;", },
     description: {
       en: "Three famous line-ups a day — tap a shirt, name the starter.",
       ka: "დღეში სამი ცნობილი შემადგენლობა — დააჭირე მაისურს, დაასახელე ფეხბურთელი.",
@@ -983,12 +1042,13 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Три легендарных состава в день — жми на футболку и называй игрока старта.",
       pt: "Três escalações famosas por dia — toque numa camisa e diga o nome do titular.",
       de: "Drei berühmte Aufstellungen täglich — tippe ein Trikot an und nenne den Spieler der Startelf.",
+      it: "Ogni giorno, tre formazioni celebri: tocca una maglia e nomina il titolare.",
       fr: "Trois compositions célèbres par jour — touche un maillot et cite le titulaire.",
       el: "Τρεις διάσημες ενδεκάδες τη μέρα — πάτησε μια φανέλα και ονόμασε τον βασικό.",
     },
   },
   fifaCards: {
-    title: { en: "FIFA Cards", ka: "FIFA ბარათები", es: "Cartas FIFA", tr: "FIFA Kartları", ru: "Карточки FIFA", pt: "Cartas FIFA", de: "Goldkarte erraten", fr: "Devine la carte en or", el: "Βρες τον παίκτη από την κάρτα", },
+    title: { en: "FIFA Cards", ka: "FIFA ბარათები", es: "Cartas FIFA", tr: "FIFA Kartları", ru: "Карточки FIFA", pt: "Cartas FIFA", de: "Goldkarte erraten", it: "Carte FIFA", fr: "Devine la carte en or", el: "Βρες τον παίκτη από την κάρτα", },
     description: {
       en: "A gold card, stats only — name the player before the clues run out.",
       ka: "ოქროს ბარათი მხოლოდ სტატისტიკით — გამოიცანი მოთამაშე, სანამ მინიშნებები ამოიწურება.",
@@ -997,6 +1057,7 @@ const DAILY_DEMO_COPY: Record<DailyChallengeType, { title: DemoI18nText; descrip
       ru: "Золотая карточка, только статы — назови игрока, пока не кончились подсказки.",
       pt: "Uma carta dourada, só com estatísticas — diga o nome do jogador antes que as dicas acabem.",
       de: "Eine Goldkarte, nur mit Werten — nenne den Spieler, bevor die Hinweise aufgebraucht sind.",
+      it: "Una carta dorata, solo statistiche: indovina il calciatore prima che finiscano gli indizi.",
       fr: "Une carte en or, les stats seulement : cite le joueur avant la fin des indices.",
       el: "Χρυσή κάρτα, μόνο στατιστικά — ονόμασε τον παίκτη πριν τελειώσουν τα στοιχεία.",
     },

@@ -604,6 +604,94 @@ const de: Copy = {
   },
 };
 
+const it: Copy = {
+  brandA: "A che",
+  brandB: "minuto?",
+  pageName: "Indovina il minuto del gol",
+  round: (n, total) => `Gol ${n} / ${total}`,
+  withData: "Con dati",
+  score: "I tuoi punti",
+  scoredBy: "Gol di",
+  goalOf: (a, b) => `È finita ${a}-${b}`,
+  penalty: "rigore",
+  aet: "Tempi supplementari",
+  leg: { 1: "Andata", 2: "Ritorno" },
+  stages: { final: "Finale", third: "Finale per il terzo posto", semi: "Semifinale", quarter: "Quarti di finale", r16: "Ottavi di finale", r32: "Sedicesimi di finale", group: "Fase a gironi", playoff: "Play-off", other: "" },
+  group: (g) => `Gruppo ${g}`,
+  comps: { FIWC: "Coppa del Mondo", EURO: "Europei", COPA: "Copa América", CL: "Champions League", EL: "Europa League", CLI: "Libertadores", KLUB: "Coppa del mondo per club", USC: "Supercoppa UEFA" },
+  inputLabel: "A che minuto è stato il gol?",
+  minuteBox: "Minuto",
+  seatScore: (name: string, points: number) => `${name}: ${points} ${points === 1 ? "punto" : "punti"}`,
+  inputPlaceholder: "Minuto",
+  inputHint: "Recupero: 45+2 → inserisci 47",
+  invalidMinute: "Inserisci un minuto tra 1 e 130.",
+  confirm: "Conferma",
+  exact: "Minuto esatto! +3",
+  off: (diff, points) => `${diff === 1 ? "1 minuto" : `${diff} minuti`} di scarto${points > 0 ? ` · +${points}` : ""}`,
+  was: (minute) => `Era ${minute}`,
+  yourGuess: (minute) => `Hai detto ${minute}`,
+  next: "Gol successivo",
+  finish: "Vedi il risultato",
+  photo: "Foto",
+  intro: {
+    lines: [
+      "10 gol famosi al giorno: indovina il minuto in cui è stato segnato ciascuno.",
+      "Minuto esatto: 3 punti. Entro 2 minuti: 2. Entro 5: 1.",
+      "Il recupero si somma: un gol al 90+3 è al minuto 93.",
+    ],
+    start: "Gioca",
+    resume: (n) => `Continua · gol ${n}`,
+    past: "Giorni precedenti",
+    newBoard: "10 nuovi gol ogni giorno alle 00:00 (ora argentina).",
+    soon: "I primi gol arriveranno presto.",
+  },
+  end: {
+    score: "Punti",
+    of: (max) => `di ${max}`,
+    exact: "Esatto",
+    avgOff: "Scarto medio",
+    minutes: (n) => `${n} min`,
+    streak: "Serie",
+    days: (n) => (n === 1 ? "1 giorno" : `${n} giorni`),
+    comeBack: "Domani ci saranno 10 nuovi gol.",
+    share: "Condividi",
+    whatsapp: "WhatsApp",
+    copy: "Copia",
+    copied: "Copiato!",
+    past: "Gioca i giorni precedenti",
+    more: "Altri giochi",
+    answers: "I gol",
+    you: "Tu",
+  },
+  archive: { title: "Giorni precedenti", played: (s) => `${s} pt`, inProgress: "In corso", notPlayed: "Non giocato", today: "Oggi", back: "Indietro" },
+  shareText: (n, score, grid, url) => `A che minuto? #${n} — ${score}/30
+${grid}
+Riesci a battermi? ${url}`,
+  report: "Segnala un errore in questo gol",
+  reported: "Grazie! Lo controlleremo.",
+  exit: "Esci",
+  loading: "Caricamento dei gol…",
+  loadError: "Non siamo riusciti a caricare i gol. Riprova tra poco.",
+  retry: "Riprova",
+  actionError: "La connessione è caduta. Riprova.",
+  restarted: "La tua partita è cambiata (su un altro dispositivo o per una correzione). L'abbiamo ricaricata.",
+  dayOver: "La giornata è terminata in Argentina: sono usciti i nuovi gol.",
+  guestYesterday: "Stai giocando ai gol di un giorno precedente. Crea un account per giocare a quelli di oggi e partecipare alla classifica.",
+  playToday: "Gioca a quelli di oggi",
+  maintenance: "Il gioco è in manutenzione. Torna tra poco.",
+  sessionChanged: "La tua sessione è cambiata. Ricomincia.",
+  board: {
+    title: "La classifica di oggi",
+    players: (n) => (n === 1 ? "1 giocatore ha terminato" : `${n} giocatori hanno terminato`),
+    empty: "Nessuno ha ancora completato i gol di oggi. Sii il primo!",
+    rank: (r) => `Posizione #${r}`,
+    join: "Crea un account per partecipare alla classifica di oggi",
+    joinButton: "Partecipa alla classifica",
+    unranked: "I giorni precedenti non valgono per la classifica.",
+    guestPlay: "Stai giocando come ospite: il tuo punteggio non entra in classifica.",
+  },
+};
+
 const fr: Copy = {
   brandA: "À quelle",
   brandB: "minute ?",
@@ -776,8 +864,8 @@ const el: Copy = {
   },
 };
 
-const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, fr, el };
+const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, it, fr, el };
 
 export const minutoCopy = (locale: string): Copy => COPY[locale] ?? en;
 
-export const nameFor = (name: LocalizedName, locale: string): string => (locale === "pt" || locale === "de" || locale === "fr" || locale === "el" ? (name as LocalizedName & { fr?: string; el?: string })[locale] ?? name.en : name[(locale as MinutoLocale)] ?? name.en);
+export const nameFor = (name: LocalizedName, locale: string): string => (locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" ? (name as LocalizedName & { fr?: string; it?: string; el?: string })[locale] ?? name.en : name[(locale as MinutoLocale)] ?? name.en);

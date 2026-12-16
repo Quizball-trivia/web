@@ -12,8 +12,8 @@ export const RANKED_START = "2026-10-02";
 /** Open-ended, mirroring the backend: a day exists once it is seeded. */
 export const PUBLISHED_DAYS = "open";
 
-export type MinutoLocale = "es" | "en" | "ka" | "tr" | "pt" | "de" | "fr" | "el";
-export type LocalizedName = Record<Exclude<MinutoLocale, "pt" | "de" | "fr" | "el">, string> & { pt?: string; de?: string; fr?: string; el?: string };
+export type MinutoLocale = "es" | "en" | "ka" | "tr" | "pt" | "de" | "fr" | "el" | "it";
+export type LocalizedName = Record<Exclude<MinutoLocale, "pt" | "de" | "fr" | "el" | "it">, string> & { pt?: string; de?: string; fr?: string; it?: string; el?: string };
 export type Competition = "FIWC" | "EURO" | "COPA" | "CL" | "EL" | "CLI" | "KLUB" | "USC";
 export type Stage = "final" | "third" | "semi" | "quarter" | "r16" | "r32" | "group" | "playoff" | "other";
 

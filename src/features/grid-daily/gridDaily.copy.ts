@@ -338,6 +338,54 @@ const de: Copy = {
   reportFailed: "Die Meldung konnte nicht gesendet werden. Versuch es erneut.",
 };
 
+const it: Copy = {
+  title: "Griglia giornaliera",
+  subtitle: "Una griglia al giorno. Hai nove tentativi per riempire nove caselle.",
+  guesses: "Tentativi",
+  time: "Tempo",
+  filled: "Completate",
+  tapCell: "Tocca una casella, poi scrivi il nome di un calciatore che soddisfi entrambi i criteri.",
+  finish: "Termina qui",
+  kickOff: "Dai il calcio d’inizio",
+  kickOffFailed: "Impossibile avviare la griglia. Riprova.",
+  movedElsewhere: "La griglia è cambiata in un’altra scheda, quindi il tentativo non è stato conteggiato. Riprova.",
+  movedElsewhereDone: "La griglia è stata completata in un’altra scheda, quindi il tentativo non è stato conteggiato.",
+  kickOffNote: "Le caselle restano nascoste finché non avvii la partita. Il timer parte in quel momento.",
+  finishConfirm: "Vuoi fermarti con {n} tentativi rimasti?",
+  yes: "Sì, termina",
+  no: "Continua a giocare",
+  ambiguous: "Specifica meglio: aggiungi il nome completo. Non hai consumato un tentativo.",
+  wrong: "Non è una corrispondenza. Hai consumato un tentativo.",
+  alreadyUsed: "Hai già usato questo calciatore. Hai consumato un tentativo.",
+  correct: "Casella completata!",
+  resultTitle: "{score} su 9",
+  resultPerfect: "Griglia perfetta",
+  resultTime: "in {time}",
+  rank: "La tua posizione di oggi: {rank}",
+  practice: "Partita di prova: non comparirai in classifica.",
+  share: "Condividi",
+  copied: "Copiato",
+  shareText: "Griglia giornaliera Quizball #{n}\n{score}/9 · {time}\n{grid}\n{url}",
+  leaderboard: "I migliori di oggi",
+  players: "{n} giocatori",
+  empty: "Nessuno ha ancora finito. Sii il primo.",
+  leaderboardFailed: "Impossibile caricare la classifica.",
+  guestNote: "Stai giocando la griglia di ieri. Accedi per giocare a quella di oggi e comparire in classifica.",
+  signIn: "Accedi",
+  loading: "Caricamento della griglia…",
+  unavailable: "La griglia giornaliera non è disponibile al momento.",
+  retry: "Riprova",
+  back: "Indietro",
+  comeBack: "Ogni giorno arriva una nuova griglia.",
+  signInToday: "Accedi per giocare alla griglia di oggi. Le griglie dei giorni precedenti sono disponibili per gli ospiti a giornata conclusa.",
+  alreadyTried: "Hai già provato quel nome qui. Non hai consumato un tentativo.",
+  maybeTried: "Il tuo ultimo tentativo con questo nome potrebbe essere già stato conteggiato. Invialo di nuovo per riprovare.",
+  reportPrompt: "Pensi che “{name}” vada bene per {square}?",
+  reportAction: "Segnala",
+  reported: "Grazie — la verificheremo. La segnalazione non consuma mai un tentativo.",
+  reportFailed: "Impossibile inviare la segnalazione. Riprova.",
+};
+
 const fr: Copy = {
   title: "Défi du jour",
   subtitle: "Un plateau par jour. Neuf tentatives pour remplir neuf cases.",
@@ -434,7 +482,7 @@ const el: Copy = {
   reportFailed: "Δεν ήταν δυνατή η αποστολή της αναφοράς. Δοκίμασε ξανά.",
 };
 
-export const GRID_DAILY_COPY: Record<Locale, Copy> = { en, ka, es, tr, ru, pt, de, fr, el };
+export const GRID_DAILY_COPY: Record<Locale, Copy> = { en, ka, es, tr, ru, pt, de, it, fr, el };
 export type GridDailyCopy = Copy;
 
 export const fillDaily = (template: string, values: Record<string, string | number>): string =>

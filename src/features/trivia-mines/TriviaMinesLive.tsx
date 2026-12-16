@@ -27,7 +27,7 @@ const MAX_STAKE = 500;
 const HEARTBEAT_MS = 10_000;
 
 type Locale = ReturnType<typeof useLocale>["locale"];
-const text = (value: { en: string; ka: string; es?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; el?: string }, locale: Locale) => (locale === "ka" ? value.ka : locale === "es" ? value.es ?? value.en : locale === "pt" ? value.pt ?? value.en : locale === "de" ? value.de ?? value.en : locale === "fr" ? value.fr ?? value.en : locale === "el" ? value.el ?? value.en : locale === "tr" ? value.tr ?? value.en : locale === "ru" ? value.ru ?? value.en : value.en) || value.en;
+const text = (value: { en: string; ka: string; es?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; el?: string }, locale: Locale) => (locale === "ka" ? value.ka : locale === "es" ? value.es ?? value.en : locale === "pt" ? value.pt ?? value.en : locale === "de" ? value.de ?? value.en : locale === "it" ? value.it ?? value.en : locale === "fr" ? value.fr ?? value.en : locale === "el" ? value.el ?? value.en : locale === "tr" ? value.tr ?? value.en : locale === "ru" ? value.ru ?? value.en : value.en) || value.en;
 
 /** Partner play (Freecroco): free, start 100 points, no wallet, coins or live feeds; the host shows the result. */
 export interface TriviaMinesPartnerMode {
@@ -63,7 +63,7 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
   const coin = (size: number) => (partner ? null : <CoinIcon size={size} />);
   const api = useMemo(() => client ?? triviaMinesApi, [client]);
   const { t, locale } = useLocale();
-  const numberLocale = locale === "el" ? "el-GR" : undefined;
+  const numberLocale = locale === "el" ? "el-GR" : locale === "it" ? "it-IT" : undefined;
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: wallet } = useStoreWallet({ enabled: !quiet });

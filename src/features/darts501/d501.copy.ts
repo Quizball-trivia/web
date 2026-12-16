@@ -253,6 +253,43 @@ const copy = {
     legOf: (n: number, of: number) => `Leg ${n}/${of}`, legWon: (name: string) => `${name} gewinnt das Leg`, legWonYou: "Du gewinnst das Leg!", legNoCheckout: "Kein Checkout: der niedrigste Rest gewinnt", legOut: "Alle Pfeile sind weg",
     nextLeg: "Nächstes Leg kommt…", legsStat: "Legs", legsDetail: (n: number) => `${n} ${n === 1 ? "Leg" : "Legs"}`,
   },
+  it: {
+    brand: ["Freccette", "501"] as const,
+    title: "Freccette 501", tag: "Freccette con i calciatori · una manche al giorno",
+    lines: [
+      "Parti da 501. Ogni freccetta è un calciatore della categoria di oggi: il suo numero viene sottratto dal tuo punteggio.",
+      "Chiudi con un punteggio da 0 a −10. Oltre 180 non fai punti; se scendi sotto −10, fai bust.",
+      "10 freccette. Chiudi nel minor numero possibile.",
+    ],
+    roomLines: ["A turno, lancia partendo dal tuo 501.", "Dopo una chiusura (da 0 a −10), la manche finisce; vince chi si avvicina di più a 0. Al meglio delle 3 manche.", "Oltre 180, sotto −10, con un nome errato o allo scadere del tempo: zero punti."],
+    dartsWord: (n: number) => (n === 1 ? "freccetta" : "freccette"),
+    left: "Rimasti", darts: (n: number) => `${n} ${n === 1 ? "freccetta" : "freccette"}`, dartsLeft: (n: number) => `${n} ${n === 1 ? "freccetta rimasta" : "freccette rimaste"}`,
+    window: (lo: number, hi: number) => `Chiudi con ${lo}–${hi}`, maxHint: "Massimo 180 per freccetta",
+    typeMore: "Scrivi il nome completo o scegli un suggerimento",
+    placeholder: "Indica un calciatore", say: "Lancia", giveUp: "Abbandona", asOf: (d: string) => `Al ${d}`,
+    score: (name: string, stat: number) => `${name} −${stat}`, checkout: (name: string, stat: number) => `Chiusura! ${name} −${stat}`, perfect: "Centro perfetto: esattamente 0!",
+    bust: (name: string, stat: number) => `Bust! ${name} (${stat}) supera −10`, over180: (name: string, stat: number) => `${name} vale ${stat}: oltre 180, zero punti`,
+    miss: (t: string) => `${t} qui non vale: zero punti`, repeat: (t: string) => `Hai già usato ${t}: riprova`,
+    uncovered: (t: string) => `Non abbiamo i dati di ${t}: prova con qualcun altro`,
+    unknown: (t: string) => `Non conosciamo "${t}": controlla la grafia`, ambiguous: (t: string) => `"${t}" può riferirsi a più calciatori: scrivi il nome completo`, time: "Tempo scaduto: zero punti",
+    bogey: (name: string, stat: number) => `Con ${name} a ${stat} non puoi chiudere in tre freccette: zero punti`, tagBogey: "Bogey",
+    outs: (n: number) => `Puoi chiudere con ${n} ${n === 1 ? "calciatore" : "calciatori"}`,
+    lastThrows: (name: string, at: number) => `${name} ha chiuso con ${at}: gli altri completano la manche; vince chi si avvicina di più a 0`,
+    tagBust: "Bust", tagOver: "180+", tagMiss: "Zero punti", tagOut: "Chiusura", tagTime: "Tempo",
+    endCheckout: (n: number) => `Hai chiuso in ${n} ${n === 1 ? "freccetta" : "freccette"}!`, endDarts: "Freccette esaurite", endGaveUp: "Hai abbandonato", endLeft: (r: number) => `Punti rimasti: ${r}`,
+    finishesCount: (n: number, from: number) => n === 0 ? `Nessuno chiude da ${from}` : `Da ${from} ${n === 1 ? "potevi chiudere con un solo calciatore" : "potevi chiudere con " + n + " calciatori"}`,
+    finishesLater: "I loro nomi compariranno domani, quando si chiuderà la partita di oggi.",
+    boardPoints: (out: boolean, darts: number, left: number) => (out ? `✓ ${darts}` : `Ne restano ${left}`), boardLabel: "Risultato",
+    boardHint: "✓ = ha chiuso, con il numero di freccette usate. Prima chi ha usato meno freccette, poi chi è più vicino a 0; infine, il punteggio residuo.",
+    staleThrow: "Il tuo punteggio è cambiato in un'altra scheda, quindi questa freccetta non è stata conteggiata: lancia di nuovo.",
+    benched: "in panchina (3 turni scaduti)",
+    finishesTitle: "Avresti potuto chiudere con",
+    shareText: (n: number, result: string, row: string) => `Freccette 501 #${n}: ${result}
+${row}`,
+    yourTurn: "Il tuo lancio", seatTurn: (name: string) => `Tocca a ${name} lanciare`, waiting: "Attendi il tuo turno", sending: "Verifica in corso…",
+    legOf: (n: number, of: number) => `Manche ${n}/${of}`, legWon: (name: string) => `${name} vince la manche`, legWonYou: "Hai vinto la manche!", legNoCheckout: "Nessuna chiusura: vince chi ha il punteggio più basso", legOut: "Tutti hanno finito le freccette",
+    nextLeg: "Prossima manche in arrivo…", legsStat: "Manche", legsDetail: (n: number) => `${n} manche`,
+  },
   fr: {
     brand: ["Fléchettes foot", "501"] as const,
     title: "Fléchettes foot 501", tag: "Fléchettes avec des footballeurs · une manche par jour",
@@ -332,7 +369,7 @@ export const d501Copy = (locale: string) => copy[asWordLocale(locale)];
 /** Numbers that are not counts say what they are under the title (€m as tenable.figures writes it); counts need no label. */
 const UNIT_LABELS: Partial<Record<string, Record<ReturnType<typeof asWordLocale>, string>>> = {
   market_value_eur_m: {
-    en: "Market value in €m", es: "Valor de mercado en M€", pt: "Valor de mercado em milhões de euros", de: "Marktwert in Mio. €", fr: "Valeur marchande en M€",
+    en: "Market value in €m", es: "Valor de mercado en M€", pt: "Valor de mercado em milhões de euros", de: "Marktwert in Mio. €", it: "Valore di mercato in €m", fr: "Valeur marchande en M€",
     tr: "Piyasa değeri (milyon €)", ka: "საბაზრო ღირებულება (მლნ €)", ru: "Рыночная стоимость (млн €)", el: "Αγοραία αξία (εκατ. €)",
   },
 };

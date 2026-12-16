@@ -1,6 +1,6 @@
 import type { AproximadoQuestion } from "./aproximado.rules";
 
-type Locale = "es" | "en" | "ka" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+type Locale = "es" | "en" | "ka" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
 type Kind = AproximadoQuestion["kind"];
 
 const es = {
@@ -518,6 +518,79 @@ const de: Copy = {
   finishedText: "Dieses Match ist bereits beendet.",
 };
 
+const it: Copy = {
+  ...es,
+  brandA: "Vince chi",
+  brandB: "si avvicina di più",
+  round: (n, total) => `Domanda ${n}/${total}`,
+  kinds: { fee: "Costo del trasferimento", value: "Valore di mercato", goals: "Gol", attendance: "Spettatori", height: "Altezza", apps: "Presenze", age: "Età" },
+  inputLabel: "Il tuo numero",
+  inputHint: "Vince chi si avvicina. Risposta esatta: +1.",
+  invalid: "Inserisci un numero.",
+  confirm: "Conferma",
+  you: "Tu",
+  answered: "Ha risposto",
+  thinking: "Sta pensando…",
+  away: "Disconnesso",
+  withdrawn: "Uscito",
+  idle: "Assente",
+  waiting: (n) => (n === 1 ? "In attesa di 1 giocatore…" : `In attesa di ${n} giocatori…`),
+  revealing: "Ci siamo tutti! Ecco le risposte…",
+  yourGuess: (v) => `La tua risposta: ${v}`,
+  itWas: "La risposta esatta era",
+  off: (v) => `${v} di scarto`,
+  exact: "Centro perfetto!",
+  noGuess: "Nessuna risposta",
+  roundWinner: (name) => `${name} vince il turno`,
+  youWonRound: "Hai vinto il turno!",
+  roundTie: "Parità in vetta",
+  nobody: "Nessuno ha risposto",
+  introTitle: (n) => (n === 2 ? "1 contro 1" : `${n} giocatori`),
+  introRules: (top) => [
+    "10 domande sui numeri del calcio: costi dei trasferimenti, gol, spettatori…",
+    "Inserisci il tuo numero prima che scada il tempo. Nessuno vedrà la tua risposta fino alla fine del turno.",
+    top === 1 ? "Chi si avvicina di più fa 1 punto. Risposta esatta: +1." : `Chi si avvicina di più fa ${top}, il successivo ${top - 1}… Risposta esatta: +1.`,
+  ],
+  startsIn: (s) => `Inizia tra ${s}`,
+  finalTitle: "Risultato finale",
+  youWon: "Hai vinto!",
+  youPlace: (p) => `Ti sei classificato #${p}`,
+  tieFirst: "Primo posto a pari merito!",
+  colPoints: "Pt",
+  colWins: "Turni vinti",
+  resultDetail: (wins, error) => `Turni vinti: ${wins} · Errore medio: ${error}%`,
+  colError: "Errore medio",
+  backToRoom: "Torna nella stanza",
+  exit: "Esci",
+  scoringPodium: "Podio (3-2-1)",
+  scoringClosest: "Solo chi si avvicina di più",
+  colPlayer: "Giocatore",
+  cancelledTitle: "Partita annullata",
+  cancelledText: "Non sono rimasti abbastanza giocatori per continuare.",
+  hurry: "Mancano 5 secondi!",
+  answeredOf: (a, b) => `Hanno risposto ${a} su ${b}`,
+  willSend: (v) => `Invierai ${v}`,
+  sending: "Invio in corso",
+  waitingClock: "In attesa che scada il tempo…",
+  leave: "Abbandona la partita",
+  leaveConfirm: "Vuoi abbandonare la partita? Non potrai rientrare.",
+  leaveYes: "Abbandona",
+  leaveNo: "Continua a giocare",
+  offline: "Connessione persa: nuovo tentativo in corso… Potrai ancora rispondere quando ti riconnetti, se la domanda è ancora aperta.",
+  errors: { stale_round: "Il tempo per rispondere a questa domanda è scaduto.", excluded: "La partita è iniziata senza di te.", not_active: "La partita non è in corso.", rate_limited: "Troppo in fretta. Aspetta un momento.", room_not_found: "Questa partita non esiste o è terminata.", not_in_match: "Non partecipi a questa partita.", not_open: "La domanda è stata chiusa.", already_answered: "Hai già risposto a questa domanda.", withdrawn: "Hai già abbandonato la partita.", invalid: "Questo numero non è valido per la domanda.", default: "Impossibile inviare la risposta. Riprova." },
+  youLeftTitle: "Hai abbandonato la partita",
+  youLeftText: "Le tue risposte vengono conteggiate, ma ti classifichi dopo tutti quelli che hanno terminato.",
+  excludedTitle: "La partita è iniziata senza di te",
+  excludedText: "Non hai confermato in tempo. Aspetta nella stanza la prossima partita.",
+  gateTitle: "In attesa che entrino tutti…",
+  gateReady: "Pronto",
+  gateWaiting: "Accesso in corso…",
+  connecting: "Connessione in corso…",
+  retry: "Riprova",
+  finishedTitle: "Partita terminata",
+  finishedText: "Questa partita è già terminata.",
+};
+
 const fr: Copy = {
   ...en,
   brandA: "Au plus",
@@ -664,11 +737,11 @@ const el: Copy = {
   finishedText: "Αυτός ο αγώνας έχει ήδη τελειώσει.",
 };
 
-const COPY: Record<Locale, Copy> = { es, en, ka, tr, ru, pt, de, fr, el };
+const COPY: Record<Locale, Copy> = { es, en, ka, tr, ru, pt, de, it, fr, el };
 export const aproximadoCopy = (locale: string): Copy => COPY[(locale in COPY ? locale : "en") as Locale];
 export type AproximadoCopy = Copy;
 
-const NUMBER_LOCALE: Record<Locale, string> = { es: "es-AR", en: "en-GB", ka: "ka-GE", tr: "tr-TR", ru: "ru-RU", pt: "pt-BR", de: "de-DE", fr: "fr-FR", el: "el-GR" };
+const NUMBER_LOCALE: Record<Locale, string> = { es: "es-AR", en: "en-GB", ka: "ka-GE", tr: "tr-TR", ru: "ru-RU", pt: "pt-BR", de: "de-DE", it: "it-IT", fr: "fr-FR", el: "el-GR" };
 /** "85,5 M€", "74.500 espectadores": the number in the reader's locale with the question's unit. */
 /** es/en/pt/de pool units take a singular after exactly 1; fr after 0 or 1; ka and tr keep the singular after any number. */
 const SINGULAR_UNIT: Record<string, string> = {

@@ -410,6 +410,59 @@ const methodologyCopy: Record<Locale, EditorialMethodologyCopy> = {
     careerPathLink: "Quiz zum Karriereweg eines Fußballers",
     clubBadgesLink: "Quiz zu Fußballvereinswappen",
   },
+  it: {
+    metaTitle: "Metodo editoriale di Quizball: come verifichiamo le domande",
+    metaDescription:
+      "Scopri come Quizball ricerca, revisiona, aggiorna e corregge le domande di quiz sul calcio per i suoi quiz gratuiti e il gioco multigiocatore.",
+    backLabel: "Cos’è Quizball",
+    eyebrow: "Standard editoriali",
+    title: "Come Quizball verifica le domande dei quiz di calcio",
+    intro:
+      "Un buon quiz sul calcio mette alla prova le tue conoscenze, non la tua capacità di interpretare formulazioni vaghe. Ecco il processo che seguiamo per rendere le domande chiare, aggiornate e corrette.",
+    updated: "Ultimo aggiornamento: 30 agosto 2026",
+    sections: [
+      {
+        title: "1. Partiamo da un fatto verificabile sul calcio",
+        body:
+          "Ogni domanda si basa su un fatto preciso relativo a un calciatore, una squadra, una competizione, una partita o un record. Quando possibile, preferiamo fonti ufficiali di competizioni e squadre, banche dati statistiche consolidate e testate affidabili a elenchi senza fonti.",
+      },
+      {
+        title: "2. Verifichiamo la risposta e le alternative",
+        body:
+          "Esaminiamo insieme la risposta corretta, la formulazione e tutte le alternative. Una risposta errata deve essere abbastanza plausibile da rendere interessante la domanda, ma non deve ammettere una seconda risposta difendibile.",
+      },
+      {
+        title: "3. Indichiamo la data o la stagione quando i fatti possono cambiare",
+        body:
+          "Mercato, record, classifiche e rose attuali cambiano. Le domande su fatti soggetti a cambiamenti riportano la stagione, la competizione o la data di riferimento, così la risposta non lascia dubbi.",
+      },
+      {
+        title: "4. Stabiliamo la difficoltà senza ricorrere a trabocchetti",
+        body:
+          "La difficoltà deve dipendere dalle conoscenze calcistiche richieste, non da una grammatica confusa o da presupposti nascosti. Alterniamo domande accessibili a fatti più approfonditi e analizziamo i dati sulle risposte quando ne abbiamo raccolti abbastanza.",
+      },
+      {
+        title: "5. Teniamo i quiz pubblici separati dalla disponibilità in Classificata",
+        body:
+          "Pubblicare un quiz per chi arriva dai motori di ricerca non inserisce automaticamente quelle domande nelle partite classificate. Le pagine dei quiz pubblici e il catalogo delle domande competitive hanno controlli di disponibilità separati.",
+      },
+      {
+        title: "6. Correggiamo gli errori rilevanti e registriamo gli aggiornamenti effettivi",
+        body:
+          "Quando troviamo un errore rilevante, correggiamo o rimuoviamo la domanda interessata. Gli indicatori di aggiornamento della pagina, comprese le date della sitemap, cambiano solo dopo un aggiornamento significativo dei contenuti, non automaticamente a ogni richiesta.",
+      },
+    ],
+    correctionHeading: "Hai trovato una domanda da ricontrollare?",
+    correctionBody:
+      "Indicaci il nome del quiz, la domanda e la fonte che ritieni giustifichi una correzione. Verificheremo il fatto e la formulazione.",
+    correctionLink: "Scrivi a nika@quizball.io",
+    exploreHeading: "Scopri il metodo in pratica",
+    exploreBody:
+      "Prova due dei formati di Quizball più utili per mettere alla prova le tue conoscenze sul calcio oppure esplora tutti i quiz gratuiti.",
+    hubLink: "Esplora tutti i quiz di calcio",
+    careerPathLink: "Quiz sul percorso di carriera di un calciatore",
+    clubBadgesLink: "Quiz sugli stemmi delle squadre di calcio",
+  },
   fr: {
     metaTitle: "Méthodologie éditoriale de QuizBall — Comment les questions sont vérifiées",
     metaDescription:
@@ -623,6 +676,21 @@ export const ABOUT_CREDIBILITY_COPY: Record<Locale, AboutCredibilityCopy> = {
     hubLink: "Alle Fußballquizze",
     careerPathLink: "Karriereweg-Quiz",
     clubBadgesLink: "Vereinswappen-Quiz",
+  },
+  it: {
+    eyebrow: "Quiz sul calcio basati su fonti affidabili",
+    title: "Domande chiare, fatti verificati e aggiornamenti trasparenti",
+    body:
+      "Quizball documenta le fonti delle domande e spiega come le revisiona e le corregge. Inoltre, la disponibilità dei quiz pubblici nei risultati di ricerca è gestita separatamente dal catalogo delle partite classificate.",
+    methodologyLink: "Leggi il nostro metodo editoriale",
+    reportLink: "Leggi l’Indice della conoscenza calcistica 2026",
+    pressLink: "Risorse per la stampa e le citazioni",
+    exploreHeading: "Scopri Quizball",
+    exploreBody:
+      "Esplora tutti i quiz di calcio gratuiti oppure prova Percorso di carriera e Stemmi delle squadre, due dei formati più apprezzati dai tifosi.",
+    hubLink: "Tutti i quiz di calcio",
+    careerPathLink: "Quiz sul percorso di carriera",
+    clubBadgesLink: "Quiz sugli stemmi delle squadre",
   },
   fr: {
     eyebrow: "Des quiz de football fiables",

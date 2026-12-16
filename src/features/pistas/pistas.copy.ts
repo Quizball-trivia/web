@@ -569,6 +569,89 @@ const de: Copy = {
   },
 };
 
+const it: Copy = {
+  brandA: "Indovina",
+  brandB: "il calciatore",
+  player: (n, total) => `Calciatore ${n} / ${total}`,
+  pointsInPlay: "Punti in palio",
+  score: "I tuoi punti",
+  revealClue: "Rivela l’indizio",
+  clueLocked: "Indizio bloccato",
+  inputLabel: "Inserisci il cognome del calciatore",
+  inputPlaceholder: "Cognome…",
+  inputHint: "Cognome o soprannome · gli accenti e le maiuscole non contano",
+  guess: "Indovina",
+  giveUp: "Abbandona",
+  wrong: "Sbagliato",
+  lastChance: (clues) => (clues > 0 ? `Ultima possibilità: puoi scoprire ${clues === 1 ? "1 altro indizio" : `${clues} altri indizi`} e hai 1 tentativo.` : "Ultima possibilità: hai 1 tentativo."),
+  solved: (n) => `Esatto! +${n}`,
+  missed: "Sarà per la prossima volta",
+  was: (name) => `Era ${name}`,
+  revealLater: "La risposta di oggi sarà visibile domani in “Giorni passati”.",
+  next: "Prossimo calciatore",
+  finish: "Vedi il risultato",
+  kinds: { confed: "Confederazione", position: "Ruolo", foot: "Piede preferito", decade: "Decennio", fact: "Indizio" },
+  positions: { GK: "POR", DF: "DIF", MF: "CEN", FW: "ATT" },
+  feet: { left: "Uscito", right: "Giuste" },
+  intro: {
+    lines: [
+      "10 calciatori al giorno, ciascuno con 10 indizi dal più difficile al più facile.",
+      "Indovina al primo indizio per 10 punti. Ogni indizio che chiedi costa 1 punto.",
+      "Inserisci il cognome (gli accenti non contano). Se sbagli una volta, hai un altro tentativo e puoi chiedere al massimo altri 3 indizi.",
+    ],
+    start: "Gioca",
+    resume: (n) => `Continua · calciatore ${n}`,
+    past: "Giorni passati",
+    newBoard: "Ogni giorno alle 00:00 arrivano 10 nuovi calciatori (ora argentina).",
+    soon: "I primi indizi arriveranno presto.",
+  },
+  end: {
+    score: "Punti",
+    of: (max) => `di ${max}`,
+    solved: "Indovinati",
+    avgClues: "Indizi per risposta",
+    streak: "Serie",
+    days: (n) => (n === 1 ? "1 giorno" : `${n} giorni`),
+    comeBack: "Domani arrivano 10 nuovi calciatori.",
+    share: "Condividi",
+    whatsapp: "WhatsApp",
+    copy: "Copia",
+    copied: "Copiato!",
+    past: "Gioca con i giorni passati",
+    more: "Altri giochi",
+    answers: "Risposte",
+    answersLater: "Le risposte di oggi saranno visibili domani.",
+    clues: (n) => (n === 1 ? "1 indizio" : `${n} indizi`),
+  },
+  archive: { title: "Giorni passati", played: (s) => `${s} pt`, inProgress: "In corso", notPlayed: "Non giocato", today: "Oggi", back: "Indietro" },
+  shareText: (n, score, grid, url) => `Indovina il calciatore #${n} — ${score}/100
+${grid}
+Riesci a battermi? ${url}`,
+  report: "Segnala un errore in un indizio",
+  reported: "Grazie! Lo controlleremo.",
+  exit: "Esci",
+  loading: "Caricamento degli indizi…",
+  loadError: "Non è stato possibile caricare gli indizi. Riprova tra poco.",
+  retry: "Riprova",
+  actionError: "Connessione persa. Riprova.",
+  restarted: "La tua partita è cambiata (su un altro dispositivo o per una correzione). L'abbiamo ricaricata.",
+  dayOver: "La giornata è finita in Argentina: ci sono nuovi calciatori.",
+  guestYesterday: "Stai giocando a un giorno passato. Crea un account per giocare a quello di oggi e partecipare alla classifica.",
+  playToday: "Gioca a quelli di oggi",
+  maintenance: "Il gioco è in manutenzione. Torna presto.",
+  sessionChanged: "La tua sessione è cambiata. Ricomincia.",
+  board: {
+    title: "La classifica di oggi",
+    players: (n) => (n === 1 ? "1 giocatore ha terminato" : `${n} giocatori hanno terminato`),
+    empty: "Nessuno ha ancora completato gli indizi di oggi. Sii il primo!",
+    rank: (r) => `#${r} oggi`,
+    join: "Crea un account per partecipare alla classifica di oggi",
+    joinButton: "Partecipa alla classifica",
+    unranked: "I giorni passati non valgono per la classifica.",
+    guestPlay: "Stai giocando come ospite: il tuo punteggio non entra in classifica.",
+  },
+};
+
 const fr: Copy = {
   brandA: "Devine",
   brandB: "le joueur",
@@ -731,10 +814,10 @@ const el: Copy = {
   },
 };
 
-const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, fr, el };
+const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, it, fr, el };
 
 export const pistasCopy = (locale: string): Copy => COPY[locale] ?? en;
 
-/** Clue text in the page locale; ka/tr/ru/pt/de/fr/el fall back to English, then Spanish. */
+/** Use a translated clue or answer when available, then fall back to English and Spanish. */
 export const textFor = (text: LocalizedText, locale: string): string =>
-  (locale === "ka" ? text.ka : locale === "tr" ? text.tr : locale === "ru" ? text.ru : locale === "es" ? text.es : locale === "pt" ? text.pt : locale === "de" ? (text as LocalizedText & { de?: string }).de : locale === "fr" ? (text as LocalizedText & { fr?: string }).fr : locale === "el" ? (text as LocalizedText & { el?: string }).el : text.en) || text.en || text.es;
+  (Object.hasOwn(text, locale) && text[locale as keyof LocalizedText]) || text.en || text.es;
