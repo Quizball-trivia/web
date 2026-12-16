@@ -625,6 +625,97 @@ const de: Copy = {
   },
 };
 
+const it: Copy = {
+  brandA: "Campo",
+  brandB: "minato",
+  round: (n, total) => `Turno ${n} / ${total}`,
+  extendedRound: (n, total) => `Sfida estesa · Turno ${n} / ${total}`,
+  difficulty: { easy: "Facile", medium: "Medio", hard: "Difficile" },
+  found: "Trovati",
+  pot: "Montepremi",
+  points: "pt",
+  bank: (n) => `Incassa · +${n}`,
+  bankHint: "Trova almeno un calciatore per incassare",
+  next: "Turno successivo",
+  finish: "Vedi il risultato",
+  perfect: (n) => `Turno perfetto! +${n}`,
+  banked: (n) => `Incassati: +${n}`,
+  mine: (lost) => (lost > 1 ? `Mina! Hai perso i ${lost} punti di questo turno` : lost === 1 ? "Mina! Hai perso il punto di questo turno" : "Mina!"),
+  mineCard: "Mina",
+  fitCard: "Corrisponde all'indizio",
+  revealLater: "Le risposte di oggi saranno disponibili domani in “Giorni precedenti”.",
+  tooManyRuns: "Hai raggiunto il limite giornaliero per gli ospiti. Crea un account per continuare a giocare e comparire in classifica.",
+  intro: {
+    title: (n) => `Campo minato #${n}`,
+    /** First intro line on a day before the short daily run (all 20 rounds ranked). */
+    longRun: "20 turni, sempre più difficili.",
+    lines: [
+      "5 turni veloci al giorno, circa 2 minuti. Ne vuoi ancora? Poi ti aspetta la sfida estesa.",
+      "A ogni turno vedi 16 calciatori: 12 corrispondono all'indizio e 4 sono mine.",
+      "Tocca quelli che corrispondono all'indizio. Se trovi una mina, perdi i punti di quel turno.",
+      "Incassa quando vuoi per tenere i punti guadagnati. Se trovi tutti e 12, ottieni un bonus di +3.",
+    ],
+    start: "Gioca",
+    resume: (n) => `Continua · turno ${n}`,
+    past: "Giorni precedenti",
+    newBoard: "Una nuova griglia ogni giorno a mezzanotte (ora dell'Argentina).",
+  },
+  end: {
+    title: (n) => `Campo minato #${n}`,
+    score: "Punti",
+    of: (max) => `su ${max}`,
+    perfects: "Turni perfetti",
+    mines: "Mine colpite",
+    streak: "Serie",
+    days: (n) => (n === 1 ? "1 giorno" : `${n} giorni`),
+    comeBack: "Nuova griglia domani.",
+    daily: "Partita giornaliera",
+    extendedTitle: "Ne vuoi ancora?",
+    extendedHint: (n) => `Sfida estesa: altri ${n} turni, ancora più difficili. È facoltativa: il tuo punteggio in classifica resta invariato.`,
+    extendedStart: "Gioca la sfida estesa",
+    extendedResume: (n) => `Continua la sfida estesa · turno ${n}`,
+    extendedScore: (score, rounds) => `Sfida estesa: ${score} pt in ${rounds} ${rounds === 1 ? "turno" : "turni"}`,
+    share: "Condividi il risultato",
+    whatsapp: "WhatsApp",
+    copy: "Copia",
+    copied: "Copiato!",
+    past: "Gioca i giorni precedenti",
+    signup: "Crea un account e gioca a tutti i giochi di Quizball",
+    signupButton: "Registrati",
+    more: "Altri giochi",
+    trivia: "Quiz trappola",
+    grid: "Tris di calcio",
+  },
+  archive: { title: "Giorni precedenti", played: (s) => `${s} pt`, inProgress: "In corso", notPlayed: "Non giocato", today: "Oggi", back: "Indietro" },
+  shareText: (n, score, grid, url) => `Campo minato #${n} — ${score} pt
+${grid}
+Riesci a battermi? ${url}`,
+  report: "Segnala un errore",
+  reported: "Grazie! Controlleremo.",
+  exit: "Esci",
+  loading: "Caricamento della griglia…",
+  loadError: "Non siamo riusciti a caricare la griglia. Riprova tra poco.",
+  retry: "Riprova",
+  actionError: "Connessione persa. Riprova.",
+  restarted: "La tua partita è cambiata (su un altro dispositivo o per una correzione). L’abbiamo ricaricata.",
+  dayOver: "La giornata è finita in Argentina: la nuova griglia è pronta.",
+  guestYesterday: "Stai giocando sulla griglia di ieri. Crea un account per giocare a quella di oggi e comparire in classifica.",
+  playToday: "Gioca sulla griglia di oggi",
+  maintenance: "Il gioco è in manutenzione. Torna presto.",
+  sessionChanged: "La tua sessione è cambiata. Ricomincia la partita.",
+  board: {
+    title: "Classifica di oggi",
+    players: (n) => (n === 1 ? "1 giocatore ha finito" : `${n} giocatori hanno finito`),
+    empty: "Nessuno ha ancora completato la griglia di oggi. Sii il primo!",
+    you: "Tu",
+    rank: (r) => `Posizione n. ${r}`,
+    join: "Crea un account per entrare nella classifica di oggi",
+    joinButton: "Entra in classifica",
+    unranked: "I giorni precedenti non valgono per la classifica.",
+    guestPlay: "Stai giocando come ospite: il tuo punteggio non entra in classifica.",
+  },
+};
+
 const fr: Copy = {
   brandA: "Démineur",
   brandB: "foot",
@@ -803,7 +894,7 @@ const el: Copy = {
   },
 };
 
-export const buscaminasCopy = (locale: string): Copy => (locale === "es" ? es : locale === "ka" ? ka : locale === "tr" ? tr : locale === "ru" ? ru : locale === "pt" ? pt : locale === "de" ? de : locale === "fr" ? fr : locale === "el" ? el : en);
+export const buscaminasCopy = (locale: string): Copy => (locale === "es" ? es : locale === "ka" ? ka : locale === "tr" ? tr : locale === "ru" ? ru : locale === "pt" ? pt : locale === "de" ? de : locale === "it" ? it : locale === "fr" ? fr : locale === "el" ? el : en);
 /** Prompts ship in es/en and, from content v2, ka/tr/ru/pt; a missing locale falls back to English. */
-export const promptFor = (prompt: { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; el?: string }, locale: string) =>
-  (locale === "es" ? prompt.es : locale === "ka" ? prompt.ka : locale === "tr" ? prompt.tr : locale === "ru" ? prompt.ru : locale === "pt" ? prompt.pt : locale === "de" ? prompt.de : locale === "fr" ? prompt.fr : locale === "el" ? prompt.el : undefined) ?? prompt.en;
+export const promptFor = (prompt: { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; el?: string }, locale: string) =>
+  (locale === "es" ? prompt.es : locale === "ka" ? prompt.ka : locale === "tr" ? prompt.tr : locale === "ru" ? prompt.ru : locale === "pt" ? prompt.pt : locale === "de" ? prompt.de : locale === "it" ? prompt.it : locale === "fr" ? prompt.fr : locale === "el" ? prompt.el : undefined) ?? prompt.en;

@@ -1,6 +1,6 @@
 /** Copy of the word games' screens (played for both, name chain). The lobby and SEO pages keep their own strings. */
-export type WordLocale = "tr" | "en" | "es" | "ka" | "ru" | "pt" | "de" | "fr" | "el";
-export const asWordLocale = (locale: string): WordLocale => (locale === "tr" || locale === "es" || locale === "ka" || locale === "ru" || locale === "pt" || locale === "de" || locale === "fr" || locale === "el" ? locale : "en");
+export type WordLocale = "tr" | "en" | "es" | "ka" | "ru" | "pt" | "de" | "fr" | "el" | "it";
+export const asWordLocale = (locale: string): WordLocale => (locale === "tr" || locale === "es" || locale === "ka" || locale === "ru" || locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" ? locale : "en");
 
 /** 1 игрок, 2 игрока, 5 игроков; 11–14 always take the many form. */
 export const russianPlural = (n: number, one: string, few: string, many: string) =>
@@ -31,6 +31,12 @@ const shared = {
     youWon: "Du hast gewonnen!", tieFirst: "Geteilte Führung!", youPlace: (n: number) => `Du bist auf Platz ${n}`, left: "Verlassen", away: "Getrennt", backToRoom: "Zurück zum Raum",
     rivalLeft: "Dein Gegner hat das Match verlassen.", offline: "Keine Verbindung: Verbindung wird wiederhergestellt…", leave: "Match verlassen", leaveConfirm: "Match verlassen? Du kannst nicht zurückkehren.", leaveYes: "Verlassen", leaveNo: "Weiterspielen",
     iWasRight: "Meine Antwort war richtig", reported: "Danke, wir prüfen das.", startsIn: "Startet",
+  },
+  it: {
+    exit: "Esci", you: "Tu", rival: "Avversario", placeholder: "Scrivi il nome di un calciatore", say: "Invia", won: "Hai vinto la partita!", lost: "Hai perso la partita", draw: "Pareggio",
+    youWon: "Hai vinto!", tieFirst: "Pari merito al primo posto!", youPlace: (n: number) => `Hai chiuso al ${n}º posto`, left: "Uscito", away: "Disconnesso", backToRoom: "Torna nella stanza",
+    rivalLeft: "Il tuo avversario ha abbandonato.", offline: "Nessuna connessione: nuovo tentativo di connessione…", leave: "Abbandona la partita", leaveConfirm: "Vuoi abbandonare la partita? Non potrai rientrare.", leaveYes: "Abbandona", leaveNo: "Continua a giocare",
+    iWasRight: "Avevo ragione", reported: "Grazie, verificheremo.", startsIn: "Inizia",
   },
   fr: {
     exit: "Quitter", you: "Tu", rival: "Adversaire", placeholder: "Saisis un joueur", say: "Envoyer", won: "Tu as gagné le match !", lost: "Tu as perdu le match", draw: "Match nul",
@@ -112,6 +118,18 @@ const sharedPlayer = {
     answers: (n: number) => `Richtige Antworten (${n})`, more: (n: number) => `+${n} mehr`, next: "Nächstes Paar folgt…",
     answeredCount: (n: number, of: number) => `Spieler mit Treffer: ${n}/${of}`, firstWas: (name: string) => `Erster Treffer: ${name}`, youFirst: "Du warst zuerst!", noAnswer: "keine Antwort",
     foundStat: "Gefunden", foundDetail: (n: number, of: number) => `Paare gefunden: ${n}/${of}`, summary: "Paare",
+  },
+  it: {
+    brand: ["DOPPIO", "EX"] as const,
+    rules: ["Due squadre vengono svelate nello stesso momento.", "Scrivi il nome di un calciatore che ha giocato in entrambe. I prestiti contano.", "Una risposta sbagliata ti blocca per 1 secondo."],
+    duelRule: "La prima risposta corretta vale un punto. Vince chi arriva per primo a 3 punti.", partyRule: "8 turni. La prima risposta corretta vale 3 punti, la seconda 2 e tutte le altre risposte corrette 1.",
+    prompt: "Scrivi il nome di un calciatore che ha giocato in entrambe", round: (n: number, of: number) => `Turno ${n} / ${of}`, roundOpen: (n: number) => `Turno ${n}`,
+    wrong: (text: string) => `“${text}” non ha giocato in entrambe`, locked: (s: number) => `Sbagliato! Aspetta ${s} s`, got: (name: string) => `${name} è giusto!`,
+    waitRival: "La tua risposta è confermata…", lockedIn: "Risposta inviata. In attesa degli altri…", sending: "Invio in corso…",
+    pointYou: "Punto per te!", pointRival: "Punto per il tuo avversario", pointBoth: "Punto condiviso", nobody: "Nessuno ha trovato un nome",
+    answers: (n: number) => `Risposte valide (${n})`, more: (n: number) => `+altre ${n}`, next: "Prossima coppia in arrivo…",
+    answeredCount: (n: number, of: number) => `${n}/${of} giocatori hanno trovato un nome`, firstWas: (name: string) => `Il primo a trovarlo: ${name}`, youFirst: "Sei arrivato per primo!", noAnswer: "nessuna risposta",
+    foundStat: "Trovata", foundDetail: (n: number, of: number) => `${n} di ${of} coppie`, summary: "Coppie",
   },
   fr: {
     brand: ["JOUEUR EN", "COMMUN"] as const,
@@ -216,6 +234,16 @@ const nameChain = {
     out: "Ausgeschieden", youOut: "Du bist in dieser Runde ausgeschieden. Warte auf die nächste.", knocked: (name: string) => `${name} ist ausgeschieden`, roundTo: (name: string) => `${name} hat die Runde gewonnen`, lastStanding: "Letzter Spieler",
     answersStat: "Antworten", answersDetail: (n: number) => `Richtige Antworten: ${n}`, chainTitle: "Kette",
   },
+  it: {
+    brand: ["CATENA DI", "CALCIATORI"] as const,
+    yourTurn: (letter: string) => `Tocca a te: scrivi un calciatore che inizia con ${letter}`, seatTurn: (name: string, letter: string) => `${name} sta scrivendo: lettera ${letter}`,
+    nextLetter: "Prossima lettera", round: (n: number) => `Turno ${n}`, supplied: "Scelto dal gioco", fresh: "Nessuno poteva più rispondere con quella lettera, così il gioco ha scelto un nuovo nome.",
+    unknown: (text: string) => `“${text}” non è nell’elenco, riprova`, letter: (name: string, starts: string, need: string) => `${name} inizia con ${starts}, ti serve ${need}`, repeat: (name: string) => `${name} è già stato usato`,
+    roundWon: "Hai vinto il turno!", roundLost: "Hai perso il turno", time: "Tempo scaduto", passed: "Abbandonato", leftTurn: "Hai abbandonato la partita", giveUp: "Abbandona",
+    could: (letter: string) => `Nomi che iniziano con ${letter}`, nextRound: "Il prossimo turno sta per iniziare…", waiting: "Il tuo avversario sta scrivendo…", sending: "Invio in corso…",
+    out: "Chiusura", youOut: "Sei fuori da questo turno. Aspetta il prossimo.", knocked: (name: string) => `${name} è fuori`, roundTo: (name: string) => `${name} ha vinto il turno`, lastStanding: "Ultimo in gioco",
+    answersStat: "Risposte", answersDetail: (n: number) => `${n} ${n === 1 ? "risposta corretta" : "risposte corrette"}`, chainTitle: "Catena",
+  },
   fr: {
     brand: ["LA DERNIÈRE", "LETTRE"] as const,
     yourTurn: (letter: string) => `À toi : cite un joueur qui commence par ${letter}`, seatTurn: (name: string, letter: string) => `${name} écrit : lettre ${letter}`,
@@ -305,6 +333,15 @@ const daily = {
     share: "Teilen", copy: "Kopieren", copied: "Kopiert", friends: "Mit Freunden spielen (2–6)", friendsSignIn: "Melde dich an, um mit Freunden zu spielen", points: "Pkt.",
     board: { title: "Heutige Rangliste", players: (n: number) => `${n} Spieler`, empty: "Heute ist noch niemand fertig. Sei der Erste.", join: "Registriere dich für die Rangliste.", joinButton: "Registrieren" },
   },
+  it: {
+    loading: "Caricamento…", loadError: "Impossibile caricare la partita.", retry: "Riprova", exit: "Esci", soon: "La prima giornata sarà disponibile a breve.", back: "Indietro",
+    play: "Gioca", resume: "Continua", seeResult: "Vedi il risultato", archive: "Giorni passati", archiveTitle: "Giorni passati", today: "Oggi", next: "Avanti",
+    guestPast: "Stai giocando da ospite una giornata passata. Non vale per la classifica.", guestToday: "Per giocare alla sfida di oggi serve un account. Da ospite puoi giocare le giornate passate.",
+    playToday: "Registrati per giocare oggi", practice: "Questa giornata non vale per la classifica (allenamento).", rank: (n: number) => `Oggi sei al ${n}º posto`,
+    notices: { dayOver: "La giornata è finita. È disponibile una nuova sfida.", guestToday: "Per giocare alla sfida di oggi serve un account.", maintenance: "Breve manutenzione. Riprova tra poco.", restarted: "I contenuti di questa giornata sono stati aggiornati; ricominci da capo.", sessionChanged: "La tua sessione è cambiata. Ricomincia.", actionError: "Qualcosa è andato storto. Riprova.", connection: "Nessuna connessione: nuovo tentativo di connessione…" },
+    share: "Condividi", copy: "Copia", copied: "Copiato", friends: "Gioca con gli amici (2–6)", friendsSignIn: "Accedi per giocare con gli amici", points: "Pt",
+    board: { title: "La classifica di oggi", players: (n: number) => `${n} giocator${n === 1 ? "e" : "i"}`, empty: "Nessuno ha ancora completato la sfida di oggi. Tocca a te!", join: "Registrati per entrare in classifica.", joinButton: "Registrati" },
+  },
   fr: {
     loading: "Chargement…", loadError: "Impossible de charger le jeu.", retry: "Réessayer", exit: "Quitter", soon: "Le premier jour sera bientôt disponible.", back: "Retour",
     play: "Jouer", resume: "Continuer", seeResult: "Voir le résultat", archive: "Jours précédents", archiveTitle: "Jours précédents", today: "Aujourd’hui", next: "Suivant",
@@ -385,6 +422,14 @@ const sharedPlayerDaily = {
     endTitle: "Für heute fertig", result: (n: number, of: number) => `Gefundene Paare: ${n}/${of}`, summary: "Paare", notFound: "nicht gefunden", late: "Die Zeit war abgelaufen. Die Antwort zählt nicht.",
     shareText: (number: number, score: number, of: number) => `Spieler für beide Vereine #${number}: ${score}/${of}`, speedLabel: "Tempo",
   },
+  it: {
+    title: "Doppio ex", tag: "Dieci coppie di squadre al giorno",
+    lines: (seconds: number) => ["Ogni giorno, dieci coppie di squadre.", `Per ogni coppia, scrivi il nome di un calciatore che ha giocato in entrambe le squadre: hai ${seconds} secondi.`, "Ogni coppia trovata vale 1 punto. Chi è più veloce sale in classifica."],
+    pair: (n: number, of: number) => `Coppia ${n}/${of}`, found: "Esatto!", missed: "Tempo scaduto", yourAnswer: (name: string) => `La tua risposta: ${name}`,
+    answersTomorrow: (n: number) => `Risposte valide: ${n}. I nomi saranno svelati a fine giornata.`, nextPair: "Prossima coppia", finish: "Vedi il risultato", othersFound: "Altri calciatori che hanno giocato in entrambe le squadre", othersMissed: "Potevi rispondere così",
+    endTitle: "Per oggi è finita", result: (n: number, of: number) => `Hai trovato ${n} ${n === 1 ? "coppia" : "coppie"} su ${of}`, summary: "Coppie", notFound: "non trovato", late: "Il tempo era scaduto: la risposta non è stata conteggiata.",
+    shareText: (number: number, score: number, of: number) => `Doppio ex #${number}: ${score}/${of}`, speedLabel: "Velocità",
+  },
   fr: {
     title: "Joueur en commun", tag: "Dix paires par jour",
     lines: (seconds: number) => ["Dix paires de clubs chaque jour.", `Pour chaque paire, saisis le nom d’un joueur qui a joué pour les deux clubs : tu as ${seconds} secondes.`, "Chaque paire trouvée rapporte 1 point. Plus tu réponds vite, mieux tu es classé."],
@@ -459,6 +504,14 @@ const nameChainDaily = {
     chainOver: "Kette vorbei", capped: "Kette komplett!", soFar: (n: number) => `Bisher: ${n} Spieler`, nextChain: "Nächste Kette", finish: "Ergebnis anzeigen",
     endTitle: "Für heute fertig", footballers: (n: number) => `${n} Fußballer`, longest: (n: number) => `Längste Kette: ${n}`, chains: "Ketten", longestLabel: "Längste",
     shareText: (number: number, score: number, chains: string) => `Fußballer-Wortkette #${number}: ${score} Fußballer (${chains})`,
+  },
+  it: {
+    title: "Catena di calciatori", tag: "Tre catene al giorno",
+    lines: ["Ti diamo il nome di un calciatore. Scrivi il nome di un altro calciatore che inizi con l’ultima lettera di quel nome.", "Vale sia il nome sia il cognome: Anthony Martial va bene per A e per M.", "Hai 10 secondi per risposta; il tempo diminuisce man mano che la catena si allunga. Tre catene al giorno: quanti calciatori riesci a trovare in totale?"],
+    chainOf: (n: number, of: number) => `Catena ${n}/${of}`, tooFast: "Troppo veloce! Aspetta un momento.", late: "Il tempo era scaduto: la risposta non è stata conteggiata.",
+    chainOver: "Catena terminata", capped: "Catena completata!", soFar: (n: number) => `Finora: ${n} ${n === 1 ? "calciatore" : "calciatori"}`, nextChain: "Prossima catena", finish: "Vedi il risultato",
+    endTitle: "Per oggi è finita", footballers: (n: number) => `${n} ${n === 1 ? "calciatore" : "calciatori"}`, longest: (n: number) => `Catena più lunga: ${n}`, chains: "Catene", longestLabel: "Record",
+    shareText: (number: number, score: number, chains: string) => `Catena di calciatori #${number}: ${score} ${score === 1 ? "calciatore" : "calciatori"} (${chains})`,
   },
   fr: {
     title: "La dernière lettre", tag: "Trois chaînes par jour",

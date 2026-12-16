@@ -3,7 +3,7 @@ import type { MiniLocale } from "@/features/mini-games/lib/i18n";
 import { SAMPLE_QUESTIONS } from "./data/sampleQuestions";
 import type { SampleQuestion } from "./types";
 
-/** The frozen four-language bank in the mini-game engines' question shape. */
+/** The frozen multilingual bank in the mini-game engines' question shape. */
 export function sampleTriviaQuestions(locale: MiniLocale): TriviaQuestion[] {
   return SAMPLE_QUESTIONS.map((q) => toTriviaQuestion(q, locale));
 }

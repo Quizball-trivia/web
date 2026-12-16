@@ -413,6 +413,59 @@ const de: OnlineCopy = {
   guestProgress: { title: "Gast-Fortschritt übernehmen", placement: (p, n) => `Platzierung ${p} von ${n}`, coins: (n) => `+${n} Münzen`, skip: "Nicht meins — überspringen", checking: "Gast-Fortschritt wird geprüft", failed: "Dein Gast-Fortschritt konnte nicht geladen werden.", retry: "Erneut versuchen", without: "Ohne Gast-Fortschritt fortfahren" },
 };
 
+const it: OnlineCopy = {
+  playRanked: "Gioca in modalità classificata (1v1)",
+  rankedHint: "Vinci le partite per scalare la classifica di questo gioco",
+  ranked: "Classificata",
+  searching: "Ricerca di un avversario",
+  stillSearching: "Ricerca ancora in corso",
+  found: "Avversario trovato",
+  cancel: "Annulla",
+  you: "Tu",
+  back: "Indietro",
+  notAvailable: "La modalità classificata non è al momento disponibile.",
+  connecting: "Connessione in corso",
+  errors: {
+    no_opponent: "Non c'è nessuno al momento. Riprova tra poco.",
+    expired: "Non c'è nessuno al momento. Riprova tra poco.",
+    unavailable: "La modalità classificata non è al momento disponibile.",
+    offline: "La connessione è caduta e la ricerca si è interrotta.",
+    other_queue: "Hai avviato un'altra ricerca, quindi questa si è interrotta.",
+    claimed: "Ora hai un account. Accedi per continuare a giocare in modalità classificata.",
+    room_queue_unavailable: "La modalità classificata non è al momento disponibile.",
+    room_queue_members_only: "Accedi per giocare in modalità classificata.",
+    room_queue_signed_up: "Ora hai un account. Accedi per continuare a giocare in modalità classificata.",
+    room_queue_rate_limited: "Hai fatto tante ricerche. Fai una breve pausa.",
+    room_already_playing: "Sei già in partita.",
+    room_search_busy: "Attendi un momento e riprova.",
+    default: "Non è stato possibile avviare la ricerca. Riprova.",
+  },
+  result: {
+    pending: "Stiamo calcolando il tuo grado",
+    placement: (played, needed) => `Partita di piazzamento ${played} di ${needed}`,
+    placementLeft: (left) => (left === 1 ? "Ti manca 1 partita per ottenere il tuo grado" : `Ti mancano ancora ${left} partite per ottenere il tuo grado`),
+    placed: "Sei in classifica",
+    rp: "RP",
+    coins: "monete",
+    coinLimit: "Limite giornaliero di monete raggiunto — il risultato in classifica vale comunque",
+    coinsPending: (n) => (n > 0 ? `+${n} · Monete in attesa di verifica` : "Monete in attesa di verifica"),
+    promoted: "Promosso",
+    relegated: "Sei retrocesso di categoria",
+    opponentLeft: "Il tuo avversario ha abbandonato. La vittoria è tua.",
+    youLeft: "Hai abbandonato la partita, quindi conta come una sconfitta.",
+    noContest: "La partita è terminata in anticipo. Nessun cambiamento in classifica.",
+    noShow: "La partita non è iniziata. Nessun cambiamento in classifica.",
+    guestTitle: "Registrati per conservare il tuo grado",
+    guestTitleCoins: (coins) => `Registrati per conservare il tuo grado e le tue +${coins} monete`,
+    guestBody: "Per ora il tuo grado è salvato solo su questo dispositivo. Con un account gratuito lo conserverai per sempre.",
+    signUp: "Crea un account gratis",
+    findNew: "Trova un nuovo avversario",
+    table: "Classifica",
+    exit: "Esci",
+  },
+  guestProgress: { title: "Aggiungi i tuoi progressi da ospite", placement: (p, n) => `Posizione ${p} su ${n}`, coins: (n) => `+${n} monete`, skip: "Non sono i miei — salta", checking: "Verifica dei tuoi progressi da ospite", failed: "Non è stato possibile caricare i tuoi progressi da ospite.", retry: "Riprova", without: "Continua senza i progressi da ospite" },
+};
+
 const fr: OnlineCopy = {
   playRanked: "Jouer en classé (1v1)",
   rankedHint: "Gagnez des matchs pour monter au classement de ce jeu",
@@ -519,6 +572,6 @@ const el: OnlineCopy = {
   guestProgress: { title: "Πρόσθεσε την πρόοδο επισκέπτη", placement: (p, n) => `Τοποθέτηση ${p} από ${n}`, coins: (n) => `+${n} νομίσματα`, skip: "Δεν είναι δικό μου — παράλειψη", checking: "Έλεγχος προόδου επισκέπτη", failed: "Δεν ήταν δυνατή η φόρτωση της προόδου επισκέπτη.", retry: "Δοκίμασε ξανά", without: "Συνέχεια χωρίς την πρόοδο επισκέπτη" },
 };
 
-const COPY: Record<string, OnlineCopy> = { en, es, ka, tr, ru, pt, de, fr, el };
+const COPY: Record<string, OnlineCopy> = { en, es, ka, tr, ru, pt, de, it, fr, el };
 export const onlineCopy = (locale: string): OnlineCopy => COPY[locale] ?? en;
 export const onlineErrorText = (c: OnlineCopy, code: string): string => c.errors[code] ?? c.errors.default;

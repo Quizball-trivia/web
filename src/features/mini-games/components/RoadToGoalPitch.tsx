@@ -449,7 +449,7 @@ function MatchBall({ progress, phase, finish, saveStyle, actionStyle, tackleCloc
 function ZoneCardRail({ progress, labels }: { progress: number; labels: RoadPitchState['labels'] }) {
   const t = useMiniT();
   const start = Math.max(0, Math.min(progress - 1, MULTIPLIERS.length - 4));
-  return <ol aria-label="Zone multipliers" className="relative z-10 mx-3 my-3 flex gap-1.5 rounded-2xl border border-white/20 bg-brand-blue p-1.5 backdrop-blur-md sm:absolute sm:bottom-3 sm:inset-x-auto sm:mx-0 sm:my-0 sm:left-1/2 sm:w-[min(620px,85%)] sm:-translate-x-1/2 sm:gap-2 sm:p-2">
+  return <ol aria-label={t('Zone multipliers')} className="relative z-10 mx-3 my-3 flex gap-1.5 rounded-2xl border border-white/20 bg-brand-blue p-1.5 backdrop-blur-md sm:absolute sm:bottom-3 sm:inset-x-auto sm:mx-0 sm:my-0 sm:left-1/2 sm:w-[min(620px,85%)] sm:-translate-x-1/2 sm:gap-2 sm:p-2">
     {MULTIPLIERS.slice(start, start + 4).map((multiplier, offset) => {
       const index = start + offset, cleared = index < progress, active = index === progress;
       return <li key={index} aria-current={active ? 'step' : undefined} className={`min-w-0 flex-1 rounded-xl px-2 py-2 sm:px-4 ${active ? 'bg-brand-yellow text-black' : 'text-white'}`}>

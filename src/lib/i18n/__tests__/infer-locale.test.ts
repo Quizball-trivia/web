@@ -34,9 +34,9 @@ describe('inferLocaleFromSignals', () => {
 
   it('falls back to English for unsupported browser languages and timezones', () => {
     expect(inferLocaleFromSignals({
-      languages: ['it-IT'],
-      language: 'it-IT',
-      timeZone: 'Europe/Rome',
+      languages: ['nl-NL'],
+      language: 'nl-NL',
+      timeZone: 'Europe/Amsterdam',
     })).toBe('en');
   });
 

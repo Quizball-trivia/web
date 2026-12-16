@@ -420,6 +420,62 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
     ],
     rankedMeta: "Meist 12–18 Fragen · etwa 5 Minuten · Rangpunkte zählen",
   },
+  it: {
+    overviewEyebrow: "Il gioco",
+    overviewTitle: "La conoscenza del calcio si gioca come una partita",
+    modesEyebrow: "Modalità di gioco",
+    modesTitle: "Come giocare a Quizball",
+    modesIntro:
+      "Riscaldati con una sfida giornaliera, gioca con un amico senza pressioni in classifica oppure affronta una sfida competitiva 1 contro 1 e scala la classifica. Ogni modalità mette alla prova la tua conoscenza del calcio in modo diverso.",
+    modes: [
+      {
+        id: "ranked",
+        title: "Sfida classificata 1 contro 1",
+        body:
+          "Gioca una partita in diretta uno contro uno, conquista il possesso con le risposte corrette, segna gol e guadagna RP per avanzare nelle categorie di Quizball.",
+      },
+      {
+        id: "friendly",
+        title: "Sfida amichevole 1 contro 1",
+        body:
+          "Crea o raggiungi una stanza privata e gioca con un amico usando regole personalizzate. Non sono in palio punti classifica.",
+      },
+      {
+        id: "daily",
+        title: "Sfide giornaliere",
+        body:
+          "Gioca a una selezione a rotazione di brevi giochi di calcio: indizi, vero o falso, percorsi di carriera, più o meno e Money Drop. Torna per affrontare nuove sfide.",
+      },
+      {
+        id: "auction",
+        title: "Asta di calcio",
+        body:
+          "Usa un budget di 350 milioni di euro per fare offerte sui calciatori misteriosi e formare una rosa di sette giocatori. Prezzi intelligenti, profitto e affiatamento della squadra decidono il vincitore.",
+      },
+    ],
+    rankedEyebrow: "Modalità competitiva",
+    rankedTitle: "Come funziona la sfida classificata 1 contro 1",
+    rankedIntro:
+      "Nella modalità classificata, le stesse domande di calcio diventano una breve partita in diretta contro un altro giocatore.",
+    rankedSteps: [
+      {
+        title: "Blocca una categoria",
+        body:
+          "Compaiono tre categorie di calcio casuali. Ogni giocatore ne blocca una e la partita si gioca con la categoria rimasta in campo.",
+      },
+      {
+        title: "Conquista il possesso",
+        body:
+          "Entrambi i giocatori rispondono alle domande in diretta. Le risposte corrette fanno avanzare il possesso, costruiscono le azioni e creano occasioni da gol.",
+      },
+      {
+        title: "Segna e scala la classifica",
+        body:
+          "Il risultato dipende dai gol. Dopo la partita, i punti classifica aggiornano la tua categoria e la tua posizione in classifica.",
+      },
+    ],
+    rankedMeta: "Di solito 12–18 domande · Circa 5 minuti · Punti classifica in palio",
+  },
   fr: {
     overviewEyebrow: "Le jeu",
     overviewTitle: "La culture foot, comme dans un match",

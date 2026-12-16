@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const LOCALES = ["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "el"];
+const LOCALES = ["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "el", "it"];
 
 /** Every leaf of a copy object as "path:type" (a function's result is checked by calling it with sample numbers). */
 function shape(value: unknown, path = ""): string[] {

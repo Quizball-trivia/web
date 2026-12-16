@@ -195,6 +195,30 @@ const fr = {
   "errors.INSUFFICIENT_TICKETS": "Pas assez de tickets"
 } satisfies Record<keyof typeof en, string>;
 
+const it = {
+  "dailyChallenge.answerPrefix": "Risposta",
+  "dailyChallenge.chainComplete": "Catena completata.",
+  "dailyChallenge.correct": "Corretto.",
+  "dailyChallenge.correctAnswers": "Risposte corrette",
+  "dailyChallenge.higherValueInstruction": "Scegli chi ha il valore più alto. Se sbagli, la catena finisce.",
+  "dailyChallenge.imposterInstruction": "Seleziona l'insieme esatto di risposte corrette.",
+  "dailyChallenge.matchup": "Confronto",
+  "dailyChallenge.pick": "Scegli",
+  "dailyChallenge.round": "Round",
+  "dailyChallenge.roundFailed": "Round non superato.",
+  "dailyChallenge.score": "Punteggio",
+  "common.submit": "Conferma",
+  "dailyChallenge.submitSelection": "Conferma la selezione",
+  "dailyChallenge.typePlayerName": "Digita il nome del calciatore",
+  "dailyChallenge.typeYourAnswer": "Scrivi la tua risposta",
+  "auth.sessionEnded": "La tua sessione è terminata",
+  "notifications.challengeReceivedToast": "Sfida da {name}",
+  "notifications.challengeAccepted": "Sfida accettata",
+  "notifications.challengeDeclined": "Sfida rifiutata",
+  "notifications.challengeExpired": "Sfida scaduta",
+  "errors.INSUFFICIENT_TICKETS": "Biglietti insufficienti"
+} satisfies Record<keyof typeof en, string>;
+
 const el = {
   "dailyChallenge.answerPrefix": "Απάντηση",
   "dailyChallenge.chainComplete": "Το σερί ολοκληρώθηκε.",
@@ -221,7 +245,7 @@ const el = {
 
 export type RuntimeMessageKey = keyof typeof en;
 export const RUNTIME_MESSAGE_KEYS = Object.keys(en) as RuntimeMessageKey[];
-const dictionaries: Record<Locale, Readonly<Record<RuntimeMessageKey, string>>> = { en, es, ka, tr, ru, pt, de, fr, el };
+const dictionaries: Record<Locale, Readonly<Record<RuntimeMessageKey, string>>> = { en, es, ka, tr, ru, pt, de, fr, el, it };
 
 export function translateRuntimeCopy(locale: Locale, key: RuntimeMessageKey, params?: Record<string, string | number>): string {
   const template = dictionaries[locale][key];

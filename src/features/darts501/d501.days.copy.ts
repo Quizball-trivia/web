@@ -277,6 +277,45 @@ const de: D501DaysCopy = {
   copyLink: "Link kopieren", copied: "Kopiert",
 };
 
+const it: D501DaysCopy = {
+  unavailable: "Non puoi aprire questa tabella al momento. Riprova tra un minuto.",
+  historyFailed: "Impossibile caricare i tuoi risultati",
+  units: { apps: "Presenze", goals: "Gol", caps: "Presenze in nazionale", apps_minus_goals: "Presenze − gol", market_value_eur_m: "Valore di mercato (€m)" } as Record<string, string>,
+  kinds: { apps: "Presenze con il club", goals: "Gol", cl: "Champions League", nt: "Nazionale", combined: "Combinati", value: "Valore in mln €", minus: "Presenze − gol" } as Record<D501BoardKind, string>,
+  tiers: { easy: "Facile", medium: "Medio", hard: "Difficile" } as Record<D501Tier, string>,
+  allDays: (n: number) => `Tutti i giorni · ${n}`,
+  back: "Indietro", close: "Chiudi", searchFilter: "Cerca e filtra", calendar: "Calendario", list: "Elenco",
+  today: "Oggi", todayBoard: "Il tabellone di oggi",
+  noBoardToday: "Il tabellone di oggi sta per arrivare", pastOpen: "Nel frattempo, puoi giocare a tutti i giorni passati", random: "Casuale",
+  closesIn: (t: string) => `si chiude tra ${t}`, nextAt: (n: number, at: string) => `#${n} il ${at}`, newOnWay: "nuovi tabelloni in arrivo",
+  signUp: "Registrati", play: (n: number) => `Gioca a #${n}`,
+  statPlayed: "giocati", statCheckouts: "chiusure", statBest: "miglior risultato", statStreak: "giorni consecutivi",
+  statsChip: (played: number, total: number, streak: number) => `${played}/${total} giocati · ${streak} ${streak === 1 ? "giorno consecutivo" : "giorni consecutivi"}`,
+  prevMonth: "Mese precedente", nextMonth: "Mese successivo", jumpToMonth: "Vai a un mese", soon: "presto",
+  monthSummary: (played: number, total: number) => `${played}/${total} giocati`,
+  checkoutsN: (n: number) => `${n} ${n === 1 ? "chiusura" : "chiusure"}`, bestN: (n: number) => `Miglior risultato: ${n} ${n === 1 ? "freccetta" : "freccette"}`,
+  matching: (m: number, total: number) => `${m} di ${total} tabelloni corrispondono`, othersDimmed: "altri attenuati",
+  noBoardsMonth: "Nessun tabellone questo mese", aheadMonth: "I tabelloni si aprono uno al giorno, a mezzanotte a Buenos Aires",
+  legendCheckout: "chiusura", legendLeft: "punti rimasti", legendGaveUp: "abbandono", legendToPlay: "da giocare", legendNext: "successivo",
+  pillDarts: "freccette", pillLeft: "rimasti", pillGaveUp: "Abbandonato", pillResume: "Riprendi", pillPlay: "Gioca",
+  boardsN: (n: number) => `${n} ${n === 1 ? "tabellone" : "tabelloni"}`, playedWord: "giocati",
+  clearFilter: "cancella filtro", noMatch: "Nessun tabellone corrisponde ai filtri.", clearFilters: "Cancella filtri",
+  firstBoard: (date: string) => `#1 · ${date} · il primo tabellone`,
+  findBoard: "Trova un tabellone", searchPlaceholder: "Club, nazione, campionato o #numero", clearSearch: "Cancella ricerca",
+  show: "Mostra", statusAll: "Tutti", statusTodo: "Da giocare", statusDone: "Giocati", statusAllAria: "Tutti i giorni", statusTodoAria: "Non giocati",
+  boardType: "Tipo di tabellone", allTypes: "Tutti i tipi", clear: "Cancella", showN: (n: number) => `Mostra ${n} ${n === 1 ? "tabellone" : "tabelloni"}`,
+  hiddenNote: "La categoria viene svelata quando inizi. Il tabellone di oggi è in classifica.", rankedToday: "In classifica oggi",
+  yourResult: "Il tuo risultato", resultOut: (n: number) => `${n} ${n === 1 ? "freccetta" : "freccette"} · chiuso`,
+  resultLeft: (n: number) => `Punti rimasti: ${n} · freccette esaurite`, resultGaveUp: (n: number) => `Hai abbandonato · Punti rimasti: ${n}`,
+  resultStarted: (left: number, darts: number) => `In corso · Punti rimasti: ${left} dopo ${darts} ${darts === 1 ? "freccetta" : "freccette"}`,
+  notThrownToday: "Nessun tiro oggi", notPlayed: "Non hai ancora giocato",
+  statPlayers: "giocatori", statCheckedOut: "hanno chiuso",
+  signUpToday: "Registrati per giocare oggi", continueRun: "Continua", seeResult: "Vedi il risultato",
+  practiceNote: "I giorni passati sono per allenarti: non valgono per la classifica, gioca per divertirti.",
+  staleNote: "Questa scheda è stata corretta dopo che l’hai giocata; il tuo risultato resta.",
+  copyLink: "Copia il link", copied: "Copiato",
+};
+
 const fr: D501DaysCopy = {
   unavailable: "Ce jeu ne peut pas s'ouvrir pour l'instant. Réessaie dans une minute.",
   historyFailed: "Impossible de charger tes résultats",
@@ -357,7 +396,7 @@ const el: D501DaysCopy = {
 
 const copy: Record<ReturnType<typeof asWordLocale>, D501DaysCopy> = {
   en,
-  es, ka, tr, ru, pt, de, fr, el,
+  es, ka, tr, ru, pt, de, it, fr, el,
 };
 
 export const d501DaysCopy = (locale: string): D501DaysCopy => copy[asWordLocale(locale)];

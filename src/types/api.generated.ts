@@ -25,7 +25,7 @@ export interface paths {
                         /** Format: uri */
                         redirect_to?: string;
                         /** @enum {string} */
-                        locale?: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+                        locale?: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
                     };
                 };
             };
@@ -2451,7 +2451,7 @@ export interface paths {
                         tier?: "standard";
                         choice?: string;
                         /** @enum {string} */
-                        locale?: "en" | "de" | "el" | "es" | "fr" | "ka" | "pt" | "ru" | "tr";
+                        locale?: "en" | "de" | "el" | "es" | "fr" | "it" | "ka" | "pt" | "ru" | "tr";
                         withdrawalWaiver?: boolean;
                     };
                 };
@@ -11132,7 +11132,7 @@ export interface paths {
                          * @default en
                          * @enum {string}
                          */
-                        locale?: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+                        locale?: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
                         /** @default UTC */
                         timezone?: string;
                         appVersion?: string;
@@ -14900,7 +14900,7 @@ export interface paths {
                         /** Format: uuid */
                         matchId: string;
                         /** @enum {string} */
-                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
                         /** @enum {string} */
                         kind: "vote";
                         removeOrder: boolean;
@@ -14909,7 +14909,7 @@ export interface paths {
                         /** Format: uuid */
                         matchId: string;
                         /** @enum {string} */
-                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
                         /** @enum {string} */
                         kind: "idea";
                         idea: string;
@@ -15599,7 +15599,7 @@ export interface paths {
                     "application/json": {
                         text: string;
                         /** @enum {string} */
-                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
                         /** @default cms-import */
                         promptVersion?: string;
                         /**
@@ -15678,7 +15678,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el";
+                        locale: "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
                         /** @default cms-import */
                         promptVersion?: string;
                         /**

@@ -51,6 +51,13 @@ const practice = {
     endChain: "Kette beenden", chainOver: "Kette vorbei", newChain: "Neue Kette", back: "Zurück zum Tagesspiel", fromEnd: "Entspanntes Training (ohne Timer)",
     nobodyLeft: "Keine Startnamen mehr übrig. Starkes Training!",
   },
+  it: {
+    open: "Allenamento senza pressioni", hint: "Nessun timer, nessuna classifica: impara i nomi con i tuoi tempi.", badge: "Allenamento",
+    banner: "Nessun timer. Fai con calma: l'allenamento non vale mai per la classifica.",
+    inChain: (n: number) => `${n} in questa catena`, best: (n: number) => `Catena più lunga: ${n}`,
+    endChain: "Termina la catena", chainOver: "Catena terminata", newChain: "Nuova catena", back: "Torna alla sfida giornaliera", fromEnd: "Allenamento senza pressioni (senza timer)",
+    nobodyLeft: "Non ci sono più nomi da cui iniziare. Ottimo allenamento!",
+  },
   fr: {
     open: "Entraînement libre", hint: "Sans chrono ni classement : apprends les noms à ton rythme.", badge: "Entraînement",
     banner: "Pas de chrono. Prends ton temps : l’entraînement ne compte jamais pour le classement.",

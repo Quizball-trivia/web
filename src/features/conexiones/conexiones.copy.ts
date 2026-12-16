@@ -450,6 +450,72 @@ const de: ConexionesCopy = {
   pointsHint: "Punkte: 1 pro Gruppe; ein gelöstes Brett gibt +1 pro übrigem Fehler (8 ist perfekt). Bei gleichen Punkten zählt die schnellere Zeit.",
 };
 
+const it: ConexionesCopy = {
+  brand: ["Connessioni", "di calcio"] as const,
+  tag: "16 calciatori · 4 legami nascosti",
+  lines: [
+    "16 calciatori nascondono 4 gruppi da 4. Scopri il legame che unisce ogni gruppo.",
+    "Scegline 4 e invia la risposta. Con quattro errori la griglia finisce.",
+    "Attento alle trappole: alcuni calciatori sembrano appartenere a due gruppi.",
+    "Oggi la griglia è uguale per tutti. Punteggio: gruppi trovati, più errori rimasti con la griglia risolta (8 è il risultato perfetto); poi il tempo.",
+  ],
+  submit: "Invia",
+  shuffle: "Mescola",
+  clear: "Cancella",
+  pickFour: (n: number) => (n === 0 ? "Scegli 4 calciatori" : `Scegline ancora ${4 - n}`),
+  mistakesLeft: "Errori rimasti",
+  oneAway: "Per un calciatore…",
+  repeat: "Già provato",
+  wrong: "Non è un gruppo",
+  right: "Legame trovato!",
+  endWon: (mistakes: number) => (mistakes === 0 ? "Griglia perfetta!" : `Risolta con ${mistakes} ${mistakes === 1 ? "errore" : "errori"}`),
+  endLost: (found: number) => `${found} ${found === 1 ? "gruppo" : "gruppi"} su 4`,
+  groups: "gruppi",
+  mistakes: "errori",
+  time: "tempo",
+  title: "Connessioni di calcio",
+  shareText: (n: number, found: number, grid: string) => `Connessioni di calcio #${n} · ${found}/4
+${grid}`,
+  // Duel
+  boardOf: (i: number, n: number) => `Griglia ${i} di ${n}`,
+  yourTurn: "Tocca a te: scegli 4",
+  rivalTurn: (name: string) => `${name} sta pensando…`,
+  nameTitle: "Ultimi 4: trova il legame",
+  nameHint: "Scegli il legame che unisce questi quattro. Risposta giusta = 1 punto.",
+  rivalNaming: (name: string) => `${name} sta cercando l’ultimo legame…`,
+  missesLeft: (n: number) => `${n} ${n === 1 ? "errore ancora concesso" : "errori ancora concessi"} su questa griglia`,
+  tried: (name: string) => `${name} ha provato`,
+  you: "Tu",
+  lastRight: (name: string) => `${name} ha trovato un gruppo · +1`,
+  lastOneAway: (name: string) => `${name} ci è andato vicino`,
+  lastWrong: (name: string) => `${name} ha sbagliato`,
+  lastTimeout: (name: string) => `${name} ha esaurito il tempo`,
+  lastNamed: (name: string) => `${name} ha trovato il legame · +1`,
+  lastMisnamed: (name: string) => `${name} ha scelto il legame sbagliato`,
+  mine: { right: "Hai trovato un gruppo · +1", oneAway: "Ci sei andato vicino", wrong: "Hai sbagliato", timeout: "Hai esaurito il tempo", named: "Hai trovato il legame · +1", misnamed: "Hai scelto il legame sbagliato" },
+  repeatHint: "Hai già provato quei quattro calciatori",
+  boardDone: "Griglia conclusa",
+  nextBoard: "Griglia successiva",
+  seeResult: "Vedi il risultato",
+  win: "Hai vinto!",
+  lose: "Hai perso",
+  draw: "Pareggio",
+  byForfeit: "a tavolino",
+  boards: "Griglie",
+  points: (n: number) => `${n} pt`,
+  backToRoom: "Torna nella stanza",
+  leave: "Abbandona",
+  noOne: "Nessuno",
+  unsolved: "Non trovato",
+  allGroups: "Tutti e quattro i gruppi",
+  foundLabel: "Trovata",
+  groupsLater: "I gruppi che non hai trovato appariranno qui quando si chiuderà la griglia di oggi.",
+  refused: "Non accettato, riprova",
+  pointsStat: "Punti",
+  pointsLine: (points: number, won: boolean, left: number) => (won ? `${points} punti: 4 gruppi + ${left} ${left === 1 ? "errore non usato" : "errori non usati"}` : `${points} ${points === 1 ? "punto" : "punti"}: 1 per ogni gruppo trovato`),
+  pointsHint: "Punti: 1 per ogni gruppo; con la griglia risolta, 1 punto per ogni errore rimasto (8 è il risultato perfetto). A parità di punti, chi impiega meno tempo sale in classifica.",
+};
+
 const fr: ConexionesCopy = {
   brand: ["Connections", "foot"],
   tag: "16 joueurs · 4 liens cachés",
@@ -578,5 +644,5 @@ const el: ConexionesCopy = {
   pointsHint: "Βαθμοί: 1 ανά ομάδα· σε λυμένο ταμπλό, +1 για κάθε λάθος που απομένει (8 = τέλειο). Σε ισοβαθμία, κερδίζει ο πιο γρήγορος χρόνος.",
 };
 
-const COPY: Record<string, ConexionesCopy> = { en, es, pt, tr, ru, ka, de, fr, el };
+const COPY: Record<string, ConexionesCopy> = { en, es, pt, tr, ru, ka, de, it, fr, el };
 export const conexionesCopy = (locale: string): ConexionesCopy => COPY[locale] ?? en;
