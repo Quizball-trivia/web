@@ -109,6 +109,6 @@ function DuelRoom({ matchId }: { matchId: string }) {
     <DuelMatchView snapshot={snapshot} locale={locale as Locale} copy={copy} secondsLeft={secondsLeft} connected={duel.connected} busy={duel.inFlight > 0}
       error={error} confirmLeave={confirmLeave} onSend={duel.send} onExit={exit}
       onConfirmForfeit={() => { setConfirmLeave(false); duel.forfeit(); }} onCancelForfeit={() => setConfirmLeave(false)}
-      onRoom={() => router.push(roomPath)} onLeave={() => router.push("/play")} />
+      onRoom={() => router.push(roomPath)} onLeave={() => router.push("/play")} nowMs={duel.nowMs} />
   );
 }

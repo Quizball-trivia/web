@@ -141,7 +141,7 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   useEffect(() => {
     if (!ready || prev.current === view) return;
     let wait = 0;
-    const onSet: SetCue = { ...setCue, shoot: (seat, at, kind) => { const land = setCue.shoot(seat, at, kind); wait = Math.max(wait, land); return land; } };
+    const onSet: SetCue = { ...setCue, shoot: (seat, at, kind, live) => { const land = setCue.shoot(seat, at, kind); if (!live) wait = Math.max(wait, land); return land; } };
     spec.cues(prev.current, view, mode.set && set ? { ...speak, set: onSet } : speak);
     prev.current = view;
     const now = performance.now();

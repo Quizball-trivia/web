@@ -22,6 +22,10 @@ import { BuscaminasLeaderboard } from "./BuscaminasLeaderboard";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { BuscaminasApiError, buscaminasApi, describeFailure, isNetworkFailure, type BuscaminasRun, type BuscaminasRunState } from "@/lib/repositories/buscaminas.repo";
 import { buscaminasCopy, promptFor } from "./buscaminas.copy";
+import { useStageSet } from "@/features/stage/set/stageSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { buscaminasStage } from "./buscaminas.stage";
+import { soloMinesView } from "./buscaminas.solo";
 import { encodeShare } from "./buscaminas.share";
 import { actionOf, trackActionError, trackActionRecovered, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./buscaminas.analytics";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
@@ -364,7 +368,8 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
     setView(target === day && state && isDailyDone(state) ? "end" : "intro");
   };
 
-  return (
+  const onStage = useMemo(() => (view === "play" && content && round && state ? soloMinesView(state, round, content.rounds.length) : null), [view, content, round, state]);
+  const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3">
         {loadFailed ? (
@@ -387,6 +392,7 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
       </div>
     </div>
   );
+  return onStage ? <SoloStage spec={buscaminasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -454,6 +460,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
   onPick: (card: BuscaminasCard) => void; onBank: () => void; onNext: () => void; onExit?: () => void;
 }) {
   const c = buscaminasCopy(locale);
+  const onSet = useStageSet() !== null;
   const targets = TARGETS_PER_ROUND;
   const found = state.found;
   const settled = state.settled;
@@ -509,7 +516,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-4 gap-2">
+      <div className={cn("mt-3 grid grid-cols-4 gap-2", onSet && "max-[899px]:gap-1.5")}>
         {round.cards.map((card, index) => (
           <PlayerCard
             key={card.id}
@@ -528,7 +535,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
         ))}
       </div>
 
-      <div className="mt-auto pt-4">
+      <div className={cn("mt-auto pt-4", onSet && "sticky bottom-0 max-[899px]:pt-2.5 -mx-2 rounded-t-2xl bg-slate-950 px-2 pb-1")}>
         {notice && <p role="alert" className="mb-2 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-center text-sm font-semibold">{notice}</p>}
         {settled ? (
           <div className="flex flex-col gap-2">
@@ -545,10 +552,10 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
             <button type="button" onClick={onBank} disabled={found < 1 || pending !== null} className="h-14 rounded-full bg-brand-yellow text-base font-black uppercase tracking-wide text-black transition-opacity hover:bg-brand-yellow-deep disabled:opacity-40" style={poppins}>
               {c.bank(found)}
             </button>
-            {found < 1 && <p className="text-center text-xs text-white/50">{c.bankHint}</p>}
+            {found < 1 && <p className={cn("text-center text-xs text-white/50", onSet && "max-[899px]:hidden")}>{c.bankHint}</p>}
           </div>
         )}
-        <button type="button" onClick={report} disabled={reported === round.id} className="mx-auto mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-white/45 hover:text-white/75 disabled:text-white/60">
+        <button type="button" onClick={report} disabled={reported === round.id} className="mx-auto mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-white/45 hover:text-white/75 disabled:text-white/60">
           <Flag className="size-3" /> {reported === round.id ? c.reported : c.report}
         </button>
       </div>
@@ -561,6 +568,8 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
   labels: { mine: string; fit: string }; onPick: () => void;
 }) {
   const [failed, setFailed] = useState(false);
+  // On a phone the wall above has the faces: the board is the same sixteen places as name keys.
+  const onSet = useStageSet() !== null;
   const hit = picked && !mine;
   const missedTarget = revealed && !picked && revealOk;
   const hiddenMine = revealed && !picked && revealMine;
@@ -586,7 +595,7 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
           : "border-white/10 hover:border-white/35",
       )}
     >
-      <div className="relative aspect-[4/5] w-full bg-white/[0.04]">
+      <div className={cn("relative w-full bg-white/[0.04]", onSet ? "aspect-[4/5] [@media(max-height:940px)]:aspect-[6/5] max-[899px]:absolute max-[899px]:inset-0 max-[899px]:aspect-auto max-[899px]:[&>img]:hidden" : "aspect-[4/5]")}>
         {failed ? (
           <div className="flex size-full items-center justify-center text-lg font-black text-white/40" style={poppins}>{initials}</div>
         ) : (
@@ -594,12 +603,12 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
         )}
         {mine && <div className="absolute inset-0 bg-brand-red-soft/35" />}
         {(hit || mine || hiddenMine) && (
-          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", hit ? "bg-brand-green-light text-black" : "bg-brand-red-soft text-white")}>
+          <span className={cn("absolute right-1 top-1 flex size-5 items-center justify-center rounded-full", onSet && "max-[899px]:right-0.5 max-[899px]:top-0.5 max-[899px]:size-3.5", hit ? "bg-brand-green-light text-black" : "bg-brand-red-soft text-white")}>
             {hit ? <Check className="size-3.5" strokeWidth={3.5} /> : <Bomb className="size-3" strokeWidth={2.5} />}
           </span>
         )}
       </div>
-      <span className={cn("flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 ? "text-[9px]" : "text-[10px]", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
+      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
     </motion.button>
   );
 }

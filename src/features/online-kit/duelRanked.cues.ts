@@ -2,20 +2,23 @@ import { SHOW, type RoomSetSpec } from "@/features/stage/set/show";
 import { soleWinner, type RoomCue, type RoomStageSpec } from "@/features/wordgames/RoomStage";
 import type { DuelRankedView } from "./duelRanked";
 
+/** What only one duel knows, played before the points are. Returns true when it has already played the points' moment. */
+export type DuelMoments<V> = (prev: V, next: V, cue: RoomCue) => boolean | void;
+
 /**
  * A ranked duel on the match stage, from what every duel view has: the walk-on at 0–0, a strike for the seat that
  * takes points (a hop each when both do), whose turn it is where the game has turns, and the winner's trophy moment.
  * `moments` adds what only that game knows (a mine, a wrong name) and runs before the points are played.
  */
-export function duelRankedStage<V extends DuelRankedView>(moments?: (prev: V, next: V, cue: RoomCue) => void, set?: RoomSetSpec<V>): RoomStageSpec<V> {
+export function duelRankedStage<V extends DuelRankedView>(moments?: DuelMoments<V>, set?: RoomSetSpec<V>): RoomStageSpec<V> {
   return {
     set,
     cues(prev, next, cue) {
       if (!prev && !next.over && next.scores[0] === 0 && next.scores[1] === 0) cue.onIntro();
       let land = 0;
       if (prev) {
-        moments?.(prev, next, cue);
-        const gained = [0, 1].filter((seat) => next.scores[seat] > prev.scores[seat]);
+        const told = moments?.(prev, next, cue) === true;
+        const gained = told ? [] : [0, 1].filter((seat) => next.scores[seat] > prev.scores[seat]);
         if (gained.length === 2) gained.forEach((seat) => cue.onCorrect(seat));
         else if (gained.length === 1 && cue.set) {
           land = cue.set.shoot(gained[0], SHOW, next.over ? "win" : "big");

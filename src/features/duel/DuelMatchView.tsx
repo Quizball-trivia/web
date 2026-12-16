@@ -13,6 +13,8 @@ import { BuscaminasDuelBoard } from "./BuscaminasDuelBoard";
 import { PistasDuelBoard } from "./PistasDuelBoard";
 import { UltimoDuelBoard } from "./UltimoDuelBoard";
 import { MinutoDuelBoard } from "./MinutoDuelBoard";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { DuelStage } from "./DuelStage";
 import { DuelIntro } from "./DuelIntro";
 import { DuelAvatar, seatAvatar } from "./DuelAvatar";
 
@@ -37,6 +39,8 @@ export interface DuelMatchViewProps {
   onCancelForfeit: () => void;
   onRoom: () => void;
   onLeave: () => void;
+  /** The server's clock, for the stage's own. */
+  nowMs?: () => number;
 }
 
 /**
@@ -44,7 +48,7 @@ export interface DuelMatchViewProps {
  * sheet and the forfeit confirmation, all from the snapshot and a few flags. The live screen (DuelScreen) and the games
  * playground render this same component.
  */
-export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, busy, error, confirmLeave, onSend, onExit, onConfirmForfeit, onCancelForfeit, onRoom, onLeave }: DuelMatchViewProps) {
+export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, busy, error, confirmLeave, onSend, onExit, onConfirmForfeit, onCancelForfeit, onRoom, onLeave, nowMs }: DuelMatchViewProps) {
   const live = snapshot.status === "active" || snapshot.status === "countdown" || snapshot.status === "paused";
   const mySeat = snapshot.mySeat as Seat;
   const names = seatNames(snapshot, copy);
@@ -68,6 +72,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
   const wide = snapshot.game === "minuto";
 
   return (
+    <DuelStage snapshot={snapshot} locale={locale} nowMs={nowMs}>
     <Shell wide={wide}>
       <header className="relative z-40 flex items-center gap-3">
         <button type="button" onClick={onExit} aria-label={live ? copy.forfeit.button : copy.result.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
@@ -77,7 +82,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
 
       {!connected && live && <p role="status" className="mt-2 rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
 
-      {!introPhase && <div className={cn(wide && "lg:hidden")}><Scoreboard snapshot={snapshot} names={names} turnSeat={turnSeat} copy={copy} /></div>}
+      {!introPhase && <OffSet><div className={cn(wide && "lg:hidden")}><Scoreboard snapshot={snapshot} names={names} turnSeat={turnSeat} copy={copy} /></div></OffSet>}
 
       {live && idle > 0 && <p className="mt-2 rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.idleWarning}</p>}
 
@@ -145,6 +150,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
         </div>
       )}
     </Shell>
+    </DuelStage>
   );
 }
 

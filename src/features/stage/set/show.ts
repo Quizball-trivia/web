@@ -61,8 +61,8 @@ export interface ShowState<V> {
 /** What a game's cues can do with the set, besides the stage's own moments. */
 export interface SetCue {
   locale: string;
-  /** The seat strikes their ball at a point of the set; returns when it lands (ms from now). */
-  shoot(seat: number, at: { x: number; y: number; z?: number }, kind: ShowHitKind): number;
+  /** The seat strikes their ball at a point of the set; returns when it lands (ms from now). The set shows the new view when it lands, or right away with `live` (the piece has its own reveal to play under the ball). */
+  shoot(seat: number, at: { x: number; y: number; z?: number }, kind: ShowHitKind, live?: boolean): number;
   /** The big word over the picture. */
   say(text: string, tone: CalloutWord['tone'], delayMs?: number): void;
   after(ms: number, run: () => void): void;

@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- crests, faces and photos come from our storage bucket at their own sizes */
 import { useState } from "react";
 import { motion } from "motion/react";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { cn } from "@/lib/utils";
 import { CountryFlag } from "@/components/CountryFlag";
 import { footballGridStorageImageUrl } from "@/lib/football-grid/assets";
@@ -66,22 +67,25 @@ function Scoreline({ goal }: { goal: MinutoGoalCard }) {
  */
 export function GoalCard({ goal, locale, minute, className }: { goal: MinutoGoalCard; locale: Locale; minute: MinuteValue | null; className?: string }) {
   const c = minutoCopy(locale);
+  // A narrow column beside the show set, whatever the screen's width.
+  const onSet = useStageSet() !== null;
+  const w = (classes: string) => (onSet ? classes.replace(/\S*lg:\S+/g, "") : classes);
   const scorerTeam = goal.side === "home" ? goal.home : goal.away;
   return (
-    <div className={cn("rounded-3xl bg-white px-3 pb-4 pt-4 text-surface-page shadow-lg min-[400px]:px-4 lg:px-8 lg:pb-5 lg:pt-6", className)}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 min-[400px]:gap-2 lg:gap-6">
+    <div className={cn(w("rounded-3xl bg-white px-3 pb-4 pt-4 text-surface-page shadow-lg min-[400px]:px-4 lg:px-8 lg:pb-5 lg:pt-6"), className)}>
+      <div className={w("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 min-[400px]:gap-2 lg:gap-6")}>
         <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
           <TeamBadge team={goal.home} />
-          <span className="line-clamp-3 w-full hyphens-auto break-words text-[13px] font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl" style={poppins}>{nameFor(goal.home.name, locale)}</span>
+          <span className={w("line-clamp-3 w-full hyphens-auto break-words text-[13px] font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl")} style={poppins}>{nameFor(goal.home.name, locale)}</span>
         </div>
         <Scoreline goal={goal} />
         <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
           <TeamBadge team={goal.away} />
-          <span className="line-clamp-3 w-full hyphens-auto break-words text-[13px] font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl" style={poppins}>{nameFor(goal.away.name, locale)}</span>
+          <span className={w("line-clamp-3 w-full hyphens-auto break-words text-[13px] font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl")} style={poppins}>{nameFor(goal.away.name, locale)}</span>
         </div>
       </div>
       <div className="mt-3 flex flex-col items-center gap-2">
-        <p className="text-center text-[11px] font-bold uppercase tracking-wide text-surface-page/55 lg:text-sm" style={poppins}>
+        <p className={w("text-center text-[11px] font-bold uppercase tracking-wide text-surface-page/55 lg:text-sm")} style={poppins}>
           {stageLine(goal, locale)}{goal.aet ? ` · ${c.aet}` : ""}
         </p>
         <div className="flex min-w-0 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -99,11 +103,11 @@ export function GoalCard({ goal, locale, minute, className }: { goal: MinutoGoal
           >
             {minute ? formatMinute(minute) : "??'"}
           </motion.span>
-          <span className="line-clamp-2 min-w-0 break-words text-center text-base font-black leading-tight min-[400px]:text-lg lg:text-2xl" style={poppins}>{nameFor(goal.scorer.name, locale)}</span>
-          {goal.penalty && <span className="shrink-0 text-[11px] font-bold uppercase text-surface-page/50 lg:text-sm">({c.penalty})</span>}
+          <span className={w("line-clamp-2 min-w-0 break-words text-center text-base font-black leading-tight min-[400px]:text-lg lg:text-2xl")} style={poppins}>{nameFor(goal.scorer.name, locale)}</span>
+          {goal.penalty && <span className={w("shrink-0 text-[11px] font-bold uppercase text-surface-page/50 lg:text-sm")}>({c.penalty})</span>}
         </div>
       </div>
-      <p className="mt-1 text-center text-[11px] font-semibold text-surface-page/50 lg:text-sm">{c.goalOf(goal.scoreAfter[0], goal.scoreAfter[1])}</p>
+      <p className={w("mt-1 text-center text-[11px] font-semibold text-surface-page/50 lg:text-sm")}>{c.goalOf(goal.scoreAfter[0], goal.scoreAfter[1])}</p>
     </div>
   );
 }

@@ -12,7 +12,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import type { RoomCue } from "@/features/wordgames/RoomStage";
 import type { RoomSetSpec } from "@/features/stage/set/show";
 import { onlineCopy } from "./copy";
-import { duelRankedStage } from "./duelRanked.cues";
+import { duelRankedStage, type DuelMoments } from "./duelRanked.cues";
 import { forfeitLine, RankResultPanel } from "./RankResultPanel";
 import { ResultSeats } from "./ResultSeats";
 import { useRankResult } from "./useRankResult";
@@ -59,7 +59,7 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
   board: (props: DuelBoardProps<V, C>) => ReactNode;
   wide?: boolean;
   /** What only this game knows, for the match stage (a mine, a wrong name); the points and the result are played for every duel. */
-  moments?: (prev: V, next: V, cue: RoomCue) => void;
+  moments?: DuelMoments<V>;
   /** The game's centre piece on the shared show set. */
   set?: RoomSetSpec<V>;
 }): RoomGameScreens<V, C> {
