@@ -23,6 +23,7 @@ export interface GgtI18nText {
   pt?: string | null;
   de?: string | null;
   fr?: string | null;
+  it?: string | null;
   el?: string | null;
 }
 

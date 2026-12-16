@@ -44,12 +44,12 @@ export const GGT_OPTION_CLASS =
  *  games' entries there). */
 export const GGT_ACTION_META: Record<
   TacticsStepKind,
-  { label: Record<MiniLocale | 'pt' | 'de' | 'fr' | 'el', string>; color: string }
+  { label: Record<MiniLocale | 'pt' | 'de' | 'fr' | 'el' | 'it', string>; color: string }
 > = {
-  carry: { label: { en: 'Dribble', ka: 'დრიბლინგი', es: 'Regate', tr: 'Dribling', ru: 'Дриблинг', pt: 'Drible', de: 'Dribbling', fr: 'Dribble', el: 'Ντρίμπλα' }, color: '#1c2b21' },
-  run: { label: { en: 'Run', ka: 'შერბენა', es: 'Carrera', tr: 'Koşu', ru: 'Рывок', pt: 'Corrida', de: 'Lauf', fr: 'Course', el: 'Τρέξιμο' }, color: '#1c2b21' },
-  pass: { label: { en: 'Pass', ka: 'პასი', es: 'Pase', tr: 'Pas', ru: 'Пас', pt: 'Passe', de: 'Pass', fr: 'Passe', el: 'Πάσα' }, color: '#ffffff' },
-  shot: { label: { en: 'Shot!', ka: 'დარტყმა!', es: '¡Tiro!', tr: 'Şut!', ru: 'Удар!', pt: 'Chute!', de: 'Schuss!', fr: 'Tir !', el: 'Σουτ!' }, color: '#FFE500' },
+  carry: { label: { en: 'Dribble', ka: 'დრიბლინგი', es: 'Regate', tr: 'Dribling', ru: 'Дриблинг', pt: 'Drible', de: 'Dribbling', it: "Dribbling", fr: 'Dribble', el: 'Ντρίμπλα' }, color: '#1c2b21' },
+  run: { label: { en: 'Run', ka: 'შერბენა', es: 'Carrera', tr: 'Koşu', ru: 'Рывок', pt: 'Corrida', de: 'Lauf', it: "Corsa", fr: 'Course', el: 'Τρέξιμο' }, color: '#1c2b21' },
+  pass: { label: { en: 'Pass', ka: 'პასი', es: 'Pase', tr: 'Pas', ru: 'Пас', pt: 'Passe', de: 'Pass', it: "Passaggio", fr: 'Passe', el: 'Πάσα' }, color: '#ffffff' },
+  shot: { label: { en: 'Shot!', ka: 'დარტყმა!', es: '¡Tiro!', tr: 'Şut!', ru: 'Удар!', pt: 'Chute!', de: 'Schuss!', it: "Tiro!", fr: 'Tir !', el: 'Σουτ!' }, color: '#FFE500' },
 };
 
 export function GgtActionGlyph({ kind, color }: { kind: TacticsStepKind; color: string }) {

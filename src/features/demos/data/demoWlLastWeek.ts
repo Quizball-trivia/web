@@ -1,6 +1,6 @@
 // GENERATED: game 1 of last week's REAL Weekend League qualifier
-// (prod tournament week 2026-08-08), one question per round type, bilingual.
-// Payload/evaluation are verbatim wl_questions rows — the same wire shapes
+// (prod tournament week 2026-08-08), one question per round type, with Italian translations.
+// Payload/evaluation retain the original wl_questions structure — the same wire shapes
 // the live socket dispatches, so the sim renders them exactly like the event.
 import type { SimQuestion } from "@/features/weekend-league/live/useWlSimulated";
 
@@ -10,7 +10,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
     "question": {
       "prompt": {
         "en": "Germany and Brazil have played against each other in two Men's FIFA World Cup Finals.",
-        "ka": "გერმანიასა და ბრაზილიას ერთმანეთის წინააღმდეგ მამაკაცთა ფიფას მსოფლიო ჩემპიონატის ორ ფინალში აქვთ ნათამაშები."
+        "ka": "გერმანიასა და ბრაზილიას ერთმანეთის წინააღმდეგ მამაკაცთა ფიფას მსოფლიო ჩემპიონატის ორ ფინალში აქვთ ნათამაშები.",
+        "it": "Germania e Brasile si sono affrontate in due finali dei Mondiali maschili FIFA."
       }
     },
     "evaluation": {
@@ -27,7 +28,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
           "emoji": null,
           "label": {
             "en": "Netherlands",
-            "ka": "ნიდერლანდები"
+            "ka": "ნიდერლანდები",
+            "it": "Paesi Bassi"
           }
         },
         {
@@ -35,7 +37,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
           "emoji": null,
           "label": {
             "en": "Zaire",
-            "ka": "ზაირი"
+            "ka": "ზაირი",
+            "it": "Zaire"
           }
         },
         {
@@ -43,7 +46,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
           "emoji": null,
           "label": {
             "en": "Italy",
-            "ka": "იტალია"
+            "ka": "იტალია",
+            "it": "Italia"
           }
         },
         {
@@ -51,13 +55,15 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
           "emoji": null,
           "label": {
             "en": "Yugoslavia",
-            "ka": "იუგოსლავია"
+            "ka": "იუგოსლავია",
+            "it": "Jugoslavia"
           }
         }
       ],
       "prompt": {
         "en": "Order these teams by Total Goals Scored in the World Cup 1974 (High to Low)",
-        "ka": "დაალაგეთ ეს გუნდები 1974 წლის მსოფლიო ჩემპიონატზე გატანილი გოლების საერთო რაოდენობის მიხედვით (მაღლიდან დაბლისკენ)"
+        "ka": "დაალაგეთ ეს გუნდები 1974 წლის მსოფლიო ჩემპიონატზე გატანილი გოლების საერთო რაოდენობის მიხედვით (მაღლიდან დაბლისკენ)",
+        "it": "Ordina le nazionali per gol segnati ai Mondiali del 1974, da quella che ne ha segnati di più a quella che ne ha segnati di meno."
       },
       "direction": "desc",
       "instruction": null
@@ -84,35 +90,40 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
       },
       "prompt": {
         "en": "Who was the Liverpool goalkeeper beaten by this strike in the 2018 Champions League final?",
-        "ka": "ვინ იყო ლივერპულის მეკარე, რომელიც 2018 წლის ჩემპიონთა ლიგის ფინალში ამ დარტყმამ დაამარცხა?"
+        "ka": "ვინ იყო ლივერპულის მეკარე, რომელიც 2018 წლის ჩემპიონთა ლიგის ფინალში ამ დარტყმამ დაამარცხა?",
+        "it": "Quale portiere del Liverpool fu battuto da questo tiro nella finale di Champions League del 2018?"
       },
       "options": [
         {
           "id": "fa0b5793-323a-478e-8ee1-379918e97ddf",
           "text": {
             "en": "Simon Mignolet",
-            "ka": "სიმონ მინიოლე"
+            "ka": "სიმონ მინიოლე",
+            "it": "Simon Mignolet"
           }
         },
         {
           "id": "29ebe259-07cc-42e7-ad9d-b6c5767cb590",
           "text": {
             "en": "Alisson Becker",
-            "ka": "ალისონ ბეკერი"
+            "ka": "ალისონ ბეკერი",
+            "it": "Alisson Becker"
           }
         },
         {
           "id": "7dc08c0c-058a-4b0a-a7de-7e36de4bd33d",
           "text": {
             "en": "Loris Karius",
-            "ka": "ლორის კარიუსი"
+            "ka": "ლორის კარიუსი",
+            "it": "Loris Karius"
           }
         },
         {
           "id": "44d1adcb-b2f0-46d2-a556-45c933b84551",
           "text": {
             "en": "Pepe Reina",
-            "ka": "პეპე რეინა"
+            "ka": "პეპე რეინა",
+            "it": "Pepe Reina"
           }
         }
       ]
@@ -128,34 +139,41 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
       "clubs": [
         {
           "en": "Metz",
-          "ka": "მეცი"
+          "ka": "მეცი",
+          "it": "Metz"
         },
         {
           "en": "Red Bull Salzburg",
-          "ka": "რედ ბულ ზალცბურგი"
+          "ka": "რედ ბულ ზალცბურგი",
+          "it": "Red Bull Salzburg"
         },
         {
           "en": "Southampton",
-          "ka": "საუთჰემპტონი"
+          "ka": "საუთჰემპტონი",
+          "it": "Southampton"
         },
         {
           "en": "Liverpool",
-          "ka": "ლივერპული"
+          "ka": "ლივერპული",
+          "it": "Liverpool"
         },
         {
           "en": "Bayern Munich",
-          "ka": "მიუნხენის ბაიერნი"
+          "ka": "მიუნხენის ბაიერნი",
+          "it": "Bayern Monaco"
         },
         {
           "en": "Al Nassr",
-          "ka": "ალ ნასრი"
+          "ka": "ალ ნასრი",
+          "it": "Al Nassr"
         }
       ]
     },
     "evaluation": {
       "display_answer": {
         "en": "Sadio Mané",
-        "ka": "სადიო მანე"
+        "ka": "სადიო მანე",
+        "it": "Sadio Mané"
       },
       "accepted_answers": [
         "Sadio Mané",
@@ -176,35 +194,40 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
           "type": "text",
           "content": {
             "en": "I started my career at Racing Club in Argentina before moving to Italian side Genoa in Serie B in 2004.",
-            "ka": "კარიერა არგენტინულ „რასინგ კლუბში“ დავიწყე, სანამ 2004 წელს იტალიურ „ჯენოაში“, სერია B-ში გადავიდოდი."
+            "ka": "კარიერა არგენტინულ „რასინგ კლუბში“ დავიწყე, სანამ 2004 წელს იტალიურ „ჯენოაში“, სერია B-ში გადავიდოდი.",
+            "it": "Ho iniziato la mia carriera al Racing Club in Argentina, prima di passare al Genoa in Serie B nel 2004."
           }
         },
         {
           "type": "text",
           "content": {
             "en": "I scored 24 La Liga goals for Real Zaragoza in the 2006-07 season, outscoring both Ronaldinho and Ruud van Nistelrooy in open play.",
-            "ka": "2006-07 წლების სეზონში „რეალ სარაგოსას“ შემადგენლობაში ლა ლიგაში 24 გოლი გავიტანე და თამაშიდან გატანილი გოლებით რონალდინიოსაც და რუდ ვან ნისტელროისაც ვაჯობე."
+            "ka": "2006-07 წლების სეზონში „რეალ სარაგოსას“ შემადგენლობაში ლა ლიგაში 24 გოლი გავიტანე და თამაშიდან გატანილი გოლებით რონალდინიოსაც და რუდ ვან ნისტელროისაც ვაჯობე.",
+            "it": "Ho segnato 24 gol nella Liga con il Real Zaragoza nella stagione 2006-07, più di Ronaldinho e Ruud van Nistelrooy su azione."
           }
         },
         {
           "type": "text",
           "content": {
             "en": "I am the older brother of a former FC Barcelona center-back.",
-            "ka": "მე „ბარსელონას“ ყოფილი ცენტრალური მცველის უფროსი ძმა ვარ."
+            "ka": "მე „ბარსელონას“ ყოფილი ცენტრალური მცველის უფროსი ძმა ვარ.",
+            "it": "Sono il fratello maggiore di un ex difensore centrale del Barcellona."
           }
         },
         {
           "type": "text",
           "content": {
             "en": "I scored both goals in the 2010 UEFA Champions League Final against Bayern Munich to secure Inter Milan's treble.",
-            "ka": "2010 წლის უეფას ჩემპიონთა ლიგის ფინალში მიუნხენის „ბაიერნის“ წინააღმდეგ ორივე გოლი გავიტანე და „ინტერს“ ტრებლი მოვაპოვებინე."
+            "ka": "2010 წლის უეფას ჩემპიონთა ლიგის ფინალში მიუნხენის „ბაიერნის“ წინააღმდეგ ორივე გოლი გავიტანე და „ინტერს“ ტრებლი მოვაპოვებინე.",
+            "it": "Ho segnato entrambi i gol nella finale di Champions League del 2010 contro il Bayern Monaco, regalando all’Inter il triplete."
           }
         },
         {
           "type": "text",
           "content": {
             "en": "I am an Argentine striker nicknamed \"El Príncipe\" (The Prince) due to my physical resemblance to Enzo Francescoli.",
-            "ka": "მე არგენტინელი თავდამსხმელი ვარ, მეტსახელად „El Príncipe“ (პრინცი), რადგან გარეგნულად ენცო ფრანჩესკოლის ვგავარ."
+            "ka": "მე არგენტინელი თავდამსხმელი ვარ, მეტსახელად „El Príncipe“ (პრინცი), რადგან გარეგნულად ენცო ფრანჩესკოლის ვგავარ.",
+            "it": "Sono un attaccante argentino soprannominato «El Príncipe» (Il Principe) per la mia somiglianza fisica con Enzo Francescoli."
           }
         }
       ]
@@ -212,7 +235,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
     "evaluation": {
       "display_answer": {
         "en": "Diego Milito",
-        "ka": "დიეგო მილიტო"
+        "ka": "დიეგო მილიტო",
+        "it": "Diego Milito"
       },
       "accepted_answers": [
         "Diego Milito",

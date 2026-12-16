@@ -57,6 +57,13 @@ const COPY = {
     thanks: "Danke! Wir lesen jede Antwort.", stars: (n: number) => `${n} von 5 Sternen`,
     error: "Senden fehlgeschlagen. Bitte versuch es erneut.", sending: "Wird gesendet…",
   },
+  it: {
+    title: (game: string) => `Che ne pensi di ${game}?`,
+    online: "Ti piacerebbe giocarci online contro un avversario casuale, come in Classificata o a Tris di calcio?",
+    yes: "Sì", no: "No", comment: "Vuoi dirci qualcosa? (facoltativo)", send: "Invia", later: "Non ora", close: "Chiudi",
+    thanks: "Grazie! Leggiamo tutte le risposte.", stars: (n: number) => `${n} stelle su 5`,
+    error: "Invio non riuscito. Riprova.", sending: "Invio in corso…",
+  },
   fr: {
     title: (game: string) => `${game} : qu’en as-tu pensé ?`,
     online: "Y jouerais-tu en ligne contre un adversaire au hasard, comme en Duel classé ou au Morpion foot ?",

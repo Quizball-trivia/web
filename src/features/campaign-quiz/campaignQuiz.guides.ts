@@ -9,7 +9,7 @@ export interface CampaignQuizGuide {
   practiceLabel: string;
 }
 
-type GuideLocale = Extract<CampaignQuizLocale, 'en' | 'es' | 'ka' | 'tr' | 'fr'>;
+type GuideLocale = Extract<CampaignQuizLocale, 'en' | 'es' | 'ka' | 'tr' | 'fr' | 'it'>;
 
 const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = {
   'guess-the-player': {
@@ -68,6 +68,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       ],
       practiceSlug: 'career-path',
       practiceLabel: 'Kariyerden Futbolcu Tahmin Etme ile pratik yap',
+    },
+    it: {
+      eyebrow: "Consigli per il quiz Indovina il calciatore",
+      heading: "Come indovinare un calciatore dagli indizi",
+      introduction:
+        "Per indovinare il calciatore, usa ogni indizio come filtro. Parti dalla nazionalità, poi segui la sequenza dei club. Un traguardo insolito spesso può confermare la risposta.",
+      tips: [
+        "Parti da nazionalità e ruolo. Insieme possono eliminare la maggior parte delle quattro opzioni prima ancora di usare un indizio sui club.",
+        "Leggi i club in ordine. Un ritorno, un prestito o un passaggio tra campionati spesso è più utile del club più importante della lista.",
+        "Usa trofei e record per confermare la risposta. I traguardi più particolari sono indizi utili, ma verifica che siano coerenti con tutta la carriera.",
+        "Rigioca con una nuova serie di indizi. Ripetere ti aiuta a collegare i calciatori ai loro percorsi di carriera, invece di imparare a memoria una sola risposta.",
+      ],
+      practiceSlug: "career-path",
+      practiceLabel: "Allenati con il quiz sul percorso di carriera nel calcio",
     },
     fr: {
       eyebrow: 'Conseils pour Devine le joueur',
@@ -141,6 +155,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       practiceSlug: 'guess-the-player',
       practiceLabel: 'Futbolcu Bilmece ile pratik yap',
     },
+    it: {
+      eyebrow: "Consigli per il quiz sul percorso di carriera",
+      heading: "Come identificare un calciatore dal suo percorso di carriera",
+      introduction:
+        "Non cercare di ricordare tutti i trasferimenti insieme. Segui il percorso in ordine e cerca il passaggio che rende unico il calciatore.",
+      tips: [
+        "Parti dal settore giovanile o dal primo club da professionista. Un punto di partenza particolare può eliminare subito la maggior parte delle opzioni.",
+        "Nota i cambi di campionato e i ritorni. Un trasferimento all’estero o una seconda esperienza nello stesso club spesso è l’indizio più forte.",
+        "Distingui i trasferimenti definitivi dai prestiti. Le brevi parentesi possono rendere molto diverse due carriere che sembrano simili.",
+        "Usa l’ultimo club per verificare la risposta, non per indovinarla subito. Segui tutto il percorso prima di decidere.",
+      ],
+      practiceSlug: "guess-the-player",
+      practiceLabel: "Allenati con il quiz Indovina il calciatore",
+    },
     fr: {
       eyebrow: 'Conseils pour Parcours du joueur',
       heading: 'Comment reconnaître un joueur grâce à son parcours',
@@ -212,6 +240,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       ],
       practiceSlug: 'premier-league',
       practiceLabel: 'Premier Lig Quiz ile pratik yap',
+    },
+    it: {
+      eyebrow: "Consigli per il quiz sugli stemmi di calcio",
+      heading: "Come riconoscere lo stemma di una squadra di calcio",
+      introduction:
+        "È più facile ricordare uno stemma se colleghi i suoi dettagli a un luogo o a una storia, invece di imparare a memoria l’immagine intera.",
+      tips: [
+        "Cerca prima un simbolo della città: navi, torri, uccelli e luoghi caratteristici spesso indicano subito la città della squadra.",
+        "Considera i colori come indizi aggiuntivi. Diverse squadre hanno gli stessi colori, quindi abbinali al simbolo centrale.",
+        "Controlla lettere, date e motti lungo il bordo. I piccoli dettagli possono distinguere stemmi con forme simili.",
+        "Tieni conto dei restyling. Gli stemmi moderni possono semplificare quelli più datati mantenendo un simbolo riconoscibile.",
+      ],
+      practiceSlug: "premier-league",
+      practiceLabel: "Allenati con il quiz sulla Premier League",
     },
     fr: {
       eyebrow: 'Conseils pour le quiz logo foot',

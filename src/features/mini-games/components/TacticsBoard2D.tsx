@@ -11,6 +11,7 @@
  */
 
 import { useMemo } from 'react';
+import { useMiniT } from '../lib/i18n';
 import {
   sampleTimeline,
   type TacticsGoalDef,
@@ -108,6 +109,7 @@ export function TacticsBoard2D({
   t: number;
   goalFlash: boolean;
 }) {
+  const translate = useMiniT();
   const sample = useMemo(() => sampleTimeline(goal, timeline, t), [goal, timeline, t]);
 
   return (
@@ -115,7 +117,7 @@ export function TacticsBoard2D({
       viewBox={`${-PAD} ${-PAD} ${BOARD_VIEW_W} ${BOARD_VIEW_H}`}
       className="h-full w-full"
       role="img"
-      aria-label="Tactics board replay"
+      aria-label={translate('Tactics board replay')}
     >
       {/* Pitch */}
       <rect x={-PAD} y={-PAD} width={BOARD_VIEW_W} height={BOARD_VIEW_H} rx={2} fill="#5da95b" />
@@ -176,7 +178,7 @@ export function TacticsBoard2D({
             fill="#FFE500"
             style={{ fontFamily: 'Poppins, sans-serif', letterSpacing: '0.08em' }}
           >
-            GOAL!
+            {translate('GOAL!')}
           </text>
         </g>
       )}

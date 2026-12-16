@@ -56,6 +56,7 @@ describe('sitemap lastModified signals', () => {
   });
 
   it.each([
+    ['it', 'https://quizball.io/it/quiz-calcio', 'https://quizball.io/it/quiz-calcio/indovina-lo-stemma', 'https://quizball.io/it/quiz-calcio/quiz-liverpool'],
     ['ka', 'https://quizball.io/ka/football-quiz', 'https://quizball.io/ka/football-quiz/club-badges', 'https://quizball.io/ka/football-quiz/liverpool'],
   ])('lists the %s hub and a quiz page only when that catalog has its edition', async (language, hub, listed, unlisted) => {
     const pages = [

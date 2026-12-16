@@ -300,6 +300,7 @@ const PLAY_HEADING: Record<CampaignQuizLocale, (label: string) => string> = {
   pt: (label) => `${label}: vamos começar`,
   de: (label) => `${label}: Los geht’s`,
   tr: (label) => `${label}: Hemen Başla`,
+  it: (label) => `Dai il via a ${label}`,
   fr: (label) => `${label} : c’est parti`,
   el: (label) => `Παίξε ${label}`,
 };
@@ -312,6 +313,7 @@ const ABOUT_EYEBROW: Record<CampaignQuizLocale, string> = {
   pt: 'A história por trás das perguntas',
   de: 'Die Geschichte hinter den Fragen',
   tr: 'Soruların ardındaki hikâye',
+  it: "La storia dietro le domande",
   fr: 'L’histoire derrière les questions',
   el: 'Η ιστορία πίσω από τις ερωτήσεις',
 };

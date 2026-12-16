@@ -82,7 +82,7 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={locale === "it" ? "Chiudi" : "Close"}
         className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >
         <X className="size-4" strokeWidth={2.5} />
