@@ -38,6 +38,17 @@ export function CampaignQuizRating({ slug, initialRating, locale = 'en' }: Campa
         rating: 'Bewertung',
         ratings: 'Bewertungen',
       }
+    : locale === 'it'
+    ? {
+        saved: 'Grazie! Abbiamo salvato il tuo voto.',
+        failed: 'Impossibile salvare il voto. Riprova.',
+        heading: 'Che voto dai a questo quiz?',
+        first: 'Dai il primo voto.',
+        rate: 'Vota',
+        outOf: 'su 5',
+        rating: 'voto',
+        ratings: 'voti',
+      }
     : locale === 'fr'
     ? {
         saved: 'Merci — ta note a été enregistrée.',

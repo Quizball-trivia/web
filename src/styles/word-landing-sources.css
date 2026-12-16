@@ -33,6 +33,14 @@
 @source "../app/[locale]/(hub)/(word-shell)/futbolnye-igry/igravshie-za-oba-kluba/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/futbolnye-igry/kodovye-imena-futbol/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/futbolnye-igry/lozhnyj-fakt/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/catena-di-calciatori/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/codenames-calcio/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/connections-calcio/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/corsa-delle-nazionali/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/doppio-ex/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/draft-calcio/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/freccette-calcio-501/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/trova-l-intruso-calcio/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/jeux-de-foot/codenames-foot/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/jeux-de-foot/connections-foot/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/jeux-de-foot/course-des-nations/page.tsx";
@@ -72,6 +80,7 @@
 @source "../app/locale-asset-providers.el.tsx";
 @source "../app/locale-asset-providers.es.tsx";
 @source "../app/locale-asset-providers.fr.tsx";
+@source "../app/locale-asset-providers.it.tsx";
 @source "../app/locale-asset-providers.ka.tsx";
 @source "../app/locale-asset-providers.pt.tsx";
 @source "../app/locale-asset-providers.ru.tsx";
@@ -139,6 +148,7 @@
 @source "../contexts/LocaleContext.tsx";
 @source "../contexts/PlayerContext.tsx";
 @source "../data/mockData.ts";
+@source "../features/analytics/GoogleAnalyticsConsent.tsx";
 @source "../features/aproximado/PlayRoomWithFriendsButton.tsx";
 @source "../features/auction/data/botAvatars.ts";
 @source "../features/auth/AccountBannedScreen.tsx";
@@ -208,6 +218,7 @@
 @source "../features/mini-games/lib/i18n.el.ts";
 @source "../features/mini-games/lib/i18n.es.ts";
 @source "../features/mini-games/lib/i18n.fr.ts";
+@source "../features/mini-games/lib/i18n.it.ts";
 @source "../features/mini-games/lib/i18n.ru.ts";
 @source "../features/mini-games/lib/i18n.tr.ts";
 @source "../features/mini-games/lib/i18n.ts";
@@ -252,6 +263,7 @@
 @source "../hooks/useTierLabel.ts";
 @source "../lib/analytics/event-policy.ts";
 @source "../lib/analytics/game-events.ts";
+@source "../lib/analytics/google-analytics.ts";
 @source "../lib/analytics/public-games.analytics.ts";
 @source "../lib/analytics/seo-routes.ts";
 @source "../lib/analytics/useAuthPanelTracking.ts";

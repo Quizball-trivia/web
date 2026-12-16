@@ -14,11 +14,66 @@ check("sitemap excludes /play and /demos", !urls.some((u) => /\/(play|demos)(\/|
 
 // Expected hreflang clusters: every member must list exactly these, and each member must exist (reciprocity).
 const clusters = [
-  { en: "/en", ka: "/ka", es: "/es", tr: "/tr" },
-  { en: "/en/football-games/auction", ka: "/ka/football-games/auction", es: "/es/juegos-de-futbol/subasta", tr: "/tr/futbol-oyunlari/auction" },
-  { en: "/en/football-games/ranked", ka: "/ka/football-games/ranked", es: "/es/juegos-de-futbol/quien-sabe-mas-de-futbol", tr: "/tr/futbol-oyunlari/ranked" },
-  { en: "/en/football-games/football-tic-tac-toe", ka: "/ka/football-games/football-tic-tac-toe", es: "/es/juegos-de-futbol/tiki-taka-toe", tr: "/tr/futbol-oyunlari/futbol-xox" },
-  { en: "/en/football-games/daily-challenges", ka: "/ka/football-games/daily-challenges", es: "/es/juegos-de-futbol/retos-diarios", tr: "/tr/futbol-oyunlari/gunluk-futbol-gorevleri" },
+  {
+    "en": "/en",
+    "ka": "/ka",
+    "es": "/es",
+    "tr": "/tr",
+    "ru": "/ru",
+    "pt-BR": "/pt",
+    "de": "/de",
+    "it": "/it",
+    "fr": "/fr",
+    "el": "/el"
+  },
+  {
+    "en": "/en/football-games/auction",
+    "ka": "/ka/football-games/auction",
+    "es": "/es/juegos-de-futbol/subasta",
+    "tr": "/tr/futbol-oyunlari/auction",
+    "ru": "/ru/futbolnye-igry/futbolnyy-auktsion",
+    "pt-BR": "/pt/jogos-de-futebol/leilao-de-jogadores",
+    "de": "/de/fussballspiele/fussball-auktion",
+    "it": "/it/giochi-di-calcio/asta-calciatori",
+    "fr": "/fr/jeux-de-foot/encheres-foot",
+    "el": "/el/podosfairika-paixnidia/dimoprasia-podosfairiston"
+  },
+  {
+    "en": "/en/football-games/ranked",
+    "ka": "/ka/football-games/ranked",
+    "es": "/es/juegos-de-futbol/quien-sabe-mas-de-futbol",
+    "tr": "/tr/futbol-oyunlari/ranked",
+    "ru": "/ru/futbolnye-igry/viktorina-s-sopernikom",
+    "pt-BR": "/pt/jogos-de-futebol/quem-sabe-mais-de-futebol",
+    "de": "/de/fussballspiele/fussball-quiz-duell",
+    "it": "/it/giochi-di-calcio/quiz-calcio-1v1",
+    "fr": "/fr/jeux-de-foot/quiz-foot-1v1",
+    "el": "/el/podosfairika-paixnidia/podosfairiko-kouiz-1v1"
+  },
+  {
+    "en": "/en/football-games/football-tic-tac-toe",
+    "ka": "/ka/football-games/football-tic-tac-toe",
+    "es": "/es/juegos-de-futbol/tiki-taka-toe",
+    "tr": "/tr/futbol-oyunlari/futbol-xox",
+    "ru": "/ru/futbolnye-igry/futbolnye-krestiki-noliki",
+    "pt-BR": "/pt/jogos-de-futebol/jogo-da-velha-de-futebol",
+    "de": "/de/fussballspiele/fussball-tic-tac-toe",
+    "it": "/it/giochi-di-calcio/tris-di-calcio",
+    "fr": "/fr/jeux-de-foot/morpion-foot",
+    "el": "/el/podosfairika-paixnidia/podosfairiki-triliza"
+  },
+  {
+    "en": "/en/football-games/daily-challenges",
+    "ka": "/ka/football-games/daily-challenges",
+    "es": "/es/juegos-de-futbol/retos-diarios",
+    "tr": "/tr/futbol-oyunlari/gunluk-futbol-gorevleri",
+    "ru": "/ru/futbolnye-igry/ezhednevnye-golovolomki",
+    "pt-BR": "/pt/jogos-de-futebol/jogos-diarios",
+    "de": "/de/fussballspiele/taegliche-raetsel",
+    "it": "/it/giochi-di-calcio/sfide-giornaliere",
+    "fr": "/fr/jeux-de-foot/jeux-quotidiens",
+    "el": "/el/podosfairika-paixnidia/kathimerina-paixnidia"
+  }
 ];
 const expectedAlternates = new Map();
 for (const cluster of clusters) for (const path of Object.values(cluster)) expectedAlternates.set(path, { ...cluster, "x-default": cluster.en });
@@ -55,7 +110,7 @@ for (const path of ["/en/games/auction", "/en/daily/money-drop", "/es/football-g
   check(`${path} 404`, res.status === 404, String(res.status));
 }
 // Every published game page from the sitemap: self-canonical, indexable, one H1, and an exact reciprocal hreflang cluster.
-const gamePaths = urls.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).filter((p) => /^\/(en|ka|es|tr)\/(football-games|juegos-de-futbol|futbol-oyunlari)\//.test(p) && !pages.includes(p));
+const gamePaths = urls.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).filter((p) => /^\/(en|ka|es|tr|ru|pt|de|it|fr|el)\/(football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\//.test(p) && !pages.includes(p));
 const alternatesOf = new Map();
 const readAlternates = async (path) => {
   if (alternatesOf.has(path)) return alternatesOf.get(path);
@@ -83,14 +138,14 @@ check("/play noindex", /noindex/i.test((play.headers.get("x-robots-tag") ?? "") 
 const board = await get("/leaderboard");
 check("/leaderboard noindex", /noindex/i.test((board.headers.get("x-robots-tag") ?? "") + (await board.text())), String(board.status));
 // The hub is the Play screen: app shell present, exactly one H1, and no /demos links (not served on production).
-for (const path of ["/en", "/ka", "/es", "/tr"]) {
+for (const path of Object.values(clusters[0])) {
   const html = await (await get(path)).text();
   check(`${path} renders the app shell`, /data-shell="app"/.test(html));
   check(`${path} has exactly one h1`, (html.match(/<h1[\s>]/gi) ?? []).length === 1, String((html.match(/<h1[\s>]/gi) ?? []).length));
   check(`${path} has no /demos links`, !/href="\/demos\//.test(html));
   check(`${path} server HTML is the guest variant`, /data-chrome="guest"/.test(html) && !/data-chrome="member"/.test(html));
   // Every locale-folder link on the hub must resolve (a locale without that page links to the English one).
-  const localLinks = [...new Set([...html.matchAll(/href="(\/(?:en|ka|es|tr)\/(?:football-games|juegos-de-futbol|futbol-oyunlari)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+  const localLinks = [...new Set([...html.matchAll(/href="(\/(?:en|ka|es|tr|ru|pt|de|it|fr|el)\/(?:football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
   const dead = [];
   for (const link of localLinks) { if ((await get(link)).status !== 200) dead.push(link); }
   check(`${path} hub links resolve`, dead.length === 0, dead.join(", "));

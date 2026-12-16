@@ -23,6 +23,7 @@ const BACK_LABEL: Record<Locale, string> = {
   ru: "Назад",
   pt: "Voltar",
   de: "Zurück",
+  it: "Indietro",
   fr: "Retour",
   el: "Πίσω",
 };
@@ -35,6 +36,7 @@ const HOME_LABEL: Record<Locale, string> = {
   ru: "Главная QuizBall",
   pt: "Início do QuizBall",
   de: "QuizBall-Startseite",
+  it: "Home di Quizball",
   fr: "Accueil QuizBall",
   el: "Αρχική QuizBall",
 };

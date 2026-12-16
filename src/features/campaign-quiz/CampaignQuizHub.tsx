@@ -24,6 +24,7 @@ const POPULAR_QUIZ_SLUGS = {
   pt: ['career-path', 'guess-the-player', 'club-badges', 'real-madrid'],
   de: ['career-path', 'guess-the-player', 'club-badges', 'premier-league'],
   tr: ['career-path', 'guess-the-player', 'club-badges', 'real-madrid'],
+  it: ["serie-a", "italy-national-team", "career-path", "club-badges"],
   fr: ['career-path', 'guess-the-player', 'club-badges', 'real-madrid'],
   el: ['career-path', 'guess-the-player', 'club-badges', 'real-madrid'],
 } as const satisfies Record<CampaignQuizLocale, readonly string[]>;
@@ -119,6 +120,19 @@ const HUB_COPY = {
     rankedHeading: 'Puanını sıralamalı düellolarda göster',
     rankedBody: 'Tek kişilik testler ısınma turu. Gerçek taraftarlarla karşılaşmak ve QuizBall\'ın sıralamasında yükselmek için ücretsiz kayıt ol.',
     groups: { team: 'Kulüp ve milli takım testleri', league: 'Lig testleri', quiz_type: 'Futbol mücadeleleri', article: 'Futbol bilgi yarışması' },
+  },
+  it: {
+    ranked: "Gioca in modalità classificata", eyebrow: "Quiz di calcio gratis",
+    title: "Quiz di calcio online gratis",
+    intro: "Scegli un quiz, rispondi a domande di calcio verificate e scopri subito il tuo punteggio. Puoi iniziare gratis ogni quiz in solitaria, senza bisogno di un account.",
+    popularHeading: "Quiz su squadre e calciatori",
+    popularBody: "Parti dalla Serie A, ripercorri la carriera dei campioni e prova a riconoscere i club dai loro stemmi.",
+    playFree: "Gioca gratis", verifiedHeading: "Quiz di calcio, verificati con cura",
+    verifiedBody: "I quiz pubblici di Quizball contengono domande verificate su club, competizioni, calciatori e storia del calcio.",
+    methodologyLink: "Come Quizball verifica ogni domanda",
+    rankedHeading: "Porta il tuo punteggio nelle sfide classificate",
+    rankedBody: "I quiz in solitaria sono il riscaldamento. Iscriviti gratis, sfida altri tifosi e scala la classifica di Quizball.",
+    groups: { team: "Quiz sui club", league: "Quiz sui campionati", quiz_type: "Sfide di calcio", article: "Quiz di calcio" },
   },
   fr: {
     ranked: 'Jouer en classé', eyebrow: 'Quiz foot gratuit',

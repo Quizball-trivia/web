@@ -1,7 +1,20 @@
 import { reopenAdPrivacyChoices } from './googleConsent';
 
-/** Shared English advertising notice, also available on the canonical /en/privacy page. */
-export function AdvertisingPrivacyNotice() {
+export function AdvertisingPrivacyNotice({ locale }: { locale: string }) {
+  if (locale === 'it') return (
+    <section lang="it" className="space-y-3 text-sm leading-relaxed text-white/70">
+      <h2 className="text-lg font-semibold text-white">Pubblicità e preferenze sui cookie</h2>
+      <p>Informativa sulla pubblicità aggiornata il 9 novembre 2026.</p>
+      <p>Quizball LLC gestisce quizball.io. Quando la pubblicità è attiva, utilizziamo Google AdSense per mostrare annunci. Google e i suoi partner pubblicitari possono utilizzare cookie, web beacon, indirizzi IP, informazioni sul dispositivo e dati sulle interazioni con gli annunci per pubblicare, personalizzare e misurare la pubblicità e prevenire le frodi.</p>
+      <p>Se ti trovi nello Spazio economico europeo, nel Regno Unito o in Svizzera, il messaggio di Google ti permette di dare o negare il consenso oppure di gestire le finalità pubblicitarie e i partner. Google usa le tue scelte per stabilire quali annunci mostrare. Quando la pubblicità è attiva, puoi rivedere le tue scelte nelle impostazioni della privacy e dei cookie.</p>
+      <p>
+        Scopri <a href="https://policies.google.com/technologies/partner-sites?hl=it" className="underline">come Google utilizza le informazioni dei siti che usano i suoi servizi</a> e gestisci la personalizzazione nel <a href="https://myadcenter.google.com/?hl=it" className="underline">Centro per gli annunci di Google</a>. Per domande su come Quizball utilizza i dati, scrivi a <a href="mailto:nika@quizball.io" className="underline">nika@quizball.io</a>.
+      </p>
+      {process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' && (
+        <button type="button" onClick={reopenAdPrivacyChoices} className="underline underline-offset-4">Impostazioni della privacy e dei cookie</button>
+      )}
+    </section>
+  );
   return (
     <section lang="en" className="space-y-3 text-sm leading-relaxed text-white/70">
       <h2 className="text-lg font-semibold text-white">Advertising and cookie choices</h2>

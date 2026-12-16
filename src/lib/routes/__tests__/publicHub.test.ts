@@ -9,7 +9,8 @@ describe("public hub paths", () => {
     expect(hubLocaleOf("/ka/")).toBe("ka");
     expect(hubLocaleOf("/en/about")).toBeNull();
     expect(hubLocaleOf("/fr")).toBe("fr");
-    expect(hubLocaleOf("/it")).toBeNull();
+    expect(hubLocaleOf("/it")).toBe("it");
+    expect(hubLocaleOf("/nl")).toBeNull();
   });
   it("recognises public game pages by their locale folder only", () => {
     expect(isPublicGamePath("/en/football-games/auction")).toBe(true);

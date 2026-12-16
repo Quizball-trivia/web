@@ -46,6 +46,7 @@ const LINE_NAMES = {
   pt: { gk: "Goleiro", def: "Defesa", mid: "Meio-campo", att: "Ataque", overall: "Time" },
   de: { gk: "Torwart", def: "Abwehr", mid: "Mittelfeld", att: "Angriff", overall: "Team" },
   ru: { gk: "Вратарь", def: "Защита", mid: "Полузащита", att: "Атака", overall: "Команда" },
+  it: { gk: "Portiere", def: "Difesa", mid: "Centrocampo", att: "Attacco", overall: "Squadra" },
   fr: { gk: "Gardien", def: "Défense", mid: "Milieu", att: "Attaque", overall: "Équipe" },
   el: { gk: "Τερματοφύλακας", def: "Άμυνα", mid: "Κέντρο", att: "Επίθεση", overall: "Ομάδα" },
 } as const;
@@ -276,6 +277,40 @@ const ru: Base = {
   roomStandings: "Таблица", teamRating: "Рейтинг команды", finalTable: "Итоговая таблица", you: "Ты", yourTeam: "Твоя команда",
 };
 
+const it: Base = {
+  brand: ["Draft", "di calcio"], tag: "Componi una formazione titolare · gioca la stagione",
+  rules: ["Estrai una squadra e una stagione, poi scegli uno dei suoi calciatori.", "Completa tutti gli 11 slot, poi la tua formazione titolare giocherà un'intera stagione di campionato.", "Vinci il campionato e supera il tuo record. Una stagione perfetta è il bonus più raro.", "2 nuovi giri gratuiti in un draft in solitaria. Nei duelli e nelle stanze ogni giro è condiviso, quindi non ce ne sono."],
+  exit: "Esci", classic: "Classica", knowledge: "Conoscenza del calcio", classicHint: "Valutazioni visibili", knowledgeHint: "Valutazioni nascoste · più monete",
+  playDaily: "Gioca il draft di oggi", freePlay: "Gioco libero", withFriends: "Gioca con gli amici", leagueOfDay: "Campionato di oggi", modern: "2004–oggi", legends: "Leggende", allTime: "Di sempre",
+  pickN: (n, of) => `Scelta ${n} di ${of}`, spinning: "Estrazione…", club: "Squadra", season: "Stagione", legendTag: "Era delle leggende",
+  respin: "Nuovo giro", respinsLeft: (n) => (n === 1 ? "1 gratis" : `${n} gratis`), respinCoins: (c) => `${c} ${c === 1 ? "moneta" : "monete"}`, noCoins: "Monete insufficienti per un nuovo giro.", noFit: "Nessuno dei calciatori disponibili è adatto agli slot liberi: hai ottenuto un giro gratuito.",
+  squad: "Rosa", tapPlayer: "Tocca un calciatore per ingaggiarlo", tapSlot: "Tocca uno slot evidenziato", place: "Ingaggia", offPosition: "Fuori ruolo (−4)", noSlot: "Nessuno slot libero", takenBy: (n) => `Scelto da ${n}`,
+  shareFailed: "Non è stato possibile creare l'immagine. Riprova o copia il testo.", stillPerfect: (n) => `Ancora tutto perfetto: ${n} su ${n}`, runEnded: (w, s, o) => `Serie perfetta interrotta alla giornata ${w}: ${s} ${o}`, friendsRule: "Tutti condividono ogni giro e un calciatore scelto non è più disponibile. Il primo a scegliere cambia a ogni giro. Se scade il tempo, scegliamo noi un calciatore per te.", respinShared: "I nuovi giri sono condivisi tra squadra e stagione",
+  spin: "Gira", spinHint: "Gira per scoprire la rosa", newClub: "Nuova squadra", newSeason: "Nuova stagione", noOtherSeason: "Non abbiamo altre stagioni per questa squadra.", table: "Classifica del campionato", allResults: "Tutti i risultati",
+  setupTitle: "Imposta il tuo draft", setLeague: "Campionato", setEra: "Epoca", setFormation: "Formazione", setPlayers: "Calciatori", setMode: "Modalità", start: "Inizia il draft", dailySetup: (f) => `Rose di sempre · ${f}`, personalBest: (r) => `Il tuo record: ${r}`, newBest: "Nuovo record personale!", nextDaily: (t) => `Prossimo draft giornaliero tra ${t}`,
+  compareTitle: "Scelta per scelta", compareRespun: "Nuova estrazione", signedFeed: (w, p, cl, se) => `${w} ha ingaggiato ${p} (${cl} ${se})`, teamOf: (n) => `La squadra di ${n}`, whyLegend: "Leggenda del calcio",
+  shareTitle: "Condividi la tua stagione", shareNames: "Mostra i nomi dei calciatori", shareNamesOn: "Tutti vedono la tua formazione titolare", shareNamesOff: "Solo valutazioni, per non rovinare la sfida", shareSave: "Salva immagine", shareCopy: "Copia testo", shareCopied: "Copiato", shareCta: "Batti la mia formazione",
+  all: "Tutti", posShort: { GK: "POR", DEF: "DIF", MID: "CEN", FWD: "ATT" }, alreadyIn: "Già nella tua formazione titolare", tapFor: (s) => `Scegli un calciatore per ${s}`, academyNotice: "Nessuno dei calciatori rimasti può coprire i posti liberi: li ha occupati un giovane del vivaio.", undo: "Annulla", signed: (n) => `${n} ha firmato`,
+  pos: { GK: "Portieri", DEF: "Difensori", MID: "Centrocampisti", FWD: "Attaccanti" }, apps: (n) => `${n} ${n === 1 ? "presenza" : "presenze"}`, goals: (n) => `${n} gol`, assists: (n) => `${n} assist`, cs: (n) => `${n} ${n === 1 ? "partita a porta inviolata" : "partite a porta inviolata"}`,
+  ratingWhy: "Perché questa valutazione?", whyBase: "Base", whyMinutes: "Minuti giocati", whyClub: "Posizione finale della squadra", whyOutput: "Gol, assist, porte inviolate", whyCap: "Valutazione massima: 97", close: "Chiudi",
+  xiReady: "La tua formazione titolare è pronta", playSeason: "Gioca la stagione", matchweek: (n, of) => `Giornata ${n} / ${of}`, skip: "Vai alla fine", ft: "FT", budget: "Budget", budgetHint: (m) => `Acquista la tua formazione titolare con €${m}M`, budgetRule: "I calciatori più forti costano di più. Se spendi tutto per i campioni, ne risentirà il resto della formazione titolare. Un giovane del vivaio con valutazione 50 è sempre gratis: tocca un posto in campo per scegliere dove schierarlo.", tooExpensive: "Troppo costoso", noMoney: "Non hai abbastanza crediti per nessuno qui: scegli un posto per un giovane del vivaio gratis.", spendUpTo: (m) => `Puoi spendere fino a €${m}M per questo acquisto`, moneyLeft: (m, n) => `Restano €${m}M · ${n} da acquistare`, spent: (a, b) => `Spesi €${a}M su €${b}M`, bestValue: "Miglior rapporto qualità-prezzo", biggestBuy: "Acquisto più costoso", boardTap: "Tocca una squadra per vederla e sfidarla", playThem: "Schiera la tua formazione contro di loro", playMatch: "Sfida testa a testa", backToResult: "Torna al tuo risultato", roomError: "Non è andata a buon fine. Riprova.", loadFailed: "Impossibile caricare la partita. Riprova.", moveFailed: "La mossa non è andata a buon fine: il draft è stato sincronizzato con il server.", dayOver: "Il draft di oggi è terminato.", ownChallenge: "Questa è la tua sfida: inviala a un amico.", challengeShare: "Batti la mia formazione", challengeGone: "Questa sfida non esiste più.", loading: "Caricamento delle rose…", guestPractice: "Fai pratica con il draft di ieri", guestSignIn: "Accedi per partecipare al draft di oggi e vedere la classifica", resumeDraft: "Continua il tuo draft gratuito", noSuchEra: "Questa lega non ha squadre di quell'epoca: scegline un'altra.", eachPlace: (m) => `≈ €${m}M a testa`, perPlace: (m, n) => `Circa €${m}M per posto · ${n} da acquistare`, academyKid: "Giovane del vivaio", free: "Gratis", forecast: (pos, pts, title) => `Previsione: ${pos}º, circa ${pts} punti · ${title}% di possibilità di vincere il titolo`, againstForecast: (n) => n > 0 ? `${n} pt sopra le previsioni` : n < 0 ? `${-n} pt sotto le previsioni` : "In linea con le previsioni", raceTop: (gap, other) => `In testa alla classifica · ${gap} pt di vantaggio su ${other}`, raceOff: (pos, gap, leader) => `${pos}º · ${gap} pt dietro a ${leader}`, goldenBoot: "Capocannoniere", topAssists: "Più assist", goldenGlove: "Porte inviolate", playerStats: "La tua formazione titolare in numeri", dailySeen: "Vedi il risultato di oggi", closePosition: (n) => `Non è il suo ruolo migliore (−${n})`,
+  w: "V", d: "P", l: "S", record: "Record", perfectTarget: (g) => `Stagione perfetta = ${g}–0–0`,
+  finish: { perfect: "Stagione perfetta!", champions: "Campioni", europe: "Europa", mid: "Metà classifica", relegation: "Retrocesso" }, position: (n) => `${n}º posto`,
+  weakLink: "Anello debole", weakLinkLine: (w) => `Un calciatore del livello della tua squadra al posto di ${w.slot} ${w.name || "Giovane del vivaio"} (${w.rating}) aggiungerebbe circa ${w.pointsLost} ${w.pointsLost === 1 ? "punto" : "punti"} in questa simulazione`, losses: "Perché hai perso", pts: "Pt", vs: "contro",
+  reason: (r, o) => (r.kind === "day" ? `Giornata storta: questa formazione titolare non dovrebbe perdere contro ${o}` : r.kind === "outclassed" ? `Divario troppo ampio: nessun reparto avrebbe potuto salvarti contro ${o}` : r.line === "att" ? `Un attacco più forte ti avrebbe salvato (il tuo ${r.mine}, la loro difesa ${r.theirs})` : r.line === "mid" ? `Un centrocampo più forte ti avrebbe salvato (il tuo ${r.mine}, il loro ${r.theirs})` : r.line === "def" ? `Una difesa più forte ti avrebbe salvato (la tua ${r.mine}, il loro attacco ${r.theirs})` : `Un portiere migliore ti avrebbe salvato (il tuo ${r.mine}, il loro attacco ${r.theirs})`), academy: "Giovane del vivaio",
+  coinsEarned: (n) => `+${n} ${n === 1 ? "moneta" : "monete"}`, coins: "monete", share: "Condividi", shareText: (no, rec, sq, f, m, l) => `Draft di calcio #${no} · ${m}
+${rec} · ${f}
+${sq}
+Batti la mia formazione: ${l}`,
+  revealTitle: "Ecco le tue scelte", revealBest: (n, r) => `Il migliore disponibile: ${n} (${r})`, revealTop: "Il migliore disponibile",
+  challengeFriend: "Sfida un amico", challengeTitle: (n) => `${n} ti ha sfidato`, challengeBody: (rec, lg, m) => `${rec} in ${lg}, ${m}. Stesse estrazioni, stesse partite. Batti il suo risultato.`, challengeStart: "Accetta la sfida",
+  challengeWon: (n, rec) => `Hai battuto ${rec} di ${n}!`, challengeLost: (n, rec) => `${rec} di ${n} resiste`, challengeLevel: (n, rec) => `Alla pari con ${rec} di ${n}`,
+  board: "Classifica di oggi", boardYou: "Tu", again: "Nuovo draft", back: "Indietro",
+  yourTurn: "La tua scelta", rivalPicking: (n) => `${n} sta scegliendo…`, firstPick: (n) => `${n} sceglie per primo questo turno`, round: (n) => `Turno ${n} / 11`,
+  matchDay: "Giornata", legN: (n) => `Gara ${n}`, legHome: "In casa", legAway: "In trasferta", onTotal: "Risultato complessivo", attack: "Il tuo attacco contro la loro difesa", midfield: "Centrocampo", defence: "La tua difesa contro il loro attacco", youWin: "Hai vinto!", youLose: "Hai perso", penalties: (a, b) => `${a}–${b} ai rigori`, penaltiesNote: "Il portiere migliore parte avvantaggiato nella serie di rigori.",
+  roomStandings: "Classifica", teamRating: "Valutazione squadra", finalTable: "Classifica finale", you: "Tu", yourTeam: "La tua squadra",
+} satisfies Base;
+
 const fr: Base = {
   brand: ["Draft", "foot"], tag: "Compose ton onze · joue la saison",
   rules: ["Tire un club et une saison, puis recrute l'un de ses joueurs.", "Remplis les 11 postes, puis ton onze joue une saison de ligue complète.", "Gagne la ligue et bats ton record. La saison parfaite est le bonus rare.", "2 relances gratuites en draft solo. En duel et en salon, chaque tirage est partagé, donc aucune relance."],
@@ -338,7 +373,7 @@ const el: Base = {
   roomStandings: "Βαθμολογία", teamRating: "Βαθμολογία ομάδας", finalTable: "Τελική βαθμολογία", you: "Εσύ", yourTeam: "Η ομάδα σου",
 };
 
-const ALL = { en, es, tr, ka, pt, de, ru, fr, el } as const;
+const ALL = { en, es, tr, ka, pt, de, ru, it, fr, el } as const;
 
 export function draftCopy(locale: string) {
   const key = (locale in ALL ? locale : "en") as keyof typeof ALL;

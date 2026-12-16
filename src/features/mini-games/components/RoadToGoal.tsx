@@ -335,6 +335,42 @@ const COPY = {
     target: 'Ziel',
     finish: 'Tor',
   },
+  it: {
+    title: "Verso il gol",
+    subtitle: "Supera 10 difensori e il portiere. Una domanda di calcio per zona.",
+    balance: "Saldo",
+    zone: "Zona",
+    stake: "Puntata",
+    introEyebrow: "La sfida delle undici zone",
+    introTitle: "Indovina. Dribbla. Incassa.",
+    introBody: "Una risposta esatta aumenta le probabilità di passare. Dopo ogni zona superata, incassa la vincita o continua verso la porta.",
+    kickOff: "Dai il via con {stake}",
+    noFunds: "Monete insufficienti per questa puntata",
+    nextReturn: "Prossima vincita",
+    currentReturn: "Vincita attuale",
+    question: "Domanda",
+    answerFast: "Rispondi prima che il difensore ti chiuda",
+    clean: "Difensore superato",
+    cleanBody: "Hai superato la zona {zone}. Il difensore successivo è già pronto a intervenire.",
+    continue: "Attacca la zona {zone}",
+    cashOut: "Incassa {amount}",
+    saved: "Parata!",
+    savedBody: "Il portiere ha parato il tuo ultimo tiro. Hai perso la puntata.",
+    tackled: "Contrasto!",
+    tackledBody: "Il difensore ha fermato la tua corsa nella zona {zone}. Hai perso la puntata.",
+    correctWas: "Risposta corretta: {answer}",
+    newRun: "Nuova corsa",
+    cashed: "Vincita incassata",
+    cashedBody: "Hai superato {zones} zone con un moltiplicatore di {mult}×.",
+    finalTitle: "Gol!",
+    finalBody: "Dieci difensori superati. Portiere battuto. Un’azione perfetta a 4,00×.",
+    won: "Hai incassato {amount}",
+    startAgain: "Gioca ancora",
+    liveRoute: "Percorso attuale",
+    safe: "superato",
+    target: "obiettivo",
+    finish: "Traguardo",
+  },
   fr: {
     title: 'Direction le but',
     subtitle: 'Bats 10 défenseurs et le gardien. Une question de foot par zone.',
@@ -433,7 +469,7 @@ function buildRun(bank: TriviaQuestion[], random: () => number = Math.random): T
 }
 
 function points(value: number, locale: string) {
-  return value.toLocaleString(locale === 'de' ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'el' ? 'el-GR' : locale === 'pt' ? 'pt-BR' : undefined, {
+  return value.toLocaleString(locale === 'de' ? 'de-DE' : locale === 'it' ? 'it-IT' : locale === 'fr' ? 'fr-FR' : locale === 'el' ? 'el-GR' : locale === 'pt' ? 'pt-BR' : undefined, {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   });
@@ -564,12 +600,12 @@ function Defender({ active, tackling, cleared }: { active: boolean; tackling: bo
   );
 }
 
-function GoalFrame({ x }: { x: number }) {
+function GoalFrame({ x, label }: { x: number; label: string }) {
   return (
     <div className="absolute top-[112px] h-[142px] w-[110px]" style={{ left: x }}>
       <div className="absolute inset-x-2 bottom-0 top-3 border-x-[5px] border-t-[5px] border-white/90 shadow-[0_0_18px_rgba(255,255,255,0.3)]" />
       <div className="absolute inset-x-3 bottom-1 top-4 opacity-30 [background-image:linear-gradient(rgba(255,255,255,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:12px_12px]" />
-      <div className="absolute inset-x-0 top-[-20px] text-center font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-brand-yellow">GOAL</div>
+      <div className="absolute inset-x-0 top-[-20px] text-center font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-brand-yellow">{label}</div>
     </div>
   );
 }
@@ -609,7 +645,7 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
         transition={{ type: 'spring', stiffness: 105, damping: 22, mass: 0.8 }}
       >
         <div className="absolute bottom-[66px] left-1 h-[170px] w-[74px] rounded-t-full border-[5px] border-b-0 border-game-stadium-frame bg-game-stadium-tunnel shadow-[0_0_28px_rgba(0,0,0,.65)]" />
-        <div className="absolute bottom-[62px] left-[14px] font-poppins text-[9px] font-black uppercase tracking-widest text-white/30">START</div>
+        <div className="absolute bottom-[62px] left-[14px] font-poppins text-[9px] font-black uppercase tracking-widest text-white/30">{locale === 'it' ? 'Partenza' : 'START'}</div>
 
         {MULTIPLIERS.map((multiplier, index) => {
           const x = FIRST_ZONE_X + index * LANE;
@@ -642,7 +678,7 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
           );
         })}
 
-        <GoalFrame x={FIRST_ZONE_X + ZONES * LANE - 30} />
+        <GoalFrame x={FIRST_ZONE_X + ZONES * LANE - 30} label={locale === 'it' ? 'Porta' : 'GOAL'} />
 
         <motion.div
           className="absolute top-[206px] z-30 -translate-x-1/2"
@@ -1601,7 +1637,7 @@ export function RoadToGoal({
                   </div>
                   <div className="rounded-xl bg-brand-yellow px-2.5 py-1.5 text-right text-game-ink">
                     <div className="font-poppins text-[8px] font-black uppercase tracking-wider opacity-55">{copy.nextReturn}</div>
-                    <div className="font-poppins text-sm font-black tabular-nums">{points(nextReturn, locale)} · {nextMultiplier.toFixed(2)}×</div>
+                    <div className="font-poppins text-sm font-black tabular-nums">{points(nextReturn, locale)} · {decimalText(nextMultiplier, 2, locale)}×</div>
                   </div>
                 </div>
 
@@ -1679,7 +1715,7 @@ export function RoadToGoal({
                 </p>
                 <div className="mx-auto mt-4 rounded-2xl border border-brand-yellow/25 bg-brand-yellow/10 px-5 py-2.5">
                   <div className="font-poppins text-[9px] font-black uppercase tracking-wider text-brand-yellow/70">{copy.currentReturn}</div>
-                  <div className="font-poppins text-2xl font-black tabular-nums text-brand-yellow">{points(currentReturn, locale)} <span className="text-sm">· {currentMultiplier.toFixed(2)}×</span></div>
+                  <div className="font-poppins text-2xl font-black tabular-nums text-brand-yellow">{points(currentReturn, locale)} <span className="text-sm">· {decimalText(currentMultiplier, 2, locale)}×</span></div>
                 </div>
                 <div className="mt-3 grid gap-2">
                   <button type="button" data-testid="road-to-goal-continue" onClick={continueRun} disabled={busy} className="h-11 rounded-xl bg-brand-orange px-3 font-poppins text-sm font-black uppercase text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99] disabled:opacity-50">
