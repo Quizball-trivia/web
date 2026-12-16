@@ -599,6 +599,7 @@ function Ttt3DScene({ input, board, names, looks, colors, teams, tier, meter, on
           gl={{ antialias: spec.antialias, alpha: false, powerPreference: 'high-performance' }}
           // A lost context (iOS under memory pressure) never comes back by itself: back to the 2D board.
           onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', (e) => {
+            if (!gl.domElement.isConnected) return; // a canvas swapped out on a tier change, not a failure
             e.preventDefault();
             onFailure();
           }, { once: true })}

@@ -570,6 +570,9 @@ function StageScene({ input, seats, teams, tier, meter, onSlow, onPainted, onFai
             gl.domElement.addEventListener(
               'webglcontextlost',
               (e) => {
+                // Stepping down a tier swaps the canvas, and the library kills the old one's context half a second later:
+                // that is a goodbye, not a failure.
+                if (!gl.domElement.isConnected) return;
                 e.preventDefault();
                 onFailure();
               },
