@@ -463,7 +463,7 @@ export const IT: Record<string, string> = {
   "Zone opened! {k} of {max} in play": "Zona aperta! {k} su {max} disponibili",
   "Pick your angle and shoot · {pot} → {next}": "Scegli l’angolo e tira · {pot} → {next}",
   "Wrong — goal slams back to {n} zones": "Sbagliato — la porta torna a {n} zone",
-  "{k} zones open · 1 keeper hidden · {pct}% goal": "{k} zone aperte · 1 portiere nascosto · {pct}% di segnare",
+  "{k} zones open · 1 keeper hidden · {pct}% goal": "{k} zone aperte · 1 portiere nascosto · Probabilità di gol: {pct}%",
   "Answer · open zone {n}": "Rispondi · apri la zona {n}",
   "Shoot · {pot} → {next}": "Tira · {pot} → {next}",
   "More zones = safer shot, smaller payout — the maths favours knowing.": "Più zone = tiro più sicuro, premio più basso: la matematica premia chi sa.",
