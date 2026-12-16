@@ -17,6 +17,12 @@ import { playSfx } from "@/lib/sounds/gameSounds";
 import type { StatSniperLeaderboard as StatSniperLeaderboardData, StatSniperQuestion, StatSniperSession } from "@/lib/domain/dailyChallenge";
 import { displayUnit } from "@/features/aproximado/aproximado.copy";
 import { useDailyAttempt } from "./verified/useDailyAttempt";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { OffSet } from "@/features/stage/set/OffSet";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { closestStage } from "@/features/aproximado/closest.stage";
+import { soloClosestView } from "@/features/aproximado/closest.view";
+import { useStageDeadline } from "./stage/useStageDeadline";
 import type { AttemptTransport } from "./verified/attemptApi";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -178,15 +184,18 @@ export function StatSniperGame({
     setTimeLeft(session.secondsPerQuestion);
   };
 
+  // Season 3: from Start to the last number the run plays on the show set (the start card and the board stay plain).
+  const staged = SEASON_3_ENABLED && started && !done;
+  const deadline = useStageDeadline(staged && phase === "guessing" ? `${index}` : null, timeLeft);
+
   if (!q) return null;
   const nudge = (dir: -1 | 1) => setGuess((g) => Math.min(q.max, Math.max(q.min, g + dir * q.step)));
 
-  return (
-    <>
-      <DailyGameStage contentClassName="lg:max-w-[1080px]">
+  const game = (
+      <DailyGameStage contentClassName={staged ? undefined : "lg:max-w-[1080px]"}>
         {/* The header heads the game column (not the game + board pair), so it lines up with the question. */}
-        <div className="w-full lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-6">
-          <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
+        <div className={cn("w-full", !staged && "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-6")}>
+          <div className={cn("mx-auto w-full max-w-md", !staged && "lg:mx-0 lg:max-w-none")}>
             <div className="mb-[clamp(14px,2.4vh,28px)]">
               <DailyChallengeHeader
                 onQuit={() => (confirmQuit ? setShowQuit(true) : onBack())}
@@ -240,10 +249,12 @@ export function StatSniperGame({
             </div>
 
             {/* Guess readout — brand blue */}
+            <OffSet>
             <motion.div key={`${index}-${phase}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-[20px] bg-brand-blue p-4 text-center" style={{ boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}>
               <div className="text-4xl font-black tabular-nums text-white" style={poppins}>{guess.toLocaleString(numberLocale)}</div>
               <div className="text-[11px] font-bold uppercase tracking-wide text-white/70" style={poppins}>{displayUnit(q.unit, locale)}</div>
             </motion.div>
+            </OffSet>
 
             {phase === "guessing" ? (
               <>
@@ -312,9 +323,14 @@ export function StatSniperGame({
             )}
           </div>
 
-          {boardSlot ?? (!demo && <StatSniperLeaderboard refreshKey={boardKey} fetcher={leaderboardFetcher} className="mt-6 lg:mt-0" />)}
+          {!staged && (boardSlot ?? (!demo && <StatSniperLeaderboard refreshKey={boardKey} fetcher={leaderboardFetcher} className="mt-6 lg:mt-0" />))}
         </div>
       </DailyGameStage>
+  );
+
+  return (
+    <>
+      {staged ? <SoloStage spec={closestStage} view={soloClosestView({ q, index, questions: questions.length, guess, last: phase === "reveal" ? last : null, total, deadline })} run={`closest:${questions[0].id}`} locale={locale}>{game}</SoloStage> : game}
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal

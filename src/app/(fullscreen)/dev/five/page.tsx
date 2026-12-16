@@ -7,6 +7,7 @@ import { notFound, useSearchParams } from 'next/navigation';
 import { Suspense, type ComponentType } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { DemoProps } from '@/features/five-demo/demo';
+import type { DailyChallengeType } from '@/lib/domain/dailyChallenge';
 import type { StageTierChoice } from '@/features/stage/stageTier';
 
 const TttDemo = dynamic(() => import('@/features/five-demo/TttDemo').then((m) => m.TttDemo), { ssr: false });
@@ -16,6 +17,9 @@ const GAMES: Record<string, ComponentType<DemoProps>> = {
   clues: dynamic(() => import('@/features/five-demo/CluesDemo').then((m) => m.CluesDemo), { ssr: false }),
   both: dynamic(() => import('@/features/five-demo/BothDemo').then((m) => m.BothDemo), { ssr: false }),
 };
+
+const DailyDemo = dynamic(() => import('@/features/five-demo/DailyDemo').then((m) => m.DailyDemo), { ssr: false });
+const DAILIES: Record<string, DailyChallengeType> = { 'closest-daily': 'statSniper', countdown: 'countdown', career: 'careerPath' };
 
 export default function DevFivePage() {
   if (process.env.NODE_ENV !== 'development') notFound();
@@ -29,5 +33,7 @@ function Demo() {
   const { locale } = useLocale();
   const Game = GAMES[q.get('game') ?? ''];
   if (Game) return <Game auto={demo !== null} tier={tier} locale={q.get('lang') ?? locale} />;
+  const daily = DAILIES[q.get('game') ?? ''];
+  if (daily) return <DailyDemo type={daily} />;
   return <TttDemo auto={demo === '1' ? 'auto' : demo === 'win' || demo === 'lose' ? demo : false} tier={tier} reduced={q.get('reduced') === '1'} />;
 }

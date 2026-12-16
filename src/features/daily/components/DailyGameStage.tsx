@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext } from "react";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { cn } from "@/lib/utils";
 
 /** True inside a stage: the header then spans the stage column instead of its own centred cap. */
@@ -29,13 +30,15 @@ export function DailyGameStage({
   /** Extra classes for the inner column (e.g. a wider stage for grid modes). */
   contentClassName?: string;
 }) {
+  const onSet = useStageSet() !== null;
   return (
     <DailyGameStageContext.Provider value>
     <div
       className={cn(
         "flex flex-1 justify-center overflow-y-auto px-4 py-4",
         // Tall screens: hold the whole unit together, a little above centre.
-        "[@media(min-height:750px)]:items-center [@media(min-height:750px)]:pb-[8vh]",
+        // On the show set the column is the game's own panel: it starts at the top.
+        !onSet && "[@media(min-height:750px)]:items-center [@media(min-height:750px)]:pb-[8vh]",
         className,
       )}
     >

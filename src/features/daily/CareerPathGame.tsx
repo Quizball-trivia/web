@@ -1,12 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DailyAnswerInput } from "./components/DailyAnswerInput";
 import type { CareerPathSession } from "@/lib/domain/dailyChallenge";
 import { getDailyChallengeCopy } from "@/lib/i18n/dailyChallenge";
 import { fuzzyMatchesAnswer } from "@/lib/answerMatching";
 import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { useStageSet } from "@/features/stage/set/stageSet";
+import { cn } from "@/lib/utils";
+import { SoloStage } from "@/features/wordgames/SoloStage";
+import { useStageDeadline } from "./stage/useStageDeadline";
+import { careerStage } from "./stage/career.stage";
+import type { CareerSetView } from "./stage/CareerSetPins";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CareerChip } from "@/features/weekend-league/gauntlet/RoundViews";
 import { QuitGameDialog } from "./QuitGameDialog";
@@ -62,7 +69,7 @@ export function CareerPathGame({
   const [finished, setFinished] = useState(false);
   const [review, setReview] = useState<CareerPathReviewItem[]>([]);
   const { splashProps, fire } = useResultSplash();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const questionTotal = verified ? verified.attempt.itemCount : session.questions.length;
 
   const currentQuestion: CareerPathQuestion | null | undefined = verified
@@ -161,12 +168,22 @@ export function CareerPathGame({
 
   // No auto-advance: the revealed player stays on screen until the player taps Next.
 
+  // Season 3: the careers play on the show set; the road of crests and the mystery card are up there.
+  const staged = SEASON_3_ENABLED;
+  const deadline = useStageDeadline(staged && currentQuestion && !resolved && !finished ? `${currentQuestionIndex}` : null, timeLeft);
+  const clubsKey = JSON.stringify((currentQuestion?.clubs ?? []).map((label, i) => ({ label, matchName: clubMatchNames?.[i] ?? label })));
+  const shownAnswer = resolved ? currentQuestion?.displayAnswer ?? null : null;
+  const wasRight = resolved && (review.at(-1)?.correct ?? false);
+  const onStage = useMemo<CareerSetView>(() => ({
+    index: currentQuestionIndex, total: questionTotal, clubs: JSON.parse(clubsKey) as CareerSetView["clubs"], answer: shownAnswer, correct: wasRight, score: correctCount, deadline,
+  }), [currentQuestionIndex, questionTotal, clubsKey, shownAnswer, wasRight, correctCount, deadline]);
+
   if (!currentQuestion) {
     return null;
   }
 
-  return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white">
+  const game = (
+    <div className={staged ? "flex w-full flex-1 flex-col text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white"}>
       {/* Header + gameplay as one centred composition (shared daily stage). */}
       <DailyGameStage
         header={
@@ -202,6 +219,12 @@ export function CareerPathGame({
           </button>
         )}
       </DailyGameStage>
+    </div>
+  );
+
+  return (
+    <>
+      <SoloStage spec={careerStage} view={onStage} run="career" locale={locale}>{game}</SoloStage>
 
       <QuitGameDialog
         open={showQuitDialog}
@@ -209,7 +232,8 @@ export function CareerPathGame({
         onQuit={onBack}
       />
 
-      <ResultSplash {...splashProps} />
+      {/* The stage plays the moment itself. */}
+      {!staged && <ResultSplash {...splashProps} />}
 
       <DailyChallengeCompleteModal
         practice={practice}
@@ -220,7 +244,7 @@ export function CareerPathGame({
         details={review.length > 0 ? <CareerPathReview items={review} /> : undefined}
         onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? correctCount, nextPath)}
       />
-    </div>
+    </>
   );
 }
 
@@ -277,10 +301,12 @@ export function CareerPathBoard({
 }: CareerPathBoardProps) {
   const copy = getDailyChallengeCopy();
   const { locale } = useLocale();
+  // Beside the stage's own road of crests the column needs no second one; on a phone the club names are read here.
+  const onSet = useStageSet() !== null;
   return (
     <div className="w-full">
     {/* Club path chips — the question itself (no separate prompt card). */}
-    <div className="flex flex-wrap items-center justify-center gap-2.5">
+    <div className={cn("flex flex-wrap items-center justify-center gap-2.5", onSet && "min-[900px]:hidden")}>
       {clubs.map((club, index) => (
         <div key={`${club}-${index}`} className="flex items-center gap-2.5">
           <CareerChip item={{ label: club, matchName: clubMatchNames?.[index] ?? club }} />

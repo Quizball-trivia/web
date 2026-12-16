@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Check, Clock3, Crosshair, LogOut, Moon, WifiOff, X } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { OffSet } from "@/features/stage/set/OffSet";
 import { cn } from "@/lib/utils";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { aproximadoCopy, displayUnit, formatValue, type AproximadoCopy } from "./aproximado.copy";
@@ -194,7 +195,7 @@ export function Chalkboard({ result, question, seats, mySeat, copy, locale }: {
           {result.winners.length === 0 ? copy.nobody : result.winners.length > 1 ? copy.roundTie : result.winners[0] === mySeat ? copy.youWonRound : copy.roundWinner(winnerNames[0])}
         </p>
       </div>
-      <NumberLine result={result} seats={seats} mySeat={mySeat} />
+      <OffSet><NumberLine result={result} seats={seats} mySeat={mySeat} /></OffSet>
       {/* 4–6 players on desktop: two columns (1 2 / 3 4 / 5 6) so the whole board fits a laptop screen. */}
       <ol className={cn("mt-2 grid gap-1.5", rows.length > 3 && "lg:grid-cols-2")}>
         {rows.map((e) => {
@@ -239,8 +240,8 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   view: AproximadoRoomView; locale: string; secondsLeft: number | null; busy: boolean; onGuess: (value: number) => void;
   /** This round's guess that was sent but never answered: offered again as-is (see GuessInput). */
   retry?: number | null;
-  /** "party": the Party Quiz page (standings sidebar on desktop, standings bar on phones). "classic": the seat strip. */
-  layout?: "party" | "classic";
+  /** "stage": two players on the show set, which keeps the score. "party": the Party Quiz page (standings sidebar on desktop, standings bar on phones). "classic": the seat strip. */
+  layout?: "party" | "classic" | "stage";
   /** This screen's own connection (false = the offline banner; the box waits until it is back). */
   connected?: boolean;
   /** A refused command's code (not_open, already_answered, withdrawn, invalid). */
@@ -281,7 +282,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       <p className="sr-only" aria-live="assertive">{view.phase === "guess" && secondsLeft !== null && secondsLeft <= 5 && secondsLeft > 0 ? copy.hurry : ""}</p>
       {view.phase === "guess" && <p className="sr-only" aria-live="polite">{copy.answeredOf(active.filter((s) => s.answered).length, active.length)}</p>}
       {!connected && <p role="status" className="rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
-      {!party && <RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} />}
+      {layout === "classic" && <RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} />}
       <QuestionCard question={view.question} copy={copy} />
       <RoundDots view={view} />
       {/* Phones keep the guess box near the thumb; reveals and desktop follow the question (no gap, nothing pushed off-screen). */}
