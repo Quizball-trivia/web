@@ -38,6 +38,8 @@ import { useTttGame, type TttDemo } from './useTttGame';
 import { RIVAL_INFO, rosterOf, SELF_ID, gridSeries, gridState } from './ttt3d.grid';
 import { Ttt3DLockerPanel, type TttItems, type TttOwned } from './Ttt3DLockerPanel';
 import { DEFAULT_BALL, TRICK_LABEL, ballFor, boughtCelebrations, celebrationFor, seedOf, stageTifoFor, trickFor, tricksOf } from '@/features/locker-games/shuffle';
+import { useMyCosmetics } from '@/features/play-redesign/helplines/quizMatchItems';
+import { stageTifo } from '@/features/stage/myLoadout';
 import { useCardAnimationLocker } from '@/features/card-animations/api';
 
 /** The rival's purchases in the lab: a couple of celebrations, a tifo and two card animations that kick. */
@@ -568,23 +570,27 @@ export function TttStagedLab({ tier: tierPreset = 'auto', demo = false, reduced 
   const look = TTT_LOOKS.find((l) => l.id === items.look)?.look ?? TTT_LOOKS[0].look;
   const [mode, setMode] = useState<{ mode: 'set' | 'ground' | 'wings' | 'band'; reduced: boolean }>({ mode: 'band', reduced });
   const onMode = useCallback((m: 'set' | 'ground' | 'wings' | 'band', o: { reduced: boolean }) => setMode({ mode: m, reduced: o.reduced }), []);
-  const youCelebration = useCallback((game: number) => celebrationFor(owned.celebrations, seedOf(`ttt:${game}:you`)), [owned.celebrations]);
+  // Owner 12-16: your seat plays the ball, celebration and tifo you equipped (the avatar editor); the rival's are seeded.
+  const mine = useMyCosmetics();
+  const youCelebration = mine.celebration;
   const rivalCelebration = useCallback((game: number) => celebrationFor(RIVAL_OWNED.celebrations, seedOf(`ttt:${game}:rival`)), []);
   const youTricks = useMemo(() => tricksOf(owned.cards), [owned.cards]);
   const { hud, board, body, act, state, uprights, live, covered } = useTttStaged({ cue, you: { look, celebration: itemPreset?.celebration ?? youCelebration }, rivalCelebration, demo: playground ? false : demo, reduced: mode.reduced, kicking: mode.mode === 'ground' && !mode.reduced && flat !== true, manual: playground, street, tricks: { you: youTricks.length > 0, rival: RIVAL_TRICKS.length > 0 } });
   // Seeded per game shown (a new series doesn't replay the same picks).
   const game = state.round;
-  // `?c= &b= &t=` (screenshots) fix the item instead of the shuffle.
+  // `?c= &b= &t=` (screenshots) fix the item instead of the equipped one.
   const picks = useMemo(() => {
     const tricks = trickFor(owned.cards, seedOf(`ttt:${game}:you:kick`));
     return {
-      celebration: itemPreset?.celebration ?? youCelebration(game),
-      tifo: itemPreset?.tifo ?? stageTifoFor(owned.tifos, seedOf(`ttt:${game}:you:tifo`)),
-      ball: (itemPreset?.ball ?? ballFor(owned.balls, seedOf(`ttt:${game}:you:ball`))) as BallStyle,
+      celebration: itemPreset?.celebration ?? youCelebration,
+      tifo: itemPreset?.tifo ?? stageTifo(mine.tifo),
+      ball: (itemPreset?.ball ?? mine.ball) as BallStyle,
       tricks,
       kicks: tricks.length ? `${TRICK_LABEL[tricks[0]]}, every claim this game` : 'Pass, drive, chip, volley, header (+ backheel, overhead)',
+      equippedTifo: mine.tifo,
+      preset: { celebration: !!itemPreset?.celebration, tifo: !!itemPreset?.tifo, ball: !!itemPreset?.ball },
     };
-  }, [owned, game, youCelebration, itemPreset?.celebration, itemPreset?.tifo, itemPreset?.ball]);
+  }, [owned, game, youCelebration, mine.tifo, mine.ball, itemPreset?.celebration, itemPreset?.tifo, itemPreset?.ball]);
   const seats = useMemo<StageSeat[]>(
     () => [
       { name: FOOTBALL_GRID_COPY[locale]?.you ?? 'You', look, items: { celebration: picks.celebration, ball: picks.ball, tifo: picks.tifo, tricks: picks.tricks } },

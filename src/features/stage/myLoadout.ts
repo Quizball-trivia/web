@@ -1,19 +1,17 @@
 'use client';
 
 /**
- * Your items on the stage, as the store sold them to you (the 3D variants, /dev/stage-games): your avatar and kit
- * (the account's, or the store test page's local purchases), your ball, celebration and tifo (the locker), your home
- * stadium (the account's loadout, or a dev pick kept in this browser). A dev pick for any slot wins, so every item can
- * be tried without buying it.
+ * Your items in every 3D game: your avatar and kit (the account's, or the store test page's local purchases), the ball,
+ * celebration and tifo you equipped in the avatar editor (useMyCosmetics) and your home stadium (the profile's pick).
+ * A dev pick for any slot (/dev/stage-games' My items, this browser only) wins, so every item can be tried unbought.
  */
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useIdentityLoadout } from '@/features/flair/api';
-import { useLocker } from '@/features/play-redesign/helplines/locker';
+import { useMyCosmetics, useMyCosmeticsReady } from '@/features/play-redesign/helplines/quizMatchItems';
 import { STADIUMS, type HomeStadiumId } from '@/features/stadiums/catalog';
 import { stadiumLoadout } from '@/features/stadiums/store/StadiumsStoreSection';
-import { THEMES } from '@/features/stadiums/themes';
-import type { StadiumId } from '@/features/stadiums/art/scenes';
+import { HOME_THEMES } from '@/features/stadiums/themes';
 import { LOCAL_STORE_KEY, readLocalStore } from '@/features/store/localStorePreview';
 import { MATCHDAY_MIX } from '@/features/zone-match/zoneMatch.tifos';
 import type { BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
@@ -87,7 +85,7 @@ function localStoreLook(): AvatarCustomization | null {
   }
 }
 
-const DRAWN = new Set(Object.keys(THEMES));
+const DRAWN = new Set<string>(Object.keys(HOME_THEMES));
 
 export interface MyLoadout {
   look: AvatarCustomization;
@@ -97,26 +95,53 @@ export interface MyLoadout {
   stadium: HomeStadiumId | null;
   /** The stage theme for MatchStage (null: the default bowl). */
   theme: StageTheme | null;
+  /** Your items are known (or 2.5 s have passed): a stage's one-time walk-on waits for this, so it raises your tifo. */
+  ready: boolean;
+}
+
+const ITEMS_WAIT_MS = 2500;
+
+function useItemsReady(): boolean {
+  const known = useMyCosmeticsReady();
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    if (known) return;
+    const id = window.setTimeout(() => setTimedOut(true), ITEMS_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [known]);
+  return known || timedOut;
+}
+
+/** A tifo as the stage raises it: Matchday Mix (a match's random kick-off scene) is shown as the Roaring Lion. */
+export const stageTifo = (id: string): string => (id === MATCHDAY_MIX ? 'roaring-lion' : id);
+
+/** Your home stadium (the profile's pick, or a dev pick) and its drawn theme (null: the default bowl). */
+export function useMyStadium(): { stadium: HomeStadiumId | null; theme: StageTheme | null } {
+  const { loadout } = useIdentityLoadout();
+  const dev = useDevPicks();
+  const owned = stadiumLoadout(loadout).equipped;
+  const stadium = dev.stadium === 'none' ? null : dev.stadium ?? owned ?? null;
+  const theme = stadium && DRAWN.has(stadium) ? { id: stadium, stadium: HOME_THEMES[stadium] } : null;
+  return { stadium, theme };
 }
 
 /** Everything you own and wear, ready for a stage seat; `fallbackLook` when you have no avatar yet. */
 export function useMyLoadout(fallbackLook: AvatarCustomization): MyLoadout {
   const user = useAuthStore((s) => s.user);
-  const locker = useLocker();
-  const { loadout } = useIdentityLoadout();
+  const locker = useMyCosmetics();
+  const { stadium, theme } = useMyStadium();
+  const ready = useItemsReady();
   const dev = useDevPicks();
   const base = (user?.avatar_customization as AvatarCustomization | null | undefined) ?? localStoreLook() ?? fallbackLook;
   const look = dev.jersey ? { ...base, jersey: dev.jersey } : base;
-  const owned = stadiumLoadout(loadout).equipped;
-  const stadium = dev.stadium === 'none' ? null : dev.stadium ?? owned ?? null;
-  const theme = stadium && DRAWN.has(stadium) ? { id: stadium, stadium: THEMES[stadium as StadiumId] } : null;
   return {
     look,
     ball: dev.ball ?? locker.ball,
     celebration: dev.celebration ?? locker.celebration,
-    tifo: dev.tifo ?? (locker.tifo === MATCHDAY_MIX ? 'roaring-lion' : locker.tifo),
+    tifo: dev.tifo ?? stageTifo(locker.tifo),
     stadium,
     theme,
+    ready,
   };
 }
 

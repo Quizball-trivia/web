@@ -2078,7 +2078,20 @@
       "frameLocked": "Locked · {how}",
       "frameHow1": "Finish 1st in a Weekend League",
       "frameHow2": "Finish 2nd in a Weekend League",
-      "frameHow3": "Finish 3rd in a Weekend League"
+      "frameHow3": "Finish 3rd in a Weekend League",
+      "tabBall": "Ball",
+      "tabCelebrations": "Celebrations",
+      "tabTifos": "Tifos",
+      "groupPlayer": "Player",
+      "groupKit": "Kit",
+      "groupCard": "Card",
+      "groupMatchday": "Match day",
+      "hintBall": "The ball in every game you play.",
+      "hintCelebration": "Plays when you score and when you win, in every game.",
+      "hintTifo": "Raised in the stands at kick-off, in every game.",
+      "getMore": "Get more in the store",
+      "equipFailed": "Couldn't save that — try again",
+      "lockerError": "Couldn't load your items — try again in a moment"
     },
     "purchase": {
       "confirmTitle": "Confirm Purchase",

@@ -139,7 +139,8 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   }), [cue, order, locale, after, mode.reduced]);
 
   useEffect(() => {
-    if (!ready || prev.current === view) return;
+    // The first cue (the walk-on) waits for your items, so it raises your own tifo.
+    if (!ready || !loadout.ready || prev.current === view) return;
     let wait = 0;
     const onSet: SetCue = { ...setCue, shoot: (seat, at, kind, live) => { const land = setCue.shoot(seat, at, kind); if (!live) wait = Math.max(wait, land); return land; } };
     spec.cues(prev.current, view, mode.set && set ? { ...speak, set: onSet } : speak);
@@ -148,7 +149,7 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
     due.current = Math.max(due.current, now + wait);
     // Nothing in the air: the set catches up at once (a 0 ms timer, so this effect sets no state itself).
     after(Math.max(0, due.current - now), () => setPlayed(view));
-  }, [ready, view, spec, speak, set, setCue, mode.set, after]);
+  }, [ready, loadout.ready, view, spec, speak, set, setCue, mode.set, after]);
 
   const plates = useMemo(() => (set ? order.map((seat) => set.plate(shown, seat)) : []), [set, order, shown]);
   const state = useRef<ShowState<V>>({ view, order, hits: [], plates: [], turn: null, clock: null, reduced: false });

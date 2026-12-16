@@ -21,5 +21,5 @@ export function LiveGridStage({ me, rival, ...props }: Omit<GridWallStageProps, 
     ],
     [me.name, rival.name, rivalKey, loadout.look, loadout.celebration, loadout.ball, loadout.tifo],
   );
-  return <GridWallStage {...props} seats={seats} theme={loadout.theme} />;
+  return <GridWallStage {...props} seats={seats} theme={loadout.theme} itemsReady={loadout.ready} />;
 }

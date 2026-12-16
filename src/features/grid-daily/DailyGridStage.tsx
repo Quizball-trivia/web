@@ -21,7 +21,7 @@ export function DailyGridStage(props: Omit<GridWallStageProps, "seats" | "theme"
   );
   return (
     <div className="fixed inset-0 z-40 text-white" data-solo-stage>
-      <GridWallStage {...props} solo tense={false} seats={seats} theme={mine.theme} />
+      <GridWallStage {...props} solo tense={false} seats={seats} theme={mine.theme} itemsReady={mine.ready} />
     </div>
   );
 }

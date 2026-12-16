@@ -12,6 +12,7 @@ import { Component, Suspense, memo, useEffect, useMemo, useRef, useState, type R
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Stadium3D, type SideCues, type StandTeams } from '@/features/stadium/Stadium3D';
+import type { StadiumTheme, ThemeDetail } from '@/features/stadium/theme';
 import { useCanvasDpr } from '@/features/stadium/canvasFrameBudget';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { findScene } from '@/features/stadium/crowd/scenes';
@@ -69,6 +70,8 @@ export interface ZoneMatch3DSceneProps {
   /** Season 3: home and away halves and what the match says to them (zoneMatch.crowd); omitted: today's crowd. */
   teams?: StandTeams | null;
   crowd?: RefObject<CrowdInput | null>;
+  /** Season 3: your home stadium (the profile's pick) and how much of it to draw; omitted: the default bowl. */
+  stadium?: { theme: StadiumTheme; detail: ThemeDetail } | null;
 }
 
 /** WebGL / three failures fall back to the 2D ball strip instead of crashing the match screen. */
@@ -263,8 +266,8 @@ const isDark = (fx: CardFx) => fx.dark !== null && Date.now() >= fx.dark.from &&
  * floodlights fail, a scarf wall for Home Advantage. The stand on the camera's side is left out (it would only block
  * the touchline shots). Home Advantage also tints the boards on the far side in the owner's colour.
  */
-function Stadium({ fx, input, clock, director, teams, crowd }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams?: StandTeams | null; crowd?: RefObject<CrowdInput | null> }) {
-  if (teams && crowd) return <TeamStadium fx={fx} input={input} clock={clock} director={director} teams={teams} crowd={crowd} />;
+function Stadium({ fx, input, clock, director, teams, crowd, stadium }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams?: StandTeams | null; crowd?: RefObject<CrowdInput | null>; stadium?: ZoneMatch3DSceneProps['stadium'] }) {
+  if (teams && crowd) return <TeamStadium fx={fx} input={input} clock={clock} director={director} teams={teams} crowd={crowd} stadium={stadium ?? null} />;
   return <MixedStadium fx={fx} input={input} clock={clock} />;
 }
 
@@ -289,7 +292,7 @@ function HomeBoards({ fx }: { fx: RefObject<CardFx> }) {
  * CrowdDirector picks the scenes every frame; the fans themselves never touch React state). Your tifo can ask the
  * camera for a short wide shot of the stand.
  */
-function TeamStadium({ fx, input, clock, director, teams, crowd }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams: StandTeams; crowd: RefObject<CrowdInput | null> }) {
+function TeamStadium({ fx, input, clock, director, teams, crowd, stadium }: { fx: RefObject<CardFx>; input: RefObject<DirectorInput>; clock: SceneClock; director: DuelDirector; teams: StandTeams; crowd: RefObject<CrowdInput | null>; stadium: ZoneMatch3DSceneProps['stadium'] }) {
   const [crowdDirector] = useState(() => new CrowdDirector(KICKOFF_TIFOS[Math.floor(Math.random() * KICKOFF_TIFOS.length)]));
   const [base, setBase] = useState(() => findScene('idle'));
   const frame = useRef<{ sides: SideCues; dim: number }>({ sides: { you: null, them: null }, dim: 1 });
@@ -309,7 +312,7 @@ function TeamStadium({ fx, input, clock, director, teams, crowd }: { fx: RefObje
   }, -2);
   return (
     <>
-      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} />
+      <Stadium3D scene={base} clock={now} brightness={lit} hideNear exterior exteriorOptions={MATCH_EXTERIOR} glow={lamps} teams={teams} sides={sides} theme={stadium?.theme ?? null} detail={stadium?.detail} />
       <HomeBoards fx={fx} />
     </>
   );
@@ -672,7 +675,7 @@ function PaintSignal() {
   return null;
 }
 
-function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd }: ZoneMatch3DSceneProps) {
+function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapColors, overlays, visible, onFailure, clock = REAL_CLOCK, teams, crowd, stadium }: ZoneMatch3DSceneProps) {
   const director = useMemo(() => new DuelDirector(), []);
   const { c } = useZoneCopy();
   const engine = useMemo(() => new CardEffectsEngine(director, c.fx), [director, c.fx]);
@@ -694,7 +697,7 @@ function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapCol
         <PaintSignal />
         <Lights director={director} fx={fx} />
         <Suspense fallback={null}>
-          <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} />
+          <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} stadium={SEASON_3_ENABLED ? stadium : null} />
         </Suspense>
         <Pitch />
         <Zones director={director} />

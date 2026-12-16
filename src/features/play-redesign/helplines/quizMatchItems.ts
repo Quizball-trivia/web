@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useMemo } from "react";
 
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
-import { setBallStyle, useBallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
+import { BALL_STYLES, setBallStyle, useBallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import {
   FREE_DEFAULTS,
   cosmeticPrice,
@@ -74,42 +74,68 @@ export const catalogueOffersBundle = (catalogue: ZoneCatalogue, bundle: Cosmetic
 /** Dev pages (the storyboard): the shop and picker run on the browser prototype, never the account's real coins. */
 export const QuizMatchItemsSandbox = createContext(false);
 
-export function useQuizMatchItems(): QuizMatchItems {
-  const sandbox = useContext(QuizMatchItemsSandbox);
-  const proto = useHelplineBag();
-  const protoLocker = useLocker();
-  const { signedIn, locker: server, failed } = useZoneLocker();
-  // Until sign-in has resolved, "not signed in" is not known yet: nothing is shown as the guest defaults.
-  const authLoading = useAuthStore((st) => st.status === "loading");
-  const catalogue = useZoneCatalogue();
-  const coins = useZoneCoins();
-  const { buy, busy } = useBuyZoneItem();
-  const { equip: equipServer, busy: equipping } = useEquipZoneItem();
-  const ballStyle = useBallStyle();
+interface MyCosmetics {
+  my: Locker;
+  /** Dev only (the API's item switch off): selections kept in this browser instead of the account. */
+  local: ReturnType<typeof useLocalCosmetic>;
+  tifo: ReturnType<typeof useLocalCosmetic>;
+  server: ReturnType<typeof useZoneLocker>;
+}
 
-  const local = useLocalCosmetic("celebration", server?.enabled === false);
-  const tifo = useLocalCosmetic("tifo", server?.enabled === false);
-  const serverMy = useMemo((): Locker => {
+/** `sandbox`: a dev page on the browser prototype, where the account's locker (and its ball sync) stays out. */
+function useMyCosmeticsState(sandbox: boolean): MyCosmetics {
+  const server = useZoneLocker(!sandbox);
+  const locker = server.locker;
+  const ballStyle = useBallStyle();
+  const local = useLocalCosmetic("celebration", locker?.enabled === false);
+  const tifo = useLocalCosmetic("tifo", locker?.enabled === false);
+  const my = useMemo((): Locker => {
     const owned = local ? {
       ball: withLocalRewards("ball", BALL_ITEMS).map(item => item.id),
       celebration: withLocalRewards("celebration", CELEBRATION_ITEMS).map(item => item.id),
       tifo: withLocalRewards("tifo", TIFO_ITEMS).map(item => item.id),
-    } : server?.owned ?? { celebration: [], ball: [], tifo: [] };
+    } : locker?.owned ?? { celebration: [], ball: [], tifo: [] };
     const equipped = local ? {
       ball: ballStyle,
       celebration: owned.celebration.find(id => id === local.selected) ?? FREE_DEFAULTS.celebration,
       tifo: owned.tifo.find(id => id === tifo?.selected) ?? FREE_DEFAULTS.tifo,
-    } : server?.equipped ?? FREE_DEFAULTS;
+    } : locker?.equipped ?? FREE_DEFAULTS;
     return {
       balls: owned.ball,
       celebrations: owned.celebration,
       tifos: owned.tifo,
       celebration: equipped.celebration,
       tifo: equipped.tifo,
-      ball: (server ? equipped.ball : ballStyle) as Locker["ball"],
+      // A guest plays the free classic ball (a ball left in this browser by an account doesn't carry over).
+      ball: locker ? (BALL_STYLES.some(b => b.id === equipped.ball) ? equipped.ball as Locker["ball"] : "classic") : server.signedIn ? ballStyle : "classic",
       owns: (kind, id) => ownsLocal(kind === "ball" ? owned.ball : kind === "tifo" ? owned.tifo : owned.celebration, kind, id),
     };
-  }, [server, ballStyle, local, tifo]);
+  }, [locker, ballStyle, local, tifo, server.signedIn]);
+  return { my, local, tifo, server };
+}
+
+/**
+ * The ball, celebration and tifo you equipped (owner 12-16: picked once in the avatar editor, played as-is in every
+ * game): Season 3, the account's (a guest: the free ones); off Season 3 or on a sandboxed dev page, the browser prototype.
+ */
+export function useMyCosmetics(): Locker {
+  const sandbox = useContext(QuizMatchItemsSandbox);
+  const protoLocker = useLocker();
+  const { my } = useMyCosmeticsState(sandbox);
+  return !SEASON_3_ENABLED || sandbox ? protoLocker : my;
+}
+
+export function useQuizMatchItems(): QuizMatchItems {
+  const sandbox = useContext(QuizMatchItemsSandbox);
+  const proto = useHelplineBag();
+  const protoLocker = useLocker();
+  const { my: serverMy, local, tifo, server: { signedIn, locker: server, failed } } = useMyCosmeticsState(sandbox);
+  // Until sign-in has resolved, "not signed in" is not known yet: nothing is shown as the guest defaults.
+  const authLoading = useAuthStore((st) => st.status === "loading");
+  const catalogue = useZoneCatalogue();
+  const coins = useZoneCoins();
+  const { buy, busy } = useBuyZoneItem();
+  const { equip: equipServer, busy: equipping } = useEquipZoneItem();
 
   const bySlug = useCallback(async (slug: string | undefined, maxPrice?: number): Promise<BuyResult> => {
     if (!signedIn) return { ok: false, reason: "sign_in" };
@@ -163,6 +189,30 @@ export function useQuizMatchItems(): QuizMatchItems {
       busy: busy || equipping,
     };
   }, [local, tifo, sandbox, proto, protoLocker, signedIn, authLoading, failed, coins, server, serverMy, catalogue, bySlug, equipServer, busy, equipping]);
+}
+
+/**
+ * Your equipped items are known: a guest, off Season 3, a sandbox page, or the account's locker loaded (or given up on).
+ * A one-time moment that shows them (a stage's walk-on tifo) waits for this.
+ */
+export function useMyCosmeticsReady(): boolean {
+  const sandbox = useContext(QuizMatchItemsSandbox);
+  const authLoading = useAuthStore((st) => st.status === "loading");
+  const { signedIn, locker, failed } = useZoneLocker(!sandbox);
+  if (!SEASON_3_ENABLED || sandbox) return true;
+  return !authLoading && (!signedIn || locker !== null || failed);
+}
+
+/** Your celebration for a match: the one you equipped (a guest: the free one). Off Season 3, null. In a v5 match the server sends both seats'; this is the fallback outside one. */
+export function useEquippedCelebration(): string | null {
+  const { celebration } = useMyCosmetics();
+  return SEASON_3_ENABLED ? celebration : null;
+}
+
+/** Your tifo for a match: the one you equipped (Matchday Mix when none). Off Season 3, null. In a v5 match the server sends both seats'. */
+export function useEquippedTifo(): string | null {
+  const { tifo } = useMyCosmetics();
+  return SEASON_3_ENABLED ? tifo : null;
 }
 
 /** What a refused purchase says (English like the rest of the shop). */

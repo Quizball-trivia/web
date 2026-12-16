@@ -46,6 +46,7 @@ import { purchaseStoreWithCoins } from "@/lib/repositories/store.repo";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { ApiError } from "@/lib/api/api";
 import { useLocale } from "@/contexts/LocaleContext";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { translatePartName } from "@/lib/avatars/partNames";
 import { WL_FRAME_PARTS, wlFramePart } from "@/lib/avatars/frames";
 import { useCardAnimationLocker } from "@/features/card-animations/api";
@@ -57,11 +58,18 @@ import type { AvatarCustomization } from "@/types/game";
 import { PlayerRank } from "@/features/flair/PlayerRank";
 import { RankFrameCard } from "./RankFrameCard";
 import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
+import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
 
-export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation";
+export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation" | MatchdayTab;
 type SlotTab = AvatarPickerTab;
 
-const TAB_ORDER: SlotTab[] = ["skin", "jersey", ...KIT_SLOTS, "frame", "title", "badges", "animation", "hair", "glasses", "facialHair", ...EXTRA_SLOTS];
+/** The editor's tabs in four groups: the player, the kit, the card, and what plays in a match. */
+const TAB_GROUPS: { label: MessageKey; tabs: SlotTab[] }[] = [
+  { label: "profile.avatarPicker.groupPlayer", tabs: ["skin", "hair", "facialHair", "glasses", ...EXTRA_SLOTS] },
+  { label: "profile.avatarPicker.groupKit", tabs: ["jersey", ...KIT_SLOTS] },
+  { label: "profile.avatarPicker.groupCard", tabs: ["frame", "title", "badges", "animation"] },
+  { label: "profile.avatarPicker.groupMatchday", tabs: ["ball", "celebration", "tifo"] },
+];
 
 /** The player's card as the profile draws it (tier art + labels), for the frame and animation previews. */
 export interface AvatarPickerCard {
@@ -105,6 +113,7 @@ export function AvatarPicker({
   const { data: productsData } = useStoreProducts(!localPreview);
   const [activeTab, setActiveTab] = useState<SlotTab>(initialTab ?? "skin");
   const [framePreview, setFramePreview] = useState<string | null>(null);
+  const [matchdayReplay, setMatchdayReplay] = useState(0);
   const showKit = useAvatarKit() || Boolean(localPreview);
   const tierLabelOf = useTierLabel();
   const { data: rankedData } = useRankedProfile({ enabled: open && !card && !localPreview });
@@ -125,7 +134,7 @@ export function AvatarPicker({
   const identityBadges = Boolean(identity?.badgesEnabled);
   const { copy: flairCopy, locale: flairLocale } = useFlairCopy();
   const tab: SlotTab =
-    (activeTab === "animation" && !animationTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
+    ((activeTab === "animation" || isMatchdayTab(activeTab)) && !animationTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
 
   /**
    * Live coin price for a part. The backend catalogue is the source of truth
@@ -153,6 +162,9 @@ export function AvatarPicker({
     title: flairCopy.ui.title,
     badges: flairCopy.ui.badges,
     animation: t('profile.avatarPicker.tabAnimation'),
+    ball: t(MATCHDAY_TAB_LABEL_KEY.ball),
+    celebration: t(MATCHDAY_TAB_LABEL_KEY.celebration),
+    tifo: t(MATCHDAY_TAB_LABEL_KEY.tifo),
   };
   const [pendingPurchase, setPendingPurchase] = useState<{
     type: "skin" | "part";
@@ -275,34 +287,48 @@ export function AvatarPicker({
     }
   };
 
+  const shownTab = (item: SlotTab) =>
+    (!(EXTRA_SLOTS as readonly string[]).includes(item) || getPartsBySlot(item as AvatarSlot).length > 0)
+    && (!isKitSlot(item) || showKit)
+    && ((item !== "animation" && !isMatchdayTab(item)) || animationTab)
+    && ((item !== "title" && item !== "badges") || identityBadges);
+
   const TabBar = (
-    <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
-      {TAB_ORDER.filter(tab => !(EXTRA_SLOTS as readonly string[]).includes(tab) || getPartsBySlot(tab as AvatarSlot).length > 0)
-        .filter(tab => !isKitSlot(tab) || showKit)
-        .filter(tab => tab !== "animation" || animationTab)
-        .filter(tab => (tab !== "title" && tab !== "badges") || identityBadges).map((item) => {
-        const isActive = tab === item;
+    <div className="space-y-2.5 border-b border-white/10 pb-3" data-avatar-tab-groups>
+      {TAB_GROUPS.map((group) => {
+        const tabs = group.tabs.filter(shownTab);
+        if (tabs.length === 0) return null;
         return (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={isActive}
-            data-avatar-tab={item}
-            onClick={() => {
-              setActiveTab(item);
-              setFramePreview(null);
-            }}
-            className={cn(
-              "rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.04em] transition-colors",
-              isActive ? "text-white" : "text-white/55 hover:text-white/80",
-            )}
-            style={{
-              backgroundColor: isActive ? PURPLE : "transparent",
-              border: `1.5px solid ${isActive ? PURPLE : "rgba(255,255,255,0.1)"}`,
-            }}
-          >
-            {TAB_LABELS[item]}
-          </button>
+          <div key={group.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3" data-avatar-tab-group={group.label}>
+            <span className="w-[84px] shrink-0 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">{t(group.label)}</span>
+            <div className="flex flex-wrap gap-2">
+              {tabs.map((item) => {
+                const isActive = tab === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={isActive}
+                    data-avatar-tab={item}
+                    onClick={() => {
+                      setActiveTab(item);
+                      setFramePreview(null);
+                    }}
+                    className={cn(
+                      "rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.04em] transition-colors",
+                      isActive ? "text-white" : "text-white/55 hover:text-white/80",
+                    )}
+                    style={{
+                      backgroundColor: isActive ? PURPLE : "transparent",
+                      border: `1.5px solid ${isActive ? PURPLE : "rgba(255,255,255,0.1)"}`,
+                    }}
+                  >
+                    {TAB_LABELS[item]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         );
       })}
     </div>
@@ -550,6 +576,8 @@ export function AvatarPicker({
               />
             )}
           </div>
+        ) : isMatchdayTab(tab) ? (
+          <MatchdayPreview kind={tab} customization={draft} replay={matchdayReplay} />
         ) : tab === "animation" ? (
           <div className="py-3" data-avatar-animation-preview={locker?.on ? locker.equipped : "off"}>
             {cardPreview(draft, locker?.on ? locker.equipped : null)}
@@ -580,6 +608,7 @@ export function AvatarPicker({
           : FramesTab)}
         {tab === "title" && <IdentityTitleTab />}
         {tab === "badges" && <IdentityBadgesTab />}
+        {isMatchdayTab(tab) && <MatchdayTabContent kind={tab} customization={draft} onPicked={() => setMatchdayReplay((n) => n + 1)} />}
         {tab === "animation" && <AnimationTab locker={locker} failed={lockerFailed} customization={draft} />}
         {tab === "hair" && renderSlotGrid("hair", HAIR_PARTS)}
         {tab === "glasses" && renderSlotGrid("glasses", GLASSES_PARTS)}

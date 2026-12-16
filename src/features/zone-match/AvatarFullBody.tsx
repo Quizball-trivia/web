@@ -411,13 +411,13 @@ function HandShapeArt({ shape, skin, skinShade }: { shape: HandShape; skin: stri
     case 'thumb':
       return <>{palm}{curled}{thumb(0, 36)}</>;
     case 'shaka':
-      // Hang loose: a fist with the thumb up and the little finger stuck out to the side.
+      // Hang loose: curled fingers, the thumb and the little finger stuck straight out to opposite sides.
       return (
         <>
-          <g transform="rotate(80 -13 30)">{finger(-13, 26, 'p')}</g>
+          <g transform="rotate(88 -13 28)">{finger(-13, 30, 'p')}</g>
           {palm}
           {curled.slice(1)}
-          {thumb(0, 34)}
+          {thumb(92, 30)}
         </>
       );
     case 'heart':

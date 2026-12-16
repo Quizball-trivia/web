@@ -16,7 +16,11 @@ import type { CardEvent, MatchState } from './zoneMatch.machine';
 import { otherZoneSide, type ZoneSide } from './zoneMatch.rules';
 import type { DirectorInput, GoalBeats } from './zoneMatch3d.director';
 import { slowWindow, type SlowMoClock } from './zoneMatch.replay';
-import type { SceneInsets } from './ZoneMatch3DScene';
+import type { SceneInsets, ZoneMatch3DSceneProps } from './ZoneMatch3DScene';
+import { useMyStadium } from '@/features/stage/myLoadout';
+import { detailForTier } from '@/features/stadiums/themes';
+import type { ThemeDetail } from '@/features/stadium/theme';
+import { initialTier } from '@/features/stage/stageTier';
 import { cardFx, type CardFx } from './zoneMatch3d.fx';
 import type { Mark } from './zoneMatch.reason';
 import { CutoutLayer, createCutoutRegistry } from './ZoneMatch3DCutouts';
@@ -24,7 +28,7 @@ import { useWebGL } from './zoneMatch3d.webgl';
 import type { SceneClock } from './zoneMatch3d.clock';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import { useZoneCopy } from './useZoneCopy';
-import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/helplines/locker';
+import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/helplines/quizMatchItems';
 import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
@@ -210,9 +214,9 @@ export function ZoneMatch3D({
   const matchSeed = useZoneMatchSeed();
   const [salt] = useState(() => (matchSeed ? matchSeed % 1000 : Math.floor(Math.random() * 1000)));
   // Your goals play the celebration you equipped (Season 3); a v5 match sends both seats' (the scorer's plays for both
-  // viewers), otherwise the opponent's cycle the match's own. In a swapped shootout view you stand in the other slot.
+  // viewers), otherwise the opponent's cycle the free set. In a swapped shootout view you stand in the other slot.
   const loadouts = useZoneLoadouts();
-  const equippedCelebration = useEquippedCelebration(salt);
+  const equippedCelebration = useEquippedCelebration();
   const mine = loadouts?.you.celebration ?? equippedCelebration;
   const theirs = loadouts?.them.celebration ?? null;
   const celebrations = useMemo(() => {
@@ -229,14 +233,23 @@ export function ZoneMatch3D({
   }, [state, fx, salt, celebrations, replay]);
   // Season 3: home and away halves that follow the match, and both seats' tifos (from the server's loadouts in v5).
   const teams = useStandTeams(player, opponent);
-  const equippedTifo = useEquippedTifo(salt);
+  const equippedTifo = useEquippedTifo();
   const override = useContext(TifoOverride);
   const tifo = override === undefined ? loadouts?.you.tifo ?? equippedTifo : override;
   // A v5 match: the opponent's tifo goes up too (their first goal; the kick-off / last round when it is theirs).
   const theirTifo = loadouts ? loadouts.them.tifo : undefined;
   const crowd = useMemo(() => (teams ? crowdInput(state, teams, tifo, swapSides, theirTifo) : null), [state, teams, tifo, swapSides, theirTifo]);
+  // Your home stadium (the profile's pick), drawn in as much detail as the device's 3D tier allows.
+  const homeTheme = useMyStadium().theme?.stadium ?? null;
+  const detail = useRef<ThemeDetail | null>(null);
+  const stadium = useMemo(() => {
+    if (!homeTheme) return null;
+    // Probed once, and only with a stadium to draw.
+    detail.current ??= detailForTier(initialTier());
+    return { theme: homeTheme, detail: detail.current };
+  }, [homeTheme]);
   // The sky shot labels each ball itself: the nameplates step out of its sky.
-  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} />;
+  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} />;
 }
 
 /** The 3D view from the director's input and the card effects directly (the match above; the dev animation lab). */
@@ -253,10 +266,13 @@ export function ZoneMatch3DView({
   underlay,
   teams = null,
   crowd = null,
+  stadium = null,
 }: {
   /** Season 3 crowd (zoneMatch.crowd): home and away colours, and what the match says to them. */
   teams?: StandTeams | null;
   crowd?: CrowdInput | null;
+  /** Your home stadium (the profile's pick); omitted: the default bowl. */
+  stadium?: ZoneMatch3DSceneProps['stadium'];
   input: DirectorInput;
   fx: CardFx;
   player: ZoneMatch3DSeat;
@@ -329,7 +345,7 @@ export function ZoneMatch3DView({
       aria-hidden
     >
       {webgl && (
-        <ZoneMatch3DScene input={inputRef} fx={fxRef} cutouts={cutouts} plates={plates} anchors={anchors} swapColors={swapSides} overlays={overlays} insets={insetsRef} visible={visibleRef} onFailure={onFailure} clock={clock} teams={teams} crowd={crowdRef} />
+        <ZoneMatch3DScene input={inputRef} fx={fxRef} cutouts={cutouts} plates={plates} anchors={anchors} swapColors={swapSides} overlays={overlays} insets={insetsRef} visible={visibleRef} onFailure={onFailure} clock={clock} teams={teams} crowd={crowdRef} stadium={stadium} />
       )}
       {/* Speed lines for a sprint or a break; the scene sets their opacity. */}
       <div

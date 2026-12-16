@@ -2078,7 +2078,20 @@
       "frameLocked": "Bloqueada · {how}",
       "frameHow1": "Fique em 1º em uma Weekend League",
       "frameHow2": "Fique em 2º em uma Weekend League",
-      "frameHow3": "Fique em 3º em uma Weekend League"
+      "frameHow3": "Fique em 3º em uma Weekend League",
+      "tabBall": "Bola",
+      "tabCelebrations": "Comemorações",
+      "tabTifos": "Mosaicos",
+      "groupPlayer": "Jogador",
+      "groupKit": "Uniforme",
+      "groupCard": "Carta",
+      "groupMatchday": "Dia de jogo",
+      "hintBall": "A bola em todos os jogos que você joga.",
+      "hintCelebration": "Toca quando você marca e quando vence, em todos os jogos.",
+      "hintTifo": "Erguido na arquibancada no pontapé inicial, em todos os jogos.",
+      "getMore": "Mais na loja",
+      "equipFailed": "Não deu para salvar — tente de novo",
+      "lockerError": "Não deu para carregar seus itens — tente de novo daqui a pouco"
     },
     "purchase": {
       "confirmTitle": "Confirmar compra",

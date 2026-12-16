@@ -2,12 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
-import { SEASON_3_ENABLED } from "@/lib/config";
 import { setBallStyle, useBallStyle, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { MATCHDAY_MIX, TIFOS } from "@/features/zone-match/zoneMatch.tifos";
 import { bag } from "./helplineBag";
-import { useZoneLocker } from "@/features/zone-match/api/zoneItems";
-import { celebrationFor, tifoFor } from "@/features/locker-games/shuffle";
 
 /* Season 3: the account's locker lives on the server (zone-match/api/zoneItems, play-redesign quizMatchItems); this
    browser locker is the dev pages' prototype. Prototype locker: the Kick Off cosmetics you own (goal celebrations, ball skins) and the one celebration you
@@ -251,28 +248,3 @@ export const locker = {
     setBallStyle("classic");
   },
 };
-
-/**
- * Your celebration for a match (Season 3, owner 12-08): one you bought, picked at random for the match (`seed`); none
- * bought, or a guest: the free default set (goals take turns through it). Off Season 3, null. In a v5 match the server
- * picks and sends both seats'; this is the fallback outside one.
- */
-export function useEquippedCelebration(seed = 0): string | null {
-  const { celebrations } = useLocker();
-  const { signedIn, locker: server } = useZoneLocker();
-  if (!SEASON_3_ENABLED) return null;
-  if (!signedIn) return "classic";
-  return celebrationFor(server ? server.owned.celebration : celebrations, seed);
-}
-
-/**
- * Your tifo for a match (Season 3, owner 12-08): one you bought, picked at random (`seed`); Matchday Mix (today's
- * random kick-off tifo) when you have none. Off Season 3, null. In a v5 match the server picks and sends both seats'.
- */
-export function useEquippedTifo(seed = 0): string | null {
-  const { tifos } = useLocker();
-  const { signedIn, locker: server } = useZoneLocker();
-  if (!SEASON_3_ENABLED) return null;
-  if (!signedIn) return MATCHDAY_MIX;
-  return tifoFor(server ? server.owned.tifo : tifos, seed) ?? MATCHDAY_MIX;
-}

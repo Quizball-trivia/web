@@ -40,6 +40,8 @@ export interface GridWallStageProps {
   locale: Locale;
   seats: StageSeat[];
   theme?: StageTheme | null;
+  /** Your items are known (useMyLoadout().ready): the walk-on waits for them so it raises your tifo. Default true. */
+  itemsReady?: boolean;
   header: ReactNode;
   /** Under the wall: the turn panel and its sheet. */
   foot: ReactNode;
@@ -83,7 +85,7 @@ function readBoxes(host: HTMLElement): Boxes {
 
 const sameBoxes = (a: Boxes | null, b: Boxes) => !!a && a.w === b.w && a.h === b.h && a.cells.every((c, i) => c.x === b.cells[i].x && c.y === b.cells[i].y && c.w === b.cells[i].w && c.h === b.cells[i].h);
 
-export function GridWallStage({ state, selfUserId, locale, seats, theme = null, header, foot, overlay, board, selectedCell, miss, tense, solo = false, tier = 'auto', reduced = false }: GridWallStageProps) {
+export function GridWallStage({ state, selfUserId, locale, seats, theme = null, itemsReady = true, header, foot, overlay, board, selectedCell, miss, tense, solo = false, tier = 'auto', reduced = false }: GridWallStageProps) {
   const cue = useStageCue();
   const [mode, setMode] = useState<{ wall: boolean; reduced: boolean }>({ wall: false, reduced });
   const onMode = useCallback((m: string, o: { reduced: boolean }) => setMode((cur) => (cur.wall === (m === 'set') && cur.reduced === o.reduced ? cur : { wall: m === 'set', reduced: o.reduced })), []);
@@ -150,7 +152,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   }, [cue, later, spotOf]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !itemsReady) return;
     const prev = played.current;
     const fresh = !prev || prev.match !== state.matchId;
     const over = state.phase === 'terminal';
@@ -191,7 +193,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     }
     played.current = { match: state.matchId, claims: new Set(state.claims.map((c) => c.cellIndex)), over, miss: miss?.key ?? null };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one step per new state; what is in place is read as it is
-  }, [ready, state, miss, shooting]);
+  }, [ready, itemsReady, state, miss, shooting]);
 
   useEffect(() => {
     cue.onTurn(state.phase === 'turn' ? seatOf(state.currentPlayerUserId) : null);

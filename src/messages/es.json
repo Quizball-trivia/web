@@ -2078,7 +2078,20 @@
       "frameLocked": "Bloqueado · {how}",
       "frameHow1": "Termina 1.º en una Weekend League",
       "frameHow2": "Termina 2.º en una Weekend League",
-      "frameHow3": "Termina 3.º en una Weekend League"
+      "frameHow3": "Termina 3.º en una Weekend League",
+      "tabBall": "Balón",
+      "tabCelebrations": "Celebraciones",
+      "tabTifos": "Tifos",
+      "groupPlayer": "Jugador",
+      "groupKit": "Equipación",
+      "groupCard": "Carta",
+      "groupMatchday": "Día de partido",
+      "hintBall": "El balón de todas tus partidas.",
+      "hintCelebration": "Suena cuando marcas y cuando ganas, en todos los juegos.",
+      "hintTifo": "Se alza en la grada al saque inicial, en todos los juegos.",
+      "getMore": "Consigue más en la tienda",
+      "equipFailed": "No se pudo guardar — inténtalo de nuevo",
+      "lockerError": "No se pudieron cargar tus objetos — inténtalo en un momento"
     },
     "purchase": {
       "confirmTitle": "Confirmar compra",

@@ -2078,7 +2078,20 @@
       "frameLocked": "Gesperrt · {how}",
       "frameHow1": "Beende eine Weekend League auf Platz 1",
       "frameHow2": "Beende eine Weekend League auf Platz 2",
-      "frameHow3": "Beende eine Weekend League auf Platz 3"
+      "frameHow3": "Beende eine Weekend League auf Platz 3",
+      "tabBall": "Ball",
+      "tabCelebrations": "Jubel",
+      "tabTifos": "Choreos",
+      "groupPlayer": "Spieler",
+      "groupKit": "Trikot",
+      "groupCard": "Karte",
+      "groupMatchday": "Spieltag",
+      "hintBall": "Der Ball in jedem Spiel, das du spielst.",
+      "hintCelebration": "Läuft, wenn du triffst und wenn du gewinnst – in jedem Spiel.",
+      "hintTifo": "Beim Anpfiff in der Kurve – in jedem Spiel.",
+      "getMore": "Mehr im Shop",
+      "equipFailed": "Speichern fehlgeschlagen – versuch es noch mal",
+      "lockerError": "Deine Items konnten nicht geladen werden – versuch es gleich noch mal"
     },
     "purchase": {
       "confirmTitle": "Kauf bestätigen",
