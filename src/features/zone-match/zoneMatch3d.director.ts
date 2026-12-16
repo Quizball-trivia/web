@@ -17,7 +17,7 @@
 
 import * as THREE from 'three';
 import { CELEBRATION_CYCLE, CELEBRATION_LIST, CLASSIC_CELEBRATION } from './zoneMatch.celebrations';
-import { DEFAULT_CELEBRATIONS, isDefaultCelebration } from '@/features/locker-games/shuffle';
+import { DEFAULT_CELEBRATIONS } from '@/features/locker-games/shuffle';
 import { bounceHeight, shotFlight } from '@/features/mini-games/lib/ballPhysics';
 import { sampleSavedBall, type KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
 import { GLOVES_SAVE_NOTE } from './zoneMatch.machine';
@@ -202,15 +202,15 @@ const GROAN_ARMS: ArmPose = {
 export const CELEBRATIONS = CELEBRATION_CYCLE.map((c) => `celebrate_${c.id}`);
 const CELEBRATION_BY_CLIP = new Map([...CELEBRATION_LIST, CLASSIC_CELEBRATION].map((c) => [`celebrate_${c.id}`, c]));
 type Celebrations = DirectorInput['celebrations'];
-/** The free celebrations everyone has, as clips: a scorer without a bought one gets the seed's turn in these. */
+/** The free celebrations everyone has, as clips: a scorer whose celebration isn't known gets the seed's turn in these. */
 const DEFAULT_CLIPS = DEFAULT_CELEBRATIONS.map((id) => `celebrate_${id}`);
 /**
- * The scorer's celebration (owner 12-08): the bought one the match picked for them, else the seed's turn in the free
- * default set (never a sold one for free).
+ * The scorer's celebration (owner 12-16): the one they equipped, exactly (the free Classic Jump included); the seed's
+ * turn in the free default set only when theirs isn't known (an older match, an unknown id).
  */
 export function celebrationClip(seed: number, scorer: ZoneSide, own?: Celebrations): string {
   const id = own?.[scorer];
-  const clip = id && !isDefaultCelebration(id) ? `celebrate_${id}` : null;
+  const clip = id ? `celebrate_${id}` : null;
   return clip && CELEBRATION_BY_CLIP.has(clip) ? clip : DEFAULT_CLIPS[Math.abs(seed) % DEFAULT_CLIPS.length];
 }
 /** How a goal goes in: the seed cycles through them unless a card decides the shot. */

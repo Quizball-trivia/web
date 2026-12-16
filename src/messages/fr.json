@@ -2078,7 +2078,19 @@
       "frameLocked": "Verrouillé · {how}",
       "frameHow1": "Finis 1er d’une Weekend League",
       "frameHow2": "Finis 2e d’une Weekend League",
-      "frameHow3": "Finis 3e d’une Weekend League"
+      "frameHow3": "Finis 3e d’une Weekend League",
+      "tabBall": "Ballon",
+      "tabCelebrations": "Célébrations",
+      "tabTifos": "Tifos",
+      "groupPlayer": "Joueur",
+      "groupKit": "Tenue",
+      "groupCard": "Carte",
+      "groupMatchday": "Jour de match",
+      "hintBall": "Le ballon de chacune de tes parties.",
+      "hintCelebration": "Se joue quand tu marques et quand tu gagnes, dans chaque jeu.",
+      "hintTifo": "Déployé dans les tribunes au coup d’envoi, dans chaque jeu.",
+      "getMore": "Plus d’articles dans la boutique",
+      "equipFailed": "Échec de l’enregistrement — réessaie"
     },
     "purchase": {
       "confirmTitle": "Confirmer l’achat",

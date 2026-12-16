@@ -1,7 +1,7 @@
 /**
- * Which celebration, tifo and kick a player shows (owner 12-08): everyone has a default set; once you have bought
- * items of a kind, the game picks at random from the ones you bought instead. Picks are seeded (a match id, a goal or
- * claim number) so both screens of a match show the same thing. Pure.
+ * Seeded picks for seats with no equipped items (owner 12-16: your own ball, celebration and tifo are the ones you
+ * equipped, useMyCosmetics): the demo rivals and the default sets. Seeded (a match id, a goal or claim number) so both
+ * screens show the same thing. Kicks still come from your card animations. Pure.
  */
 
 import type { StreetTrick } from '@/features/stage/streetKicks';
@@ -42,9 +42,6 @@ export function celebrationFor(owned: readonly string[], seed: number): string {
   const bought = boughtCelebrations(owned);
   return pickOne(bought.length ? bought : DEFAULT_CELEBRATIONS, seed);
 }
-
-/** Is this a free default (it stands for "the default set": cycle it per goal rather than repeat it)? */
-export const isDefaultCelebration = (id: string | null | undefined) => !id || FREE_CELEBRATIONS.has(id);
 
 /** The free tifos a stage game raises for a player who bought none (Quiz Match has its own Matchday Mix). */
 export const DEFAULT_TIFOS = ['flag-wave', 'paper-rain', 'scarf-twirl', 'big-clap'] as const;

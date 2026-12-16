@@ -2078,7 +2078,19 @@
       "frameLocked": "Закрыто · {how}",
       "frameHow1": "Займи 1-е место в Weekend League",
       "frameHow2": "Займи 2-е место в Weekend League",
-      "frameHow3": "Займи 3-е место в Weekend League"
+      "frameHow3": "Займи 3-е место в Weekend League",
+      "tabBall": "Мяч",
+      "tabCelebrations": "Празднования",
+      "tabTifos": "Тифо",
+      "groupPlayer": "Игрок",
+      "groupKit": "Форма",
+      "groupCard": "Карточка",
+      "groupMatchday": "День матча",
+      "hintBall": "Мяч во всех твоих играх.",
+      "hintCelebration": "Играет, когда ты забиваешь и побеждаешь, в каждой игре.",
+      "hintTifo": "Поднимается на трибуне перед стартом, в каждой игре.",
+      "getMore": "Больше в магазине",
+      "equipFailed": "Не удалось сохранить — попробуй ещё раз"
     },
     "purchase": {
       "confirmTitle": "Подтверди покупку",

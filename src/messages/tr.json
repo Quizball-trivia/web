@@ -2078,7 +2078,19 @@
       "frameLocked": "Kilitli · {how}",
       "frameHow1": "Bir Weekend League’de 1. ol",
       "frameHow2": "Bir Weekend League’de 2. ol",
-      "frameHow3": "Bir Weekend League’de 3. ol"
+      "frameHow3": "Bir Weekend League’de 3. ol",
+      "tabBall": "Top",
+      "tabCelebrations": "Gol sevinçleri",
+      "tabTifos": "Koreografiler",
+      "groupPlayer": "Oyuncu",
+      "groupKit": "Forma",
+      "groupCard": "Kart",
+      "groupMatchday": "Maç günü",
+      "hintBall": "Oynadığın her oyundaki top.",
+      "hintCelebration": "Gol attığında ve kazandığında oynar, her oyunda.",
+      "hintTifo": "Başlama vuruşunda tribünde açılır, her oyunda.",
+      "getMore": "Mağazada daha fazlası",
+      "equipFailed": "Kaydedilemedi — tekrar dene"
     },
     "purchase": {
       "confirmTitle": "Satın Alımı Onayla",

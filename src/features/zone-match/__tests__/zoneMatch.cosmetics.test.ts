@@ -29,11 +29,11 @@ describe('goal celebrations', () => {
     expect(clipAt(script, 'player')).toBe('celebrate_samba');
   });
 
-  it('plays the free classic jump when equipped', () => {
-    expect(celebrationClip(0, 'player', { player: 'classic' })).toBe('celebrate_classic');
+  it('plays the free classic jump every goal when it is the one equipped (owner 12-16: no shuffle)', () => {
+    for (const seed of [0, 1, 2, 7]) expect(celebrationClip(seed, 'player', { player: 'classic' })).toBe('celebrate_classic');
   });
 
-  it("takes turns through the free default set for a side without a bought one (owner 12-08)", () => {
+  it("takes turns through the free default set for a side whose celebration isn't known", () => {
     const defaults = DEFAULT_CELEBRATIONS.map((id) => `celebrate_${id}`);
     const theirs: Possession = { attacker: 'opponent', zone: 'opponent' };
     for (const seed of [0, 1, 7]) {
@@ -42,8 +42,6 @@ describe('goal celebrations', () => {
     }
     expect(celebrationClip(4, 'player')).toBe(defaults[4 % defaults.length]);
     expect(celebrationClip(4, 'player', { player: 'no-such-move' })).toBe(defaults[4 % defaults.length]);
-    // The free classic stands for the whole default set: goals take turns through it.
-    expect(celebrationClip(1, 'player', { player: 'classic' })).toBe(defaults[1]);
   });
 
   it('never plays a sold celebration for free', () => {

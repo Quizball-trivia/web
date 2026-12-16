@@ -128,10 +128,15 @@ const shaka: Celebration = {
   frame(t) {
     const L = this.length;
     const bounce = Math.abs(Math.sin(t * 7));
-    // The avatar's own arms as drawn — its hands already give the shaka — shaken by a quick shimmy of the shoulders.
     const shimmy = Math.sin(t * 17) * Math.min(smooth(t / 0.3), smooth((L - t) / 0.3));
+    // Both hands up by the head, out to the sides, giving the shaka (HandShapeArt 'shaka') and shaken at the wrist.
+    const shake = 16 * Math.sin(t * 17);
+    const arms: ArmPose = {
+      L: reachArm('L', 22, 236 + 6 * bounce, 180 + shake, 'shaka'),
+      R: reachArm('R', 473, 236 + 6 * bounce, -180 - shake, 'shaka'),
+    };
     const body = legs(t, L, { ...STAND, kneeL: STAND.kneeL + 16 * bounce, kneeR: STAND.kneeR + 16 * bounce, bodyY: STAND.bodyY + 12 * bounce, bodyX: 8 * Math.sin(t * 3.5) + 5 * shimmy, lean: 3 * Math.sin(t * 3.5) + 4 * shimmy });
-    return frame(body, { lift: 2 * bounce });
+    return frame({ ...body, arms: withArms(t, L, arms, 0.2) }, { lift: 2 * bounce });
   },
 };
 

@@ -2078,7 +2078,19 @@
       "frameLocked": "Κλειδωμένο · {how}",
       "frameHow1": "Τερμάτισε στην 1η θέση σε ένα Weekend League",
       "frameHow2": "Τερμάτισε στη 2η θέση σε ένα Weekend League",
-      "frameHow3": "Τερμάτισε στην 3η θέση σε ένα Weekend League"
+      "frameHow3": "Τερμάτισε στην 3η θέση σε ένα Weekend League",
+      "tabBall": "Μπάλα",
+      "tabCelebrations": "Πανηγυρισμοί",
+      "tabTifos": "Κορεογραφίες",
+      "groupPlayer": "Παίκτης",
+      "groupKit": "Εμφάνιση",
+      "groupCard": "Κάρτα",
+      "groupMatchday": "Ημέρα αγώνα",
+      "hintBall": "Η μπάλα σε κάθε παιχνίδι που παίζεις.",
+      "hintCelebration": "Παίζει όταν σκοράρεις και όταν κερδίζεις, σε κάθε παιχνίδι.",
+      "hintTifo": "Σηκώνεται στην κερκίδα στη σέντρα, σε κάθε παιχνίδι.",
+      "getMore": "Περισσότερα στο κατάστημα",
+      "equipFailed": "Δεν αποθηκεύτηκε — δοκίμασε ξανά"
     },
     "purchase": {
       "confirmTitle": "Επιβεβαίωση αγοράς",
