@@ -128,6 +128,22 @@ const COPY: Record<Locale, {
       "Wer nach zehn Fragen die meisten Punkte hat, gewinnt.",
     ],
   },
+  it: {
+    description: "Dieci numeri reali del calcio: costi dei trasferimenti, gol, spettatori. Vince chi si avvicina di più, da solo o in diretta con gli amici.",
+    solo: "Gioca alla sfida di oggi",
+    done: (time) => `Sfida di oggi completata · torna tra ${time}`,
+    friends: "Gioca con gli amici (2–6)",
+    friendsHint: "Una stanza privata con un link: tutti rispondono alla stessa domanda nello stesso momento.",
+    rules: "Come si gioca",
+    rulesTitle: "Come si gioca",
+    rulesList: [
+      "Dieci domande con una risposta numerica: il costo di un trasferimento, i gol in una stagione, gli spettatori a una finale.",
+      "Sfida giornaliera (in solitaria): sposta il cursore per dare la tua risposta; più ti avvicini, più punti fai. 100 punti: centro perfetto.",
+      "Con gli amici (da 2 a 6): tutti vedono la stessa domanda e inseriscono un numero entro 20 secondi.",
+      "In 2: chi si avvicina di più vince il turno. In 3 o più: chi si avvicina di più ottiene più punti (fino a 3), poi chi arriva dopo; +1 per una risposta esatta.",
+      "Vince chi totalizza più punti dopo dieci domande.",
+    ],
+  },
   fr: {
     description: "Dix chiffres réels du football : montants des transferts, buts, affluence. Le plus proche l’emporte, en solo ou en direct avec tes amis.",
     solo: "Jouer au défi du jour",

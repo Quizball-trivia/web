@@ -1,11 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { dailyCollectionPath, GAME_PAGES, gamePagePath, gamePageSlug } from "../game-pages";
 import { GAME_PAGE_DETAILS } from "../game-page-details";
 import { PUBLISHED_PUBLIC_GAMES, publishedLocalesOf } from "../public-games";
 import { HTML_LANG, OG_LOCALE, localeFromPathname } from "@/lib/i18n/locale";
 import { inferLocaleFromSignals } from "@/lib/i18n/infer-locale";
 import { SEO_LANDING_PATH, SEO_QUIZ_PATH } from "@/lib/analytics/seo-routes";
-import { vi } from "vitest";
 import { publicGameMetadata, publicGameDynamicParams } from "@/features/marketing/publicGamePage";
 import { isWordGameLandingPath } from "@/lib/word-game-critical-assets";
 import { SITE_URL } from "../site";
@@ -28,6 +27,7 @@ describe("Italian game discovery", () => {
     for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     const titles = new Set<string>();
     for (const game of PUBLISHED_PUBLIC_GAMES) {
+      if (game.practiceLocales) expect(game.practiceLocales, game.slug).toContain("it");
       const copy = game.copy.it;
       expect(publishedLocalesOf(game), game.slug).toContain("it");
       expect(gamePagePath(game, "it")).toMatch(/^\/it\/giochi-di-calcio\//);

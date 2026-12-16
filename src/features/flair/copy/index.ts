@@ -7,6 +7,7 @@ import { el } from "./el";
 import { en, type FlairCopy } from "./en";
 import { es } from "./es";
 import { fr } from "./fr";
+import { it } from "./it";
 import { ka } from "./ka";
 import { pt } from "./pt";
 import { ru } from "./ru";
@@ -15,7 +16,7 @@ import { tr } from "./tr";
 export type { FlairCopy };
 export { storeFrameName } from "./frameName";
 
-export const FLAIR_COPY: Record<Locale, FlairCopy> = { en, ka, es, tr, ru, pt, de, fr, el };
+export const FLAIR_COPY: Record<Locale, FlairCopy> = { en, ka, es, tr, ru, pt, de, fr, el, it };
 
 /** Fills {placeholders}; an unknown one stays as written. */
 export function fill(template: string, params: Record<string, string | number | null | undefined>): string {

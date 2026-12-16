@@ -165,6 +165,38 @@ const es: PassCopy = {
   open: "Abrir",
 };
 
+const it: PassCopy = {
+  name: "Pass stagionale",
+  premium: "Premium",
+  headline: "Sblocca subito tutti gli {n} oggetti estetici",
+  headlineShort: "Tutti i {n} elementi estetici, subito",
+  orFree: "Oppure ottienili gratis, livello dopo livello.",
+  orFreeShort: "Ottienili gratis salendo di livello.",
+  get: "Ottieni Premium",
+  unlock: "Sblocca tutto",
+  active: "Premium attivo",
+  activeLine: "Tutti i {n} elementi estetici sbloccati",
+  sheetTitle: "Tutti i {n} elementi estetici della Stagione 3",
+  keeps: "Titoli, distintivo, monete e aiuti si sbloccano salendo di livello.",
+  owned: "Già ottenuti",
+  included: "Tutti i {n} inclusi con Premium",
+  ownedSplit: "{owned} già ottenuti · {left} da sbloccare ora",
+  freeAt: "Gratis al livello {n}",
+  unlocked: "Premium sbloccato",
+  rewardsUnlocked: "Hai {n} elementi estetici",
+  skip: "Salta",
+  go: "Andiamo",
+  levelUnlocked: "Livello {n} sbloccato",
+  orLevel: "Pass o livello {n}",
+  level: "L{n}",
+  unlockNow: "Sblocca ora con Premium",
+  allYours: "Hai già tutti gli elementi estetici del Pass stagionale",
+  refunded: "Il tuo acquisto Premium è stato rimborsato",
+  processing: "Conferma del pagamento in corso…",
+  storeLine: "Sblocca subito {n} elementi estetici",
+  open: "Apri",
+};
+
 const fr: PassCopy = {
   name: "Pass de saison",
   premium: "Premium",
@@ -325,7 +357,7 @@ const tr: PassCopy = {
   open: "Aç",
 };
 
-export const PASS_COPY: Record<Locale, PassCopy> = { en, de, el, es, fr, ka, pt, ru, tr };
+export const PASS_COPY: Record<Locale, PassCopy> = { en, de, el, es, it, fr, ka, pt, ru, tr };
 
 export function usePassCopy(): { copy: PassCopy; locale: Locale } {
   const { locale } = useLocale();

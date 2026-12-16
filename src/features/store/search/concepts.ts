@@ -227,8 +227,8 @@ export const VENUES: readonly ConceptDef[] = [
 
 export const STORE_CONCEPTS: readonly ConceptDef[] = [...CLUBS, ...COUNTRIES, ...CITIES, ...PLAYERS, ...CREATORS, ...COLOURS, ...TOURNAMENTS, ...STYLES, ...TYPES, ...VENUES];
 
-/** The 9 app languages: each country concept also answers to its name in all of them (Intl). */
-export const SEARCH_LOCALES = ["en", "de", "el", "es", "fr", "ka", "pt", "ru", "tr"] as const;
+/** The app languages: each country concept also answers to its name in all of them (Intl). */
+export const SEARCH_LOCALES = ["en", "de", "el", "es", "fr", "it", "ka", "pt", "ru", "tr"] as const;
 
 /** Decades a query can name: "80s", "1980s", "80er", "años 80", "80-е", "80-იანები"… */
 export const DECADES = [1930, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020] as const;

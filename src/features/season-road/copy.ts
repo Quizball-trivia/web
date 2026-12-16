@@ -267,6 +267,60 @@ const es: RoadCopy = {
   badgeUpgrades: "Sube de grado: Plata en el nivel 25, Oro en el 45",
 };
 
+const it: RoadCopy = {
+  season: "Stagione 3",
+  roadLevel: "Livello {n}",
+  nextItem: "Prossimo oggetto: {item} (L{level})",
+  xpLeft: "Ti restano {n} XP",
+  games: { one: "~{n} partita", other: "~{n} partite" },
+  allItems: "Tutti gli oggetti del pass sono tuoi",
+  roadComplete: "Pass stagionale completato",
+  complete: "Completato",
+  xpOf: "{xp} / {need} XP",
+  unlocked: "Sbloccato",
+  collected: "Raccolto",
+  equip: "Equipaggia",
+  equipSoon: "Gli oggetti del pass si potranno equipaggiare quando sarà disponibile il Pass stagionale",
+  coins: "{n} monete",
+  coinsNote: "Monete per il negozio",
+  helpline: "Aiuto 50/50",
+  helplineNote: "Per Kick Off · 100 monete invece, se non hai giocato a Kick Off in questa stagione",
+  start: "Inizia",
+  startNote: "Ogni giocatore parte da qui",
+  stamp: "Pass Stagione 3",
+  neverSold: "Si ottiene salendo di livello o con Premium · mai venduto singolarmente",
+  levels: "Livelli {from}–{to}",
+  prev: "Livelli precedenti",
+  next: "Livelli successivi",
+  you: "Tu",
+  locked: "Bloccato",
+  viewRoad: "Vedi il Pass stagionale",
+  guestPitch: "Gioca per sbloccare le ricompense della Stagione 3 — gratis",
+  signUp: "Registrati gratis",
+  free: "Gratis",
+  admitOne: "Ingresso singolo",
+  lv: "L{n}",
+  slots: { ball: "Pallone", tifo: "Tifo", card_animation: "Animazione della carta", celebration: "Esultanza", frame: "Cornice", stadium: "Stadio", badge: "Distintivo", title: "Titolo" },
+  items: {
+    "road-ball": "Pallone dei riflettori",
+    "road-tifo": "Stella nascente",
+    "road-card-move": "Colpo di testa arcobaleno",
+    "road-celebration": "Scivolata sotto i riflettori",
+    "road-ball-live": "Pallone cometa",
+    "road-card-move-gold": "Palleggio dorato",
+    "road-celebration-live": "Rovesciata celeste",
+    "halfway-hero": "Eroe a metà strada",
+    "road-tifo-live": "Luci accese",
+    "road-frame": "Cornice del Pass stagionale",
+    "season3-road": "Pallone del Pass stagionale · S3",
+    "road-stadium": "Stadio della Stagione 3",
+    "road-finisher-look": "Look da finalizzatore del pass",
+    "road-finisher-celebration": "Sollevamento del finalizzatore",
+  },
+  helplines: { fifty: "50/50", fans: "Chiedi ai tifosi", freeze: "Fermo immagine", second: "Seconda palla" },
+  badgeUpgrades: "Miglioramenti: argento al livello 25, oro al livello 45",
+};
+
 const fr: RoadCopy = {
   season: "Saison 3",
   roadLevel: "Niveau {n}",
@@ -537,7 +591,7 @@ const tr: RoadCopy = {
   badgeUpgrades: "Yükselir: 25. seviyede Gümüş, 45. seviyede Altın",
 };
 
-export const ROAD_COPY: Record<Locale, RoadCopy> = { en, de, el, es, fr, ka, pt, ru, tr };
+export const ROAD_COPY: Record<Locale, RoadCopy> = { en, de, el, es, it, fr, ka, pt, ru, tr };
 
 /** "~4 games" in the viewer's plural form. */
 export function gamesText(copy: RoadCopy, locale: string, n: number): string {

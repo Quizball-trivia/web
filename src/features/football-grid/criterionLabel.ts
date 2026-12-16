@@ -9,6 +9,7 @@ interface LabelledCriterion {
   labelPt?: string | null;
   labelDe?: string | null;
   labelFr?: string | null;
+  labelIt?: string | null;
   labelEl?: string | null;
 }
 
@@ -27,6 +28,8 @@ export function criterionLabel(criterion: LabelledCriterion, locale: Locale): st
       return criterion.labelPt || criterion.labelEn;
     case 'de':
       return criterion.labelDe || criterion.labelEn;
+    case 'it':
+      return criterion.labelIt || criterion.labelEn;
     case 'fr':
       return criterion.labelFr || criterion.labelEn;
     case 'el':
@@ -39,6 +42,7 @@ export function criterionLabel(criterion: LabelledCriterion, locale: Locale): st
 /** Shorten the relationship wording without dropping the club-only distinction. */
 export function compactCriterionLabel(criterion: LabelledCriterion, locale: Locale): string {
   return criterionLabel(criterion, locale)
+    .replace(/^Compagno di club di (.+)$/, 'Compagno di club · $1')
     .replace(/^Club teammate of (.+)$/, 'Club teammate · $1')
     .replace(/^Compañero de club de (.+)$/, 'Compañero de club · $1')
     .replace(/^Companheiro de clube de (.+)$/, 'Companheiro de clube · $1')

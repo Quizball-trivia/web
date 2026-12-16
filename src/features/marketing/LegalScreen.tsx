@@ -104,7 +104,7 @@ export function LegalScreen({ copy, locale, variant }: LegalScreenProps) {
               {variant === 'privacy' && (
                 <>
                   <GoogleAnalyticsPrivacySettings locale={locale} />
-                  <AdvertisingPrivacyNotice />
+                  <AdvertisingPrivacyNotice locale={locale} />
                 </>
               )}
             </div>

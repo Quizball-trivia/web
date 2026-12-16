@@ -2,7 +2,7 @@ import { createWordDailyApi, type WordRunStateBase } from "@/features/wordgames/
 import { createDailyGameCall } from "@/lib/repositories/dailyGameApi";
 
 /** A text per language; English is always there. */
-export type PromptLabel = { en: string } & Partial<Record<"ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el", string>>;
+export type PromptLabel = { en: string } & Partial<Record<"ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it", string>>;
 /** The question as written in HQ. `open`: more answers fit than are stored (a judge reads the ones the list lacks). */
 export interface SkyShotPrompt { kind: string; question: PromptLabel; open: boolean }
 /** A settled kick (backend sky-shot.rules PublicKick): the names are only ever of a prompt this run has finished with. */

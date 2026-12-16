@@ -31,7 +31,7 @@ export default async function ItalianCampaignQuizPage({ params, searchParams }: 
   const [{ locale, slug }, { preview }] = await Promise.all([params, searchParams, loadCampaignSlugRegistry()]);
   const slugCheck = normalizeCampaignSlug(slug);
   if (slugCheck.kind === 'invalid') notFound();
-  if (slugCheck.kind === 'redirect') permanentRedirect(withPreview(`/${locale}/quiz-foot/${slugCheck.slug}`, preview));
+  if (slugCheck.kind === 'redirect') permanentRedirect(withPreview(`/${locale}/quiz-calcio/${slugCheck.slug}`, preview));
   const confirmed = await confirmedCampaignSource();
   const sourceSlug = confirmed ?? campaignSourceSlug(slug, 'it');
   // Permanent: these mappings (English slug on the Italian folder, other locales) never depend on the visitor.

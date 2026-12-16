@@ -335,6 +335,42 @@ const COPY = {
     target: 'Ziel',
     finish: 'Tor',
   },
+  it: {
+    title: "Verso il gol",
+    subtitle: "Supera 10 difensori e il portiere. Una domanda di calcio per zona.",
+    balance: "Saldo",
+    zone: "Zona",
+    stake: "Puntata",
+    introEyebrow: "La sfida delle undici zone",
+    introTitle: "Indovina. Dribbla. Incassa.",
+    introBody: "Ogni risposta attiva un tiro per la sopravvivenza. Le risposte corrette migliorano le tue probabilità. Dopo ogni zona superata, incassa la vincita o affronta il difensore successivo.",
+    kickOff: "Dai il via con {stake}",
+    noFunds: "Punti insufficienti per questa puntata",
+    nextReturn: "Prossima vincita",
+    currentReturn: "Vincita attuale",
+    question: "Domanda",
+    answerFast: "Rispondi prima che il difensore ti chiuda",
+    clean: "Difensore superato",
+    cleanBody: "Hai superato la zona {zone}. Il difensore successivo è già pronto a intervenire.",
+    continue: "Attacca la zona {zone}",
+    cashOut: "Incassa {amount}",
+    saved: "Parata!",
+    savedBody: "Il portiere ha parato il tuo ultimo tiro. Hai perso la puntata.",
+    tackled: "Contrasto!",
+    tackledBody: "Il difensore ha fermato la tua corsa nella zona {zone}. Hai perso la puntata.",
+    correctWas: "Risposta corretta: {answer}",
+    newRun: "Nuova corsa",
+    cashed: "Vincita incassata",
+    cashedBody: "Hai superato {zones} zone con un moltiplicatore di {mult}×.",
+    finalTitle: "Gol!",
+    finalBody: "Dieci difensori superati. Portiere battuto. Una corsa perfetta a 4.00×.",
+    won: "Hai incassato {amount}",
+    startAgain: "Gioca ancora",
+    liveRoute: "Percorso in corso",
+    safe: "superato",
+    target: "obiettivo",
+    finish: "Traguardo",
+  },
   fr: {
     title: 'Direction le but',
     subtitle: 'Bats 10 défenseurs et le gardien. Une question de foot par zone.',
@@ -433,7 +469,7 @@ function buildRun(bank: TriviaQuestion[], random: () => number = Math.random): T
 }
 
 function points(value: number, locale: string) {
-  return value.toLocaleString(locale === 'de' ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'el' ? 'el-GR' : locale === 'pt' ? 'pt-BR' : undefined, {
+  return value.toLocaleString(locale === 'de' ? 'de-DE' : locale === 'it' ? 'it-IT' : locale === 'fr' ? 'fr-FR' : locale === 'el' ? 'el-GR' : locale === 'pt' ? 'pt-BR' : undefined, {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   });
