@@ -9,7 +9,7 @@ import type { MinutoDuelView } from "@/features/duel/duel.views";
 import ShowScene from "@/features/stage/set/ShowScene";
 import { FX } from "@/features/stage/set/fx";
 import { easeInOut } from "@/features/stage/set/fx.ease";
-import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
+import { SHOW, type ShowState } from "@/features/stage/set/show";
 import { CLOCK_R, handClock, minuteAngle } from "./MinutoSetPins";
 
 const SWING_S = 1.1;
@@ -70,7 +70,7 @@ export default function MinutoSetScene({ state }: { state: RefObject<ShowState<M
     }
     if (hand.current) hand.current.rotation.z = angle.current - Math.PI / 2;
     if (rim.current) (rim.current.material as THREE.MeshBasicMaterial).color.set(handClock.to !== null ? FX.gold : "#3f6bd6");
-    if (clock.current) clock.current.position.x = SHOW.x + (s.reduced ? 0 : jolt(now, s.hits));
+    if (clock.current) clock.current.position.x = SHOW.x;
   });
   return (
     <ShowScene state={state}>

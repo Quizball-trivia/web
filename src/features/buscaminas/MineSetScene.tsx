@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { BuscaminasDuelView } from "@/features/duel/duel.views";
 import ShowScene from "@/features/stage/set/ShowScene";
 import { Confetti, FX, glowTexture, slab } from "@/features/stage/set/fx";
-import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
+import { SHOW, type ShowState } from "@/features/stage/set/show";
 import { stageBurst } from "@/features/stage/stageExtras";
 import { WALL_H, WALL_W } from "./MineSetPins";
 
@@ -56,7 +56,7 @@ export default function MineSetScene({ state }: { state: RefObject<ShowState<Bus
       const m = (l as THREE.Mesh).material as THREE.MeshBasicMaterial;
       m.color.set(on ? FX.red : "#5a2c10").multiplyScalar(on && !s.reduced ? 0.6 + 0.4 * Math.sin(now * 22) : 1);
     });
-    if (wall.current) wall.current.position.x = s.reduced ? 0 : jolt(now, s.hits) + (on && t < 0.6 ? Math.sin(now * 60) * 0.1 * (0.6 - t) : 0);
+    if (wall.current) wall.current.position.x = !s.reduced && on && t < 0.6 ? Math.sin(now * 60) * 0.1 * (0.6 - t) : 0;
     fire.step(now);
   });
   return (

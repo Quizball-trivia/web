@@ -8,13 +8,12 @@ import * as THREE from "three";
 import ShowScene from "@/features/stage/set/ShowScene";
 import { FX, slab } from "@/features/stage/set/fx";
 import { clamp01 } from "@/features/stage/set/fx.ease";
-import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
+import { SHOW, type ShowState } from "@/features/stage/set/show";
 import { CLOCK, TILES, tileClock, tilePoint, type CountdownSetView } from "./CountdownSetPins";
 
 const MARKS = 30;
 
 export default function CountdownSetScene({ state }: { state: RefObject<ShowState<CountdownSetView>> }) {
-  const rig = useRef<THREE.Group>(null);
   const marks = useRef<THREE.Group>(null);
   const tiles = useRef<THREE.Group>(null);
   const geo = useMemo(() => slab(2.7, 0.64, 0.4, 0.14), []);
@@ -38,11 +37,10 @@ export default function CountdownSetScene({ state }: { state: RefObject<ShowStat
       m.emissive.copy(m.color).multiplyScalar(0.25 + flash * 1.4);
       t.position.z = SHOW.z - flash * 0.3;
     });
-    if (rig.current) rig.current.position.x = s.reduced ? 0 : jolt(now, s.hits);
   });
   return (
     <ShowScene state={state}>
-      <group ref={rig}>
+      <group>
         <mesh position={[CLOCK.x, CLOCK.y, SHOW.z - 0.1]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[CLOCK.r, CLOCK.r, 0.5, 56]} /><meshStandardMaterial color="#0d1a38" roughness={0.45} metalness={0.45} /></mesh>
         <group ref={marks}>
           {Array.from({ length: MARKS }, (_, i) => {

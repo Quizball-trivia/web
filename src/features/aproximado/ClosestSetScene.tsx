@@ -8,7 +8,7 @@ import * as THREE from "three";
 import ShowScene from "@/features/stage/set/ShowScene";
 import { FX } from "@/features/stage/set/fx";
 import { clamp01, easeInOut } from "@/features/stage/set/fx.ease";
-import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
+import { SHOW, type ShowState } from "@/features/stage/set/show";
 import { stageBurst } from "@/features/stage/stageExtras";
 import { SCALE_HALF, SCALE_Y, SWEEP_S, needleClock } from "./ClosestSetPins";
 import type { ClosestSetView } from "./closest.view";
@@ -46,7 +46,7 @@ export default function ClosestSetScene({ state }: { state: RefObject<ShowState<
       m.color.set(i % 10 === 0 ? "#ffffff" : "#54698f").lerp(tone, near);
       t.scale.y = 1 + near * 0.7;
     });
-    if (rig.current) rig.current.position.x = SHOW.x + (s.reduced ? 0 : jolt(now, s.hits));
+    if (rig.current) rig.current.position.x = SHOW.x;
   });
   return (
     <ShowScene state={state}>
