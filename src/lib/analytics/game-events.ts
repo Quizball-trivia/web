@@ -18,6 +18,8 @@ export type ExitToPlaySource =
   | 'match_quit'
   | 'matchmaking_exit'
   | 'ranked_blocked'
+  | 'ranked_no_tickets'
+  | 'ranked_play_friends'
   | 'training_complete'
   | 'generic';
 

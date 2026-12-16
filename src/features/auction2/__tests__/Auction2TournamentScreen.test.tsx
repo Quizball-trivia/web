@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Auction2Seat, Auction2State } from '../types';
 
@@ -14,6 +15,7 @@ vi.mock('@/features/auction/components/shared/ScreenBackdrop', () => ({ ScreenBa
 // The pitch is a canvas; these cases are about who is shown which game.
 vi.mock('../components/MatchPitch', async (original) => ({ ...(await original<typeof import('../components/MatchPitch')>()), MatchPitch: () => <div data-testid="pitch" /> }));
 
+import { Auction2Podium } from '../components/Auction2Podium';
 import { Auction2TournamentScreen } from '../components/Auction2TournamentScreen';
 import { sampleTable } from '../dev/sampleTable';
 import { restingSeats } from '../logic';
@@ -100,4 +102,32 @@ describe('Auction2TournamentScreen with a friendly table', () => {
     expect(places).toHaveLength(4);
     expect(document.querySelector('ol[start]')).toBeNull();
   });
+});
+
+const sendFriend = vi.hoisted(() => vi.fn().mockResolvedValue({ status: 'pending' }));
+vi.mock('@/lib/repositories/social.repo', () => ({
+  getFriends: async () => ({ friends: [] }),
+  getFriendRequests: async () => ({ incoming: [], outgoing: [], incomingCount: 0 }),
+  createFriendRequest: sendFriend,
+}));
+
+it('keeps podium requests independent and sends the account ID, skipping self and ineligible seats', async () => {
+  const { state, tournament } = tableOf(4, 0, 'finished');
+  state.seats.forEach((seat, index) => {
+    seat.userId = 'user-' + index;
+    if (index !== 3) seat.canAddFriend = true;
+  });
+  const client = new QueryClient();
+  const podium = () => <QueryClientProvider client={client}>
+    <Auction2Podium state={state} tournament={tournament} selfSeatId={state.seats[0].seatId} finished={null} />
+  </QueryClientProvider>;
+  const { rerender } = render(podium());
+  expect(screen.getAllByRole('button', { name: /results.addFriend/ })).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'results.addFriend ' + state.seats[2].displayName }));
+  await waitFor(() => expect(sendFriend).toHaveBeenCalledWith({ targetUserId: 'user-2' }));
+  expect(screen.getByRole('button', { name: /results.friendRequestSent/ })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'results.addFriend ' + state.seats[1].displayName })).toBeEnabled();
+  state.friendly = true;
+  rerender(podium());
+  expect(screen.queryByRole('button')).toBeNull();
 });

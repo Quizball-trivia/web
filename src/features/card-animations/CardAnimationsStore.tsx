@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
 import { useMemo, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
@@ -80,7 +81,12 @@ const BUNDLE_KEYS = ["bundle"];
 export function CardAnimationsStoreSection() {
   const { t, locale } = useLocale();
   const catalogue = useCardAnimationCatalogue();
-  const { locker, signedIn } = useCardAnimationLocker();
+  const { locker: server, signedIn } = useCardAnimationLocker();
+  const local = useLocalCosmetic("card-animation", server?.enabled === false);
+  const locker = useMemo(() => local ? {
+    enabled: true, owned: CARD_ANIMATION_IDS, on: true,
+    equipped: CARD_ANIMATION_IDS.find(id => id === local.selected) ?? "idle-bounce",
+  } : server, [local, server]);
   const { buy, busy } = useBuyCardAnimation();
   const { set, busy: saving } = useSetCardAnimation();
   const { data: wallet } = useStoreWallet({ enabled: signedIn });
@@ -113,7 +119,7 @@ export function CardAnimationsStoreSection() {
   );
 
   const use = async (id: CardAnimationId) => {
-    const next = await set({ animation: id, on: true });
+    const next = local ? local.choose(id) : await set({ animation: id, on: true });
     if (next) toast.success(t("cardAnimations.nowOnCard", { name: t(CARD_ANIMATION_NAME_KEY[id]) }));
     else toast.error(t("cardAnimations.saveFailed"));
   };

@@ -15,21 +15,22 @@ import { useShowingMoment } from "@/stores/moment.store";
  * The one "Your streak" sheet a page has; opened from anywhere with `openStreakSheet()`. A sheet opened by another
  * account than the one now signed in is closed, never shown over this account's streak.
  */
-export function StreakSheetHost({ streak, coins }: { streak: StreakState; coins: number | null }) {
+export function StreakSheetHost({ streak, coins, demo = false }: { streak: StreakState; coins: number | null; demo?: boolean }) {
   const opened = useStreakSheet();
   const viewer = useRewardsViewer();
   const sheet = opened && opened.owner === viewer ? opened : null;
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>
-      {sheet && <StreakSheet key={sheet.id} streak={streak} coins={coins} mode={sheet.mode} returnTo={sheet.returnTo} onClose={closeStreakSheet} />}
+      {sheet && <StreakSheet demo={demo} key={sheet.id} streak={streak} coins={coins} mode={sheet.mode} returnTo={sheet.returnTo} onClose={closeStreakSheet} />}
     </AnimatePresence>,
     document.body,
   );
 }
 
 /** Bottom sheet on phones, a centred dialog from 640px. Esc / X / the backdrop close; focus stays inside while open. */
-function StreakSheet({ streak, coins, mode, returnTo, onClose }: {
+function StreakSheet({ streak, coins, mode, returnTo, onClose, demo }: {
+  demo: boolean;
   streak: StreakState;
   coins: number | null;
   mode: StreakSheetMode;
@@ -76,7 +77,7 @@ function StreakSheet({ streak, coins, mode, returnTo, onClose }: {
       >
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden />
         <header className="mb-3 flex items-center justify-between gap-3">
-          <h2 id="streak-sheet-title" className="font-poppins text-[18px] font-extrabold uppercase leading-none">{tr("streak.sheetTitle")}</h2>
+          <h2 id="streak-sheet-title" className="font-poppins text-[18px] font-extrabold uppercase leading-none">{tr("streak.skyTitle")}</h2>
           <button
             ref={closeRef} type="button" onClick={onClose} aria-label={tr("common.close")}
             className="grid size-9 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
@@ -85,7 +86,7 @@ function StreakSheet({ streak, coins, mode, returnTo, onClose }: {
             <X className="size-4" strokeWidth={2.5} aria-hidden />
           </button>
         </header>
-        <StreakPanel streak={streak} coins={coins} openFreeze={mode === "freeze"} />
+        <StreakPanel demo={demo} streak={streak} coins={coins} openFreeze={mode === "freeze"} />
       </motion.section>
     </motion.div>
   );

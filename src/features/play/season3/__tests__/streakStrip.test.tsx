@@ -10,18 +10,18 @@ vi.mock("@/contexts/LocaleContext", () => ({
 describe("StreakStrip", () => {
   it("no streak: the one rule to start one", () => {
     const { container } = render(<StreakStrip days={0} wonToday={false} />);
-    expect(container.textContent).toBe("Daily streakWin one online game to start a streak");
+    expect(container.textContent).toBe("Daily streakFinish today’s Sky Shot");
     expect(container.querySelector("button")).toBeNull();
   });
 
   it("running, not won today: days and what to do today", () => {
     const { container } = render(<StreakStrip days={4} wonToday={false} />);
-    expect(container.textContent).toBe("4-day streakWin online today");
+    expect(container.textContent).toBe("4-day streakFinish today’s Sky Shot");
   });
 
   it("won today: says so; nothing about Matchday, dailies or new games", () => {
     const { container } = render(<StreakStrip days={5} wonToday />);
-    expect(container.textContent).toBe("5-day streakWon today");
+    expect(container.textContent).toBe("5-day streakSky Shot complete");
     expect(container.textContent).not.toMatch(/Matchday|Dailies|First-play/i);
   });
 

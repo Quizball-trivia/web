@@ -5,9 +5,9 @@ import { Season3Trailer } from "@/features/season3/Season3Trailer";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { PlayModeScreen } from "@/features/play/PlayModeScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useQueryClient } from "@tanstack/react-query";
@@ -17,8 +17,8 @@ import { useCategoriesList } from "@/lib/queries/categories.queries";
 import { useFeaturedCategories } from "@/lib/queries/featuredCategories.queries";
 import { useMatchStatsSummary } from "@/lib/queries/stats.queries";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
-import { useStoreWallet, getStoreWalletQuery } from "@/lib/queries/store.queries";
-import { ticketsOff } from "@/lib/tickets";
+import { useStoreWallet } from "@/lib/queries/store.queries";
+import { checkRankedEntry } from "@/features/store/tickets/checkRankedEntry";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import type { CategorySummary, GameQuestion } from "@/lib/domain";
@@ -33,18 +33,16 @@ import { logSocketDebug } from "@/lib/realtime/socket-client";
 import { MobileVerificationReminderExperiment } from "@/features/play/MobileVerificationReminderExperiment";
 import { useTrainingCompletion } from "@/features/training/hooks/useTrainingCompletion";
 
-// Ranked entry costs 1 ticket — mirrors ModeConfirmModal's CONFIG.ranked.entryCost.
-const RANKED_TICKET_COST = 1;
-
 /** The Play screen body, shared by /play (members) and the locale hubs (guests). */
-export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
+export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFooter?: ReactNode } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const introBelowGames = SEASON_3_ENABLED && !searchParams.get("layout");
   // Public pages send guests here with ?signin=1: open the sign-in dialog at once.
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const authStatus = useAuthStore((state) => state.status);
   useEffect(() => {
-    if (searchParams.get("signin") === "1" && authStatus === "anonymous") openAuthPrompt();
+    if (searchParams.get("signin") === "1" && authStatus === "anonymous") openAuthPrompt(searchParams.get("signup") === "1" ? "signup" : "signin");
   }, [searchParams, authStatus, openAuthPrompt]);
   const { t } = useLocale();
   const startSession = useGameSessionStore((state) => state.startSession);
@@ -141,11 +139,36 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
     return items;
   };
 
+  const initialMode = searchParams.get("mode") === "ranked" ? "ranked" : undefined;
+  const checkingRanked = useRef<symbol | null>(null);
+  useEffect(() => () => { checkingRanked.current = null; }, [initialMode, authStatus]);
+
   const startMatch = async (params: {
+    rankedGame?: string;
     mode: "solo" | "ranked" | "quizball" | "buzzer";
     matchType?: "ranked" | "friendly";
-  }) => {
-    // Always clear stale realtime state before opening a new game flow.
+  }, onRankedBlocked?: (reason: "empty" | "unavailable") => void) => {
+    // A rejected start must leave the player's current room and pending invitations intact.
+    if (params.mode === "ranked") {
+      if (checkingRanked.current) return;
+      const request = Symbol();
+      checkingRanked.current = request;
+      const entry = await checkRankedEntry(queryClient, storeWallet);
+      if (checkingRanked.current !== request) return;
+      if (entry !== "ready") {
+        checkingRanked.current = null;
+        onRankedBlocked?.(entry);
+        if (entry === "unavailable") toast.error(t("modeConfirm.packsUnavailable"));
+        return;
+      }
+    }
+
+    checkingRanked.current = null;
+    if (params.rankedGame) {
+      router.push(params.rankedGame);
+      return;
+    }
+    // Clear stale realtime state only when opening a new game flow.
     const previousSessionState = useRealtimeMatchStore.getState().sessionState;
     resetRealtime();
     if (params.mode === "ranked" && previousSessionState) {
@@ -162,36 +185,6 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
     // For ranked mode, start matchmaking without pre-fetching questions
     // Questions will be fetched after category blocking
     if (params.mode === "ranked") {
-      // Gate on the LIVE ticket balance before entering the search screen — the
-      // cached wallet (seeded from localStorage) can be stale and let a 0-ticket
-      // player into matchmaking, where the server then rejects the queue join and
-      // strands them on the searching map. Refetch fresh; if they can't afford it,
-      // bounce to the store instead of starting.
-      let liveTickets = storeWallet?.tickets ?? 0;
-      let noTickets = ticketsOff(storeWallet);
-      try {
-        const fresh = await queryClient.fetchQuery(getStoreWalletQuery());
-        liveTickets = fresh.tickets;
-        noTickets = ticketsOff(fresh);
-      } catch {
-        // Network hiccup — fall back to the cached value rather than hard-blocking.
-      }
-      if (!noTickets && liveTickets < RANKED_TICKET_COST) {
-        logSocketDebug("ranked start blocked before navigation", {
-          cachedTickets: storeWallet?.tickets ?? null,
-          liveTickets,
-          requiredTickets: RANKED_TICKET_COST,
-        });
-        toast.error(t("modeConfirm.notEnoughTickets"));
-        router.push("/store");
-        return;
-      }
-
-      logSocketDebug("ranked start requested from play screen", {
-        cachedTickets: storeWallet?.tickets ?? null,
-        liveTickets,
-        requiredTickets: RANKED_TICKET_COST,
-      });
       markRankedQueueIntent("mode_select");
       startSession({
         ...params,
@@ -246,17 +239,22 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
   };
 
   return (
-    <div className="relative min-h-full overflow-hidden">
+    <div className="relative min-h-full overflow-clip">
       <div className="relative z-10">
+        {!introBelowGames && intro}
         <PlayModeScreen
           playHomeNotice={
             <>
               <MobileVerificationReminderExperiment />
-              <Season3Trailer />
+              {!searchParams.get("view") && !searchParams.get("layout") && <Season3Trailer />}
             </>
           }
-          initialMode={searchParams.get("mode") === "ranked" ? "ranked" : undefined}
-          onSelectMode={(mode) => {
+          initialMode={initialMode}
+          onRankedGame={(rankedGame, onEmpty) => {
+            void startMatch({ mode: "ranked", rankedGame }, reason => { if (reason === "empty") onEmpty(); });
+          }}
+          onCancelRanked={() => { checkingRanked.current = null; }}
+          onSelectMode={(mode, onRankedBlocked) => {
             trackModeSelected(mode);
             if (mode === "solo") {
               void startMatch({ mode: "solo" });
@@ -268,7 +266,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
                 router.push("/ranked2");
                 return;
               }
-              void startMatch({ mode: "ranked", matchType: "ranked" });
+              void startMatch({ mode: "ranked", matchType: "ranked" }, onRankedBlocked);
               return;
             }
             void startMatch({ mode: "quizball", matchType: "friendly" });
@@ -277,7 +275,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
           matchStatsSummary={matchStatsSummary}
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}
-          beforeFooter={beforeFooter}
+          beforeFooter={introBelowGames && intro ? <>{intro}{beforeFooter}</> : beforeFooter}
           adSlot={<ManualAdSlot placement="lobby" />}
           trainingOffer={{ shouldOffer: shouldOfferTraining, onPlayTraining: startTraining, onSkip: skipTraining }}
           auctionTraining={{ shouldOffer: shouldOfferAuctionTraining, onPlay: startAuctionTraining, onSkip: skipAuctionTraining }}

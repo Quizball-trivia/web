@@ -81,6 +81,18 @@ export function useRealtimeFootballGrid({
   const barrierCommandRef = useRef<{ key: string; commandId: string } | null>(null);
   const acknowledgedCompletionTokenRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    if (error?.code === 'INSUFFICIENT_TICKETS') {
+      startPendingRef.current = false;
+      searchSuppressedRef.current = true;
+    }
+  }, [error]);
+
+  useEffect(() => () => {
+    const current = useFootballGridStore.getState();
+    if (current.error?.code === 'INSUFFICIENT_TICKETS') current.setError(null);
+  }, []);
+
   const startSearch = useCallback(() => {
     if (!enabled) return;
     searchSuppressedRef.current = false;

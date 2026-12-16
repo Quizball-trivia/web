@@ -1,9 +1,11 @@
 "use client";
 
+import { withLocalRewards } from "@/features/store/localMatchCatalogue";
 import { createContext, useCallback, useContext, useMemo } from "react";
 
 import { SEASON_3_ENABLED } from "@/lib/config";
-import { useBallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
+import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
+import { setBallStyle, useBallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import {
   FREE_DEFAULTS,
   cosmeticPrice,
@@ -18,7 +20,7 @@ import {
 import { SINGLE_PRICE, bag, useHelplineBag, type HelplinePack } from "./helplineBag";
 import type { HelplineId } from "./helplineDefs";
 import { useAuthStore } from "@/stores/auth.store";
-import { findItem, itemPrice as listPrice, locker, useLocker, type CosmeticBundle, type CosmeticItem, type CosmeticKind, type Locker } from "./locker";
+import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, findItem, itemPrice as listPrice, locker, useLocker, type CosmeticBundle, type CosmeticItem, type CosmeticKind, type Locker } from "./locker";
 
 /*
  * The Quiz Match shop's items, one shape for the screens. Season 3 on: the server (real coins, the account's locker,
@@ -85,9 +87,19 @@ export function useQuizMatchItems(): QuizMatchItems {
   const { equip: equipServer, busy: equipping } = useEquipZoneItem();
   const ballStyle = useBallStyle();
 
+  const local = useLocalCosmetic("celebration", server?.enabled === false);
+  const tifo = useLocalCosmetic("tifo", server?.enabled === false);
   const serverMy = useMemo((): Locker => {
-    const owned = server?.owned ?? { celebration: [], ball: [], tifo: [] };
-    const equipped = server?.equipped ?? FREE_DEFAULTS;
+    const owned = local ? {
+      ball: withLocalRewards("ball", BALL_ITEMS).map(item => item.id),
+      celebration: withLocalRewards("celebration", CELEBRATION_ITEMS).map(item => item.id),
+      tifo: withLocalRewards("tifo", TIFO_ITEMS).map(item => item.id),
+    } : server?.owned ?? { celebration: [], ball: [], tifo: [] };
+    const equipped = local ? {
+      ball: ballStyle,
+      celebration: owned.celebration.find(id => id === local.selected) ?? FREE_DEFAULTS.celebration,
+      tifo: owned.tifo.find(id => id === tifo?.selected) ?? FREE_DEFAULTS.tifo,
+    } : server?.equipped ?? FREE_DEFAULTS;
     return {
       balls: owned.ball,
       celebrations: owned.celebration,
@@ -97,7 +109,7 @@ export function useQuizMatchItems(): QuizMatchItems {
       ball: (server ? equipped.ball : ballStyle) as Locker["ball"],
       owns: (kind, id) => ownsLocal(kind === "ball" ? owned.ball : kind === "tifo" ? owned.tifo : owned.celebration, kind, id),
     };
-  }, [server, ballStyle]);
+  }, [server, ballStyle, local, tifo]);
 
   const bySlug = useCallback(async (slug: string | undefined, maxPrice?: number): Promise<BuyResult> => {
     if (!signedIn) return { ok: false, reason: "sign_in" };
@@ -138,10 +150,19 @@ export function useQuizMatchItems(): QuizMatchItems {
       buyPack: (pack, price) => bySlug(catalogue.pack[pack.id]?.slug, price),
       buyItem: (kind, id, price) => bySlug(cosmeticPrice(catalogue, kind, id)?.slug, price),
       buyBundle: (bundle, price) => bySlug(catalogue.bundle[bundle.id]?.slug, price),
-      equip: (kind, id) => (signedIn ? equipServer(kind, id) : Promise.resolve(false)),
+      equip: async (kind, id) => {
+        if (!signedIn) return false;
+        if (!local) return equipServer(kind, id);
+        if (!serverMy.owns(kind, id)) return false;
+        if (kind === "ball") {
+          setBallStyle(id as Locker["ball"]);
+          return true;
+        }
+        return kind === "celebration" ? local.choose(id) : !!tifo?.choose(id);
+      },
       busy: busy || equipping,
     };
-  }, [sandbox, proto, protoLocker, signedIn, authLoading, failed, coins, server, serverMy, catalogue, bySlug, equipServer, busy, equipping]);
+  }, [local, tifo, sandbox, proto, protoLocker, signedIn, authLoading, failed, coins, server, serverMy, catalogue, bySlug, equipServer, busy, equipping]);
 }
 
 /** What a refused purchase says (English like the rest of the shop). */

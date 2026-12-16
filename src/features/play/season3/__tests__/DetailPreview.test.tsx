@@ -1,0 +1,52 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Season3GamePage } from "../gamePage/GamePage";
+import { ranked, library } from "../redesign/art";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
+vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { id: "member" } }) }));
+const auth = vi.hoisted(() => ({ status: "authenticated" }));
+vi.mock("@/features/marketing/public/PublicLinks", () => ({ SignInLink: () => <button>Sign up</button> }));
+vi.mock("@/stores/auth.store", () => ({
+  useAuthStore: (select: (s: unknown) => unknown) => select(auth),
+}));
+vi.mock("@/features/online-kit/useOpenOnlineGames", () => ({ useOpenOnlineSlugs: () => new Set() }));
+vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoard: () => ({ data: [] }), useBoardRank: () => ({}) }));
+vi.mock("../gamePage/SkyShotDailyBoard", () => ({ SkyShotStreakSummary: () => <div>Sky Shot streak</div>, SkyShotDailyBoard: () => <div>Daily board</div> }));
+vi.mock("../useSeason3Cards", () => ({
+  useSeason3Cards: () => ({
+    cards: [...ranked, ...library, { slug: "sky-shot" }].map(({ slug }) => ({ slug, title: slug, kind: "quiz", href: "/game" })),
+  }),
+}));
+
+beforeEach(() => { vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {}); });
+afterEach(() => { auth.status = "authenticated"; cleanup(); vi.restoreAllMocks(); });
+
+it("shows each signed-in game’s own recording immediately, without a hover", () => {
+  const client = new QueryClient();
+  const view = render(<Season3GamePage slug="sky-shot" />, {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  });
+  for (const { slug } of [...ranked, ...library, { slug: "sky-shot" }]) {
+    view.rerender(<Season3GamePage slug={slug} />);
+    expect(!!view.queryByText("Sky Shot streak")).toBe(slug === "sky-shot");
+    const video = view.container.querySelector("[data-game-page-hero] video");
+    expect(video).toHaveAttribute("poster", `/assets/play-previews/v5/${slug}.webp`);
+    expect(video).toHaveAttribute("src", `/assets/play-previews/v5/${slug}.mp4`);
+    expect(video).toHaveAttribute("controls");
+    if (slug === "auction") expect(view.container.querySelectorAll("ol li")).toHaveLength(7);
+  }
+});
+
+it("offers guests Sky Shot rules, free play, a preview and today's board without promising saved streaks", () => {
+  auth.status = "anonymous";
+  const view = render(<Season3GamePage slug="sky-shot" />);
+  expect(view.container.querySelector('a[href="/sky-shot"]')).toBeInTheDocument();
+  expect(view.container.querySelector("video")).toHaveAttribute("src", "/assets/play-previews/v5/sky-shot.mp4");
+  expect(view.getAllByRole("listitem")).toHaveLength(3);
+  expect(view.queryByText(/keep your streak/i)).toBeNull();
+  expect(view.getByText(/sign up to save your progress/i)).toBeInTheDocument();
+  expect(view.getByText("Daily board")).toBeInTheDocument();
+});

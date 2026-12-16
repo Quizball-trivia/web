@@ -1,5 +1,7 @@
 "use client";
 
+import { ShelfFallback } from "@/features/store/ShelfFallback";
+
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -26,7 +28,22 @@ export function StoreStickers() {
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState<{ grant: StickerGrant; queue: StickerGrant[] } | null>(null);
   const data = album.data;
-  if (!data) return null;
+  if (!data) return (
+    <ShelfFallback title={t("stickers.storeTitle")} loading={album.isLoading}>
+      {process.env.NODE_ENV === "development" && data === null && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([[1, 300], [3, 750]] as const).map(([packs, price]) => (
+            <Link prefetch={false} key={packs} href="/dev/sticker-pack?style=packet" className="flex flex-col items-center gap-3 rounded-[20px] bg-store-card p-4 font-bold hover:bg-white/10">
+              <PackStack packs={packs} />
+              <span className="uppercase">{t(packs === 1 ? "stickers.offerOne" : "stickers.offerMany", { count: String(packs) })}</span>
+              <span className="flex items-center gap-2"><CoinIcon size={18} />{price.toLocaleString()}</span>
+              <span className="w-full rounded-[10px] bg-brand-yellow py-2 text-center text-black">Preview opening</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </ShelfFallback>
+  );
   const coins = wallet.data?.coins ?? 0;
 
   const onBuy = async (offer: PackOfferId) => {
@@ -80,11 +97,7 @@ export function StoreStickers() {
           const confirming = armed === offer.id;
           return (
             <div key={offer.id} className="flex items-center gap-4 rounded-[20px] bg-store-card p-4 font-poppins text-white" data-sticker-offer={offer.id}>
-              <span className="relative flex h-[140px] w-[118px] shrink-0 items-center justify-center">
-                {Array.from({ length: offer.packs }, (_, i) => (
-                  <PackArt key={i} className="absolute h-[134px] w-[96px]" style={{ transform: `translateX(${(i - (offer.packs - 1) / 2) * 14}px) rotate(${(i - (offer.packs - 1) / 2) * 7}deg)` }} />
-                ))}
-              </span>
+              <PackStack packs={offer.packs} />
               <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="text-[16px] uppercase leading-tight" style={HEADER}>{t(offer.packs === 1 ? "stickers.offerOne" : "stickers.offerMany", { count: String(offer.packs) })}</span>
                 <span className="text-[12px] font-semibold text-white/55">{t("stickers.perPack", { count: String(data.odds.packSize) })}</span>
@@ -105,5 +118,15 @@ export function StoreStickers() {
 
       {opening && <PackOpening key={opening.grant.id} grant={opening.grant} queue={opening.queue} onClose={() => setOpening(null)} />}
     </section>
+  );
+}
+
+function PackStack({ packs }: { packs: number }) {
+  return (
+    <span className="relative flex h-[140px] w-[118px] shrink-0 items-center justify-center">
+      {Array.from({ length: packs }, (_, i) => (
+        <PackArt key={i} className="absolute h-[134px] w-[96px]" style={{ transform: `translateX(${(i - (packs - 1) / 2) * 14}px) rotate(${(i - (packs - 1) / 2) * 7}deg)` }} />
+      ))}
+    </span>
   );
 }

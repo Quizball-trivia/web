@@ -6,7 +6,8 @@ import { motion } from 'motion/react';
 
 import { LoadingScreen } from '@/components/shared/LoadingScreen';
 import { MatchCountdownPuck } from '@/components/shared/MatchCountdownPuck';
-import { ModeConfirmModal } from '@/components/shared/ModeConfirmModal';
+import { PremiumUnlock } from '@/features/store/PremiumUnlock';
+import { RankedTicketOffer } from '@/features/store/tickets/RankedTicketOffer';
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { PenaltyHUD } from '@/features/possession/components/PenaltyHUD';
 import { PenaltyStartCountdownOverlay } from '@/features/possession/components/PenaltyStartCountdownOverlay';
@@ -506,7 +507,17 @@ export default function DevTimersPage() {
   const [loaderVisible, setLoaderVisible] = useState(false);
   const [loaderDurationMs, setLoaderDurationMs] = useState(5_000);
   const [loaderRunId, setLoaderRunId] = useState(0);
+  const [unlock, setUnlock] = useState<"month" | "year" | null>(null);
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("unlock");
+    const frame = requestAnimationFrame(() => {
+      if (plan === "month" || plan === "year") setUnlock(plan);
+      else if (params.get("tickets") === "0") setTicketModalOpen(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const activePreset = useMemo(
     () => TIMER_PRESETS.find((preset) => preset.id === activePresetId) ?? TIMER_PRESETS[0]!,
@@ -617,7 +628,7 @@ export default function DevTimersPage() {
                     Ranked ticket modal
                   </div>
                   <p className="mt-1 max-w-xl text-sm font-semibold leading-snug text-white/55">
-                    Opens the real ranked confirmation modal with zero tickets, so you can inspect the buy-tickets state without spending anything.
+                    Open the ticket offer and choose a Premium plan to preview the celebration. No charge or account changes.
                   </p>
                 </div>
                 <button
@@ -709,13 +720,7 @@ export default function DevTimersPage() {
           </div>
         </div>
       </div>
-      <ModeConfirmModal
-        mode="ranked"
-        isOpen={ticketModalOpen}
-        onOpenChange={setTicketModalOpen}
-        onConfirm={() => setTicketModalOpen(false)}
-        ticketsRemaining={0}
-      />
+      {unlock ? <PremiumUnlock plan={unlock} onClose={() => setUnlock(null)} /> : ticketModalOpen && <RankedTicketOffer demo onClose={() => setTicketModalOpen(false)} />}
     </main>
   );
 }

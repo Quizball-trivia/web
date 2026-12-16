@@ -18,16 +18,16 @@ const NAV: { id: Page; label: string; Icon: typeof Gamepad2 }[] = [
   { id: "play", label: "Play", Icon: Gamepad2 },
   { id: "tables", label: "Tables", Icon: Trophy },
   { id: "events", label: "Events", Icon: CalendarDays },
-  { id: "social", label: "Friends", Icon: Users },
+  { id: "social", label: "Social", Icon: Users },
   { id: "store", label: "Store", Icon: ShoppingBag },
 ];
 
 /** Header profile: avatar in its rank frame + name. */
 function ProfileChip({ onClick, active }: { onClick: () => void; active?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={cn("flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors lg:gap-2.5 lg:pr-3", active ? "bg-white/[0.08]" : "hover:bg-white/[0.05]")}>
+    <button type="button" aria-label={`Profile · ${ME.username}`} onClick={onClick} className={cn("flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition-colors lg:gap-2.5 lg:pr-3", active ? "bg-white/[0.08]" : "hover:bg-white/[0.05]")}>
       <TierFrameAvatar tier={PROTO_TIER} avatarCustomization={PROTO_AVATAR} avatarFallback="avatar-2" countryCode={ME.country} size="sm" />
-      <span className="min-w-0 text-left">
+      <span className="min-w-0 text-left max-[410px]:hidden">
         <span className="block max-w-[8.5rem] truncate text-sm font-black uppercase tracking-[0.03em] text-white">{ME.username}</span>
         <span className="block font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">Level 34</span>
       </span>
@@ -91,7 +91,7 @@ export function Shell({ page, go, children }: { page: Page; go: (p: Page) => voi
                 className={cn("group flex h-11 items-center gap-3 rounded-[12px] px-3 text-[15px] uppercase tracking-wide transition-colors", on ? "bg-white/[0.08] text-white" : "text-white/55 hover:bg-white/[0.04] hover:text-white")} style={poppins}>
                 <Icon className={cn("size-5", on ? "text-brand-green-light" : "text-white/45 group-hover:text-white/80")} strokeWidth={on ? 2.5 : 2} />
                 {label}
-                {id === "social" && <span className="ml-auto rounded-full bg-brand-red px-1.5 text-[10px] leading-4 text-white">2</span>}
+                {id === "social" && !on && <span className="ml-auto rounded-full bg-brand-red px-1.5 text-[10px] leading-4 text-white">2</span>}
               </button>
             );
           })}
@@ -117,6 +117,7 @@ export function Shell({ page, go, children }: { page: Page; go: (p: Page) => voi
         <header className="flex items-center justify-between gap-2 px-4 pb-1 pt-3 lg:hidden">
           <ProfileChip onClick={() => go("profile")} active={active === "profile"} />
           <div className="flex shrink-0 items-center gap-1.5">
+            <span id="qb-mobile-friends" />
             <CoinPill />
             <BellButton />
           </div>
@@ -135,7 +136,7 @@ export function Shell({ page, go, children }: { page: Page; go: (p: Page) => voi
                 <span className={cn("absolute top-0 h-[3px] w-8 rounded-b-full transition-colors", on ? "bg-brand-green-light" : "bg-transparent")} />
                 <span className="relative">
                   <Icon className={cn("size-[22px]", on ? "text-white" : "text-white/40")} strokeWidth={on ? 2.5 : 2} />
-                  {id === "social" && <span className="absolute -right-2 -top-1 rounded-full bg-brand-red px-1 text-[9px] leading-[14px] text-white" style={poppins}>2</span>}
+                  {id === "social" && !on && <span className="absolute -right-2 -top-1 rounded-full bg-brand-red px-1 text-[9px] leading-[14px] text-white" style={poppins}>2</span>}
                 </span>
                 <span className={cn("max-w-full truncate font-poppins text-[10px] font-bold uppercase tracking-wide", on ? "text-white" : "text-white/40")}>{label}</span>
               </button>

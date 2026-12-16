@@ -1,5 +1,7 @@
 "use client";
 
+import { ShelfFallback } from "@/features/store/ShelfFallback";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -10,6 +12,7 @@ import dynamic from "next/dynamic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { REWARDS_QUERY_KEY } from "@/features/rewards/useRewards";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
 import { ApiError } from "@/lib/api/api";
@@ -283,6 +286,7 @@ export function usePurchaseReturn() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
     void queryClient.invalidateQueries({ queryKey: REAL_MONEY_OFFERS_KEY });
+    void queryClient.invalidateQueries({ queryKey: REWARDS_QUERY_KEY });
     void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === "zone-match" || q.queryKey[0] === "profile-items" });
   }, [searchParams, pathname, router, queryClient]);
 
@@ -307,7 +311,7 @@ const OFF_SCREEN_SKIP = "[&>*]:[content-visibility:auto] [&>*]:[overflow-clip-ma
 export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: boolean } = {}) {
   const { t, locale } = useLocale();
   const signedIn = useAuthStore((s) => s.status === "authenticated");
-  const { data: products } = useStoreProducts();
+  const { data: products, isLoading } = useStoreProducts();
   const [standard, setStandard] = useState(() => typeof window !== "undefined" && readStandard());
   const offersQuery = useRealMoneyOffers(true, standard);
   const offers = offersQuery.data;
@@ -401,14 +405,18 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   const { sessionId: returnSession, gaveUp, clear: clearReturn } = back;
   // A second payment for a once-only bundle someone already holds: refunded, nothing granted (no reveal).
   const duplicate = Boolean(purchase?.result?.duplicateOf);
+  const freezeReturn = purchase?.quote.kind === "freeze_pack";
   const outcome = !returnSession ? null
+    : freezeReturn && purchase.status === "completed" && purchase.result?.nothingLeft ? "refunded"
+    : freezeReturn && purchase.status === "completed" && purchase.result?.freezes === 3 ? "freezes"
     : duplicate ? "duplicate"
     : purchase?.voided ? "voided"
       : purchase?.status === "refunded" ? "refunded"
         : gaveUp && purchase?.status !== "completed" ? "slow" : null;
   useEffect(() => {
     if (!outcome) return;
-    if (outcome === "voided" && purchase?.voided?.reason === "tier_mismatch") {
+    if (outcome === "freezes") toast.success("+ " + t("streak.freezePack"));
+    else if (outcome === "voided" && purchase?.voided?.reason === "tier_mismatch") {
       toast.message(t("store.rm.voidedTier", { country: countryName(purchase.voided.cardCountry, locale) || "?" }), {
         duration: 15_000,
         action: { label: t("store.rm.standardPrices"), onClick: showStandard },
@@ -425,7 +433,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   const productsLoaded = Boolean(products) && (purchase?.productType !== "chest" || offersSettled);
   // The Season Pass opens on the Road page; a return here only says it is done.
   const passReturn = purchase?.quote.kind === "season_pass";
-  const result = purchase?.status === "completed" && productsLoaded && !duplicate && !passReturn ? purchase.result : null;
+  const result = purchase?.status === "completed" && productsLoaded && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
   const router = useRouter();
   useEffect(() => {
     if (passReturn && returnSession) router.replace(`/store/road?purchase=success&session=${encodeURIComponent(returnSession)}`);
@@ -472,7 +480,25 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   );
 
   // The paid-purchase return works even while a search hides the catalogue or the products went off sale.
-  if (catalogueHidden || (packs.length === 0 && chests.length === 0)) return overlays;
+  if (catalogueHidden) return overlays;
+  if (!packs.length && !chests.length) return (
+    <>
+      <ShelfFallback title={t("store.coinsTitle")} loading={isLoading}>
+        {process.env.NODE_ENV === "development" && products && (
+          <div className="grid grid-cols-3 gap-2 pt-2 sm:gap-4">
+            {coinPacksFrom([
+              { slug: "s3_coins_8500", priceCents: 499, type: "coin_pack", metadata: { season: 3, coins: 8500 } },
+              { slug: "s3_coins_18000", priceCents: 999, type: "coin_pack", metadata: { season: 3, coins: 18000 } },
+              { slug: "s3_coins_38000", priceCents: 1999, type: "coin_pack", metadata: { season: 3, coins: 38000 } },
+            ]).map((pack) => (
+              <PackCard key={pack.slug} pack={pack} buyLabel={`$${(pack.priceCents / 100).toFixed(2)}`} disabled onBuy={() => {}} />
+            ))}
+          </div>
+        )}
+      </ShelfFallback>
+      {overlays}
+    </>
+  );
 
   return (
     <section id="coins" className="scroll-mt-44 space-y-5 md:scroll-mt-28" data-store-coins data-rm-tier={offers?.tier ?? ""}>

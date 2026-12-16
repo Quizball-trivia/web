@@ -1,3 +1,4 @@
+import { createPracticeSession } from "@/lib/guest/guestSession";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { createDailyGameCall, DailyGameApiError, isNetworkFailure, type Identity } from "@/lib/repositories/dailyGameApi";
 
@@ -20,12 +21,14 @@ const MOVE_TIMEOUT_MS = 5_000;
 
 /** The HTTP client of one word-game daily (the daily kit's routes): members send their session, guests the guest session. */
 /** `answerTimeoutMs`: a game whose answers can wait on a slower check (Sky Shot's judge) gives them longer than a move. */
-export function createWordDailyApi<State extends WordRunStateBase, Result extends string, Review>(base: string, opts: { answerTimeoutMs?: number } = {}) {
-  const request = createDailyGameCall(base);
+export function createWordDailyApi<State extends WordRunStateBase, Result extends string, Review>(base: string, opts: { answerTimeoutMs?: number; guestPracticeToday?: boolean } = {}) {
+  const practice = opts.guestPracticeToday ? createPracticeSession() : undefined;
+  const request = createDailyGameCall(base, undefined, practice);
   const call = <T,>(path: string, method: "GET" | "POST", body: unknown, locale: string, identity: Identity = "player", timeoutMs?: number) =>
     request<T>(path, method, body, locale, { identity, timeoutMs });
   const move = (run: WordRun<State>) => ({ runId: run.run.id, version: run.run.version });
   return {
+    ...(practice && { practice }),
     /** `fresh` skips the HTTP cache: after a correction the cached index would hand back the old version. */
     boards: (fresh = false) => call<{ days: Record<string, number>; rankedFrom?: string }>(fresh ? `/boards?r=${Date.now()}` : "/boards", "GET", undefined, "en", "none"),
     current: (day: string, locale: string) => call<WordRun<State> | { run: null }>(`/current?day=${encodeURIComponent(day)}`, "GET", undefined, locale, "optional"),

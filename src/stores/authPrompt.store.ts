@@ -6,11 +6,13 @@ import { create } from "zustand";
  * ranked, find-opponent, friend rooms, real-coin games — calls `open()` and the
  * mounted GuestAuthDialog takes it from there.
  */
+type AuthIntent = "signin" | "signup" | "social";
+
 interface AuthPromptState {
   isOpen: boolean;
   /** Which panel the dialog opens on: a "create account" button opens registration. */
-  intent: "signin" | "signup";
-  open: (intent?: "signin" | "signup") => void;
+  intent: AuthIntent;
+  open: (intent?: AuthIntent) => void;
   close: () => void;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { withLocalRewards } from "@/features/store/localMatchCatalogue";
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -169,7 +170,7 @@ function ItemAction({ kind, item, my, onBuy, items }: { kind: CosmeticKind; item
 function BallCard({ item, my, onBuy, items }: { item: CosmeticItem<BallStyle>; my: Locker; onBuy: () => void; items: QuizMatchItems }) {
   const { t, locale } = useLocale();
   return (
-    <StoreCard cost={my.owns("ball", item.id) ? null : items.itemPrice("ball", item)} data={`ball-${item.id}`} title={itemName("ball", item, locale)} subtitle={t(`cosmetics.ball.${item.id}` as MessageKey)} price={items.itemPrice("ball", item) ?? 0} onBuy={onBuy}
+    <StoreCard cost={my.owns("ball", item.id) ? null : items.itemPrice("ball", item)} data={`ball-${item.id}`} title={equippedName("ball", item.id, locale)} subtitle={isRoadItemId(item.id) ? "Season Road" : !findItem("ball", item.id) ? "Local preview" : t(`cosmetics.ball.${item.id}` as MessageKey)} price={items.itemPrice("ball", item) ?? 0} onBuy={onBuy}
       art={<SpinningBall id={item.id} className="w-[58%] max-w-[118px]" />} corner={<RarityTag item={item} />}
       action={<ItemAction kind="ball" item={item} my={my} onBuy={onBuy} items={items} />} />
   );
@@ -180,7 +181,7 @@ function CelebrationCard({ item, my, onBuy, items }: { item: CosmeticItem; my: L
   const [playing, setPlaying] = useState(false);
   return (
     <div className="h-full" onPointerEnter={(e) => e.pointerType === "mouse" && setPlaying(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setPlaying(false)}>
-      <StoreCard cost={my.owns("celebration", item.id) ? null : items.itemPrice("celebration", item)} data={`celebration-${item.id}`} title={itemName("celebration", item, locale)} subtitle={t(`cosmetics.celebration.${item.id}` as MessageKey)} price={items.itemPrice("celebration", item) ?? 0} onBuy={onBuy}
+      <StoreCard cost={my.owns("celebration", item.id) ? null : items.itemPrice("celebration", item)} data={`celebration-${item.id}`} title={equippedName("celebration", item.id, locale)} subtitle={isRoadItemId(item.id) ? "Season Road" : t(`cosmetics.celebration.${item.id}` as MessageKey)} price={items.itemPrice("celebration", item) ?? 0} onBuy={onBuy}
         art={
           <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={t("cosmetics.tapToPlay")} aria-pressed={playing}
             className="flex h-full max-h-[150px] min-h-[96px] w-full items-end justify-center overflow-visible pt-4" data-celebration-preview={item.id}>
@@ -195,7 +196,7 @@ function CelebrationCard({ item, my, onBuy, items }: { item: CosmeticItem; my: L
 function TifoCard({ item, my, onBuy, items }: { item: CosmeticItem; my: Locker; onBuy: () => void; items: QuizMatchItems }) {
   const { t, locale } = useLocale();
   return (
-    <StoreCard cost={my.owns("tifo", item.id) ? null : items.itemPrice("tifo", item)} data={`tifo-${item.id}`} title={itemName("tifo", item, locale)} subtitle={t(`cosmetics.tifo.${item.id}` as MessageKey)} price={items.itemPrice("tifo", item) ?? 0} onBuy={onBuy}
+    <StoreCard cost={my.owns("tifo", item.id) ? null : items.itemPrice("tifo", item)} data={`tifo-${item.id}`} title={equippedName("tifo", item.id, locale)} subtitle={isRoadItemId(item.id) ? "Season Road" : t(`cosmetics.tifo.${item.id}` as MessageKey)} price={items.itemPrice("tifo", item) ?? 0} onBuy={onBuy}
       art={<div className="flex h-full w-full items-center justify-center pt-2"><TifoPreview id={item.id} className="max-w-[220px]" /></div>}
       corner={<RarityTag item={item} />} action={<ItemAction kind="tifo" item={item} my={my} onBuy={onBuy} items={items} />} />
   );
@@ -357,7 +358,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
 
   // Cheapest first (the entry price within reach); the free default leads, owned items keep their place.
   const shown = <K extends CosmeticKind>(kind: K, list: CosmeticItem[]) =>
-    list
+    withLocalRewards(kind, list)
       .filter((item) => items.offers(kind, item) && (!match || match(`${kind}:${item.id}`)))
       .map((item, i) => ({ item, i, price: item.rarity === "free" ? -1 : items.itemPrice(kind, item) ?? Number.MAX_SAFE_INTEGER }))
       .sort((a, b) => a.price - b.price || a.i - b.i)

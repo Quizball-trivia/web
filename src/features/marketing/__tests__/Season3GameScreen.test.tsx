@@ -14,12 +14,18 @@ vi.mock("@/features/demos/DemoModeArt", () => ({ DemoModeArt: () => <div /> }));
 vi.mock("../public/DeferredCardArt", () => ({ DeferredCardArt: () => <div /> }));
 vi.mock("../public/PublicPageBoard", () => ({ PublicPageBoard: ({ modeId, title }: { modeId: string; title?: string }) => <div data-testid="top-ten">{modeId}:{title}</div> }));
 
+const rank = vi.hoisted(() => ({ open: true }));
+vi.mock("@/features/online-kit/useRankState", () => ({ useRankedOpen: (key: string) => rank.open && key === "zone_match" }));
+
+let PracticeScreen: typeof import("../PublicGameScreen").PublicGameScreen;
 let Screen: typeof import("../Season3GameScreen").Season3GameScreen;
 let game: (modeId: string) => PublicGame;
 
 beforeAll(async () => {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_SEASON_3", "1");
+  for (const key of ["NEXT_PUBLIC_RANKED_V2", "NEXT_PUBLIC_ZONE_BOT", "NEXT_PUBLIC_GUEST_LOBBIES"]) vi.stubEnv(key, "1");
+  ({ PublicGameScreen: PracticeScreen } = await import("../PublicGameScreen"));
   ({ Season3GameScreen: Screen } = await import("../Season3GameScreen"));
   const { findPublicGameByModeId } = await import("@/lib/seo/public-games");
   game = (modeId) => findPublicGameByModeId(modeId)!;
@@ -35,12 +41,31 @@ describe("Season3GameScreen", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Kick Off" })).toBeInTheDocument();
     expect(screen.getByText("Quick match")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Play now/ })).toBeInTheDocument();
-    const ranked = screen.getByRole("link", { name: "Play ranked" });
-    expect(ranked.getAttribute("href")).toBe("/play?signin=1");
+    expect(screen.getByText(/Your guest rank is temporary/)).toBeInTheDocument();
+    const ranked = screen.getByRole("link", { name: "Sign up" });
+    expect(ranked.getAttribute("href")).toBe("/play?signin=1&signup=1");
     const board = screen.getByTestId("top-ten");
     expect(board).toHaveTextContent("ranked:Top 10 — Kick Off");
     expect(ranked.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: "Full leaderboard" }).getAttribute("href")).toBe("/leaderboard?game=match");
+  });
+
+  it("does not promise a provisional rank while Kick Off is unrated", () => {
+    rank.open = false;
+    try {
+      render(<Screen game={game("quizMatch")} locale="en" />);
+      expect(screen.queryByText(/Your guest rank is temporary/)).toBeNull();
+      expect(screen.getByText(/Sign up to earn ranked points/, { selector: "[data-season3-ranked] p" })).toBeInTheDocument();
+    } finally {
+      rank.open = true;
+    }
+  });
+
+  it.each(["auction", "grid"])("%s distinguishes guest practice from saved ranked progress", (mode) => {
+    render(<PracticeScreen game={game(mode)} locale="en" />);
+    expect(screen.getByText(/Practice scores don’t carry over/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/play?signin=1&signup=1");
+    expect(screen.queryByText(/Your guest rank is temporary/)).toBeNull();
   });
 
   it.each([["treble", "Football Treble"], ["chess", "Football Chess"]])("%s: against the computer, no fake ranked numbers", (modeId, title) => {

@@ -14,13 +14,26 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); retire.mockReset(); token = 
 const json = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 
 describe("GuestProgressCard", () => {
+  it.each(["Add your guest progress", "Not mine — skip"])("holds Social sign-in until the visitor chooses %s", async (choice) => {
+    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(url.endsWith("/skip") ? json(null, 204) : json({ games: [], coins: 200 }))));
+    const blocked = vi.fn();
+    render(<GuestProgressCard locale="en" requireConfirmation onBlocked={blocked} />);
+    const button = await screen.findByRole("button", { name: choice });
+    expect(blocked).not.toHaveBeenCalledWith(false);
+    fireEvent.click(button);
+    await waitFor(() => expect(blocked).toHaveBeenLastCalledWith(false));
+    if (choice === "Not mine — skip") expect(retire).toHaveBeenCalledWith(token);
+    else expect(retire).not.toHaveBeenCalled();
+  });
+
   it("holds sign-up while the progress is being read, then shows what would be added and lets it be skipped (server first)", async () => {
     let answer: (value: unknown) => void = () => undefined;
-    const fetchMock = vi.fn((url: string, _init?: { method?: string }) => (url.endsWith("/skip") ? Promise.resolve(json(null, 204)) : new Promise((resolve) => { answer = resolve; })));
+    const fetchMock = vi.fn<(url: string, init?: { method?: string }) => Promise<unknown>>((url) => (url.endsWith("/skip") ? Promise.resolve(json(null, 204)) : new Promise((resolve) => { answer = resolve; })));
     vi.stubGlobal("fetch", fetchMock);
     const blocked = vi.fn();
     render(<GuestProgressCard locale="en" onBlocked={blocked} />);
     expect(blocked).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByText("Checking your guest progress")).toBeNull();
     answer(json({ games: [{ game: "tenable", placed: true, placement: { played: 3, needed: 3 }, rp: 581, tier: "Reserve" }], coins: 300 }));
     await waitFor(() => expect(blocked).toHaveBeenLastCalledWith(false));
     expect(screen.getByText(/Reserve · 581 RP · \+300 coins/)).toBeTruthy();

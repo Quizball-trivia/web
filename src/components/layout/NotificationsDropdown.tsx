@@ -393,6 +393,9 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
       setPendingChallengeAction(null);
     };
     const handleError = (payload: ErrorPayload) => {
+      if (payload.code === "LOBBY_CHALLENGE_NOT_FOUND" || payload.code === "LOBBY_CHALLENGE_NOT_PENDING") {
+        removeChallengeInvite(pendingChallengeAction.invitationId);
+      }
       if (!payload.code.startsWith("LOBBY_CHALLENGE") && payload.code !== "TRANSITION_IN_PROGRESS") return;
       setPendingChallengeAction(null);
     };
@@ -403,7 +406,7 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
       socket.off("lobby:challenge_status", handleStatus);
       socket.off("error", handleError);
     };
-  }, [beginLobbyHandoff, pendingChallengeAction, router, setOpen]);
+  }, [beginLobbyHandoff, pendingChallengeAction, removeChallengeInvite, router, setOpen]);
 
   const handleAcceptChallenge = (invite: LobbyChallengeInvite) => {
     if (pendingChallengeAction) return;

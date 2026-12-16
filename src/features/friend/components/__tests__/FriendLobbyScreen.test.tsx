@@ -96,6 +96,15 @@ describe("FriendLobbyScreen duel rooms", () => {
     vi.clearAllMocks();
   });
 
+  it.each([true, false])("shows the pitch before room confirmation (host=%s)", (host) => {
+    mocks.useFriendLobbyLogic.mockReturnValue({
+      ...duelRoom([]), lobby: null, isResolvingInvite: !host,
+    });
+    render(<FriendLobbyScreen roomCode={host ? "new" : "DUEL01"} isHost={host} />);
+    expect(screen.getByTestId("pitch")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(host ? "friend.creatingRoom" : "friend.joiningCode");
+  });
+
   it("keeps Start disabled until the second seat is taken and ready", () => {
     mocks.useFriendLobbyLogic.mockReturnValue(duelRoom([member("host", true, true)]));
     const { unmount } = render(<FriendLobbyScreen roomCode="DUEL01" isHost />);

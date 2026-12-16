@@ -1,5 +1,7 @@
 "use client";
 
+import { ShelfFallback } from "@/features/store/ShelfFallback";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -262,6 +264,22 @@ export function StoreCrates() {
   if (!showShelf || !state) {
     return (
       <section id="crates" data-store-slot="crates" data-store-crates={showHistoryOnly ? "history-only" : "hidden"}>
+        {!searching && !shelf && (
+          <ShelfFallback title={t("crates.title")} loading={crates.isLoading}>
+            {process.env.NODE_ENV === "development" && state === null && (
+              <div className="grid gap-3 sm:grid-cols-3">
+                {([["kickoff", 300], ["derby", 750], ["final", 1500]] as const).map(([id, price]) => (
+                  <a key={id} href={`/dev/cup-draw?draw=${id}`} className="flex flex-col items-center gap-3 rounded-[20px] bg-store-card p-4 font-bold hover:bg-white/10">
+                    <DrawBowlArt id={id} className="h-[124px]" />
+                    <span className="uppercase">{crateNameById(id)}</span>
+                    <span className="flex items-center gap-2"><CoinIcon size={18} />{price.toLocaleString()}</span>
+                    <span className="w-full rounded-[10px] bg-brand-yellow py-2 text-center text-black">Preview draw</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </ShelfFallback>
+        )}
         {showHistoryOnly && <div className="mb-6 flex justify-end">{historyLink}</div>}
         {overlays}
       </section>

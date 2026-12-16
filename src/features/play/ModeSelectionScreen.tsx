@@ -6,7 +6,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HomeRecentMatches } from '@/components/shared/HomeRecentMatches';
 import { AllGamesGrid } from '@/features/play/AllGamesGrid';
-import { PlayAnnouncements } from '@/features/play/PlayAnnouncements';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useTierLabel } from '@/hooks/useTierLabel';
 import { getI18nText } from '@/lib/utils/i18n';
@@ -335,6 +334,8 @@ const SHOW_RECENT_MATCHES = false;
 
 export function ModeSelectionScreen({
   onSelectMode,
+  onCancelRanked,
+  onRankedGame,
   playHomeNotice,
   initialMode,
   onRankedIntercept,
@@ -362,7 +363,7 @@ export function ModeSelectionScreen({
   }, []);
   const { isEventMode } = useActiveEventMode();
   const { openRankedFlow, openFriendly, openGridCard, openAuctionCard, openCodenamesCard, rankedDemoOpen, modals } = usePlayModeFlows({
-    onSelectMode, initialMode, onRankedIntercept, trainingOffer, auctionTraining, gridTraining, ticketsRemaining,
+    onSelectMode, onCancelRanked, onRankedGame, initialMode, onRankedIntercept, trainingOffer, auctionTraining, gridTraining, ticketsRemaining,
   });
   // Seeded false so the server and the first client render agree; the
   // session check runs after hydration and only then triggers the entrance.
@@ -616,8 +617,6 @@ export function ModeSelectionScreen({
         </div>
 
       </div>
-
-      <PlayAnnouncements />
 
       {/* ─── 2. Mode Cards — Friendly, Tic-Tac-Toe, Codenames, Auction in the
           same swipe row as the daily games (owner call 2026-10-19). Every other

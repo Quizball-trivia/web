@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CreateJoinPanel } from "../CreateJoinPanel";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
@@ -69,26 +69,57 @@ describe("CreateJoinPanel", () => {
     });
   });
 
+  it("opens a linked create form and lets you dismiss it without creating a room", () => {
+    render(<CreateJoinPanel initialAction="create" />);
+    expect(screen.getByRole("switch")).not.toBeChecked();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mocks.socketEmit).not.toHaveBeenCalled();
+  });
+
+  it("only makes the room public when explicitly selected", () => {
+    render(<CreateJoinPanel initialAction="create" />);
+    fireEvent.click(screen.getByRole("switch"));
+    expect(screen.getByRole("switch")).toBeChecked();
+    expect(screen.getByText("friend.publicAnyoneCanFind")).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "friend.createRoom" }));
+    expect(mocks.socketEmit).toHaveBeenCalledWith(
+      "lobby:create",
+      expect.objectContaining({ isPublic: true }),
+      expect.any(Function),
+    );
+  });
+
   it("creates a lobby through the ack-driven command machine", () => {
     const onActionTriggered = vi.fn();
     render(<CreateJoinPanel onActionTriggered={onActionTriggered} />);
 
-    fireEvent.click(screen.getByText("friend.createRoom"));
+    fireEvent.click(screen.getByRole("button", { name: "friend.createRoom" }));
+    expect(mocks.socketEmit).not.toHaveBeenCalled();
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.queryByRole("textbox")).toBeNull();
+    fireEvent.click(dialog.getByRole("button", { name: "friend.createRoom" }));
 
     expect(onActionTriggered).toHaveBeenCalledOnce();
-    expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:create", {
-      mode: "friendly",
-      gameMode: "room_game",
-      roomGame: "zone_match",
-      isPublic: false,
-      correlationId: expect.any(String),
-    }, expect.any(Function));
+    expect(mocks.socketEmit).toHaveBeenCalledWith(
+      "lobby:create",
+      {
+        mode: "friendly",
+        gameMode: "room_game",
+        roomGame: "zone_match",
+        isPublic: false,
+        correlationId: expect.any(String),
+      },
+      expect.any(Function),
+    );
   });
 
   it("joins a manually entered code through the ack-driven command machine", () => {
     const onActionTriggered = vi.fn();
     render(<CreateJoinPanel onActionTriggered={onActionTriggered} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "friendHub.joinByCode" }));
+    expect(screen.queryByRole("switch")).toBeNull();
     fireEvent.change(screen.getByPlaceholderText("friend.roomCodePlaceholder"), {
       target: { value: "abc123" },
     });
@@ -96,16 +127,22 @@ describe("CreateJoinPanel", () => {
 
     expect(onActionTriggered).toHaveBeenCalledOnce();
     expect(mocks.trackFriendInviteAccepted).toHaveBeenCalledWith("ABC123");
-    expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:join_by_code", {
-      inviteCode: "ABC123",
-      correlationId: expect.any(String),
-    }, expect.any(Function));
+    expect(mocks.socketEmit).toHaveBeenCalledWith(
+      "lobby:join_by_code",
+      {
+        inviteCode: "ABC123",
+        correlationId: expect.any(String),
+      },
+      expect.any(Function),
+    );
   });
 
   it("joins when a full invite link is pasted into the code field", () => {
     const onActionTriggered = vi.fn();
     render(<CreateJoinPanel onActionTriggered={onActionTriggered} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "friendHub.joinByCode" }));
+    expect(screen.queryByRole("switch")).toBeNull();
     fireEvent.change(screen.getByPlaceholderText("friend.roomCodePlaceholder"), {
       target: { value: "https://quizball.test/friend/room/abc123?from=share" },
     });
@@ -113,9 +150,13 @@ describe("CreateJoinPanel", () => {
 
     expect(onActionTriggered).toHaveBeenCalledOnce();
     expect(mocks.trackFriendInviteAccepted).toHaveBeenCalledWith("ABC123");
-    expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:join_by_code", {
-      inviteCode: "ABC123",
-      correlationId: expect.any(String),
-    }, expect.any(Function));
+    expect(mocks.socketEmit).toHaveBeenCalledWith(
+      "lobby:join_by_code",
+      {
+        inviteCode: "ABC123",
+        correlationId: expect.any(String),
+      },
+      expect.any(Function),
+    );
   });
 });

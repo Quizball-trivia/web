@@ -7,25 +7,21 @@ import { Snowflake } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { useStoreWallet } from "@/lib/queries/store.queries";
 import { StreakConfirm } from "./StreakConfirm";
 import { cn } from "@/lib/utils";
 import type { StreakState } from "@/features/rewards/rewards.api";
 import { useRewardsViewer } from "@/features/rewards/useRewards";
 import { StreakFlame } from "./StreakFlame";
 import { StreakMoment } from "./StreakMoment";
-import { StreakSheetHost } from "./StreakSheet";
 import { openStreakSheet } from "./streakSheetStore";
 import { markSeen, noticeFor, seen } from "./streakMoments";
 import { atRisk, timeLeft } from "./streakTime";
 import { useStreakPurchase } from "./useStreakPurchase";
 
-/** Where "Play online" goes: the Quiz Match game page (its yellow button is the online queue). */
-export const PLAY_ONLINE_HREF = "/play/game/match";
 
 const noSubscribe = () => () => {};
 
-/** Play page (Season 3): the once-only "Streak saved" / "Streak lost" moments, the evening card and the streak sheet. */
+/** Play page (Season 3): the once-only "Streak saved" / "Streak lost" moments, the evening card. */
 export function StreakNotices({ streak }: { streak: StreakState | null }) {
   const notice = streak ? noticeFor(streak) : null;
   // Read from storage on the client only (the server treats every notice as seen, so nothing flashes on hydration).
@@ -41,7 +37,6 @@ export function StreakNotices({ streak }: { streak: StreakState | null }) {
   }
   const confirming = confirmFor !== null && confirmFor.owner === viewer;
   const purchase = useStreakPurchase();
-  const wallet = useStoreWallet({ enabled: streak != null });
   const { t } = useLocale();
   const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
   const open = notice && !alreadySeen && closed !== notice.key ? notice : null;
@@ -75,7 +70,6 @@ export function StreakNotices({ streak }: { streak: StreakState | null }) {
       <AnimatePresence>
         {open && <StreakMoment key={open.key} data={open.data} onClose={close} onRepair={() => setConfirmFor({ owner: viewer })} onBuyFreeze={buyFreeze} repairing={purchase.pending === "repair"} />}
       </AnimatePresence>
-      {streak && <StreakSheetHost streak={streak} coins={wallet.data?.coins ?? null} />}
       {streak?.lost && (
         <StreakConfirm
           open={confirming} kind="repair"
@@ -116,7 +110,7 @@ export function StreakRiskCard({ streak, className, now }: { streak: StreakState
       data-streak-risk={covered ? "covered" : "open"}
     >
       <Link
-        href={PLAY_ONLINE_HREF}
+        href="/play/game/sky-shot"
         className={cn(
           "group flex min-w-0 flex-1 items-center gap-3 rounded-[11px] px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow md:px-4",
           covered ? "hover:bg-brand-cyan/[0.04]" : "hover:bg-brand-orange/[0.05]",
@@ -127,14 +121,14 @@ export function StreakRiskCard({ streak, className, now }: { streak: StreakState
         <StreakFlame mood={covered ? "frozen" : "dim"} size={30} />
         <span className="min-w-0 flex-1">
           <span className={cn("block font-poppins text-[13px] font-bold leading-tight md:text-sm", covered ? "text-white" : "text-brand-orange")}>
-            {covered ? tr("streak.riskFreezeTitle") : tr("streak.riskTitle", { time: left })}
+            {tr("streak.riskTitle", { time: left })}
           </span>
           <span className="mt-0.5 block text-[12px] leading-tight text-white/70">
-            {covered ? <>{tr("streak.riskFreeze")} · <span className="whitespace-nowrap">{tr("streak.clock", { time: left })}</span></> : tr(streak.rule === "play" ? "streak.riskBodyPlay" : "streak.riskBody", { days: streak.days })}
+            {tr("streak.skyNeed")}
           </span>
         </span>
         <span className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-brand-green px-3.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-surface-page group-hover:bg-brand-green-light">
-          <span className="sm:hidden">{tr("streak.play")}</span><span className="hidden sm:inline">{tr("streak.playOnline")}</span>
+          {tr("streak.play")}
         </span>
       </Link>
       {canBuy && (

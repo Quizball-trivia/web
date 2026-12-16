@@ -8,17 +8,14 @@ import type { BoardParams } from "../boards";
 const block = "rounded-md bg-white/[0.07]";
 
 /** The Season 3 game strip's height, shared with GameSelector so nothing moves when it streams in. */
-export const GAME_SELECTOR_HEIGHT_CLASS = "h-[110px] sm:h-[126px]";
+export const GAME_SELECTOR_HEIGHT_CLASS = "min-h-[80px] sm:min-h-[60px]";
 
 /** The Season 3 game strip's tiles while it loads (GameSelector's tile and gap sizes). */
 export function GameStripSkeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("-mx-4 flex gap-2.5 overflow-hidden px-4 pt-1 sm:-mx-6 sm:gap-3 sm:px-6", GAME_SELECTOR_HEIGHT_CLASS, className)} data-lb-games-skeleton>
-      {Array.from({ length: 12 }, (_, tile) => (
-        <div key={tile} className="flex w-[104px] shrink-0 flex-col items-center sm:w-[128px]">
-          <div className="aspect-[16/10] w-full rounded-[12px] bg-white/[0.07]" />
-          <div className={cn(block, "mt-2 h-2 w-10")} />
-        </div>
+    <div aria-hidden className={cn("grid grid-cols-3 gap-1.5 sm:gap-2", GAME_SELECTOR_HEIGHT_CLASS, className)} data-lb-games-skeleton>
+      {Array.from({ length: 3 }, (_, tile) => (
+        <div key={tile} className="rounded-[13px] bg-white/[0.07]" />
       ))}
     </div>
   );
@@ -151,9 +148,9 @@ export function LeaderboardPageSkeleton({ params, soon = false }: { params: Boar
     <div className="relative flex flex-col bg-transparent font-fun" style={{ minHeight: "calc(100vh - 4rem)" }}>
       <span role="status" className="sr-only">{t("leaderboard.loading")}</span>
       <div aria-hidden className="container mx-auto max-w-3xl flex-1 space-y-5 px-4 pb-6 pt-4 sm:space-y-6 sm:px-6 sm:pt-6">
-        <div className="h-[61px] animate-pulse sm:h-[88px]">
+        <div className={cn("animate-pulse", !SEASON_3_ENABLED && "h-[61px] sm:h-[88px]")}>
           <div className={cn(block, "h-9 w-56 sm:h-12 sm:w-80")} />
-          <div className={cn(block, "mt-2 h-[15px] w-40 sm:h-[17px]")} />
+          {!SEASON_3_ENABLED && <div className={cn(block, "mt-2 h-[15px] w-40 sm:h-[17px]")} />}
         </div>
         <div className="animate-pulse space-y-4">
           {SEASON_3_ENABLED ? (

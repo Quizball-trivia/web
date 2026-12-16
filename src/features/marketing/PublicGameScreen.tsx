@@ -1,3 +1,9 @@
+import { SIGN_UP_PATH } from "@/lib/seo/public-game-runtime";
+import { guestRankCopy } from "./public/guestRankCopy";
+import { AccessText } from "./public/AccessText";
+import { HowToPlay } from "./public/HowToPlay";
+import { SEASON_3_ENABLED } from "@/lib/config";
+import { GameDetailPreview } from "@/features/play/season3/GameplayPreview";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PublicGameArt, type PanelLook } from "./public/PublicGameArt";
@@ -243,9 +249,10 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
   const crossLinkGame = game.modeId === "triviaMines" ? findPublicGameByModeId("buscaminas") : game.modeId === "buscaminas" ? findPublicGameByModeId("triviaMines") : null;
   const crossLinkHref = crossLinkGame ? publicGamePath(crossLinkGame, locale) : null;
   // Tic Tac Toe and Auction (owner, 2026-09-16): the hero is "Play now" (a live
-  // match against bots for guests), the bottom card hosts the scripted training,
+  // match against bots for guests). The scripted Auction tutorial predates Season 3,
   // and "Play ranked" above the Top 10 is the sign-up CTA. Ranked keeps its layout.
   const botPlay = game.modeId === "grid" || game.modeId === "auction";
+  const season3Auction = SEASON_3_ENABLED && game.modeId === "auction";
   const playNowGuestHref = game.modeId === "grid" ? "/tic-tac-toe?source=practice_bot&pack=european" : "/auction?source=practice_bot";
   const playNowMemberHref = game.modeId === "grid" ? "/tic-tac-toe?source=matchmaking&pack=european" : "/auction";
   return (
@@ -286,14 +293,18 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
           )}
         </div>
         <div className="md:col-start-2 md:row-span-2 md:row-start-1">
-          <div className="overflow-hidden rounded-2xl bg-brand-blue">
-            <div className="aspect-video w-full"><PublicGameArt slug={game.artSlug} className="size-full" priority sizes="(min-width: 1024px) 436px, (min-width: 768px) calc((100vw - 64px) / 2.2), calc(100vw - 32px)" panel={HERO_PANEL} /></div>
-          </div>
+          {SEASON_3_ENABLED ? <GameDetailPreview slug={game.artSlug} /> : (
+            <div className="overflow-hidden rounded-2xl bg-brand-blue">
+              <div className="aspect-video w-full"><PublicGameArt slug={game.artSlug} className="size-full" priority sizes="(min-width: 1024px) 436px, (min-width: 768px) calc((100vw - 64px) / 2.2), calc(100vw - 32px)" panel={HERO_PANEL} /></div>
+            </div>
+          )}
           {botPlay && (
             <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-brand-blue p-5">
               <h2 className="text-lg font-bold uppercase">{labels.ranked}</h2>
-              <p className="mt-2 text-sm text-white/85">{labels.rankedText}</p>
-              <SignInLink placement="game_page_ranked" modeId={game.modeId} returnTo={game.playPath} className="mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{labels.ranked}</SignInLink>
+              {SEASON_3_ENABLED ? (
+                <AccessText guest={<p className="mt-2 text-sm text-white/85">{guestRankCopy[locale].practice}</p>} member={null} />
+              ) : <p className="mt-2 text-sm text-white/85">{labels.rankedText}</p>}
+              <SignInLink href={SEASON_3_ENABLED ? SIGN_UP_PATH : undefined} memberLabel={labels.ranked} placement="game_page_ranked" modeId={game.modeId} returnTo={game.playPath} className="mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{SEASON_3_ENABLED ? guestRankCopy[locale].signup : labels.ranked}</SignInLink>
             </section>
           )}
           {(game.modeId === "ranked" || game.modeId === "grid" || game.modeId === "auction") && <PublicPageBoard modeId={game.modeId} locale={locale} playPath={game.playPath} />}
@@ -304,27 +315,17 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
         </div>
 
         <div className="md:col-start-1 md:row-start-2">
-      <section className="mt-4 max-w-3xl md:mt-0">
-        <h2 className="text-xl font-bold uppercase md:text-2xl">{labels.howTo}</h2>
-        <ol className="mt-4 space-y-3">
-          {copy.howToPlay.map((step, index) => (
-            <li key={step} className="flex gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-sm font-black text-black">{index + 1}</span>
-              <p className="pt-0.5 text-sm leading-relaxed text-white/85 md:text-base">{step}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+          <HowToPlay title={labels.howTo} steps={copy.howToPlay} />
 
       {details.length > 0 && (
         <section className="mt-12 max-w-3xl">
           <h2 className="text-xl font-bold uppercase md:text-2xl">{labels.details}</h2>
           {details.map((paragraph) => <p key={paragraph} className="mt-3 text-sm leading-relaxed text-white/75 md:text-base">{paragraph}</p>)}
-          <p className="mt-3 text-sm font-semibold text-brand-yellow">{copy.reward}</p>
+          {!season3Auction && <p className="mt-3 text-sm font-semibold text-brand-yellow">{copy.reward}</p>}
         </section>
       )}
 
-      {botPlay ? (
+      {season3Auction ? null : botPlay ? (
         <section className="mt-12 max-w-3xl">
           <h2 className="text-lg font-bold uppercase">{labels.training}</h2>
           <p className="mt-2 text-sm text-white/75">{labels.trainingText}</p>

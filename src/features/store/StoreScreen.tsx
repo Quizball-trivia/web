@@ -6,7 +6,6 @@ import { FigureItemIcon } from "@/components/AvatarFigure";
 import { useAvatarKit } from "@/lib/avatars/kitContext";
 import { KIT_STORE_PARTS, isKitSlot, type KitSlot } from "@/lib/avatars/kit";
 import { PurchaseConfirmModal } from "./components/PurchaseConfirmModal";
-import { CoinIcon } from "./components/CoinIcon";
 import { StoreCrates } from "@/features/chests/StoreCrates";
 import { StoreStickers } from "@/features/stickers/StoreStickers";
 import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -63,7 +62,7 @@ const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
   | "new" | "seasonRoad" | "crates" | "stickers" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
-  | "stadiums" | "card-animations" | "tickets" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
+  | "stadiums" | "card-animations" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
  * The Season 3 store's blocks. Since 12-05 the store is the Dressing room (layouts/DressingRoom.tsx), whose list sets
@@ -79,7 +78,7 @@ const STORE_ORDER: readonly StoreBlockId[] = [
 
 /** The store without Season 3 (and the local preview): unchanged. */
 const LEGACY_ORDER: readonly StoreBlockId[] = [
-  "coins", "stripeFeatured", "stripeCoins", "frames", "celebrations", "tifos", "balls", "card-animations", "tickets",
+  "coins", "stripeFeatured", "stripeCoins", "frames", "celebrations", "tifos", "balls", "card-animations",
   "jerseys", "kit", "hair", "headwear", "accessories", "glasses", "facialHair",
 ];
 
@@ -88,41 +87,6 @@ function formatUsd(priceCents: number): string {
     style: "currency",
     currency: "USD",
   }).format(priceCents / 100);
-}
-
-/** Compact "Xh Ym" / "Ym" string for a ticket-purchase cooldown countdown. */
-function formatRemaining(totalSeconds: number): string {
-  const seconds = Math.max(0, Math.ceil(totalSeconds));
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
-  if (minutes > 0) return `${minutes}m`;
-  return "<1m";
-}
-
-/** Live wallet ticket cap — mirrors backend MAX_TICKETS (economy v3). */
-const TICKET_CAP = 5;
-/** Daily purchase allowance in TICKETS per rolling 24h — mirrors backend
- * TICKET_PURCHASE_MAX_TICKETS_PER_WINDOW. Used only as a fallback when the
- * wallet response predates ticketsRemainingInWindow. */
-const TICKET_PURCHASE_DAILY_CAP = 5;
-
-interface TicketPackItem {
-  id: string;
-  title: string;
-  description: string;
-  price: string;
-  /** Numeric coin cost (ticket packs store the coin amount in priceCents). */
-  priceCoinsValue: number;
-  iconAsset: string;
-  productSlug?: string;
-  disabled?: boolean;
-  /** Why the pack is disabled — drives both the button label and the tap toast. */
-  disabledReason?: "full" | "cooldown";
-  /** Button label shown when disabled by the daily limit, e.g. "Unlocks in 4h". */
-  disabledLabel?: string;
-  /** Number of tickets this pack grants — drives the stacked-icon visual. */
-  ticketCount: number;
 }
 
 interface BuyModalState {
@@ -169,108 +133,6 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }
   );
 }
 
-/**
- * Stack of ticket icons, fanned out and slightly rotated. The count drives how
- * many icons are visible (capped at 5 — beyond that they overlap too much to
- * read). The title on the card communicates the actual ticket count.
- */
-function TicketStack({ count }: { count: number }) {
-  const visible = Math.min(Math.max(count, 1), 5);
-  return (
-    <div className="relative h-[clamp(76px,22vw,120px)] w-[clamp(96px,30vw,150px)]">
-      {Array.from({ length: visible }).map((_, i) => {
-        const mid = (visible - 1) / 2;
-        const angle = (i - mid) * 9;
-        const offsetX = (i - mid) * 10;
-        const offsetY = Math.abs(i - mid) * 3;
-        return (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={i}
-            src="/assets/ticket_icon-r2.webp"
-            alt=""
-            className="pointer-events-none absolute object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.4)]"
-            style={{
-              left: "50%",
-              top: "50%",
-              width: "min(100px, 64%)",
-              height: "auto",
-              transform: `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) rotate(${angle}deg)`,
-              zIndex: i,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function TicketCard({ pack, onBuy }: { pack: TicketPackItem; onBuy: (b: TicketPackItem) => void }) {
-  const { t } = useLocale();
-  const ACCENT_PURPLE = "#BA02E8";
-  const CARD_BG = "#0B1619";
-
-  return (
-    <motion.div
-      whileHover={{ scale: 1.02, y: -2 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="relative flex flex-col"
-    >
-      <div
-        className="relative flex min-h-[218px] flex-col rounded-[16px] border-[3px] aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
-        style={{ backgroundColor: CARD_BG, borderColor: ACCENT_PURPLE }}
-      >
-        {/* Top: title + subtitle (centered) */}
-        <div className="text-center">
-          <div
-            className="line-clamp-2 min-h-[2.3em] break-words text-[11px] uppercase leading-[1.15] text-white sm:text-[16px]"
-            style={POPPINS_HEADER}
-          >
-            {pack.title}
-          </div>
-          <div
-            className="mt-1 text-[7px] uppercase tracking-[0.04em] text-white/50 leading-snug sm:mt-1.5 sm:text-[10px]"
-            style={POPPINS_HEADER}
-          >
-            {pack.description}
-          </div>
-        </div>
-
-        {/* Center icon image (ticket stack scales with pack size) */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center py-1.5 sm:py-2">
-          <TicketStack count={pack.ticketCount} />
-        </div>
-
-        {/* Bottom: pill button — coin price + coin icon.
-            Both "full" and "cooldown" (daily purchase limit) packs are
-            hard-disabled and greyed out so the user can't trigger a purchase
-            that the backend would reject. The button label explains the reason
-            (and shows when the next purchase unlocks for cooldown). */}
-        <button
-          type="button"
-          onClick={() => onBuy(pack)}
-          disabled={pack.disabled}
-          className={cn(
-            "flex h-9 w-full items-center justify-center gap-1 rounded-[16px] uppercase text-white transition-transform active:translate-y-[2px] disabled:opacity-50 disabled:active:translate-y-0 disabled:cursor-not-allowed sm:h-[44px] sm:gap-2 sm:rounded-[20px]",
-            pack.disabledReason === "cooldown" ? "text-[10px] sm:text-[14px]" : "text-[12px] sm:text-[18px]",
-          )}
-          style={{ ...POPPINS_HEADER, backgroundColor: ACCENT_PURPLE }}
-        >
-          <span className="tabular-nums">
-            {pack.disabledReason === "full"
-              ? t("store.full")
-              : pack.disabledReason === "cooldown"
-              ? pack.disabledLabel ?? t("store.ticketLimitReached")
-              : pack.price}
-          </span>
-          {!pack.disabled && <CoinIcon size={22} />}
-        </button>
-      </div>
-    </motion.div>
-  );
-}
-
 // Map of static English part names → translation keys. Football-related
 // proper nouns (Ramos, Real Madrid, Liverpool, etc.) intentionally stay
 // untranslated since they're brand names.
@@ -300,9 +162,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const coinDebt = remoteWallet?.coinDebt ?? 0;
   const { data: inventoryData } = useStoreInventory(!localPreview);
   const authUser = useAuthStore((state) => state.user);
-  // Dev-allowlist accounts: the backend skips every store economy limit for
-  // them, so the UI mirrors that by treating items as always affordable and
-  // ticket packs as never capped.
   const isUnlimited = useMemo(
     () => isUnlimitedDevEmail(authUser?.email),
     [authUser?.email],
@@ -310,14 +169,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
   const { player, updateStats } = usePlayer();
   const [buyModal, setBuyModal] = useState<BuyModalState | null>(null);
-  // Ticks once a minute so the ticket-cooldown "Unlocks in Xh" label stays
-  // current without a full wallet refetch.
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-
   /** Currently saved customization (decoded from avatar_url). */
   const currentCustomization = useMemo<AvatarCustomization>(() => {
     return localPreview?.customization ?? authUser?.avatar_customization ?? customizationFromAvatarValue(authUser?.avatar_url ?? player.avatarCustomization?.base);
@@ -421,19 +272,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
         toast.error(t("store.sessionExpired"));
         return;
       }
-      if (error instanceof ApiError && error.status === 400) {
-        const errorCode =
-          typeof error.data === "object" &&
-          error.data !== null &&
-          "code" in error.data &&
-          typeof (error.data as { code?: unknown }).code === "string"
-            ? (error.data as { code: string }).code
-            : null;
-        if (errorCode === "TICKETS_FULL") {
-          toast.error(t("store.ticketsAlreadyFull"));
-          return;
-        }
-      }
       toast.error(t("store.unableToStartCheckout"));
     },
   });
@@ -466,32 +304,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
         }
       }
       if (error instanceof ApiError && error.status === 400) {
-        const errorCode =
-          typeof error.data === "object" &&
-          error.data !== null &&
-          "code" in error.data &&
-          typeof (error.data as { code?: unknown }).code === "string"
-            ? (error.data as { code: string }).code
-            : null;
-        if (errorCode === "TICKETS_FULL") {
-          toast.error(t("store.ticketsAlreadyFull"));
-          return;
-        }
-        if (errorCode === "TICKET_PURCHASE_COOLDOWN") {
-          const remainingSeconds =
-            typeof error.data === "object" &&
-            error.data !== null &&
-            "remainingSeconds" in error.data &&
-            typeof (error.data as { remainingSeconds?: unknown }).remainingSeconds === "number"
-              ? (error.data as { remainingSeconds: number }).remainingSeconds
-              : null;
-          toast.error(
-            remainingSeconds != null
-              ? t("store.ticketPurchaseLimitIn", { time: formatRemaining(remainingSeconds) })
-              : t("store.ticketPurchaseLimit"),
-          );
-          return;
-        }
         toast.error(t("store.notEnoughCoins"));
         return;
       }
@@ -540,71 +352,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       };
     });
   }, [productsBySlug]);
-
-  // Backend enforces a QUANTITY-based rolling per-24h purchase limit (up to
-  // 5 tickets/day): a pack is blocked when it's larger than the remaining
-  // allowance, so the 1-pack can stay buyable while the 3/5-packs are not.
-  // Falls back to the binary canBuy flag for wallet payloads that predate
-  // ticketsRemainingInWindow. Unlimited dev accounts skip the cooldown.
-  const cooldown = wallet?.ticketPurchaseCooldown;
-  const ticketsRemainingInWindow = isUnlimited
-    ? Number.POSITIVE_INFINITY
-    : cooldown
-      ? (cooldown.ticketsRemainingInWindow
-        ?? (cooldown.canBuy === false ? 0 : TICKET_PURCHASE_DAILY_CAP))
-      : TICKET_PURCHASE_DAILY_CAP;
-  // Seconds until the next ticket-purchase slot frees up. Prefer the absolute
-  // timestamp (so the label stays accurate as the wallet refetches) and fall
-  // back to the server-sent remainingSeconds.
-  const cooldownSeconds = cooldown?.nextAvailableAt
-    ? Math.max(0, Math.ceil((Date.parse(cooldown.nextAvailableAt) - nowMs) / 1000))
-    : cooldown?.remainingSeconds ?? 0;
-
-  const ticketPacks = useMemo<TicketPackItem[]>(() => {
-    const currentTickets = wallet?.tickets ?? 0;
-    // Dev-allowlist accounts bypass the cap on the backend; never disable here.
-    const availableSpace = isUnlimited
-      ? Number.POSITIVE_INFINITY
-      : Math.max(0, TICKET_CAP - currentTickets);
-
-    const ticketPacks = (productsData?.items ?? []).filter(
-      (p) => p.type === "ticket_pack",
-    );
-    return ticketPacks
-      .map((product) => {
-        const ticketCount =
-          typeof product.metadata === "object" &&
-          product.metadata !== null &&
-          typeof (product.metadata as { tickets?: unknown }).tickets === "number"
-            ? ((product.metadata as { tickets: number }).tickets)
-            : 1;
-        const isFull = ticketCount > availableSpace;
-        const overDailyAllowance = ticketCount > ticketsRemainingInWindow;
-        const disabledReason: TicketPackItem["disabledReason"] = isFull
-          ? "full"
-          : overDailyAllowance
-          ? "cooldown"
-          : undefined;
-        return {
-          id: product.slug,
-          title: `${ticketCount} ${ticketCount === 1 ? t("store.ticket") : t("store.tickets")}`,
-          description: (product.description as Record<string, string | undefined> | undefined)?.[locale] ?? product.description?.en ?? t("store.topUpTicketsDesc"),
-          // Ticket packs are coin-priced: priceCents holds the coin amount.
-          price: product.priceCents.toLocaleString(),
-          priceCoinsValue: product.priceCents,
-          productSlug: product.slug,
-          iconAsset: "/assets/ticket_icon-r2.webp",
-          disabled: disabledReason != null,
-          disabledReason,
-          disabledLabel:
-            disabledReason === "cooldown" && cooldownSeconds > 0
-              ? t("store.ticketUnlocksIn", { time: formatRemaining(cooldownSeconds) })
-              : undefined,
-          ticketCount,
-        } satisfies TicketPackItem;
-      })
-      .sort((a, b) => a.ticketCount - b.ticketCount);
-  }, [productsData, wallet?.tickets, ticketsRemainingInWindow, cooldownSeconds, isUnlimited, t, locale]);
 
   const purchasePending = checkoutMutation.isPending || coinPurchaseMutation.isPending;
 
@@ -839,57 +586,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
         <CardAnimationsStoreSection />
       </SearchSlot>
     ),
-    tickets: <>{!localPreview && !SEASON_3_ENABLED && <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.2 }}
-          >
-            <SectionHeader title={t("store.ticketsTitle")} />
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {ticketPacks.map((pack, i) => (
-                <motion.div
-                  key={pack.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.2 + i * 0.05 }}
-                >
-                  <TicketCard
-                    pack={pack}
-                    onBuy={(b) => {
-                      if (b.disabledReason === "full") {
-                        toast.message(t("store.notEnoughTicketSpace"));
-                        return;
-                      }
-                      if (b.disabledReason === "cooldown") {
-                        const remainingSeconds = wallet?.ticketPurchaseCooldown?.remainingSeconds;
-                        toast.message(
-                          Number.isFinite(ticketsRemainingInWindow) && ticketsRemainingInWindow > 0
-                            ? t("store.ticketDailyAllowanceLeft", { count: ticketsRemainingInWindow })
-                            : remainingSeconds
-                              ? t("store.ticketPurchaseLimitIn", { time: formatRemaining(remainingSeconds) })
-                              : t("store.ticketPurchaseLimit"),
-                        );
-                        return;
-                      }
-                      if (b.productSlug) {
-                        trackPurchaseModalOpened(b.productSlug, "coins", {
-                          affordable: canAffordCoins(b.priceCoinsValue),
-                        });
-                      }
-                      setBuyModal({
-                        name: b.title,
-                        price: b.price,
-                        priceInCoins: true,
-                        priceCoinsValue: b.priceCoinsValue,
-                        productSlug: b.productSlug,
-                        mode: b.productSlug ? "coins" : "none",
-                      });
-                    }}
-                  />
-                </motion.div>
-              ))}
-            </div>
-          </motion.section>}</>,
     jerseys: <><SearchSlot section="jerseys">
           <motion.section id={searchEnabled ? "jerseys" : undefined} hidden={!sectionShown("jerseys")}
             initial={{ opacity: 0, y: 20 }}
@@ -1029,7 +725,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
 
   return (
     <div className="min-h-screen pb-20 flex flex-col">
-      <div className="flex-1 overflow-auto">
+      <div className={cn("flex-1", !searchEnabled && "overflow-auto")}>
         {!isLocalPreview && <PurchaseReturn />}
         <StoreSearchProvider enabled={searchEnabled} parts={partLists} kitIds={kitIds} rarities={partRarities}>
         {/* --coins: cards whose price is above it grey out in CSS (afford.module), with no re-render on a balance change. */}

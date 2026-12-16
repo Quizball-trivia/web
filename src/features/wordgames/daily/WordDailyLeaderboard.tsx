@@ -1,19 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { WordDailyLeaderboardRows } from "./WordDailyLeaderboardRows";
-import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
+import { toEntry } from "./wordBoardEntry";
 import { useAuthStore } from "@/stores/auth.store";
 import { wordDailyCopy } from "../copy";
 import { DailySignIn } from "./WordDailySignIn";
 import type { WordDailyGame } from "./wordDaily.games";
 import type { WordBoard, WordBoardRow } from "./wordDaily.api";
 import { latestDay, puzzleNumber, releaseDay } from "./wordDaily.logic";
-
-const toEntry = (row: WordBoardRow, myId: string | undefined, formatPoints?: (row: WordBoardRow) => string): LeaderboardEntry => ({
-  id: row.userId, rank: row.rank, username: row.username, avatar: row.avatarUrl || row.userId, avatarCustomization: row.avatarCustomization,
-  country: row.country, tier: row.tier ?? "", rankPoints: row.score, isCurrentUser: row.userId === myId, trend: "same", trendValue: 0,
-  ...(formatPoints ? { pointsText: formatPoints(row) } : {}),
-});
 
 /** The day's top scores in the shared leaderboard rows. `refreshKey` refetches after the viewer finishes a ranked run. */
 export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, limit = 10, placement = "page", className, pointsLabel, pointsHint, formatPoints }: {

@@ -1,0 +1,297 @@
+.modal {
+  display: block;
+  width: min(442px, calc(100% - 24px));
+  max-height: 94dvh;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 24px 22px 10px;
+  color: white;
+  font-family: Poppins, sans-serif;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 36%, #4582ff, var(--color-brand-blue) 47%, #122b97);
+  border: 1px solid #ffffff40;
+  border-radius: 28px;
+}
+.modal > button:last-child {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0003;
+  display: grid;
+  place-items: center;
+  top: 12px;
+  right: 12px;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  margin: 0 32px;
+}
+.stage {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.55;
+  isolation: isolate;
+  pointer-events: none;
+}
+.rays {
+  position: absolute;
+  width: 142%;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(#fff3 0 9deg, transparent 10deg 21deg);
+  mask-image: radial-gradient(ellipse closest-side, black, transparent 82%);
+}
+.stage i {
+  position: absolute;
+  width: 2cqw;
+  height: 3.3cqw;
+  border-radius: 2px;
+  background: #ffeb31;
+  opacity: 0;
+}
+.stage i:nth-child(3n) {
+  background: #80fcff;
+}
+.stage i:nth-child(3n + 1) {
+  background: white;
+}
+.stage i:nth-child(4n) {
+  width: 4cqw;
+  height: 4cqw;
+  clip-path: polygon(50% 0, 64% 35%, 100% 50%, 64% 65%, 50% 100%, 36% 65%, 0 50%, 36% 35%);
+}
+.ticket {
+  display: flex;
+  position: relative;
+  width: 74%;
+  aspect-ratio: 2;
+  transform: rotate(-8deg);
+  color: #0a1023;
+  filter: drop-shadow(0 1.3cqw 0 #dd9400) drop-shadow(0 4cqw 3cqw #07155b66);
+}
+.face,
+.stub {
+  background: linear-gradient(145deg, #fff895, #ffe500 42%, #ffc400);
+}
+.face {
+  width: 79%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 0 0 4% 5%;
+  border-radius: 4cqw 0 0 4cqw;
+  font-size: 4cqw;
+  line-height: 1;
+  font-weight: 800;
+  mask-image: radial-gradient(circle at left center, transparent 3cqw, black 3.2cqw);
+  position: relative;
+  overflow: hidden;
+}
+.face strong {
+  font-size: 9.7cqw;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.055em;
+}
+.face svg {
+  position: absolute;
+  right: 5%;
+  top: 8%;
+  width: 48%;
+}
+.stub {
+  width: 21%;
+  border-radius: 0 4cqw 4cqw 0;
+  border-left: 2px dashed #80490066;
+  mask-image: radial-gradient(circle at right center, transparent 3cqw, black 3.2cqw);
+}
+.stub::before {
+  content: "";
+  display: block;
+  height: 73%;
+  width: 50%;
+  margin: 32% 0 0 18%;
+  background: repeating-linear-gradient(
+    #12182c 0 2px,
+    transparent 2px 4px,
+    #12182c 4px 5px,
+    transparent 5px 8px,
+    #12182c 8px 12px,
+    transparent 12px 14px
+  );
+}
+.stamp {
+  position: absolute;
+  right: 4%;
+  bottom: -12%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #90ed00;
+  width: 15cqw;
+  aspect-ratio: 1;
+  border: 1.1cqw solid white;
+  transform: rotate(8deg);
+  box-shadow: 0 1cqw 2cqw #472e0044;
+}
+.stamp svg {
+  width: 67%;
+  height: auto;
+}
+.title {
+  font-size: clamp(25px, 7vw, 34px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.detail {
+  margin: 10px auto 22px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #f0f6ff;
+  text-wrap: balance;
+}
+.done {
+  width: 100%;
+  background: var(--color-brand-yellow);
+  color: #091126;
+  min-height: 54px;
+  padding: 10px;
+  border-radius: 16px;
+  font-weight: 900;
+  font-size: 18px;
+}
+.replay {
+  display: inline-flex;
+  gap: 7px;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.modal button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket {
+    animation: deal 780ms backwards;
+  }
+  .face path {
+    stroke-dasharray: 1;
+    animation: draw 390ms 130ms ease-out backwards;
+  }
+  .stamp {
+    animation: seal 460ms 420ms backwards;
+  }
+  .stage i {
+    animation: burst 1050ms var(--delay) ease-out backwards;
+  }
+  .rays {
+    animation: light 1.5s ease-out backwards;
+  }
+  .face::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: linear-gradient(112deg, transparent 42%, #fff9 49%, transparent 56%);
+    animation: shine 620ms 720ms both;
+  }
+  .done:active {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal[data-state] {
+    animation: none;
+  }
+}
+@keyframes deal {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) translateY(35%) rotateX(-64deg) rotate(12deg) scale(0.5);
+  }
+  45% {
+    opacity: 1;
+    transform: perspective(700px) translateY(-6%) rotateX(6deg) rotate(-12deg) scale(1.05);
+  }
+  67% {
+    transform: rotate(-6deg) scale(0.96);
+  }
+  83% {
+    transform: rotate(-9deg) scale(1.02);
+  }
+  to {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes seal {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-25deg);
+  }
+  23% {
+    opacity: 1;
+    transform: scale(0.87) rotate(12deg);
+  }
+  52% {
+    transform: scale(1.1) rotate(6deg);
+  }
+  to {
+    transform: scale(1) rotate(8deg);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.5);
+  }
+  14% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.14), calc(var(--y) + 16cqw)) rotate(calc(var(--turn) + 140deg));
+  }
+}
+@keyframes light {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-32deg);
+  }
+  42% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes shine {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(65%);
+  }
+}

@@ -10,6 +10,7 @@ import { StreakFlame } from "./StreakFlame";
 import { StreakWeek } from "./StreakWeek";
 import { StreakRiskCard } from "./StreakNotices";
 import { StreakPanel } from "./StreakPanel";
+import { AppShellCurrencyPills } from "@/components/layout/app-shell/AppShellCurrencyPills";
 import { StreakSheetHost } from "./StreakSheet";
 import { openStreakSheet, useStreakSheet } from "./streakSheetStore";
 
@@ -26,20 +27,20 @@ function fixture(kind: StreakMomentKind, freezes: number | null): StreakMomentDa
   const inHours = (h: number) => new Date(Date.now() + h * 3_600_000 + 12 * 60_000).toISOString();
   switch (kind) {
     case "extended":
-      return { kind, days: 12, rule: "win", week: week(["win", "win", "freeze", "win", "win", "future", "future"]), revealDay: day(4), freezes: 2, freezesMax: 3 };
+      return { kind, days: 12, rule: "sky_shot", week: week(["win", "win", "freeze", "win", "win", "future", "future"]), revealDay: day(4), freezes: 2, freezesMax: 3 };
     case "milestone":
-      return { kind, days: 7, rule: "win", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: 300, helplines: 1, freeze: true } };
+      return { kind, days: 7, rule: "sky_shot", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: 300, helplines: 1, freeze: true } };
     case "saved":
-      return { kind, days: 9, rule: "win", week: week(["win", "win", "freeze", "today", "future", "future", "future"]), revealDay: day(2), freezes: freezes ?? 1, freezesMax: 3, freezeCoins: 500, savedCount: 1 };
+      return { kind, days: 9, rule: "sky_shot", week: week(["win", "win", "freeze", "today", "future", "future", "future"]), revealDay: day(2), freezes: freezes ?? 1, freezesMax: 3, freezeCoins: 500, savedCount: 1 };
     case "warning":
-      return { kind, days: 12, rule: "win", week: week(["win", "win", "win", "today", "future", "future", "future"]), freezes: freezes ?? 0, freezesMax: 3, freezeCoins: 500, until: inHours(3) };
+      return { kind, days: 12, rule: "sky_shot", week: week(["win", "win", "win", "today", "future", "future", "future"]), freezes: freezes ?? 0, freezesMax: 3, freezeCoins: 500, until: inHours(3) };
     case "lost":
-      return { kind, days: 23, rule: "win", week: week(["win", "missed", "missed", "today", "future", "future", "future"]), freezes: 3, freezesMax: 3, until: inHours(30), lost: { canRepair: true, pending: false, repairCoins: 1000 } };
+      return { kind, days: 23, rule: "sky_shot", week: week(["win", "missed", "missed", "today", "future", "future", "future"]), freezes: 3, freezesMax: 3, until: inHours(30), lost: { canRepair: true, pending: false, repairCoins: 1000 } };
   }
 }
 
 const storeFixture = (): StreakState => ({
-  rule: "win", days: 12, countedToday: false, best: 31, freezes: 2, freezesMax: 3, freezeCoins: 500,
+  rule: "sky_shot", days: 12, countedToday: false, best: 31, freezes: 0, freezesMax: 3, freezeCoins: 500,
   todayEndsAt: new Date(Date.now() + 3 * 3_600_000 + 12 * 60_000).toISOString(),
   week: week(["win", "win", "freeze", "win", "today", "future", "future"]), saved: null, lost: null, nextCelebration: 14,
   milestones: [], every: { days: 30, coins: 1500 },
@@ -92,6 +93,15 @@ export function StreakLab() {
 
   return (
     <div className="min-h-dvh bg-surface-page text-white">
+      {state === "week" && (
+        <div className="mx-auto flex max-w-4xl justify-end gap-1 px-4 pt-6">
+          {(["desktop", "mobile"] as const).map(variant => (
+            <div key={variant} className={variant === "desktop" ? "hidden xl:flex" : "flex gap-1 xl:hidden"}>
+              <AppShellCurrencyPills variant={variant} coins={1200} tickets={3} showTickets />
+            </div>
+          ))}
+        </div>
+      )}
       {state === "week" ? <Surfaces streak={sheetStreak} onSheet={openSheet} /> : (
         <AnimatePresence mode="wait">
           {data && !closed && (
@@ -102,7 +112,7 @@ export function StreakLab() {
           )}
         </AnimatePresence>
       )}
-      <StreakSheetHost streak={liveSheet?.mode === "freeze" ? variants.freeze : variants[sheetVariant]} coins={1200} />
+      <StreakSheetHost demo streak={liveSheet?.mode === "freeze" ? variants.freeze : variants[sheetVariant]} coins={1200} />
       {closed && (
         <div className="flex min-h-dvh items-center justify-center">
           <button type="button" className="rounded-full bg-white/10 px-5 py-2.5 font-poppins text-sm font-bold" onClick={() => { setRun((n) => n + 1); setClosed(false); }}>Replay</button>
@@ -153,7 +163,7 @@ function Surfaces({ streak, onSheet }: { streak: StreakState; onSheet: (variant:
             <button key={v} type="button" onClick={() => onSheet(v)} className="rounded-full bg-white/10 px-4 py-2 font-poppins text-[12px] font-bold uppercase" data-streak-lab-sheet={v}>Open sheet: {v}</button>
           ))}
         </div>
-        <div className="max-w-md rounded-[24px] border border-white/10 bg-surface-play-card p-4"><StreakPanel streak={streak} coins={1200} /></div>
+        <div className="max-w-md rounded-[24px] border border-white/10 bg-brand-blue p-4"><StreakPanel streak={streak} coins={1200} demo /></div>
       </section>
     </div>
   );

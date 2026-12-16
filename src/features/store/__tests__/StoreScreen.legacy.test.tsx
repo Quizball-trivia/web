@@ -68,11 +68,10 @@ function renderStore() {
 }
 
 describe.runIf(!SEASON_3)("StoreScreen with Season 3 off (the legacy store)", () => {
-  it("sells the coin-priced ticket packs, smallest first, right before the jerseys", () => {
+  it("hides retired ticket offers, even for a stale catalogue", () => {
     renderStore();
-    const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-    expect(titles.slice(0, 2)).toEqual(["store.ticketsTitle", "store.jerseysTitle"]);
-    expect(screen.getAllByText(/^\d+ store\.tickets?$/).map((el) => el.textContent)).toEqual(["1 store.ticket", "3 store.tickets", "5 store.tickets"]);
+    expect(screen.queryByText("store.ticketsTitle")).toBeNull();
+    expect(screen.getByText("store.jerseysTitle")).toBeVisible();
   });
 
   it("has none of Season 3: no search, Road strip, real-money section, kit, rarity dots or afford greying", () => {

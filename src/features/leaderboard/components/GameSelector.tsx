@@ -1,18 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Swords } from "lucide-react";
+import { Swords } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { demoText, findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
 import type { Locale } from "@/lib/i18n/messages";
 import { playCardHref } from "@/features/play/playCards";
-import { GameSnapshot } from "@/features/play/season3/GameSnapshot";
+import Image from "next/image";
+import { ART, ranked } from "@/features/play/season3/redesign/art";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { isAuctionCardEnabled, isTicTacToeEnabled } from "@/lib/features/playModes";
 import { cn } from "@/lib/utils";
-import { LEADERBOARD_GAMES } from "../boards";
+import { RANKED_SLUGS } from "../boards";
 import { GAME_SELECTOR_HEIGHT_CLASS, GameStripSkeleton } from "./BoardSkeleton";
 
 /** A game's name as the Play page shows it. */
@@ -30,16 +31,15 @@ export function useGameName() {
   );
 }
 
-export function GameName({ slug }: { slug: string }) {
-  return <>{useGameName()(slug)}</>;
+function GameTile({ slug, className }: { slug: string; className?: string }) {
+  const game = ranked.find((entry) => entry.slug === slug);
+  if (!game) return null;
+  return (
+    <span className={cn("flex aspect-[16/10] items-center justify-center", className)} style={{ backgroundColor: game.color }}>
+      <Image unoptimized src={ART + game.image} width={128} height={128} alt="" className="size-[86%] object-contain" />
+    </span>
+  );
 }
-
-/** A game's tile: its whole Play-page gameplay snapshot (landscape, uncropped). */
-function GameTile({ slug, className, sizes }: { slug: string; className?: string; sizes: string }) {
-  return <GameSnapshot slug={slug} aspect={16 / 10} className={className} sizes={sizes} />;
-}
-
-const CATALOGUE_ORDER = LEADERBOARD_GAMES.map((game) => game.slug);
 
 interface GameSelectorProps {
   value: string;
@@ -48,8 +48,7 @@ interface GameSelectorProps {
   games?: readonly string[] | null;
 }
 
-/** Season 3: one art tile per game with a table, scrolled sideways; arrows on wider screens. */
-export function GameSelector({ value, onChange, games = CATALOGUE_ORDER }: GameSelectorProps) {
+export function GameSelector({ value, onChange, games = RANKED_SLUGS }: GameSelectorProps) {
   if (!games) return <GameStripSkeleton />;
   return <GameStrip value={value} onChange={onChange} games={games} />;
 }
@@ -58,45 +57,6 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
   const { t } = useLocale();
   const gameName = useGameName();
   const rowRef = useRef<HTMLDivElement | null>(null);
-  const [edges, setEdges] = useState({ start: false, end: false });
-  const placed = useRef(false);
-
-  const measure = useCallback(() => {
-    const row = rowRef.current;
-    if (!row) return;
-    const start = row.scrollLeft > 4;
-    const end = row.scrollLeft + row.clientWidth < row.scrollWidth - 4;
-    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  }, []);
-
-  const centre = useCallback((behavior: ScrollBehavior) => {
-    const row = rowRef.current;
-    const tile = row?.querySelector<HTMLElement>(`[data-lb-game="${value}"]`);
-    if (!row || !tile) return;
-    const left = tile.offsetLeft - (row.clientWidth - tile.offsetWidth) / 2;
-    row.scrollTo?.({ left: Math.max(0, left), behavior });
-  }, [value]);
-
-  // Keep the chosen game in view (a deep link to a game far down the list, or a remembered one): already there on
-  // the strip's first paint, followed smoothly after a pick or a new order.
-  const orderKey = games.join(",");
-  useLayoutEffect(() => {
-    centre(placed.current ? "smooth" : "instant");
-    placed.current = true;
-    measure();
-  }, [centre, orderKey, measure]);
-
-  useEffect(() => {
-    const onResize = () => {
-      measure();
-      const row = rowRef.current?.getBoundingClientRect();
-      const tile = rowRef.current?.querySelector<HTMLElement>(`[data-lb-game="${value}"]`)?.getBoundingClientRect();
-      if (row && tile && (tile.left < row.left || tile.right > row.right)) centre("instant");
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [measure, centre, value]);
-
   // Radio-group keys: arrows move the choice, Home/End jump to the ends; one tab stop for the whole strip.
   const onKeyDown = (event: React.KeyboardEvent) => {
     const index = games.indexOf(value);
@@ -109,30 +69,19 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
     rowRef.current?.querySelector<HTMLElement>(`[data-lb-game="${slug}"]`)?.focus();
   };
 
-  const page = (direction: 1 | -1) => {
-    const row = rowRef.current;
-    row?.scrollBy?.({ left: direction * row.clientWidth * 0.8, behavior: "smooth" });
-  };
-
-  // Faded edges say there is more to scroll; a mask keeps the page background showing through.
-  const fade = (on: boolean) => (on ? "transparent" : "#000");
-  const mask = `linear-gradient(to right, ${fade(edges.start)} 0, #000 40px, #000 calc(100% - 40px), ${fade(edges.end)} 100%)`;
-  const arrow = "absolute top-[37px] z-10 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface-deep/90 text-white ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-surface-deep sm:top-[44px] md:flex";
-
   return (
-    <div className={cn("relative -mx-4 sm:-mx-6", GAME_SELECTOR_HEIGHT_CLASS)} data-lb-games>
+    <div className={GAME_SELECTOR_HEIGHT_CLASS} data-lb-games>
       <div
         ref={rowRef}
-        onScroll={measure}
-        style={{ maskImage: mask, WebkitMaskImage: mask }}
         onKeyDown={onKeyDown}
         role="radiogroup"
         aria-label={t("leaderboard.gameSelectAriaLabel")}
-        className="flex h-full gap-2.5 overflow-x-auto px-4 pt-1 scrollbar-hide sm:gap-3 sm:px-6"
+        className="grid h-full grid-cols-3 gap-1.5 sm:gap-2"
       >
         {games.map((slug) => {
           const on = slug === value;
-          const name = gameName(slug);
+          const name = slug === "mini-football-grid" ? t("leaderboard.tabTicTacToe") : gameName(slug);
+          const art = ranked.find((entry) => entry.slug === slug);
           return (
             <button
               key={slug}
@@ -142,38 +91,20 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
               tabIndex={on ? 0 : -1}
               data-lb-game={slug}
               onClick={() => onChange(slug)}
-              className="group flex w-[104px] shrink-0 flex-col items-center gap-1.5 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80 sm:w-[128px]"
+              aria-label={name}
+              className={cn(
+                "flex min-w-0 flex-col items-center justify-center gap-1 rounded-[13px] px-1 py-2 font-poppins text-[10px] font-black uppercase leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-row sm:gap-2.5 sm:px-2 sm:text-[13px]",
+                on ? "bg-brand-yellow text-play-ink" : "bg-rank-panel text-white hover:bg-rank-panel-hover",
+              )}
             >
-              <GameTile
-                slug={slug}
-                sizes="128px"
-                className={cn(
-                  "w-full shrink-0 rounded-[12px] ring-2 ring-offset-2 ring-offset-surface-page transition",
-                  on ? "ring-brand-yellow" : "opacity-55 ring-transparent group-hover:opacity-100",
-                )}
-              />
-              <span
-                className={cn(
-                  "line-clamp-2 w-full break-words text-center font-poppins [hyphens:auto] text-[9px] font-bold uppercase leading-tight tracking-[0.02em] sm:text-[10px] sm:tracking-wide",
-                  on ? "text-white" : "text-white/50 group-hover:text-white/80",
-                )}
-              >
+              {art && <Image unoptimized src={ART + art.image} width={44} height={44} alt="" className="size-11 shrink-0 object-contain" />}
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 {name}
               </span>
             </button>
           );
         })}
       </div>
-      {edges.start && (
-        <button type="button" aria-label={t("leaderboard.gamesPrev")} onClick={() => page(-1)} className={cn(arrow, "left-2")}>
-          <ChevronLeft className="size-5" />
-        </button>
-      )}
-      {edges.end && (
-        <button type="button" aria-label={t("leaderboard.gamesNext")} onClick={() => page(1)} className={cn(arrow, "right-2")}>
-          <ChevronRight className="size-5" />
-        </button>
-      )}
     </div>
   );
 }
@@ -202,7 +133,7 @@ export function GamePlayCta({ slug, soon = false }: { slug: string; soon?: boole
       className="flex items-center gap-3 rounded-[10px] border-2 border-brand-green px-3 py-3 sm:gap-4 sm:px-4 sm:py-3.5"
       data-lb-play-cta={slug}
     >
-      <GameTile slug={slug} sizes="96px" className="w-20 shrink-0 rounded-[10px] sm:w-24" />
+      <GameTile slug={slug} className="w-20 shrink-0 rounded-[10px] sm:w-24" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black uppercase leading-tight tracking-wide text-white sm:text-base">{title}</p>
         <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/55 sm:text-[11px]">

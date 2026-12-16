@@ -8,6 +8,7 @@
  * seeded inactive until a release).
  */
 
+import { useStadiumPreview } from "../useStadiumPreview";
 import { useMemo, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +19,7 @@ import { BuyButton, TickIcon } from "@/features/store/components/BuyButton";
 import { TileName } from "@/features/store/components/TileName";
 import { PurchaseConfirmModal } from "@/features/store/components/PurchaseConfirmModal";
 import { RarityDot, isItemRarity, type ItemRarity } from "@/features/store/rarity";
+import { ShelfFallback } from "@/features/store/ShelfFallback";
 import { SearchItem } from "@/features/store/search/StoreSearchProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
@@ -85,14 +87,31 @@ export function StadiumsStoreSection() {
   const [pending, setPending] = useState<{ id: HomeStadiumId; slug: string; price: number } | null>(null);
   const [night, setNight] = useState(false);
 
-  const mine = stadiumLoadout(loadout);
+  const local = useStadiumPreview(loadout?.enabled === false);
+  const mine = local ?? stadiumLoadout(loadout);
   const owned = new Set(mine.owned);
   // Sold ones (and any owned ones), in the catalogue's order: cheapest tier first.
   const stadiums = STADIUMS.filter((s) => owned.has(s.id) || catalogue[s.id]);
-  if (loadout?.enabled === false || stadiums.length === 0) return null;
+  const { isLoading } = useStoreProducts();
+  if ((!local && loadout?.enabled === false) || stadiums.length === 0) {
+    return (
+      <ShelfFallback title={t("store.stadiumsTitle")} loading={isLoading}>
+        {process.env.NODE_ENV === "development" && stadiums.length === 0 && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {STADIUMS.filter(def => def.price !== null).map(def => (
+              <div key={def.id} className="overflow-hidden rounded-2xl bg-store-card">
+                <div className="relative aspect-[400/240] overflow-hidden"><StadiumPicture id={def.id} /></div>
+                <TileName name={stadiumName(def.id, locale)} country={def.country} className="p-3 text-sm" />
+              </div>
+            ))}
+          </div>
+        )}
+      </ShelfFallback>
+    );
+  }
 
   const equip = async (id: HomeStadiumId) => {
-    const result = await set({ stadium: id });
+    const result = local ? { ok: local.choose(id) } : await set({ stadium: id });
     if (!result.ok) {
       toast.error(t("store.purchaseFailed"));
       return;

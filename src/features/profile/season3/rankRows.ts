@@ -1,4 +1,4 @@
-import { LEADERBOARD_GAMES } from "@/features/leaderboard/boards";
+import { RANKED_GAMES, RANKED_SLUGS } from "@/features/leaderboard/boards";
 import type { RankPosition } from "@/lib/domain";
 import type { RankedProfileResponse } from "@/lib/repositories/ranked.repo";
 import { getRankedTierProgress, RANKED_TIER_BANDS, type RankedTier } from "@/utils/rankedTier";
@@ -33,10 +33,8 @@ export interface ProfileRanks {
   rows: RankRow[];
   /** The best tier (the card's frame), null while unranked. */
   best: { tier: RankedTier; rp: number; slug: string; rank: number | null } | null;
-  /** Games with a table where the player has no place yet, in the leaderboard's order. */
+  /** Games without a rank or placement row, in leaderboard order. */
   unranked: string[];
-  /** Games whose ranked table hasn't started yet (no rank can be earned there today). */
-  soon: string[];
   /** Places actually held (placement in progress is not a rank). */
   rankedCount: number;
 }
@@ -59,11 +57,7 @@ export interface GameRankStanding {
 }
 export type ProfileGameRanks = Record<string, GameRankStanding | null>;
 
-/**
- * Only real places: Quiz Match from the ranked profile, the Tic Tac Toe and Auction boards, and the Season 3 per-game
- * ranks of the games whose ranked queue is open (`games`; a game missing from it has not started: "soon"). Once
- * `games` has Quiz Match or Tic Tac Toe (their rank-layer queue is open), that standing replaces the legacy row.
- */
+/** Kick Off and Tic Tac Toe use their Season 3 standing when available, otherwise their legacy table. */
 export function profileRanks(ranked: RankedProfileResponse | null, globalRank: RankPosition | null, boards: ProfileBoards | null, games: ProfileGameRanks = {}): ProfileRanks {
   const rows: RankRow[] = [];
   let best: ProfileRanks["best"] = null;
@@ -85,7 +79,7 @@ export function profileRanks(ranked: RankedProfileResponse | null, globalRank: R
   } else if (legacy && legacy.placementPlayed > 0) {
     rows.push({ kind: "placement", slug: QUIZ_MATCH, played: legacy.placementPlayed, required: Math.max(1, legacy.placementRequired) });
   }
-  for (const game of LEADERBOARD_GAMES) {
+  for (const game of RANKED_GAMES) {
     const standing = game.rankKey || game.rankLayer ? games[game.slug] : undefined;
     if (!standing) continue;
     if (standing.placed && standing.rp !== undefined && standing.tier) {
@@ -110,13 +104,11 @@ export function profileRanks(ranked: RankedProfileResponse | null, globalRank: R
   if (boards?.auction) pointRows.push({ kind: "points", slug: "auction", points: boards.auction.points, rank: boards.auction.rank });
   pointRows.sort((a, b) => (a.kind === "points" && b.kind === "points" ? a.rank - b.rank : 0));
   rows.push(...pointRows);
-  const placed = new Set(rows.filter((row) => row.kind !== "placement").map((row) => row.slug));
-  const open = LEADERBOARD_GAMES.filter((game) => !placed.has(game.slug));
+  const shown = new Set(rows.map((row) => row.slug));
   return {
     rows,
     best,
-    unranked: open.filter((game) => game.board !== null && (!game.rankKey || game.slug in games)).map((game) => game.slug),
-    soon: open.filter((game) => game.board === null || (game.rankKey && !(game.slug in games))).map((game) => game.slug),
-    rankedCount: placed.size,
+    unranked: RANKED_SLUGS.filter((slug) => !shown.has(slug)),
+    rankedCount: rows.filter((row) => row.kind !== "placement").length,
   };
 }

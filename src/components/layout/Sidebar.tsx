@@ -1,11 +1,14 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AppLogo } from "@/components/AppLogo";
+import { LogoSnow, TrophySnow, dropLogoSnow } from "./SidebarWinter";
 import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
+import { isPathActive } from "./app-shell/appShell.helpers";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -13,8 +16,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 const NAV_ITEMS = [
   { path: "/play", labelKey: "navigation.play" },
   { path: "/leaderboard", labelKey: "navigation.leaderboard" },
-  { path: "/social", labelKey: "navigation.social" },
-  { path: "/play/friend?tab=browse", labelKey: "navigation.lobbies", exact: true },
+  { path: "/play/friend", labelKey: "navigation.lobbies" },
   { path: "/events", labelKey: "navigation.events" },
   { path: "/store", labelKey: "navigation.store" },
   { path: "/profile", labelKey: "navigation.profile" },
@@ -35,22 +37,8 @@ interface SidebarProps {
   className?: string;
 }
 
-function isPathActive(currentPath: string, path: string, exact?: boolean) {
-  if (path === "/") return currentPath === "/";
-  const basePath = path.split("?")[0];
-  if (exact) return currentPath === basePath;
-  if (currentPath !== basePath && !currentPath.startsWith(`${basePath}/`)) return false;
-  // Don't match if another nav item is a more-specific prefix match
-  // e.g. "/play" should not match when on "/play/friend" because Lobbies owns that path
-  const hasMoreSpecificMatch = NAV_ITEMS.some((other) => {
-    const otherBase = other.path.split("?")[0];
-    return otherBase !== basePath && otherBase.startsWith(`${basePath}/`) &&
-      (currentPath === otherBase || currentPath.startsWith(`${otherBase}/`));
-  });
-  return !hasMoreSpecificMatch;
-}
-
 export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true, socialBadgeCount = 0, className, footerChrome }: SidebarProps) {
+  const trophy = useRef<HTMLDivElement>(null);
   const { SocialLinks, ContactModal } = footerChrome;
   const { t } = useLocale();
 
@@ -61,8 +49,16 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
     >
       <div className="flex items-center justify-center px-6 pt-8 pb-6">
         <div className="flex w-full items-center justify-center overflow-hidden">
-          <Link href={homeHref} prefetch={prefetchRoutes ? undefined : false} className="transition-opacity hover:opacity-80">
+          <Link
+            href={homeHref}
+            prefetch={prefetchRoutes ? undefined : false}
+            className="relative transition-opacity hover:opacity-80"
+            onClick={event => {
+              if (trophy.current) dropLogoSnow(event.currentTarget, trophy.current);
+            }}
+          >
             <AppLogo size="xl" />
+            <LogoSnow />
           </Link>
         </div>
       </div>
@@ -70,12 +66,13 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
       <ScrollArea className="flex-1 py-2">
         <nav className="flex flex-col items-center space-y-3 px-5">
           {VISIBLE_NAV_ITEMS.map((item) => {
-            const isActive = isPathActive(currentPath, item.path, "exact" in item ? item.exact : undefined);
-            const showSocialBadge = item.path === "/social" && socialBadgeCount > 0;
+            const isActive = isPathActive(currentPath, item.path);
+            const showSocialBadge = item.path === "/play/friend" && socialBadgeCount > 0;
 
             return (
               <Link
                 key={item.path}
+                aria-current={isActive ? "page" : undefined}
                 href={item.path === "/play" ? homeHref : item.path}
                 prefetch={prefetchRoutes ? undefined : false}
                 className={cn(
@@ -123,7 +120,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
             }
           />
         </div>
-        <div className="relative">
+        <div ref={trophy} className="relative">
           <Image
             src="/assets/brand/ucl-trophy.webp"
             alt="World Cup Trophy"
@@ -131,6 +128,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
             height={96}
             className="h-16 w-auto object-contain opacity-95"
           />
+          <TrophySnow />
         </div>
       </div>
     </aside>

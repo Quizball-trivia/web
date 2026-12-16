@@ -195,6 +195,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     logger.info('Socket event notification:new', { notificationId: data.id, type: data.type });
     const queryClient = getQueryClient();
     queryClient?.invalidateQueries({ queryKey: queryKeys.notifications.all });
+    if (data.type === 'friend_request') {
+      void queryClient?.invalidateQueries({ queryKey: queryKeys.social.requests() });
+    }
     const locale = normalizeLocale(storage.get<string>(STORAGE_KEYS.LOCALE, 'en'));
     const title = getI18nText(data.title, locale);
     if (title) toast.info(title);
@@ -391,10 +394,12 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     }
 
     if (data.code === 'INSUFFICIENT_TICKETS') {
-      // Localize by error code — the server message is English-only, and the
-      // errors.* namespace already carries en + ka strings for this code.
-      const locale = normalizeLocale(storage.get<string>(STORAGE_KEYS.LOCALE, 'en'));
-      toast.error(translate(locale, 'errors.INSUFFICIENT_TICKETS'));
+      // Draft failure is broadcast to both players. The ranked modal checks
+      // each wallet individually, so only a personal refusal warrants this toast.
+      if (data.meta?.source !== 'ranked_ticket_check') {
+        const locale = normalizeLocale(storage.get<string>(STORAGE_KEYS.LOCALE, 'en'));
+        toast.error(translate(locale, 'errors.INSUFFICIENT_TICKETS'));
+      }
       const qc = getQueryClient();
       if (qc) {
         void qc.invalidateQueries({ queryKey: queryKeys.store.wallet() });
@@ -870,6 +875,11 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     logger.info('Socket event auction:rejoin_available', { matchId: data.matchId });
     auctionStore.setFromRejoinAvailable(data);
   });
+  const refreshRankedWallet = () => {
+    void getQueryClient()?.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+  };
+  socket.on('auction:match_found', refreshRankedWallet);
+
   socket.on('auction:match_finished', (data: AuctionMatchFinishedPayload) => {
     const selfUserId = useRealtimeMatchStore.getState().selfUserId;
     if (!selfUserId || data.state.seats.some((seat) => seat.userId === selfUserId)) {
@@ -900,6 +910,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     gridStore.setSearchState(data);
   });
   socket.on('grid:match_found', (data: FootballGridMatchFoundPayload) => {
+    refreshRankedWallet();
     const gridStore = useFootballGridStore.getState();
     logger.info('Socket event grid:match_found', {
       matchId: data.matchId,
@@ -949,6 +960,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     useFootballGridStore.getState().setCommandResult(data);
   });
   socket.on('grid:completed', (data: FootballGridCompletedPayload) => {
+    refreshRankedWallet();
     logger.info('Socket event grid:completed', {
       matchId: data.matchId,
       stateVersion: data.terminalStateVersion,

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useIdentityLoadout, type Flair } from "@/features/flair/api";
 import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
 import { STADIUM_BY_ID, type HomeStadiumId } from "./catalog";
+import { useStadiumPreview } from "./useStadiumPreview";
 import { StadiumPicture } from "./StadiumPicture";
 import { stadiumLoadout } from "./store/StadiumsStoreSection";
 
@@ -13,7 +14,8 @@ const isStadiumId = (id: unknown): id is HomeStadiumId => typeof id === "string"
 /** The home stadium a profile shows: your equipped one, or (another player's) the one their public flair carries. */
 export function useHomeStadium(isSelf: boolean, flair: Flair | null | undefined): HomeStadiumId | null {
   const { loadout } = useIdentityLoadout(isSelf);
-  if (isSelf) return stadiumLoadout(loadout).equipped;
+  const preview = useStadiumPreview(isSelf && loadout?.enabled === false);
+  if (isSelf) return (preview ?? stadiumLoadout(loadout)).equipped;
   const other = (flair as { stadium?: string | null } | null | undefined)?.stadium;
   return isStadiumId(other) ? other : null;
 }

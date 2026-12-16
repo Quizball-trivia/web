@@ -13,6 +13,9 @@ vi.mock('@/lib/config', async (importOriginal) => ({
   SEASON_3_ENABLED: true,
 }));
 
+// These fixtures exercise the legacy tables when no live rank season is open.
+vi.mock('@/features/online-kit/useRankState', () => ({ fetchRankState: async () => null }));
+
 const playModes = vi.hoisted(() => ({ isAuctionCardEnabled: true, isTicTacToeEnabled: true }));
 vi.mock('@/lib/features/playModes', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/features/playModes')>()),
@@ -48,9 +51,6 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 const urls = () => replaceState.mock.calls.map((call) => String(call[2]));
-/** The game strip looks up the player's world place on every table to order itself; nothing else asked for a rank. */
-const onlyStripLookups = () =>
-  expect(getBoardRankMock.mock.calls.every(([, scope, season]) => (scope as { kind: string }).kind === 'global' && season === undefined)).toBe(true);
 const stripOrder = (container: HTMLElement) => [...container.querySelectorAll('[data-lb-game]')].map((tile) => tile.getAttribute('data-lb-game'));
 const replaceState = vi.spyOn(window.history, 'replaceState');
 
@@ -72,21 +72,15 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     expect(nav.replace).not.toHaveBeenCalled();
   });
 
-  it('keeps the filters for a game without a table, with a play prompt and an empty board, and loads no board', async () => {
+  it('keeps the country filter but falls back to Kick Off for an old Tenable link', async () => {
     nav.search = 'game=tenable&board=country&country=GE';
     const { container } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect(await screen.findByText('Play Football Tenable to get your rank')).toBeInTheDocument();
-    expect(screen.getByText('Ranked starts with Season 3')).toBeInTheDocument();
-    expect(container.querySelector('[data-lb-play-cta="tenable"]')).not.toBeNull();
-    expect(screen.getByRole('link', { name: 'Play Football Tenable' })).toHaveAttribute('href', '/football-tenable');
-    expect(screen.getByRole('tablist', { name: 'Choose a board' })).toBeInTheDocument();
-    expect(screen.queryByRole('tablist', { name: 'Players or standings' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('heading', { name: 'Top players in Georgia' })).toBeInTheDocument();
-    expect(screen.getByText('No ranks yet — be the first on this board')).toBeInTheDocument();
-    expect(getBoardMock).not.toHaveBeenCalled();
-    onlyStripLookups();
-    expect(getStandingsMock).not.toHaveBeenCalled();
-    expect(getSeasonsMock).not.toHaveBeenCalled();
+    expect(stripOrder(container).sort()).toEqual(['auction', 'match', 'mini-football-grid']);
+    for (const image of ['auction', 'quiz-match', 'mini-football-grid']) {
+      expect(container.querySelector(`[data-lb-game] img[src="/assets/play-redesign/grid-v2/${image}.webp"]`)).not.toBeNull();
+    }
   });
 
   it('asks a signed-in player without a rank on a table to play it', async () => {
@@ -100,7 +94,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
   it('sends Tic-Tac-Toe and Auction to the Play page, where their dialogs start them, unless their card is off', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('radio', { name: 'Football Tic-Tac-Toe' }));
+    await user.click(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' }));
     expect(await screen.findByRole('link', { name: 'Play Football Tic-Tac-Toe' })).toHaveAttribute('href', '/play');
     await user.click(screen.getByRole('radio', { name: 'Auction' }));
     expect(await screen.findByRole('link', { name: 'Play Auction' })).toHaveAttribute('href', '/play');
@@ -116,14 +110,15 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     }
   });
 
-  it("drops the previous game's standings when switching to a game without a table", async () => {
+  it("drops the previous game's standings when switching to Auction", async () => {
     nav.search = 'game=match&board=country&country=GE';
     getStandingsMock.mockResolvedValue({ standings: [{ key: 'GE', rank: 2, players: 40, score: 1234, topPlayer: null }], viewer: null });
     const user = userEvent.setup();
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     expect(await screen.findByText(/#2 · 1,234/)).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: 'Football Tenable' }));
-    expect(await screen.findByText('No ranks yet — be the first on this board')).toBeInTheDocument();
+    getStandingsMock.mockResolvedValue({ standings: [], viewer: null });
+    await user.click(await screen.findByRole('radio', { name: 'Auction' }));
+    await waitFor(() => expect(screen.queryByText(/#2 · 1,234/)).not.toBeInTheDocument());
     expect(screen.queryByText(/#2 · 1,234/)).not.toBeInTheDocument();
   });
 
@@ -137,7 +132,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     expect(container.querySelector('[data-lb-play-cta]')).toBeNull();
   });
 
-  it('keeps the sign-in prompt for a guest on a table, and the play prompt on a game without one', async () => {
+  it('keeps the sign-in prompt for a guest even with an old game link', async () => {
     useAuthStore.setState({ status: 'anonymous', user: null });
     const first = render(<LeaderboardScreen />, { wrapper });
     expect(await screen.findByText('Get your own world rank')).toBeInTheDocument();
@@ -146,14 +141,14 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
 
     nav.search = 'game=tenable';
     const second = render(<LeaderboardScreen />, { wrapper });
-    expect(await screen.findByText('Play Football Tenable to get your rank')).toBeInTheDocument();
-    expect(second.container.querySelector('[data-lb-play-cta="tenable"]')).not.toBeNull();
+    expect(await screen.findByText('Get your own world rank')).toBeInTheDocument();
+    expect(second.container.querySelector('[data-lb-play-cta]')).toBeNull();
   });
 
   it('switches to the Tic Tac Toe table and remembers the choice', async () => {
     const user = userEvent.setup();
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    await user.click(await screen.findByRole('radio', { name: 'Football Tic-Tac-Toe' }));
+    await user.click(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' }));
     await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ticTacToe', { kind: 'global' }, 50, 0, undefined));
     await waitFor(() => expect(urls().at(-1)).toBe('/leaderboard?game=mini-football-grid'));
     expect(window.localStorage.getItem('quizball:leaderboard-game')).toBe('mini-football-grid');
@@ -170,17 +165,16 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     vi.clearAllMocks();
     nav.search = 'mode=ticTacToe';
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect(await screen.findByRole('radio', { name: 'Football Tic-Tac-Toe' })).toHaveAttribute('aria-checked', 'true');
+    expect(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' })).toHaveAttribute('aria-checked', 'true');
     await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ticTacToe', { kind: 'global' }, 50, 0, undefined));
     expect(getBoardMock).not.toHaveBeenCalledWith('auction', expect.anything(), 50, 0, undefined);
   });
 
-  it('restores a remembered game without a table without asking for any board first', async () => {
+  it('ignores a remembered game outside the three ranked games', async () => {
     window.localStorage.setItem('quizball:leaderboard-game', 'tenable');
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
-    expect(await screen.findByText('No ranks yet — be the first on this board')).toBeInTheDocument();
-    expect(getBoardMock).not.toHaveBeenCalled();
-    onlyStripLookups();
+    expect(await screen.findByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
+    await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'global' }, 50, 0, undefined));
   });
 
   it('moves the choice with the arrow keys from a single tab stop, in the strip\'s order', async () => {
@@ -206,7 +200,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     const { container } = render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     await screen.findByRole('radio', { name: 'Kick Off' });
     // Popularity without the Play page's numbers: its hot row's hand-made order, then the daily row's.
-    expect(stripOrder(container).slice(0, 5)).toEqual(['mini-football-grid', 'match', 'auction', 'football-draft', 'tenable']);
+    expect(stripOrder(container)).toEqual(['mini-football-grid', 'match', 'auction']);
     expect(screen.getByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
   });
 
@@ -226,7 +220,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     useAuthStore.setState({ status: 'anonymous', user: null });
     const { container } = render(<LeaderboardScreen />, { wrapper });
     await screen.findByRole('radio', { name: 'Kick Off' });
-    expect(stripOrder(container).slice(0, 3)).toEqual(['match', 'auction', 'football-draft']);
+    expect(stripOrder(container)).toEqual(['match', 'auction', 'mini-football-grid']);
     expect(getBoardRankMock).not.toHaveBeenCalled();
   });
 });

@@ -318,3 +318,20 @@ describe("StoreCrates: server-owned opens, lost replies and accounts", () => {
     expect(screen.queryByText("Pebble")).toBeNull();
   });
 });
+
+it("shows local demo draws only for an absent catalogue, never for a blocked account", async () => {
+  vi.stubEnv("NODE_ENV", "development");
+  try {
+    api.fetchCrates.mockResolvedValue(null);
+    const { view } = await mount();
+    expect(await screen.findAllByText("Preview draw")).toHaveLength(3);
+    view.unmount();
+    api.fetchCrates.mockResolvedValue({ blocked: true, crates: [] });
+    await mount();
+    await screen.findByText("store.rm.unavailable");
+    expect(screen.queryByText("Preview draw")).toBeNull();
+    expect(api.createCrateIntent).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

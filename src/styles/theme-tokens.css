@@ -54,6 +54,13 @@
   --color-store-card: hsl(var(--store-card));
   --color-store-accent: hsl(var(--store-accent));
   /* Season Road night palette (the Road set and the Season Pass) */
+  --color-ticket-empty: #ff3600;
+  --color-lobby-deep: #1a35a1;
+  --color-rank-panel: #1a2337;
+  --color-rank-panel-hover: #263552;
+  --color-premium-deep: #102256;
+  --color-road-stub: #f2ead3;
+  --color-road-stub-hover: #fff7df;
   --color-road-night: #0E1B3D;
   --color-road-ink: #0A1433;
   --color-road-deep: #050B1F;
@@ -130,4 +137,17 @@
   --color-game-collection-green: #0e2f14;
   --color-game-collection-purple: #2a1240;
   --color-game-collection-shadow: #12081f;
+}
+
+/* Shared by the Play shell, list controls and preview panels. */
+@theme static {
+  --color-play-ink: #0b1020;
+  --color-play-nav: #080d1b;
+  --color-play-panel: #141b33;
+  --color-play-panel-hover: #1c2547;
+  --color-play-muted: #a9b4d6;
+  --color-play-ordinal: #7c89b5;
+  --color-play-invite: #c9d2ff;
+  --color-play-room: #1a2fb8;
+  --color-play-divider: #232c4f;
 }

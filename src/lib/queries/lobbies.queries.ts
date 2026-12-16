@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { PublicLobby } from '@/lib/domain/lobby';
-import { isDuelGameId, LOBBY_MODES } from '@/lib/lobby/lobbyModes';
+import { isDuelGameId, isRoomGameEnabled, LOBBY_MODES, ROOM_GAMES } from '@/lib/lobby/lobbyModes';
 import { lobbiesRepo } from '@/lib/repositories/lobbies.repo';
 
 export const lobbiesKeys = {
@@ -17,10 +17,12 @@ export function usePublicLobbies() {
         Object.prototype.hasOwnProperty.call(LOBBY_MODES, gameMode) ? gameMode as PublicLobby["gameMode"] : "friendly_possession";
       // Map API type to Domain type. `duelGame` is read defensively: the generated API types predate it.
       return result.items.map((item): PublicLobby => {
+        const roomGame: unknown = (item as { roomGame?: unknown }).roomGame;
         const duelGame: unknown = (item as { duelGame?: unknown }).duelGame;
         return {
           ...item,
           gameMode: normalizeGameMode(item.gameMode),
+          roomGame: isRoomGameEnabled(roomGame, ROOM_GAMES) ? roomGame : null,
           duelGame: isDuelGameId(duelGame) ? duelGame : null,
           host: {
             ...item.host,
@@ -31,6 +33,7 @@ export function usePublicLobbies() {
         };
       });
     },
-    staleTime: 1000 * 10, // 10 seconds
+    staleTime: 10_000,
+    refetchInterval: 10_000,
   });
 }

@@ -1,0 +1,110 @@
+.ticket {
+  container-type: inline-size;
+  overflow: hidden;
+  color: #000;
+  --paper: #ffe500;
+  border-radius: 20px;
+}
+/* Only the top half moves. The price and button stay in place from the first frame. */
+.brand {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  border-radius: 20px 20px 0 0;
+  transform-origin: bottom center;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 5% 5.5% 5.5%;
+}
+.brand h3 { font-size: 4.4cqw; font-weight: 800; line-height: 1.05; }
+.brand strong {
+  display: block;
+  font-size: 11.6cqw;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.055em;
+}
+.brand svg { width: 34%; height: auto; margin: -3% -1% -4% 0; }
+.perforation { position: relative; z-index: 1; border-top: 3px dashed #0004; background: var(--paper); }
+.perforation::before, .perforation::after {
+  content: "";
+  position: absolute;
+  top: -1.5px;
+  width: 7.6cqw;
+  height: 7.6cqw;
+  border-radius: 50%;
+  background: var(--color-brand-blue);
+  transform: translateY(-50%);
+}
+.perforation::before { left: -3.8cqw; }
+.perforation::after { right: -3.8cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  .brand { animation: unfold 650ms 80ms backwards; }
+  .brand::before, .brand::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .brand::before {
+    background: linear-gradient(transparent, #8f450088);
+    animation: crease 480ms 80ms ease-out backwards;
+  }
+  .brand::after {
+    width: 25%;
+    background: linear-gradient(90deg, transparent, #fff6 40%, #fffc 55%, transparent 75%);
+    animation: glint 520ms 510ms ease-in-out backwards;
+  }
+}
+
+@keyframes unfold {
+  0% { transform: perspective(720px) rotateX(84deg); animation-timing-function: cubic-bezier(.35,.24,.29,1); }
+  62% { transform: perspective(720px) rotateX(-8deg); animation-timing-function: ease-in-out; }
+  82% { transform: perspective(720px) rotateX(3deg); animation-timing-function: ease-out; }
+  100% { transform: perspective(720px) rotateX(0); }
+}
+@keyframes crease {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes glint {
+  from { transform: translateX(180%) skewX(-22deg); opacity: 0; }
+  38%, 68% { opacity: 1; }
+  to { transform: translateX(440%) skewX(-22deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand svg { transition: transform 280ms cubic-bezier(.2,.8,.25,1.5); }
+  .ticket:not(.compact):has(button:active) .brand svg {
+    transform: scale(.86) rotate(8deg);
+    transition-duration: 50ms;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ticket { transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  .ticket:not(.compact):has(button:hover:not(:active)) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px #04146055;
+  }
+  .ticket:not(.compact):has(button:hover:not(:active)) .brand svg { transform: rotate(-9deg) scale(1.08); }
+}
+
+.compact { border-radius: 16px; }
+.compact .brand {
+  align-items: center;
+  padding: 4.5% 5.5%;
+  border-radius: inherit;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.compact .brand svg { margin-block: -8%; }
+.compact .perforation { border-top-width: 2px; }
+.compact .perforation::before, .compact .perforation::after {
+  width: 5.2cqw;
+  height: 5.2cqw;
+  top: -1px;
+}
+.compact .perforation::before { left: -2.6cqw; }
+.compact .perforation::after { right: -2.6cqw; }

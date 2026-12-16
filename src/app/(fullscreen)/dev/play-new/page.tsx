@@ -2,6 +2,8 @@
 
 import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { FixedLocaleProvider } from "@/contexts/LocaleContext";
+import { isSupportedLocale } from "@/lib/i18n/locale-config";
 
 import { GAMES } from "@/features/play-redesign/fixtures";
 import { FavContext, useFavState } from "@/features/play-redesign/InkFinder";
@@ -12,6 +14,7 @@ import { GamePage } from "@/features/play-redesign/v2/GamePage";
 import { PlayPage } from "@/features/play-redesign/v2/PlayPage";
 import { BadgesPage } from "@/features/play-redesign/v2/Badges";
 import { PROFILE_VERSIONS, ProfileNew } from "@/features/play-redesign/v2/ProfileNew";
+import { SocialHub } from "@/features/play-redesign/v2/SocialHub";
 import { Shell, type Page } from "@/features/play-redesign/v2/Shell";
 
 const PAGES: Page[] = ["play", "game", "tables", "events", "social", "store", "profile"];
@@ -36,10 +39,12 @@ function Prototype() {
   const favState = useFavState();
   const raw = params.get("p") as Page | null;
   const page: Page = raw && PAGES.includes(raw) ? raw : "play";
+  const lang = params.get("lang");
   const pv = params.get("pv") ?? "a";
   const game = GAMES.find((g) => g.slug === params.get("g")) ?? GAMES[0];
 
-  const nav = (p: Page, slug?: string) => router.push(`/dev/play-new?p=${p}${slug ? `&g=${slug}` : ""}`);
+  const languageQuery = isSupportedLocale(lang) ? `&lang=${lang}` : "";
+  const nav = (p: Page, slug?: string) => router.push(`/dev/play-new?p=${p}${slug ? `&g=${slug}` : ""}${languageQuery}`);
   const openGame = (slug: string) => nav("game", slug);
 
   const body =
@@ -58,14 +63,16 @@ function Prototype() {
       </>
     )
     : page === "events" ? <Placeholder title="Events" />
-    : page === "social" ? <Placeholder title="Friends" />
+    : page === "social" ? <SocialHub key="social" />
     : page === "store" ? <Placeholder title="Store" />
-    : <PlayPage />;
+    : <SocialHub><PlayPage /></SocialHub>;
 
   return (
     <FavContext.Provider value={favState}>
       <OpenGameContext.Provider value={openGame}>
-        <Shell page={page} go={(p) => nav(p)}>{body}</Shell>
+        <Shell page={page} go={(p) => nav(p)}>
+          {isSupportedLocale(lang) ? <FixedLocaleProvider locale={lang}>{body}</FixedLocaleProvider> : body}
+        </Shell>
       </OpenGameContext.Provider>
     </FavContext.Provider>
   );

@@ -48,7 +48,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
     case "grid":
       add("online", "/tic-tac-toe?source=matchmaking&pack=european");
       add("friends", "/friend/room/new?game=football_grid");
-      add("daily", "/daily-grid");
+      add("play", "/daily-grid");
       break;
     case "auction":
       add("online", "/auction");
@@ -56,7 +56,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
       break;
     case "codenames":
       add("friends", isRoomGameEnabled("codenames", roomGames) ? "/friend/room/new?room=codenames" : null);
-      add("daily", "/codenames");
+      add("play", "/codenames");
       break;
   }
 
@@ -68,7 +68,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
   if (duel && isDuelGameEnabled(duel, duelGames)) add("friends", `/friend/room/new?duel=${duel}`);
 
   if (card.href) add("play", card.href);
-  if (card.mode) add(card.mode.dailyType || card.group === "daily" ? "daily" : "play", hrefFor(card.mode), card.dailyDone);
+  if (card.mode) add(card.slug === "sky-shot" ? "daily" : "play", hrefFor(card.mode), card.dailyDone);
   return actions;
 }
 

@@ -220,7 +220,7 @@ function UnlockStage({ at, reduce, onDone }: { at: number; reduce: boolean; onDo
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: reduce ? 0 : T.words, duration: 0.3, ease: OUT }}
       >
-        <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{copy.name} · {copy.premium}</p>
+        <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{copy.name}</p>
         <h2 className="mt-3 text-[28px] uppercase text-white sm:text-[40px]" style={HEAD}>{copy.unlocked}</h2>
         <p className="mt-2 font-poppins text-[13px] font-medium text-white/55">{fill(copy.rewardsUnlocked, { n: passItems.length })}</p>
         <button

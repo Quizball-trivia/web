@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GUEST_LOBBIES_ENABLED, RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
+import { RankedTicketOffer } from "@/features/store/tickets/RankedTicketOffer";
 import { ModeConfirmModal } from "@/components/shared/ModeConfirmModal";
 import { FriendPlayModal } from "@/components/shared/FriendPlayModal";
 import { TrainingOfferModal } from "@/features/training/components/TrainingOfferModal";
@@ -25,7 +26,9 @@ import { findPublicGameByModeId, publicGamePath as gamePagePath } from "@/lib/se
 export type PlayMode = "ranked" | "friendly" | "solo";
 
 export interface PlayModeFlowOptions {
-  onSelectMode: (mode: PlayMode) => void;
+  onSelectMode: (mode: PlayMode, onRankedBlocked?: (reason: "empty" | "unavailable") => void) => void;
+  onCancelRanked?: () => void;
+  onRankedGame?: (href: string, onEmpty: () => void) => void;
   /** Opens the normal confirmation modal immediately for deep-linked flows. */
   initialMode?: PlayMode;
   /** If provided, called when ranked card is clicked BEFORE the confirm modal opens.
@@ -60,6 +63,8 @@ export interface PlayModeFlowOptions {
  */
 export function usePlayModeFlows({
   onSelectMode,
+  onCancelRanked,
+  onRankedGame,
   initialMode,
   onRankedIntercept,
   trainingOffer,
@@ -73,6 +78,16 @@ export function usePlayModeFlows({
   const [selectedMode, setSelectedMode] = useState<PlayMode | null>(
     initialMode ?? null,
   );
+  const [previousMode, setPreviousMode] = useState(initialMode);
+  if (previousMode !== initialMode) {
+    setPreviousMode(initialMode);
+    setSelectedMode(initialMode ?? null);
+  }
+  const [emptyGame, setEmptyGame] = useState<string | null>(null);
+  const playRanked = (href: string) => {
+    if (SEASON_3_ENABLED && onRankedGame) onRankedGame(href, () => setEmptyGame(href));
+    else router.push(href);
+  };
   const [auctionModalOpen, setAuctionModalOpen] = useState(false);
   const [auctionOfferOpen, setAuctionOfferOpen] = useState(false);
   // The pack chosen before the Tic Tac Toe offer interrupted "Find opponent" — skipping continues with it.
@@ -164,7 +179,7 @@ export function usePlayModeFlows({
     // Season 3: Play goes straight to the match (no training offer, no old-rules confirm); Training stays behind the
     // dialog's "How to play" link.
     if (SEASON_3_ENABLED) {
-      onSelectMode('ranked');
+      onSelectMode('ranked', reason => { if (reason === 'empty') setSelectedMode('ranked'); });
       return;
     }
     if (trainingOffer?.shouldOffer) {
@@ -207,21 +222,32 @@ export function usePlayModeFlows({
 
   const handleConfirm = () => {
     if (!selectedMode) return;
+    // A ranked deep link can reach this dialog without going through Find opponents.
+    if (selectedMode === 'ranked' && isGuest) {
+      setSelectedMode(null);
+      findRankedOpponents();
+      return;
+    }
     // Keep the modal OPEN: the PLAY button switches to its starting spinner
     // while onSelectMode does its pre-navigation work (ranked refetches the
     // live wallet before router.push) and the game route loads. Closing the
     // modal here left the play screen with zero feedback for that window,
     // which read as "the tap didn't register". The modal unmounts naturally
     // with the page on navigation.
-    onSelectMode(selectedMode);
+    onSelectMode(selectedMode, reason => { if (reason === 'unavailable') setSelectedMode(null); });
   };
 
   const modals = (
     <>
+      {emptyGame && <RankedTicketOffer onClose={() => setEmptyGame(null)} />}
       <ModeConfirmModal
         mode={selectedMode !== 'friendly' ? selectedMode : null}
         isOpen={!!selectedMode && selectedMode !== 'friendly'}
-        onOpenChange={(open) => !open && setSelectedMode(null)}
+        onOpenChange={open => {
+          if (open) return;
+          if (selectedMode === 'ranked') onCancelRanked?.();
+          setSelectedMode(null);
+        }}
         onConfirm={handleConfirm}
         ticketsRemaining={ticketsRemaining}
       />
@@ -259,7 +285,7 @@ export function usePlayModeFlows({
             setAuctionOfferOpen(true);
             return;
           }
-          router.push('/auction');
+          playRanked('/auction');
         }}
         onTraining={startAuctionTraining}
         onPlayWithFriend={isGuest && !GUEST_LOBBIES_ENABLED ? undefined : () => { setAuctionModalOpen(false); void startFriendRoom('auction'); }}
@@ -276,7 +302,7 @@ export function usePlayModeFlows({
           onSkip={() => {
             setAuctionOfferOpen(false);
             auctionTraining.onSkip();
-            router.push('/auction');
+            playRanked('/auction');
           }}
         />
       )}
@@ -299,7 +325,7 @@ export function usePlayModeFlows({
             setGridOffer({ pack });
             return;
           }
-          router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
+          playRanked(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
         }}
         onTraining={startGridTraining}
         onPlayWithFriend={isGuest && !GUEST_LOBBIES_ENABLED ? undefined : () => { setGridModalOpen(false); void startFriendRoom('football_grid'); }}
@@ -319,7 +345,7 @@ export function usePlayModeFlows({
             const pack = gridOffer?.pack ?? 'european';
             setGridOffer(null);
             gridTraining.onSkip();
-            router.push(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
+            playRanked(`/tic-tac-toe?source=matchmaking&pack=${pack}`);
           }}
         />
       )}

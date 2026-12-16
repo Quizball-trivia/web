@@ -30,6 +30,7 @@ interface SkyShotCopy {
   finish: string;
   /** Before a countdown to the next day's prompts. */
   /** The lobby's one big button. */
+  guestPrompt: string;
   kickOff: string;
   nextIn: string;
   endTitle: string;
@@ -76,6 +77,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} answers fit this one.`,
     nextKick: "Next kick",
     finish: "See my result",
+    guestPrompt: "Sign up to save your progress and join the leaderboard.",
     kickOff: "Kick off",
     nextIn: "New kicks in",
     endTitle: "Sky Shot",
@@ -119,6 +121,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `ამ კითხვას ${n} პასუხი ერგება.`,
     nextKick: "შემდეგი დარტყმა",
     finish: "შედეგის ნახვა",
+    guestPrompt: "დარეგისტრირდი, რომ შეინახო პროგრესი და მოხვდე ლიდერთა ცხრილში.",
     kickOff: "დაარტყი",
     nextIn: "ახალ დარტყმებამდე",
     endTitle: "Sky Shot",
@@ -162,6 +165,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} respuestas cumplen con esta.`,
     nextKick: "Siguiente remate",
     finish: "Ver mi resultado",
+    guestPrompt: "Regístrate para guardar tu progreso y entrar en la clasificación.",
     kickOff: "¡A patear!",
     nextIn: "Nuevos remates en",
     endTitle: "Sky Shot",
@@ -205,6 +209,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `Bu soruya ${n} cevap uyuyor.`,
     nextKick: "Sonraki vuruş",
     finish: "Sonucumu gör",
+    guestPrompt: "İlerlemeni kaydetmek ve sıralamaya girmek için kaydol.",
     kickOff: "Vur",
     nextIn: "Yeni vuruşlara kalan",
     endTitle: "Sky Shot",
@@ -248,6 +253,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `Подходящих ответов: ${n}.`,
     nextKick: "Следующий удар",
     finish: "Мой результат",
+    guestPrompt: "Зарегистрируйся, чтобы сохранить прогресс и попасть в рейтинг.",
     kickOff: "Бей",
     nextIn: "Новые удары через",
     endTitle: "Sky Shot",
@@ -291,6 +297,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} respostas se encaixam nesta.`,
     nextKick: "Próximo chute",
     finish: "Ver meu resultado",
+    guestPrompt: "Cadastre-se para salvar seu progresso e entrar no ranking.",
     kickOff: "Chutar",
     nextIn: "Novos chutes em",
     endTitle: "Sky Shot",
@@ -334,6 +341,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     answers: (n) => `${n} Antworten passen hier.`,
     nextKick: "Nächster Schuss",
     finish: "Mein Ergebnis",
+    guestPrompt: "Registriere dich, um deinen Fortschritt zu speichern und in die Rangliste zu kommen.",
     kickOff: "Anstoß",
     nextIn: "Neue Schüsse in",
     endTitle: "Sky Shot",
@@ -350,6 +358,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   it: {
+    guestPrompt: "Registrati per salvare i progressi ed entrare in classifica.",
     brand: ["SKY", "SHOT"],
     tag: "Più rara è la risposta, più in alto sale il pallone",
     lines: (kicks, seconds) => [
@@ -421,6 +430,7 @@ ${row} ${score}/${max}`,
     answers: (n) => `${n} réponses correspondent.`,
     nextKick: "Frappe suivante",
     finish: "Voir mon résultat",
+    guestPrompt: "Inscris-toi pour sauvegarder ta progression et figurer au classement.",
     kickOff: "Frappe",
     nextIn: "Nouvelles frappes dans",
     endTitle: "Sky Shot",
@@ -464,6 +474,7 @@ ${row} ${score}/${max}`,
     answers: (n) => `${n} απαντήσεις ταιριάζουν εδώ.`,
     nextKick: "Επόμενο σουτ",
     finish: "Δες το αποτέλεσμα",
+    guestPrompt: "Κάνε εγγραφή για να αποθηκεύσεις την πρόοδό σου και να μπεις στην κατάταξη.",
     kickOff: "Σούταρε",
     nextIn: "Νέα σουτ σε",
     endTitle: "Sky Shot",

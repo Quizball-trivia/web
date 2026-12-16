@@ -184,7 +184,7 @@ describe("Season Road page from the server's Road (invented data)", () => {
     await waitFor(() => expect(tile(7)).not.toBeNull());
     expect(tile(7)!.dataset.roadBy).toBe("pass");
     expect(tile(7)!.dataset.roadState).toBe("owned");
-    expect(document.querySelector('[data-road-note="pass"]')!.textContent).toBe("Unlocked with Premium");
+    expect(document.querySelector('[data-road-note="pass"]')!.textContent).toBe("Unlocked with Season Pass");
     expect(document.querySelector("[data-road-equip]")).not.toBeNull();
   });
 

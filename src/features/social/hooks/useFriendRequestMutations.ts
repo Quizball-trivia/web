@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import type { SocialPlayer } from "@/lib/queries/social.queries";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import {
   acceptFriendRequest,
@@ -36,9 +37,21 @@ export function useFriendRequestMutations({ send, accept, decline }: UseFriendRe
 
   const sendRequestMutation = useMutation({
     mutationFn: (targetUserId: string) => createFriendRequest({ targetUserId }),
-    onSuccess: async () => {
-      await invalidateSocialQueries();
+    onSuccess: (_, targetUserId) => {
+      // Reflect the confirmed write across cached search terms immediately.
+      queryClient.setQueriesData<SocialPlayer[]>(
+        { queryKey: [...queryKeys.social.all, "search"] },
+        (players) => players?.map((player) =>
+          player.id === targetUserId ? { ...player, friendStatus: "pending_sent" } : player
+        ),
+      );
+      // A search started before the write can still return an old status.
+      void queryClient.invalidateQueries({
+        queryKey: [...queryKeys.social.all, "search"],
+        predicate: (query) => query.state.fetchStatus === "fetching",
+      });
       if (send) toast.success(send.success);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.social.requests() });
     },
     onError: (error) => {
       if (send) toast.error(resolveErrorMessage(send, error));

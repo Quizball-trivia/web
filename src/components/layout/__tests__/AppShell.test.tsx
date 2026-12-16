@@ -9,7 +9,9 @@ function render(ui: ReactElement) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return rtlRender(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return rtlRender(ui, {
+    wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -133,6 +135,10 @@ vi.mock('@/lib/realtime/useRealtimeConnection', () => ({
 }));
 
 // Heavy children
+vi.mock('@/features/social/LiveFriendsLauncher', () => ({
+  LiveFriendsLauncher: ({ viewer, requests }: { viewer: string; requests: number }) =>
+    <button data-testid="friends-launcher">{viewer} {requests}</button>,
+}));
 vi.mock('@/components/layout/Sidebar', () => ({
   Sidebar: ({ currentPath, socialBadgeCount, prefetchRoutes }: { currentPath: string; socialBadgeCount: number; prefetchRoutes?: boolean }) => (
     <aside
@@ -294,6 +300,7 @@ afterEach(() => {
 
 // Import after all mocks are registered.
 import { AppShell } from '../AppShell';
+import { useImmersiveStore } from '@/stores/immersive.store';
 
 function renderShell(children: React.ReactNode = <div data-testid="page-children">Page</div>) {
   return render(<AppShell>{children}</AppShell>);
@@ -307,8 +314,46 @@ describe('AppShell — children + chrome', () => {
   it.each(['anonymous'] as const)('does not load member invitations or notifications for %s guests', (status) => {
     seedAuth({ status, user: null });
     renderShell();
+    expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
     expect(screen.queryByTestId('challenge-invite-prompt')).not.toBeInTheDocument();
     expect(screen.queryByTestId('notifications')).not.toBeInTheDocument();
+  });
+});
+
+describe('AppShell — floating friends', () => {
+  it.each(['/play', '/social', '/play/friend', '/profile/alpha', '/leaderboard', '/settings', '/store', '/collection', '/events', '/daily/challenges'])('mounts one launcher on %s', async (path) => {
+    pathnameMock.mockReturnValue(path);
+    renderShell();
+    expect(await screen.findByTestId('friends-launcher')).toHaveTextContent('self-user 2');
+  });
+  it.each(['/game', '/play/game/kick-off', '/daily/challenges/test', '/missing-xi', '/sky-shot', '/football-draft', '/en/games/auction'])('excludes %s', (path) => {
+    pathnameMock.mockReturnValue(path);
+    renderShell();
+    expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
+  });
+  it('removes the launcher during a live takeover without a route change', async () => {
+    pathnameMock.mockReturnValue('/events');
+    const { enter, leave } = useImmersiveStore.getState();
+    enter();
+    try {
+      const { unmount } = renderShell();
+      expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
+      unmount();
+    } finally {
+      leave();
+    }
+    renderShell();
+    expect(await screen.findByTestId('friends-launcher')).toBeInTheDocument();
+  });
+  it('supports waiting rooms and hides when play begins', async () => {
+    pathnameMock.mockReturnValue('/friend/room/ROOM1');
+    seedRealtime({ lobby: { status: 'waiting', hostUserId: 'self-user', members: [{ userId: 'self-user' }] } });
+    const {unmount} = renderShell();
+    expect(await screen.findByTestId('friends-launcher')).toBeInTheDocument();
+    unmount();
+    seedRealtime({ lobby: { status: 'active', members: [] } });
+    renderShell();
+    expect(screen.queryByTestId('friends-launcher')).not.toBeInTheDocument();
   });
 });
 
@@ -503,7 +548,7 @@ describe('AppShell — banner callbacks fire the right store / socket actions', 
     expect(socketEmitMock).toHaveBeenCalledWith('match:forfeit', { matchId: 'MX' });
   });
 
-  it('lobby banner Leave → emits lobby:leave, resets realtime, clears ranked matchmaking', async () => {
+  it('can leave two different waiting rooms in one shell without reloading', async () => {
     pathnameMock.mockReturnValue('/leaderboard');
     const reset = vi.fn();
     seedRealtime({
@@ -517,7 +562,7 @@ describe('AppShell — banner callbacks fire the right store / socket actions', 
       },
       reset,
     });
-    renderShell();
+    const view = renderShell();
     const leaves = screen.getAllByText(/appShell.leave/);
     fireEvent.click(leaves[0]);
     expect(socketEmitMock).toHaveBeenCalledWith('lobby:leave', {
@@ -527,6 +572,17 @@ describe('AppShell — banner callbacks fire the right store / socket actions', 
       expect(reset).toHaveBeenCalled();
       expect(clearRankedMatchmakingMock).toHaveBeenCalled();
     });
+    seedRealtime({
+      lobby: {
+        status: 'waiting', mode: 'friendly', inviteCode: 'ROOM3', lobbyId: 'L2',
+        displayName: 'Second', members: [{ userId: 'self-user' }],
+      },
+      reset,
+    });
+    view.rerender(<AppShell>Second room</AppShell>);
+    fireEvent.click(screen.getAllByText(/appShell.leave/)[0]);
+    await waitFor(() => expect(reset).toHaveBeenCalledTimes(2));
+    expect(socketEmitMock.mock.calls.filter(([event]) => event === 'lobby:leave')).toHaveLength(2);
   });
 
   it('completed-match banner View Results → routes to /game with finalResults stage', () => {
@@ -595,7 +651,7 @@ describe('AppShell — chrome details', () => {
   it('renders the navbar coins and tickets from the wallet query', () => {
     renderShell();
     expect(screen.getAllByText('1,500').length).toBeGreaterThan(0);
-    expect(screen.getAllByAltText('Tickets').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('7').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Tickets.*3/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('3').length).toBeGreaterThan(0);
   });
 });

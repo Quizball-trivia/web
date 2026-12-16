@@ -30,6 +30,7 @@ const TierFrameAvatar = dynamic(
 
 interface AppShellProfileMenuProps {
   variant: 'desktop' | 'mobile';
+  compactOnPhone?: boolean;
   playerStats: PlayerStats;
   authUserCountry?: string | null;
   onRequestLogout: () => void;
@@ -37,6 +38,7 @@ interface AppShellProfileMenuProps {
 
 export function AppShellProfileMenu({
   variant,
+  compactOnPhone,
   playerStats,
   authUserCountry,
   onRequestLogout,
@@ -71,6 +73,7 @@ export function AppShellProfileMenu({
   ) : (
     <button data-qb-profile-trigger="mobile" className="flex min-w-0 items-center gap-2 rounded-full focus:outline-none">
       <TierFrameAvatar
+        className={compactOnPhone ? "max-md:scale-110" : undefined}
         tier={tier}
         ballId={ballId}
         avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
@@ -78,7 +81,7 @@ export function AppShellProfileMenu({
         countryCode={authUserCountry ?? undefined}
         size="sm"
       />
-      <div className="flex min-w-0 flex-col items-start text-left">
+      <div className={`flex min-w-0 flex-col items-start text-left ${compactOnPhone ? "max-md:sr-only" : ""}`}>
         <div className="max-w-[8.5rem] truncate text-sm font-black uppercase tracking-[0.03em] text-white">
           {playerStats.username}
         </div>

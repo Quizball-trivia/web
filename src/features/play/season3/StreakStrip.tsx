@@ -5,21 +5,17 @@ import { Check, ChevronRight, Flame } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 
-/**
- * The Play page's daily line (owner 12-04): only the streak and its one rule, win one online game today. No Matchday
- * calendar, dailies or first-play counts beside it. Tap opens the streak window; the at-risk clock is StreakNotices'.
- */
-export function StreakStrip({ days, wonToday, rule = "win", onOpen }: {
+/** The same Sky Shot completion rule as the streak sheet. */
+export function StreakStrip({ days, wonToday, onOpen }: {
   days: number;
   wonToday: boolean;
-  rule?: "win" | "play";
   /** Opens the streak window; absent for guests and older backends. */
   onOpen?: (returnTo: HTMLElement) => void;
 }) {
   const { t } = useLocale();
   const tr = t as (key: string, values?: Record<string, string | number>) => string;
   const running = days > 0;
-  const line = wonToday ? tr("streak.wonToday") : running ? tr(rule === "play" ? "streak.needPlay" : "streak.needWin") : tr("streak.startHint");
+  const line = tr(wonToday ? "streak.skyDone" : "streak.skyNeed");
   const body = (
     <>
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", running ? "bg-brand-yellow/15" : "bg-white/[0.06]")} aria-hidden>

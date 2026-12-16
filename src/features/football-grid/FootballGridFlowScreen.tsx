@@ -7,6 +7,7 @@ import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSt
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
+import { RankedTicketOffer } from '@/features/store/tickets/RankedTicketOffer';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { QuitMatchModal } from '@/components/match/QuitMatchModal';
@@ -55,6 +56,7 @@ import {
 } from '@/features/mini-games/footballGrid.analytics';
 import { MiniGameShell } from '@/features/mini-games/components/MiniGameShell';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
+import { AddOpponentFriendButton } from '@/features/game/results/AddOpponentFriendButton';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
 import { CoinRewardChip, RewardChip } from '@/features/game/results/RankedProgressionPanel';
 import { CriterionAsset } from './components/CriterionAsset';
@@ -1532,6 +1534,18 @@ export function MatchBoard({
   );
 }
 
+export function gridFriendTarget(
+  state: FootballGridState,
+  opponent: OpponentInfo | null,
+  selfId: string,
+  allowed: boolean,
+): string | undefined {
+  if (!allowed || !opponent || opponent.isAiOpponent || opponent.id === selfId) return;
+  if (state.phase !== 'terminal' || state.status === 'cancelled' || state.completionReason === 'loading_no_show'
+      || state.completionReason === 'administrative_cancel') return;
+  return state.players.find((player) => player.userId === opponent.id && !player.isBot)?.userId;
+}
+
 /** Results hero — title, why-it-ended note, avatars and the claims/series score (shared with the training results). */
 export function GridResultHero({
   copy,
@@ -1542,6 +1556,7 @@ export function GridResultHero({
   selfCustomization,
   opponentName,
   opponentCustomization,
+  friendTargetId,
   myScore,
   theirScore,
 }: {
@@ -1553,6 +1568,7 @@ export function GridResultHero({
   selfCustomization: Parameters<typeof AvatarDisplay>[0]['customization'];
   opponentName: string;
   opponentCustomization: Parameters<typeof AvatarDisplay>[0]['customization'];
+  friendTargetId?: string;
   myScore: number;
   theirScore: number;
 }) {
@@ -1604,6 +1620,11 @@ export function GridResultHero({
           <span className="w-full truncate text-sm font-semibold uppercase text-white">{opponentName}</span>
         </div>
       </div>
+      {friendTargetId && (
+        <div className="mt-2 flex justify-end">
+          <AddOpponentFriendButton opponentId={friendTargetId} opponentUsername={opponentName} />
+        </div>
+      )}
     </>
   );
 }
@@ -2728,6 +2749,10 @@ export function FootballGridFlowScreen() {
     return () => window.clearTimeout(timer);
   }, [guestIdle, router]);
 
+  if (grid.error?.code === 'INSUFFICIENT_TICKETS') {
+    return <RankedTicketOffer onClose={() => router.replace('/play')} />;
+  }
+
   // A guest arriving from a room is still resolving its principal for a moment.
   const guestResolving = authStatus === 'anonymous' && principal.kind === 'none' && guestStatus !== 'refused' && GUEST_LOBBIES_ENABLED;
   if (authStatus === 'loading' || guestResolving) {
@@ -2887,6 +2912,8 @@ export function FootballGridFlowScreen() {
             selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
             opponentName={grid.opponent?.username ?? copy.opponent}
             opponentCustomization={grid.opponent?.avatarCustomization ?? { base: grid.opponent?.avatarUrl ?? undefined }}
+            friendTargetId={gridFriendTarget(grid.state, grid.opponent, selfUserId,
+              principal.kind === 'member' && source === 'matchmaking' && grid.capabilities?.canAddFriend === true)}
             myScore={myClaims}
             theirScore={theirClaims}
           />

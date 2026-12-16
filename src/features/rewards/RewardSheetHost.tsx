@@ -48,7 +48,7 @@ export function RewardSheetHost() {
   const entry = queue.find((e) => e.owner === viewer) ?? null;
   const sheet = entry?.state ?? null;
   const [tray, setTray] = useState<GuestTray | null>(null);
-  // The first online win of the day: its streak moment plays before that finish's sheet (once per finish).
+  // The daily Sky Shot completion: its streak moment plays before that finish's sheet (once per finish).
   const [momentDone, setMomentDone] = useState<Set<string>>(() => new Set());
   // Then the Panini cards and packs that finish brought (nothing new: it closes at once).
   const [paniniDone, setPaniniDone] = useState<Set<string>>(() => new Set());
@@ -72,6 +72,7 @@ export function RewardSheetHost() {
   /** `owner`: the account signed in when the finish was heard; every retry and the result stay that account's. */
   const lookUp = useCallback(async (key: FinishKey, owner: string | undefined) => {
     if (!owner) return;
+    if (key.source === "sky_shot") void queryClient.invalidateQueries({ queryKey: ["sky-shot"] });
     const id = `${owner}:${key.source}:${key.ref}`;
     if (shown.current.has(id)) return;
     shown.current.add(id);

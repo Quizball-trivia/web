@@ -1,3 +1,4 @@
+import { withLocalRewards } from "@/features/store/localMatchCatalogue";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarPart } from "@/lib/avatars/parts";
 import { translatePartName } from "@/lib/avatars/partNames";
@@ -191,9 +192,9 @@ export function quizMatchEntries(tr: StoreTranslators, locale = "en"): StoreSear
     attrs: [...both(tr, COSMETIC_GROUP[kind]), ...both(tr, `cosmetics.rarity.${item.rarity}` as MessageKey)],
   });
   return [
-    ...CELEBRATION_ITEMS.map((item) => cosmetic("celebration", item)),
-    ...TIFO_ITEMS.map((item) => cosmetic("tifo", item)),
-    ...BALL_ITEMS.map((item) => cosmetic("ball", item)),
+    ...withLocalRewards("celebration", CELEBRATION_ITEMS).map((item) => cosmetic("celebration", item)),
+    ...withLocalRewards("tifo", TIFO_ITEMS).map((item) => cosmetic("tifo", item)),
+    ...withLocalRewards("ball", BALL_ITEMS).map((item) => cosmetic("ball", item)),
     ...BUNDLES.map((b) => ({
       section: COSMETIC_SECTION[b.kind],
       key: quizMatchKey("bundle", b.id),

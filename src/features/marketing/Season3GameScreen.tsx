@@ -1,6 +1,10 @@
+import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
+import { GameDetailPreview } from "@/features/play/season3/GameplayPreview";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
+import { SIGN_UP_PATH } from "@/lib/seo/public-game-runtime";
+import { guestRankCopy } from "./public/guestRankCopy";
+import { GuestRankNote } from "./public/GuestRankNote";
 import { GUEST_LOBBIES_ENABLED, RANKED_V2_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import type { SeoPageLocale } from "@/lib/seo/game-pages";
 import { GAME_PAGE_DETAILS } from "@/lib/seo/game-page-details";
@@ -26,7 +30,7 @@ const L: Record<SeoPageLocale, Labels> = {
   en: {
     howTo: "How to play", details: "Rules and details", related: "Related games", all: "All football games", playNow: "Play now",
     quick: "Quick match", cpu: "Against the computer",
-    quickNote: "No account needed. Guest matches don't count toward the rankings, and helplines need an account.",
+    quickNote: "Play as a guest without helplines. No account needed.",
     quickNoteSignIn: "Sign in to find a live match against another player.",
     cpuNote: "No account needed. You play in your browser against the computer; nothing counts toward the rankings.",
     quickNoteMember: "You play with your account and the helplines in your bag.", cpuNoteMember: "You play in your browser against the computer; nothing counts toward the rankings.", rankedTextMember: "Play with your account to climb the Kick Off leaderboard.",
@@ -37,7 +41,7 @@ const L: Record<SeoPageLocale, Labels> = {
   ka: {
     howTo: "როგორ ვითამაშო", details: "წესები და დეტალები", related: "მსგავსი თამაშები", all: "ყველა საფეხბურთო თამაში", playNow: "ითამაშე ახლა",
     quick: "სწრაფი მატჩი", cpu: "კომპიუტერის წინააღმდეგ",
-    quickNote: "ანგარიში არ გჭირდება. სტუმრის მატჩები რეიტინგში არ ითვლება, დახმარებებისთვის კი ანგარიშია საჭირო.",
+    quickNote: "ითამაშე სტუმრად, დახმარებების გარეშე. რეგისტრაცია არ გჭირდება.",
     quickNoteSignIn: "შედი, რომ ცოცხალი მატჩი სხვა მოთამაშესთან იპოვო.",
     cpuNote: "ანგარიში არ გჭირდება. ბრაუზერში კომპიუტერის წინააღმდეგ თამაშობ; რეიტინგში არაფერი ითვლება.",
     quickNoteMember: "თამაშობ შენი ანგარიშით და ჩანთაში არსებული დახმარებებით.", cpuNoteMember: "ბრაუზერში კომპიუტერის წინააღმდეგ თამაშობ; რეიტინგში არაფერი ითვლება.", rankedTextMember: "ითამაშე შენი ანგარიშით და აიწიე Kick Offს ლიდერბორდზე.",
@@ -48,7 +52,7 @@ const L: Record<SeoPageLocale, Labels> = {
   es: {
     howTo: "Cómo jugar", details: "Reglas y detalles", related: "Juegos relacionados", all: "Todos los juegos de fútbol", playNow: "Jugar ahora",
     quick: "Partida rápida", cpu: "Contra la computadora",
-    quickNote: "Sin cuenta. Las partidas de invitado no cuentan para las clasificaciones y los comodines requieren cuenta.",
+    quickNote: "Juega como invitado sin comodines ni cuenta.",
     quickNoteSignIn: "Inicia sesión para buscar una partida en vivo contra otro jugador.",
     cpuNote: "Sin cuenta. Juegas en el navegador contra la computadora; nada cuenta para las clasificaciones.",
     quickNoteMember: "Juegas con tu cuenta y los comodines de tu bolsa.", cpuNoteMember: "Juegas en el navegador contra la computadora; nada cuenta para las clasificaciones.", rankedTextMember: "Juega con tu cuenta y sube en la tabla de Kick Off.",
@@ -59,7 +63,7 @@ const L: Record<SeoPageLocale, Labels> = {
   tr: {
     howTo: "Nasıl oynanır", details: "Kurallar ve ayrıntılar", related: "Benzer oyunlar", all: "Tüm futbol oyunları", playNow: "Hemen oyna",
     quick: "Hızlı maç", cpu: "Bilgisayara karşı",
-    quickNote: "Hesap gerekmez. Misafir maçları sıralamaya sayılmaz; jokerler için hesap gerekir.",
+    quickNote: "Hesap açmadan, jokersiz misafir olarak oyna.",
     quickNoteSignIn: "Başka bir oyuncuyla canlı maç bulmak için giriş yap.",
     cpuNote: "Hesap gerekmez. Tarayıcında bilgisayara karşı oynarsın; hiçbir şey sıralamaya sayılmaz.",
     quickNoteMember: "Hesabınla ve çantandaki jokerlerle oynarsın.", cpuNoteMember: "Tarayıcında bilgisayara karşı oynarsın; hiçbir şey sıralamaya sayılmaz.", rankedTextMember: "Hesabınla oyna ve Kick Off liderlik tablosunda yüksel.",
@@ -70,7 +74,7 @@ const L: Record<SeoPageLocale, Labels> = {
   ru: {
     howTo: "Как играть", details: "Правила и подробности", related: "Похожие игры", all: "Все футбольные игры", playNow: "Играть сейчас",
     quick: "Быстрый матч", cpu: "Против компьютера",
-    quickNote: "Аккаунт не нужен. Гостевые матчи не влияют на рейтинг, а для подсказок нужен аккаунт.",
+    quickNote: "Играй гостем без подсказок и регистрации.",
     quickNoteSignIn: "Войди, чтобы найти живой матч против другого игрока.",
     cpuNote: "Аккаунт не нужен. Ты играешь в браузере против компьютера, и это не влияет на рейтинг.",
     quickNoteMember: "Ты играешь со своим аккаунтом и подсказками из своей сумки.", cpuNoteMember: "Ты играешь в браузере против компьютера, и это не влияет на рейтинг.", rankedTextMember: "Играй со своим аккаунтом и поднимайся в таблице Kick Offа.",
@@ -81,7 +85,7 @@ const L: Record<SeoPageLocale, Labels> = {
   pt: {
     howTo: "Como jogar", details: "Regras e detalhes", related: "Jogos relacionados", all: "Todos os jogos de futebol", playNow: "Jogue agora",
     quick: "Partida rápida", cpu: "Contra o computador",
-    quickNote: "Não precisa de conta. Partidas de convidado não contam para o ranking, e as ajudas exigem conta.",
+    quickNote: "Jogue como visitante sem ajudas e sem conta.",
     quickNoteSignIn: "Entre para encontrar uma partida ao vivo contra outro jogador.",
     cpuNote: "Não precisa de conta. Você joga no navegador contra o computador; nada conta para o ranking.",
     quickNoteMember: "Você joga com a sua conta e as ajudas da sua bolsa.", cpuNoteMember: "Você joga no navegador contra o computador; nada conta para o ranking.", rankedTextMember: "Jogue com a sua conta e suba na classificação do Kick Off.",
@@ -92,7 +96,7 @@ const L: Record<SeoPageLocale, Labels> = {
   de: {
     howTo: "So spielst du", details: "Regeln und Details", related: "Ähnliche Spiele", all: "Alle Fußballspiele", playNow: "Jetzt spielen",
     quick: "Schnelles Match", cpu: "Gegen den Computer",
-    quickNote: "Kein Konto nötig. Gast-Matches zählen nicht für die Rangliste, und Joker brauchen ein Konto.",
+    quickNote: "Spiele als Gast ohne Joker und ohne Konto.",
     quickNoteSignIn: "Melde dich an, um ein Live-Match gegen einen anderen Spieler zu finden.",
     cpuNote: "Kein Konto nötig. Du spielst im Browser gegen den Computer; nichts zählt für die Rangliste.",
     quickNoteMember: "Du spielst mit deinem Konto und den Jokern aus deiner Tasche.", cpuNoteMember: "Du spielst im Browser gegen den Computer; nichts zählt für die Rangliste.", rankedTextMember: "Spiel mit deinem Konto und steig in der Quiz-Match-Rangliste auf.",
@@ -114,7 +118,7 @@ const L: Record<SeoPageLocale, Labels> = {
   fr: {
     howTo: "Comment jouer", details: "Règles et détails", related: "Jeux similaires", all: "Tous les jeux de football", playNow: "Jouer",
     quick: "Match rapide", cpu: "Contre l’ordinateur",
-    quickNote: "Aucun compte nécessaire. Les matchs des invités ne comptent pas pour le classement, et les jokers demandent un compte.",
+    quickNote: "Joue en invité sans joker et sans compte.",
     quickNoteSignIn: "Connecte-toi pour trouver un match en direct contre un autre joueur.",
     cpuNote: "Aucun compte nécessaire. Tu joues dans ton navigateur contre l’ordinateur ; rien ne compte pour le classement.",
     quickNoteMember: "Tu joues avec ton compte et les jokers de ton sac.", cpuNoteMember: "Tu joues dans ton navigateur contre l’ordinateur\u00a0; rien ne compte pour le classement.", rankedTextMember: "Joue avec ton compte et grimpe au classement de Kick Off.",
@@ -125,7 +129,7 @@ const L: Record<SeoPageLocale, Labels> = {
   el: {
     howTo: "Πώς παίζεται", details: "Κανόνες και λεπτομέρειες", related: "Σχετικά παιχνίδια", all: "Όλα τα ποδοσφαιρικά παιχνίδια", playNow: "Παίξε τώρα",
     quick: "Γρήγορος αγώνας", cpu: "Με τον υπολογιστή",
-    quickNote: "Δεν χρειάζεται λογαριασμός. Οι αγώνες επισκεπτών δεν μετράνε στην κατάταξη και οι βοήθειες θέλουν λογαριασμό.",
+    quickNote: "Παίξε ως επισκέπτης χωρίς βοήθειες και χωρίς λογαριασμό.",
     quickNoteSignIn: "Συνδέσου για να βρεις ζωντανό αγώνα με άλλον παίκτη.",
     cpuNote: "Δεν χρειάζεται λογαριασμός. Παίζεις στον browser με τον υπολογιστή· τίποτα δεν μετράει στην κατάταξη.",
     quickNoteMember: "Παίζεις με τον λογαριασμό σου και τις βοήθειες της τσάντας σου.", cpuNoteMember: "Παίζεις στον browser με τον υπολογιστή· τίποτα δεν μετράει στην κατάταξη.", rankedTextMember: "Παίξε με τον λογαριασμό σου και ανέβα στην κατάταξη του Kick Off.",
@@ -184,13 +188,13 @@ export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: 
         </div>
 
         <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
-          <ArtPanel slug={game.artSlug} className="aspect-video w-full rounded-2xl" artClassName="size-[82%]" sizes="(min-width: 1024px) 436px, (min-width: 768px) calc((100vw - 64px) / 2.2), calc(100vw - 32px)" />
+          <GameDetailPreview slug={game.artSlug} />
           <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-brand-blue p-5" data-season3-ranked>
             <h2 className="text-lg font-bold uppercase">{labels.ranked}</h2>
             {live ? (
               <>
-                <p className="mt-2 text-sm text-white/85"><AccessText guest={labels.rankedText} member={labels.rankedTextMember} /></p>
-                <SignInLink placement="game_page_ranked" modeId={game.modeId} returnTo={memberHref} memberHref={memberHref} className={PILL}>{labels.ranked}</SignInLink>
+                <p className="mt-2 text-sm text-white/85"><AccessText guest={guestHref ? <GuestRankNote fallback={labels.rankedText} provisional={guestRankCopy[locale].provisional} /> : labels.rankedText} member={labels.rankedTextMember} /></p>
+                <SignInLink href={SIGN_UP_PATH} memberLabel={labels.ranked} placement="game_page_ranked" modeId={game.modeId} returnTo={memberHref} memberHref={memberHref} className={PILL}>{guestRankCopy[locale].signup}</SignInLink>
               </>
             ) : (
               <p className="mt-2 text-sm text-white/85">{labels.rankedSoon}</p>

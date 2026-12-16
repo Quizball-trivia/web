@@ -41,6 +41,7 @@ export interface RoadState {
   loading: boolean;
   /** The Road is not available to this member (Season 3 off, the server's switch off, no Road this season). */
   off: boolean;
+  serverDisabled?: boolean;
   /** The read failed (not a refusal): offer a retry. */
   failed: boolean;
   xpPerGame: number;
@@ -85,6 +86,7 @@ export function useRoad(): RoadState {
     viewer,
     loading,
     off,
+    serverDisabled: member && view?.enabled === false && !query.isError,
     // A read another account signed is dropped, not a failure: the signed-in account's own read follows.
     failed: on && query.isError && !noRetry(query.error) && !query.data,
     xpPerGame: TYPICAL_XP_PER_GAME,

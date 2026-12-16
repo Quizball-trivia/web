@@ -8,8 +8,8 @@ import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { useAuthStore } from "@/stores/auth.store";
-import { errorCode, readStandard, usePurchaseReturn } from "@/features/store/coins/CoinsSection";
-import { countryName, formatUsd, startRealMoneyCheckout, type RealMoneyOffer } from "@/features/store/coins/realMoney";
+import { errorCode, usePurchaseReturn } from "@/features/store/coins/CoinsSection";
+import { countryName } from "@/features/store/coins/realMoney";
 import { cn } from "@/lib/utils";
 import { ChevronIcon } from "./art/RoadArt";
 import { fill } from "./copy";
@@ -21,7 +21,11 @@ import { PassSheet } from "./PassSheet";
 import { RewardFit } from "./RoadRewardArt";
 import { TICKET_STRIPES } from "./SeasonRoadBanners";
 import { ROAD_QUERY_KEY, accountChanged, useRoad } from "./useRoad";
-import { PLACEHOLDER_PRICE_CENTS, setPassMoments, usePassMoments, useSeasonPass } from "./usePass";
+import { apiFetch } from "@/lib/api/client";
+import { expectedUserHeaders } from "@/lib/auth/expectedUser";
+import { queryKeys } from "@/lib/queries/queryKeys";
+import { CoinIcon } from "@/features/store/components/CoinIcon";
+import { setPassMoments, usePassMoments, useSeasonPass } from "./usePass";
 
 const HEAD = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, letterSpacing: "0", lineHeight: 1 } as const;
 
@@ -34,44 +38,30 @@ export const openPassSheet = () => {
   setPassMoments({ sheet: { at: Date.now(), owner: auth.status === "authenticated" ? auth.user?.id ?? null : null } });
 };
 
-/**
- * The Season Pass's Premium band, under the level header. The picture is the contents (PassShowcase: the real skins
- * standing on the band's floor line), no lock art. Locked: what Premium is and one yellow action; owned: a slim
- * "Premium active" line, the free track carries on below.
- */
+/** The standalone coin pass and the completed collection share the same compact artwork. */
 export function PassPanel({ className }: { className?: string }) {
   const { copy, locale } = usePassCopy();
   const pass = useSeasonPass();
   const { road } = useRoad();
-  if (!road || road.passItems.length === 0 || pass.state === "unavailable" || pass.loading) return null;
+  if (!road || road.passItems.length === 0 || (pass.state === "unavailable" && !pass.allHeld) || pass.loading) return null;
   const n = road.passItems.length;
-  if (pass.state === "refunded") {
-    return (
-      <p className={cn("rounded-[14px] bg-white/[0.04] px-4 py-3 font-poppins text-[12px] font-medium text-white/60", className)} data-pass-panel="refunded">
-        {copy.refunded}
-      </p>
-    );
-  }
-  if (pass.state === "owned") {
+  if (pass.state === "owned" || pass.allHeld) {
     return (
       <div className={cn("flex items-end gap-4 overflow-hidden rounded-[14px] bg-[#0E1B3D] pl-2 pr-4 pt-2", className)} style={{ backgroundImage: TICKET_STRIPES }} data-pass-panel="owned">
         <PassShowcase layout="compact" className="w-[84px] shrink-0 sm:w-[96px]" />
         <div className="min-w-0 flex-1 self-center pb-2">
           <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">{copy.name}</p>
-          <p className="mt-1.5 text-[16px] uppercase text-brand-yellow sm:text-[18px]" style={HEAD}>{copy.active}</p>
+          <p className="mt-1.5 text-[16px] uppercase text-brand-yellow sm:text-[18px]" style={HEAD}>{pass.state === "owned" ? copy.active : copy.owned}</p>
           <p className="mt-1 font-poppins text-[12px] font-medium text-white/80">{fill(copy.activeLine, { n })}</p>
         </div>
       </div>
     );
   }
-  return <LockedBand road={road} price={formatUsd(pass.priceCents, locale)} className={className} />;
+  if (!pass.offer) return null;
+  return <LockedBand road={road} price={pass.offer.price.toLocaleString(locale)} className={className} />;
 }
 
-/**
- * The Premium offer as a matchday ticket, like the Season Pass ticket above it (owner 12-03: no "Get Premium" pill): the
- * price sits on the cream stub behind a perforation, and the whole stub is the button. The stub is the right end on a
- * wide screen and the bottom strip on a phone; `--stub` is its width / height.
- */
+/** The price stub moves below the artwork on phones. */
 const TICKET_NOTCHES =
   "[mask:radial-gradient(circle_8px_at_0_calc(100%-var(--stub)),transparent_98%,#000_100%)_left/51%_100%_no-repeat,radial-gradient(circle_8px_at_100%_calc(100%-var(--stub)),transparent_98%,#000_100%)_right/51%_100%_no-repeat] " +
   "sm:[mask:radial-gradient(circle_8px_at_calc(100%-var(--stub))_0,transparent_98%,#000_100%)_top/100%_51%_no-repeat,radial-gradient(circle_8px_at_calc(100%-var(--stub))_100%,transparent_98%,#000_100%)_bottom/100%_51%_no-repeat]";
@@ -87,10 +77,10 @@ function PriceStub({ price }: { price: string }) {
     >
       <span className="absolute inset-x-3 top-0 border-t-2 border-dashed border-[#0E1B3D]/30 sm:inset-x-auto sm:inset-y-3 sm:left-0 sm:border-l-2 sm:border-t-0" aria-hidden />
       <span className="flex flex-col items-start sm:items-center">
-        <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{copy.premium}</span>
-        <span className="text-[24px] leading-none sm:mt-1 sm:text-[32px]" style={HEAD}>{price}</span>
+        <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{copy.name}</span>
+        <span className="inline-flex items-center gap-1 text-[20px] leading-none sm:mt-1 sm:text-[23px]" style={HEAD}><CoinIcon size={22} />{price}</span>
       </span>
-      <span className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0E1B3D] pl-4 pr-3 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#F2EAD3] transition-colors group-hover/stub:bg-brand-blue">
+      <span className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-[#0E1B3D] px-2 text-center sm:px-3 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#F2EAD3] transition-colors group-hover/stub:bg-brand-blue">
         {copy.unlock}
         <ChevronIcon dir="right" className="size-3.5 transition-transform group-hover/stub:translate-x-0.5" />
       </span>
@@ -104,12 +94,12 @@ function LockedBand({ road, price, className }: { road: RoadModel; price: string
   const strip = STRIP.flatMap((id) => road.passItems.filter((r) => r.entry.server.key === id).map((r) => ({ id, reward: r.entry.reward })));
   return (
     <div className={cn("relative flex flex-col overflow-hidden rounded-[14px] [--stub:68px] sm:flex-row sm:[--stub:210px]", TICKET_NOTCHES, className)} data-pass-panel="locked">
-      <div className="relative grid min-w-0 flex-1 grid-cols-[132px_minmax(0,1fr)] items-end gap-x-3 bg-[#0E1B3D] px-3 pt-3 sm:grid-cols-[300px_minmax(0,1fr)] sm:gap-x-6 sm:px-5 sm:py-3" style={{ backgroundImage: TICKET_STRIPES }}>
+      <div className="relative grid min-w-0 flex-1 grid-cols-[min(40%,132px)_minmax(0,1fr)] items-end gap-x-3 bg-[#0E1B3D] px-3 pt-3 sm:grid-cols-[minmax(115px,40%)_minmax(0,1fr)] sm:gap-x-6 sm:px-5 sm:py-3" style={{ backgroundImage: TICKET_STRIPES }}>
         <PassShowcase layout="trio" className="w-full sm:hidden" />
         <PassShowcase layout="lineup" className="hidden w-full sm:block" />
         <div className="self-center pb-3 sm:pb-2">
           <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
-            {copy.name} · <span className="text-brand-yellow">{copy.premium}</span>
+            <span className="text-brand-yellow">{copy.name}</span>
           </p>
           <p className="mt-2 text-[19px] uppercase leading-[1.05] text-white sm:text-[24px]" style={HEAD}>
             <span className="sm:hidden">{fill(copy.headlineShort, { n })}</span>
@@ -140,16 +130,7 @@ function LockedBand({ road, price, className }: { road: RoadModel; price: string
   );
 }
 
-/** A /dev preview's stand-in offer: paying is simulated. */
-function mockOffer(): RealMoneyOffer {
-  const quote = { v: 2, kind: "season_pass", productSlug: "s3_season_pass", productId: "00000000-0000-0000-0000-000000000000", tier: "standard", priceCents: PLACEHOLDER_PRICE_CENTS, currency: "usd", coins: 0, choice: null, items: [], converted: [], totalCoins: 0 };
-  return { slug: "s3_season_pass", quote, quoteHash: "dev", standardPriceCents: PLACEHOLDER_PRICE_CENTS, storeValue: null, storeValueCents: null, limit: "season", claimed: false, claimRefunded: false, choices: null, contents: [] } as unknown as RealMoneyOffer;
-}
-
-/**
- * The pass's checkout on the Road page: its own buy window (PassSheet; the store's quote and Stripe Checkout),
- * the return from Stripe (waits for the payment, then plays the unlock), and, in dev, a simulated purchase.
- */
+/** Coin unlocks settle here. Keep processing returns from checkouts that predate the change. */
 export function PassCheckout() {
   const { t } = useLocale();
   const { copy, locale } = usePassCopy();
@@ -163,7 +144,7 @@ export function PassCheckout() {
   const queryClient = useQueryClient();
   const { road } = useRoad();
   const mock = pass.dev;
-  const offer = mock ? mockOffer() : pass.offer;
+  const offer = pass.offer;
 
   const linked = params?.get("pass") === "buy" || (mock && params?.get("state") === "buy");
   const linkOpened = useRef(false);
@@ -196,8 +177,8 @@ export function PassCheckout() {
     if (!signedIn && !mock) {
       toast.message(t("store.rm.signInToBuy"));
       setPassMoments({ sheet: null });
-    } else if (pass.state === "owned" && !mock) setPassMoments({ sheet: null });
-  }, [open, signedIn, mock, pass.state, t]);
+    } else if (!offer && !pass.loading && !mock) setPassMoments({ sheet: null });
+  }, [open, signedIn, mock, offer, pass.loading, t]);
 
   const close = () => setPassMoments({ sheet: null });
   const confirm = async () => {
@@ -214,27 +195,36 @@ export function PassCheckout() {
     }
     setBusy(true);
     try {
-      const { url } = await startRealMoneyCheckout({ productSlug: offer.slug, quoteHash: offer.quoteHash, standard: readStandard(), locale, expectedUser: forAccount });
-      // Another account signed in meanwhile: that checkout was the opener's, never carry the new one to it.
-      if (useAuthStore.getState().user?.id !== forAccount) {
-        setBusy(false);
-        close();
-        return;
-      }
-      window.location.assign(url);
+      await apiFetch("post", "/api/v1/store/purchase-coins", {
+        headers: expectedUserHeaders(forAccount),
+        body: { productSlug: offer.slug, maxPrice: offer.price },
+      });
+      if (useAuthStore.getState().user?.id !== forAccount) return;
+      close();
+      setPassMoments({ unlock: Date.now() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ROAD_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.store.all }),
+        queryClient.invalidateQueries({ queryKey: ["zone-match", "locker"] }),
+        queryClient.invalidateQueries({ queryKey: ["profile-items"] }),
+      ]);
     } catch (error) {
-      setBusy(false);
+      if (useAuthStore.getState().user?.id !== forAccount) return;
       if (accountChanged(error)) {
         close();
         return;
       }
       const code = errorCode(error);
-      if (code === "price_changed") toast.error(t("store.rm.changed"));
+      if (code === "not_enough_coins") toast.error(t("store.notEnoughCoins"));
+      else if (code === "price_changed") toast.error(t("store.rm.changed"));
       else if (code === "already_owned") toast.message(copy.allYours);
       else if (code === "already_claimed") toast.error(t("store.rm.claimedError"));
       else if (code === "CONFLICT") toast.error(t("store.rm.checkoutOpen"));
       else toast.error(t("store.rm.startFailed"));
       close();
+      void queryClient.invalidateQueries({ queryKey: ROAD_QUERY_KEY });
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -259,7 +249,7 @@ export function PassCheckout() {
 
   return (
     <>
-      {offer && road && <PassSheet open={open} road={road} price={formatUsd(offer.quote.priceCents, locale)} busy={busy} onClose={close} onConfirm={() => void confirm()} />}
+      {offer && road && <PassSheet open={open} road={road} price={offer.price.toLocaleString(locale)} busy={busy} onClose={close} onConfirm={() => void confirm()} />}
       {back.sessionId && !(purchase?.status === "completed") && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-x-4 bottom-24 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-[16px] bg-road-night px-4 py-3 ring-1 ring-white/15 md:bottom-8" role="status" data-pass-processing>
           <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand-yellow" aria-hidden />

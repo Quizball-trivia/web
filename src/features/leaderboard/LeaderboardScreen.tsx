@@ -1,6 +1,5 @@
 "use client";
 
-import { useOpenOnlineSlugs } from "@/features/online-kit/useOpenOnlineGames";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -35,6 +34,7 @@ import {
   leaderboardGame,
   parseBoardParams,
   parseGameParam,
+  rankedSelection,
   rankLayerBoardOf,
   sameScope,
   type LeaderboardMode,
@@ -47,7 +47,6 @@ import type { LeaderboardSelectOption } from "./components/LeaderboardSelect";
 // Season 3 only: kept out of the page's bundle while the flag is off.
 const GameSelector = dynamic(() => import("./components/GameSelector").then((m) => m.GameSelector));
 const GamePlayCta = dynamic(() => import("./components/GameSelector").then((m) => m.GamePlayCta));
-const GameName = dynamic(() => import("./components/GameSelector").then((m) => m.GameName));
 
 interface LeaderboardScreenProps {
   currentPlayerId?: string;
@@ -61,7 +60,7 @@ const LAST_GAME_KEY = "quizball:leaderboard-game";
 
 function readLastGame(): string | null {
   try {
-    return leaderboardGame(window.localStorage.getItem(LAST_GAME_KEY))?.slug ?? null;
+    return rankedSelection(window.localStorage.getItem(LAST_GAME_KEY));
   } catch {
     return null;
   }
@@ -100,7 +99,7 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
 
   // A shared link opens straight on its board; the URL then follows the screen.
   const [initial] = useState(() => parseBoardParams(new URLSearchParams(searchParams.toString())));
-  const [linkedGame] = useState(() => (SEASON_3_ENABLED ? parseGameParam(new URLSearchParams(searchParams.toString())) : null));
+  const [linkedGame] = useState(() => (SEASON_3_ENABLED ? rankedSelection(parseGameParam(new URLSearchParams(searchParams.toString()))) : null));
   // Season 3: the selected game; its table (if any) is the mode. Null with the flag off.
   const [game, setGame] = useState<string | null>(SEASON_3_ENABLED ? linkedGame ?? DEFAULT_LEADERBOARD_GAME : null);
   const [mode, setMode] = useState<LeaderboardMode>(leaderboardGame(game)?.board ?? initial.mode);
@@ -127,7 +126,7 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
     const nextScope = parsed.scope ?? { kind: "global" as const };
     if (SEASON_3_ENABLED) {
       // A bare /leaderboard link (the nav) opens the game picked last, as on arrival.
-      const target = parseGameParam(new URLSearchParams(search)) ?? readLastGame();
+      const target = rankedSelection(parseGameParam(new URLSearchParams(search))) ?? readLastGame();
       if (target && target !== game) selectGame(target, false);
     } else if (parsed.mode !== mode) setMode(parsed.mode);
     if (!sameScope(nextScope, scope)) setScope(nextScope);
@@ -148,12 +147,8 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Season 3 games without a table yet show an empty board under the chosen filter and load no board data.
-  // Nothing loads until the remembered game is known, so a remembered table-less game never asks for Quiz Match's board.
-  // A rank-layer table (a ranked game of Season 3) exists only while the backend lists that game's ranked queue.
-  const openOnline = useOpenOnlineSlugs();
   const selected = leaderboardGame(game);
-  const hasBoard = !SEASON_3_ENABLED || (gameSettled && !!selected?.board && (!selected.rankKey || openOnline.has(selected.slug)));
+  const hasBoard = !SEASON_3_ENABLED || (gameSettled && !!selected?.board);
   const isRanked = mode === "ranked";
   const season = isRanked ? seasonId ?? undefined : undefined;
   const groupKind = scope.kind === "global" ? null : scope.kind;
@@ -332,7 +327,6 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
       onSignIn={authStatus === "anonymous" ? openAuthPrompt : undefined}
       isEventMode={isEventMode}
       modeTabs={game ? <GameSelector value={game} onChange={selectGame} games={gameOrder} /> : undefined}
-      subtitle={game ? <GameName slug={game} /> : undefined}
       noBoard={!!game && gameSettled && !hasBoard}
       // On a table, only once the viewer's rank lookup has come back empty (not failed), and not on a finished season.
       playCta={game && gameSettled && (!hasBoard || (!rank.isError && seasonId === null)) ? <GamePlayCta slug={game} soon={!hasBoard} /> : undefined}

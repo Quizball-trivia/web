@@ -136,6 +136,16 @@ describe('deriveOpponentFriendState', () => {
 });
 
 describe('AddOpponentFriendButton', () => {
+  it('restores the action after a failed send and allows a retry', async () => {
+    repoMocks.createFriendRequest.mockRejectedValueOnce(new Error('offline'));
+    renderButton();
+    fireEvent.click(screen.getByRole('button', { name: /add friend/i }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole('button', { name: /add friend/i }));
+    await waitFor(() => expect(repoMocks.createFriendRequest).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('button', { name: /request sent/i })).toBeDisabled();
+  });
+
   it('holds the friends state after accepting even while the requests cache is stale', async () => {
     const incoming = {
       requestId: 'incoming-id',

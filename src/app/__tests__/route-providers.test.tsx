@@ -11,27 +11,24 @@ vi.mock('next/navigation', () => ({
 
 const dynamicImports = vi.hoisted(() => ({ mounts: {} as Record<string, number>, unmounts: {} as Record<string, number> }));
 
-vi.mock('next/dynamic', () => ({
-  default: (loader: () => unknown) => {
-    const source = loader.toString();
-    const name = source.includes('locale-asset-providers.es') ? 'locale-es'
-      : source.includes('locale-asset-providers.tr') ? 'locale-tr'
-        : source.includes('locale-asset-providers.ka') ? 'locale-ka'
-          : source.includes('PartnerProviders') ? 'partner-providers' : 'full-providers';
-    const queryClient = new QueryClient();
-    return function MockDynamicProviders({ children }: { children: ReactNode }) {
-      useEffect(() => {
-        dynamicImports.mounts[name] = (dynamicImports.mounts[name] ?? 0) + 1;
-        return () => { dynamicImports.unmounts[name] = (dynamicImports.unmounts[name] ?? 0) + 1; };
-      }, []);
-      return (
-        <div data-testid={name}>
-          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-        </div>
-      );
-    };
-  },
-}));
+function provider(name: string) {
+  const queryClient = new QueryClient();
+  return function MockProviders({ children }: { children: ReactNode }) {
+    useEffect(() => {
+      dynamicImports.mounts[name] = (dynamicImports.mounts[name] ?? 0) + 1;
+      return () => { dynamicImports.unmounts[name] = (dynamicImports.unmounts[name] ?? 0) + 1; };
+    }, []);
+    return (
+      <div data-testid={name}>
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      </div>
+    );
+  };
+}
+
+vi.mock('../providers', () => ({ Providers: provider('full-providers') }));
+vi.mock('../locale-asset-providers.es', () => ({ LocaleAssetProviders: provider('locale-es') }));
+vi.mock('@/features/partner/PartnerProviders', () => ({ PartnerProviders: provider('partner-providers') }));
 
 vi.mock('../seo-providers', () => ({
   SeoProviders: ({ children }: { children: ReactNode }) => (
@@ -64,7 +61,7 @@ describe('RouteProviders', () => {
     expect(screen.getByText('quiz hub')).toBeInTheDocument();
   });
 
-  it('gives partner hosts their own provider tree on every path', () => {
+  it('gives partner hosts their own provider tree on every path', async () => {
     for (const pathname of ['/partner/freecroco', '/en/football-quiz', '/dev/games']) {
       navigation.pathname = pathname;
       const view = render(
@@ -72,14 +69,14 @@ describe('RouteProviders', () => {
           <p>partner home</p>
         </RouteProviders>,
       );
-      expect(screen.getByTestId('partner-providers')).toBeInTheDocument();
+      expect(await screen.findByTestId('partner-providers')).toBeInTheDocument();
       expect(screen.queryByTestId('full-providers')).not.toBeInTheDocument();
       expect(screen.queryByTestId('seo-providers')).not.toBeInTheDocument();
       view.unmount();
     }
   });
 
-  it('switches to full providers when Play Ranked navigates to signup', () => {
+  it('switches to full providers when Play Ranked navigates to signup', async () => {
     const view = render(
       <RouteProviders isSeoRoute initialLocale="en">
         <p>quiz hub</p>
@@ -93,32 +90,33 @@ describe('RouteProviders', () => {
       </RouteProviders>,
     );
 
-    expect(screen.getByText('signup ready')).toBeInTheDocument();
+    expect(await screen.findByText('signup ready')).toBeInTheDocument();
     expect(screen.queryByTestId('seo-providers')).not.toBeInTheDocument();
   });
 
-  it.each(['es'] as const)('keeps the original tree unless explicitly opted in for %s', locale => {
+  it.each(['es'] as const)('keeps the original tree unless explicitly opted in for %s', async locale => {
     navigation.pathname = `/${locale}`;
     render(<RouteProviders isSeoRoute={false} initialLocale={locale}><QueryClientProbe /></RouteProviders>);
-    expect(screen.getByTestId('full-providers')).toBeInTheDocument();
+    expect(await screen.findByTestId('full-providers')).toBeInTheDocument();
   });
 
-  it.each(['es'] as const)('seeds %s without remounting full providers across locale, Settings and Back', locale => {
+  it.each(['es'] as const)('seeds %s without remounting full providers across locale, Settings and Back', async locale => {
     navigation.pathname = `/${locale}`;
     const view = render(<RouteProviders isSeoRoute={false} initialLocale={locale} localeAssetSeed><QueryClientProbe /></RouteProviders>);
+    await screen.findByTestId('locale-es');
     for (const pathname of ['/en/football-games/football-name-chain', '/settings', `/${locale}`]) {
       navigation.pathname = pathname;
       view.rerender(<RouteProviders isSeoRoute={false} initialLocale={locale} localeAssetSeed><QueryClientProbe /></RouteProviders>);
       expect(screen.getByTestId(`locale-${locale}`)).toBeInTheDocument();
-      expect(screen.getByText('signup ready')).toBeInTheDocument();
+      expect(await screen.findByText('signup ready')).toBeInTheDocument();
     }
     expect(dynamicImports.mounts[`locale-${locale}`]).toBe(1);
     expect(dynamicImports.unmounts[`locale-${locale}`] ?? 0).toBe(0);
   });
 
-  it('uses the original English entry even with opt-in', () => {
+  it('uses the original English entry even with opt-in', async () => {
     navigation.pathname = '/en';
     render(<RouteProviders isSeoRoute={false} initialLocale="en" localeAssetSeed><QueryClientProbe /></RouteProviders>);
-    expect(screen.getByTestId('full-providers')).toBeInTheDocument();
+    expect(await screen.findByTestId('full-providers')).toBeInTheDocument();
   });
 });
