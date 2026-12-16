@@ -1,6 +1,6 @@
 'use client';
 
-/** Dev: the games with their new 3D stages, playable against a scripted rival. `?game=ttt|darts|draft|clues|both&demo=1|win|lose&tier=&reduced=1`. */
+/** Dev: the games with their new 3D stages, playable against a scripted rival. `?game=ttt|darts|draft|clues|both|chain|odd|tenable|mines|minute|closest|closest-daily|countdown|career&demo=1|win|lose&tier=&reduced=1`. */
 
 import dynamic from 'next/dynamic';
 import { notFound, useSearchParams } from 'next/navigation';
@@ -16,6 +16,12 @@ const GAMES: Record<string, ComponentType<DemoProps>> = {
   draft: dynamic(() => import('@/features/five-demo/DraftDemo').then((m) => m.DraftDemo), { ssr: false }),
   clues: dynamic(() => import('@/features/five-demo/CluesDemo').then((m) => m.CluesDemo), { ssr: false }),
   both: dynamic(() => import('@/features/five-demo/BothDemo').then((m) => m.BothDemo), { ssr: false }),
+  chain: dynamic(() => import('@/features/five-demo/RivalDemos').then((m) => m.ChainDemo), { ssr: false }),
+  odd: dynamic(() => import('@/features/five-demo/RivalDemos').then((m) => m.OddDemo), { ssr: false }),
+  tenable: dynamic(() => import('@/features/five-demo/RivalDemos').then((m) => m.TenableDemo), { ssr: false }),
+  mines: dynamic(() => import('@/features/five-demo/RivalDemos').then((m) => m.MineDemo), { ssr: false }),
+  minute: dynamic(() => import('@/features/five-demo/RivalDemos').then((m) => m.MinuteDemo), { ssr: false }),
+  closest: dynamic(() => import('@/features/five-demo/RivalDemos').then((m) => m.ClosestDemo), { ssr: false }),
 };
 
 const DailyDemo = dynamic(() => import('@/features/five-demo/DailyDemo').then((m) => m.DailyDemo), { ssr: false });
