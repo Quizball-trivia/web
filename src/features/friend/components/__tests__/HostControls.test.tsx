@@ -108,16 +108,37 @@ describe("useHostTransfer", () => {
     expect(toast.error).toHaveBeenCalledWith('lobbyHost.away {"name":"Beto"}');
   });
 
-  it("no answer in time is a failure, not a hang", async () => {
+  it("no answer in time and no room update showing it: a failure, not a hang", async () => {
     vi.useFakeTimers();
-    socket.emit.mockImplementation(() => undefined);
-    const { result } = renderHook(() => useHostTransfer("lobby-1", "ana", [ANA, BETO]));
-    let pending!: Promise<boolean>;
-    act(() => { pending = result.current.transfer("beto"); });
-    await act(async () => { vi.advanceTimersByTime(8_000); });
-    expect(await pending).toBe(false);
-    expect(toast.error).toHaveBeenCalledWith('lobbyHost.failed {"name":"Beto"}');
-    vi.useRealTimers();
+    try {
+      socket.emit.mockImplementation(() => undefined);
+      const { result } = renderHook(() => useHostTransfer("lobby-1", "ana", [ANA, BETO]));
+      let pending!: Promise<boolean>;
+      act(() => { pending = result.current.transfer("beto"); });
+      await act(async () => { vi.advanceTimersByTime(8_000); });
+      await act(async () => { vi.advanceTimersByTime(3_000); });
+      expect(await pending).toBe(false);
+      expect(toast.error).toHaveBeenCalledWith('lobbyHost.failed {"name":"Beto"}');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([100, 8_000])("the room confirms the host after %d ms even when the ack is lost", async (delay) => {
+    vi.useFakeTimers();
+    try {
+      socket.emit.mockImplementation(() => undefined);
+      const { result } = renderHook(() => useHostTransfer("lobby-1", "ana", [ANA, BETO]));
+      let pending!: Promise<boolean>;
+      act(() => { pending = result.current.transfer("beto"); });
+      await act(async () => { vi.advanceTimersByTime(delay); });
+      const onState = socket.on.mock.calls.filter(([event]) => event === "lobby:state").at(-1)![1];
+      act(() => { onState({ lobbyId: "lobby-1", hostUserId: "beto" }); });
+      expect(await pending).toBe(true);
+      expect(toast.error).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("offline: nothing is sent (never replayed after a reconnect), and it is a failure", async () => {

@@ -16,7 +16,7 @@ import { packTitle } from "./packs";
 import { fetchPackPreview, markOpenedInReturnTab, refundOutcome } from "./useAuctionPackCheckout";
 
 const GIVE_UP_MS = 10 * 60_000;
-const RETURN_FAILURE_KEY = { owned: "auctionPacks.refundedOwned", refunded: "auctionPacks.refundedDone", failed: "auctionPacks.failed" } as const;
+const RETURN_FAILURE_KEY = { owned: "auctionPacks.refundedOwned", refunded: "auctionPacks.refundedDone", open: "auctionPacks.refundPending", failed: "auctionPacks.failed" } as const;
 /** Read in callbacks and effects only (never while rendering). */
 const wallClock = () => Date.now();
 
@@ -61,7 +61,7 @@ export function AuctionPackReturn() {
   const packs = (purchase.data?.result as { packs?: string[] } | null | undefined)?.packs ?? [];
   const [cards, setCards] = useState<Auction2Footballer[] | null>(null);
   const [closed, setClosed] = useState(false);
-  const unlocked = purchase.data?.status === "completed" && packs.length > 0;
+  const unlocked = purchase.data?.status === "completed" && packs.length > 0 && !purchase.data.result?.redundantOf;
   const packsKey = packs.join(",");
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export function AuctionPackReturn() {
     return { slug, title: pack ? packTitle(pack, locale) : slug, faces: pack?.cover };
   });
   const opening = unlocked && cards !== null && !closed;
-  const failed = Boolean(purchase.data?.voided) || purchase.data?.status === "refunded" || purchase.data?.status === "failed" || (purchase.data?.status === "completed" && packs.length === 0);
+  const failed = Boolean(purchase.data?.voided) || purchase.data?.status === "refunded" || purchase.data?.status === "failed" || (purchase.data?.status === "completed" && !unlocked);
   // Not readable (signed out, gone) or no answer in time: stop the spinner, say what happens next.
   const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {

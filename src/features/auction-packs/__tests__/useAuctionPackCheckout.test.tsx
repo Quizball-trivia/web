@@ -12,7 +12,7 @@ vi.mock("@/stores/auth.store", () => {
   return { useAuthStore };
 });
 
-const { useAuctionPackCheckout } = await import("../useAuctionPackCheckout");
+const { useAuctionPackCheckout, refundOutcome } = await import("../useAuctionPackCheckout");
 
 /** Invented packs. */
 const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
@@ -42,6 +42,31 @@ describe("useAuctionPackCheckout", () => {
     expect(realMoney.startRealMoneyCheckout).toHaveBeenCalledWith(expect.objectContaining({ productSlug: "auction_pack_all", quoteHash: "h" }));
     expect(onFailure).not.toHaveBeenCalled();
     expect(result.current.paying).toBe(true);
+  });
+
+  it("a stalled quote refresh cannot replace a checkout first seen after Buy", async () => {
+    const client = new QueryClient();
+    client.setQueryData(["auction", "packs", "mine", "buyer"], { openCheckouts: ["previous"] });
+    api.GET.mockResolvedValue({ openCheckouts: ["previous", "newer"], offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+    realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_4", sessionId: "cs_4" });
+    realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "pending" });
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure: vi.fn() }), {
+      wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+    expect(realMoney.startRealMoneyCheckout).toHaveBeenCalledWith(expect.objectContaining({ replaces: ["previous"] }));
+  });
+
+  it("does not announce a new unlock for a duplicate charge awaiting its refund", async () => {
+    api.GET.mockResolvedValue({ offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+    realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_5", sessionId: "cs_5" });
+    realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "completed", result: { packs: ["legends"], redundantOf: "original" } });
+    const onFailure = vi.fn();
+    const onUnlocked = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked, onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+    await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith("refunded"));
+    expect(onUnlocked).not.toHaveBeenCalled();
   });
 
   it("the price moved since the sheet opened: nothing is bought", async () => {
@@ -129,5 +154,22 @@ describe("useAuctionPackCheckout", () => {
     await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
     await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith("failed"));
     expect(result.current.paying).toBe(false);
+  });
+});
+
+describe("refundOutcome", () => {
+  const base = { productSlug: "auction_pack_legends", productType: "auction_pack", quote: {}, voided: null } as never;
+  const with_ = (extra: object) => ({ ...(base as object), ...extra }) as never;
+  it("an open dispute is open, never a finished refund", () => {
+    expect(refundOutcome(with_({ status: "refunded", result: { packs: ["legends"] }, reversalOpen: true }))).toBe("open");
+  });
+  it("paid for packs already held: owned (refunded for that reason)", () => {
+    expect(refundOutcome(with_({ status: "refunded", result: { packs: [], nothingLeft: true } }))).toBe("owned");
+    expect(refundOutcome(with_({ status: "completed", result: { packs: [], redundantOf: "x" } }))).toBe("owned");
+  });
+  it("refunded for any other reason: refunded; voided or failed: nothing", () => {
+    expect(refundOutcome(with_({ status: "refunded", result: { packs: ["legends"] } }))).toBe("refunded");
+    expect(refundOutcome(with_({ status: "failed", result: null }))).toBeNull();
+    expect(refundOutcome(with_({ status: "refunded", result: null, voided: { reason: "tier_mismatch", cardCountry: null } }))).toBeNull();
   });
 });

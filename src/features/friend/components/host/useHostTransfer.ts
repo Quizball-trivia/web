@@ -11,6 +11,8 @@ import type { LobbyMember, LobbyTransferHostResult } from "@/lib/realtime/socket
 const ACK_TIMEOUT_MS = 8_000;
 /** The server's last moment to save it, ahead of the wait's end: its commit and answer still get here in time. */
 const SERVER_DEADLINE_MS = ACK_TIMEOUT_MS - 2_000;
+/** No answer in time: the room's next state (sent after every saved hand-over) says how it ended. */
+const STATE_WAIT_MS = 3_000;
 
 const REFUSAL_KEY: Partial<Record<Extract<LobbyTransferHostResult, { ok: false }>["code"], MessageKey>> = {
   MEMBER_AWAY: "lobbyHost.away",
@@ -58,20 +60,24 @@ export function useHostTransfer(lobbyId: string | null, myUserId: string | null,
     // Never queued for a reconnect: a hand-over reported as failed must not happen later. A late answer is covered by
     // the room's own state push, which shows who hosts.
     const offline = !socket.connected;
-    const timer = window.setTimeout(() => finish(null), offline ? 0 : ACK_TIMEOUT_MS);
+    // A state update can arrive before the ack timeout, including when a reconnect lost the ack itself.
+    const onState = (state: { lobbyId: string; hostUserId: string | null }) => {
+      if (state.lobbyId === lobbyId && state.hostUserId === toUserId) finish({ ok: true });
+    };
+    const timer = window.setTimeout(() => finish(null), offline ? 0 : ACK_TIMEOUT_MS + STATE_WAIT_MS);
     const finish = (result: LobbyTransferHostResult | null) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
+      socket.off("lobby:state", onState);
       setBusy(false);
-      if (result?.ok) {
-        resolve(true);
-        return;
+      if (!result?.ok) {
+        const key = (result && REFUSAL_KEY[result.code]) || "lobbyHost.failed";
+        toast.error(t(key, { name }));
       }
-      const key = (result && REFUSAL_KEY[result.code]) || "lobbyHost.failed";
-      toast.error(t(key, { name }));
-      resolve(false);
+      resolve(result?.ok === true);
     };
+    if (!offline) socket.on("lobby:state", onState);
     // The server refuses it once this page has stopped waiting, so a request a dying connection delivers late is not
     // carried out after the player was told it failed.
     const now = serverNowMs();

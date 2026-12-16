@@ -6,7 +6,6 @@ import { api } from "@/lib/api/api";
 import { ApiError } from "@/lib/api/api";
 import { fetchRealMoneyPurchase, startRealMoneyCheckout, type RealMoneyPurchase } from "@/features/store/coins/realMoney";
 import type { Auction2Footballer } from "@/features/auction2/types";
-import { serverNowMs } from "@/lib/realtime/serverClock";
 import { useAuthStore } from "@/stores/auth.store";
 
 /*
@@ -28,6 +27,8 @@ export interface MyAuctionPacks {
   /** Taken back by a refund or dispute still open: not held, and not sold again until it settles. */
   onHold: string[];
   offers: AuctionPackOffer[];
+  /** The buyer's open pack checkouts as of this read: a Buy from here may replace these and no others. */
+  openCheckouts: string[];
 }
 
 export const MY_AUCTION_PACKS_KEY = ["auction", "packs", "mine"] as const;
@@ -46,7 +47,7 @@ function parseMine(raw: unknown): MyAuctionPacks {
       ? [{ slug: offer.slug, packs: strings(offer.packs), quoteHash: offer.quoteHash, priceCents: priceOf(offer.quote) }]
       : [];
   });
-  return { held: strings(body.held), onHold: strings(body.onHold), offers };
+  return { held: strings(body.held), onHold: strings(body.onHold), offers, openCheckouts: strings(body.openCheckouts) };
 }
 
 /** The signed-in account's packs and what is still on sale to it; nothing for a guest. */
@@ -110,8 +111,9 @@ export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "re
  * How a settled purchase that unlocked nothing ended: "owned" (paid for packs already held: that payment is refunded),
  * "refunded" (refunded or disputed for another reason), or null (never charged, or failed).
  */
-export function refundOutcome(data: RealMoneyPurchase | undefined): "owned" | "refunded" | null {
+export function refundOutcome(data: RealMoneyPurchase | undefined): "owned" | "refunded" | "open" | null {
   if (!data || data.voided) return null;
+  if (data.reversalOpen) return "open";
   const result = data.result;
   if (result && (result.nothingLeft || result.duplicateOf || result.redundantOf)) return "owned";
   if (data.status === "completed" && (result?.packs?.length ?? 0) === 0) return "owned";
@@ -173,7 +175,7 @@ export function useAuctionPackCheckout(handlers: {
     settledFor.current = session.id;
     void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
     const id = session.id;
-    if (purchase.data?.status === "completed" && packs.length > 0) {
+    if (purchase.data?.status === "completed" && packs.length > 0 && !purchase.data.result?.redundantOf) {
       // The buyer is still in the payment tab: open the pack once they are back here (that tab may have opened it).
       const reveal = () => handlersRef.current.onUnlocked(packs, id);
       if (document.visibilityState === "visible") reveal();
@@ -188,7 +190,7 @@ export function useAuctionPackCheckout(handlers: {
     } else {
       // Paid but nothing left to give (every pack already held): that payment is refunded, not "never charged".
       const outcome = refundOutcome(purchase.data);
-      handlersRef.current.onFailure(outcome === "owned" ? "refunded" : outcome === "refunded" ? "refundedDone" : "failed");
+      handlersRef.current.onFailure(outcome === "owned" ? "refunded" : outcome === "refunded" ? "refundedDone" : outcome === "open" ? "refundPending" : "failed");
     }
     setSession(null);
   }, [session, done, purchase.data, queryClient]);
@@ -225,13 +227,13 @@ export function useAuctionPackCheckout(handlers: {
       return;
     }
     if (starting) return;
+    // Freeze the list at the click. Even the quote refresh below might stall until a newer checkout exists.
+    const seen = queryClient.getQueryData<MyAuctionPacks>([...MY_AUCTION_PACKS_KEY, userId])?.openCheckouts ?? [];
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     setStarting(true);
     // This attempt's own requests: a later Buy never shares or cancels them.
     const attempt = new AbortController();
-    // On the server's clock: a checkout opened after this moment (another tab, a later Buy) is never expired by it.
-    const startedAt = serverNowMs();
     const deadline = window.setTimeout(() => attempt.abort(), START_TIMEOUT_MS);
     try {
       const mine = parseMine(await untilAborted(api.GET("/api/v1/auction/packs/mine" as never, { signal: attempt.signal } as never), attempt.signal));
@@ -255,7 +257,7 @@ export function useAuctionPackCheckout(handlers: {
         void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
         return;
       }
-      const started = (await untilAborted(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId, signal: attempt.signal, startedAt }), attempt.signal)) as { url: string; sessionId?: string };
+      const started = (await untilAborted(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId, signal: attempt.signal, replaces: mine.openCheckouts.filter((id) => seen.includes(id)) }), attempt.signal)) as { url: string; sessionId?: string };
       const sessionId = started.sessionId ?? new URL(started.url).pathname.split("/").pop() ?? "";
       if (useAuthStore.getState().user?.id !== userId) {
         tab?.close();
@@ -284,7 +286,10 @@ export function useAuctionPackCheckout(handlers: {
   }, [queryClient, starting, userId]);
 
   /** Stop waiting here. A payment made later still unlocks the pack (the room refreshes when it lands). */
-  const cancel = useCallback(() => setSession(null), []);
+  const cancel = useCallback(() => {
+    setSession(null);
+    void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
+  }, [queryClient]);
 
   return {
     buy,

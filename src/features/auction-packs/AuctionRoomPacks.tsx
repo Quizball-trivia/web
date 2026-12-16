@@ -16,7 +16,7 @@ import { PackSheet, type SheetTarget } from "./PackSheet";
 import { PackOpening, type OpeningPack } from "./PackOpening";
 import { usePackAskStore } from "./packAsk.store";
 import { bundleWorthIt, packInPlay, packTitle } from "./packs";
-import { MY_AUCTION_PACKS_KEY, fetchPackPreview, openedInReturnTab, useAuctionPackCheckout, type CheckoutFailure } from "./useAuctionPackCheckout";
+import { MY_AUCTION_PACKS_KEY, fetchPackPreview, openedInReturnTab, useAuctionPackCheckout, useMyAuctionPacks, type CheckoutFailure } from "./useAuctionPackCheckout";
 
 const FAILURE_KEY: Record<Exclude<CheckoutFailure, "signIn" | "popupBlocked">, MessageKey> = {
   owned: "auctionPacks.owned",
@@ -129,9 +129,10 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
   // A member's ask the host chose to look at (heard by the room screen, useAuctionPackAsks): its sheet opens here.
   const requested = usePackAskStore((state) => state.requested);
   const clearRequested = usePackAskStore((state) => state.clear);
-  const requestedHere = requested && requested.lobbyId === lobbyId ? requested.slug : null;
+  const requestedHere = requested && requested.lobbyId === lobbyId && !unlocked.has(requested.slug) ? requested.slug : null;
   const shownTarget: SheetTarget | null = target ?? (isHost && requestedHere ? { kind: "pack", slug: requestedHere } : null);
 
+  useMyAuctionPacks(isHost && shownTarget !== null && !checkout.paying);
   const playing = packInPlay(packs, chosen, unlocked, memberCount)?.slug ?? null;
   const ask = (slug: string) => {
     if (!lobbyId) return;
@@ -176,6 +177,8 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
           const shown = bundle?.productSlug === productSlug
             ? { packs: bundle.packs, priceCents: bundle.priceCents }
             : { packs: singles.map((pack) => pack.slug), priceCents: singles[0]?.priceCents };
+          // The ask is answered once Buy is pressed: the sheet is not opened again for it (e.g. after the picker).
+          clearRequested();
           void checkout.buy(productSlug, shown);
         }}
         onClose={() => {
