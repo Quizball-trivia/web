@@ -1,4 +1,5 @@
 import { getSocket, getSocketDebugSnapshot, isTokenSourceRealtime, logSocketDebug } from './socket-client';
+import { noteServerTime } from './serverClock';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
 import { useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
@@ -247,6 +248,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
         return;
       }
       lobbySnapshotAt.set(data.lobbyId, data.snapshotAtMs);
+      noteServerTime(data.snapshotAtMs);
     }
     lobbyStateReceipts += 1;
     store.setLobby(data);

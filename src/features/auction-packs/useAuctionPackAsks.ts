@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
+import { useLocale } from "@/contexts/LocaleContext";
+import type { AuctionFriendlyPack } from "@/lib/queries/auctionFriendly.queries";
+import { getSocket } from "@/lib/realtime/socket-client";
+import { packTitle } from "./packs";
+import { usePackAskStore } from "./packAsk.store";
+
+/**
+ * The host hears every member's ask for a pack, wherever the room screen is (the packs row may be hidden behind the
+ * game picker): "See pack" brings the packs back and opens that pack's sheet.
+ */
+export function useAuctionPackAsks(lobbyId: string | null, listening: boolean, packs: readonly AuctionFriendlyPack[], showPacks: () => void) {
+  const { t, locale } = useLocale();
+  const latest = useRef({ packs, showPacks, locale });
+  useEffect(() => {
+    latest.current = { packs, showPacks, locale };
+  }, [packs, showPacks, locale]);
+
+  useEffect(() => {
+    if (!lobbyId || !listening) return;
+    const socket = getSocket();
+    const onAsked = (data: { lobbyId: string; pack: string; userId: string; username: string }) => {
+      if (data.lobbyId !== lobbyId) return;
+      const pack = latest.current.packs.find((entry) => entry.slug === data.pack);
+      toast.message(t("auctionPacks.askedBanner", { name: data.username, pack: pack ? packTitle(pack, latest.current.locale) : data.pack }), {
+        duration: 10_000,
+        action: {
+          label: t("auctionPacks.seePack"),
+          onClick: () => {
+            latest.current.showPacks();
+            usePackAskStore.getState().request(data.pack);
+          },
+        },
+      });
+    };
+    socket.on("lobby:auction_pack_asked", onAsked);
+    return () => {
+      socket.off("lobby:auction_pack_asked", onAsked);
+    };
+  }, [lobbyId, listening, t]);
+}

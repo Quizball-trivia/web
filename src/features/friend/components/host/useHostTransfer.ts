@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { getSocket } from "@/lib/realtime/socket-client";
+import { serverNowMs } from "@/lib/realtime/serverClock";
 import type { LobbyMember, LobbyTransferHostResult } from "@/lib/realtime/socket.types";
 
 const ACK_TIMEOUT_MS = 8_000;
@@ -16,6 +17,7 @@ const REFUSAL_KEY: Partial<Record<Extract<LobbyTransferHostResult, { ok: false }
   NOT_HOST: "lobbyHost.notHost",
   LOBBY_BUSY: "lobbyHost.busy",
   RATE_LIMITED: "lobbyHost.busy",
+  EXPIRED: "lobbyHost.failed",
 };
 
 /** The host hands the room to another member; everyone in the room is told who hosts now. */
@@ -68,7 +70,11 @@ export function useHostTransfer(lobbyId: string | null, myUserId: string | null,
       toast.error(t(key, { name }));
       resolve(false);
     };
-    if (!offline) socket.volatile.emit("lobby:transfer_host", { lobbyId, toUserId }, finish);
+    // The server refuses it once this page has stopped waiting, so a request a dying connection delivers late is not
+    // carried out after the player was told it failed.
+    const now = serverNowMs();
+    const deadline = now === null ? {} : { deadlineAt: Math.floor(now + ACK_TIMEOUT_MS) };
+    if (!offline) socket.volatile.emit("lobby:transfer_host", { lobbyId, toUserId, ...deadline }, finish);
   }), [lobbyId, busy, t]);
 
   return { transfer, busy };

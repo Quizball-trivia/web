@@ -1,0 +1,57 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { renderHook } from "@testing-library/react";
+
+type Handler = (data: { lobbyId: string; pack: string; userId: string; username: string }) => void;
+const socket = vi.hoisted(() => {
+  const handlers = new Map<string, Set<(...args: never[]) => void>>();
+  return {
+    handlers,
+    on: vi.fn((event: string, fn: (...args: never[]) => void) => { if (!handlers.has(event)) handlers.set(event, new Set()); handlers.get(event)!.add(fn); }),
+    off: vi.fn((event: string, fn: (...args: never[]) => void) => { handlers.get(event)?.delete(fn); }),
+  };
+});
+vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
+const toast = vi.hoisted(() => ({ message: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string, vars?: Record<string, unknown>) => (vars ? `${key}:${JSON.stringify(vars)}` : key), locale: "en" }) }));
+
+const { useAuctionPackAsks } = await import("../useAuctionPackAsks");
+const { usePackAskStore } = await import("../packAsk.store");
+
+/** Invented pack. */
+const PACKS = [{ slug: "moon-cup", title: "Moon Cup" }] as never;
+const ask = (data: Parameters<Handler>[0]) => socket.handlers.get("lobby:auction_pack_asked")?.forEach((fn) => (fn as Handler)(data));
+
+describe("useAuctionPackAsks", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    socket.handlers.clear();
+    usePackAskStore.getState().clear();
+  });
+
+  it("the host hears an ask for this room; See pack shows the packs and opens that pack", () => {
+    const showPacks = vi.fn();
+    renderHook(() => useAuctionPackAsks("room-1", true, PACKS, showPacks));
+    ask({ lobbyId: "room-1", pack: "moon-cup", userId: "u2", username: "Guest" });
+    expect(toast.message).toHaveBeenCalledTimes(1);
+    const { action } = toast.message.mock.calls[0][1] as { action: { onClick: () => void } };
+    action.onClick();
+    expect(showPacks).toHaveBeenCalledTimes(1);
+    expect(usePackAskStore.getState().requested).toBe("moon-cup");
+  });
+
+  it("asks for another room are ignored", () => {
+    renderHook(() => useAuctionPackAsks("room-1", true, PACKS, vi.fn()));
+    ask({ lobbyId: "room-2", pack: "moon-cup", userId: "u2", username: "Guest" });
+    expect(toast.message).not.toHaveBeenCalled();
+  });
+
+  it("a member who isn't host doesn't listen, and stops when hosting ends", () => {
+    const { rerender } = renderHook(({ listening }) => useAuctionPackAsks("room-1", listening, PACKS, vi.fn()), { initialProps: { listening: false } });
+    expect(socket.on).not.toHaveBeenCalled();
+    rerender({ listening: true });
+    expect(socket.handlers.get("lobby:auction_pack_asked")?.size).toBe(1);
+    rerender({ listening: false });
+    expect(socket.handlers.get("lobby:auction_pack_asked")?.size).toBe(0);
+  });
+});

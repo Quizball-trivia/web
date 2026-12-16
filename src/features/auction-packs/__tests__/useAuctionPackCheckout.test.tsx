@@ -91,6 +91,35 @@ describe("useAuctionPackCheckout", () => {
     expect(onFailure).toHaveBeenCalledWith("owned");
   });
 
+  it("not on sale while a refund for it is still open: told to wait for the refund, not that they own it", async () => {
+    api.GET.mockResolvedValue({ held: [], onHold: ["legends"], offers: [] });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+    expect(realMoney.startRealMoneyCheckout).not.toHaveBeenCalled();
+    expect(onFailure).toHaveBeenCalledWith("refundPending");
+  });
+
+  it("the server refuses the checkout because a refund is open: told to wait for the refund", async () => {
+    const { ApiError } = await import("@/lib/api/api");
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+    const refused = Object.assign(new (ApiError as unknown as new (message: string) => Error)("refund open"), { status: 409, data: { code: "reversal_pending" } });
+    realMoney.startRealMoneyCheckout.mockRejectedValue(refused);
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+    expect(onFailure).toHaveBeenCalledWith("refundPending");
+  });
+
+  it("an offer without a price is treated as changed, never bought blind", async () => {
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"], priceCents: 99 }); });
+    expect(realMoney.startRealMoneyCheckout).not.toHaveBeenCalled();
+    expect(onFailure).toHaveBeenCalledWith("changed");
+  });
+
   it("a replaced checkout (failed) stops the waiting and says the payment didn't go through", async () => {
     api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
     realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_2", sessionId: "cs_2" });

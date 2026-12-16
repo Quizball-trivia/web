@@ -952,10 +952,9 @@ export function useFriendLobbyLogic({
     // Codenames' board (pictures or words) is part of what a Ready agrees to: one pressed on the old board is refused.
     // The board shown is the room's stored one (its picker appears once the room is on Codenames); otherwise Pictures.
     // Football Draft's version, league, era and formation are agreed the same way, and so are Auction's pack and table.
-    // Only once the host has set a table (none, or Auction 2.0 switched off: nothing to agree on).
+    // The table as the room shows it, "none set" included (the server compares the same: none while Auction 2.0 is off).
     if (game.gameMode === "auction") {
-      const options = settings?.gameMode === "auction" ? settings.roomOptions ?? null : null;
-      return options ? { ...game, roomOptions: roomOptionsKey(options) } : game;
+      return { ...game, roomOptions: roomOptionsKey(settings?.gameMode === "auction" ? settings.roomOptions ?? null : null) };
     }
     if (game.gameMode !== "room_game" || (game.roomGame !== "codenames" && game.roomGame !== "draft")) return game;
     const options = settings?.gameMode === "room_game" && settings.roomGame === game.roomGame ? settings.roomOptions ?? null : null;

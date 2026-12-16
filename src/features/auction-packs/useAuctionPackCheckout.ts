@@ -24,6 +24,8 @@ export interface AuctionPackOffer {
 
 export interface MyAuctionPacks {
   held: string[];
+  /** Taken back by a refund or dispute still open: not held, and not sold again until it settles. */
+  onHold: string[];
   offers: AuctionPackOffer[];
 }
 
@@ -43,7 +45,7 @@ function parseMine(raw: unknown): MyAuctionPacks {
       ? [{ slug: offer.slug, packs: strings(offer.packs), quoteHash: offer.quoteHash, priceCents: priceOf(offer.quote) }]
       : [];
   });
-  return { held: strings(body.held), offers };
+  return { held: strings(body.held), onHold: strings(body.onHold), offers };
 }
 
 /** The signed-in account's packs and what is still on sale to it; nothing for a guest. */
@@ -97,8 +99,11 @@ export function openedInReturnTab(sessionId: string): boolean {
   }
 }
 
-/** changed: the offer is no longer what the sheet showed (a pack left the bundle); timeout: no answer in time. */
-export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "refunded" | "failed" | "changed" | "timeout";
+/**
+ * changed: the offer is no longer what the sheet showed (a pack left the bundle, the price moved); timeout: no answer in
+ * time; refundPending: a refund or dispute for it is still open.
+ */
+export type CheckoutFailure = "signIn" | "popupBlocked" | "owned" | "busy" | "refunded" | "failed" | "changed" | "timeout" | "refundPending";
 
 const POLL_MS = 2_000;
 
@@ -107,19 +112,18 @@ function settledStatus(data: RealMoneyPurchase): boolean {
   return data.status === "completed" || data.status === "refunded" || data.status === "failed" || Boolean(data.voided);
 }
 const GIVE_UP_MS = 15 * 60_000;
-/** Opening the checkout: past this the sheet is freed and the buyer told (a session made late just expires unused). */
+/** Opening the checkout, both steps together: past this the sheet is freed and this attempt's requests are cancelled. */
 const START_TIMEOUT_MS = 20_000;
 
 class StartTimeout extends Error {}
 
-function withinStart<T>(work: Promise<T>): Promise<T> {
-  let timer = 0;
+/** Settles with the work, or fails as soon as this attempt is cancelled (even if the request ignores the signal). */
+function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new StartTimeout());
   return Promise.race([
     work,
-    new Promise<never>((_, reject) => {
-      timer = window.setTimeout(() => reject(new StartTimeout()), START_TIMEOUT_MS);
-    }),
-  ]).finally(() => window.clearTimeout(timer));
+    new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(new StartTimeout()), { once: true })),
+  ]);
 }
 
 /** What the room needs to buy a pack: start, follow, and the packs a landed payment unlocked. */
@@ -211,26 +215,32 @@ export function useAuctionPackCheckout(handlers: {
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     setStarting(true);
-    const mineKey = [...MY_AUCTION_PACKS_KEY, userId];
+    // This attempt's own requests: a later Buy never shares or cancels them.
+    const attempt = new AbortController();
+    const deadline = window.setTimeout(() => attempt.abort(), START_TIMEOUT_MS);
     try {
-      const mine = await withinStart(queryClient.fetchQuery({ queryKey: mineKey, queryFn: async () => parseMine(await api.GET("/api/v1/auction/packs/mine" as never)), staleTime: 0 }));
+      const mine = parseMine(await untilAborted(api.GET("/api/v1/auction/packs/mine" as never, { signal: attempt.signal } as never), attempt.signal));
+      queryClient.setQueryData([...MY_AUCTION_PACKS_KEY, userId], mine);
       const offer = mine.offers.find((entry) => entry.slug === productSlug);
       if (!offer) {
         tab?.close();
-        // Not on sale any more: owned only if every pack is really held (else it was pulled, or a refund is open).
+        // Not on sale any more: owned only if every pack is really held; a refund still open; else it was pulled.
         const held = new Set(mine.held);
-        fail(shown && shown.packs.every((slug) => held.has(slug)) ? "owned" : "changed");
+        const onHold = new Set(mine.onHold);
+        const packs = shown?.packs ?? [];
+        fail(packs.length > 0 && packs.every((slug) => held.has(slug)) ? "owned" : packs.some((slug) => onHold.has(slug)) ? "refundPending" : "changed");
         void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
         return;
       }
-      const priceMoved = shown?.priceCents !== undefined && offer.priceCents !== null && offer.priceCents !== shown.priceCents;
+      // The price shown must be the price charged (an offer without one is not trusted).
+      const priceMoved = shown?.priceCents !== undefined && offer.priceCents !== shown.priceCents;
       if (shown && (priceMoved || [...shown.packs].sort().join(",") !== [...offer.packs].sort().join(","))) {
         tab?.close();
         fail("changed");
         void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
         return;
       }
-      const started = (await withinStart(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId }))) as { url: string; sessionId?: string };
+      const started = (await untilAborted(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId, signal: attempt.signal }), attempt.signal)) as { url: string; sessionId?: string };
       const sessionId = started.sessionId ?? new URL(started.url).pathname.split("/").pop() ?? "";
       if (useAuthStore.getState().user?.id !== userId) {
         tab?.close();
@@ -240,9 +250,7 @@ export function useAuctionPackCheckout(handlers: {
       setSession({ id: sessionId, url: started.url, owner: userId, since: Date.now(), tabOpened: tab !== null });
     } catch (error) {
       tab?.close();
-      if (error instanceof StartTimeout) {
-        // A retry must ask again, not join the request that hung.
-        void queryClient.cancelQueries({ queryKey: mineKey });
+      if (error instanceof StartTimeout || attempt.signal.aborted) {
         fail("failed");
         return;
       }
@@ -250,10 +258,12 @@ export function useAuctionPackCheckout(handlers: {
       const code = error instanceof ApiError && typeof error.data === "object" && error.data !== null ? (error.data as { code?: unknown }).code : undefined;
       if (status === 401) fail("signIn");
       else if (code === "already_owned") fail("owned");
+      else if (code === "reversal_pending") fail("refundPending");
       else if (code === "CONFLICT") fail("busy");
       else fail("failed");
       if (code === "already_owned" || code === "price_changed") void queryClient.invalidateQueries({ queryKey: MY_AUCTION_PACKS_KEY });
     } finally {
+      window.clearTimeout(deadline);
       setStarting(false);
     }
   }, [queryClient, starting, userId]);

@@ -14,6 +14,7 @@ import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { AuctionPacksPanel } from "./AuctionPacksPanel";
 import { PackSheet, type SheetTarget } from "./PackSheet";
 import { PackOpening, type OpeningPack } from "./PackOpening";
+import { usePackAskStore } from "./packAsk.store";
 import { bundleWorthIt, packInPlay, packTitle } from "./packs";
 import { MY_AUCTION_PACKS_KEY, fetchPackPreview, openedInReturnTab, useAuctionPackCheckout, type CheckoutFailure } from "./useAuctionPackCheckout";
 
@@ -24,6 +25,7 @@ const FAILURE_KEY: Record<Exclude<CheckoutFailure, "signIn" | "popupBlocked">, M
   failed: "auctionPacks.failed",
   changed: "auctionPacks.offerChanged",
   timeout: "auctionPacks.notConfirmed",
+  refundPending: "auctionPacks.refundPending",
 };
 
 const ASK_ACK_MS = 6_000;
@@ -84,11 +86,19 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
 
   const onUnlocked = useCallback((bought: string[], sessionId: string) => {
     setTarget(null);
+    const sayUnlocked = () => toast.success(bought.length === 1 ? t("auctionPacks.unlocked", { pack: titleOf(bought[0]) }) : t("auctionPacks.unlockedAll", { count: bought.length }));
     if (openedInReturnTab(sessionId)) {
-      toast.success(bought.length === 1 ? t("auctionPacks.unlocked", { pack: titleOf(bought[0]) }) : t("auctionPacks.unlockedAll", { count: bought.length }));
+      sayUnlocked();
       return;
     }
-    void openingCards(bought).then((cards) => setOpening({ packs: bought.map((slug) => ({ slug, title: titleOf(slug), faces: packs.find((pack) => pack.slug === slug)?.cover })), cards }));
+    void openingCards(bought).then((cards) => {
+      // Asked again once the cards are in: the payment tab may have shown the opening meanwhile.
+      if (openedInReturnTab(sessionId)) {
+        sayUnlocked();
+        return;
+      }
+      setOpening({ packs: bought.map((slug) => ({ slug, title: titleOf(slug), faces: packs.find((pack) => pack.slug === slug)?.cover })), cards });
+    });
   }, [titleOf, t, packs]);
   const onFailure = useCallback((failure: Exclude<CheckoutFailure, "popupBlocked">) => {
     if (failure === "signIn") {
@@ -113,21 +123,10 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
     };
   }, [queryClient]);
 
-  // Everyone in the room sees a member's ask; the host gets the pack's sheet one tap away.
-  useEffect(() => {
-    const socket = getSocket();
-    const onAsked = (data: { lobbyId: string; pack: string; userId: string; username: string }) => {
-      if (data.lobbyId !== lobbyId || !isHost) return;
-      toast.message(t("auctionPacks.askedBanner", { name: data.username, pack: titleOf(data.pack) }), {
-        duration: 10_000,
-        action: { label: t("auctionPacks.seePack"), onClick: () => setTarget({ kind: "pack", slug: data.pack }) },
-      });
-    };
-    socket.on("lobby:auction_pack_asked", onAsked);
-    return () => {
-      socket.off("lobby:auction_pack_asked", onAsked);
-    };
-  }, [lobbyId, isHost, t, titleOf]);
+  // A member's ask the host chose to look at (heard by the room screen, useAuctionPackAsks): its sheet opens here.
+  const requested = usePackAskStore((state) => state.requested);
+  const clearRequested = usePackAskStore((state) => state.clear);
+  const shownTarget: SheetTarget | null = target ?? (isHost && requested ? { kind: "pack", slug: requested } : null);
 
   const playing = packInPlay(packs, chosen, unlocked, memberCount)?.slug ?? null;
   const ask = (slug: string) => {
@@ -163,7 +162,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
         onAsk={ask}
       />
       <PackSheet
-        target={checkout.paying ? null : target}
+        target={checkout.paying ? null : shownTarget}
         packs={packs}
         bundle={isHost ? bundleWorthIt(packs, bundle, unlocked) : null}
         unlocked={unlocked}
@@ -175,7 +174,10 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
             : { packs: singles.map((pack) => pack.slug), priceCents: singles[0]?.priceCents };
           void checkout.buy(productSlug, shown);
         }}
-        onClose={() => setTarget(null)}
+        onClose={() => {
+          setTarget(null);
+          clearRequested();
+        }}
       />
       {checkout.paying && typeof document !== "undefined" && createPortal(
         <div role="status" data-pack-paying="" className="fixed inset-x-4 bottom-24 z-[85] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-surface-map-panel px-4 py-3 shadow-lg md:bottom-8">

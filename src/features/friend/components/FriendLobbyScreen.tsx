@@ -19,12 +19,14 @@ import { InviteFailureScreen } from "./InviteFailureScreen";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { DuelGameId, LobbySeenGame, RoomGameId } from "@/lib/realtime/socket.types";
 import { auctionRoomSize, canHostStart, choicePlayable, lobbyModeCapabilities, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
-import { useAuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
+import { useAuctionFriendlyOptions, type AuctionFriendlyPack } from "@/lib/queries/auctionFriendly.queries";
+import { useAuctionPackAsks } from "@/features/auction-packs/useAuctionPackAsks";
 import { toast } from "sonner";
 
 type ShownGame = { lobbyId: string | null; choiceKey: string; game: LobbySeenGame };
 /** Longer than the server may itself wait for the room's lock (3.5 s) before it applies a change. */
 const SETTINGS_CONFIRM_TIMEOUT_MS = 6_000;
+const NO_PACKS: AuctionFriendlyPack[] = [];
 
 interface FriendLobbyScreenProps {
   roomCode: string;
@@ -168,6 +170,8 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   // with bots). Asked for every room, so a bigger room can be offered the auction; the answer also carries what its host may set.
   const auctionOptions = useAuctionFriendlyOptions(Boolean(settings)).data ?? null;
   const auctionRoom = auctionRoomSize(auctionOptions, settings?.gameMode === "auction" ? members.length : 0);
+  const showRoomSetup = () => navigation.picker.setOpen(false);
+  useAuctionPackAsks(lobby?.lobbyId ?? null, isCurrentHost && settings?.gameMode === "auction", auctionOptions?.packs ?? NO_PACKS, showRoomSetup);
   // Seats shown by mode (lib/lobby/lobbyModes): party quiz 6, auction as above, every 1v1 mode 2.
   const lobbyMaxMembers = settings ? choicePlayable(settings, auctionRoom) : modeCaps.playable;
   // Auction, grid and duels bring their own content: lobby quiz categories do not apply.
