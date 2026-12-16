@@ -1,11 +1,14 @@
 "use client";
 
 import { storage, STORAGE_KEYS } from "@/utils/storage";
+import { explicitLocaleFromPathname } from "./locale";
 import { normalizeLocale } from "./locale-config";
 import { translateRuntimeCopy as translate } from "./runtime-messages";
 
 export function getDailyChallengeLocale() {
-  return normalizeLocale(storage.get(STORAGE_KEYS.LOCALE, "en"));
+  // Public practice pages can be opened directly, before a visitor chooses a language.
+  const routeLocale = typeof window === "undefined" ? undefined : explicitLocaleFromPathname(window.location.pathname);
+  return routeLocale ?? normalizeLocale(storage.get(STORAGE_KEYS.LOCALE, "en"));
 }
 
 export function getDailyChallengeCopy() {
