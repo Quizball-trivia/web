@@ -82,8 +82,9 @@ interface MyCosmetics {
   server: ReturnType<typeof useZoneLocker>;
 }
 
-function useMyCosmeticsState(): MyCosmetics {
-  const server = useZoneLocker();
+/** `sandbox`: a dev page on the browser prototype, where the account's locker (and its ball sync) stays out. */
+function useMyCosmeticsState(sandbox: boolean): MyCosmetics {
+  const server = useZoneLocker(!sandbox);
   const locker = server.locker;
   const ballStyle = useBallStyle();
   const local = useLocalCosmetic("celebration", locker?.enabled === false);
@@ -120,7 +121,7 @@ function useMyCosmeticsState(): MyCosmetics {
 export function useMyCosmetics(): Locker {
   const sandbox = useContext(QuizMatchItemsSandbox);
   const protoLocker = useLocker();
-  const { my } = useMyCosmeticsState();
+  const { my } = useMyCosmeticsState(sandbox);
   return !SEASON_3_ENABLED || sandbox ? protoLocker : my;
 }
 
@@ -128,7 +129,7 @@ export function useQuizMatchItems(): QuizMatchItems {
   const sandbox = useContext(QuizMatchItemsSandbox);
   const proto = useHelplineBag();
   const protoLocker = useLocker();
-  const { my: serverMy, local, tifo, server: { signedIn, locker: server, failed } } = useMyCosmeticsState();
+  const { my: serverMy, local, tifo, server: { signedIn, locker: server, failed } } = useMyCosmeticsState(sandbox);
   // Until sign-in has resolved, "not signed in" is not known yet: nothing is shown as the guest defaults.
   const authLoading = useAuthStore((st) => st.status === "loading");
   const catalogue = useZoneCatalogue();

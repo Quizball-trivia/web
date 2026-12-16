@@ -45,7 +45,6 @@ export interface TttPicks {
 }
 
 const TIFOS = TIFO_ITEMS.filter((t) => t.id !== MATCHDAY_MIX);
-const SOLD_CELEBRATIONS = CELEBRATION_ITEMS.filter((c) => !(DEFAULT_CELEBRATIONS as readonly string[]).includes(c.id));
 const SOLD_CARDS = CARD_ANIMATIONS.filter((c) => c.rarity !== 'free');
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -206,19 +205,14 @@ export function Ttt3DLockerPanel({
       {shuffle && picks && (
         <>
           <Section
-            title="Celebrations you bought"
+            title="Your celebration (equipped: Profile → Match day)"
             action={
               <button type="button" onClick={onPlayCelebration} className="flex items-center gap-1 rounded-full bg-brand-green px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
                 <Play className="size-3" /> Play it
               </button>
             }
           >
-            <PickLine text={CELEBRATION_ITEMS.find((c) => c.id === picks.celebration)?.name ?? picks.celebration} fromDefaults={shuffle.owned.celebrations.length === 0} />
-            <div className="grid grid-cols-2 gap-1.5">
-              {SOLD_CELEBRATIONS.map((item) => (
-                <OwnChip key={item.id} label={item.name} dot={RARITY_COLOR[item.rarity]} on={shuffle.owned.celebrations.includes(item.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, celebrations: toggle(shuffle.owned.celebrations, item.id) })} />
-              ))}
-            </div>
+            <PickLine text={CELEBRATION_ITEMS.find((c) => c.id === picks.celebration)?.name ?? picks.celebration} fromDefaults={false} />
           </Section>
           <Section title="Card animations you bought (your kicks)">
             <PickLine text={picks.kicks} fromDefaults={!shuffle.owned.cards.some((id) => TRICK_OF[id])} />
@@ -229,31 +223,21 @@ export function Ttt3DLockerPanel({
             </div>
           </Section>
           <Section
-            title="Tifos you bought"
+            title="Your tifo (equipped: Profile → Match day)"
             action={
               <button type="button" onClick={onReplayEntrance} className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
                 <RotateCcw className="size-3" /> Walk-on
               </button>
             }
           >
-            <PickLine text={TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? 'Matchday Mix'} fromDefaults={shuffle.owned.tifos.length === 0} />
-            <div className="grid grid-cols-2 gap-1.5">
-              {TIFOS.map((item) => (
-                <OwnChip key={item.id} label={item.name} dot={RARITY_COLOR[item.rarity]} on={shuffle.owned.tifos.includes(item.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, tifos: toggle(shuffle.owned.tifos, item.id) })} />
-              ))}
-            </div>
+            <PickLine text={TIFO_ITEMS.find((x) => x.id === picks.tifo)?.name ?? 'Matchday Mix'} fromDefaults={false} />
           </Section>
         </>
       )}
 
       {shuffle && picks && (
-        <Section title="Balls you bought (land in your squares)">
-          <PickLine text={BALL_ITEMS.find((b) => b.id === picks.ball)?.name ?? picks.ball} fromDefaults={shuffle.owned.balls.length === 0} />
-          <div className="grid grid-cols-2 gap-1.5">
-            {BALL_ITEMS.filter((b) => b.rarity !== 'free').map((item) => (
-              <OwnChip key={item.id} label={item.name} dot={RARITY_COLOR[item.rarity]} on={shuffle.owned.balls.includes(item.id)} onToggle={() => shuffle.onOwned({ ...shuffle.owned, balls: toggle(shuffle.owned.balls, item.id) })} />
-            ))}
-          </div>
+        <Section title="Your ball (equipped: Profile → Match day; lands in your squares)">
+          <PickLine text={BALL_ITEMS.find((b) => b.id === picks.ball)?.name ?? picks.ball} fromDefaults={false} />
         </Section>
       )}
 
