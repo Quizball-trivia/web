@@ -169,7 +169,8 @@ export function CareerPathGame({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [playing, currentQuestionIndex]);
+    // (pending: a guess that failed to send at the last second leaves the clock running, so time still runs out.)
+  }, [playing, pending, currentQuestionIndex]);
 
   // No auto-advance: the revealed player stays on screen until the player taps Next.
 
