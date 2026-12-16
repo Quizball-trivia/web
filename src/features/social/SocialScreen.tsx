@@ -5,7 +5,7 @@ import { SocialNavigation } from "./SocialNavigation";
 import { useFrameResolver } from "@/features/flair/useCardFrame";
 import { wlFramePlace } from "@/lib/avatars/frames";
 import { WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { skipToken, useMutation, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -31,9 +31,8 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api/api";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { getSocket } from "@/lib/realtime/socket-client";
-import type { ErrorPayload, LobbyChallengeCreatedPayload } from "@/lib/realtime/socket.types";
+import { useInviteFriend } from "./useLiveFriends";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
-import { trackChallengeInviteSent } from "@/lib/analytics/game-events";
 import {
   useFriendRequests,
   useSocialFriends,
@@ -230,6 +229,7 @@ function PlayerCard({
   onRemove,
   isPending,
   isChallenging,
+  challengeDisabled,
   isRemoving,
 }: {
   player: SocialPlayer;
@@ -240,6 +240,7 @@ function PlayerCard({
   onRemove?: (id: string) => void;
   isPending?: boolean;
   isChallenging?: boolean;
+  challengeDisabled?: boolean;
   isRemoving?: boolean;
 }) {
   const { t } = useLocale();
@@ -255,7 +256,7 @@ function PlayerCard({
           <button
             type="button"
             onClick={() => onChallenge(player.id)}
-            disabled={isPendingDeletion || isChallenging}
+            disabled={isPendingDeletion || isChallenging || challengeDisabled}
             className={`${PILL_BASE} bg-brand-cyan`}
           >
             {isChallenging ? <Loader2 className="size-3.5 animate-spin" /> : <Swords className="size-3.5" />}
@@ -406,10 +407,17 @@ export function SocialScreen() {
   }, []);
   const [pendingTargetId, setPendingTargetId] = useState<string | null>(null);
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
-  const [pendingChallengeId, setPendingChallengeId] = useState<string | null>(null);
-  const suppressLobbyBanner = useRealtimeMatchStore((state) => state.suppressLobbyBanner);
-  const clearLobbyBannerSuppression = useRealtimeMatchStore((state) => state.clearLobbyBannerSuppression);
-  const beginLobbyHandoff = useRealtimeMatchStore((state) => state.beginLobbyHandoff);
+  const viewer = useRealtimePrincipal().userId;
+  const lobby = useRealtimeMatchStore((state) => state.lobby);
+  const hosting = lobby?.hostUserId === viewer && lobby.status === "waiting" && lobby.mode === "friendly";
+  const enterInvitedRoom = useCallback((code: string) => {
+    useRealtimeMatchStore.getState().beginLobbyHandoff(code);
+    router.push(`/friend/room/${code}?source=challenge`);
+  }, [router]);
+  const { pending, sent, inSession, invite } = useInviteFriend(
+    hosting ? lobby.lobbyId : undefined,
+    enterInvitedRoom,
+  );
   const [pendingRequestAction, setPendingRequestAction] = useState<{
     requestId: string;
     action: "accept" | "decline";
@@ -448,33 +456,6 @@ export function SocialScreen() {
     },
   });
 
-  useEffect(() => {
-    const socket = getSocket();
-    const handleChallengeCreated = (payload: LobbyChallengeCreatedPayload) => {
-      if (pendingChallengeId !== payload.toUserId) return;
-      beginLobbyHandoff(payload.inviteCode);
-      suppressLobbyBanner(8000, "challenge");
-      setPendingChallengeId(null);
-      router.push(`/friend/room/${payload.inviteCode}?source=challenge`);
-    };
-    const handleChallengeError = (payload: ErrorPayload) => {
-      if (!pendingChallengeId) return;
-      if (!payload.code.startsWith("LOBBY_CHALLENGE") && payload.code !== "TRANSITION_IN_PROGRESS") {
-        return;
-      }
-      setPendingChallengeId(null);
-      clearLobbyBannerSuppression();
-      toast.error(payload.message || t("socialScreen.challengeFailed"));
-    };
-
-    socket.on("lobby:challenge_created", handleChallengeCreated);
-    socket.on("error", handleChallengeError);
-    return () => {
-      socket.off("lobby:challenge_created", handleChallengeCreated);
-      socket.off("error", handleChallengeError);
-    };
-  }, [beginLobbyHandoff, clearLobbyBannerSuppression, pendingChallengeId, router, suppressLobbyBanner, t]);
-
   const handleRemoveFriend = async (friendUserId: string) => {
     if (pendingRemoveId) return;
     setPendingRemoveId(friendUserId);
@@ -490,11 +471,11 @@ export function SocialScreen() {
   };
 
   const handleChallenge = (friendUserId: string) => {
-    if (pendingChallengeId) return;
-    setPendingChallengeId(friendUserId);
-    suppressLobbyBanner(8000, "challenge");
-    trackChallengeInviteSent(friendUserId);
-    getSocket().emit("lobby:challenge", { toUserId: friendUserId, requireIdle: true });
+    if (!getSocket().connected) {
+      toast.error(t("socialScreen.challengeFailed"));
+      return;
+    }
+    invite(friendUserId);
     toast.info(t("socialScreen.challengeSending"));
   };
 
@@ -531,7 +512,6 @@ export function SocialScreen() {
   };
 
   // Observe the sidebar's presence data without adding another socket request or timer.
-  const viewer = useRealtimePrincipal().userId;
   const { data: activity } = useQuery<FriendActivity[]>({
     queryKey: ["friend-activity", viewer],
     queryFn: skipToken,
@@ -703,7 +683,11 @@ export function SocialScreen() {
                         index={index}
                         onChallenge={handleChallenge}
                         onRemove={handleRemoveFriend}
-                        isChallenging={pendingChallengeId === friend.id}
+                        isChallenging={pending === friend.id}
+                        challengeDisabled={
+                          !!pending || (inSession && !hosting) || sent.includes(friend.id) ||
+                          lobby?.members.some((member) => member.userId === friend.id)
+                        }
                         isRemoving={pendingRemoveId === friend.id}
                       />
                     ))}

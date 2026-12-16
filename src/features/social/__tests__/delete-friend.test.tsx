@@ -1,8 +1,10 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 
+import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
+import type { LobbyState } from '@/lib/realtime/socket.types';
 import { SocialScreen } from '../SocialScreen';
 import { FixedLocaleProvider } from '@/contexts/LocaleContext';
 import * as socialQueries from '@/lib/queries/social.queries';
@@ -11,6 +13,7 @@ import * as socialRepo from '@/lib/repositories/social.repo';
 const { mockPush, mockSocket } = vi.hoisted(() => ({
   mockPush: vi.fn(),
   mockSocket: {
+    connected: true,
     emit: vi.fn(),
     on: vi.fn(),
     off: vi.fn(),
@@ -39,6 +42,10 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/lib/realtime/socket-client', () => ({
   getSocket: () => mockSocket,
+}));
+
+vi.mock('@/lib/realtime/realtime-principal', () => ({
+  useRealtimePrincipal: () => ({ kind: 'member', userId: 'me' }),
 }));
 
 // Mock queries
@@ -76,6 +83,10 @@ describe('Delete Friend Feature', () => {
       },
     });
     vi.clearAllMocks();
+    useRealtimeMatchStore.setState(useRealtimeMatchStore.getInitialState());
+    mockSocket.connected = true;
+    mockSocket.on.mockReturnValue(mockSocket);
+    mockSocket.off.mockReturnValue(mockSocket);
 
     // useSocialFriends returns SocialPlayer[] directly (not { friends: [...] })
     (socialQueries.useSocialFriends as ReturnType<typeof vi.fn>).mockReturnValue({
@@ -147,6 +158,46 @@ describe('Delete Friend Feature', () => {
     expect(toast.info).toHaveBeenCalledWith('Creating challenge...');
   });
 
+  function socketEvent(event: string, payload?: unknown) {
+    const callback = mockSocket.on.mock.calls.findLast(([name]) => name === event)?.[1];
+    expect(callback).toBeDefined();
+    act(() => callback(payload));
+  }
+
+  it('invites into the current waiting room and returns the host to it', () => {
+    useRealtimeMatchStore.setState({
+      lobby: { hostUserId: 'me', lobbyId: 'room', mode: 'friendly', status: 'waiting', members: [] } as unknown as LobbyState,
+    });
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /Friends.*1/i, expanded: false }));
+    fireEvent.click(screen.getByText('Challenge'));
+    expect(mockSocket.emit).toHaveBeenCalledTimes(1);
+    expect(mockSocket.emit).toHaveBeenCalledWith('lobby:invite_friend', {
+      existingLobbyId: 'room', toUserId: mockFriend.id,
+    });
+    socketEvent('lobby:challenge_created', {
+      lobbyId: 'room', toUserId: mockFriend.id, invitationId: 'invitation', inviteCode: 'ABC123',
+    });
+    expect(mockPush).toHaveBeenCalledWith('/friend/room/ABC123?source=challenge');
+    expect(screen.getByText('Challenge').closest('button')).toBeDisabled();
+  });
+
+  it('clears a pending challenge on disconnect and allows a retry after reconnect', () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /Friends.*1/i, expanded: false }));
+    const challenge = screen.getByText('Challenge').closest('button')!;
+    fireEvent.click(challenge);
+    expect(challenge).toBeDisabled();
+    mockSocket.connected = false;
+    socketEvent('disconnect');
+    expect(useRealtimeMatchStore.getState().suppressLobbyBannerUntil).toBeNull();
+    fireEvent.click(challenge);
+    expect(mockSocket.emit).toHaveBeenCalledTimes(1);
+    mockSocket.connected = true;
+    fireEvent.click(challenge);
+    expect(mockSocket.emit).toHaveBeenCalledTimes(2);
+  });
+
   it('shows requests and online friends first, then restores expanded sections after search', async () => {
     const player = (nickname: string) => ({ ...mockFriend, id: nickname, nickname });
     const [nika, gio, ana, luka, mariam, marko] = ['Nika', 'Gio', 'Ana', 'Luka', 'Mariam', 'Marko'].map(
@@ -156,7 +207,7 @@ describe('Delete Friend Feature', () => {
       data: [gio, nika],
       isSuccess: true,
     } as unknown as ReturnType<typeof socialQueries.useSocialFriends>);
-    queryClient.setQueryData(['friend-activity', null], [{ friendId: 'Nika', status: 'online' }]);
+    queryClient.setQueryData(['friend-activity', 'me'], [{ friendId: 'Nika', status: 'online' }]);
     vi.mocked(socialQueries.useFriendRequests).mockReturnValue({
       data: {
         incoming: [mariam, luka].map((user) => ({ requestId: user.id, user })),

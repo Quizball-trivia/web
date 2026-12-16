@@ -288,7 +288,7 @@ const it: RoadCopy = {
   start: "Inizia",
   startNote: "Ogni giocatore parte da qui",
   stamp: "Pass Stagione 3",
-  neverSold: "Si ottiene salendo di livello o con Premium · mai venduto singolarmente",
+  neverSold: "Si ottiene salendo di livello o con il Pass stagionale · mai venduto singolarmente",
   levels: "Livelli {from}–{to}",
   prev: "Livelli precedenti",
   next: "Livelli successivi",
