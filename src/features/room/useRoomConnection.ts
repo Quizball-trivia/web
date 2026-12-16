@@ -23,6 +23,8 @@ export interface RoomClientRules<C> {
   slot: (command: C) => string;
   /** True once the state on screen shows the command's outcome (or its slot is no longer open). */
   settled: (view: unknown, command: C) => boolean;
+  /** Several commands may be out at once and the state cannot tell them apart: the server's yes settles each by itself. */
+  acceptSettles?: boolean;
 }
 
 /**
@@ -38,6 +40,8 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
   const socket = useRealtimeConnection({ enabled: principal.kind !== "none", selfUserId: principal.userId });
   const [snapshot, setSnapshot] = useState<RoomStatePayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The command `error` is about, when the server refused one by name. */
+  const [refused, setRefused] = useState<C | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const latest = useRef<{ version: number; serverNowMs: number } | null>(null);
@@ -120,7 +124,14 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     const onResult = (payload: DuelCommandResultPayload) => {
       if (payload.matchId !== matchId) return;
       const entry = pending.current.get(payload.commandId);
+      const rules = shown.current ? rulesRef.current(shown.current.game) : null;
       if (!payload.ok || !entry) pending.current.delete(payload.commandId);
+      else if (rules?.acceptSettles) {
+        pending.current.delete(payload.commandId);
+        // Its state should be on the way; if nothing newer came, ask for it.
+        const before = latest.current;
+        later(() => { if (latest.current === before && socket.connected) socket.emit("room:resync", { matchId, locale, games: gamesRef.current }); }, STATE_WAIT_MS);
+      }
       else {
         // Taken: hold the input until the state shows it; a lost broadcast is asked for, and never holds it for good.
         const { commandId } = payload;
@@ -133,14 +144,20 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
       recount();
       // Refused for being behind (a state broadcast was missed): ask for the current state instead of sending on it again.
       if (!payload.ok && payload.code && STALE_REFUSALS.test(payload.code) && socket.connected) socket.emit("room:resync", { matchId, locale, games: gamesRef.current });
-      if (!payload.ok && payload.code && !QUIET_ERRORS.has(payload.code)) setError(payload.code);
+      if (!payload.ok && payload.code && !QUIET_ERRORS.has(payload.code)) {
+        setRefused(entry?.command ?? null);
+        setError(payload.code);
+      }
     };
     const onError = (payload: ErrorPayload & { matchId?: string }) => {
       if (payload.matchId && payload.matchId !== matchId) return;
       if (FATAL_ERRORS.has(payload.code)) {
         setFatal(payload.code);
         shown.current = null; // no more gate retries for a match this player cannot open
-      } else setError(payload.code);
+      } else {
+        setRefused(null);
+        setError(payload.code);
+      }
       for (const [id, entry] of pending.current) pending.current.set(id, { ...entry, live: false });
       // A ready that failed is sent again with the next state, which is asked for at once (the gate must not drop a
       // player who is here).
@@ -302,5 +319,5 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     for (const entry of pending.current.values()) if (entry.slot === slot && (entry.live || entry.waiting)) return true;
     return false;
   }, []);
-  return { snapshot, error, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending, isSlotBusy };
+  return { snapshot, error, refused, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending, isSlotBusy };
 }

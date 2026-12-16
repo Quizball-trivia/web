@@ -26,14 +26,14 @@ export interface CountdownDuelView {
 /** `n`: how many answers of this list you had when you typed it. */
 export interface CountdownDuelCommand { type: "name"; list: number; n: number; text: string }
 
-/** Several names may be on their way at once; each is settled by your next answer landing, or by the list closing. */
+/** Several names may be on their way at once; each is settled by its own answer from the server, or by the list closing. */
 export const countdownDuelRules: RoomClientRules<CountdownDuelCommand> = {
   slot: (c) => `n:${c.list}:${c.text.toLowerCase()}`,
   settled: (raw, c) => {
     const v = raw as Partial<CountdownDuelView>;
-    if (v.phase !== "list" || v.list !== c.list) return true;
-    return (v.seats?.find((s) => s.seat === v.mySeat)?.here ?? 0) > c.n;
+    return v.phase !== "list" || v.list !== c.list;
   },
+  acceptSettles: true,
 };
 
 /** The duel as the daily's set draws it. */

@@ -13,12 +13,13 @@ const career = (over: Partial<CareerDuelView> = {}): CareerDuelView => ({
 });
 
 describe("Countdown duel", () => {
-  it("two names can be on their way; each settles by my next answer or the list closing", () => {
+  it("two names can be on their way; an answer landing settles neither (the server's own yes does), the list closing both", () => {
     const a = { type: "name", list: 1, n: 1, text: "Zidane" } as const;
     expect(countdownDuelRules.slot(a)).not.toBe(countdownDuelRules.slot({ ...a, text: "Figo" }));
     expect(countdownDuelRules.slot(a)).toBe(countdownDuelRules.slot({ ...a, text: "ZIDANE" }));
     expect(countdownDuelRules.settled(list(), a)).toBe(false);
-    expect(countdownDuelRules.settled(list({ seats: [list().seats[0], { ...list().seats[1], here: 2 }] }), a)).toBe(true);
+    expect(countdownDuelRules.settled(list({ seats: [list().seats[0], { ...list().seats[1], here: 2 }] }), a)).toBe(false);
+    expect(countdownDuelRules.acceptSettles).toBe(true);
     expect(countdownDuelRules.settled(list({ phase: "reveal" }), a)).toBe(true);
     expect(countdownDuelRules.settled(list({ list: 2 }), a)).toBe(true);
   });

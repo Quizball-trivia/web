@@ -26,8 +26,6 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
   const secs = Math.ceil(msLeft / 1000);
   const [leaving, setLeaving] = useState(false);
   useResendRetained(room);
-  // What was typed last: a refusal names it ("Zidane: not on the list").
-  const [said, setSaid] = useState("");
   const refused = error ? (t.refused as Record<string, string>)[error] ?? null : null;
   const open = view.phase === "list";
   const here = (seat: number) => view.seats.find((s) => s.seat === seat)?.here ?? 0;
@@ -38,7 +36,6 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
   const send = (text: string) => {
     const name = text.trim();
     if (!name || !view.current) return;
-    setSaid(name);
     room.send({ type: "name", list: view.list, n: here(me), text: name.slice(0, 60) });
   };
 
@@ -90,7 +87,7 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
       )}
       <div className="flex-1" />
       <p role="status" className={cn("min-h-6 text-center text-sm font-bold", error ? "text-brand-red-light" : "text-transparent")} data-cd-refused={refused ? error : undefined}>
-        {error && open ? (refused ? `${said}: ${refused}` : errors[error] ?? errors.default) : ""}
+        {error && open ? (refused ? (room.refused ? `${room.refused.text}: ${refused}` : refused) : errors[error] ?? errors.default) : ""}
       </p>
       {open && <AnswerBox key={view.list} placeholder={t.placeholder} say={c.say} disabled={!room.connected} note={c.offline} onSubmit={send} className="mt-1" />}
       <LeaveSheet open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); room.leave(); }} locale={locale} />
