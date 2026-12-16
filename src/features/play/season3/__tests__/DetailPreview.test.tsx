@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Season3GamePage } from "../gamePage/GamePage";
@@ -24,7 +25,10 @@ beforeEach(() => { vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementat
 afterEach(() => { auth.status = "authenticated"; cleanup(); vi.restoreAllMocks(); });
 
 it("shows each signed-in game’s own recording immediately, without a hover", () => {
-  const view = render(<Season3GamePage slug="sky-shot" />);
+  const client = new QueryClient();
+  const view = render(<Season3GamePage slug="sky-shot" />, {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  });
   for (const { slug } of [...ranked, ...library, { slug: "sky-shot" }]) {
     view.rerender(<Season3GamePage slug={slug} />);
     expect(!!view.queryByText("Sky Shot streak")).toBe(slug === "sky-shot");
