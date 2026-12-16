@@ -225,6 +225,8 @@ export const el: FlairCopy = {
     shared_player: "Έπαιξαν και στις δύο",
     name_chain: "Αλυσίδα ποδοσφαιριστών",
     dato_falso: "Ποιο είναι το ψέμα;",
+    countdown: "Ονόμασε ποδοσφαιριστές",
+    career_path: "Βρες τον παίκτη από την καριέρα",
     football_race: "Κούρσα εθνικών",
     aproximado: "Ποιος πλησιάζει περισσότερο;",
     grid_daily: "Καθημερινή τρίλιζα",

@@ -14,6 +14,8 @@ import { sharedPlayerRoomRules } from "@/features/shared-player/sharedPlayer.vie
 import { tenableRoomRules } from "@/features/tenable/tenable.view";
 import { zoneMatchRoomRules } from "@/features/zone-match/ZoneMatchRoom";
 import { zoneMatchRoomRules as legacyZoneMatchRoomRules } from "@/features/zone-match-legacy/ZoneMatchRoom";
+import { careerDuelRules } from "@/features/claim-duel/careerDuel.view";
+import { countdownDuelRules } from "@/features/claim-duel/countdownDuel.view";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { CLIENT_GAME_VERSIONS } from "@/lib/realtime/clientGames";
 import type { RoomClientRules } from "./useRoomConnection";
@@ -32,9 +34,11 @@ const RULES: Record<string, RoomClientRules<never>> = {
   draft: draftRoomRules as RoomClientRules<never>,
   // Season 3 off: the Quiz Match exactly as before Season 3 (a frozen copy of main's).
   zone_match: (SEASON_3_ENABLED ? zoneMatchRoomRules : legacyZoneMatchRoomRules) as RoomClientRules<never>,
-  // Online-only (Season 3 ranked tables of the duel games).
+  // Season 3: the Countdown and Career Path duels, and the online-only ranked tables of the duel games.
   ...(SEASON_3_ENABLED
     ? {
+        countdown: countdownDuelRules as RoomClientRules<never>,
+        career_path: careerDuelRules as RoomClientRules<never>,
         minuto: minutoRoomRules as RoomClientRules<never>,
         buscaminas: buscaminasRoomRules as RoomClientRules<never>,
         pistas: pistasRoomRules as RoomClientRules<never>,

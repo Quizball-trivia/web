@@ -225,6 +225,8 @@ export const tr: FlairCopy = {
     shared_player: "Ortak Futbolcu",
     name_chain: "Son Harfle Futbolcu",
     dato_falso: "Hangisi Yanlış?",
+    countdown: "Geri Sayım",
+    career_path: "Kariyer Yolu",
     football_race: "Futbol At Yarışı",
     aproximado: "En Yakın Tahmin",
     grid_daily: "Günün Tablosu",

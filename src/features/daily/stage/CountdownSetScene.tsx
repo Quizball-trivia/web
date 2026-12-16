@@ -30,7 +30,9 @@ export default function CountdownSetScene({ state }: { state: RefObject<ShowStat
     tiles.current?.children.forEach((t, i) => {
       const filled = s.view.found.length > i;
       const flash = s.reduced ? 0 : clamp01(1 - (now - tileClock.lit[i]) / 0.7);
-      tone.set(filled ? "#3f9a00" : "#24407c");
+      // The newest answer on this tile says whose it is.
+      const newest = filled ? i + Math.floor((s.view.found.length - 1 - i) / TILES) * TILES : -1;
+      tone.set(!filled ? "#24407c" : s.view.by?.[newest] === 1 ? "#1645ff" : "#3f9a00");
       const m = (t as THREE.Mesh).material as THREE.MeshStandardMaterial;
       m.color.lerp(tone, s.reduced ? 1 : 0.25);
       m.emissive.copy(m.color).multiplyScalar(0.25 + flash * 1.4);

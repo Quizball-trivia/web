@@ -37,6 +37,8 @@ const SLUG: Readonly<Record<string, string>> = {
   conexiones: "conexiones-futboleras",
   pistas: "pistas",
   ultimo: "ultimo",
+  countdown: "daily-countdown",
+  career_path: "daily-careerPath",
   codenames: "football-codenames",
   guess_the_goal: "guess-the-goal",
   weekend_league: "weekend-league",

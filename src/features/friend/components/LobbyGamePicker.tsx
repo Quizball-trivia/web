@@ -26,6 +26,8 @@ const catalog: Record<string, [string, Exclude<Filter, "filterAll">]> = {
   conexiones: ["conexiones-futboleras", "filterPuzzle"],
   darts501: ["football-darts-501", "filterGuess"],
   draft: ["football-draft", "filterStrategy"],
+  countdown: ["countdown", "filterQuiz"],
+  career_path: ["career-path", "filterGuess"],
   zone_match: ["quiz-match", "filterQuiz"],
   buscaminas: ["buscaminas", "filterPuzzle"],
   pistas: ["pistas", "filterGuess"],

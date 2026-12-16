@@ -9,7 +9,12 @@ import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
 import { stageBurst } from "@/features/stage/stageExtras";
 import { cn } from "@/lib/utils";
 
-export interface CountdownSetView { round: number; rounds: number; found: readonly string[]; score: number; deadline: string | null; seconds: number; total: number }
+export interface CountdownSetView {
+  round: number; rounds: number; found: readonly string[];
+  /** Against someone: who took each answer, in `found`'s order (0 you, 1 your rival). Absent: all yours. */
+  by?: readonly number[];
+  score: number; deadline: string | null; seconds: number; total: number;
+}
 
 export const CLOCK = { x: SHOW.x, y: 5.75, r: 1.35 } as const;
 export const TILES = 8;
@@ -41,9 +46,10 @@ export function CountdownSetPins({ view, state }: { view: CountdownSetView; orde
         const tile = tileOf(index);
         const at = tilePoint(tile);
         const name = view.found[index];
+        const rival = view.by?.[index] === 1;
         return (
           <SetPin key={`${view.round}-${index}`} width={2.62} at={(now, out) => { out.x = at.x + wobble(now); out.y = at.y; out.z = SHOW.z + 0.45; return true; }}>
-            <motion.div data-countdown-tile initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 320, damping: 16 }} className="flex h-[62px] w-[262px] items-center justify-center px-3">
+            <motion.div data-countdown-tile initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 320, damping: 16 }} data-countdown-by={rival ? "rival" : "you"} className="flex h-[62px] w-[262px] items-center justify-center px-3">
               <span className={cn("truncate font-poppins font-black uppercase leading-none text-white", name.length > 16 ? "text-[19px]" : name.length > 11 ? "text-[24px]" : "text-[30px]")}>{name}</span>
             </motion.div>
           </SetPin>

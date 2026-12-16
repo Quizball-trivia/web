@@ -225,6 +225,8 @@ export const fr: FlairCopy = {
     shared_player: "Joueur en commun",
     name_chain: "La dernière lettre",
     dato_falso: "Trouve le faux",
+    countdown: "Cite le plus de joueurs",
+    career_path: "Parcours du joueur",
     football_race: "Course des nations",
     aproximado: "Au plus proche",
     grid_daily: "Plateau du jour",

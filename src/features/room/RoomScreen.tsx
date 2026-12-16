@@ -29,6 +29,10 @@ import { buscaminasRankedScreens, type BuscaminasRankedCommand } from "@/feature
 import { pistasRankedScreens, type PistasRankedCommand } from "@/features/pistas/PistasRanked";
 import { ultimoRankedScreens, type UltimoRankedCommand } from "@/features/ultimo/UltimoRanked";
 import { minutoRankedScreens, type MinutoRankedCommand } from "@/features/minuto/MinutoRanked";
+import { careerDuelScreens } from "@/features/claim-duel/CareerDuelRoom";
+import type { CareerDuelCommand } from "@/features/claim-duel/careerDuel.view";
+import { countdownDuelScreens } from "@/features/claim-duel/CountdownDuelRoom";
+import type { CountdownDuelCommand } from "@/features/claim-duel/countdownDuel.view";
 import { RoomGameShell } from "@/features/wordgames/RoomGameShell";
 import { zoneMatchScreens, type ZoneMatchCommand } from "@/features/zone-match/ZoneMatchRoom";
 import { stadiumHandoff } from "@/features/zone-match/search/stadiumHandoff";
@@ -63,6 +67,8 @@ function Room({ matchId }: { matchId: string }) {
   if (game === "conexiones") return <RoomGameShell room={room as Connection<CxCommand>} screens={conexionesScreens} />;
   if (game === "darts501") return <RoomGameShell room={room as Connection<D501Command>} screens={d501Screens} />;
   if (game === "draft") return <RoomGameShell room={room as Connection<DraftRoomCommand>} screens={draftScreens} />;
+  if (game === "countdown") return <RoomGameShell room={room as Connection<CountdownDuelCommand>} screens={countdownDuelScreens} />;
+  if (game === "career_path") return <RoomGameShell room={room as Connection<CareerDuelCommand>} screens={careerDuelScreens} />;
   // (An online-only game: not one of the lobby's room games, so not in their type.)
   if ((game as string) === "minuto") return <RoomGameShell room={room as Connection<MinutoRankedCommand>} screens={minutoRankedScreens} />;
   if ((game as string) === "buscaminas") return <RoomGameShell room={room as Connection<BuscaminasRankedCommand>} screens={buscaminasRankedScreens} />;

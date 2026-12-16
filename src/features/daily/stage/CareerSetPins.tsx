@@ -15,6 +15,8 @@ export interface CareerSetView {
   index: number; total: number; clubs: ReadonlyArray<{ label: string; matchName: string }>;
   /** The player, once the guess is judged. */
   answer: string | null; correct: boolean; score: number; deadline: string | null;
+  /** Against someone: your rival named him first. */
+  rival?: boolean;
 }
 
 export const CARD = { x: SHOW.x, y: 6.1, w: 3.7, h: 1.6 } as const;
@@ -52,9 +54,9 @@ export function CareerSetPins({ view, state }: { view: CareerSetView; order: rea
   return (
     <>
       <SetPin width={CARD.w} at={(now, out) => { out.x = CARD.x + wobble(now); out.y = CARD.y; out.z = SHOW.z + 0.3; return true; }}>
-        <motion.div key={`${view.index}-${view.answer !== null}`} data-career-card={view.answer === null ? "hidden" : view.correct ? "right" : "wrong"} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ type: "spring", stiffness: 240, damping: 16 }}
+        <motion.div key={`${view.index}-${view.answer !== null}`} data-career-card={view.answer === null ? "hidden" : view.correct ? "right" : view.rival ? "rival" : "wrong"} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ type: "spring", stiffness: 240, damping: 16 }}
           className={cn("flex h-[160px] w-[370px] items-center justify-center rounded-[28px] border-[7px] px-4 text-center font-poppins font-black uppercase leading-[1.05] shadow-2xl",
-            view.answer === null ? "border-brand-yellow bg-gradient-to-b from-blue-800 to-slate-950 text-[110px] text-brand-yellow" : cn("text-white", view.correct ? "border-white bg-brand-green" : "border-brand-red bg-slate-950", view.answer.length > 16 ? "text-[34px]" : "text-[44px]"))}>
+            view.answer === null ? "border-brand-yellow bg-gradient-to-b from-blue-800 to-slate-950 text-[110px] text-brand-yellow" : cn("text-white", view.correct ? "border-white bg-brand-green" : view.rival ? "border-white bg-brand-blue" : "border-brand-red bg-slate-950", view.answer.length > 16 ? "text-[34px]" : "text-[44px]"))}>
           <span className="max-w-full break-words">{view.answer ?? "?"}</span>
         </motion.div>
       </SetPin>

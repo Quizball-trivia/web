@@ -33,7 +33,7 @@ export default function CareerSetScene({ state }: { state: RefObject<ShowState<C
       // A pulse runs along the road in the order the clubs were played for.
       const pulse = s.reduced ? 0 : clamp01(1 - Math.abs(((now * 2.2) % (points.length + 1)) - i) * 1.4);
       const m = (line as THREE.Mesh).material as THREE.MeshBasicMaterial;
-      m.color.set(s.view.answer === null ? FX.gold : s.view.correct ? FX.green : FX.red).lerp(WHITE, pulse * 0.75);
+      m.color.set(s.view.answer === null ? FX.gold : s.view.correct ? FX.green : s.view.rival ? "#4f7bff" : FX.red).lerp(WHITE, pulse * 0.75);
     });
     if (rig.current) rig.current.position.x = s.reduced ? 0 : jolt(now, s.hits);
   });
