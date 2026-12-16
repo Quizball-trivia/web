@@ -5,7 +5,7 @@
  * hanging from its middle. A chain that breaks lets go: the letter crashes onto the platform.
  */
 
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import ShowScene from "@/features/stage/set/ShowScene";
@@ -38,13 +38,13 @@ function drawLetter(c: HTMLCanvasElement, letter: string, broken: boolean) {
 export default function ChainSetScene({ state }: { state: RefObject<ShowState<NameChainView>> }) {
   const links = useRef<THREE.Group>(null);
   const cube = useRef<THREE.Group>(null);
-  const face = useMemo(() => {
+  const [face] = useState(() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 256;
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    return { canvas, texture };
-  }, []);
+    return { canvas, texture, set(letter: string, broken: boolean) { drawLetter(canvas, letter, broken); texture.needsUpdate = true; } };
+  });
   const torus = useMemo(() => new THREE.TorusGeometry(0.2, 0.065, 10, 20), []);
   const drawn = useRef("");
   const tone = useMemo(() => new THREE.Color(), []);
@@ -56,7 +56,7 @@ export default function ChainSetScene({ state }: { state: RefObject<ShowState<Na
     const broken = chainClock.broken;
     const letter = v.phase === "intro" ? "?" : v.letter;
     const key = `${letter}${broken}`;
-    if (drawn.current !== key) { drawLetter(face.canvas, letter, broken); face.texture.needsUpdate = true; drawn.current = key; }
+    if (drawn.current !== key) { face.set(letter, broken); drawn.current = key; }
     const snap = broken ? now - chainClock.snap : -1;
     const sway = s.reduced ? 0 : Math.sin(now * 1.1) * 0.05 + jolt(now, s.hits) * 1.4;
     if (cube.current) {

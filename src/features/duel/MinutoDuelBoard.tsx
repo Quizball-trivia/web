@@ -151,7 +151,7 @@ export function MinutoDuelBoard({ view, mySeat, names, avatars, copy, locale, fi
       )}
       {open && meAnswered && (
         <div className={w(cn(bottomBar, "lg:relative lg:col-start-1 lg:row-start-3 lg:mx-4 lg:mb-5"))}>
-          <p role="status" className="rounded-2xl bg-white/[0.07] px-4 py-3 text-center text-sm font-bold text-white/80">{onSet && myGuess !== null && <span className="block text-2xl font-black tabular-nums text-white" style={poppins}>{myGuess}'</span>}{rivalAnswered ? copy.md.revealing : copy.md.waitingRival(names[rival])}</p>
+          <p role="status" className="rounded-2xl bg-white/[0.07] px-4 py-3 text-center text-sm font-bold text-white/80">{onSet && myGuess !== null && <span className="block text-2xl font-black tabular-nums text-white" style={poppins}>{`${myGuess}'`}</span>}{rivalAnswered ? copy.md.revealing : copy.md.waitingRival(names[rival])}</p>
         </div>
       )}
       {settled && (

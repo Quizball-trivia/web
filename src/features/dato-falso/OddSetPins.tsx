@@ -26,7 +26,8 @@ export const podPoint = (index: number, count = 5) => ({ x: SHOW.x + (index - (c
 export const oddClock = { drop: -100, fall: -100, fake: -1 };
 
 export function OddSetPins({ view, order, locale, state }: { view: DatoFalsoServerView; order: readonly number[]; locale: string; state: RefObject<ShowState<DatoFalsoServerView>> }) {
-  const card = useMemo(() => (view.current ? toCard(view.current) : null), [view]);
+  const { current: served } = view;
+  const card = useMemo(() => (served ? toCard(served) : null), [served]);
   const reveal = view.reveal && view.reveal.card === view.card ? view.reveal : null;
   const fake = reveal ? reveal.fake : -1;
   const seen = useRef<string | null>(null);

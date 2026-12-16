@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Crosshair, Minus, Play, Plus, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,15 @@ export function sniperOffPercent(guess: number, q: StatSniperQuestion): number {
 }
 
 const midpoint = (q: StatSniperQuestion) => Math.round((q.min + q.max) / 2 / q.step) * q.step;
+
+/** The run on the show set: the slider moves the needle's marker, the reveal runs the needle to the answer. */
+function ClosestDailyStage({ q, index, questions, guess, last, total, timeLeft, locale, children }: {
+  q: StatSniperQuestion; index: number; questions: number; guess: number; last: { points: number; guess: number } | null; total: number; timeLeft: number; locale: string; children: ReactNode;
+}) {
+  const deadline = useStageDeadline(last ? null : `${index}`, timeLeft);
+  const view = useMemo(() => soloClosestView({ q, index, questions, guess, last, total, deadline }), [q, index, questions, guess, last, total, deadline]);
+  return <SoloStage spec={closestStage} view={view} run="closest" locale={locale}>{children}</SoloStage>;
+}
 
 /** Stat Sniper daily: ten numbers, slide to your guess. The completion score is the
  *  average proximity (0–100), which is what the day's accuracy leaderboard ranks. */
@@ -186,7 +195,6 @@ export function StatSniperGame({
 
   // Season 3: from Start to the last number the run plays on the show set (the start card and the board stay plain).
   const staged = SEASON_3_ENABLED && started && !done;
-  const deadline = useStageDeadline(staged && phase === "guessing" ? `${index}` : null, timeLeft);
 
   if (!q) return null;
   const nudge = (dir: -1 | 1) => setGuess((g) => Math.min(q.max, Math.max(q.min, g + dir * q.step)));
@@ -330,7 +338,7 @@ export function StatSniperGame({
 
   return (
     <>
-      {staged ? <SoloStage spec={closestStage} view={soloClosestView({ q, index, questions: questions.length, guess, last: phase === "reveal" ? last : null, total, deadline })} run={`closest:${questions[0].id}`} locale={locale}>{game}</SoloStage> : game}
+      {staged ? <ClosestDailyStage q={q} index={index} questions={questions.length} guess={guess} last={phase === "reveal" ? last : null} total={total} timeLeft={timeLeft} locale={locale}>{game}</ClosestDailyStage> : game}
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal
