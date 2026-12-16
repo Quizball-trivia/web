@@ -768,7 +768,7 @@ export function LobbySettings({
         {isAuctionMode && !pickerOpen && (
           <div className="space-y-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
             {serverMode === 'auction' && auctionOptions?.enabled && (
-              <AuctionRoomOptions lobbyId={lobbyId} options={settings?.roomOptions ?? null} catalog={auctionOptions} unlocked={settings?.auctionPacksUnlocked} memberCount={memberCount} canEdit={canEdit} isHost={isHost} onChange={(options) => onRoomOptions?.(options)} />
+              <AuctionRoomOptions lobbyId={lobbyId} hostUserId={lobby?.members.find((member) => member.isHost)?.userId ?? null} options={settings?.roomOptions ?? null} catalog={auctionOptions} unlocked={settings?.auctionPacksUnlocked} memberCount={memberCount} canEdit={canEdit} isHost={isHost} onChange={(options) => onRoomOptions?.(options)} />
             )}
             <p className="text-xs leading-relaxed text-white/70">
               {auctionOptions?.enabled ? t("friend.auction2DescriptionLong", { max: auctionRoom.max }) : t("friend.auctionDescriptionLong")}

@@ -4671,6 +4671,8 @@
     "playIt": "Juégalo ahora",
     "done": "Listo",
     "askSent": "El anfitrión lo verá",
+    "askWait": "Acabas de pedirlo. Inténtalo en unos segundos",
+    "askFailed": "No se pudo enviar al anfitrión. Inténtalo de nuevo",
     "askedBanner": "{name} quiere jugar {pack}",
     "seePack": "Ver paquete",
     "unlockedByHost": "{host} desbloqueó {pack}. Lo juegas gratis.",

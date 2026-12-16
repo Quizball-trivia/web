@@ -27,21 +27,40 @@ describe("useAuctionPackCheckout", () => {
     api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_all", packs: ["small-cup"], quoteHash: "h" }] });
     const onFailure = vi.fn();
     const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
-    await act(async () => { await result.current.buy("auction_pack_all", ["small-cup", "legends"]); });
+    await act(async () => { await result.current.buy("auction_pack_all", { packs: ["small-cup", "legends"], priceCents: 499 }); });
     expect(realMoney.startRealMoneyCheckout).not.toHaveBeenCalled();
     expect(onFailure).toHaveBeenCalledWith("changed");
   });
 
   it("the offer is what the sheet showed: checkout starts with its quote", async () => {
-    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_all", packs: ["legends", "small-cup"], quoteHash: "h" }] });
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_all", packs: ["legends", "small-cup"], quoteHash: "h", quote: { priceCents: 499 } }] });
     realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_1", sessionId: "cs_1" });
     realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "pending" });
     const onFailure = vi.fn();
     const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
-    await act(async () => { await result.current.buy("auction_pack_all", ["small-cup", "legends"]); });
+    await act(async () => { await result.current.buy("auction_pack_all", { packs: ["small-cup", "legends"], priceCents: 499 }); });
     expect(realMoney.startRealMoneyCheckout).toHaveBeenCalledWith(expect.objectContaining({ productSlug: "auction_pack_all", quoteHash: "h" }));
     expect(onFailure).not.toHaveBeenCalled();
     expect(result.current.paying).toBe(true);
+  });
+
+  it("the price moved since the sheet opened: nothing is bought", async () => {
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_all", packs: ["legends", "small-cup"], quoteHash: "h", quote: { priceCents: 599 } }] });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_all", { packs: ["small-cup", "legends"], priceCents: 499 }); });
+    expect(realMoney.startRealMoneyCheckout).not.toHaveBeenCalled();
+    expect(onFailure).toHaveBeenCalledWith("changed");
+  });
+
+  it("paid but every pack was already held: told the payment is refunded, not that nothing was charged", async () => {
+    api.GET.mockResolvedValue({ held: [], offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+    realMoney.startRealMoneyCheckout.mockResolvedValue({ url: "https://checkout.example/c/cs_3", sessionId: "cs_3" });
+    realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "completed", result: { packs: [], nothingLeft: true }, voided: null });
+    const onFailure = vi.fn();
+    const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+    await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith("refunded"));
   });
 
   it("a replaced checkout (failed) stops the waiting and says the payment didn't go through", async () => {
@@ -50,7 +69,7 @@ describe("useAuctionPackCheckout", () => {
     realMoney.fetchRealMoneyPurchase.mockResolvedValue({ status: "failed", result: null, voided: null });
     const onFailure = vi.fn();
     const { result } = renderHook(() => useAuctionPackCheckout({ onUnlocked: vi.fn(), onFailure }), { wrapper });
-    await act(async () => { await result.current.buy("auction_pack_legends", ["legends"]); });
+    await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
     await vi.waitFor(() => expect(onFailure).toHaveBeenCalledWith("failed"));
     expect(result.current.paying).toBe(false);
   });

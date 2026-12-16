@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { parseAuctionFriendlyOptions, type AuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
 
@@ -7,7 +7,10 @@ vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ locale: "es", t: (key: string, params?: Record<string, unknown>) => (params ? `${key} ${JSON.stringify(params)}` : key) }),
 }));
 
-const socket = vi.hoisted(() => ({ emit: vi.fn(), on: vi.fn(), off: vi.fn() }));
+const socket = vi.hoisted(() => {
+  const emitWithAck = vi.fn();
+  return { emit: vi.fn(), on: vi.fn(), off: vi.fn(), emitWithAck, timeout: () => ({ emitWithAck }) };
+});
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
 
 const { AuctionRoomOptions, readAuctionRoomOptions, writeAuctionRoomOptions } = await import("../AuctionRoomOptions");
@@ -177,14 +180,26 @@ describe("AuctionRoomOptions with paid packs", () => {
     expect(document.querySelector("[data-auction-bundle]")?.textContent).toContain('auctionPacks.save {"percent":24}');
   });
 
-  it("a member who is not the host asks the host for a pack, once", () => {
-    socket.emit.mockClear();
-    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={["small-cup"]} memberCount={3} canEdit={false} onChange={vi.fn()} />));
+  it("a member who is not the host asks the host for a pack; it shows as asked once the server confirms, until the host changes", async () => {
+    socket.emitWithAck.mockReset().mockResolvedValue({ result: "sent" });
+    const props = { lobbyId: "lobby-1", options: null, catalog: PAID, unlocked: ["small-cup"], memberCount: 3, canEdit: false, onChange: vi.fn() };
+    const { rerender } = render(withQuery(<AuctionRoomOptions {...props} hostUserId="host-a" />));
     expect(option("pack:small-cup").getAttribute("data-pack-tag")).toBe("hostOwns");
     expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("ask");
     fireEvent.click(option("pack:legends"));
-    expect(socket.emit).toHaveBeenCalledWith("lobby:auction_pack_ask", { lobbyId: "lobby-1", pack: "legends" });
-    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("asked");
+    expect(socket.emitWithAck).toHaveBeenCalledWith("lobby:auction_pack_ask", { lobbyId: "lobby-1", pack: "legends" });
+    await waitFor(() => expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("asked"));
+    rerender(withQuery(<AuctionRoomOptions {...props} hostUserId="host-b" />));
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("ask");
+  });
+
+  it("an ask the server holds back (asked a moment ago) is not shown as sent", async () => {
+    socket.emitWithAck.mockReset().mockResolvedValue({ result: "wait" });
+    render(withQuery(<AuctionRoomOptions lobbyId="lobby-1" options={null} catalog={PAID} unlocked={[]} memberCount={3} canEdit={false} onChange={vi.fn()} />));
+    fireEvent.click(option("pack:legends"));
+    await waitFor(() => expect(socket.emitWithAck).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(option("pack:legends").getAttribute("data-pack-tag")).toBe("ask");
   });
 
   it("handed a room whose pick they may not play: the new host can pick the pack in play, and a budget change drops the pick", () => {

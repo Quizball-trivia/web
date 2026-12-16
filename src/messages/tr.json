@@ -4671,6 +4671,8 @@
     "playIt": "Şimdi oyna",
     "done": "Tamam",
     "askSent": "Ev sahibi görecek",
+    "askWait": "Az önce istedin. Birkaç saniye sonra tekrar dene",
+    "askFailed": "Oda sahibine gönderilemedi. Tekrar dene",
     "askedBanner": "{name}, {pack} oynamak istiyor",
     "seePack": "Paketi gör",
     "unlockedByHost": "{host}, {pack} paketini açtı. Ücretsiz oynarsın.",

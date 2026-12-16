@@ -26,6 +26,8 @@ const FAILURE_KEY: Record<Exclude<CheckoutFailure, "signIn" | "popupBlocked">, M
   timeout: "auctionPacks.notConfirmed",
 };
 
+const ASK_ACK_MS = 6_000;
+
 /** The cards an opening shows: a single's headline five, or the best card of each of a bundle's first five packs. */
 async function openingCards(packs: readonly string[]): Promise<Auction2Footballer[]> {
   if (packs.length === 1) return fetchPackPreview(packs[0]);
@@ -35,6 +37,7 @@ async function openingCards(packs: readonly string[]): Promise<Auction2Footballe
 
 type RoomPacksProps = {
   lobbyId: string | null;
+  hostUserId?: string | null;
   packs: readonly AuctionFriendlyPack[];
   bundle: AuctionPackBundle | null;
   /** The host's pick as stored on the room; null when none. */
@@ -63,14 +66,17 @@ export function AuctionRoomPacks(props: RoomPacksProps) {
   );
 }
 
-function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList, memberCount, isHost, canPick, onSelect }: RoomPacksProps) {
+function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlocked: unlockedList, memberCount, isHost, canPick, onSelect }: RoomPacksProps) {
   const { t, locale } = useLocale();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const unlockedKey = (unlockedList ?? []).join(",");
   const unlocked = useMemo(() => new Set(unlockedKey ? unlockedKey.split(",") : []), [unlockedKey]);
   const [target, setTarget] = useState<SheetTarget | null>(null);
   const [opening, setOpening] = useState<{ packs: OpeningPack[]; cards: Auction2Footballer[] } | null>(null);
-  const [asked, setAsked] = useState<string | null>(null);
+  // An ask belongs to the host it went to, holding the packs it held: a hand-over or a purchase clears it.
+  const askScope = `${hostUserId ?? ""}|${unlockedKey}`;
+  const [askedFor, setAskedFor] = useState<{ slug: string; scope: string } | null>(null);
+  const asked = askedFor && askedFor.scope === askScope ? askedFor.slug : null;
   const titleOf = useCallback((slug: string) => {
     const pack = packs.find((entry) => entry.slug === slug);
     return pack ? packTitle(pack, locale) : slug;
@@ -126,9 +132,16 @@ function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList,
   const playing = packInPlay(packs, chosen, unlocked, memberCount)?.slug ?? null;
   const ask = (slug: string) => {
     if (!lobbyId) return;
-    getSocket().emit("lobby:auction_pack_ask", { lobbyId, pack: slug });
-    setAsked(slug);
-    toast.message(t("auctionPacks.askSent"));
+    void getSocket().timeout(ASK_ACK_MS).emitWithAck("lobby:auction_pack_ask", { lobbyId, pack: slug }).then(
+      (reply) => {
+        if (reply?.result === "sent") {
+          setAskedFor({ slug, scope: askScope });
+          toast.message(t("auctionPacks.askSent"));
+        } else if (reply?.result === "wait") toast.message(t("auctionPacks.askWait"));
+        else toast.error(t("auctionPacks.askFailed"));
+      },
+      () => toast.error(t("auctionPacks.askFailed")),
+    );
   };
   const singleBought = opening && opening.packs.length === 1 ? opening.packs[0].slug : null;
 
@@ -156,7 +169,10 @@ function PaidRoomPacks({ lobbyId, packs, bundle, chosen, unlocked: unlockedList,
         unlocked={unlocked}
         busy={checkout.starting}
         onBuy={(productSlug) => {
-          const shown = bundle?.productSlug === productSlug ? bundle.packs : packs.filter((pack) => pack.productSlug === productSlug).map((pack) => pack.slug);
+          const singles = packs.filter((pack) => pack.productSlug === productSlug);
+          const shown = bundle?.productSlug === productSlug
+            ? { packs: bundle.packs, priceCents: bundle.priceCents }
+            : { packs: singles.map((pack) => pack.slug), priceCents: singles[0]?.priceCents };
           void checkout.buy(productSlug, shown);
         }}
         onClose={() => setTarget(null)}

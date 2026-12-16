@@ -65,13 +65,17 @@ export function AuctionPackReturn() {
 
   useEffect(() => {
     if (!unlocked || !sessionId) return;
-    markOpenedInReturnTab(sessionId);
     const slugs = packsKey.split(",");
     let live = true;
     void (slugs.length === 1
       ? fetchPackPreview(slugs[0])
       : Promise.all(slugs.slice(0, 5).map(async (slug) => (await fetchPackPreview(slug))[0])).then((firsts) => firsts.filter((card): card is Auction2Footballer => Boolean(card)))
-    ).then((found) => live && setCards(found));
+    ).then((found) => {
+      if (!live) return;
+      // Marked only as the opening shows here: a tab closed before that leaves the opening to the room.
+      markOpenedInReturnTab(sessionId);
+      setCards(found);
+    });
     return () => {
       live = false;
     };
@@ -104,7 +108,7 @@ export function AuctionPackReturn() {
         </>
       ) : failed ? (
         <>
-          <p className="max-w-sm text-lg font-black text-white">{t(purchase.data?.status === "refunded" && !purchase.data.voided ? "auctionPacks.refundedOwned" : "auctionPacks.failed")}</p>
+          <p className="max-w-sm text-lg font-black text-white">{t((purchase.data?.status === "refunded" && !purchase.data.voided) || purchase.data?.status === "completed" ? "auctionPacks.refundedOwned" : "auctionPacks.failed")}</p>
           <BackToRoom />
         </>
       ) : stuck ? (

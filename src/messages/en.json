@@ -4671,6 +4671,8 @@
     "playIt": "Play it now",
     "done": "Done",
     "askSent": "The host will see it",
+    "askWait": "You just asked. Try again in a few seconds",
+    "askFailed": "Couldn't send that to the host. Try again",
     "askedBanner": "{name} wants to play {pack}",
     "seePack": "See pack",
     "unlockedByHost": "{host} unlocked {pack}. You play it free.",

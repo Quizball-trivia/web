@@ -51,8 +51,10 @@ const wallClock = () => Date.now();
 const keyOf = (o: AuctionRoomOptionsValue) => `${o.pack ?? ""}:${o.budget}:${o.clock}:${o.managers ? 1 : 0}`;
 
 /** The host picks; everyone else sees what was picked. */
-export function AuctionRoomOptions({ lobbyId = null, options, catalog, unlocked, memberCount, canEdit, isHost = canEdit, onChange }: {
+export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options, catalog, unlocked, memberCount, canEdit, isHost = canEdit, onChange }: {
   lobbyId?: string | null;
+  /** Who hosts the room now: a member's ask for a pack goes to that host. */
+  hostUserId?: string | null;
   options: Record<string, unknown> | null;
   /** The paid packs the room's host holds (the room's state). */
   unlocked?: readonly string[];
@@ -119,6 +121,7 @@ export function AuctionRoomOptions({ lobbyId = null, options, catalog, unlocked,
       {catalog.packs.length > 0 && (
         <AuctionRoomPacks
           lobbyId={lobbyId}
+          hostUserId={hostUserId}
           packs={catalog.packs}
           bundle={catalog.bundle}
           chosen={current.pack}

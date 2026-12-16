@@ -18,6 +18,8 @@ export interface AuctionPackOffer {
   slug: string;
   packs: string[];
   quoteHash: string;
+  /** What Stripe will charge; null when the server did not say. */
+  priceCents: number | null;
 }
 
 export interface MyAuctionPacks {
@@ -27,13 +29,18 @@ export interface MyAuctionPacks {
 
 export const MY_AUCTION_PACKS_KEY = ["auction", "packs", "mine"] as const;
 
+function priceOf(quote: unknown): number | null {
+  const cents = (quote && typeof quote === "object" ? quote : {}) as { priceCents?: unknown };
+  return typeof cents.priceCents === "number" ? cents.priceCents : null;
+}
+
 function parseMine(raw: unknown): MyAuctionPacks {
   const body = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const strings = (value: unknown) => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : []);
   const offers = (Array.isArray(body.offers) ? body.offers : []).flatMap((entry): AuctionPackOffer[] => {
     const offer = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
     return typeof offer.slug === "string" && typeof offer.quoteHash === "string"
-      ? [{ slug: offer.slug, packs: strings(offer.packs), quoteHash: offer.quoteHash }]
+      ? [{ slug: offer.slug, packs: strings(offer.packs), quoteHash: offer.quoteHash, priceCents: priceOf(offer.quote) }]
       : [];
   });
   return { held: strings(body.held), offers };
@@ -51,13 +58,23 @@ export function useMyAuctionPacks(enabled: boolean) {
   });
 }
 
-/** A pack's five headline cards, for its opening. Empty when it can't be read: the opening then shows the pack alone. */
+const PREVIEW_TIMEOUT_MS = 6_000;
+
+/** A pack's five headline cards, for its opening. Empty when it can't be read in time: the opening shows the pack alone. */
 export async function fetchPackPreview(slug: string): Promise<Auction2Footballer[]> {
+  let timer = 0;
   try {
-    const raw = (await api.GET(`/api/v1/auction/packs/${encodeURIComponent(slug)}/preview` as never)) as { cards?: unknown };
+    const raw = (await Promise.race([
+      api.GET(`/api/v1/auction/packs/${encodeURIComponent(slug)}/preview` as never),
+      new Promise<null>((resolve) => {
+        timer = window.setTimeout(() => resolve(null), PREVIEW_TIMEOUT_MS);
+      }),
+    ])) as { cards?: unknown } | null;
     return Array.isArray(raw?.cards) ? (raw.cards as Auction2Footballer[]) : [];
   } catch {
     return [];
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 
@@ -90,6 +107,20 @@ function settledStatus(data: RealMoneyPurchase): boolean {
   return data.status === "completed" || data.status === "refunded" || data.status === "failed" || Boolean(data.voided);
 }
 const GIVE_UP_MS = 15 * 60_000;
+/** Opening the checkout: past this the sheet is freed and the buyer told (a session made late just expires unused). */
+const START_TIMEOUT_MS = 20_000;
+
+class StartTimeout extends Error {}
+
+function withinStart<T>(work: Promise<T>): Promise<T> {
+  let timer = 0;
+  return Promise.race([
+    work,
+    new Promise<never>((_, reject) => {
+      timer = window.setTimeout(() => reject(new StartTimeout()), START_TIMEOUT_MS);
+    }),
+  ]).finally(() => window.clearTimeout(timer));
+}
 
 /** What the room needs to buy a pack: start, follow, and the packs a landed payment unlocked. */
 export function useAuctionPackCheckout(handlers: {
@@ -137,7 +168,11 @@ export function useAuctionPackCheckout(handlers: {
         };
         document.addEventListener("visibilitychange", onVisible);
       }
-    } else handlersRef.current.onFailure(purchase.data?.status === "refunded" && !purchase.data.voided ? "refunded" : "failed");
+    } else {
+      // Paid but nothing left to give (every pack already held): that payment is refunded, not "never charged".
+      const refunded = (purchase.data?.status === "refunded" && !purchase.data.voided) || purchase.data?.status === "completed";
+      handlersRef.current.onFailure(refunded ? "refunded" : "failed");
+    }
     setSession(null);
   }, [session, done, purchase.data, queryClient]);
 
@@ -165,8 +200,8 @@ export function useAuctionPackCheckout(handlers: {
   }, [session, userId]);
 
   /** Call straight from the click: the new tab must open before anything is awaited, or the browser blocks it. */
-  /** `shown`: the packs the sheet showed for this product; if the offer no longer matches, nothing is bought. */
-  const buy = useCallback(async (productSlug: string, shown?: readonly string[]) => {
+  /** `shown`: the packs and price the sheet showed for this product; if the offer no longer matches, nothing is bought. */
+  const buy = useCallback(async (productSlug: string, shown?: { packs: readonly string[]; priceCents?: number }) => {
     const fail = (failure: Exclude<CheckoutFailure, "popupBlocked">) => handlersRef.current.onFailure(failure);
     if (!userId) {
       fail("signIn");
@@ -177,20 +212,21 @@ export function useAuctionPackCheckout(handlers: {
     if (tab) tab.opener = null;
     setStarting(true);
     try {
-      const mine = await queryClient.fetchQuery({ queryKey: [...MY_AUCTION_PACKS_KEY, userId], queryFn: async () => parseMine(await api.GET("/api/v1/auction/packs/mine" as never)), staleTime: 0 });
+      const mine = await withinStart(queryClient.fetchQuery({ queryKey: [...MY_AUCTION_PACKS_KEY, userId], queryFn: async () => parseMine(await api.GET("/api/v1/auction/packs/mine" as never)), staleTime: 0 }));
       const offer = mine.offers.find((entry) => entry.slug === productSlug);
       if (!offer) {
         tab?.close();
         fail("owned");
         return;
       }
-      if (shown && [...shown].sort().join(",") !== [...offer.packs].sort().join(",")) {
+      const priceMoved = shown?.priceCents !== undefined && offer.priceCents !== null && offer.priceCents !== shown.priceCents;
+      if (shown && (priceMoved || [...shown.packs].sort().join(",") !== [...offer.packs].sort().join(","))) {
         tab?.close();
         fail("changed");
         void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
         return;
       }
-      const started = (await startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId })) as { url: string; sessionId?: string };
+      const started = (await withinStart(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId }))) as { url: string; sessionId?: string };
       const sessionId = started.sessionId ?? new URL(started.url).pathname.split("/").pop() ?? "";
       if (useAuthStore.getState().user?.id !== userId) {
         tab?.close();
@@ -200,6 +236,10 @@ export function useAuctionPackCheckout(handlers: {
       setSession({ id: sessionId, url: started.url, owner: userId, since: Date.now(), tabOpened: tab !== null });
     } catch (error) {
       tab?.close();
+      if (error instanceof StartTimeout) {
+        fail("failed");
+        return;
+      }
       const status = error instanceof ApiError ? error.status : 0;
       const code = error instanceof ApiError && typeof error.data === "object" && error.data !== null ? (error.data as { code?: unknown }).code : undefined;
       if (status === 401) fail("signIn");
