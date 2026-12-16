@@ -169,7 +169,7 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
           <ol className="mt-2.5 flex gap-1.5" data-record-strip="goals">
             {solo.recent.slice(0, 10).reverse().map((entry, i) => (
               <li key={i} className="min-w-0 flex-1">
-                {entry.success === null ? <span className="grid h-8 place-items-center rounded-[7px] bg-white/[0.06] font-poppins text-white/45">–</span> : <Mark ok={entry.success} />}
+                {entry.success === null ? <span aria-hidden className="grid h-8 place-items-center rounded-[7px] bg-white/[0.06] font-poppins text-white/45">–</span> : <Mark ok={entry.success} />}
                 <span className="sr-only">{entry.success === null ? "–" : t(entry.success && success ? `playSeason3.gamePage.record.reached.${success}` as MessageKey : "playSeason3.gamePage.record.notReached")}</span>
               </li>
             ))}
