@@ -3545,8 +3545,8 @@
         "left": "Parti avant la fin",
         "rivalLead": "Tu mènes face à {name} {score}",
         "rivalTrail": "{name} mène face à toi {score}",
-        "rivalLevel": "À égalité avec {name} : {score}",
-        "draws": "Nuls : {count}",
+        "rivalLevel": "À égalité avec {name} : {score}",
+        "draws": "Nuls : {count}",
         "letter": {
           "W": "Victoire",
           "D": "Nul",
