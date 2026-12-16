@@ -160,7 +160,7 @@ export function CareerPathGame({
     const timer = window.setInterval(() => {
       setTimeLeft((previous) => {
         if (previous <= 1) {
-          window.clearInterval(timer);
+          // (Runs on at zero: a guess still on its way, or one that failed to send, is asked for again a second later.)
           window.setTimeout(() => submitRef.current(), 0);
           return 0;
         }
@@ -169,8 +169,7 @@ export function CareerPathGame({
     }, 1000);
 
     return () => window.clearInterval(timer);
-    // (pending: a guess that failed to send at the last second leaves the clock running, so time still runs out.)
-  }, [playing, pending, currentQuestionIndex]);
+  }, [playing, currentQuestionIndex]);
 
   // No auto-advance: the revealed player stays on screen until the player taps Next.
 
