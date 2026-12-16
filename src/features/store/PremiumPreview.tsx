@@ -1,6 +1,6 @@
 "use client";
 
-import { TestCheckout, PremiumAccount, hasSubscription, usePremiumUnlock, type Plan, type Membership } from "./premiumBilling";
+import { PremiumCheckout, PremiumAccount, hasSubscription, usePremiumUnlock, type Plan, type Membership } from "./premiumBilling";
 import { PremiumUnlock } from "./PremiumUnlock";
 import motion from "./PremiumMotion.module.css";
 import { useState } from "react";
@@ -19,7 +19,7 @@ const perks = [
   [Zap, "Priority matchmaking", "Get priority in the ranked queue"],
 ] as const;
 
-/** Only a server-provided sandbox wallet enables test checkout. */
+/** The server wallet sets the checkout mode and eligibility. */
 export function PremiumPreview({ onChange, membership, onDemo }: { onDemo?: (plan: Plan) => void; membership?: Membership; onChange?: (active: boolean) => void; embedded?: boolean }) {
   const preview = usePremiumPreview();
   const { period, setActive } = preview;
@@ -28,6 +28,7 @@ export function PremiumPreview({ onChange, membership, onDemo }: { onDemo?: (pla
   const [selected, select] = useState<(typeof premiumPlans)[number] | null>(null);
   const plan = premiumPlans.find(option => option.period === (membership || onDemo ? null : period)) ?? selected ?? premiumPlans[0];
   if (membership && hasSubscription(membership)) return <PremiumAccount membership={membership} />;
+  if (membership?.checkoutEnabled === false) return <p role="status">Premium checkout is temporarily unavailable.</p>;
   return (
     <section className={`${motion.plans} mx-auto w-full max-w-md font-poppins text-white`} aria-label="Quizball Premium">
       {isFestiveSeason() && <div className={motion.snow} aria-hidden />}
@@ -72,7 +73,7 @@ export function PremiumPreview({ onChange, membership, onDemo }: { onDemo?: (pla
           </span>
         )}
       </div>
-      {membership ? <TestCheckout plan={plan.period} price={plan.price} onPending={setCheckingOut} /> : <>
+      {membership ? <PremiumCheckout mode={membership.mode} plan={plan.period} price={plan.price} onPending={setCheckingOut} /> : <>
       <button type="button" onClick={() => {
         if (onDemo) return onDemo(plan.period);
         setActive(!active, plan.period);
@@ -97,8 +98,9 @@ export function PremiumBanner({ membership, defaultOpen = false }: { membership?
 
   if (membership && hasSubscription(membership)) return <>
     <PremiumAccount membership={membership} />
-    {unlock.plan && <PremiumUnlock plan={unlock.plan} onClose={unlock.dismiss} />}
+    {unlock.plan && <PremiumUnlock test={membership.mode !== "live"} plan={unlock.plan} onClose={unlock.dismiss} />}
   </>;
+  if (membership?.checkoutEnabled === false) return <PremiumAccount membership={membership} />;
   if (!membership && active) return (
     <div className="flex items-center justify-between gap-3 px-5 py-3 font-poppins text-sm text-white">
       <strong>Premium preview active</strong>

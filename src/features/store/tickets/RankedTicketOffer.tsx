@@ -49,7 +49,7 @@ export function RankedTicketOffer({ onClose, onPlayFriends, returnFocusRef, tick
   const [plans, setPlans] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const {data} = useStoreWallet({enabled: !demo});
-  const preview = !!data?.premium || process.env.NODE_ENV === "development" || demo;
+  const preview = (!!data?.premium && data.premium.checkoutEnabled !== false) || process.env.NODE_ENV === "development" || demo;
   function openPlans(open: boolean) {
     setPlans(open);
     if (dialog.current) {

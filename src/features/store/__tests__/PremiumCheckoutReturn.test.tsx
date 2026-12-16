@@ -99,3 +99,39 @@ it("discards a canceled checkout without playing the unlock sound", async () => 
   expect(screen.queryByText("Premium unlocked!")).toBeNull();
   expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 });
+
+it.each([
+  ["test", "live", false],
+  ["live", "test", false],
+  ["live", "live", true],
+  ["test", "test", true],
+] as const)("only opens the matching Stripe checkout for a %s wallet and %s URL", async (mode, destination, allowed) => {
+  const assign = vi.fn();
+  const url = `https://checkout.stripe.com/g/pay/cs_${destination}_fixture#details`;
+  post.mockResolvedValueOnce({ url });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PremiumBanner membership={{ ...wallet.premium, mode }} defaultOpen />
+    </QueryClientProvider>,
+  );
+  expect(!!screen.queryByText(/No real charges/)).toBe(mode === "test");
+  vi.stubGlobal("location", { ...window.location, assign });
+  fireEvent.click(screen.getByText("Get Premium for $39.99"));
+  if (allowed) {
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(url));
+  } else {
+    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn’t open/);
+    expect(assign).not.toHaveBeenCalled();
+  }
+});
+
+it("keeps renewal controls available when new checkout is disabled", () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PremiumBanner membership={{ mode: "live", checkoutEnabled: false, active: true, plan: "year",
+        state: "active", paidUntil: "2030-01-01", cancelAtEnd: false }} />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByRole("button", { name: "Cancel renewal" })).toBeVisible();
+  expect(screen.queryByText(/Test mode/)).toBeNull();
+});

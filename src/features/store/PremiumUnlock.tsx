@@ -28,7 +28,7 @@ const sparks = Array.from({ length: 28 }, (_, i) => {
   } as CSSProperties;
 });
 
-export function PremiumUnlock({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+export function PremiumUnlock({ plan, onClose, test = true }: { plan: Plan; test?: boolean; onClose: () => void }) {
   const { t } = useLocale();
   const [run, setRun] = useState(0);
   const [blocked, setBlocked] = useState(false);
@@ -70,7 +70,7 @@ export function PremiumUnlock({ plan, onClose }: { plan: Plan; onClose: () => vo
         }}
       >
         <DialogContent className={styles.modal}>
-          <p className={styles.eyebrow}>{t("premiumUnlock.test")}</p>
+          <p className={styles.eyebrow}>{test ? t("premiumUnlock.test") : "Quizball Premium"}</p>
           <div key={run} className={styles.stage} aria-hidden>
             <div className={styles.rays} />
             {sparks.map((style, i) => (
