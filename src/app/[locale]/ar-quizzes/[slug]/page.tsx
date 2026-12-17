@@ -1,3 +1,4 @@
+import { internalArabicSlug, publicArabicSlug } from "@/lib/seo/arabic-route-segment";
 import "@/styles/application-utilities.css";
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -15,11 +16,12 @@ interface ArabicCampaignQuizPageProps {
 }
 
 export function generateStaticParams() {
-  return CAMPAIGN_QUIZ_SLUGS.map((sourceSlug) => ({ locale: 'ar', slug: campaignPublicSlug(sourceSlug, 'ar') }));
+  return CAMPAIGN_QUIZ_SLUGS.map((sourceSlug) => ({ locale: 'ar', slug: internalArabicSlug(campaignPublicSlug(sourceSlug, 'ar')) }));
 }
 
 export async function generateMetadata({ params, searchParams }: ArabicCampaignQuizPageProps): Promise<Metadata> {
-  const [{ locale, slug }, { preview }] = await Promise.all([params, searchParams, loadCampaignSlugRegistry()]);
+  const [{ locale, slug: segment }, { preview }] = await Promise.all([params, searchParams, loadCampaignSlugRegistry()]);
+  const slug = publicArabicSlug(segment);
   if (locale !== 'ar') return {};
   if (normalizeCampaignSlug(slug).kind !== 'ok') return {};
   const confirmed = await confirmedCampaignSource();
@@ -28,7 +30,8 @@ export async function generateMetadata({ params, searchParams }: ArabicCampaignQ
 }
 
 export default async function ArabicCampaignQuizPage({ params, searchParams }: ArabicCampaignQuizPageProps) {
-  const [{ locale, slug }, { preview }] = await Promise.all([params, searchParams, loadCampaignSlugRegistry()]);
+  const [{ locale, slug: segment }, { preview }] = await Promise.all([params, searchParams, loadCampaignSlugRegistry()]);
+  const slug = publicArabicSlug(segment);
   const slugCheck = normalizeCampaignSlug(slug);
   if (slugCheck.kind === 'invalid') notFound();
   if (slugCheck.kind === 'redirect') permanentRedirect(withPreview(`/${locale}/اختبار-كرة-القدم/${slugCheck.slug}`, preview));
