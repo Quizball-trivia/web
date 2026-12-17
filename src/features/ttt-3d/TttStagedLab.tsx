@@ -528,7 +528,7 @@ const GROUND_CELLS_CSS = [
   // Georgian clues run longer: a fourth line, a touch smaller.
   '[data-ttt-upright] button > span:last-child:lang(ka) > span:last-child { -webkit-line-clamp: 4; font-size: 9.5px !important; line-height: 1.05; }',
   // A claimed square's name under its face: a touch bigger on the pitch, where the board lies back.
-  '[data-stage-ground] [data-ttt-felt] [data-grid-anchor^="cell-"] .line-clamp-3 { font-size: 11px; }',
+  '[data-stage-ground] [data-ttt-felt] [data-grid-anchor^="cell-"] [data-stage-label] { font-size: 11px; }',
   '[data-ttt-felt] [data-grid-anchor^="cell-"] { opacity: 1 !important; }',
   '[data-ttt-felt] [data-grid-anchor^="cell-"]:not([class*="border-brand"]):not(:hover):not(:focus-visible) { border-color: rgba(255,255,255,0.55); background-color: rgba(255,255,255,0.07); }',
   '[data-ttt-felt] [data-grid-anchor^="cell-"] > span { color: rgba(255,255,255,0.35); }',

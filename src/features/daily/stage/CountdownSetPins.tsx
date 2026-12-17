@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { motion } from "motion/react";
+import { StageLabel } from "@/features/stage/StageLabel";
 import { SetPin } from "@/features/stage/set/SetPin";
 import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
 import { stageBurst } from "@/features/stage/stageExtras";
@@ -50,7 +51,7 @@ export function CountdownSetPins({ view, state }: { view: CountdownSetView; orde
         return (
           <SetPin key={`${view.round}-${index}`} width={2.62} at={(now, out) => { out.x = at.x + wobble(now); out.y = at.y; out.z = SHOW.z + 0.45; return true; }}>
             <motion.div data-countdown-tile initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 320, damping: 16 }} data-countdown-by={rival ? "rival" : "you"} className="flex h-[62px] w-[262px] items-center justify-center px-3">
-              <span className={cn("truncate font-poppins font-black uppercase leading-none text-white", name.length > 16 ? "text-[19px]" : name.length > 11 ? "text-[24px]" : "text-[30px]")}>{name}</span>
+              <StageLabel className={cn("h-full w-full font-poppins font-black uppercase leading-tight text-white", name.length > 16 ? "text-[19px]" : name.length > 11 ? "text-[24px]" : "text-[30px]")}>{name}</StageLabel>
             </motion.div>
           </SetPin>
         );

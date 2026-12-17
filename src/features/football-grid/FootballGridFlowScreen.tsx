@@ -1,5 +1,6 @@
 'use client';
 
+import { StageLabel } from '@/features/stage/StageLabel';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
@@ -1614,7 +1615,7 @@ export function CriterionHeader({
         </button>
       </PopoverTrigger>
       <PopoverContent side="top" collisionPadding={12} aria-label={label} lang={locale}
-        className="max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto border-white/20 bg-surface-card p-4 text-left text-sm text-white shadow-xl">
+        className="max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto border-white/20 bg-surface-card p-4 text-start text-sm text-white shadow-xl">
         <h3 className="break-words font-bold leading-snug">{label}</h3>
         {explanation && <p className="mt-2 break-words font-normal leading-relaxed text-white/90">{explanation}</p>}
         <p className="mt-3 border-t border-white/15 pt-3 text-xs font-normal leading-relaxed text-white/65">{BOTH_CLUES_EXPLANATION[locale]}</p>
@@ -1638,9 +1639,9 @@ function ClaimedCell({ claim, isMine, claimedLabel, displayName, portrait }: { c
           className="size-11 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12"
         />
       )}
-      <span className={cn('line-clamp-3 text-center font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
+      <StageLabel className={cn('w-full flex-1 font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
         {displayName ?? claim.displayName ?? claimedLabel}
-      </span>
+      </StageLabel>
       <motion.span
         className="pointer-events-none absolute inset-0 rounded-xl border-2"
         style={{ borderColor: isMine ? '#1CB0F6' : '#FF4B4B' }}
@@ -1708,6 +1709,7 @@ export function MatchBoard({
         ...state.board.columns.map((column, columnIndex) => {
           const cellIndex = rowIndex * 3 + columnIndex;
           const claim = claims.get(cellIndex);
+          const name = claim && (claimName(claim) ?? claim.displayName ?? FOOTBALL_GRID_COPY[locale].claimed);
           const guided = selectableCells !== null && selectableCells.includes(cellIndex);
           const takeable = Boolean(claim) && Boolean(takeableCells?.includes(cellIndex));
           const selectable = isMyTurn && (!claim || takeable) && (selectableCells === null || guided);
@@ -1718,7 +1720,8 @@ export function MatchBoard({
               type="button"
               disabled={!selectable}
               onClick={() => onSelect(cellIndex)}
-              aria-label={`${localizedCriterionLabel(row, locale)} × ${localizedCriterionLabel(column, locale)}`}
+              aria-label={`${localizedCriterionLabel(row, locale)} × ${localizedCriterionLabel(column, locale)}${name ? `: ${name}` : ''}`}
+              title={name}
               data-grid-anchor={`cell-${cellIndex}`}
               className={cn(
                 'relative aspect-square min-h-[96px] w-full overflow-hidden rounded-[18px] border-2 p-1 text-center transition-colors sm:min-h-[104px] sm:rounded-[20px]',
@@ -1734,7 +1737,7 @@ export function MatchBoard({
                 !selectable && !claim && 'opacity-60',
               )}
             >
-              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={claimName(claim)} portrait={renderPortrait?.(claim)} /> : (
+              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={name} portrait={renderPortrait?.(claim)} /> : (
                 <span className="absolute inset-0 grid place-items-center font-poppins text-lg font-black text-white/15">·</span>
               )}
             </motion.button>
