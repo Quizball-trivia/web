@@ -145,6 +145,16 @@
 }
 
 @layer components {
+  /* A sticky answer box: what scrolls under it fades out, with no box edges (the 3D panel sets --answer-fade). */
+  .answer-dock { isolation: isolate; }
+  .answer-dock::before {
+    content: "";
+    position: absolute;
+    inset: -1.5rem 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--answer-fade, hsl(var(--surface-page-alt))) 62%, transparent);
+  }
   .glass-surface {
     background: linear-gradient(180deg, hsla(0, 0%, 100%, 0.03) 0%, hsla(0, 0%, 100%, 0.01) 100%), hsla(220, 20% , 8%, 0.3);
     backdrop-filter: blur(24px);

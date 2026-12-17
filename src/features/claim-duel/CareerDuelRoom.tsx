@@ -51,7 +51,7 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
       {view.current && view.phase !== "over" && (
         <>
           <p className="mt-4 text-center text-lg font-black" style={poppins}>{t.question}</p>
-          <ol className={cn("mt-3 flex flex-wrap items-center justify-center gap-2", onSet && "min-[900px]:hidden")} data-cp-clubs>
+          <ol className={cn("mt-3 flex flex-wrap items-center justify-center gap-2", onSet && "min-[1600px]:hidden")} data-cp-clubs>
             {view.current.clubs.map((club, i) => (
               <li key={`${view.career}-${i}`} className="flex items-center gap-2">
                 <CareerChip item={club} />

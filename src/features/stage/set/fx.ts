@@ -4,6 +4,7 @@
  */
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { stageBurst } from '../stageExtras';
 
 export const FX = { gold: '#FFE500', green: '#58CC02', blue: '#1CB0F6', red: '#FF4B4B', white: '#FFFFFF' } as const;
@@ -198,4 +199,35 @@ export function slab(w: number, h: number, depth: number, r: number): THREE.Extr
   s.lineTo(x, y + r).quadraticCurveTo(x, y, x + r, y);
   const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 8 });
   return geo.translate(0, 0, -depth / 2);
+}
+
+/** A strip of LED dots, repeated round a band and scrolled to make them chase. */
+export function ledTexture(dots = 48): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = dots * 16;
+  canvas.height = 16;
+  const g = canvas.getContext('2d');
+  if (g) {
+    for (let i = 0; i < dots; i += 1) {
+      const lit = 0.25 + 0.75 * Math.pow(Math.max(0, Math.cos((i / dots) * Math.PI * 6)), 2);
+      const grad = g.createRadialGradient(i * 16 + 8, 8, 0, i * 16 + 8, 8, 7);
+      grad.addColorStop(0, `rgba(255,255,255,${lit})`);
+      grad.addColorStop(0.6, `rgba(255,255,255,${lit * 0.55})`);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(i * 16, 0, 16, 16);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  return texture;
+}
+
+/** Static parts that share a material as one geometry: one draw call instead of one per part (old phones feel each). */
+export function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  // Every part is a three.js primitive: indexed, with position, normal and uv.
+  const merged = mergeGeometries(parts, false);
+  parts.forEach((p) => p.dispose());
+  if (!merged) throw new Error('mergeParts: parts do not share attributes');
+  return merged;
 }

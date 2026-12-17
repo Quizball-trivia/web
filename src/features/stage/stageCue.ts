@@ -7,6 +7,7 @@
  */
 
 import { useState } from 'react';
+import type { KickKind } from './kicks';
 
 export type StageEventKind = 'intro' | 'turn' | 'correct' | 'miss' | 'score' | 'kick' | 'shoot' | 'win' | 'draw' | 'celebrate' | 'lineup' | 'reset' | 'board';
 
@@ -29,6 +30,8 @@ export interface StageEvent {
   quick?: boolean;
   /** A kick that wins the game (the overhead kick). */
   finisher?: boolean;
+  /** Struck with this kick, not one the stage picks (/dev/game-lab). */
+  kick?: KickKind;
 }
 
 type Listener = (e: StageEvent) => void;
@@ -53,7 +56,7 @@ export interface StageCue {
    * With a set on the stage (MatchStage `set`): the seat kicks their ball at a point of it. It lands KICK_LAND_MS after
    * the cue (`quick`: QUICK_SHOT_LAND_MS) and, when `off`, bounces back out.
    */
-  onShoot(seat: number, point: { x: number; y: number; z: number }, opts?: { off?: boolean; quick?: boolean; finisher?: boolean }): void;
+  onShoot(seat: number, point: { x: number; y: number; z: number }, opts?: { off?: boolean; quick?: boolean; finisher?: boolean; kick?: KickKind }): void;
   /** The match is won (null: a draw). The winner's tifo, the winner's celebration, the loser's groan. */
   onWin(seat: number | null): void;
   /** Just the celebration (a preview, a title). */
@@ -100,7 +103,7 @@ export function createStageCue(now: () => number = () => performance.now()): Sta
     onMiss: (seat) => push('miss', seat),
     onScore: (seat) => push('score', seat),
     onKick: (seat, target, opts) => push('kick', seat, target, opts?.finisher),
-    onShoot: (seat, point, opts) => push('shoot', seat, undefined, opts?.finisher, { point, off: opts?.off, quick: opts?.quick }),
+    onShoot: (seat, point, opts) => push('shoot', seat, undefined, opts?.finisher, { point, off: opts?.off, quick: opts?.quick, ...(opts?.kick ? { kick: opts.kick } : {}) }),
     onWin(seat) {
       active = null;
       push(seat === null ? 'draw' : 'win', seat);

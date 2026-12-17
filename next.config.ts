@@ -49,7 +49,8 @@ const QUIZBALL_NO_FRAMING_RULE = {
   // Local development also leaves the Quiz Match storyboard (/dev/quiz-match) to the CSP, so it can frame its own pages.
   source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/games(?:/|$)|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/games(?:/|$)).*)",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
-  headers: [{ key: "X-Frame-Options", value: "DENY" }],
+  // Local development: our own dev pages (/dev/devices) may frame the app.
+  headers: [{ key: "X-Frame-Options", value: process.env.NODE_ENV === "development" ? "SAMEORIGIN" : "DENY" }],
 };
 
 // The partner launch URL carries a one-time token; no request from that page may repeat it in a Referer.

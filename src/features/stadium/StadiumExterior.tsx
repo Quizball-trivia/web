@@ -366,10 +366,12 @@ export interface ExteriorOptions {
   profile?: TerraceProfile;
   /** Sky, ground and how strongly the floodlights show (night: the original look). */
   time?: TimeOfDay;
+  /** Leave the sky dome out: a game that draws its own sky (Sky Shot climbs through it). */
+  sky?: boolean;
 }
 
 export function StadiumExterior({ rows, glow, options = {} }: { rows: number; glow?: () => number; options?: ExteriorOptions }) {
-  const { skyRadius = 240, cull = 'camera', beams: beamK = 1, pool: poolK = 1, roof = 'full', profile = DEFAULT_PROFILE, time = 'night' } = options;
+  const { skyRadius = 240, cull = 'camera', beams: beamK = 1, pool: poolK = 1, roof = 'full', profile = DEFAULT_PROFILE, time = 'night', sky = true } = options;
   // Floodlights barely show in daylight and less at dusk.
   const lightK = time === 'night' ? 1 : time === 'dusk' ? 0.6 : 0.15;
   const sectors = useMemo(() => roofSectors(rows, profile), [rows, profile]);
@@ -412,7 +414,7 @@ export function StadiumExterior({ rows, glow, options = {} }: { rows: number; gl
   });
   return (
     <group>
-      <Sky radius={skyRadius} time={time} />
+      {sky && <Sky radius={skyRadius} time={time} />}
       {/* The ground outside the bowl (car parks, streets): dark, so nothing shows through under the horizon. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
         <circleGeometry args={[skyRadius * 0.98, 48]} />

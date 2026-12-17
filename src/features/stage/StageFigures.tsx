@@ -75,8 +75,8 @@ export const StageFigure = memo(function StageFigure({ customization, seed, els,
           className="absolute left-0 top-0"
           style={{ opacity: 0, willChange: 'transform' }}
         >
-          <span className="flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-white/70 px-2 py-[1px] text-[10px] font-extrabold uppercase leading-[16px] text-white shadow-[0_3px_10px_rgba(0,0,0,0.45)]" style={{ background: plateColor }}>
-            {plate}
+          <span className="flex max-w-[44vw] items-center gap-1 whitespace-nowrap rounded-full border-2 border-white/70 px-2 py-[1px] text-[10px] font-extrabold uppercase leading-[16px] text-white shadow-[0_3px_10px_rgba(0,0,0,0.45)]" style={{ background: plateColor }}>
+            <span className="truncate">{plate}</span>
           </span>
         </div>
       )}
@@ -88,6 +88,7 @@ const _foot = new THREE.Vector3();
 const _side = new THREE.Vector3();
 const _head = new THREE.Vector3();
 const _right = new THREE.Vector3();
+const _up = new THREE.Vector3();
 
 /** Pixels per world unit at a world point, across the view. */
 export function pxPerUnitAt(camera: THREE.Camera, size: { width: number; height: number }, x: number, y: number, z: number): number {
@@ -110,6 +111,8 @@ function write(style: CSSStyleDeclaration, key: 'transform' | 'opacity' | 'zInde
   if (style[key] !== value) style[key] = value;
 }
 
+const plateWidth = new WeakMap<HTMLElement, number>();
+
 /**
  * Place a figure (and its plate) for `pose`. The figure stays upright on screen whatever the camera's pitch; a lean
  * in the pose tilts it sideways only. `posed` false: keep last frame's legs and arms (a figure standing still can breathe at half rate). Returns the
@@ -127,7 +130,9 @@ export function placeFigure(els: FigureEls, pose: CutoutPose, camera: THREE.Came
   const ppu = pxPerUnitAt(camera, size, pose.x, pose.y, pose.z);
   const scale = (CUTOUT_H * ppu) / BASE_H;
   _right.setFromMatrixColumn(camera.matrixWorld, 0);
-  const lean = Math.asin(THREE.MathUtils.clamp(pose.up.dot(_right), -1, 1));
+  _up.setFromMatrixColumn(camera.matrixWorld, 1);
+  // atan2, not asin: an overhead tilts the figure past 90°.
+  const lean = Math.atan2(pose.up.dot(_right), pose.up.dot(_up));
   // Written only when they change (a still camera and a standing figure write nothing but the pose).
   write(root.style, 'transform', `translate3d(${(foot.x - BASE_W / 2).toFixed(1)}px, ${(foot.y - BASE_H * CUTOUT_BASE).toFixed(1)}px, 0) rotate(${lean.toFixed(3)}rad) scale(${(scale * pose.sx).toFixed(3)}, ${(scale * pose.sy).toFixed(3)})`);
   write(root.style, 'opacity', opacity.toFixed(2));
@@ -150,8 +155,12 @@ export function placeFigure(els: FigureEls, pose: CutoutPose, camera: THREE.Came
   // The head: the figure's top on screen (the art's frame is CUTOUT_H tall, the soles at CUTOUT_BASE of it).
   const headY = foot.y - CUTOUT_H * CUTOUT_BASE * ppu * pose.sy * 0.98;
   if (els.plate) {
+    // Kept on screen: a figure near the edge of a phone would push its name half off it.
+    let w = plateWidth.get(els.plate);
+    if (!w) plateWidth.set(els.plate, (w = els.plate.offsetWidth));
+    const x = w ? THREE.MathUtils.clamp(foot.x, w / 2 + 4, Math.max(w / 2 + 4, size.width - w / 2 - 4)) : foot.x;
     write(els.plate.style, 'opacity', opacity.toFixed(2));
-    write(els.plate.style, 'transform', `translate3d(${foot.x.toFixed(1)}px, ${(headY - 4).toFixed(1)}px, 0) translate(-50%, -100%)`);
+    write(els.plate.style, 'transform', `translate3d(${x.toFixed(1)}px, ${(headY - 4).toFixed(1)}px, 0) translate(-50%, -100%)`);
     write(els.plate.style, 'zIndex', String(Math.round(foot.y) + 1));
   }
   return { x: foot.x, y: headY };
