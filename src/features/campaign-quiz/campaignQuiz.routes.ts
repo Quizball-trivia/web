@@ -1,5 +1,5 @@
 /** A new language is added here; the tables below then refuse to compile until they carry it. */
-export const CAMPAIGN_QUIZ_LOCALES = ['en', 'ka', 'es', 'ru', 'pt', 'de', 'tr', 'fr', 'el', 'it', 'id'] as const;
+export const CAMPAIGN_QUIZ_LOCALES = ['en', 'ka', 'es', 'ru', 'pt', 'de', 'tr', 'fr', 'el', 'it', 'id', 'ar'] as const;
 export type CampaignQuizLocale = (typeof CAMPAIGN_QUIZ_LOCALES)[number];
 
 const SPANISH_PUBLIC_SLUGS: Record<string, string> = {
@@ -382,12 +382,106 @@ const INDONESIAN_PUBLIC_SLUGS: Record<string, string> = {
   'world-cup': 'kuis-piala-dunia',
 };
 
+const ARABIC_PUBLIC_SLUGS: Record<string, string> = {
+  'ac-milan': 'اختبار-ميلان',
+  'ajax': 'اختبار-أياكس',
+  'argentina': 'اختبار-منتخب-الأرجنتين',
+  'arsenal': 'اختبار-أرسنال',
+  'aston-villa': 'اختبار-أستون-فيلا',
+  'atletico-madrid': 'اختبار-أتلتيكو-مدريد',
+  'ballon-dor': 'اختبار-الكرة-الذهبية',
+  'barcelona': 'اختبار-برشلونة',
+  'bayern-munich': 'اختبار-بايرن-ميونخ',
+  'benfica': 'اختبار-بنفيكا',
+  'besiktas': 'اختبار-بشكتاش',
+  'boca-juniors': 'اختبار-بوكا-جونيورز',
+  'borussia-dortmund': 'اختبار-بوروسيا-دورتموند',
+  'bournemouth': 'اختبار-بورنموث',
+  'brasileirao': 'اختبار-الدوري-البرازيلي',
+  'brazil-national-team': 'اختبار-منتخب-البرازيل',
+  'brentford': 'اختبار-برينتفورد',
+  'brighton': 'اختبار-برايتون',
+  'bundesliga': 'اختبار-الدوري-الألماني',
+  'career-path': 'اختبار-مسيرة-اللاعب',
+  'celtic': 'اختبار-سلتيك',
+  'champions-league': 'اختبار-دوري-أبطال-أوروبا',
+  'chelsea': 'اختبار-تشيلسي',
+  'chivas': 'اختبار-تشيفاس',
+  'club-america': 'اختبار-كلوب-أمريكا',
+  'club-badges': 'اختبار-شعارات-الأندية',
+  'copa-america': 'اختبار-كوبا-أمريكا',
+  'copa-libertadores': 'اختبار-كوبا-ليبرتادوريس',
+  'corinthians': 'اختبار-كورينثيانز',
+  'coventry-city': 'اختبار-كوفنتري-سيتي',
+  'cruz-azul': 'اختبار-كروز-أزول',
+  'cruzeiro': 'اختبار-كروزيرو',
+  'crystal-palace': 'اختبار-كريستال-بالاس',
+  'england-national-team': 'اختبار-منتخب-إنجلترا',
+  'everton': 'اختبار-إيفرتون',
+  'fa-cup': 'اختبار-كأس-الاتحاد-الإنجليزي',
+  'fc-porto': 'اختبار-بورتو',
+  'fenerbahce': 'اختبار-فنربخشة',
+  'fifa-club-world-cup': 'اختبار-كأس-العالم-للأندية',
+  'flamengo': 'اختبار-فلامنغو',
+  'france-national-team': 'اختبار-منتخب-فرنسا',
+  'fulham': 'اختبار-فولهام',
+  'galatasaray': 'اختبار-غلطة-سراي',
+  'germany-national-team': 'اختبار-منتخب-ألمانيا',
+  'gremio': 'اختبار-غريميو',
+  'guess-the-player': 'اختبار-خمن-اللاعب',
+  'hull-city': 'اختبار-هال-سيتي',
+  'inter-milan': 'اختبار-إنتر-ميلان',
+  'ipswich-town': 'اختبار-إيبسويتش-تاون',
+  'italy-national-team': 'اختبار-منتخب-إيطاليا',
+  'juventus': 'اختبار-يوفنتوس',
+  'la-liga': 'اختبار-الدوري-الإسباني',
+  'leeds-united': 'اختبار-ليدز-يونايتد',
+  'liga-mx': 'اختبار-الدوري-المكسيكي',
+  'ligue-1': 'اختبار-الدوري-الفرنسي',
+  'liverpool': 'اختبار-ليفربول',
+  'manchester-city': 'اختبار-مانشستر-سيتي',
+  'manchester-united': 'اختبار-مانشستر-يونايتد',
+  'marseille': 'اختبار-مارسيليا',
+  'mexico-national-team': 'اختبار-منتخب-المكسيك',
+  'napoli': 'اختبار-نابولي',
+  'netherlands-national-team': 'اختبار-منتخب-هولندا',
+  'newcastle-united': 'اختبار-نيوكاسل-يونايتد',
+  'nottingham-forest': 'اختبار-نوتنغهام-فورست',
+  'olympique-lyonnais': 'اختبار-ليون',
+  'palmeiras': 'اختبار-بالميراس',
+  'portugal-national-team': 'اختبار-منتخب-البرتغال',
+  'premier-league': 'اختبار-الدوري-الإنجليزي-الممتاز',
+  'psg': 'اختبار-باريس-سان-جيرمان',
+  'pumas-unam': 'اختبار-بوماس-أونام',
+  'rangers': 'اختبار-رينجرز',
+  'real-madrid': 'اختبار-ريال-مدريد',
+  'river-plate': 'اختبار-ريفر-بليت',
+  'santos': 'اختبار-سانتوس',
+  'sao-paulo': 'اختبار-ساو-باولو',
+  'schalke-04': 'اختبار-شالكه-04',
+  'serie-a': 'اختبار-الدوري-الإيطالي',
+  'sevilla': 'اختبار-إشبيلية',
+  'spain': 'اختبار-منتخب-إسبانيا',
+  'sporting-cp': 'اختبار-سبورتينغ-لشبونة',
+  'sunderland': 'اختبار-سندرلاند',
+  'super-lig': 'اختبار-الدوري-التركي',
+  'tigres': 'اختبار-تيغريس',
+  'tottenham': 'اختبار-توتنهام',
+  'turkey-national-team': 'اختبار-منتخب-تركيا',
+  'uefa-europa-league': 'اختبار-الدوري-الأوروبي',
+  'uefa-european-championship': 'اختبار-بطولة-أمم-أوروبا',
+  'valencia': 'اختبار-فالنسيا',
+  'vasco-da-gama': 'اختبار-فاسكو-دا-غاما',
+  'world-cup': 'اختبار-كأس-العالم',
+};
+
 const PUBLIC_SLUGS: Partial<Record<CampaignQuizLocale, Record<string, string>>> = {
   es: SPANISH_PUBLIC_SLUGS,
   ru: RUSSIAN_PUBLIC_SLUGS,
   pt: PORTUGUESE_PUBLIC_SLUGS,
   de: GERMAN_PUBLIC_SLUGS,
   tr: TURKISH_PUBLIC_SLUGS,
+  ar: ARABIC_PUBLIC_SLUGS,
   id: INDONESIAN_PUBLIC_SLUGS,
   it: ITALIAN_PUBLIC_SLUGS,
   fr: FRENCH_PUBLIC_SLUGS,
@@ -410,6 +504,7 @@ export const CAMPAIGN_HUB_FOLDER: Record<CampaignQuizLocale, string> = {
   de: 'fussball-quiz',
   tr: 'futbol-bilgi-yarismasi',
   fr: 'quiz-foot',
+  ar: 'اختبار-كرة-القدم',
   id: 'kuis-sepak-bola',
   it: 'quiz-calcio',
   el: 'kouiz-podosfairou',
@@ -425,6 +520,7 @@ export const CAMPAIGN_HREFLANG: Record<CampaignQuizLocale, string> = {
   de: 'de',
   tr: 'tr',
   fr: 'fr',
+  ar: 'ar',
   id: 'id',
   it: 'it',
   el: 'el',
@@ -439,6 +535,7 @@ export const CAMPAIGN_OG_LOCALE: Record<CampaignQuizLocale, string> = {
   de: 'de_DE',
   tr: 'tr_TR',
   fr: 'fr_FR',
+  ar: 'ar_SA',
   id: 'id_ID',
   it: 'it_IT',
   el: 'el_GR',
@@ -452,7 +549,7 @@ export function campaignHubPath(locale: CampaignQuizLocale): string {
 export const isLanguageRejected = (status: number): boolean => status === 400 || status === 422;
 
 /** The API accepts lowercase, hyphen-separated slugs of at most 80 characters. */
-export const CAMPAIGN_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const CAMPAIGN_SLUG_PATTERN = /^[a-z0-9ء-غف-ي]+(?:-[a-z0-9ء-غف-ي]+)*$/u;
 export const CAMPAIGN_SLUG_MAX_LENGTH = 80;
 const isValidSlug = (slug: string) => slug.length <= CAMPAIGN_SLUG_MAX_LENGTH && CAMPAIGN_SLUG_PATTERN.test(slug);
 
@@ -515,8 +612,17 @@ export function campaignQuizPath(sourceSlug: string, locale: CampaignQuizLocale)
   return `${campaignHubPath(locale)}/${campaignPublicSlug(sourceSlug, locale)}`;
 }
 
+export function decodeLocalizedPath(pathname: string): string {
+  if (!pathname.includes('%')) return pathname;
+  try {
+    return decodeURI(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
 export function swapCampaignLocalePath(pathname: string, targetLocale: CampaignQuizLocale): string | null {
-  const segments = pathname.split('/').filter(Boolean);
+  const segments = decodeLocalizedPath(pathname).split('/').filter(Boolean);
   if (segments.length < 2) return null;
 
   const [currentLocale, hub, publicSlug] = segments;

@@ -386,6 +386,54 @@ const id: Copy = {
   reportFailed: "Laporan gagal dikirim. Coba lagi.",
 };
 
+const ar: Copy = {
+  title: "لوحة اليوم",
+  subtitle: "لوحة واحدة يوميًا. تسعة تخمينات لملء تسعة مربعات.",
+  guesses: "التخمينات",
+  time: "الوقت",
+  filled: "المربعات المكتملة",
+  tapCell: "اضغط على مربع، ثم اذكر اسم لاعب كرة قدم تنطبق عليه الشروط كلها.",
+  finish: "إنهاء اللعب هنا",
+  kickOff: "ابدأ المباراة",
+  kickOffFailed: "تعذر بدء الشبكة. حاول مرة أخرى.",
+  movedElsewhere: "تغيرت هذه الشبكة في علامة تبويب أخرى، لذلك لم يُحتسب هذا التخمين. حاول مرة أخرى.",
+  movedElsewhereDone: "اكتملت هذه الشبكة في علامة تبويب أخرى، لذلك لم يُحتسب هذا التخمين.",
+  kickOffNote: "تظل المربعات مخفية حتى تبدأ اللعب. يبدأ الوقت عندها.",
+  finishConfirm: "هل تريد التوقف مع بقاء {n} تخمينات؟",
+  yes: "نعم، أنهِ",
+  no: "تابع اللعب",
+  ambiguous: "اذكر الاسم بمزيد من التحديد. أضف الاسم الكامل. لم يُستهلك أي تخمين.",
+  wrong: "لا ينطبق عليه الشرط. استُهلك تخمين واحد.",
+  alreadyUsed: "استخدمت هذا اللاعب من قبل. استُهلك تخمين واحد.",
+  correct: "اكتمل المربع!",
+  resultTitle: "{score} من 9",
+  resultPerfect: "شبكة مثالية",
+  resultTime: "في {time}",
+  rank: "ترتيبك اليوم: {rank}",
+  practice: "جولة تدريبية: لا تظهر في لوحة الصدارة.",
+  share: "مشاركة",
+  copied: "تم النسخ",
+  shareText: "شبكة Quizball اليومية #{n}\n{score}/9 · {time}\n{grid}\n{url}",
+  leaderboard: "أفضل نتيجة اليوم",
+  players: "{n} لاعبًا",
+  empty: "لم يُكمل أحد اللعب بعد. كن الأول.",
+  leaderboardFailed: "تعذر تحميل لوحة الصدارة.",
+  guestNote: "أنت تلعب لوحة الأمس. سجّل الدخول للعب لوحة اليوم والظهور في لوحة الصدارة.",
+  signIn: "تسجيل الدخول",
+  loading: "جارٍ تحميل الشبكة…",
+  unavailable: "الشبكة اليومية غير متاحة حاليًا.",
+  retry: "حاول مجددًا",
+  back: "رجوع",
+  comeBack: "تصل شبكة جديدة كل يوم.",
+  signInToday: "سجّل الدخول للعب شبكة اليوم. تصبح الشبكات الأقدم متاحة للضيوف بعد انتهاء اليوم.",
+  alreadyTried: "سبق أن جرّبت هذا الاسم هنا. لم يُستهلك أي تخمين.",
+  maybeTried: "ربما احتُسبت محاولتك الأخيرة بهذا الاسم بالفعل. أرسله مجددًا لإعادة المحاولة.",
+  reportPrompt: "هل تعتقد أن «{name}» يناسب {square}؟",
+  reportAction: "أبلغ عن ذلك",
+  reported: "شكرًا — سنراجعه. الإبلاغ لا يكلّفك أي تخمين.",
+  reportFailed: "تعذر إرسال البلاغ. حاول مرة أخرى.",
+};
+
 const it: Copy = {
   title: "Griglia giornaliera",
   subtitle: "Una griglia al giorno. Hai nove tentativi per riempire nove caselle.",
@@ -530,7 +578,7 @@ const el: Copy = {
   reportFailed: "Δεν ήταν δυνατή η αποστολή της αναφοράς. Δοκίμασε ξανά.",
 };
 
-export const GRID_DAILY_COPY: Record<Locale, Copy> = { en, ka, es, tr, ru, pt, de, id, it, fr, el };
+export const GRID_DAILY_COPY: Record<Locale, Copy> = { en, ka, es, tr, ru, pt, de, id, ar, it, fr, el };
 export type GridDailyCopy = Copy;
 
 export const fillDaily = (template: string, values: Record<string, string | number>): string =>

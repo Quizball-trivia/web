@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { partnerFromHost } from "@/features/partner/partnerHosts";
 import { isLoadFailure, reloadRestores } from "@/lib/recovery/loadFailure";
 
-type Language = "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it" | "id";
+type Language = "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it" | "id" | "ar";
 type Way = "reload" | "home" | "relaunch";
 
 // This screen replaces the root layout, so it has no providers, stylesheet or dictionaries to lean on.
@@ -81,6 +81,15 @@ const COPY: Record<Language, { title: string; loadFailed: string; crashed: strin
     reload: "Muat ulang",
     back: "Kembali ke Quizball",
   },
+  ar: {
+    title: "حدث خطأ ما",
+    loadFailed: "لم يتم تحميل جزء من الصفحة. تحقق من اتصالك ثم أعد تحميلها.",
+    crashed: "واجهت الصفحة مشكلة. عادةً ما تؤدي إعادة تحميلها إلى حلها.",
+    home: "تعذّر تحميل هذه الشاشة. عُد إلى Quizball للانضمام مجددًا إلى مباراتك.",
+    relaunch: "تعذّر تحميل هذه الشاشة. أعد تحميل الصفحة، ثم افتح اللعبة مجددًا من الموقع الذي أتيت منه.",
+    reload: "إعادة التحميل",
+    back: "العودة إلى Quizball",
+  },
   it: {
     title: "Si è verificato un errore",
     loadFailed: "Una parte della pagina non è stata caricata. Controlla la connessione e ricarica.",
@@ -112,7 +121,7 @@ const COPY: Record<Language, { title: string; loadFailed: string; crashed: strin
 
 /** Kept local: this screen must not depend on the app's locale modules. */
 const documentLang = (language: Language): string => (language === "pt" ? "pt-BR" : language);
-const isLanguage = (value: unknown): value is Language => value === "en" || value === "ka" || value === "es" || value === "tr" || value === "ru" || value === "pt" || value === "de" || value === "fr" || value === "el" || value === "it" || value === "id";
+const isLanguage = (value: unknown): value is Language => value === "en" || value === "ka" || value === "es" || value === "tr" || value === "ru" || value === "pt" || value === "de" || value === "fr" || value === "el" || value === "it" || value === "id" || value === "ar";
 
 function readLanguage(documentLanguage: string): Language {
   const fromPath = window.location.pathname.split("/")[1];
@@ -146,7 +155,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
 
   const copy = COPY[view?.language ?? "en"];
   return (
-    <html lang={documentLang(view?.language ?? (isLanguage(pageLanguage) ? pageLanguage : "en"))}>
+    <html dir={(view?.language ?? pageLanguage) === "ar" ? "rtl" : "ltr"} lang={documentLang(view?.language ?? (isLanguage(pageLanguage) ? pageLanguage : "en"))}>
       <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: "#071013", color: "#fff", fontFamily: "Poppins, system-ui, sans-serif" }}>
         {view && (
           <main style={{ maxWidth: 360, padding: 24, textAlign: "center" }} data-recovery={loadFailed ? "load" : "crash"}>

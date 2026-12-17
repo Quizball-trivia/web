@@ -692,6 +692,94 @@ Bisa kalahkan saya? ${url}`,
   },
 };
 
+const ar: Copy = {
+  brandA: "في أي",
+  brandB: "دقيقة؟",
+  pageName: "خمن دقيقة تسجيل الهدف",
+  round: (n, total) => `الهدف ${n} / ${total}`,
+  withData: "مع البيانات",
+  score: "نقاطك",
+  scoredBy: "سجله",
+  goalOf: (a, b) => `انتهت بنتيجة ${a}-${b}`,
+  penalty: "ركلة جزاء",
+  aet: "وقت إضافي",
+  leg: { 1: "مباراة الذهاب", 2: "مباراة الإياب" },
+  stages: { final: "النهائي", third: "مباراة تحديد المركز الثالث", semi: "نصف النهائي", quarter: "ربع النهائي", r16: "دور الـ16", r32: "دور الـ32", group: "مرحلة المجموعات", playoff: "ملحق", other: "" },
+  group: (g) => `المجموعة ${g}`,
+  comps: { FIWC: "كأس العالم", EURO: "بطولة أمم أوروبا", COPA: "كوبا أمريكا", CL: "دوري أبطال أوروبا", EL: "الدوري الأوروبي", CLI: "كوبا ليبرتادوريس", KLUB: "كأس العالم للأندية", USC: "كأس السوبر الأوروبي" },
+  inputLabel: "في أي دقيقة سُجل الهدف؟",
+  minuteBox: "الدقيقة",
+  seatScore: (name: string, points: number) => `${name} · النقاط: ${points}`,
+  inputPlaceholder: "الدقيقة",
+  inputHint: "الوقت بدل الضائع: 45+2 → اكتب 47",
+  invalidMinute: "اكتب دقيقة بين 1 و130.",
+  confirm: "تأكيد",
+  exact: "الدقيقة صحيحة! +3",
+  off: (diff, points) => `الفارق بالدقائق: ${diff}${points > 0 ? ` · +${points}` : ""}`,
+  was: (minute) => `كانت الإجابة ${minute}`,
+  yourGuess: (minute) => `قلتَ ${minute}`,
+  next: "الهدف التالي",
+  finish: "عرض النتيجة",
+  photo: "صورة",
+  intro: {
+    lines: [
+      "10 أهداف شهيرة يوميًا: خمن الدقيقة التي سُجل فيها كل هدف.",
+      "الدقيقة الصحيحة: 3 نقاط. بفارق دقيقتين: 2. وبفارق 5 دقائق: 1.",
+      "يُحتسب الوقت بدل الضائع: الهدف عند 90+3 يُسجَّل في الدقيقة 93.",
+    ],
+    start: "العب",
+    resume: (n) => `تابع · الهدف ${n}`,
+    past: "الأيام السابقة",
+    newBoard: "10 أهداف جديدة كل يوم عند 00:00 (بتوقيت الأرجنتين).",
+    soon: "الأهداف الأولى قادمة قريبًا.",
+  },
+  end: {
+    score: "النقاط",
+    of: (max) => `من ${max}`,
+    exact: "بالضبط",
+    avgOff: "متوسط الفارق عن الدقيقة الصحيحة",
+    minutes: (n) => `${n} دقيقة`,
+    streak: "سلسلة الأيام",
+    days: (n) => (n === 1 ? "يوم واحد" : `${n} أيام`),
+    comeBack: "10 أهداف جديدة غدًا.",
+    share: "مشاركة",
+    whatsapp: "واتساب",
+    copy: "نسخ",
+    copied: "تم النسخ!",
+    past: "العب في الأيام السابقة",
+    more: "المزيد من الألعاب",
+    answers: "الأهداف",
+    you: "أنت",
+  },
+  archive: { title: "الأيام السابقة", played: (s) => `${s} نقطة`, inProgress: "قيد اللعب", notPlayed: "لم تُلعب", today: "اليوم", back: "رجوع" },
+  shareText: (n, score, grid, url) => `في أي دقيقة؟ #${n} — ${score}/30
+${grid}
+هل تستطيع التفوق عليّ؟ ${url}`,
+  report: "أبلغ عن خطأ في هذا الهدف",
+  reported: "شكرًا! سنتحقق من الأمر.",
+  exit: "خروج",
+  loading: "جارٍ تحميل الأهداف…",
+  loadError: "تعذّر تحميل الأهداف. حاول مجددًا بعد قليل.",
+  retry: "إعادة المحاولة",
+  actionError: "انقطع الاتصال. حاول مجددًا.",
+  restarted: "تغيّرت لعبتك (على جهاز آخر أو بسبب تصحيح). أعدنا تحميلها.",
+  dayOver: "انتهى اليوم في الأرجنتين: الأهداف الجديدة متاحة.",
+  guestYesterday: "تلعب أهداف يوم سابق. أنشئ حسابًا للعب أهداف اليوم والانضمام إلى لوحة الصدارة.",
+  playToday: "العب تحدي اليوم",
+  maintenance: "اللعبة قيد الصيانة. عُد بعد قليل.",
+  sessionChanged: "تغيّرت جلستك. ابدأ من جديد.",
+  board: {
+    title: "ترتيب اليوم",
+    players: (n) => (n === 1 ? "أنهى لاعب واحد اللعب" : `أنهى ${n} لاعبًا`),
+    empty: "لم يُكمل أحد أهداف اليوم بعد. كن الأول!",
+    rank: (r) => `الترتيب #${r}`,
+    join: "أنشئ حسابًا للانضمام إلى ترتيب اليوم",
+    joinButton: "انضم إلى ترتيب اليوم",
+    unranked: "الأيام السابقة لا تُحتسب في الترتيب.",
+    guestPlay: "تلعب كضيف: نتيجتك غير مدرجة في الترتيب.",
+  },
+};
+
 const it: Copy = {
   brandA: "A che",
   brandB: "minuto?",
@@ -952,8 +1040,8 @@ const el: Copy = {
   },
 };
 
-const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, id, it, fr, el };
+const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, id, ar, it, fr, el };
 
 export const minutoCopy = (locale: string): Copy => COPY[locale] ?? en;
 
-export const nameFor = (name: LocalizedName, locale: string): string => (locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" || locale === "id" ? (name as LocalizedName & { fr?: string; it?: string; id?: string; el?: string })[locale] ?? name.en : name[(locale as MinutoLocale)] ?? name.en);
+export const nameFor = (name: LocalizedName, locale: string): string => (locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" || locale === "id" || locale === "ar" ? (name as LocalizedName & { fr?: string; it?: string; id?: string; ar?: string; el?: string })[locale] ?? name.en : name[(locale as MinutoLocale)] ?? name.en);

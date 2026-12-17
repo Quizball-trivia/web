@@ -1,6 +1,6 @@
 import type { AproximadoQuestion } from "./aproximado.rules";
 
-type Locale = "es" | "en" | "ka" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it" | "id";
+type Locale = "es" | "en" | "ka" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it" | "id" | "ar";
 type Kind = AproximadoQuestion["kind"];
 
 const es = {
@@ -605,6 +605,81 @@ const id: Copy = {
   finishedText: "Pertandingan ini sudah berakhir.",
 };
 
+const ar: Copy = {
+  ...es,
+  brandA: "الأقرب",
+  brandB: "يفوز",
+  round: (n, total) => `السؤال ${n}/${total}`,
+  kinds: { fee: "رسوم الانتقال", value: "القيمة السوقية", goals: "الأهداف", attendance: "الحضور الجماهيري", height: "الطول", apps: "المشاركات", age: "العمر" },
+  inputLabel: "رقمك",
+  inputHint: "الأقرب يحصل على نقطة. والإجابة الدقيقة تمنح +1.",
+  invalid: "اكتب رقمًا.",
+  confirm: "ثبّت إجابتك",
+  you: "أنت",
+  answered: "أجاب",
+  thinking: "يفكر…",
+  away: "انقطع الاتصال",
+  withdrawn: "غادر",
+  idle: "غائب",
+  waiting: (n) => (n === 1 ? "بانتظار لاعب واحد…" : `بانتظار ${n} لاعبين…`),
+  revealing: "انضم الجميع! جارٍ الكشف…",
+  yourGuess: (v) => `إجابتك: ${v}`,
+  itWas: "العدد هو",
+  off: (v) => `الفارق ${v}`,
+  exact: "إصابة الهدف!",
+  noGuess: "لا توجد إجابة",
+  roundWinner: (name) => `${name} يفوز بالجولة`,
+  youWonRound: "فزت بالجولة!",
+  roundTie: "تعادل في الصدارة",
+  nobody: "لم يجب أحد",
+  introTitle: (n) => (n === 2 ? "1 ضد 1" : `${n} لاعبًا`),
+  introRules: (top) => [
+    "10 أسئلة عن أرقام كرة القدم: رسوم الانتقالات، والأهداف، والحضور الجماهيري…",
+    "اكتب رقمك قبل انتهاء الوقت. لن يرى أحد إجابتك حتى تنتهي الجولة.",
+    top === 1 ? "الأقرب يحصل على نقطة. والإجابة الدقيقة تمنح +1." : `الأقرب يحصل على ${top} نقاط، والذي يليه على ${top - 1}… والإجابة الدقيقة تمنح +1.`,
+  ],
+  startsIn: (s) => `تبدأ بعد ${s}`,
+  finalTitle: "النتيجة النهائية",
+  youWon: "فزت!",
+  youPlace: (p) => `أنهيت في المركز #${p}`,
+  tieFirst: "تعادلت على المركز الأول!",
+  colPoints: "نقاط",
+  colWins: "الجولات التي فاز بها",
+  winsShared: (n) => `شارك ${n}`,
+  winsSharedNote: "تُحتسب الجولة المتعادلة فوزًا لكل من تقاسمها.",
+  resultDetail: (wins, error) => `الجولات التي فزت بها: ${wins} · متوسط الخطأ ${error}%`,
+  colError: "متوسط الخطأ",
+  backToRoom: "العودة إلى الغرفة",
+  exit: "خروج",
+  scoringPodium: "منصة التتويج (3-2-1)",
+  scoringClosest: "الأقرب فقط",
+  colPlayer: "اللاعب",
+  cancelledTitle: "أُلغيت المباراة",
+  cancelledText: "لم يبقَ عدد كافٍ من اللاعبين للعب.",
+  hurry: "تبقّت 5 ثوانٍ!",
+  answeredOf: (a, b) => `أجاب ${a} من أصل ${b}`,
+  willSend: (v) => `سترسل ${v}`,
+  sending: "جارٍ الإرسال",
+  waitingClock: "بانتظار انتهاء الوقت…",
+  leave: "غادر المباراة",
+  leaveConfirm: "هل تريد مغادرة المباراة؟ لن تتمكن من العودة إليها.",
+  leaveYes: "غادر",
+  leaveNo: "تابع اللعب",
+  offline: "انقطع الاتصال: جارٍ إعادة الاتصال… يمكنك الإجابة بعد عودتك إذا كان السؤال لا يزال مفتوحًا.",
+  errors: { stale_round: "انتهى هذا السؤال.", excluded: "بدأت المباراة من دونك.", not_active: "المباراة ليست قيد اللعب.", rate_limited: "بسرعة كبيرة. انتظر قليلًا.", room_not_found: "هذه المباراة غير موجودة أو انتهت.", not_in_match: "أنت لست في هذه المباراة.", not_open: "أُغلق هذا السؤال.", already_answered: "لقد أجبت عن هذا السؤال بالفعل.", withdrawn: "لقد غادرت المباراة بالفعل.", invalid: "هذا الرقم غير صالح لهذا السؤال.", default: "تعذّر الإرسال. حاول مجددًا." },
+  youLeftTitle: "غادرت المباراة",
+  youLeftText: "تُحتسب إجاباتك، لكن ترتيبك يأتي بعد كل من أكملوا.",
+  excludedTitle: "بدأت المباراة من دونك",
+  excludedText: "لم تؤكد مشاركتك في الوقت المناسب. انتظر في الغرفة حتى المباراة التالية.",
+  gateTitle: "بانتظار انضمام الجميع…",
+  gateReady: "جاهز",
+  gateWaiting: "جارٍ الانضمام…",
+  connecting: "جارٍ الاتصال…",
+  retry: "إعادة المحاولة",
+  finishedTitle: "انتهت المباراة",
+  finishedText: "انتهت هذه المباراة بالفعل.",
+};
+
 const it: Copy = {
   ...es,
   brandA: "Vince chi",
@@ -830,11 +905,11 @@ const el: Copy = {
   finishedText: "Αυτός ο αγώνας έχει ήδη τελειώσει.",
 };
 
-const COPY: Record<Locale, Copy> = { es, en, ka, tr, ru, pt, de, id, it, fr, el };
+const COPY: Record<Locale, Copy> = { es, en, ka, tr, ru, pt, de, id, ar, it, fr, el };
 export const aproximadoCopy = (locale: string): Copy => COPY[(locale in COPY ? locale : "en") as Locale];
 export type AproximadoCopy = Copy;
 
-const NUMBER_LOCALE: Record<Locale, string> = { es: "es-AR", en: "en-GB", ka: "ka-GE", tr: "tr-TR", ru: "ru-RU", pt: "pt-BR", de: "de-DE", id: "id-ID", it: "it-IT", fr: "fr-FR", el: "el-GR" };
+const NUMBER_LOCALE: Record<Locale, string> = { es: "es-AR", en: "en-GB", ka: "ka-GE", tr: "tr-TR", ru: "ru-RU", pt: "pt-BR", de: "de-DE", ar: "ar-SA-u-nu-latn", id: "id-ID", it: "it-IT", fr: "fr-FR", el: "el-GR" };
 /** "85,5 M€", "74.500 espectadores": the number in the reader's locale with the question's unit. */
 /** es/en/pt/de pool units take a singular after exactly 1; fr after 0 or 1; ka and tr keep the singular after any number. */
 const SINGULAR_UNIT: Record<string, string> = {

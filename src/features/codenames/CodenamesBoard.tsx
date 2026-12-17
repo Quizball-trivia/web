@@ -140,7 +140,7 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
   return (
     <>
     {blast && <OwnGoalBlast label={kinds.owngoal} />}
-    <motion.div data-codenames-board={mode} data-codenames-words={words || undefined} className={cn("grid sm:gap-2", words ? "grid-cols-5 gap-1" : "grid-cols-4 gap-1.5 lg:grid-cols-5", className)}
+    <motion.div dir="ltr" data-codenames-board={mode} data-codenames-words={words || undefined} className={cn("grid sm:gap-2", words ? "grid-cols-5 gap-1" : "grid-cols-4 gap-1.5 lg:grid-cols-5", className)}
       animate={blast ? { x: [0, -14, 12, -9, 7, -4, 2, 0], y: [0, 6, -5, 4, -2, 0] } : undefined} transition={{ duration: 0.65 }}>
       {cards.map((card, position) => {
         const shown = card.revealed ?? (mode !== "guess" ? card.kind : null);

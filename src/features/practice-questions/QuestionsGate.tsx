@@ -15,6 +15,7 @@ const COPY: Record<Locale, GateCopy> = {
   de: { loading: "Fragen werden geladen…", title: "Die Fragen wurden nicht geladen", text: "Prüfe deine Verbindung und versuch es noch einmal.", retry: "Erneut versuchen", back: "Zurück zu den Spielen" },
   fr: { loading: "Chargement des questions…", title: "Les questions n’ont pas chargé", text: "Vérifie ta connexion et réessaie.", retry: "Réessayer", back: "Retour aux jeux" },
   el: { loading: "Φόρτωση ερωτήσεων…", title: "Οι ερωτήσεις δεν φορτώθηκαν", text: "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.", retry: "Δοκίμασε ξανά", back: "Πίσω στα παιχνίδια" },
+  ar: { loading: "جارٍ تحميل الأسئلة…", title: "لم يتم تحميل الأسئلة", text: "تحقق من اتصالك بالإنترنت وحاول مجددا.", retry: "حاول مجددًا", back: "العودة إلى اللعب" },
   it: { loading: "Caricamento delle domande…", title: "Le domande non si sono caricate", text: "Controlla la connessione e riprova.", retry: "Riprova", back: "Torna ai giochi" },
   id: { loading: "Memuat pertanyaan…", title: "Pertanyaan gagal dimuat", text: "Periksa koneksimu lalu coba lagi.", retry: "Coba lagi", back: "Kembali ke Main" },
 };

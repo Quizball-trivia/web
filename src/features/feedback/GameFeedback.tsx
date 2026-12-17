@@ -64,6 +64,13 @@ const COPY = {
     thanks: "Terima kasih! Semua jawaban kami baca.", stars: (n: number) => `${n} dari 5 bintang`,
     error: "Gagal mengirim. Coba lagi.", sending: "Mengirim…",
   },
+  ar: {
+    title: (game: string) => `ما رأيك في ${game}؟`,
+    online: "هل ستلعبها عبر الإنترنت ضد منافس عشوائي، مثل نمط التصنيف أو إكس أو؟",
+    yes: "نعم", no: "لا", comment: "هل لديك ما تخبرنا به؟ (اختياري)", send: "إرسال", later: "ليس الآن", close: "إغلاق",
+    thanks: "شكرًا! نقرأ كل إجابة.", stars: (n: number) => `${n} من 5 نجوم`,
+    error: "تعذر الإرسال. يُرجى المحاولة مرة أخرى.", sending: "جارٍ الإرسال…",
+  },
   it: {
     title: (game: string) => `Che ne pensi di ${game}?`,
     online: "Ti piacerebbe giocarci online contro un avversario casuale, come in Classificata o a Tris di calcio?",

@@ -44,12 +44,12 @@ export const GGT_OPTION_CLASS =
  *  games' entries there). */
 export const GGT_ACTION_META: Record<
   TacticsStepKind,
-  { label: Record<MiniLocale | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id', string>; color: string }
+  { label: Record<MiniLocale | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar', string>; color: string }
 > = {
-  carry: { label: { en: 'Dribble', ka: 'დრიბლინგი', es: 'Regate', tr: 'Dribling', ru: 'Дриблинг', pt: 'Drible', de: 'Dribbling', id: "Giring bola", it: "Dribbling", fr: 'Dribble', el: 'Ντρίμπλα' }, color: '#1c2b21' },
-  run: { label: { en: 'Run', ka: 'შერბენა', es: 'Carrera', tr: 'Koşu', ru: 'Рывок', pt: 'Corrida', de: 'Lauf', id: "Lari", it: "Corsa", fr: 'Course', el: 'Τρέξιμο' }, color: '#1c2b21' },
-  pass: { label: { en: 'Pass', ka: 'პასი', es: 'Pase', tr: 'Pas', ru: 'Пас', pt: 'Passe', de: 'Pass', id: "Operan", it: "Passaggio", fr: 'Passe', el: 'Πάσα' }, color: '#ffffff' },
-  shot: { label: { en: 'Shot!', ka: 'დარტყმა!', es: '¡Tiro!', tr: 'Şut!', ru: 'Удар!', pt: 'Chute!', de: 'Schuss!', id: "Tembakan!", it: "Tiro!", fr: 'Tir !', el: 'Σουτ!' }, color: '#FFE500' },
+  carry: { label: { en: 'Dribble', ka: 'დრიბლინგი', es: 'Regate', tr: 'Dribling', ru: 'Дриблинг', pt: 'Drible', de: 'Dribbling', id: "Giring bola", ar: "مراوغة", it: "Dribbling", fr: 'Dribble', el: 'Ντρίμπλα' }, color: '#1c2b21' },
+  run: { label: { en: 'Run', ka: 'შერბენა', es: 'Carrera', tr: 'Koşu', ru: 'Рывок', pt: 'Corrida', de: 'Lauf', id: "Lari", ar: "ركض", it: "Corsa", fr: 'Course', el: 'Τρέξιμο' }, color: '#1c2b21' },
+  pass: { label: { en: 'Pass', ka: 'პასი', es: 'Pase', tr: 'Pas', ru: 'Пас', pt: 'Passe', de: 'Pass', id: "Operan", ar: "تمريرة", it: "Passaggio", fr: 'Passe', el: 'Πάσα' }, color: '#ffffff' },
+  shot: { label: { en: 'Shot!', ka: 'დარტყმა!', es: '¡Tiro!', tr: 'Şut!', ru: 'Удар!', pt: 'Chute!', de: 'Schuss!', id: "Tembakan!", ar: "تسديدة!", it: "Tiro!", fr: 'Tir !', el: 'Σουτ!' }, color: '#FFE500' },
 };
 
 export function GgtActionGlyph({ kind, color }: { kind: TacticsStepKind; color: string }) {

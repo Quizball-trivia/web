@@ -146,7 +146,7 @@ export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent,
     case "missingXi":
       return <MissingXiSoloGame key={attempt} session={session} {...gameProps} />;
     case "passChain":
-      return <PassChainGame key={attempt} session={session} resolveLink={resolveLink ?? resolveDemoPassChainLink} {...gameProps} />;
+      return <PassChainGame key={attempt} session={session} resolveLink={resolveLink ?? ((from, text, target) => resolveDemoPassChainLink(from, text, target, locale))} {...gameProps} />;
     case "statSniper":
       return <StatSniperGame key={attempt} session={session} attemptTransport={attemptTransport} demo={!leaderboardFetcher} leaderboardFetcher={leaderboardFetcher} boardSlot={boardSlot} confirmQuit={confirmQuit} onSaveResult={onRemoteComplete ? submitOnce : undefined} {...gameProps} />;
   }

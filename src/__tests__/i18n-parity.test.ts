@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 import fr from "@/messages/fr.json";
@@ -25,6 +26,19 @@ function getByPath(obj: unknown, path: string): unknown {
 }
 
 describe("i18n message parity", () => {
+  it("keeps all Arabic messages, interpolation slots, markup, and Western digits", () => {
+    const keys = flatten(en).sort();
+    expect(flatten(ar).sort()).toEqual(keys);
+    const tokens = (value: string) => (value.match(/\{[^}]+\}|<[^>]+>|\n/g) ?? []).sort();
+    for (const key of keys) {
+      const value = String(getByPath(ar, key));
+      const english = String(getByPath(en, key));
+      expect(value.trim(), key).not.toBe("");
+      expect(tokens(value), key).toEqual(tokens(english));
+      expect(value, key).not.toMatch(/[٠-٩۰-۹\u0400-\u04ff\u10a0-\u10ff]/);
+    }
+  });
+
   it("en.json and ka.json have identical key sets", () => {
     const enKeys = flatten(en).sort();
     const kaKeys = flatten(ka).sort();

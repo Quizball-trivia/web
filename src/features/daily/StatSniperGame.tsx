@@ -84,7 +84,7 @@ export function StatSniperGame({
   attemptTransport?: AttemptTransport;
 }) {
   const { t, locale } = useLocale();
-  const numberLocale = locale === "ka" ? "ka-GE" : locale === "es" ? "es-ES" : locale === "tr" ? "tr-TR" : locale === "ru" ? "ru-RU" : locale === "pt" ? "pt-BR" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : "en-GB";
+  const numberLocale = locale === "ka" ? "ka-GE" : locale === "es" ? "es-ES" : locale === "tr" ? "tr-TR" : locale === "ru" ? "ru-RU" : locale === "pt" ? "pt-BR" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : "en-GB";
   // Season 3: a server-verified attempt — each number is served when it opens and judged on the server; its value
   // arrives with the result. Nothing opens before Start. null = legacy session.
   const verified = useDailyAttempt(session, { transport: attemptTransport, autoOpenFirst: false });

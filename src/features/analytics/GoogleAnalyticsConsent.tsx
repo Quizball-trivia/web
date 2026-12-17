@@ -23,6 +23,7 @@ const COPY: Record<Locale, [heading: string, body: string, decline: string, acce
   pt: ['Cookies de análise', 'O Google Analytics ajuda o Quizball a entender quais páginas as pessoas visitam e como se cadastram e jogam.', 'Recusar', 'Permitir análise', 'Privacidade'],
   de: ['Analyse-Cookies', 'Google Analytics hilft Quizball zu verstehen, welche Seiten Menschen besuchen, wie sie sich registrieren und wie sie spielen.', 'Ablehnen', 'Analyse erlauben', 'Datenschutz'],
   id: ["Cookie analitik", "Google Analytics membantu Quizball memahami halaman yang dikunjungi orang serta cara mereka mendaftar dan bermain.", "Tolak", "Izinkan analitik", "Kebijakan privasi"],
+  ar: ["ملفات تعريف الارتباط للتحليلات", "تساعد Google Analytics Quizball على فهم الصفحات التي يزورها المستخدمون، وكيفية تسجيلهم ولعبهم.", "رفض", "السماح بالتحليلات", "سياسة الخصوصية"],
   it: ["Cookie analitici", "Google Analytics aiuta Quizball a capire quali pagine visitano le persone e come si registrano e giocano.", "Rifiuta", "Consenti i cookie analitici", "Informativa sulla privacy"],
   fr: ['Cookies d’analyse', 'Google Analytics aide Quizball à comprendre quelles pages les visiteurs consultent et comment ils s’inscrivent et jouent.', 'Refuser', 'Autoriser l’analyse', 'Confidentialité'],
   el: ['Cookie ανάλυσης', 'Το Google Analytics βοηθά το Quizball να κατανοήσει ποιες σελίδες επισκέπτονται οι παίκτες και πώς εγγράφονται και παίζουν.', 'Απόρριψη', 'Αποδοχή ανάλυσης', 'Απόρρητο'],

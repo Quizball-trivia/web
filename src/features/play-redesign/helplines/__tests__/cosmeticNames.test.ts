@@ -40,7 +40,7 @@ describe("Kick Off cosmetic names", () => {
 
 describe("store frame names", () => {
   it("every store frame is named in every language", () => {
-    for (const locale of ["de", "el", "es", "fr", "it", "id", "ka", "pt", "ru", "tr"]) {
+    for (const locale of ["de", "el", "es", "fr", "it", "id", "ar", "ka", "pt", "ru", "tr"]) {
       for (const frame of STORE_FRAMES) {
         const name = storeFrameName(frame.id, locale);
         expect(name, `${locale} ${frame.id}`).toBeTruthy();

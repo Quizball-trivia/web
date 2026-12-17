@@ -135,6 +135,37 @@ const id: NameTable = {
   bundle: { worldClassics: "Klasik Dunia", vintageClassics: "Klasik Vintage", partyMoves: "Gerakan Pesta" },
 };
 
+const ar: NameTable = {
+  celebration: {
+    classic: "قفزة كلاسيكية", heart: "قلب باليدين", aeroplane: "طائرة", shaka: "تحية شاكا", phone: "مكالمة هاتفية",
+    robot: "الروبوت", samba: "خطوات السامبا", dab: "داب مزدوج", zen: "وضعية الزن", cradle: "المهد",
+    ear: "اليد على الأذن", sky: "نحو السماء", archer: "رامي السهام", siu: "قفزة ودوران", cornerflag: "راية الركنية",
+  },
+  tifo: {
+    "matchday-mix": "مزيج يوم المباراة", "flag-wave": "موجة الأعلام", "paper-rain": "مطر قصاصات الورق",
+    "scarf-twirl": "دوامة الأوشحة", "big-clap": "تصفيق كبير", hoops: "الأطواق", "scarf-wall": "جدار الأوشحة",
+    "torch-wave": "موجة الأضواء", "twelfth-man": "الرجل الثاني عشر", "sinister-eyes": "نظرة شريرة",
+    inferno: "الجحيم", lookout: "المراقب", "devil-reveal": "ظهور الشيطان", "roaring-lion": "أسد يزأر",
+    "boxer-victory": "انتصار الملاكم", "cannon-goal": "قذيفة صاروخية", "giant-scarf": "وشاح عملاق",
+    "matrix-save": "تصدي ماتريكس", "power-hero": "بطل مفعم بالطاقة", "lions-cup": "كأس الأسود",
+  },
+  ball: {
+    classic: "كلاسيكي", classicred: "كلاسيكي أحمر", classicblue: "كلاسيكي أزرق", classicgreen: "كلاسيكي أخضر",
+    classicblack: "كلاسيكي أسود", quizball: "Quizball", winter: "شتاء متوهج", pixels18: "بكسلات ’18",
+    white74: "أبيض بالكامل ’74", streaks16: "خطوط متتابعة ’16", silverstream00: "خطوط فضية متوازية ’00", triads78: "مثلثات ’78",
+    aztec86: "فسيفساء ’86", lions90: "ميداليات ’90", tricolour98: "ثلاثة ألوان ’98", propeller06: "مروحة ’06",
+    triangles10: "أحد عشر شريطًا ’10", ribbons14: "دوامة ’14", waves22: "أمواج ’22", flow26: "تدفق ’26",
+    snoworange: "ثلج برتقالي", orbits94: "مدارات ’94", silversweep04: "انحناءات فضية ’04", dots08: "نقاط ’08",
+    brushstrokes12: "ضربات فرشاة ’12", lines20: "خطوط ’20", wings24: "أجنحة ’24", leather: "جلد مخيط",
+    zigzag54: "متعرج ’54", amber66: "ألواح كهرمانية ’66", flame02: "لهب ’02", goldribbons14: "دوامة ذهبية ’14",
+    redpixels18: "بكسلات حمراء ’18", starfinal: "ليلة مرصعة بالنجوم", redstars08: "نجوم حمراء ’08", laceup30: "برباط ’30",
+    goldfinal06: "الختام الذهبي ’06", goldfinal10: "خطوط ذهبية ’10", goldwaves22: "موجات ذهبية ’22",
+    goldflow26: "تدفق ذهبي ’26", silverstars11: "نجوم فضية ’11", explorer: "كرة المستكشف",
+    perfect: "الكرة المثالية", season3: "كرة الموسم 3",
+  },
+  bundle: { worldClassics: "كلاسيكيات عالمية", vintageClassics: "كلاسيكيات عتيقة", partyMoves: "خطوات احتفالية" },
+};
+
 const it: NameTable = {
   celebration: {
     classic: "Salto classico", heart: "Cuore con le mani", aeroplane: "Aereo", shaka: "Saluto shaka", phone: "Telefonata",
@@ -323,7 +354,7 @@ const tr: NameTable = {
   bundle: { worldClassics: "Dünya Klasikleri", vintageClassics: "Eski Usul Klasikler", partyMoves: "Parti Hareketleri" },
 };
 
-export const COSMETIC_NAMES: Readonly<Record<Exclude<Locale, "en">, NameTable>> = { de, el, es, fr, it, id, ka, pt, ru, tr };
+export const COSMETIC_NAMES: Readonly<Record<Exclude<Locale, "en">, NameTable>> = { de, el, es, fr, it, id, ar, ka, pt, ru, tr };
 
 /** The English (registry) name of a shop item or bundle; null for an id this build doesn't sell. */
 function englishName(kind: NameKind, id: string): string | null {

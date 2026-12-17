@@ -47,7 +47,7 @@ describe("Career Path duel", () => {
 });
 
 describe("copy", () => {
-  it.each(["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "el", "it", "id"])("%s has every line of both games", (locale) => {
+  it.each(["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "el", "it", "id", "ar"])("%s has every line of both games", (locale) => {
     for (const game of Object.values(claimCopy(locale))) for (const value of Object.values(game)) expect(value).toBeTruthy();
   });
 });

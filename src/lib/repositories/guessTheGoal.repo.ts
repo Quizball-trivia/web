@@ -25,6 +25,7 @@ export interface GgtI18nText {
   fr?: string | null;
   it?: string | null;
   id?: string | null;
+  ar?: string | null;
   el?: string | null;
 }
 

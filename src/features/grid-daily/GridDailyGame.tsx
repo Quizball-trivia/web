@@ -408,7 +408,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
           </header>
           {missingNote}
           {guestNote}
-          <div aria-hidden="true" className="mx-auto mt-6 grid w-full max-w-[17rem] grid-cols-3 gap-2">
+          <div aria-hidden="true" dir="ltr" className="mx-auto mt-6 grid w-full max-w-[17rem] grid-cols-3 gap-2">
             {Array.from({ length: TOTAL_CELLS }, (_, index) => (
               <span key={index} className="grid aspect-square place-items-center rounded-[18px] border-2 border-white/10 bg-white/[0.03] text-2xl font-black text-white/20">?</span>
             ))}

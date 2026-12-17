@@ -716,6 +716,97 @@ Bisa kalahkan aku? ${url}`,
   },
 };
 
+const ar: Copy = {
+  brandA: "كاسحة ألغام",
+  brandB: "كرة القدم",
+  round: (n, total) => `الجولة ${n} / ${total}`,
+  extendedRound: (n, total) => `تحدٍ ممتد · الجولة ${n} / ${total}`,
+  difficulty: { easy: "سهل", medium: "متوسط", hard: "صعب" },
+  found: "تم العثور عليه",
+  pot: "الرصيد",
+  points: "نقطة",
+  bank: (n) => `الرصيد · +${n}`,
+  bankHint: "اعثر على إجابة صحيحة واحدة على الأقل لتثبيت النقاط",
+  next: "الجولة التالية",
+  finish: "عرض النتيجة",
+  perfect: (n) => `جولة مثالية! +${n}`,
+  banked: (n) => `النقاط المثبتة: +${n}`,
+  mine: (lost) => (lost > 1 ? `لغم! خسرت نقاط هذه الجولة وعددها ${lost}` : lost === 1 ? "لغم! خسرت نقطة هذه الجولة" : "لغم!"),
+  mineCard: "لغم",
+  fitCard: "اختر ما ينطبق عليه التلميح",
+  revealLater: "ستظهر إجابات اليوم غدًا في «الأيام السابقة».",
+  tooManyRuns: "بلغت الحد اليومي للعب كضيف. أنشئ حسابًا لمواصلة اللعب والدخول في التصنيف.",
+  intro: {
+    title: (n) => `كاسحة ألغام كرة القدم #${n}`,
+    /** First intro line on a day before the short daily run (all 20 rounds ranked). */
+    longRun: "20 جولة تزداد صعوبة تدريجيًا.",
+    lines: [
+      "5 جولات سريعة يوميًا، تستغرق نحو دقيقتين. أتريد المزيد؟ ينتظرك التحدي الممتد بعدها.",
+      "تعرض كل جولة 16 لاعبًا: 12 ينطبق عليهم التلميح و4 ألغام.",
+      "اضغط على اللاعبين الذين ينطبق عليهم التلميح. إذا أصبت لغمًا، تخسر نقاط تلك الجولة.",
+      "أودع نقاطك متى شئت لتحافظ على ما أصبته. واختيار اللاعبين الـ12 جميعًا يمنحك مكافأة +3.",
+    ],
+    start: "العب",
+    resume: (n) => `متابعة · الجولة ${n}`,
+    past: "الأيام السابقة",
+    newBoard: "لوحة جديدة كل يوم عند منتصف الليل (بتوقيت الأرجنتين).",
+  },
+  end: {
+    title: (n) => `كاسحة ألغام كرة القدم #${n}`,
+    score: "النقاط",
+    of: (max) => `من ${max}`,
+    perfects: "الجولات المثالية",
+    mines: "الألغام التي أصبتها",
+    streak: "سلسلة الأيام",
+    days: (n) => (n === 1 ? "يوم واحد" : `${n} أيام`),
+    comeBack: "لوحة جديدة غدًا.",
+    daily: "اللعب اليومي",
+    extendedTitle: "هل ما زلت متحمسًا؟",
+    extendedHint: (n) => `التحدي الممتد: ${n} جولة إضافية، وهي أصعب. المشاركة اختيارية، وتبقى نتيجتك في التصنيف كما هي.`,
+    extendedStart: "العب التحدي الممتد",
+    extendedResume: (n) => `متابعة التحدي الممتد · الجولة ${n}`,
+    extendedScore: (score, rounds) => `التحدي الممتد: ${score} نقطة في ${rounds} جولة`,
+    share: "مشاركة النتيجة",
+    whatsapp: "واتساب",
+    copy: "نسخ",
+    copied: "تم النسخ!",
+    past: "العب في الأيام السابقة",
+    signup: "أنشئ حسابًا والعب كل ألعاب QuizBall",
+    signupButton: "إنشاء حساب",
+    more: "المزيد من الألعاب",
+    trivia: "ألغام الأسئلة",
+    grid: "إكس أو كرة القدم",
+  },
+  archive: { title: "الأيام السابقة", played: (s) => `${s} نقطة`, inProgress: "قيد اللعب", notPlayed: "لم تُلعب", today: "اليوم", back: "رجوع" },
+  shareText: (n, score, grid, url) => `كاسحة ألغام كرة القدم #${n} — ${score} نقطة
+${grid}
+هل تستطيع التفوق عليّ؟ ${url}`,
+  report: "الإبلاغ عن خطأ",
+  reported: "شكرًا! سنتحقق من الأمر.",
+  exit: "خروج",
+  loading: "جارٍ تحميل اللوحة…",
+  loadError: "تعذر تحميل اللوحة. حاول مجددًا بعد قليل.",
+  retry: "إعادة المحاولة",
+  actionError: "انقطع الاتصال. حاول مجددًا.",
+  restarted: "تغيّرت جولتك (بسبب جهاز آخر أو تصحيح). أعدنا تحميلها.",
+  dayOver: "انتهى اليوم في الأرجنتين: اللوحة الجديدة جاهزة.",
+  guestYesterday: "أنت تلعب لوحة الأمس. أنشئ حسابًا للعب لوحة اليوم والدخول في التصنيف.",
+  playToday: "العب لوحة اليوم",
+  maintenance: "اللعبة قيد الصيانة. يُرجى العودة قريبًا.",
+  sessionChanged: "تغيّرت جلستك. ابدأ اللوحة من جديد.",
+  board: {
+    title: "لوحة صدارة اليوم",
+    players: (n) => (n === 1 ? "أنهى لاعب واحد اللعب" : `أنهى ${n} لاعبًا`),
+    empty: "لم يُنهِ أحد لوحة اليوم بعد. كن أول من يفعل ذلك!",
+    you: "أنت",
+    rank: (r) => `الترتيب #${r}`,
+    join: "أنشئ حسابًا للظهور في لوحة صدارة اليوم",
+    joinButton: "انضم إلى لوحة الصدارة",
+    unranked: "لا تُحتسب الأيام السابقة في لوحة الصدارة.",
+    guestPlay: "تلعب كضيف: نتيجتك غير مدرجة في الترتيب.",
+  },
+};
+
 const it: Copy = {
   brandA: "Campo",
   brandB: "minato",
@@ -985,7 +1076,7 @@ const el: Copy = {
   },
 };
 
-export const buscaminasCopy = (locale: string): Copy => (locale === "es" ? es : locale === "ka" ? ka : locale === "tr" ? tr : locale === "ru" ? ru : locale === "pt" ? pt : locale === "de" ? de : locale === "it" ? it : locale === "id" ? id : locale === "fr" ? fr : locale === "el" ? el : en);
+export const buscaminasCopy = (locale: string): Copy => (locale === "es" ? es : locale === "ka" ? ka : locale === "tr" ? tr : locale === "ru" ? ru : locale === "pt" ? pt : locale === "de" ? de : locale === "it" ? it : locale === "ar" ? ar : locale === "id" ? id : locale === "fr" ? fr : locale === "el" ? el : en);
 /** Prompts ship in es/en and, from content v2, ka/tr/ru/pt; a missing locale falls back to English. */
-export const promptFor = (prompt: { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; el?: string }, locale: string) =>
-  (locale === "es" ? prompt.es : locale === "ka" ? prompt.ka : locale === "tr" ? prompt.tr : locale === "ru" ? prompt.ru : locale === "pt" ? prompt.pt : locale === "de" ? prompt.de : locale === "it" ? prompt.it : locale === "id" ? prompt.id : locale === "fr" ? prompt.fr : locale === "el" ? prompt.el : undefined) ?? prompt.en;
+export const promptFor = (prompt: { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; ar?: string; el?: string }, locale: string) =>
+  (locale === "es" ? prompt.es : locale === "ka" ? prompt.ka : locale === "tr" ? prompt.tr : locale === "ru" ? prompt.ru : locale === "pt" ? prompt.pt : locale === "de" ? prompt.de : locale === "it" ? prompt.it : locale === "ar" ? prompt.ar : locale === "id" ? prompt.id : locale === "fr" ? prompt.fr : locale === "el" ? prompt.el : undefined) ?? prompt.en;

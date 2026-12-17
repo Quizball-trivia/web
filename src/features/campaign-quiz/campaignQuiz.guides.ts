@@ -9,7 +9,7 @@ export interface CampaignQuizGuide {
   practiceLabel: string;
 }
 
-type GuideLocale = Extract<CampaignQuizLocale, 'en' | 'es' | 'ka' | 'tr' | 'fr' | 'it' | 'id'>;
+type GuideLocale = Extract<CampaignQuizLocale, 'en' | 'es' | 'ka' | 'tr' | 'fr' | 'it' | 'id' | 'ar'>;
 
 const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = {
   'guess-the-player': {
@@ -82,6 +82,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       ],
       practiceSlug: "career-path",
       practiceLabel: "Berlatih dengan kuis Jejak Karier",
+    },
+    ar: {
+      eyebrow: "نصائح لاختبار خمن اللاعب",
+      heading: "كيف تخمن لاعب كرة قدم من خلال التلميحات",
+      introduction:
+        "لتخمن لاعب كرة القدم، تعامل مع كل تلميح كعامل تصفية. ابدأ بالجنسية، ثم استخدم تسلسل الأندية. وقد يكفي إنجاز غير مألوف لتأكيد الإجابة.",
+      tips: [
+        "ابدأ بالجنسية والمركز. يمكنهما معًا استبعاد معظم الخيارات الأربعة قبل الاستعانة بتلميح النادي.",
+        "اقرأ الأندية بالترتيب. غالبًا ما تكون العودة إلى نادٍ سابق أو الإعارة أو الانتقال بين الدوريات أكثر فائدة من أكبر نادٍ في القائمة.",
+        "استخدم الألقاب والأرقام القياسية للتأكد. الإنجازات المميزة تلميحات قوية، لكن تحقق من توافقها مع مسيرة اللاعب كاملة.",
+        "أعِد اللعب بمجموعة جديدة. يساعدك التكرار على ربط اللاعبين بمسارات مسيرتهم بدلًا من حفظ إجابة واحدة.",
+      ],
+      practiceSlug: "career-path",
+      practiceLabel: "تدرّب على اختبار مسيرة اللاعب",
     },
     it: {
       eyebrow: "Consigli per il quiz Indovina il calciatore",
@@ -183,6 +197,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       practiceSlug: "guess-the-player",
       practiceLabel: "Berlatih dengan kuis Tebak Pemain",
     },
+    ar: {
+      eyebrow: "نصائح لاختبار مسيرة اللاعب",
+      heading: "كيف تتعرف على اللاعب من مسيرته الكروية",
+      introduction:
+        "لا تحاول تذكر كل انتقال دفعة واحدة. اقرأ المسار كسلسلة وابحث عن الانتقال الذي يميز اللاعب.",
+      tips: [
+        "ابدأ بأكاديمية اللاعب أو أول نادٍ له مع الفريق الأول. فقد تستبعد نقطة بداية مميزة معظم الخيارات فورًا.",
+        "انتبه إلى تغيّر الدوريات والعودة إلى نادٍ سابق. غالبًا ما يكون الانتقال إلى الخارج أو العودة إلى النادي نفسه أقوى تلميح.",
+        "ميّز بين الانتقالات الدائمة والإعارات. فالإقامات القصيرة قد تجعل مسيرتين متشابهتين مختلفتين جدًا.",
+        "استخدم النادي الأخير للتحقق، لا لتخمين إجابتك الأولى. تتبّع المسار كاملًا قبل أن تحسم إجابتك.",
+      ],
+      practiceSlug: "guess-the-player",
+      practiceLabel: "تدرّب على اختبار خمن اللاعب",
+    },
     it: {
       eyebrow: "Consigli per il quiz sul percorso di carriera",
       heading: "Come identificare un calciatore dal suo percorso di carriera",
@@ -282,6 +310,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       ],
       practiceSlug: "premier-league",
       practiceLabel: "Berlatih dengan kuis Liga Inggris",
+    },
+    ar: {
+      eyebrow: "نصائح لاختبار شعارات أندية كرة القدم",
+      heading: "كيف تتعرف على شعار نادٍ لكرة القدم",
+      introduction:
+        "يسهل تذكر الشعار عندما تربط تفاصيله بمكان أو قصة بدلًا من حفظ الصورة كاملة.",
+      tips: [
+        "ابحث أولًا عن رمز للمدينة: فالسفن والأبراج والطيور والمعالم المحلية غالبًا ما تشير مباشرة إلى المدينة التي ينتمي إليها النادي.",
+        "اعتبر الألوان دليلًا مساعدًا. تتشارك أندية عدة لوحة الألوان نفسها، لذا اربطها بالرمز المركزي.",
+        "تحقق من الحروف والتواريخ والعبارات المكتوبة على الحواف. قد تميز التفاصيل الصغيرة بين شعارات متشابهة الشكل.",
+        "ضع إعادة التصميم في الحسبان. قد تبسّط الشعارات الحديثة شعارًا أقدم مع الاحتفاظ برمز يسهل التعرف عليه.",
+      ],
+      practiceSlug: "premier-league",
+      practiceLabel: "تدرّب على اختبار الدوري الإنجليزي الممتاز",
     },
     it: {
       eyebrow: "Consigli per il quiz sugli stemmi di calcio",

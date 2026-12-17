@@ -169,6 +169,23 @@ const UI_COPY = {
     score: "Lihat skorku",
     next: "Pertanyaan berikutnya",
   },
+  ar: {
+    answerError: "تعذّر التحقق من إجابتك. يُرجى المحاولة مرة أخرى.",
+    fullTime: "نهاية المباراة",
+    youScored: "حققت",
+    playRanked: "العب ضمن التصنيف",
+    playAgain: "أعد الاختبار",
+    question: "السؤال",
+    of: "من",
+    correctCount: "إجابة صحيحة",
+    correctAnswer: "الإجابة الصحيحة",
+    incorrectAnswer: "كانت إجابتك غير صحيحة",
+    checking: "جارٍ التحقق من إجابتك…",
+    correctFeedback: "إجابة صحيحة — أحسنت اللعب!",
+    incorrectFeedback: "ليست صحيحة تمامًا — الإجابة الصحيحة مميزة.",
+    score: "اعرض نتيجتي",
+    next: "السؤال التالي",
+  },
   it: {
     answerError: "Non è stato possibile verificare la risposta. Riprova.",
     fullTime: "Fine della partita",
@@ -427,7 +444,7 @@ export function CampaignQuizGame({
           {copy.question} {currentIndex + 1} {copy.of} {questions.length}
         </div>
         <div className="flex h-12 min-w-28 shrink-0 items-center justify-center rounded-2xl bg-brand-blue px-4 font-semibold text-white sm:h-14 sm:text-lg">
-          {score} {locale === 'id' ? 'jawaban benar' : locale === 'it' ? (score === 1 ? 'risposta corretta' : 'risposte corrette') : locale === 'fr' && score > 1 ? 'bonnes réponses' : locale === 'el' && score === 1 ? 'σωστή απάντηση' : copy.correctCount}
+          {score} {locale === 'ar' ? 'إجابة صحيحة' : locale === 'id' ? 'jawaban benar' : locale === 'it' ? (score === 1 ? 'risposta corretta' : 'risposte corrette') : locale === 'fr' && score > 1 ? 'bonnes réponses' : locale === 'el' && score === 1 ? 'σωστή απάντηση' : copy.correctCount}
         </div>
       </div>
 

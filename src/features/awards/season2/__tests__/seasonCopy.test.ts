@@ -9,7 +9,7 @@ const enLeaves = new Map(leaves(en));
 
 describe('season awards copy', () => {
   it('covers all app languages', () => {
-    expect(Object.keys(SEASON_COPY).sort()).toEqual(['de', 'el', 'en', 'es', 'fr', 'id', 'it', 'ka', 'pt', 'ru', 'tr']);
+    expect(Object.keys(SEASON_COPY).sort()).toEqual(['ar', 'de', 'el', 'en', 'es', 'fr', 'id', 'it', 'ka', 'pt', 'ru', 'tr']);
   });
   for (const [locale, copy] of Object.entries(SEASON_COPY)) {
     it(`${locale}: the same keys and {placeholders} as English, nothing empty`, () => {

@@ -316,6 +316,45 @@ const id: D501DaysCopy = {
   copyLink: "Salin tautan", copied: "Tersalin",
 };
 
+const ar: D501DaysCopy = {
+  unavailable: "لا يمكن فتح لوحة النتائج هذه الآن. حاول مجددا بعد دقيقة.",
+  historyFailed: "تعذر تحميل نتائجك",
+  units: { apps: "المشاركات", goals: "الأهداف", caps: "المباريات الدولية", apps_minus_goals: "المشاركات − الأهداف", market_value_eur_m: "القيمة السوقية (مليون يورو)" } as Record<string, string>,
+  kinds: { apps: "مشاركات النادي", goals: "الأهداف", cl: "دوري أبطال أوروبا", nt: "منتخب وطني", combined: "الإجمالي", value: "القيمة (مليون يورو)", minus: "المشاركات − الأهداف" } as Record<D501BoardKind, string>,
+  tiers: { easy: "سهل", medium: "متوسط", hard: "صعب" } as Record<D501Tier, string>,
+  allDays: (n: number) => `كل الأيام · ${n}`,
+  back: "رجوع", close: "إغلاق", searchFilter: "بحث وتصفية", calendar: "التقويم", list: "القائمة",
+  today: "اليوم", todayBoard: "لوحة اليوم",
+  noBoardToday: "لوحة اليوم قادمة", pastOpen: "كل الأيام الماضية متاحة الآن", random: "عشوائي",
+  closesIn: (t: string) => `ينتهي خلال ${t}`, nextAt: (n: number, at: string) => `#${n} في ${at}`, newOnWay: "لوحات جديدة قادمة",
+  signUp: "إنشاء حساب", play: (n: number) => `العب #${n}`,
+  statPlayed: "تم اللعب", statCheckouts: "مرات إنهاء الجولة", statBest: "أفضل رميات", statStreak: "أيام متتالية",
+  statsChip: (played: number, total: number, streak: number) => `تم لعب ${played}/${total} · سلسلة من ${streak} أيام`,
+  prevMonth: "الشهر السابق", nextMonth: "الشهر التالي", jumpToMonth: "انتقل إلى شهر", soon: "قريبًا",
+  monthSummary: (played: number, total: number) => `تم لعب ${played}/${total}`,
+  checkoutsN: (n: number) => `مرات الحسم: ${n}`, bestN: (n: number) => `أفضل نتيجة: ${n} رمية`,
+  matching: (m: number, total: number) => `تطابق ${m} من أصل ${total} لوحة`, othersDimmed: "إخفاء البقية",
+  noBoardsMonth: "لا توجد لوحات هذا الشهر", aheadMonth: "تُفتح اللوحات واحدة كل يوم عند منتصف الليل في بوينس آيرس",
+  legendCheckout: "إنهاء الجولة", legendLeft: "نقاط متبقية", legendGaveUp: "استسلم", legendToPlay: "للعب", legendNext: "التالي",
+  pillDarts: "رميات", pillLeft: "متبقٍ", pillGaveUp: "استسلم", pillResume: "استئناف", pillPlay: "العب",
+  boardsN: (n: number) => `اللوحات: ${n}`, playedWord: "تم اللعب",
+  clearFilter: "مسح التصفية", noMatch: "لا توجد لوحات مطابقة.", clearFilters: "مسح عوامل التصفية",
+  firstBoard: (date: string) => `#1 · ${date} · اللوحة الأولى`,
+  findBoard: "ابحث عن لوحة", searchPlaceholder: "نادٍ، منتخب، دوري أو رقم #", clearSearch: "مسح البحث",
+  show: "عرض", statusAll: "الكل", statusTodo: "للعب", statusDone: "تم اللعب", statusAllAria: "كل الأيام", statusTodoAria: "لم تُلعب",
+  boardType: "نوع اللوحة", allTypes: "كل الأنواع", clear: "مسح", showN: (n: number) => `عرض اللوحات (${n})`,
+  hiddenNote: "تُكشف الفئة عند بدء اللعب. لوحة اليوم تدخل في الترتيب.", rankedToday: "تُحتسب في ترتيب اليوم",
+  yourResult: "نتيجتك", resultOut: (n: number) => `السهام: ${n} · حُسم الشوط`,
+  resultLeft: (n: number) => `تبقى ${n} · نفدت السهام`, resultGaveUp: (n: number) => `استسلمت · تبقى ${n}`,
+  resultStarted: (left: number, darts: number) => `اللعب مستمر · المتبقي: ${left} · السهام: ${darts}`,
+  notThrownToday: "لم ترمِ السهام اليوم بعد", notPlayed: "لم تُلعب بعد",
+  statPlayers: "لاعبون", statCheckedOut: "أكملوا الجولة",
+  signUpToday: "سجّل للعب اليوم", continueRun: "متابعة", seeResult: "عرض النتيجة",
+  practiceNote: "الأيام السابقة للتدرب: بلا ترتيب، وللعب من أجل المتعة.",
+  staleNote: "صُححت هذه اللوحة بعد أن لعبتها؛ وتبقى نتيجتك كما هي.",
+  copyLink: "نسخ الرابط", copied: "تم النسخ",
+};
+
 const it: D501DaysCopy = {
   unavailable: "Non puoi aprire questa tabella al momento. Riprova tra un minuto.",
   historyFailed: "Impossibile caricare i tuoi risultati",
@@ -435,7 +474,7 @@ const el: D501DaysCopy = {
 
 const copy: Record<ReturnType<typeof asWordLocale>, D501DaysCopy> = {
   en,
-  es, ka, tr, ru, pt, de, id, it, fr, el,
+  es, ka, tr, ru, pt, de, id, ar, it, fr, el,
 };
 
 export const d501DaysCopy = (locale: string): D501DaysCopy => copy[asWordLocale(locale)];

@@ -5,6 +5,7 @@ import { el } from "./el";
 import { en, type FlairCopy } from "./en";
 import { es } from "./es";
 import { fr } from "./fr";
+import { ar } from "./ar";
 import { id } from "./id";
 import { it } from "./it";
 import { ka } from "./ka";
@@ -12,7 +13,7 @@ import { pt } from "./pt";
 import { ru } from "./ru";
 import { tr } from "./tr";
 
-const COPY: Record<Locale, FlairCopy> = { en, ka, es, tr, ru, pt, de, fr, el, it, id };
+const COPY: Record<Locale, FlairCopy> = { en, ka, es, tr, ru, pt, de, fr, el, it, id, ar };
 
 /** A store frame's name in `locale` (a Home Kit frame's from kitFrames), else the catalogue's English one. */
 export function storeFrameName(id: StoreFrameId, locale: string): string {

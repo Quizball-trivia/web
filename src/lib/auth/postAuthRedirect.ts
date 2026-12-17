@@ -24,13 +24,21 @@ export function buildFriendInviteUrl(code: string, origin?: string): string | nu
  * game entry points and the public locale pages (a visitor who signed in from a
  * public game page lands back on it). Same-origin, path-only, no query/hash.
  */
-const RETURNABLE_PATH = /^\/(play|play\/friend|leaderboard|events|orshabatoba|auction|tic-tac-toe|friend|weekend-league|free-kicks|road-to-goal|trivia-mines|buscaminas|pistas|ultimo|minuto|ortak-futbolcu|sky-shot|son-harfle|daily-grid|football-tenable|horserace|codenames|dato-falso-futbolero|conexiones-futboleras|football-darts-501|football-draft|squad-spin|guess-the-goal|missing-xi|daily\/challenges\/[a-z0-9-]+|(en|ka|es|tr|ru|pt|de|fr|el|it|id)(\/[a-z0-9-]+(\/[a-z0-9-]+)?)?)\/?$/;
+const RETURNABLE_PATH = /^\/(play|play\/friend|leaderboard|events|orshabatoba|auction|tic-tac-toe|friend|weekend-league|free-kicks|road-to-goal|trivia-mines|buscaminas|pistas|ultimo|minuto|ortak-futbolcu|sky-shot|son-harfle|daily-grid|football-tenable|horserace|codenames|dato-falso-futbolero|conexiones-futboleras|football-darts-501|football-draft|squad-spin|guess-the-goal|missing-xi|daily\/challenges\/[a-z0-9-]+|(en|ka|es|tr|ru|pt|de|fr|el|it|id|ar)(\/[a-z0-9-]+(\/[a-z0-9-]+)?)?)\/?$/;
 
 export function normalizePostAuthRedirect(pathname: string | null | undefined): string | null {
   if (!pathname) return null;
   const code = extractFriendInviteCodeFromPath(pathname);
   if (code) return buildFriendInvitePath(code);
-  const path = pathname.split(/[?#]/)[0];
+  let path = pathname.split(/[?#]/)[0];
+  if (path.startsWith("/ar/")) {
+    try {
+      path = decodeURI(path);
+    } catch {
+      return null;
+    }
+    if (/^\/ar(?:\/[a-z0-9ء-غف-ي-]+){1,2}\/?$/u.test(path)) return path.replace(/\/$/, "");
+  }
   if (!path.startsWith("/") || path.startsWith("//")) return null;
   // Season 3: the store (its items need an account) is where a visitor who opened it lands after signing in.
   if (SEASON_3_ENABLED && /^\/store\/?$/.test(path)) return "/store";

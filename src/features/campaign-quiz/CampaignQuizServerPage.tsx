@@ -18,7 +18,7 @@ const SCHEMA_LANGUAGE: Record<CampaignQuizLocale, string> = {
   pt: 'pt-BR',
   de: 'de-DE',
   tr: 'tr-TR',
-  id: "id-ID",
+  ar: "ar", id: "id-ID",
   it: "it-IT",
   fr: 'fr-FR',
   el: 'el-GR',
@@ -33,6 +33,7 @@ const BREADCRUMB: Record<CampaignQuizLocale, { home: string; hub: string }> = {
   de: { home: 'Startseite', hub: 'Fußball-Quiz' },
   tr: { home: 'Ana sayfa', hub: 'Futbol Bilgi Yarışması' },
   id: { home: "Beranda", hub: "Kuis Sepak Bola" },
+  ar: { home: "الرئيسية", hub: "اختبار كرة القدم" },
   it: { home: "Home", hub: "Quiz di calcio" },
   fr: { home: 'Accueil', hub: 'Quiz foot' },
   el: { home: 'Αρχική', hub: 'Κουίζ ποδοσφαίρου' },
@@ -69,7 +70,7 @@ export const hasCampaignEdition = cache(async (slug: string, quiz: Pick<Campaign
  * at any time, so a closed page sends the visitor to the English quiz (temporarily) instead of a 404. The destination
  * decides, which also covers cached pages and client bundles that cannot know what is open.
  */
-const ENGLISH_WHEN_CLOSED: readonly CampaignQuizLocale[] = ['ka', 'tr', 'fr', 'el', 'it', 'id'];
+const ENGLISH_WHEN_CLOSED: readonly CampaignQuizLocale[] = ['ka', 'tr', 'fr', 'el', 'it', 'id', 'ar'];
 
 function closedEdition(sourceSlug: string, locale: CampaignQuizLocale): never {
   if (ENGLISH_WHEN_CLOSED.includes(locale)) redirect(campaignQuizPath(sourceSlug, 'en'));
