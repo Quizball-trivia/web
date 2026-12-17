@@ -373,6 +373,8 @@ export const Stadium3D = memo(function Stadium3D({
   // On a slow device the crowd moves at ~30 fps (its matrices are most of a frame's script).
   const slow = useCanvasFrameBudget();
   const lastPass = useRef(-1);
+  /** The fans and their props: hidden while the crowd holds (see holdAbove). */
+  const crowdGroup = useRef<THREE.Group>(null);
   /** The mesh each part's hidden flags describe (a re-render hands the ref null and then the same mesh). */
   const knownMesh = useRef<Partial<Record<Part, THREE.InstancedMesh>>>({});
   // Parts whose instance is already hidden (a zero matrix): a stand of fans without flags uploads no flag buffer.
@@ -526,7 +528,10 @@ export const Stadium3D = memo(function Stadium3D({
     // Skipped frames only delay a pass: the scene's own clock (dt) still covers them, and the first pass always runs.
     const wall = performance.now();
     if (slow.current && lastPass.current >= 0 && wall - lastPass.current < SLOW_PASS_MS) return;
-    if (lastPass.current >= 0 && camera.position.y > holdAbove) return;
+    // Held: hidden too, so the GPU isn't handed tens of thousands of fan instances no one can see.
+    const held = camera.position.y > holdAbove;
+    if (crowdGroup.current) crowdGroup.current.visible = !held;
+    if (lastPass.current >= 0 && held) return;
     lastPass.current = wall;
     const now = clock();
     const bright = brightness();
@@ -760,6 +765,7 @@ export const Stadium3D = memo(function Stadium3D({
       <LedBoards clock={clock} />
       {exterior && <StadiumExterior rows={rows} glow={glow} options={outside} />}
       {shaped && <ThemeShell theme={theme} detail={detail} rows={rows} profile={profile} night={isNight} hideNear={skipNear} cut={cutaway || nearFade ? cut : null} />}
+      <group ref={crowdGroup}>
       {fillers && (
         <instancedMesh
           ref={(mesh) => {
@@ -790,6 +796,7 @@ export const Stadium3D = memo(function Stadium3D({
       {instanced('flag', <meshStandardMaterial side={THREE.DoubleSide} roughness={0.9} />)}
       {instanced('stick', <meshStandardMaterial color="#d8d8d8" />)}
       {instanced('glow', <meshBasicMaterial transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />)}
+      </group>
     </group>
   );
 });
