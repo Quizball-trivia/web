@@ -11,6 +11,7 @@ import type { AvatarCustomization } from "@/types/game";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import type { UltimoAnswerResult, UltimoRunState } from "@/lib/repositories/ultimo.repo";
 import { CATEGORIES_PER_DAY, MAX_MISSES, puzzleNumber, tierOf, type CategoryResult, type Tier } from "./ultimo.logic";
+import { TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { textFor, ultimoCopy } from "./ultimo.copy";
 
 /**
@@ -64,8 +65,8 @@ export function Brand({ locale, className }: { locale: Locale; className?: strin
   );
 }
 
-export function UltimoIntroView({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, slots, onStart, onArchive, onExit }: {
-  locale: Locale; number: number; state: UltimoRunState | null; busy: boolean; notice: string | null; guestOnPastBoard: boolean; guestLockedOut: boolean;
+export function UltimoIntroView({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, todayMissingDay = null, slots, onStart, onArchive, onExit }: {
+  locale: Locale; number: number; state: UltimoRunState | null; busy: boolean; notice: string | null; guestOnPastBoard: boolean; guestLockedOut: boolean; todayMissingDay?: string | null;
   slots: Pick<UltimoSlots, "signIn" | "friend">;
   onStart: () => void; onArchive: () => void; onExit?: () => void;
 }) {
@@ -81,6 +82,7 @@ export function UltimoIntroView({ locale, number, state, busy, notice, guestOnPa
       <div className="flex flex-1 flex-col justify-center">
         <Brand locale={locale} className="text-3xl leading-none" />
         <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>#{number}</p>
+        {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
         {guestOnPastBoard && guestLockedOut && notice !== c.guestYesterday && (
           <div className="mt-4 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
             <p className="text-sm text-white/90">{c.guestYesterday}</p>
@@ -331,8 +333,8 @@ export function UltimoCategorySheet({ locale, state, busy, onNext }: { locale: L
 export const plural = (n: number, word: (n: number) => string) => `${n} ${word(n)}`;
 
 /** The result screen. `onShare`/`onCopy` resolve true when the text went to the clipboard (the check mark shows). */
-export function UltimoEndView({ locale, day, state, guestOnPastBoard, slots, onShare, onCopy, onArchive, onExit }: {
-  locale: Locale; day: string; state: UltimoRunState; guestOnPastBoard: boolean; slots: Pick<UltimoSlots, "friend" | "leaderboard">;
+export function UltimoEndView({ locale, day, state, guestOnPastBoard, todayMissing = false, slots, onShare, onCopy, onArchive, onExit }: {
+  locale: Locale; day: string; state: UltimoRunState; guestOnPastBoard: boolean; todayMissing?: boolean; slots: Pick<UltimoSlots, "friend" | "leaderboard">;
   onShare: () => Promise<boolean>; onCopy: () => Promise<boolean>; onArchive: () => void; onExit?: () => void;
 }) {
   const c = ultimoCopy(locale);
@@ -353,6 +355,7 @@ export function UltimoEndView({ locale, day, state, guestOnPastBoard, slots, onS
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         </header>
       )}
+      {todayMissing && <TodayMissingNote locale={locale} day={day} className="mb-4" />}
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.end.title} · #{number}</p>
         <p className="mt-2 text-6xl font-black leading-none tabular-nums" style={poppins}>{state.score}</p>

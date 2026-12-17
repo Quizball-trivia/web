@@ -257,6 +257,7 @@ export function TrueFalseGame({
 
       <DailyChallengeCompleteModal
         practice={practice}
+        challengeType={session.challengeType}
         open={finished && !autoComplete}
         title={session.title}
         correct={verified?.attempt.result?.score ?? correctCount}

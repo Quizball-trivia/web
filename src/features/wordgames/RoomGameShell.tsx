@@ -144,7 +144,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
-  const exit = () => router.push(online?.home ?? "/play");
+  const exit = () => router.push("/play");
   const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
 
   const backdrop = screens.backdrop;

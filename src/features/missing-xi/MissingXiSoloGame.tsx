@@ -20,6 +20,8 @@ type XiSquad = MissingXiSession["squads"][number];
 type XiSlot = XiSquad["slots"][number];
 
 const MAX_MISSES = 3;
+/** Why a squad is over. */
+type EndReason = "complete" | "misses" | "time" | "skipped";
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** Face served from the Grid bucket, resized at the storage edge like the
@@ -70,7 +72,8 @@ export function MissingXiSoloGame({
     : {}));
   const [pending, setPending] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [misses, setMisses] = useState(0);
+  const [misses, setMisses] = useState(() => (verified ? verified.item<{ misses?: number }>(verified.startIndex)?.misses ?? 0 : 0));
+  const [endReason, setEndReason] = useState<EndReason | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
   const [timeLeft, setTimeLeft] = useState(() => verified?.startSeconds(SECONDS_PER_SQUAD) ?? SECONDS_PER_SQUAD);
@@ -97,6 +100,7 @@ export function MissingXiSoloGame({
       setIndex((i) => i + 1);
       setClaimed({});
       setRevealed(false);
+      setEndReason(null);
       setMisses(0);
       setFeedback(null);
       setTimeLeft(SECONDS_PER_SQUAD);
@@ -108,13 +112,16 @@ export function MissingXiSoloGame({
 
   // A solved squad rolls on by itself; a skipped, timed-out or missed-out one
   // stays revealed until the player has looked at the line-up and taps Next.
-  const finishSquad = (solved: boolean, alreadyClosed = false) => {
+  const finishSquad = (reason: EndReason, alreadyClosed = false) => {
+    if (revealed) return;
     setRevealed(true);
+    setEndReason(reason);
+    setFeedback(null);
     setSelected(null);
     setAnswer("");
     // Verified: a squad the player ends (skip, time) ends on the server too, which then names the rest.
     if (verified && !alreadyClosed) void verified.act(index, { type: "skip" }).catch(() => undefined);
-    if (solved) advanceRef.current = setTimeout(advance, 2200);
+    if (reason === "complete") advanceRef.current = setTimeout(advance, 2200);
   };
 
   // Countdown per squad; the tick itself ends the squad at zero so no
@@ -129,7 +136,7 @@ export function MissingXiSoloGame({
       setTimeLeft((s) => {
         if (s <= 1) {
           clearInterval(id);
-          setTimeout(() => finishRef.current(false), 0);
+          setTimeout(() => finishRef.current("time"), 0);
           return 0;
         }
         return s - 1;
@@ -194,14 +201,15 @@ export function MissingXiSoloGame({
             setClaimed(next);
             setTotalNamed((n) => n + 1);
             setFeedback({ kind: "ok", text: `${step.feedback.name ?? ""} · ${slot.position}` });
-            if (step.resolved) finishSquad(true, true);
+            if (step.resolved) finishSquad("complete", true);
             else setSelected(nextOpenSlotId(squad.slots, (s) => !next[s.id], slot.id));
           } else if (step.feedback && !step.feedback.stale) {
             setMisses(step.feedback.misses ?? misses + 1);
             setFeedback({ kind: "miss", text: t("missingXi.wrongGuess") });
-            if (step.resolved) finishSquad(false, true);
+            if (step.resolved) finishSquad("misses", true);
           } else if (step.resolved) {
-            finishSquad(false, true);
+            // Closed by the server before this name got there: its clock had run out.
+            finishSquad("time", true);
           }
         })
         .catch(() => undefined)
@@ -218,14 +226,14 @@ export function MissingXiSoloGame({
       setClaimed(next);
       setTotalNamed((n) => n + 1);
       setFeedback({ kind: "ok", text: `${selectedSlot.name} · ${selectedSlot.position}` });
-      if (Object.keys(next).length === squad.slots.length) finishSquad(true);
+      if (Object.keys(next).length === squad.slots.length) finishSquad("complete");
       // Straight on to the next empty shirt instead of back to "tap a shirt".
       else setSelected(nextOpenSlotId(squad.slots, (slot) => !next[slot.id], selectedSlot.id));
     } else {
       const nextMisses = misses + 1;
       setMisses(nextMisses);
       setFeedback({ kind: "miss", text: t("missingXi.wrongGuess") });
-      if (nextMisses >= MAX_MISSES) finishSquad(false);
+      if (nextMisses >= MAX_MISSES) finishSquad("misses");
     }
     setFocusTick((n) => n + 1);
   };
@@ -346,6 +354,17 @@ export function MissingXiSoloGame({
             })}
           </div>
 
+          {endReason && (
+            <div role="status" data-missing-xi-end={endReason} className="mt-3 text-center" style={poppins}>
+              <p className={cn("text-base font-bold", endReason === "complete" ? "text-brand-green-light" : "text-white")}>
+                {endReason === "complete" ? t("missingXi.endComplete")
+                  : endReason === "misses" ? t("missingXi.endMisses", { n: MAX_MISSES })
+                    : endReason === "time" ? t("missingXi.endTime") : t("missingXi.endSkipped")}
+              </p>
+              {endReason !== "complete" && <p className="mt-0.5 text-sm font-semibold text-white/65">{t("missingXi.endNamed", { n: named, total: squad.slots.length })}</p>}
+            </div>
+          )}
+
           {feedback && (
             <p className={cn("mt-3 text-center text-sm font-semibold", feedback.kind === "ok" ? "text-brand-green-light" : "text-brand-red-soft")} style={poppins}>
               {feedback.text}
@@ -372,7 +391,7 @@ export function MissingXiSoloGame({
           {!revealed && (
             <button
               type="button"
-              onClick={() => finishSquad(false)}
+              onClick={() => finishSquad("skipped")}
               className="mx-auto mt-3 block text-sm font-semibold text-white/45 underline-offset-4 transition-colors hover:text-white/80 hover:underline"
               style={poppins}
             >
@@ -397,6 +416,7 @@ export function MissingXiSoloGame({
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal
         practice={practice}
+        challengeType={session.challengeType}
         open={done}
         title={t("play.missingXiTitle")}
         correct={verified?.attempt.result?.score ?? totalNamed}

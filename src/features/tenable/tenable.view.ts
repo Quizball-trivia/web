@@ -3,7 +3,7 @@ import type { RoomClientRules } from "@/features/room/useRoomConnection";
 /**
  * Football Tenable: one hidden top-10 list, answers climb into their ranked slot.
  * Solo daily = one list, 3 lives, score = slots found (x/10). Rooms (1v1 and 2–6) = turns on a shared tower,
- * a slot is worth its number, 2 lives per player per list, 3 lists per match.
+ * a slot is worth its number, 3 lives per player per list, 3 lists per match.
  */
 
 /** A slot of the tower. `name` stays null until it is found (or, at the end, revealed with `missed`). */
@@ -95,4 +95,12 @@ export const tenableRoomRules: RoomClientRules<TenableCommand> = {
 };
 
 export const emptySlots = (): TenableSlot[] => Array.from({ length: 10 }, (_, i) => ({ rank: i + 1, name: null, detail: null, by: null }));
+/**
+ * A seat's points right now. The server adds a list's points when the list ends; while it is played, the slots the seat
+ * has claimed on the tower count already, so the score never stands still under a right answer.
+ */
+export const liveScore = (view: Pick<TenableView, "phase" | "seats" | "slots">, seat: number): number =>
+  (view.seats.find((s) => s.seat === seat)?.score ?? 0)
+  + (view.phase === "turn" ? view.slots.reduce((sum, slot) => (slot.by === seat ? sum + slot.rank : sum), 0) : 0);
+
 export const foundCount = (slots: readonly TenableSlot[]) => slots.filter((s) => s.name !== null && !s.missed).length;

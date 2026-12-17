@@ -21,7 +21,8 @@ interface LobbyHeaderProps {
   members: LobbyMember[];
   h2hSummary: HeadToHeadSummary | null;
   /** Max players for the current mode (classic 2, party quiz 6, ranked sim 2). */
-  maxMembers: number;
+  /** Null while the server has not said how many seats the room has. */
+  maxMembers: number | null;
   /** The host taps another member to hand them the room; absent for everyone else. */
   onPickHost?: (userId: string) => void;
 }
@@ -185,7 +186,7 @@ export function LobbyHeader({
                 style={{ fontFamily: poppins, fontWeight: 600, fontSize: 22, lineHeight: 1 }}
               >
                 {roster.length}
-                <span className="ml-1 text-sm text-white/45">/ {maxMembers}</span>
+                {maxMembers !== null && <span className="ml-1 text-sm text-white/45">/ {maxMembers}</span>}
               </div>
             </div>
 
@@ -223,7 +224,7 @@ export function LobbyHeader({
           {rosterScene}
           <button type="button" aria-expanded={details} onClick={() => setDetails(!details)}
             className="absolute top-2 left-2 flex min-h-11 items-center gap-2 rounded-xl bg-black/65 px-3 text-xs text-white">
-            <Users size={16}/>{t("friend.lobbySize")} {roster.length}/{maxMembers}
+            <Users size={16}/>{t("friend.lobbySize")} {roster.length}{maxMembers !== null && `/${maxMembers}`}
           </button>
         </div>
       )}

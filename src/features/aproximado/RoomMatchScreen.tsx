@@ -111,7 +111,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
-  const exit = () => router.push(online?.home ?? "/play");
+  const exit = () => router.push("/play");
 
   // Season 3: two players meet on the show set, board and result alike. A bigger table keeps its party screen.
   const duel = snapshot?.seats.filter((s) => s.seat !== null).length === 2;

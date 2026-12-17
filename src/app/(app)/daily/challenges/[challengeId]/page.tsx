@@ -20,6 +20,7 @@ import { PassChainGame } from "@/features/daily/PassChainGame";
 import { StatSniperGame } from "@/features/daily/StatSniperGame";
 import { QuitGameDialog } from "@/features/daily/QuitGameDialog";
 import { DailyChallengeIntro } from "@/features/daily/components/DailyChallengeIntro";
+import { DailyStartCard, hasStartCard } from "@/features/daily/components/DailyStartCard";
 import { consumeDailyChallengeSession } from "@/features/daily/dailyChallengeSessionPrefetch";
 import { DAILY_CHALLENGE_VISUALS } from "@/lib/domain/dailyChallengeVisuals";
 import { useCompleteDailyChallenge } from "@/lib/queries/dailyChallenges.queries";
@@ -354,9 +355,10 @@ export default function ChallengePage() {
     );
   }
 
-  // Play the "get ready" intro first; the game (and its timer) only mounts
+  // The length and rules first (or, for a game with its own start card and a resumed run, the "get ready" intro); the game (and its timer) only mounts
   // after it finishes, so the countdown never starts before the player is ready.
   if (!introDone) {
+    if (hasStartCard(session)) return <DailyStartCard session={session} onStart={() => setIntroDone(true)} onBack={handleBack} />;
     return <DailyChallengeIntro title={session.title} onDone={() => setIntroDone(true)} />;
   }
 

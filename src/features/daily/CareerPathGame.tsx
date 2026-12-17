@@ -242,6 +242,7 @@ export function CareerPathGame({
 
       <DailyChallengeCompleteModal
         practice={practice}
+        challengeType={session.challengeType}
         open={finished}
         title={session.title}
         correct={verified?.attempt.result?.score ?? correctCount}

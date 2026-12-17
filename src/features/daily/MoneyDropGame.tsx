@@ -190,6 +190,38 @@ function HelpButtons({
   );
 }
 
+/** The bank split over the answers still on the board, in the sliders' steps of 10 (the first takes what is left over). */
+export function splitBank(bank: number, options: number, hidden: readonly number[]): number[] {
+  const open = Array.from({ length: options }, (_, i) => i).filter((i) => !hidden.includes(i));
+  const share = Math.floor(bank / open.length / 10) * 10;
+  return Array.from({ length: options }, (_, i) => (hidden.includes(i) ? 0 : i === open[0] ? bank - share * (open.length - 1) : share));
+}
+
+interface RecapRow { prompt: string; answer: string; before: number; after: number; bet: boolean }
+
+/** The run in a few lines: each question's right answer and what the bank did there. */
+function MoneyDropRecap({ rows }: { rows: readonly RecapRow[] }) {
+  const { t } = useLocale();
+  return (
+    <section data-testid="money-drop-recap" className="rounded-[16px] bg-black/18 px-4 py-3 font-poppins">
+      <p className="text-xs font-bold text-white/70">{t("dailyGames.moneyDropRecap")}</p>
+      <ol className="mt-2 space-y-2">
+        {rows.map((row, i) => (
+          <li key={i} className="flex items-start justify-between gap-3 text-xs">
+            <span className="min-w-0">
+              <span className="block font-semibold leading-snug text-white/75">{row.prompt}</span>
+              <span className="block font-bold text-brand-green-light">{row.answer}</span>
+            </span>
+            <span className={cn("shrink-0 font-bold tabular-nums", row.after < row.before ? "text-brand-red-soft" : "text-white")}>
+              {row.bet ? `${row.before.toLocaleString()} → ${row.after.toLocaleString()}` : t("dailyGames.moneyDropNoBet")}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 /* ── Main Component ── */
 
 export function MoneyDropGame({ session, onBack, onComplete, practice = false }: MoneyDropGameProps) {
@@ -221,6 +253,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => verified?.startIndex ?? 0);
   const [currentMoney, setCurrentMoney] = useState(() => (verified ? (verified.attempt.run as { bank?: number } | null)?.bank ?? STARTING_MONEY : STARTING_MONEY));
   const [bets, setBets] = useState<number[]>([0, 0, 0, 0]);
+  const [recap, setRecap] = useState<RecapRow[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   // Render-safe mirror of anyManualConfirmRef (refs must not be read in render).
@@ -427,20 +460,23 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     // bank they earned. Deliberately path-independent: pressing "View Results"
     // during the auto-advance window must not change the outcome.
     const nothingAllocated = bets.every((b) => b === 0);
+    const row = { prompt: currentQuestion.prompt, answer: currentQuestion.options[currentQuestion.correctAnswerIndex] ?? "", before: currentMoney };
+    setRecap((prev) => [...prev, { ...row, after: nothingAllocated ? currentMoney : bets[currentQuestion.correctAnswerIndex], bet: !nothingAllocated }]);
     if (nothingAllocated) {
       finishRun(currentMoney);
       return;
     }
     const correctBet = bets[currentQuestion.correctAnswerIndex];
     const newMoney = correctBet;
-    setCurrentMoney(newMoney);
     // Busting on a placed bet ends the run immediately, auto or manual —
     // MoneyDrop's core rule. There are no playable rounds with 0 coins.
     const isLast = currentQuestionIndex >= questions.length - 1;
     if (isLast || newMoney === 0) {
+      // The bank on screen stays as it was bet: this question's result is still showing behind the summary.
       finishRun(newMoney);
       return;
     }
+    setCurrentMoney(newMoney);
     const go = () => {
       setCurrentQuestionIndex((prev) => prev + 1);
       setBets([0, 0, 0, 0]);
@@ -580,7 +616,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
         <div className="w-full space-y-3 md:space-y-4 lg:space-y-5">
 
           {/* The bank to beat: Money Drop's real goal is a better final bank than last time. */}
-          {personalBest !== undefined && (
+          {personalBest !== undefined && personalBest !== 0 && (
             <div className="flex justify-center" data-testid="money-drop-personal-best">
               <span
                 className={cn(
@@ -665,6 +701,15 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                 </span>
               </div>
 
+              <button
+                type="button"
+                onClick={() => setBets(splitBank(currentMoney, currentQuestion.options.length, hiddenAnswers))}
+                disabled={hasConfirmed}
+                className="w-full rounded-[16px] bg-white/8 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/14 disabled:opacity-40"
+              >
+                {t("dailyGames.moneyDropSplit")}
+              </button>
+
               {/* 2×2 grid on wider screens */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4">
                 {currentQuestion.options.map((option, index) => {
@@ -720,11 +765,18 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                       />
 
                       {/* Bill stack — below slider */}
-                      {betAmount > 0 && (
-                        <div className="mt-2 flex justify-end pointer-events-none">
-                          <BillStack amount={betAmount} />
-                        </div>
-                      )}
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setBets(currentQuestion.options.map((_, i) => (i === index ? currentMoney : 0)))}
+                          disabled={hasConfirmed || betAmount === currentMoney}
+                          aria-label={`${t("dailyGames.moneyDropAllHere")}: ${option}`}
+                          className="min-h-8 rounded-[10px] bg-white/8 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/14 disabled:opacity-40"
+                        >
+                          {t("dailyGames.moneyDropAllHere")}
+                        </button>
+                        {betAmount > 0 && <BillStack amount={betAmount} />}
+                      </div>
                     </div>
                   );
                 })}
@@ -886,9 +938,11 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                   <div className="text-brand-green-light font-black text-base md:text-lg lg:text-xl">
                     {t('dailyGames.youSavedAmount', { amount: formatMoney(bets[currentQuestion.correctAnswerIndex]) })}
                   </div>
-                  <div className="text-brand-slate text-sm lg:text-base font-bold mt-1">
-                    {t('dailyGames.lostAmount', { amount: formatMoney(currentMoney - bets[currentQuestion.correctAnswerIndex]) })}
-                  </div>
+                  {currentMoney > bets[currentQuestion.correctAnswerIndex] && (
+                    <div className="text-brand-slate text-sm lg:text-base font-bold mt-1">
+                      {t('dailyGames.lostAmount', { amount: formatMoney(currentMoney - bets[currentQuestion.correctAnswerIndex]) })}
+                    </div>
+                  )}
                 </motion.div>
               ) : (
                 <motion.div
@@ -939,8 +993,13 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
         scoreLabel={t("dailyGames.hubCoinsEarned")}
         challengeType={session.challengeType}
         scoreValue={formatMoney(finalMoney ?? 0)}
-        details={personalBest !== undefined && finalMoney !== null
-          ? <PersonalBestNote score={finalMoney} previous={personalBest} format={formatMoney} />
+        details={finalMoney !== null && (personalBest !== undefined || hasEngaged)
+          ? (
+            <div className="space-y-3">
+              <PersonalBestNote score={finalMoney} previous={personalBest} format={formatMoney} />
+              {hasEngaged && recap.length > 0 && <MoneyDropRecap rows={recap} />}
+            </div>
+          )
           : undefined}
         onDone={(nextPath) => onComplete(verified?.attempt.result?.score ?? finalMoney ?? 0, nextPath)}
       />

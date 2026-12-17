@@ -14,6 +14,7 @@ import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { asWordLocale, wordDailyCopy, wordSharedCopy } from "@/features/wordgames/copy";
 import type { WordBoard } from "@/features/wordgames/daily/wordDaily.api";
 import { isLiveDay, puzzleNumber } from "@/features/wordgames/daily/wordDaily.logic";
+import { boardHeading, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { useServerNow, useWordDaily } from "@/features/wordgames/daily/useWordDaily";
 import { poppins } from "@/features/wordgames/ui";
 import { usePlayerAvatar } from "@/hooks/usePlayerAvatar";
@@ -438,6 +439,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           {streakChip}
         </header>
         <Sheet tall>
+          {daily.todayMissing && <TodayMissingNote locale={locale} day={day} className="mb-4" />}
           <div className="text-center" data-sky-shot-end>
             <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/55">{g.endTitle}{number !== null && ` · #${number}`}</p>
             <p className="mt-3 text-4xl leading-none tracking-[0.2em]" aria-hidden>{shareRow(state.results)}</p>
@@ -484,7 +486,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             </li>
           ))}</ul>
 
-          <div className="mt-6"><SkyShotBoard board={dayBoard} title={d.board.title} empty={d.board.empty} players={d.board.players} /></div>
+          <div className="mt-6"><SkyShotBoard board={dayBoard} title={boardHeading(d.board.title, day, daily.today, locale)} empty={d.board.empty} players={d.board.players} /></div>
           <button type="button" onClick={() => daily.setView("archive")} className="mx-auto mt-5 flex min-h-10 items-center gap-2 text-sm font-bold text-white/60 hover:text-white"><CalendarDays className="size-4" aria-hidden />{d.archive}</button>
         </Sheet>
       </>
@@ -505,6 +507,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <AltitudeGauge score={0} labels />
         <div className="flex-1" />
         <div className="pointer-events-auto space-y-3">
+          {daily.todayMissing && <TodayMissingNote locale={locale} day={day} className={GLASS} />}
           {member && shownStreak && status !== "done" && (
             <p className={cn(GLASS, "flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold")} data-sky-shot-streak-note>
               <Flame className="size-4 shrink-0 text-brand-yellow" aria-hidden />{shownStreak.current > 0 ? g.streakKeep(shownStreak.current) : g.streakStart}
@@ -523,7 +526,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <AnimatePresence>
           {panel === "board" && (
             <Sheet key="board" tall onClose={() => setPanel(null)} closeLabel={d.back}>
-              <SkyShotBoard board={dayBoard} title={d.board.title} empty={d.board.empty} players={d.board.players} />
+              <SkyShotBoard board={dayBoard} title={boardHeading(d.board.title, day, daily.today, locale)} empty={d.board.empty} players={d.board.players} />
               {!member && <div className="mt-4 text-center text-sm text-white/70"><p>{g.guestPrompt}</p>{signIn("board", "mt-2 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black", d.board.joinButton)}</div>}
             </Sheet>
           )}

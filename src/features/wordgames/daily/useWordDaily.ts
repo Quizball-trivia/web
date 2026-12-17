@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { peekGuestToken } from "@/lib/guest/guestSession";
 import { useAuthStore } from "@/stores/auth.store";
 import { DailyGameApiError, isNetworkFailure, type WordDailyApi, type WordRun, type WordRunStateBase } from "./wordDaily.api";
+import { isTodayMissing } from "./TodayMissingNote";
 import { addDays, isClosedDay, playableDays, releaseDay, type WordDailyCalendar } from "./wordDaily.logic";
 
 export type WordDailyView = "intro" | "play" | "end" | "archive";
@@ -76,6 +77,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
 }) {
   const [today, setToday] = useState(() => releaseDay());
   const [versions, setVersions] = useState<Record<string, number> | null | undefined>(undefined);
+  /** The release day the index was read on: right after midnight the old index says nothing about the new day. */
+  const [indexDay, setIndexDay] = useState<string | null>(null);
   const [boardsAttempt, setBoardsAttempt] = useState(0);
   const firstTodayRef = useRef(today);
   const days = useMemo(() => playableDays(calendar, today).filter((d) => !versions || d in versions), [calendar, today, versions]);
@@ -89,7 +92,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const guestLockedOut = pastOnly && newest !== null && !isClosedDay(newest, today);
   const openableDays = useMemo(() => (pastOnly ? days.filter((d) => isClosedDay(d, today)) : days), [days, pastOnly, today]);
   const day = (chosenDay && openableDays.includes(chosenDay) ? chosenDay : null) ?? openableDays[0] ?? null;
-  const guestOnPastBoard = owner === "guest" && day !== null && isClosedDay(day, today);
+  /** Today has no stored board: the screens say so, and nobody is invited to sign in "to play today". */
+  const todayMissing = isTodayMissing(versions, indexDay, today, calendar.contentStart);
+  const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
   const contentVersion = day && versions ? versions[day] : undefined;
 
   const [entry, setEntry] = useState<{ owner: string; day: string; run: WordRun<State> } | null>(null);
@@ -146,7 +151,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
     api.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
-      .then((data) => { if (!cancelled) setVersions(data.days ?? {}); })
+      .then((data) => { if (!cancelled) { setVersions(data.days ?? {}); setIndexDay(today); } })
       // Only a first load that fails is an error screen; a refresh that fails keeps what was loaded.
       .catch(() => { if (!cancelled) setVersions((loaded) => loaded ?? null); });
     return () => { cancelled = true; };
@@ -436,7 +441,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   return {
-    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard,
+    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, todayMissing,
     run, state, view, setView, pending, notice, clock, boardRefresh,
     play, openDay,
     /** A server call is in flight (read at once, ahead of the `pending` render): a tap now would be dropped. */

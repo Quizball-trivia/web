@@ -33,7 +33,7 @@ interface Props {
   members: LobbyMember[];
   name?: string | null;
   code: string | null;
-  capacity: number;
+  capacity: number | null;
   host: boolean;
   ready: boolean;
   readyButton?: RefObject<HTMLButtonElement | null>;
@@ -94,7 +94,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
       <div className={styles.scene}>
         {count ? <>
         <WinterPitch members={members} paused={paused} onPickHost={onPickHost} pickLabel={(name)=>t("lobbyHost.confirm",{name})}/>
-        <button aria-expanded={section==="players"} aria-label={t("friend.lobbySize")+" "+count+"/"+capacity} onClick={()=>navigate(section==="players"?"setup":"players")}><Users size={15}/>{count}/{capacity}</button>
+        <button aria-expanded={section==="players"} aria-label={t("friend.lobbySize")+" "+count+(capacity===null?"":"/"+capacity)} onClick={()=>navigate(section==="players"?"setup":"players")}><Users size={15}/>{count}{capacity!==null&&`/${capacity}`}</button>
         <button aria-label={t(paused?"friend.gridPlay":"friend.gridPause")} onClick={()=>setPaused(!paused)}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>
         </> : <ConnectingPitch message={t("friend.creatingRoom")}/> }
       </div>

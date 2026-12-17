@@ -180,12 +180,15 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
     settings?.gameMode === "friendly_party_quiz" || (members.length > 2 && modeCaps.promotesToPartyQuiz);
   // How big an auction room is, is the server's call (Auction 2.0: the room is the table, 2 to 10; legacy: 3 seats
   // with bots). Asked for every room, so a bigger room can be offered the auction; the answer also carries what its host may set.
-  const auctionOptions = useAuctionFriendlyOptions(Boolean(settings)).data ?? null;
+  const auctionOptionsQuery = useAuctionFriendlyOptions(Boolean(settings));
+  const auctionOptions = auctionOptionsQuery.data ?? null;
   const auctionRoom = auctionRoomSize(auctionOptions, settings?.gameMode === "auction" ? members.length : 0);
   const showRoomSetup = () => navigation.picker.setOpen(false);
   useAuctionPackAsks(lobby?.lobbyId ?? null, isCurrentHost && settings?.gameMode === "auction", auctionOptions?.packs ?? NO_PACKS, showRoomSetup);
   // Seats shown by mode (lib/lobby/lobbyModes): party quiz 6, auction as above, every 1v1 mode 2.
-  const lobbyMaxMembers = settings ? choicePlayable(settings, auctionRoom) : modeCaps.playable;
+  // Null while an auction room's size is still being asked for: the legacy three seats would be a wrong number.
+  const lobbyMaxMembers = settings?.gameMode === "auction" && auctionOptionsQuery.isLoading ? null
+    : settings ? choicePlayable(settings, auctionRoom) : modeCaps.playable;
   // Auction, grid and duels bring their own content: lobby quiz categories do not apply.
   const hasFriendlyCategories =
     !modeCaps.needsCategories ||
@@ -337,6 +340,20 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
       <InviteFailureScreen failure={inviteJoinFailure} code={inviteJoinFailure.inviteCode || targetInviteCode || lobbyCode}
         onRetry={actions.handleInviteRetry} onBack={actions.handleInviteBack} onSignUp={actions.handleInviteSignUp}
         onNewRoom={actions.handleInviteNewRoom} onTryAgain={actions.handleInviteTryAgain} />
+    );
+  }
+
+  // The room itself is not here yet (or no longer): its game, seats and players are unknown, so none are shown.
+  if (!lobby || members.length === 0) {
+    return (
+      <div data-lobby-loading className="container mx-auto max-w-5xl px-3 py-6 lg:px-0">
+        <ConnectingPitch message={isLeaving ? t("friend.leavingLobby") : roomCode.trim().toLowerCase() === "new" ? t("friend.creatingRoom") : t("friend.joiningCode", { code: targetInviteCode ?? lobbyCode })} />
+        <button onClick={actions.handleLeaveLobby} disabled={isLeaving}
+          className="mt-4 flex h-12 items-center gap-2 rounded-[16px] bg-brand-red px-5 text-sm font-semibold text-white disabled:opacity-50">
+          <LogOut className="size-4" />
+          {t("friend.leaveLobby")}
+        </button>
+      </div>
     );
   }
 

@@ -106,6 +106,15 @@ describe("FriendLobbyScreen duel rooms", () => {
     expect(screen.getByRole("status")).toHaveTextContent(host ? "friend.creatingRoom" : "friend.joiningCode");
   });
 
+  it("shows no game, seats or settings until the room itself is here", () => {
+    mocks.useFriendLobbyLogic.mockReturnValue({ ...duelRoom([]), lobby: null, isResolvingInvite: false });
+    render(<FriendLobbyScreen roomCode="DUEL01" isHost={false} />);
+    expect(document.querySelector("[data-lobby-loading]")).not.toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("friend.joiningCode");
+    expect(screen.queryByRole("button", { name: "friend.markReady" })).toBeNull();
+    expect(screen.getByRole("button", { name: "friend.leaveLobby" })).toBeEnabled();
+  });
+
   it("keeps Start disabled until the second seat is taken and ready", () => {
     mocks.useFriendLobbyLogic.mockReturnValue(duelRoom([member("host", true, true)]));
     const { unmount } = render(<FriendLobbyScreen roomCode="DUEL01" isHost />);

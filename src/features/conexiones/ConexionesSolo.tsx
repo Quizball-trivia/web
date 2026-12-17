@@ -84,7 +84,7 @@ export function ConexionesEndView({ locale, number, board, state, guestOnPastBoa
   const left = SOLO_MISTAKES - state.mistakes;
   return (
     <DailyEnd game={conexionesDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, shareGrid(state))}
-      guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
+      guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={!won} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center" data-cx-end>
         <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.title} #{number}</p>
         <p className="mt-2 text-6xl font-black tabular-nums" style={poppins}>{found}<span className="text-3xl text-white/60">/4</span></p>

@@ -20,13 +20,14 @@ import { soloMinuteView } from "./minuto.solo";
 import type { Locale } from "@/lib/i18n/locale";
 import { MinutoApiError, isNetworkFailure, minutoApi, type MinutoReview, type MinutoRun, type MinutoRunState } from "@/lib/repositories/minuto.repo";
 import {
-  MAX_SCORE, addDays, formatMinute, isClosedDay, isLiveDay, playableDays, puzzleNumber, releaseDay, resultGrid, resultTone,
+  CONTENT_START, MAX_SCORE, addDays, formatMinute, isClosedDay, isLiveDay, playableDays, puzzleNumber, releaseDay, resultGrid, resultTone,
   type GoalResult, type MinutoGoalCard, type ResultTone,
 } from "./minuto.logic";
 import { clearRun, finishedFromServer, finishedScores, inProgressDays, loadRun, saveRun, streakFrom } from "./minuto.storage";
 import { minutoCopy, nameFor } from "./minuto.copy";
 import { GoalCard, GoalPicture } from "./MinutoCard";
 import { MinuteInput } from "./MinuteInput";
+import { isTodayMissing, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { MinutoLeaderboard } from "./MinutoLeaderboard";
 import { trackActionError, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./minuto.analytics";
 import { decimalText, labelColon } from "@/lib/i18n/typography";
@@ -79,6 +80,8 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const [today, setToday] = useState(() => releaseDay());
   const [versions, setVersions] = useState<Record<string, number> | null | undefined>(undefined);
   const [boardsAttempt, setBoardsAttempt] = useState(0);
+  /** The release day the index was read on: an index from before midnight says nothing about the new day. */
+  const [indexDay, setIndexDay] = useState<string | null>(null);
   const firstTodayRef = useRef(today);
   const days = useMemo(() => playableDays(today).filter((d) => !versions || d in versions), [today, versions]);
   const [chosenDay, setChosenDay] = useState<string | null>(initialDay ?? null);
@@ -114,7 +117,8 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   );
   const openable = (d: string | null) => (d && openableDays.includes(d) ? d : null);
   const day = openable(chosenDay) ?? openable(lockedDay) ?? openableDays[0] ?? null;
-  const guestOnPastBoard = owner === "guest" && day !== null && isClosedDay(day, today);
+  const todayMissing = isTodayMissing(versions, indexDay, today, CONTENT_START);
+  const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
   // A run is only ever shown (or saved) for the player and board it belongs to: a day or account switch can't leak it.
   const [entry, setEntry] = useState<{ owner: string; day: string; version: number | undefined; run: MinutoRun } | null>(null);
   const contentVersion = day && versions ? versions[day] : undefined;
@@ -148,7 +152,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   useEffect(() => {
     let cancelled = false;
     minutoApi.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
-      .then((data) => { if (!cancelled) setVersions(data.days ?? {}); })
+      .then((data) => { if (!cancelled) { setVersions(data.days ?? {}); setIndexDay(today); } })
       .catch((error: unknown) => {
         if (cancelled) return;
         setVersions(null);
@@ -386,6 +390,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
         ) : !day ? (
           <Centered>
+            {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
             <Brand locale={locale} className="text-3xl" />
             <p className="mt-3 text-center text-sm text-white/75">{guestLockedOut ? c.guestYesterday : c.intro.soon}</p>
             {guestLockedOut && <SignInLink placement="minuto_intro" modeId="minuto" returnTo="/minuto" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>}
@@ -394,11 +399,11 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
         ) : view === "archive" ? (
           <Archive locale={locale} days={openableDays} lockedLiveDay={guestLockedOut ? newest : null} versions={versions} today={today} current={day} currentState={state} onBack={() => setView(state?.done ? "end" : "intro")} onOpen={openDay} />
         ) : view === "end" && state ? (
-          <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} onArchive={() => setView("archive")} onExit={onExit} />
+          <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "play" && state ? (
           <Play key={`${run?.run.id ?? "run"}-${state.round}`} locale={locale} day={day} contentVersion={contentVersion ?? 0} state={state} pending={pending} notice={notice} onGuess={guess} onNext={advance} onExit={onExit} />
         ) : (
-          <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
+          <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         )}
       </div>
     </div>
@@ -423,8 +428,10 @@ export function Brand({ locale, className }: { locale: Locale; className?: strin
   );
 }
 
-export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, onStart, onArchive, onExit }: {
+export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, todayMissingDay = null, onStart, onArchive, onExit }: {
   locale: Locale; number: number; state: MinutoRunState | null; busy: boolean; notice: string | null; guestOnPastBoard: boolean; guestLockedOut: boolean;
+  /** Today has no puzzle: the older day this screen opens instead. */
+  todayMissingDay?: string | null;
   onStart: () => void; onArchive: () => void; onExit?: () => void;
 }) {
   const c = minutoCopy(locale);
@@ -447,6 +454,7 @@ export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, g
             <SignInLink placement="minuto_intro" modeId="minuto" returnTo="/minuto" className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
           </div>
         )}
+        {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
         <div aria-hidden className="relative mt-5 flex aspect-video w-full items-center justify-center overflow-hidden rounded-2xl bg-game-art-night bg-[url('/assets/stadium-green.webp')] bg-cover bg-center">
           <div className="absolute inset-0 bg-black/35" />
           <span className="relative rounded-2xl border-4 border-dashed border-brand-orange bg-black/40 px-6 py-3 text-6xl font-black text-brand-orange" style={poppins}>??&apos;</span>
@@ -557,8 +565,8 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onGu
   );
 }
 
-export function EndScreen({ locale, day, today, state, days, versions, boardRefresh, guestOnPastBoard, onArchive, onExit }: {
-  locale: Locale; day: string; today: string; state: MinutoRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; guestOnPastBoard: boolean;
+export function EndScreen({ locale, day, today, state, days, versions, boardRefresh, guestOnPastBoard, todayMissing = false, onArchive, onExit }: {
+  locale: Locale; day: string; today: string; state: MinutoRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; guestOnPastBoard: boolean; todayMissing?: boolean;
   onArchive: () => void; onExit?: () => void;
 }) {
   const c = minutoCopy(locale);
@@ -610,6 +618,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         </header>
       )}
+      {todayMissing && <TodayMissingNote locale={locale} day={day} className="mb-4" />}
       <div className="rounded-3xl bg-brand-blue p-5 text-center">
         <Brand locale={locale} className="text-lg" />
         <p className="text-xs font-bold text-white/70" style={poppins}>#{number}</p>
@@ -618,7 +627,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
         {state.ranked && state.rank ? (
           <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.board.rank(state.rank)}</p>
         ) : (
-          <p className="mt-3 text-xs text-white/70">{guest ? (guestOnPastBoard ? c.guestYesterday : c.board.guestPlay) : live ? null : c.board.unranked}</p>
+          <p className="mt-3 text-xs text-white/70">{guest && !todayMissing ? (guestOnPastBoard ? c.guestYesterday : c.board.guestPlay) : live ? null : c.board.unranked}</p>
         )}
         <ol aria-hidden className="mx-auto mt-4 grid max-w-[18rem] grid-cols-10 gap-1">
           {results.map((r, i) => <li key={i} className={cn("flex h-7 items-center justify-center rounded-lg text-[11px] font-black tabular-nums", TONE_CHIP[resultTone(r)])} style={poppins}>{r.points}</li>)}
