@@ -30,3 +30,20 @@ describe("public hub paths", () => {
     expect(isPlaySurface("/leaderboard")).toBe(false);
   });
 });
+
+describe("Arabic guest links", () => {
+  it.each(["التحديات-اليومية", "مزاد-اللاعبين", "روابط-كرة-القدم"])("keeps %s public after hydration", slug => {
+    const path = "/ar/ألعاب-كرة-القدم/" + slug;
+    for (const link of [path, encodeURI(path), encodeURI(path).toLowerCase()]) {
+      expect(isGuestAllowedPath(link)).toBe(true);
+      expect(publicLocaleOf(link)).toBe("ar");
+      expect(isPlaySurface(link)).toBe(true);
+    }
+  });
+
+  it("does not interpret encoded separators, malformed paths or internal rewrites as public game folders", () => {
+    for (const path of ["/ar/%ZZ", "/ar/ar-games/x", "/ar/ألعاب-كرة-القدم%2Fx", "/ar/ألعاب-كرة-القدم%5Cx", "/en/ألعاب-كرة-القدم/x"]) {
+      expect(isPublicGamePath(path)).toBe(false);
+    }
+  });
+});
