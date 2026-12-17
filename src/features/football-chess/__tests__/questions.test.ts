@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { INVENTED_CHESS_QUESTIONS } from "@/features/playground/fixtures/football-chess";
-import { DEV_PACK_URL, devPackSource, parseQuestionPack } from "../questions";
+import { bankSource, DEV_PACK_URL, devPackSource, parseQuestionPack, staticSource } from "../questions";
+
+const bank = staticSource(INVENTED_CHESS_QUESTIONS);
 
 describe("Football Chess questions", () => {
-  it("ships only the invented set: 20 questions, each with three wrong answers", () => {
+  it("keeps only invented questions in the repository: 20 questions, each with three wrong answers", () => {
     expect(INVENTED_CHESS_QUESTIONS).toHaveLength(20);
     for (const q of INVENTED_CHESS_QUESTIONS) {
       expect(q.prompt.startsWith("Invented")).toBe(true);
@@ -20,21 +22,28 @@ describe("Football Chess questions", () => {
 
   it("outside development never fetches the private pack", async () => {
     const fetcher = vi.fn();
-    expect(await devPackSource(INVENTED_CHESS_QUESTIONS, fetcher).load()).toBe(INVENTED_CHESS_QUESTIONS);
+    expect(await devPackSource(bank, fetcher).load()).toBe(INVENTED_CHESS_QUESTIONS);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("in development loads the private pack, and falls back when it is missing", async () => {
+  it("in development loads the private pack, and plays the bank when it is missing", async () => {
     vi.stubEnv("NODE_ENV", "development");
     try {
       const pack = { questions: [{ prompt: "p", correct: "a", wrong: ["b", "c", "d"] }] };
       const ok = vi.fn(async () => new Response(JSON.stringify(pack)));
-      expect(await devPackSource(INVENTED_CHESS_QUESTIONS, ok).load()).toEqual(pack.questions);
+      expect(await devPackSource(bank, ok).load()).toEqual(pack.questions);
       expect(ok).toHaveBeenCalledWith(DEV_PACK_URL, expect.anything());
       const missing = vi.fn(async () => new Response("", { status: 404 }));
-      expect(await devPackSource(INVENTED_CHESS_QUESTIONS, missing).load()).toBe(INVENTED_CHESS_QUESTIONS);
+      expect(await devPackSource(bank, missing).load()).toBe(INVENTED_CHESS_QUESTIONS);
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("maps a bank question to its right and wrong answers, and passes a failed load on", async () => {
+    const load = vi.fn(async () => ({ questions: [{ id: "q1", difficulty: "easy" as const, prompt: "Invented?", options: ["b", "a", "c", "d"], answer: 1 }], scouting: [] }));
+    expect(await bankSource("ka", load).load()).toEqual([{ id: "q1", prompt: "Invented?", correct: "a", wrong: ["b", "c", "d"] }]);
+    expect(load).toHaveBeenCalledWith("chess", "ka");
+    await expect(devPackSource(bankSource("en", async () => { throw new Error("down"); }), vi.fn()).load()).rejects.toThrow("down");
   });
 });

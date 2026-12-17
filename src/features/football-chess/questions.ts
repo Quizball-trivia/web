@@ -1,3 +1,5 @@
+import { loadPracticeSet } from "@/features/practice-questions/practiceQuestions";
+
 /** One multiple-choice question: the right answer and three wrong ones (the game shuffles them). */
 export interface ChessQuestion {
   id?: string;
@@ -6,7 +8,7 @@ export interface ChessQuestion {
   wrong: string[];
 }
 
-/** Where a match draws its questions from: the local private pack in development, the invented set elsewhere, the API later. */
+/** Where a match draws its questions from: the published bank, or the local private pack in development. Rejects when it has none. */
 export interface QuestionSource {
   load(): Promise<ChessQuestion[]>;
 }
@@ -26,19 +28,23 @@ export function parseQuestionPack(data: unknown): ChessQuestion[] {
 
 export const staticSource = (questions: ChessQuestion[]): QuestionSource => ({ load: async () => questions });
 
-/** Development reads the private pack and falls back to `fallback` when it is missing; production always uses `fallback`. */
-export function devPackSource(fallback: ChessQuestion[], fetcher: typeof fetch = (...a) => fetch(...a)): QuestionSource {
+/** One match's questions from the published bank, in the player's language. */
+export const bankSource = (locale: string, load: typeof loadPracticeSet = loadPracticeSet): QuestionSource => ({
+  async load() {
+    const { questions } = await load("chess", locale);
+    return questions.map((q) => ({ id: q.id, prompt: q.prompt, correct: q.options[q.answer], wrong: q.options.filter((_, i) => i !== q.answer) }));
+  },
+});
+
+/** Development reads the private pack when it is there; everything else plays `bank`. */
+export function devPackSource(bank: QuestionSource, fetcher: typeof fetch = (...a) => fetch(...a)): QuestionSource {
   return {
     async load() {
-      if (process.env.NODE_ENV !== "development") return fallback;
-      try {
-        const res = await fetcher(DEV_PACK_URL, { cache: "no-store" });
-        if (!res.ok) return fallback;
-        const qs = parseQuestionPack(await res.json());
-        return qs.length ? qs : fallback;
-      } catch {
-        return fallback;
-      }
+      if (process.env.NODE_ENV !== "development") return bank.load();
+      const pack = await fetcher(DEV_PACK_URL, { cache: "no-store" })
+        .then(async (res) => (res.ok ? parseQuestionPack(await res.json()) : []))
+        .catch(() => []);
+      return pack.length ? pack : bank.load();
     },
   };
 }

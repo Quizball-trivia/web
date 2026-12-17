@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { randomBotAvatar } from "@/features/auction/data/botAvatars";
 import { inventedBoardPack } from "@/features/playground/fixtures/football-board";
+import { loadPracticeSet, type PracticeQuestion } from "@/features/practice-questions/practiceQuestions";
+import { QuestionsGate } from "@/features/practice-questions/QuestionsGate";
+import { useLoad } from "@/features/practice-questions/useLoad";
 import { BoardScreen } from "./BoardScreen";
 import { botMove } from "./board.bots";
 import { boardCopy } from "./board.copy";
-import { act, BoardError, canAct, createGame, indexPack, lengthConfig, PARTY_RULES, presentMs, STANDARD_RULES, tick, type Action, type BoardConfig, type BoardPack, type BoardState, type GameLength } from "./board.rules";
+import { act, BoardError, canAct, createGame, indexPack, lengthConfig, PARTY_RULES, presentMs, STANDARD_RULES, tick, type Action, type BoardConfig, type BoardPack, type BoardState, type Challenge, type GameLength } from "./board.rules";
 import { buildView, fromView } from "./board.view";
 import { BoardFrame } from "./parts/BoardFrame";
 import { BoardIntro } from "./parts/BoardIntro";
@@ -18,21 +21,20 @@ import { BoardIntro } from "./parts/BoardIntro";
 const SEATS = 4;
 const BOT_SKILL = 0.6;
 const BOT_NAMES = ["Golazo 88", "Rabona 77", "Catenaccio 3", "Tiki Taka 22", "El Pibe 10"];
-/** The local private pack (gitignored, development only); everywhere else, and when it is missing, the invented fixture plays. */
+/** The local private pack (gitignored, development only). */
 const DEV_PACK_URL = "/dev-data/football-board.json";
 
-function useBoardPack(): BoardPack | null {
-  const [pack, setPack] = useState<BoardPack | null>(() => (process.env.NODE_ENV === "development" ? null : inventedBoardPack()));
-  useEffect(() => {
-    if (process.env.NODE_ENV !== "development") return;
-    let alive = true;
-    fetch(DEV_PACK_URL)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((p: BoardPack) => { if (alive) setPack(p); })
-      .catch(() => { if (alive) setPack(inventedBoardPack()); });
-    return () => { alive = false; };
-  }, []);
-  return pack;
+/** The question's one language also stands in for every other: a game keeps the language it was dealt in. */
+const toCard = (q: PracticeQuestion): Challenge => ({ id: q.id, kind: "choice", prompt: { en: q.prompt }, options: q.options.map((o) => ({ en: o })), answer: q.answer });
+
+/** One game's pack: the published bank's questions on the fixture's leagues and footballers. Rejects without questions. */
+async function loadPack(locale: string): Promise<BoardPack> {
+  if (process.env.NODE_ENV === "development") {
+    const pack = await fetch(DEV_PACK_URL).then((r) => (r.ok ? (r.json() as Promise<BoardPack>) : null)).catch(() => null);
+    if (pack) return pack;
+  }
+  const { questions, scouting } = await loadPracticeSet("treble", locale);
+  return { ...inventedBoardPack(), challenges: questions.map(toCard), scouting: scouting.map(toCard) };
 }
 
 /**
@@ -42,14 +44,16 @@ function useBoardPack(): BoardPack | null {
 export function TrebleLocalPage() {
   const { locale } = useLocale();
   const router = useRouter();
-  const pack = useBoardPack();
-  const [game, setGame] = useState(0);
   const [started, setStarted] = useState(false);
+  // New questions for every game; the language is fixed once a game starts, so switching it never swaps a running game.
+  const [deal, setDeal] = useState({ game: 0, locale });
+  if (!started && deal.locale !== locale) setDeal({ ...deal, locale });
+  const pack = useLoad(useCallback(() => loadPack(deal.locale), [deal]));
   const [length, setLength] = useState<GameLength>("normal");
   const [extras, setExtras] = useState(false);
-  if (!pack) return <BoardFrame><p className="m-auto text-sm text-white/60">…</p></BoardFrame>;
   if (!started) return <BoardIntro locale={locale} seats={SEATS} party length={length} onLength={setLength} extras={extras} onExtras={setExtras} onStart={() => setStarted(true)} />;
-  return <LocalGame key={game} pack={pack} length={length} extras={extras} locale={locale} onPlayAgain={() => setGame((g) => g + 1)} onLeave={() => router.push("/play")} />;
+  if (pack.status !== "ready") return <BoardFrame><QuestionsGate failed={pack.status === "error"} onRetry={pack.retry} /></BoardFrame>;
+  return <LocalGame key={deal.game} pack={pack.data} length={length} extras={extras} locale={locale} onPlayAgain={() => setDeal((d) => ({ game: d.game + 1, locale }))} onLeave={() => router.push("/play")} />;
 }
 
 function LocalGame({ pack, length, extras, locale, onPlayAgain, onLeave }: { pack: BoardPack; length: GameLength; extras: boolean; locale: string; onPlayAgain: () => void; onLeave: () => void }) {
