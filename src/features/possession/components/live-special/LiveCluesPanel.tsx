@@ -1,5 +1,7 @@
 'use client';
 
+import { answerInputProps, composingAnswer } from '@/lib/answerKeyboard';
+
 import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
@@ -374,7 +376,9 @@ export function LiveCluesPanel({
               placeholder={t('possession.typeYourAnswerPlaceholder')}
               value={guess}
               onChange={(event) => setGuess(event.target.value)}
+              {...answerInputProps}
               onKeyDown={(event) => {
+                if (composingAnswer(event)) return;
                 if (event.key === 'Enter') {
                   emitGuess();
                 }

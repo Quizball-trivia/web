@@ -1,5 +1,7 @@
 "use client";
 
+import { composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
+
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ANSWER_MAX_LENGTH, fetchSuggestions, type EntityKind, type Suggestion } from "./tenable.api";
@@ -126,9 +128,14 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
         onBlur={() => setOpen(false)} onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
           // Enter that confirms an input-method composition is not a send.
-          if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) { e.preventDefault(); return; }
+          if (e.key === "Enter" && composingAnswer(e)) { e.preventDefault(); return; }
           // A disabled Throw blocks Enter's submit: the floor's hint still has to show.
           if (e.key === "Enter" && blocked) setHeld(true);
+          if (isAndroidSend(e)) {
+            e.preventDefault();
+            if (!blocked && !disabled && (picked || typedOk(draft))) e.currentTarget.form?.requestSubmit();
+            return;
+          }
           if (e.key === "ArrowDown" && shown.length) { e.preventDefault(); setActive((current + 1) % shown.length); }
           else if (e.key === "ArrowUp" && shown.length) { e.preventDefault(); setActive(current <= 0 ? shown.length - 1 : current - 1); }
           else if (e.key === "Escape" && shown.length) {

@@ -70,7 +70,7 @@ await build({
     alias: {
       ...aliases,
       '@/lib/auth/supabase': resolve(here, 'session.js'),
-      '@/features/auth/GuestAuthDialog': resolve(here, 'sign-in.jsx'),
+      '@/features/auth/GuestAuthDialog': resolve(here, 'session.js'),
       '@': resolve(root, 'src'),
     },
   },

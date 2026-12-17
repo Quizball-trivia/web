@@ -1,5 +1,7 @@
 'use client';
 
+import { answerInputProps, composingAnswer } from '@/lib/answerKeyboard';
+
 import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
@@ -84,6 +86,7 @@ export function LiveCountdownPanel({
 }) {
   const { t } = useLocale();
   const [guess, setGuess] = useState('');
+  const [composing, setComposing] = useState(false);
   const [foundAnswers, setFoundAnswers] = useState<string[]>([]);
   const [showAllCorrectAnswers, setShowAllCorrectAnswers] = useState(false);
   const resolvedLocale = question.resolvedLocale ?? 'en';
@@ -101,6 +104,7 @@ export function LiveCountdownPanel({
   useEffect(() => {
     queueMicrotask(() => {
       setGuess('');
+      setComposing(false);
       setFoundAnswers([]);
       setShowAllCorrectAnswers(false);
     });
@@ -177,7 +181,7 @@ export function LiveCountdownPanel({
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     const trimmed = guess.trim();
-    if (inputLocked || trimmed.length < 3 || trimmed.toLowerCase() === lastSubmittedRef.current) return;
+    if (composing || inputLocked || trimmed.length < 3 || trimmed.toLowerCase() === lastSubmittedRef.current) return;
 
     debounceRef.current = setTimeout(() => {
       debounceRef.current = null;
@@ -190,7 +194,7 @@ export function LiveCountdownPanel({
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [guess, inputLocked, matchId, qIndex]);
+  }, [composing, guess, inputLocked, matchId, qIndex]);
 
   return (
     <div className="space-y-3">
@@ -241,7 +245,12 @@ export function LiveCountdownPanel({
               type="text"
               value={guess}
               onChange={(event) => setGuess(event.target.value)}
+              onCompositionStart={() => setComposing(true)}
+              onCompositionEnd={() => setComposing(false)}
+              onBlur={() => setComposing(false)}
+              {...answerInputProps}
               onKeyDown={(event) => {
+                if (composingAnswer(event)) return;
                 if (event.key === 'Enter') {
                   submitGuess();
                 }

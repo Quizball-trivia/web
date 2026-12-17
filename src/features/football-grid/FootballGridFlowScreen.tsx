@@ -1,5 +1,7 @@
 'use client';
 
+import { answerInputProps, composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
+
 import { StageLabel } from '@/features/stage/StageLabel';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
@@ -2117,6 +2119,18 @@ export function FootballGridTurnPanel({
   };
 
   const handleAnswerKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // Composition keys belong to the keyboard's candidate list, even
+    // when WebKit exposes only the legacy IME key code.
+    if (composingAnswer(event)) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
+    if (isAndroidSend(event)) {
+      event.preventDefault();
+      if (highlightIndex >= 0 && suggestions[highlightIndex]) pickSuggestion(highlightIndex);
+      else if (!pending && answer.trim()) event.currentTarget.form?.requestSubmit();
+      return;
+    }
     if (suggestions.length === 0) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -2186,6 +2200,7 @@ export function FootballGridTurnPanel({
             exit={{ opacity: 0 }}
             onKeyDown={(event) => {
               // Escape closes the sheet once the suggestion list is already gone.
+              if (composingAnswer(event)) return;
               if (event.key === 'Escape' && suggestions.length === 0) { event.preventDefault(); onCancel?.(); }
             }}
           >
@@ -2276,7 +2291,7 @@ export function FootballGridTurnPanel({
                 onKeyDown={handleAnswerKeyDown}
                 placeholder={copy.answerPlaceholder}
                 maxLength={100}
-                autoComplete="off"
+                {...answerInputProps}
                 role="combobox"
                 aria-expanded={suggestions.length > 0}
                 aria-controls="grid-typeahead-listbox"
@@ -2291,7 +2306,8 @@ export function FootballGridTurnPanel({
                   <li key={suggestion.id} role="option" aria-selected={index === highlightIndex}>
                     <button
                       type="button"
-                      onMouseDown={(event) => { event.preventDefault(); pickSuggestion(index); }}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => pickSuggestion(index)}
                       onMouseEnter={() => setHighlightIndex(index)}
                       className={cn(
                         'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-left last:border-b-0',

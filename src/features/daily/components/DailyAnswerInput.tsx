@@ -1,5 +1,7 @@
 "use client";
 
+import { answerInputProps, composingAnswer } from '@/lib/answerKeyboard';
+
 /** Typed-answer field + submit, styled exactly like the ranked Who Am I board
  *  (CluesBoard): blue pill input, green pill button, stacked. */
 export function DailyAnswerInput({
@@ -29,7 +31,9 @@ export function DailyAnswerInput({
         disabled={disabled}
         autoFocus
         onChange={(event) => onChange(event.target.value)}
+        {...answerInputProps}
         onKeyDown={(event) => {
+          if (composingAnswer(event)) return;
           if (event.key === "Enter") {
             event.preventDefault();
             onSubmit();

@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { useAuthPromptStore } from '@/stores/authPrompt.store';
+
 // The native Supabase client alone owns the persisted refresh credential.
 // The bundled screens receive a short-lived access token in memory only.
 const session = () => (window.quizball.token ? { access_token: window.quizball.token } : null);
@@ -48,3 +51,13 @@ const client = {
   },
 };
 export const getSupabaseClient = () => client;
+
+export function GuestAuthDialog() {
+  const open = useAuthPromptStore((state) => state.isOpen);
+  useEffect(() => {
+    if (!open) return;
+    useAuthPromptStore.getState().close();
+    window.quizball.send({ type: 'login' });
+  }, [open]);
+  return null;
+}
