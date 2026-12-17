@@ -4,12 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "@/lib/types";
 
 const server = vi.hoisted(() => ({
+  getMe: vi.fn<() => Promise<User>>(),
   wallets: {} as Record<string, number>,
   ranks: {} as Record<string, number>,
   signedIn: "u-a",
   walletCalls: 0,
   rankCalls: 0,
   holdWallet: null as null | Promise<void>,
+}));
+
+vi.mock("@/lib/api/endpoints", async (orig) => ({
+  ...(await orig<typeof import("@/lib/api/endpoints")>()),
+  getMe: server.getMe,
 }));
 
 vi.mock("@/lib/repositories/store.repo", () => ({
@@ -90,6 +96,7 @@ const originalBootstrap = useAuthStore.getState().bootstrap;
 
 describe("AccountScopeSync", () => {
   beforeEach(() => {
+    server.getMe.mockReset().mockResolvedValue(user("u-a"));
     server.wallets = { "u-a": 42450, "u-b": 14550 };
     server.ranks = { "u-a": 250, "u-b": 990 };
     server.walletCalls = 0;
@@ -99,6 +106,7 @@ describe("AccountScopeSync", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     useAuthStore.setState({ status: "loading", user: null, hasBootstrapped: false, bootstrap: originalBootstrap });
   });
 
@@ -162,6 +170,46 @@ describe("AccountScopeSync", () => {
     await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("42450|250"));
     act(() => useAuthStore.setState({ status: "anonymous", user: null }));
     await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("-|-"));
+  });
+
+  it("refreshes account state on native resume without invalidating games or a checkout", async () => {
+    vi.stubEnv("NEXT_PUBLIC_NATIVE_APP", "1");
+    const client = renderApp();
+    await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("42450|250"));
+    const stale = [["store", "inventory"], ["stickers", "album", "u-a"], ["profile-items", "loadout"], ["auction", "packs", "mine"]];
+    const untouched = [["auction", "packs", "purchase"], ["zone-match", "game"], ["store", "products"]];
+    for (const key of [...stale, ...untouched]) client.setQueryData(key, {});
+    server.wallets["u-a"] = 42150;
+    server.ranks["u-a"] = 255;
+    server.getMe.mockResolvedValue({ ...user("u-a"), nickname: "new name" });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(server.getMe).not.toHaveBeenCalled();
+    act(() => { window.dispatchEvent(new Event("quizball-resume")); });
+    await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("42150|255"));
+    expect(useAuthStore.getState().user?.nickname).toBe("new name");
+    expect(server.getMe).toHaveBeenCalledTimes(1);
+    for (const key of stale) expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    for (const key of untouched) expect(client.getQueryState(key)?.isInvalidated).toBe(false);
+  });
+
+  it.each(["switch", "edit", "logout"])("ignores a late tab refresh after a local %s", async (change) => {
+    vi.stubEnv("NEXT_PUBLIC_NATIVE_APP", "0");
+    let release!: (value: User) => void;
+    server.getMe.mockReturnValue(new Promise<User>((resolve) => { release = resolve; }));
+    renderApp();
+    await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("42450|250"));
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      if (change === "switch") signInAs("u-b");
+      if (change === "edit") useAuthStore.setState({ user: { ...user("u-a"), nickname: "edited" } });
+      if (change === "logout") useAuthStore.setState({ status: "anonymous", user: null });
+    });
+    expect(server.getMe).toHaveBeenCalledTimes(1);
+    await act(async () => { release({ ...user("u-a"), nickname: "old" }); });
+    expect(useAuthStore.getState().user?.nickname).toBe(change === "switch" ? "u-b" : change === "edit" ? "edited" : undefined);
   });
 
   describe("a sign-in change in another tab", () => {

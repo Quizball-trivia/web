@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // messages; a refund's coin debt is one flat line. Invented catalogue rows only.
 const mocks = vi.hoisted(() => ({
   wallet: { coins: 9_000, coinDebt: 0 } as { coins: number; coinDebt?: number },
+  avatar: {} as Record<string, string>,
   updateMe: vi.fn(async (body: Record<string, unknown>) => ({ ...body })),
   purchaseStoreWithCoins: vi.fn(),
   createStoreCheckout: vi.fn(),
@@ -46,7 +47,7 @@ vi.mock("@/lib/queries/store.queries", () => ({
   useStoreInventory: () => ({ data: { items: [] } }),
 }));
 vi.mock("@/stores/auth.store", () => {
-  const state = { status: "anonymous", user: { id: "u1", email: "player@example.com", avatar_customization: { skin: "skin_male_white", jersey: "jersey_green" } }, setAuthenticated: vi.fn() };
+  const state = { status: "anonymous", user: { id: "u1", email: "player@example.com", get avatar_customization() { return mocks.avatar; } }, setAuthenticated: vi.fn() };
   return { useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), { getState: () => state }) };
 });
 
@@ -67,6 +68,7 @@ async function buyBarcelona() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.avatar = { skin: "skin_male_white", jersey: "jersey_green" };
   mocks.wallet = { coins: 9_000, coinDebt: 0 };
 });
 
@@ -94,6 +96,25 @@ describe("Season 3 avatar-part purchase", () => {
     mocks.purchaseStoreWithCoins.mockResolvedValue({ wallet: { coins: 4_000 } });
     await buyBarcelona();
     await waitFor(() => expect(mocks.purchaseStoreWithCoins).toHaveBeenCalledWith({ productSlug: "avatar_jersey_barcelona", maxPrice: 5_000 }));
+  });
+
+  it("preserves default hair when the first saved item is a frame", async () => {
+    mocks.avatar = { frame: "frame_kit_colombia" };
+    mocks.purchaseStoreWithCoins.mockResolvedValue({ wallet: { coins: 4_000 } });
+    await buyBarcelona();
+    await waitFor(() => expect(mocks.updateMe).toHaveBeenCalledWith({
+      avatar_customization: expect.objectContaining({
+        hair: "hair_boy_basic", frame: "frame_kit_colombia", jersey: "jersey_barcelona",
+      }),
+    }));
+  });
+
+  it("keeps an intentionally empty hair slot on a structured avatar", async () => {
+    mocks.purchaseStoreWithCoins.mockResolvedValue({ wallet: { coins: 4_000 } });
+    await buyBarcelona();
+    await waitFor(() => expect(mocks.updateMe).toHaveBeenCalledWith({
+      avatar_customization: { skin: "skin_male_white", jersey: "jersey_barcelona" },
+    }));
   });
 
   it("price_changed: its own message and the products are refetched", async () => {

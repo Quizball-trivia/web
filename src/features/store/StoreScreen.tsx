@@ -38,6 +38,7 @@ import {
 } from "@/lib/avatars/parts";
 import {
   customizationFromAvatarValue,
+  resolveAvatarCustomization,
 } from "@/lib/avatars";
 import { useAuthStore } from "@/stores/auth.store";
 import { isUnlimitedDevEmail } from "@/lib/auth/devUnlimited";
@@ -171,7 +172,12 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const [buyModal, setBuyModal] = useState<BuyModalState | null>(null);
   /** Currently saved customization (decoded from avatar_url). */
   const currentCustomization = useMemo<AvatarCustomization>(() => {
-    return localPreview?.customization ?? authUser?.avatar_customization ?? customizationFromAvatarValue(authUser?.avatar_url ?? player.avatarCustomization?.base);
+    // Resolve a frame-only or kit-only profile before setting a structured
+    // slot. Otherwise the first jersey silently removes the default hair.
+    return resolveAvatarCustomization(
+      localPreview?.customization ?? authUser?.avatar_customization ??
+      customizationFromAvatarValue(authUser?.avatar_url ?? player.avatarCustomization?.base),
+    );
   }, [localPreview?.customization, authUser?.avatar_customization, authUser?.avatar_url, player.avatarCustomization?.base]);
 
   /** Set of part ids the user already owns (free defaults + purchased). */
