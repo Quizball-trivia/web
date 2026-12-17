@@ -179,8 +179,8 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                         </>
                       )}
                       <span className="flex min-w-0 flex-col">
-                        <span className={compact
-                          ? "min-w-0 whitespace-normal [overflow-wrap:break-word] [word-break:normal] text-xs leading-tight font-fun font-black uppercase text-white"
+                        <span title={entry.username} className={compact
+                          ? "min-w-0 truncate text-xs leading-tight font-fun font-black uppercase text-white"
                           : "[overflow-wrap:anywhere] text-sm sm:text-base font-fun font-black uppercase text-white"}>
                           {entry.username}
                         </span>

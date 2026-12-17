@@ -343,7 +343,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const onStage = useMemo(() => (view === "play" && day && state ? soloCluesView(state, locale, c.missed) : null), [view, day, state, locale, c.missed]);
   const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3 [@media(max-height:600px)]:py-1">
         {versions === null ? (
           <Centered>
             <p className="text-center text-sm text-white/80">{c.loadError}</p>
@@ -490,10 +490,16 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
   // Keep the newest clue and the next "reveal" row above the panel after every reveal, wrong guess or settle (scroll-margin below holds the panel's height).
   const clueCount = state.clues.length;
   useEffect(() => {
-    newestClueRef.current?.scrollIntoView({ block: "nearest" });
-    revealRowRef.current?.scrollIntoView({ block: "nearest" });
+    const align = () => {
+      revealRowRef.current?.scrollIntoView({ block: "nearest" });
+      newestClueRef.current?.scrollIntoView({ block: "nearest" });
+    };
+    align();
+    // Keyboard resizing can pan WKWebView toward the input after autofocus.
+    window.addEventListener("resize", align);
+    return () => window.removeEventListener("resize", align);
   }, [roundKey, clueCount, state.wrongGuesses, settled, panelHeight]);
-  const clearOfPanel = { scrollMarginBottom: panelHeight + 8 };
+  const clearOfPanel = { scrollMarginTop: 42, scrollMarginBottom: panelHeight + 8 };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -508,7 +514,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
         {onExit && (
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
         )}
@@ -580,7 +586,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
             );
           }
           return (
-            <li key={`${roundKey}-l${n}`} aria-label={c.clueLocked} className={cn("flex h-8 items-center gap-2 rounded-xl border border-white/[0.06] bg-black/20 pl-3 pr-2", beyondCeiling && "opacity-35")}>
+            <li key={`${roundKey}-l${n}`} aria-label={c.clueLocked} className={cn("flex [@media(max-height:600px)]:hidden h-8 items-center gap-2 rounded-xl border border-white/[0.06] bg-black/20 pl-3 pr-2", beyondCeiling && "opacity-35")}>
               <Lock className="size-3 text-white/30" />
               <span className={cn("flex-1", beyondCeiling && "h-px bg-white/20")} />
               <span className="flex size-6 items-center justify-center rounded-md text-[11px] font-black tabular-nums text-white/35" style={poppins}>{points}</span>
@@ -589,7 +595,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
         })}
       </ol>
 
-      <div ref={panelRef} className="sticky bottom-0 mt-auto bg-gradient-to-t from-surface-page-alt via-surface-page-alt/95 to-transparent pb-1 pt-4">
+      <div ref={panelRef} className="sticky bottom-0 z-10 mt-auto bg-surface-page-alt pb-1 pt-2">
         {notice && <p role="alert" className="mb-2 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-center text-sm font-semibold">{notice}</p>}
         {settled ? (
           <div className="flex flex-col gap-2">
@@ -839,7 +845,7 @@ function Archive({ locale, days, lockedLiveDay, versions, today, current, curren
   const unfinished = useMemo(() => inProgressDays(days, owner, versions), [days, owner, versions]);
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
         <button type="button" onClick={onBack} aria-label={c.archive.back} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         <h2 className="text-2xl font-black uppercase" style={poppins}>{c.archive.title}</h2>
       </header>

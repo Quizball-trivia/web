@@ -9,6 +9,7 @@ export function DailyAnswerInput({
   placeholder,
   submitLabel,
   disabled = false,
+  showPrompt = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -16,13 +17,15 @@ export function DailyAnswerInput({
   placeholder: string;
   submitLabel: string;
   disabled?: boolean;
+  showPrompt?: boolean;
 }) {
   return (
     <div className="mt-4 space-y-2">
+      {showPrompt && <p className="text-center text-sm font-semibold leading-tight text-white">{placeholder}</p>}
       <input
         type="text"
         value={value}
-        placeholder={placeholder}
+        placeholder={showPrompt ? undefined : placeholder}
         disabled={disabled}
         autoFocus
         onChange={(event) => onChange(event.target.value)}

@@ -63,7 +63,7 @@ export function DevicePurchases({ children }: { children: ReactNode }) {
     const refresh = () => {
       void cache.invalidateQueries({
         predicate: ({ queryKey: [group] }) =>
-          ['store', 'season-road', 'rewards', 'streak', 'streaks', 'auction', 'auction-packs'].includes(
+          ['store', 'season-road', 'rewards', 'streak', 'streaks', 'auction', 'auction-packs', 'zone-match', 'profile-items'].includes(
             String(group),
           ),
       });

@@ -84,7 +84,7 @@ function Screens() {
     window.quizball.send({ type: 'locale', locale });
   }, [locale]);
   useEffect(() => {
-    window.quizball.send({ type: 'route', path: path + location.search, canGoBack: !!history.state?.depth });
+    window.quizball.send({ type: 'route', path: path + location.search, canGoBack: !!(history.state?.gameGuard || history.state?.depth) });
   }, [path, query]);
   const content = (
     <Suspense

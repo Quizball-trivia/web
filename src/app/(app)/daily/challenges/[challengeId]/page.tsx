@@ -310,7 +310,7 @@ export default function ChallengePage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!guardPushed.current) {
-      window.history.pushState({ gameGuard: true }, "");
+      window.history.pushState({ ...window.history.state, gameGuard: true }, "");
       guardPushed.current = true;
     }
     const handlePopState = () => {
@@ -318,7 +318,7 @@ export default function ChallengePage() {
         router.replace("/play");
         return;
       }
-      window.history.pushState({ gameGuard: true }, "");
+      window.history.pushState({ ...window.history.state, gameGuard: true }, "");
       setShowBrowserBackDialog(true);
     };
     window.addEventListener("popstate", handlePopState);

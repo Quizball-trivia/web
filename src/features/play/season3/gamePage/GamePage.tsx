@@ -58,7 +58,7 @@ export function Season3GamePage({ slug }: { slug: string }) {
   if (!card) return <GameNotFound />;
   if (skyShot && authStatus === "anonymous") return <SkyShotGuestPage card={card} />;
   const actions: GameAction[] = guestQuiz && authStatus === "anonymous"
-    ? [{ kind: "play", href: guestQuiz }]
+    ? [{ kind: "play", href: process.env.NEXT_PUBLIC_NATIVE_APP === "1" ? new URL(guestQuiz, process.env.NEXT_PUBLIC_SITE_URL).href : guestQuiz }]
     : orderActions(gameActions(card, { openOnline }));
   return (
     <MotionConfig reducedMotion="user">

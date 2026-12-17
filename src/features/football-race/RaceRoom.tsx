@@ -120,9 +120,9 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
                   </div>
                   {/* The flag travels inside an inset box, so on a narrow lane it never leaves the pitch at either end. */}
                   <div className={cn("absolute inset-y-0", tight ? "inset-x-3.5" : "inset-x-[1.125rem]")}>
-                    <motion.span className="absolute top-1/2 z-10" initial={false} style={{ x: "-50%", y: "-50%" }}
+                    <motion.span className="absolute top-1/2 z-10 flex" initial={false} style={{ x: "-50%", y: "-50%" }}
                       animate={{ left: `${(at / view.target) * 100}%` }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
-                      <NationFlag nation={s.nation} round className={cn("block ring-2", tight ? "size-6" : "size-8", me ? "ring-brand-yellow" : "ring-white")} />
+                      <NationFlag nation={s.nation} round className={cn("ring-2", tight ? "size-6" : "size-8", me ? "ring-brand-yellow" : "ring-white")} />
                       {s.position > view.target && (
                         <span className="absolute -left-2 -top-1.5 rounded-full bg-brand-yellow px-1 text-[9px] font-black text-black" style={poppins}>+{s.position - view.target}</span>
                       )}

@@ -379,7 +379,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const onStage = useMemo(() => (view === "play" && state ? soloMinuteView(state) : null), [view, state]);
   const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
-      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3", view === "play" && "lg:max-w-4xl lg:px-8", view === "end" && "md:max-w-3xl md:px-6")}>
+      <div className={cn("mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3 [@media(max-height:600px)]:py-1", view === "play" && "lg:max-w-4xl lg:px-8", view === "end" && "md:max-w-3xl md:px-6")}>
         {versions === null ? (
           <Centered>
             <p className="text-center text-sm text-white/80">{c.loadError}</p>
@@ -511,7 +511,7 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onGu
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
         {onExit && (
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>
         )}
@@ -728,7 +728,7 @@ function Archive({ locale, days, lockedLiveDay, versions, today, current, curren
   const unfinished = useMemo(() => inProgressDays(days, owner, versions), [days, owner, versions]);
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-3 [@media(max-height:600px)]:sticky [@media(max-height:600px)]:top-0 [@media(max-height:600px)]:z-20 [@media(max-height:600px)]:bg-surface-page-alt">
         <button type="button" onClick={onBack} aria-label={c.archive.back} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         <h2 className="text-2xl font-black uppercase" style={poppins}>{c.archive.title}</h2>
       </header>
