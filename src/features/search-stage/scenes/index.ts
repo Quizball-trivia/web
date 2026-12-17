@@ -37,4 +37,5 @@ const SCENES: Record<string, SearchScene> = {
   darts501: dartsScene,
 };
 
-export const searchSceneFor = (gameId: string): SearchScene => SCENES[gameId] ?? passScene;
+export const searchSceneFor = (gameId: string): SearchScene =>
+  Object.prototype.hasOwnProperty.call(SCENES, gameId) ? SCENES[gameId]! : passScene;

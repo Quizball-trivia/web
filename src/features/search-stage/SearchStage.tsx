@@ -930,6 +930,10 @@ export function SearchStage({
           s.act = null;
           s.celebrating = null;
           s.run = null;
+          if (s.kick && !s.kick.done) s.kick.resolve();
+          s.kick = null;
+          s.cheer = null;
+          s.sulk = null;
           s.visible = true;
           s.ball = 'feet';
           s.out = false;
@@ -1288,7 +1292,7 @@ export function SearchStage({
   const { Prop, ownsFound } = scene;
   const seat = (side: Side) => (
     <div ref={(el) => { spots.current[side] = el; }} className="relative mx-auto w-full max-w-[230px]">
-      <FloorGlow color={SIDE_COLOR[side]} radar={side === 'rival' && !found} />
+      <FloorGlow color={SIDE_COLOR[side]} radar={side === 'rival' && running} />
       <Figure
         customization={side === 'me' ? me.customization : rivalLook}
         kit={side === 'me' ? myKit : rivalKit}
@@ -1376,8 +1380,9 @@ export function SearchStage({
           <NamePill side="rival" extra={opponent.extra}>{opponent.name}</NamePill>
         ) : (
           <div className="flex justify-center">
-            <span aria-label={waitingLabel} className="rounded-full border border-dashed border-brand-red-soft/50 px-3 py-1 font-poppins text-[min(3.2cqw,0.875rem)] font-black text-white/60">
-              ???
+            <span className="rounded-full border border-dashed border-brand-red-soft/50 px-3 py-1 font-poppins text-[min(3.2cqw,0.875rem)] font-black text-white/60">
+              <span aria-hidden="true">???</span>
+              <span className="sr-only">{waitingLabel}</span>
             </span>
           </div>
         )}

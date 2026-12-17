@@ -168,7 +168,7 @@ function CareerPathProp({ api, running, reduced }: SceneProps) {
             className="absolute aspect-square w-[16%] -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${stone.x * 100}%`, top: `${stone.y * 100}%` }}
             initial={false}
-            animate={{ scale: side ? [1, 1.22, 1] : 1 }}
+            animate={{ scale: side && !reduced ? [1, 1.22, 1] : 1 }}
             transition={{ duration: 0.4 }}
           >
             <div
@@ -182,7 +182,7 @@ function CareerPathProp({ api, running, reduced }: SceneProps) {
               <Crest {...CRESTS[i]!} clip={`${id}-crest-${i}`} />
             </div>
             <AnimatePresence>
-              {side && (
+              {side && !reduced && (
                 <motion.span
                   key={`${game}-ring`}
                   className="absolute inset-0 rounded-full border-2"

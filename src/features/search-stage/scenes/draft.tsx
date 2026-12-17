@@ -220,12 +220,13 @@ function DraftProp({ api, running, reduced }: SceneProps) {
       await a.wait(300);
       return;
     }
+    // Advance before the cancellable ending so a restart always has a valid half.
+    now.draft += 1;
+    now.half = 0;
     await a.wait(700);
     setShirts({});
     setDraws({ me: IDLE, rival: IDLE });
     await a.wait(500);
-    now.draft += 1;
-    now.half = 0;
   });
 
   return (
