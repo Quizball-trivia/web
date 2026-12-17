@@ -23,6 +23,8 @@ import { GridWinLine } from '../components/GridWinLine';
 import { gridWinLine } from '../winLine';
 import type { WallHit, WallInput } from './GoalWallScene';
 import { MATCH_POINT } from './gridStage.copy';
+import { useStageLab } from '@/features/stage/lab/stageLab';
+import type { KickKind } from '@/features/stage/kicks';
 import { WALL_W, WALL_Z, onWall, threats, wallBottom, wallLayout, type WallRect } from './gridWall';
 
 const GoalWallScene = lazy(() => import('./GoalWallScene'));
@@ -59,6 +61,7 @@ export interface GridWallStageProps {
 }
 
 const YOU = '#1CB0F6';
+const LAB_CELLS = ['Top left', 'Top', 'Top right', 'Left', 'Centre', 'Right', 'Bottom left', 'Bottom', 'Bottom right'].map((label, cell) => ({ label, cell }));
 const RIVAL = '#FF4B4B';
 const NO_CELLS: ReadonlySet<number> = new Set();
 
@@ -128,6 +131,12 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   const clear = useCallback(() => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current.clear(); }, []);
   useEffect(() => clear, [clear]);
   const hits = useRef<WallHit[]>([]);
+  // A reset takes the balls off (the director drops them): their impacts on the wall go too.
+  useEffect(() => cue.subscribe((e) => {
+    if (e.kind !== 'reset') return;
+    const t = performance.now() / 1000;
+    hits.current = hits.current.filter((h) => h.at <= t);
+  }), [cue]);
   const [ready, setReady] = useState(false);
   const nextHit = useRef(1);
   const [landed, setLanded] = useState<{ match: string; cells: ReadonlySet<number> }>(() => ({ match: state.matchId, cells: new Set(state.claims.map((c) => c.cellIndex)) }));
@@ -140,16 +149,19 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   const [impact, setImpact] = useState<{ id: number; cell: number; tone: string; off: boolean } | null>(null);
 
   const played = useRef<{ match: string; claims: ReadonlySet<number>; over: boolean; miss: string | null } | null>(null);
-  const shoot = useCallback((seat: number, cell: number, kind: WallHit['kind']) => {
+  const shoot = useCallback((seat: number, cell: number, kind: WallHit['kind'], kick?: KickKind) => {
     const at = spotOf(cell);
     if (!at) return false;
-    cue.onShoot(seat, { x: at.x, y: at.y, z: WALL_Z }, { off: kind === 'off', finisher: kind === 'win' });
+    cue.onShoot(seat, { x: at.x, y: at.y, z: WALL_Z }, { off: kind === 'off', finisher: kind === 'win', kick });
     const id = nextHit.current++;
     const color = seat === 0 ? YOU : RIVAL;
     hits.current = [...hits.current, { id, at: (performance.now() + KICK_LAND_MS) / 1000, x: at.x, y: at.y, color, kind }].slice(-6);
     later(KICK_LAND_MS, () => setImpact({ id, cell, tone: kind === 'off' ? RIVAL : color, off: kind === 'off' }));
     return true;
   }, [cue, later, spotOf]);
+
+  const lab = useStageLab();
+  useEffect(() => (lab && shooting && boxes ? lab.shooter({ shoot: (seat, target, kind, kick) => { if (target.cell !== undefined) shoot(seat, target.cell, kind === 'big' ? 'in' : kind, kick); }, targets: LAB_CELLS }) : undefined), [lab, shooting, boxes, shoot]);
 
   useEffect(() => {
     if (!ready || !itemsReady) return;
@@ -224,14 +236,19 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   const input = useRef<WallInput>({ tall: true, mouth: { x: 0, y: 0, w: 0, h: 0 }, hits: [], turn: null, tense: false });
   const turnSeat = state.phase === 'turn' ? seatOf(state.currentPlayerUserId) : null;
   useLayoutEffect(() => {
-    input.current = {
+    const before = input.current;
+    const next: WallInput = {
       tall: tallRef.current,
       mouth: boxes ? onWall(mouth, boxes, tallRef.current) : { x: 0, y: 0, w: 0, h: 0 },
       hits: hits.current,
       turn: turnSeat === null ? null : turnSeat === 0 ? YOU : RIVAL,
       tense: tense && !mode.reduced,
     };
-    stageBurst(0.2);
+    input.current = next;
+    // Full speed only when the wall has something new to draw: the live clock re-renders this every 100 ms.
+    const m = before.mouth;
+    const n = next.mouth;
+    if (before.hits !== next.hits || before.turn !== next.turn || before.tense !== next.tense || before.tall !== next.tall || m.x !== n.x || m.y !== n.y || m.w !== n.w || m.h !== n.h) stageBurst(0.2);
   });
   const scene = useMemo(() => <Suspense fallback={null}><GoalWallScene input={input} /></Suspense>, []);
 

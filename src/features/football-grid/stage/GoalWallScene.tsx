@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/immutability -- scene objects and the pins' scratch point are written every frame, outside React */
 
 /**
- * The goal wall in 3D: posts, crossbar and a net that gives when a ball hits it, on a lit plinth. The nine squares and
+ * The goal wall in 3D: posts, crossbar and a net that gives when a ball hits it. The nine squares and
  * the clues are the game's real board, pinned in front of it (GridWallStage); this only draws what is behind them.
  */
 
@@ -12,7 +12,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Confetti, FX, Rings, glowTexture } from '@/features/stage/set/fx';
 import { stageBurst } from '@/features/stage/stageExtras';
-import { WALL_W, WALL_Z, wallBottom, type WallRect } from './gridWall';
+import { WALL_Z, type WallRect } from './gridWall';
 
 export interface WallHit {
   id: number;
@@ -59,6 +59,9 @@ function netTexture() {
   return t;
 }
 
+
+/** Impacts already fired, kept on the hits themselves: a scene remounted by a quality change fires none twice. */
+const fired = new WeakSet<WallHit>();
 export default function GoalWallScene({ input }: { input: RefObject<WallInput> }) {
   const frame = useRef<THREE.Group>(null);
   const left = useRef<THREE.Mesh>(null);
@@ -66,8 +69,6 @@ export default function GoalWallScene({ input }: { input: RefObject<WallInput> }
   const bar = useRef<THREE.Mesh>(null);
   const net = useRef<THREE.Mesh>(null);
   const sides = useRef<THREE.Group>(null);
-  const base = useRef<THREE.Mesh>(null);
-  const leds = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
 
   const netMap = useMemo(() => netTexture(), []);
@@ -77,18 +78,16 @@ export default function GoalWallScene({ input }: { input: RefObject<WallInput> }
   const confetti = useMemo(() => new Confetti(240), []);
   const rings = useMemo(() => new Rings(6), []);
   const white = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35, emissive: '#8fb4ff', emissiveIntensity: 0.18 }), []);
-  const led = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), []);
   const tint = useMemo(() => new THREE.Color(), []);
-  const seen = useRef(0);
   const live = useRef<WallHit | null>(null);
   const won = useRef(-100);
   useEffect(
     () => () => {
-      [netMap, sideMap, glow, sheet, white, led].forEach((d) => d.dispose());
+      [netMap, sideMap, glow, sheet, white].forEach((d) => d.dispose());
       confetti.dispose();
       rings.dispose();
     },
-    [netMap, sideMap, glow, sheet, white, led, confetti, rings],
+    [netMap, sideMap, glow, sheet, white, confetti, rings],
   );
 
   useFrame(() => {
@@ -100,11 +99,12 @@ export default function GoalWallScene({ input }: { input: RefObject<WallInput> }
     const r = mouth.x + mouth.w / 2 + 0.2;
     const top = mouth.y + mouth.h / 2 + 0.2;
     const low = mouth.y - mouth.h / 2 - 0.1;
-    const bottom = wallBottom(s.tall);
 
     for (const hit of s.hits) {
-      if (hit.id <= seen.current || now < hit.at) continue;
-      seen.current = hit.id;
+      if (now < hit.at || fired.has(hit)) continue;
+      fired.add(hit);
+      // Landed before this scene was up (a quality change remounts it): long over.
+      if (now - hit.at > 1.5) continue;
       live.current = hit;
       rings.fire(now, hit.x, hit.y, WALL_Z + 0.1, hit.kind === 'off' ? FX.red : hit.color, 3.4, 0.6);
       confetti.fire(now, hit.x, hit.y, WALL_Z + 0.4, hit.kind === 'off' ? { count: 16, speed: 4, life: 0.7, size: 0.1, colors: ['#ffffff', FX.red] } : { count: 46, speed: 7, up: 2, colors: [hit.color, '#ffffff', FX.gold] });
@@ -153,18 +153,10 @@ export default function GoalWallScene({ input }: { input: RefObject<WallInput> }
       c.position.set(i === 0 ? l : r, low + h / 2, WALL_Z - DEPTH / 2);
       c.scale.set(DEPTH, h, 1);
     });
-    if (base.current) {
-      base.current.position.set(0, bottom / 2 - 0.05, WALL_Z - 0.6);
-      base.current.scale.set(WALL_W + 0.6, Math.max(0.2, bottom - 0.2), 1.2);
-    }
-    // The plinth's light strips: whoever is to move, gold after a win, beating in the last seconds.
+    // The glow behind the goal: whoever is to move, gold after a win, beating in the last seconds.
     const gold = now > won.current && now < won.current + 8;
     tint.set(gold ? FX.gold : s.turn ?? '#5d7190');
     const beat = s.tense ? 0.45 + 0.55 * Math.abs(Math.sin(now * 6)) : gold ? 0.6 + 0.4 * Math.sin(now * 9) : 0.85;
-    led.color.copy(tint).multiplyScalar(beat);
-    leds.current?.children.forEach((c, i) => {
-      c.position.set(0, i === 0 ? bottom - 0.12 : 0.12, WALL_Z + 0.02);
-    });
     if (halo.current) {
       halo.current.position.set(mouth.x, mouth.y, WALL_Z - DEPTH - 0.4);
       halo.current.scale.set((r - l) * 2, h * 1.9, 1);
@@ -198,15 +190,6 @@ export default function GoalWallScene({ input }: { input: RefObject<WallInput> }
             </mesh>
           ))}
         </group>
-      </group>
-      <mesh ref={base} castShadow>
-        <boxGeometry />
-        <meshStandardMaterial color="#0c1a33" roughness={0.6} metalness={0.2} />
-      </mesh>
-      <group ref={leds}>
-        {[0, 1].map((i) => (
-          <mesh key={i} material={led}><boxGeometry args={[WALL_W + 0.4, 0.1, 0.06]} /></mesh>
-        ))}
       </group>
       <primitive object={confetti.mesh} />
       <primitive object={rings.group} />

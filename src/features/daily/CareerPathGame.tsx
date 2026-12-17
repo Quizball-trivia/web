@@ -306,12 +306,13 @@ export function CareerPathBoard({
 }: CareerPathBoardProps) {
   const copy = getDailyChallengeCopy();
   const { locale } = useLocale();
-  // Beside the stage's own road of crests the column needs no second one; on a phone the club names are read here.
+  // Beside the stage's own road of crests the column needs no second one, but only once the stage is wide enough for
+  // the pins' names to be read (they scale with it); until then the club names are read here.
   const onSet = useStageSet() !== null;
   return (
     <div className="w-full">
     {/* Club path chips — the question itself (no separate prompt card). */}
-    <div className={cn("flex flex-wrap items-center justify-center gap-2.5", onSet && "min-[900px]:hidden")}>
+    <div className={cn("flex flex-wrap items-center justify-center gap-2.5", onSet && "min-[1600px]:hidden")}>
       {clubs.map((club, index) => (
         <div key={`${club}-${index}`} className="flex items-center gap-2.5">
           <CareerChip item={{ label: club, matchName: clubMatchNames?.[index] ?? club }} />

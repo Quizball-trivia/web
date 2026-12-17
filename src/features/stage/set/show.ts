@@ -5,6 +5,7 @@
  */
 
 import type { ComponentType, RefObject } from 'react';
+import type { KickKind } from '../kicks';
 import type { CalloutWord } from './Callout';
 import type { StageSetLayout } from './stageSet';
 
@@ -62,7 +63,7 @@ export interface ShowState<V> {
 export interface SetCue {
   locale: string;
   /** The seat strikes their ball at a point of the set; returns when it lands (ms from now). The set shows the new view when it lands, or right away with `live` (the piece has its own reveal to play under the ball). */
-  shoot(seat: number, at: { x: number; y: number; z?: number }, kind: ShowHitKind, live?: boolean): number;
+  shoot(seat: number, at: { x: number; y: number; z?: number }, kind: ShowHitKind, live?: boolean, /** A set kick (/dev/game-lab). */ kick?: KickKind): number;
   /** The big word over the picture. */
   say(text: string, tone: CalloutWord['tone'], delayMs?: number): void;
   after(ms: number, run: () => void): void;

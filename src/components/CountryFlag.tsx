@@ -9,11 +9,16 @@ interface CountryFlagProps {
   style?: React.CSSProperties;
 }
 
-export function CountryFlag({ code, shape = '3x2', className = '', style }: CountryFlagProps) {
+/** The flag file's code for a country (`/assets/football-grid/flags/<code>.svg`), or null when there is none. */
+export function flagCode(code: string): string | null {
   // The local collection also contains regional football flags (gb-eng,
   // gb-sct, es-pv). Keep these instead of reducing them to a national flag.
   const regionalCode = code.trim().toLowerCase();
-  const normalizedCode = /^[a-z]{2}-[a-z0-9]{2,3}$/.test(regionalCode) ? regionalCode : normalizeCountryCode(code);
+  return /^[a-z]{2}-[a-z0-9]{2,3}$/.test(regionalCode) ? regionalCode : normalizeCountryCode(code);
+}
+
+export function CountryFlag({ code, shape = '3x2', className = '', style }: CountryFlagProps) {
+  const normalizedCode = flagCode(code);
   if (!normalizedCode) return null;
 
   return (

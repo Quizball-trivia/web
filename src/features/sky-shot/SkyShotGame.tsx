@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { SkyShotBoard } from "./SkyShotBoard";
 import { skyShotCopy } from "./skyShot.copy";
 import { loadSkyShotStreak, skyShotApi, type SkyShotKickResult, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
-import { ALTITUDE_MARKS, ballSkinFor, betterThan, BALL_SKINS, formatAltitude, heightOfScore, metresAt, MISS_EMOJI, nextBallSkin, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y, verdictOf } from "./skyShot.logic";
+import { ALTITUDE_MARKS, betterThan, formatAltitude, heightOfScore, metresAt, MISS_EMOJI, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y, verdictOf } from "./skyShot.logic";
 import type { SkyShotKick } from "./SkyShotScene";
 
 // WebGL and the footballer model stay out of the page's first load (and off the server).
@@ -197,8 +197,6 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     return () => { cancelled = true; };
   }, [daily.authReady, member, daily.owner, finished, locale]);
   const shownStreak = member ? streak : null;
-  const skin = ballSkinFor(shownStreak?.current ?? 0);
-  const nextBall = nextBallSkin(shownStreak?.current ?? 0);
 
   // The day's ranking: for the end screen and for the lobby's ranking panel.
   const [panel, setPanel] = useState<"board" | null>(null);
@@ -430,7 +428,6 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     );
   } else if (view === "end" && state?.done) {
     const percent = dayBoard ? betterThan(state.rank, dayBoard.players) : null;
-    const reachedIndex = BALL_SKINS.findIndex((ball) => ball.id === skin.id);
     hud = (
       <>
         <header className="pointer-events-auto flex items-center justify-between">
@@ -459,12 +456,6 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           {member && (
             <div className="mt-3 rounded-2xl border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-3" data-sky-shot-streak-card>
               <p className="flex items-center gap-2 text-sm font-black" style={poppins}><Flame className="size-4 text-brand-yellow" aria-hidden />{shownStreak && shownStreak.current > 0 ? g.streak(shownStreak.current) : g.streakStart}</p>
-              <div className="mt-3 flex items-center gap-1.5" aria-hidden>
-                {BALL_SKINS.map((ball, i) => (
-                  <span key={ball.id} className={cn("flex h-8 flex-1 items-center justify-center rounded-full text-[10px] font-black tabular-nums", i <= reachedIndex ? "text-black" : "bg-white/10 text-white/45")} style={i <= reachedIndex ? { background: ball.glow } : undefined}>{ball.streak === 0 ? "⚽" : ball.streak}</span>
-                ))}
-              </div>
-              {nextBall && <p className="mt-2 text-xs text-white/70">{g.unlockIn(nextBall.days, g.balls[nextBall.skin.id])}</p>}
             </div>
           )}
           {!member && <div className="mt-3">{signIn("end", "block text-center text-sm font-semibold text-brand-yellow", g.guestPrompt)}</div>}
@@ -549,7 +540,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
 
   return (
     <div lang={locale} className="fixed inset-x-0 z-40 select-none overflow-hidden bg-skyshot-deep text-white" style={{ top: viewport?.top ?? 0, height: viewport ? viewport.height : "100dvh" }} data-sky-shot>
-      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked} kick={kick} cover={playing ? 0.47 : 0.6} intro={!playing && !(view === "end" && state?.done)} skin={skin} onAltitude={onAltitude} onApex={onApex} />
+      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked} kick={kick} cover={playing ? 0.47 : 0.6} intro={!playing && !(view === "end" && state?.done)} onAltitude={onAltitude} onApex={onApex} />
       {/* Shade at the top and bottom edges: the HUD stays readable over a bright sky. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/70 to-transparent" />

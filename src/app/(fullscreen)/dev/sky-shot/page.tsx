@@ -5,8 +5,9 @@ import { notFound, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePlayerAvatar } from "@/hooks/usePlayerAvatar";
 import { cn } from "@/lib/utils";
-import { BALL_SKINS, formatAltitude, GEAR_LEVELS, gearLevelAt, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
+import { formatAltitude, GEAR_LEVELS, gearLevelAt, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
 import type { SkyShotKick } from "@/features/sky-shot/SkyShotScene";
+import { BALL_STYLES, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 
 const SkyShotScene = dynamic(() => import("@/features/sky-shot/SkyShotScene").then((m) => m.SkyShotScene), { ssr: false });
 
@@ -30,13 +31,15 @@ const ON = "bg-brand-yellow text-black hover:bg-brand-yellow";
 /**
  * The Sky Shot scene on its own (development only): every height, kick, outfit and ball without a server run.
  * `?rest=N` starts with N points banked, `?tools=0` starts with the tools hidden, `?points=N` (0: a miss) fires that kick a moment after load,
- * `?ball=flame|gold|ice|galaxy` picks the streak ball.
+ * `?ball=<id>` shows a shop ball instead of yours, `?flag=<code>` plants that country on the Moon (`?flag=` none: ours).
  */
 function Lab() {
   const params = useSearchParams();
   const auto = params.get("points");
   const { avatarCustomization } = usePlayerAvatar();
-  const [ball, setBall] = useState(() => Math.max(0, BALL_SKINS.findIndex((s) => s.id === params.get("ball"))));
+  // null: your own equipped ball, as the game plays it.
+  const [ball, setBall] = useState<BallStyle | null>(() => BALL_STYLES.find((s) => s.id === params.get("ball"))?.id ?? null);
+  const flagParam = params.get("flag");
   const [cover, setCover] = useState(0);
   const [rest, setRest] = useState(() => Math.max(0, Math.min(MAX_SCORE, Number(params.get("rest")) || 0)));
   const [kick, setKick] = useState<SkyShotKick | null>(null);
@@ -74,10 +77,10 @@ function Lab() {
   }, [waiting, queue, kick]);
 
   const level = gearLevelAt(heightOfScore(score));
-  const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + hot-air balloon", "jetpack + goggles + scarf + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "jetpack + wings + helmet + saucer with boosters", "jetpack + helmet + rocket to ride", "spaceship, ball in hand"][level];
+  const zone = score === 0 ? "kit only" : ["jetpack", "jetpack + goggles + scarf", "jetpack + goggles + scarf + hot-air balloon", "jetpack + goggles + scarf + wings", "jetpack + wings + helmet", "jetpack + wings + helmet + saucer", "jetpack + wings + helmet + saucer with boosters", "jetpack + helmet + rocket to ride", "on the Moon: space suit + flag"][level];
   return (
     <main className="fixed inset-0 overflow-hidden bg-skyshot-deep text-white">
-      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} skin={BALL_SKINS[ball]} onAltitude={onAltitude} onApex={setApex} />
+      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} cover={open ? Math.max(cover, 0.46) : cover} ball={ball ?? undefined} flag={flagParam === null ? undefined : flagParam || null} onAltitude={onAltitude} onApex={setApex} />
       {cover > 0 && <div className="pointer-events-none absolute inset-x-0 bottom-0 rounded-t-[32px] border-t border-white/15 bg-skyshot-night/80" style={{ height: `${cover * 100}%` }} />}
 
       <div className="pointer-events-none absolute left-3 top-3 rounded-2xl bg-black/60 px-3 py-2 text-xs font-bold tabular-nums">
@@ -117,7 +120,10 @@ function Lab() {
           </section>
           <section className="flex flex-wrap items-center gap-1.5">
             <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Ball</span>
-            {BALL_SKINS.map((skin, i) => <button key={skin.id} type="button" className={cn(CHIP, i === ball && ON)} onClick={() => setBall(i)}>{skin.id}</button>)}
+            <select value={ball ?? ""} onChange={(e) => setBall((e.target.value || null) as BallStyle | null)} className={cn(CHIP, "text-white")} aria-label="Ball">
+              <option value="">Your equipped ball</option>
+              {BALL_STYLES.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+            </select>
           </section>
           <section className="flex flex-wrap items-center gap-1.5">
             <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Framing</span>

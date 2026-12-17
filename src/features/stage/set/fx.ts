@@ -4,6 +4,7 @@
  */
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { stageBurst } from '../stageExtras';
 
 export const FX = { gold: '#FFE500', green: '#58CC02', blue: '#1CB0F6', red: '#FF4B4B', white: '#FFFFFF' } as const;
@@ -198,4 +199,13 @@ export function slab(w: number, h: number, depth: number, r: number): THREE.Extr
   s.lineTo(x, y + r).quadraticCurveTo(x, y, x + r, y);
   const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 8 });
   return geo.translate(0, 0, -depth / 2);
+}
+
+/** Static parts that share a material as one geometry: one draw call instead of one per part (old phones feel each). */
+export function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  // Every part is a three.js primitive: indexed, with position, normal and uv.
+  const merged = mergeGeometries(parts, false);
+  parts.forEach((p) => p.dispose());
+  if (!merged) throw new Error('mergeParts: parts do not share attributes');
+  return merged;
 }
