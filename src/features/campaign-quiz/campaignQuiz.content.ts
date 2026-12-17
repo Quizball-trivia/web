@@ -300,7 +300,7 @@ const PLAY_HEADING: Record<CampaignQuizLocale, (label: string) => string> = {
   pt: (label) => `${label}: vamos começar`,
   de: (label) => `${label}: Los geht’s`,
   tr: (label) => `${label}: Hemen Başla`,
-  id: (label) => `Mulai kuis ${label}`,
+  id: (label) => `Mulai ${label}`,
   it: (label) => `Dai il via a ${label}`,
   fr: (label) => `${label} : c’est parti`,
   el: (label) => `Παίξε ${label}`,

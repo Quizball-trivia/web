@@ -15,10 +15,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
 import { buildCampaignQuizMetadata, renderCampaignQuizPage } from "../CampaignQuizServerPage";
-import { CAMPAIGN_QUIZ_SLUGS } from "../campaignQuiz.content";
+import { CAMPAIGN_QUIZ_SLUGS, getCampaignQuizContent } from "../campaignQuiz.content";
 import { CAMPAIGN_SLUG_MAX_LENGTH, CAMPAIGN_SLUG_PATTERN, campaignPublicSlug, campaignQuizPath, campaignSourceSlug, swapCampaignLocalePath } from "../campaignQuiz.routes";
 
-const page = {
+const page: import("../campaignQuiz.types").CampaignQuizPage = {
   category: "team", h1: "Kuis Northwick Rovers, uji pengetahuanmu", lede: "Sepuluh pertanyaan.", about_heading: "Tentang kuis",
   about_blocks: [], score_cta: "{score}/{total} jawaban benar.", footer_banner_text: "Main.", footer_button_label: "Main mode peringkat",
   hero_image_url: "/categories/northwick.webp", hero_image_alt: "Northwick Rovers", seo_title: "Kuis Northwick Rovers, 10 pertanyaan | QuizBall",
@@ -32,6 +32,10 @@ const quiz = (id: boolean | undefined) => ({
 });
 
 describe("Indonesian quiz editions", () => {
+  it("does not repeat Kuis before the localized quiz title", () => {
+    expect(getCampaignQuizContent("arsenal", page, "id")?.playHeading).toBe("Mulai Kuis Northwick Rovers");
+  });
+
   beforeEach(() => {
     api.getCampaignQuiz.mockReset();
     api.listCampaignQuizPages.mockReset().mockRejectedValue(new Error("the catalog is not asked when the quiz says"));
