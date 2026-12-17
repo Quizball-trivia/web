@@ -54,6 +54,8 @@ describe('Ranked grid answer keyboard', () => {
 
   it.each(LOCALES)('preserves edits and requires confirmation after selecting a suggestion in $code', ({ code }) => {
     const { input, submit } = setup(code);
+    expect(input).toHaveAttribute('dir', 'auto');
+    expect(input.classList.contains('text-right')).toBe(code === 'ar');
     const names: Partial<Record<Locale, string>> = { ka: player.nameKa, ru: player.nameRu, ar: player.nameAr, el: player.nameEl };
     const name = names[code] ?? player.nameEn;
     for (const value of ['Messi', 'Mess', '', 'Fer', 'Ferr', 'Ferran', name.slice(0, 3)]) {

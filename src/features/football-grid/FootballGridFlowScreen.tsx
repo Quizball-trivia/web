@@ -2295,7 +2295,10 @@ export function FootballGridTurnPanel({
                 role="combobox"
                 aria-expanded={suggestions.length > 0}
                 aria-controls="grid-typeahead-listbox"
-                className="mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60"
+                className={cn(
+                  'mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60',
+                  locale === 'ar' && 'text-right',
+                )}
               />
               <ul
                 id="grid-typeahead-listbox"
@@ -2310,7 +2313,7 @@ export function FootballGridTurnPanel({
                       onClick={() => pickSuggestion(index)}
                       onMouseEnter={() => setHighlightIndex(index)}
                       className={cn(
-                        'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-left last:border-b-0',
+                        'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-start last:border-b-0',
                         index === highlightIndex ? 'bg-brand-blue/40' : 'hover:bg-white/5',
                       )}
                     >
