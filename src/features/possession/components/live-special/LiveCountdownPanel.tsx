@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -29,7 +30,7 @@ function CountdownAnswerChip({ answer, tone }: { answer: string; tone: 'green' |
       : 'border-brand-green/30 bg-brand-green/10 text-brand-green';
   return (
     <span className={`inline-flex min-w-0 max-w-full items-center rounded-[7px] border px-2 py-1 text-[11px] font-fun font-black ${toneClass}`}>
-      <span className="truncate">{answer}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{answer}</span>
     </span>
   );
 }
@@ -202,7 +203,7 @@ export function LiveCountdownPanel({
 
       {/* Prompt — plain text, no card chrome */}
       <div className="px-1 pt-1">
-        <p className="text-lg font-black font-fun leading-snug text-white">{question.prompt}</p>
+        <p className="text-lg font-black font-fun leading-snug [overflow-wrap:anywhere] text-white">{footballText(question.prompt)}</p>
       </div>
 
       <SpecialResultSummary

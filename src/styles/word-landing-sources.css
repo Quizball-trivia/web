@@ -668,6 +668,7 @@
 @source "../lib/hooks/useProfileNavigation.ts";
 @source "../lib/i18n/client-messages.ts";
 @source "../lib/i18n/dailyChallenge.ts";
+@source "../lib/i18n/digits.ts";
 @source "../lib/i18n/infer-locale.ts";
 @source "../lib/i18n/kaCountries.ts";
 @source "../lib/i18n/locale-config.ts";

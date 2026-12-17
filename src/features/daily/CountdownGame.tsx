@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 import { QuitGameDialog } from "./QuitGameDialog";
@@ -422,7 +423,7 @@ export function CountdownReview({
         return (
           <section key={question.id} className="rounded-[16px] bg-black/18 px-4 py-3" data-testid="countdown-review-round">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-poppins text-sm font-bold leading-snug text-white">{question.prompt}</p>
+              <p className="font-poppins text-sm font-bold leading-snug text-white">{footballText(question.prompt)}</p>
               <span className="shrink-0 rounded-[7px] bg-brand-cyan/15 px-2 py-0.5 font-poppins text-[11px] font-black text-brand-cyan">
                 {t("dailyGames.countdownRoundFound", { found: found.length, total: question.answerGroups.length })}
               </span>
@@ -494,7 +495,7 @@ export function CountdownBoard({
       <span className="inline-flex items-center rounded-[7px] bg-brand-cyan px-2.5 py-1 text-[11px] font-fun font-black uppercase tracking-[0.14em] text-white">
         {category}
       </span>
-      <p className="text-lg font-black font-fun leading-snug text-white">{prompt}</p>
+      <p className="text-lg font-black font-fun leading-snug text-white">{footballText(prompt)}</p>
     </div>
 
     {/* Input — flat blue Figma pill with Send icon, matching ranked. */}

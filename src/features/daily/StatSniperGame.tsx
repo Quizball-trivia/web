@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Crosshair, Minus, Play, Plus, Target } from "lucide-react";
@@ -265,7 +266,7 @@ export function StatSniperGame({
             ) : (
             <>
             <div className="rounded-[24px] border border-white/10 bg-white/5 px-5 py-4 text-center text-white backdrop-blur-sm" style={{ ...poppins, fontWeight: 700, fontSize: "clamp(15px, 1.9vw, 22px)" }}>
-              <p className="[overflow-wrap:anywhere] leading-snug">{q.prompt}</p>
+              <p className="[overflow-wrap:anywhere] leading-snug">{footballText(q.prompt)}</p>
             </div>
 
             {/* Guess readout — brand blue */}

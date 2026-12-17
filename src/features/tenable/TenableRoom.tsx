@@ -87,14 +87,14 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
 
   const top = (
     <TopBar brand={t.brand} seconds={view.phase === "turn" ? secs : null} exitLabel={c.leave} onExit={() => setLeaving(true)}
-      right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">{t.listOf(view.list + 1, view.lists)}</span>} />
+      right={<span className="min-w-0 text-[11px] font-black uppercase tracking-wide text-white/55 [overflow-wrap:anywhere]">{t.listOf(view.list + 1, view.lists)}</span>} />
   );
   const turnSeat = view.turn !== null ? seatOf(view.turn) : null;
   const turnCard = view.phase === "turn" && view.turn !== null && (
     <div data-tenable-turn={myTurn ? "me" : "other"} className={cn("mt-3 rounded-2xl px-4 py-2.5 text-white shadow-lg shadow-black/20", myTurn ? "bg-brand-green" : "bg-brand-blue")}>
       <div className="flex min-w-0 items-center gap-2 text-sm font-black uppercase leading-snug tracking-wide" style={poppins}>
         {!myTurn && turnSeat && <DuelAvatar customization={turnSeat.avatar} size="xs" />}
-        <span className={cn("min-w-0 flex-1 truncate", myTurn && "text-black")}>{myTurn ? t.yourTurn : t.seatTurn(nameOf(view.turn))}</span>
+        <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", myTurn && "text-black")}>{myTurn ? t.yourTurn : t.seatTurn(nameOf(view.turn))}</span>
         {!duel && <Lives lives={view.seats[view.turn].lives} max={view.maxLives} label={t.livesLeft(view.seats[view.turn].lives)} small />}
       </div>
       <TimeBar className="mt-2" share={msLeft / view.turnMs} urgent={msLeft <= 5_000} />

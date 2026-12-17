@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 
@@ -308,7 +309,7 @@ export function TrueFalseBoard({
         minHeight: 'clamp(108px, 15vw, 176px)',
       }}
     >
-      <p className="leading-snug">{prompt}</p>
+      <p className="leading-snug">{footballText(prompt)}</p>
     </div>
 
     {/* Timeout-only inline note (correct/wrong use the fly-in splash). */}

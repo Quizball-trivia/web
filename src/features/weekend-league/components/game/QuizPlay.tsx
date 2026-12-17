@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -97,7 +98,7 @@ function QuizQuestion({
         animate={{ opacity: 1, y: 0 }}
         className="mt-6 font-poppins text-2xl font-black leading-tight text-white"
       >
-        {question.prompt}
+        {footballText(question.prompt)}
       </motion.h2>
 
       {/* Options */}
@@ -124,7 +125,7 @@ function QuizQuestion({
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/10 font-poppins text-sm font-black text-white/70">
                 {OPTION_LETTERS[i]}
               </span>
-              <span className="flex-1 font-poppins text-base font-bold text-white">{opt}</span>
+              <span className="flex-1 font-poppins text-base font-bold text-white">{footballText(opt)}</span>
               {revealed && isCorrect && <Check className="size-5 shrink-0 text-brand-green" strokeWidth={3} />}
               {revealed && isSelected && !isCorrect && <X className="size-5 shrink-0 text-brand-red-soft" strokeWidth={3} />}
             </motion.button>

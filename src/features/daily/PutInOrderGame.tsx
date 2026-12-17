@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useState, useCallback, useEffect } from "react";
 import {
   ArrowLeft,
@@ -342,7 +343,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
                   <p className="mb-1 text-white">
                     {t('dailyGames.dragAndDropInstruction', { instruction: roundInstruction })}
                   </p>
-                  <p className="[overflow-wrap:anywhere] text-center text-xs lg:text-sm text-brand-slate">{round.prompt}</p>
+                  <p className="[overflow-wrap:anywhere] text-center text-xs lg:text-sm text-brand-slate">{footballText(round.prompt)}</p>
                 </div>
               </div>
             </div>

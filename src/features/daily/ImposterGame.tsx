@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
@@ -305,7 +306,7 @@ export function ImposterBoard({
         minHeight: 'clamp(80px, 12vw, 140px)',
       }}
     >
-      <p className="text-center leading-snug">{prompt}</p>
+      <p className="text-center leading-snug">{footballText(prompt)}</p>
       <p className="mt-2 text-center text-white/50" style={{ fontSize: 'clamp(11px, 1.3vw, 16px)', fontWeight: 500 }}>
         {instruction}
       </p>
@@ -355,7 +356,7 @@ export function ImposterBoard({
             }}
           >
             <div className="flex items-center gap-2">
-              <span className="text-center leading-tight">{option.text}</span>
+              <span className="text-center leading-tight">{footballText(option.text)}</span>
               {(isSelected || isRevealCorrect) && (
                 <CheckCircle2 className="size-5 shrink-0" />
               )}

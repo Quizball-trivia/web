@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- Football Logic clue images are CMS-provided runtime URLs. */
 
+import { footballText } from '@/components/game/FootballText';
 import { optimizedRemoteImageProps } from "@/lib/images/remoteImage";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -187,7 +188,7 @@ export function FootballLogicGame({
               fontSize: 'clamp(15px, 1.9vw, 26px)',
             }}
           >
-            <p className="[overflow-wrap:anywhere] leading-snug">{currentQuestion.prompt}</p>
+            <p className="[overflow-wrap:anywhere] leading-snug">{footballText(currentQuestion.prompt)}</p>
           </div>
         )}
 
@@ -252,7 +253,7 @@ export function FootballLogicGame({
             </div>
             {currentQuestion.explanation && (
               <p className="mt-1 text-center text-sm text-white/55" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                {currentQuestion.explanation}
+                {footballText(currentQuestion.explanation)}
               </p>
             )}
           </div>
