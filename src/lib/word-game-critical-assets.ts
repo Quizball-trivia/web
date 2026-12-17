@@ -3,10 +3,15 @@ import fontAssets from "./word-game-font-assets.json";
 // Public word-game pages only: do not add speculative preloads to other screens.
 const WORD_GAME_PATHS = new Set([
   "/it/giochi-di-calcio/trova-l-intruso-calcio",
+  "/id/game-sepak-bola/cari-yang-berbeda",
   "/it/giochi-di-calcio/doppio-ex",
+  "/id/game-sepak-bola/pemain-dua-klub",
   "/it/giochi-di-calcio/corsa-delle-nazionali",
+  "/id/game-sepak-bola/balapan-timnas",
   "/it/giochi-di-calcio/codenames-calcio",
+  "/id/game-sepak-bola/codenames-sepak-bola",
   "/it/giochi-di-calcio/catena-di-calciatori",
+  "/id/game-sepak-bola/sambung-nama-pemain",
   "/en/football-games/football-name-chain",
   "/en/football-games/played-for-both-clubs",
   "/es/juegos-de-futbol/cadena-de-futbolistas",
@@ -36,6 +41,7 @@ const WORD_GAME_PATHS = new Set([
   "/de/fussballspiele/fussball-connections",
   "/fr/jeux-de-foot/connections-foot",
   "/it/giochi-di-calcio/connections-calcio",
+  "/id/game-sepak-bola/koneksi-sepak-bola",
   "/el/podosfairika-paixnidia/connections-podosfairou",
   "/el/podosfairika-paixnidia/epaiksan-kai-stis-dyo-omades",
   "/el/podosfairika-paixnidia/koursa-ethnikon",
@@ -49,6 +55,7 @@ const WORD_GAME_PATHS = new Set([
   "/de/fussballspiele/fussball-darts-501",
   "/fr/jeux-de-foot/flechettes-foot-501",
   "/it/giochi-di-calcio/freccette-calcio-501",
+  "/id/game-sepak-bola/dart-sepak-bola-501",
   "/el/podosfairika-paixnidia/podosfairika-velakia-501",
   "/en/football-games/football-draft-game",
   "/ka/football-games/football-draft-game",
@@ -59,6 +66,7 @@ const WORD_GAME_PATHS = new Set([
   "/de/fussballspiele/fussball-draft-spiel",
   "/fr/jeux-de-foot/draft-de-foot",
   "/it/giochi-di-calcio/draft-calcio",
+  "/id/game-sepak-bola/draft-sepak-bola",
   "/el/podosfairika-paixnidia/podosfairiko-draft",
 ]);
 

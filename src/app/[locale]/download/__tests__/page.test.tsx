@@ -10,7 +10,7 @@ import DownloadPage, { generateMetadata } from '../page';
 describe('official Android download page', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it.each(LOCALES.filter((locale) => locale === 'en' || locale === 'ka' || locale === 'it'))('sets canonical and reciprocal alternates for %s without overriding indexability', async (locale) => {
+  it.each(LOCALES)('sets canonical and reciprocal alternates for %s without overriding indexability', async (locale) => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale }) });
     expect(metadata.alternates?.canonical).toBe(`https://quizball.io/${locale}/download`);
     expect(metadata.alternates?.languages).toEqual({
@@ -21,6 +21,7 @@ describe('official Android download page', () => {
       fr: 'https://quizball.io/fr/download',
       el: 'https://quizball.io/el/download',
       it: 'https://quizball.io/it/download',
+      id: 'https://quizball.io/id/download',
       'x-default': 'https://quizball.io/en/download',
     });
     // Inherit production/preview robots from the root; do not accidentally index previews.

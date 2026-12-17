@@ -11,5 +11,6 @@ export const MATCH_POINT: Record<Locale, string> = {
   de: 'Nur noch eins',
   fr: 'Plus qu’une case',
   el: 'Ένα για τη νίκη',
+  id: "Satu lagi untuk menang",
   it: 'Ne manca una',
 };

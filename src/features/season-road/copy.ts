@@ -267,6 +267,60 @@ const es: RoadCopy = {
   badgeUpgrades: "Sube de grado: Plata en el nivel 25, Oro en el 45",
 };
 
+const id: RoadCopy = {
+  season: "Musim 3",
+  roadLevel: "Level {n}",
+  nextItem: "Item berikutnya: {item} (L{level})",
+  xpLeft: "Sisa {n} XP",
+  games: { one: "~{n} pertandingan", other: "~{n} pertandingan" },
+  allItems: "Semua item di Pass jadi milikmu",
+  roadComplete: "Season Pass selesai",
+  complete: "Tuntas",
+  xpOf: "{xp} / {need} XP",
+  unlocked: "Terbuka",
+  collected: "Sudah diklaim",
+  equip: "Pakai",
+  equipSoon: "Item Pass bisa dipakai setelah Season Pass dimulai",
+  coins: "{n} koin",
+  coinsNote: "Koin untuk toko",
+  helpline: "Bantuan 50/50",
+  helplineNote: "Untuk Kick Off · jadi 100 koin jika kamu belum bermain Kick Off musim ini",
+  start: "Mulai",
+  startNote: "Semua pemain mulai dari sini",
+  stamp: "Season Pass 3",
+  neverSold: "Dapatkan dengan naik level atau buka lewat Season Pass",
+  levels: "Level {from}–{to}",
+  prev: "Level sebelumnya",
+  next: "Level berikutnya",
+  you: "Kamu",
+  locked: "Terkunci",
+  viewRoad: "Lihat Season Pass",
+  guestPitch: "Main untuk membuka hadiah Season 3 — gratis",
+  signUp: "Daftar gratis",
+  free: "Gratis",
+  admitOne: "Untuk satu orang",
+  lv: "L{n}",
+  slots: { ball: "Bola", tifo: "Tifo", card_animation: "Animasi Kartu", celebration: "Selebrasi", frame: "Bingkai", stadium: "Stadion", badge: "Lencana", title: "Gelar" },
+  items: {
+    "road-ball": "Bola Lampu Stadion",
+    "road-tifo": "Bintang Masa Depan",
+    "road-card-move": "Sundulan Pelangi",
+    "road-celebration": "Selebrasi Geser di Bawah Lampu Stadion",
+    "road-ball-live": "Bola Komet",
+    "road-card-move-gold": "Juggling Emas",
+    "road-celebration-live": "Tendangan Gunting Langit",
+    "halfway-hero": "Jagoan di Tengah Perjalanan",
+    "road-tifo-live": "Lampu Stadion Menyala",
+    "road-frame": "Bingkai Season Pass",
+    "season3-road": "Bola Season Pass · S3",
+    "road-stadium": "Stadion Season 3",
+    "road-finisher-look": "Tampilan Penyelesai Umpan",
+    "road-finisher-celebration": "Selebrasi Finisher Terangkat",
+  },
+  helplines: { fifty: "50/50", fans: "Tanya Suporter", freeze: "Bekukan Momen", second: "Bola Kedua" },
+  badgeUpgrades: "Naik tingkat: Perak di level 25, Emas di level 45",
+};
+
 const it: RoadCopy = {
   season: "Stagione 3",
   roadLevel: "Livello {n}",
@@ -591,7 +645,7 @@ const tr: RoadCopy = {
   badgeUpgrades: "Yükselir: 25. seviyede Gümüş, 45. seviyede Altın",
 };
 
-export const ROAD_COPY: Record<Locale, RoadCopy> = { en, de, el, es, it, fr, ka, pt, ru, tr };
+export const ROAD_COPY: Record<Locale, RoadCopy> = { en, de, el, es, id, it, fr, ka, pt, ru, tr };
 
 /** "~4 games" in the viewer's plural form. */
 export function gamesText(copy: RoadCopy, locale: string, n: number): string {

@@ -14,7 +14,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Марадона на чемпионатах мира",
       "pt": "O legado de Maradona na Copa do Mundo",
       "de": "Maradonas WM-Vermächtnis",
-      "it": "L’eredità di Maradona ai Mondiali"
+      "it": "L’eredità di Maradona ai Mondiali",
+      "id": "Warisan Piala Dunia Maradona"
     },
     "prompt": {
       "en": "In the 1990 FIFA World Cup semi-final, Diego Maradona and Argentina defeated which host nation on penalties?",
@@ -24,7 +25,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какую страну-хозяйку Диего Марадона и Аргентина победили по пенальти в полуфинале ЧМ-1990?",
       "pt": "Na semifinal da Copa do Mundo FIFA de 1990, Diego Maradona e a Argentina venceram qual país-sede nos pênaltis?",
       "de": "Gegen welches Gastgeberland gewannen Diego Maradona und Argentinien im Halbfinale der WM 1990 im Elfmeterschießen?",
-      "it": "Contro quale nazionale ospitante vinsero ai rigori Diego Maradona e l’Argentina nella semifinale dei Mondiali del 1990?"
+      "it": "Contro quale nazionale ospitante vinsero ai rigori Diego Maradona e l’Argentina nella semifinale dei Mondiali del 1990?",
+      "id": "Pada semifinal Piala Dunia FIFA 1990, Diego Maradona dan Argentina mengalahkan negara tuan rumah mana lewat adu penalti?"
     },
     "options": [
       {
@@ -37,7 +39,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Испания",
           "pt": "Espanha",
           "de": "Spanien",
-          "it": "Spagna"
+          "it": "Spagna",
+          "id": "Spanyol"
         }
       },
       {
@@ -50,7 +53,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Италия",
           "pt": "Itália",
           "de": "Italien",
-          "it": "Italia"
+          "it": "Italia",
+          "id": "Italia"
         }
       },
       {
@@ -63,7 +67,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "ФРГ",
           "pt": "Alemanha Ocidental",
           "de": "Westdeutschland",
-          "it": "Germania Ovest"
+          "it": "Germania Ovest",
+          "id": "Jerman Barat"
         }
       },
       {
@@ -76,7 +81,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Англия",
           "pt": "Inglaterra",
           "de": "England",
-          "it": "Inghilterra"
+          "it": "Inghilterra",
+          "id": "Inggris"
         }
       }
     ],
@@ -93,7 +99,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Наследие Германии на чемпионатах мира",
       "pt": "O legado da Alemanha na Copa do Mundo",
       "de": "Deutschlands WM-Vermächtnis",
-      "it": "L’eredità della Germania ai Mondiali"
+      "it": "L’eredità della Germania ai Mondiali",
+      "id": "Warisan Piala Dunia Jerman"
     },
     "prompt": {
       "en": "Which German player scored twice against Portugal in the 2006 World Cup third-place match?",
@@ -103,7 +110,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой немецкий игрок сделал дубль в ворота Португалии в матче за третье место ЧМ-2006?",
       "pt": "Qual jogador alemão marcou duas vezes contra Portugal na disputa pelo terceiro lugar da Copa do Mundo de 2006?",
       "de": "Welcher deutsche Spieler erzielte im Spiel um Platz drei der WM 2006 gegen Portugal zwei Tore?",
-      "it": "Quale calciatore tedesco segnò una doppietta contro il Portogallo nella finale per il terzo posto dei Mondiali 2006?"
+      "it": "Quale calciatore tedesco segnò una doppietta contro il Portogallo nella finale per il terzo posto dei Mondiali 2006?",
+      "id": "Pemain Jerman mana yang mencetak dua gol ke gawang Portugal dalam laga perebutan tempat ketiga Piala Dunia 2006?"
     },
     "options": [
       {
@@ -116,7 +124,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Михаэль Баллак",
           "pt": "Michael Ballack",
           "de": "Michael Ballack",
-          "it": "Michael Ballack"
+          "it": "Michael Ballack",
+          "id": "Michael Ballack"
         }
       },
       {
@@ -129,7 +138,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Мирослав Клозе",
           "pt": "Miroslav Klose",
           "de": "Miroslav Klose",
-          "it": "Miroslav Klose"
+          "it": "Miroslav Klose",
+          "id": "Miroslav Klose"
         }
       },
       {
@@ -142,7 +152,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бастиан Швайнштайгер",
           "pt": "Bastian Schweinsteiger",
           "de": "Bastian Schweinsteiger",
-          "it": "Bastian Schweinsteiger"
+          "it": "Bastian Schweinsteiger",
+          "id": "Bastian Schweinsteiger"
         }
       },
       {
@@ -155,7 +166,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Лукас Подольски",
           "pt": "Lukas Podolski",
           "de": "Lukas Podolski",
-          "it": "Lukas Podolski"
+          "it": "Lukas Podolski",
+          "id": "Lukas Podolski"
         }
       }
     ],
@@ -172,7 +184,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Премьер-лига",
       "pt": "Premier League",
       "de": "Premier League",
-      "it": "Premier League"
+      "it": "Premier League",
+      "id": "Liga Inggris"
     },
     "prompt": {
       "en": "Which former Leeds United player was famously nicknamed the \"Yorkshire Pele\"?",
@@ -182,7 +195,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто из бывших игроков «Лидс Юнайтед» получил прозвище «Йоркширский Пеле»?",
       "pt": "Qual ex-jogador do Leeds United ficou famoso pelo apelido de \"Pelé de Yorkshire\"?",
       "de": "Welcher ehemalige Spieler von Leeds United trug den berühmten Spitznamen „Yorkshire Pelé“?",
-      "it": "Quale ex calciatore del Leeds United era soprannominato \"Yorkshire Pele\"?"
+      "it": "Quale ex calciatore del Leeds United era soprannominato \"Yorkshire Pele\"?",
+      "id": "Mantan pemain Leeds United mana yang terkenal dijuluki \"Pelé Yorkshire\"?"
     },
     "options": [
       {
@@ -195,7 +209,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Джеймс Милнер",
           "pt": "James Milner",
           "de": "James Milner",
-          "it": "James Milner"
+          "it": "James Milner",
+          "id": "James Milner"
         }
       },
       {
@@ -208,7 +223,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Калвин Филлипс",
           "pt": "Kalvin Phillips",
           "de": "Kalvin Phillips",
-          "it": "Kalvin Phillips"
+          "it": "Kalvin Phillips",
+          "id": "Kalvin Phillips"
         }
       },
       {
@@ -221,7 +237,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Дэвид Бэтти",
           "pt": "David Batty",
           "de": "David Batty",
-          "it": "David Batty"
+          "it": "David Batty",
+          "id": "David Batty"
         }
       },
       {
@@ -234,7 +251,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Арчи Грей",
           "pt": "Archie Gray",
           "de": "Archie Gray",
-          "it": "Archie Gray"
+          "it": "Archie Gray",
+          "id": "Archie Gray"
         }
       }
     ],
@@ -251,7 +269,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Мечта Нидерландов на чемпионатах мира",
       "pt": "O sonho dos Países Baixos na Copa do Mundo",
       "de": "Der WM-Traum der Niederlande",
-      "it": "Il sogno mondiale dei Paesi Bassi"
+      "it": "Il sogno mondiale dei Paesi Bassi",
+      "id": "Mimpi Belanda di Piala Dunia"
     },
     "prompt": {
       "en": "Which country managed to end the historic run of the Netherlands in the 1974 World Cup final match by a score of 2-1?",
@@ -261,7 +280,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая страна обыграла Нидерланды в финале ЧМ-1974 со счетом 2:1?",
       "pt": "Qual país encerrou a campanha histórica dos Países Baixos na final da Copa do Mundo de 1974, vencendo por 2 a 1?",
       "de": "Welches Land beendete den historischen Lauf der Niederlande im WM-Finale 1974 mit einem 2:1?",
-      "it": "Contro quale nazionale persero 2-1 i Paesi Bassi nella finale dei Mondiali del 1974?"
+      "it": "Contro quale nazionale persero 2-1 i Paesi Bassi nella finale dei Mondiali del 1974?",
+      "id": "Negara mana yang mengakhiri perjalanan bersejarah Belanda di final Piala Dunia 1974 dengan skor 2-1?"
     },
     "options": [
       {
@@ -274,7 +294,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бразилия",
           "pt": "Brasil",
           "de": "Brasilien",
-          "it": "Brasile"
+          "it": "Brasile",
+          "id": "Brasil"
         }
       },
       {
@@ -287,7 +308,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Аргентина",
           "pt": "Argentina",
           "de": "Argentinien",
-          "it": "Argentina"
+          "it": "Argentina",
+          "id": "Argentina"
         }
       },
       {
@@ -300,7 +322,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "ФРГ",
           "pt": "Alemanha Ocidental",
           "de": "Westdeutschland",
-          "it": "Germania Ovest"
+          "it": "Germania Ovest",
+          "id": "Jerman Barat"
         }
       },
       {
@@ -313,7 +336,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Швеция",
           "pt": "Suécia",
           "de": "Schweden",
-          "it": "Svezia"
+          "it": "Svezia",
+          "id": "Swedia"
         }
       }
     ],
@@ -330,7 +354,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-1978 в Аргентине",
       "pt": "Copa do Mundo: Argentina 1978",
       "de": "WM 1978 in Argentinien",
-      "it": "Mondiali Argentina 1978"
+      "it": "Mondiali Argentina 1978",
+      "id": "Piala Dunia Argentina 1978"
     },
     "prompt": {
       "en": "Which confederation did the winning team of the World Cup 1978 represent?",
@@ -340,7 +365,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какую конфедерацию представляла команда-победитель чемпионата мира 1978 года?",
       "pt": "De qual confederação era a seleção campeã da Copa do Mundo de 1978?",
       "de": "Welchen Kontinentalverband vertrat das Siegerteam der WM 1978?",
-      "it": "Quale confederazione rappresentava la nazionale vincitrice dei Mondiali 1978?"
+      "it": "Quale confederazione rappresentava la nazionale vincitrice dei Mondiali 1978?",
+      "id": "Konfederasi mana yang diwakili tim juara Piala Dunia 1978?"
     },
     "options": [
       {
@@ -353,7 +379,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "УЕФА",
           "pt": "UEFA",
           "de": "UEFA",
-          "it": "UEFA"
+          "it": "UEFA",
+          "id": "UEFA"
         }
       },
       {
@@ -366,7 +393,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "КОНКАКАФ",
           "pt": "CONCACAF",
           "de": "CONCACAF",
-          "it": "CONCACAF"
+          "it": "CONCACAF",
+          "id": "CONCACAF"
         }
       },
       {
@@ -379,7 +407,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "КОНМЕБОЛ",
           "pt": "CONMEBOL",
           "de": "CONMEBOL",
-          "it": "CONMEBOL"
+          "it": "CONMEBOL",
+          "id": "CONMEBOL"
         }
       },
       {
@@ -392,7 +421,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "КАФ",
           "pt": "CAF",
           "de": "CAF",
-          "it": "CAF"
+          "it": "CAF",
+          "id": "CAF"
         }
       }
     ],
@@ -409,7 +439,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Ла Лига",
       "pt": "La Liga",
       "de": "La Liga",
-      "it": "La Liga"
+      "it": "La Liga",
+      "id": "La Liga"
     },
     "prompt": {
       "en": "In 2010, Barcelona signed which Spanish striker from Valencia who went on to score in the 2011 Champions League final?",
@@ -419,7 +450,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какого испанского нападающего «Барселона» подписала у «Валенсии» в 2010 году, и который затем забил гол в финале Лиги чемпионов 2011 года?",
       "pt": "Em 2010, o Barcelona contratou do Valencia qual atacante espanhol, que depois marcou na final da Champions League de 2011?",
       "de": "Welchen spanischen Stürmer verpflichtete Barcelona 2010 vom FC Valencia, der später im Champions-League-Finale 2011 ein Tor erzielte?",
-      "it": "Quale attaccante spagnolo, acquistato dal Barcellona nel 2010 dal Valencia, segnò nella finale di Champions League del 2011?"
+      "it": "Quale attaccante spagnolo, acquistato dal Barcellona nel 2010 dal Valencia, segnò nella finale di Champions League del 2011?",
+      "id": "Pada 2010, Barcelona merekrut penyerang Spanyol mana dari Valencia yang kemudian mencetak gol di final Liga Champions 2011?"
     },
     "options": [
       {
@@ -432,7 +464,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Давид Вилья",
           "pt": "David Villa",
           "de": "David Villa",
-          "it": "David Villa"
+          "it": "David Villa",
+          "id": "David Villa"
         }
       },
       {
@@ -445,7 +478,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Пако Алькасер",
           "pt": "Paco Alcácer",
           "de": "Paco Alcácer",
-          "it": "Paco Alcácer"
+          "it": "Paco Alcácer",
+          "id": "Paco Alcácer"
         }
       },
       {
@@ -458,7 +492,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Боян Кркич",
           "pt": "Bojan Krkić",
           "de": "Bojan Krkić",
-          "it": "Bojan Krkić"
+          "it": "Bojan Krkić",
+          "id": "Bojan Krkić"
         }
       },
       {
@@ -471,7 +506,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Нолито",
           "pt": "Nolito",
           "de": "Nolito",
-          "it": "Nolito"
+          "it": "Nolito",
+          "id": "Nolito"
         }
       }
     ],
@@ -488,7 +524,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Премьер-лига",
       "pt": "Premier League",
       "de": "Premier League",
-      "it": "Premier League"
+      "it": "Premier League",
+      "id": "Liga Inggris"
     },
     "prompt": {
       "en": "What color is the traditional Everton home shirt?",
@@ -498,7 +535,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какого цвета традиционная домашняя футболка «Эвертона»?",
       "pt": "Qual é a cor tradicional do uniforme do Everton como mandante?",
       "de": "Welche Farbe hat Evertons traditionelles Heimtrikot?",
-      "it": "Di che colore è la tradizionale maglia casalinga dell’Everton?"
+      "it": "Di che colore è la tradizionale maglia casalinga dell’Everton?",
+      "id": "Apa warna tradisional seragam kandang Everton?"
     },
     "options": [
       {
@@ -511,7 +549,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Красная",
           "pt": "Vermelho",
           "de": "Rot",
-          "it": "Rossa"
+          "it": "Rossa",
+          "id": "Merah"
         }
       },
       {
@@ -524,7 +563,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Черная",
           "pt": "Preto",
           "de": "Schwarz",
-          "it": "Nera"
+          "it": "Nera",
+          "id": "Hitam"
         }
       },
       {
@@ -537,7 +577,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Королевский синий",
           "pt": "Azul royal",
           "de": "Königsblau",
-          "it": "Blu reale"
+          "it": "Blu reale",
+          "id": "Biru Royal"
         }
       },
       {
@@ -550,7 +591,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Белая",
           "pt": "Branco",
           "de": "Weiß",
-          "it": "Bianca"
+          "it": "Bianca",
+          "id": "Putih"
         }
       }
     ],
@@ -567,7 +609,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-2014 в Бразилии",
       "pt": "Copa do Mundo: Brasil 2014",
       "de": "WM 2014 in Brasilien",
-      "it": "Mondiali Brasile 2014"
+      "it": "Mondiali Brasile 2014",
+      "id": "Piala Dunia Brasil 2014"
     },
     "prompt": {
       "en": "Which stadium hosted the final of the World Cup 2014?",
@@ -577,7 +620,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "На каком стадионе прошёл финал чемпионата мира 2014 года?",
       "pt": "Qual estádio recebeu a final da Copa do Mundo de 2014?",
       "de": "In welchem Stadion fand das Finale der WM 2014 statt?",
-      "it": "Quale stadio ha ospitato la finale dei Mondiali 2014?"
+      "it": "Quale stadio ha ospitato la finale dei Mondiali 2014?",
+      "id": "Stadion mana yang menjadi tuan rumah final Piala Dunia 2014?"
     },
     "options": [
       {
@@ -590,7 +634,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Арена Коринтианс",
           "pt": "Arena Corinthians",
           "de": "Arena Corinthians",
-          "it": "Arena Corinthians"
+          "it": "Arena Corinthians",
+          "id": "Arena Corinthians"
         }
       },
       {
@@ -603,7 +648,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Минейран",
           "pt": "Mineirão",
           "de": "Mineirão",
-          "it": "Mineirão"
+          "it": "Mineirão",
+          "id": "Mineirão"
         }
       },
       {
@@ -616,7 +662,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Национальный стадион",
           "pt": "Estádio Nacional",
           "de": "Estádio Nacional",
-          "it": "Estádio Nacional"
+          "it": "Estádio Nacional",
+          "id": "Estádio Nacional"
         }
       },
       {
@@ -629,7 +676,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Маракана",
           "pt": "Maracanã",
           "de": "Maracanã",
-          "it": "Maracanã"
+          "it": "Maracanã",
+          "id": "Maracanã"
         }
       }
     ],
@@ -646,7 +694,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "Which player holds the record for the most goals in a single calendar year (91 goals in 2012)?",
@@ -656,7 +705,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой игрок установил рекорд по голам за один календарный год — 91 гол в 2012 году?",
       "pt": "Qual jogador detém o recorde de mais gols em um único ano civil (91 gols em 2012)?",
       "de": "Welcher Spieler hält den Rekord für die meisten Tore in einem Kalenderjahr (91 Tore im Jahr 2012)?",
-      "it": "Quale calciatore detiene il record di gol segnati in un anno solare (91 gol nel 2012)?"
+      "it": "Quale calciatore detiene il record di gol segnati in un anno solare (91 gol nel 2012)?",
+      "id": "Pemain mana yang memegang rekor gol terbanyak dalam satu tahun kalender (91 gol pada 2012)?"
     },
     "options": [
       {
@@ -669,7 +719,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Криштиану Роналду",
           "pt": "Cristiano Ronaldo",
           "de": "Cristiano Ronaldo",
-          "it": "Cristiano Ronaldo"
+          "it": "Cristiano Ronaldo",
+          "id": "Cristiano Ronaldo"
         }
       },
       {
@@ -682,7 +733,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Пеле",
           "pt": "Pelé",
           "de": "Pelé",
-          "it": "Pelé"
+          "it": "Pelé",
+          "id": "Pelé"
         }
       },
       {
@@ -695,7 +747,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Герд Мюллер",
           "pt": "Gerd Müller",
           "de": "Gerd Müller",
-          "it": "Gerd Müller"
+          "it": "Gerd Müller",
+          "id": "Gerd Müller"
         }
       },
       {
@@ -708,7 +761,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Лионель Месси",
           "pt": "Lionel Messi",
           "de": "Lionel Messi",
-          "it": "Lionel Messi"
+          "it": "Lionel Messi",
+          "id": "Lionel Messi"
         }
       }
     ],
@@ -725,7 +779,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Евро",
       "pt": "Euro da UEFA",
       "de": "UEFA EURO",
-      "it": "UEFA EURO"
+      "it": "UEFA EURO",
+      "id": "UEFA EURO"
     },
     "prompt": {
       "en": "Which national team won the UEFA Euro 2020 title?",
@@ -735,7 +790,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая сборная выиграла Евро-2020?",
       "pt": "Qual seleção venceu a Euro da UEFA de 2020?",
       "de": "Welche Nationalmannschaft gewann die UEFA EURO 2020?",
-      "it": "Quale nazionale ha vinto UEFA EURO 2020?"
+      "it": "Quale nazionale ha vinto UEFA EURO 2020?",
+      "id": "Tim nasional mana yang menjuarai UEFA Euro 2020?"
     },
     "options": [
       {
@@ -748,7 +804,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Англия",
           "pt": "Inglaterra",
           "de": "England",
-          "it": "Inghilterra"
+          "it": "Inghilterra",
+          "id": "Inggris"
         }
       },
       {
@@ -761,7 +818,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Италия",
           "pt": "Itália",
           "de": "Italien",
-          "it": "Italia"
+          "it": "Italia",
+          "id": "Italia"
         }
       },
       {
@@ -774,7 +832,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Испания",
           "pt": "Espanha",
           "de": "Spanien",
-          "it": "Spagna"
+          "it": "Spagna",
+          "id": "Spanyol"
         }
       },
       {
@@ -787,7 +846,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Дания",
           "pt": "Dinamarca",
           "de": "Dänemark",
-          "it": "Danimarca"
+          "it": "Danimarca",
+          "id": "Denmark"
         }
       }
     ],
@@ -804,7 +864,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Мечта Роналду о чемпионате мира",
       "pt": "O sonho de Ronaldo na Copa do Mundo",
       "de": "Ronaldos WM-Traum",
-      "it": "Il sogno mondiale di Ronaldo"
+      "it": "Il sogno mondiale di Ronaldo",
+      "id": "Impian Ronaldo di Piala Dunia"
     },
     "prompt": {
       "en": "Who coached Brazil in 1994 and kept 17-year-old Ronaldo on the bench for the whole tournament?",
@@ -814,7 +875,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто тренировал Бразилию в 1994-м и продержал 17-летнего Роналдо в запасе весь турнир?",
       "pt": "Quem comandou o Brasil em 1994 e deixou Ronaldo, de 17 anos, no banco durante todo o torneio?",
       "de": "Wer trainierte Brasilien 1994 und ließ den 17-jährigen Ronaldo während des gesamten Turniers auf der Bank?",
-      "it": "Chi allenava il Brasile nel 1994 e tenne in panchina il diciassettenne Ronaldo per tutto il torneo?"
+      "it": "Chi allenava il Brasile nel 1994 e tenne in panchina il diciassettenne Ronaldo per tutto il torneo?",
+      "id": "Siapa yang melatih Brasil pada 1994 dan mencadangkan Ronaldo yang berusia 17 tahun sepanjang turnamen?"
     },
     "options": [
       {
@@ -827,7 +889,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Луис Фелипе Сколари",
           "pt": "Luiz Felipe Scolari",
           "de": "Luiz Felipe Scolari",
-          "it": "Luiz Felipe Scolari"
+          "it": "Luiz Felipe Scolari",
+          "id": "Luiz Felipe Scolari"
         }
       },
       {
@@ -840,7 +903,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Марио Загалло",
           "pt": "Mário Zagallo",
           "de": "Mário Zagallo",
-          "it": "Mário Zagallo"
+          "it": "Mário Zagallo",
+          "id": "Mário Zagallo"
         }
       },
       {
@@ -853,7 +917,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Карлос Альберто Паррейра",
           "pt": "Carlos Alberto Parreira",
           "de": "Carlos Alberto Parreira",
-          "it": "Carlos Alberto Parreira"
+          "it": "Carlos Alberto Parreira",
+          "id": "Carlos Alberto Parreira"
         }
       },
       {
@@ -866,7 +931,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Вандерлей Лушембурго",
           "pt": "Vanderlei Luxemburgo",
           "de": "Vanderlei Luxemburgo",
-          "it": "Vanderlei Luxemburgo"
+          "it": "Vanderlei Luxemburgo",
+          "id": "Vanderlei Luxemburgo"
         }
       }
     ],
@@ -883,7 +949,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "How many teams will play in the next tournament after the 2022 FIFA World Cup?",
@@ -893,7 +960,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Сколько команд сыграет в следующем турнире после чемпионата мира по футболу 2022 года?",
       "pt": "Quantos times disputarão a próxima Copa do Mundo FIFA após a edição de 2022?",
       "de": "Wie viele Mannschaften spielen beim nächsten Turnier nach der FIFA-Weltmeisterschaft 2022?",
-      "it": "Quante squadre erano previste per l’edizione dei Mondiali successiva a quella del 2022?"
+      "it": "Quante squadre erano previste per l’edizione dei Mondiali successiva a quella del 2022?",
+      "id": "Berapa tim yang akan bertanding di turnamen berikutnya setelah Piala Dunia FIFA 2022?"
     },
     "options": [
       {
@@ -906,7 +974,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "32",
           "pt": "32",
           "de": "32",
-          "it": "32"
+          "it": "32",
+          "id": "32"
         }
       },
       {
@@ -919,7 +988,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "40",
           "pt": "40",
           "de": "40",
-          "it": "40"
+          "it": "40",
+          "id": "40"
         }
       },
       {
@@ -932,7 +1002,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "48",
           "pt": "48",
           "de": "48",
-          "it": "48"
+          "it": "48",
+          "id": "48"
         }
       },
       {
@@ -945,7 +1016,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "64",
           "pt": "64",
           "de": "64",
-          "it": "64"
+          "it": "64",
+          "id": "64"
         }
       }
     ],
@@ -962,7 +1034,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Англия",
       "pt": "Inglaterra",
       "de": "England",
-      "it": "Inghilterra"
+      "it": "Inghilterra",
+      "id": "Inggris"
     },
     "prompt": {
       "en": "Who was England's top scorer at the 1990 FIFA World Cup?",
@@ -972,7 +1045,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто стал лучшим бомбардиром сборной Англии на чемпионате мира 1990 года?",
       "pt": "Quem foi o artilheiro da Inglaterra na Copa do Mundo FIFA de 1990?",
       "de": "Wer war Englands bester Torschütze bei der FIFA-Weltmeisterschaft 1990?",
-      "it": "Chi fu il miglior marcatore dell'Inghilterra alla Coppa del Mondo FIFA 1990?"
+      "it": "Chi fu il miglior marcatore dell'Inghilterra alla Coppa del Mondo FIFA 1990?",
+      "id": "Siapa pencetak gol terbanyak Inggris di Piala Dunia FIFA 1990?"
     },
     "options": [
       {
@@ -985,7 +1059,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Дэвид Платт",
           "pt": "David Platt",
           "de": "David Platt",
-          "it": "David Platt"
+          "it": "David Platt",
+          "id": "David Platt"
         }
       },
       {
@@ -998,7 +1073,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Гари Линекер",
           "pt": "Gary Lineker",
           "de": "Gary Lineker",
-          "it": "Gary Lineker"
+          "it": "Gary Lineker",
+          "id": "Gary Lineker"
         }
       },
       {
@@ -1011,7 +1087,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Пол Гаскойн",
           "pt": "Paul Gascoigne",
           "de": "Paul Gascoigne",
-          "it": "Paul Gascoigne"
+          "it": "Paul Gascoigne",
+          "id": "Paul Gascoigne"
         }
       },
       {
@@ -1024,7 +1101,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Питер Бирдсли",
           "pt": "Peter Beardsley",
           "de": "Peter Beardsley",
-          "it": "Peter Beardsley"
+          "it": "Peter Beardsley",
+          "id": "Peter Beardsley"
         }
       }
     ],
@@ -1041,7 +1119,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Марадона на чемпионатах мира",
       "pt": "O legado de Maradona na Copa do Mundo",
       "de": "Maradonas WM-Vermächtnis",
-      "it": "L’eredità di Maradona ai Mondiali"
+      "it": "L’eredità di Maradona ai Mondiali",
+      "id": "Warisan Piala Dunia Maradona"
     },
     "prompt": {
       "en": "Who scored the winning goal in the 1986 FIFA World Cup Final from a pass provided by Diego Maradona?",
@@ -1051,7 +1130,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил победный гол в финале чемпионата мира ФИФА 1986 года после передачи Диего Марадоны?",
       "pt": "Quem marcou o gol do título na final da Copa do Mundo FIFA de 1986 após passe de Diego Maradona?",
       "de": "Wer erzielte nach einer Vorlage von Diego Maradona das Siegtor im Finale der FIFA-Weltmeisterschaft 1986?",
-      "it": "Chi segnò il gol della vittoria nella finale della Coppa del Mondo FIFA 1986, su assist di Diego Maradona?"
+      "it": "Chi segnò il gol della vittoria nella finale della Coppa del Mondo FIFA 1986, su assist di Diego Maradona?",
+      "id": "Siapa yang mencetak gol kemenangan di final Piala Dunia FIFA 1986 setelah menerima umpan dari Diego Maradona?"
     },
     "options": [
       {
@@ -1064,7 +1144,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Хорхе Вальдано",
           "pt": "Jorge Valdano",
           "de": "Jorge Valdano",
-          "it": "Jorge Valdano"
+          "it": "Jorge Valdano",
+          "id": "Jorge Valdano"
         }
       },
       {
@@ -1077,7 +1158,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Хорхе Бурручага",
           "pt": "Jorge Burruchaga",
           "de": "Jorge Burruchaga",
-          "it": "Jorge Burruchaga"
+          "it": "Jorge Burruchaga",
+          "id": "Jorge Burruchaga"
         }
       },
       {
@@ -1090,7 +1172,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Оскар Руджери",
           "pt": "Oscar Ruggeri",
           "de": "Oscar Ruggeri",
-          "it": "Oscar Ruggeri"
+          "it": "Oscar Ruggeri",
+          "id": "Oscar Ruggeri"
         }
       },
       {
@@ -1103,7 +1186,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Клаудио Каниджа",
           "pt": "Claudio Caniggia",
           "de": "Claudio Caniggia",
-          "it": "Claudio Caniggia"
+          "it": "Claudio Caniggia",
+          "id": "Claudio Caniggia"
         }
       }
     ],
@@ -1120,7 +1204,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Бавария",
       "pt": "Bayern de Munique",
       "de": "Bayern München",
-      "it": "Bayern Monaco"
+      "it": "Bayern Monaco",
+      "id": "Bayern Munich"
     },
     "prompt": {
       "en": "Who is the head coach of Bayern Munich in 2025-2026?",
@@ -1130,7 +1215,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто является главным тренером «Баварии» в сезоне 2025-2026?",
       "pt": "Quem é o técnico do Bayern de Munique na temporada 2025-2026?",
       "de": "Wer ist in der Saison 2025/26 Cheftrainer des FC Bayern München?",
-      "it": "Chi è l'allenatore del Bayern Monaco nella stagione 2025-2026?"
+      "it": "Chi è l'allenatore del Bayern Monaco nella stagione 2025-2026?",
+      "id": "Siapa pelatih kepala Bayern Munich pada 2025-2026?"
     },
     "options": [
       {
@@ -1143,7 +1229,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Томас Тухель",
           "pt": "Thomas Tuchel",
           "de": "Thomas Tuchel",
-          "it": "Thomas Tuchel"
+          "it": "Thomas Tuchel",
+          "id": "Thomas Tuchel"
         }
       },
       {
@@ -1156,7 +1243,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Ханси Флик",
           "pt": "Hansi Flick",
           "de": "Hansi Flick",
-          "it": "Hansi Flick"
+          "it": "Hansi Flick",
+          "id": "Hansi Flick"
         }
       },
       {
@@ -1169,7 +1257,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Венсан Компани",
           "pt": "Vincent Kompany",
           "de": "Vincent Kompany",
-          "it": "Vincent Kompany"
+          "it": "Vincent Kompany",
+          "id": "Vincent Kompany"
         }
       },
       {
@@ -1182,7 +1271,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Юлиан Нагельсманн",
           "pt": "Julian Nagelsmann",
           "de": "Julian Nagelsmann",
-          "it": "Julian Nagelsmann"
+          "it": "Julian Nagelsmann",
+          "id": "Julian Nagelsmann"
         }
       }
     ],
@@ -1199,7 +1289,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Португалия",
       "pt": "Portugal",
       "de": "Portugal",
-      "it": "Portogallo"
+      "it": "Portogallo",
+      "id": "Portugal"
     },
     "prompt": {
       "en": "In which year did Portugal win their first-ever major trophy at the UEFA European Championship?",
@@ -1209,7 +1300,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "В каком году Португалия выиграла свой первый крупный трофей на UEFA Чемпионате Европы?",
       "pt": "Em que ano Portugal conquistou seu primeiro grande título, na Eurocopa?",
       "de": "In welchem Jahr gewann Portugal bei der UEFA-Europameisterschaft seinen ersten großen Titel?",
-      "it": "In che anno il Portogallo ha vinto il suo primo trofeo importante agli Europei?"
+      "it": "In che anno il Portogallo ha vinto il suo primo trofeo importante agli Europei?",
+      "id": "Pada tahun berapa Portugal meraih gelar besar pertamanya di Kejuaraan Eropa UEFA?"
     },
     "options": [
       {
@@ -1222,7 +1314,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2004",
           "pt": "2004",
           "de": "2004",
-          "it": "2004"
+          "it": "2004",
+          "id": "2004"
         }
       },
       {
@@ -1235,7 +1328,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2012",
           "pt": "2012",
           "de": "2012",
-          "it": "2012"
+          "it": "2012",
+          "id": "2012"
         }
       },
       {
@@ -1248,7 +1342,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2016",
           "pt": "2016",
           "de": "2016",
-          "it": "2016"
+          "it": "2016",
+          "id": "2016"
         }
       },
       {
@@ -1261,7 +1356,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2020",
           "pt": "2020",
           "de": "2020",
-          "it": "2020"
+          "it": "2020",
+          "id": "2020"
         }
       }
     ],
@@ -1278,7 +1374,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Премьер-лига",
       "pt": "Premier League",
       "de": "Premier League",
-      "it": "Premier League"
+      "it": "Premier League",
+      "id": "Liga Inggris"
     },
     "prompt": {
       "en": "Which team won the title in 2011–12 thanks to a 94th-minute goal by Sergio Aguero?",
@@ -1288,7 +1385,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая команда выиграла чемпионский титул в сезоне 2011–12 благодаря голу Серхио Агуэро на 94-й минуте?",
       "pt": "Qual time foi campeão da temporada 2011–12 graças a um gol de Sergio Aguero aos 94 minutos?",
       "de": "Welche Mannschaft wurde 2011/12 dank Sergio Agüeros Tor in der 94. Minute Meister?",
-      "it": "Quale squadra vinse il titolo nel 2011-12 grazie a un gol di Sergio Agüero al 94° minuto?"
+      "it": "Quale squadra vinse il titolo nel 2011-12 grazie a un gol di Sergio Agüero al 94° minuto?",
+      "id": "Tim mana yang menjuarai liga pada 2011–12 berkat gol Sergio Aguero pada menit ke-94?"
     },
     "options": [
       {
@@ -1301,7 +1399,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Манчестер Юнайтед",
           "pt": "Manchester United",
           "de": "Manchester United",
-          "it": "Manchester United"
+          "it": "Manchester United",
+          "id": "Manchester United"
         }
       },
       {
@@ -1314,7 +1413,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Манчестер Сити",
           "pt": "Manchester City",
           "de": "Manchester City",
-          "it": "Manchester City"
+          "it": "Manchester City",
+          "id": "Manchester City"
         }
       },
       {
@@ -1327,7 +1427,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Челси",
           "pt": "Chelsea",
           "de": "Chelsea",
-          "it": "Chelsea"
+          "it": "Chelsea",
+          "id": "Chelsea"
         }
       },
       {
@@ -1340,7 +1441,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Ливерпуль",
           "pt": "Liverpool",
           "de": "Liverpool",
-          "it": "Liverpool"
+          "it": "Liverpool",
+          "id": "Liverpool"
         }
       }
     ],
@@ -1357,7 +1459,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Лига чемпионов",
       "pt": "Champions League",
       "de": "Champions League",
-      "it": "Champions League"
+      "it": "Champions League",
+      "id": "Liga Champions"
     },
     "prompt": {
       "en": "In what year did the UEFA Champions League introduce the new \"League Phase\" format replacing the traditional group stage?",
@@ -1367,7 +1470,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "В каком году UEFA Champions League ввела новый формат «Общего этапа» взамен традиционного группового?",
       "pt": "Em que ano a UEFA Champions League adotou o novo formato de \"fase de liga\", que substituiu a tradicional fase de grupos?",
       "de": "In welchem Jahr führte die UEFA Champions League das neue Ligaphasenformat ein, das die traditionelle Gruppenphase ersetzte?",
-      "it": "In quale anno la UEFA Champions League ha introdotto il nuovo formato \"fase campionato\", sostituendo la tradizionale fase a gironi?"
+      "it": "In quale anno la UEFA Champions League ha introdotto il nuovo formato \"fase campionato\", sostituendo la tradizionale fase a gironi?",
+      "id": "Pada tahun berapa Liga Champions UEFA memperkenalkan format baru \"Fase Liga\" untuk menggantikan fase grup tradisional?"
     },
     "options": [
       {
@@ -1380,7 +1484,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2022",
           "pt": "2022",
           "de": "2022",
-          "it": "2022"
+          "it": "2022",
+          "id": "2022"
         }
       },
       {
@@ -1393,7 +1498,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2023",
           "pt": "2023",
           "de": "2023",
-          "it": "2023"
+          "it": "2023",
+          "id": "2023"
         }
       },
       {
@@ -1406,7 +1512,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2024",
           "pt": "2024",
           "de": "2024",
-          "it": "2024"
+          "it": "2024",
+          "id": "2024"
         }
       },
       {
@@ -1419,7 +1526,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2025",
           "pt": "2025",
           "de": "2025",
-          "it": "2025"
+          "it": "2025",
+          "id": "2025"
         }
       }
     ],
@@ -1436,7 +1544,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Владычество Пеле на чемпионатах мира",
       "pt": "O reinado de Pelé na Copa do Mundo",
       "de": "Pelés WM-Ära",
-      "it": "Il regno di Pelé ai Mondiali"
+      "it": "Il regno di Pelé ai Mondiali",
+      "id": "Dominasi Pelé di Piala Dunia"
     },
     "prompt": {
       "en": "When Pelé and Brazil lost the coin toss for kit colors against Sweden in the 1958 FIFA World Cup final, how did the team logistics staff solve the uniform crisis?",
@@ -1446,7 +1555,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Как Бразилия решила проблему совпадения цветов формы со Швецией в финале ЧМ-1958?",
       "pt": "Quando Pelé e o Brasil perderam no cara ou coroa a escolha das cores dos uniformes contra a Suécia na final da Copa do Mundo FIFA de 1958, como a equipe de logística resolveu o problema?",
       "de": "Wie löste das Betreuerteam das Trikotproblem, nachdem Pelé und Brasilien beim Münzwurf um die Trikotfarben gegen Schweden im Finale der FIFA-Weltmeisterschaft 1958 verloren hatten?",
-      "it": "Prima della finale dei Mondiali del 1958 contro la Svezia, il Brasile di Pelé perse il sorteggio per la scelta della maglia. Come risolse il problema lo staff brasiliano?"
+      "it": "Prima della finale dei Mondiali del 1958 contro la Svezia, il Brasile di Pelé perse il sorteggio per la scelta della maglia. Come risolse il problema lo staff brasiliano?",
+      "id": "Saat Pelé dan Brasil kalah undian pemilihan warna seragam melawan Swedia di final Piala Dunia FIFA 1958, bagaimana staf perlengkapan tim mengatasi krisis seragam?"
     },
     "options": [
       {
@@ -1459,7 +1569,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Надели белые тренировочные манишки наизнанку",
           "pt": "Eles vestiram os coletes brancos de treino do avesso",
           "de": "Sie trugen ihre weißen Trainingsleibchen auf links",
-          "it": "Indossarono al rovescio le casacche bianche da allenamento"
+          "it": "Indossarono al rovescio le casacche bianche da allenamento",
+          "id": "Mereka memakai rompi latihan putih dengan sisi dalam di luar"
         }
       },
       {
@@ -1472,7 +1583,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Купили в Стокгольме синие футболки и вручную пришили эмблемы",
           "pt": "Eles compraram camisas azuis lisas em Estocolmo e costuraram nelas, à mão, os escudos do Brasil",
           "de": "Sie kauften in Stockholm schlichte blaue Trikots und nähten die brasilianischen Wappen von Hand darauf",
-          "it": "Comprarono maglie blu semplici a Stoccolma e vi cucirono a mano gli stemmi brasiliani"
+          "it": "Comprarono maglie blu semplici a Stoccolma e vi cucirono a mano gli stemmi brasiliani",
+          "id": "Mereka membeli kaus biru polos di Stockholm lalu menjahit lambang Brasil ke kaus itu dengan tangan"
         }
       },
       {
@@ -1485,7 +1597,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Одолжили запасную красную форму из хранилища стадиона",
           "pt": "Eles pegaram emprestados uniformes vermelhos reservas do depósito do estádio anfitrião",
           "de": "Sie liehen sich rote Ersatztrikots aus dem Lager des Stadions vor Ort",
-          "it": "Presero in prestito delle divise rosse di riserva dal deposito dello stadio locale"
+          "it": "Presero in prestito delle divise rosse di riserva dal deposito dello stadio locale",
+          "id": "Mereka meminjam seragam merah cadangan dari ruang penyimpanan stadion tuan rumah"
         }
       },
       {
@@ -1498,7 +1611,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Угрожали бойкотом матча, если Швеция не сменит цвета",
           "pt": "Eles ameaçaram boicotar a partida se a Suécia não trocasse as cores do uniforme",
           "de": "Sie drohten, das Spiel zu boykottieren, falls Schweden die Trikotfarben nicht änderte",
-          "it": "Minacciarono di boicottare la partita se la Svezia non avesse cambiato i colori"
+          "it": "Minacciarono di boicottare la partita se la Svezia non avesse cambiato i colori",
+          "id": "Mereka mengancam memboikot pertandingan kecuali Swedia mengganti warna seragam"
         }
       }
     ],
@@ -1515,7 +1629,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Путь Месси на чемпионатах мира",
       "pt": "A trajetória de Messi na Copa do Mundo",
       "de": "Messis WM-Reise",
-      "it": "Il cammino di Messi ai Mondiali"
+      "it": "Il cammino di Messi ai Mondiali",
+      "id": "Perjalanan Messi di Piala Dunia"
     },
     "prompt": {
       "en": "What personal career milestone coincided with Messi's appearance against Australia in the Round of 16 at the 2022 FIFA World Cup?",
@@ -1525,7 +1640,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какое личное достижение Месси совпало с матчем против Австралии в 1/8 финала ЧМ-2022?",
       "pt": "Qual marco pessoal da carreira de Messi coincidiu com sua partida contra a Austrália nas oitavas de final da Copa do Mundo FIFA de 2022?",
       "de": "Welcher persönliche Karriere-Meilenstein fiel mit Messis Einsatz gegen Australien im Achtelfinale der FIFA-Weltmeisterschaft 2022 zusammen?",
-      "it": "Quale traguardo personale raggiunse Messi contro l’Australia agli ottavi dei Mondiali del 2022?"
+      "it": "Quale traguardo personale raggiunse Messi contro l’Australia agli ottavi dei Mondiali del 2022?",
+      "id": "Pencapaian karier pribadi apa yang bertepatan dengan penampilan Messi melawan Australia di babak 16 besar Piala Dunia FIFA 2022?"
     },
     "options": [
       {
@@ -1538,7 +1654,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Это был его 500-й гол в карьере",
           "pt": "Foi o 500º gol da carreira dele",
           "de": "Es war sein 500. Karrieretor",
-          "it": "Fu il suo 500º gol in carriera"
+          "it": "Fu il suo 500º gol in carriera",
+          "id": "Itu adalah golnya yang ke-500 sepanjang karier"
         }
       },
       {
@@ -1551,7 +1668,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Это был его 1000-й профессиональный матч",
           "pt": "Foi a milésima partida profissional dele",
           "de": "Es war sein 1.000. Profispiel",
-          "it": "Fu la sua 1.000ª partita da professionista"
+          "it": "Fu la sua 1.000ª partita da professionista",
+          "id": "Itu adalah pertandingan profesionalnya yang ke-1.000"
         }
       },
       {
@@ -1564,7 +1682,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Это была его 100-я игра в качестве капитана Аргентины",
           "pt": "Foi sua 100ª partida como capitão da Argentina",
           "de": "Es war sein 100. Spiel als Kapitän Argentiniens",
-          "it": "Fu la sua 100ª partita da capitano dell'Argentina"
+          "it": "Fu la sua 100ª partita da capitano dell'Argentina",
+          "id": "Itu adalah laga ke-100 sebagai kapten Argentina"
         }
       },
       {
@@ -1577,7 +1696,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Это был его 10-летний юбилей в сборной",
           "pt": "Foi seu décimo aniversário na seleção",
           "de": "Es war sein 10-jähriges Jubiläum in der Nationalmannschaft",
-          "it": "Fu il suo decimo anniversario in nazionale"
+          "it": "Fu il suo decimo anniversario in nazionale",
+          "id": "Itu adalah peringatan 10 tahun Messi bersama tim nasional"
         }
       }
     ],
@@ -1594,7 +1714,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Евро",
       "pt": "Euro da UEFA",
       "de": "UEFA EURO",
-      "it": "UEFA EURO"
+      "it": "UEFA EURO",
+      "id": "UEFA EURO"
     },
     "prompt": {
       "en": "Which national team won the UEFA Euro 1996 title?",
@@ -1604,7 +1725,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая сборная выиграла Евро-1996?",
       "pt": "Qual seleção venceu a Euro da UEFA de 1996?",
       "de": "Welche Nationalmannschaft gewann die UEFA EURO 1996?",
-      "it": "Quale nazionale vinse UEFA Euro 1996?"
+      "it": "Quale nazionale vinse UEFA Euro 1996?",
+      "id": "Tim nasional mana yang menjuarai Euro UEFA 1996?"
     },
     "options": [
       {
@@ -1617,7 +1739,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Чехия",
           "pt": "República Tcheca",
           "de": "Tschechien",
-          "it": "Repubblica Ceca"
+          "it": "Repubblica Ceca",
+          "id": "Republik Ceko"
         }
       },
       {
@@ -1630,7 +1753,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Германия",
           "pt": "Alemanha",
           "de": "Deutschland",
-          "it": "Germania"
+          "it": "Germania",
+          "id": "Jerman"
         }
       },
       {
@@ -1643,7 +1767,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Англия",
           "pt": "Inglaterra",
           "de": "England",
-          "it": "Inghilterra"
+          "it": "Inghilterra",
+          "id": "Inggris"
         }
       },
       {
@@ -1656,7 +1781,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Франция",
           "pt": "França",
           "de": "Frankreich",
-          "it": "Francia"
+          "it": "Francia",
+          "id": "Prancis"
         }
       }
     ],
@@ -1673,7 +1799,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-1974 в ФРГ",
       "pt": "Copa do Mundo: Alemanha Ocidental 1974",
       "de": "WM 1974 in Westdeutschland",
-      "it": "Mondiali di Germania Ovest 1974"
+      "it": "Mondiali di Germania Ovest 1974",
+      "id": "Piala Dunia Jerman Barat 1974"
     },
     "prompt": {
       "en": "Which famous tactical system was pioneered by the Netherlands at World Cup 1974?",
@@ -1683,7 +1810,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какую известную тактическую систему впервые применила сборная Нидерландов на чемпионате мира 1974 года?",
       "pt": "Qual famoso sistema tático foi criado pelos Países Baixos na Copa do Mundo de 1974?",
       "de": "Welches berühmte taktische System wurde von den Niederlanden bei der WM 1974 geprägt?",
-      "it": "Quale famoso sistema tattico fu introdotto dai Paesi Bassi ai Mondiali del 1974?"
+      "it": "Quale famoso sistema tattico fu introdotto dai Paesi Bassi ai Mondiali del 1974?",
+      "id": "Sistem taktik terkenal apa yang dipelopori Belanda di Piala Dunia 1974?"
     },
     "options": [
       {
@@ -1696,7 +1824,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Катеначчо",
           "pt": "Catenaccio",
           "de": "Catenaccio",
-          "it": "Catenaccio"
+          "it": "Catenaccio",
+          "id": "Catenaccio"
         }
       },
       {
@@ -1709,7 +1838,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Тики-така",
           "pt": "Tiki-Taka",
           "de": "Tiki-Taka",
-          "it": "Tiki-taka"
+          "it": "Tiki-taka",
+          "id": "Tiki-Taka"
         }
       },
       {
@@ -1722,7 +1852,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Гегенпрессинг",
           "pt": "Gegenpressing",
           "de": "Gegenpressing",
-          "it": "Gegenpressing"
+          "it": "Gegenpressing",
+          "id": "Gegenpressing"
         }
       },
       {
@@ -1735,7 +1866,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Тотальный футбол",
           "pt": "Futebol Total",
           "de": "Totaler Fußball",
-          "it": "Calcio totale"
+          "it": "Calcio totale",
+          "id": "Total Football"
         }
       }
     ],
@@ -1752,7 +1884,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Путь Испании к триумфу",
       "pt": "A campanha da Espanha rumo ao título",
       "de": "Spaniens Weg zum Ruhm",
-      "it": "Il cammino della Spagna verso la gloria"
+      "it": "Il cammino della Spagna verso la gloria",
+      "id": "Perjalanan Spanyol Menuju Kejayaan"
     },
     "prompt": {
       "en": "What was the final score when Spain lost to the Netherlands in the 2014 World Cup?",
@@ -1762,7 +1895,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "С каким счётом Испания проиграла Нидерландам на чемпионате мира 2014 года?",
       "pt": "Qual foi o placar da derrota da Espanha para os Países Baixos na Copa do Mundo de 2014?",
       "de": "Wie lautete der Endstand, als Spanien bei der WM 2014 gegen die Niederlande verlor?",
-      "it": "Quale fu il risultato finale della sconfitta della Spagna contro i Paesi Bassi ai Mondiali del 2014?"
+      "it": "Quale fu il risultato finale della sconfitta della Spagna contro i Paesi Bassi ai Mondiali del 2014?",
+      "id": "Berapa skor akhir saat Spanyol kalah dari Belanda di Piala Dunia 2014?"
     },
     "options": [
       {
@@ -1775,7 +1909,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "1:3",
           "pt": "1-3",
           "de": "1:3",
-          "it": "1-3"
+          "it": "1-3",
+          "id": "1-3"
         }
       },
       {
@@ -1788,7 +1923,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "1:4",
           "pt": "1-4",
           "de": "1:4",
-          "it": "1-4"
+          "it": "1-4",
+          "id": "1-4"
         }
       },
       {
@@ -1801,7 +1937,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "1:5",
           "pt": "1-5",
           "de": "1:5",
-          "it": "1-5"
+          "it": "1-5",
+          "id": "1-5"
         }
       },
       {
@@ -1814,7 +1951,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "0:2",
           "pt": "0-2",
           "de": "0:2",
-          "it": "0-2"
+          "it": "0-2",
+          "id": "0-2"
         }
       }
     ],
@@ -1831,7 +1969,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Премьер-лига",
       "pt": "Premier League",
       "de": "Premier League",
-      "it": "Premier League"
+      "it": "Premier League",
+      "id": "Liga Inggris"
     },
     "prompt": {
       "en": "What symbol of Yorkshire is featured on the Leeds United club badge?",
@@ -1841,7 +1980,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой символ Йоркшира изображен на эмблеме «Лидс Юнайтед»?",
       "pt": "Qual símbolo de Yorkshire aparece no escudo do Leeds United?",
       "de": "Welches Symbol aus Yorkshire ist auf dem Vereinswappen von Leeds United zu sehen?",
-      "it": "Quale simbolo dello Yorkshire compare sullo stemma del Leeds United?"
+      "it": "Quale simbolo dello Yorkshire compare sullo stemma del Leeds United?",
+      "id": "Simbol Yorkshire apa yang terdapat pada lambang klub Leeds United?"
     },
     "options": [
       {
@@ -1854,7 +1994,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Алая роза",
           "pt": "A Rosa Vermelha",
           "de": "Die rote Rose",
-          "it": "La rosa rossa"
+          "it": "La rosa rossa",
+          "id": "Mawar Merah"
         }
       },
       {
@@ -1867,7 +2008,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Белая роза",
           "pt": "A Rosa Branca",
           "de": "Die weiße Rose",
-          "it": "La rosa bianca"
+          "it": "La rosa bianca",
+          "id": "Mawar Putih"
         }
       },
       {
@@ -1880,7 +2022,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Дуб",
           "pt": "Um carvalho",
           "de": "Eine Eiche",
-          "it": "Una quercia"
+          "it": "Una quercia",
+          "id": "Pohon Ek"
         }
       },
       {
@@ -1893,7 +2036,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Золотой лев",
           "pt": "Um leão dourado",
           "de": "Ein goldener Löwe",
-          "it": "Un leone dorato"
+          "it": "Un leone dorato",
+          "id": "Singa Emas"
         }
       }
     ],
@@ -1910,7 +2054,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Эпоха 1980-х",
       "pt": "A década de 1980",
       "de": "Die 1980er-Jahre",
-      "it": "L'era degli anni Ottanta"
+      "it": "L'era degli anni Ottanta",
+      "id": "Era 1980-an"
     },
     "prompt": {
       "en": "Which English club was banned from Europe for the longest period following the Heysel disaster?",
@@ -1920,7 +2065,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой английский клуб был отстранен от еврокубков на самый долгий срок после трагедии на «Эйзеле»?",
       "pt": "Qual clube inglês ficou mais tempo banido das competições europeias após a tragédia de Heysel?",
       "de": "Welcher englische Verein wurde nach der Katastrophe von Heysel am längsten für europäische Wettbewerbe gesperrt?",
-      "it": "Quale club inglese fu escluso dalle competizioni europee per il periodo più lungo dopo la tragedia dell'Heysel?"
+      "it": "Quale club inglese fu escluso dalle competizioni europee per il periodo più lungo dopo la tragedia dell'Heysel?",
+      "id": "Klub Inggris mana yang dilarang tampil di kompetisi Eropa paling lama setelah tragedi Heysel?"
     },
     "options": [
       {
@@ -1933,7 +2079,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Ливерпуль",
           "pt": "Liverpool",
           "de": "Liverpool",
-          "it": "Liverpool"
+          "it": "Liverpool",
+          "id": "Liverpool"
         }
       },
       {
@@ -1946,7 +2093,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Эвертон",
           "pt": "Everton",
           "de": "Everton",
-          "it": "Everton"
+          "it": "Everton",
+          "id": "Everton"
         }
       },
       {
@@ -1959,7 +2107,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Арсенал",
           "pt": "Arsenal",
           "de": "Arsenal",
-          "it": "Arsenal"
+          "it": "Arsenal",
+          "id": "Arsenal"
         }
       },
       {
@@ -1972,7 +2121,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Тоттенхэм",
           "pt": "Tottenham",
           "de": "Tottenham",
-          "it": "Tottenham"
+          "it": "Tottenham",
+          "id": "Tottenham"
         }
       }
     ],
@@ -1989,7 +2139,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Серия А",
       "pt": "Serie A",
       "de": "Serie A",
-      "it": "Serie A"
+      "it": "Serie A",
+      "id": "Serie A"
     },
     "prompt": {
       "en": "Which club finished second in the 1978–79 Serie A despite going the whole season unbeaten?",
@@ -1999,7 +2150,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой клуб занял второе место в Серии А сезона 1978–79, не потерпев ни одного поражения за весь сезон?",
       "pt": "Qual clube terminou em segundo lugar na Serie A de 1978–79, apesar de passar a temporada inteira invicto?",
       "de": "Welcher Verein wurde in der Serie A 1978/79 Zweiter, obwohl er die gesamte Saison ungeschlagen blieb?",
-      "it": "Quale squadra arrivò seconda in Serie A nel 1978–79, pur avendo concluso il campionato senza sconfitte?"
+      "it": "Quale squadra arrivò seconda in Serie A nel 1978–79, pur avendo concluso il campionato senza sconfitte?",
+      "id": "Klub mana yang finis di posisi kedua Serie A 1978–79 meski tak terkalahkan sepanjang musim?"
     },
     "options": [
       {
@@ -2012,7 +2164,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Перуджа",
           "pt": "Perugia",
           "de": "Perugia",
-          "it": "Perugia"
+          "it": "Perugia",
+          "id": "Perugia"
         }
       },
       {
@@ -2025,7 +2178,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Торино",
           "pt": "Torino",
           "de": "FC Turin",
-          "it": "Torino"
+          "it": "Torino",
+          "id": "Torino"
         }
       },
       {
@@ -2038,7 +2192,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Болонья",
           "pt": "Bologna",
           "de": "Bologna",
-          "it": "Bologna"
+          "it": "Bologna",
+          "id": "Bologna"
         }
       },
       {
@@ -2051,7 +2206,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Кальяри",
           "pt": "Cagliari",
           "de": "Cagliari",
-          "it": "Cagliari"
+          "it": "Cagliari",
+          "id": "Cagliari"
         }
       }
     ],
@@ -2068,7 +2224,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-1982 в Испании",
       "pt": "Copa do Mundo: Espanha 1982",
       "de": "WM 1982 in Spanien",
-      "it": "Mondiali di Spagna 1982"
+      "it": "Mondiali di Spagna 1982",
+      "id": "Piala Dunia Spanyol 1982"
     },
     "prompt": {
       "en": "Who scored Poland's third goal in their 3-2 win over France at the 1982 World Cup?",
@@ -2078,7 +2235,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил третий гол сборной Польши в победном матче со счётом 3:2 против Франции на чемпионате мира 1982 года?",
       "pt": "Quem marcou o terceiro gol da Polônia na vitória por 3 a 2 sobre a França na Copa do Mundo de 1982?",
       "de": "Wer erzielte Polens drittes Tor beim 3:2-Sieg gegen Frankreich bei der WM 1982?",
-      "it": "Chi segnò il terzo gol della Polonia nella vittoria per 3-2 contro la Francia ai Mondiali del 1982?"
+      "it": "Chi segnò il terzo gol della Polonia nella vittoria per 3-2 contro la Francia ai Mondiali del 1982?",
+      "id": "Siapa yang mencetak gol ketiga Polandia saat menang 3-2 atas Prancis di Piala Dunia 1982?"
     },
     "options": [
       {
@@ -2091,7 +2249,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Анджей Шармах",
           "pt": "Andrzej Szarmach",
           "de": "Andrzej Szarmach",
-          "it": "Andrzej Szarmach"
+          "it": "Andrzej Szarmach",
+          "id": "Andrzej Szarmach"
         }
       },
       {
@@ -2104,7 +2263,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Збигнев Бонек",
           "pt": "Zbigniew Boniek",
           "de": "Zbigniew Boniek",
-          "it": "Zbigniew Boniek"
+          "it": "Zbigniew Boniek",
+          "id": "Zbigniew Boniek"
         }
       },
       {
@@ -2117,7 +2277,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Януш Купцевич",
           "pt": "Janusz Kupcewicz",
           "de": "Janusz Kupcewicz",
-          "it": "Janusz Kupcewicz"
+          "it": "Janusz Kupcewicz",
+          "id": "Janusz Kupcewicz"
         }
       },
       {
@@ -2130,7 +2291,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Стефан Маевский",
           "pt": "Stefan Majewski",
           "de": "Stefan Majewski",
-          "it": "Stefan Majewski"
+          "it": "Stefan Majewski",
+          "id": "Stefan Majewski"
         }
       }
     ],
@@ -2147,7 +2309,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Испания",
       "pt": "Espanha",
       "de": "Spanien",
-      "it": "Spagna"
+      "it": "Spagna",
+      "id": "Spanyol"
     },
     "prompt": {
       "en": "Which host nation knocked Spain out of the 1934 World Cup quarter-finals?",
@@ -2157,7 +2320,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая страна-хозяйка выбила Испанию в четвертьфинале ЧМ-1934?",
       "pt": "Qual país-sede eliminou a Espanha nas quartas de final da Copa do Mundo de 1934?",
       "de": "Welches Gastgeberland warf Spanien im Viertelfinale der WM 1934 aus dem Turnier?",
-      "it": "Da quale nazionale ospitante fu eliminata la Spagna ai quarti di finale dei Mondiali del 1934?"
+      "it": "Da quale nazionale ospitante fu eliminata la Spagna ai quarti di finale dei Mondiali del 1934?",
+      "id": "Negara tuan rumah mana yang menyingkirkan Spanyol di perempat final Piala Dunia 1934?"
     },
     "options": [
       {
@@ -2170,7 +2334,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Франция",
           "pt": "França",
           "de": "Frankreich",
-          "it": "Francia"
+          "it": "Francia",
+          "id": "Prancis"
         }
       },
       {
@@ -2183,7 +2348,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Уругвай",
           "pt": "Uruguai",
           "de": "Uruguay",
-          "it": "Uruguay"
+          "it": "Uruguay",
+          "id": "Uruguay"
         }
       },
       {
@@ -2196,7 +2362,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бразилия",
           "pt": "Brasil",
           "de": "Brasilien",
-          "it": "Brasile"
+          "it": "Brasile",
+          "id": "Brasil"
         }
       },
       {
@@ -2209,7 +2376,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Италия",
           "pt": "Itália",
           "de": "Italien",
-          "it": "Italia"
+          "it": "Italia",
+          "id": "Italia"
         }
       }
     ],
@@ -2226,7 +2394,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-2006 в Германии",
       "pt": "Copa do Mundo: Alemanha 2006",
       "de": "WM 2006 in Deutschland",
-      "it": "Mondiali di Germania 2006"
+      "it": "Mondiali di Germania 2006",
+      "id": "Piala Dunia Jerman 2006"
     },
     "prompt": {
       "en": "Who converted Germany’s first penalty in the shootout against Argentina at the 2006 World Cup?",
@@ -2236,7 +2405,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил первый гол Германии в серии пенальти против Аргентины на ЧМ-2006?",
       "pt": "Quem converteu a primeira cobrança da Alemanha na disputa de pênaltis contra a Argentina na Copa do Mundo de 2006?",
       "de": "Wer verwandelte Deutschlands ersten Elfmeter beim Sieg im Elfmeterschießen gegen Argentinien bei der WM 2006?",
-      "it": "Chi trasformò il primo tiro della Germania nella serie di rigori contro l’Argentina ai Mondiali del 2006?"
+      "it": "Chi trasformò il primo tiro della Germania nella serie di rigori contro l’Argentina ai Mondiali del 2006?",
+      "id": "Siapa yang mengeksekusi penalti pertama Jerman dalam adu penalti melawan Argentina di Piala Dunia 2006?"
     },
     "options": [
       {
@@ -2249,7 +2419,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Михаэль Баллак",
           "pt": "Michael Ballack",
           "de": "Michael Ballack",
-          "it": "Michael Ballack"
+          "it": "Michael Ballack",
+          "id": "Michael Ballack"
         }
       },
       {
@@ -2262,7 +2433,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Оливер Нёвилль",
           "pt": "Oliver Neuville",
           "de": "Oliver Neuville",
-          "it": "Oliver Neuville"
+          "it": "Oliver Neuville",
+          "id": "Oliver Neuville"
         }
       },
       {
@@ -2275,7 +2447,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бастиан Швайнштайгер",
           "pt": "Bastian Schweinsteiger",
           "de": "Bastian Schweinsteiger",
-          "it": "Bastian Schweinsteiger"
+          "it": "Bastian Schweinsteiger",
+          "id": "Bastian Schweinsteiger"
         }
       },
       {
@@ -2288,7 +2461,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Лукас Подольски",
           "pt": "Lukas Podolski",
           "de": "Lukas Podolski",
-          "it": "Lukas Podolski"
+          "it": "Lukas Podolski",
+          "id": "Lukas Podolski"
         }
       }
     ],
@@ -2305,7 +2479,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Динамо Тбилиси",
       "pt": "Dinamo Tbilisi",
       "de": "Dinamo Tiflis",
-      "it": "Dinamo Tbilisi"
+      "it": "Dinamo Tbilisi",
+      "id": "Dinamo Tbilisi"
     },
     "prompt": {
       "en": "Dinamo Tbilisi won their first Soviet Cup in 1976, beating the defending holders 3-0 in the Moscow final. Who did they defeat?",
@@ -2315,7 +2490,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Тбилисское «Динамо» выиграло свой первый Кубок СССР в 1976 году, победив действующих чемпионов 3:0 в московском финале. Кого они обыграли?",
       "pt": "O Dinamo Tbilisi conquistou sua primeira Copa Soviética em 1976 ao vencer por 3 a 0, na final em Moscou, o então campeão. Qual time foi derrotado?",
       "de": "Dinamo Tiflis gewann 1976 seinen ersten Sowjetpokal und besiegte den Titelverteidiger im Moskauer Finale mit 3:0. Gegen wen?",
-      "it": "La Dinamo Tbilisi vinse la sua prima Coppa dell’Unione Sovietica nel 1976, battendo per 3-0 i detentori del trofeo nella finale di Mosca. Quale squadra sconfisse?"
+      "it": "La Dinamo Tbilisi vinse la sua prima Coppa dell’Unione Sovietica nel 1976, battendo per 3-0 i detentori del trofeo nella finale di Mosca. Quale squadra sconfisse?",
+      "id": "Dinamo Tbilisi meraih Piala Uni Soviet pertamanya pada 1976 dengan mengalahkan juara bertahan 3-0 di final Moskow. Siapa yang mereka kalahkan?"
     },
     "options": [
       {
@@ -2328,7 +2504,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "«Арарат» Ереван",
           "pt": "Ararat Yerevan",
           "de": "Ararat Jerewan",
-          "it": "Ararat Yerevan"
+          "it": "Ararat Yerevan",
+          "id": "Ararat Yerevan"
         }
       },
       {
@@ -2341,7 +2518,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "«Спартак» Москва",
           "pt": "Spartak Moscow",
           "de": "Spartak Moskau",
-          "it": "Spartak Mosca"
+          "it": "Spartak Mosca",
+          "id": "Spartak Moscow"
         }
       },
       {
@@ -2354,7 +2532,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "«Динамо» Киев",
           "pt": "Dynamo Kyiv",
           "de": "Dynamo Kiew",
-          "it": "Dynamo Kyiv"
+          "it": "Dynamo Kyiv",
+          "id": "Dynamo Kyiv"
         }
       },
       {
@@ -2367,7 +2546,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "«Шахтер» Донецк",
           "pt": "Shakhtar Donetsk",
           "de": "Schachtar Donezk",
-          "it": "Shakhtar Donetsk"
+          "it": "Shakhtar Donetsk",
+          "id": "Shakhtar Donetsk"
         }
       }
     ],
@@ -2384,7 +2564,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-2002 в Южной Корее и Японии",
       "pt": "Copa do Mundo: Coreia do Sul/Japão 2002",
       "de": "WM 2002 in Südkorea/Japan",
-      "it": "Mondiali di Corea e Giappone 2002"
+      "it": "Mondiali di Corea e Giappone 2002",
+      "id": "Piala Dunia Korea Selatan/Jepang 2002"
     },
     "prompt": {
       "en": "In Group G of World Cup 2002, Mexico finished first. Who finished second to qualify?",
@@ -2394,7 +2575,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "В группе G на ЧМ-2002 Мексика заняла первое место. Кто стал вторым и вышел в плей-офф?",
       "pt": "No Grupo G da Copa do Mundo de 2002, o México terminou em primeiro. Qual seleção ficou em segundo e se classificou?",
       "de": "Wer belegte in Gruppe G der WM 2002 hinter Mexiko den zweiten Platz und qualifizierte sich?",
-      "it": "Nel gruppo G dei Mondiali del 2002, il Messico arrivò primo. Quale squadra si qualificò al secondo posto?"
+      "it": "Nel gruppo G dei Mondiali del 2002, il Messico arrivò primo. Quale squadra si qualificò al secondo posto?",
+      "id": "Di Grup G Piala Dunia 2002, Meksiko finis di posisi pertama. Siapa yang finis kedua dan lolos?"
     },
     "options": [
       {
@@ -2407,7 +2589,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Хорватия",
           "pt": "Croácia",
           "de": "Kroatien",
-          "it": "Croazia"
+          "it": "Croazia",
+          "id": "Kroasia"
         }
       },
       {
@@ -2420,7 +2603,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Эквадор",
           "pt": "Equador",
           "de": "Ecuador",
-          "it": "Ecuador"
+          "it": "Ecuador",
+          "id": "Ekuador"
         }
       },
       {
@@ -2433,7 +2617,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Италия",
           "pt": "Itália",
           "de": "Italien",
-          "it": "Italia"
+          "it": "Italia",
+          "id": "Italia"
         }
       },
       {
@@ -2446,7 +2631,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Никто из вышеперечисленных",
           "pt": "Nenhuma das alternativas",
           "de": "Keine der genannten Antworten",
-          "it": "Nessuna delle precedenti"
+          "it": "Nessuna delle precedenti",
+          "id": "Tidak satu pun di atas"
         }
       }
     ],
@@ -2463,7 +2649,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-2014 в Бразилии",
       "pt": "Copa do Mundo: Brasil 2014",
       "de": "WM 2014 in Brasilien",
-      "it": "Mondiali Brasile 2014"
+      "it": "Mondiali Brasile 2014",
+      "id": "Piala Dunia Brasil 2014"
     },
     "prompt": {
       "en": "Which team did Colombia defeat 2-0 in the round of 16 at the World Cup 2014?",
@@ -2473,7 +2660,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какую команду Колумбия обыграла со счётом 2:0 в 1/8 финала чемпионата мира 2014 года?",
       "pt": "Qual time a Colômbia venceu por 2 a 0 nas oitavas de final da Copa do Mundo de 2014?",
       "de": "Gegen welche Mannschaft gewann Kolumbien im Achtelfinale der WM 2014 mit 2:0?",
-      "it": "Contro quale squadra vinse 2-0 la Colombia agli ottavi dei Mondiali del 2014?"
+      "it": "Contro quale squadra vinse 2-0 la Colombia agli ottavi dei Mondiali del 2014?",
+      "id": "Tim mana yang dikalahkan Kolombia 2-0 di babak 16 besar Piala Dunia 2014?"
     },
     "options": [
       {
@@ -2486,7 +2674,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Уругвай",
           "pt": "Uruguai",
           "de": "Uruguay",
-          "it": "Uruguay"
+          "it": "Uruguay",
+          "id": "Uruguay"
         }
       },
       {
@@ -2499,7 +2688,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Чили",
           "pt": "Chile",
           "de": "Chile",
-          "it": "Cile"
+          "it": "Cile",
+          "id": "Chili"
         }
       },
       {
@@ -2512,7 +2702,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бразилия",
           "pt": "Brasil",
           "de": "Brasilien",
-          "it": "Brasile"
+          "it": "Brasile",
+          "id": "Brasil"
         }
       },
       {
@@ -2525,7 +2716,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Греция",
           "pt": "Grécia",
           "de": "Griechenland",
-          "it": "Grecia"
+          "it": "Grecia",
+          "id": "Yunani"
         }
       }
     ],
@@ -2542,7 +2734,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Португалия",
       "pt": "Portugal",
       "de": "Portugal",
-      "it": "Portogallo"
+      "it": "Portogallo",
+      "id": "Portugal"
     },
     "prompt": {
       "en": "Which Portuguese player scored four goals in a single match against Andorra in 2016?",
@@ -2552,7 +2745,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой португальский футболист забил четыре гола в одном матче против Андорры в 2016 году?",
       "pt": "Qual jogador português marcou quatro gols em uma partida contra Andorra em 2016?",
       "de": "Welcher portugiesische Spieler erzielte 2016 in einem Spiel gegen Andorra vier Tore?",
-      "it": "Quale calciatore portoghese segnò quattro gol in una sola partita contro Andorra nel 2016?"
+      "it": "Quale calciatore portoghese segnò quattro gol in una sola partita contro Andorra nel 2016?",
+      "id": "Pemain Portugal mana yang mencetak empat gol dalam satu pertandingan melawan Andorra pada 2016?"
     },
     "options": [
       {
@@ -2565,7 +2759,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Андре Силва",
           "pt": "André Silva",
           "de": "André Silva",
-          "it": "André Silva"
+          "it": "André Silva",
+          "id": "André Silva"
         }
       },
       {
@@ -2578,7 +2773,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Криштиану Роналду",
           "pt": "Cristiano Ronaldo",
           "de": "Cristiano Ronaldo",
-          "it": "Cristiano Ronaldo"
+          "it": "Cristiano Ronaldo",
+          "id": "Cristiano Ronaldo"
         }
       },
       {
@@ -2591,7 +2787,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Нани",
           "pt": "Nani",
           "de": "Nani",
-          "it": "Nani"
+          "it": "Nani",
+          "id": "Nani"
         }
       },
       {
@@ -2604,7 +2801,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Рикарду Куарежма",
           "pt": "Ricardo Quaresma",
           "de": "Ricardo Quaresma",
-          "it": "Ricardo Quaresma"
+          "it": "Ricardo Quaresma",
+          "id": "Ricardo Quaresma"
         }
       }
     ],
@@ -2621,7 +2819,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Бразильская династия на чемпионатах мира",
       "pt": "A dinastia do Brasil na Copa do Mundo",
       "de": "Brasiliens WM-Dynastie",
-      "it": "Il dominio del Brasile ai Mondiali"
+      "it": "Il dominio del Brasile ai Mondiali",
+      "id": "Dinasti Brasil di Piala Dunia"
     },
     "prompt": {
       "en": "At the 1958 World Cup final in Sweden, Brazil crushed the hosts 5–2 — their first ever title. Who scored Brazil's first two goals of that final?",
@@ -2631,7 +2830,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "В финале чемпионата мира 1958 года Бразилия обыграла хозяев турнира, шведов, со счётом 5:2 и впервые завоевала титул. Кто забил первые два гола бразильцев?",
       "pt": "Na final da Copa do Mundo de 1958, na Suécia, o Brasil venceu os anfitriões por 5–2 e conquistou seu primeiro título. Quem marcou os dois primeiros gols do Brasil nessa final?",
       "de": "Brasilien besiegte Schweden im Finale der WM 1958 mit 5:2 und holte seinen ersten Titel. Wer erzielte die ersten beiden brasilianischen Tore?",
-      "it": "Nella finale dei Mondiali del 1958 in Svezia, il Brasile travolse i padroni di casa per 5-2, conquistando il suo primo titolo. Chi segnò i primi due gol del Brasile in quella finale?"
+      "it": "Nella finale dei Mondiali del 1958 in Svezia, il Brasile travolse i padroni di casa per 5-2, conquistando il suo primo titolo. Chi segnò i primi due gol del Brasile in quella finale?",
+      "id": "Di final Piala Dunia 1958 di Swedia, Brasil membantai tuan rumah 5–2 dan meraih gelar pertamanya. Siapa yang mencetak dua gol pertama Brasil di final itu?"
     },
     "options": [
       {
@@ -2644,7 +2844,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Пеле",
           "pt": "Pelé",
           "de": "Pelé",
-          "it": "Pelé"
+          "it": "Pelé",
+          "id": "Pelé"
         }
       },
       {
@@ -2657,7 +2858,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Гарринча",
           "pt": "Garrincha",
           "de": "Garrincha",
-          "it": "Garrincha"
+          "it": "Garrincha",
+          "id": "Garrincha"
         }
       },
       {
@@ -2670,7 +2872,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Вава",
           "pt": "Vavá",
           "de": "Vavá",
-          "it": "Vavá"
+          "it": "Vavá",
+          "id": "Vavá"
         }
       },
       {
@@ -2683,7 +2886,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Диди",
           "pt": "Didi",
           "de": "Didi",
-          "it": "Didi"
+          "it": "Didi",
+          "id": "Didi"
         }
       }
     ],
@@ -2700,7 +2904,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Грузины на чемпионатах мира",
       "pt": "Georgianos na Copa do Mundo",
       "de": "Georgier bei der WM",
-      "it": "I georgiani ai Mondiali"
+      "it": "I georgiani ai Mondiali",
+      "id": "Orang Georgia di Piala Dunia"
     },
     "prompt": {
       "en": "Dinamo Tbilisi's triumph in the 1981 UEFA Cup Winners' Cup — beating Carl Zeiss Jena in the final — is the greatest club achievement in Georgian football history. This golden generation of players formed the backbone of the Soviet World Cup squad the following year in Spain. Who was the coach who led Dinamo Tbilisi to that European glory?",
@@ -2710,7 +2915,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто тренировал тбилисское «Динамо» в победном финале Кубка обладателей кубков UEFA 1981 года?",
       "pt": "A conquista da Recopa Europeia de 1981 pelo Dinamo Tbilisi, com vitória sobre o Carl Zeiss Jena na final, é o maior feito de um clube na história do futebol georgiano. Essa geração de ouro formou a base da seleção soviética na Copa do Mundo do ano seguinte, na Espanha. Quem era o técnico que levou o Dinamo Tbilisi a essa conquista europeia?",
       "de": "Dinamo Tiflis’ Triumph im Europapokal der Pokalsieger 1981 mit dem Finalsieg gegen Carl Zeiss Jena gilt als größter Vereinserfolg im georgischen Fußball. Diese goldene Spielergeneration bildete im folgenden Jahr in Spanien das Rückgrat der sowjetischen WM-Mannschaft. Wer führte Dinamo Tiflis als Trainer zu diesem europäischen Triumph?",
-      "it": "Il trionfo della Dinamo Tbilisi nella Coppa delle Coppe UEFA del 1981, con la vittoria in finale sul Carl Zeiss Jena, è il più grande risultato di un club nella storia del calcio georgiano. L’anno successivo, in Spagna, quella generazione d’oro costituì l’ossatura della nazionale sovietica ai Mondiali. Chi era l’allenatore che guidò la Dinamo Tbilisi a quel trionfo europeo?"
+      "it": "Il trionfo della Dinamo Tbilisi nella Coppa delle Coppe UEFA del 1981, con la vittoria in finale sul Carl Zeiss Jena, è il più grande risultato di un club nella storia del calcio georgiano. L’anno successivo, in Spagna, quella generazione d’oro costituì l’ossatura della nazionale sovietica ai Mondiali. Chi era l’allenatore che guidò la Dinamo Tbilisi a quel trionfo europeo?",
+      "id": "Kemenangan Dinamo Tbilisi di Piala Winners UEFA 1981—setelah mengalahkan Carl Zeiss Jena di final—adalah pencapaian klub terbesar dalam sejarah sepak bola Georgia. Generasi emas pemain ini menjadi tulang punggung skuad Uni Soviet di Piala Dunia tahun berikutnya di Spanyol. Siapa pelatih yang membawa Dinamo Tbilisi meraih kejayaan Eropa itu?"
     },
     "options": [
       {
@@ -2723,7 +2929,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Нодар Ахалкаци",
           "pt": "Nodar Akhalkatsi",
           "de": "Nodar Akhalkatsi",
-          "it": "Nodar Akhalkatsi"
+          "it": "Nodar Akhalkatsi",
+          "id": "Nodar Akhalkatsi"
         }
       },
       {
@@ -2736,7 +2943,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Гавриил Качалин",
           "pt": "Gavril Kachalin",
           "de": "Gavril Kachalin",
-          "it": "Gavril Kachalin"
+          "it": "Gavril Kachalin",
+          "id": "Gavril Kachalin"
         }
       },
       {
@@ -2749,7 +2957,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Константин Бесков",
           "pt": "Konstantin Beskov",
           "de": "Konstantin Beskov",
-          "it": "Konstantin Beskov"
+          "it": "Konstantin Beskov",
+          "id": "Konstantin Beskov"
         }
       },
       {
@@ -2762,7 +2971,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Александр Севидов",
           "pt": "Aleksandr Sevidov",
           "de": "Aleksandr Sevidov",
-          "it": "Aleksandr Sevidov"
+          "it": "Aleksandr Sevidov",
+          "id": "Aleksandr Sevidov"
         }
       }
     ],
@@ -2779,7 +2989,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "Who was the manager of the French team during the 2018 FIFA World Cup?",
@@ -2789,7 +3000,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто был тренером сборной Франции на чемпионате мира ФИФА 2018 года?",
       "pt": "Quem era o técnico da seleção francesa durante a Copa do Mundo FIFA de 2018?",
       "de": "Wer trainierte die französische Mannschaft bei der FIFA-Weltmeisterschaft 2018?",
-      "it": "Chi era l’allenatore della nazionale francese durante i Mondiali FIFA 2018?"
+      "it": "Chi era l’allenatore della nazionale francese durante i Mondiali FIFA 2018?",
+      "id": "Siapa pelatih tim Prancis di Piala Dunia FIFA 2018?"
     },
     "options": [
       {
@@ -2802,7 +3014,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Зинедин Зидан",
           "pt": "Zinedine Zidane",
           "de": "Zinedine Zidane",
-          "it": "Zinedine Zidane"
+          "it": "Zinedine Zidane",
+          "id": "Zinedine Zidane"
         }
       },
       {
@@ -2815,7 +3028,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Дидье Дешам",
           "pt": "Didier Deschamps",
           "de": "Didier Deschamps",
-          "it": "Didier Deschamps"
+          "it": "Didier Deschamps",
+          "id": "Didier Deschamps"
         }
       },
       {
@@ -2828,7 +3042,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Лоран Блан",
           "pt": "Laurent Blanc",
           "de": "Laurent Blanc",
-          "it": "Laurent Blanc"
+          "it": "Laurent Blanc",
+          "id": "Laurent Blanc"
         }
       },
       {
@@ -2841,7 +3056,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Тьерри Анри",
           "pt": "Thierry Henry",
           "de": "Thierry Henry",
-          "it": "Thierry Henry"
+          "it": "Thierry Henry",
+          "id": "Thierry Henry"
         }
       }
     ],
@@ -2858,7 +3074,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "Which team finished in third place in the 1982 World Cup?",
@@ -2868,7 +3085,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая команда заняла третье место на ЧМ-1982?",
       "pt": "Qual seleção terminou em terceiro lugar na Copa do Mundo de 1982?",
       "de": "Welche Mannschaft belegte bei der WM 1982 den dritten Platz?",
-      "it": "Quale squadra si classificò terza ai Mondiali del 1982?"
+      "it": "Quale squadra si classificò terza ai Mondiali del 1982?",
+      "id": "Tim mana yang finis di posisi ketiga di Piala Dunia 1982?"
     },
     "options": [
       {
@@ -2881,7 +3099,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Франция",
           "pt": "França",
           "de": "Frankreich",
-          "it": "Francia"
+          "it": "Francia",
+          "id": "Prancis"
         }
       },
       {
@@ -2894,7 +3113,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Польша",
           "pt": "Polônia",
           "de": "Polen",
-          "it": "Polonia"
+          "it": "Polonia",
+          "id": "Polandia"
         }
       },
       {
@@ -2907,7 +3127,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бразилия",
           "pt": "Brasil",
           "de": "Brasilien",
-          "it": "Brasile"
+          "it": "Brasile",
+          "id": "Brasil"
         }
       },
       {
@@ -2920,7 +3141,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бельгия",
           "pt": "Bélgica",
           "de": "Belgien",
-          "it": "Belgio"
+          "it": "Belgio",
+          "id": "Belgia"
         }
       }
     ],
@@ -2937,7 +3159,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "Who scored Argentina's late winning goal in the 1986 World Cup Final?",
@@ -2947,7 +3170,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил поздний победный гол Аргентины в финале ЧМ-1986?",
       "pt": "Quem marcou o gol da vitória da Argentina no fim da final da Copa do Mundo de 1986?",
       "de": "Wer erzielte Argentiniens spätes Siegtor im Finale der WM 1986?",
-      "it": "Chi segnò nel finale il gol della vittoria dell’Argentina nella finale dei Mondiali del 1986?"
+      "it": "Chi segnò nel finale il gol della vittoria dell’Argentina nella finale dei Mondiali del 1986?",
+      "id": "Siapa yang mencetak gol kemenangan Argentina di menit-menit akhir final Piala Dunia 1986?"
     },
     "options": [
       {
@@ -2960,7 +3184,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Диего Марадона",
           "pt": "Diego Maradona",
           "de": "Diego Maradona",
-          "it": "Diego Maradona"
+          "it": "Diego Maradona",
+          "id": "Diego Maradona"
         }
       },
       {
@@ -2973,7 +3198,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Хорхе Вальдано",
           "pt": "Jorge Valdano",
           "de": "Jorge Valdano",
-          "it": "Jorge Valdano"
+          "it": "Jorge Valdano",
+          "id": "Jorge Valdano"
         }
       },
       {
@@ -2986,7 +3212,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Хорхе Бурручага",
           "pt": "Jorge Burruchaga",
           "de": "Jorge Burruchaga",
-          "it": "Jorge Burruchaga"
+          "it": "Jorge Burruchaga",
+          "id": "Jorge Burruchaga"
         }
       },
       {
@@ -2999,7 +3226,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Хосе Луис Браун",
           "pt": "José Luis Brown",
           "de": "José Luis Brown",
-          "it": "José Luis Brown"
+          "it": "José Luis Brown",
+          "id": "José Luis Brown"
         }
       }
     ],
@@ -3016,7 +3244,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "Who scored Croatia's first goal in the 2018 FIFA World Cup final?",
@@ -3026,7 +3255,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил первый гол сборной Хорватии в финале ЧМ-2018?",
       "pt": "Quem marcou o primeiro gol da Croácia na final da Copa do Mundo FIFA de 2018?",
       "de": "Wer erzielte Kroatiens erstes Tor im Finale der FIFA-Weltmeisterschaft 2018?",
-      "it": "Chi segnò il primo gol della Croazia nella finale dei Mondiali FIFA 2018?"
+      "it": "Chi segnò il primo gol della Croazia nella finale dei Mondiali FIFA 2018?",
+      "id": "Siapa yang mencetak gol pertama Kroasia di final Piala Dunia FIFA 2018?"
     },
     "options": [
       {
@@ -3039,7 +3269,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Лука Модрич",
           "pt": "Luka Modrić",
           "de": "Luka Modrić",
-          "it": "Luka Modrić"
+          "it": "Luka Modrić",
+          "id": "Luka Modrić"
         }
       },
       {
@@ -3052,7 +3283,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Иван Ракитич",
           "pt": "Ivan Rakitić",
           "de": "Ivan Rakitić",
-          "it": "Ivan Rakitić"
+          "it": "Ivan Rakitić",
+          "id": "Ivan Rakitić"
         }
       },
       {
@@ -3065,7 +3297,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Иван Перишич",
           "pt": "Ivan Perišić",
           "de": "Ivan Perišić",
-          "it": "Ivan Perišić"
+          "it": "Ivan Perišić",
+          "id": "Ivan Perišić"
         }
       },
       {
@@ -3078,7 +3311,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Анте Ребич",
           "pt": "Ante Rebić",
           "de": "Ante Rebić",
-          "it": "Ante Rebić"
+          "it": "Ante Rebić",
+          "id": "Ante Rebić"
         }
       }
     ],
@@ -3095,7 +3329,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Германия",
       "pt": "Alemanha",
       "de": "Deutschland",
-      "it": "Germania"
+      "it": "Germania",
+      "id": "Jerman"
     },
     "prompt": {
       "en": "In Euro 1996, Germany defeated which team in the final to become champions?",
@@ -3105,7 +3340,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какую команду Германия победила в финале Евро-1996, став чемпионом?",
       "pt": "Na Euro de 1996, qual seleção a Alemanha venceu na final para conquistar o título?",
       "de": "Gegen welche Mannschaft gewann Deutschland das Finale der EURO 1996 und wurde damit Europameister?",
-      "it": "Quale squadra fu sconfitta dalla Germania nella finale di Euro 1996?"
+      "it": "Quale squadra fu sconfitta dalla Germania nella finale di Euro 1996?",
+      "id": "Di Euro 1996, Jerman mengalahkan tim mana di final untuk menjadi juara?"
     },
     "options": [
       {
@@ -3118,7 +3354,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Англия",
           "pt": "Inglaterra",
           "de": "England",
-          "it": "Inghilterra"
+          "it": "Inghilterra",
+          "id": "Inggris"
         }
       },
       {
@@ -3131,7 +3368,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Чехия",
           "pt": "República Tcheca",
           "de": "Tschechien",
-          "it": "Repubblica Ceca"
+          "it": "Repubblica Ceca",
+          "id": "Republik Ceko"
         }
       },
       {
@@ -3144,7 +3382,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Италия",
           "pt": "Itália",
           "de": "Italien",
-          "it": "Italia"
+          "it": "Italia",
+          "id": "Italia"
         }
       },
       {
@@ -3157,7 +3396,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Франция",
           "pt": "França",
           "de": "Frankreich",
-          "it": "Francia"
+          "it": "Francia",
+          "id": "Prancis"
         }
       }
     ],
@@ -3174,7 +3414,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Нидерланды",
       "pt": "Países Baixos",
       "de": "Niederlande",
-      "it": "Paesi Bassi"
+      "it": "Paesi Bassi",
+      "id": "Belanda"
     },
     "prompt": {
       "en": "Which player finished his international career with 42 goals for the Netherlands?",
@@ -3184,7 +3425,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто завершил карьеру в сборной Нидерландов с 42 голами за национальную команду?",
       "pt": "Qual jogador encerrou a carreira na seleção dos Países Baixos com 42 gols?",
       "de": "Welcher Spieler beendete seine Karriere in der niederländischen Nationalmannschaft mit 42 Toren?",
-      "it": "Quale calciatore ha chiuso la carriera in nazionale con 42 gol per i Paesi Bassi?"
+      "it": "Quale calciatore ha chiuso la carriera in nazionale con 42 gol per i Paesi Bassi?",
+      "id": "Pemain mana yang mengakhiri karier internasionalnya dengan 42 gol untuk Belanda?"
     },
     "options": [
       {
@@ -3197,7 +3439,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Деннис Бергкамп",
           "pt": "Dennis Bergkamp",
           "de": "Dennis Bergkamp",
-          "it": "Dennis Bergkamp"
+          "it": "Dennis Bergkamp",
+          "id": "Dennis Bergkamp"
         }
       },
       {
@@ -3210,7 +3453,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Клас-Ян Хунтелар",
           "pt": "Klaas-Jan Huntelaar",
           "de": "Klaas-Jan Huntelaar",
-          "it": "Klaas-Jan Huntelaar"
+          "it": "Klaas-Jan Huntelaar",
+          "id": "Klaas-Jan Huntelaar"
         }
       },
       {
@@ -3223,7 +3467,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Патрик Клюйверт",
           "pt": "Patrick Kluivert",
           "de": "Patrick Kluivert",
-          "it": "Patrick Kluivert"
+          "it": "Patrick Kluivert",
+          "id": "Patrick Kluivert"
         }
       },
       {
@@ -3236,7 +3481,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Мемфис Депай",
           "pt": "Memphis Depay",
           "de": "Memphis Depay",
-          "it": "Memphis Depay"
+          "it": "Memphis Depay",
+          "id": "Memphis Depay"
         }
       }
     ],
@@ -3253,7 +3499,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Аргентина на чемпионатах мира",
       "pt": "A história da Argentina na Copa do Mundo",
       "de": "Argentiniens WM-Geschichte",
-      "it": "La storia dell’Argentina ai Mondiali"
+      "it": "La storia dell’Argentina ai Mondiali",
+      "id": "Kisah Argentina di Piala Dunia"
     },
     "prompt": {
       "en": "Who scored Argentina's only goal in their 1-1 draw against Iceland in 2018?",
@@ -3263,7 +3510,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил единственный гол Аргентины в ничейном матче с Исландией (1:1) в 2018 году?",
       "pt": "Quem marcou o único gol da Argentina no empate por 1 a 1 contra a Islândia em 2018?",
       "de": "Wer erzielte 2018 Argentiniens einziges Tor beim 1:1 gegen Island?",
-      "it": "Chi segnò l’unico gol dell’Argentina nel pareggio per 1-1 contro l’Islanda nel 2018?"
+      "it": "Chi segnò l’unico gol dell’Argentina nel pareggio per 1-1 contro l’Islanda nel 2018?",
+      "id": "Siapa yang mencetak satu-satunya gol Argentina saat bermain imbang 1-1 melawan Islandia pada 2018?"
     },
     "options": [
       {
@@ -3276,7 +3524,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Лионель Месси",
           "pt": "Lionel Messi",
           "de": "Lionel Messi",
-          "it": "Lionel Messi"
+          "it": "Lionel Messi",
+          "id": "Lionel Messi"
         }
       },
       {
@@ -3289,7 +3538,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Серхио Агуэро",
           "pt": "Sergio Agüero",
           "de": "Sergio Agüero",
-          "it": "Sergio Agüero"
+          "it": "Sergio Agüero",
+          "id": "Sergio Agüero"
         }
       },
       {
@@ -3302,7 +3552,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Маркос Рохо",
           "pt": "Marcos Rojo",
           "de": "Marcos Rojo",
-          "it": "Marcos Rojo"
+          "it": "Marcos Rojo",
+          "id": "Marcos Rojo"
         }
       },
       {
@@ -3315,7 +3566,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Анхель Ди Мария",
           "pt": "Ángel Di María",
           "de": "Ángel Di María",
-          "it": "Ángel Di María"
+          "it": "Ángel Di María",
+          "id": "Ángel Di María"
         }
       }
     ],
@@ -3332,7 +3584,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Путь Месси на чемпионатах мира",
       "pt": "A trajetória de Messi na Copa do Mundo",
       "de": "Messis WM-Reise",
-      "it": "Il cammino di Messi ai Mondiali"
+      "it": "Il cammino di Messi ai Mondiali",
+      "id": "Perjalanan Messi di Piala Dunia"
     },
     "prompt": {
       "en": "What was the final score of Messi's FIFA World Cup debut match against Serbia and Montenegro in 2006?",
@@ -3342,7 +3595,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "С каким счетом закончился дебютный матч Месси на ЧМ против Сербии и Черногории в 2006 году?",
       "pt": "Qual foi o placar da estreia de Messi em Copas do Mundo, contra Sérvia e Montenegro, em 2006?",
       "de": "Wie endete Messis erstes Spiel bei einer FIFA-Weltmeisterschaft 2006 gegen Serbien und Montenegro?",
-      "it": "Quale fu il risultato finale della partita d’esordio di Messi ai Mondiali FIFA, contro Serbia e Montenegro nel 2006?"
+      "it": "Quale fu il risultato finale della partita d’esordio di Messi ai Mondiali FIFA, contro Serbia e Montenegro nel 2006?",
+      "id": "Berapa skor akhir laga debut Messi di Piala Dunia FIFA melawan Serbia dan Montenegro pada 2006?"
     },
     "options": [
       {
@@ -3355,7 +3609,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2:0",
           "pt": "2-0",
           "de": "2:0",
-          "it": "2-0"
+          "it": "2-0",
+          "id": "2-0"
         }
       },
       {
@@ -3368,7 +3623,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "3:1",
           "pt": "3-1",
           "de": "3:1",
-          "it": "3-1"
+          "it": "3-1",
+          "id": "3-1"
         }
       },
       {
@@ -3381,7 +3637,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "6:0",
           "pt": "6-0",
           "de": "6:0",
-          "it": "6-0"
+          "it": "6-0",
+          "id": "6-0"
         }
       },
       {
@@ -3394,7 +3651,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "4:0",
           "pt": "4-0",
           "de": "4:0",
-          "it": "4-0"
+          "it": "4-0",
+          "id": "4-0"
         }
       }
     ],
@@ -3411,7 +3669,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Наследие Италии на чемпионатах мира",
       "pt": "O legado da Itália na Copa do Mundo",
       "de": "Italiens WM-Vermächtnis",
-      "it": "L’eredità dell’Italia ai Mondiali"
+      "it": "L’eredità dell’Italia ai Mondiali",
+      "id": "Warisan Italia di Piala Dunia"
     },
     "prompt": {
       "en": "What was the final score of the \"Game of the Century\" between Italy and West Germany in the 1970 FIFA World Cup?",
@@ -3421,7 +3680,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Каков был итоговый счет «Матча века» между Италией и ФРГ на чемпионате мира ФИФА 1970 года?",
       "pt": "Qual foi o placar do \"Jogo do Século\" entre Itália e Alemanha Ocidental na Copa do Mundo FIFA de 1970?",
       "de": "Wie endete das „Spiel des Jahrhunderts“ zwischen Italien und Westdeutschland bei der FIFA-Weltmeisterschaft 1970?",
-      "it": "Quale fu il risultato finale della «Partita del secolo» tra Italia e Germania Ovest ai Mondiali FIFA 1970?"
+      "it": "Quale fu il risultato finale della «Partita del secolo» tra Italia e Germania Ovest ai Mondiali FIFA 1970?",
+      "id": "Berapa skor akhir \"Laga Abad Ini\" antara Italia dan Jerman Barat di Piala Dunia FIFA 1970?"
     },
     "options": [
       {
@@ -3434,7 +3694,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "3:2 в пользу Италии",
           "pt": "3 a 2 para a Itália",
           "de": "3:2 für Italien",
-          "it": "3-2 per l’Italia"
+          "it": "3-2 per l’Italia",
+          "id": "Italia menang 3-2"
         }
       },
       {
@@ -3447,7 +3708,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "4:3 в пользу Италии",
           "pt": "4 a 3 para a Itália",
           "de": "4:3 für Italien",
-          "it": "4-3 per l’Italia"
+          "it": "4-3 per l’Italia",
+          "id": "Italia menang 4-3"
         }
       },
       {
@@ -3460,7 +3722,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2:1 в пользу Италии",
           "pt": "2 a 1 para a Itália",
           "de": "2:1 für Italien",
-          "it": "2-1 per l’Italia"
+          "it": "2-1 per l’Italia",
+          "id": "Italia menang 2-1"
         }
       },
       {
@@ -3473,7 +3736,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "5:4 в пользу Италии",
           "pt": "5 a 4 para a Itália",
           "de": "5:4 für Italien",
-          "it": "5-4 per l’Italia"
+          "it": "5-4 per l’Italia",
+          "id": "Italia menang 5-4"
         }
       }
     ],
@@ -3490,7 +3754,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Реал Мадрид",
       "pt": "Real Madrid",
       "de": "Real Madrid",
-      "it": "Real Madrid"
+      "it": "Real Madrid",
+      "id": "Real Madrid"
     },
     "prompt": {
       "en": "What nickname was given to Real Madrid's all-Spanish side that won the 1966 European Cup?",
@@ -3500,7 +3765,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какое прозвище получил чисто испанский состав «Реал Мадрид», выигравший Кубок чемпионов 1966 года?",
       "pt": "Qual apelido recebeu o elenco totalmente espanhol do Real Madrid que venceu a Copa dos Campeões da Europa de 1966?",
       "de": "Welchen Spitznamen erhielt Real Madrids rein spanische Mannschaft, die 1966 den Europapokal gewann?",
-      "it": "Quale soprannome fu dato alla squadra tutta spagnola del Real Madrid che vinse la Coppa dei Campioni nel 1966?"
+      "it": "Quale soprannome fu dato alla squadra tutta spagnola del Real Madrid che vinse la Coppa dei Campioni nel 1966?",
+      "id": "Apa julukan untuk skuad Real Madrid yang seluruh pemainnya orang Spanyol dan menjuarai Piala Eropa 1966?"
     },
     "options": [
       {
@@ -3513,7 +3779,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Los Yé-yés",
           "pt": "Los Yé-yés",
           "de": "Los Yé-yés",
-          "it": "Los Yé-yés"
+          "it": "Los Yé-yés",
+          "id": "Los Yé-yés"
         }
       },
       {
@@ -3526,7 +3793,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "La Quinta del Buitre",
           "pt": "La Quinta del Buitre",
           "de": "La Quinta del Buitre",
-          "it": "La Quinta del Buitre"
+          "it": "La Quinta del Buitre",
+          "id": "La Quinta del Buitre"
         }
       },
       {
@@ -3539,7 +3807,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Los Galácticos",
           "pt": "Los Galácticos",
           "de": "Los Galácticos",
-          "it": "I Galácticos"
+          "it": "I Galácticos",
+          "id": "Los Galácticos"
         }
       },
       {
@@ -3552,7 +3821,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "La Furia Blanca",
           "pt": "La Furia Blanca",
           "de": "La Furia Blanca",
-          "it": "La furia bianca"
+          "it": "La furia bianca",
+          "id": "La Furia Blanca"
         }
       }
     ],
@@ -3569,7 +3839,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Наследие Италии на чемпионатах мира",
       "pt": "O legado da Itália na Copa do Mundo",
       "de": "Italiens WM-Vermächtnis",
-      "it": "L’eredità dell’Italia ai Mondiali"
+      "it": "L’eredità dell’Italia ai Mondiali",
+      "id": "Warisan Italia di Piala Dunia"
     },
     "prompt": {
       "en": "When Italy won the tournament in 1982, what unique statistical anomaly occurred during their first-round group stage progression?",
@@ -3579,7 +3850,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Когда Италия выиграла турнир в 1982 году, какая необычная статистическая особенность отличала её выход из группы первого раунда?",
       "pt": "Quando a Itália venceu o torneio em 1982, que fato estatístico incomum marcou sua classificação na fase de grupos da primeira rodada?",
       "de": "Welche ungewöhnliche statistische Besonderheit gab es, als Italien 1982 die erste Gruppenphase des Turniers überstand?",
-      "it": "Quale particolarità statistica segnò il cammino dell’Italia nel primo girone dei Mondiali vinti nel 1982?"
+      "it": "Quale particolarità statistica segnò il cammino dell’Italia nel primo girone dei Mondiali vinti nel 1982?",
+      "id": "Saat Italia menjuarai turnamen pada 1982, anomali statistik unik apa yang terjadi dalam perjalanan mereka melewati fase grup putaran pertama?"
     },
     "options": [
       {
@@ -3592,7 +3864,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Они вышли из группы, не забив ни одного гола",
           "pt": "A seleção avançou sem marcar nenhum gol",
           "de": "Sie kamen weiter, ohne ein einziges Tor zu erzielen",
-          "it": "Passò il turno senza segnare neanche un gol"
+          "it": "Passò il turno senza segnare neanche un gol",
+          "id": "Mereka lolos tanpa mencetak satu gol pun"
         }
       },
       {
@@ -3605,7 +3878,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Они вышли из группы, не одержав ни одной победы",
           "pt": "A seleção avançou sem vencer nenhuma partida",
           "de": "Sie kamen weiter, ohne ein einziges Spiel zu gewinnen",
-          "it": "Passò il turno senza vincere neanche una partita"
+          "it": "Passò il turno senza vincere neanche una partita",
+          "id": "Mereka lolos tanpa memenangkan satu pertandingan pun"
         }
       },
       {
@@ -3618,7 +3892,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Они прошли дальше после жеребьёвки",
           "pt": "A seleção se classificou após um sorteio",
           "de": "Sie qualifizierten sich durch Losentscheid",
-          "it": "Si qualificò tramite un sorteggio"
+          "it": "Si qualificò tramite un sorteggio",
+          "id": "Mereka lolos lewat undian acak"
         }
       },
       {
@@ -3631,7 +3906,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Они прошли дальше, несмотря на два поражения",
           "pt": "A seleção se classificou mesmo após perder duas partidas",
           "de": "Sie qualifizierten sich trotz zweier Niederlagen",
-          "it": "Si qualificò pur avendo perso due partite"
+          "it": "Si qualificò pur avendo perso due partite",
+          "id": "Mereka lolos meski kalah dua kali"
         }
       }
     ],
@@ -3648,7 +3924,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Эпоха 1990-х",
       "pt": "A década de 1990",
       "de": "Die 1990er-Jahre",
-      "it": "L’era degli anni Novanta"
+      "it": "L’era degli anni Novanta",
+      "id": "Era 1990-an"
     },
     "prompt": {
       "en": "Who was the top scorer in Ligue 1 for five consecutive seasons (1988–1992)?",
@@ -3658,7 +3935,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто становился лучшим бомбардиром Лиги 1 пять сезонов подряд (1988–1992)?",
       "pt": "Quem foi o artilheiro da Ligue 1 por cinco temporadas consecutivas (1988–1992)?",
       "de": "Wer war fünf Saisons in Folge (1988–1992) Torschützenkönig der Ligue 1?",
-      "it": "Chi fu capocannoniere della Ligue 1 per cinque stagioni consecutive (1988–1992)?"
+      "it": "Chi fu capocannoniere della Ligue 1 per cinque stagioni consecutive (1988–1992)?",
+      "id": "Siapa pencetak gol terbanyak Ligue 1 selama lima musim berturut-turut (1988–1992)?"
     },
     "options": [
       {
@@ -3671,7 +3949,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Жан-Пьер Папен",
           "pt": "Jean-Pierre Papin",
           "de": "Jean-Pierre Papin",
-          "it": "Jean-Pierre Papin"
+          "it": "Jean-Pierre Papin",
+          "id": "Jean-Pierre Papin"
         }
       },
       {
@@ -3684,7 +3963,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Эрик Кантона",
           "pt": "Eric Cantona",
           "de": "Eric Cantona",
-          "it": "Eric Cantona"
+          "it": "Eric Cantona",
+          "id": "Eric Cantona"
         }
       },
       {
@@ -3697,7 +3977,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Джордж Веа",
           "pt": "George Weah",
           "de": "George Weah",
-          "it": "George Weah"
+          "it": "George Weah",
+          "id": "George Weah"
         }
       },
       {
@@ -3710,7 +3991,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Фрэнк Созе",
           "pt": "Franck Sauzée",
           "de": "Franck Sauzée",
-          "it": "Franck Sauzée"
+          "it": "Franck Sauzée",
+          "id": "Franck Sauzée"
         }
       }
     ],
@@ -3727,7 +4009,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Легенды «Золотой бутсы»",
       "pt": "Lendas da Chuteira de Ouro",
       "de": "Legenden des Goldenen Schuhs",
-      "it": "Leggende della Scarpa d’Oro"
+      "it": "Leggende della Scarpa d’Oro",
+      "id": "Legenda Sepatu Emas"
     },
     "prompt": {
       "en": "Mario Kempes won the 1978 World Cup Golden Boot with 6 goals — all scored in the knockout rounds. He was the only player in Argentina's squad who played his club football outside the country at the time. Which European club did he represent?",
@@ -3736,7 +4019,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "pt": "Mario Kempes ganhou a Chuteira de Ouro da Copa do Mundo de 1978 com 6 gols, todos marcados no mata-mata. Ele era o único jogador da seleção argentina que atuava por um clube de fora do país. Qual clube europeu ele defendia?",
       "de": "Mario Kempes gewann bei der WM 1978 mit 6 Toren den Goldenen Schuh – alle erzielte er in der K.-o.-Runde. Er war der einzige Spieler im argentinischen Kader, der damals bei einem ausländischen Verein spielte. Für welchen europäischen Verein lief er auf?",
       "tr": "Mario Kempes, 1978 Dünya Kupası Altın Ayakkabı'yı 6 golle kazandı - hepsi eleme turlarında atıldı. O zamanlar kulüp futbolunu ülke dışında oynayan Arjantin kadrosundaki tek oyuncuydu. Hangi Avrupa kulübünde oynuyordu?",
-      "it": "Mario Kempes vinse la Scarpa d’Oro ai Mondiali del 1978 con 6 gol, segnati tutti nei turni a eliminazione diretta. All’epoca era l’unico calciatore della rosa dell’Argentina a giocare in un club straniero. Per quale club europeo giocava?"
+      "it": "Mario Kempes vinse la Scarpa d’Oro ai Mondiali del 1978 con 6 gol, segnati tutti nei turni a eliminazione diretta. All’epoca era l’unico calciatore della rosa dell’Argentina a giocare in un club straniero. Per quale club europeo giocava?",
+      "id": "Mario Kempes meraih Sepatu Emas Piala Dunia 1978 dengan 6 gol — semuanya dicetak di babak gugur. Saat itu, ia satu-satunya pemain di skuad Argentina yang bermain di klub luar negeri. Klub Eropa mana yang ia bela?"
     },
     "options": [
       {
@@ -3748,7 +4032,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "pt": "Real Madrid",
           "de": "Real Madrid",
           "tr": "Real Madrid",
-          "it": "Real Madrid"
+          "it": "Real Madrid",
+          "id": "Real Madrid"
         }
       },
       {
@@ -3760,7 +4045,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "pt": "Valencia",
           "de": "Valencia",
           "tr": "Valencia",
-          "it": "Valencia"
+          "it": "Valencia",
+          "id": "Valencia"
         }
       },
       {
@@ -3772,7 +4058,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "pt": "Barcelona",
           "de": "Barcelona",
           "tr": "Barcelona",
-          "it": "Barcellona"
+          "it": "Barcellona",
+          "id": "Barcelona"
         }
       },
       {
@@ -3784,7 +4071,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "pt": "Atlético de Madrid",
           "de": "Atlético Madrid",
           "tr": "Atlético Madrid",
-          "it": "Atlético Madrid"
+          "it": "Atlético Madrid",
+          "id": "Atlético Madrid"
         }
       }
     ],
@@ -3801,7 +4089,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Легендарные стадионы чемпионатов мира",
       "pt": "Estádios históricos da Copa do Mundo",
       "de": "WM-Kathedralen",
-      "it": "Le cattedrali dei Mondiali"
+      "it": "Le cattedrali dei Mondiali",
+      "id": "Katedral Piala Dunia"
     },
     "prompt": {
       "en": "How many total stadiums are officially planned to host the 2026 World Cup across the United States, Mexico, and Canada?",
@@ -3811,7 +4100,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Сколько стадионов официально планируется задействовать на чемпионате мира 2026 года в США, Мексике и Канаде?",
       "pt": "Quantos estádios estão oficialmente previstos para receber a Copa do Mundo de 2026 nos Estados Unidos, no México e no Canadá?",
       "de": "Wie viele Stadien sind für die WM 2026 in den USA, Mexiko und Kanada offiziell als Austragungsorte vorgesehen?",
-      "it": "Quanti stadi in totale sono ufficialmente previsti per ospitare i Mondiali del 2026 negli Stati Uniti, in Messico e in Canada?"
+      "it": "Quanti stadi in totale sono ufficialmente previsti per ospitare i Mondiali del 2026 negli Stati Uniti, in Messico e in Canada?",
+      "id": "Berapa total stadion yang secara resmi direncanakan menjadi tuan rumah Piala Dunia 2026 di Amerika Serikat, Meksiko, dan Kanada?"
     },
     "options": [
       {
@@ -3824,7 +4114,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "12",
           "pt": "12",
           "de": "12",
-          "it": "12"
+          "it": "12",
+          "id": "12"
         }
       },
       {
@@ -3837,7 +4128,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "14",
           "pt": "14",
           "de": "14",
-          "it": "14"
+          "it": "14",
+          "id": "14"
         }
       },
       {
@@ -3850,7 +4142,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "16",
           "pt": "16",
           "de": "16",
-          "it": "16"
+          "it": "16",
+          "id": "16"
         }
       },
       {
@@ -3863,7 +4156,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "18",
           "pt": "18",
           "de": "18",
-          "it": "18"
+          "it": "18",
+          "id": "18"
         }
       }
     ],
@@ -3880,7 +4174,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Мечта Нидерландов на чемпионатах мира",
       "pt": "O sonho dos Países Baixos na Copa do Mundo",
       "de": "Der WM-Traum der Niederlande",
-      "it": "Il sogno mondiale dei Paesi Bassi"
+      "it": "Il sogno mondiale dei Paesi Bassi",
+      "id": "Mimpi Belanda di Piala Dunia"
     },
     "prompt": {
       "en": "Which referee gave a record 14 yellow cards in the 2010 World Cup final?",
@@ -3890,7 +4185,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой судья показал рекордные 14 желтых карточек в финале ЧМ-2010?",
       "pt": "Qual árbitro aplicou o recorde de 14 cartões amarelos na final da Copa do Mundo de 2010?",
       "de": "Welcher Schiedsrichter zeigte im WM-Finale 2010 die Rekordzahl von 14 gelben Karten?",
-      "it": "Quale arbitro mostrò ben 14 cartellini gialli nella finale dei Mondiali del 2010, stabilendo un record?"
+      "it": "Quale arbitro mostrò ben 14 cartellini gialli nella finale dei Mondiali del 2010, stabilendo un record?",
+      "id": "Wasit siapa yang mengeluarkan rekor 14 kartu kuning di final Piala Dunia 2010?"
     },
     "options": [
       {
@@ -3903,7 +4199,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Массимо Бузакка",
           "pt": "Massimo Busacca",
           "de": "Massimo Busacca",
-          "it": "Massimo Busacca"
+          "it": "Massimo Busacca",
+          "id": "Massimo Busacca"
         }
       },
       {
@@ -3916,7 +4213,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Говард Уэбб",
           "pt": "Howard Webb",
           "de": "Howard Webb",
-          "it": "Howard Webb"
+          "it": "Howard Webb",
+          "id": "Howard Webb"
         }
       },
       {
@@ -3929,7 +4227,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Роберто Розетти",
           "pt": "Roberto Rosetti",
           "de": "Roberto Rosetti",
-          "it": "Roberto Rosetti"
+          "it": "Roberto Rosetti",
+          "id": "Roberto Rosetti"
         }
       },
       {
@@ -3942,7 +4241,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Равшан Ирматов",
           "pt": "Ravshan Irmatov",
           "de": "Ravshan Irmatov",
-          "it": "Ravshan Irmatov"
+          "it": "Ravshan Irmatov",
+          "id": "Ravshan Irmatov"
         }
       }
     ],
@@ -3959,7 +4259,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "ЧМ-2010 в ЮАР",
       "pt": "Copa do Mundo: África do Sul 2010",
       "de": "WM 2010 in Südafrika",
-      "it": "Mondiali di calcio 2010 in Sudafrica"
+      "it": "Mondiali di calcio 2010 in Sudafrica",
+      "id": "Piala Dunia Afrika Selatan 2010"
     },
     "prompt": {
       "en": "Who scored Japan's second free-kick goal against Denmark at the 2010 World Cup?",
@@ -3969,7 +4270,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил второй гол Японии со штрафного в матче против Дании на чемпионате мира 2010 года?",
       "pt": "Quem marcou o segundo gol do Japão em cobrança de falta contra a Dinamarca na Copa do Mundo de 2010?",
       "de": "Wer erzielte Japans zweites Freistoßtor gegen Dänemark bei der WM 2010?",
-      "it": "Chi segnò il secondo gol su punizione del Giappone contro la Danimarca ai Mondiali del 2010?"
+      "it": "Chi segnò il secondo gol su punizione del Giappone contro la Danimarca ai Mondiali del 2010?",
+      "id": "Siapa pencetak gol tendangan bebas kedua Jepang ke gawang Denmark di Piala Dunia 2010?"
     },
     "options": [
       {
@@ -3982,7 +4284,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Синдзи Окадзаки",
           "pt": "Shinji Okazaki",
           "de": "Shinji Okazaki",
-          "it": "Shinji Okazaki"
+          "it": "Shinji Okazaki",
+          "id": "Shinji Okazaki"
         }
       },
       {
@@ -3995,7 +4298,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Ясухито Эндо",
           "pt": "Yasuhito Endo",
           "de": "Yasuhito Endo",
-          "it": "Yasuhito Endo"
+          "it": "Yasuhito Endo",
+          "id": "Yasuhito Endo"
         }
       },
       {
@@ -4008,7 +4312,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Сюнсукэ Накамура",
           "pt": "Shunsuke Nakamura",
           "de": "Shunsuke Nakamura",
-          "it": "Shunsuke Nakamura"
+          "it": "Shunsuke Nakamura",
+          "id": "Shunsuke Nakamura"
         }
       },
       {
@@ -4021,7 +4326,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Макото Хасэбэ",
           "pt": "Makoto Hasebe",
           "de": "Makoto Hasebe",
-          "it": "Makoto Hasebe"
+          "it": "Makoto Hasebe",
+          "id": "Makoto Hasebe"
         }
       }
     ],
@@ -4038,7 +4344,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Манчестер Юнайтед",
       "pt": "Manchester United",
       "de": "Manchester United",
-      "it": "Manchester United"
+      "it": "Manchester United",
+      "id": "Manchester United"
     },
     "prompt": {
       "en": "Which goalkeeper held the record for the most clean sheets in Manchester United history before David de Gea broke it?",
@@ -4048,7 +4355,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какой вратарь удерживал рекорд по числу сухих матчей в истории «Манчестер Юнайтед», пока его не побил Давид де Хеа?",
       "pt": "Qual goleiro tinha o recorde de mais partidas sem sofrer gols na história do Manchester United antes de David de Gea superá-lo?",
       "de": "Welcher Torwart hielt vor David de Gea den Rekord für die meisten Spiele ohne Gegentor bei Manchester United?",
-      "it": "Quale portiere deteneva il record di partite senza subire gol nella storia del Manchester United prima che David de Gea lo battesse?"
+      "it": "Quale portiere deteneva il record di partite senza subire gol nella storia del Manchester United prima che David de Gea lo battesse?",
+      "id": "Penjaga gawang siapa yang memegang rekor nirbobol terbanyak dalam sejarah Manchester United sebelum David de Gea memecahkannya?"
     },
     "options": [
       {
@@ -4061,7 +4369,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Петер Шмейхель",
           "pt": "Peter Schmeichel",
           "de": "Peter Schmeichel",
-          "it": "Peter Schmeichel"
+          "it": "Peter Schmeichel",
+          "id": "Peter Schmeichel"
         }
       },
       {
@@ -4074,7 +4383,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Эдвин ван дер Сар",
           "pt": "Edwin van der Sar",
           "de": "Edwin van der Sar",
-          "it": "Edwin van der Sar"
+          "it": "Edwin van der Sar",
+          "id": "Edwin van der Sar"
         }
       },
       {
@@ -4087,7 +4397,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Алекс Степни",
           "pt": "Alex Stepney",
           "de": "Alex Stepney",
-          "it": "Alex Stepney"
+          "it": "Alex Stepney",
+          "id": "Alex Stepney"
         }
       },
       {
@@ -4100,7 +4411,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Фабьен Бартез",
           "pt": "Fabien Barthez",
           "de": "Fabien Barthez",
-          "it": "Fabien Barthez"
+          "it": "Fabien Barthez",
+          "id": "Fabien Barthez"
         }
       }
     ],
@@ -4117,7 +4429,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Мечта Роналду о чемпионате мира",
       "pt": "O sonho de Ronaldo na Copa do Mundo",
       "de": "Ronaldos WM-Traum",
-      "it": "Il sogno mondiale di Ronaldo"
+      "it": "Il sogno mondiale di Ronaldo",
+      "id": "Impian Ronaldo di Piala Dunia"
     },
     "prompt": {
       "en": "Which teammate shared a room with Ronaldo when he fell ill before the 1998 World Cup final?",
@@ -4127,7 +4440,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "С кем из партнеров по команде Роналдо делил номер, когда заболел перед финалом ЧМ-1998?",
       "pt": "Qual companheiro de time dividiu o quarto com Ronaldo quando ele passou mal antes da final da Copa do Mundo de 1998?",
       "de": "Welcher Mitspieler teilte sich mit Ronaldo ein Zimmer, als dieser vor dem WM-Finale 1998 erkrankte?",
-      "it": "Quale compagno di squadra condivideva la stanza con Ronaldo quando si sentì male prima della finale dei Mondiali del 1998?"
+      "it": "Quale compagno di squadra condivideva la stanza con Ronaldo quando si sentì male prima della finale dei Mondiali del 1998?",
+      "id": "Rekan setim mana yang sekamar dengan Ronaldo saat ia jatuh sakit menjelang final Piala Dunia 1998?"
     },
     "options": [
       {
@@ -4140,7 +4454,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Кафу",
           "pt": "Cafu",
           "de": "Cafu",
-          "it": "Cafu"
+          "it": "Cafu",
+          "id": "Cafu"
         }
       },
       {
@@ -4153,7 +4468,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Эдмундо",
           "pt": "Edmundo",
           "de": "Edmundo",
-          "it": "Edmundo"
+          "it": "Edmundo",
+          "id": "Edmundo"
         }
       },
       {
@@ -4166,7 +4482,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Роберто Карлос",
           "pt": "Roberto Carlos",
           "de": "Roberto Carlos",
-          "it": "Roberto Carlos"
+          "it": "Roberto Carlos",
+          "id": "Roberto Carlos"
         }
       },
       {
@@ -4179,7 +4496,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Ривалдо",
           "pt": "Rivaldo",
           "de": "Rivaldo",
-          "it": "Rivaldo"
+          "it": "Rivaldo",
+          "id": "Rivaldo"
         }
       }
     ],
@@ -4196,7 +4514,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "Who was awarded the \"Golden Ball\" as the best player of the 1994 FIFA World Cup?",
@@ -4206,7 +4525,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто получил «Золотой мяч» как лучший игрок чемпионата мира 1994 года?",
       "pt": "Quem recebeu a \"Bola de Ouro\" como melhor jogador da Copa do Mundo FIFA de 1994?",
       "de": "Wer erhielt bei der FIFA-Weltmeisterschaft 1994 den „Goldenen Ball“ als bester Spieler?",
-      "it": "Chi ha ricevuto il «Pallone d’Oro» come miglior calciatore dei Mondiali FIFA 1994?"
+      "it": "Chi ha ricevuto il «Pallone d’Oro» come miglior calciatore dei Mondiali FIFA 1994?",
+      "id": "Siapa yang meraih \"Bola Emas\" sebagai pemain terbaik Piala Dunia FIFA 1994?"
     },
     "options": [
       {
@@ -4219,7 +4539,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Роберто Баджо",
           "pt": "Roberto Baggio",
           "de": "Roberto Baggio",
-          "it": "Roberto Baggio"
+          "it": "Roberto Baggio",
+          "id": "Roberto Baggio"
         }
       },
       {
@@ -4232,7 +4553,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Ромарио",
           "pt": "Romário",
           "de": "Romário",
-          "it": "Romário"
+          "it": "Romário",
+          "id": "Romário"
         }
       },
       {
@@ -4245,7 +4567,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Георге Хаджи",
           "pt": "Gheorghe Hagi",
           "de": "Gheorghe Hagi",
-          "it": "Gheorghe Hagi"
+          "it": "Gheorghe Hagi",
+          "id": "Gheorghe Hagi"
         }
       },
       {
@@ -4258,7 +4581,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Томас Бролин",
           "pt": "Thomas Brolin",
           "de": "Thomas Brolin",
-          "it": "Thomas Brolin"
+          "it": "Thomas Brolin",
+          "id": "Thomas Brolin"
         }
       }
     ],
@@ -4275,7 +4599,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Лига чемпионов",
       "pt": "Champions League",
       "de": "Champions League",
-      "it": "Champions League"
+      "it": "Champions League",
+      "id": "Liga Champions"
     },
     "prompt": {
       "en": "Through 2012, how many clubs had played a European Cup or UEFA Champions League final in their own stadium?",
@@ -4285,7 +4610,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Сколько клубов сыграло финал Кубка европейских чемпионов или Лиги чемпионов УЕФА на своём стадионе по 2012 год включительно?",
       "pt": "Até 2012, inclusive, quantos clubes disputaram uma final da Copa dos Campeões da Europa ou da UEFA Champions League no próprio estádio?",
       "de": "Wie viele Vereine bestritten bis einschließlich 2012 ein Finale im Europapokal der Landesmeister oder in der UEFA Champions League im eigenen Stadion?",
-      "it": "Fino al 2012 compreso, quanti club hanno disputato una finale di Coppa dei Campioni o di UEFA Champions League nel proprio stadio?"
+      "it": "Fino al 2012 compreso, quanti club hanno disputato una finale di Coppa dei Campioni o di UEFA Champions League nel proprio stadio?",
+      "id": "Hingga 2012, berapa klub yang pernah memainkan final Piala Champions Eropa atau Liga Champions UEFA di stadion sendiri?"
     },
     "options": [
       {
@@ -4298,7 +4624,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "2",
           "pt": "2",
           "de": "2",
-          "it": "2"
+          "it": "2",
+          "id": "2"
         }
       },
       {
@@ -4311,7 +4638,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "4",
           "pt": "4",
           "de": "4",
-          "it": "4"
+          "it": "4",
+          "id": "4"
         }
       },
       {
@@ -4324,7 +4652,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "6",
           "pt": "6",
           "de": "6",
-          "it": "6"
+          "it": "6",
+          "id": "6"
         }
       },
       {
@@ -4337,7 +4666,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "8",
           "pt": "8",
           "de": "8",
-          "it": "8"
+          "it": "8",
+          "id": "8"
         }
       }
     ],
@@ -4354,7 +4684,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Эпоха 1990-х",
       "pt": "A década de 1990",
       "de": "Die 1990er-Jahre",
-      "it": "L’era degli anni Novanta"
+      "it": "L’era degli anni Novanta",
+      "id": "Era 1990-an"
     },
     "prompt": {
       "en": "Who scored both goals for Nigeria in the 1994 Africa Cup of Nations final?",
@@ -4364,7 +4695,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил оба гола сборной Нигерии в финале Кубка африканских наций 1994 года?",
       "pt": "Quem marcou os dois gols da Nigéria na final da Copa Africana de Nações de 1994?",
       "de": "Wer erzielte Nigerias beide Tore im Finale des Afrika-Cups 1994?",
-      "it": "Chi ha segnato entrambi i gol della Nigeria nella finale della Coppa d’Africa 1994?"
+      "it": "Chi ha segnato entrambi i gol della Nigeria nella finale della Coppa d’Africa 1994?",
+      "id": "Siapa yang mencetak kedua gol Nigeria di final Piala Afrika 1994?"
     },
     "options": [
       {
@@ -4377,7 +4709,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Рашиди Йекини",
           "pt": "Rashidi Yekini",
           "de": "Rashidi Yekini",
-          "it": "Rashidi Yekini"
+          "it": "Rashidi Yekini",
+          "id": "Rashidi Yekini"
         }
       },
       {
@@ -4390,7 +4723,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Даниэль Амокачи",
           "pt": "Daniel Amokachi",
           "de": "Daniel Amokachi",
-          "it": "Daniel Amokachi"
+          "it": "Daniel Amokachi",
+          "id": "Daniel Amokachi"
         }
       },
       {
@@ -4403,7 +4737,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Эммануэль Амунике",
           "pt": "Emmanuel Amunike",
           "de": "Emmanuel Amunike",
-          "it": "Emmanuel Amunike"
+          "it": "Emmanuel Amunike",
+          "id": "Emmanuel Amunike"
         }
       },
       {
@@ -4416,7 +4751,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Финиди Джордж",
           "pt": "Finidi George",
           "de": "Finidi George",
-          "it": "Finidi George"
+          "it": "Finidi George",
+          "id": "Finidi George"
         }
       }
     ],
@@ -4433,7 +4769,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Капитаны чемпионатов мира",
       "pt": "Capitães da Copa do Mundo",
       "de": "Kapitäne der WM",
-      "it": "Capitani dei Mondiali"
+      "it": "Capitani dei Mondiali",
+      "id": "Kapten Piala Dunia"
     },
     "prompt": {
       "en": "During the 1994 FIFA World Cup hosted in the United States, who uniquely served as the captain and starting goalkeeper for the host nation?",
@@ -4443,7 +4780,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто был капитаном и основным вратарем сборной США на ЧМ-1994?",
       "pt": "Na Copa do Mundo FIFA de 1994, disputada nos Estados Unidos, quem foi ao mesmo tempo capitão e goleiro titular da seleção anfitriã?",
       "de": "Wer war bei der FIFA-Weltmeisterschaft 1994 in den USA zugleich Kapitän und Stammtorwart des Gastgeberteams?",
-      "it": "Durante i Mondiali FIFA 1994, ospitati negli Stati Uniti, chi fu l’unico capitano della nazionale ospitante a giocare titolare come portiere?"
+      "it": "Durante i Mondiali FIFA 1994, ospitati negli Stati Uniti, chi fu l’unico capitano della nazionale ospitante a giocare titolare come portiere?",
+      "id": "Di Piala Dunia FIFA 1994 yang digelar di Amerika Serikat, siapa satu-satunya pemain yang menjabat sebagai kapten sekaligus penjaga gawang utama tim tuan rumah?"
     },
     "options": [
       {
@@ -4456,7 +4794,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Брэд Фридель",
           "pt": "Brad Friedel",
           "de": "Brad Friedel",
-          "it": "Brad Friedel"
+          "it": "Brad Friedel",
+          "id": "Brad Friedel"
         }
       },
       {
@@ -4469,7 +4808,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Кейси Келлер",
           "pt": "Kasey Keller",
           "de": "Kasey Keller",
-          "it": "Kasey Keller"
+          "it": "Kasey Keller",
+          "id": "Kasey Keller"
         }
       },
       {
@@ -4482,7 +4822,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Тони Меола",
           "pt": "Tony Meola",
           "de": "Tony Meola",
-          "it": "Tony Meola"
+          "it": "Tony Meola",
+          "id": "Tony Meola"
         }
       },
       {
@@ -4495,7 +4836,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Тим Ховард",
           "pt": "Tim Howard",
           "de": "Tim Howard",
-          "it": "Tim Howard"
+          "it": "Tim Howard",
+          "id": "Tim Howard"
         }
       }
     ],
@@ -4512,7 +4854,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Наследие Франции на чемпионатах мира",
       "pt": "O legado da França na Copa do Mundo",
       "de": "Frankreichs WM-Vermächtnis",
-      "it": "L’eredità della Francia ai Mondiali"
+      "it": "L’eredità della Francia ai Mondiali",
+      "id": "Warisan Prancis di Piala Dunia"
     },
     "prompt": {
       "en": "Who scored the 90th-minute goal for West Germany against France in the 1986 semi-final?",
@@ -4522,7 +4865,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Кто забил гол на 90-й минуте за ФРГ в ворота Франции в полуфинале 1986 года?",
       "pt": "Quem marcou o gol da Alemanha Ocidental contra a França aos 90 minutos da semifinal de 1986?",
       "de": "Wer erzielte im Halbfinale 1986 in der 90. Minute das Tor für Westdeutschland gegen Frankreich?",
-      "it": "Chi segnò al 90º minuto per la Germania Ovest contro la Francia nella semifinale del 1986?"
+      "it": "Chi segnò al 90º minuto per la Germania Ovest contro la Francia nella semifinale del 1986?",
+      "id": "Siapa yang mencetak gol menit ke-90 untuk Jerman Barat saat melawan Prancis di semifinal 1986?"
     },
     "options": [
       {
@@ -4535,7 +4879,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Карл-Хайнц Румменигге",
           "pt": "Karl-Heinz Rummenigge",
           "de": "Karl-Heinz Rummenigge",
-          "it": "Karl-Heinz Rummenigge"
+          "it": "Karl-Heinz Rummenigge",
+          "id": "Karl-Heinz Rummenigge"
         }
       },
       {
@@ -4548,7 +4893,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Лотар Маттеус",
           "pt": "Lothar Matthäus",
           "de": "Lothar Matthäus",
-          "it": "Lothar Matthäus"
+          "it": "Lothar Matthäus",
+          "id": "Lothar Matthäus"
         }
       },
       {
@@ -4561,7 +4907,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Руди Фёллер",
           "pt": "Rudi Völler",
           "de": "Rudi Völler",
-          "it": "Rudi Völler"
+          "it": "Rudi Völler",
+          "id": "Rudi Völler"
         }
       },
       {
@@ -4574,7 +4921,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Андреас Бреме",
           "pt": "Andreas Brehme",
           "de": "Andreas Brehme",
-          "it": "Andreas Brehme"
+          "it": "Andreas Brehme",
+          "id": "Andreas Brehme"
         }
       }
     ],
@@ -4591,7 +4939,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Чемпионат мира",
       "pt": "Copa do Mundo",
       "de": "WM",
-      "it": "Coppa del Mondo"
+      "it": "Coppa del Mondo",
+      "id": "Piala Dunia"
     },
     "prompt": {
       "en": "Which African nation won the gold medal in men's football at the 1996 Olympic Games?",
@@ -4601,7 +4950,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Какая африканская сборная выиграла золото в мужском футбольном турнире Олимпийских игр 1996 года?",
       "pt": "Qual seleção africana conquistou a medalha de ouro no futebol masculino nos Jogos Olímpicos de 1996?",
       "de": "Welches afrikanische Land gewann bei den Olympischen Spielen 1996 die Goldmedaille im Männerfußball?",
-      "it": "Quale nazionale africana vinse la medaglia d’oro nel torneo maschile di calcio ai Giochi olimpici del 1996?"
+      "it": "Quale nazionale africana vinse la medaglia d’oro nel torneo maschile di calcio ai Giochi olimpici del 1996?",
+      "id": "Negara Afrika mana yang meraih medali emas sepak bola putra di Olimpiade 1996?"
     },
     "options": [
       {
@@ -4614,7 +4964,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Камерун",
           "pt": "Camarões",
           "de": "Kamerun",
-          "it": "Camerun"
+          "it": "Camerun",
+          "id": "Kamerun"
         }
       },
       {
@@ -4627,7 +4978,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Сенегал",
           "pt": "Senegal",
           "de": "Senegal",
-          "it": "Senegal"
+          "it": "Senegal",
+          "id": "Senegal"
         }
       },
       {
@@ -4640,7 +4992,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Гана",
           "pt": "Gana",
           "de": "Ghana",
-          "it": "Ghana"
+          "it": "Ghana",
+          "id": "Ghana"
         }
       },
       {
@@ -4653,7 +5006,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Нигерия",
           "pt": "Nigéria",
           "de": "Nigeria",
-          "it": "Nigeria"
+          "it": "Nigeria",
+          "id": "Nigeria"
         }
       }
     ],
@@ -4670,7 +5024,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "Реал Мадрид",
       "pt": "Real Madrid",
       "de": "Real Madrid",
-      "it": "Real Madrid"
+      "it": "Real Madrid",
+      "id": "Real Madrid"
     },
     "prompt": {
       "en": "In 2001, Real Madrid broke the world transfer record to sign Zinedine Zidane from which club?",
@@ -4680,7 +5035,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
       "ru": "В 2001 году «Реал Мадрид» побил мировой трансферный рекорд, купив Зинедина Зидана из какого клуба?",
       "pt": "Em 2001, de qual clube o Real Madrid contratou Zinedine Zidane, quebrando o recorde mundial de transferência?",
       "de": "Von welchem Verein verpflichtete Real Madrid 2001 Zinedine Zidane und stellte damit einen Weltrekord bei der Ablösesumme auf?",
-      "it": "Da quale club il Real Madrid acquistò Zinedine Zidane nel 2001, stabilendo il record mondiale per un trasferimento?"
+      "it": "Da quale club il Real Madrid acquistò Zinedine Zidane nel 2001, stabilendo il record mondiale per un trasferimento?",
+      "id": "Pada 2001, Real Madrid memecahkan rekor transfer dunia saat merekrut Zinedine Zidane dari klub mana?"
     },
     "options": [
       {
@@ -4693,7 +5049,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Бордо",
           "pt": "Bordeaux",
           "de": "Bordeaux",
-          "it": "Bordeaux"
+          "it": "Bordeaux",
+          "id": "Bordeaux"
         }
       },
       {
@@ -4706,7 +5063,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Ювентус",
           "pt": "Juventus",
           "de": "Juventus",
-          "it": "Juventus"
+          "it": "Juventus",
+          "id": "Juventus"
         }
       },
       {
@@ -4719,7 +5077,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Милан",
           "pt": "AC Milan",
           "de": "AC Mailand",
-          "it": "Milan"
+          "it": "Milan",
+          "id": "AC Milan"
         }
       },
       {
@@ -4732,7 +5091,8 @@ export const SAMPLE_QUESTIONS: SampleQuestion[] = [
           "ru": "Монако",
           "pt": "AS Monaco",
           "de": "AS Monaco",
-          "it": "Monaco"
+          "it": "Monaco",
+          "id": "AS Monaco"
         }
       }
     ],

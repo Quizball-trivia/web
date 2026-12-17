@@ -564,6 +564,80 @@ const de: UltimoCopy = {
   board: { title: "Tagesrangliste", players: (n) => (n === 1 ? "1 Spieler" : `${n} Spieler`), empty: "Heute ist noch niemand fertig. Mach den Anfang!", join: "Melde dich an, um die heutige Challenge zu spielen und in der Rangliste zu erscheinen.", joinButton: "Anmelden" },
 };
 
+const id: UltimoCopy = {
+  brandA: "Pemain",
+  brandB: "Terakhir",
+  loading: "Memuat…",
+  loadError: "Kategori gagal dimuat. Coba lagi.",
+  retry: "Coba lagi",
+  exit: "Keluar",
+  soon: "Kategori pertama segera hadir.",
+  guestYesterday: "Masuk untuk memainkan tantangan hari ini dan masuk peringkat. Sementara itu, mainkan tantangan hari-hari sebelumnya.",
+  playToday: "Mainkan gol hari ini",
+  dayOver: "Hari itu sudah berakhir. Mengarahkanmu ke tantangan hari ini.",
+  maintenance: "Kami sedang melakukan perbaikan singkat. Coba lagi sebentar lagi.",
+  actionError: "Terjadi kesalahan. Coba lagi.",
+  connection: "Koneksi tidak stabil: memulihkan permainanmu…",
+  restarted: "Kategori diperbarui: mulai lagi.",
+  sessionChanged: "Sesi berubah: mulai lagi.",
+  intro: {
+    lines: [
+      "5 kategori setiap hari, sama untuk semua orang.",
+      "Sebutkan nama pemain satu per satu, tanpa mengulang: waktu dimulai dari 20 s dan makin singkat setiap kali kamu berhasil menjawab.",
+      "Waktu habis atau kamu salah 3 kali berturut-turut, kategori berakhir.",
+      "1 poin untuk setiap jawaban dan +5 jika daftar lengkap.",
+    ],
+    start: "Main",
+    resume: (n) => `Lanjut · kategori ${n}`,
+    finished: "Lihat hasil",
+    past: "Hari-hari sebelumnya",
+    newBoard: "Kategori baru setiap hari pada tengah malam waktu Argentina.",
+  },
+  category: (n, total) => `Kategori ${n} dari ${total}`,
+  perTurn: (s) => `${s} detik per giliran`,
+  left: (n, total) => `${n} dari ${total} tersisa`,
+  begin: "Mulai kategori",
+  startsIn: "Dimulai dalam…",
+  go: "Mulai!",
+  turnFirst: "Mulai!",
+  turnNext: "Sebutkan pemain lain",
+  errors: "gagal menjawab",
+  placeholder: "Ketik jawaban",
+  say: "Sebutkan",
+  you: "Kamu",
+  pts: "poin",
+  feedback: {
+    wrong: (t, n, max) => `✗ “${t}” tidak ada di daftar (${n}/${max})`,
+    repeat: (t, n, max) => `↺ Kamu sudah menyebut “${t}” (${n}/${max})`,
+    ambiguous: (t) => `Yang mana “${t}”? Ada lebih dari satu: ketik nama lengkapnya`,
+    late: "Waktu habis",
+  },
+  catEnd: {
+    time: "Waktu habis",
+    misses: (max) => `${max} kali salah berturut-turut`,
+    complete: "Semua nama sudah disebut",
+    titleComplete: "Daftar selesai!",
+    titleOut: "Kamu tereliminasi",
+    named: (n, total, pts) => `Kamu menyebut ${n} dari ${total} · +${pts} poin`,
+    missing: (n) => `Kamu salah ${n} kali`,
+    revealLater: "Jawaban yang terlewat akan ditampilkan saat hari berakhir.",
+    next: "Kategori berikutnya",
+    result: "Lihat hasil",
+  },
+  end: {
+    title: "Tantangan harian",
+    points: (n) => (n === 1 ? "poin" : "poin"),
+    answers: (n) => (n === 1 ? "1 jawaban" : `${n} jawaban`),
+    rank: (n) => `#${n} hari ini`,
+    share: "Bagikan",
+    copied: "Tersalin!",
+    leaderboard: "Peringkat hari ini",
+    noPlayers: "Belum ada yang menyelesaikan tantangan hari ini.",
+  },
+  archive: { title: "Hari-hari sebelumnya", back: "Kembali", day: (n) => `Hari #${n}`, today: "Hari ini" },
+  board: { title: "Peringkat Harian", players: (n) => (n === 1 ? "1 pemain" : `${n} pemain`), empty: "Belum ada yang menyelesaikan tantangan hari ini. Jadilah yang pertama!", join: "Masuk untuk memainkan tantangan hari ini dan masuk peringkat.", joinButton: "Masuk" },
+};
+
 const it: UltimoCopy = {
   brandA: "Ultimo",
   brandB: "in gioco",
@@ -786,7 +860,7 @@ const el: UltimoCopy = {
   board: { title: "Κατάταξη ημέρας", players: (n) => (n === 1 ? "1 παίκτης" : `${n} παίκτες`), empty: "Κανείς δεν έχει ολοκληρώσει ακόμα σήμερα. Γίνε ο πρώτος!", join: "Συνδέσου για να παίξεις τη σημερινή πρόκληση και να εμφανιστείς στην κατάταξη.", joinButton: "Σύνδεση" },
 };
 
-const COPY: Record<string, UltimoCopy> = { es, en, ka, tr, ru, pt, de, it, fr, el };
+const COPY: Record<string, UltimoCopy> = { es, en, ka, tr, ru, pt, de, id, it, fr, el };
 
 export const ultimoCopy = (locale: Locale | string): UltimoCopy => COPY[locale] ?? en;
 
@@ -794,5 +868,5 @@ export const ultimoCopy = (locale: Locale | string): UltimoCopy => COPY[locale] 
 export const textFor = (text: LocalizedText | null | undefined, locale: Locale | string): string => {
   if (!text) return "";
   const value = (text as Record<string, string | undefined>)[locale];
-  return value?.trim() ? value : locale === "ru" ? text.en : locale === "pt" ? text.en : locale === "de" ? text.en : locale === "it" ? text.en : locale === "fr" ? text.en : locale === "el" ? text.en : text.es;
+  return value?.trim() ? value : locale === "ru" ? text.en : locale === "pt" ? text.en : locale === "de" ? text.en : locale === "it" ? text.en : locale === "id" ? text.en : locale === "fr" ? text.en : locale === "el" ? text.en : text.es;
 };

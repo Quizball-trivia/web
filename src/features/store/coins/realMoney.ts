@@ -38,7 +38,7 @@ export function useRealMoneyOffers(enabled: boolean, standard = false) {
 }
 
 type CheckoutLocale = NonNullable<paths["/api/v1/store/checkout"]["post"]["requestBody"]["content"]["application/json"]["locale"]>;
-const CHECKOUT_LOCALES: readonly CheckoutLocale[] = ["en", "de", "el", "es", "fr", "it", "ka", "pt", "ru", "tr"];
+const CHECKOUT_LOCALES: readonly CheckoutLocale[] = ["en", "de", "el", "es", "fr", "it", "id", "ka", "pt", "ru", "tr"];
 
 /** `locale` localises Stripe's page and the withdrawal-waiver line above its pay button (paying there is the consent). */
 /** `expectedUser`: the account the checkout is for; the server refuses it (409 account_mismatch) if another one signs it. */

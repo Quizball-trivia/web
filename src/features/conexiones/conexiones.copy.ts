@@ -450,6 +450,72 @@ const de: ConexionesCopy = {
   pointsHint: "Punkte: 1 pro Gruppe; ein gelöstes Brett gibt +1 pro übrigem Fehler (8 ist perfekt). Bei gleichen Punkten zählt die schnellere Zeit.",
 };
 
+const id: ConexionesCopy = {
+  brand: ["Koneksi", "Sepak Bola"] as const,
+  tag: "16 pemain · 4 hubungan tersembunyi",
+  lines: [
+    "16 pemain sepak bola dibagi menjadi 4 kelompok, masing-masing terdiri dari 4 pemain. Temukan hubungan dalam tiap kelompok.",
+    "Pilih 4 pemain lalu kirim. Empat kesalahan mengakhiri permainan.",
+    "Waspadai jebakan: beberapa pemain tampak cocok dengan dua kelompok.",
+    "Semua orang mendapat papan yang sama hari ini. Skor dihitung dari jumlah kelompok yang ditemukan, ditambah jumlah kesalahan yang tersisa jika papan berhasil diselesaikan (8 berarti sempurna); jika seri, waktu menjadi penentu.",
+  ],
+  submit: "Kirim",
+  shuffle: "Acak",
+  clear: "Hapus",
+  pickFour: (n: number) => (n === 0 ? "Pilih 4 pemain" : `Pilih ${4 - n} lagi`),
+  mistakesLeft: "Kesempatan untuk salah tersisa",
+  oneAway: "Tinggal satu lagi…",
+  repeat: "Sudah dicoba",
+  wrong: "Bukan satu kelompok",
+  right: "Terhubung!",
+  endWon: (mistakes: number) => (mistakes === 0 ? "Sempurna!" : `Selesai dengan ${mistakes} kesalahan`),
+  endLost: (found: number) => `${found} dari 4 kelompok`,
+  groups: "kelompok",
+  mistakes: "kesalahan",
+  time: "waktu",
+  title: "Koneksi Sepak Bola",
+  shareText: (n: number, found: number, grid: string) => `Koneksi Sepak Bola #${n} · ${found}/4
+${grid}`,
+  // Duel
+  boardOf: (i: number, n: number) => `Papan ${i} dari ${n}`,
+  yourTurn: "Giliranmu: pilih 4",
+  rivalTurn: (name: string) => `${name} sedang berpikir…`,
+  nameTitle: "4 terakhir: sebutkan hubungannya",
+  nameHint: "Pilih hubungan yang sama pada keempat pemain ini. Jawaban benar = 1 poin.",
+  rivalNaming: (name: string) => `${name} sedang menyebutkan hubungan terakhir…`,
+  missesLeft: (n: number) => `Sisa kesempatan salah di papan ini: ${n}`,
+  tried: (name: string) => `${name} mencoba`,
+  you: "Kamu",
+  lastRight: (name: string) => `${name} menemukan kelompok · +1`,
+  lastOneAway: (name: string) => `${name} tinggal kurang satu`,
+  lastWrong: (name: string) => `${name} salah`,
+  lastTimeout: (name: string) => `${name} kehabisan waktu`,
+  lastNamed: (name: string) => `${name} berhasil menebak · +1`,
+  lastMisnamed: (name: string) => `${name} memilih hubungan yang salah`,
+  mine: { right: "Kamu menemukan kelompok · +1", oneAway: "Tebakanmu tinggal kurang satu", wrong: "Jawabanmu salah", timeout: "Waktumu habis", named: "Kamu menebaknya · +1", misnamed: "Kamu memilih hubungan yang keliru" },
+  repeatHint: "Kamu sudah mencoba keempatnya",
+  boardDone: "Permainan berakhir",
+  nextBoard: "Papan berikutnya",
+  seeResult: "Lihat hasil",
+  win: "Kamu menang!",
+  lose: "Kamu kalah",
+  draw: "Seri",
+  byForfeit: "karena kalah WO",
+  boards: "Papan",
+  points: (n: number) => `${n} poin`,
+  backToRoom: "Kembali ke ruang",
+  leave: "Tinggalkan",
+  noOne: "Tidak ada",
+  unsolved: "Belum ditemukan",
+  allGroups: "Keempat grup",
+  foundLabel: "Ditemukan",
+  groupsLater: "Grup yang belum kamu temukan akan muncul di sini setelah papan hari ini ditutup.",
+  refused: "Belum diterima, coba lagi",
+  pointsStat: "Poin",
+  pointsLine: (points: number, won: boolean, left: number) => (won ? `${points} poin: 4 grup + ${left} kesempatan salah yang tersisa` : `${points} poin: 1 untuk setiap grup yang ditemukan`),
+  pointsHint: "Poin: 1 untuk setiap grup; papan yang berhasil diselesaikan mendapat tambahan 1 poin untuk setiap kesalahan yang tersisa (8 poin berarti sempurna). Jika poin sama, pemain dengan waktu lebih cepat menempati peringkat lebih tinggi.",
+};
+
 const it: ConexionesCopy = {
   brand: ["Connessioni", "di calcio"] as const,
   tag: "16 calciatori · 4 legami nascosti",
@@ -644,5 +710,5 @@ const el: ConexionesCopy = {
   pointsHint: "Βαθμοί: 1 ανά ομάδα· σε λυμένο ταμπλό, +1 για κάθε λάθος που απομένει (8 = τέλειο). Σε ισοβαθμία, κερδίζει ο πιο γρήγορος χρόνος.",
 };
 
-const COPY: Record<string, ConexionesCopy> = { en, es, pt, tr, ru, ka, de, it, fr, el };
+const COPY: Record<string, ConexionesCopy> = { en, es, pt, tr, ru, ka, de, id, it, fr, el };
 export const conexionesCopy = (locale: string): ConexionesCopy => COPY[locale] ?? en;

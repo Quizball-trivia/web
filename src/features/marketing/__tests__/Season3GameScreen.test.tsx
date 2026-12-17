@@ -79,7 +79,7 @@ describe("Season3GameScreen", () => {
     expect(screen.getByText("Ranked starts with Season 3")).toBeInTheDocument();
   });
 
-  it.each(["ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it"] as const)("renders every page in %s", (locale) => {
+  it.each(["ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it", "id"] as const)("renders every page in %s", (locale) => {
     for (const modeId of ["quizMatch", "treble", "chess"]) {
       const view = render(<Screen game={game(modeId)} locale={locale} />);
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);

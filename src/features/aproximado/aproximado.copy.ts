@@ -1,6 +1,6 @@
 import type { AproximadoQuestion } from "./aproximado.rules";
 
-type Locale = "es" | "en" | "ka" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
+type Locale = "es" | "en" | "ka" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it" | "id";
 type Kind = AproximadoQuestion["kind"];
 
 const es = {
@@ -518,6 +518,79 @@ const de: Copy = {
   finishedText: "Dieses Match ist bereits beendet.",
 };
 
+const id: Copy = {
+  ...es,
+  brandA: "Tebakan",
+  brandB: "Terdekat",
+  round: (n, total) => `Pertanyaan ${n}/${total}`,
+  kinds: { fee: "Biaya transfer", value: "Nilai pasar", goals: "Gol", attendance: "Penonton", height: "Tinggi badan", apps: "Penampilan", age: "Usia" },
+  inputLabel: "Angkamu",
+  inputHint: "Tebakan terdekat mendapat poin. Tepat, +1.",
+  invalid: "Masukkan angka.",
+  confirm: "Kunci jawaban",
+  you: "Kamu",
+  answered: "Sudah menjawab",
+  thinking: "Sedang berpikir…",
+  away: "Terputus",
+  withdrawn: "Keluar",
+  idle: "Tidak aktif",
+  waiting: (n) => (n === 1 ? "Menunggu 1 pemain…" : `Menunggu ${n} pemain…`),
+  revealing: "Semua sudah bergabung! Menampilkan jawaban…",
+  yourGuess: (v) => `Jawabanmu: ${v}`,
+  itWas: "Jawabannya",
+  off: (v) => `Selisih ${v}`,
+  exact: "Tepat sasaran!",
+  noGuess: "Tanpa jawaban",
+  roundWinner: (name) => `${name} memenangkan ronde`,
+  youWonRound: "Kamu memenangkan ronde!",
+  roundTie: "Imbang di posisi teratas",
+  nobody: "Tak ada yang menjawab",
+  introTitle: (n) => (n === 2 ? "1 lawan 1" : `${n} pemain`),
+  introRules: (top) => [
+    "10 pertanyaan angka seputar sepak bola: biaya transfer, gol, jumlah penonton…",
+    "Masukkan angkamu sebelum waktu habis. Jawabanmu baru terlihat setelah ronde berakhir.",
+    top === 1 ? "Tebakan terdekat mendapat 1 poin. Tebakan tepat mendapat +1 poin." : `Tebakan terdekat mendapat ${top} poin, disusul tebakan berikutnya yang mendapat ${top - 1}… Tebakan tepat mendapat +1 poin.`,
+  ],
+  startsIn: (s) => `Dimulai dalam ${s}`,
+  finalTitle: "Hasil akhir",
+  youWon: "Kamu menang!",
+  youPlace: (p) => `Kamu finis di posisi #${p}`,
+  tieFirst: "Imbang di posisi pertama!",
+  colPoints: "Poin",
+  colWins: "Ronde dimenangkan",
+  resultDetail: (wins, error) => `Menang ${wins} babak · rata-rata selisih ${error}%`,
+  colError: "Rata-rata selisih",
+  backToRoom: "Kembali ke ruang",
+  exit: "Keluar",
+  scoringPodium: "Podium (3-2-1)",
+  scoringClosest: "Hanya tebakan terdekat",
+  colPlayer: "Pemain",
+  cancelledTitle: "Pertandingan dibatalkan",
+  cancelledText: "Pemain yang tersisa tidak cukup untuk melanjutkan pertandingan.",
+  hurry: "Tersisa 5 detik!",
+  answeredOf: (a, b) => `${a} dari ${b} sudah menjawab`,
+  willSend: (v) => `Kamu akan mengirim ${v}`,
+  sending: "Mengirim",
+  waitingClock: "Menunggu waktu habis…",
+  leave: "Tinggalkan pertandingan",
+  leaveConfirm: "Tinggalkan pertandingan? Kamu tidak bisa bergabung lagi.",
+  leaveYes: "Tinggalkan",
+  leaveNo: "Lanjut bermain",
+  offline: "Koneksi terputus: menyambungkan kembali… Kamu masih bisa menjawab saat tersambung lagi, jika pertanyaannya belum ditutup.",
+  errors: { stale_round: "Pertanyaan itu sudah berakhir.", excluded: "Pertandingan dimulai tanpa kamu.", not_active: "Pertandingan tidak sedang berlangsung.", rate_limited: "Terlalu cepat. Tunggu sebentar.", room_not_found: "Pertandingan ini tidak ada atau sudah berakhir.", not_in_match: "Kamu tidak ikut dalam pertandingan ini.", not_open: "Pertanyaan itu sudah ditutup.", already_answered: "Kamu sudah menjawab pertanyaan ini.", withdrawn: "Kamu sudah meninggalkan pertandingan.", invalid: "Angka itu tidak valid untuk pertanyaan ini.", default: "Gagal mengirim. Coba lagi." },
+  youLeftTitle: "Kamu meninggalkan pertandingan",
+  youLeftText: "Jawabanmu tetap dihitung, tetapi peringkatmu di bawah semua pemain yang menyelesaikan pertandingan.",
+  excludedTitle: "Pertandingan dimulai tanpa kamu",
+  excludedText: "Kamu tidak mengonfirmasi tepat waktu. Tunggu di ruang untuk pertandingan berikutnya.",
+  gateTitle: "Menunggu semua pemain bergabung…",
+  gateReady: "Siap",
+  gateWaiting: "Bergabung…",
+  connecting: "Menyambungkan…",
+  retry: "Coba lagi",
+  finishedTitle: "Pertandingan selesai",
+  finishedText: "Pertandingan ini sudah berakhir.",
+};
+
 const it: Copy = {
   ...es,
   brandA: "Vince chi",
@@ -737,11 +810,11 @@ const el: Copy = {
   finishedText: "Αυτός ο αγώνας έχει ήδη τελειώσει.",
 };
 
-const COPY: Record<Locale, Copy> = { es, en, ka, tr, ru, pt, de, it, fr, el };
+const COPY: Record<Locale, Copy> = { es, en, ka, tr, ru, pt, de, id, it, fr, el };
 export const aproximadoCopy = (locale: string): Copy => COPY[(locale in COPY ? locale : "en") as Locale];
 export type AproximadoCopy = Copy;
 
-const NUMBER_LOCALE: Record<Locale, string> = { es: "es-AR", en: "en-GB", ka: "ka-GE", tr: "tr-TR", ru: "ru-RU", pt: "pt-BR", de: "de-DE", it: "it-IT", fr: "fr-FR", el: "el-GR" };
+const NUMBER_LOCALE: Record<Locale, string> = { es: "es-AR", en: "en-GB", ka: "ka-GE", tr: "tr-TR", ru: "ru-RU", pt: "pt-BR", de: "de-DE", id: "id-ID", it: "it-IT", fr: "fr-FR", el: "el-GR" };
 /** "85,5 M€", "74.500 espectadores": the number in the reader's locale with the question's unit. */
 /** es/en/pt/de pool units take a singular after exactly 1; fr after 0 or 1; ka and tr keep the singular after any number. */
 const SINGULAR_UNIT: Record<string, string> = {

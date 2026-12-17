@@ -16,6 +16,7 @@ const loaders = {
   de: () => import("@/messages/de.json").then((module) => module.default),
   fr: () => import("@/messages/fr.json").then((module) => module.default),
   it: () => import("@/messages/it.json").then((module) => module.default),
+  id: () => import("@/messages/id.json").then((module) => module.default),
   el: () => import("@/messages/el.json").then((module) => module.default),
 };
 

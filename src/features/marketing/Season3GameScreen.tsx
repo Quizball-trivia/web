@@ -104,6 +104,17 @@ const L: Record<SeoPageLocale, Labels> = {
     rankedSoon: "Ranked startet mit Saison 3. Bis dahin sind Spiele gegen den Computer nur zum Spaß.",
     top10: "Top 10", soon: "Ranked startet mit Saison 3", fullBoard: "Ganze Rangliste",
   },
+  id: {
+    howTo: "Cara bermain", details: "Aturan dan detail", related: "Game terkait", all: "Semua game sepak bola", playNow: "Main sekarang",
+    quick: "Laga cepat", cpu: "Melawan komputer",
+    quickNote: "Main sebagai tamu tanpa bantuan. Tidak perlu akun.",
+    quickNoteSignIn: "Masuk untuk mencari laga langsung melawan pemain lain.",
+    cpuNote: "Tak perlu akun. Kamu bermain di browser melawan komputer; tak ada yang dihitung ke peringkat.",
+    quickNoteMember: "Kamu bermain dengan akunmu dan menggunakan bantuan yang ada di tasmu.", cpuNoteMember: "Kamu bermain di browser melawan komputer; tak ada yang dihitung ke peringkat.", rankedTextMember: "Main dengan akunmu untuk naik di papan peringkat Kick Off.",
+    ranked: "Main berperingkat", rankedText: "Daftar untuk meraih poin peringkat dan masuk papan peringkat.",
+    rankedSoon: "Mode berperingkat dimulai pada Season 3. Sampai saat itu, laga melawan komputer hanya untuk bersenang-senang.",
+    top10: "Top 10", soon: "Mode berperingkat dimulai pada Season 3", fullBoard: "Papan peringkat lengkap",
+  },
   it: {
     howTo: "Come si gioca", details: "Regole e dettagli", related: "Giochi correlati", all: "Tutti i giochi di calcio", playNow: "Gioca ora",
     quick: "Partita rapida", cpu: "Contro il computer",
@@ -166,7 +177,7 @@ export function Season3GameScreen({ game, locale }: { game: PublicGame; locale: 
   const boardTitle = `${labels.top10} — ${copy.title}`;
   return (
     <PublicPageFrame>
-      <nav aria-label={locale === "it" ? "Percorso di navigazione" : "Breadcrumb"} className="text-xs font-semibold uppercase tracking-wide text-white/55">
+      <nav aria-label={locale === "it" ? "Percorso di navigazione" : locale === "id" ? "Jejak navigasi" : "Breadcrumb"} className="text-xs font-semibold uppercase tracking-wide text-white/55">
         <ol className="flex flex-wrap items-center gap-1">
           <li><Link href={`/${locale}`} className="hover:text-white">{home.nav.games}</Link></li>
           <li aria-hidden><ChevronRight className="size-3" /></li>

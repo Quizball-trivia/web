@@ -160,6 +160,37 @@ const es: PassCopy = {
   open: "Abrir",
 };
 
+const id: PassCopy = {
+  name: "Season Pass",
+  headline: "Buka semua {n} item kosmetik sekarang",
+  headlineShort: "Semua {n} item kosmetik sekarang",
+  orFree: "Atau dapatkan gratis, level demi level.",
+  orFreeShort: "Dapatkan gratis dengan naik level.",
+  get: "Dapatkan Season Pass",
+  unlock: "Buka semua",
+  active: "Pass aktif",
+  activeLine: "Semua {n} item kosmetik terbuka",
+  sheetTitle: "Semua {n} item kosmetik Season 3",
+  keeps: "Gelar, lencana, koin, dan petunjuk terbuka seiring naik level.",
+  owned: "Dimiliki",
+  included: "Semua {n} sudah termasuk dalam pass",
+  ownedSplit: "{owned} dimiliki · {left} lagi untuk dibuka",
+  freeAt: "Gratis di L{n}",
+  unlocked: "Season Pass terbuka",
+  rewardsUnlocked: "{n} item kosmetik jadi milikmu",
+  skip: "Lewati",
+  go: "Ayo",
+  levelUnlocked: "Level {n} terbuka",
+  orLevel: "Pass atau L{n}",
+  level: "L{n}",
+  unlockNow: "Buka dengan Season Pass",
+  allYours: "Semua item kosmetik Season Pass sudah jadi milikmu",
+  refunded: "Pembayaran Season Pass kamu dikembalikan",
+  processing: "Mengonfirmasi pembayaran…",
+  storeLine: "Buka {n} item kosmetik sekarang",
+  open: "Buka",
+};
+
 const it: PassCopy = {
   name: "Pass stagionale",
   headline: "Sblocca subito tutti gli {n} oggetti estetici",
@@ -346,7 +377,7 @@ const tr: PassCopy = {
   open: "Aç",
 };
 
-export const PASS_COPY: Record<Locale, PassCopy> = { en, de, el, es, it, fr, ka, pt, ru, tr };
+export const PASS_COPY: Record<Locale, PassCopy> = { en, de, el, es, id, it, fr, ka, pt, ru, tr };
 
 export function usePassCopy(): { copy: PassCopy; locale: Locale } {
   const { locale } = useLocale();

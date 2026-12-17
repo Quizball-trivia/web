@@ -7,6 +7,7 @@ import { TR } from "./i18n.tr";
 import { RU } from "./i18n.ru";
 import { FR } from "./i18n.fr";
 import { IT } from "./i18n.it";
+import { ID } from "./i18n.id";
 import { EL } from "./i18n.el";
 
 /**
@@ -15,7 +16,7 @@ import { EL } from "./i18n.el";
  * from the dictionary falls back to the English key, so untranslated copy
  * renders unchanged rather than breaking.
  */
-export type MiniLocale = "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it";
+export type MiniLocale = "en" | "ka" | "es" | "tr" | "ru" | "pt" | "de" | "fr" | "el" | "it" | "id";
 
 const KA: Record<string, string> = {
   "Fairness proof could not be loaded — try again": "სამართლიანობის მტკიცებულება ვერ ჩაიტვირთა — სცადე ხელახლა",
@@ -1873,7 +1874,7 @@ const DE: Record<string, string> = {
   "Rival": "Rivale",
 };
 
-const DICTS: Partial<Record<MiniLocale, Record<string, string>>> = { ka: KA, es: ES, tr: TR, ru: RU, pt: PT, de: DE, fr: FR, el: EL, it: IT };
+const DICTS: Partial<Record<MiniLocale, Record<string, string>>> = { ka: KA, es: ES, tr: TR, ru: RU, pt: PT, de: DE, fr: FR, el: EL, it: IT, id: ID };
 
 export function useMiniLocale(): MiniLocale {
   const { locale } = useLocale();

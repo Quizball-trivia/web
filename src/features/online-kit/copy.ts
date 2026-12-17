@@ -413,6 +413,59 @@ const de: OnlineCopy = {
   guestProgress: { title: "Gast-Fortschritt übernehmen", placement: (p, n) => `Platzierung ${p} von ${n}`, coins: (n) => `+${n} Münzen`, skip: "Nicht meins — überspringen", checking: "Gast-Fortschritt wird geprüft", failed: "Dein Gast-Fortschritt konnte nicht geladen werden.", retry: "Erneut versuchen", without: "Ohne Gast-Fortschritt fortfahren" },
 };
 
+const id: OnlineCopy = {
+  playRanked: "Main peringkat (1v1)",
+  rankedHint: "Menangkan pertandingan untuk naik peringkat di tabel game ini",
+  ranked: "Peringkat",
+  searching: "Mencari lawan",
+  stillSearching: "Masih mencari",
+  found: "Lawan ditemukan",
+  cancel: "Batal",
+  you: "Kamu",
+  back: "Kembali",
+  notAvailable: "Mode peringkat sedang tidak tersedia.",
+  connecting: "Menghubungkan",
+  errors: {
+    no_opponent: "Belum ada pemain lain saat ini. Coba lagi sebentar lagi.",
+    expired: "Belum ada pemain lain saat ini. Coba lagi sebentar lagi.",
+    unavailable: "Mode peringkat sedang tidak tersedia.",
+    offline: "Koneksi terputus, jadi pencarian dihentikan.",
+    other_queue: "Kamu memulai pencarian lain, jadi pencarian ini dihentikan.",
+    claimed: "Akunmu sudah dibuat. Masuk untuk terus bermain dalam mode peringkat.",
+    room_queue_unavailable: "Mode peringkat sedang tidak tersedia.",
+    room_queue_members_only: "Masuk untuk bermain dalam mode peringkat.",
+    room_queue_signed_up: "Akunmu sudah dibuat. Masuk untuk terus bermain dalam mode peringkat.",
+    room_queue_rate_limited: "Kamu sudah terlalu sering mencari. Istirahat sebentar.",
+    room_already_playing: "Kamu sudah berada dalam pertandingan.",
+    room_search_busy: "Tunggu sebentar, lalu coba lagi.",
+    default: "Pencarian gagal dimulai. Coba lagi.",
+  },
+  result: {
+    pending: "Menentukan peringkatmu",
+    placement: (played, needed) => `Pertandingan penentuan peringkat ${played} dari ${needed}`,
+    placementLeft: (left) => (left === 1 ? "1 pertandingan lagi untuk mendapatkan peringkatmu" : `${left} pertandingan lagi untuk mendapatkan peringkatmu`),
+    placed: "Peringkatmu sudah ditentukan",
+    rp: "RP",
+    coins: "koin",
+    coinLimit: "Batas koin harian tercapai — peringkat tetap dihitung",
+    coinsPending: (n) => (n > 0 ? `+${n} · Koin menunggu pemeriksaan` : "Koin menunggu pemeriksaan"),
+    promoted: "Naik divisi",
+    relegated: "Turun divisi",
+    opponentLeft: "Lawanmu keluar. Kamu menang.",
+    youLeft: "Kamu meninggalkan pertandingan, jadi hasilnya dihitung sebagai kekalahan.",
+    noContest: "Pertandingan berakhir lebih awal. Peringkat tidak berubah.",
+    noShow: "Pertandingan tidak dimulai. Peringkat tidak berubah.",
+    guestTitle: "Daftar agar progresmu tersimpan",
+    guestTitleCoins: (coins) => `Daftar untuk menyimpan peringkatmu dan +${coins} koin`,
+    guestBody: "Untuk saat ini, peringkat ini tersimpan di perangkat ini. Akun gratis akan menyimpannya permanen.",
+    signUp: "Buat akun gratis",
+    findNew: "Cari lawan baru",
+    table: "Klasemen",
+    exit: "Keluar",
+  },
+  guestProgress: { title: "Tambahkan progres tamu", placement: (p, n) => `Penentuan peringkat ${p} dari ${n}`, coins: (n) => `+${n} koin`, skip: "Bukan milikku — lewati", checking: "Memeriksa progres tamumu", failed: "Progres tamumu gagal dimuat.", retry: "Coba lagi", without: "Lanjut tanpa progres tamu" },
+};
+
 const it: OnlineCopy = {
   playRanked: "Gioca in modalità classificata (1v1)",
   rankedHint: "Vinci le partite per scalare la classifica di questo gioco",
@@ -572,6 +625,6 @@ const el: OnlineCopy = {
   guestProgress: { title: "Πρόσθεσε την πρόοδο επισκέπτη", placement: (p, n) => `Τοποθέτηση ${p} από ${n}`, coins: (n) => `+${n} νομίσματα`, skip: "Δεν είναι δικό μου — παράλειψη", checking: "Έλεγχος προόδου επισκέπτη", failed: "Δεν ήταν δυνατή η φόρτωση της προόδου επισκέπτη.", retry: "Δοκίμασε ξανά", without: "Συνέχεια χωρίς την πρόοδο επισκέπτη" },
 };
 
-const COPY: Record<string, OnlineCopy> = { en, es, ka, tr, ru, pt, de, it, fr, el };
+const COPY: Record<string, OnlineCopy> = { en, es, ka, tr, ru, pt, de, id, it, fr, el };
 export const onlineCopy = (locale: string): OnlineCopy => COPY[locale] ?? en;
 export const onlineErrorText = (c: OnlineCopy, code: string): string => c.errors[code] ?? c.errors.default;
