@@ -50,7 +50,7 @@ export function RewardSheetHost() {
   const [queue, setQueue] = useState<Array<{ owner: string; key: FinishKey; state: RewardsState }>>([]);
   const entry = queue.find((e) => e.owner === viewer) ?? null;
   const sheet = entry?.state ?? null;
-  const [tray, setTray] = useState<{ key: FinishKey; tray: GuestTray } | null>(null);
+  const [tray, setTray] = useState<{ keys: FinishKey[]; tray: GuestTray } | null>(null);
   // The daily Sky Shot completion: its streak moment plays before that finish's sheet (once per finish).
   const [momentDone, setMomentDone] = useState<Set<string>>(() => new Set());
   // Then the Panini cards and packs that finish brought (nothing new: it closes at once).
@@ -116,7 +116,8 @@ export function RewardSheetHost() {
       await new Promise((resolve) => setTimeout(resolve, i === 0 ? SHOW_AFTER_MS : wait));
       if (!alive.current) return;
       const next = await fetchGuestTray(token);
-      if (next?.matchday && !next.claimed) { setTray({ key, tray: next }); return; }
+      // One tray sums every finish waiting: it stands for all of them, so closing it retires them all.
+      if (next?.matchday && !next.claimed) { setTray((prev) => ({ keys: [...(prev?.keys ?? []).filter((k) => k.source !== key.source || k.ref !== key.ref), key], tray: next })); return; }
     }
     doneWaiting({ owner: "guest", ...key });
   }, []);
@@ -193,7 +194,7 @@ export function RewardSheetHost() {
   const sheetKey = sheet ? `${sheet.finish?.source}:${sheet.finish?.ref}` : "";
   const open = useRewardOpening(tray && guest ? "tray" : entry ? `${entry.owner}:${sheetKey}` : null);
   if (tray && guest) {
-    const closeTray = () => { doneWaiting({ owner: "guest", ...tray.key }); setTray(null); };
+    const closeTray = () => { for (const key of tray.keys) doneWaiting({ owner: "guest", ...key }); setTray(null); };
     return <AnimatePresence>{open && <GuestTraySheet key="tray" tray={tray.tray} onClose={closeTray} />}</AnimatePresence>;
   }
   const closeSheet = () => {

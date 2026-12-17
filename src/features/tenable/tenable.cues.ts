@@ -40,7 +40,7 @@ export function tenableCues(prev: TenableView | null, next: TenableView, cue: Ro
     return;
   }
   cue.onTurn(next.phase === "turn" ? next.turn : null);
-  cue.setBoard(next.phase === "intro" ? null : scoreLine(next.seats.map((s) => ({ seat: s.seat, value: liveScore(next, s.seat) })), next.mySeat));
+  cue.setBoard(next.phase === "intro" ? null : scoreLine(next.seats.map((s) => ({ seat: s.seat, value: next.seats.length === 1 ? s.score : liveScore(next, s.seat) })), next.mySeat));
 }
 
 /** The most one list is worth: every floor counts its number. */
