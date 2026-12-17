@@ -60,7 +60,7 @@ describe("Arabic campaign editions", () => {
   });
 
   it("redirects the source slug to Arabic and retains the preview token", async () => {
-    const { default: page } = await import("@/app/[locale]/اختبار-كرة-القدم/[slug]/page");
+    const { default: page } = await import("@/app/[locale]/ar-quizzes/[slug]/page");
     await expect(page({
       params: Promise.resolve({ locale: "ar", slug: "arsenal" }),
       searchParams: Promise.resolve({ preview: "a+b" }),
