@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'reac
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { stageBurst } from '../stageExtras';
-import { Confetti, FX, Rings, beamTexture, glowTexture, ledTexture, mergeParts } from './fx';
+import { Confetti, FX, Rings, beamTexture, glowTexture, mergeParts } from './fx';
 import { SHOW, SHOW_RIVAL, SHOW_YOU, jolt, type ShowHit, type ShowState } from './show';
 
 const TOWER_X = 5.35;
@@ -27,16 +27,10 @@ export default function ShowScene({ state, open = false, children }: { state: Re
   const heads = useRef<THREE.Group>(null);
   const caps = useRef<THREE.Group>(null);
   const step = useRef<THREE.Mesh>(null);
-  const band = useRef<THREE.Mesh>(null);
   const halo = useRef<THREE.Mesh>(null);
   const centre = useRef<THREE.Group>(null);
   const beam = useMemo(() => beamTexture(), []);
   const glow = useMemo(() => glowTexture(), []);
-  const led = useMemo(() => {
-    const t = ledTexture();
-    t.repeat.x = 4;
-    return t;
-  }, []);
   const confetti = useMemo(() => new Confetti(260), []);
   const rings = useMemo(() => new Rings(8), []);
   const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: '#16243f', roughness: 0.45, metalness: 0.5 }), []);
@@ -50,10 +44,10 @@ export default function ShowScene({ state, open = false, children }: { state: Re
   const party = useRef(-100);
   const last = useRef(0);
   useEffect(() => () => {
-    [beam, glow, led, steel, track].forEach((d) => d.dispose());
+    [beam, glow, steel, track].forEach((d) => d.dispose());
     confetti.dispose();
     rings.dispose();
-  }, [beam, glow, led, steel, track, confetti, rings]);
+  }, [beam, glow, steel, track, confetti, rings]);
 
   useFrame(() => {
     const now = performance.now() / 1000;
@@ -93,8 +87,6 @@ export default function ShowScene({ state, open = false, children }: { state: Re
     });
     if (ring.current) (ring.current.material as THREE.MeshBasicMaterial).color.copy(c.turn).multiplyScalar(beat);
     if (step.current) (step.current.material as THREE.MeshBasicMaterial).color.copy(c.turn).multiplyScalar(0.6 * beat);
-    const chase = (band.current?.material as THREE.MeshBasicMaterial | undefined)?.map;
-    if (chase && !s.reduced) chase.offset.x = (chase.offset.x + dt * (gold ? 0.5 : tense ? 0.3 : 0.06)) % 1;
     caps.current?.children.forEach((cap) => ((cap as THREE.Mesh).material as THREE.MeshBasicMaterial).color.copy(c.turn).multiplyScalar(beat));
     if (halo.current) {
       const m = halo.current.material as THREE.MeshBasicMaterial;
@@ -142,7 +134,6 @@ export default function ShowScene({ state, open = false, children }: { state: Re
             <mesh position={[0, 0.06, 0]} material={steel}><cylinderGeometry args={[3.42, 3.56, 0.12, 64]} /></mesh>
             <mesh ref={step} position={[0, 0.125, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[3.2, 3.34, 72]} /><meshBasicMaterial toneMapped={false} /></mesh>
             <mesh position={[0, 0.22, 0]} material={steel}><cylinderGeometry args={[3, 3.15, 0.2, 56]} /></mesh>
-            <mesh ref={band} position={[0, 0.22, 0]}><cylinderGeometry args={[3.065, 3.115, 0.08, 96, 1, true]} /><meshBasicMaterial map={led} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>
             <mesh ref={ring} position={[0, 0.33, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[2.78, 2.98, 64]} /><meshBasicMaterial toneMapped={false} /></mesh>
             <mesh position={[0, 0.325, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.7, 56]} /><meshStandardMaterial color="#0d1628" roughness={0.3} metalness={0.6} /></mesh>
           </group>

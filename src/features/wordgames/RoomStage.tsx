@@ -2,9 +2,9 @@
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
-import { DEFAULT_BALL, DEFAULT_CELEBRATIONS, pickOne, seedOf, stageTifoFor } from "@/features/locker-games/shuffle";
+import { seedOf } from "@/features/locker-games/shuffle";
 import { MatchStage, type StageSeat } from "@/features/stage/MatchStage";
-import { useMyLoadout } from "@/features/stage/myLoadout";
+import { rivalItems, useMyLoadout } from "@/features/stage/myLoadout";
 import { Callout, type CalloutWord } from "@/features/stage/set/Callout";
 import { SHOW, SHOW_LAYOUT, SHOW_RIVAL, SHOW_YOU, type RoomSetSpec, type SetCue, type ShowHit, type ShowState } from "@/features/stage/set/show";
 import { ShowPlates } from "@/features/stage/set/ShowPlates";
@@ -14,7 +14,7 @@ import { KICK_LAND_MS, QUICK_SHOT_LAND_MS } from "@/features/stage/stageTiming";
 import { useStageCue, type StageCue } from "@/features/stage/stageCue";
 import { useStageLab } from "@/features/stage/lab/stageLab";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
-import type { RoomStatePayload } from "@/lib/realtime/socket.types";
+import type { RoomStatePayload, StageItemsPayload } from "@/lib/realtime/socket.types";
 
 /**
  * A live room game on the match stage (features/stage): the stadium behind, the game's own screens in front, and the
@@ -84,17 +84,16 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   const order = useMemo(() => (orderKey ? orderKey.split(",").map(Number) : []), [orderKey]);
   const mine = admitted.find((s) => s.seat === snapshot.me.seat);
   const loadout = useMyLoadout(seatAvatar(mine ?? { userId: snapshot.me.userId, avatarCustomization: null, avatarUrl: null, isGuest: true }));
-  // Rivals wear their own look; their equipped items are not in a room's state yet, so they bring the free ones: the
-  // default ball, and a free celebration and tifo of their own (the same one on every screen, from their id).
-  const rivalsKey = JSON.stringify(order.slice(1).map((seat) => { const s = admitted.find((a) => a.seat === seat); return s ? [s.username, seatAvatar(s), s.userId ?? s.username] : null; }));
+  // Rivals wear their own look and the items they equipped (rivalItems: the free ones for whatever the room didn't send).
+  const rivalsKey = JSON.stringify(order.slice(1).map((seat) => { const s = admitted.find((a) => a.seat === seat); return s ? [s.username, seatAvatar(s), s.userId ?? s.username, s.items ?? null] : null; }));
   const myName = mine?.username ?? "";
   const lab = useStageLab();
   const labRival = lab?.rival;
   const seats = useMemo<StageSeat[]>(() => {
-    const rivals = (JSON.parse(rivalsKey) as Array<[string, StageSeat["look"], string] | null>).flatMap((r) => {
+    const rivals = (JSON.parse(rivalsKey) as Array<[string, StageSeat["look"], string, StageItemsPayload | null] | null>).flatMap((r) => {
       if (!r) return [];
-      const seed = seedOf(r[2]);
-      return [{ name: r[0], look: r[1], items: { celebration: labRival?.celebration ?? pickOne(DEFAULT_CELEBRATIONS, seed), ball: (labRival?.ball ?? DEFAULT_BALL) as BallStyle, tifo: labRival?.tifo ?? stageTifoFor([], seed) } }];
+      const items = rivalItems(r[3], seedOf(r[2]));
+      return [{ name: r[0], look: r[1], items: { celebration: labRival?.celebration ?? items.celebration, ball: (labRival?.ball ?? items.ball) as BallStyle, tifo: labRival?.tifo ?? items.tifo } }];
     });
     return [{ name: myName, look: loadout.look, items: { celebration: loadout.celebration, ball: loadout.ball, tifo: loadout.tifo } }, ...rivals];
   }, [rivalsKey, myName, loadout.look, loadout.celebration, loadout.ball, loadout.tifo, labRival]);

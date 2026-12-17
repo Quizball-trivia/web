@@ -15,7 +15,6 @@ const DailyDemo = dynamic(() => import('./DailyDemo').then((m) => m.DailyDemo), 
 
 const ROOMS: Record<string, ComponentType<DemoProps>> = {
   darts: dynamic(() => import('./DartsDemo').then((m) => m.DartsDemo), { ssr: false }),
-  draft: dynamic(() => import('./DraftDemo').then((m) => m.DraftDemo), { ssr: false }),
   clues: dynamic(() => import('./CluesDemo').then((m) => m.CluesDemo), { ssr: false }),
   both: dynamic(() => import('./BothDemo').then((m) => m.BothDemo), { ssr: false }),
   chain: dynamic(() => import('./RivalDemos').then((m) => m.ChainDemo), { ssr: false }),
@@ -33,7 +32,6 @@ export const FIVE_GAMES: ReadonlyArray<{ id: string; name: string; solo?: boolea
   { id: 'ttt', name: 'Tic Tac Toe' },
   { id: 'ttt-daily', name: 'Daily Grid', solo: true },
   { id: 'darts', name: 'Darts 501' },
-  { id: 'draft', name: 'Football Draft (no 3D)', solo: true },
   { id: 'clues', name: 'Clues' },
   { id: 'both', name: 'Played for Both' },
   { id: 'chain', name: 'Name Chain' },
@@ -51,7 +49,7 @@ export const FIVE_GAMES: ReadonlyArray<{ id: string; name: string; solo?: boolea
 
 /** What the lab's setup can change for a game: the dailies run their own stage (no quality pick, nobody plays them). */
 export function labOptions(game: string): { tier: boolean; auto: boolean } {
-  const own = !!DAILIES[game] || game === 'draft';
+  const own = !!DAILIES[game];
   return { tier: !own, auto: !own && game !== 'ttt-daily' };
 }
 

@@ -145,8 +145,16 @@ export interface DraftResumePayload {
   lobbyId: string;
 }
 
+/** Season 3: the bought ball, celebration and tifo a player wears on a 3D set (a missing slot: the free one). */
+export interface StageItemsPayload {
+  ball?: string;
+  celebration?: string;
+  tifo?: string;
+}
+
 export interface OpponentInfo {
   ballId?: string;
+  items?: StageItemsPayload;
   id: string;
   username: string;
   avatarUrl: string | null;
@@ -1818,6 +1826,8 @@ export interface RoomSeatPayload {
   clubId?: string | null;
   /** Season 3: frame + stamp, earned title, pin 1 (absent: not read yet, or switched off). */
   flair?: Flair | null;
+  /** Season 3: what the seat wears on a 3D set (absent: not read yet, switched off, or only free items). */
+  items?: StageItemsPayload;
 }
 
 export interface RoomStandingPayload { seat: number; userId: string; points: number; roundWins: number; place: number; withdrawn: boolean }
