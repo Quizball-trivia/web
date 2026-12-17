@@ -18087,6 +18087,10 @@ export interface components {
         PlayDoneTodayResponse: {
             day: string;
             games: string[];
+            ownDay?: {
+                game: string;
+                day: string;
+            }[];
         };
         PlayHistoryResponse: {
             game: string;

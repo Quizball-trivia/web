@@ -357,7 +357,7 @@ function RoomDock({
       </div>
 
       {bidding && status === 'can_bid' && selfSeat ? (
-        <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} onBid={onBid} onOut={onOut} />
+        <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} minPlayerCost={state.rules.minBid} onBid={onBid} onOut={onOut} />
       ) : (
         <p className="rounded-2xl bg-white/5 px-4 py-3 text-center text-sm text-white/80" style={poppins}>
           {!bidding && lot.resolution === 'unsold' && t('auction2.unsoldPenalty', { amount: formatMoney(state.rules.minBid) })}
@@ -538,7 +538,7 @@ function LotPanel({
             </div>
 
             {status === 'can_bid' && selfSeat ? (
-              <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} onBid={onBid} onOut={onOut} />
+              <BidControls key={lot.lotId} lot={lot} seat={selfSeat} step={state.rules.bidStep} minPlayerCost={state.rules.minBid} onBid={onBid} onOut={onOut} />
             ) : (
               <p className="rounded-2xl bg-white/5 px-4 py-4 text-sm text-white/80" style={poppins}>
                 {status === 'leading' && t('auction2.youLead')}
@@ -608,12 +608,15 @@ function BidControls({
   lot,
   seat,
   step,
+  minPlayerCost,
   onBid,
   onOut,
 }: {
   lot: Auction2Lot;
   seat: Auction2Seat;
   step: number;
+  /** What each place still empty after this lot must be able to cost: that much of the budget is out of reach. */
+  minPlayerCost: number;
   onBid: (amount: number) => void;
   onOut: () => void;
 }) {
@@ -627,6 +630,7 @@ function BidControls({
   }, [armed]);
 
   const plusOne = lot.minBid;
+  const reserve = minPlayerCost > 0 ? Math.max(0, seat.budget - seat.maxBid) : 0;
   const plusFive = Math.min(seat.maxBid, Math.max(lot.minBid, lot.highestBid + 5 * step));
   const typedAmount = typed === '' ? null : Math.round(Number(typed) * MILLION);
   const typedValid = typedAmount !== null && Number.isFinite(typedAmount)
@@ -707,7 +711,9 @@ function BidControls({
         </form>
       </div>
       <p className="text-center text-[11px] text-white/55 [@media(max-height:480px)]:hidden" style={poppins}>
-        {t('auction2.maxBid', { amount: formatMoney(seat.maxBid) })}
+        {reserve > 0
+          ? t('auction2.maxBidReserve', { amount: formatMoney(seat.maxBid), reserve: formatMoney(reserve), count: Math.round(reserve / minPlayerCost) })
+          : t('auction2.maxBid', { amount: formatMoney(seat.maxBid) })}
       </p>
     </div>
   );

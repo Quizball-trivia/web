@@ -1,0 +1,61 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { FootballGridState } from '@/lib/realtime/socket.types';
+
+vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t: (key: string) => key }) }));
+vi.mock('../components/FootballGridPortrait', () => ({ FootballGridPortrait: () => null }));
+
+const { GridSeriesReview } = await import('../GridSeriesReview');
+
+const criterion = (id: string) => ({ id, key: id, family: 'club' as const, labelEn: id, labelKa: id, assetKey: null, difficulty: 'normal' as const });
+const board = (matchId: string, winnerUserId: string | null, claimed: string): FootballGridState => ({
+  matchId, winnerUserId,
+  board: { boardId: matchId, boardVersion: 1, checksum: 'x', rows: ['Row A', 'Row B', 'Row C'].map(criterion), columns: ['Col 1', 'Col 2', 'Col 3'].map(criterion) },
+  claims: [{ cellIndex: 0, claimantUserId: 'me', footballPlayerId: 'f1', displayName: claimed, imageUrl: null }],
+}) as unknown as FootballGridState;
+
+const first = board('m1', 'me', 'Aldo Primo');
+const last = board('m2', null, 'Bruno Secondo');
+const props = { last, boards: [first, last], answers: {}, selfUserId: 'me', onRequestReview: vi.fn(), onRequestAnswers: vi.fn() };
+
+beforeEach(() => vi.clearAllMocks());
+afterEach(() => vi.useRealTimers());
+
+it('asks for the whole match and shows every board in it', () => {
+  render(<GridSeriesReview {...props} />);
+  expect(props.onRequestReview).toHaveBeenCalledWith('m2');
+  expect(screen.getByText('This board was drawn')).toBeInTheDocument();
+  expect(screen.getByText('Bruno Secondo')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Board 1' }));
+  expect(screen.getByText('You won this board')).toBeInTheDocument();
+  expect(screen.getByText('Aldo Primo')).toBeInTheDocument();
+});
+
+it('shows the last board alone until the others arrive', () => {
+  render(<GridSeriesReview {...props} boards={null} />);
+  expect(screen.getByText('Bruno Secondo')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Board 1' })).toBeNull();
+});
+
+it("a tapped square lists its accepted answers, asked for that square's own board", () => {
+  const { rerender } = render(<GridSeriesReview {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Board 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Row B × Col 3' }));
+  expect(props.onRequestAnswers).toHaveBeenCalledWith('m1', 5);
+  const players = Array.from({ length: 14 }, (_, n) => ({ playerId: `p${n}`, name: `Invented ${n}`, nameKa: null, nameRu: null, nameEl: null, imageUrl: null }));
+  rerender(<GridSeriesReview {...props} answers={{ 'm1:5': { matchId: 'm1', cellIndex: 5, total: 20, players } }} />);
+  expect(screen.getByText('Accepted answers: 20')).toBeInTheDocument();
+  expect(screen.queryByText('Invented 13')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Show all answers' }));
+  expect(screen.getByText('Invented 13')).toBeInTheDocument();
+  expect(screen.getByText('and 6 more')).toBeInTheDocument();
+});
+
+it('an unanswered request offers another try', () => {
+  vi.useFakeTimers();
+  render(<GridSeriesReview {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Row A × Col 2' }));
+  act(() => { vi.advanceTimersByTime(6_100); });
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(props.onRequestAnswers).toHaveBeenCalledTimes(2);
+});

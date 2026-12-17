@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 import type {
   ErrorPayload,
+  FootballGridAnswersPayload,
   FootballGridCommandResultPayload,
   FootballGridCompletedPayload,
   FootballGridMatchFoundPayload,
   FootballGridOption,
   FootballGridOptionsPayload,
   FootballGridRematchStatePayload,
+  FootballGridReviewPayload,
   FootballGridSearchStatePayload,
   FootballGridSeriesInfo,
   FootballGridState,
@@ -38,6 +40,9 @@ interface FootballGridStoreState {
   lastTurnResolved: FootballGridTurnResolvedPayload | null;
   /** The four footballers offered this turn, by cell (null = the cell has none to offer); stale once the turn moves on. */
   options: { matchId: string; turnNumber: number; byCell: Record<number, FootballGridOption[] | null> } | null;
+  /** The result's review: accepted answers by `matchId:cell`, and the finished boards of the series. */
+  answers: Record<string, FootballGridAnswersPayload>;
+  review: FootballGridReviewPayload | null;
   pendingCommandId: string | null;
   reportedAttemptIds: string[];
   searchCancellationPending: boolean;
@@ -51,6 +56,8 @@ interface FootballGridStoreState {
   setCommandResult: (payload: FootballGridCommandResultPayload) => void;
   setTurnResolved: (payload: FootballGridTurnResolvedPayload) => void;
   setOptions: (payload: FootballGridOptionsPayload) => void;
+  setAnswers: (payload: FootballGridAnswersPayload) => void;
+  setReview: (payload: FootballGridReviewPayload) => void;
   markCommandPending: (commandId: string | null) => void;
   clearCommandFeedback: () => void;
   markAttemptReported: (attemptId: string) => void;
@@ -82,6 +89,8 @@ function resetGridState() {
     lastCommandResult: null,
     lastTurnResolved: null,
     options: null,
+    answers: {},
+    review: null,
     pendingCommandId: null,
     reportedAttemptIds: [],
     searchCancellationPending: false,
@@ -144,6 +153,8 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
   lastCommandResult: null,
   lastTurnResolved: null,
   options: null,
+  answers: {},
+  review: null,
   pendingCommandId: null,
   reportedAttemptIds: [],
   searchCancellationPending: false,
@@ -316,6 +327,13 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       },
     };
   }),
+  setAnswers: (payload) => set((current) => {
+    const key = `${payload.matchId}:${payload.cellIndex}`;
+    // A late failure must not wipe a list already on screen.
+    if (!payload.players && current.answers[key]?.players) return current;
+    return { answers: { ...current.answers, [key]: payload } };
+  }),
+  setReview: (payload) => set((current) => (current.completed?.matchId === payload.matchId ? { review: payload } : current)),
   clearCommandFeedback: () => set({ lastCommandResult: null }),
   markAttemptReported: (attemptId) => set((current) => ({
     reportedAttemptIds: current.reportedAttemptIds.includes(attemptId)

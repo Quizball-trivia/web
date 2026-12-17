@@ -6,10 +6,13 @@ import type { RewardsState } from "../rewards.api";
 
 const api = vi.hoisted(() => ({ ACCOUNT_MISMATCH: "account_mismatch", fetchRewards: vi.fn(), fetchGuestTray: vi.fn(), reportTimeZone: vi.fn() }));
 vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
+const nav = vi.hoisted(() => ({ path: "/play" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 vi.mock("../rewards.api", () => api);
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
 vi.mock("@/lib/guest/guestSession", () => ({ peekGuestToken: () => null }));
 vi.mock("../GuestTraySheet", () => ({ GuestTraySheet: () => null }));
+vi.mock("@/features/stickers/PaniniMoment", () => ({ PaniniMoment: ({ onClose }: { onClose: () => void }) => { queueMicrotask(onClose); return null; } }));
 vi.mock("@/features/streaks/StreakMoment", () => ({ StreakMoment: () => null }));
 vi.mock("@/features/streaks/streakMoments", () => ({ momentForFinish: () => null, seen: () => true, markSeen: vi.fn() }));
 // A long exit, as the real sheet animates out: an account change must not wait for it.
@@ -43,6 +46,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   api.fetchRewards.mockImplementation(async (key: { ref: string } | undefined) => (key ? stateOf("a", key.ref) : null));
   api.reportTimeZone.mockResolvedValue(undefined);
+  window.sessionStorage.clear();
   window.sessionStorage.setItem("quizball:rewards:zone-sync", "1");
   as("user-a");
 });

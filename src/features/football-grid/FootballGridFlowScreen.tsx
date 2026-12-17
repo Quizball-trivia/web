@@ -14,6 +14,8 @@ import { QuitMatchModal } from '@/components/match/QuitMatchModal';
 import { useLocale } from '@/contexts/LocaleContext';
 import { footballGridAssetUrl } from '@/lib/football-grid/assets';
 import { FootballGridPortrait } from './components/FootballGridPortrait';
+import { GridSeriesReview } from './GridSeriesReview';
+import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
 import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
@@ -1559,6 +1561,7 @@ export function GridResultHero({
   friendTargetId,
   myScore,
   theirScore,
+  scoreLabel,
 }: {
   copy: FootballGridCopy;
   title: string;
@@ -1571,6 +1574,8 @@ export function GridResultHero({
   friendTargetId?: string;
   myScore: number;
   theirScore: number;
+  /** What the score counts, when it is not the squares of one board. */
+  scoreLabel?: string | null;
 }) {
   return (
     <>
@@ -1607,6 +1612,7 @@ export function GridResultHero({
             <span className="mx-1 sm:mx-1.5">:</span>
             <AnimatedCounter from={0} to={theirScore} delay={0.25} />
           </div>
+          {scoreLabel && <span className="mt-1.5 text-center text-xs font-bold text-white/70">{scoreLabel}</span>}
         </div>
 
         <div className="flex min-w-0 flex-col items-center gap-2">
@@ -2509,6 +2515,13 @@ export function completionNote(reason: FootballGridCompletionReason | null, won:
   }
 }
 
+/** Under a series result, a note about how one board ended says it is about the last board. */
+export function resultNote(state: Pick<FootballGridState, 'completionReason'>, won: boolean, draw: boolean, copy: FootballGridCopy, locale: Locale, series: boolean) {
+  const note = completionNote(state.completionReason, won, draw, copy);
+  if (!note || !series || (state.completionReason !== 'board_dead' && state.completionReason !== 'draw_agreed')) return note;
+  return `${GRID_REVIEW_COPY[locale].lastBoard}${labelColon(locale)} ${note}`;
+}
+
 export function FootballGridFlowScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -2799,7 +2812,7 @@ export function FootballGridFlowScreen() {
       const matchId = grid.state.matchId;
       return (
         <ShowdownScreen
-          matchType="friendly"
+          matchType={source === 'matchmaking' ? 'ranked' : 'friendly'}
           playerUsername={player.username}
           playerAvatar={player.avatar}
           opponentUsername={opponent.username}
@@ -2907,7 +2920,8 @@ export function FootballGridFlowScreen() {
             tone={seriesDone
               ? (!seriesDone.winnerUserId ? 'draw' : seriesDone.winnerUserId === selfUserId ? 'win' : 'loss')
               : won ? 'win' : draw ? 'draw' : 'loss'}
-            note={completionNote(grid.state.completionReason, won, draw, copy)}
+            note={resultNote(grid.state, won, draw, copy, locale, Boolean(seriesDone))}
+            scoreLabel={seriesDone ? GRID_REVIEW_COPY[locale].boardsWon : null}
             selfName={player.username}
             selfCustomization={player.avatarCustomization ?? { base: player.avatar }}
             opponentName={grid.opponent?.username ?? copy.opponent}
@@ -2926,15 +2940,14 @@ export function FootballGridFlowScreen() {
           )}
           </div>
 
-          {grid.completed.samples.length > 0 && (
-            <ResultSampleGallery
-              samples={grid.completed.samples}
-              board={grid.state.board}
-              locale={locale}
-              title={copy.sampleAnswers}
-              body={copy.sampleAnswersBody}
-            />
-          )}
+          <GridSeriesReview
+            last={grid.state}
+            boards={grid.review?.matchId === grid.completed.matchId ? grid.review.boards : null}
+            answers={grid.answers}
+            selfUserId={selfUserId}
+            onRequestReview={grid.actions.requestReview}
+            onRequestAnswers={grid.actions.requestAnswers}
+          />
 
           <div className="mx-auto mt-7 max-w-xl space-y-3">
             {rematchPending && (

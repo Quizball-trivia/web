@@ -39,7 +39,8 @@ export interface CardEnv {
   onOpenMode: (slug: string) => void;
   /** Games whose ranked queue is open: their card opens the online dialog (members; empty otherwise). */
   onlineDialogSlugs?: ReadonlySet<string>;
-  unlockLabel: string;
+  /** Time left to a game's own daily reset, by its slug. */
+  unlockLabel: (slug: string) => string;
   showDevReset: boolean;
   /** The card picture: a still frame of the game's preview (default) or the generated icon art. */
   art?: CardArt;
@@ -339,8 +340,8 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
         <CardBadges card={card} env={env} className="mt-2" />
         <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 font-poppins text-[10px] font-bold uppercase tracking-wide md:text-[11px]", snapshot && "[@media(hover:none)]:pr-8")}>
           {hasStatus(card) && <Status card={card} />}
-          {completed && env.unlockLabel && (
-            <span className="inline-flex items-center gap-1 text-brand-yellow"><Clock3 className="size-3" />{t("play.unlocksIn", { time: env.unlockLabel })}</span>
+          {completed && env.unlockLabel(card.slug) && (
+            <span className="inline-flex items-center gap-1 text-brand-yellow"><Clock3 className="size-3" />{t("play.unlocksIn", { time: env.unlockLabel(card.slug) })}</span>
           )}
         </div>
       </div>
@@ -408,8 +409,8 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
           <Play className="size-3 fill-current" />{!snapshot && t("playSeason3.preview")}
         </button>
       </div>
-      <AnimatePresence>{dx !== null && <HoverPreview card={card} dx={dx} onPlay={play} unlockLabel={env.unlockLabel} resume={snapshot} />}</AnimatePresence>
-      <AnimatePresence>{sheet && <PreviewSheet card={card} onPlay={play && ((event) => { setSheet(false); play(event); })} onClose={() => setSheet(false)} unlockLabel={env.unlockLabel} resume={snapshot} />}</AnimatePresence>
+      <AnimatePresence>{dx !== null && <HoverPreview card={card} dx={dx} onPlay={play} unlockLabel={env.unlockLabel(card.slug)} resume={snapshot} />}</AnimatePresence>
+      <AnimatePresence>{sheet && <PreviewSheet card={card} onPlay={play && ((event) => { setSheet(false); play(event); })} onClose={() => setSheet(false)} unlockLabel={env.unlockLabel(card.slug)} resume={snapshot} />}</AnimatePresence>
     </div>
   );
 }

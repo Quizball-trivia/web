@@ -95,11 +95,43 @@ export function playCardGroup(slug: string): PlayCardGroup {
   return PLAY_WITH_COINS_SLUGS.includes(slug) ? "coins" : DAILY_CHALLENGE_SLUGS.includes(slug) ? "daily" : "other";
 }
 
-/** ms until the next 00:00 UTC — the daily-challenge reset boundary. */
+/** ms until the next 00:00 UTC — the classic daily challenges' reset boundary. */
 export function msUntilUtcReset(now: Date = new Date()): number {
   const next = new Date(now);
   next.setUTCHours(24, 0, 0, 0);
   return Math.max(0, next.getTime() - now.getTime());
+}
+
+/** The clock each group of daily games turns over on (the backend's own days). */
+export type ResetZone = "UTC" | "America/Argentina/Buenos_Aires" | "Asia/Tbilisi";
+const GUESS_THE_GOAL_SLUG = "mini-guess-the-goal";
+
+/** The run games and Sky Shot: Buenos Aires. Guess the Goal: Georgia. The classic daily challenges: UTC. */
+export function resetZoneOf(slug: string): ResetZone {
+  if (slug === GUESS_THE_GOAL_SLUG) return "Asia/Tbilisi";
+  return DAILY_RUN_SLUGS.has(slug) || slug === "sky-shot" ? "America/Argentina/Buenos_Aires" : "UTC";
+}
+
+const zoneFormats = new Map<ResetZone, Intl.DateTimeFormat>();
+/** The wall clock in `zone` at `at`, as if it were UTC. */
+function wallClock(zone: ResetZone, at: number): number {
+  let format = zoneFormats.get(zone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+    zoneFormats.set(zone, format);
+  }
+  const part = Object.fromEntries(format.formatToParts(at).map(({ type, value }) => [type, Number(value)]));
+  return Date.UTC(part.year!, part.month! - 1, part.day!, part.hour!, part.minute!, part.second!);
+}
+
+/** ms until the next midnight in `zone`, read from the zone's own rules (a clock change that day is counted). */
+export function msUntilReset(zone: ResetZone, now: Date = new Date()): number {
+  const at = Math.floor(now.getTime() / 1000) * 1000;
+  const midnight = new Date(wallClock(zone, at)).setUTCHours(24, 0, 0, 0);
+  // The offset in force at that midnight, not now: ask at the first guess, then once more at the corrected time.
+  let target = midnight - (wallClock(zone, at) - at);
+  target = midnight - (wallClock(zone, target) - target);
+  return Math.max(0, target - now.getTime());
 }
 
 export function formatCountdown(ms: number): string {
@@ -119,17 +151,17 @@ export function formatUnlockIn(ms: number): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-/** Coarse "7h 23m" label until the daily reset, refreshed every 30s (drives the
+/** Coarse "7h 23m" label until a game's own reset, by its slug, refreshed every 30s (drives the
  *  per-card "unlocks in" text; minute precision is plenty). Empty until mount. */
-export function useUnlockInLabel(): string {
-  const [ms, setMs] = useState<number | null>(null);
+export function useUnlockInLabel(): (slug: string) => string {
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    const tick = () => setMs(msUntilUtcReset());
+    const tick = () => setNow(new Date());
     tick();
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
-  return ms == null ? "" : formatUnlockIn(ms);
+  return useCallback((slug) => (now ? formatUnlockIn(msUntilReset(resetZoneOf(slug), now)) : ""), [now]);
 }
 
 /** Live HH:MM:SS to the daily reset; null until mount (avoids a hydration mismatch). */
@@ -236,16 +268,21 @@ export const DAILY_RUN_SLUGS: ReadonlySet<string> = new Set([
 const releaseDayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" });
 const NO_GAMES: ReadonlySet<string> = new Set();
 
-/** The finished games of an answer, only while its day is still today's (Buenos Aires): a tab left open past midnight shows nothing done. */
+const dayIn = (zone: ResetZone, now: Date) => new Date(wallClock(zone, now.getTime())).toISOString().slice(0, 10);
+
+/**
+ * The finished games of an answer, each only while its day is still today's on its own clock (Buenos Aires for the run
+ * games): a tab left open past midnight shows nothing done.
+ */
 export function doneTodayGames(answer: DoneToday | undefined, now: Date = new Date()): ReadonlySet<string> {
-  return answer && answer.day === releaseDayFormat.format(now) ? new Set(answer.games) : NO_GAMES;
+  if (!answer) return NO_GAMES;
+  const own = (answer.ownDay ?? []).filter((entry) => entry.day === dayIn(resetZoneOf(entry.game), now)).map((entry) => entry.game);
+  const games = [...(answer.day === releaseDayFormat.format(now) ? answer.games : []), ...own];
+  return games.length ? new Set(games) : NO_GAMES;
 }
 
-/** Milliseconds to the next Buenos Aires midnight (UTC-3, no daylight saving), when the daily games roll over. */
-export function msUntilNextReleaseDay(now: Date): number {
-  const [year, month, day] = releaseDayFormat.format(now).split("-").map(Number);
-  return Date.UTC(year!, month! - 1, day! + 1, 3) - now.getTime();
-}
+/** Milliseconds to the next Buenos Aires midnight, when the daily run games roll over. */
+export const msUntilNextReleaseDay = (now: Date): number => msUntilReset("America/Argentina/Buenos_Aires", now);
 
 /** Done by either source: the classic daily summary by type, or a finished run of a run-table game. Guests: never. */
 export function isDailyDone(
@@ -280,11 +317,14 @@ export function useDoneToday(): ReadonlySet<string> {
     const timer = window.setTimeout(() => {
       setBoundary((count) => count + 1);
       void queryClient.invalidateQueries({ queryKey: DONE_TODAY_QUERY_KEY });
-    }, msUntilNextReleaseDay(new Date()) + 250);
+    }, Math.min(msUntilNextReleaseDay(new Date()), msUntilReset(resetZoneOf(GUESS_THE_GOAL_SLUG))) + 250);
     return () => window.clearTimeout(timer);
   }, [enabled, boundary, queryClient]);
-  const today = releaseDayFormat.format(new Date());
-  return useMemo(() => (data && data.day === today ? new Set(data.games) : NO_GAMES), [data, today]);
+  const now = new Date();
+  const days = `${releaseDayFormat.format(now)} ${dayIn(resetZoneOf(GUESS_THE_GOAL_SLUG), now)}`;
+  // `days`: read again when either day turns.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => doneTodayGames(data), [data, days]);
 }
 
 /** Today's daily state for the cards on the page. */
@@ -299,7 +339,7 @@ export function useDailyCompletion() {
   // active-challenge count (which is smaller — e.g. inactive/hidden types).
   // Only cards that can report completion count (a daily type, or with Season 3 a run-table game), or the total
   // could never be reached.
-  const dailyTotal = DAILY_CHALLENGE_MODES.filter((mode) => mode.dailyType || (SEASON_3_ENABLED && DAILY_RUN_SLUGS.has(mode.slug))).length;
+  const dailyTotal = DAILY_CHALLENGE_MODES.filter((mode) => mode.dailyType || (SEASON_3_ENABLED && (DAILY_RUN_SLUGS.has(mode.slug) || mode.slug === GUESS_THE_GOAL_SLUG))).length;
   const dailyDone = DAILY_CHALLENGE_MODES.filter(isDailyCompleted).length;
   return { isGuest, dailyChallenges: dailyChallenges as DailyChallengeSummary[], completedByType, isDailyCompleted, dailyTotal, dailyDone };
 }

@@ -11,6 +11,8 @@ import { GuestTraySheet } from "./GuestTraySheet";
 import { peekGuestToken } from "@/lib/guest/guestSession";
 import { RewardSheet } from "./RewardSheet";
 import { REWARDS_QUERY_KEY, rewardsQueryKey } from "./useRewards";
+import { useRewardOpening } from "./useRewardOpening";
+import { doneWaiting, dropWaitingOf, keepWaiting, waitingRewards } from "./waitingRewards";
 import { StreakMoment } from "@/features/streaks/StreakMoment";
 import { PaniniMoment } from "@/features/stickers/PaniniMoment";
 import { markSeen, momentForFinish, seen } from "@/features/streaks/streakMoments";
@@ -36,7 +38,8 @@ const signedInAccount = () => {
 
 /**
  * Mounted once (Season 3 only): hears finishes (API clients, ranked / Tic Tac Toe / Auction socket results), asks the
- * server what each counted for, and shows one reward sheet. Also reports the browser's zone, once a session.
+ * server what each counted for, and shows one reward sheet once the player has left the result for a browsing screen
+ * (useRewardOpening): never over the result, a search or another game. One not seen yet survives a reload. Also reports the browser's zone, once a session.
  */
 export function RewardSheetHost() {
   const authStatus = useAuthStore((state) => state.status);
@@ -44,10 +47,10 @@ export function RewardSheetHost() {
   const queryClient = useQueryClient();
   // One sheet at a time: a second finish while one is open waits for it to close. Each result is the account's that
   // finished it: only the signed-in viewer's are shown, and a sign-out or another account clears the rest.
-  const [queue, setQueue] = useState<Array<{ owner: string; state: RewardsState }>>([]);
+  const [queue, setQueue] = useState<Array<{ owner: string; key: FinishKey; state: RewardsState }>>([]);
   const entry = queue.find((e) => e.owner === viewer) ?? null;
   const sheet = entry?.state ?? null;
-  const [tray, setTray] = useState<GuestTray | null>(null);
+  const [tray, setTray] = useState<{ key: FinishKey; tray: GuestTray } | null>(null);
   // The daily Sky Shot completion: its streak moment plays before that finish's sheet (once per finish).
   const [momentDone, setMomentDone] = useState<Set<string>>(() => new Set());
   // Then the Panini cards and packs that finish brought (nothing new: it closes at once).
@@ -76,23 +79,29 @@ export function RewardSheetHost() {
     const id = `${owner}:${key.source}:${key.ref}`;
     if (shown.current.has(id)) return;
     shown.current.add(id);
+    keepWaiting({ owner, ...key });
+    // Kept for the next page load only when the server could not be asked; a finish that counted for nothing is done.
+    let unanswered = false;
     for (const [i, wait] of RETRY_MS.entries()) {
       await new Promise((resolve) => setTimeout(resolve, i === 0 ? SHOW_AFTER_MS : wait));
       if (!alive.current || signedInAccount() !== owner) return; // signed out or another account: not its finish
       let state: RewardsState | null | typeof ACCOUNT_MISMATCH;
       try {
         state = await fetchRewards(key, owner);
+        unanswered = false;
       } catch {
+        unanswered = true;
         continue; // a dropped request: ask again
       }
-      if (!state || state === ACCOUNT_MISMATCH) return; // rewards off, signed out, or answered for another account
+      if (!state || state === ACCOUNT_MISMATCH) return doneWaiting({ owner, ...key }); // rewards off, signed out, or answered for another account
       if (signedInAccount() !== owner) return; // another account signed in meanwhile: not its finish
       if (state.finish) {
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
-        if (alive.current) setQueue((list) => [...list, { owner, state }]);
+        if (alive.current) setQueue((list) => [...list, { owner, key, state }]);
         return;
       }
     }
+    if (!unanswered) doneWaiting({ owner, ...key });
   }, [queryClient]);
 
   // A guest: after a finish, what signing up would keep (the server fills the tray; shown once it holds something).
@@ -102,12 +111,14 @@ export function RewardSheetHost() {
     shown.current.add(id);
     const token = peekGuestToken();
     if (!token) return;
+    keepWaiting({ owner: "guest", ...key });
     for (const [i, wait] of RETRY_MS.slice(0, 3).entries()) {
       await new Promise((resolve) => setTimeout(resolve, i === 0 ? SHOW_AFTER_MS : wait));
       if (!alive.current) return;
       const next = await fetchGuestTray(token);
-      if (next?.matchday && !next.claimed) { setTray(next); return; }
+      if (next?.matchday && !next.claimed) { setTray({ key, tray: next }); return; }
     }
+    doneWaiting({ owner: "guest", ...key });
   }, []);
 
   useEffect(() => {
@@ -117,7 +128,11 @@ export function RewardSheetHost() {
       if (key?.source && key.ref) void lookUpTray(key);
     };
     window.addEventListener(FINISH_EVENT, onFinish);
-    return () => window.removeEventListener(FINISH_EVENT, onFinish);
+    // Not seen before a reload: asked for again.
+    const restore = window.setTimeout(() => {
+      for (const { owner, source, ref } of waitingRewards()) if (owner === "guest") void lookUpTray({ source, ref });
+    }, 0);
+    return () => { window.clearTimeout(restore); window.removeEventListener(FINISH_EVENT, onFinish); };
   }, [guest, lookUpTray]);
 
   useEffect(() => {
@@ -142,6 +157,20 @@ export function RewardSheetHost() {
     };
   }, [active, lookUp]);
 
+  // Not seen before a reload: asked for again. Another account or a sign-out: the last one's are dropped for good.
+  const waitingOwner = viewer ?? (guest ? "guest" : null);
+  const lastOwner = useRef<string | null>(null);
+  useEffect(() => {
+    if (!waitingOwner) return;
+    if (lastOwner.current && lastOwner.current !== waitingOwner) dropWaitingOf(lastOwner.current);
+    lastOwner.current = waitingOwner;
+    if (waitingOwner === "guest") return;
+    const restore = window.setTimeout(() => {
+      for (const { owner, source, ref } of waitingRewards()) if (owner === waitingOwner) void lookUp({ source, ref }, owner);
+    }, 0);
+    return () => window.clearTimeout(restore);
+  }, [waitingOwner, lookUp]);
+
   useEffect(() => {
     if (!active) return;
     try {
@@ -161,8 +190,16 @@ export function RewardSheetHost() {
     }).catch(() => undefined);
   }, [active, queryClient]);
 
-  if (tray && guest) return <AnimatePresence><GuestTraySheet key="tray" tray={tray} onClose={() => setTray(null)} /></AnimatePresence>;
   const sheetKey = sheet ? `${sheet.finish?.source}:${sheet.finish?.ref}` : "";
+  const open = useRewardOpening(tray && guest ? "tray" : entry ? `${entry.owner}:${sheetKey}` : null);
+  if (tray && guest) {
+    const closeTray = () => { doneWaiting({ owner: "guest", ...tray.key }); setTray(null); };
+    return <AnimatePresence>{open && <GuestTraySheet key="tray" tray={tray.tray} onClose={closeTray} />}</AnimatePresence>;
+  }
+  const closeSheet = () => {
+    if (entry) doneWaiting({ owner: entry.owner, ...entry.key });
+    setQueue((list) => list.filter((e) => e !== entry));
+  };
   const moment = sheet && !momentDone.has(sheetKey) && !seen(`finish:${sheetKey}`) ? momentForFinish(sheet) : null;
   const closeMoment = () => {
     markSeen(`finish:${sheetKey}`);
@@ -171,9 +208,9 @@ export function RewardSheetHost() {
   // Keyed by viewer: on an account change the last account's sheet goes at once, without an exit animation.
   return (
     <AnimatePresence key={viewer ?? "none"} mode="wait">
-      {moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
+      {!open ? null : moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
         : sheet && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => setPaniniDone((done) => new Set(done).add(sheetKey))} />
-        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={() => setQueue((list) => list.filter((e) => e !== entry))} />}
+        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={closeSheet} />}
     </AnimatePresence>
   );
 }

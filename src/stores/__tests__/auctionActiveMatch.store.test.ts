@@ -90,4 +90,17 @@ describe('auctionActiveMatch.store', () => {
 
     expect(useAuctionActiveMatchStore.getState().activeAuctionMatch).toBeNull();
   });
+
+  it('an Auction 2.0 match is marked as one, and clears once it is over or the player is out', () => {
+    const { setFromAuction2State } = useAuctionActiveMatchStore.getState();
+    const payload = (phase: string, forfeited = false) => ({ matchId: 'table-1', state: { phase, seats: [{ userId: SELF, displayName: 'Me', forfeited }, { userId: 'user-rival', displayName: 'Rival', forfeited: false }] } });
+    const active = () => useAuctionActiveMatchStore.getState().activeAuctionMatch;
+    setFromAuction2State(payload('bidding'), SELF);
+    expect(active()).toMatchObject({ matchId: 'table-1', v2: true });
+    setFromAuction2State(payload('bidding', true), SELF);
+    expect(active()).toBeNull();
+    setFromAuction2State(payload('bidding'), SELF);
+    setFromAuction2State(payload('finished'), SELF);
+    expect(active()).toBeNull();
+  });
 });
