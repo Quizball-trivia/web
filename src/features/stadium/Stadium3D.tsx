@@ -267,6 +267,7 @@ export const Stadium3D = memo(function Stadium3D({
   theme = null,
   detail = 'full',
   time,
+  holdAbove = Infinity,
 }: {
   /** A ground (features/stadiums themes): its seat colours, stand shape, roof, skin and signature pieces. Omitted:
    * the default bowl, exactly as before. */
@@ -298,6 +299,8 @@ export const Stadium3D = memo(function Stadium3D({
   hideNear?: boolean;
   /** How lit the crowd is, 0–1 (a blackout darkens it). */
   brightness?: () => number;
+  /** The crowd holds still while the camera is higher than this (too far up to see a fan move): no fan pass. */
+  holdAbove?: number;
 }) {
   const driver = useMemo(() => new CrowdDriver(), []);
   const posed = teams !== null;
@@ -523,6 +526,7 @@ export const Stadium3D = memo(function Stadium3D({
     // Skipped frames only delay a pass: the scene's own clock (dt) still covers them, and the first pass always runs.
     const wall = performance.now();
     if (slow.current && lastPass.current >= 0 && wall - lastPass.current < SLOW_PASS_MS) return;
+    if (lastPass.current >= 0 && camera.position.y > holdAbove) return;
     lastPass.current = wall;
     const now = clock();
     const bright = brightness();

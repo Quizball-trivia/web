@@ -543,13 +543,13 @@ export class StageDirector {
     const contact = now + runS + k.contact;
     const from = new THREE.Vector3(spot.x + (k.reach === undefined ? -stand * 0.45 : face * k.reach), k.strikeY, spot.z - 0.2);
     this.balls[seat] = { t0: contact, t1: contact + k.flight, from, to, arc: Math.min(0.8, k.arc), r: 0.42, before: k.before, shown: now + runS, foot: new THREE.Vector3(spot.x - stand * 0.45, 0.5, spot.z - 0.2), off: o.off };
-    // A big one that goes in: the seat's own celebration where they struck it (a winner's comes with the win).
-    let after = end;
+    // A big one that goes in: the seat's own celebration back on its own spot, off the board the player still reads
+    // (struck from in front of it, it would stand over a row's clue; a winner's comes with the win).
+    let back = this.run(seat, end, h);
     if (!o.off && !o.finisher) {
       const celebration = celebrationOf(this.items[seat]?.celebration ?? 'classic');
-      after = this.act(seat, Math.max(end, land + 0.1), celebration.length + 0.2, `celebrate_${celebration.id}`, h.x <= 0 ? 1 : -1);
+      back = this.act(seat, Math.max(back, land + 0.1), celebration.length + 0.2, `celebrate_${celebration.id}`, h.x <= 0 ? 1 : -1);
     }
-    const back = this.run(seat, after, h);
     this.keepBusy(Math.max(land + 1.2, back + 0.1));
   }
 
@@ -584,6 +584,8 @@ export class StageDirector {
     const winner = halfOf(seat);
     if (this.actors.length > 1) this.crowd.lower(winner === 'you' ? 'them' : 'you');
     const tifo = this.items[seat]?.tifo;
+    // Rivals share a half: another rival's tifo there comes down too, so only the winner's flies.
+    if (tifo && this.actors.some((_, i) => i !== seat && halfOf(i) === winner)) this.crowd.lower(winner);
     if (tifo) this.crowd.raiseTifo(winner, tifo, now + 0.1, 7);
     this.crowd.react(winner, 'erupt', now, 7);
     if (this.actors.length > 1) this.crowd.react(winner === 'you' ? 'them' : 'you', 'despair', now, 5);

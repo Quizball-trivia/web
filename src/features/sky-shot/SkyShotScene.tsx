@@ -192,11 +192,11 @@ const standClock = () => performance.now() / 1000;
 const standLamps = () => 0.9;
 
 /** The pitch and the same stadium every 3D game draws: your own ground if you have one, the standard bowl if not. */
-function Ground({ stadium }: { stadium: { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean } }) {
+function Ground({ stadium }: { stadium: { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean; holdAbove: number } }) {
   return (
     <group>
       <StadiumPitch />
-      <Stadium3D scene={STAND_SCENE} clock={standClock} glow={standLamps} time="dusk" cutaway exterior={stadium.exterior} exteriorOptions={STAND_EXTERIOR} theme={stadium.theme} detail={stadium.detail} />
+      <Stadium3D scene={STAND_SCENE} clock={standClock} glow={standLamps} time="dusk" cutaway exterior={stadium.exterior} exteriorOptions={STAND_EXTERIOR} theme={stadium.theme} detail={stadium.detail} holdAbove={stadium.holdAbove} />
     </group>
   );
 }
@@ -691,7 +691,7 @@ function Streaks({ motion }: { motion: RefObject<{ y: number; speed: number }> }
 const STREAK_SPAN = 14;
 
 /** What the stand draws: your ground's theme (null: the standard bowl), how much of it, and the roof and floodlights. */
-interface StadiumStage { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean }
+interface StadiumStage { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean; holdAbove: number }
 
 function ClassicBall() {
   const texture = useMatchBallTexture();
@@ -1363,7 +1363,8 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   const overlay = useMemo(() => <><SuitArt customization={look} flag={flag} style={{ ...GEAR_FADE, opacity: 0 }} />{OVERLAY}</>, [look, flag]);
   const [tier] = useState(initialTier);
   const spec = TIER_SPEC[tier === "2d" ? "low" : tier];
-  const stadium = useMemo<StadiumStage>(() => ({ theme, detail: detailForTier(tier), exterior: tier === "high" }), [theme, tier]);
+  // The fans stop once the climb leaves them too small to see move (an old phone: as soon as the ball is up).
+  const stadium = useMemo<StadiumStage>(() => ({ theme, detail: detailForTier(tier), exterior: tier === "high", holdAbove: spec.crowd ? 40 : 12 }), [theme, tier, spec.crowd]);
   // The lobby's freestyle, planned for this look's hair (headers meet the top of it).
   const headTop = headTopOf(customization ?? FALLBACK_AVATAR);
   const reduced = usePrefersReducedMotion();
