@@ -1,5 +1,6 @@
 "use client";
 
+import { reloadGame } from "@/lib/reloadGame";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
@@ -52,7 +53,7 @@ export function RoomConnecting({ error, fatal, connected, resync, principal, gue
     setTries((n) => n + 1);
     if (connected) resync();
     else if (identifying) void useAuthStore.getState().bootstrap({ force: true });
-    else window.location.reload();
+    else reloadGame();
   };
   const stuck = fatal ?? (error || stalled || guestStatus === "refused" ? error ?? "default" : null);
   if (overlay && !stuck) {

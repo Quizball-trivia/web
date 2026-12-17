@@ -1,5 +1,6 @@
 "use client";
 
+import { reloadGame } from "@/lib/reloadGame";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -87,7 +88,7 @@ function DuelRoom({ matchId }: { matchId: string }) {
       setAttempt((n) => n + 1);
       // A socket that never came up cannot resync; a fresh page load re-runs the whole connection.
       if (duel.connected) duel.resync();
-      else window.location.reload();
+      else reloadGame();
     };
     return (
       <Shell>

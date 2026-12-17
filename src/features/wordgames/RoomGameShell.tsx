@@ -1,5 +1,6 @@
 "use client";
 
+import { reloadGame } from "@/lib/reloadGame";
 import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
 import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { useEffect, useState, type ComponentType } from "react";
@@ -171,7 +172,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
         {!stuck && <p className="text-sm text-white/60">{copy.connecting}</p>}
         {stuck && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => (room.connected ? room.resync() : window.location.reload())} className={quiet} style={poppins}>{copy.retry}</button>
+            <button type="button" onClick={() => (room.connected ? room.resync() : reloadGame())} className={quiet} style={poppins}>{copy.retry}</button>
             <button type="button" onClick={exit} className={quiet} style={poppins}>{copy.exit}</button>
           </div>
         )}
