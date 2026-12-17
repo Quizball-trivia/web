@@ -1,3 +1,4 @@
+import { internalArabicSlug, publicArabicSlug } from "@/lib/seo/arabic-route-segment";
 import "@/styles/application-utilities.css";
 import type { Metadata } from "next";
 import { PublicGamePage, publicGameMetadata, publicGameDynamicParams } from "@/features/marketing/publicGamePage";
@@ -12,13 +13,15 @@ const FOLDER = "ألعاب-كرة-القدم";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return publicGameDynamicParams(FOLDER);
+  return publicGameDynamicParams(FOLDER).map(({ locale, slug }) => ({ locale, slug: internalArabicSlug(slug) }));
 }
 
+const publicParams = (params: Params) => params.then(({ locale, slug }) => ({ locale, slug: publicArabicSlug(slug) }));
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  return publicGameMetadata(FOLDER, params);
+  return publicGameMetadata(FOLDER, publicParams(params));
 }
 
 export default function Page({ params }: { params: Params }) {
-  return <PublicGamePage folder={FOLDER} params={params} />;
+  return <PublicGamePage folder={FOLDER} params={publicParams(params)} />;
 }

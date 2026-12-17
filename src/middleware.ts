@@ -1,3 +1,4 @@
+import { internalArabicSlug } from "@/lib/seo/arabic-route-segment";
 import { checkStagingAccess } from "@/lib/staging-access";
 import { googleAnalyticsId } from "@/lib/analytics/google-analytics";
 import { NextResponse, type NextRequest } from "next/server";
@@ -219,7 +220,7 @@ function partnerHostResponse(req: NextRequest, partner: PartnerSlug, nonce: stri
 }
 
 // Keep the public URL in Arabic. The deployment router matches ASCII
-// filesystem segments reliably, while dynamic slugs are decoded by Next.
+// filesystem segments reliably. Dynamic pages restore their public slugs.
 const arabicStaticGames = new Map(Object.entries({
   "اختر-المختلف": "football-odd-one-out",
   "الأسماء-الحركية": "football-codenames",
@@ -240,11 +241,11 @@ function arabicDestination(pathname: string) {
   if (slug && !/^[a-z0-9ء-غف-ي]+(?:-[a-z0-9ء-غف-ي]+)*$/.test(slug)) return null;
   if (folder === PUBLIC_GAMES_FOLDER.ar) {
     if ([...arabicStaticGames.values()].includes(slug)) return null;
-    const leaf = arabicStaticGames.get(slug) ?? slug;
+    const leaf = arabicStaticGames.get(slug) ?? internalArabicSlug(slug);
     return "/ar/ar-games" + (leaf ? "/" + leaf : "");
   }
   if (folder === CAMPAIGN_HUB_FOLDER.ar) {
-    return "/ar/ar-quizzes" + (slug ? "/" + slug : "");
+    return "/ar/ar-quizzes" + (slug ? "/" + internalArabicSlug(slug) : "");
   }
   return null;
 }

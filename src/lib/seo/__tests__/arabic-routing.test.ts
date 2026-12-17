@@ -1,3 +1,4 @@
+import { internalArabicSlug, publicArabicSlug } from "@/lib/seo/arabic-route-segment";
 import { expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
@@ -13,6 +14,12 @@ it("rewrites encoded Arabic paths internally without changing public paths or qu
     expect(response.headers.get("x-pathname"), path).toBe(encodeURI(path));
     const internal = new URL(response.headers.get("x-middleware-rewrite")!);
     expect(internal.pathname, path).toMatch(/^\/ar\/ar-(games|quizzes)(\/|$)/);
+    expect(internal.pathname).not.toContain("%");
+    const slug = path.split("/")[3];
+    if (slug) {
+      const segment = internal.pathname.split("/")[3];
+      if (segment.includes("_")) expect(publicArabicSlug(segment)).toBe(slug);
+    }
     expect(internal.search).toBe("?preview=draft");
     expect((await middleware(new NextRequest(internal))).status).toBe(404);
   }
@@ -23,4 +30,10 @@ it("keeps other locales and encoded separators out of the Arabic rewrite", async
     const response = await middleware(new NextRequest("https://quizball.io" + path));
     expect(response.headers.has("x-middleware-rewrite")).toBe(false);
   }
+});
+
+it("restores Arabic slugs without decoding separators", () => {
+  const slug = "اختبار-منتخب-الأرجنتين-2026";
+  expect(publicArabicSlug(internalArabicSlug(slug))).toBe(slug);
+  expect(publicArabicSlug("_02f_05c%2F")).toBe("_02f_05c%2F");
 });
