@@ -111,8 +111,11 @@ function write(style: CSSStyleDeclaration, key: 'transform' | 'opacity' | 'zInde
   if (style[key] !== value) style[key] = value;
 }
 
-/** A plate's measured width and the screen width it was measured at (a wider screen can widen a truncated name). */
-const plateWidth = new WeakMap<HTMLElement, { w: number; at: number }>();
+/** A plate's measured width, with the screen width and font load it was measured at (either can change it). */
+const plateWidth = new WeakMap<HTMLElement, { w: number; at: number; fonts: number }>();
+// The brand font swaps in after first paint: each finished font load re-measures the plates once.
+let fontLoads = 0;
+if (typeof document !== 'undefined' && document.fonts) document.fonts.addEventListener('loadingdone', () => { fontLoads += 1; });
 
 /**
  * Place a figure (and its plate) for `pose`. The figure stays upright on screen whatever the camera's pitch; a lean
@@ -158,7 +161,7 @@ export function placeFigure(els: FigureEls, pose: CutoutPose, camera: THREE.Came
   if (els.plate) {
     // Kept on screen: a figure near the edge of a phone would push its name half off it.
     let measured = plateWidth.get(els.plate);
-    if (!measured?.w || measured.at !== size.width) plateWidth.set(els.plate, (measured = { w: els.plate.offsetWidth, at: size.width }));
+    if (!measured?.w || measured.at !== size.width || measured.fonts !== fontLoads) plateWidth.set(els.plate, (measured = { w: els.plate.offsetWidth, at: size.width, fonts: fontLoads }));
     const w = measured.w;
     const x = w ? THREE.MathUtils.clamp(foot.x, w / 2 + 4, Math.max(w / 2 + 4, size.width - w / 2 - 4)) : foot.x;
     write(els.plate.style, 'opacity', opacity.toFixed(2));
