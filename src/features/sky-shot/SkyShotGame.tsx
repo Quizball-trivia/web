@@ -6,7 +6,7 @@ import "@/styles/application-utilities.css";
  * game HUD drawn over it. It shares the daily games' server run (useWordDaily) and none of their screens.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, CalendarDays, Flame, Share2, Trophy, X } from "lucide-react";
@@ -20,10 +20,11 @@ import { poppins } from "@/features/wordgames/ui";
 import { usePlayerAvatar } from "@/hooks/usePlayerAvatar";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { cn } from "@/lib/utils";
+import { AltitudeGauge, Logo, Pips } from "./skyShot.hud";
 import { SkyShotBoard } from "./SkyShotBoard";
 import { skyShotCopy } from "./skyShot.copy";
 import { loadSkyShotStreak, skyShotApi, type SkyShotKickResult, type SkyShotPrompt, type SkyShotResult, type SkyShotState, type SkyShotStreak } from "./skyShot.game";
-import { ALTITUDE_MARKS, betterThan, formatAltitude, heightOfScore, metresAt, MISS_EMOJI, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y, verdictOf } from "./skyShot.logic";
+import { betterThan, formatAltitude, heightOfScore, metresAt, MISS_EMOJI, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y, verdictOf } from "./skyShot.logic";
 import type { SkyShotKick } from "./SkyShotScene";
 
 // WebGL and the footballer model stay out of the page's first load (and off the server).
@@ -79,15 +80,6 @@ const GLASS = "border border-white/15 bg-skyshot-night/70 backdrop-blur-md";
 const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold uppercase text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
 const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
 
-function Logo({ words, className }: { words: readonly [string, string]; className?: string }) {
-  return (
-    <h1 className={cn("-skew-x-6 font-black uppercase italic leading-[0.82] tracking-tight drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]", className)} style={poppins}>
-      <span className="block text-white">{words[0]}</span>
-      <span className="block text-brand-yellow">{words[1]}</span>
-    </h1>
-  );
-}
-
 /** A clock that empties round its number. */
 function TimerRing({ seconds, share, urgent }: { seconds: number; share: number; urgent: boolean }) {
   const around = 2 * Math.PI * 20;
@@ -98,40 +90,6 @@ function TimerRing({ seconds, share, urgent }: { seconds: number; share: number;
         <circle cx="24" cy="24" r="20" fill="none" stroke={urgent ? "#ff5d5d" : "#ffd24a"} strokeWidth="5" strokeLinecap="round" strokeDasharray={around} strokeDashoffset={around * (1 - Math.max(0, Math.min(1, share)))} />
       </svg>
       <span className={cn("absolute inset-0 flex items-center justify-center text-lg font-black tabular-nums", urgent ? "text-brand-red-soft" : "text-white")} style={poppins}>{seconds}</span>
-    </div>
-  );
-}
-
-/** The day's kicks as a row of slots: what each one reached, and which one is up. */
-function Pips({ results, current, total }: { results: ReadonlyArray<{ tier: number | null }>; current: number | null; total: number }) {
-  return (
-    <ol className="flex items-center gap-1.5" data-sky-shot-pips>
-      {Array.from({ length: total }, (_, i) => {
-        const done = results[i];
-        return (
-          <li key={i} className={cn("flex size-8 items-center justify-center rounded-full border text-sm", done ? "border-white/25 bg-black/55" : i === current ? "animate-pulse border-brand-yellow bg-brand-yellow/25" : "border-white/20 bg-black/30")}>
-            {done ? (done.tier === null ? <X className="size-4 text-brand-red-soft" strokeWidth={3} aria-hidden /> : TIER_EMOJI[done.tier]) : <span className="size-1.5 rounded-full bg-white/50" />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-/** The climb as a ruler up the side of the screen: a mark every hundred points, and the ball's own marker. */
-function AltitudeGauge({ marker, score, labels = false }: { marker?: RefObject<HTMLDivElement | null>; /** The run's score so far: marks it has passed light up. */ score: number; labels?: boolean }) {
-  const height = heightOfScore(score);
-  return (
-    <div className="pointer-events-none absolute bottom-[30%] right-2 top-[24%] w-9" aria-hidden data-sky-shot-gauge>
-      <div className="absolute inset-y-0 right-3 w-1 rounded-full bg-white/20" />
-      {ALTITUDE_MARKS.map((mark, i) => (
-        <div key={i} className="absolute right-0 flex translate-y-1/2 flex-row items-center justify-end gap-1" style={{ bottom: `${(mark.y / TOP_Y) * 100}%` }}>
-          {labels && <span className="whitespace-nowrap rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[Math.min(i, TIER_GLOW.length - 1)] }}>{formatAltitude(mark.metres)}</span>}
-          <span className={cn("text-base drop-shadow", labels || height >= mark.y ? "opacity-100" : "opacity-55")}>{mark.emoji}</span>
-          <span className="h-0.5 w-3 rounded-full bg-white/70" />
-        </div>
-      ))}
-      {marker && <div ref={marker} className="absolute right-[7px] size-3.5 translate-y-1/2 rounded-full border-2 border-black bg-brand-yellow shadow-[0_0_12px_#ffd24a]" style={{ bottom: `${(height / TOP_Y) * 100}%` }} />}
     </div>
   );
 }
@@ -332,7 +290,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <header className="pointer-events-auto flex items-center justify-between gap-2">
           <button type="button" onClick={() => daily.setView("intro")} aria-label={c.exit} className={ROUND}><X className="size-5" /></button>
           <Pips results={state.results} current={state.done ? null : state.results.length} total={state.totalKicks} />
-          <p className="flex h-11 items-baseline rounded-full border border-white/15 bg-black/45 px-3 pt-2 font-black tabular-nums backdrop-blur-md" style={poppins}>
+          <p dir="ltr" className="flex h-11 shrink-0 items-baseline rounded-full border border-white/15 bg-black/65 px-2 pt-2 sm:px-3 font-black tabular-nums backdrop-blur-md" style={poppins}>
             <span className="text-lg text-brand-yellow" data-daily-score>{state.score}</span><span className="text-[11px] text-white/55">/{state.maxScore}</span>
           </p>
         </header>
@@ -490,9 +448,9 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <button type="button" onClick={onExit} aria-label={c.exit} className={ROUND}><X className="size-5" /></button>
           {streakChip}
         </header>
-        <div className="mt-4">
-          <Logo words={g.brand} className="text-6xl" />
-          <p className="mt-3 max-w-[11rem] text-xs font-bold leading-snug text-white/85 drop-shadow">{number !== null && <span className="text-brand-yellow">#{number} · </span>}{g.tag}</p>
+        <div className="mt-2 flex items-start justify-between gap-3 sm:mt-4">
+          <Logo words={g.brand} className="shrink-0 text-[clamp(2.25rem,11vw,3.75rem)]" />
+          <p className="min-w-0 max-w-[13rem] rounded-2xl bg-skyshot-night/85 px-3 py-2 text-xs font-bold leading-snug text-white [overflow-wrap:anywhere]">{number !== null && <span className="text-brand-yellow">#{number} · </span>}{g.tag}</p>
         </div>
         {/* The whole game on one ruler: what an answer of each rarity is worth. */}
         <AltitudeGauge score={0} labels />
@@ -510,8 +468,8 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             {status === "done" ? d.seeResult : status === "started" ? d.resume : g.kickOff}
           </button>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setPanel("board")} className={cn(GLASS, "flex h-12 items-center justify-center gap-2 rounded-full text-sm font-black hover:bg-black/60")}><Trophy className="size-4 text-brand-yellow" aria-hidden />{d.board.title}</button>
-            <button type="button" onClick={() => daily.setView("archive")} className={cn(GLASS, "flex h-12 items-center justify-center gap-2 rounded-full text-sm font-black hover:bg-black/60")}><CalendarDays className="size-4 text-brand-yellow" aria-hidden />{d.archive}</button>
+            <button type="button" onClick={() => setPanel("board")} className={cn(GLASS, "flex min-h-12 items-center justify-center gap-1.5 rounded-3xl px-2 py-2 text-sm font-black [overflow-wrap:anywhere] hover:bg-black/60")}><Trophy className="size-4 shrink-0 text-brand-yellow" aria-hidden />{d.board.title}</button>
+            <button type="button" onClick={() => daily.setView("archive")} className={cn(GLASS, "flex min-h-12 items-center justify-center gap-1.5 rounded-3xl px-2 py-2 text-sm font-black [overflow-wrap:anywhere] hover:bg-black/60")}><CalendarDays className="size-4 shrink-0 text-brand-yellow" aria-hidden />{d.archive}</button>
           </div>
         </div>
         <AnimatePresence>

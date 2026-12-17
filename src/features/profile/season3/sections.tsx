@@ -38,7 +38,7 @@ export function FoldSection({ title, children, ...rest }: { title: React.ReactNo
 
 export function Label({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="mb-2.5 flex items-baseline justify-between gap-3">
+    <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
       <h2 className="text-[15px] uppercase text-white md:text-base" style={poppins}>{children}</h2>
       {right}
     </div>
@@ -185,7 +185,7 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
   const shownSeason = view ?? seasonNumber;
   const pastShown = shownSeason !== seasonNumber ? past.find((p) => p.number === shownSeason) : undefined;
   const switcher = seasonNumber !== null && past.length > 0 ? (
-    <div role="tablist" aria-label={t("profileS3.ranks")} className="-my-1 inline-flex self-center rounded-full bg-white/[0.06] p-0.5" data-ranks-season-switch>
+    <div role="tablist" aria-label={t("profileS3.ranks")} className="inline-flex flex-wrap self-center rounded-full bg-white/[0.06] p-0.5" data-ranks-season-switch>
       {[seasonNumber, ...past.map((p) => p.number)].map((n) => (
         <button
           key={n}
@@ -194,12 +194,14 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
           aria-selected={n === shownSeason}
           onClick={() => setView(n)}
           className={cn(
-            "h-[22px] rounded-full px-2.5 font-poppins text-[10.5px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+            "min-h-8 whitespace-nowrap rounded-full px-2.5 font-poppins text-[10.5px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
             n === shownSeason ? "bg-white text-[#0E1B3D]" : "text-white/55 hover:text-white",
           )}
+          aria-label={t("leaderboard.season", { n })}
           data-season-tab={n}
         >
-          {t("leaderboard.season", { n })}
+          <span className="sm:hidden" dir="ltr">S{n}</span>
+          <span className="max-sm:hidden">{t("leaderboard.season", { n })}</span>
         </button>
       ))}
     </div>

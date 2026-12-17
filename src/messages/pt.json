@@ -1,4 +1,16 @@
 {
+  "deviceStore": {
+    "month": "Mensal",
+    "year": "Anual",
+    "renew": "Renovação automática até o cancelamento.",
+    "manage": "Gerenciar assinatura",
+    "restore": "Restaurar compras",
+    "restored": "Compras restauradas.",
+    "none": "Nenhuma compra para restaurar.",
+    "retry": "Tente de novo ou restaure suas compras.",
+    "until": "Ativo até {date}",
+    "original": "Gerencie a assinatura onde você a comprou."
+  },
   "season3": {
     "eyebrow": "TEMPORADA 3 · SUA VOZ",
     "voteQuestion": "Devemos remover essas rodadas da Temporada 3? Vote em cada uma separadamente.",
@@ -3657,6 +3669,14 @@
         "recent": "Partidas recentes",
         "more": "Ver todas ({count})",
         "less": "Ver menos"
+      },
+      "skyShot": {
+        "streakKeep": "Termine hoje para chegar a {next}",
+        "streakSafe": "Feito por hoje. Volte amanhã para {next}",
+        "streakStart": "Jogue hoje para começar uma sequência",
+        "notPlayed": "Não jogou",
+        "you": "Você",
+        "fullTable": "Tabela completa"
       }
     }
   },
@@ -4344,6 +4364,30 @@
     }
   },
   "profileCollection": {
+    "shelf": {
+      "profile": "Perfil",
+      "showcase": "Vitrine",
+      "rarest": "Mais raros",
+      "swipe": "Deslize",
+      "next": "A seguir",
+      "locked": "A obter",
+      "view": "Ver tudo",
+      "honours": "Medalhas e títulos",
+      "all": "Todos os colecionáveis",
+      "type": "Por tipo",
+      "source": "Como obter",
+      "closest": "Quase lá",
+      "road": "Passe de temporada",
+      "signature": "Conquistas por jogo",
+      "mastery": "Maestria",
+      "goat": "GOAT",
+      "topfan": "Fã número um",
+      "streak": "Sequências",
+      "league": "Liga de fim de semana",
+      "feats": "Feitos",
+      "title": "Título",
+      "badge": "Emblema"
+    },
     "tabs": {
       "overview": "Visão geral",
       "collection": "Coleção",

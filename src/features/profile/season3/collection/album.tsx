@@ -13,6 +13,7 @@ import { PackArt } from "@/features/stickers/PackArt";
 import { packKindOf } from "@/features/stickers/PackFront";
 import { PackOpening } from "@/features/stickers/PackOpening";
 import { SwapDesk } from "@/features/stickers/SwapDesk";
+import { localName } from "@/features/stickers/packSticker";
 import { useStickerAlbum, type StickerAlbum, type StickerGrant } from "@/features/stickers/stickers.api";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,8 @@ import { Collapsible } from "./Collapsible";
  * gitignored public/dev-data/flair-panini/, else the invented pages) and what a player holds is a per-player local
  * fixture. Production builds show nothing until the album has a backend and its art a real asset path.
  */
-export const PROFILE_ALBUM_ENABLED = SEASON_3_ENABLED && process.env.NODE_ENV !== "production";
+const nativeAlbum = process.env.NEXT_PUBLIC_NATIVE_APP === "1";
+export const PROFILE_ALBUM_ENABLED = SEASON_3_ENABLED && (nativeAlbum || process.env.NODE_ENV !== "production");
 
 /** The player's regional page (§5.0) by their country; everyone else gets the World page. */
 const PAGE_BY_COUNTRY: Readonly<Record<string, string>> = {
@@ -80,7 +82,7 @@ function extrasPage(pages: PaniniPage[], name: string): PaniniPage {
 }
 
 export function usePlayerAlbum(userId: string, country: string | null): PlayerAlbum | null {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { source, data } = usePaniniData();
   const viewer = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id ?? null : null));
   const self = !!userId && userId === viewer;
@@ -89,6 +91,32 @@ export function usePlayerAlbum(userId: string, country: string | null): PlayerAl
   const waiting = self && server.isLoading;
   const extraName = t("stickers.extraPage");
   return useMemo(() => {
+    if (nativeAlbum) {
+      if (!liveData || !self || !liveData.stickers.length) return null;
+      const regions = new Map<string, PaniniPage>();
+      const idByNum = new Map<string,string>();
+      const copies = new Map<string,number>();
+      for (const item of liveData.stickers) {
+        const extra = item.finish === "extra";
+        const code = extra ? EXTRA_PAGE : item.page;
+        const name = extra ? extraName : localName(item.pageName, locale);
+        if (!regions.has(code)) regions.set(code, {code, name, title:name, accent:extra ? GOLD : item.accent ?? "#1645ff", stickers:[]});
+        const page = regions.get(code)!;
+        page.stickers.push({
+          num:item.code, slot:extra ? page.stickers.length + 1 : item.slot,
+          title:localName(item.name,locale), fact:name, caption:"", family:"moment",
+          rarity:item.finish === "base" ? "base" : "shiny",
+          art:item.art && /^[a-z0-9_-]+[.]webp$/i.test(item.art) ? {a:item.art} : null,
+        });
+        idByNum.set(item.code,item.id);
+        if (liveData.owned[item.id]) copies.set(item.code,liveData.owned[item.id]!);
+      }
+      const home = regions.get(PAGE_BY_COUNTRY[(country ?? "").toUpperCase()] ?? "WLD") ?? regions.get("WLD") ?? [...regions.values()][0]!;
+      const pages = [home,...[...regions.values()].filter(page=>page!==home && page.code!==EXTRA_PAGE)];
+      if (regions.has(EXTRA_PAGE)) pages.push(regions.get(EXTRA_PAGE)!);
+      for (const page of pages) page.stickers.sort((a,b)=>a.slot-b.slot);
+      return {pages, home, owned:new Set(copies.keys()), live:{data:liveData,idByNum,copies}};
+    }
     if (!PROFILE_ALBUM_ENABLED || source === "loading" || waiting || !userId || data.pages.length === 0) return null;
     const wanted = PAGE_BY_COUNTRY[(country ?? "").toUpperCase()] ?? "WLD";
     const home = data.pages.find((p) => p.code === wanted) ?? data.pages.find((p) => p.code === data.demo.home) ?? data.pages[0]!;
@@ -99,7 +127,7 @@ export function usePlayerAlbum(userId: string, country: string | null): PlayerAl
     const copies = new Map<string, number>();
     for (const s of liveData.stickers) if ((liveData.owned[s.id] ?? 0) > 0) copies.set(s.code, liveData.owned[s.id]!);
     return { pages: [...pages, extrasPage(data.pages, extraName)], home, owned: new Set(copies.keys()), live: { data: liveData, idByNum, copies } };
-  }, [source, data, userId, country, liveData, waiting, extraName]);
+  }, [source, data, userId, country, liveData, waiting, extraName, locale, self]);
 }
 
 const countOf = (album: PlayerAlbum, pages = album.pages.filter((p) => p.code !== EXTRA_PAGE)) => {

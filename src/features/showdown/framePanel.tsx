@@ -46,6 +46,38 @@ function Medallion({ s, skin, size, children }: { s: Side; skin: Skin; size: num
   );
 }
 
+function FlagFace({ s }: { s: Side }) {
+  return s.flag ? <CountryFlag code={s.flag} shape="1x1" className="!block !size-full" style={{ backgroundSize: 'cover' }} /> : null;
+}
+
+function CrestFace({ s, skin }: { s: Side; skin: Skin }) {
+  return s.clubId ? (
+    <BoardBadge kind="club" value={s.clubId} className="size-full" />
+  ) : (
+    <span className="grid size-full place-items-center" data-showdown-no-club>
+      <Shield className="size-[58%]" style={{ color: skin === 'cloth' ? s.palette.dark : 'rgba(255,255,255,0.4)' }} aria-hidden />
+    </span>
+  );
+}
+
+/** The flag and the club crest as a pair of medallions for a corner of the screen; `end`: the flag on the right. */
+export function CornerMedallions({ s, size, end, delay, reduce }: { s: Side; size: number; end: boolean; delay: number; reduce: boolean }) {
+  const skin = skinOf(s);
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ delay, type: 'spring', stiffness: 300, damping: 18 }}
+      className={cn('flex items-center', end && 'flex-row-reverse')}
+      style={{ gap: size * 0.32 }}
+      data-showdown-corner={s.side}
+    >
+      <span data-showdown-flag><Medallion s={s} skin={skin} size={size}><FlagFace s={s} /></Medallion></span>
+      <span data-showdown-crest><Medallion s={s} skin={skin} size={size}><CrestFace s={s} skin={skin} /></Medallion></span>
+    </motion.div>
+  );
+}
+
 export type PanelSize = 'lg' | 'sm';
 export type PanelOrient = 'wide' | 'tall' | 'strip';
 
@@ -67,7 +99,8 @@ const Z = {
 } as const;
 
 /** The panel's measures at unit `u` for these sides (its own, plus the other side's to match heights). */
-export function panelMetrics(u: number, size: PanelSize, orient: PanelOrient, sides: Side[]) {
+/** `medallions` false: the flag and crest are shown elsewhere (the screen's corners), so the nameplate spans the window. */
+export function panelMetrics(u: number, size: PanelSize, orient: PanelOrient, sides: Side[], medallions = true) {
   const z: ShowSize = showSize(u, Z[size]);
   const lg = size === 'lg';
   const strip = orient === 'strip';
@@ -95,7 +128,7 @@ export function panelMetrics(u: number, size: PanelSize, orient: PanelOrient, si
   // Inside the window, under the top band (its ornament stays in view): wide, the flag, the nameplate and the crest
   // in a row; tall, the flag and crest above a full-width nameplate.
   const medTop = Tt + px(u, lg ? 4 : 3);
-  const top = tall ? medTop + M * 0.86 : medTop + M / 2 - NP / 2;
+  const top = !medallions ? medTop : tall ? medTop + M * 0.86 : medTop + M / 2 - NP / 2;
   const gap = px(u, lg ? 12 : 8);
   const winTop = top + NP + gap;
   const content = Math.max(...sides.flatMap((s) => COLS[orient].map((c) => stack(s, c, z))));
@@ -107,8 +140,8 @@ export function panelMetrics(u: number, size: PanelSize, orient: PanelOrient, si
 const hasMark = (s: Side) => /^(tier|season|wl):/.test(skinKey(s));
 
 /** `end`: items aligned to the right (the panel sits right of its figure, or on the opponent's side). */
-export function FramePanel({ s, pair, w, size, orient, pingLabel, end, delay, reduce }: {
-  s: Side; pair?: Side; w: number; size: PanelSize; orient: PanelOrient; pingLabel: string; end: boolean; delay: number; reduce: boolean;
+export function FramePanel({ s, pair, w, size, orient, pingLabel, end, delay, reduce, medallions = true }: {
+  s: Side; pair?: Side; w: number; size: PanelSize; orient: PanelOrient; pingLabel: string; end: boolean; delay: number; reduce: boolean; medallions?: boolean;
 }) {
   const u = useU();
   const p = s.palette;
@@ -116,11 +149,11 @@ export function FramePanel({ s, pair, w, size, orient, pingLabel, end, delay, re
   const light = isLight(p.base);
   const tall = orient === 'tall';
   const lg = size === 'lg';
-  const { z, B, L, M, NP, markSize, medTop, top, winTop, bottom, height: h } = panelMetrics(u, size, orient, pair ? [s, pair] : [s]);
+  const { z, B, L, M, NP, markSize, medTop, top, winTop, bottom, height: h } = panelMetrics(u, size, orient, pair ? [s, pair] : [s], medallions);
   const own = skinInsets(skinSpec(s), B, lg ? 'lg' : 'sm');
   const R = px(u, lg ? 16 : 12);
   const inX = L + px(u, lg ? 8 : 5);
-  const plateX = tall ? inX : inX + M + px(u, lg ? 10 : 6);
+  const plateX = tall || !medallions ? inX : inX + M + px(u, lg ? 10 : 6);
   const stripe = light ? p.dark : skin === 'cloth' ? p.base : ALBUM_RED;
   const cols = orient === 'strip' ? [] : COLS[orient].map((c) => c.filter((k) => has(s, k)));
   return (
@@ -134,7 +167,7 @@ export function FramePanel({ s, pair, w, size, orient, pingLabel, end, delay, re
               boxShadow: skin === 'cloth' ? `inset 0 ${NP * 0.09}px 0 ${stripe}, inset 0 -${NP * 0.09}px 0 ${stripe}, 0 0 0 1.5px ${p.dark}` : `0 0 0 2px ${p.base}, 0 0 0 3.5px ${p.dark}`,
               padding: `0 ${px(u, 6)}px`,
             }} data-frame-nameplate>
-              <NameSlot s={s} size={z.name} min={11} ink={skin === 'cloth' ? '#13234F' : '#FFFFFF'} />
+              <NameSlot s={s} size={z.name} min={11} flag={medallions} ink={skin === 'cloth' ? '#13234F' : '#FFFFFF'} />
               {s.loadout.goldenMark && <span className="ml-[0.3em] flex shrink-0 items-center" style={{ height: z.name * 1.2, width: z.name * 1.2 }} data-showdown-golden-mark>{s.loadout.goldenMark}</span>}
             </div>
             <motion.div initial={reduce ? { opacity: 0 } : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay, duration: 0.24 }}
@@ -167,20 +200,16 @@ export function FramePanel({ s, pair, w, size, orient, pingLabel, end, delay, re
           <NameSlot s={s} size={z.name} min={Math.max(11, z.name * 0.6)} flag={false} ink={skin === 'cloth' ? '#13234F' : '#FFFFFF'} className="justify-center" />
           {s.loadout.goldenMark && <span className="ml-[0.3em] flex shrink-0 items-center" style={{ height: z.name * 1.2, width: z.name * 1.2 }} data-showdown-golden-mark>{s.loadout.goldenMark}</span>}
         </div>
+        {medallions && (
+          <>
         <div className="absolute z-10" style={{ left: inX, top: medTop }} data-showdown-flag>
-          <Medallion s={s} skin={skin} size={M}>{s.flag ? <CountryFlag code={s.flag} shape="1x1" className="!block !size-full" style={{ backgroundSize: 'cover' }} /> : null}</Medallion>
+          <Medallion s={s} skin={skin} size={M}><FlagFace s={s} /></Medallion>
         </div>
         <div className="absolute z-10" style={{ right: inX, top: medTop }} data-showdown-crest>
-          <Medallion s={s} skin={skin} size={M}>
-            {s.clubId ? (
-              <BoardBadge kind="club" value={s.clubId} className="size-full" />
-            ) : (
-              <span className="grid size-full place-items-center" data-showdown-no-club>
-                <Shield className="size-[58%]" style={{ color: skin === 'cloth' ? s.palette.dark : 'rgba(255,255,255,0.4)' }} aria-hidden />
-              </span>
-            )}
-          </Medallion>
+          <Medallion s={s} skin={skin} size={M}><CrestFace s={s} skin={skin} /></Medallion>
         </div>
+          </>
+        )}
         {/* The items, in the window. */}
         {/* Wide: the first column (the wider: rank, title, award) on the outer side, aligned outward; the second inner. */}
         <div className={cn('absolute grid', end && !tall && '[direction:rtl]')} style={{ left: L + px(u, lg ? 14 : 8), right: L + px(u, lg ? 14 : 8), top: winTop, bottom, columnGap: px(u, lg ? 18 : 10), gridTemplateColumns: tall ? 'minmax(0, 1fr)' : 'minmax(0, 1.3fr) minmax(0, 1fr)' }}>

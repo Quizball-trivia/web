@@ -1,4 +1,16 @@
 {
+  "deviceStore": {
+    "month": "Aylık",
+    "year": "Yıllık",
+    "renew": "İptal edilene kadar otomatik yenilenir.",
+    "manage": "Aboneliği yönet",
+    "restore": "Satın alımları geri yükle",
+    "restored": "Satın alımlar geri yüklendi.",
+    "none": "Geri yüklenecek satın alım yok.",
+    "retry": "Tekrar dene veya satın alımlarını geri yükle.",
+    "until": "{date} tarihine kadar etkin",
+    "original": "Aboneliğini satın aldığın yerden yönet."
+  },
   "season3": {
     "eyebrow": "SEZON 3 · SENİN FİKRİN",
     "voteQuestion": "Bu turları 3. sezondan kaldıralım mı? Her biri için ayrı oy ver.",
@@ -3657,6 +3669,14 @@
         "recent": "Son oyunlar",
         "more": "Tümünü gör ({count})",
         "less": "Daha az göster"
+      },
+      "skyShot": {
+        "streakKeep": "Bugün bitir, seri {next} olsun",
+        "streakSafe": "Bugünlük tamam. Yarın {next} için gel",
+        "streakStart": "Seriye başlamak için bugün oyna",
+        "notPlayed": "Oynamadı",
+        "you": "Sen",
+        "fullTable": "Tüm tablo"
       }
     }
   },
@@ -4344,6 +4364,30 @@
     }
   },
   "profileCollection": {
+    "shelf": {
+      "profile": "Profil",
+      "showcase": "Vitrin",
+      "rarest": "En nadirler",
+      "swipe": "Kaydır",
+      "next": "Sıradakiler",
+      "locked": "Kalanlar",
+      "view": "Tümünü gör",
+      "honours": "Madalyalar ve unvanlar",
+      "all": "Tüm koleksiyon öğeleri",
+      "type": "Türe göre",
+      "source": "Nasıl kazanılır",
+      "closest": "Kazanmaya çok yakın",
+      "road": "Sezon Bileti",
+      "signature": "Oyun başarıları",
+      "mastery": "Ustalık",
+      "goat": "GOAT",
+      "topfan": "En iyi taraftar",
+      "streak": "Seriler",
+      "league": "Hafta Sonu Ligi",
+      "feats": "Başarılar",
+      "title": "Unvan",
+      "badge": "Rozet"
+    },
     "tabs": {
       "overview": "Genel bakış",
       "collection": "Koleksiyon",

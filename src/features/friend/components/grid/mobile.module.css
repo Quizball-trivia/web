@@ -20,7 +20,7 @@
 .phone .tabs{border:0;background:#192a34;padding:3px;border-radius:14px}
 .phone .tabs button{border:0;border-radius:11px}
 .phone .tabs button[aria-pressed=true]{background:var(--blue)}
-.phone [data-setup]>:first-child,.phone [data-setup]>:last-child>:first-child>span:first-child,
+.phone [data-setup]>[data-host-only],.phone [data-setup]>:last-child>:first-child>span:first-child,
 .phone [data-browsing=true] [data-current],.phone [data-browsing=true] [data-setup]>:last-child>:not(:first-child),.phone [data-browsing=true] .options{display:none}
 .phone [data-setup]>:last-child{padding:0}
 .phone [data-picker],.phone [data-catalog]{margin:0;padding:0;background:transparent}
@@ -35,7 +35,10 @@
 .phone [data-current]{display:grid;grid-template-columns:42px 1fr auto;gap:9px;margin:0}
 .phone [data-current]>div{min-width:0}
 .phone [data-current] p{display:none}
-.phone [data-current] button{padding:0 9px;max-width:130px}
+.phone [data-current] button{padding:0 9px;max-width:130px;background:rgba(255,255,255,.1)}
+.phone [data-host-strip]:not(:has(button)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;min-height:0}
+.phone [data-host-strip] p{white-space:normal;overflow-wrap:anywhere}
+.phone [data-host-strip] button{max-width:50%;padding-block:6px}
 .phone [data-setup]>:last-child>:not(:first-child){padding:12px}
 .phone [data-setup] button:not([data-picker] *){overflow-wrap:anywhere;min-width:0}
 .options{margin-top:16px}

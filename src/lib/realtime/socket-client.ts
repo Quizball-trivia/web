@@ -369,7 +369,7 @@ function createSocket(): Socket<ServerToClientEvents, ClientToServerEvents> {
     },
     transports: ['websocket'],
     // A token-source principal is bearer-only: never pair it with Quizball's cookies.
-    withCredentials: tokenSource === null,
+    withCredentials: process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && tokenSource === null,
   });
   socket.on('connect', () => {
     authRecoveryConsecutiveFailures = 0;

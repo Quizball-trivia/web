@@ -14,14 +14,18 @@ interface Props {
   empty: string;
   players: (n: number) => string;
   fullWidth?: boolean;
+  /** Another game's board on its game page: its own points unit and score text. */
+  unit?: string;
+  points?: (row: WordBoard["top"][number]) => string;
 }
 
-export function SkyShotBoard({ board, title, empty, players, fullWidth = false }: Props) {
+export function SkyShotBoard({ board, title, empty, players, fullWidth = false, unit: unitOverride, points }: Props) {
   const router = useRouter();
   const { locale } = useLocale();
-  const unit = wordDailyCopy(locale).points;
+  const unit = unitOverride ?? wordDailyCopy(locale).points;
   const me = board?.me;
-  const entries = board?.top.slice(0, 10).map(row => toEntry(row, me?.userId)) ?? [];
+  const entry = (row: WordBoard["top"][number]) => (points ? { ...toEntry(row, me?.userId), pointsText: points(row) } : toEntry(row, me?.userId));
+  const entries = board?.top.slice(0, 10).map(entry) ?? [];
   const openProfile = (userId: string) => {
     const entry = entries.find(row => row.id === userId);
     if (entry?.id) router.push(`/profile/${profileHandle(entry.id, entry.username)}`);

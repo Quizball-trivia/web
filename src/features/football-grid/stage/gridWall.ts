@@ -12,7 +12,7 @@ export const WALL_Z = -0.5;
 export const GRID_WALL_WIN_HOLD_MS = 6_200;
 
 /** The wall's lower edge: over the players' heads on a phone (they stand under it), near the grass on a wide screen. */
-export const wallBottom = (tall: boolean) => (tall ? 3.5 : 0.55);
+export const wallBottom = (tall: boolean) => (tall ? 4.25 : 0.55);
 
 export function wallLayout(tall: boolean, ratio: number, solo = false): StageSetLayout {
   if (solo) {

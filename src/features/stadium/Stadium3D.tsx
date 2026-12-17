@@ -112,22 +112,99 @@ function terraceGeometry(rows: number, skipNear = false, night = false, theme: T
 
 /* ── LED boards ──────────────────────────────────────────────────────── */
 
-function boardTexture(bg: string, fg: string, words: [string, string]): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 64;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1024, 64);
-  ctx.fillStyle = fg;
-  ctx.textBaseline = 'middle';
-  for (let i = 0; i < 4; i += 1) {
-    const x = 30 + i * 256;
-    ctx.font = '700 15px Poppins, Arial, sans-serif';
-    ctx.fillText(words[0], x, 22);
-    ctx.font = '900 30px Poppins, Arial, sans-serif';
-    ctx.fillText(words[1], x, 44);
+type BoardPanel = { bg: string; draw: (ctx: CanvasRenderingContext2D, x: number, w: number, h: number) => void };
+
+const BOARD_TEX = { w: 1536, h: 96 };
+const ORANGE = '#FB6A00';
+const NAVY = '#0B1430';
+const BLUE = '#1645FF';
+const YELLOW = '#FFE500';
+
+/** Writes `parts` ([text, colour, weight, size]) in one line, centred in the panel, shrunk to fit inside it. */
+function line(ctx: CanvasRenderingContext2D, x: number, w: number, y: number, parts: [string, string, number, number][], gap = 14) {
+  const measure = (k: number) => parts.map(([text, , weight, size]) => {
+    ctx.font = `${weight} ${size * k}px Poppins, Arial, sans-serif`;
+    return ctx.measureText(text).width;
+  });
+  const room = w - 40;
+  const full = measure(1).reduce((s, v) => s + v, 0) + gap * (parts.length - 1);
+  const k = Math.min(1, room / full);
+  const widths = measure(k);
+  let at = x + (w - (widths.reduce((s, v) => s + v, 0) + gap * k * (parts.length - 1))) / 2;
+  parts.forEach(([text, colour, weight, size], i) => {
+    ctx.font = `${weight} ${size * k}px Poppins, Arial, sans-serif`;
+    ctx.fillStyle = colour;
+    ctx.fillText(text, at, y);
+    at += widths[i]! + gap * k;
+  });
+}
+
+/** A ball mark: a white disc with a dark centre patch. */
+function ballMark(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    ctx.lineTo(cx + Math.cos(a) * r * 0.42, cy + Math.sin(a) * r * 0.42);
   }
+  ctx.closePath();
+  ctx.fillStyle = NAVY;
+  ctx.fill();
+}
+
+const BRAND: BoardPanel = {
+  bg: ORANGE,
+  draw: (ctx, x, w, h) => {
+    line(ctx, x, w, h * 0.27, [['POWERED BY', 'rgba(255,255,255,0.85)', 800, 17]]);
+    line(ctx, x, w, h * 0.62, [['quizball', '#ffffff', 900, 50]]);
+  },
+};
+const TRIVIA: BoardPanel = {
+  bg: NAVY,
+  draw: (ctx, x, w, h) => line(ctx, x, w, h * 0.52, [['1V1', YELLOW, 900, 42], ['FOOTBALL TRIVIA', '#ffffff', 900, 36]]),
+};
+const GO: BoardPanel = {
+  bg: BLUE,
+  draw: (ctx, x, w, h) => {
+    line(ctx, x, w, h * 0.52, [['GO GO GO!', YELLOW, 900, 50]]);
+    ballMark(ctx, x + 40, h / 2, 18);
+    ballMark(ctx, x + w - 40, h / 2, 18);
+  },
+};
+const ONLINE: BoardPanel = {
+  bg: YELLOW,
+  draw: (ctx, x, w, h) => line(ctx, x, w, h * 0.52, [['PLAY ONLINE', NAVY, 900, 44], ['▶', BLUE, 900, 34]], 16),
+};
+
+/** One LED board face: four panels side by side, with the modules' seams and scan lines of a real board. */
+function boardTexture(panels: BoardPanel[]): THREE.CanvasTexture {
+  const { w, h } = BOARD_TEX;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.textBaseline = 'middle';
+  const pw = w / panels.length;
+  panels.forEach((panel, i) => {
+    const x = i * pw;
+    ctx.fillStyle = panel.bg;
+    ctx.fillRect(x, 0, pw, h);
+    panel.draw(ctx, x, pw, h);
+  });
+  // A gloss on the top half, a little shade at the foot.
+  const gloss = ctx.createLinearGradient(0, 0, 0, h);
+  gloss.addColorStop(0, 'rgba(255,255,255,0.16)');
+  gloss.addColorStop(0.45, 'rgba(255,255,255,0)');
+  gloss.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = gloss;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.14)';
+  for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  for (let x = 0; x < w; x += 96) ctx.fillRect(x, 0, 2, h);
   const t = new THREE.CanvasTexture(canvas);
   t.wrapS = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -135,10 +212,18 @@ function boardTexture(bg: string, fg: string, words: [string, string]): THREE.Ca
   return t;
 }
 
-/** Boards on the track, all four sides: scrolling, and every few seconds a flash to the second message. */
+/** The board faces: the running message, and the two it flashes to in turn. */
+const BOARD_FACES: BoardPanel[][] = [[BRAND, TRIVIA, BRAND, ONLINE], [GO, GO, GO, GO], [ONLINE, TRIVIA, ONLINE, TRIVIA]];
+/** One board face (four panels) every this many units along a board. */
+const FACE_LEN = 22;
+const BOARD_H = 0.95;
+
+/**
+ * Boards on the track, all four sides: a dark housing leaning back a little, the LED face scrolling, and every few
+ * seconds a flash to another message. Boards of the same length share their textures.
+ */
 function LedBoards({ clock }: { clock: () => number }) {
   const inset = 1.1;
-  // Each board its own pair of textures, repeated to its length (one message every 14 units).
   const boards = useMemo(() => {
     const { hx, hz } = TRACK_W;
     const sides = [
@@ -147,42 +232,71 @@ function LedBoards({ clock }: { clock: () => number }) {
       { pos: [-(hx - inset), 0.5, 0] as const, rot: Math.PI / 2, len: 2 * (hz - 5) },
       { pos: [hx - inset, 0.5, 0] as const, rot: -Math.PI / 2, len: 2 * (hz - 5) },
     ];
+    const byLen = new Map<number, THREE.CanvasTexture[]>();
     return sides.map((side) => {
-      const textures = [boardTexture('#FB6A00', '#FFFFFF', ['POWERED BY', 'quizball']), boardTexture('#1645FF', '#FFE500', ['QUIZBALL', 'GO GO GO!'])];
-      for (const t of textures) t.repeat.set(side.len / 14, 1);
+      let textures = byLen.get(side.len);
+      if (!textures) {
+        textures = BOARD_FACES.map(boardTexture);
+        for (const t of textures) t.repeat.set(side.len / FACE_LEN, 1);
+        byLen.set(side.len, textures);
+      }
       return { ...side, textures };
     });
   }, []);
-  useEffect(() => () => boards.forEach((b) => b.textures.forEach((t) => t.dispose())), [boards]);
+  useEffect(() => () => new Set(boards.flatMap((b) => b.textures)).forEach((t) => t.dispose()), [boards]);
   const materials = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
-  useFrame(() => {
+  const groups = useRef<(THREE.Group | null)[]>([]);
+  useFrame(({ camera }) => {
     const t = clock();
-    const flash = Math.floor(t / 7) % 2 === 1 && t % 7 < 2.2;
+    const cycle = Math.floor(t / 7);
+    const flash = cycle % 2 === 1 && t % 7 < 2.4;
+    // The flashes take turns: GO GO GO, then PLAY ONLINE.
+    const face = flash ? 1 + (Math.floor(cycle / 2) % 2) : 0;
     boards.forEach((board, i) => {
+      // A camera outside the boards would see a board's dark back as a black band across the foreground.
+      const g = groups.current[i];
+      if (g) g.visible = (camera.position.x - board.pos[0]) * -board.pos[0] + (camera.position.z - board.pos[2]) * -board.pos[2] > 0;
+      // Shared textures get the same offset twice: harmless.
+      for (const tex of board.textures) tex.offset.x = (t * 0.05) % 1;
       const m = materials.current[i];
-      for (const tex of board.textures) tex.offset.x = (t * 0.06) % 1;
       if (!m) return;
-      const tex = board.textures[flash ? 1 : 0];
+      const tex = board.textures[face]!;
       if (m.map !== tex) {
         m.map = tex;
         m.needsUpdate = true;
       }
-      m.color.setScalar(flash ? 0.85 + 0.25 * Math.abs(Math.sin(t * 9)) : 1);
+      m.color.setScalar(face === 1 ? 0.88 + 0.2 * Math.abs(Math.sin(t * 9)) : 1);
     });
   });
   return (
     <>
       {boards.map((board, i) => (
-        <mesh key={i} position={[board.pos[0], board.pos[1], board.pos[2]]} rotation={[0, board.rot, 0]}>
-          <planeGeometry args={[board.len, 0.95]} />
-          <meshBasicMaterial
-            ref={(m) => {
-              materials.current[i] = m;
-            }}
-            map={board.textures[0]}
-            toneMapped={false}
-          />
-        </mesh>
+        <group
+          key={i}
+          ref={(g) => {
+            groups.current[i] = g;
+          }}
+          position={[board.pos[0], board.pos[1], board.pos[2]]}
+          rotation={[0, board.rot, 0]}
+        >
+          {/* Leaning back from the pitch, as the boards round a real pitch do. */}
+          <group rotation={[-0.14, 0, 0]}>
+            <mesh position={[0, 0.02, -0.13]}>
+              <boxGeometry args={[board.len + 0.3, BOARD_H + 0.2, 0.24]} />
+              <meshBasicMaterial color="#0a0d16" />
+            </mesh>
+            <mesh>
+              <planeGeometry args={[board.len, BOARD_H]} />
+              <meshBasicMaterial
+                ref={(m) => {
+                  materials.current[i] = m;
+                }}
+                map={board.textures[0]}
+                toneMapped={false}
+              />
+            </mesh>
+          </group>
+        </group>
       ))}
     </>
   );

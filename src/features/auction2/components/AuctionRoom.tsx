@@ -301,7 +301,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
           <motion.div key={lot?.lotId} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex size-full items-center gap-5 px-6">
             <div className="relative shrink-0">
               <div ref={photoRef} className={`rounded-full transition-opacity duration-200 ${photoGone ? 'opacity-20' : ''}`}>
-                <FootballerPhoto footballer={footballer} size={248} className="border-4 border-[#d7a53a]" />
+                <FootballerPhoto footballer={footballer} size={198} className="border-4 border-[#d7a53a]" />
               </div>
               <span className={`absolute -bottom-1 -right-2 origin-bottom-right scale-125 ${lot?.manager ? 'hidden' : ''}`}>
                 {typeof footballer.rating === 'number'
@@ -310,16 +310,19 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               </span>
             </div>
             <div className="min-w-0 flex-1 text-left">
-              <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-widest text-[#d7a53a]" style={poppins}>
-                <span>
+              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] uppercase tracking-widest text-[#d7a53a]" style={poppins}>
+                <span className="flex flex-wrap">
                   {lot?.manager ? t('auction2.coach') : footballer.position ?? lot?.positionGroup}
                   {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
-                    <span key={position} className="ml-2 opacity-60">{position}</span>
+                    <span key={position} className="ms-2 whitespace-nowrap opacity-60">{position}</span>
                   ))}
                 </span>
                 <VersionTag version={footballer.version} size="lg" />
               </p>
-              <p className="text-[30px] leading-tight text-white" style={poppins}>{footballer.name}</p>
+              <p className="mt-1 text-balance leading-tight text-white" style={{
+                ...poppins,
+                fontSize: Math.max(17, Math.min(30, 345 / Math.max(...footballer.name.split(/\s+/).map(word => word.length), 1))),
+              }}>{footballer.name}</p>
               {lot?.manager && (
                 <p className="mt-1 text-[17px] leading-snug text-white/80" style={poppins}>
                   <span className="text-brand-yellow">{styleName(lot.manager.style)}</span>

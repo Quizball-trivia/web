@@ -64,6 +64,11 @@
   --color-road-night: #0E1B3D;
   --color-road-ink: #0A1433;
   --color-road-deep: #050B1F;
+  /* 3D game overlays */
+  --color-stage-ink: #0a0f1c;
+  --color-stage-panel: #141b2e;
+  --color-stage-pitch: #0b2414;
+  --color-stage-muted: #5b6170;
   --color-surface-page: hsl(var(--surface-page));
   --color-surface-page-alt: hsl(var(--surface-page-alt));
   --color-surface-page-deep: hsl(var(--surface-page-deep));

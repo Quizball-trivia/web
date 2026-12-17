@@ -1,5 +1,7 @@
 "use client";
 
+import type { MessageKey } from "@/lib/i18n/messages";
+
 /* eslint-disable @next/next/no-img-element -- dev-data sticker art at many small sizes */
 
 import Link from "next/link";
@@ -187,10 +189,11 @@ export function useOwnedStickers(album: PlayerAlbum | null, max = 12) {
 
 /** The tier word, coloured. */
 export function TierTag({ c, className }: { c: Collectible; className?: string }) {
+  const { t } = useLocale();
   const r = c.entry.rarity;
   if (!r || r === "starter") return null;
   const color = r === "iconic" ? "#E9C85B" : r === "legendary" ? "#FFD23F" : r === "epic" ? "#C792FF" : r === "rare" ? "#7FB0FF" : "#AEB7C2";
-  return <span className={cn("font-poppins text-[10px] font-bold uppercase tracking-[0.08em]", className)} style={{ color }}>{r}</span>;
+  return <span className={cn("font-poppins text-[10px] font-bold uppercase tracking-[0.08em]", className)} style={{ color }}>{t(`store.rarity.${r}` as MessageKey)}</span>;
 }
 
 /** A title's seal, in its metal (dimmed until earned). */
@@ -227,6 +230,8 @@ export function useHow(): (c: Collectible, full?: boolean) => string {
   const { copy } = useFlairCopy();
   return (c: Collectible, full = false) => {
     const p = c.entry.path;
+    if (locale !== "en" && p?.source === "season_tier") return t("profileCollection.collection.seasonTier") + " · " + c.stepLabel;
+    if (locale !== "en" && p?.source === "event") return howLine(c.entry, t, locale);
     if (p?.source === "event" && p.event === "weekend_league" && PLACE[p.place ?? 0]) return PLACE[p.place!]!;
     if (c.entry.kind === "item") return p?.source === "season_tier" ? `Finish a season at ${c.stepLabel} rank` : howLine(c.entry, t, locale);
     if (p?.source === "event") return p.event === "season_board" ? "Finish No.1 on the season board" : `Weekend League · finish #${p.place ?? "?"}`;
@@ -239,7 +244,7 @@ export function useHow(): (c: Collectible, full?: boolean) => string {
     const lead = name.toLowerCase() === c.name.toLowerCase() ? null : name;
     const rule = (copy.badgeRules as Record<string, string>)[b];
     const ruleText = rule ? focusRule(fill(rule, displayParams(c.entry.badge?.params ?? {}, copy, locale)), p?.source === "badge" ? p.target : null) : null;
-    const badgeWord = [lead ? `${lead} badge` : null, GRADE_WORD[grade] || null].filter(Boolean).join(", ");
+    const badgeWord = locale !== "en" ? name : [lead ? `${lead} badge` : null, GRADE_WORD[grade] || null].filter(Boolean).join(", ");
     if (ruleText) return full && badgeWord ? `${ruleText} · ${badgeWord}` : ruleText;
     return badgeWord || howLine(c.entry, t, locale);
   };
@@ -277,15 +282,16 @@ export function useSeeAll(): (group?: Group, view?: "type" | "source", filter?: 
 /** "See all 14 ›": a link to the full page, or a button on the lab page. */
 export function SeeAll({ group, view, filter, label, onClick, className }: { group?: Group; view?: "type" | "source"; filter?: "locked"; label: string; onClick?: () => void; className?: string }) {
   const href = useSeeAll()(group, view, filter);
-  const cls = cn("inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 font-poppins text-[12px] font-bold text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", className);
-  const body = <>{label}<ChevronRight className="size-3.5" aria-hidden /></>;
+  const cls = cn("inline-flex min-h-8 max-w-full items-center gap-1 rounded-full px-3 py-1 [overflow-wrap:anywhere] font-poppins text-[12px] font-bold text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", className);
+  const body = <>{label}<ChevronRight className="size-3.5 shrink-0 rtl:rotate-180" aria-hidden /></>;
   if (href) return <Link href={href} className={cls} data-see-all={group ?? "all"}>{body}</Link>;
   return <button type="button" onClick={onClick} className={cls} data-see-all={group ?? "all"}>{body}</button>;
 }
 
 /** The kind of an honour, so a title and the badge it comes from never read as duplicates. */
-export function kindWord(c: Collectible): string | null {
-  return c.entry.kind === "title" ? "Title" : c.entry.kind === "badge" ? "Badge" : null;
+export function useKindWord(c: Collectible): string | null {
+  const { t } = useLocale();
+  return c.entry.kind === "title" ? t("profileCollection.shelf.title") : c.entry.kind === "badge" ? t("profileCollection.shelf.badge") : null;
 }
 
 /** The same piece drawn as if held: a goal or a sheet shows what it looks like; "not owned" is said in words. */

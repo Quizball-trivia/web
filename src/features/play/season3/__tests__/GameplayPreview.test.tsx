@@ -80,9 +80,15 @@ it.each(["auction", "mini-football-grid", "football-chess", "sky-shot"])(
     const video = container.querySelector("video")!;
     expect(video.width / video.height).toBe(4 / 3);
     expect(video.style.objectFit).toBe("contain");
-    expect(video.poster).toContain(`/v5/${slug}.webp`);
+    expect(video.poster).toContain(`/${recordingVersion(slug)}/${slug}.webp`);
     intersect(true);
     vi.advanceTimersByTime(200);
-    expect(video.src).toContain(`/v5/${slug}.mp4`);
+    expect(video.src).toContain(`/${recordingVersion(slug)}/${slug}.mp4`);
   },
 );
+
+// Pin both clip generations. Older games still use v5 artwork.
+function recordingVersion(slug: string) {
+  return ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
+    "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
+}

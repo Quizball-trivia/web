@@ -4,9 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Season3GamePage } from "../gamePage/GamePage";
 import { ranked, library } from "../redesign/art";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { id: "member" } }) }));
+// The desktop layout (jsdom has no matchMedia).
+vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => false }));
 const auth = vi.hoisted(() => ({ status: "authenticated" }));
 vi.mock("@/features/marketing/public/PublicLinks", () => ({ SignInLink: () => <button>Sign up</button> }));
 vi.mock("@/stores/auth.store", () => ({
@@ -33,8 +35,8 @@ it("shows each signed-in game’s own recording immediately, without a hover", (
     view.rerender(<Season3GamePage slug={slug} />);
     expect(!!view.queryByText("Sky Shot streak")).toBe(slug === "sky-shot");
     const video = view.container.querySelector("[data-game-page-hero] video");
-    expect(video).toHaveAttribute("poster", `/assets/play-previews/v5/${slug}.webp`);
-    expect(video).toHaveAttribute("src", `/assets/play-previews/v5/${slug}.mp4`);
+    expect(video).toHaveAttribute("poster", `/assets/play-previews/${recordingVersion(slug)}/${slug}.webp`);
+    expect(video).toHaveAttribute("src", `/assets/play-previews/${recordingVersion(slug)}/${slug}.mp4`);
     expect(video).toHaveAttribute("controls");
     if (slug === "auction") expect(view.container.querySelectorAll("ol li")).toHaveLength(7);
   }
@@ -50,3 +52,9 @@ it("offers guests Sky Shot rules, free play, a preview and today's board without
   expect(view.getByText(/sign up to save your progress/i)).toBeInTheDocument();
   expect(view.getByText("Daily board")).toBeInTheDocument();
 });
+
+// Pin both clip generations. Older games still use v5 artwork.
+function recordingVersion(slug: string) {
+  return ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
+    "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
+}

@@ -268,7 +268,7 @@ function PlayerSide({
         transition={{ delay: 0.5, type: 'spring', stiffness: 200 }}
         className={
           isVertical
-            ? "relative flex w-[210px] sm:w-[250px] items-center justify-center"
+            ? "relative flex items-center justify-center"
             : "relative flex w-[150px] sm:w-[250px] md:w-[300px] items-center justify-center"
         }
       >
@@ -280,7 +280,7 @@ function PlayerSide({
             customization={avatarCustomization}
             countryCode={countryCode}
             club={club}
-            width={210}
+            width={hideRank ? 142 : 108}
             mirror={isOpponent}
             renderCharacter={renderCharacter}
           />
@@ -332,7 +332,7 @@ function PlayerSide({
           transition={{ delay: 0.7 }}
           className={
             isVertical
-              ? "mt-4 flex h-10 w-[170px] items-center justify-center rounded-[12px] bg-brand-yellow text-[17px] uppercase text-surface-page"
+              ? "mt-1 flex h-8 w-[155px] items-center justify-center rounded-[12px] bg-brand-yellow text-[17px] uppercase text-surface-page"
               : "mt-2 sm:mt-4 flex h-7 w-[100px] items-center justify-center rounded-[10px] bg-brand-yellow text-[12px] uppercase text-surface-page sm:h-12 sm:w-[220px] sm:rounded-[14px] sm:text-[22px] md:w-[260px] md:text-[24px]"
           }
           style={poppins}
@@ -348,7 +348,7 @@ function PlayerSide({
         transition={{ delay: 0.8 }}
         className={
           isVertical
-            ? "mt-2 max-w-[200px] truncate text-center text-[19px] uppercase text-white"
+            ? "mt-1 max-w-[250px] truncate text-center text-[16px] uppercase text-white"
             : "mt-2 sm:mt-4 max-w-[120px] truncate text-center text-sm uppercase text-white sm:max-w-[260px] sm:text-3xl"
         }
         style={poppins}
@@ -476,7 +476,7 @@ function ShowdownView({
   if (isVertical) {
     return (
       <div className={`relative flex flex-col items-center justify-center overflow-hidden bg-surface-page px-4 ${wrapperClassName}`}>
-        <div className="relative z-10 flex flex-col items-center justify-center gap-5 py-6">
+        <div className="relative z-10 flex flex-col items-center justify-center gap-2 py-2 [@media(max-height:640px)]:scale-[0.82]">
           {/* Opponent on top — same content order as the player (card → stats)
               so the stats appear BELOW the avatar on both sides. `reversed`
               only controls the entrance direction (slides in from above). */}

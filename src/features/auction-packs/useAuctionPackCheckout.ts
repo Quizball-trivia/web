@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeStore, buyNative } from "@/features/store/nativeBilling";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/api";
@@ -236,7 +237,7 @@ export function useAuctionPackCheckout(handlers: {
     if (starting) return;
     // Freeze the list at the click. Even the quote refresh below might stall until a newer checkout exists.
     const seen = queryClient.getQueryData<MyAuctionPacks>([...MY_AUCTION_PACKS_KEY, userId])?.openCheckouts ?? [];
-    const tab = window.open("", "_blank");
+    const tab = nativeStore ? null : window.open("", "_blank");
     if (tab) tab.opener = null;
     setStarting(true);
     // This attempt's own requests: a later Buy never shares or cancels them.
@@ -266,6 +267,14 @@ export function useAuctionPackCheckout(handlers: {
         tab?.close();
         fail("changed");
         void queryClient.invalidateQueries({ queryKey: ["auction", "friendly-options"] });
+        return;
+      }
+      if (nativeStore) {
+        window.clearTimeout(deadline);
+        const result = await buyNative(productSlug,offer.quoteHash);
+        if (!result.purchaseId) throw Error("No receipt");
+        await queryClient.invalidateQueries({queryKey:MY_AUCTION_PACKS_KEY});
+        if (useAuthStore.getState().user?.id === userId) handlersRef.current.onUnlocked([...offer.packs],result.purchaseId);
         return;
       }
       const started = (await untilAborted(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId, signal: attempt.signal, replaces: mine.openCheckouts.filter((id) => seen.includes(id)) }), attempt.signal)) as { url: string; sessionId?: string };

@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeStore, useDeviceStore, DevicePremium } from "@/features/store/nativeBilling";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
@@ -49,7 +50,8 @@ export function RankedTicketOffer({ onClose, onPlayFriends, returnFocusRef, tick
   const [plans, setPlans] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const {data} = useStoreWallet({enabled: !demo});
-  const preview = (!!data?.premium && data.premium.checkoutEnabled !== false) || process.env.NODE_ENV === "development" || demo;
+  const device = useDeviceStore();
+  const preview = nativeStore ? device.canRestore : (!!data?.premium && data.premium.checkoutEnabled !== false) || process.env.NODE_ENV === "development" || demo;
   function openPlans(open: boolean) {
     setPlans(open);
     if (dialog.current) {
@@ -73,7 +75,7 @@ export function RankedTicketOffer({ onClose, onPlayFriends, returnFocusRef, tick
           <button className={styles.back} onClick={() => openPlans(false)}><ArrowLeft size={19} />{t("common.back")}</button>
           <DialogTitle className="sr-only">Quizball Premium</DialogTitle>
           <DialogDescription className="sr-only">{t("modeConfirm.unlimited")}</DialogDescription>
-          <PremiumPreview embedded onDemo={demo ? setDemoPlan : undefined} membership={demo ? undefined : data?.premium} />
+          {nativeStore ? <DevicePremium membership={data?.premium} /> : <PremiumPreview embedded onDemo={demo ? setDemoPlan : undefined} membership={demo ? undefined : data?.premium} />}
         </> : <>
           <DialogTitle className={styles.title}>
             {tickets ? `${t("store.ticketsTitle")} · ${tickets}/${MAX_TICKETS}` : t("modeConfirm.outOfTickets")}
@@ -86,7 +88,7 @@ export function RankedTicketOffer({ onClose, onPlayFriends, returnFocusRef, tick
           {preview && (
             <PremiumTicket>
               <div className={styles.offer}>
-                <p><b>{t("modeConfirm.unlimited")}</b> {t("modeConfirm.fromMonthly", { price: monthlyEquivalent })}</p>
+                <p><b>{t("modeConfirm.unlimited")}</b> {!nativeStore && t("modeConfirm.fromMonthly", { price: monthlyEquivalent })}</p>
                 <button type="button" className={motion.action} onClick={() => openPlans(true)}>{t("modeConfirm.getPremium")}</button>
               </div>
             </PremiumTicket>

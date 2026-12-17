@@ -50,6 +50,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   // Signed-out visitors stay on their locale hub; the geo redirect on "/" is
   // never the logo target, and members go to their Play.
   const playHub = SEASON_3_ENABLED && (vm.currentPath === "/play" || isHubPath(vm.currentPath));
+  const gamePage = SEASON_3_ENABLED && vm.currentPath.startsWith("/play/game/");
   const publicLocale = publicLocaleOf(vm.currentPath);
   const homeHref = isGuest ? hubPath(publicLocale ?? locale) : "/play";
   const guestNavGuard = (event: React.MouseEvent) => {
@@ -162,8 +163,8 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
           {/* MOBILE / TABLET HEADER (< xl) */}
           {showHeader && (
             <div className="xl:hidden">
-              <div className={playHub ? "px-4 max-md:bg-play-ink max-[375px]:px-2 md:pb-5 md:pt-6" : "px-4 pb-5 pt-6"}>
-                <div className={`relative flex items-center justify-between gap-2 ${playHub ? "max-md:h-20 max-md:gap-1 md:mb-3" : "mb-3"}`}>
+              <div className={playHub ? "px-4 max-md:bg-play-ink max-[375px]:px-2 md:pb-5 md:pt-6" : gamePage ? "px-4 pb-1 pt-4 md:pb-5 md:pt-6" : "px-4 pb-3 pt-4 max-[360px]:px-2"}>
+                <div className={`relative flex items-center justify-between gap-2 ${playHub ? "max-md:h-20 max-md:gap-1 md:mb-3" : gamePage ? "md:mb-3" : "mb-3"}`}>
                   {playHub && (
                     <div className="relative mr-auto shrink-0 md:hidden">
                       <AppLogo size="sm" />
@@ -214,7 +215,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
             <div className="xl:hidden">
               <AppShellBanners variant="mobile" vm={vm} />
             </div>
-            <main className={vm.friendsViewer ? "pb-20 xl:px-6 xl:pt-6" : "xl:p-6"}>{children}</main>
+            <main className={vm.friendsViewer && process.env.NEXT_PUBLIC_NATIVE_APP !== "1" ? "pb-20 xl:px-6 xl:pt-6" : "xl:p-6"}>{children}</main>
             {!isGuest && <SeasonRecapHost />}
             {/* A season recap shows its board trophies itself: the older ceremony waits until it is done. */}
             {!isGuest && !recapPending && <EventAwardCeremony />}
@@ -235,7 +236,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         </div>
       )}
 
-      {vm.friendsViewer && !vm.leavingLobby && (
+      {process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && vm.friendsViewer && !vm.leavingLobby && (
         <LiveFriendsLauncher key={vm.friendsViewer} viewer={vm.friendsViewer} requests={vm.incomingFriendRequestCount} />
       )}
 

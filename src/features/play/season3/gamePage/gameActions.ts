@@ -7,7 +7,7 @@ import type { DuelGameId, RoomGameId } from "@/lib/realtime/socket.types";
 import type { Season3Card } from "../season3Cards";
 
 /** The ways into a game from its page, in the order they show: online, with friends, then today's daily or a solo game. */
-export type GameActionKind = "online" | "friends" | "daily" | "play";
+export type GameActionKind = "zone" | "online" | "friends" | "daily" | "play";
 
 export interface GameAction {
   kind: GameActionKind;
@@ -43,6 +43,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
   switch (card.online) {
     case "ranked":
       add("online", QUIZ_MATCH_HREF);
+      if (process.env.NEXT_PUBLIC_NATIVE_ZONE_QUEUE === "1") add("zone", "/ranked2");
       add("friends", "/play/friend");
       break;
     case "grid":

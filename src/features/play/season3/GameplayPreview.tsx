@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import updatedPreviews from "./previewVersions.json";
 
 const SnippetStage = dynamic(() => import("@/features/play-redesign/v2/Snippets").then(m => m.SnippetStage));
 const ExtraPreview = dynamic(() => import("./gamePage/ExtraPreview"));
@@ -34,7 +35,11 @@ const recordings = new Set([
   "shared-player",
   "sky-shot",
   "tenable",
+  "ultimo",
 ]);
+
+// Re-recorded in the 3D match stage; the rest still play their v5 clip.
+const v6 = new Set(updatedPreviews);
 
 const aliases: Record<string, string> = {
   "dato-falso": "dato-falso-futbolero",
@@ -54,7 +59,7 @@ export function GameDetailPreview({ slug }: { slug: string }) {
 export function GameplayPreview({ slug, glow, detail = false }: { slug: string; glow: string; detail?: boolean }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
-  const path = `/assets/play-previews/v5/${slug}`;
+  const path = `/assets/play-previews/${v6.has(slug) ? "v6" : "v5"}/${slug}`;
 
   useEffect(() => {
     const video = ref.current;
@@ -113,7 +118,7 @@ export function GameplayPreview({ slug, glow, detail = false }: { slug: string; 
       height={600}
       className="absolute inset-0 size-full"
       style={{ objectFit: "contain" }}
-      controls={detail}
+      controls={detail && process.env.NEXT_PUBLIC_NATIVE_APP !== "1"}
       aria-hidden={detail ? undefined : true}
       muted
       playsInline

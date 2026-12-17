@@ -38,7 +38,7 @@ import { DESIGNS, UnitCtx, layoutFor, useBoxSize, useSide, type Design, type Mob
 import { FramePanel } from './framePanel';
 
 type Form = 'W' | 'L' | 'D';
-interface SideSetup {
+export interface SideSetup {
   name: string;
   country: string;
   /** Index into the club list (BOARD_CLUB_IDS); -1: none. */
@@ -71,7 +71,7 @@ interface SideSetup {
   /** 'rank': the tier frame of this game's rank; 'equipped': `frame` is worn instead. */
   frameMode: 'rank' | 'equipped';
 }
-interface Setup {
+export interface Setup {
   mode: string;
   match: 'ranked' | 'friendly';
   /** Not kept in the URL: a stale forced layout once showed the phone layout on a desktop. */
@@ -114,7 +114,7 @@ function withRank(s: SideSetup, game: string, tier: Tier, rp: number): string {
   const rest = s.ranks.split('|').filter((e) => e && e.split(':')[0] !== game);
   return [...rest, `${game}:${tier}:${rp}`].join('|');
 }
-const PRESETS: { id: string; name: string; setup: Setup }[] = [
+export const PRESETS: { id: string; name: string; setup: Setup }[] = [
   {
     id: 'new', name: 'New vs New',
     setup: { mode: 'Kick Off · Ranked', match: 'ranked', layout: 'auto', design: 'a', mdesign: 'a', you: { ...NEW, ...LIVELY.you, badges: 'debut_match.1', badgeCount: 1 }, opp: { ...NEW, ...LIVELY.opp, name: 'ZORVIK_11', country: 'GE', club: 3, rp: 55, form: 'LWD', ping: 74, ball: 'classicred' } },
@@ -235,7 +235,7 @@ function completionFrameOf(id: string, badges: PinnedBadge[]) {
   const pins = badges.map((b, i) => <BadgeMedal key={i} art={b.art} grade={b.grade} size={64} className="!size-full" />);
   return completionFrame(id, { date: '14 FEB 2027', badges: pins, backdrop: false });
 }
-function loadoutOf(s: SideSetup, game: string): ShowdownLoadout {
+export function loadoutOf(s: SideSetup, game: string): ShowdownLoadout {
   const title = titleById(s.title);
   const badges = s.badges.split(',').map(badgeOf).filter((b) => b !== null).slice(0, 3);
   // The frame follows this game's rank unless this side wears a frame.
@@ -263,7 +263,7 @@ function loadoutOf(s: SideSetup, game: string): ShowdownLoadout {
     badgeCount: s.badgeCount,
   };
 }
-function infoOf(s: SideSetup, who: 'you' | 'opp', ranked: boolean, game: string) {
+export function infoOf(s: SideSetup, who: 'you' | 'opp', ranked: boolean, game: string) {
   const look = s.jersey ? { ...LOOK[who], jersey: s.jersey } : LOOK[who];
   const r = rankFor(s, game);
   return {

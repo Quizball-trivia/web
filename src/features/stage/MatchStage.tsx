@@ -139,7 +139,7 @@ export interface GroundUpright {
 }
 
 /** The space kept under a ground board for the game's controls (px). */
-const GROUND_FOOT_PHONE = 118;
+const GROUND_FOOT_PHONE = 138;
 const GROUND_FOOT_WIDE = 100;
 
 /** The ground board's width on the pitch (world units; the pitch is 50 × 30). */

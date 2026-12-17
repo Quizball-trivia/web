@@ -1,4 +1,16 @@
 {
+  "deviceStore": {
+    "month": "Mensile",
+    "year": "Annuale",
+    "renew": "Rinnovo automatico fino alla disdetta.",
+    "manage": "Gestisci abbonamento",
+    "restore": "Ripristina acquisti",
+    "restored": "Acquisti ripristinati.",
+    "none": "Nessun acquisto da ripristinare.",
+    "retry": "Riprova o ripristina i tuoi acquisti.",
+    "until": "Attivo fino al {date}",
+    "original": "Gestisci l’abbonamento dove lo hai acquistato."
+  },
   "season3": {
     "eyebrow": "STAGIONE 3 · LA TUA VOCE",
     "voteQuestion": "Dovremmo rimuovere questi round dalla Stagione 3? Vota separatamente per ciascuno.",
@@ -3608,7 +3620,15 @@
         "less": "Mostra meno"
       },
       "howTo": "Come si gioca",
-      "freePlay": "Gioca gratis senza registrarti."
+      "freePlay": "Gioca gratis senza registrarti.",
+      "skyShot": {
+        "streakKeep": "Finisci oggi per arrivare a {next}",
+        "streakSafe": "Fatto per oggi. Torna domani per {next}",
+        "streakStart": "Gioca oggi per iniziare una serie",
+        "notPlayed": "Non giocato",
+        "you": "Tu",
+        "fullTable": "Classifica completa"
+      }
     },
     "rankedGames": "Partite classificate",
     "moreGames": "Altri giochi",
@@ -4308,6 +4328,30 @@
     }
   },
   "profileCollection": {
+    "shelf": {
+      "profile": "Profilo",
+      "showcase": "Vetrina",
+      "rarest": "I più rari",
+      "swipe": "Scorri",
+      "next": "Prossimi",
+      "locked": "Da ottenere",
+      "view": "Vedi tutto",
+      "honours": "Medaglie e titoli",
+      "all": "Tutti i collezionabili",
+      "type": "Per tipo",
+      "source": "Come ottenerli",
+      "closest": "Quasi ottenuti",
+      "road": "Pass stagionale",
+      "signature": "Traguardi di gioco",
+      "mastery": "Maestria",
+      "goat": "GOAT",
+      "topfan": "Tifoso top",
+      "streak": "Serie",
+      "league": "Lega del weekend",
+      "feats": "Imprese",
+      "title": "Titolo",
+      "badge": "Distintivo"
+    },
     "tabs": {
       "overview": "Panoramica",
       "collection": "Collezione",

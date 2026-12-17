@@ -519,7 +519,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
       </ol>
       </div>
 
-      <motion.div key={round.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3">
+      <motion.div key={round.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2 sm:px-4 sm:py-3">
         <h2 className="text-balance text-center text-[17px] font-black leading-snug" style={poppins}>{promptFor(round.prompt, locale)}</h2>
       </motion.div>
 
@@ -532,7 +532,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
         </div>
       </div>
 
-      <div className={cn("mt-3 grid grid-cols-4 gap-2", onSet && "max-[899px]:gap-1.5")}>
+      <div className={cn("mt-3 grid grid-cols-4 gap-2", onSet && "max-[899px]:gap-1.5 max-[899px]:mt-2")}>
         {round.cards.map((card, index) => (
           <PlayerCard
             key={card.id}
@@ -551,7 +551,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
         ))}
       </div>
 
-      <div className={cn("mt-auto pt-4", onSet && "sticky bottom-0 max-[899px]:pt-2.5 -mx-2 rounded-t-2xl bg-slate-950 px-2 pb-1")}>
+      <div className={cn("mt-auto pt-4", onSet && "min-[900px]:sticky bottom-0 max-[899px]:pt-2 -mx-2 rounded-t-2xl min-[900px]:bg-slate-950 px-2 pb-1")}>
         {notice && <p role="alert" className="mb-2 rounded-xl bg-brand-red-soft/20 px-3 py-2 text-center text-sm font-semibold">{notice}</p>}
         {settled ? (
           <div className="flex flex-col gap-2">
@@ -565,7 +565,7 @@ function Board({ locale, content, round, state, pending, notice, onPick, onBank,
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">
-            <button type="button" onClick={onBank} disabled={found < 1 || pending !== null} className="h-14 rounded-full bg-brand-yellow text-base font-black uppercase tracking-wide text-black transition-opacity hover:bg-brand-yellow-deep disabled:opacity-40" style={poppins}>
+            <button type="button" onClick={onBank} disabled={found < 1 || pending !== null} className="min-h-12 py-2 sm:min-h-14 rounded-full bg-brand-yellow text-base font-black uppercase tracking-wide text-black transition-opacity hover:bg-brand-yellow-deep disabled:opacity-40" style={poppins}>
               {c.bank(found)}
             </button>
             {found < 1 && <p className={cn("text-center text-xs text-white/50", onSet && "max-[899px]:hidden")}>{c.bankHint}</p>}
@@ -613,7 +613,7 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
     >
       <div className={cn("relative w-full bg-white/[0.04]", onSet ? "aspect-[4/5] [@media(max-height:940px)]:aspect-[6/5] max-[899px]:absolute max-[899px]:inset-0 max-[899px]:aspect-auto max-[899px]:[&>img]:hidden" : "aspect-[4/5]")}>
         {failed ? (
-          <div className="flex size-full items-center justify-center text-lg font-black text-white/40" style={poppins}>{initials}</div>
+          <div className={cn("flex size-full items-center justify-center text-lg font-black text-white/40", onSet && "max-[899px]:hidden")} style={poppins}>{initials}</div>
         ) : (
           <Image src={card.img} alt="" fill unoptimized sizes="96px" draggable={false} onError={() => setFailed(true)} className={cn("object-cover", mine && "saturate-50")} />
         )}
@@ -624,7 +624,7 @@ function PlayerCard({ card, index, picked, mine, revealOk, revealMine, revealed,
           </span>
         )}
       </div>
-      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
+      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", onSet && (hit || mine || hiddenMine) && "max-[899px]:pt-4", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]", card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]", hit ? "text-brand-green-light" : mine ? "text-brand-red-soft" : "text-white")} style={poppins}>{card.name}</span>
     </motion.button>
   );
 }

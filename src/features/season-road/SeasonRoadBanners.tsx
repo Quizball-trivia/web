@@ -154,7 +154,7 @@ export function TicketBanner({ previewGuest = false, className, compact = false 
   return (
     <BannerLink href={seasonRoadHref(d.road ? d.target : undefined)} label={d.aria} className={className}>
       <div
-        className={cn("flex overflow-hidden", compact ? "min-h-[76px] [--stub:0px] sm:[--stub:184px]" : "h-[98px] rounded-[14px] [--stub:112px] sm:h-[88px] sm:[--stub:204px]")}
+        className={cn("flex overflow-hidden", compact ? "min-h-[76px] [--stub:0px] sm:[--stub:184px]" : "min-h-[98px] rounded-[14px] [--stub:112px] sm:h-[88px] sm:[--stub:204px]")}
         style={compact ? undefined : { WebkitMask: notch, mask: notch }}
         data-banner="a"
       >
@@ -162,9 +162,9 @@ export function TicketBanner({ previewGuest = false, className, compact = false 
           className="relative flex min-w-0 flex-1 flex-col justify-between bg-[#0E1B3D] py-2 pl-4 pr-5 sm:py-2.5 sm:pl-5 sm:pr-5"
           style={{ backgroundImage: TICKET_STRIPES }}
         >
-          <div className="flex items-center gap-3 font-poppins text-[10px] font-bold uppercase tracking-[0.18em]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide sm:tracking-[0.18em]">
             <span className="max-w-full shrink-0 truncate text-brand-yellow">{copy.season}{compact && d.road && ` · ${fill(copy.lv, { n: d.level })}`}{demo && !compact && " · Preview"}</span>
-            <span className="truncate text-white/55">{d.road && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.title}</span>
+            <span className="[overflow-wrap:anywhere] text-white/70">{d.road && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.title}</span>
           </div>
           <p className="line-clamp-2 font-poppins text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[20px]">{d.member ? (d.done ? copy.roadComplete : copy.stamp) : copy.guestPitch}</p>
           <div className="flex items-center gap-3">

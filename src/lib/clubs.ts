@@ -35,6 +35,10 @@ const LOGO_BUCKET_PATH = 'storage/v1/object/public/imgs/club-logos';
  */
 export function clubLogoUrl(file: string): string {
   if (/^https?:\/\//i.test(file)) return file; // already absolute (legacy/back-compat)
+  if (process.env.NEXT_PUBLIC_NATIVE_APP === '1') {
+    const local = file === 'arsenal.webp' ? 'arsenal-fc.webp' : file;
+    if (crestFileList.includes(local)) return '/clubs/' + local;
+  }
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '');
   return base ? `${base}/${LOGO_BUCKET_PATH}/${file}` : `/${file}`;
 }

@@ -40,11 +40,12 @@ const TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-
 /** The nation's flag; an invented nation (no flag) gets a coloured badge with its letters. */
 export function NationFlag({ nation, round = false, className }: { nation: RaceNation; round?: boolean; className?: string }) {
   const shape = round ? "rounded-full" : "rounded-[4px]";
-  if (nation.flag) {
+  const [failedFlag, setFailedFlag] = useState<string>();
+  if (nation.flag && failedFlag !== nation.flag) {
     return (
       <span aria-hidden className={cn("relative inline-block shrink-0 overflow-hidden bg-white/10", shape, className)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={footballGridAssetUrl(`/assets/football-grid/flags/${nation.flag}.svg`) ?? undefined} alt="" className="absolute inset-0 size-full object-cover" />
+        <img onError={() => setFailedFlag(nation.flag ?? undefined)} src={footballGridAssetUrl(`/assets/football-grid/flags/${nation.flag}.svg`) ?? undefined} alt="" className="absolute inset-0 size-full object-cover" />
       </span>
     );
   }

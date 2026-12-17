@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeStore, useDeviceStore, buyNative } from "@/features/store/nativeBilling";
 import { ShelfFallback } from "@/features/store/ShelfFallback";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -154,7 +155,7 @@ function BundleCard({ chest, offer, onBuy, buyLabel, disabled }: { chest: ChestV
           {offer?.storeValue != null && (
             <div className="mt-1.5 text-[11px] uppercase tracking-[0.04em] text-white/55" style={H} data-rm-store-value>
               {t("store.rm.storeValue", { count: offer.storeValue.toLocaleString() })}
-              {offer.storeValueCents != null && <span className="text-white/40"> ≈ {formatUsd(offer.storeValueCents)}</span>}
+              {!nativeStore && offer.storeValueCents != null && <span className="text-white/40"> ≈ {formatUsd(offer.storeValueCents)}</span>}
             </div>
           )}
           {offer?.limit && (
@@ -184,6 +185,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
   setChoice: (slug: string) => void;
 }) {
   const { t } = useLocale();
+  const device = useDeviceStore();
   const chest = pending?.kind === "chest" ? pending.chest : null;
   const needsPick = (chest?.options.length ?? 0) > 0;
   const picked = pending ? quoteFor(pending.offer, choice) : null;
@@ -236,7 +238,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, choice, setCho
             <button type="button" onClick={() => onConfirm(needsPick ? choice : null)} disabled={busy || (needsPick && !picked)}
               className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] uppercase text-white transition-opacity disabled:opacity-50"
               style={{ ...H, backgroundColor: PURPLE }} data-rm-continue>
-              {busy && <Loader2 className="size-4 animate-spin" />}{t("store.rm.continue")} · {formatUsd(quote.priceCents)}
+              {busy && <Loader2 className="size-4 animate-spin" />}{t("store.rm.continue")} · {nativeStore ? device.price(quote.productSlug) : formatUsd(quote.priceCents)}
             </button>
           </motion.div>
         </motion.div>
@@ -329,8 +331,9 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   const back = usePurchaseReturn();
   const [revealed, setRevealed] = useState(false);
 
+  const device = useDeviceStore();
   const buyLabel = (slug: string, fallbackCents: number) =>
-    (signedIn ? formatUsd(offerBySlug.get(slug)?.quote.priceCents ?? fallbackCents) : t("store.rm.signInToBuy"));
+    (signedIn ? nativeStore ? device.price(slug) ?? "—" : formatUsd(offerBySlug.get(slug)?.quote.priceCents ?? fallbackCents) : t("store.rm.signInToBuy"));
 
   const showStandard = useCallback(() => {
     try {
@@ -364,6 +367,18 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
     }
     setStarting(true);
     try {
+      if (nativeStore) {
+        const result = await buyNative(pending.offer.slug, picked.quoteHash, choice ?? undefined);
+        if (!result.purchaseId) throw Error("Purchase incomplete");
+        setStarting(false);
+        setPending(null);
+        if (useAuthStore.getState().user?.id === forAccount) {
+          toast.success(pending.kind === "chest"
+            ? t("store.rm.chestAdded", { name: t(TIER_NAME_KEY[pending.chest.tier]) })
+            : t("store.rm.added", { count: picked.quote.coins.toLocaleString(locale) }));
+        }
+        return;
+      }
       const { url } = await startRealMoneyCheckout({ productSlug: pending.offer.slug, quoteHash: picked.quoteHash, choice: choice ?? undefined, standard, locale, expectedUser: forAccount });
       // Another account signed in meanwhile: the checkout was the opener's, never send the new one to it.
       if (useAuthStore.getState().user?.id !== forAccount) {
@@ -512,7 +527,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
           {chests.map((chest) => {
             const offer = offerBySlug.get(chest.slug);
             return (
-              <BundleCard key={chest.slug} chest={chest} offer={offer} buyLabel={buyLabel(chest.slug, chest.priceCents)} disabled={signedIn && !offer}
+              <BundleCard key={chest.slug} chest={chest} offer={offer} buyLabel={buyLabel(chest.slug, chest.priceCents)} disabled={signedIn && (!offer || (nativeStore && !device.price(chest.slug)))}
                 onBuy={() => open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null)} />
             );
           })}
@@ -524,7 +539,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
         {packs.map((pack) => {
           const offer = offerBySlug.get(pack.slug);
           return (
-            <PackCard key={pack.slug} pack={pack} buyLabel={buyLabel(pack.slug, pack.priceCents)} disabled={signedIn && !offer}
+            <PackCard key={pack.slug} pack={pack} buyLabel={buyLabel(pack.slug, pack.priceCents)} disabled={signedIn && (!offer || (nativeStore && !device.price(pack.slug)))}
               onBuy={() => open(offer ? { kind: "pack", pack, offer } : null)} />
           );
         })}

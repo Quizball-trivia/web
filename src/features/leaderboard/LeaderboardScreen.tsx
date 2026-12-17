@@ -226,10 +226,11 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   const currentSeasonNumber = seasonsData?.currentSeasonNumber ?? archivedSeasons.length + 1;
   const seasonOptions = useMemo<LeaderboardSelectOption<string>[]>(
     () => [
-      { value: CURRENT_SEASON_VALUE, label: t("leaderboard.season", { n: currentSeasonNumber }) },
+      { value: CURRENT_SEASON_VALUE, label: t("leaderboard.season", { n: currentSeasonNumber }), shortLabel: `S${currentSeasonNumber}` },
       ...[...archivedSeasons].reverse().map((item) => ({
         value: item.id,
         label: t("leaderboard.season", { n: item.seasonNumber }),
+        shortLabel: `S${item.seasonNumber}`,
         icon: Trophy,
       })),
     ],

@@ -712,7 +712,7 @@ export function LobbySettings({
   const setup = (
     <div data-setup="" className="rounded-[20px]">
       {!isHost && (
-        <div className="px-3 pb-1 flex items-center justify-end">
+        <div data-host-only="" className="px-3 pb-1 flex items-center justify-end">
           <span
             className="flex items-center gap-1.5 text-brand-slate uppercase"
             style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 10, letterSpacing: '0.08em' }}

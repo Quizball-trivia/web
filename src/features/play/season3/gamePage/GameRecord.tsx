@@ -7,6 +7,7 @@ import { ArrowDownRight, ArrowUpRight, Check, ChevronDown, Flame, Minus, Users, 
 import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
@@ -17,8 +18,10 @@ import {
 import type { GameActionKind } from "./gameActions";
 
 const SHOWN = 3;
+/** The strips always keep ten slots, so a short record doesn't stretch one result across the whole width. */
+const SLOTS = 10;
 const MODE_ORDER: readonly HistoryMode[] = ["solo", "online", "friends"];
-const ACTION_MODE: Record<GameActionKind, HistoryMode> = { online: "online", friends: "friends", daily: "solo", play: "solo" };
+const ACTION_MODE: Record<GameActionKind, HistoryMode> = { zone: "online", online: "online", friends: "friends", daily: "solo", play: "solo" };
 
 /** What reaching a game's goal is called (backend `play.history.rules.ts` success). */
 const SUCCESS_KEY: Record<string, "perfect" | "checkout" | "solved" | "won" | "correct"> = {
@@ -40,11 +43,12 @@ export const recordModes = (actions: ReadonlyArray<{ kind: GameActionKind }>): H
  */
 export function GameRecord({ slug, modes: offered, preview }: { slug: string; modes: readonly HistoryMode[]; preview?: GameHistory }) {
   const { t } = useLocale();
+  const localOnly = !preview && (slug === "football-chess" || slug === "football-treble");
   const owner = useAuthStore((state) => state.user?.id ?? null);
   const query = useQuery({
     queryKey: gameHistoryQueryKey(owner ?? "", slug),
     queryFn: ({ signal }) => fetchGameHistory(owner!, slug, signal),
-    enabled: owner !== null && !preview,
+    enabled: owner !== null && !preview && !localOnly,
     // Back from a game (or another tab), the page shows it. Not kept once the page is left, so an opponent who has
     // since deleted their account is never named from an old answer.
     staleTime: 0,
@@ -61,7 +65,7 @@ export function GameRecord({ slug, modes: offered, preview }: { slug: string; mo
     [offered, history],
   );
   // A game the server keeps no record of yet looks the same, with nothing played.
-  const untracked = query.error instanceof PlayApiError && query.error.status === 404 && query.error.code !== "feature_disabled";
+  const untracked = localOnly || query.error instanceof PlayApiError && query.error.status === 404 && query.error.code !== "feature_disabled";
   // A pick belongs to the account and game it was made on: another member signing in opens on their own latest.
   const scope = `${owner ?? ""}:${slug}`;
   const [pick, setPick] = useState<{ scope: string; mode: HistoryMode } | null>(null);
@@ -148,7 +152,7 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
   if (stat && solo.bestStat !== null) tiles.push({ key: "stat", label: t(`playSeason3.gamePage.record.stat.${stat.key}` as MessageKey), value: statText(stat.key, solo.bestStat) });
   // Four at most: a game with a goal shows it instead of its best score (usually the maximum).
   const shown = tiles.length > 4 ? tiles.filter((tile) => tile.key !== "best") : tiles;
-  const top = Math.max(1, solo.max ?? 0, ...solo.last.map((value) => value ?? 0));
+  const top = Math.max(1, solo.max ?? solo.best ?? 0, ...solo.last.map((value) => value ?? 0));
   return (
     <div className="space-y-4">
       <Summary tiles={shown}>
@@ -156,19 +160,21 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
           {solo.trend !== null && <Trend value={solo.trend} locale={locale} />}
         </StripHeading>
         {solo.average !== null ? (
-          <ol className="mt-2.5 flex h-16 items-end gap-1.5" data-record-strip="scores">
+          <ol className="mt-2.5 grid h-20 grid-cols-10 items-end gap-1.5" data-record-strip="scores">
             {solo.last.map((value, i) => (
-              <li key={i} className="flex h-full min-w-0 flex-1 flex-col justify-end" title={value === null ? undefined : String(value)}>
+              <li key={i} className="flex h-full min-w-0 flex-col justify-end gap-1" title={value === null ? undefined : String(value)}>
+                <span aria-hidden className="text-center font-poppins text-[10px] font-semibold leading-none tabular-nums text-white/60">{value ?? "–"}</span>
                 <span aria-hidden className={cn("block rounded-[5px]", value !== null && solo.max !== null && value >= solo.max ? "bg-brand-yellow" : i >= solo.last.length - 5 ? "bg-brand-blue" : "bg-brand-blue/55")}
-                  style={{ height: `${Math.max(8, ((value ?? 0) / top) * 100)}%` }} />
+                  style={{ height: `max(4px, calc((100% - 14px) * ${(value ?? 0) / top}))` }} />
                 <span className="sr-only">{value ?? "–"}</span>
               </li>
             ))}
+            <EmptySlots used={solo.last.length} />
           </ol>
         ) : (
-          <ol className="mt-2.5 flex gap-1.5" data-record-strip="goals">
-            {solo.recent.slice(0, 10).reverse().map((entry, i) => (
-              <li key={i} className="min-w-0 flex-1">
+          <ol className="mt-2.5 grid grid-cols-10 gap-1.5" data-record-strip="goals">
+            {solo.recent.slice(0, SLOTS).reverse().map((entry, i) => (
+              <li key={i} className="min-w-0">
                 {entry.success === null ? <span aria-hidden className="grid h-8 place-items-center rounded-[7px] bg-white/[0.06] font-poppins text-white/45">–</span> : <Mark ok={entry.success} />}
                 <span className="sr-only">{entry.success === null ? "–" : t(entry.success && success ? `playSeason3.gamePage.record.reached.${success}` as MessageKey : "playSeason3.gamePage.record.notReached")}</span>
               </li>
@@ -183,6 +189,12 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
   );
 }
 
+function EmptySlots({ used }: { used: number }) {
+  return Array.from({ length: Math.max(0, SLOTS - used) }, (_, i) => (
+    <li key={`empty-${i}`} aria-hidden className="flex h-full flex-col justify-end"><span className="block h-1 rounded-full bg-white/[0.06]" /></li>
+  ));
+}
+
 function SoloRow({ entry, stat, success, binary }: { entry: SoloHistoryEntry; stat: HistoryStatKey | null; success: string | undefined; binary: boolean }) {
   const { t, locale } = useLocale();
   const best = entry.max !== null && entry.value !== null && entry.value >= entry.max;
@@ -195,7 +207,7 @@ function SoloRow({ entry, stat, success, binary }: { entry: SoloHistoryEntry; st
   return (
     <Row tone={tone} data-record-row="solo">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-fun text-sm font-black uppercase text-white sm:text-base">{dayLabel(entry.at, locale)}</p>
+        <p className="truncate font-fun text-sm font-black uppercase text-white sm:text-base">{entry.day ? puzzleDayLabel(entry.day, locale) : dayLabel(entry.at, locale)}</p>
         {details.length > 0 && <p className="mt-0.5 truncate font-poppins text-[11px] font-semibold uppercase tracking-wide text-white/45">{details.join(" · ")}</p>}
       </div>
       <ScoreCell>
@@ -231,9 +243,9 @@ function VersusRecord({ versus, rival }: { versus: VersusHistory; rival: Rival |
             {t("playSeason3.gamePage.record.wdl", { wins: count(versus.last, "W"), draws: count(versus.last, "D"), losses: count(versus.last, "L") })}
           </span>
         </StripHeading>
-        <ol className="mt-2.5 flex gap-1.5" data-record-strip="results">
+        <ol className="mt-2.5 grid grid-cols-10 gap-1.5" data-record-strip="results">
           {versus.last.map((letter, i) => (
-            <li key={i} className="min-w-0 flex-1"><LetterChip letter={letter} /></li>
+            <li key={i} className="min-w-0"><LetterChip letter={letter} /></li>
           ))}
         </ol>
         {versus.currentStreak >= 2 && (
@@ -478,6 +490,21 @@ export function dayLabel(iso: string, locale: string, now: Date = new Date()): s
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
   }
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", ...(at.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) }).format(at);
+}
+
+/**
+ * A daily's run by its puzzle day, against today's puzzle: the clock time would call a late run on yesterday's puzzle
+ * "Today" in a time zone ahead of the release day (two "Today" rows).
+ */
+export function puzzleDayLabel(day: string, locale: string, today: string = releaseDay()): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  const days = Math.round((Date.UTC(ty!, tm! - 1, td!) - Date.UTC(y!, m! - 1, d!)) / 86_400_000);
+  if (days === 0 || days === 1) {
+    const text = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
+    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  }
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC", ...(y !== ty ? { year: "numeric" } : {}) }).format(new Date(Date.UTC(y!, m! - 1, d!)));
 }
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

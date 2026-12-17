@@ -121,6 +121,15 @@ describe("AuctionRoomOptions", () => {
     expect(option("pack:small-cup").getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("offers a retry when the auction catalog is empty", () => {
+    const client = new QueryClient();
+    render(<QueryClientProvider client={client}>
+      <AuctionRoomOptions options={null} catalog={{ ...CATALOG, packs: [] }} memberCount={2} canEdit onChange={vi.fn()} />
+    </QueryClientProvider>);
+    expect(screen.getByRole("alert")).toHaveTextContent("friend.auctionNoPackWarning");
+    expect(screen.getByRole("button", { name: "friend.retry" })).toBeEnabled();
+  });
+
   it("warns when no pack can seat the room", () => {
     render(<AuctionRoomOptions options={null} catalog={{ ...CATALOG, packs: [CATALOG.packs[1]] }} memberCount={6} canEdit onChange={vi.fn()} />);
     expect(screen.getByRole("alert").textContent).toBe('friend.auctionNoPackWarning {"count":6}');

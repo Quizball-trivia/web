@@ -1,0 +1,57 @@
+import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
+export const Params = createContext({});
+export const useParams = () => useContext(Params);
+const events = new EventTarget();
+const notify = () => events.dispatchEvent(new Event('location'));
+window.addEventListener('popstate', notify);
+const subscribe = (listener) => {
+  events.addEventListener('location', listener);
+  return () => events.removeEventListener('location', listener);
+};
+export const usePathname = () => useSyncExternalStore(subscribe, () => location.pathname);
+export function useSearchParams() {
+  const query = useSyncExternalStore(subscribe, () => location.search);
+  return useMemo(() => new URLSearchParams(query), [query]);
+}
+function move(href, replace = false, options) {
+  const url = new URL(href, location.href);
+  if (url.origin !== location.origin) return window.quizball.send({ type: 'external', url: url.href });
+  if (url.href === location.href) return;
+  const oldURL = location.href,
+    oldHash = location.hash;
+  const depth = (history.state?.depth ?? 0) + (replace ? 0 : 1);
+  history[replace ? 'replaceState' : 'pushState']({ depth }, '', url.href);
+  if (options?.scroll !== false) window.scrollTo(0, 0);
+  notify();
+  if (url.hash !== oldHash) {
+    window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: url.href }));
+    if (url.hash && options?.scroll !== false)
+      requestAnimationFrame(() => document.getElementById(url.hash.slice(1))?.scrollIntoView());
+  }
+}
+export const router = {
+  push: (path, options) => move(path, false, options),
+  replace: (path, options) => move(path, true, options),
+  back: () => (history.state?.depth ? history.back() : move('/play', true)),
+  forward: () => history.forward(),
+  refresh: () => window.quizball.send({ type: 'reload', path: location.pathname + location.search }),
+  prefetch: () => {},
+};
+export const useRouter = () => router;
+export function redirect(url) {
+  queueMicrotask(() => router.replace(url));
+  return null;
+}
+export const notFound = () => redirect('/play');
+window.addEventListener('click', (event) => {
+  const anchor = event.target.closest?.('a[href]');
+  if (
+    !anchor ||
+    event.defaultPrevented ||
+    anchor.hasAttribute('download') ||
+    anchor.getAttribute('href').startsWith('#')
+  )
+    return;
+  event.preventDefault();
+  move(anchor.href, anchor.dataset.replace === 'true', { scroll: anchor.dataset.scroll !== 'false' });
+});

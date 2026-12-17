@@ -1,4 +1,16 @@
 {
+  "deviceStore": {
+    "month": "Bulanan",
+    "year": "Tahunan",
+    "renew": "Diperpanjang otomatis hingga dibatalkan.",
+    "manage": "Kelola langganan",
+    "restore": "Pulihkan pembelian",
+    "restored": "Pembelian dipulihkan.",
+    "none": "Tidak ada pembelian untuk dipulihkan.",
+    "retry": "Coba lagi atau pulihkan pembelianmu.",
+    "until": "Aktif hingga {date}",
+    "original": "Kelola langganan di tempat kamu membelinya."
+  },
   "season3": {
     "eyebrow": "MUSIM 3 · SUARAMU",
     "voteQuestion": "Apakah ronde-ronde ini sebaiknya dihapus dari Musim 3? Beri suara untuk masing-masing ronde.",
@@ -3659,6 +3671,14 @@
         "recent": "Pertandingan terbaru",
         "more": "Lihat semua {count}",
         "less": "Tampilkan lebih sedikit"
+      },
+      "skyShot": {
+        "streakKeep": "Selesaikan hari ini untuk mencapai {next}",
+        "streakSafe": "Selesai hari ini. Kembali besok untuk {next}",
+        "streakStart": "Main hari ini untuk memulai rentetan",
+        "notPlayed": "Belum bermain",
+        "you": "Kamu",
+        "fullTable": "Peringkat lengkap"
       }
     }
   },
@@ -4346,6 +4366,30 @@
     "outcomeTooLittle": "Pertandingan ini tidak dihitung: berakhir terlalu cepat, atau kamu terlalu sedikit bermain."
   },
   "profileCollection": {
+    "shelf": {
+      "profile": "Profil",
+      "showcase": "Etalase",
+      "rarest": "Paling langka",
+      "swipe": "Geser",
+      "next": "Berikutnya",
+      "locked": "Belum diraih",
+      "view": "Lihat semua",
+      "honours": "Medali dan gelar",
+      "all": "Semua koleksi",
+      "type": "Jenis",
+      "source": "Cara meraih",
+      "closest": "Hampir diraih",
+      "road": "Pas Musim",
+      "signature": "Prestasi permainan",
+      "mastery": "Penguasaan",
+      "goat": "GOAT",
+      "topfan": "Penggemar terbaik",
+      "streak": "Rentetan",
+      "league": "Liga Akhir Pekan",
+      "feats": "Pencapaian",
+      "title": "Gelar",
+      "badge": "Lencana"
+    },
     "tabs": {
       "overview": "Ringkasan",
       "collection": "Koleksi",

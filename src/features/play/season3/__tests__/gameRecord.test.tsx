@@ -19,7 +19,7 @@ vi.mock("../playApi", async (importOriginal) => ({
   fetchGameHistory: (...args: unknown[]) => (impl.current ? impl.current() : fetchGameHistory(...args)),
 }));
 
-const { GameRecord, dayLabel, recordModes, statText } = await import("../gamePage/GameRecord");
+const { GameRecord, dayLabel, puzzleDayLabel, recordModes, statText } = await import("../gamePage/GameRecord");
 const { PlayApiError } = await import("../playApi");
 
 const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString();
@@ -67,6 +67,16 @@ describe("GameRecord", () => {
     rerenderAs("shared-player");
     await waitFor(() => expect(fetchGameHistory).toHaveBeenCalledWith("member-2", "shared-player", expect.any(AbortSignal)));
     await waitFor(() => expect(screen.getByRole("tab", { selected: true }).textContent).toBe("Friends"));
+  });
+
+  it("keeps ten slots in the score strip, so one game is one narrow bar", async () => {
+    fetchGameHistory.mockResolvedValue({ ...HISTORY, modes: ["solo"], solo: { ...HISTORY.solo!, plays: 1, max: null, best: 27, average: 27, last: [27], recent: [soloEntry(27, 0)] }, friends: null });
+    const { container } = show(["solo"]);
+    await waitFor(() => expect(container.querySelector('[data-record-strip="scores"]')).toBeTruthy());
+    const strip = container.querySelector('[data-record-strip="scores"]')!;
+    expect(strip.children).toHaveLength(10);
+    expect(strip.className).toContain("grid-cols-10");
+    expect(strip.firstElementChild?.textContent).toContain("27");
   });
 
   it("a pass/fail goal with no result shows a dash, not a miss", async () => {
@@ -186,5 +196,13 @@ describe("record helpers", () => {
     expect(dayLabel(new Date(2026, 11, 15, 23).toISOString(), "en", now)).toBe("Yesterday");
     expect(dayLabel(new Date(2026, 11, 3, 12).toISOString(), "en", now)).toBe("Dec 3");
     expect(dayLabel(new Date(2025, 11, 3, 12).toISOString(), "en", now)).toBe("Dec 3, 2025");
+  });
+});
+
+describe("puzzleDayLabel", () => {
+  it("names a daily run by its puzzle day, so a late run on yesterday's puzzle is not a second Today", () => {
+    expect(puzzleDayLabel("2026-12-17", "en", "2026-12-17")).toBe("Today");
+    expect(puzzleDayLabel("2026-12-16", "en", "2026-12-17")).toBe("Yesterday");
+    expect(puzzleDayLabel("2026-12-10", "en", "2026-12-17")).toBe("Dec 10");
   });
 });

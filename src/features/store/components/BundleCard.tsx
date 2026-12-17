@@ -69,7 +69,7 @@ export function BundleCard({
 
       {/* Card matches the avatar item-card footprint so store grids stay aligned on mobile. */}
       <div
-        className="relative flex min-h-[218px] flex-col rounded-[16px] border-[3px] aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
+        className="relative flex min-h-[218px] flex-col rounded-[16px] border-[3px] sm:aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
         style={{ backgroundColor: CARD_BG, borderColor: accent }}
       >
         {/* Top: amount + label (centered) */}

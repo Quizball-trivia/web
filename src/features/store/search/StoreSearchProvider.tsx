@@ -276,7 +276,7 @@ export function SearchItem({ section, itemKey, children }: { section: StoreSecti
   const place = useSearchSelect((s) => (!s.hits ? -1 : s.order.get(section)?.get(itemKey) ?? -2));
   if (place === null) return <>{children}</>;
   return (
-    <div className="grid" style={place === -2 ? { display: "none" } : place === -1 ? undefined : { order: place }}>
+    <div className="grid min-w-0 grid-cols-1" style={place === -2 ? { display: "none" } : place === -1 ? undefined : { order: place }}>
       {children}
     </div>
   );

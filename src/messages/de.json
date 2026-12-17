@@ -1,4 +1,16 @@
 {
+  "deviceStore": {
+    "month": "Monatlich",
+    "year": "Jährlich",
+    "renew": "Automatische Verlängerung bis zur Kündigung.",
+    "manage": "Abo verwalten",
+    "restore": "Käufe wiederherstellen",
+    "restored": "Käufe wiederhergestellt.",
+    "none": "Keine Käufe zum Wiederherstellen.",
+    "retry": "Versuche es erneut oder stelle deine Käufe wieder her.",
+    "until": "Aktiv bis {date}",
+    "original": "Verwalte dieses Abo dort, wo du es abgeschlossen hast."
+  },
   "season3": {
     "eyebrow": "SAISON 3 · DEINE STIMME",
     "voteQuestion": "Sollen wir diese Runden aus Saison 3 entfernen? Stimme für jede Runde einzeln ab.",
@@ -3657,6 +3669,14 @@
         "recent": "Letzte Spiele",
         "more": "Alle {count} ansehen",
         "less": "Weniger anzeigen"
+      },
+      "skyShot": {
+        "streakKeep": "Spiel heute fertig, dann sind es {next}",
+        "streakSafe": "Für heute erledigt. Morgen geht es um {next}",
+        "streakStart": "Spiel heute, um eine Serie zu starten",
+        "notPlayed": "Nicht gespielt",
+        "you": "Du",
+        "fullTable": "Ganze Tabelle"
       }
     }
   },
@@ -4344,6 +4364,30 @@
     }
   },
   "profileCollection": {
+    "shelf": {
+      "profile": "Profil",
+      "showcase": "Vitrine",
+      "rarest": "Seltenste Stücke",
+      "swipe": "Wischen",
+      "next": "Als Nächstes",
+      "locked": "Noch offen",
+      "view": "Alle zeigen",
+      "honours": "Medaillen und Titel",
+      "all": "Alle Sammlerstücke",
+      "type": "Nach Typ",
+      "source": "So erhältst du sie",
+      "closest": "Bald geschafft",
+      "road": "Saisonpass",
+      "signature": "Spielerfolge",
+      "mastery": "Meisterschaft",
+      "goat": "GOAT",
+      "topfan": "Top-Fan",
+      "streak": "Serien",
+      "league": "Wochenendliga",
+      "feats": "Erfolge",
+      "title": "Titel",
+      "badge": "Abzeichen"
+    },
     "tabs": {
       "overview": "Übersicht",
       "collection": "Sammlung",

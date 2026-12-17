@@ -25,6 +25,7 @@ export const REAL_MONEY_OFFERS_KEY = ["store", "real-money", "offers"] as const;
 
 /** `standard`: show the standard prices whatever the country (after a card from a standard-price country was refused). */
 export function useRealMoneyOffers(enabled: boolean, standard = false) {
+  if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") standard = true;
   const signedIn = useAuthStore((s) => s.status === "authenticated");
   const userId = useAuthStore((s) => s.user?.id ?? null);
   return useQuery({
@@ -44,6 +45,7 @@ const CHECKOUT_LOCALES: readonly CheckoutLocale[] = ["en", "de", "el", "es", "fr
 /** `expectedUser`: the account the checkout is for; the server refuses it (409 account_mismatch) if another one signs it. */
 export async function startRealMoneyCheckout(input: { productSlug: string; quoteHash: string; choice?: string; standard: boolean; locale: string; expectedUser?: string; signal?: AbortSignal; replaces?: readonly string[] }) {
   const locale = CHECKOUT_LOCALES.find((l) => l === input.locale);
+  if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") throw Error("Use device billing");
   return apiFetch("post", "/api/v1/store/checkout", {
     ...(input.signal ? { signal: input.signal } : {}),
     body: {

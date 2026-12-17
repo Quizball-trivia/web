@@ -617,9 +617,9 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
                 </motion.div>
               )}
             </AnimatePresence>
-            <div className="flex items-baseline justify-between gap-2">
-              <label htmlFor="pistas-guess" className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/60" style={poppins}>{c.inputLabel}</label>
-              <span id="pistas-guess-hint" className="truncate text-[10.5px] text-white/40">{c.inputHint}</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <label htmlFor="pistas-guess" className="min-w-0 text-[11px] font-black uppercase tracking-wide text-white/60" style={poppins}>{c.inputLabel}</label>
+              <span id="pistas-guess-hint" className="text-[11px] leading-snug text-white/65">{c.inputHint}</span>
             </div>
             <div className="flex gap-2">
               <input

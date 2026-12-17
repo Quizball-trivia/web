@@ -85,7 +85,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
     </dialog>}
     <div ref={scroll} className={styles.scroll}>
       <header className={styles.top}>
-        {onLeave && <button disabled={leaving} aria-label={t("friend.leaveLobby")} onClick={onLeave}><LogOut size={18}/></button>}
+        {onLeave && <button disabled={leaving} aria-label={t("friend.leaveLobby")} onClick={onLeave}><LogOut size={18} className="ltr:-scale-x-100"/></button>}
         <h1>{name || t("friend.friendlyLobby")}</h1>
         <button disabled={!code} aria-label={t("friend.copyLobbyCode")} onClick={()=>copy(false)}>{code}<Copy size={15}/></button>
         <button disabled={!code} aria-label={t("friend.copyInviteLink")} onClick={()=>copy(true)}><Link2 size={17}/>{t("friend.gridInvite")}</button>

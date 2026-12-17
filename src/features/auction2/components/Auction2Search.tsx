@@ -334,7 +334,7 @@ export function Auction2Search({
 const DEMO_NAMES = ['You', 'Giorgi_10', 'ElTitan', 'Panenka'];
 
 /** Dev preview: the table fills one seat at a time, holds full, and starts over. */
-export function Auction2SearchDemo({ total = MAX_SEATS }: { total?: number }) {
+export function Auction2SearchDemo({ total = MAX_SEATS, selfAvatarCustomization }: { total?: number; selfAvatarCustomization?: AvatarCustomization | null }) {
   const [joined, setJoined] = useState(1);
   useEffect(() => {
     const id = window.setInterval(() => setJoined((value) => (value >= total + 2 ? 1 : value + 1)), 2600);
@@ -348,6 +348,7 @@ export function Auction2SearchDemo({ total = MAX_SEATS }: { total?: number }) {
       players={DEMO_NAMES.slice(0, count).map((displayName, index) => ({ userId: `demo-${index}`, displayName }))}
       selfUserId="demo-0"
       selfDisplayName="You"
+      selfAvatarCustomization={selfAvatarCustomization}
       onCancel={() => {}}
     />
   );
