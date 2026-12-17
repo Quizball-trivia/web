@@ -198,7 +198,7 @@ export function CareerChip({ item }: { item: CareerItem }) {
           {initials}
         </span>
         {item.label && (
-          <span className="line-clamp-2 w-full break-words text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70">
+          <span className="w-full text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70 [overflow-wrap:anywhere]">
             {item.label}
           </span>
         )}
@@ -220,7 +220,7 @@ export function CareerChip({ item }: { item: CareerItem }) {
         />
       </span>
       {item.label && (
-        <span className="line-clamp-2 w-full break-words text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70">
+        <span className="w-full text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70 [overflow-wrap:anywhere]">
           {item.label}
         </span>
       )}

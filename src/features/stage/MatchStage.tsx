@@ -362,7 +362,12 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
     ? (() => {
         const right = sideSet ? column + 24 : 0;
         const share = set.layout(true).share ?? 0.44;
-        const bottom = set.dock === 'foot' ? footH : sideSet ? 0 : Math.round((root.h - head.h) * (1 - share));
+        // With a phone keyboard open the clue and answer controls need more
+        // than half the remaining height. Keep the camera aligned with the
+        // smaller visible stage and let the panel scroll on very short screens.
+        const available = Math.max(0, root.h - head.h);
+        const needed = root.w <= 640 && available < 600 ? Math.min(385, Math.max(0, available - 76)) : 0;
+        const bottom = set.dock === 'foot' ? footH : sideSet ? 0 : Math.max(needed, Math.round(available * (1 - share)));
         return { right, bottom, layout: set.layout((root.w - right) / Math.max(1, root.h - head.h - bottom) < 1) };
       })()
     : null;

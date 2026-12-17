@@ -22,7 +22,9 @@ import { QuitGameDialog } from "@/features/daily/QuitGameDialog";
 import { DailyChallengeIntro } from "@/features/daily/components/DailyChallengeIntro";
 import { DailyStartCard, hasStartCard } from "@/features/daily/components/DailyStartCard";
 import { consumeDailyChallengeSession } from "@/features/daily/dailyChallengeSessionPrefetch";
-import { DAILY_CHALLENGE_VISUALS } from "@/lib/domain/dailyChallengeVisuals";
+import { CircleCheck } from "lucide-react";
+import { StatSniperLeaderboard } from "@/features/daily/StatSniperLeaderboard";
+import { DONE_TODAY_QUERY_KEY } from "@/features/play/season3/playApi";
 import { useCompleteDailyChallenge } from "@/lib/queries/dailyChallenges.queries";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { usePlayer } from "@/contexts/PlayerContext";
@@ -79,7 +81,7 @@ export default function ChallengePage() {
     // Treat "back" before completion as a quit. handleComplete sets
     // completeOnceRef.current = true; we only fire `daily_challenge_quit`
     // when no completion has been recorded for this session.
-    if (challengeType && !completeOnceRef.current) {
+    if (challengeType && session?.challengeType === challengeType && !completeOnceRef.current) {
       try {
         trackDailyChallengeQuit({
           challengeType,
@@ -93,7 +95,7 @@ export default function ChallengePage() {
       }
     }
     router.replace("/play");
-  }, [challengeType, router]);
+  }, [challengeType, router, session]);
 
   // The completion write, once per session. Games that show a leaderboard call it
   // before their results screen; everything else goes through handleComplete.
@@ -236,6 +238,11 @@ export default function ChallengePage() {
       })
       .catch((error: unknown) => {
         if (cancelled) return;
+        if (isDailyChallengeAlreadyCompletedError(error)) {
+          // Another device may have finished today's game while this hub was open.
+          void queryClient.invalidateQueries({ queryKey: queryKeys.dailyChallenges.all });
+          void queryClient.invalidateQueries({ queryKey: DONE_TODAY_QUERY_KEY });
+        }
         setSessionError(error);
       })
       .finally(() => {
@@ -246,7 +253,7 @@ export default function ChallengePage() {
     return () => {
       cancelled = true;
     };
-  }, [challengeType, locale, sessionAttempt]);
+  }, [challengeType, locale, sessionAttempt, queryClient]);
 
   const sessionTypeMismatch = Boolean(
     challengeType
@@ -301,19 +308,42 @@ export default function ChallengePage() {
   }, [handleBack]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || guardPushed.current) return undefined;
-    window.history.pushState({ gameGuard: true }, "");
-    guardPushed.current = true;
+    if (typeof window === "undefined") return;
+    if (!guardPushed.current) {
+      window.history.pushState({ gameGuard: true }, "");
+      guardPushed.current = true;
+    }
     const handlePopState = () => {
+      if (!session || session.challengeType !== challengeType) {
+        router.replace("/play");
+        return;
+      }
       window.history.pushState({ gameGuard: true }, "");
       setShowBrowserBackDialog(true);
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  }, [session, challengeType, router]);
 
   if (!challengeType) {
     return null;
+  }
+
+  if (isDailyChallengeAlreadyCompletedError(sessionError)) {
+    return (
+      <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-page px-4 py-8 font-poppins">
+        <div className="mx-auto flex min-h-full max-w-md flex-col justify-center gap-6">
+          <div className="rounded-3xl bg-surface-card p-6 text-center text-white">
+            <CircleCheck className="mx-auto size-12 text-brand-green" aria-hidden />
+            <h2 className="mt-4 text-lg font-bold">{t("dailyGames.hubUnavailable")}</h2>
+            <button type="button" onClick={handleBack} className="mt-5 min-h-12 w-full rounded-full bg-brand-yellow px-4 py-2 text-sm font-bold text-black">
+              {t("dailyGames.unavailableBack")}
+            </button>
+          </div>
+          {challengeType === "statSniper" && <StatSniperLeaderboard />}
+        </div>
+      </div>
+    );
   }
 
   if (sessionError || sessionTypeMismatch) {

@@ -49,7 +49,7 @@ export function OddSetPins({ view, order, locale, state }: { view: DatoFalsoServ
         <motion.div key={card.id} data-odd-subject initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}
           className="flex h-[150px] w-[368px] items-center gap-4 rounded-[26px] border-[6px] border-brand-yellow bg-gradient-to-b from-blue-900 to-slate-950 px-4 text-white shadow-2xl">
           <DfPortrait src={card.subject.portrait} className="size-[108px] shrink-0 rounded-2xl" />
-          <StageLabel className={cn("h-full flex-1 font-poppins font-black uppercase leading-tight", card.subject.name.length > 16 ? "text-[26px]" : "text-[34px]")}>{card.subject.name}</StageLabel>
+          <StageLabel keepWords className={cn("h-full flex-1 font-poppins font-black uppercase leading-tight", card.subject.name.length > 16 ? "text-[26px]" : "text-[34px]")}>{card.subject.name}</StageLabel>
         </motion.div>
       </SetPin>
       {card.options.map((option, i) => {
