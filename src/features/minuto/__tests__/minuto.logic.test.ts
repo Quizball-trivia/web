@@ -3,6 +3,9 @@ import { CONTENT_START, LAST_DAY, PUBLISHED_DAYS, addDays, isLiveDay, parseMinut
 
 describe("minuto logic", () => {
   it("reads a whole minute or added time typed as 90+3, and refuses anything else", () => {
+    expect(parseMinute("٩٠+٣")).toBe(93);
+    expect(parseMinute("۴۵ + ۲")).toBe(47);
+    expect(parseMinute("٩٠++٣")).toBeNull();
     expect(parseMinute("93")).toBe(93);
     expect(parseMinute(" 90 + 3 ")).toBe(93);
     expect(parseMinute("45+2")).toBe(47);

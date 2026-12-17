@@ -1,5 +1,6 @@
 "use client";
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Check, X } from "lucide-react";
@@ -79,7 +80,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
       {card.kind === "year" && (
         <>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const v = Number(year); if (year.length === 4 && Number.isFinite(v)) answer({ kind: "year", value: v }); }}>
-            <input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ""))} placeholder={copy.yearPlaceholder} aria-label={copy.yearPlaceholder} disabled={sent}
+            <input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(latinDigits(e.target.value).replace(/\D/g, ""))} placeholder={copy.yearPlaceholder} aria-label={copy.yearPlaceholder} disabled={sent}
               className={cn(ranked.input, "w-32 text-center text-lg tabular-nums")} style={poppins} />
             <button type="submit" disabled={sent || year.length !== 4} className={cn(primaryButton, "flex-1 rounded-[16px]")}>{copy.send}</button>
           </form>

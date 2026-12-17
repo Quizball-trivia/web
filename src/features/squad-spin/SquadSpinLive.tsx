@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- player faces come from the first-party grid CDN */
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { arabicReelLabels } from "./arabicReelLabels";
 import { italianReelLabels } from "./italianReelLabels";
@@ -261,7 +262,7 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
               <input
                 inputMode="numeric"
                 value={stakeText}
-                onChange={(e) => { const raw = e.target.value.replace(/[^0-9]/g, ""); setStakeText(raw); const v = Number(raw); if (v >= MIN_STAKE) setStake(Math.min(MAX_STAKE, v)); }}
+                onChange={(e) => { const raw = latinDigits(e.target.value).replace(/[^0-9]/g, ""); setStakeText(raw); const v = Number(raw); if (v >= MIN_STAKE) setStake(Math.min(MAX_STAKE, v)); }}
                 onBlur={() => applyStake(Number(stakeText))}
                 aria-label={t("triviaMines.customStake")}
                 placeholder={t("triviaMines.customStake")}

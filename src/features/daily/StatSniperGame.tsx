@@ -278,7 +278,7 @@ export function StatSniperGame({
 
             {phase === "guessing" ? (
               <>
-                <div className="mt-3 flex items-center gap-2">
+                <div dir="ltr" className="mt-3 flex items-center gap-2">
                   <button type="button" onClick={() => nudge(-1)} aria-label="-" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70"><Minus className="size-4" /></button>
                   <input
                     type="range"
@@ -291,7 +291,7 @@ export function StatSniperGame({
                   />
                   <button type="button" onClick={() => nudge(1)} aria-label="+" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70"><Plus className="size-4" /></button>
                 </div>
-                <div className="mt-1 flex justify-between text-[10px] font-bold tabular-nums text-white/35" style={poppins}>
+                <div dir="ltr" className="mt-1 flex justify-between text-[10px] font-bold tabular-nums text-white/35" style={poppins}>
                   <span>{q.min.toLocaleString(numberLocale)}</span>
                   <span>{q.max.toLocaleString(numberLocale)}</span>
                 </div>

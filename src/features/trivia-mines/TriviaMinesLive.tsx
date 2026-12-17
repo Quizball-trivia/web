@@ -1,5 +1,6 @@
 "use client";
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useCallback, useEffect, useRef, useState, useMemo, type ReactNode } from "react";
 import { secondsShort } from "@/lib/i18n/secondsShort";
 import { useRouter } from "next/navigation";
@@ -226,7 +227,7 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
               <input
                 inputMode="numeric"
                 value={stakeText}
-                onChange={(e) => { const raw = e.target.value.replace(/[^0-9]/g, ""); setStakeText(raw); const v = Number(raw); if (v >= MIN_STAKE) setStake(Math.min(MAX_STAKE, v)); }}
+                onChange={(e) => { const raw = latinDigits(e.target.value).replace(/[^0-9]/g, ""); setStakeText(raw); const v = Number(raw); if (v >= MIN_STAKE) setStake(Math.min(MAX_STAKE, v)); }}
                 onBlur={() => applyStake(Number(stakeText))}
                 aria-label={t("triviaMines.customStake")}
                 placeholder={t("triviaMines.customStake")}

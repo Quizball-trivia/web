@@ -101,7 +101,7 @@ function Tile({ level, rewards, state, by, passLocked, current, selected, onSele
     >
       <span className="flex min-h-0 flex-1 flex-col">
         <span className="flex h-4 items-center justify-between gap-1 px-2 pt-1.5 sm:h-5 sm:px-2.5 sm:pt-2">
-          <span className="min-w-0 truncate font-poppins text-[10px] font-semibold leading-none text-white/55 sm:text-[11px]" data-road-tile-type>
+          <span className="min-w-0 truncate font-poppins text-[10px] font-semibold leading-none text-white/55 sm:text-[11px]" dir="auto" data-road-tile-type>
             {type}
           </span>
           {(passLocked || by === "pass") && (
@@ -159,7 +159,7 @@ function Pager({ chapter, last, lastLevel, progress, onChapter, copy }: { chapte
   const arrow = "flex size-9 items-center justify-center rounded-full bg-white/[0.06] text-white transition-colors hover:bg-white/[0.12] disabled:opacity-30 disabled:hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
   return (
     <div className="mt-6 flex flex-col items-center gap-2" data-road-pager>
-      <div className="flex items-center gap-2">
+      <div dir="ltr" className="flex items-center gap-2">
         <button type="button" className={arrow} onClick={() => onChapter(chapter - 1)} disabled={chapter <= 1} aria-label={copy.prev}>
           <ChevronIcon dir="left" className="size-4" />
         </button>
@@ -639,6 +639,7 @@ function RoadTrack({ road, progress, xpPerGame, viewer, className }: { road: Roa
       />
 
       <div
+        dir="ltr"
         ref={attachRow}
         role="group"
         onKeyDown={onRowKey}
