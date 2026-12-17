@@ -573,7 +573,7 @@ const id: UltimoCopy = {
   exit: "Keluar",
   soon: "Kategori pertama segera hadir.",
   guestYesterday: "Masuk untuk memainkan tantangan hari ini dan masuk peringkat. Sementara itu, mainkan tantangan hari-hari sebelumnya.",
-  playToday: "Mainkan gol hari ini",
+  playToday: "Mainkan tantangan hari ini",
   dayOver: "Hari itu sudah berakhir. Mengarahkanmu ke tantangan hari ini.",
   maintenance: "Kami sedang melakukan perbaikan singkat. Coba lagi sebentar lagi.",
   actionError: "Terjadi kesalahan. Coba lagi.",
