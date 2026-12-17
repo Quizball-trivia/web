@@ -38,7 +38,7 @@ const recordings = new Set([
   "ultimo",
 ]);
 
-// Re-recorded in the 3D match stage; the rest still play their v5 clip.
+// Recordings from the current game layouts, including the 2D Codenames board.
 const v6 = new Set(updatedPreviews);
 
 const aliases: Record<string, string> = {

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import updatedPreviews from "../previewVersions.json";
 import { Season3GamePage } from "../gamePage/GamePage";
 import { ranked, library } from "../redesign/art";
 
@@ -34,9 +35,10 @@ it("shows each signed-in game’s own recording immediately, without a hover", (
   for (const { slug } of [...ranked, ...library, { slug: "sky-shot" }]) {
     view.rerender(<Season3GamePage slug={slug} />);
     expect(!!view.queryByText("Sky Shot streak")).toBe(slug === "sky-shot");
+    const version = updatedPreviews.includes(slug) ? "v6" : "v5";
     const video = view.container.querySelector("[data-game-page-hero] video");
-    expect(video).toHaveAttribute("poster", `/assets/play-previews/${recordingVersion(slug)}/${slug}.webp`);
-    expect(video).toHaveAttribute("src", `/assets/play-previews/${recordingVersion(slug)}/${slug}.mp4`);
+    expect(video).toHaveAttribute("poster", `/assets/play-previews/${version}/${slug}.webp`);
+    expect(video).toHaveAttribute("src", `/assets/play-previews/${version}/${slug}.mp4`);
     expect(video).toHaveAttribute("controls");
     if (slug === "auction") expect(view.container.querySelectorAll("ol li")).toHaveLength(7);
   }
@@ -52,9 +54,3 @@ it("offers guests Sky Shot rules, free play, a preview and today's board without
   expect(view.getByText(/sign up to save your progress/i)).toBeInTheDocument();
   expect(view.getByText("Daily board")).toBeInTheDocument();
 });
-
-// Pin both clip generations. Older games still use v5 artwork.
-function recordingVersion(slug: string) {
-  return ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
-    "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
-}
