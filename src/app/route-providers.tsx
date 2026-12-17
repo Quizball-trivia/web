@@ -28,6 +28,7 @@ const LocaleAssetProviders = {
   de: dynamic(() => import("./locale-asset-providers.de").then((module) => module.LocaleAssetProviders)),
   fr: dynamic(() => import("./locale-asset-providers.fr").then((module) => module.LocaleAssetProviders)),
   it: dynamic(() => import("./locale-asset-providers.it").then((module) => module.LocaleAssetProviders)),
+  id: dynamic(() => import("./locale-asset-providers.id").then((module) => module.LocaleAssetProviders)),
   el: dynamic(() => import("./locale-asset-providers.el").then((module) => module.LocaleAssetProviders)),
 };
 

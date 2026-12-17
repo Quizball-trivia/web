@@ -167,7 +167,7 @@ export function FootballLogicGame({
           >
             <img
               {...optimizedRemoteImageProps(currentQuestion.imageAUrl, 448)}
-              alt={locale === "it" ? "Indizio A del rebus" : "Football logic clue A"}
+              alt={locale === "it" ? "Indizio A del rebus" : locale === "id" ? "Petunjuk A untuk teka-teki" : "Football logic clue A"}
               className="h-48 w-full rounded-[12px] bg-white/[0.06] object-contain p-4"
             />
           </div>
@@ -180,7 +180,7 @@ export function FootballLogicGame({
           >
             <img
               {...optimizedRemoteImageProps(currentQuestion.imageBUrl, 448)}
-              alt={locale === "it" ? "Indizio B del rebus" : "Football logic clue B"}
+              alt={locale === "it" ? "Indizio B del rebus" : locale === "id" ? "Petunjuk B untuk teka-teki" : "Football logic clue B"}
               className="h-48 w-full rounded-[12px] bg-white/[0.06] object-contain p-4"
             />
           </div>
@@ -197,7 +197,7 @@ export function FootballLogicGame({
 
         {/* OpenMoji icons are CC BY-SA 4.0 — attribution is a licence condition. */}
         <p className="mt-3 text-center text-[10px] text-white/30">
-          {locale === "it" ? "Icone" : "Icons"}: <a href="https://openmoji.org" target="_blank" rel="noreferrer" className="underline">OpenMoji</a> (CC BY-SA 4.0)
+          {locale === "it" ? "Icone" : locale === "id" ? "Ikon" : "Icons"}: <a href="https://openmoji.org" target="_blank" rel="noreferrer" className="underline">OpenMoji</a> (CC BY-SA 4.0)
         </p>
 
         {/* Result feedback */}

@@ -8,6 +8,6 @@ function searchKey(value: string): string {
 export function matchesQuery(mode: DemoModeCard, query: string): boolean {
   const q = searchKey(query);
   if (!q) return true;
-  return [mode.title, mode.description].flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.el ?? "", text.it ?? ""]).concat(mode.slug)
+  return [mode.title, mode.description].flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.el ?? "", text.it ?? "", text.id ?? ""]).concat(mode.slug)
     .some((text) => searchKey(text).includes(q));
 }

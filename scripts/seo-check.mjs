@@ -23,6 +23,7 @@ const clusters = [
     "pt-BR": "/pt",
     "de": "/de",
     "it": "/it",
+    "id": "/id",
     "fr": "/fr",
     "el": "/el"
   },
@@ -35,6 +36,7 @@ const clusters = [
     "pt-BR": "/pt/jogos-de-futebol/leilao-de-jogadores",
     "de": "/de/fussballspiele/fussball-auktion",
     "it": "/it/giochi-di-calcio/asta-calciatori",
+    "id": "/id/game-sepak-bola/lelang-pemain-bola",
     "fr": "/fr/jeux-de-foot/encheres-foot",
     "el": "/el/podosfairika-paixnidia/dimoprasia-podosfairiston"
   },
@@ -47,6 +49,7 @@ const clusters = [
     "pt-BR": "/pt/jogos-de-futebol/quem-sabe-mais-de-futebol",
     "de": "/de/fussballspiele/fussball-quiz-duell",
     "it": "/it/giochi-di-calcio/quiz-calcio-1v1",
+    "id": "/id/game-sepak-bola/kuis-bola-1v1",
     "fr": "/fr/jeux-de-foot/quiz-foot-1v1",
     "el": "/el/podosfairika-paixnidia/podosfairiko-kouiz-1v1"
   },
@@ -59,6 +62,7 @@ const clusters = [
     "pt-BR": "/pt/jogos-de-futebol/jogo-da-velha-de-futebol",
     "de": "/de/fussballspiele/fussball-tic-tac-toe",
     "it": "/it/giochi-di-calcio/tris-di-calcio",
+    "id": "/id/game-sepak-bola/tic-tac-toe-sepak-bola",
     "fr": "/fr/jeux-de-foot/morpion-foot",
     "el": "/el/podosfairika-paixnidia/podosfairiki-triliza"
   },
@@ -71,6 +75,7 @@ const clusters = [
     "pt-BR": "/pt/jogos-de-futebol/jogos-diarios",
     "de": "/de/fussballspiele/taegliche-raetsel",
     "it": "/it/giochi-di-calcio/sfide-giornaliere",
+    "id": "/id/game-sepak-bola/tantangan-harian",
     "fr": "/fr/jeux-de-foot/jeux-quotidiens",
     "el": "/el/podosfairika-paixnidia/kathimerina-paixnidia"
   }
@@ -110,7 +115,7 @@ for (const path of ["/en/games/auction", "/en/daily/money-drop", "/es/football-g
   check(`${path} 404`, res.status === 404, String(res.status));
 }
 // Every published game page from the sitemap: self-canonical, indexable, one H1, and an exact reciprocal hreflang cluster.
-const gamePaths = urls.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).filter((p) => /^\/(en|ka|es|tr|ru|pt|de|it|fr|el)\/(football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\//.test(p) && !pages.includes(p));
+const gamePaths = urls.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).filter((p) => /^\/(en|ka|es|tr|ru|pt|de|it|id|fr|el)\/(football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|game-sepak-bola|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\//.test(p) && !pages.includes(p));
 const alternatesOf = new Map();
 const readAlternates = async (path) => {
   if (alternatesOf.has(path)) return alternatesOf.get(path);
@@ -145,7 +150,7 @@ for (const path of Object.values(clusters[0])) {
   check(`${path} has no /demos links`, !/href="\/demos\//.test(html));
   check(`${path} server HTML is the guest variant`, /data-chrome="guest"/.test(html) && !/data-chrome="member"/.test(html));
   // Every locale-folder link on the hub must resolve (a locale without that page links to the English one).
-  const localLinks = [...new Set([...html.matchAll(/href="(\/(?:en|ka|es|tr|ru|pt|de|it|fr|el)\/(?:football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+  const localLinks = [...new Set([...html.matchAll(/href="(\/(?:en|ka|es|tr|ru|pt|de|it|id|fr|el)\/(?:football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|game-sepak-bola|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
   const dead = [];
   for (const link of localLinks) { if ((await get(link)).status !== 200) dead.push(link); }
   check(`${path} hub links resolve`, dead.length === 0, dead.join(", "));

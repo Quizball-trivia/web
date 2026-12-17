@@ -195,6 +195,30 @@ const fr = {
   "errors.INSUFFICIENT_TICKETS": "Pas assez de tickets"
 } satisfies Record<keyof typeof en, string>;
 
+const id = {
+  "dailyChallenge.answerPrefix": "Jawaban",
+  "dailyChallenge.chainComplete": "Rangkaian selesai.",
+  "dailyChallenge.correct": "Benar.",
+  "dailyChallenge.correctAnswers": "Jawaban benar",
+  "dailyChallenge.higherValueInstruction": "Pilih siapa yang nilainya lebih tinggi. Jawaban salah mengakhiri rangkaian.",
+  "dailyChallenge.imposterInstruction": "Pilih rangkaian jawaban benar yang tepat.",
+  "dailyChallenge.matchup": "Duel",
+  "dailyChallenge.pick": "Pilih",
+  "dailyChallenge.round": "Ronde",
+  "dailyChallenge.roundFailed": "Ronde gagal.",
+  "dailyChallenge.score": "Skor",
+  "common.submit": "Kirim",
+  "dailyChallenge.submitSelection": "Kirim Pilihan",
+  "dailyChallenge.typePlayerName": "Ketik nama pemain",
+  "dailyChallenge.typeYourAnswer": "Ketik jawabanmu",
+  "auth.sessionEnded": "Sesi kamu telah berakhir",
+  "notifications.challengeReceivedToast": "Tantangan dari {name}",
+  "notifications.challengeAccepted": "Tantangan diterima",
+  "notifications.challengeDeclined": "Tantangan ditolak",
+  "notifications.challengeExpired": "Tantangan kedaluwarsa",
+  "errors.INSUFFICIENT_TICKETS": "Tiket tidak cukup"
+} satisfies Record<keyof typeof en, string>;
+
 const it = {
   "dailyChallenge.answerPrefix": "Risposta",
   "dailyChallenge.chainComplete": "Catena completata.",
@@ -245,7 +269,7 @@ const el = {
 
 export type RuntimeMessageKey = keyof typeof en;
 export const RUNTIME_MESSAGE_KEYS = Object.keys(en) as RuntimeMessageKey[];
-const dictionaries: Record<Locale, Readonly<Record<RuntimeMessageKey, string>>> = { en, es, ka, tr, ru, pt, de, fr, el, it };
+const dictionaries: Record<Locale, Readonly<Record<RuntimeMessageKey, string>>> = { en, es, ka, tr, ru, pt, de, fr, el, it, id };
 
 export function translateRuntimeCopy(locale: Locale, key: RuntimeMessageKey, params?: Record<string, string | number>): string {
   const template = dictionaries[locale][key];

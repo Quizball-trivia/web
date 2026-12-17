@@ -128,6 +128,22 @@ const COPY: Record<Locale, {
       "Wer nach zehn Fragen die meisten Punkte hat, gewinnt.",
     ],
   },
+  id: {
+    description: "Sepuluh angka nyata sepak bola: biaya transfer, gol, jumlah penonton. Tebakan terdekat menang — sendiri atau langsung melawan teman.",
+    solo: "Mainkan tantangan hari ini",
+    done: (time) => `Tantangan hari ini selesai · kembali dalam ${time}`,
+    friends: "Main bareng teman (2–6)",
+    friendsHint: "Ruang privat dengan tautan: semua orang menjawab pertanyaan yang sama secara bersamaan.",
+    rules: "Cara bermain",
+    rulesTitle: "Cara bermain",
+    rulesList: [
+      "Sepuluh pertanyaan dengan angka nyata: biaya transfer, gol dalam satu musim, jumlah penonton di final.",
+      "Tantangan harian (sendiri): geser untuk memilih tebakanmu; makin dekat, makin banyak poin. 100 berarti tepat sasaran.",
+      "Main bareng teman (2 sampai 6): semua orang mendapat pertanyaan yang sama dan mengetik angka dalam 20 detik.",
+      "2 pemain: tebakan terdekat menang ronde. 3 pemain atau lebih: yang paling dekat mendapat poin terbanyak (hingga 3), lalu pemain berikutnya; +1 untuk jawaban tepat.",
+      "Pemain dengan poin terbanyak setelah sepuluh pertanyaan menang.",
+    ],
+  },
   it: {
     description: "Dieci numeri reali del calcio: costi dei trasferimenti, gol, spettatori. Vince chi si avvicina di più, da solo o in diretta con gli amici.",
     solo: "Gioca alla sfida di oggi",

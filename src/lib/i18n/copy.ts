@@ -826,6 +826,118 @@ const de: LocaleCopy = {
   },
 };
 
+const id: LocaleCopy = {
+  about: {
+    metaTitle: "Tentang QuizBall – Game Kuis Sepak Bola Multipemain",
+    metaDescription:
+      "Kenali QuizBall, game kuis sepak bola multipemain tempat para penggemar menjawab pertanyaan, menguasai bola, mencetak gol, dan berkompetisi bersama teman.",
+    title: "Tentang QuizBall",
+    subtitle: "Kuis sepak bola multipemain yang serasa pertandingan",
+    paragraphs: [
+      "QuizBall adalah game kuis sepak bola multiplayer. Jawaban benar membuatmu menguasai bola, menciptakan peluang, dan mencetak gol. Mainkan pertandingan 1v1 secara langsung, tantang teman, coba berbagai mode harian, dan naikkan peringkatmu.",
+    ],
+  },
+  terms: {
+    metaTitle: "Ketentuan Layanan – QuizBall",
+    metaDescription:
+      "Baca Ketentuan Layanan QuizBall — aturan untuk memainkan game kuis sepak bola dan menggunakan platform kami.",
+    title: "Ketentuan Layanan",
+    updated: "Terakhir diperbarui: 30 Januari 2026",
+    sections: [
+      {
+        title: "1. Persetujuan Ketentuan",
+        body: "Dengan mengakses atau menggunakan QuizBall (\"Layanan\"), kamu setuju untuk terikat oleh Ketentuan Layanan ini. Jika kamu tidak setuju dengan bagian mana pun dari ketentuan ini, kamu tidak boleh mengakses Layanan.",
+      },
+      {
+        title: "2. Deskripsi Layanan",
+        body: "QuizBall adalah game kuis sepak bola multipemain real-time. Kami menyediakan platform bagi pengguna untuk bertanding dalam kuis, mendapatkan rating, dan melacak progres mereka. Kami berhak mengubah atau menghentikan Layanan kapan saja tanpa pemberitahuan.",
+      },
+      {
+        title: "3. Akun Pengguna",
+        body: "Kamu bertanggung jawab menjaga kerahasiaan kredensial akunmu. Kamu setuju bertanggung jawab atas semua aktivitas yang terjadi melalui akunmu. Kami berhak menutup akun yang melanggar pedoman komunitas atau berbuat curang dalam permainan kompetitif.",
+      },
+      {
+        title: "4. Mata Uang dan Item Virtual",
+        body: "Layanan dapat menyediakan mata uang virtual (\"Koin\") atau item. Item ini tidak memiliki nilai di dunia nyata dan tidak dapat ditukar dengan uang tunai. Kami tidak menjamin bahwa data pengguna atau item virtual akan tetap tersedia dan tidak bertanggung jawab atas keberlangsungannya.",
+      },
+      {
+        title: "5. Perilaku yang Dilarang",
+        body: "Kamu setuju untuk tidak menggunakan Layanan untuk tujuan yang melanggar hukum atau untuk:",
+        bullets: [
+          "Melecehkan, menyalahgunakan, atau menyakiti orang lain.",
+          "Menggunakan bot, cheat, atau perangkat lunak otomatis.",
+          "Mengganggu pengoperasian Layanan sebagaimana mestinya.",
+        ],
+      },
+      {
+        title: "6. Batasan Tanggung Jawab",
+        body: "QuizBall maupun direktur, karyawan, mitra, agen, pemasok, atau afiliasinya tidak bertanggung jawab dalam keadaan apa pun atas kerugian tidak langsung, insidental, khusus, konsekuensial, atau punitif, termasuk, tetapi tidak terbatas pada, kehilangan keuntungan, data, penggunaan, reputasi baik, atau kerugian tak berwujud lainnya.",
+      },
+      {
+        title: "7. Perubahan Ketentuan",
+        body: "Kami berhak, atas kebijakan kami sendiri, mengubah atau mengganti Ketentuan ini kapan saja. Jika perubahan bersifat material, kami akan berupaya memberi pemberitahuan setidaknya 30 hari sebelum ketentuan baru berlaku.",
+      },
+      {
+        title: "8. Hubungi Kami",
+        body: "Jika kamu memiliki pertanyaan tentang Ketentuan ini, silakan hubungi kami di nika@quizball.io.",
+      },
+    ],
+  },
+  privacy: {
+    metaTitle: "Kebijakan Privasi – QuizBall",
+    metaDescription:
+      "Baca Kebijakan Privasi QuizBall untuk mengetahui cara kami mengumpulkan, menggunakan, dan melindungi data saat kamu bermain kuis sepak bola kami.",
+    title: "Kebijakan Privasi",
+    updated: "Terakhir diperbarui: 30 Januari 2026",
+    sections: [
+      {
+        title: "1. Pendahuluan",
+        body: "QuizBall (\"kami\") mengelola situs quizball.io dan aplikasi seluler (\"Layanan\"). Halaman ini menjelaskan kebijakan kami mengenai pengumpulan, penggunaan, dan pengungkapan data pribadi saat kamu menggunakan Layanan, serta pilihan yang tersedia terkait data tersebut.",
+      },
+      {
+        title: "2. Pengumpulan dan Penggunaan Informasi",
+        body: "Kami mengumpulkan beberapa jenis informasi untuk berbagai keperluan, demi menyediakan dan meningkatkan Layanan bagi kamu:",
+        bullets: [
+          "Data Pribadi: Saat menggunakan Layanan, kami mungkin meminta informasi yang dapat mengidentifikasi dirimu, seperti alamat email atau nama panggilan.",
+          "Data Penggunaan: Kami juga dapat mengumpulkan informasi tentang cara Layanan diakses dan digunakan, seperti statistik permainan dan informasi perangkat.",
+        ],
+      },
+      {
+        title: "3. Penggunaan Data",
+        body: "QuizBall menggunakan data yang dikumpulkan untuk berbagai keperluan:",
+        bullets: [
+          "Menyediakan dan memelihara Layanan",
+          "Memberi tahu kamu tentang perubahan pada Layanan kami",
+          "Memungkinkan kamu berpartisipasi dalam fitur interaktif",
+          "Memberikan layanan dan dukungan pelanggan",
+          "Memantau penggunaan Layanan",
+        ],
+      },
+      {
+        title: "4. Keamanan Data",
+        body: "Keamanan datamu penting bagi kami, tetapi perlu diingat bahwa tidak ada metode transmisi melalui Internet atau penyimpanan elektronik yang 100% aman. Kami berupaya melindungi Data Pribadimu dengan cara yang wajar menurut standar komersial, tetapi tidak dapat menjamin keamanannya secara mutlak.",
+      },
+      {
+        title: "5. Layanan Pihak Ketiga",
+        body: "Kami dapat menggunakan perusahaan dan individu pihak ketiga untuk mendukung Layanan (\"Penyedia Layanan\"), menyediakan Layanan atas nama kami, atau membantu menganalisis cara Layanan kami digunakan. Pihak ketiga ini hanya dapat mengakses Data Pribadimu untuk menjalankan tugas tersebut atas nama kami dan wajib untuk tidak mengungkapkan atau menggunakannya untuk tujuan lain.",
+      },
+      {
+        title: "6. Penyimpanan dan Penghapusan Data",
+        body: "Kamu dapat meminta penghapusan akun QuizBall dan data pribadi terkait dengan masuk ke akun, membuka Pengaturan, memilih Akun & Keamanan, lalu memilih Hapus Akun. Akunmu akan segera dinonaktifkan dan dijadwalkan untuk dihapus. Kamu juga dapat menghubungi kami di nika@quizball.io untuk meminta bantuan menghapus akun.",
+      },
+    ],
+  },
+  landing: {
+    metaTitle: "QuizBall – Game Kuis Sepak Bola Multipemain",
+    metaDescription:
+      "Mainkan duel kuis sepak bola langsung bersama teman. Jawab pertanyaan, kuasai bola, cetak gol, dan naikkan peringkatmu.",
+    languageSwitch: "ქართული",
+    aboutLink: "Tentang Kami",
+    termsLink: "Ketentuan",
+    privacyLink: "Privasi",
+  },
+};
+
 const it: LocaleCopy = {
   about: {
     metaTitle: "Quizball: gioco multiplayer di quiz sul calcio",
@@ -1162,7 +1274,7 @@ const el: LocaleCopy = {
   },
 };
 
-const copy: Record<Locale, LocaleCopy> = { en, ka, es, tr, ru, pt, de, it, fr, el };
+const copy: Record<Locale, LocaleCopy> = { en, ka, es, tr, ru, pt, de, id, it, fr, el };
 
 export function getCopy(locale: Locale): LocaleCopy {
   return copy[locale];

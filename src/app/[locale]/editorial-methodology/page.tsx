@@ -70,7 +70,7 @@ export default async function EditorialMethodologyPage({
           <ChevronLeft className="size-4" aria-hidden />
           {copy.backLabel}
         </Link>
-        <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : "QuizBall home"}>
+        <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : locale === "id" ? "Beranda Quizball" : "QuizBall home"}>
           <AppLogo size="md" />
         </Link>
         <LanguageSwitcher locale={locale} />

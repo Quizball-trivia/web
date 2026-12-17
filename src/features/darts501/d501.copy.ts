@@ -253,6 +253,43 @@ const copy = {
     legOf: (n: number, of: number) => `Leg ${n}/${of}`, legWon: (name: string) => `${name} gewinnt das Leg`, legWonYou: "Du gewinnst das Leg!", legNoCheckout: "Kein Checkout: der niedrigste Rest gewinnt", legOut: "Alle Pfeile sind weg",
     nextLeg: "Nächstes Leg kommt…", legsStat: "Legs", legsDetail: (n: number) => `${n} ${n === 1 ? "Leg" : "Legs"}`,
   },
+  id: {
+    brand: ["Dart Sepak Bola", "501"] as const,
+    title: "Dart Sepak Bola 501", tag: "Dart sepak bola bersama pesepak bola · satu leg per hari",
+    lines: [
+      "Mulai dengan 501 poin. Setiap dart adalah pesepak bola dari kategori hari ini: nilainya mengurangi skor kamu.",
+      "Selesaikan dengan skor antara 0 dan −10 untuk menang. Skor di atas 180 tidak dihitung; jika skor turun melewati −10, giliranmu hangus.",
+      "10 dart. Selesaikan dengan jumlah dart sesedikit mungkin.",
+    ],
+    roomLines: ["Bergiliran melempar, masing-masing dengan skor 501 sendiri.", "Setelah ada yang menutup leg dengan skor 0 hingga −10, ronde selesai; yang paling dekat ke 0 menang. Pemenang ditentukan dari 3 leg terbaik.", "Skor di atas 180, melewati −10, nama salah, atau waktu habis: skor tidak dihitung."],
+    dartsWord: (n: number) => (n === 1 ? "lemparan" : "lemparan"),
+    left: "Keluar", darts: (n: number) => `${n} dart`, dartsLeft: (n: number) => `Sisa ${n} dart`,
+    window: (lo: number, hi: number) => `Tutup dengan skor ${lo}–${hi}`, maxHint: "Maksimal 180 poin per lemparan",
+    typeMore: "Ketik nama lengkap atau pilih saran",
+    placeholder: "Sebutkan nama pemain", say: "Lempar", giveUp: "Menyerah", asOf: (d: string) => `Hingga ${d}`,
+    score: (name: string, stat: number) => `${name} −${stat}`, checkout: (name: string, stat: number) => `Berhasil menutup! ${name} −${stat}`, perfect: "Tepat sasaran: tepat 0!",
+    bust: (name: string, stat: number) => `Giliran hangus! ${name} (${stat}) melewati −10`, over180: (name: string, stat: number) => `${name} bernilai ${stat}: lebih dari 180, tanpa skor`,
+    miss: (t: string) => `${t} tidak berlaku di sini: tanpa skor`, repeat: (t: string) => `${t} sudah dilempar: coba pemain lain`,
+    uncovered: (t: string) => `Data ${t} tidak tersedia: coba pemain lain`,
+    unknown: (t: string) => `Kami tidak kenal "${t}": periksa ejaannya`, ambiguous: (t: string) => `"${t}" cocok dengan lebih dari satu pemain: ketik nama lengkap`, time: "Waktu habis: tanpa skor",
+    bogey: (name: string, stat: number) => `${name} bernilai ${stat}: tidak bisa dicapai dalam tiga lemparan, tanpa skor`, tagBogey: "Bogey",
+    outs: (n: number) => `${n} pemain bisa menutup dari sini`,
+    lastThrows: (name: string, at: number) => `${name} menutup leg dengan ${at}: pemain lain menyelesaikan lemparan mereka, lalu yang paling dekat ke 0 menang`,
+    tagBust: "Giliran hangus", tagOver: "180+", tagMiss: "Tanpa skor", tagOut: "Berhasil menutup", tagTime: "Waktu",
+    endCheckout: (n: number) => `Berhasil menutup dalam ${n} dart!`, endDarts: "Dart habis", endGaveUp: "Kamu menyerah", endLeft: (r: number) => `Sisa ${r}`,
+    finishesCount: (n: number, from: number) => n === 0 ? `Tak ada yang berhasil menutup dari ${from}` : `${n} pemain bisa menutup dari ${from}`,
+    finishesLater: "Nama mereka akan terlihat besok, saat permainan hari ini ditutup.",
+    boardPoints: (out: boolean, darts: number, left: number) => (out ? `✓ ${darts}` : `Sisa ${left}`), boardLabel: "Hasil",
+    boardHint: "✓ = berhasil menutup, dengan jumlah lemparan yang dipakai. Jumlah lemparan paling sedikit diutamakan, lalu yang paling dekat ke 0; setelah itu skor yang tersisa.",
+    staleThrow: "Skormu berubah di tab lain, jadi lemparan itu tidak dihitung: lempar lagi.",
+    benched: "dicadangkan (waktu habis selama 3 giliran)",
+    finishesTitle: "Kamu bisa menutup dengan",
+    shareText: (n: number, result: string, row: string) => `Dart Sepak Bola 501 #${n}: ${result}
+${row}`,
+    yourTurn: "Giliranmu melempar", seatTurn: (name: string) => `Giliran ${name} melempar`, waiting: "Tunggu giliranmu", sending: "Memeriksa…",
+    legOf: (n: number, of: number) => `Leg ${n}/${of}`, legWon: (name: string) => `${name} menang di leg ini`, legWonYou: "Kamu menang di leg ini!", legNoCheckout: "Tidak ada yang berhasil menutup: skor terendah menang", legOut: "Semua kehabisan lemparan",
+    nextLeg: "Leg berikutnya segera dimulai…", legsStat: "Jumlah leg", legsDetail: (n: number) => `${n} leg`,
+  },
   it: {
     brand: ["Freccette", "501"] as const,
     title: "Freccette 501", tag: "Freccette con i calciatori · una manche al giorno",
@@ -369,7 +406,7 @@ export const d501Copy = (locale: string) => copy[asWordLocale(locale)];
 /** Numbers that are not counts say what they are under the title (€m as tenable.figures writes it); counts need no label. */
 const UNIT_LABELS: Partial<Record<string, Record<ReturnType<typeof asWordLocale>, string>>> = {
   market_value_eur_m: {
-    en: "Market value in €m", es: "Valor de mercado en M€", pt: "Valor de mercado em milhões de euros", de: "Marktwert in Mio. €", it: "Valore di mercato in €m", fr: "Valeur marchande en M€",
+    en: "Market value in €m", es: "Valor de mercado en M€", pt: "Valor de mercado em milhões de euros", de: "Marktwert in Mio. €", id: "Nilai pasar dalam juta euro", it: "Valore di mercato in €m", fr: "Valeur marchande en M€",
     tr: "Piyasa değeri (milyon €)", ka: "საბაზრო ღირებულება (მლნ €)", ru: "Рыночная стоимость (млн €)", el: "Αγοραία αξία (εκατ. €)",
   },
 };

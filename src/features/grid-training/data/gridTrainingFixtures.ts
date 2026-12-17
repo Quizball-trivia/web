@@ -19,7 +19,7 @@ function criterion(
   labelKa: string,
   labelEs: string,
   labelTr: string,
-  more: Pick<FootballGridCriterionView, 'labelRu' | 'labelPt' | 'labelDe' | 'labelFr' | 'labelIt' | 'labelEl'>,
+  more: Pick<FootballGridCriterionView, 'labelRu' | 'labelPt' | 'labelDe' | 'labelFr' | 'labelIt' | 'labelId' | 'labelEl'>,
 ): FootballGridCriterionView {
   return { id, key: id, family, labelEn, labelKa, labelEs, labelTr, ...more, assetKey: id, difficulty: 'normal' };
 }
@@ -29,14 +29,14 @@ export const GRID_TRAINING_BOARD: FootballGridBoardView = {
   boardVersion: 1,
   checksum: 'training',
   rows: [
-    criterion('real-madrid-cf', 'club', 'Real Madrid CF', 'რეალ მადრიდი', 'Real Madrid CF', 'Real Madrid CF', { labelIt: 'Real Madrid', labelRu: 'Реал Мадрид', labelPt: 'Real Madrid', labelDe: 'Real Madrid', labelFr: 'Real Madrid', labelEl: 'Ρεάλ Μαδρίτης' }),
-    criterion('manchester-united', 'club', 'Manchester United', 'მანჩესტერ იუნაიტედი', 'Manchester United', 'Manchester United', { labelIt: 'Manchester United', labelRu: 'Манчестер Юнайтед', labelPt: 'Manchester United', labelDe: 'Manchester United', labelFr: 'Manchester United', labelEl: 'Μάντσεστερ Γιουνάιτεντ' }),
-    criterion('juventus', 'club', 'Juventus', 'იუვენტუსი', 'Juventus', 'Juventus', { labelIt: 'Juventus', labelRu: 'Ювентус', labelPt: 'Juventus', labelDe: 'Juventus', labelFr: 'Juventus', labelEl: 'Γιουβέντους' }),
+    criterion('real-madrid-cf', 'club', 'Real Madrid CF', 'რეალ მადრიდი', 'Real Madrid CF', 'Real Madrid CF', { labelIt: 'Real Madrid', labelId: 'Real Madrid', labelRu: 'Реал Мадрид', labelPt: 'Real Madrid', labelDe: 'Real Madrid', labelFr: 'Real Madrid', labelEl: 'Ρεάλ Μαδρίτης' }),
+    criterion('manchester-united', 'club', 'Manchester United', 'მანჩესტერ იუნაიტედი', 'Manchester United', 'Manchester United', { labelIt: 'Manchester United', labelId: 'Manchester United', labelRu: 'Манчестер Юнайтед', labelPt: 'Manchester United', labelDe: 'Manchester United', labelFr: 'Manchester United', labelEl: 'Μάντσεστερ Γιουνάιτεντ' }),
+    criterion('juventus', 'club', 'Juventus', 'იუვენტუსი', 'Juventus', 'Juventus', { labelIt: 'Juventus', labelId: 'Juventus', labelRu: 'Ювентус', labelPt: 'Juventus', labelDe: 'Juventus', labelFr: 'Juventus', labelEl: 'Γιουβέντους' }),
   ],
   columns: [
-    criterion('br', 'country', 'Brazil', 'ბრაზილია', 'Brasil', 'Brezilya', { labelIt: 'Brasile', labelRu: 'Бразилия', labelPt: 'Brasil', labelDe: 'Brasilien', labelFr: 'Brésil', labelEl: 'Βραζιλία' }),
-    criterion('fr', 'country', 'France', 'საფრანგეთი', 'Francia', 'Fransa', { labelIt: 'Francia', labelRu: 'Франция', labelPt: 'França', labelDe: 'Frankreich', labelFr: 'France', labelEl: 'Γαλλία' }),
-    criterion('ar', 'country', 'Argentina', 'არგენტინა', 'Argentina', 'Arjantin', { labelIt: 'Argentina', labelRu: 'Аргентина', labelPt: 'Argentina', labelDe: 'Argentinien', labelFr: 'Argentine', labelEl: 'Αργεντινή' }),
+    criterion('br', 'country', 'Brazil', 'ბრაზილია', 'Brasil', 'Brezilya', { labelIt: 'Brasile', labelId: 'Brasil', labelRu: 'Бразилия', labelPt: 'Brasil', labelDe: 'Brasilien', labelFr: 'Brésil', labelEl: 'Βραζιλία' }),
+    criterion('fr', 'country', 'France', 'საფრანგეთი', 'Francia', 'Fransa', { labelIt: 'Francia', labelId: 'Prancis', labelRu: 'Франция', labelPt: 'França', labelDe: 'Frankreich', labelFr: 'France', labelEl: 'Γαλλία' }),
+    criterion('ar', 'country', 'Argentina', 'არგენტინა', 'Argentina', 'Arjantin', { labelIt: 'Argentina', labelId: 'Argentina', labelRu: 'Аргентина', labelPt: 'Argentina', labelDe: 'Argentinien', labelFr: 'Argentine', labelEl: 'Αργεντινή' }),
   ],
 };
 

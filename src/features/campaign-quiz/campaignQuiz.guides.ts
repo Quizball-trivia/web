@@ -9,7 +9,7 @@ export interface CampaignQuizGuide {
   practiceLabel: string;
 }
 
-type GuideLocale = Extract<CampaignQuizLocale, 'en' | 'es' | 'ka' | 'tr' | 'fr' | 'it'>;
+type GuideLocale = Extract<CampaignQuizLocale, 'en' | 'es' | 'ka' | 'tr' | 'fr' | 'it' | 'id'>;
 
 const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = {
   'guess-the-player': {
@@ -68,6 +68,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       ],
       practiceSlug: 'career-path',
       practiceLabel: 'Kariyerden Futbolcu Tahmin Etme ile pratik yap',
+    },
+    id: {
+      eyebrow: "Tips kuis tebak pemain",
+      heading: "Cara menebak pemain sepak bola dari petunjuk",
+      introduction:
+        "Untuk menebak pemain sepak bola, gunakan setiap petunjuk sebagai penyaring. Mulai dari negara asal, lalu lihat urutan klubnya. Satu pencapaian unik sering kali bisa memastikan jawabannya.",
+      tips: [
+        "Mulai dari negara asal dan posisi. Keduanya bisa membantu menyingkirkan sebagian besar dari empat pilihan sebelum kamu memakai petunjuk klub.",
+        "Baca urutan klubnya. Kembali ke klub lama, masa pinjaman, atau pindah liga sering kali lebih berguna daripada klub terbesar dalam daftar.",
+        "Gunakan trofi dan rekor untuk memastikan jawaban. Pencapaian yang khas adalah petunjuk kuat, tapi pastikan semuanya cocok dengan perjalanan kariernya.",
+        "Main lagi dengan kumpulan baru. Pengulangan membantumu menghubungkan pemain dengan perjalanan kariernya, bukan sekadar menghafal satu jawaban.",
+      ],
+      practiceSlug: "career-path",
+      practiceLabel: "Berlatih dengan kuis Jejak Karier",
     },
     it: {
       eyebrow: "Consigli per il quiz Indovina il calciatore",
@@ -155,6 +169,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       practiceSlug: 'guess-the-player',
       practiceLabel: 'Futbolcu Bilmece ile pratik yap',
     },
+    id: {
+      eyebrow: "Tips kuis Jejak Karier",
+      heading: "Cara mengenali pemain dari perjalanan kariernya",
+      introduction:
+        "Jangan mencoba mengingat semua transfer sekaligus. Baca urutan klubnya dan cari perpindahan yang membuat pemain itu unik.",
+      tips: [
+        "Mulai dari akademi atau klub senior pertamanya. Awal karier yang khas bisa langsung menyingkirkan sebagian besar pilihan.",
+        "Perhatikan perpindahan liga dan kembalinya pemain ke klub lama. Pindah ke luar negeri atau menjalani periode kedua di klub yang sama sering jadi petunjuk terkuat.",
+        "Bedakan transfer permanen dengan peminjaman. Singgah sebentar di sebuah klub bisa membuat dua perjalanan karier yang tampak mirip menjadi sangat berbeda.",
+        "Gunakan klub terakhir untuk mengecek jawaban, bukan sebagai tebakan pertamamu. Telusuri seluruh perjalanan kariernya sebelum menentukan pilihan.",
+      ],
+      practiceSlug: "guess-the-player",
+      practiceLabel: "Berlatih dengan kuis Tebak Pemain",
+    },
     it: {
       eyebrow: "Consigli per il quiz sul percorso di carriera",
       heading: "Come identificare un calciatore dal suo percorso di carriera",
@@ -240,6 +268,20 @@ const GUIDES: Record<string, Partial<Record<GuideLocale, CampaignQuizGuide>>> = 
       ],
       practiceSlug: 'premier-league',
       practiceLabel: 'Premier Lig Quiz ile pratik yap',
+    },
+    id: {
+      eyebrow: "Tips kuis lambang klub sepak bola",
+      heading: "Cara mengenali lambang klub sepak bola",
+      introduction:
+        "Lambang klub lebih mudah diingat jika kamu mengaitkan detailnya dengan suatu tempat atau cerita, bukan menghafal seluruh gambarnya.",
+      tips: [
+        "Cari simbol kota terlebih dahulu: kapal, menara, burung, dan bangunan terkenal setempat sering kali langsung menunjukkan klub asalnya.",
+        "Jadikan warna sebagai petunjuk pendukung. Beberapa klub memakai palet yang sama, jadi cocokkan juga dengan simbol utama.",
+        "Periksa huruf, tanggal, dan moto di sekeliling lambang. Detail kecil bisa membedakan lambang yang bentuknya mirip.",
+        "Perhitungkan desain ulang. Lambang modern mungkin menyederhanakan lambang lama sambil mempertahankan satu simbol yang mudah dikenali.",
+      ],
+      practiceSlug: "premier-league",
+      practiceLabel: "Berlatih dengan kuis Liga Inggris",
     },
     it: {
       eyebrow: "Consigli per il quiz sugli stemmi di calcio",

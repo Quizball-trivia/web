@@ -420,6 +420,62 @@ export const ABOUT_GAME_MODES_COPY: Record<Locale, AboutGameModesCopy> = {
     ],
     rankedMeta: "Meist 12–18 Fragen · etwa 5 Minuten · Rangpunkte zählen",
   },
+  id: {
+    overviewEyebrow: "Tentang game",
+    overviewTitle: "Pengetahuan sepak bola yang terasa seperti pertandingan",
+    modesEyebrow: "Mode permainan",
+    modesTitle: "Cara bermain QuizBall",
+    modesIntro:
+      "Asah kemampuan lewat tantangan harian, tantang teman tanpa tekanan peringkat, atau ikuti duel kompetitif 1v1 dan naikkan peringkat. Tiap mode menguji pengetahuan sepak bola dengan cara berbeda.",
+    modes: [
+      {
+        id: "ranked",
+        title: "Duel 1v1 Berperingkat",
+        body:
+          "Mainkan duel langsung, rebut penguasaan bola dengan jawaban benar, cetak gol, dan raih RP untuk naik peringkat di QuizBall.",
+      },
+      {
+        id: "friendly",
+        title: "Duel 1v1 Persahabatan",
+        body:
+          "Buat atau gabung ke ruang privat dan mainkan pertandingan dengan teman memakai aturan khusus. Tidak ada Poin Peringkat yang dipertaruhkan.",
+      },
+      {
+        id: "daily",
+        title: "Tantangan harian",
+        body:
+          "Mainkan rangkaian kuis sepak bola singkat yang berganti-ganti, termasuk Tebak Pemain, Benar atau Salah, Jejak Karier, Lebih Tinggi atau Lebih Rendah, dan Money Drop. Kembali lagi untuk tantangan baru.",
+      },
+      {
+        id: "auction",
+        title: "Lelang Pemain",
+        body:
+          "Ikuti lelang pemain bola online. Atur anggaran, ajukan tawaran, dan susun tim impianmu. Kamu bisa mencoba mode latihan gratis tanpa akun.",
+      },
+    ],
+    rankedEyebrow: "Mode kompetitif",
+    rankedTitle: "Cara Kerja Duel 1v1 Berperingkat",
+    rankedIntro:
+      "Di Mode Peringkat, kamu menjawab pertanyaan sepak bola dalam laga singkat melawan pemain lain secara langsung.",
+    rankedSteps: [
+      {
+        title: "Blokir kategori",
+        body:
+          "Tiga kategori sepak bola acak akan muncul. Setiap pemain mencoret satu kategori, lalu laga berlangsung dengan kategori yang tersisa.",
+      },
+      {
+        title: "Rebut penguasaan bola",
+        body:
+          "Kedua pemain menjawab pertanyaan secara langsung. Jawaban benar mengubah penguasaan bola, membangun serangan, dan membuka peluang untuk mencetak gol.",
+      },
+      {
+        title: "Cetak gol dan naik peringkat",
+        body:
+          "Gol menentukan hasil. Setelah laga, Poin Peringkat memperbarui tingkat dan posisi kamu di papan peringkat.",
+      },
+    ],
+    rankedMeta: "Biasanya 12–18 pertanyaan · Sekitar 5 menit · Poin Peringkat dipertaruhkan",
+  },
   it: {
     overviewEyebrow: "Il gioco",
     overviewTitle: "La conoscenza del calcio si gioca come una partita",
