@@ -218,11 +218,45 @@ function partnerHostResponse(req: NextRequest, partner: PartnerSlug, nonce: stri
   return res;
 }
 
+// Keep the public URL in Arabic. The deployment router matches ASCII
+// filesystem segments reliably, while dynamic slugs are decoded by Next.
+const arabicStaticGames = new Map(Object.entries({
+  "اختر-المختلف": "football-odd-one-out",
+  "الأسماء-الحركية": "football-codenames",
+  "سهام-كرة-القدم-501": "football-darts-501",
+  "درافت-كرة-القدم": "football-draft-game",
+  "سلسلة-أسماء-اللاعبين": "football-name-chain",
+  "لعب-للناديين": "played-for-both-clubs",
+  "روابط-كرة-القدم": "football-connections",
+  "سباق-المنتخبات": "football-horserace",
+  "التحديات-اليومية": "daily-challenges"
+}));
+
+function arabicDestination(pathname: string) {
+  const parts = pathname.split("/");
+  if (parts[1] !== "ar" || parts.length > 4) return null;
+  const folder = decodedPath(parts[2] ?? "");
+  const slug = decodedPath(parts[3] ?? "");
+  if (slug && !/^[a-z0-9ء-غف-ي]+(?:-[a-z0-9ء-غف-ي]+)*$/.test(slug)) return null;
+  if (folder === PUBLIC_GAMES_FOLDER.ar) {
+    if ([...arabicStaticGames.values()].includes(slug)) return null;
+    const leaf = arabicStaticGames.get(slug) ?? slug;
+    return "/ar/ar-games" + (leaf ? "/" + leaf : "");
+  }
+  if (folder === CAMPAIGN_HUB_FOLDER.ar) {
+    return "/ar/ar-quizzes" + (slug ? "/" + slug : "");
+  }
+  return null;
+}
+
 export async function middleware(req: NextRequest) {
   const access = await checkStagingAccess(req);
   if (access) return access;
 
   const { pathname } = req.nextUrl;
+  if (/^\/[^/]+\/ar-(games|quizzes)(?:\/|$)/.test(decodedPath(pathname))) {
+    return new NextResponse("Not found", { status: 404 });
+  }
   // Additional staging matches only need the password check.
   if (pathname.startsWith("/api/") || pathname.startsWith("/_next/") || pathname.includes(".")) return NextResponse.next();
   const nonce = generateNonce();
@@ -364,7 +398,12 @@ export async function middleware(req: NextRequest) {
   // correctly. headers() in App Router can't see the request URL on its own.
   // Pathname only — localeFromPathname only inspects the first segment so
   // including the query string would just be noise.
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  const destination = arabicDestination(pathname);
+  const url = req.nextUrl.clone();
+  if (destination) url.pathname = destination;
+  const res = destination
+    ? NextResponse.rewrite(url, { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   res.headers.set("Content-Security-Policy", csp);
   res.headers.set("x-pathname", pathname);
   res.headers.set("x-nonce", nonce);
