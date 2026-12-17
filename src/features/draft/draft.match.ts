@@ -1,4 +1,25 @@
-import { rng, type MatchGoal, type Slot } from "./draft.rules";
+import { matchDayGoals, rng, type DayGoal, type MatchDay, type MatchGoal, type Pick as DraftPick, type Slot } from "./draft.rules";
+
+/** A two-leg tie as the second team sees it: its goals first, the legs in the order they were played (its home leg second). */
+export function flipTie(t: MatchDay): MatchDay {
+  const by = (key: MatchDay["battles"][number]["key"]) => t.battles.find((b) => b.key === key)!;
+  const turn = (b: MatchDay["battles"][number], key: MatchDay["battles"][number]["key"]) => ({ key, mine: b.theirs, theirs: b.mine, winner: b.winner === null ? null : ((1 - b.winner) as 0 | 1) });
+  return {
+    ...t, goals: [t.goals[1], t.goals[0]], legs: [[t.legs[0][1], t.legs[0][0]], [t.legs[1][1], t.legs[1][0]]],
+    penalties: t.penalties ? [t.penalties[1], t.penalties[0]] : null, winner: (1 - t.winner) as 0 | 1,
+    battles: [turn(by("defence"), "attack"), turn(by("midfield"), "midfield"), turn(by("attack"), "defence")],
+  };
+}
+
+/**
+ * The goals of each leg with the viewer's side as 0. They are drawn from the first team's side whoever is watching, so
+ * both players see the same scorers in the same minutes. `second`: the viewer is the second team.
+ */
+export function tieGoals(seed: string, legs: MatchDay["legs"], slots: Slot[], mine: (DraftPick | null)[], theirs: (DraftPick | null)[], second: boolean): DayGoal[][] {
+  return legs.map(([own, other], i) => (second
+    ? matchDayGoals(`${seed}|${i}`, [other, own], slots, theirs, mine).map((g) => ({ ...g, side: (1 - g.side) as 0 | 1 }))
+    : matchDayGoals(`${seed}|${i}`, [own, other], slots, mine, theirs)));
+}
 
 /**
  * The picture of one match, worked out from its goals alone: where the ball is at any minute and where 22 players stand.

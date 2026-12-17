@@ -10,6 +10,7 @@ import { Target } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { SuggestBox, type SuggestLookup } from "@/features/tenable/SuggestBox";
+import { GameBrief } from "@/features/online-kit/GameBrief";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { PartyPage, PartyResults, scoreSourceAttr, toPartyStandings, useScoreFlights, type WordSeat } from "@/features/wordgames/party";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
@@ -159,7 +160,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   );
   const middle = (
     <>
-      {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
+      {view.phase === "intro" && <><CountIn label={c.startsIn} value={Math.max(1, secs)} /><GameBrief game="darts501" locale={locale} /></>}
       <CategoryCard className="mt-3" locale={locale} category={view.current} />
       {stage3d && !onSet && <D501Stage className="mt-3 h-44 shrink-0 sm:h-60" darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
       {!onSet && board}
@@ -234,12 +235,23 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
         {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/football-darts-501" />}
+        {view.legLog && view.legLog.length > 0 && (
+          <ul data-d501-legs className="mt-4 space-y-1.5">
+            {view.legLog.map((leg, i) => (
+              <li key={i} className="grid grid-cols-[1fr_auto_1fr] items-center rounded-xl bg-white/[0.07] px-4 py-2 text-center tabular-nums" style={poppins}>
+                <span className={cn("text-lg font-black", leg.winner === me ? "text-brand-green-light" : "text-white/70")}>{leg.left[me]}</span>
+                <span className="text-xs font-bold uppercase text-white/60">{t.legOf(i + 1, view.legs)}</span>
+                <span className={cn("text-lg font-black", leg.winner === rival ? "text-white" : "text-white/70")}>{leg.left[rival]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
             <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
               <p className="truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].leftTotal}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.left}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.leftAll}</p>
             </div>
           ))}
         </div>

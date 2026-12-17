@@ -10,12 +10,13 @@ import { GreenButton, QuietButton, TopBar, poppins } from "@/features/wordgames/
 import type { AvatarCustomization } from "@/types/game";
 import { draftCopy, type DraftText } from "./draft.copy";
 import type { ChallengeTarget } from "./draft.engine";
+import { tieGoals } from "./draft.match";
 import { MINUTES, useMatchMinute } from "./draft.clock";
 import { ShareSheet, useEscape } from "./DraftShareCard";
 import { SpinCard, useReels, type Rolling } from "./DraftReels";
 import { SigningCard, useRunningNumber, useSigning, type Signing } from "./DraftSigning";
 import {
-  ACADEMY_RATING, BUDGET, FORMATIONS, XI, budgetFor, destination, effective, inXi, lines, matchDayGoals, priceOf, rateSeason, seasonStats, shareSquares, spentOn, wallet,
+  ACADEMY_RATING, BUDGET, FORMATIONS, XI, budgetFor, destination, effective, inXi, lines, priceOf, rateSeason, seasonStats, shareSquares, spentOn, wallet,
   type ClubSeason, type DraftPlayer, type Era, type FormationId, type League, type Lines, type MatchDay, type Pick, type Prediction, type Pos, type SeasonResult, type Slot, type Variant,
 } from "./draft.rules";
 
@@ -949,10 +950,12 @@ function LineBars({ c, team }: { c: DraftText; team: Lines }) {
 const LEG_REVEAL_MS = 8000;
 const LEG_BEAT_MS = 1200;
 
-export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = false, onFinish, onGoal, onBack, backLabel, onAgain, onExit, resultNote }: {
+export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam = false, reveal = false, onFinish, onGoal, onBack, backLabel, onAgain, onExit, resultNote }: {
   locale: string; match: MatchDay; me: BoardSeat; rival: BoardSeat; slots: Slot[];
   /** Names the scorers; the same pairing always shows the same goals. */
   seed?: string;
+  /** The viewer is the tie's second team: away in the first leg. */
+  secondTeam?: boolean;
   /** Play both legs out on a clock before showing the result. */
   reveal?: boolean; onFinish?: (won: boolean) => void; onGoal?: (mine: boolean) => void;
   /** A head-to-head from the result screen returns there instead of starting a new draft. */
@@ -979,7 +982,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = f
     finished.current = true;
     onFinish?.(won);
   }, [over, won, onFinish]);
-  const legGoals = useMemo(() => (seed ? match.legs.map((score, i) => matchDayGoals(`${seed}|${i}`, score, slots, me.picks, rival.picks)) : [[], []]), [seed, match.legs, slots, me.picks, rival.picks]);
+  const legGoals = useMemo(() => (seed ? tieGoals(seed, match.legs, slots, me.picks, rival.picks, secondTeam) : [[], []]), [seed, match.legs, slots, me.picks, rival.picks, secondTeam]);
   // Each leg's score so far; a finished leg counts in full.
   const sofar = (i: 0 | 1): [number, number] => {
     if (over || i < leg) return match.legs[i];
@@ -1003,7 +1006,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, reveal = f
   };
   const legRow = (i: 0 | 1, s: [number, number]) => (
     <div className={cn("rounded-xl px-2 py-1.5 text-center", !over && i === leg ? "bg-brand-blue" : "bg-surface-card")}>
-      <p className="text-[11px] font-bold leading-tight text-white/75">{c.legN(i + 1)} · {i === 0 ? c.legHome : c.legAway}</p>
+      <p className="text-[11px] font-bold leading-tight text-white/75">{c.legN(i + 1)} · {(i === 0) !== secondTeam ? c.legHome : c.legAway}</p>
       <p className={cn("text-xl font-black tabular-nums leading-tight", !over && i > leg && "text-white/30")} style={poppins}>{s[0]}–{s[1]}</p>
     </div>
   );

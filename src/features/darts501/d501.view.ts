@@ -82,6 +82,8 @@ export interface D501View {
   outs?: number | null;
   /** `missed`: what would have checked out from the viewer's own score. */
   legEnd: { winner: number | null; reason: "checkout" | "darts" | "out"; missed?: Array<{ name: string; value: number }> } | null;
+  /** Every finished leg: each seat's score as it ended, and who took it (older servers send none). */
+  legLog?: Array<{ left: number[]; winner: number | null }>;
   final: boolean;
   standings: Array<{ seat: number; points: number; roundWins: number; place: number }> | null;
   deadline: string | null;

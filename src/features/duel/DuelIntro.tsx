@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DuelStatePayload } from "@/lib/realtime/socket.types";
+import { gameBrief } from "@/features/online-kit/brief.copy";
+import type { Locale } from "@/lib/i18n/locale";
 import type { DuelCopy } from "./duel.copy";
 import type { AvatarCustomization } from "@/types/game";
 import { SEAT_LABEL } from "./duel.seats";
@@ -12,11 +14,11 @@ import { DuelAvatar, seatAvatar } from "./DuelAvatar";
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /**
- * The versus screen every duel opens with: both players, the game's three rules, then the countdown the server
+ * The versus screen every duel opens with: both players, the game's length and key rules, then the countdown the server
  * runs (status "countdown"). At the ready gate it waits for the rival's screen instead.
  */
-export function DuelIntro({ snapshot, names, copy, secondsLeft }: {
-  snapshot: DuelStatePayload; names: [string, string]; copy: DuelCopy; secondsLeft: number | null;
+export function DuelIntro({ snapshot, names, copy, locale, secondsLeft }: {
+  snapshot: DuelStatePayload; names: [string, string]; copy: DuelCopy; locale: Locale; secondsLeft: number | null;
 }) {
   const me = snapshot.mySeat;
   const rival = me === 0 ? 1 : 0;
@@ -38,7 +40,7 @@ export function DuelIntro({ snapshot, names, copy, secondsLeft }: {
       </div>
 
       <ul className="mt-8 w-full space-y-2 rounded-2xl border border-white/10 bg-transparent px-4 py-3 text-left">
-        {copy.intro.rules[snapshot.game].map((line) => (
+        {gameBrief(snapshot.game, locale).map((line) => (
           <li key={line} className="flex gap-2.5 text-sm leading-snug text-white/85"><span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-green" />{line}</li>
         ))}
       </ul>

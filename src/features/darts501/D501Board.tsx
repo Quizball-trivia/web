@@ -196,7 +196,7 @@ export function DartLog({ locale, darts, who, limit = 6, className }: { locale: 
                 <p className={cn("truncate font-bold", !counted && "text-white/60", d.verdict === "miss" && "line-through decoration-white/40")}>{d.name ?? d.text}</p>
                 {who && <p className="truncate text-[11px] font-semibold text-white/45">{who(d.by)}</p>}
               </div>
-              {d.stat !== null && <span className={cn("shrink-0 text-xs font-black tabular-nums", counted ? "text-white" : "text-white/45 line-through")} style={poppins}>−{d.stat}</span>}
+              {d.stat !== null && <span className={cn("shrink-0 text-xs font-black tabular-nums", counted ? "text-white" : "text-white/45 line-through")} style={poppins}>{counted ? "−" : ""}{d.stat}</span>}
               {t && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide", TAG_TONE[d.verdict as keyof typeof TAG_TONE])}>{t}</span>}
               <span className="w-10 shrink-0 text-right text-base font-black tabular-nums" style={poppins}>{d.after}</span>
             </motion.li>

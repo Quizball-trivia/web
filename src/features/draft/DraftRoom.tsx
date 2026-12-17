@@ -7,7 +7,8 @@ import { Frame, Sheet, QuietButton, GreenButton, useResendRetained } from "@/fea
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { draftCopy } from "./draft.copy";
 import { DraftBoard, MatchDayView, RoomTable, type BoardSeat } from "./DraftViews";
-import { FORMATIONS, lines, type ClubSeason, type League, type MatchDay, type SeasonResult } from "./draft.rules";
+import { flipTie } from "./draft.match";
+import { FORMATIONS, lines, type ClubSeason, type League, type SeasonResult } from "./draft.rules";
 import type { DraftRoomCommand, DraftRoomView } from "./draft.room";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
@@ -65,16 +66,6 @@ function Board({ view, snapshot, room, locale, error }: { view: DraftRoomView; s
   );
 }
 
-/** The tie from the other side: their goals first, their home leg first, their attack against the first side's defence. */
-const flipTie = (t: MatchDay): MatchDay => {
-  const by = (key: MatchDay["battles"][number]["key"]) => t.battles.find((b) => b.key === key)!;
-  const turn = (b: MatchDay["battles"][number], key: MatchDay["battles"][number]["key"]) => ({ key, mine: b.theirs, theirs: b.mine, winner: b.winner === null ? null : ((1 - b.winner) as 0 | 1) });
-  return {
-    ...t, goals: [t.goals[1], t.goals[0]], legs: [[t.legs[1][1], t.legs[1][0]], [t.legs[0][1], t.legs[0][0]]], penalties: t.penalties ? [t.penalties[1], t.penalties[0]] : null, winner: (1 - t.winner) as 0 | 1,
-    battles: [turn(by("defence"), "attack"), turn(by("midfield"), "midfield"), turn(by("attack"), "defence")],
-  };
-};
-
 function Results({ view, snapshot, locale, onRoom, onExit }: { view: DraftRoomView; snapshot: RoomStatePayload; locale: string; onRoom: () => void; onExit: () => void }) {
   const shared = wordSharedCopy(locale);
   const seats = useMemo(() => seatsOf(view, snapshot, shared), [view, snapshot, shared]);
@@ -89,8 +80,8 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: DraftRoomVi
     const tie = me === 0 ? view.tie : flipTie(view.tie);
     // Someone who left lost, whatever the legs said.
     const shown = view.winner === me && tie.winner !== 0 ? { ...tie, winner: 0 as const } : view.winner !== me && tie.winner === 0 ? { ...tie, winner: 1 as const } : tie;
-    return <Frame lang={locale}><MatchDayView locale={locale} match={shown} me={seats[me]} rival={seats[1 - me]} slots={slots} seed={snapshot.matchId} reveal onFinish={() => setShownResult(true)} onBack={onRoom} backLabel={ranked ? onlineCopy(locale).result.findNew : shared.backToRoom} resultNote={view.status[1 - me] === "withdrawn" ? shared.rivalLeft : null} onExit={onExit} />
-      {ranked && shownResult && <RankResultPanel className="mx-auto mt-4 w-full max-w-md" result={rank} locale={locale} returnTo="/football-draft" />}
+    return <Frame lang={locale}><MatchDayView locale={locale} match={shown} me={seats[me]} rival={seats[1 - me]} slots={slots} seed={snapshot.matchId} secondTeam={me !== 0} reveal onFinish={() => setShownResult(true)} onBack={onRoom} backLabel={ranked ? onlineCopy(locale).result.findNew : shared.backToRoom} resultNote={view.status[1 - me] === "withdrawn" ? shared.rivalLeft : null} onExit={onExit} />
+      {ranked && shownResult && <RankResultPanel className="mx-auto mt-4 w-full max-w-md" result={rank} locale={locale} returnTo="/play" />}
     </Frame>;
   }
   const rows = seats.map((seat, i) => ({ seat: { ...seat, name: seat.note ? `${seat.name} · ${seat.note}` : seat.name }, season: view.seasons![i] as unknown as SeasonResult, team: view.lines?.[i] ?? lines(slots, seat.picks).overall, withdrawn: view.status[i] === "withdrawn" }))

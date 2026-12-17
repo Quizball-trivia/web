@@ -37,7 +37,12 @@ function receiptRows(receipts: RewardReceipt[], tr: (key: string, params?: Recor
 }
 
 function outcomeNote(finish: NonNullable<RewardsState["finish"]>, tr: (key: string) => string): string | null {
-  if (finish.outcome === "not_eligible") return tr("rewards.outcomeNotEligible");
+  if (finish.outcome === "not_eligible") {
+    if (finish.reason === "forfeit") return tr("rewards.outcomeLeft");
+    if (finish.reason === "participation") return tr(finish.game === "ranked:draft" ? "rewards.outcomeDraftShort" : "rewards.outcomeTooLittle");
+    if (finish.reason === "too_short") return tr("rewards.outcomeTooLittle");
+    return tr("rewards.outcomeNotEligible");
+  }
   if (finish.reason === "replay") return tr("rewards.outcomeReplay");
   if (finish.reason === "games_cap") return tr("rewards.outcomeGamesCap");
   if (finish.reason === "dailies_cap") return tr("rewards.outcomeDailiesCap");
