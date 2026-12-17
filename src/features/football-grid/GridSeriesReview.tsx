@@ -68,7 +68,7 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
         </div>
       )}
       <p className={cn('mt-3 px-1 text-sm font-bold', calledOff ? 'text-white/70' : !board.winnerUserId ? 'text-brand-yellow' : board.winnerUserId === selfUserId ? 'text-brand-green' : 'text-brand-red-soft')}>{outcome}</p>
-      <div className="mt-2 grid grid-cols-4 gap-1.5 rounded-[22px] bg-black/25 p-2">
+      <div dir="ltr" className="mt-2 grid grid-cols-4 gap-1.5 rounded-[22px] bg-black/25 p-2">
         <span />
         {board.board.columns.map((column) => <Clue key={column.id} label={criterionLabel(column, locale)} />)}
         {board.board.rows.flatMap((row, r) => [

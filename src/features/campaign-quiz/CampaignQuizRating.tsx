@@ -49,6 +49,17 @@ export function CampaignQuizRating({ slug, initialRating, locale = 'en' }: Campa
         rating: 'penilaian',
         ratings: 'penilaian',
       }
+    : locale === 'ar'
+    ? {
+        saved: 'شكرًا! حفظنا تقييمك.',
+        failed: 'تعذر حفظ تقييمك. حاول مجددًا.',
+        heading: 'كيف تقيّم هذا الاختبار؟',
+        first: 'كن أول من يقيّم الاختبار.',
+        rate: 'قيّم',
+        outOf: 'من 5',
+        rating: 'تقييم',
+        ratings: 'تقييمات',
+      }
     : locale === 'it'
     ? {
         saved: 'Grazie! Abbiamo salvato il tuo voto.',

@@ -32,6 +32,7 @@ const LocaleAssetProviders = {
   el: lazy(() => import("./locale-asset-providers.el").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
   it: lazy(() => import("./locale-asset-providers.it").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
   id: lazy(() => import("./locale-asset-providers.id").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
+  ar: lazy(() => import("./locale-asset-providers.ar").then(({ LocaleAssetProviders }) => ({ default: LocaleAssetProviders }))),
 };
 
 type RouteProvidersProps = {

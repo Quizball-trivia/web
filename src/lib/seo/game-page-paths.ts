@@ -11,6 +11,7 @@ export const PUBLIC_GAMES_FOLDER: Record<Locale, string> = {
   de: "fussballspiele",
   it: "giochi-di-calcio",
   id: "game-sepak-bola",
+  ar: "ألعاب-كرة-القدم",
   fr: "jeux-de-foot",
   el: "podosfairika-paixnidia",
 };
@@ -25,6 +26,7 @@ export const DAILY_COLLECTION_SLUG: Record<Locale, string> = {
   de: "taegliche-raetsel",
   it: "sfide-giornaliere",
   id: "tantangan-harian",
+  ar: "التحديات-اليومية",
   fr: "jeux-quotidiens",
   el: "kathimerina-paixnidia",
 };

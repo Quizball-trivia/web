@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Check, Clock3, Crosshair, LogOut, Moon, WifiOff, X } from "lucide-react";
@@ -94,7 +95,7 @@ export function QuestionCard({ question, copy }: { question: PublicQuestion; cop
       <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-brand-blue" style={poppins}>
         <Crosshair className="size-3.5" /> {copy.kinds[question.kind]}
       </span>
-      <p id="aproximado-question" className="mt-3 text-xl font-black leading-snug lg:text-2xl" style={poppins}>{question.prompt}</p>
+      <p id="aproximado-question" className="mt-3 text-xl font-black leading-snug lg:text-2xl" style={poppins}>{footballText(question.prompt)}</p>
       {question.unit && <p id="aproximado-unit" className="mt-2 text-xs font-bold uppercase tracking-wide text-surface-page/50">{displayUnit(question.unit, locale)}</p>}
     </div>
   );

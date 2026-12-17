@@ -1,5 +1,6 @@
 'use client';
 
+import { StageLabel } from '@/features/stage/StageLabel';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
@@ -904,6 +905,110 @@ export const FOOTBALL_GRID_COPY = {
     famWildcard: "Khusus",
     retry: "Coba lagi",
   },
+  ar: {
+    title: "إكس أو كرة القدم",
+    opponentThinking: "المنافس يفكر…",
+    searching: "جارٍ العثور على منافسك",
+    searchingBody: "جارٍ البحث عن لاعب…",
+    cancel: "إلغاء البحث",
+    cancelPick: "إلغاء",
+    matching: "جارٍ إعداد اللوحة…",
+    ready: "تم العثور على منافس",
+    loading: "جارٍ تحميل المباراة",
+    getReady: "استعد",
+    yourTurn: "دورك",
+    theirTurn: "دور الخصم",
+    pickCell: "اختر مربعًا فارغًا، ثم اذكر اسم لاعب كرة قدم تنطبق عليه الدلالتان.",
+    answerPlaceholder: "اكتب اسم لاعب كرة قدم…",
+    submit: "إرسال",
+    submitShort: "إرسال",
+    correct: "أصبحت الخانة لك!",
+    wrong: "لا تنطبق الإجابة على الدلالتين.",
+    ambiguous: "كن أكثر تحديدًا، واكتب الاسم الكامل.",
+    alreadyUsed: "سبق استخدام هذا اللاعب.",
+    paused: "توقفت المباراة مؤقتًا",
+    pausedBody: "بانتظار استعادة الاتصال. وقت دورك محفوظ.",
+    opponentDisconnected: "انقطع اتصال الخصم",
+    opponentDisconnectedBody: "إذا لم يعد قبل انتهاء الوقت، ستفوز بالمباراة.",
+    selfDisconnected: "فُقد الاتصال",
+    selfDisconnectedBody: "جارٍ إعادة الاتصال… عُد قبل انتهاء الوقت وإلا ستنسحب من المباراة.",
+    reconnectingStrip: "جارٍ إعادة الاتصال…",
+    reconnectWindow: "الوقت المتبقي لإعادة الاتصال",
+    interrupted: "توقفت المباراة مؤقتًا",
+    interruptedBody: "أوقفنا المباراة بأمان مؤقتًا ريثما نعيد خدمة اللعبة.",
+    report: "الإبلاغ عن إجابة مفقودة",
+    reported: "تم الإبلاغ — شكرًا لك",
+    quit: "مغادرة المباراة",
+    resultWin: "أحكمت السيطرة على الشبكة",
+    resultLoss: "الخصم يحسم الفوز",
+    resultDraw: "تعادل على الشبكة",
+    noteOpponentLeft: "غادر الخصم المباراة",
+    noteYouLeft: "غادرت المباراة",
+    noteOpponentDisconnected: "فقد الخصم الاتصال",
+    noteYouDisconnected: "فُقد الاتصال",
+    noteOpponentIdle: "فوّت الخصم 3 أدوار متتالية — خسر السلسلة بالانسحاب",
+    noteYouIdle: "فوّتت 3 أدوار متتالية — خسرت السلسلة بالانسحاب",
+    noteOpponentNoShow: "لم ينضم الخصم مطلقًا",
+    noteYouNoShow: "لم تنضم في الوقت المحدد",
+    noteBothDisconnected: "انقطع اتصال كلا اللاعبين",
+    noteNoShow: "لم تبدأ المباراة في الوقت المحدد",
+    turnPillYou: "دورك",
+    turnPillOpponent: "دور الخصم",
+    skip: "تخطَّ",
+    requestDraw: "طلب التعادل",
+    drawRequested: "جارٍ طلب التعادل…",
+    drawLocked: "رُفض الطلب — حاول مجددًا بعد بضعة أدوار",
+    drawOfferTitle: "الخصم يعرض التعادل",
+    drawOfferBody: "اقبل لإنهاء هذه المباراة بالتعادل والانتقال إلى اللوحة التالية.",
+    acceptDraw: "قبول",
+    declineDraw: "رفض",
+    drawDeclinedNote: "رُفض التعادل",
+    gameOf: "المباراة {n} من {m}",
+    seriesLead: "أنت متقدم",
+    seriesTrail: "الخصم متقدم",
+    seriesLevel: "تعادل",
+    nextGameSoon: "اللوحة التالية قريبًا…",
+    gameWon: "فزت بالمباراة {n}",
+    gameLost: "فاز الخصم بالمباراة {n}",
+    gameDrawn: "انتهت المباراة {n} بالتعادل",
+    noteBoardDead: "لم يعد هناك خط متاح لأي من اللاعبين",
+    noteDrawAgreed: "اتُّفق على التعادل",
+    seriesWin: "فزت بالسلسلة",
+    seriesLoss: "فاز الخصم بالسلسلة",
+    seriesDraw: "انتهت السلسلة بالتعادل",
+    tapCellHint: "انقر على خانة، ثم اذكر لاعب كرة قدم تنطبق عليه الدلالتان",
+    rematch: "إعادة المباراة",
+    waitingRematch: "بانتظار الخصم…",
+    rematchAccepted: "وافق الخصم على إعادة المباراة",
+    declineRematch: "رفض إعادة المباراة",
+    newOpponent: "البحث عن خصم جديد",
+    backToPlay: "العودة إلى الصفحة الرئيسية",
+    you: "أنت",
+    opponent: "الخصم",
+    claimed: "استحوذ عليها",
+    sampleAnswers: "إجابات صحيحة أخرى",
+    sampleAnswersBody: "أمثلة مختلفة لكل تقاطع",
+    xp: "نقاط الخبرة المكتسبة",
+    coins: "العملات المكتسبة",
+    signIn: "سجّل الدخول للعب عبر الإنترنت",
+    signInBody: "إكس أو كرة القدم نمط مباشر بين لاعبين. سجّل الدخول لمواجهة لاعب آخر أو خصم ذكي.",
+    goSignIn: "الانتقال إلى تسجيل الدخول",
+    unavailable: "إكس أو كرة القدم غير متاح مؤقتًا",
+    unavailableBody: "تعذّر بدء البحث عن خصم الآن. حسابك وتقدمك محفوظان.",
+    pickOne: "اختر لاعب كرة القدم الذي تنطبق عليه الصفتان",
+    typeInstead: "أعرف لاعبًا — اكتب اسمه بدلًا من ذلك",
+    showOptions: "عرض أربعة خيارات",
+    loadingOptions: "جارٍ البحث عن أربعة لاعبين…",
+    rulesTitle: "كيف تُحتسب الإجابات",
+    famClub: "نادٍ",
+    famCountry: "البلد",
+    famLeague: "الدوري",
+    famManager: "مدرب",
+    famTeammate: "زميل في الفريق",
+    famTrophy: "بطولة",
+    famWildcard: "خاص",
+    retry: "حاول مجددًا",
+  },
   it: {
     title: "Tris di calcio",
     opponentThinking: "L'avversario sta pensando…",
@@ -1510,7 +1615,7 @@ export function CriterionHeader({
         </button>
       </PopoverTrigger>
       <PopoverContent side="top" collisionPadding={12} aria-label={label} lang={locale}
-        className="max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto border-white/20 bg-surface-card p-4 text-left text-sm text-white shadow-xl">
+        className="max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto border-white/20 bg-surface-card p-4 text-start text-sm text-white shadow-xl">
         <h3 className="break-words font-bold leading-snug">{label}</h3>
         {explanation && <p className="mt-2 break-words font-normal leading-relaxed text-white/90">{explanation}</p>}
         <p className="mt-3 border-t border-white/15 pt-3 text-xs font-normal leading-relaxed text-white/65">{BOTH_CLUES_EXPLANATION[locale]}</p>
@@ -1534,9 +1639,9 @@ function ClaimedCell({ claim, isMine, claimedLabel, displayName, portrait }: { c
           className="size-11 shadow-[0_5px_15px_rgba(0,0,0,.35)] sm:size-12"
         />
       )}
-      <span className={cn('line-clamp-3 text-center font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
+      <StageLabel className={cn('w-full flex-1 font-poppins text-[9px] font-black leading-tight sm:text-[10px]', isMine ? 'text-brand-cyan' : 'text-brand-red-soft')}>
         {displayName ?? claim.displayName ?? claimedLabel}
-      </span>
+      </StageLabel>
       <motion.span
         className="pointer-events-none absolute inset-0 rounded-xl border-2"
         style={{ borderColor: isMine ? '#1CB0F6' : '#FF4B4B' }}
@@ -1594,6 +1699,7 @@ export function MatchBoard({
       // the countdown phase reveals the board and fires the build-in stagger.
       animate={state.phase === 'handoff' || state.phase === 'loading' ? 'hidden' : 'visible'}
       data-grid-anchor="board"
+      dir="ltr"
       className="grid grid-cols-4 gap-1.5 sm:gap-2"
     >
       <div className="min-h-[96px] sm:min-h-[104px]" />
@@ -1603,6 +1709,7 @@ export function MatchBoard({
         ...state.board.columns.map((column, columnIndex) => {
           const cellIndex = rowIndex * 3 + columnIndex;
           const claim = claims.get(cellIndex);
+          const name = claim && (claimName(claim) ?? claim.displayName ?? FOOTBALL_GRID_COPY[locale].claimed);
           const guided = selectableCells !== null && selectableCells.includes(cellIndex);
           const takeable = Boolean(claim) && Boolean(takeableCells?.includes(cellIndex));
           const selectable = isMyTurn && (!claim || takeable) && (selectableCells === null || guided);
@@ -1613,7 +1720,8 @@ export function MatchBoard({
               type="button"
               disabled={!selectable}
               onClick={() => onSelect(cellIndex)}
-              aria-label={`${localizedCriterionLabel(row, locale)} × ${localizedCriterionLabel(column, locale)}`}
+              aria-label={`${localizedCriterionLabel(row, locale)} × ${localizedCriterionLabel(column, locale)}${name ? `: ${name}` : ''}`}
+              title={name}
               data-grid-anchor={`cell-${cellIndex}`}
               className={cn(
                 'relative aspect-square min-h-[96px] w-full overflow-hidden rounded-[18px] border-2 p-1 text-center transition-colors sm:min-h-[104px] sm:rounded-[20px]',
@@ -1629,7 +1737,7 @@ export function MatchBoard({
                 !selectable && !claim && 'opacity-60',
               )}
             >
-              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={claimName(claim)} portrait={renderPortrait?.(claim)} /> : (
+              {claim ? <ClaimedCell claim={claim} isMine={claim.claimantUserId === selfUserId} claimedLabel={FOOTBALL_GRID_COPY[locale].claimed} displayName={name} portrait={renderPortrait?.(claim)} /> : (
                 <span className="absolute inset-0 grid place-items-center font-poppins text-lg font-black text-white/15">·</span>
               )}
             </motion.button>
@@ -1783,7 +1891,7 @@ export function ResultSampleGallery({
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-yellow font-poppins text-xs font-black text-black shadow-[0_6px_18px_rgba(255,229,0,.3)] sm:size-10">
             {sample.cellIndex + 1}
           </span>
-          <p className="line-clamp-3 pt-0.5 font-poppins text-[11px] font-black uppercase leading-tight text-white/80 sm:text-xs">
+          <p className="min-w-0 [overflow-wrap:anywhere] pt-0.5 font-poppins text-[11px] font-black uppercase leading-tight text-white/80 sm:text-xs">
             {row && column ? `${labelFor(row)} × ${labelFor(column)}` : `#${sample.cellIndex + 1}`}
           </p>
         </div>
@@ -1795,7 +1903,7 @@ export function ResultSampleGallery({
                 playerId={answerItem.playerId}
                 className="size-12 shrink-0 bg-surface-input shadow-[0_5px_16px_rgba(0,0,0,.3)] sm:size-14"
               />
-              <span className="line-clamp-2 min-w-0 font-poppins text-[11px] font-bold leading-tight text-white/90 sm:text-xs">
+              <span className="min-w-0 [overflow-wrap:anywhere] font-poppins text-[11px] font-bold leading-snug text-white/90 sm:text-xs">
                 {answerItem.name}
               </span>
             </div>
@@ -2199,7 +2307,7 @@ export function FootballGridTurnPanel({
                         index === highlightIndex ? 'bg-brand-blue/40' : 'hover:bg-white/5',
                       )}
                     >
-                      <span className="truncate font-poppins text-sm font-bold text-white">
+                      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-poppins text-sm font-bold text-white">
                         {localizedPlayerName(locale, suggestion.nameEn, suggestion)}
                       </span>
                       {localizedPlayerName(locale, suggestion.nameEn, suggestion) !== suggestion.nameEn && (

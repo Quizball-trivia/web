@@ -69,6 +69,7 @@ function readStoredLocale(): { locale: Locale; hasStoredLocale: boolean } {
     trimmed.toLowerCase().startsWith('ru') ||
     trimmed.toLowerCase().startsWith('pt') ||
     trimmed.toLowerCase().startsWith('de') ||
+    /^ar(?:[-_]|$)/i.test(trimmed) ||
     trimmed.toLowerCase().startsWith('id') ||
     trimmed.toLowerCase().startsWith('it') ||
     trimmed.toLowerCase().startsWith('fr') ||

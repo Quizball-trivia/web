@@ -639,7 +639,7 @@ function BallStrip({ possession }: { possession: Possession }) {
     <div className="relative mx-3 mt-2 flex items-center gap-1">
       <span className="h-6 w-1 rounded-full bg-brand-blue/70" title={c.stage.yourGoal} />
       <div className="relative h-9 flex-1">
-        <div className="absolute inset-0 grid grid-cols-3 gap-1">
+        <div dir="ltr" className="absolute inset-0 grid grid-cols-3 gap-1">
           {c.pitch.zones.map((label, zone) => (
             <div
               key={label}
@@ -1127,7 +1127,7 @@ function FansPoll({ poll, options, hidden }: { poll: number[]; options: string[]
         {options.map((option, i) =>
           hidden.includes(i) ? null : (
             <div key={i} className="flex items-center gap-2" data-zm-fans-row={i}>
-              <span className="w-[42%] truncate text-[11px] uppercase text-white/85" style={poppins}>{option}</span>
+              <span className="w-[42%] whitespace-normal [overflow-wrap:anywhere] leading-snug text-[11px] uppercase text-white/85" style={poppins}>{option}</span>
               <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white/10">
                 <motion.span className="absolute inset-y-0 left-0 rounded-full" style={{ background: poll[i] === top ? '#FFE500' : '#3d6bff' }}
                   initial={{ width: 0 }} animate={{ width: `${poll[i]}%` }} transition={{ duration: 0.6, delay: i * 0.08, ease: 'easeOut' }} />
@@ -1386,7 +1386,7 @@ function ZoneTrack({ from, outcome }: { from: Possession; outcome: BattleOutcome
     <div className="relative mx-auto mt-3 h-10 w-full max-w-[300px]">
       <div className="absolute inset-y-1 left-0 w-1.5 rounded-full bg-white/50" />
       <div className="absolute inset-y-1 right-0 w-1.5 rounded-full bg-white/50" />
-      <div className="absolute inset-y-0 left-3 right-3 grid grid-cols-3 gap-1">
+      <div dir="ltr" className="absolute inset-y-0 left-3 right-3 grid grid-cols-3 gap-1">
         {c.pitch.zones.map((label, column) => (
           <div
             key={label}

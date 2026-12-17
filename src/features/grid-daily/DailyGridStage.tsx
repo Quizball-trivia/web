@@ -41,7 +41,7 @@ export function hiddenState(day: string, userId: string): FootballGridState {
 /** The wall with its clues and squares covered: the same boxes as the real board, so nothing jumps at the kick-off. */
 export function HiddenBoard() {
   return (
-    <div aria-hidden data-grid-anchor="board" className="grid grid-cols-4 gap-1.5 sm:gap-2">
+    <div aria-hidden dir="ltr" data-grid-anchor="board" className="grid grid-cols-4 gap-1.5 sm:gap-2">
       {Array.from({ length: 16 }, (_, i) => {
         const row = Math.floor(i / 4) - 1;
         const column = (i % 4) - 1;

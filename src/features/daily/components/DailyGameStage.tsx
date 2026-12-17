@@ -38,7 +38,7 @@ export function DailyGameStage({
         "flex flex-1 justify-center overflow-y-auto px-4 py-4",
         // Tall screens: hold the whole unit together, a little above centre.
         // On the show set the column is the game's own panel: it starts at the top.
-        !onSet && "[@media(min-height:750px)]:items-center [@media(min-height:750px)]:pb-[8vh]",
+        !onSet && "[@media(min-height:750px)]:items-center-safe [@media(min-height:750px)]:pb-[8vh]",
         className,
       )}
     >

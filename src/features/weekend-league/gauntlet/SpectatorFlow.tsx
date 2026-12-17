@@ -294,7 +294,7 @@ function SpectatorReveal({
         <div className="mt-5 w-full space-y-2">
           {options.map((opt, i) => (
             <div key={i} className="flex items-center gap-3">
-              <span className="w-40 truncate text-left font-poppins text-[12px] font-bold text-white/70">{opt}</span>
+              <span className="w-[45%] whitespace-normal [overflow-wrap:anywhere] text-start font-poppins text-[12px] font-bold text-white/70">{opt}</span>
               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
                 <motion.div
                   initial={{ width: 0 }}

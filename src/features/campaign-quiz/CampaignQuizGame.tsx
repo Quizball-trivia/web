@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -168,6 +169,23 @@ const UI_COPY = {
     incorrectFeedback: "Belum tepat — jawaban yang benar sudah disorot.",
     score: "Lihat skorku",
     next: "Pertanyaan berikutnya",
+  },
+  ar: {
+    answerError: "تعذّر التحقق من إجابتك. يُرجى المحاولة مرة أخرى.",
+    fullTime: "نهاية المباراة",
+    youScored: "حققت",
+    playRanked: "العب ضمن التصنيف",
+    playAgain: "أعد الاختبار",
+    question: "السؤال",
+    of: "من",
+    correctCount: "إجابة صحيحة",
+    correctAnswer: "الإجابة الصحيحة",
+    incorrectAnswer: "كانت إجابتك غير صحيحة",
+    checking: "جارٍ التحقق من إجابتك…",
+    correctFeedback: "إجابة صحيحة — أحسنت اللعب!",
+    incorrectFeedback: "ليست صحيحة تمامًا — الإجابة الصحيحة مميزة.",
+    score: "اعرض نتيجتي",
+    next: "السؤال التالي",
   },
   it: {
     answerError: "Non è stato possibile verificare la risposta. Riprova.",
@@ -427,7 +445,7 @@ export function CampaignQuizGame({
           {copy.question} {currentIndex + 1} {copy.of} {questions.length}
         </div>
         <div className="flex h-12 min-w-28 shrink-0 items-center justify-center rounded-2xl bg-brand-blue px-4 font-semibold text-white sm:h-14 sm:text-lg">
-          {score} {locale === 'id' ? 'jawaban benar' : locale === 'it' ? (score === 1 ? 'risposta corretta' : 'risposte corrette') : locale === 'fr' && score > 1 ? 'bonnes réponses' : locale === 'el' && score === 1 ? 'σωστή απάντηση' : copy.correctCount}
+          {score} {locale === 'ar' ? 'إجابة صحيحة' : locale === 'id' ? 'jawaban benar' : locale === 'it' ? (score === 1 ? 'risposta corretta' : 'risposte corrette') : locale === 'fr' && score > 1 ? 'bonnes réponses' : locale === 'el' && score === 1 ? 'σωστή απάντηση' : copy.correctCount}
         </div>
       </div>
 
@@ -451,7 +469,7 @@ export function CampaignQuizGame({
                       isRedundantCareerPrompt(question) ? 'sr-only' : ''
                     }`}
                   >
-                    {question.prompt}
+                    {footballText(question.prompt)}
                   </h3>
                   {question.details.length > 0 ? (
                     question.type === 'career_path' ? (
@@ -472,7 +490,7 @@ export function CampaignQuizGame({
                         {question.details.map((detail) => (
                           <li key={detail} className="flex gap-2.5">
                             <span className="text-brand-cyan" aria-hidden>•</span>
-                            <span>{detail}</span>
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{footballText(detail)}</span>
                           </li>
                         ))}
                       </ul>
@@ -516,7 +534,7 @@ export function CampaignQuizGame({
                       onClick={() => void submitAnswer(question, option.id)}
                       className={`relative flex min-h-[68px] items-center justify-center overflow-hidden rounded-2xl border-2 px-4 py-3 text-center font-semibold uppercase transition-colors disabled:cursor-default sm:min-h-[86px] sm:px-5 ${stateClasses}`}
                     >
-                      <span className="leading-[1.15] [overflow-wrap:anywhere]">{option.text}</span>
+                      <span className="min-w-0 leading-tight [overflow-wrap:anywhere]">{footballText(option.text)}</span>
                       {result && option.id === result.correctOptionId ? (
                         <Check className="ml-auto size-5 shrink-0" aria-label={copy.correctAnswer} />
                       ) : null}
@@ -548,7 +566,7 @@ export function CampaignQuizGame({
                   </p>
                   {result.explanation ? (
                     <p className="mt-1 text-sm font-medium leading-relaxed text-white/65">
-                      {result.explanation}
+                      {footballText(result.explanation)}
                     </p>
                   ) : null}
                   <button

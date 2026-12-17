@@ -3,7 +3,7 @@
 export type CxTier = 1 | 2 | 3 | 4;
 export type CxText = { en: string; es?: string } & Partial<Record<string, string>>;
 
-export interface CxTile { id: string; name: string; nameKa?: string | null; nameRu?: string | null; portrait?: string | null }
+export interface CxTile { id: string; name: string; nameKa?: string | null; nameRu?: string | null; nameAr?: string | null; portrait?: string | null }
 export interface CxGroup { id: string; tier: CxTier; link: CxText; note?: string | null; members: readonly string[]; decoys: readonly CxText[] }
 export interface CxBoard { id: string; tiles: readonly CxTile[]; groups: readonly CxGroup[] }
 
@@ -19,7 +19,7 @@ export const REVEAL_MS = 5_000;
 
 export const tryKey = (ids: readonly string[]) => [...ids].sort().join("|");
 export const textIn = (t: CxText, locale: string) => t[locale] ?? (locale === "pt" ? t.es : undefined) ?? t.en;
-export const tileName = (t: CxTile, locale: string) => (locale === "ka" && t.nameKa) || (locale === "ru" && t.nameRu) || t.name;
+export const tileName = (t: CxTile, locale: string) => (locale === "ka" && t.nameKa) || (locale === "ru" && t.nameRu) || (locale === "ar" && t.nameAr) || t.name;
 
 export function judge(board: CxBoard, ids: readonly string[]): { verdict: CxVerdict; group?: CxGroup } {
   if (new Set(ids).size !== 4) throw new Error("four distinct tiles");

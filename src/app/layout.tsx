@@ -139,7 +139,7 @@ export default async function RootLayout({
   const localeAssetSeed = startupLocaleAssetSeedEnabled(process.env);
 
   return (
-    <html lang={HTML_LANG[locale]} className="dark" suppressHydrationWarning>
+    <html lang={HTML_LANG[locale]} dir={locale === "ar" ? "rtl" : "ltr"} className="dark" suppressHydrationWarning>
       <body
         className="antialiased"
         style={{ fontFamily: "'Poppins', sans-serif" }}

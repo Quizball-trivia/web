@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpDown, CheckCircle2, XCircle } from 'lucide-react';
 import {
@@ -176,9 +177,9 @@ function PutInOrderCompactColumn({
   }
 
   return (
-    <div className="grid min-w-0 grid-rows-[1.1rem_auto] gap-1.5">
+    <div className="grid min-w-0 grid-rows-[minmax(1.1rem,auto)_auto] gap-1.5">
       <div className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-2">
-        <h3 className="truncate text-[9px] font-fun font-black uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
+        <h3 className="min-w-0 [overflow-wrap:anywhere] text-[9px] font-fun font-black uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
           {title}
         </h3>
         {totalCount > 0 && (
@@ -192,7 +193,7 @@ function PutInOrderCompactColumn({
           {emptyText}
         </p>
       ) : (
-        <div className="grid auto-rows-[4.5rem] gap-1 sm:auto-rows-[4.875rem]">
+        <div className="grid auto-rows-[minmax(4.5rem,auto)] gap-1 sm:auto-rows-[minmax(4.875rem,auto)]">
           {itemIds.map((itemId, index) => {
             const item = itemById.get(itemId);
             const correctInfo = correctById.get(itemId);
@@ -200,7 +201,7 @@ function PutInOrderCompactColumn({
             return (
               <div
                 key={`${title}-${itemId}-${index}`}
-                className={`grid h-full grid-cols-[1.45rem_minmax(0,1fr)] items-center gap-1.5 rounded-[8px] border px-1.5 sm:grid-cols-[2rem_minmax(0,1fr)_6rem] sm:gap-2 sm:px-2 ${
+                className={`grid py-1 grid-cols-[1.45rem_minmax(0,1fr)] items-center gap-1.5 rounded-[8px] border px-1.5 sm:grid-cols-[2rem_minmax(0,1fr)_6rem] sm:gap-2 sm:px-2 ${
                   isCorrectPosition
                     ? 'border-brand-green/25 bg-brand-green/10'
                     : 'border-brand-red-soft/20 bg-brand-red-soft/8'
@@ -214,12 +215,12 @@ function PutInOrderCompactColumn({
                 <span className="min-w-0">
                   <span className="flex min-w-0 items-center gap-1.5">
                     {item?.emoji && <span className="shrink-0 text-sm sm:text-base">{item.emoji}</span>}
-                    <span className="truncate text-[10px] font-fun font-black uppercase text-white sm:text-xs">
+                    <span className="min-w-0 [overflow-wrap:anywhere] text-[10px] font-fun font-black uppercase text-white sm:text-xs">
                       {item?.label ?? itemId}
                     </span>
                   </span>
                   {item?.details && (
-                    <span className="hidden truncate text-[9px] font-fun font-black uppercase tracking-[0.16em] text-white/40 sm:block">
+                    <span className="hidden min-w-0 [overflow-wrap:anywhere] text-[9px] font-fun font-black uppercase tracking-[0.16em] text-white/40 sm:block">
                       {item.details}
                     </span>
                   )}
@@ -556,7 +557,7 @@ export function LivePutInOrderPanel({
 
       {/* Prompt — plain text */}
       <div className="px-1">
-        <p className="text-base font-black font-fun leading-snug text-white">{question.prompt}</p>
+        <p className="text-base font-black font-fun leading-snug [overflow-wrap:anywhere] text-white">{footballText(question.prompt)}</p>
       </div>
 
       {/* Instruction — single inline line, no card. Keep whole words intact
@@ -564,7 +565,7 @@ export function LivePutInOrderPanel({
           instruction text so it wraps cleanly. */}
       <div className="flex items-start gap-2 px-1 text-[11px] font-fun font-black uppercase tracking-[0.18em] text-white/55">
         <ArrowUpDown className="size-3.5 shrink-0 translate-y-px text-brand-cyan" />
-        <span className="[overflow-wrap:break-word] [word-break:keep-all]">
+        <span className="[overflow-wrap:anywhere]">
           {t('possession.dragArrangeFrom')}{' '}
           <span className="text-brand-cyan tracking-normal normal-case">{question.instruction}</span>
         </span>

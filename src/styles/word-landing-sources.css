@@ -82,8 +82,17 @@
 @source "../app/[locale]/(hub)/(word-shell)/podosfairika-paixnidia/podosfairika-velakia-501/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/podosfairika-paixnidia/podosfairiko-draft/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/podosfairika-paixnidia/poio-einai-to-psema/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/اختر-المختلف/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/الأسماء-الحركية/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/درافت-كرة-القدم/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/روابط-كرة-القدم/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/سباق-المنتخبات/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/سلسلة-أسماء-اللاعبين/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/سهام-كرة-القدم-501/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/ألعاب-كرة-القدم/لعب-للناديين/page.tsx";
 @source "../app/[locale]/(hub)/layout.tsx";
 @source "../app/layout.tsx";
+@source "../app/locale-asset-providers.ar.tsx";
 @source "../app/locale-asset-providers.de.tsx";
 @source "../app/locale-asset-providers.el.tsx";
 @source "../app/locale-asset-providers.es.tsx";
@@ -189,6 +198,7 @@
 @source "../features/awards/season2/SeasonRecapPresenter.tsx";
 @source "../features/awards/season2/art.tsx";
 @source "../features/awards/season2/catalog.ts";
+@source "../features/awards/season2/copy/ar.ts";
 @source "../features/awards/season2/copy/de.ts";
 @source "../features/awards/season2/copy/el.ts";
 @source "../features/awards/season2/copy/en.ts";
@@ -259,6 +269,7 @@
 @source "../features/draft/draft.api.ts";
 @source "../features/draft/draft.clock.ts";
 @source "../features/draft/draft.copy.ts";
+@source "../features/draft/draft.match.ts";
 @source "../features/draft/draft.rules.ts";
 @source "../features/duel/ActiveDuelBanner.tsx";
 @source "../features/duel/DuelAvatar.tsx";
@@ -289,6 +300,7 @@
 @source "../features/flair/art/flatFrames.ts";
 @source "../features/flair/cardShape.ts";
 @source "../features/flair/catalog.ts";
+@source "../features/flair/copy/ar.ts";
 @source "../features/flair/copy/de.ts";
 @source "../features/flair/copy/el.ts";
 @source "../features/flair/copy/en.ts";
@@ -349,6 +361,7 @@
 @source "../features/mini-games/data/guessFifaCard.ts";
 @source "../features/mini-games/lib/guessCard.ts";
 @source "../features/mini-games/lib/guessCardConstants.ts";
+@source "../features/mini-games/lib/i18n.ar.ts";
 @source "../features/mini-games/lib/i18n.el.ts";
 @source "../features/mini-games/lib/i18n.es.ts";
 @source "../features/mini-games/lib/i18n.fr.ts";
@@ -573,6 +586,7 @@
 @source "../features/welcome/welcome.content.ts";
 @source "../features/welcome/welcome.helpers.ts";
 @source "../features/wordgames/copy.ts";
+@source "../features/wordgames/daily/TodayMissingNote.tsx";
 @source "../features/wordgames/daily/WordDailyLeaderboard.tsx";
 @source "../features/wordgames/daily/WordDailyLeaderboardRows.tsx";
 @source "../features/wordgames/daily/WordDailyLeaderboardTable.tsx";
@@ -654,6 +668,7 @@
 @source "../lib/hooks/useProfileNavigation.ts";
 @source "../lib/i18n/client-messages.ts";
 @source "../lib/i18n/dailyChallenge.ts";
+@source "../lib/i18n/digits.ts";
 @source "../lib/i18n/infer-locale.ts";
 @source "../lib/i18n/kaCountries.ts";
 @source "../lib/i18n/locale-config.ts";

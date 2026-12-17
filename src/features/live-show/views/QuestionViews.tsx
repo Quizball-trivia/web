@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Bomb, Check, Lock, X } from 'lucide-react';
@@ -61,7 +62,7 @@ export function ChoiceButton({
       animate={state === 'wrong' ? { x: [0, -7, 7, -4, 4, 0] } : state === 'correct' ? { scale: [1, 1.04, 1] } : { x: 0, scale: 1 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className={cn(
-        'relative flex w-full items-center overflow-hidden rounded-2xl border-2 px-4 text-left font-poppins font-bold uppercase text-white transition-colors',
+        '@container relative flex min-w-0 w-full items-center overflow-hidden rounded-2xl border-2 px-4 py-2 text-start font-poppins font-bold uppercase text-white transition-colors',
         compact ? 'min-h-[54px] text-[13px]' : 'min-h-[62px] text-[15px] sm:text-[17px]',
         state === 'idle' && 'border-brand-yellow/90 shadow-[0_0_8px_rgba(255,229,0,0.2)] active:scale-[0.99] disabled:border-white/25 disabled:opacity-50 disabled:shadow-none',
         state === 'picked' && 'border-brand-yellow bg-brand-yellow/20',
@@ -78,9 +79,9 @@ export function ChoiceButton({
           className={cn('absolute inset-y-0 left-0', state === 'correct' ? 'bg-brand-green/45' : 'bg-white/10')}
         />
       )}
-      <span className="relative flex flex-1 items-center gap-3">
+      <span className="relative flex min-w-0 flex-1 items-center gap-3 @max-[210px]:flex-col @max-[210px]:gap-1 @max-[210px]:text-center">
         {option.art && <ShowArtView art={option.art} className="size-9 shrink-0" />}
-        <span className="flex-1 leading-tight">{L(option.label, locale)}</span>
+        <span data-choice-label="" className="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere] @max-[210px]:w-full @max-[210px]:flex-none">{footballText(L(option.label, locale))}</span>
         {state === 'picked' && <Lock className="size-4 shrink-0 text-brand-yellow" />}
         {pct == null && state === 'correct' && <Check className="size-5 shrink-0 text-brand-green" />}
         {pct == null && state === 'wrong' && <X className="size-5 shrink-0 text-brand-red" />}
@@ -107,7 +108,7 @@ function optionState(
 
 function PromptCard({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/5 px-5 py-5 text-center text-white backdrop-blur-sm">
+    <div className="min-w-0 [overflow-wrap:anywhere] rounded-3xl border border-white/10 bg-white/5 px-5 py-5 text-center text-white backdrop-blur-sm">
       {sub && <div className="mb-1.5 font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">{sub}</div>}
       <div className="font-poppins text-[17px] font-bold leading-snug sm:text-[21px]">{children}</div>
     </div>
@@ -137,7 +138,7 @@ export function ChoiceView({ q, locale, now, startsAt, answer, onAnswer, reveal,
           )}
         />
       )}
-      <PromptCard sub={q.subject && L(q.subject.name, locale) ? L(q.subject.name, locale) : undefined}>{L(q.prompt, locale)}</PromptCard>
+      <PromptCard sub={q.subject && L(q.subject.name, locale) ? L(q.subject.name, locale) : undefined}>{footballText(L(q.prompt, locale))}</PromptCard>
       <div className={pair || variant === 'host' ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-2.5'}>
         {q.options.map((o) => (
           <ChoiceButton
@@ -186,7 +187,7 @@ export function ZoomOutView({ q, locale, now, startsAt, answer, onAnswer, reveal
   const open = now >= startsAt && !answer && !!onAnswer && !reveal;
   return (
     <div className="flex flex-col gap-3">
-      <PromptCard>{L(q.prompt, locale)}</PromptCard>
+      <PromptCard>{footballText(L(q.prompt, locale))}</PromptCard>
       <div className={cn('relative mx-auto aspect-square w-full overflow-hidden rounded-3xl border-2 border-white/15 bg-white', variant === 'host' ? 'max-w-[200px]' : 'max-w-[300px]')}>
         <div
           className="absolute inset-0 transition-transform duration-200 ease-linear"
@@ -223,10 +224,10 @@ export function EvolutionView({ q, locale, now, startsAt, answer, onAnswer, reve
   const picked = pickedId(answer);
   const open = now >= startsAt && !answer && !!onAnswer && !reveal;
   const current = q.eras[Math.min(step, q.eras.length - 1)];
-  if (!current) return <PromptCard>{L(q.prompt, locale)}</PromptCard>;
+  if (!current) return <PromptCard>{footballText(L(q.prompt, locale))}</PromptCard>;
   return (
     <div className="flex flex-col gap-3">
-      <PromptCard>{L(q.prompt, locale)}</PromptCard>
+      <PromptCard>{footballText(L(q.prompt, locale))}</PromptCard>
       <div className="mx-auto flex w-full max-w-[340px] flex-col items-center gap-3 rounded-3xl border border-white/10 bg-white/5 p-4">
         <motion.div
           key={current.year}
@@ -294,7 +295,7 @@ export function MinesView({ q, locale, now, startsAt, deadline, answer, onAnswer
   const tally = minesTally(q.fits, picks);
   return (
     <div className="flex flex-col gap-3">
-      <PromptCard>{L(q.prompt, locale)}</PromptCard>
+      <PromptCard>{footballText(L(q.prompt, locale))}</PromptCard>
       <div className="flex items-center justify-between px-1 font-poppins text-xs font-black uppercase tracking-wider text-white/70">
         <span>{copy.minesRule(q.fits.length, q.cards.length - q.fits.length)}</span>
         <span className="tabular-nums text-brand-yellow">{copy.picked(picks.length)}</span>
@@ -371,7 +372,7 @@ export function SliderView({ q, locale, now, startsAt, answer, onAnswer, reveal,
       {q.art && (
         <ShowArtView art={q.art} className={cn('mx-auto w-full overflow-hidden rounded-3xl border-2 border-white/10', variant === 'host' ? 'aspect-[16/7] max-w-md' : 'aspect-video')} />
       )}
-      <PromptCard sub={q.context ? L(q.context, locale) : undefined}>{L(q.prompt, locale)}</PromptCard>
+      <PromptCard sub={q.context ? L(q.context, locale) : undefined}>{footballText(L(q.prompt, locale))}</PromptCard>
       <div className="rounded-3xl border border-white/10 bg-white/5 px-5 pb-6 pt-5">
         <div className={cn('text-center font-poppins font-black tabular-nums', variant === 'host' ? 'text-4xl' : 'text-5xl', reveal ? 'text-brand-green-light' : 'text-white')}>
           {q.kind === 'what_minute' ? `${headline}'` : formatNumber(headline)}

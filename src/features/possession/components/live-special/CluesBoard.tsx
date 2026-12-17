@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { calculateCluesDisplayPoints } from '@/utils/cluesScoring';
@@ -125,10 +126,10 @@ export function CluesBoard({
               <div className="min-w-0 flex-1 text-center">
                 {revealed ? (
                   clue.type === 'emoji' ? (
-                    <span className="text-4xl">{clue.content}</span>
+                    <span className="text-4xl">{footballText(clue.content)}</span>
                   ) : (
                     <p className="text-base font-fun font-black uppercase tracking-wide text-white">
-                      {clue.content}
+                      {footballText(clue.content)}
                     </p>
                   )
                 ) : (

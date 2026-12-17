@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Crosshair, Minus, Play, Plus, Target } from "lucide-react";
@@ -84,7 +85,7 @@ export function StatSniperGame({
   attemptTransport?: AttemptTransport;
 }) {
   const { t, locale } = useLocale();
-  const numberLocale = locale === "ka" ? "ka-GE" : locale === "es" ? "es-ES" : locale === "tr" ? "tr-TR" : locale === "ru" ? "ru-RU" : locale === "pt" ? "pt-BR" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : "en-GB";
+  const numberLocale = locale === "ka" ? "ka-GE" : locale === "es" ? "es-ES" : locale === "tr" ? "tr-TR" : locale === "ru" ? "ru-RU" : locale === "pt" ? "pt-BR" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : "en-GB";
   // Season 3: a server-verified attempt — each number is served when it opens and judged on the server; its value
   // arrives with the result. Nothing opens before Start. null = legacy session.
   const verified = useDailyAttempt(session, { transport: attemptTransport, autoOpenFirst: false });
@@ -265,7 +266,7 @@ export function StatSniperGame({
             ) : (
             <>
             <div className="rounded-[24px] border border-white/10 bg-white/5 px-5 py-4 text-center text-white backdrop-blur-sm" style={{ ...poppins, fontWeight: 700, fontSize: "clamp(15px, 1.9vw, 22px)" }}>
-              <p className="leading-snug">{q.prompt}</p>
+              <p className="[overflow-wrap:anywhere] leading-snug">{footballText(q.prompt)}</p>
             </div>
 
             {/* Guess readout — brand blue */}
@@ -278,7 +279,7 @@ export function StatSniperGame({
 
             {phase === "guessing" ? (
               <>
-                <div className="mt-3 flex items-center gap-2">
+                <div dir="ltr" className="mt-3 flex items-center gap-2">
                   <button type="button" onClick={() => nudge(-1)} aria-label="-" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70"><Minus className="size-4" /></button>
                   <input
                     type="range"
@@ -291,7 +292,7 @@ export function StatSniperGame({
                   />
                   <button type="button" onClick={() => nudge(1)} aria-label="+" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70"><Plus className="size-4" /></button>
                 </div>
-                <div className="mt-1 flex justify-between text-[10px] font-bold tabular-nums text-white/35" style={poppins}>
+                <div dir="ltr" className="mt-1 flex justify-between text-[10px] font-bold tabular-nums text-white/35" style={poppins}>
                   <span>{q.min.toLocaleString(numberLocale)}</span>
                   <span>{q.max.toLocaleString(numberLocale)}</span>
                 </div>

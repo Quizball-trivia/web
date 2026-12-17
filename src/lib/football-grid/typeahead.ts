@@ -7,6 +7,7 @@ export interface GridTypeaheadPlayer {
   nameKa: string | null;
   nameRu?: string | null;
   nameEl?: string | null;
+  nameAr?: string | null;
 }
 
 interface GridTypeaheadPayload {
@@ -20,6 +21,7 @@ interface PreparedPlayer extends GridTypeaheadPlayer {
   wordsKa: string[];
   wordsRu: string[];
   wordsEl: string[];
+  wordsAr?: string[];
 }
 
 /** Search normalization follows the resolver's accents and Turkish keyboard fallback.
@@ -31,7 +33,8 @@ export function normalizeGridAnswerText(value: string): string {
     .toLocaleLowerCase('und')
     .replace(/['’ʻ`´]/g, '')
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g, '')
+    .replace(/ى/g, 'ي')
     .replace(/œ/g, 'oe')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .normalize('NFC')
@@ -52,6 +55,7 @@ function prepare(players: GridTypeaheadPlayer[]): PreparedPlayer[] {
     wordsEn: normalizeGridAnswerText(player.nameEn).split(' ').filter(Boolean),
     wordsKa: player.nameKa ? normalizeGridAnswerText(player.nameKa).split(' ').filter(Boolean) : [],
     wordsRu: player.nameRu ? normalizeGridAnswerText(player.nameRu).split(' ').filter(Boolean) : [],
+    wordsAr: player.nameAr ? normalizeGridAnswerText(player.nameAr).split(' ').filter(Boolean) : [],
     wordsEl: player.nameEl ? normalizeGridAnswerText(player.nameEl).split(' ').filter(Boolean) : [],
   }));
 }
@@ -116,7 +120,7 @@ export function loadGridTypeaheadRoster(): Promise<PreparedPlayer[]> {
 export function searchGridPlayers(
   roster: PreparedPlayer[],
   query: string,
-  locale: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id',
+  locale: 'en' | 'ka' | 'es' | 'tr' | 'ru' | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar',
   limit = 6,
 ): GridTypeaheadPlayer[] {
   const queryWords = normalizeGridAnswerText(query).split(' ').filter(Boolean);
@@ -124,7 +128,7 @@ export function searchGridPlayers(
 
   const matches: Array<{ player: PreparedPlayer; score: number }> = [];
   for (const player of roster) {
-    const nameWordSets = [player.wordsEn, player.wordsKa, player.wordsRu, player.wordsEl];
+    const nameWordSets = [player.wordsEn, player.wordsKa, player.wordsRu, player.wordsEl, player.wordsAr ?? []];
     let best: number | null = null;
     for (const words of nameWordSets) {
       if (words.length === 0) continue;
@@ -149,7 +153,7 @@ export function searchGridPlayers(
     const key = normalizeGridAnswerText(match.player.nameEn);
     if (seenNames.has(key)) continue;
     seenNames.add(key);
-    deduped.push({ id: match.player.id, nameEn: match.player.nameEn, nameKa: match.player.nameKa, nameRu: match.player.nameRu ?? null, nameEl: match.player.nameEl ?? null });
+    deduped.push({ id: match.player.id, nameEn: match.player.nameEn, nameKa: match.player.nameKa, nameRu: match.player.nameRu ?? null, nameEl: match.player.nameEl ?? null, nameAr: match.player.nameAr ?? null });
     if (deduped.length >= limit) break;
   }
   return deduped;

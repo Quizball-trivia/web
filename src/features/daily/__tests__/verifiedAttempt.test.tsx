@@ -78,7 +78,9 @@ describe("True or False on a verified attempt", () => {
     });
     render(<TrueFalseGame session={session(view()) as never} onBack={vi.fn()} onComplete={vi.fn()} />);
     expect(await screen.findByText("The Zorvatheq Cup is played on ice.")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByTestId("daily-tf-option")[0]!);
+    const first = screen.getAllByTestId("daily-tf-option")[0]!;
+    expect(first.parentElement).toHaveAttribute("dir", "ltr");
+    fireEvent.click(first);
     await waitFor(() => expect(transport.act).toHaveBeenCalledWith("att-1", { index: 0, version: 1, action: { type: "answer", value: true } }));
     // The verdict comes from the server: the right answer (False) is marked once it is known.
     await waitFor(() => expect(screen.getAllByTestId("daily-tf-option")[0]).toBeDisabled());

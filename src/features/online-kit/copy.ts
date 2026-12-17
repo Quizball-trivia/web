@@ -466,6 +466,59 @@ const id: OnlineCopy = {
   guestProgress: { title: "Tambahkan progres tamu", placement: (p, n) => `Penentuan peringkat ${p} dari ${n}`, coins: (n) => `+${n} koin`, skip: "Bukan milikku — lewati", checking: "Memeriksa progres tamumu", failed: "Progres tamumu gagal dimuat.", retry: "Coba lagi", without: "Lanjut tanpa progres tamu" },
 };
 
+const ar: OnlineCopy = {
+  playRanked: "العب في الوضع المصنّف (1v1)",
+  rankedHint: "اربح مباريات لتصعد في ترتيب هذه اللعبة",
+  ranked: "الوضع المصنّف",
+  searching: "جارٍ البحث عن منافس",
+  stillSearching: "ما زلنا نبحث",
+  found: "تم العثور على منافس",
+  cancel: "إلغاء",
+  you: "أنت",
+  back: "رجوع",
+  notAvailable: "الوضع المصنّف غير متاح الآن.",
+  connecting: "جارٍ الاتصال",
+  errors: {
+    no_opponent: "لا يوجد أحد متاح الآن. حاول مجددًا بعد لحظة.",
+    expired: "لا يوجد أحد متاح الآن. حاول مجددًا بعد لحظة.",
+    unavailable: "الوضع المصنّف غير متاح الآن.",
+    offline: "انقطع الاتصال، فتوقف البحث.",
+    other_queue: "بدأت بحثًا آخر، فتوقف هذا البحث.",
+    claimed: "أصبح لديك حساب الآن. سجّل الدخول لمواصلة اللعب في الوضع المصنّف.",
+    room_queue_unavailable: "الوضع المصنّف غير متاح الآن.",
+    room_queue_members_only: "سجّل الدخول للعب في الوضع المصنّف.",
+    room_queue_signed_up: "أصبح لديك حساب الآن. سجّل الدخول لمواصلة اللعب في الوضع المصنّف.",
+    room_queue_rate_limited: "أجريت عمليات بحث كثيرة. خذ استراحة قصيرة.",
+    room_already_playing: "أنت في مباراة بالفعل.",
+    room_search_busy: "انتظر لحظة، ثم حاول مجددًا.",
+    default: "تعذّر بدء البحث. حاول مجددًا.",
+  },
+  result: {
+    pending: "جارٍ تحديد تصنيفك",
+    placement: (played, needed) => `مباراة تحديد التصنيف ${played} من ${needed}`,
+    placementLeft: (left) => (left === 1 ? "تبقّت مباراة واحدة لتحديد تصنيفك" : `تبقّت ${left} مباريات لتحديد تصنيفك`),
+    placed: "تم تحديد تصنيفك",
+    rp: "RP",
+    coins: "عملات",
+    coinLimit: "وصلت إلى الحد اليومي للعملات — ما زالت تُحتسب في الترتيب",
+    coinsPending: (n) => (n > 0 ? `+${n} · العملات بانتظار التحقق` : "العملات بانتظار التحقق"),
+    promoted: "تمت ترقيتك",
+    relegated: "هبطت إلى درجة أدنى",
+    opponentLeft: "غادر خصمك المباراة. الفوز من نصيبك.",
+    youLeft: "غادرت المباراة، لذا تُحتسب خسارة لك.",
+    noContest: "انتهت المباراة مبكرًا. لا تغيير في التصنيف.",
+    noShow: "لم تبدأ المباراة. لا تغيير في التصنيف.",
+    guestTitle: "سجّل للحفاظ عليه",
+    guestTitleCoins: (coins) => `أنشئ حسابًا للحفاظ على تصنيفك و+${coins} من العملات`,
+    guestBody: "هذا التصنيف محفوظ على هذا الجهاز مؤقتًا. يضمن لك الحساب المجاني الاحتفاظ به.",
+    signUp: "إنشاء حساب مجاني",
+    findNew: "البحث عن خصم جديد",
+    table: "الجدول",
+    exit: "خروج",
+  },
+  guestProgress: { title: "إضافة تقدمك كضيف إلى حسابك", placement: (p, n) => `مباراة تحديد التصنيف ${p} من ${n}`, coins: (n) => `+${n} عملة`, skip: "ليس حسابي — تخطَّ", checking: "جارٍ التحقق من تقدمك كضيف", failed: "تعذر تحميل تقدمك كضيف.", retry: "حاول مجددًا", without: "المتابعة دون تقدم الضيف" },
+};
+
 const it: OnlineCopy = {
   playRanked: "Gioca in modalità classificata (1v1)",
   rankedHint: "Vinci le partite per scalare la classifica di questo gioco",
@@ -625,6 +678,6 @@ const el: OnlineCopy = {
   guestProgress: { title: "Πρόσθεσε την πρόοδο επισκέπτη", placement: (p, n) => `Τοποθέτηση ${p} από ${n}`, coins: (n) => `+${n} νομίσματα`, skip: "Δεν είναι δικό μου — παράλειψη", checking: "Έλεγχος προόδου επισκέπτη", failed: "Δεν ήταν δυνατή η φόρτωση της προόδου επισκέπτη.", retry: "Δοκίμασε ξανά", without: "Συνέχεια χωρίς την πρόοδο επισκέπτη" },
 };
 
-const COPY: Record<string, OnlineCopy> = { en, es, ka, tr, ru, pt, de, id, it, fr, el };
+const COPY: Record<string, OnlineCopy> = { en, es, ka, tr, ru, pt, de, id, ar, it, fr, el };
 export const onlineCopy = (locale: string): OnlineCopy => COPY[locale] ?? en;
 export const onlineErrorText = (c: OnlineCopy, code: string): string => c.errors[code] ?? c.errors.default;

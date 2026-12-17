@@ -11,6 +11,7 @@ import { de } from './copy/de';
 import { fr } from './copy/fr';
 import { it } from './copy/it';
 import { id } from './copy/id';
+import { ar } from './copy/ar';
 import { el } from './copy/el';
 import { en, type BySide, type Plural, type ZoneMatchCopy } from './copy/en';
 import { es } from './copy/es';
@@ -23,7 +24,7 @@ import type { CardEvent } from './zoneMatch.machine';
 
 export type { ZoneMatchCopy };
 
-export const ZONE_MATCH_COPY: Record<Locale, ZoneMatchCopy> = { en, ka, es, tr, ru, pt, de, fr, el, it, id };
+export const ZONE_MATCH_COPY: Record<Locale, ZoneMatchCopy> = { en, ka, es, tr, ru, pt, de, fr, el, it, id, ar };
 
 export const zoneMatchCopy = (locale: string): ZoneMatchCopy => ZONE_MATCH_COPY[(locale in ZONE_MATCH_COPY ? locale : 'en') as Locale];
 

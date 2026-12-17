@@ -153,14 +153,14 @@ export function FriendsBand({ isGuest }: { isGuest: boolean }) {
           <span className="min-w-0 flex-[1_1_160px] font-poppins text-[13px] font-semibold leading-snug text-white/90"><span className="md:hidden">{t("playSeason3.roomHint")}</span><span className="hidden md:inline">{t("playSeason3.friendlyDescription")}</span></span>
         </div>
         <button type="button" disabled={pending} onClick={() => enterRoom()} data-play-band-create
-          className="h-11 rounded-2xl md:rounded-xl bg-brand-yellow text-lg uppercase text-play-ink transition-transform hover:scale-[1.01] active:scale-[0.99]" style={heavy}>
+          className="min-h-11 px-2 py-1.5 [overflow-wrap:anywhere] rounded-2xl md:rounded-xl bg-brand-yellow text-lg uppercase text-play-ink transition-transform hover:scale-[1.01] active:scale-[0.99]" style={heavy}>
           {t("playSeason3.createRoom")}
         </button>
         <form onSubmit={join} className="flex gap-2">
           <input value={code} onChange={(event) => setCode(event.target.value)} placeholder={t("friend.roomCodePlaceholder")}
             aria-label={t("friend.roomCodePlaceholder")} disabled={pending} autoCapitalize="characters" autoComplete="off"
             className="h-12 md:h-11 min-w-0 flex-1 rounded-xl bg-white px-4 font-poppins text-[15px] font-extrabold uppercase tracking-[0.12em] text-play-ink placeholder:text-play-ink/40 focus:outline-none focus:ring-2 focus:ring-brand-yellow" />
-          <button type="submit" disabled={pending || !code.trim()} className="h-12 md:h-11 rounded-xl px-5 font-poppins text-[15px] font-extrabold uppercase text-white disabled:opacity-50" style={{ background: INK }}>
+          <button type="submit" disabled={pending || !code.trim()} className="min-h-12 md:min-h-11 max-w-[50%] [overflow-wrap:anywhere] rounded-xl px-3 py-1.5 font-poppins text-[15px] font-extrabold uppercase text-white disabled:opacity-50" style={{ background: INK }}>
             {t("friendPlay.join")}
           </button>
         </form>

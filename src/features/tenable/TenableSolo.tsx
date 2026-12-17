@@ -1,5 +1,7 @@
 "use client";
 
+import { footballText } from "@/components/game/FootballText";
+
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
@@ -124,7 +126,7 @@ export function TenableEndView({ locale, number, state, guestOnPastBoard, leader
                 <span key={s.rank} className={cn("h-2.5 w-28 rounded-full", s.name !== null && !s.missed ? "bg-brand-green" : "bg-white/20")} />
               ))}
             </div>
-            <p className="mt-3 text-xs text-white/75">{state.list.title}</p>
+            <p className="mt-3 text-xs text-white/75">{footballText(state.list.title)}</p>
           </>
         )}
       </div>

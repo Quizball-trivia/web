@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { HTML_LANG, isLocale, type Locale } from "@/lib/i18n/locale";
-import { swapCampaignLocalePath } from "@/features/campaign-quiz/campaignQuiz.routes";
+import { decodeLocalizedPath, swapCampaignLocalePath } from "@/features/campaign-quiz/campaignQuiz.routes";
 import { DAILY_COLLECTION_SLUG, PUBLIC_GAMES_FOLDER, dailyCollectionPath, findGamePageByLocalizedSlug, gamePagePath, isSeoPageLocale } from "@/lib/seo/game-pages";
 import { findPublicGameBySlug, isPublishedIn } from "@/lib/seo/public-games";
 
@@ -13,7 +13,7 @@ function swapLocale(pathname: string, target: Locale): string {
   // Quiz pages offer a language in their switcher only when the quiz has that edition.
   const campaignPath = swapCampaignLocalePath(pathname, target);
   if (campaignPath) return campaignPath;
-  const segments = pathname.split("/").filter(Boolean);
+  const segments = decodeLocalizedPath(pathname).split("/").filter(Boolean);
   // Public game pages have translated folders and slugs (/es/juegos-de-futbol/subasta).
   if (segments.length === 3 && isLocale(segments[0])) {
     const source = segments[0];

@@ -20,6 +20,7 @@
  * Virtual points only.
  */
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { animate, motion, AnimatePresence } from 'motion/react';
@@ -1196,7 +1197,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                       pattern="[0-9]*"
                       value={stakeText}
                       onChange={(e) => {
-                        const raw = e.target.value.replace(/[^0-9]/g, '');
+                        const raw = latinDigits(e.target.value).replace(/[^0-9]/g, '');
                         setStakeText(raw);
                         const v = Number(raw);
                         if (Number.isFinite(v) && v >= MIN_STAKE) setStake(Math.min(Math.floor(v), sample ? 500 : 1000));

@@ -178,13 +178,13 @@ export function useDailyResetCountdown(): string | null {
 
 // Accent- and case-insensitive so "Gol" finds "Golü" and "sut" finds "Şut" (Turkish ı folds to i).
 export function searchKey(value: string): string {
-  return value.trim().toLowerCase().replace(/ς/g, "σ").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return value.trim().toLowerCase().replace(/ς/g, "σ").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g, "").replace(/ى/g, "ي");
 }
 
 /** Every language's title and description, so a player can find a game by the name they know it under. */
 export function modeSearchTexts(mode: DemoModeCard): string[] {
   return [mode.title, mode.description]
-    .flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.it ?? "", text.id ?? "", text.el ?? ""])
+    .flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.it ?? "", text.id ?? "", text.ar ?? "", text.el ?? ""])
     .concat(mode.slug);
 }
 

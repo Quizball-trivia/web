@@ -321,6 +321,60 @@ const id: RoadCopy = {
   badgeUpgrades: "Naik tingkat: Perak di level 25, Emas di level 45",
 };
 
+const ar: RoadCopy = {
+  season: "الموسم 3",
+  roadLevel: "المستوى {n}",
+  nextItem: "العنصر التالي: {item} (L{level})",
+  xpLeft: "متبقي {n} من نقاط الخبرة",
+  games: { zero: "~{n} مباراة", one: "مباراة واحدة تقريبًا", two: "مباراتان تقريبًا", few: "~{n} مباريات", many: "~{n} مباراة", other: "~{n} مباراة" },
+  allItems: "كل عناصر التذكرة أصبحت لك",
+  roadComplete: "اكتملت تذكرة الموسم",
+  complete: "مكتمل",
+  xpOf: "{xp} / {need} نقاط خبرة",
+  unlocked: "مفتوح",
+  collected: "تم التحصيل",
+  equip: "تجهيز",
+  equipSoon: "يمكن تجهيز عناصر التذكرة عند فتح تذكرة الموسم",
+  coins: "{n} قطعة نقدية",
+  coinsNote: "عملات للمتجر",
+  helpline: "مساعدة 50/50",
+  helplineNote: "لمباراة Kick Off · 100 قطعة نقدية بدلًا من ذلك إذا لم تلعب Kick Off هذا الموسم",
+  start: "ابدأ",
+  startNote: "يبدأ كل لاعب من هنا",
+  stamp: "تذكرة الموسم 3",
+  neverSold: "اكسبها بترقية المستوى أو افتحها بتذكرة الموسم",
+  levels: "المستويات {from}–{to}",
+  prev: "المستويات السابقة",
+  next: "المستويات التالية",
+  you: "أنت",
+  locked: "مقفل",
+  viewRoad: "عرض تذكرة الموسم",
+  guestPitch: "العب لفتح مكافآت الموسم 3 — مجانًا",
+  signUp: "سجّل مجانًا",
+  free: "مجانًا",
+  admitOne: "دخول لشخص واحد",
+  lv: "L{n}",
+  slots: { ball: "كرة", tifo: "تيفو", card_animation: "حركة البطاقة", celebration: "احتفال", frame: "إطار", stadium: "ملعب", badge: "شارة", title: "لقب" },
+  items: {
+    "road-ball": "كرة الأضواء الكاشفة",
+    "road-tifo": "النجم الصاعد",
+    "road-card-move": "قوس قزح",
+    "road-celebration": "انزلاق تحت الأضواء الكاشفة",
+    "road-ball-live": "كرة المذنب",
+    "road-card-move-gold": "مراوغة ذهبية",
+    "road-celebration-live": "مقصية السماء",
+    "halfway-hero": "بطل منتصف الطريق",
+    "road-tifo-live": "إضاءة الملعب",
+    "road-frame": "إطار بطاقة الموسم",
+    "season3-road": "كرة بطاقة الموسم · S3",
+    "road-stadium": "ملعب الموسم 3",
+    "road-finisher-look": "إطلالة حاسم البطاقة",
+    "road-finisher-celebration": "قفزة الحاسم",
+  },
+  helplines: { fifty: "50/50", fans: "اسأل الجماهير", freeze: "تجميد اللحظة", second: "الكرة الثانية" },
+  badgeUpgrades: "ترتقي الدرجة: فضية عند المستوى 25، وذهبية عند المستوى 45",
+};
+
 const it: RoadCopy = {
   season: "Stagione 3",
   roadLevel: "Livello {n}",
@@ -645,7 +699,7 @@ const tr: RoadCopy = {
   badgeUpgrades: "Yükselir: 25. seviyede Gümüş, 45. seviyede Altın",
 };
 
-export const ROAD_COPY: Record<Locale, RoadCopy> = { en, de, el, es, id, it, fr, ka, pt, ru, tr };
+export const ROAD_COPY: Record<Locale, RoadCopy> = { en, de, el, es, id, ar, it, fr, ka, pt, ru, tr };
 
 /** "~4 games" in the viewer's plural form. */
 export function gamesText(copy: RoadCopy, locale: string, n: number): string {

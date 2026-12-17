@@ -152,7 +152,7 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
                   return (
                     <li key={seat} className={cn("flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold", seat === me ? "bg-white/20" : "bg-white/10", answer === null && "opacity-60")}>
                       {who && <DuelAvatar customization={who.avatar} size="xs" />}
-                      <span className="min-w-0 flex-1 truncate">{nameOf(seat)}<span className="ml-2 font-normal text-white/80">{answer ?? g.noAnswer}</span></span>
+                      <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">{nameOf(seat)}<span className="ml-2 font-normal text-white/80">{answer ?? g.noAnswer}</span></span>
                       <span {...scoreSourceAttr(seat)} className={cn("rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums", result.gains[seat] > 0 ? "bg-brand-yellow text-black" : "bg-white/15 text-white/70")} style={poppins}>+{result.gains[seat]}</span>
                     </li>
                   );
@@ -263,8 +263,8 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
             return (
               <li key={r.round} className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm">
                 <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", won ? "bg-brand-green" : "bg-white/15")}>{won ? <Check className="size-3.5" strokeWidth={3} /> : <X className="size-3 text-white/60" />}</span>
-                <span className="min-w-0 flex-1 truncate font-semibold">{r.clubs[0].name} × {r.clubs[1].name}</span>
-                <span className="shrink-0 truncate text-xs text-white/65">{r.answers[me] ?? r.answers.find((a) => a !== null) ?? r.examples[0]}</span>
+                <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] font-semibold">{r.clubs[0].name} × {r.clubs[1].name}</span>
+                <span className="max-w-[45%] whitespace-normal [overflow-wrap:anywhere] text-end text-xs text-white/65">{r.answers[me] ?? r.answers.find((a) => a !== null) ?? r.examples[0]}</span>
               </li>
             );
           })}

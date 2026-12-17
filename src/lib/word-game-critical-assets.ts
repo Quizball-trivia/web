@@ -4,14 +4,19 @@ import fontAssets from "./word-game-font-assets.json";
 const WORD_GAME_PATHS = new Set([
   "/it/giochi-di-calcio/trova-l-intruso-calcio",
   "/id/game-sepak-bola/cari-yang-berbeda",
+  "/ar/ألعاب-كرة-القدم/اختر-المختلف",
   "/it/giochi-di-calcio/doppio-ex",
   "/id/game-sepak-bola/pemain-dua-klub",
+  "/ar/ألعاب-كرة-القدم/لعب-للناديين",
   "/it/giochi-di-calcio/corsa-delle-nazionali",
   "/id/game-sepak-bola/balapan-timnas",
+  "/ar/ألعاب-كرة-القدم/سباق-المنتخبات",
   "/it/giochi-di-calcio/codenames-calcio",
   "/id/game-sepak-bola/codenames-sepak-bola",
+  "/ar/ألعاب-كرة-القدم/الأسماء-الحركية",
   "/it/giochi-di-calcio/catena-di-calciatori",
   "/id/game-sepak-bola/sambung-nama-pemain",
+  "/ar/ألعاب-كرة-القدم/سلسلة-أسماء-اللاعبين",
   "/en/football-games/football-name-chain",
   "/en/football-games/played-for-both-clubs",
   "/es/juegos-de-futbol/cadena-de-futbolistas",
@@ -42,6 +47,7 @@ const WORD_GAME_PATHS = new Set([
   "/fr/jeux-de-foot/connections-foot",
   "/it/giochi-di-calcio/connections-calcio",
   "/id/game-sepak-bola/koneksi-sepak-bola",
+  "/ar/ألعاب-كرة-القدم/روابط-كرة-القدم",
   "/el/podosfairika-paixnidia/connections-podosfairou",
   "/el/podosfairika-paixnidia/epaiksan-kai-stis-dyo-omades",
   "/el/podosfairika-paixnidia/koursa-ethnikon",
@@ -56,6 +62,7 @@ const WORD_GAME_PATHS = new Set([
   "/fr/jeux-de-foot/flechettes-foot-501",
   "/it/giochi-di-calcio/freccette-calcio-501",
   "/id/game-sepak-bola/dart-sepak-bola-501",
+  "/ar/ألعاب-كرة-القدم/سهام-كرة-القدم-501",
   "/el/podosfairika-paixnidia/podosfairika-velakia-501",
   "/en/football-games/football-draft-game",
   "/ka/football-games/football-draft-game",
@@ -67,11 +74,16 @@ const WORD_GAME_PATHS = new Set([
   "/fr/jeux-de-foot/draft-de-foot",
   "/it/giochi-di-calcio/draft-calcio",
   "/id/game-sepak-bola/draft-sepak-bola",
+  "/ar/ألعاب-كرة-القدم/درافت-كرة-القدم",
   "/el/podosfairika-paixnidia/podosfairiko-draft",
 ]);
 
 export function isWordGameLandingPath(pathname: string): boolean {
-  return WORD_GAME_PATHS.has(pathname.replace(/\/$/, ""));
+  try {
+    return WORD_GAME_PATHS.has(decodeURI(pathname).replace(/\/$/, ""));
+  } catch {
+    return false;
+  }
 }
 
 export function wordGameFontPreloads(pathname: string): string[] {

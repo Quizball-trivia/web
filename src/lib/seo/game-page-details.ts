@@ -58,6 +58,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Kemenangan memberimu RP dan menaikkan peringkatmu, dari Academy hingga divisi teratas; kekalahan mengurangi RP. Akun baru memainkan tiga laga penentuan peringkat sebelum mendapat peringkat. Catatan laga, rasio kemenangan, dan peringkatmu tercantum di papan peringkat. Poin kualifikasi kompetisi akhir pekan diperoleh dari laga Ranked.",
       "Laga latihan di halaman ini memandumu melalui alur yang persis sama: fase larangan kategori, ronde perebutan penguasaan bola, dan adu penalti melawan CoachBot, dengan petunjuk di setiap langkah. Laga ini tidak memberi hadiah dan tidak disimpan. Untuk bermain Ranked, kamu perlu memiliki akun.",
     ],
+    ar: [
+      "النمط المصنف هو وضع المنافسة في Quizball: مباراة مباشرة لاختبار معلومات كرة القدم بين لاعبين، وجهًا لوجه، ضد خصم حقيقي، للفوز بنقاط الترتيب (RP). تُختار ثلاث فئات من القائمة؛ ويحظر كل لاعب فئة واحدة، ثم تُلعب المباراة ضمن الفئة المتبقية. اثنا عشر سؤالًا على شوطين، مع إعادة اختيار الفئة في الاستراحة.",
+      "كل سؤال معركة على الاستحواذ. يجيب اللاعبان عن السؤال نفسه؛ والإجابة الصحيحة الأسرع تحرز تقدمًا في الملعب. ادفع الكرة إلى خط مرمى الخصم لتحصل على فرصة للتسديد، وإذا تجاوزت التسديدة حارس المرمى يُحتسب هدف. إذا تعادل الفريقان عند نهاية الوقت الأصلي، تُحسم المباراة بركلات الترجيح: سؤال يحدد نتيجة كل ركلة.",
+      "يمنحك الفوز نقاط RP ويرفعك عبر المستويات، من الأكاديمية إلى الدرجات العليا؛ أما الخسارة فتكلّفك نقاط RP. يخوض أصحاب الحسابات الجديدة ثلاث مباريات تحديد مستوى قبل حصولهم على مستوى. تظهر مبارياتك ومعدل فوزك وتصنيفك في لوحة الصدارة، وتُحتسب نقاط التأهل لمنافسة عطلة نهاية الأسبوع من اللعب المصنف.",
+      "مباراة التدريب في هذه الصفحة نسخة إرشادية من سير اللعب نفسه تماماً: مرحلة الحظر نفسها، وجولات الاستحواذ نفسها، وركلات الترجيح، ضد CoachBot، مع تلميحات في كل خطوة. لا تمنح أي مكافآت ولا تُحفظ. يتطلب النمط المصنف نفسه حساباً.",
+    ],
     it: [
       "In Classificata sfidi un altro tifoso in un quiz di calcio in diretta, uno contro uno, con punti classifica (RP) in palio. Si estraggono tre categorie dal catalogo; ciascun giocatore ne esclude una e la partita si gioca nella categoria rimasta. Dodici domande in due tempi, con una nuova estrazione della categoria all’intervallo.",
       "Ogni domanda è una sfida per il possesso palla. Entrambi i giocatori rispondono alla stessa domanda; chi risponde correttamente per primo avanza sul campo. Porta il pallone fino alla linea di porta avversaria per conquistare un tiro: se supera il portiere, è gol. Se il punteggio è in parità al termine dei tempi regolamentari, si va ai rigori: una domanda decide ogni tiro.",
@@ -118,6 +124,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Giliran dibatasi waktu. Ketik nama pemain; game menerima nama belakang, nama lengkap, nama panggilan umum, dan sedikit salah ketik. Jika tak ada yang bisa mengisi kotak, kamu bisa melewatinya. Jika tak ada lagi cara untuk membuat garis kemenangan di papan, hasilnya seri. Laga ketat ditentukan lewat seri best-of-three agar hasil hari itu tidak ditentukan oleh satu papan yang kebetulan menguntungkan.",
       "Ronde latihan di halaman ini melawan bot dengan aturan yang sama. Pemain yang masuk ke akun akan menghadapi lawan sungguhan di aplikasi, menyimpan catatan pertandingan, dan memperoleh poin peringkat; latihan sebagai tamu tidak memberi hadiah dan tidak disimpan.",
     ],
+    ar: [
+      "تُلعَب لعبة إكس أو كرة القدم على شبكة من ثلاثة صفوف وثلاثة أعمدة. يحمل كل صف وكل عمود فئة: نادٍ أو منتخب أو دوري أو بطولة أو مدرب. لذلك تمثل كل خانة فئتين في الوقت نفسه، ويمكنك الاستحواذ عليها بذكر لاعب كرة قدم ينطبق عليه التصنيفان، مثل لاعب برازيلي لعب لتشيلسي.",
+      "الأدوار محددة بوقت. اكتب اسمًا، وتقبل اللعبة أسماء العائلات والأسماء الكاملة والألقاب الشائعة والأخطاء الإملائية البسيطة. إذا لم يستطع أحد ملء المربع، يمكنك التمرير، وإذا لم يعد على اللوحة أي خط فوز، تنتهي بالتعادل. تُحسم المواجهات المتقاربة بسلسلة من أفضل ثلاث مباريات، كي لا تحسم لوحة محظوظة نتيجة اليوم.",
+      "تُلعب الجولة التدريبية في هذه الصفحة ضد روبوت بالقواعد نفسها. يواجه اللاعبون المسجلون خصومًا حقيقيين في التطبيق، ويحافظون على سجلهم ويكسبون نقاط التصنيف؛ أما التدريب كضيف فلا يمنح أي مكافآت ولا يُحفظ.",
+    ],
     it: [
       "Il Tris di calcio si gioca su una griglia di tre caselle per tre. A ogni riga e colonna è associata una categoria: una squadra, una nazionale, un campionato, un trofeo o un allenatore. Ogni casella corrisponde quindi a due categorie e la conquisti indicando un calciatore che soddisfa entrambe, per esempio un brasiliano che ha giocato nel Chelsea.",
       "I turni sono a tempo. Scrivi un nome: il gioco accetta cognomi, nomi completi, soprannomi comuni e piccoli errori di battitura. Se nessuno riesce a completare una casella, puoi passare; se sulla griglia non resta alcuna linea vincente, la partita finisce in pareggio. Le sfide equilibrate si decidono al meglio delle tre partite, così una griglia fortunata non decide la giornata.",
@@ -174,6 +185,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Setiap pemain dilelang satu per satu. Perhatikan petunjuk tentang posisi dan perjalanan kariernya sebelum menentukan berapa banyak yang ingin kamu keluarkan.",
       "Sisihkan anggaran untuk setiap posisi dalam formasi pilihanmu. Jika terlalu banyak menghabiskan dana di awal, kamu bisa kalah bersaing saat pemain incaranmu muncul.",
       "Kamu bisa mencoba lelang melawan bot dengan anggaran virtual. Hasil latihan tidak disimpan. Masuk dengan akunmu untuk bersaing dengan manajer lain dan naik peringkat.",
+    ],
+    ar: [
+      "تبدأ المزايدة عند €3M. تحجز اللعبة €3M لكل خانة متبقية، حتى عندما تضع كل ما لديك. زايد بمقدار +1 أو +5، أو أدخل مبلغك بنفسك، أو زايد بكل رصيدك، أو انسحب لتترك اللاعب نهائيًا.",
+      "إذا لم يزايد أحد، فقد يخسر المدربون الذين يحتاجون إلى هذا المركز ما يصل إلى €3M. وقد يُسند اللاعب بدلًا من ذلك إلى مدرب لا يملك ما يكفي من الأموال الاحتياطية.",
+      "بعد المزاد، اضبط تشكيلتك وتكتيكاتك: متوازن أو مرتد أو هجومي. يخسر اللاعب نقطة تقييم إذا لعب في غير مركزه.",
     ],
     it: [
       "Asta è un gioco di offerte per un massimo di quattro partecipanti. I calciatori vengono proposti uno alla volta, nascosti da indizi sulla carriera, sul ruolo e sul valore. I partecipanti fanno offerte a partire da un budget condiviso; quando il martelletto cala, chi ha offerto di più si aggiudica il calciatore e gli indizi rivelano chi ha acquistato.",
@@ -232,6 +248,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Keberanian mengambil risiko ada hadiahnya: jika kamu menaruh semua koin pada satu jawaban dan benar, semua koin tetap menjadi milikmu; jika salah, semuanya hilang. Membagi taruhan melindungi sebagian koin, tetapi jumlah yang kamu simpan jadi lebih sedikit. Setiap bantuan bisa dipakai sekali untuk menghapus dua jawaban salah, membuka petunjuk, atau melewati pertanyaan.",
       "Skormu adalah sisa koin setelah jatuhan kelima. Ronde latihan menggunakan kumpulan pertanyaan contoh; game harian di aplikasi punya kumpulan baru setiap hari, memberi koin dari sisa yang kamu simpan, dan dihitung dalam streak-mu.",
     ],
+    ar: [
+      "تبدأ لعبة تحدي المليون برصيد افتراضي وخمسة أسئلة عن كرة القدم. لكل سؤال أربعة أجوبة محتملة، وتوزع أموالك على الأجوبة التي تثق بها. تهبط الأموال الموضوعة على الأجوبة الخاطئة عبر الفتحات؛ أما الأموال الموضوعة على الإجابة الصحيحة فتبقى معك.",
+      "الثقة تجلب المكافأة: إذا وضعت رصيدك كله على إجابة واحدة وأصبت، تحتفظ بالمبلغ كاملًا، وإذا أخطأت تخسره كله. يحميك تقسيم الرصيد، لكنه يقلل ما تحتفظ به. تتيح وسائل المساعدة حذف إجابتين خاطئتين، أو كشف تلميح، أو تخطي سؤال، مرة واحدة لكل منها.",
+      "نتيجتك هي ما يتبقى بعد الإسقاط الخامس. تستخدم الجولة التدريبية مجموعة أسئلة تجريبية؛ أما اللعبة اليومية في التطبيق فلها مجموعة جديدة كل يوم، وتمنحك عملات بحسب ما تحتفظ به وتُحتسب ضمن سلسلة أيامك.",
+    ],
     it: [
       "Money Drop ti dà un saldo virtuale e cinque domande sul calcio. Ogni domanda ha quattro possibili risposte e tu distribuisci i crediti tra quelle che ritieni corrette. I crediti assegnati alle risposte sbagliate cadono nelle botole; quelli sulla risposta giusta restano a te.",
       "Se metti tutti i crediti su una risposta e indovini, tieni l’intero montepremi; se sbagli, perdi tutto. Dividere i crediti tra più risposte ti protegge, ma riduce quanto puoi tenere. Ogni aiuto si può usare una volta: elimina due risposte sbagliate, rivela un indizio oppure salta una domanda.",
@@ -288,6 +309,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Benar atau Salah adalah game harian tercepat di Quizball. Sebuah pernyataan tentang sepak bola muncul, mulai dari fakta transfer hingga pencetak gol terbanyak, dan kamu punya beberapa detik untuk menentukan benar atau salah. Jawab sebelum waktu habis; jawaban terlambat dianggap salah.",
       "Pernyataan dibuat agar terdengar masuk akal, baik benar maupun salah, jadi game ini mengutamakan pengetahuan sungguhan daripada tebak-tebakan. Setiap jawaban benar mendapat satu poin dan menjaga rentetanmu tetap berjalan; kumpulan harian berakhir setelah pernyataan terakhir atau setelah jawaban pertamamu yang salah, sesuai aturan ronde yang ditampilkan di awal.",
       "Ronde latihan di sini menggunakan contoh tetap. Di aplikasi, kumpulan pernyataan baru tersedia setiap hari; jawaban benar memberimu koin dan hasilmu menambah streak harian.",
+    ],
+    ar: [
+      "صح أم خطأ هي أسرع لعبة يومية في Quizball. تظهر عبارة عن كرة القدم، من حقائق الانتقالات إلى الهدافين القياسيين، ولديك بضع ثوانٍ لتقرر إن كانت صحيحة أم خاطئة. أجب قبل انتهاء المؤقت؛ فالإجابة المتأخرة تُحسب خطأ.",
+      "صيغت العبارات لتبدو معقولة في الحالتين، لذا تكافئ اللعبة المعرفة الحقيقية بدلًا من التخمين. كل إجابة صحيحة تمنح نقطة وتبقي سلسلتك مستمرة؛ وتنتهي المجموعة اليومية بعد العبارة الأخيرة أو أول إجابة خاطئة، بحسب قواعد الجولة المعروضة في بدايتها.",
+      "تستخدم الجولة التدريبية هنا مجموعة تجريبية ثابتة. في التطبيق، تظهر مجموعة عبارات جديدة كل يوم، وتكسب الإجابات الصحيحة عملات وتُضاف نتائجك إلى سلسلة أيامك.",
     ],
     it: [
       "Vero o falso è la sfida giornaliera più rapida di Quizball. Compare un’affermazione sul calcio, dai trasferimenti ai record di gol, e hai pochi secondi per decidere se è vera o falsa. Rispondi prima che scada il tempo: una risposta in ritardo conta come errore.",
@@ -346,6 +372,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Nama dicocokkan dengan cukup longgar: nama belakang, bentuk singkat yang umum, dan sedikit kesalahan ejaan diterima, sedangkan jawaban yang sudah kamu berikan akan diabaikan. Ronde berakhir saat waktu mencapai nol atau seluruh daftar terisi.",
       "Ronde latihan menggunakan daftar contoh. Versi harian di aplikasi mengganti daftar setiap hari, memberi koin untuk setiap jawaban yang ditemukan, dan menambah streak harianmu.",
     ],
+    ar: [
+      "تمنحك لعبة العد التنازلي قائمة واحدة عن كرة القدم ووقتًا يتناقص. قد تضم القائمة كل الأندية التي لعب لها زلاتان إبراهيموفيتش، أو آخر عشرة فائزين بالكرة الذهبية. اكتب أكبر عدد ممكن من الإجابات الصحيحة قبل انتهاء الوقت؛ فكل إجابة مقبولة تستحق نقطة.",
+      "تُطابق الأسماء بمرونة: تُقبل أسماء العائلات والصيغ المختصرة الشائعة والهفوات الإملائية البسيطة، ويُتجاهل ببساطة أي اسم سبق أن أدخلته. تنتهي الجولة عندما يصل المؤقت إلى الصفر أو تكتمل القائمة.",
+      "تستخدم الجولة التدريبية قوائم تجريبية. أما النسخة اليومية في التطبيق فتبدل القوائم كل يوم، وتمنحك عملات عن كل إجابة تجدها وتضيف إلى سلسلة أيامك.",
+    ],
     it: [
       "Conto alla rovescia ti propone una lista sul calcio e un timer. Potrebbe chiederti tutti i club in cui ha giocato Zlatan Ibrahimović o gli ultimi dieci vincitori del Pallone d’Oro. Scrivi più risposte valide che puoi prima che scada il tempo: ogni risposta accettata vale un punto.",
       "I nomi vengono riconosciuti con una certa flessibilità: accettiamo cognomi, abbreviazioni comuni e piccoli errori di ortografia. Le risposte che hai già dato vengono semplicemente ignorate. La manche termina quando il tempo arriva a zero o quando completi la lista.",
@@ -402,6 +433,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Lebih Tinggi atau Lebih Rendah menampilkan dua pemain sepak bola berdampingan dengan satu angka tersembunyi: gol dalam semusim, nilai transfer, jumlah penampilan, usia, atau nilai pasar. Kamu melihat angka pemain pertama, lalu menebak apakah angka pemain kedua lebih tinggi atau lebih rendah.",
       "Jawaban benar melanjutkan rentetanmu dan menampilkan pasangan berikutnya; jawaban salah pertama mengakhiri ronde. Rondenya singkat dan angkanya berasal dari catatan terverifikasi, jadi game ini menguji pengetahuan sepak bolamu, bukan keberuntungan.",
       "Ronde latihan menggunakan pasangan contoh. Di aplikasi, kumpulan harian berubah setiap hari, ronde yang diselesaikan memberimu koin, dan hasilmu dihitung dalam streak-mu.",
+    ],
+    ar: [
+      "تضع لعبة أعلى أم أقل لاعبي كرة قدم جنبًا إلى جنب مع رقم مخفي لأحدهما: عدد الأهداف في موسم، أو قيمة الانتقال، أو عدد المشاركات الدولية، أو العمر، أو القيمة السوقية. ترى رقم اللاعب الأول وتقرر إن كان رقم اللاعب الثاني أعلى أم أقل.",
+      "تُبقي الإجابة الصحيحة سلسلتك مستمرة وتعرض الثنائي التالي؛ أما أول إجابة خاطئة فتنهي الجولة. الجولات قصيرة والأرقام مأخوذة من سجلات موثقة، لذا تعتمد اللعبة على معرفة الرياضة لا على الحظ.",
+      "تستخدم الجولة التدريبية أزواجًا تجريبية. في التطبيق، تتغير المجموعة اليومية كل يوم، وتمنحك الجولات المكتملة عملات وتُحتسب نتائجك ضمن سلسلة أيامك.",
     ],
     it: [
       "Higher or Lower mette a confronto due calciatori e nasconde un dato: i gol in una stagione, il costo di un trasferimento, le presenze, l’età o il valore di mercato. Vedi il dato del primo calciatore e decidi se quello del secondo è più alto o più basso.",
@@ -460,6 +496,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Ronde hanya mendapat skor jika pilihanmu tepat: semua jawaban benar dipilih dan tak ada penyusup di antaranya. Skor dihitung saat kamu mengonfirmasi pilihan atau ketika waktu habis.",
       "Ronde latihan menggunakan kelompok contoh. Di aplikasi, kelompoknya berubah setiap hari, ronde yang dijawab dengan benar memberimu koin, dan hasilmu menambah rentetan harian.",
     ],
+    ar: [
+      "تقدم لك لعبة الدخيل سؤالًا عن كرة القدم وقائمة إجابات. بعضها صحيح، أما البقية فهي إجابات دخيلة تبدو معقولة فحسب. مهمتك اختيار كل الإجابات الصحيحة واستبعاد الدخيلة قبل انتهاء المؤقت.",
+      "لا تُحتسب الجولة إلا إذا كان اختيارك صحيحًا تمامًا: تختار كل الإجابات الصحيحة ولا تختار أي إجابة دخيلة. تُحتسب النتيجة عند التأكيد أو عند انتهاء الوقت.",
+      "تستخدم الجولة التدريبية مجموعات تجريبية. في التطبيق، تتغير المجموعات يوميًا، وتمنحك الجولات الصحيحة عملات وتبني نتائجك سلسلة أيامك.",
+    ],
     it: [
       "L’impostore ti propone una domanda sul calcio e una lista di risposte. Alcune sono giuste; le altre sono impostori che sembrano plausibili. Seleziona tutte le risposte corrette ed escludi gli impostori prima che scada il tempo.",
       "La manche assegna punti solo se la selezione è esatta: devi scegliere tutte le risposte corrette senza includere impostori. Il punteggio viene calcolato quando confermi la selezione o quando scade il tempo.",
@@ -517,6 +558,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Kamu memulai setiap kartu dengan sejumlah koin. Petunjuk murah hanya memberi sedikit informasi, sementara petunjuk mahal hampir membocorkan jawabannya. Tantangannya adalah memilih satu petunjuk yang cukup untuk menebak. Sebutkan nama pemain dengan benar dan sisa koinmu tetap menjadi milikmu; kehabisan anggaran berarti kartu itu hangus.",
       "Ada sepuluh kartu setiap hari. Ronde latihan di halaman ini memakai contoh kartu; game harian di aplikasi mengganti kartu setiap hari, memberi koin dari sisa yang kamu simpan, dan menambah streak-mu.",
     ],
+    ar: [
+      "تضعك لعبة محقق البطاقات أمام بطاقة لاعب وجميع خاناتها مقفلة: التقييم الإجمالي، والمركز، والنادي، والمنتخب، والدوري، وإصدار البطاقة. كل خانة تلميح له سعره من العملات. اكشف التلميحات التي تحتاج إليها، ثم خمن اللاعب.",
+      "تبدأ كل بطاقة بميزانية. تخبرك التلميحات الرخيصة بالقليل، أما الغالية فتكاد تكشف الإجابة، لذا تكمن المهارة في معرفة التلميح الوحيد الذي سيمكنك من التخمين. خمن اللاعب بشكل صحيح واحتفظ بما لم تنفقه؛ وإذا نفدت ميزانيتك خسرت البطاقة.",
+      "تتكون اللعبة من عشر بطاقات في اليوم. تستخدم الجولة التدريبية في هذه الصفحة مجموعة بطاقات تجريبية؛ أما اللعبة اليومية في التطبيق فتبدل البطاقات كل يوم، وتمنحك عملات بحسب ما تحتفظ به وتُحتسب ضمن سلسلة أيامك.",
+    ],
     it: [
       "Indovina la carta ti presenta una carta calciatore con tutti i campi bloccati: valutazione generale, ruolo, club, nazionale, campionato ed edizione della carta. Ogni campo è un indizio con un costo in monete. Apri gli indizi che ti servono, poi indovina il calciatore.",
       "Ogni carta parte con un budget. Gli indizi economici dicono poco, quelli costosi quasi svelano la risposta: la sfida è capire quale singolo indizio ti basta per indovinare. Se indovini il calciatore, tieni le monete non spese; se finisci il budget, perdi la carta.",
@@ -573,6 +619,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Tebak Gol menampilkan ulang gol terkenal di papan taktik. Lingkaran merah adalah tim yang menyerang, sedangkan lingkaran biru tua adalah tim bertahan. Kamu melihat setiap operan, pergerakan, dan dribel secara berurutan, tetapi tanpa nama pemain. Ada petunjuk di antara sentuhan pertama dan penyelesaian yang bisa membocorkan pola serangannya.",
       "Pilih gol yang tepat dari empat opsi: pencetak gol, pertandingan, dan tahun. Setelah menjawab, kamu akan melihat klip aslinya. Jawaban benar memberimu pertanyaan bonus tentang detail gerakan itu, misalnya siapa yang membuat asis.",
       "Kamu mendapat lima gol setiap hari. Tanpa akun, kamu bisa bermain gratis dan menyimpan koleksimu di perangkat ini; pemain yang masuk ke akun mendapat koin dan XP saat pertama kali berhasil menebak setiap gol.",
+    ],
+    ar: [
+      "تعيد لعبة خمن الهدف عرض هدف شهير على لوحة تدريبية. تمثل الدوائر الحمراء الفريق المهاجم، والزرقاء الداكنة المدافعين؛ ترى كل تمريرة وتحرك ومراوغة بالترتيب، لكن بلا أسماء. وبين اللمسة الأولى وإنهاء الهجمة، تكشف الحركة بنفسها عن هويتها.",
+      "اختر الهدف من أربعة خيارات: مسجل الهدف والمباراة والسنة. بعد إجابتك، تشاهد المقطع الحقيقي، وتمنحك الإجابة الصحيحة سؤالًا إضافيًا عن تفصيل في الهجمة، مثل اللاعب الذي صنع الهدف.",
+      "لديك خمسة أهداف يوميًا. من دون حساب، تلعب مجانًا وتحتفظ بمجموعتك على هذا الجهاز؛ أما اللاعبون المسجلون فيكسبون العملات ونقاط XP عند تسمية كل هدف للمرة الأولى.",
     ],
     it: [
       "Indovina il gol ricostruisce un gol famoso su una lavagna tattica. I cerchi rossi indicano la squadra che attacca, quelli blu scuro i difensori; vedi ogni passaggio, movimento e dribbling in ordine, ma senza i nomi. Da qualche parte tra il primo tocco e il tiro, l’azione si svela.",
@@ -638,6 +689,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Kamu yang menentukan berapa banyak petunjuk yang dibutuhkan. Nama belakang yang benar dari petunjuk pertama bernilai sepuluh poin. Setiap petunjuk yang kamu buka mengurangi poin yang diperebutkan satu poin, hingga tersisa satu poin pada petunjuk kesepuluh. Tebakan salah bukan akhir permainan: kamu mendapat satu kesempatan lagi, dengan maksimal tiga petunjuk tambahan untuk memperbaikinya.",
       "Sepuluh pemain baru muncul setiap hari pada tengah malam waktu Argentina. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya dan melihat semua jawabannya; pemain yang masuk ke akun mendapat petunjuk hari ini, satu kesempatan bermain untuk papan peringkat harian, dan streak mereka. Di akhir permainan, kamu mendapat sepuluh kotak berwarna untuk dibagikan.",
       "Kamu juga bisa bermain Tebak Pemain 1v1 online melawan teman: kirim tautan ruang permainan, kalian berdua melihat petunjuk yang sama pada saat bersamaan, dan pemain pertama yang mengetik nama belakang dengan benar mendapat poin. Jika salah, lawanmu mendapat maksimal tiga petunjuk tambahan untuk menebaknya.",
+    ],
+    ar: [
+      "خمن اللاعب هي لعبة تعتمد على تدرج التلميحات. هناك كل يوم عشرة لاعبين مخفيين، ولكل منهم عشرة تلميحات تبدأ عامة — القارة التي يلعب فيها، ومركزه، وقدمه الأقوى — وتنتهي بتفاصيل تكشف هويته: نهائي شهير أو انتقال أو رقم قياسي.",
+      "أنت تقرر عدد التلميحات التي تحتاج إليها. تخمين اسم العائلة بشكل صحيح عند أول تلميح يستحق عشر نقاط، وكل تلميح تكشفه يقلل النقاط المتاحة نقطة واحدة، حتى تصل إلى نقطة واحدة عند التلميح العاشر. الخطأ في التخمين لا ينهي اللعبة: تحصل على محاولة أخرى، مع ثلاثة تلميحات إضافية كحد أقصى لتصحيح تخمينك.",
+      "يصل عشرة لاعبين جدد كل يوم عند منتصف الليل بتوقيت الأرجنتين. من دون حساب، تلعب أيامًا سابقة وترى كل الإجابات؛ أما اللاعبون المسجلون فيحصلون على تلميحات اليوم ومحاولة واحدة مصنفة على لوحة الصدارة اليومية، وسلسلة أيامهم. في النهاية، تحصل على عشرة مربعات ملونة لمشاركتها.",
+      "يمكنك أيضًا لعب خمن اللاعب بنظام 1v1 عبر الإنترنت ضد صديق: أرسل إليه رابط الغرفة، وستريان التلميحات نفسها في الوقت نفسه، وأول من يكتب اسم العائلة الصحيح يحصد النقاط. إذا أخطأت، يحصل خصمك على ثلاثة تلميحات إضافية كحد أقصى ليخمن.",
     ],
     it: [
       "Indovina il calciatore è un gioco basato su una sequenza di indizi. Ogni giorno ci sono dieci calciatori nascosti, ciascuno accompagnato da dieci indizi: si parte da informazioni vaghe — il continente in cui gioca, il ruolo, il piede preferito — e si arriva ai dettagli che lo svelano, come una finale famosa, un trasferimento o un record.",
@@ -707,6 +764,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Setiap menit gol diperiksa dengan dua catatan pertandingan independen sebelum gol digunakan. Sepuluh gol baru muncul setiap hari pada tengah malam waktu Argentina. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya; pemain yang masuk ke akun mendapat gol hari ini, satu kesempatan bermain untuk papan peringkat harian, dan streak mereka. Di akhir permainan, kamu mendapat sepuluh kotak berwarna untuk dibagikan.",
       "Kamu juga bisa bermain 1v1 online melawan teman, seperti di siaran streaming: kirim tautan ruang permainan, lalu kalian berdua melihat gol yang sama pada saat bersamaan. Kalian mengetik menit tanpa melihat jawaban satu sama lain, lalu kedua jawaban ditampilkan: menit yang tepat mendapat 3 poin; jika tidak ada yang tepat, tebakan yang lebih dekat mendapat 1 poin.",
     ],
+    ar: [
+      "لعبة خمن دقيقة الهدف هي اللعبة التي تظهر في البثوث: يظهر هدف شهير على الشاشة مع المباراة والنتيجة النهائية والمرحلة ومسجل الهدف، وعليك تحديد الدقيقة التي سُجل فيها. عشرة أهداف يوميًا من نهائيات كأس العالم وليالي الأدوار الإقصائية، ومواجهات دوري أبطال أوروبا، وكأس أمم أوروبا وكوبا أمريكا.",
+      "تستحق الدقيقة الصحيحة 3 نقاط. إذا كان تخمينك ضمن دقيقتين من الدقيقة الصحيحة، تحصل على 2، وضمن خمس دقائق تحصل على 1، وما تجاوز ذلك لا يُحتسب، لذا فإن اليوم المثالي يساوي 30 نقطة. تُضاف دقائق الوقت بدل الضائع إلى الدقيقة: فالهدف عند 90+3 يكون في الدقيقة 93، والهدف عند 45+2 يكون في الدقيقة 47.",
+      "تُراجع كل دقيقة بالاستناد إلى سجلين مستقلين للمباراة قبل استخدام الهدف. يصل عشرة أهداف جديدة كل يوم عند منتصف الليل بتوقيت الأرجنتين. من دون حساب، تلعب أيامًا سابقة؛ أما اللاعبون المسجلون فيحصلون على أهداف اليوم ومحاولة واحدة مصنفة على لوحة الصدارة اليومية وسلسلة أيامهم. في النهاية، تحصل على عشرة مربعات ملونة لمشاركتها.",
+      "يمكنك أيضًا لعبها 1v1 عبر الإنترنت ضد صديق، كما في البثوث: أرسل إليه رابط الغرفة وستريان الهدف نفسه في الوقت نفسه. يكتب كل منكما دقيقة من دون رؤية إجابة الآخر، ثم تُكشف الإجابتان: الدقيقة الصحيحة تحصد 3 نقاط، وإلا فتحصد الإجابة الأقرب 1 نقطة.",
+    ],
     it: [
       "Indovina il minuto del gol è il gioco che si vede nelle dirette: sullo schermo appare un gol famoso con la partita, il risultato finale, la fase del torneo e il marcatore, e tu devi dire in quale minuto è arrivato. Ogni giorno trovi dieci gol dalle finali dei Mondiali e dalle serate a eliminazione diretta, dalle sfide di Champions League, dagli Europei e dalla Copa América.",
       "Il minuto esatto vale 3 punti. Se ti avvicini entro due minuti ottieni comunque 2 punti, entro cinque minuti 1 punto; oltre, non fai punti. Il massimo in una giornata è quindi 30 punti. Il recupero si somma al minuto: un gol al 90+3 è al minuto 93, uno al 45+2 è al minuto 47.",
@@ -774,6 +837,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Kamu punya 20 detik untuk setiap pasangan dan hanya perlu menyebutkan satu pemain. Ketik nama belakang, nama lengkap, atau nama yang biasa dipakai. Aksen tidak berpengaruh dan salah ketik kecil akan dimaklumi. Jawaban salah mengunci kotak selama satu detik. Pemain pinjaman tetap dihitung: jika ia pernah menjadi pemain tim utama di sana, jawabannya benar.",
       "Pasangan baru muncul setiap hari pada tengah malam waktu Argentina. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya dan melihat contoh jawaban untuk setiap pasangan; pemain yang masuk ke akun mendapat sepuluh pasangan hari ini dan satu kesempatan bermain untuk papan peringkat harian, dengan skor seri ditentukan oleh kecepatan. Jawaban hari ini tetap disembunyikan sampai hari berakhir.",
       "Main bersama teman lebih seru. Buka ruang permainan, bagikan tautannya, lalu hingga enam orang bisa berlomba dengan pasangan klub yang sama: dalam 1v1, jawaban benar pertama mendapat poin; jika ada tiga pemain atau lebih, pemain pertama mendapat 3 poin, pemain kedua 2, dan pemain lain yang berhasil mendapat 1. Tuan rumah memilih liga: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Süper Lig, atau gabungan klub-klub terbesar.",
+    ],
+    ar: [
+      "لعب للناديين هي لعبة كرة القدم التي ظهرت في الفيديوهات: ناديان وسؤال واحد. من لعب لكليهما؟ هناك كل يوم عشرة أزواج، من منافسين نادرًا ما يتشاركان لاعبًا إلى أندية لديها عشرات الأسماء المشتركة.",
+      "لديك 20 ثانية لكل زوج، ولا تحتاج إلا إلى لاعب كرة قدم واحد. اكتب اسم العائلة أو الاسم الكامل أو الاسم المعروف به؛ لا تؤثر الهمزات وعلامات التشكيل، وتُتجاوز الأخطاء الإملائية البسيطة. تمنعك الإجابة الخاطئة من الكتابة لثانية واحدة. تُحتسب الإعارات: إذا كان لاعبًا في الفريق الأول هناك، فإجابته صحيحة.",
+      "تصل أزواج جديدة كل يوم عند منتصف الليل بتوقيت الأرجنتين. من دون حساب، تلعب الأيام السابقة وترى إجابات نموذجية لكل زوج؛ أما اللاعبون المسجلون فيحصلون على أزواج اليوم العشرة ومحاولة واحدة مصنفة على لوحة الصدارة اليومية، حيث يُحسم التعادل في النقاط بالسرعة. تظل إجابات اليوم مخفية حتى ينتهي اليوم.",
+      "اللعب مع الأصدقاء أفضل. افتح غرفة وشارك الرابط، ليتنافس حتى ستة لاعبين على الأزواج نفسها: في مباراة 1v1، يحصل أول من يجيب إجابة صحيحة على النقطة؛ ومع ثلاثة لاعبين أو أكثر، يحصل الأول على 3، والثاني على 2، وكل من يجد إجابة بعدهما على 1. يختار المضيف الدوري: الدوري الإنجليزي الممتاز أو الدوري الإسباني أو الدوري الإيطالي أو الدوري الألماني أو الدوري الفرنسي أو الدوري التركي الممتاز أو مزيج من أكبر الأندية.",
     ],
     it: [
       "Doppio ex è il gioco di calcio che si vede nei video: due club, una domanda. Chi ha giocato in entrambe le squadre? Ogni giorno trovi dieci coppie, dai rivali che raramente hanno avuto un calciatore in comune ai club che ne hanno condivisi a decine.",
@@ -843,6 +912,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Daftar baru muncul setiap hari pada tengah malam waktu Argentina. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya; pemain yang masuk ke akun mendapat daftar hari ini dan papan peringkat harian, yang diurutkan berdasarkan jumlah dari sepuluh pemain yang berhasil ditemukan, lalu sisa nyawa. Jawaban yang belum ditemukan hari ini tetap disembunyikan sampai hari berakhir.",
       "Bersama teman, game ini menjadi lomba merebut posisi. Buka ruang permainan untuk 2 hingga 6 pemain dan bergiliran mengisi satu menara bersama: setiap posisi bernilai sesuai nomornya, jadi posisi kesepuluh bernilai sepuluh poin; jawaban salah atau kehabisan waktu mengurangi satu dari dua nyawa untuk setiap daftar. Ada tiga daftar, dan total poin tertinggi menang.",
     ],
+    ar: [
+      "لعبة قائمة العشرة لكرة القدم هي لعبة أفضل 10: قائمة مخفية واحدة في اليوم، ومهمتك تسمية من تضمهم. تستند القوائم إلى سجلات كرة القدم: الهدافون التاريخيون في دوري أبطال أوروبا، وعدد المشاركات في الدوري الإنجليزي الممتاز، وأعلى رسوم الانتقالات، وهدافو كأس العالم، والمدربون الأكثر تتويجًا، والأندية والمنتخبات الأكثر فوزًا.",
+      "تصعد كل إجابة صحيحة إلى خانتها المصنفة مع رقمها، لتتعرف على الترتيب أثناء اللعب. إذا ذكرت لاعبًا حقيقيًا غير موجود في القائمة، تخسر إحدى محاولاتك الثلاث؛ أما الاسم الموجود مسبقًا على البرج، أو الاسم الذي ينطبق على عدة أشخاص، أو الاسم الذي لا نعرفه، فلا يكلفك شيئًا. تظهر اقتراحات أثناء الكتابة من بين كل لاعبي كرة القدم الذين نعرفهم، لذا فهي لا تكشف القائمة أبدًا.",
+      "تصل قائمة جديدة كل يوم عند منتصف الليل بتوقيت الأرجنتين. من دون حساب، يمكنك لعب الأيام السابقة؛ أما اللاعبون المسجلون فيحصلون على قائمة اليوم ولوحة الصدارة اليومية، التي ترتب اللاعبين بحسب عدد الأسماء العشرة التي وجدوها، ثم عدد المحاولات المتبقية. تظل الإجابات الناقصة لليوم مخفية حتى ينتهي اليوم.",
+      "مع الأصدقاء، تتحول اللعبة إلى سباق على الخانات. افتحوا غرفة تضم من 2 إلى 6 لاعبين، وتناوبوا على اللعب على برج مشترك: قيمة كل خانة تساوي رقمها، لذا تستحق الخانة العاشرة عشر نقاط؛ والإجابة الخاطئة أو نفاد الوقت يكلّفكم حياة واحدة من أرواحكم الثلاث في كل قائمة. ثلاث قوائم، ويفوز صاحب أعلى مجموع.",
+    ],
     it: [
       "Football Tenable è un quiz sulle classifiche di calcio: ogni giorno c’è una lista nascosta e tu devi indovinare chi ne fa parte. Le liste raccolgono record del calcio: i migliori marcatori di sempre in Champions League, le presenze in Premier League, i trasferimenti più costosi, i migliori marcatori dei Mondiali, gli allenatori con più trofei e i club e le nazionali più vincenti.",
       "Ogni risposta giusta occupa la posizione corretta in classifica e mostra il relativo dato, così scopri l’ordine mentre giochi. Se nomini un vero calciatore che non è nella lista, perdi una delle tre vite; un nome già sulla classifica, un nome che può indicare più persone o uno che non riconosciamo non costa nulla. Mentre scrivi, compaiono suggerimenti tra tutti i calciatori che conosciamo: non rivelano mai la lista.",
@@ -911,6 +986,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Setiap hari ada tiga rantai, masing-masing dimulai dengan pemain terkenal yang berbeda. Skormu adalah jumlah semua nama dalam ketiga rantai, dan batas waktunya berkurang satu detik setiap lima nama hingga tersisa enam detik. Rantai baru muncul pada tengah malam waktu Argentina. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya; pemain yang masuk ke akun mendapat rantai hari ini dan papan peringkat harian.",
       "Bersama teman, game ini menjadi sistem gugur. Buka ruang permainan untuk 2 hingga 6 pemain dan bergiliran menyambung satu rantai bersama. Kehabisan waktu membuatmu tersingkir dari ronde. Pemain terakhir yang bertahan mendapat poin, dan pemain pertama yang meraih 3 poin menang.",
     ],
+    ar: [
+      "سلسلة أسماء لاعبي كرة القدم هي لعبة سلسلة الكلمات باستخدام أسماء لاعبي كرة القدم. يجب أن يبدأ كل اسم بالحرف الأخير من الاسم السابق، لذا تهيئ إجابة واحدة الطريق للتالية: فإذا انتهت السلسلة بحرف صعب، تكون قد نصبت فخًا لنفسك.",
+      "يُقبل الاسم الأول أو اسم العائلة. مثلًا، يُقبل أنتوني مارسيال لحرف الألف أو الميم. وتتابع اللعب بآخر حرف من الاسم الذي اشتهر به اللاعب. لا يؤثر التشكيل في الإجابة. لديك 10 ثوانٍ لكل اسم، ولا تخسر عند الخطأ إلا الوقت الذي استغرقته في الإجابة. لا يمكنك تكرار أي لاعب في تحدي اليوم.",
+      "تضم كل يوم ثلاث سلاسل، تبدأ كل منها باسم لاعب كرة قدم معروف مختلف. نتيجتك هي مجموع الأسماء في السلاسل الثلاث، ويقصر المؤقت ثانية واحدة كل خمسة أسماء، حتى يصل إلى ست ثوانٍ. تصل سلاسل جديدة عند منتصف الليل بتوقيت الأرجنتين؛ من دون حساب، تلعب الأيام السابقة، أما اللاعبون المسجلون فيحصلون على سلاسل اليوم ولوحة الصدارة اليومية.",
+      "مع الأصدقاء، تصبح اللعبة إقصائية. افتح غرفة تضم 2 إلى 6 لاعبين وتناوبوا على سلسلة مشتركة واحدة: إذا نفد وقتك خرجت من الجولة، وآخر لاعب صامد يحصد النقطة، وأول من يصل إلى 3 نقاط يفوز.",
+    ],
     it: [
       "Catena di calciatori è un gioco di parole con i nomi dei calciatori. Ogni nome deve iniziare con l’ultima lettera di quello precedente, quindi ogni risposta prepara la successiva: se la catena termina con una lettera difficile, sei tu ad esserti messo nei guai.",
       "Puoi usare sia il nome sia il cognome: Anthony Martial vale A e M, e la lettera successiva è l’ultima del nome con cui è conosciuto. Gli accenti non contano: Özil inizia con O. Hai 10 secondi per ogni nome; una risposta sbagliata ti costa solo il tempo impiegato e non puoi usare due volte lo stesso calciatore nella manche giornaliera.",
@@ -978,6 +1059,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Statistiknya berasal dari catatan terbuka semua pertandingan internasional: Piala Dunia, Euro, Copa América, Piala Afrika, Piala Asia, Gold Cup, kualifikasi Piala Dunia dan Euro, serta Nations League, dari laga internasional pertama hingga hari ini. Ada 69 jenis statistik dalam 10 turnamen, mulai dari gol dan kemenangan hingga penalti yang dihadapi lawan, gol bunuh diri, dan pemain tertua. Semuanya bisa dilihat sepanjang masa atau pada era terkini. Setelah setiap pilihan, kamu bisa melihat angka setiap negara dan pertandingan yang menjadi sumbernya.",
       "Balapan baru muncul setiap hari pada tengah malam waktu Argentina, dengan negara yang dibagikan agar persaingannya seimbang. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya; pemain yang masuk ke akun mendapat balapan hari ini dan papan peringkat harian, dengan peringkat lebih tinggi bagi yang menang dengan pilihan lebih sedikit.",
       "Bersama teman, ini menjadi balapan sungguhan. Buka ruang permainan untuk 2 hingga 4 pemain, lalu pilih turnamen atau biarkan sistem memilih secara acak. Kalian bergiliran memilih negara, lalu setiap ronde semua pemain memilih statistik secara bersamaan dan rahasia. Pilihan ditampilkan mulai dari yang tercepat, dan setiap pilihan membuat negara yang dipimpin pemain itu bergerak. Bendera pertama yang mencapai garis akhir menang.",
+    ],
+    ar: [
+      "سباق المنتخبات هو سباق الإحصاءات الذي ظهر في مقاطع كرة القدم القصيرة، وقد تحول إلى لعبة يمكنك لعبها كل يوم. يختار كل لاعب منتخبًا، وكل اختيار سؤال عن السجلات الفعلية: هل يتصدر منتخبك هذه الإحصائية أم لا؟ يتحرك المنتخب المتصدر في الإحصائية، لذا يدفع الاختيار الخاطئ منافسًا إلى الأمام.",
+      "تأتي الإحصاءات من السجلات المفتوحة لكل مباراة دولية: كأس العالم، وكأس أمم أوروبا، وكوبا أمريكا، وكأس الأمم الأفريقية، وكأس آسيا، والكأس الذهبية، وتصفيات كأس العالم وكأس أمم أوروبا ودوري الأمم، منذ أولى المباريات الدولية وحتى اليوم. هناك 69 نوعًا من الإحصاءات في 10 بطولات، من الأهداف والانتصارات إلى ركلات الجزاء المتسببة فيها والأهداف العكسية وأكبر لاعب سنًا، ويمكن عرض كل منها على مر التاريخ أو ضمن حقبة حديثة. بعد كل اختيار، ترى رقم كل منتخب والمباراة التي يستند إليها.",
+      "يبدأ سباق جديد كل يوم عند منتصف الليل بتوقيت الأرجنتين، مع توزيع المنتخبات لضمان تكافؤ السباق. من دون حساب، تلعب الأيام السابقة؛ أما اللاعبون المسجلون فيحصلون على سباق اليوم ولوحة الصدارة اليومية، حيث يُصنف الفوز بعدد اختيارات أقل في مرتبة أعلى.",
+      "مع الأصدقاء، يصبح سباقًا حقيقيًا. افتح غرفة تضم 2 إلى 4 لاعبين واختر البطولة، أو اترك الاختيار عشوائيًا. تتناوبون على اختيار منتخباتكم، ثم يختار الجميع إحصائية في كل جولة في الوقت نفسه وبسرية. تُعرض الاختيارات بحسب السرعة، ويحرك كل اختيار المنتخب المتصدر: أول علم يعبر خط النهاية يفوز.",
     ],
     it: [
       "Corsa delle nazionali è la sfida sui dati statistici dei video brevi sul calcio, trasformata in un gioco giornaliero. Ogni giocatore controlla una nazionale e ogni scelta riguarda i record reali: la tua nazionale è in testa in questa statistica oppure no? Si muove la nazionale in testa, quindi una scelta sbagliata fa avanzare un’avversaria.",
@@ -1055,6 +1142,13 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Bersama teman, ini menjadi permainan tim. Buka ruang permainan untuk 2 hingga 8 pemain dan bagi menjadi dua tim, Kandang dan Tandang. Setiap pemain memilih peran Pemandu, yang melihat kartu milik masing-masing tim, atau penebak. Tim tanpa Pemandu akan mendapat Pemandu bot. Pemandu mengetik petunjuk sepak bola apa saja beserta angka, lalu timnya membuka kartu. Tim pertama yang menemukan semua kartunya menang, kecuali ada yang lebih dulu membuka kartu Gol Bunuh Diri. Tidak ada koin atau RP yang dipertaruhkan.",
       "Ada dua jenis papan. Gambar adalah permainan harian: 20 ilustrasi sepak bola. Kata berisi 25 kata yang punya makna sepak bola dan makna sehari-hari, seperti CROSS atau BENCH. Pemandu menghubungkan kata-kata itu dengan satu petunjuk. Papan Kata hanya untuk latihan: papan baru setiap kali, dan kamu bisa bermain sesering yang kamu mau. Di ruang permainan, tuan rumah memilih papan dan bisa mengatur durasi giliran menjadi 60 detik, 90 detik, atau 2 menit. Saat permainan berakhir, semua orang bisa melihat kartu yang dimaksud oleh setiap petunjuk.",
     ],
+    ar: [
+      "الأسماء الحركية في كرة القدم هي لعبة الحفلات الكلاسيكية بالكلمات والفرق، وتُلعب ببطاقات مصورة عن كرة القدم. يعرف لاعب واحد، وهو الكشاف، البطاقات التابعة لكل فريق ويعطي تلميحًا واحدًا عن كرة القدم مع رقم. يحاول الآخرون تخمين البطاقات التي يشير إليها التلميح، وكل كشف خاطئ يساعد المنافس أو ينهي الدور.",
+      "البطاقات العشرون صور عن كرة القدم: رسوم كاريكاتورية لأساطير، وملاعب شهيرة، وميمات كرة قدم. يمكن أن يتعلق التلميح بأي شيء في كرة القدم: لاعب، أو نادٍ، أو مدرب، أو ملعب، أو منتخب، أو لحظة شهيرة، مثل «مورينيو · 2» أو «يد الله · 1». في كل لوحة بطاقة هدف عكسي، ويؤدي كشفها إلى إنهاء اللعبة.",
+      "تصل لوحة جديدة كل يوم عند منتصف الليل بتوقيت الأرجنتين، وتكون نفسها للجميع. يعطي الكشاف الآلي ثلاثة تلميحات؛ اعثر على بطاقاتك الـ 8 قبل نفادها. تنهي البطاقة الخاطئة التلميح، وهدف عكسي ينهي السلسلة. من دون حساب، تلعب الأيام السابقة؛ أما اللاعبون المسجلون فيحصلون على لوحة اليوم ولوحة الصدارة اليومية، حيث يحقق العثور على عدد أكبر من البطاقات ترتيبًا أعلى. شارك لوحتك عند الانتهاء.",
+      "مع الأصدقاء، تصبح لعبة جماعية. افتح غرفة تضم 2 إلى 8 لاعبين وانقسموا إلى فريقين، صاحب الأرض والضيف. يختار كل لاعب دور الكشاف، الذي يرى لمن تعود كل بطاقة، أو دور المخمّن؛ ويحصل الفريق الذي لا يملك كشافًا على كشاف آلي. يكتب الكشافون أي تلميح عن كرة القدم ورقمًا، ويكشف فريقهم البطاقات، ويفوز أول فريق يعثر على كل بطاقاته، إلا إذا كشف أحدهم هدفًا عكسيًا أولًا. لا توجد عملات أو نقاط RP على المحك.",
+      "هناك لوحتان. لوحة الصور هي اللعبة اليومية: 20 رسمًا لكرة القدم. أما لوحة الكلمات فتضم 25 كلمة لكل منها معنى في كرة القدم ومعنى يومي، مثل «شبكة» أو «مقعد»، ويربطها الكشاف بتلميح واحد. لوحات الكلمات للتدريب: لوحة جديدة في كل مرة، وبلا حد. في الغرفة، يختار المضيف اللوحة ويحدد مؤقت الدور بـ 60 ثانية أو 90 ثانية أو 2 دقيقة؛ وعند انتهاء اللعبة، يرى الجميع البطاقات التي كان كل تلميح يشير إليها.",
+    ],
     it: [
       "Codenames di calcio è il classico gioco di parole e squadre, con carte illustrate a tema calcistico. Un giocatore, l’Osservatore, sa a quale squadra appartengono le carte e dà un solo indizio calcistico con un numero. Gli altri indovinano a quali carte si riferisce; ogni carta sbagliata aiuta gli avversari o fa terminare il turno.",
       "Le 20 carte raffigurano caricature di leggende, stadi famosi e meme sul calcio. Un indizio può riguardare qualsiasi cosa legata al calcio: un calciatore, un club, un allenatore, uno stadio, una nazionale o un momento famoso, come “Mourinho · 2” o “Mano di Dio · 1”. Su ogni tabellone c’è una carta Autogol: se la giri, la partita finisce.",
@@ -1126,6 +1220,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Sepuluh kartu baru muncul setiap hari pada tengah malam waktu Argentina dan sama untuk semua orang. Dua bantuan joker masing-masing bisa dipakai sekali sehari: Hapus 2 menandai dua opsi benar dengan warna abu-abu, sedangkan Dobel atau Tidak Sama Sekali membuat nilai kartu menjadi +2 jika jawabanmu benar dan −1 jika salah. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya; pemain yang masuk ke akun mendapat kartu hari ini dan papan peringkat harian. Setelah selesai, bagikan kotak berisi jawaban benar dan salahmu.",
       "Bersama teman, kalian berlomba menemukan jawaban palsu. Buka ruang permainan untuk 2 hingga 6 pemain. Semua orang mendapat kartu yang sama pada saat bersamaan, dengan 20 detik untuk menjawab. Jawaban benar mendapat +1. Kamu mendapat dua joker yang sama, masing-masing sekali per pertandingan, dan joker yang kamu pakai tidak terlihat oleh pemain lain sampai kartunya ditampilkan.",
     ],
+    ar: [
+      "لعبة الدخيل في كرة القدم هي لعبة اكتشاف المزيف عن لاعبي كرة القدم. تعرض كل بطاقة لاعبًا واحدًا وادعاءً عن مسيرته وخمسة خيارات. أربعة خيارات صحيحة وواحد مزيف، ومهمتك العثور على الخيار المزيف.",
+      "يتغير الادعاء من بطاقة إلى أخرى: لعب لكل هذه الأندية، أو لعب في دوريات كل هذه البلدان، أو شارك في كل هذه النسخ من كأس العالم، أو ارتدى كل هذه الأرقام، أو فاز بكل هذه البطولات. انقر على الخيار الذي تظن أنه مزيف، ثم أكّد اختيارك. لديك 30 ثانية لكل بطاقة، والإجابة الصحيحة تحصد +1.",
+      "تصل مجموعة جديدة من 10 بطاقات كل يوم عند منتصف الليل بتوقيت الأرجنتين، وتكون نفسها للجميع. يساعدك خياران خاصان، لكل منهما استخدام واحد يوميًا: يحول «إزالة 2» خيارين صحيحين إلى اللون الرمادي، أما «المضاعفة أو لا شيء» فيجعل قيمة البطاقة +2 إذا أصبت و−1 إذا أخطأت. من دون حساب، تلعب الأيام السابقة؛ أما اللاعبون المسجلون فيحصلون على بطاقات اليوم ولوحة الصدارة اليومية. عند الانتهاء، شارك شبكتك التي توضح الإجابات الصحيحة والخاطئة.",
+      "مع الأصدقاء، تصبح اللعبة سباقًا لاكتشاف المزيف. افتح غرفة تضم 2 إلى 6 لاعبين، ويحصل الجميع على البطاقة نفسها في اللحظة نفسها، مع 20 ثانية للإجابة. الإجابة الصحيحة تساوي +1، ويمكنك استخدام الخيارين الخاصين نفسيهما مرة واحدة في المباراة، ولا يرى أحد خيارك الخاص حتى تُكشف البطاقة.",
+    ],
     it: [
       "In Trova l’intruso devi individuare la risposta falsa tra quelle sui calciatori. Ogni carta mostra un calciatore, un’affermazione sulla sua carriera e cinque opzioni. Quattro sono vere e una è falsa: il tuo compito è trovare quella falsa.",
       "L’affermazione cambia da carta a carta: ha giocato in TUTTI questi club, ha giocato nei campionati di TUTTI questi paesi, ha partecipato a TUTTI questi Mondiali, ha indossato TUTTI questi numeri di maglia, ha vinto TUTTE queste competizioni. Tocca l’opzione che pensi sia falsa, poi conferma. Hai 30 secondi per carta e ogni risposta corretta vale +1.",
@@ -1193,6 +1293,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Pilih empat pemain lalu tekan Kirim. Jika mereka punya kaitan yang sama, kelompok itu akan terkunci. Tebakan salah mengurangi jatah kesalahan. Jika tiga dari empat pilihanmu benar, kamu akan diberi tahu “Kurang satu…”. Empat kesalahan mengakhiri papan, sedangkan mencoba lagi kombinasi empat pemain yang sama tidak mengurangi jatah. Waspadai jebakan: beberapa pemain tampak cocok dengan lebih dari satu kelompok.",
       "Papan baru muncul setiap hari dan sama untuk semua orang. Tanpa akun, kamu bisa memainkan papan sebelumnya; pemain yang masuk ke akun mendapat papan hari ini dan papan peringkat harian, yang diurutkan berdasarkan jumlah kelompok yang ditemukan, lalu jumlah kesalahan paling sedikit, kemudian waktu. Setelah selesai, bagikan kotak hasilmu. Papan hari-hari sebelumnya bisa dimainkan ulang.",
       "Bersama teman, kalian bermain 1v1 dalam lima papan. Kalian bergiliran, dan setiap giliran hanya punya satu kesempatan: benar atau salah. Setelah tiga kelompok ditemukan, pemain yang mendapat giliran menebak kaitan terakhir dari empat opsi untuk mendapat satu poin. Tidak ada yang dipertaruhkan: tanpa koin dan RP.",
+    ],
+    ar: [
+      "لعبة روابط كرة القدم هي لعبة تجميع مجموعات عن لاعبي كرة القدم. تعرض كل لوحة 16 لاعبًا يخفون أربع مجموعات من أربعة، وتشترك عناصر كل مجموعة في رابط واحد. مهمتك العثور على المجموعات الأربع قبل نفاد أخطائك.",
+      "اختر أربعة لاعبين واضغط على «إرسال». إذا كان بينهم رابط مشترك، تثبت المجموعة. يكلفك التخمين الخاطئ محاولة، وإذا كان ثلاثة من الأربعة صحيحين، فستُخبر بأن «واحدًا فقط يفصلك…». تنهي أربعة أخطاء اللوحة، أما إعادة تجربة مجموعة سبق أن اخترتها فلا تكلفك شيئًا. انتبه للفخاخ: قد يبدو أن بعض اللاعبين ينتمون إلى أكثر من مجموعة.",
+      "تصل لوحة جديدة كل يوم، وتكون نفسها للجميع. من دون حساب، تلعب اللوحات السابقة؛ أما اللاعبون المسجلون فيحصلون على لوحة اليوم ولوحة الصدارة اليومية، حيث يكون الترتيب بحسب المجموعات المكتشفة، ثم أقل عدد من الأخطاء، ثم الوقت. عند الانتهاء، شارك شبكتك. يمكن إعادة لعب أي لوحة سابقة.",
+      "مع صديق، تصبح اللعبة 1v1 عبر خمس لوحات. تتناوبان، وكل دور محاولة واحدة: إجابة صحيحة أو خاطئة. عندما تُكتشف ثلاث مجموعات، يسمي اللاعب صاحب الدور الرابط الأخير من بين أربعة خيارات مقابل نقطة. لا شيء على المحك: لا عملات ولا نقاط RP.",
     ],
     it: [
       "Connessioni di calcio è un gioco di raggruppamento sui calciatori. Ogni tabellone mostra 16 calciatori, divisi in quattro gruppi nascosti da quattro, ciascuno con un legame in comune. Trova tutti e quattro i gruppi prima di esaurire gli errori consentiti.",
@@ -1262,6 +1368,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Ada satu leg setiap hari dengan kategori yang sama untuk semua orang. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya; pemain yang masuk ke akun mendapat game hari ini dan papan peringkat harian, yang mengutamakan jumlah dart lebih sedikit, lalu skor yang lebih dekat ke 0. Jika kamu tidak berhasil menuntaskan skor, game akan memberitahumu berapa banyak pemain yang mungkin bisa menuntaskannya dari skor akhirmu. Nama mereka akan muncul saat hari berakhir. Bagikan barisan dartmu setelah selesai.",
       "Bermain bersama teman dalam ruang berisi 2 hingga 6 pemain. Kalian bergiliran, masing-masing dengan skor 501 sendiri dan batas waktu per giliran. Setelah ada pemain yang menuntaskan skor, ronde berakhir dan pemain dengan skor paling dekat ke 0 memenangkan leg; jika tidak ada yang berhasil, skor terendah menang. Setiap pemain mendapat 10 dart per leg, dan pertandingan menggunakan format best of 3 leg. Skor di atas 180, skor di bawah −10, nama yang salah, atau waktu habis tidak mengurangi skor.",
     ],
+    ar: [
+      "سهام كرة القدم 501 هي لعبة سهام تُلعب بأسماء لاعبي كرة القدم. تبدأ من 501، وكل رمية هي لاعب كرة قدم من فئة اليوم: يُخصم من نتيجتك رقمه في تلك الفئة، مثل المشاركات أو الأهداف. سمِّ اللاعبين، وراقب انخفاض المجموع، وحاول إنهاءه بأقل عدد من الرميات.",
+      "تنهي دورك بالوصول إلى أي رقم من 0 إلى −10، لذا لا يلزم أن تصل إلى الصفر تمامًا. لا تُحتسب أي نتيجة تتجاوز 180، والنزول إلى أقل من −10 يعني إلغاء الدور: تُستهلك الرمية وتبقى نتيجتك كما كانت. والاسم غير الموجود في الفئة يستهلك رمية من دون تسجيل نقاط. أما اسم لاعب سبق أن رميت به، أو اسم لا نستطيع العثور عليه، أو اسم ينطبق على أكثر من لاعب، فلا يكلفك شيئًا، ويمكنك المحاولة مجددًا. تتكون الجولة الفردية من 10 رميات.",
+      "هناك مرحلة واحدة يوميًا، بالفئة نفسها للجميع. من دون حساب، تلعب أيامًا سابقة؛ أما اللاعبون المسجلون للدخول فيحصلون على لعبة اليوم ولوحة الصدارة اليومية، التي ترتب اللاعبين بحسب الأقل في عدد الرميات أولًا، ثم الأقرب إلى 0. إذا لم تُنهِ اللعبة، فستخبرك بعدد اللاعبين الذين قد يتفوقون على نتيجتك النهائية، وستظهر أسماؤهم عند انتهاء اليوم. شارك تسلسل رمياتك عند الانتهاء.",
+      "تلعب مع الأصدقاء في غرفة تضم من 2 إلى 6 لاعبين. تتناوبون الأدوار، ولكل لاعب رصيده الخاص الذي يبدأ من 501 مع مؤقت للدور. بعد إنهاء اللعب، تنتهي المرحلة ويفوز اللاعب الأقرب إلى 0؛ وإذا لم يُنهِ أحد اللعب، يفوز صاحب أقل نتيجة. لكل لاعب 10 رميات في المرحلة، وتُحسم المباراة بأفضلية الفوز بمرحلتين من 3. الرمية التي تتجاوز 180، أو تنزل بالنتيجة إلى ما دون −10، أو تتضمن اسمًا خاطئًا، أو تأتي بعد انتهاء الوقت، لا تُحتسب.",
+    ],
     it: [
       "In Freccette 501 giochi a freccette con i calciatori. Parti da 501 e ogni freccetta corrisponde a un calciatore della categoria del giorno: il suo dato in quella categoria, come le presenze o i gol, viene sottratto dal tuo punteggio. Indovina i calciatori, guarda il totale scendere e prova a chiudere la partita con il minor numero di freccette possibile.",
       "Puoi chiudere la leg arrivando a un punteggio compreso tra 0 e −10: non devi centrare esattamente lo zero. Un numero superiore a 180 non fa punti e scendere sotto −10 è un fuori limite: consumi la freccetta, ma il punteggio resta quello di prima. Anche un nome che non appartiene alla categoria consuma una freccetta senza fare punti. Se il nome è già stato usato, non riusciamo a trovarlo o può indicare più calciatori, non costa nulla e puoi riprovare. Una leg in solitaria prevede 10 freccette.",
@@ -1329,6 +1441,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Kamu bermain dengan anggaran transfer: susun skuadmu dengan €300M. Pemain yang lebih bagus harganya lebih mahal, jadi pemain dengan rating lebih rendah bisa menjadi pembelian cerdas. Pemain akademi dengan rating 50 selalu gratis. Jika semua anggaran dihabiskan untuk pemain bintang, pemain lain di skuadmu akan terkena imbasnya.",
       "Draft harian baru hadir setiap hari, dengan hasil undian yang sama untuk semua orang dan satu papan peringkat. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya; pemain yang masuk ke akun mendapat draft hari ini dan papan peringkat. Setelah bermain hari ini, kamu bisa membuka tim mana pun di papan peringkat dan mengadu skuadmu dengannya. Dalam mode bebas, pilih ligamu (Premier League, LaLiga, Serie A, Bundesliga, atau Ligue 1), era, dan formasi.",
       "Ada dua cara bermain bersama teman. Tantang teman dengan hasil undian yang sama, lalu bandingkan skuad yang kalian susun; atau buka ruang permainan langsung untuk 2 hingga 6 pemain, dengan pemain yang direkrut tidak bisa dipilih lagi oleh pemain lain. Pertandingan antartim ditentukan lewat dua leg, kandang dan tandang. Draft Sepak Bola bisa dimainkan gratis di browser tanpa perlu diunduh.",
+    ],
+    ar: [
+      "درافت كرة القدم لعبة لبناء التشكيلة باستخدام تاريخ كرة القدم الحقيقي. في كل دور، تدور العجلة على نادٍ حقيقي وموسم، فتضم لاعبًا من ذلك النادي، وتكرر ذلك حتى تكتمل تشكيلتك من 11 لاعبًا. بعدها يخوض فريقك موسم دوري محاكى، ويُظهر لك الجدول مدى نجاحك في بنائه.",
+      "تلعب بميزانية انتقالات: تشتري تشكيلتك بميزانية €300M. اللاعبون الأفضل أغلى ثمنًا، لذا قد يكون شراء لاعب أقل تقييمًا بسعر مناسب قرارًا ذكيًا، أما لاعب الأكاديمية بتقييم 50 فهو مجاني دائمًا. إذا أنفقت الميزانية كلها على النجوم، فستدفع بقية تشكيلتك الثمن.",
+      "تصل مسودة يومية جديدة كل يوم، بالسحوبات نفسها للجميع ولوحة صدارة واحدة. من دون حساب، تلعب أيامًا سابقة؛ أما اللاعبون المسجلون فيحصلون على مسودة اليوم ولوحة الصدارة. بعد أن تلعب اليوم، يمكنك فتح أي فريق في لوحة الصدارة ومواجهة تشكيلته بتشكيلتك. في اللعب الحر، تختار الدوري (الدوري الإنجليزي الممتاز، لا ليغا، الدوري الإيطالي، الدوري الألماني أو الدوري الفرنسي)، والحقبة والخطة.",
+      "مع الأصدقاء، يمكنك اللعب بطريقتين. تحدَّ صديقًا بالسحوبات نفسها وقارنا ما بنيتماه، أو افتح غرفة مباشرة تضم من 2 إلى 6 لاعبين، حيث يصبح اللاعب الذي يختاره أحدهم غير متاح للجميع. تُحسم المواجهة بين فريقين عبر مباراتي ذهاب وإياب. لعبة مسودة كرة القدم مجانية في متصفحك، ولا تحتاج إلى تنزيل.",
     ],
     it: [
       "Draft di calcio è un gioco di costruzione della rosa basato sulla storia reale del calcio. A ogni turno estrai un club e una stagione reali e ingaggi uno dei suoi calciatori; ripeti finché non hai una formazione titolare completa di 11. Poi la tua squadra disputa una stagione simulata e la classifica mostra quanto bene hai costruito la rosa.",
@@ -1398,6 +1516,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Kategori baru muncul setiap hari pada tengah malam waktu Argentina. Tanpa akun, kamu bisa memainkan hari-hari sebelumnya dan melihat semua jawaban; pemain yang masuk ke akun mendapat kategori hari ini, satu kesempatan bermain untuk papan peringkat harian, dan streak mereka. Di akhir permainan, kamu mendapat lima kotak berwarna untuk dibagikan: kuning untuk daftar lengkap, hijau untuk setengah atau lebih, biru untuk beberapa jawaban, dan hitam jika tidak ada.",
       "Kamu juga bisa bermain Pemain Terakhir 1v1 online melawan teman, seperti di siaran streaming: kirim tautan ruang permainan, lalu bergiliran menyebutkan jawaban dari daftar yang sama. Pemain yang masih bertahan menang kategori, dan pemain pertama yang menang 3 kategori memenangkan duel.",
     ],
+    ar: [
+      "آخر لاعب هي لعبة قوائم. كل يوم هناك خمس فئات لكرة القدم، ولكل منها قائمة مغلقة: تشكيلة كأس العالم، جميع أبطال كوبا ليبرتادوريس، أو هدافو نادٍ. اذكر الإجابات واحدة تلو الأخرى، وكل إجابة صحيحة تستحق نقطة.",
+      "الوقت هو العنصر المفاجئ. أمامك 20 ثانية للإجابة الأولى، ثم تقل مدة المؤقت مع كل إجابة تذكرها، حتى تصل إلى 6 ثوانٍ. ثلاث إجابات خاطئة متتالية أو انتهاء الوقت ينهي الفئة. اذكر القائمة كاملة لتحصل على مكافأة +5 إضافةً إلى النقاط.",
+      "تصل فئات جديدة كل يوم عند منتصف الليل بتوقيت الأرجنتين. من دون حساب، تلعب أيامًا سابقة وترى كل الإجابات؛ أما اللاعبون المسجلون للدخول فيحصلون على فئات اليوم ومحاولة واحدة محتسبة في لوحة الصدارة اليومية وسلسلة أيامهم. في النهاية، تحصل على خمسة مربعات ملونة لمشاركتها: الأصفر لقائمة كاملة، والأخضر لنصف القائمة أو أكثر، والأزرق لبعض الإجابات، والأسود لعدم الإجابة.",
+      "يمكنك أيضًا لعب آخر لاعب بنظام 1v1 عبر الإنترنت ضد صديق، كما في البثوث: أرسل إليه رابط الغرفة وتناوبا ذكر الإجابات من القائمة نفسها. يفوز بالفئة من يبقى صامدًا، ومن يفز بـ 3 فئات أولًا ينتصر في المواجهة.",
+    ],
     it: [
       "Ultimo in gioco è un gioco di liste. Ogni giorno ci sono cinque categorie sul calcio, ciascuna con una lista chiusa: una rosa dei Mondiali, tutti i vincitori della Copa Libertadores, i migliori marcatori di un club. Scrivi le risposte una dopo l’altra e ogni risposta corretta vale un punto.",
       "Il colpo di scena è il timer. Hai 20 secondi per la prima risposta; ogni risposta che nomini accorcia il tempo per la successiva, fino a 6 secondi. Tre errori di fila o lo scadere del tempo chiudono la categoria. Nomina l’intera lista e ottieni un bonus di +5 punti, oltre al punteggio.",
@@ -1466,6 +1590,12 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Papan baru hadir setiap hari pada tengah malam waktu Argentina. Tanpa akun, kamu memainkan papan hari sebelumnya dan melihat semua jawaban setelah tiap ronde; pemain yang masuk ke akun mendapat papan hari ini, satu kesempatan bermain untuk papan peringkat harian, dan streak mereka. Di akhir, kamu mendapat kisi berisi dua puluh kotak berwarna untuk dibagikan ke teman.",
       "Minesweeper Sepak Bola juga bisa dimainkan 1v1 melawan teman secara online, seperti di siaran: kalian bergantian memilih pemain, dan siapa pun yang menemukan penyusup menyerahkan poin ronde kepada lawan. Temukan semua 12 pemain dan kalian berdua mendapat poin.",
     ],
+    ar: [
+      "تحوّل كاسحة ألغام كرة القدم اختبارًا عن كرة القدم إلى لوحة كاسحة ألغام مكوّنة من لاعبين. تتضمن كل جولة تلميحًا واحدًا و16 بطاقة تحمل صورًا. ينطبق التلميح على 12 لاعبًا، وهناك 4 ألغام. تتنوع التلميحات بين موسم أحد الأندية وتشكيلة يوم مباراة نهائي شهير، ومكان ميلاد لاعب أو نسخة كأس العالم التي سجل فيها.",
+      "تضيف كل نقرة صحيحة نقطة إلى رصيد الجولة. إذا اخترت لغمًا، تنتهي الجولة ويُصفّر رصيدها، لذا فالقرار الحقيقي هو متى تحفظ رصيدك. العثور على اللاعبين الاثني عشر جميعًا يمنحك جولة مثالية تستحق 15 نقطة. يتكون اليوم الكامل من 20 جولة تزداد صعوبة تدريجيًا، بحد أقصى 300 نقطة.",
+      "تصل لوحة جديدة كل يوم عند منتصف الليل بتوقيت الأرجنتين. من دون حساب، تلعب لوحة اليوم السابق وترى كل الإجابات بعد كل جولة؛ أما اللاعبون المسجلون للدخول فيحصلون على لوحة اليوم ومحاولة واحدة محتسبة في لوحة الصدارة اليومية وسلسلة أيامهم. في النهاية، تحصل على شبكة من 20 مربعًا ملونًا لمشاركتها مع الأصدقاء.",
+      "يمكنك أيضًا لعب كاسحة ألغام كرة القدم بنظام 1v1 عبر الإنترنت ضد صديق، كما في البثوث: تتناوبان اختيار اللاعبين، ومن يصادف لغمًا يمنح نقاط الجولة لمنافسه. اعثرا على اللاعبين الـ12 لتحصلا على النقاط معًا.",
+    ],
     it: [
       "Campo minato trasforma un quiz di calcio in una griglia di calciatori. Ogni turno presenta un indizio e sedici schede con i ritratti: dodici calciatori corrispondono all’indizio e quattro sono mine. Gli indizi spaziano dalla stagione di una squadra alla formazione titolare di una finale famosa, fino al luogo di nascita di un calciatore o al Mondiale in cui ha segnato.",
       "Ogni tocco corretto aggiunge un punto al montepremi del turno. Se trovi una mina, il turno finisce e perdi quei punti: la vera scelta è quando incassare. Trovare tutti e dodici i calciatori vale 15 punti. Una giornata completa comprende venti turni, sempre più difficili, per un massimo di trecento punti.",
@@ -1526,6 +1656,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Kamu bisa mengintai hingga tiga kali per ronde: jawab pertanyaan sepak bola dengan benar untuk menandai satu bek tersembunyi. Mengintai mengurangi risiko pilihan berikutnya, begitu juga pengalinya, sehingga hasilnya tetap sama apa pun cara bermainmu. Bandar mengambil tiga persen saat pencairan.",
       "Di halaman ini kamu menggunakan koin latihan yang tidak dapat ditarik atau ditukar. Setelah masuk, kamu bisa bermain dengan koin dalam game dari dompetmu.",
     ],
+    ar: [
+      "ألغام الأسئلة هي لعبة كاسحة ألغام عن كرة القدم. تخفي 25 خانة أربعة مدافعين. تختار رهانًا، ثم تفتح الخانات واحدة تلو الأخرى، وكل خانة آمنة تضاعف الرصيد وفقًا للاحتمالات العادلة لذلك الاختيار. إذا صادفت مدافعًا، تخسر الرهان؛ أما إذا سحبت رصيدك قبل ذلك، فيكون الرصيد لك.",
+      "يمكنك الاستطلاع حتى ثلاث مرات في الجولة: أجب عن سؤال كرة قدم إجابة صحيحة، وسيُحدَّد موقع أحد المدافعين المخفيين. يقلل الاستطلاع مخاطر الاختيارات التالية، وتنخفض معه المضاعفات، ليبقى العائد متساويًا أيًا كانت طريقة لعبك. يحتفظ البيت بنسبة ثلاثة بالمئة عند سحب الرصيد.",
+      "في هذه الصفحة، تلعب بنقاط تدريبية لا يمكن سحبها أو تحويلها. في التطبيق، يراهن اللاعبون المسجلون للعملات الحقيقية من محفظتهم، وتتراوح قيمة الرهان بين 5 و500، مع حد أقصى للرصيد.",
+    ],
     it: [
       "Quiz trappola è un gioco di calcio a caselle. Sotto venticinque caselle si nascondono quattro difensori. Scegli una puntata, scopri le caselle una alla volta e ogni casella sicura moltiplica il montepremi secondo la quota equa di quella scelta. Se trovi un difensore, perdi la puntata; se incassi prima, il montepremi è tuo.",
       "Puoi fare ricognizione fino a tre volte per turno: rispondi correttamente a una domanda di calcio e viene segnalato un difensore nascosto. Così riduci il rischio delle scelte successive, ma anche i moltiplicatori: il rendimento resta uguale, qualunque strategia tu scelga. Il banco trattiene il 3% al momento dell’incasso.",
@@ -1582,6 +1717,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Teka-Teki Sepak Bola adalah tebak-tebakan gambar. Dua gambar muncul berdampingan—lambang klub dengan landmark, bendera dengan benda, atau sepasang emoji—dan bersama-sama memberi petunjuk tentang satu pemain, satu transfer, atau satu momen terkenal. Pahami petunjuknya, ketik jawaban, lalu tebak-tebakan berikutnya muncul.",
       "Tebak-tebakannya punya tiga jenis: transfer yang digambarkan lewat dua lambang klub, karier yang hanya cocok dengan satu pemain, dan permainan kata murni saat gambar-gambarnya membentuk bunyi sebuah nama. Nama belakang dan salah ketik kecil diterima; tebakan yang keliru menampilkan jawaban agar kamu tahu triknya sebelum soal berikutnya.",
       "Ronde latihan memakai kumpulan tebak-tebakan tetap. Di aplikasi, lima tebak-tebakan baru hadir setiap hari; tiap jawaban benar memberimu koin dan menambah streak-mu.",
+    ],
+    ar: [
+      "منطق كرة القدم لغز مصور. تظهر صورتان جنبًا إلى جنب، مثل شعار نادٍ بجوار معلم، أو علم بجوار غرض، أو زوج من الرموز التعبيرية، وتشير معًا إلى لاعب كرة قدم أو صفقة انتقال أو لحظة شهيرة. حلل الصورتين، واكتب الإجابة، وسيظهر اللغز التالي.",
+      "تأتي الألغاز بثلاثة أشكال: انتقال يُروى عبر شعارين، ومسيرة لا تنطبق إلا على لاعب واحد، وتلاعب بالألفاظ حيث تُكوّن الصور صوت اسم. تُقبل أسماء العائلة والأخطاء المطبعية البسيطة؛ وإذا كان تخمينك خاطئًا، تظهر لك الإجابة لتتعلم الفكرة قبل اللغز التالي.",
+      "تستخدم جولة التدريب مجموعة ثابتة من الألغاز. في التطبيق، يصل خمسة ألغاز جديدة كل يوم، وكل إجابة صحيحة تكسبك عملات ويُحتسب اليوم ضمن سلسلة أيامك.",
     ],
     it: [
       "Rebus di calcio è un indovinello per immagini. Due immagini appaiono affiancate: lo stemma di una squadra accanto a un monumento, una bandiera accanto a un oggetto o una coppia di emoji. Insieme suggeriscono un calciatore, un trasferimento o un momento famoso. Osserva la coppia, scrivi la risposta e passa all’indovinello successivo.",
@@ -1640,6 +1780,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Setiap susunan pemain diverifikasi dengan catatan pertandingan resmi, jadi formasi dan sebelas pemain intinya benar-benar tepat. Nama dicocokkan secara fleksibel dalam ejaan Inggris dan Georgia. Kamu bisa melewati kostum yang tidak kamu ingat; melewatinya akan menampilkan wajah dan nama pemain agar susunan skuad tetap lengkap di akhir.",
       "Satu hari terdiri dari tiga susunan pemain. Ronde latihan memakai skuad contoh; permainan harian di aplikasi mengganti skuad setiap hari, memberi koin untuk setiap nama pemain yang berhasil ditebak, dan menambah streak-mu.",
     ],
+    ar: [
+      "يعرض التشكيلة الناقصة تشكيلة أساسية شهيرة من 11 قميصًا على أرض الملعب، بالخطة الحقيقية، مع إخفاء جميع الأسماء. تُذكر المباراة، مثل نهائي دوري أبطال أوروبا، ومهمتك هي تسمية اللاعب الذي بدأ في كل مركز. انقر على قميص، واكتب الاسم، ثم تابع.",
+      "تُراجع كل تشكيلة بالاستناد إلى سجل المباراة الرسمي، لذا تكون الخطة واللاعبون الأساسيون الأحد عشر صحيحة تمامًا. تُقبل تهجئات الأسماء بالإنجليزية والجورجية بمرونة. يمكنك تخطي قميص لا تتذكر صاحبه؛ ويكشف التخطي الوجه والاسم، لتظل التشكيلة كاملة عند النهاية.",
+      "تتضمن اللعبة اليومية ثلاث تشكيلات. تستخدم جولة التدريب تشكيلات نموذجية؛ أما اللعبة اليومية في التطبيق فتغيّر التشكيلات كل يوم، وتمنحك عملات عن كل قميص تسمي صاحبه، وتُحتسب ضمن سلسلة أيامك.",
+    ],
     it: [
       "Missing 11 – Indovina la formazione mostra una formazione titolare famosa con undici maglie in campo, disposte nel modulo reale e senza i nomi. La partita è indicata, per esempio una finale di Champions League, e tu devi indovinare chi è partito titolare in ogni posizione. Tocca una maglia, scrivi il nome e continua.",
       "Ogni formazione è verificata sui referti ufficiali della partita, quindi il modulo e gli undici titolari sono esatti. I nomi sono accettati con flessibilità nelle grafie inglesi e georgiane. Se non ricordi un calciatore, puoi saltare la maglia: vedrai il volto e il nome, così alla fine la formazione sarà completa.",
@@ -1696,6 +1841,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Rantai Operan memberimu dua pemain yang tidak pernah bermain bersama dan memintamu menghubungkan mereka. Ketik nama pemain yang pernah satu klub, dilatih oleh pelatih yang sama, atau berbagi ruang ganti dengan pemain terakhir dalam rantai; jika hubungannya benar, rantai bertambah satu dan pemain baru menjadi mata rantai terakhir. Capai target untuk memecahkan teka-tekinya.",
       "Setiap hubungan diperiksa dengan peta karier terverifikasi, jadi tebakan hanya dihitung jika kedua pemain memang pernah bermain bersama. Semakin sedikit mata rantai, semakin tinggi skornya: tiap teka-teki punya rute terpendek yang sudah diketahui, dan tujuanmu menyamai atau mengalahkannya. Jika buntu, tampilkan rantai terpendek lalu lanjut.",
       "Satu hari terdiri dari dua teka-teki: satu pemanasan dan satu lagi yang membutuhkan penghubung yang lebih sulit ditebak. Ronde latihan memakai teka-teki contoh; permainan harian di aplikasi mengganti teka-teki setiap hari, memberi koin untuk tiap teka-teki yang terpecahkan, dan menambah catatan beruntunmu.",
+    ],
+    ar: [
+      "تمنحك سلسلة التمريرات لاعبي كرة قدم لم يسبق لهما اللعب معًا، وتطلب منك الربط بينهما. اكتب اسم لاعب لعب في النادي نفسه أو درّبه المدرب نفسه أو شارك غرفة الملابس مع طرف السلسلة الحالي؛ إذا كانت الصلة حقيقية، تمتد السلسلة لاعبًا واحدًا ويصبح اللاعب الجديد طرفها. صِل إلى الهدف لتحل اللغز.",
+      "يُتحقق من كل صلة بالاستناد إلى شبكة موثقة للمسيرات المهنية، لذا لا يُحتسب التخمين إلا إذا تداخلت مسيرتا اللاعبين فعلًا. الروابط الأقل تمنح نقاطًا أكثر: لكل لغز أقصر مسار معروف، والهدف هو مطابقته أو إيجاد مسار أقصر منه. إذا تعثرت، اكشف أقصر سلسلة وتابع.",
+      "يتضمن اليوم لغزين، أحدهما تمهيدي والآخر يحتاج إلى حلقة وصل أقل وضوحًا. تستخدم جولة التدريب ألغازًا نموذجية؛ أما اللعبة اليومية في التطبيق فتغيّر الألغاز كل يوم، وتمنحك عملات عن كل حل، وتُحتسب ضمن سلسلة أيامك.",
     ],
     it: [
       "Catena di passaggi ti propone due calciatori che non hanno mai giocato insieme e ti chiede di collegarli. Scrivi il nome di un calciatore che ha condiviso una squadra, un allenatore o lo spogliatoio con l’ultimo anello della catena. Se il collegamento è valido, la catena si allunga di un anello e il nuovo calciatore diventa l’ultimo. Raggiungi l’obiettivo per risolvere il rompicapo.",
@@ -1754,6 +1904,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Dalam mode solo, ini tantangan harian: sepuluh pertanyaan, penggeser pada rentang angka yang masuk akal, dan poin berdasarkan kedekatan (angka persis mendapat 100, selisih seperempat rentang tak mendapat poin), dengan papan peringkat akurasi harian. Bersama teman, 2 hingga 6 pemain memasukkan tebakan secara bersamaan dan yang paling dekat memenangkan ronde: dalam 1v1, pemain terdekat mendapat poin; jika ada tiga pemain atau lebih, ada podium; jawaban persis mendapat bonus.",
       "Idenya sama seperti kuis tebak harga dan penentu seri “tebakan terdekat menang” dalam kuis pub, dengan tema sepak bola: tebak biaya transfer, nilai pasar, atau jumlah penonton. Setiap angka berasal dari kumpulan data yang bisa dilacak, dan ruang bermain bersama teman memakai kumpulan pertanyaan sendiri, jadi tak ada yang bisa mempelajari jawabannya dari permainan harian.",
     ],
+    ar: [
+      "الأقرب يفوز هي لعبة أرقام عن كرة القدم. يذكر كل سؤال قيمة حقيقية: رسوم انتقال، أو أعلى قيمة سوقية للاعب، أو أهدافه في الدوري خلال موسم، أو مبارياته مع نادٍ، أو طوله، أو عدد الحضور في أمسية أوروبية كبرى. أدخل رقمًا، وكلما اقترب من الحقيقة كانت نتيجتك أفضل.",
+      "في اللعب الفردي، هذا تحدٍ يومي من 10 أسئلة، مع شريط تمرير ضمن نطاق معقول ونقاط بحسب مدى قرب إجابتك (القيمة الدقيقة تحرز 100، والابتعاد بمقدار ربع النطاق لا يحرز أي نقطة)، إلى جانب لوحة صدارة دقة اليوم. مع الأصدقاء، يُدخل من 2 إلى 6 لاعبين تخميناتهم في الوقت نفسه، والأقرب يفوز بالجولة: في 1v1، يحرز الأقرب النقاط، ومع ثلاثة لاعبين أو أكثر تُمنح المراكز الثلاثة الأولى، والتخمين الدقيق يكسب مكافأة.",
+      "الفكرة تشبه لعبة «السعر الصحيح» وكسر التعادل بأسلوب «الأقرب يفوز» في مسابقات الحانات، لكنها تدور حول كرة القدم: خمّن رسوم الانتقال، أو القيمة السوقية، أو عدد الحضور. يأتي كل رقم من مجموعة بيانات يمكن تتبع مصدرها، وتستخدم غرف الأصدقاء مجموعة أسئلتها الخاصة، حتى لا يتمكن أحد من معرفة الإجابات من التحدي اليومي.",
+    ],
     it: [
       "Vince chi si avvicina di più è un gioco di numeri sul calcio. Ogni domanda riguarda un dato reale: il costo di un trasferimento, il valore di mercato massimo di un calciatore, i suoi gol in campionato in una stagione, le sue presenze in una squadra, la sua altezza o il pubblico presente in una grande serata europea. Tu dai un numero: più si avvicina a quello vero, meglio è.",
       "In solitaria è una sfida giornaliera: dieci domande, un cursore che copre un intervallo plausibile e punti assegnati in base a quanto ti avvicini. Il valore esatto vale 100 punti; se ti discosti di un quarto dell’intervallo, non fai punti. C’è anche una classifica giornaliera basata sulla precisione. Con gli amici, da 2 a 6 giocatori inseriscono la propria risposta contemporaneamente e chi si avvicina di più vince il turno: in una sfida 1v1 fa punti chi è più vicino; con almeno tre giocatori c’è un podio e la risposta esatta vale un bonus.",
@@ -1810,6 +1965,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Di Tendangan Bebas, gawang dibagi menjadi beberapa zona. Awalnya dua zona terbuka. Setiap jawaban benar membuka satu zona lagi, hingga maksimal enam. Jika jawabanmu salah atau waktu habis, jumlah zona terbuka kembali menjadi dua.",
       "Saat menendang, kamu memilih zona; penjaga gawang menepis ke salah satu zona yang terbuka dan pot dibayarkan sesuai jumlah zona yang terbuka. Jadi, semakin banyak jawaban benar, semakin aman tendangannya, tetapi pengalinya makin kecil. Jika tendanganmu gagal, taruhan hangus; jika gol, kamu bisa mencairkan pot atau melancarkan serangan lagi dengan seluruh pot dalam risiko.",
       "Di halaman ini kamu hanya memakai koin latihan. Setelah masuk, kamu bisa bermain menggunakan koin dalam game dari dompetmu. Peluang dan margin ditampilkan di setiap tahap.",
+    ],
+    ar: [
+      "الركلات الحرة لعبة عملات مع جدار مرمى. تراهن بالعملات، ويبدأ كل هجوم بسؤال عن كرة القدم. تفتح الإجابة الصحيحة قسمًا آخر من المرمى وتطرح السؤال التالي؛ أما الإجابة الخاطئة أو انتهاء الوقت فيوقفان الإجابة، فتضطر إلى التسديد بما هو مفتوح.",
+      "عند التسديد، تختار منطقة؛ ويقفز حارس المرمى نحو إحدى المناطق المفتوحة، ويُدفع الرصيد وفقًا لعدد المناطق المفتوحة. لذا تعني الإجابات الصحيحة الأكثر تسديدة أكثر أمانًا، لكنها تقلل المضاعف. إذا أخطأت، تخسر الرهان؛ وإذا سجلت، يمكنك سحب رصيدك أو خوض هجوم آخر مع المخاطرة بكامل الرصيد.",
+      "في هذه الصفحة، تلعب بنقاط تدريبية لا يمكن سحبها. في التطبيق، يراهن اللاعبون المسجلون للدخول بعملات حقيقية من محفظتهم، مع عرض الاحتمالات العادلة وهامش البيت في كل حالة.",
     ],
     it: [
       "In Calci di punizione la porta è divisa in zone. Parti con due zone aperte e rispondi a una domanda di calcio. Ogni risposta esatta apre un’altra zona, fino a un massimo di sei. Se sbagli o scade il tempo, le zone aperte tornano a due e devi tirare.",
@@ -1868,6 +2028,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Jawaban benar meningkatkan peluang untuk maju, tetapi tidak menjamin keberhasilan. Jika salah atau kehabisan waktu, kamu masih bisa maju dengan peluang lebih kecil. Setiap zona yang kamu lewati menaikkan pengali. Ambil hasilnya atau lanjutkan ke zona berikutnya.",
       "Di sini kamu bermain dengan koin latihan. Setelah masuk, kamu bisa memakai koin dalam game dari akunmu dan memeriksa bagaimana hasil setiap zona ditentukan.",
     ],
+    ar: [
+      "الطريق إلى المرمى سلّم يتكون من 11 منطقة، من منطقة جزائك إلى مرمى الخصم. تختار رهانًا ثابتًا، ثم تجيب عن سؤال كرة قدم واحد في كل منطقة خلال 15 ثانية. كل إجابة صحيحة تنقلك إلى المنطقة التالية وترفع المضاعف؛ وتزداد صعوبة الأسئلة كلما اقتربت من المرمى.",
+      "بعد كل منطقة، تقرر: اسحب قيمة السلّم حتى تلك المرحلة، أو تابع إلى السؤال التالي مع المخاطرة بكامل الرصيد. تنهي إجابة خاطئة واحدة أو انتهاء الوقت المحاولة وتخسر الرهان. اجتز المناطق الإحدى عشرة لتحصل على أعلى مكافأة في السلّم.",
+      "في هذه الصفحة، تلعب بنقاط تدريبية فقط. في التطبيق، يراهن اللاعبون المسجلون للدخول بعملات حقيقية بمبالغ ثابتة، ويُحدَّد ترتيب الأسئلة قبل بدء المحاولة، ويمكن التحقق من إثبات الجولة بعد ذلك.",
+    ],
     it: [
       "In Verso il gol devi superare dieci difensori e battere il portiere. Scegli la puntata e rispondi a una domanda di calcio in ciascuna delle undici zone. In questa anteprima hai quindici secondi per rispondere. Le domande diventano più difficili man mano che ti avvicini alla porta.",
       "Una risposta esatta aumenta le probabilità di passare, ma non garantisce il successo. Se sbagli o scade il tempo, puoi ancora avanzare con probabilità ridotte. Ogni zona superata aumenta il moltiplicatore. Incassa tra una zona e la successiva oppure continua: se ti fermano, perdi la puntata. Se segni, incassi quattro volte la puntata.",
@@ -1924,6 +2089,11 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Di Putar Skuad, setiap gulungan menampilkan petunjuk. Dalam mode latihan, tiga gulungan menunjukkan klub, posisi, dan negara. Sebutkan pemain yang cocok dengan semua petunjuk sebelum waktu habis.",
       "Jawaban benar mengalikan pot; lalu kamu memilih untuk mencairkannya atau memutar lagi sebelum gulungan berikutnya ditampilkan, jadi kamu tak bisa mengintip lebih dulu. Jawaban salah atau waktu habis mengakhiri permainan dan taruhan hangus. Setiap kombinasi punya setidaknya satu jawaban terverifikasi, dan nama dalam ejaan Inggris maupun Georgia diterima dengan toleransi salah ketik.",
       "Di halaman ini kamu hanya memakai koin latihan. Setelah masuk, kamu bisa menggunakan koin dalam game dari akunmu. Pengali disesuaikan dengan tingkat kesulitan.",
+    ],
+    ar: [
+      "عجلة التشكيلة سلسلة من اللفات. تقف كل لفة على ثلاث خانات: نادٍ ومركز وجنسية، ولديك 15 ثانية لتسمية لاعب كرة قدم تنطبق عليه جميعها، مثل مهاجم برازيلي لعب لتشيلسي. تضيف الجولات ذات الأربع أو الخمس خانات دوريًا أو مدربًا أو بطولة، وتمنح مكافأة أكبر عن كل لفة.",
+      "الإجابة الصحيحة تضاعف الرصيد؛ بعدها تختار سحبه أو تدوير العجلة مجددًا قبل ظهور الخانات التالية، لذا لا يمكنك الاطلاع عليها مسبقًا. تنهي الإجابة الخاطئة أو انتهاء الوقت المحاولة وتخسر الرهان. لكل توليفة إجابة موثقة واحدة على الأقل، وتُقبل تهجئات الأسماء بالإنجليزية والجورجية مع التسامح مع الأخطاء المطبعية.",
+      "في هذه الصفحة، تلعب بنقاط تدريبية فقط. في التطبيق، يراهن اللاعبون المسجلون للدخول بعملات حقيقية، وتُحتسب المضاعفات من دقة مقاسة لكل مستوى صعوبة، وتُحدّ المحاولات بعشر لفات وأربعين ضعف الرهان.",
     ],
     it: [
       "In Gira la rosa, tre rulli mostrano una squadra, un ruolo e una nazionalità; hai quindici secondi per nominare un calciatore che corrisponda a tutti e tre, per esempio un attaccante brasiliano che ha giocato nel Chelsea. Dopo l’accesso puoi scegliere anche quattro o cinque rulli, che aggiungono un campionato, un allenatore o un trofeo e pagano di più a ogni giro.",

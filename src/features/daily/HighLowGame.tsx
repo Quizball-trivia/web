@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { HighLowSession } from "@/lib/domain/dailyChallenge";
@@ -301,7 +302,7 @@ export function HighLowBoard({
       <p className="text-white/50 uppercase tracking-wider mb-1" style={{ fontSize: 'clamp(10px, 1.2vw, 14px)', fontWeight: 600 }}>
         {statLabel}
       </p>
-      <p className="leading-snug">{prompt}</p>
+      <p className="leading-snug">{footballText(prompt)}</p>
     </div>
 
     {/* Matchup counter */}

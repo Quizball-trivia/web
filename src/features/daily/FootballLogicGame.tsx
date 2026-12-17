@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- Football Logic clue images are CMS-provided runtime URLs. */
 
+import { footballText } from '@/components/game/FootballText';
 import { optimizedRemoteImageProps } from "@/lib/images/remoteImage";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -187,7 +188,7 @@ export function FootballLogicGame({
               fontSize: 'clamp(15px, 1.9vw, 26px)',
             }}
           >
-            <p className="leading-snug">{currentQuestion.prompt}</p>
+            <p className="[overflow-wrap:anywhere] leading-snug">{footballText(currentQuestion.prompt)}</p>
           </div>
         )}
 
@@ -202,7 +203,7 @@ export function FootballLogicGame({
           >
             <img
               {...optimizedRemoteImageProps(currentQuestion.imageAUrl, 448)}
-              alt={locale === "it" ? "Indizio A del rebus" : locale === "id" ? "Petunjuk A untuk teka-teki" : "Football logic clue A"}
+              alt={locale === "it" ? "Indizio A del rebus" : locale === "ar" ? "التلميح الأول للغز" : locale === "id" ? "Petunjuk A untuk teka-teki" : "Football logic clue A"}
               className="h-48 w-full rounded-[12px] bg-white/[0.06] object-contain p-4"
             />
           </div>
@@ -215,7 +216,7 @@ export function FootballLogicGame({
           >
             <img
               {...optimizedRemoteImageProps(currentQuestion.imageBUrl, 448)}
-              alt={locale === "it" ? "Indizio B del rebus" : locale === "id" ? "Petunjuk B untuk teka-teki" : "Football logic clue B"}
+              alt={locale === "it" ? "Indizio B del rebus" : locale === "ar" ? "التلميح الثاني للغز" : locale === "id" ? "Petunjuk B untuk teka-teki" : "Football logic clue B"}
               className="h-48 w-full rounded-[12px] bg-white/[0.06] object-contain p-4"
             />
           </div>
@@ -232,7 +233,7 @@ export function FootballLogicGame({
 
         {/* OpenMoji icons are CC BY-SA 4.0 — attribution is a licence condition. */}
         <p className="mt-3 text-center text-[10px] text-white/30">
-          {locale === "it" ? "Icone" : locale === "id" ? "Ikon" : "Icons"}: <a href="https://openmoji.org" target="_blank" rel="noreferrer" className="underline">OpenMoji</a> (CC BY-SA 4.0)
+          {locale === "it" ? "Icone" : locale === "ar" ? "الأيقونات" : locale === "id" ? "Ikon" : "Icons"}: <a href="https://openmoji.org" target="_blank" rel="noreferrer" className="underline">OpenMoji</a> (CC BY-SA 4.0)
         </p>
 
         {/* Result feedback */}
@@ -252,7 +253,7 @@ export function FootballLogicGame({
             </div>
             {currentQuestion.explanation && (
               <p className="mt-1 text-center text-sm text-white/55" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                {currentQuestion.explanation}
+                {footballText(currentQuestion.explanation)}
               </p>
             )}
           </div>

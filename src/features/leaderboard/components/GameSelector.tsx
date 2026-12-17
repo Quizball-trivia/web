@@ -61,7 +61,8 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
   const onKeyDown = (event: React.KeyboardEvent) => {
     const index = games.indexOf(value);
     const last = games.length - 1;
-    const step: Record<string, number> = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: last };
+    const forward = document.documentElement.dir === "rtl" ? -1 : 1;
+    const step: Record<string, number> = { ArrowRight: index + forward, ArrowDown: index + 1, ArrowLeft: index - forward, ArrowUp: index - 1, Home: 0, End: last };
     if (!(event.key in step)) return;
     event.preventDefault();
     const slug = games[(step[event.key] + last + 1) % (last + 1)];

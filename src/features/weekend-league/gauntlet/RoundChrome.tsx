@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
@@ -109,7 +110,7 @@ export function QuestionCard({ children }: { children: React.ReactNode }) {
         minHeight: 'clamp(84px, 10vw, 132px)',
       }}
     >
-      <div className="w-full text-center leading-snug">{children}</div>
+      <div className="w-full min-w-0 text-center leading-snug [overflow-wrap:anywhere]">{typeof children === "string" ? footballText(children) : children}</div>
     </div>
   );
 }
@@ -139,7 +140,7 @@ export function AnswerBtn({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`relative flex items-center justify-center overflow-hidden rounded-[16px] px-4 transition-shadow duration-150 ${
+      className={`relative flex min-w-0 items-center justify-center overflow-hidden rounded-[16px] px-2 py-2 sm:px-4 transition-shadow duration-150 ${
         tall
           ? 'min-h-[68px] sm:min-h-[86px] md:min-h-[100px]'
           : 'min-h-[62px] sm:min-h-[72px] md:min-h-[82px]'
@@ -167,9 +168,9 @@ export function AnswerBtn({
       }}
     >
       {/* Option letter pinned to the corner so it never shifts with the label. */}
-      {prefix && <span className="absolute left-2.5 top-2">{prefix}</span>}
-      <div className="flex items-center justify-center gap-3 px-6 text-center">
-        <span>{label}</span>
+      {prefix && <span className="absolute start-2.5 top-2">{prefix}</span>}
+      <div className={`flex min-w-0 items-center justify-center gap-1 text-center sm:gap-3 ${prefix ? 'pt-8 sm:pt-0 sm:ps-6' : ''}`}>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{typeof label === 'string' ? footballText(label) : label}</span>
         {state === 'wrong' && <XCircle className="size-6 shrink-0" />}
       </div>
     </button>

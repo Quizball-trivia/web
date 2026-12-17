@@ -1,5 +1,6 @@
 'use client';
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Users } from 'lucide-react';
@@ -693,7 +694,7 @@ function BidControls({
             type="text"
             inputMode="numeric"
             value={typed}
-            onChange={(event) => setTyped(event.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+            onChange={(event) => setTyped(latinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 4))}
             placeholder={String(lot.minBid / MILLION)}
             aria-label={t('auction2.customBid')}
             className="w-full min-w-0 bg-transparent text-xl tabular-nums text-white outline-none placeholder:text-white/30"

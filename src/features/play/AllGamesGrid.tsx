@@ -54,9 +54,9 @@ const LIVE_ONLINE_SLUGS = new Set(["match", "auction", "mini-football-grid", "we
 /** Format badge: solo (yellow) / multiplayer with friends (green) / online (orange). */
 type PlayFormat = "solo" | "multiplayer" | "online";
 const FORMAT_LABEL: Record<PlayFormat, Record<string, string>> = {
-  solo: { en: "Solo", ka: "სოლო", es: "Solo", tr: "Tek kişilik", ru: "Одиночная", pt: "Solo", de: "Solo", id: "Solo", it: "In solitaria", fr: "Solo", el: "ΑΤΟΜΙΚΟ" },
-  multiplayer: { en: "Multiplayer", ka: "მულტიპლეიერი", es: "Multijugador", tr: "Çok oyunculu", ru: "Мультиплеер", pt: "Multijogador", de: "Mehrspieler", id: "Multipemain", it: "Multigiocatore", fr: "Multijoueur", el: "ΠΟΛΛΩΝ ΠΑΙΚΤΩΝ" },
-  online: { en: "Online 1v1", ka: "ონლაინ 1v1", es: "Online 1v1", tr: "Online 1v1", ru: "Онлайн 1 на 1", pt: "Online 1v1", de: "Online 1v1", id: "Online 1v1", it: "Online 1 contro 1", fr: "En ligne 1v1", el: "ONLINE 1v1" },
+  solo: { en: "Solo", ka: "სოლო", es: "Solo", tr: "Tek kişilik", ru: "Одиночная", pt: "Solo", de: "Solo", id: "Solo", ar: "فردي", it: "In solitaria", fr: "Solo", el: "ΑΤΟΜΙΚΟ" },
+  multiplayer: { en: "Multiplayer", ka: "მულტიპლეიერი", es: "Multijugador", tr: "Çok oyunculu", ru: "Мультиплеер", pt: "Multijogador", de: "Mehrspieler", id: "Multipemain", ar: "متعدد اللاعبين", it: "Multigiocatore", fr: "Multijoueur", el: "ΠΟΛΛΩΝ ΠΑΙΚΤΩΝ" },
+  online: { en: "Online 1v1", ka: "ონლაინ 1v1", es: "Online 1v1", tr: "Online 1v1", ru: "Онлайн 1 на 1", pt: "Online 1v1", de: "Online 1v1", id: "Online 1v1", ar: "مواجهة 1 ضد 1 عبر الإنترنت", it: "Online 1 contro 1", fr: "En ligne 1v1", el: "ONLINE 1v1" },
 };
 const FORMAT_STYLE: Record<PlayFormat, string> = {
   solo: "bg-brand-yellow text-black",
@@ -227,7 +227,7 @@ function GameCard({
         <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 font-poppins text-[11px] font-bold uppercase text-black md:text-xs">
             <Play className="size-3 fill-current" />
-            {locale === "ka" ? "თამაში" : locale === "es" ? "Jugar" : locale === "tr" ? "Oyna" : locale === "ru" ? "Играть" : locale === "pt" ? "Jogue" : locale === "de" ? "Spielen" : locale === "it" ? "Gioca" : locale === "id" ? "Main" : locale === "fr" ? "Jouer" : locale === "el" ? "ΠΑΙΞΕ" : "Play"}
+            {locale === "ka" ? "თამაში" : locale === "es" ? "Jugar" : locale === "tr" ? "Oyna" : locale === "ru" ? "Играть" : locale === "pt" ? "Jogue" : locale === "de" ? "Spielen" : locale === "it" ? "Gioca" : locale === "ar" ? "العب" : locale === "id" ? "Main" : locale === "fr" ? "Jouer" : locale === "el" ? "ΠΑΙΞΕ" : "Play"}
           </span>
         </div>
       </div>
@@ -240,7 +240,7 @@ function GameCard({
           {description}
         </p>
         <p className="mt-2 flex items-center gap-1 font-poppins text-[9px] text-white/55 md:text-[10px]">
-          <Clock3 className="size-2.5" /> {locale === "ka" ? "1–2 წთ" : locale === "tr" ? "1–2 dk" : locale === "ru" ? "1–2 мин" : locale === "pt" ? "1–2 min" : locale === "de" ? "1–2 Min." : locale === "it" ? "1–2 min" : locale === "id" ? "1–2 mnt" : locale === "fr" ? "1–2 min" : locale === "el" ? "1–2 λεπ." : "1–2 min"}
+          <Clock3 className="size-2.5" /> {locale === "ka" ? "1–2 წთ" : locale === "tr" ? "1–2 dk" : locale === "ru" ? "1–2 мин" : locale === "pt" ? "1–2 min" : locale === "de" ? "1–2 Min." : locale === "it" ? "1–2 min" : locale === "ar" ? "1–2 د" : locale === "id" ? "1–2 mnt" : locale === "fr" ? "1–2 min" : locale === "el" ? "1–2 λεπ." : "1–2 min"}
         </p>
       </div>
     </Link>
@@ -317,10 +317,10 @@ function GameSection({
 // The finder lists the daily and coin games only, so a solo/multiplayer/online split would carry no information here.
 type FinderFilter = "all" | "new" | "daily" | "coins";
 const FINDER_FILTERS: Array<{ id: FinderFilter } & Record<Locale, string>> = [
-  { id: "all", en: "All", ka: "ყველა", es: "Todos", tr: "Tümü", ru: "Все", pt: "Todos", de: "Alle", it: "Tutti", fr: "Tout", el: "ΟΛΑ" },
-  { id: "new", en: "New", ka: "ახალი", es: "Nuevos", tr: "Yeni", ru: "Новые", pt: "Novos", de: "Neu", it: "Nuovo", fr: "Nouveaux", el: "ΝΕΑ" },
-  { id: "daily", en: "Daily", ka: "დღიური", es: "Diarios", tr: "Günlük", ru: "Ежедневно", pt: "Diários", de: "Täglich", it: "Giornalieri", fr: "Du jour", el: "ΚΑΘΗΜΕΡΙΝΑ" },
-  { id: "coins", en: "Coins", ka: "მონეტები", es: "Monedas", tr: "Jeton", ru: "Монеты", pt: "Moedas", de: "Münzen", it: "Monete", fr: "Pièces", el: "ΝΟΜΙΣΜΑΤΑ" },
+  { id: "all", en: "All", ka: "ყველა", es: "Todos", tr: "Tümü", ru: "Все", pt: "Todos", de: "Alle", ar: "الكل", it: "Tutti", fr: "Tout", el: "ΟΛΑ" },
+  { id: "new", en: "New", ka: "ახალი", es: "Nuevos", tr: "Yeni", ru: "Новые", pt: "Novos", de: "Neu", ar: "جديد", it: "Nuovo", fr: "Nouveaux", el: "ΝΕΑ" },
+  { id: "daily", en: "Daily", ka: "დღიური", es: "Diarios", tr: "Günlük", ru: "Ежедневно", pt: "Diários", de: "Täglich", ar: "يومي", it: "Giornalieri", fr: "Du jour", el: "ΚΑΘΗΜΕΡΙΝΑ" },
+  { id: "coins", en: "Coins", ka: "მონეტები", es: "Monedas", tr: "Jeton", ru: "Монеты", pt: "Moedas", de: "Münzen", ar: "عملات", it: "Monete", fr: "Pièces", el: "ΝΟΜΙΣΜΑΤΑ" },
 ];
 
 function matchesFilter(section: "daily" | "coins", filter: FinderFilter, isNew: boolean): boolean {
@@ -349,7 +349,7 @@ function GamesFinder({
   const { locale } = useLocale();
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const label = locale === "ka" ? "მოძებნე თამაში" : locale === "es" ? "Buscar juegos" : locale === "tr" ? "Oyun ara" : locale === "ru" ? "Поиск игр" : locale === "pt" ? "Buscar jogos" : locale === "de" ? "Spiele suchen" : locale === "it" ? "Cerca giochi" : locale === "id" ? "Cari game" : locale === "fr" ? "Chercher des jeux" : locale === "el" ? "ΑΝΑΖΗΤΗΣΗ ΠΑΙΧΝΙΔΙΩΝ" : "Search games";
+  const label = locale === "ka" ? "მოძებნე თამაში" : locale === "es" ? "Buscar juegos" : locale === "tr" ? "Oyun ara" : locale === "ru" ? "Поиск игр" : locale === "pt" ? "Buscar jogos" : locale === "de" ? "Spiele suchen" : locale === "it" ? "Cerca giochi" : locale === "ar" ? "ابحث عن لعبة" : locale === "id" ? "Cari game" : locale === "fr" ? "Chercher des jeux" : locale === "el" ? "ΑΝΑΖΗΤΗΣΗ ΠΑΙΧΝΙΔΙΩΝ" : "Search games";
   const close = () => {
     onQuery("");
     setOpen(false);

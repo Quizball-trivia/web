@@ -6,6 +6,7 @@
  * name; the winning line is ringed.
  */
 
+import { StageLabel } from '@/features/stage/StageLabel';
 import { ballImage, type BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
 import { cn } from '@/lib/utils';
 import type { TttBoard } from './ttt3d.fixtures';
@@ -41,13 +42,13 @@ export function Ttt3DBoard2D({
       <div className="grid w-full max-w-[min(520px,calc((100dvh-260px)*1.05))] grid-cols-[0.8fr_1fr_1fr_1fr] gap-1.5">
         <div />
         {board.cols.map((c) => (
-          <div key={c.id} className="flex min-h-[44px] items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-[11px] font-extrabold uppercase leading-tight text-white sm:text-xs" style={{ borderBottom: `3px solid ${c.color}` }}>
+          <div key={c.id} className="flex min-w-0 [overflow-wrap:anywhere] min-h-[44px] items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-[11px] font-extrabold uppercase leading-tight text-white sm:text-xs" style={{ borderBottom: `3px solid ${c.color}` }}>
             {c.label}
           </div>
         ))}
         {board.rows.map((r, row) => (
           <div key={r.id} className="contents">
-            <div className="flex items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-[11px] font-extrabold uppercase leading-tight text-white sm:text-xs" style={{ borderRight: `3px solid ${r.color}` }}>
+            <div className="flex min-w-0 [overflow-wrap:anywhere] items-center justify-center rounded-lg bg-surface-page/80 px-1 text-center text-[11px] font-extrabold uppercase leading-tight text-white sm:text-xs" style={{ borderRight: `3px solid ${r.color}` }}>
               {r.label}
             </div>
             {[0, 1, 2].map((col) => {
@@ -61,7 +62,8 @@ export function Ttt3DBoard2D({
                   type="button"
                   disabled={!open}
                   onClick={() => onCell(i)}
-                  aria-label={`${r.label} × ${board.cols[col].label}`}
+                  aria-label={`${r.label} × ${board.cols[col].label}${claim ? `: ${claim.name}` : ''}`}
+                  title={claim?.name}
                   data-ttt-cell2d={i}
                   className={cn(
                     'relative flex aspect-square flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-1 text-white transition-colors',
@@ -76,7 +78,7 @@ export function Ttt3DBoard2D({
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element -- tiny local art */}
                       <img src={ballImage(balls[claim.by])} alt="" className="size-[38%] drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" />
-                      <span className="line-clamp-2 text-center text-[10px] font-bold leading-tight sm:text-xs">{claim.name}</span>
+                      <StageLabel className="w-full flex-1 text-[10px] font-bold leading-tight sm:text-xs">{claim.name}</StageLabel>
                     </>
                   )}
                 </button>

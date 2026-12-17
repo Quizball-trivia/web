@@ -145,6 +145,20 @@ const COPY: Record<WordLocale, ClaimCopy> = {
     you: "Kamu menebaknya lebih dulu!", rival: "Lawanmu menebaknya lebih dulu", nobody: "Tidak ada yang berhasil menebak", next: "Karier berikutnya segera dimulai…", last: "Itu yang terakhir", stat: "Karier yang berhasil disebut",
   },
 },
+  ar: {
+  countdown: {
+    brand: ["مبارزة", "العد التنازلي"], rule: "القائمة نفسها لكليكما. من يذكر إجابة أولًا يحصل على النقطة.", listOf: (n: number, of: number) => `القائمة ${n} / ${of}`,
+    found: (n: number, of: number) => `تم ذكر ${n} من أصل ${of}`, placeholder: "اكتب إجابة", nothing: "لم يذكر أحد إجابة بعد",
+    refused: { not_on_list: "ليست ضمن القائمة", already_taken: "خصمك حصل على هذه الإجابة", already_yours: "لديك هذه الإجابة بالفعل" },
+    closed: "انتهى الوقت", cleared: "ذُكرت كل الإجابات!", missed: "لم يذكرها أحد", next: "القائمة التالية قادمة…", last: "كانت تلك آخر قائمة", stat: "الإجابات",
+  },
+  career: {
+    brand: ["مسيرة", "اللاعب"], rule: "المسيرة نفسها لكليكما. أول من يذكر اسم اللاعب يحصل على النقطة.", careerOf: (n: number, of: number) => `${n} / ${of}`,
+    question: "لمن هذه المسيرة؟", tries: (n: number) => (n === 1 ? "بقيت محاولة واحدة" : `بقيت ${n} محاولات`), wrong: (n: number) => (n === 1 ? "ليس هو. بقيت محاولة واحدة" : `ليس هو. بقيت ${n} محاولات`),
+    pass: "تخطَّ السؤال", passed: "تخطيت السؤال. لا يزال خصمك يفكر…", out: "نفدت محاولاتك. لا يزال خصمك يفكر…", rivalOut: "انتهت محاولات خصمك في هذه الجولة",
+    you: "عرفتها أولًا!", rival: "خصمك عرفها أولًا", nobody: "لم يعرفها أحد", next: "المسيرة التالية قادمة…", last: "كانت تلك الأخيرة", stat: "مسيرات تم التعرف عليها",
+  },
+},
   it: {
     countdown: {
       brand: ["Conto alla", "rovescia"], rule: "La stessa lista per entrambi. Chi dice per primo una risposta se la prende.", listOf: (n, of) => `Lista ${n} / ${of}`,

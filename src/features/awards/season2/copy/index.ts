@@ -17,12 +17,13 @@ import { es } from './es';
 import { fr } from './fr';
 import { it } from './it';
 import { id } from './id';
+import { ar } from './ar';
 import { ka } from './ka';
 import { pt } from './pt';
 import { ru } from './ru';
 import { tr } from './tr';
 
-export const SEASON_COPY: Record<Locale, SeasonCopy> = { en, ka, es, tr, ru, pt, de, fr, el, it, id };
+export const SEASON_COPY: Record<Locale, SeasonCopy> = { en, ka, es, tr, ru, pt, de, fr, el, it, id, ar };
 export { fill };
 
 /** Activity modes and cup games → the identity copy's game keys. */

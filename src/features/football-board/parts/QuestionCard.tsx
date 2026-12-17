@@ -1,5 +1,7 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
+import { latinDigits } from "@/lib/i18n/digits";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Check, X } from "lucide-react";
@@ -59,7 +61,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
       )}
       {reveal?.note && <p className="px-1 text-center text-xs font-bold text-white/80">{reveal.note}</p>}
       {help && !reveal && <p className="px-1 text-xs font-semibold text-white/70">{help}</p>}
-      <div className={cn(ranked.prompt, "min-h-[108px]")} style={promptFont}><p className="leading-snug">{l10n(card.prompt, locale)}</p></div>
+      <div className={cn(ranked.prompt, "min-h-[108px]")} style={promptFont}><p className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(l10n(card.prompt, locale))}</p></div>
       {card.kind === "false" && <p className="px-1 text-xs font-semibold text-white/70">{copy.pickFalse}</p>}
 
       {options.length > 0 && (
@@ -70,7 +72,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
               initial={{ opacity: 0, y: 6 }} animate={{ opacity: reveal ? (i === correctIndex || i === picked ? 1 : 0.35) : picked !== null && picked !== i ? 0.4 : 1, y: 0 }} transition={{ duration: 0.25, delay: picked === null && !reveal ? i * ANSWER_STAGGER_S : 0 }}
               className={cn(ranked.answer, picked === i && ranked.answerPicked, reveal && i === correctIndex && cn(ranked.answerRight, "text-black"), reveal && picked === i && i !== correctIndex && ranked.answerWrong)} style={answerFont}>
               {picked === i && <motion.span aria-hidden initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="absolute left-0 top-1/2 h-12 w-1.5 -translate-y-1/2 rounded-r-md bg-white" />}
-              <span className="block w-full leading-[1.15] [overflow-wrap:anywhere]">{o}</span>
+              <span className="block w-full leading-tight [overflow-wrap:anywhere]">{footballText(o)}</span>
             </motion.button>
           ))}
         </div>
@@ -79,7 +81,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
       {card.kind === "year" && (
         <>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const v = Number(year); if (year.length === 4 && Number.isFinite(v)) answer({ kind: "year", value: v }); }}>
-            <input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ""))} placeholder={copy.yearPlaceholder} aria-label={copy.yearPlaceholder} disabled={sent}
+            <input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(latinDigits(e.target.value).replace(/\D/g, ""))} placeholder={copy.yearPlaceholder} aria-label={copy.yearPlaceholder} disabled={sent}
               className={cn(ranked.input, "w-32 text-center text-lg tabular-nums")} style={poppins} />
             <button type="submit" disabled={sent || year.length !== 4} className={cn(primaryButton, "flex-1 rounded-[16px]")}>{copy.send}</button>
           </form>
@@ -99,7 +101,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
             {tried.map((n, i) => {
               const ok = progress?.right[i] === true;
               return (
-                <li key={i} className={cn("flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-white", ok ? "bg-brand-green text-black" : "bg-brand-red")}>
+                <li key={i} className={cn("flex min-w-0 max-w-full items-center gap-1 [overflow-wrap:anywhere] rounded-full px-2 py-1 text-xs font-bold text-white", ok ? "bg-brand-green text-black" : "bg-brand-red")}>
                   {ok ? <Check className="size-3" /> : <X className="size-3" />}{n}
                 </li>
               );

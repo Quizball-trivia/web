@@ -12,6 +12,7 @@ const copy = {
   de: { title: "Das heutige Spiel ist noch nicht fertig", older: (d: string) => `Das hier ist ein älteres vom ${d}. Es zählt nicht für die Rangliste.`, board: (d: string) => `Rangliste vom ${d}` },
   fr: { title: "Le jeu du jour n’est pas encore prêt", older: (d: string) => `Voici un jeu plus ancien, du ${d}. Il ne compte pas pour le classement.`, board: (d: string) => `Classement du ${d}` },
   el: { title: "Το σημερινό παιχνίδι δεν είναι ακόμα έτοιμο", older: (d: string) => `Αυτό είναι παλαιότερο, με ημερομηνία ${d}. Δεν μετράει στην κατάταξη.`, board: (d: string) => `Κατάταξη: ${d}` },
+  ar: { title: "لغز اليوم غير جاهز بعد", older: (d: string) => `أنت تشاهد لغزا أقدم من ${d}. ولا يُحتسب في التصنيف.`, board: (d: string) => `تصنيف ${d}` },
   it: { title: "Il gioco di oggi non è ancora pronto", older: (d: string) => `Questo è un gioco precedente, del ${d}. Non vale per la classifica.`, board: (d: string) => `Classifica del ${d}` },
   id: { title: "Teka-teki hari ini belum siap", older: (d: string) => `Kamu sedang melihat yang lebih lama, dari ${d}. Ini tidak dihitung untuk peringkat.`, board: (d: string) => `Peringkat ${d}` },
 } as const;

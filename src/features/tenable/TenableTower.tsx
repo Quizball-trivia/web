@@ -1,5 +1,7 @@
 "use client";
 
+import { footballText } from "@/components/game/FootballText";
+
 import { motion, useReducedMotion } from "motion/react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { poppins } from "@/features/wordgames/ui";
@@ -35,9 +37,9 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
     <section className={cn("rounded-3xl border border-white/10 bg-black/20", compact ? "p-2" : "p-2.5")} aria-label={list.title}>
       <header className={cn("px-2 text-center", compact ? "pb-2" : "pb-2.5 pt-1")}>
         <p className={cn("font-black uppercase tracking-[0.18em] text-brand-green-light", compact ? "text-[10px]" : "text-[11px]")}>{hiddenLabel}</p>
-        <h2 className={cn("font-black leading-tight text-white", compact ? "mt-0.5 text-[15px]" : "mt-1 text-lg")} style={poppins}>{list.title}</h2>
-        {list.note && <p className="mt-0.5 text-[11px] font-semibold text-white/70">{list.note}</p>}
-        {list.asOf && <p className="mt-0.5 text-[11px] font-semibold text-white/50">{asOfLabel(list.asOf)}</p>}
+        <h2 className={cn("font-black leading-tight text-white", compact ? "mt-0.5 text-[15px]" : "mt-1 text-lg")} style={poppins}>{footballText(list.title)}</h2>
+        {list.note && <p className="mt-0.5 text-[11px] font-semibold text-white/70">{footballText(list.note)}</p>}
+        {list.asOf && <p className="mt-0.5 text-[11px] font-semibold text-white/50">{footballText(asOfLabel(list.asOf))}</p>}
       </header>
       <ol className={cn("relative", onSet && "min-[900px]:hidden", compact ? "space-y-1" : "space-y-1.5")}>
         {slots.map((slot) => {
@@ -50,7 +52,7 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
             <li key={slot.rank} data-tenable-slot={slot.rank} data-tenable-state={slot.missed ? "missed" : shown ? "found" : "hidden"}
               className={cn(
                 "relative flex items-center gap-2.5 rounded-2xl px-2 transition-colors",
-                wrapNames ? (compact ? "min-h-9 py-1" : "min-h-11 py-1.5") : dense ? "h-8 lg:h-9" : compact ? "h-9" : "h-11",
+                wrapNames ? (compact ? "min-h-9 py-1" : "min-h-11 py-1.5") : dense ? "min-h-8 lg:min-h-9" : compact ? "min-h-9" : "min-h-11",
                 !shown && "bg-white/[0.05]",
                 // On a phone the stage has the whole tower: only the names already found are repeated where they can be read.
                 !shown && onSet && "hidden",
@@ -67,8 +69,8 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
                 <motion.span key={slot.name} className={cn("relative flex min-w-0 flex-1 items-center gap-2", climbing && "z-10")}
                   initial={climbing ? { y: (11 - slot.rank) * ROW_PX, scale: 1.08, opacity: 0.4 } : false}
                   animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 210, damping: 24 }}>
-                  <span className={cn("min-w-0 flex-1 text-sm font-bold", wrapNames ? "break-words leading-snug" : "truncate", slot.missed ? "text-white/60" : "text-white")}>{slot.name}</span>
-                  {slot.detail && <span className={cn("shrink-0 text-xs font-semibold tabular-nums", slot.missed ? "text-white/40" : "text-white/70")}>{slot.detail}</span>}
+                  <span className={cn("min-w-0 flex-1 text-sm font-bold leading-snug [overflow-wrap:anywhere]", slot.missed ? "text-white/60" : "text-white")}>{footballText(slot.name!)}</span>
+                  {slot.detail && <span className={cn("max-w-[40%] text-xs font-semibold tabular-nums [overflow-wrap:anywhere]", slot.missed ? "text-white/40" : "text-white/70")}>{footballText(slot.detail)}</span>}
                   {face && <DuelAvatar customization={face} size="xs" className="shrink-0" />}
                 </motion.span>
               ) : (

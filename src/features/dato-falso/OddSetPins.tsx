@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Check } from "lucide-react";
 import { motion } from "motion/react";
+import { StageLabel } from "@/features/stage/StageLabel";
 import { SetPin } from "@/features/stage/set/SetPin";
 import { clamp01, drop } from "@/features/stage/set/fx.ease";
 import { SHOW, jolt, type ShowState } from "@/features/stage/set/show";
@@ -48,7 +49,7 @@ export function OddSetPins({ view, order, locale, state }: { view: DatoFalsoServ
         <motion.div key={card.id} data-odd-subject initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}
           className="flex h-[150px] w-[368px] items-center gap-4 rounded-[26px] border-[6px] border-brand-yellow bg-gradient-to-b from-blue-900 to-slate-950 px-4 text-white shadow-2xl">
           <DfPortrait src={card.subject.portrait} className="size-[108px] shrink-0 rounded-2xl" />
-          <span className={cn("min-w-0 break-words font-poppins font-black uppercase leading-[1.05]", card.subject.name.length > 16 ? "text-[26px]" : "text-[34px]")}>{card.subject.name}</span>
+          <StageLabel className={cn("h-full flex-1 font-poppins font-black uppercase leading-tight", card.subject.name.length > 16 ? "text-[26px]" : "text-[34px]")}>{card.subject.name}</StageLabel>
         </motion.div>
       </SetPin>
       {card.options.map((option, i) => {
@@ -72,8 +73,8 @@ export function OddSetPins({ view, order, locale, state }: { view: DatoFalsoServ
           }}>
             <div data-odd-option={isFake ? "fake" : reveal ? "true" : "open"} className={cn("relative flex size-[132px] flex-col items-center justify-center gap-1 rounded-[26px] border-[6px] bg-white p-2 text-center shadow-2xl",
               isFake ? "border-brand-red" : reveal ? "border-brand-green" : picked.length ? "border-brand-yellow" : "border-slate-300")}>
-              <DfArtwork art={option.art} className={option.art.kind === "text" ? "size-9" : "h-[66px] w-[84px]"} />
-              <span className={cn("line-clamp-2 w-full break-words font-poppins font-black leading-[1.05] text-slate-950", option.label.length > 14 ? "text-[12px]" : "text-[15px]")}>{option.label}</span>
+              <DfArtwork art={option.art} className={option.art.kind === "text" ? "size-9" : option.label.length > 14 ? "h-[48px] w-[84px]" : "h-[66px] w-[84px]"} />
+              <StageLabel className={cn("w-full flex-1 font-poppins font-black leading-tight text-slate-950", option.label.length > 14 ? "text-[12px]" : "text-[15px]")}>{option.label}</StageLabel>
               {reveal && !isFake && <span className="absolute -right-3 -top-3 flex size-9 items-center justify-center rounded-full bg-brand-green text-white"><Check className="size-6" strokeWidth={4} /></span>}
               {isFake && <motion.span initial={{ scale: 2.4, opacity: 0, rotate: -18 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} transition={{ type: "spring", stiffness: 420, damping: 17, delay: 0.1 }} className="absolute inset-x-[-14px] top-1/2 -translate-y-1/2 rounded-lg border-4 border-white bg-brand-red px-1 py-1 font-poppins text-[22px] font-black uppercase leading-none text-white">{stamp}</motion.span>}
               {reveal && picked.length > 0 && <span className="absolute -bottom-4 flex gap-1">{picked.map((p) => <span key={p} className={cn("size-7 rounded-full border-4 border-white", p === 0 ? "bg-brand-green" : "bg-brand-blue")} />)}</span>}

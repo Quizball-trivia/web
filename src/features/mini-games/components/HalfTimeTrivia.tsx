@@ -109,7 +109,7 @@ export function HalfTimeTrivia({ backHref }: { backHref?: string } = {}) {
                     <span>{t('Question {n} / {total}', { n: qi + 1, total: QUIZ.length })}</span>
                     <span>{t('Get {n}+ for a free bet · {c} right', { n: WIN_THRESHOLD, c: correct })}</span>
                   </div>
-                  <p className="mb-3 font-poppins text-base font-bold leading-snug text-white">{QUIZ[qi].q}</p>
+                  <p className="[overflow-wrap:anywhere] mb-3 font-poppins text-base font-bold leading-snug text-white">{QUIZ[qi].q}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {QUIZ[qi].options.map((opt, i) => {
                       const q = QUIZ[qi];
@@ -120,7 +120,7 @@ export function HalfTimeTrivia({ backHref }: { backHref?: string } = {}) {
                           type="button"
                           disabled={selected !== null}
                           onClick={() => answer(i)}
-                          className={`flex items-center justify-between gap-1 rounded-xl border-2 px-3 py-2.5 text-left font-poppins text-[13px] font-bold transition-colors ${
+                          className={`flex items-center justify-between gap-1 rounded-xl border-2 px-3 py-2.5 text-start font-poppins text-[13px] font-bold transition-colors ${
                             state === 'idle'
                               ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-yellow/50'
                               : state === 'correct'
@@ -130,7 +130,7 @@ export function HalfTimeTrivia({ backHref }: { backHref?: string } = {}) {
                                   : 'border-white/5 bg-white/[0.02] text-white/35'
                           }`}
                         >
-                          <span className="min-w-0 truncate">{opt}</span>
+                          <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
                           {state === 'correct' && <Check className="size-3.5 shrink-0 text-brand-green" />}
                           {state === 'wrong' && <X className="size-3.5 shrink-0 text-brand-red" />}
                         </button>
@@ -172,7 +172,7 @@ export function HalfTimeTrivia({ backHref }: { backHref?: string } = {}) {
                       type="button"
                       className="flex flex-col items-center gap-0.5 rounded-xl border-2 border-white/10 bg-white/[0.03] px-2 py-2.5 transition-colors hover:border-brand-cyan/50"
                     >
-                      <span className="max-w-full truncate font-poppins text-[11px] font-bold text-white/70">{t(o.label)}</span>
+                      <span className="max-w-full whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-[11px] font-bold text-white/70">{t(o.label)}</span>
                       <span className="font-poppins text-sm font-black tabular-nums text-brand-cyan">{formatOdds(o.odds)}</span>
                     </button>
                   ))}

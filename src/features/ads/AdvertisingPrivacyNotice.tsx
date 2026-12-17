@@ -1,6 +1,20 @@
 import { reopenAdPrivacyChoices } from './googleConsent';
 
 export function AdvertisingPrivacyNotice({ locale }: { locale: string }) {
+  if (locale === 'ar') return (
+    <section lang="ar" dir="rtl" className="space-y-3 text-sm leading-relaxed text-white/70">
+      <h2 className="text-lg font-semibold text-white">خيارات الإعلانات وملفات تعريف الارتباط</h2>
+      <p>آخر تحديث لإشعار الإعلانات في 9 نوفمبر 2026.</p>
+      <p>تدير شركة Quizball LLC موقع quizball.io. عند تفعيل الإعلانات، نستخدم Google AdSense لعرضها. قد تستخدم Google وشركاؤها الإعلانيون ملفات تعريف الارتباط وإشارات الويب وعناوين IP ومعلومات الجهاز وبيانات التفاعل مع الإعلانات لعرضها وتخصيصها وقياس أدائها ومنع الاحتيال.</p>
+      <p>تتيح رسالة الموافقة من Google لزوّار المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا الموافقة أو الرفض أو إدارة أغراض الإعلانات والشركاء. وتستند Google إلى هذه الخيارات لتحديد الإعلانات التي يمكن عرضها. عند تفعيل الإعلانات، يمكنك مراجعة خياراتك من خلال إعدادات الخصوصية وملفات تعريف الارتباط.</p>
+      <p>
+        اطّلع على <a href="https://policies.google.com/technologies/partner-sites?hl=ar" className="underline">كيفية استخدام Google للمعلومات الواردة من المواقع التي تستخدم خدماتها</a> وأدِر تخصيص الإعلانات في <a href="https://myadcenter.google.com/?hl=ar" className="underline">مركز إدارة الإعلانات من Google</a>. للاستفسار عن استخدام Quizball للبيانات، راسلنا على <a href="mailto:nika@quizball.io" dir="ltr" className="underline">nika@quizball.io</a>.
+      </p>
+      {process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' && (
+        <button type="button" onClick={reopenAdPrivacyChoices} className="underline underline-offset-4">إعدادات الخصوصية وملفات تعريف الارتباط</button>
+      )}
+    </section>
+  );
   if (locale === 'id') return (
     <section lang="id" className="space-y-3 text-sm leading-relaxed text-white/70">
       <h2 className="text-lg font-semibold text-white">Pilihan iklan dan cookie</h2>

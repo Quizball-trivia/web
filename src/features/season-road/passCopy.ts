@@ -191,6 +191,37 @@ const id: PassCopy = {
   open: "Buka",
 };
 
+const ar: PassCopy = {
+  name: "بطاقة الموسم",
+  headline: "افتح كل العناصر التجميلية الـ{n} الآن",
+  headlineShort: "كل العناصر التجميلية الـ{n} الآن",
+  orFree: "أو اربحها مجانًا، مستوى بعد مستوى.",
+  orFreeShort: "اربحها مجانًا مع كل مستوى.",
+  get: "احصل على بطاقة الموسم",
+  unlock: "افتح الكل",
+  active: "البطاقة مفعّلة",
+  activeLine: "فُتحت كل العناصر التجميلية الـ{n}",
+  sheetTitle: "كل العناصر التجميلية للموسم 3 وعددها {n}",
+  keeps: "تُفتح الألقاب والشارة والعملات ووسائل المساعدة مع كل مستوى.",
+  owned: "مملوك",
+  included: "كل العناصر الـ{n} مشمولة مع البطاقة",
+  ownedSplit: "{owned} مملوكة · {left} لفتحها الآن",
+  freeAt: "مجانًا عند المستوى {n}",
+  unlocked: "فُتحت بطاقة الموسم",
+  rewardsUnlocked: "أصبحت العناصر التجميلية الـ{n} ملكك",
+  skip: "تخطَّ",
+  go: "هيا بنا",
+  levelUnlocked: "فُتح المستوى {n}",
+  orLevel: "بطاقة الموسم أو المستوى {n}",
+  level: "L{n}",
+  unlockNow: "افتحها ببطاقة الموسم",
+  allYours: "كل العناصر التجميلية لبطاقة الموسم أصبحت ملكك بالفعل",
+  refunded: "تم رد قيمة بطاقة الموسم",
+  processing: "جارٍ تأكيد دفعتك…",
+  storeLine: "افتح {n} من العناصر التجميلية الآن",
+  open: "افتح",
+};
+
 const it: PassCopy = {
   name: "Pass stagionale",
   headline: "Sblocca subito tutti gli {n} oggetti estetici",
@@ -377,7 +408,7 @@ const tr: PassCopy = {
   open: "Aç",
 };
 
-export const PASS_COPY: Record<Locale, PassCopy> = { en, de, el, es, id, it, fr, ka, pt, ru, tr };
+export const PASS_COPY: Record<Locale, PassCopy> = { en, de, el, es, id, ar, it, fr, ka, pt, ru, tr };
 
 export function usePassCopy(): { copy: PassCopy; locale: Locale } {
   const { locale } = useLocale();

@@ -1,5 +1,6 @@
 'use client';
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, MessageSquareText, Phone } from 'lucide-react';
 import { AppLogo } from '@/components/AppLogo';
@@ -227,7 +228,7 @@ export function MobileVerificationStep({
                     value={phoneDigits}
                     onChange={(event) => {
                       setPhoneDigits(
-                        event.target.value
+                        latinDigits(event.target.value)
                           .replace(/\D/g, '')
                           .replace(/^0+/, '')
                           .slice(0, 9),
@@ -254,7 +255,7 @@ export function MobileVerificationStep({
                   maxLength={6}
                   value={otp}
                   onChange={(event) => {
-                    setOtp(event.target.value.replace(/\D/g, '').slice(0, 6));
+                    setOtp(latinDigits(event.target.value).replace(/\D/g, '').slice(0, 6));
                     setError(null);
                   }}
                   placeholder={t('welcome.otpPlaceholder')}

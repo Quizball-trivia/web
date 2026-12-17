@@ -264,7 +264,7 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                       <div className="mb-1.5 flex items-center gap-1.5 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-blue">
                         <Eye className="size-3.5" /> {t('Answer to scout a defender')}
                       </div>
-                      <p className="mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{question.q}</p>
+                      <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{question.q}</p>
                       <div className="grid grid-cols-1 gap-1.5">
                         {question.options.map((opt, i) => {
                           const isAnswer = i === question.answer;
@@ -276,7 +276,7 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                               type="button"
                               disabled={selected !== null}
                               onClick={() => answerScout(i)}
-                              className={`flex items-center justify-between rounded-lg border-2 px-3 py-2 text-left font-poppins text-xs font-bold transition-colors ${
+                              className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2 text-start font-poppins text-xs font-bold transition-colors ${
                                 state === 'idle'
                                   ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-blue/60'
                                   : state === 'correct'
@@ -286,7 +286,7 @@ export function TriviaMines({ backHref }: { backHref?: string } = {}) {
                                       : 'border-white/5 bg-white/[0.02] text-white/35'
                               }`}
                             >
-                              <span className="min-w-0 truncate">{opt}</span>
+                              <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
                               {state === 'correct' && <Check className="size-3.5 shrink-0 text-brand-green" />}
                               {state === 'wrong' && <X className="size-3.5 shrink-0 text-brand-red" />}
                             </button>

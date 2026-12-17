@@ -1,3 +1,5 @@
+import { latinDigits } from "@/lib/i18n/digits";
+
 export const GOALS_PER_DAY = 10;
 export const MAX_SCORE = GOALS_PER_DAY * 3;
 export const MIN_MINUTE = 1;
@@ -12,8 +14,8 @@ export const RANKED_START = "2026-10-02";
 /** Open-ended, mirroring the backend: a day exists once it is seeded. */
 export const PUBLISHED_DAYS = "open";
 
-export type MinutoLocale = "es" | "en" | "ka" | "tr" | "pt" | "de" | "fr" | "el" | "it" | "id";
-export type LocalizedName = Record<Exclude<MinutoLocale, "pt" | "de" | "fr" | "el" | "it" | "id">, string> & { pt?: string; de?: string; fr?: string; it?: string; id?: string; el?: string };
+export type MinutoLocale = "es" | "en" | "ka" | "tr" | "pt" | "de" | "fr" | "el" | "it" | "id" | "ar";
+export type LocalizedName = Record<Exclude<MinutoLocale, "pt" | "de" | "fr" | "el" | "it" | "id" | "ar">, string> & { pt?: string; de?: string; fr?: string; it?: string; id?: string; ar?: string; el?: string };
 export type Competition = "FIWC" | "EURO" | "COPA" | "CL" | "EL" | "CLI" | "KLUB" | "USC";
 export type Stage = "final" | "third" | "semi" | "quarter" | "r16" | "r32" | "group" | "playoff" | "other";
 
@@ -106,7 +108,7 @@ export const isClosedDay = (day: string, today: string) => day < today;
 
 /** Whole minutes only; added time is typed as base + added (45+2 → 47). Null for anything else. */
 export function parseMinute(raw: string): number | null {
-  const text = raw.trim();
+  const text = latinDigits(raw.trim());
   const plus = /^(\d{1,3})\s*\+\s*(\d{1,2})$/.exec(text);
   const value = plus ? Number(plus[1]) + Number(plus[2]) : /^\d{1,3}$/.test(text) ? Number(text) : NaN;
   return Number.isInteger(value) && value >= MIN_MINUTE && value <= MAX_MINUTE ? value : null;

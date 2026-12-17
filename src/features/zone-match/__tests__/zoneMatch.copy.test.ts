@@ -5,7 +5,7 @@ import { ZONE_MATCH_COPY, cardEventLine, counted, deckBlockerText, fill, zoneMat
 import type { CardEvent } from '../zoneMatch.machine';
 
 type Tree = string | Tree[] | { [key: string]: Tree };
-const PLURAL_KEYS = new Set(['one', 'few', 'many', 'other']);
+const PLURAL_KEYS = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
 const isPlural = (node: Tree): node is Record<string, string> =>
   typeof node === 'object' && !Array.isArray(node) && 'other' in node && Object.keys(node).every((key) => PLURAL_KEYS.has(key));
 
@@ -124,6 +124,7 @@ const ADDRESSES_THE_READER: Record<string, RegExp[]> = {
   pt: [word('você|vocês|seu|sua|seus|suas|deles|delas|adversário')],
   de: [word('du|dein|deine|deinen|deinem|deiner|dich|dir|gegner|gegners')],
   id: [word('kamu|kau|anda|kalian|lawan|musuh')],
+  ar: [word('أنت|الخصم')],
   it: [word('tu|tuo|tua|tuoi|tue|te|ti|voi|vostro|vostra|avversario|rivale')],
   fr: [word('tu|ton|ta|tes|toi|te|t|vous|votre|vos|adversaire|rival')],
   ru: [word('ты|твой|твоя|твоё|твои|тебя|тебе|соперник|соперника|сопернику'), /\p{L}(ешь|(?<!л)ишь)(?!\p{L})/u],

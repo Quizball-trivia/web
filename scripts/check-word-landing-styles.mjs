@@ -25,6 +25,7 @@ const wordSlugs = new Map([
   ["jeux-de-foot", ["jeu-de-la-derniere-lettre", "joueur-en-commun", "course-des-nations", "codenames-foot", "trouve-le-faux", "connections-foot", "flechettes-foot-501", "draft-de-foot"]],
   ["giochi-di-calcio", ["catena-di-calciatori", "doppio-ex", "corsa-delle-nazionali", "codenames-calcio", "trova-l-intruso-calcio", "connections-calcio", "freccette-calcio-501", "draft-calcio"]],
   ["game-sepak-bola", ["sambung-nama-pemain", "pemain-dua-klub", "balapan-timnas", "codenames-sepak-bola", "cari-yang-berbeda", "koneksi-sepak-bola", "dart-sepak-bola-501", "draft-sepak-bola"]],
+  ["ألعاب-كرة-القدم", ["سلسلة-أسماء-اللاعبين", "لعب-للناديين", "سباق-المنتخبات", "الأسماء-الحركية", "اختر-المختلف", "روابط-كرة-القدم", "سهام-كرة-القدم-501", "درافت-كرة-القدم"]],
   ["podosfairika-paixnidia", ["alysida-podosfairiston", "epaiksan-kai-stis-dyo-omades", "koursa-ethnikon", "codenames-podosfairou", "poio-einai-to-psema", "connections-podosfairou", "podosfairika-velakia-501", "podosfairiko-draft"]],
 ]);
 const fixedEntries = new Set([...wordSlugs].flatMap(([folder, slugs]) => slugs.map((slug) => `src/app/[locale]/(hub)/(word-shell)/${folder}/${slug}/page.tsx`)));
