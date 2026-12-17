@@ -184,7 +184,7 @@ export function searchKey(value: string): string {
 /** Every language's title and description, so a player can find a game by the name they know it under. */
 export function modeSearchTexts(mode: DemoModeCard): string[] {
   return [mode.title, mode.description]
-    .flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.it ?? "", text.el ?? ""])
+    .flatMap((text) => [text.en, text.ka, text.es ?? "", text.tr ?? "", text.ru ?? "", text.pt ?? "", text.de ?? "", text.fr ?? "", text.it ?? "", text.id ?? "", text.el ?? ""])
     .concat(mode.slug);
 }
 

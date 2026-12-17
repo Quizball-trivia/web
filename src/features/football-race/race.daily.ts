@@ -8,8 +8,8 @@ import type { PickResult } from "./race.engine";
 import type { L10n, RaceNation } from "./race.rules";
 import type { RaceView, RaceWording } from "./race.views";
 
-/** Same calendar as the backend (football-race.days.ts): race #1 is the launch day. */
-export const FOOTBALL_RACE_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-17", rankedStart: "2026-10-17", publishedDays: 76 };
+/** Same calendar as the backend (football-race.days.ts): race #1 is the launch day; open-ended, a day exists once it is seeded. */
+export const FOOTBALL_RACE_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-17", rankedStart: "2026-10-17", publishedDays: "open" };
 
 export const footballRaceDailyGame = (locale: string): WordDailyGame => {
   const copy = raceCopy(locale);
@@ -20,7 +20,7 @@ export const footballRaceDailyGame = (locale: string): WordDailyGame => {
 };
 
 /** A label in the backend's four languages (Georgian and Turkish may be missing on a detail line). */
-type Label = { en: string; es: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; el?: string };
+type Label = { en: string; es: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; el?: string };
 export interface RaceDailyResult { stat: string; values: number[]; leaders: number[]; details: Array<Label | null> }
 
 /** Server-held run state (backend football-race.types PublicRunState); the race has no clock, so it is never `open`. */
@@ -80,7 +80,7 @@ export const loadRaceBoard = (day: string, locale: string): Promise<WordBoard> =
   return { ...board, top: board.top.map(picks), me: board.me && picks(board.me) };
 });
 
-const tx = (label: Label, locale: string) => (locale === "ka" || locale === "tr" || locale === "ru" ? label[locale] ?? label.en : locale === "es" ? label.es : locale === "pt" ? label.pt ?? label.en : locale === "de" ? label.de ?? label.en : locale === "it" ? label.it ?? label.en : locale === "fr" ? label.fr ?? label.en : locale === "el" ? label.el ?? label.en : label.en);
+const tx = (label: Label, locale: string) => (locale === "ka" || locale === "tr" || locale === "ru" ? label[locale] ?? label.en : locale === "es" ? label.es : locale === "pt" ? label.pt ?? label.en : locale === "de" ? label.de ?? label.en : locale === "it" ? label.it ?? label.en : locale === "id" ? label.id ?? label.en : locale === "fr" ? label.fr ?? label.en : locale === "el" ? label.el ?? label.en : label.en);
 /** A label already in the player's language, in the shape the screens read. */
 const same = (text: string): L10n => ({ en: text, es: text });
 

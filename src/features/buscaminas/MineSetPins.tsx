@@ -32,11 +32,11 @@ function Tile({ card, mine, reduced }: { card: Card; mine: boolean; reduced: boo
     <motion.div data-mine-tile={boom ? "mine" : good ? "fit" : "closed"}
       initial={false} animate={reduced ? {} : good ? { rotateY: 360, scale: [1, 1.16, 1] } : boom ? { rotate: [0, -8, 7, -5, 3, 0], scale: [1, 1.3, 1] } : { rotateY: 0, scale: 1 }} transition={{ duration: 0.6 }}
       className={cn("relative size-full overflow-hidden rounded-2xl border-4 bg-slate-900 text-white",
-        boom ? "border-brand-red" : good ? (mine ? "border-brand-green" : "border-brand-blue") : shown ? (card.fits ? "border-dashed border-brand-green/70" : "border-brand-red/70") : "border-slate-500/70", shown && "opacity-60")}>
+        boom ? "border-brand-red" : good ? (mine ? "border-brand-green" : "border-brand-red-soft") : shown ? (card.fits ? "border-dashed border-brand-green/70" : "border-brand-red/70") : "border-slate-500/70", shown && "opacity-60")}>
       {failed
         ? <span className="flex size-full items-center justify-center font-poppins text-2xl font-black text-white/50">{card.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2)}</span>
         : <img src={card.img} alt="" draggable={false} onError={() => setFailed(true)} className={cn("size-full object-cover object-top", boom && "brightness-50 saturate-0")} />}
-      {good && <span className={cn("absolute inset-x-0 bottom-0 flex justify-center py-0.5", mine ? "bg-brand-green" : "bg-brand-blue")}><Check className="size-6" strokeWidth={4} /></span>}
+      {good && <span className={cn("absolute inset-x-0 bottom-0 flex justify-center py-0.5", mine ? "bg-brand-green" : "bg-brand-red-soft")}><Check className="size-6" strokeWidth={4} /></span>}
       {(boom || (shown && card.fits === false)) && <span className="absolute inset-0 flex items-center justify-center bg-brand-red/50"><Bomb className="size-14" strokeWidth={2.5} /></span>}
     </motion.div>
   );

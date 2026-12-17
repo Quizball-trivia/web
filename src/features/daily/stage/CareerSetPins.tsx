@@ -68,7 +68,7 @@ export function CareerSetPins({ view, state }: { view: CareerSetView; order: rea
           out.x = points[i].x + wobble(now); out.y = points[i].y + (1 - k) * 3; out.z = SHOW.z + 0.45; out.s = points[i].s;
           return true;
         }}>
-          <div data-career-club className="flex h-[128px] w-[102px] flex-col items-center justify-center rounded-[20px] border-4 border-white/80 bg-slate-950 px-1 text-white shadow-2xl [&_img]:!size-[62px] [&>span]:!w-full">
+          <div data-career-club className="flex h-[128px] w-[102px] flex-col items-center justify-center rounded-[20px] border-4 border-white/80 bg-slate-950 px-1 text-white shadow-2xl [&>span>span:first-child]:!size-[66px] [&>span>span:last-child]:!text-[11px] [&>span>span:last-child]:!text-white [&>span]:!w-full">
             <CareerChip item={club} />
           </div>
         </SetPin>

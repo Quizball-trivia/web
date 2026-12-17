@@ -1,6 +1,6 @@
 /** Copy of the word games' screens (played for both, name chain). The lobby and SEO pages keep their own strings. */
-export type WordLocale = "tr" | "en" | "es" | "ka" | "ru" | "pt" | "de" | "fr" | "el" | "it";
-export const asWordLocale = (locale: string): WordLocale => (locale === "tr" || locale === "es" || locale === "ka" || locale === "ru" || locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" ? locale : "en");
+export type WordLocale = "tr" | "en" | "es" | "ka" | "ru" | "pt" | "de" | "fr" | "el" | "it" | "id";
+export const asWordLocale = (locale: string): WordLocale => (locale === "tr" || locale === "es" || locale === "ka" || locale === "ru" || locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" || locale === "id" ? locale : "en");
 
 /** 1 игрок, 2 игрока, 5 игроков; 11–14 always take the many form. */
 export const russianPlural = (n: number, one: string, few: string, many: string) =>
@@ -31,6 +31,12 @@ const shared = {
     youWon: "Du hast gewonnen!", tieFirst: "Geteilte Führung!", youPlace: (n: number) => `Du bist auf Platz ${n}`, left: "Verlassen", away: "Getrennt", backToRoom: "Zurück zum Raum",
     rivalLeft: "Dein Gegner hat das Match verlassen.", offline: "Keine Verbindung: Verbindung wird wiederhergestellt…", leave: "Match verlassen", leaveConfirm: "Match verlassen? Du kannst nicht zurückkehren.", leaveYes: "Verlassen", leaveNo: "Weiterspielen",
     iWasRight: "Meine Antwort war richtig", reported: "Danke, wir prüfen das.", startsIn: "Startet",
+  },
+  id: {
+    exit: "Keluar", you: "Kamu", rival: "Lawan", placeholder: "Ketik nama pemain sepak bola", say: "Kirim", won: "Kamu memenangkan pertandingan!", lost: "Kamu kalah dalam pertandingan", draw: "Seri",
+    youWon: "Kamu menang!", tieFirst: "Posisi pertama diraih bersama!", youPlace: (n: number) => `Kamu finis di peringkat ke-${n}`, left: "Keluar", away: "Terputus", backToRoom: "Kembali ke ruang",
+    rivalLeft: "Lawanmu keluar.", offline: "Tidak ada koneksi: menghubungkan kembali…", leave: "Tinggalkan pertandingan", leaveConfirm: "Keluar dari pertandingan? Kamu tidak bisa kembali.", leaveYes: "Tinggalkan", leaveNo: "Lanjut bermain",
+    iWasRight: "Saya benar", reported: "Terima kasih, kami akan memeriksanya.", startsIn: "Mulai",
   },
   it: {
     exit: "Esci", you: "Tu", rival: "Avversario", placeholder: "Scrivi il nome di un calciatore", say: "Invia", won: "Hai vinto la partita!", lost: "Hai perso la partita", draw: "Pareggio",
@@ -118,6 +124,18 @@ const sharedPlayer = {
     answers: (n: number) => `Richtige Antworten (${n})`, more: (n: number) => `+${n} mehr`, next: "Nächstes Paar folgt…",
     answeredCount: (n: number, of: number) => `Spieler mit Treffer: ${n}/${of}`, firstWas: (name: string) => `Erster Treffer: ${name}`, youFirst: "Du warst zuerst!", noAnswer: "keine Antwort",
     foundStat: "Gefunden", foundDetail: (n: number, of: number) => `Paare gefunden: ${n}/${of}`, summary: "Paare",
+  },
+  id: {
+    brand: ["PEMAIN", "DUA KLUB"] as const,
+    rules: ["Dua klub ditampilkan bersamaan.", "Ketik nama pemain yang pernah membela kedua klub tersebut. Masa pinjaman dihitung.", "Jawaban salah membuatmu harus menunggu 1 detik."],
+    duelRule: "Jawaban benar pertama mendapat poin. Yang lebih dulu meraih 3 poin menang.", partyRule: "8 ronde. Jawaban benar pertama mendapat 3 poin, jawaban benar kedua mendapat 2 poin, jawaban benar lainnya mendapat 1 poin.",
+    prompt: "Ketik nama pemain yang pernah membela kedua klub tersebut", round: (n: number, of: number) => `Ronde ${n} dari ${of}`, roundOpen: (n: number) => `Babak ${n}`,
+    wrong: (text: string) => `“${text}” tidak pernah membela kedua klub`, locked: (s: number) => `Salah! Tunggu ${s} dtk`, got: (name: string) => `${name} menjawab dengan benar!`,
+    waitRival: "Jawabanmu sudah terkunci…", lockedIn: "Jawabanmu sudah masuk. Menunggu pemain lain…", sending: "Mengirim…",
+    pointYou: "Kamu mendapat poin!", pointRival: "Lawanmu mendapat poin", pointBoth: "Poin dibagi", nobody: "Tak ada yang menemukannya",
+    answers: (n: number) => `Jawaban yang valid (${n})`, more: (n: number) => `+${n} jawaban lainnya`, next: "Pasangan berikutnya segera muncul…",
+    answeredCount: (n: number, of: number) => `${n}/${of} pemain berhasil menemukan pemain yang pernah membela kedua klub`, firstWas: (name: string) => `Pemain pertama yang menemukannya: ${name}`, youFirst: "Kamu yang pertama!", noAnswer: "tanpa jawaban",
+    foundStat: "Ditemukan", foundDetail: (n: number, of: number) => `${n} dari ${of} pasangan`, summary: "Pasangan klub",
   },
   it: {
     brand: ["DOPPIO", "EX"] as const,
@@ -234,6 +252,16 @@ const nameChain = {
     out: "Ausgeschieden", youOut: "Du bist in dieser Runde ausgeschieden. Warte auf die nächste.", knocked: (name: string) => `${name} ist ausgeschieden`, roundTo: (name: string) => `${name} hat die Runde gewonnen`, lastStanding: "Letzter Spieler",
     answersStat: "Antworten", answersDetail: (n: number) => `Richtige Antworten: ${n}`, chainTitle: "Kette",
   },
+  id: {
+    brand: ["SAMBUNG", "NAMA PEMAIN"] as const,
+    yourTurn: (letter: string) => `Giliranmu: nama pemain yang diawali ${letter}`, seatTurn: (name: string, letter: string) => `${name} sedang mengetik: huruf ${letter}`,
+    nextLetter: "Huruf berikutnya", round: (n: number) => `Babak ${n}`, supplied: "Diberikan oleh permainan", fresh: "Tak ada lagi nama pemain dengan huruf itu, jadi permainan memberikan nama baru.",
+    unknown: (text: string) => `“${text}” tidak ada dalam daftar. Coba lagi`, letter: (name: string, starts: string, need: string) => `${name} diawali dengan ${starts}, kamu harus menyebut nama yang diawali dengan ${need}`, repeat: (name: string) => `${name} sudah digunakan`,
+    roundWon: "Kamu menang ronde ini!", roundLost: "Kamu kalah di ronde ini", time: "Waktu habis", passed: "Menyerah", leftTurn: "Keluar dari pertandingan", giveUp: "Menyerah",
+    could: (letter: string) => `Nama pemain yang diawali dengan ${letter}`, nextRound: "Ronde berikutnya dimulai…", waiting: "Lawanmu sedang mengetik…", sending: "Mengirim…",
+    out: "Berhasil menutup", youOut: "Kamu tersingkir dari ronde ini. Tunggu ronde berikutnya.", knocked: (name: string) => `${name} tersingkir`, roundTo: (name: string) => `${name} memenangkan ronde`, lastStanding: "Pemain terakhir yang bertahan",
+    answersStat: "Jawaban", answersDetail: (n: number) => `${n} jawaban benar`, chainTitle: "Rantai",
+  },
   it: {
     brand: ["CATENA DI", "CALCIATORI"] as const,
     yourTurn: (letter: string) => `Tocca a te: scrivi un calciatore che inizia con ${letter}`, seatTurn: (name: string, letter: string) => `${name} sta scrivendo: lettera ${letter}`,
@@ -333,6 +361,15 @@ const daily = {
     share: "Teilen", copy: "Kopieren", copied: "Kopiert", friends: "Mit Freunden spielen (2–6)", friendsSignIn: "Melde dich an, um mit Freunden zu spielen", points: "Pkt.",
     board: { title: "Heutige Rangliste", players: (n: number) => `${n} Spieler`, empty: "Heute ist noch niemand fertig. Sei der Erste.", join: "Registriere dich für die Rangliste.", joinButton: "Registrieren" },
   },
+  id: {
+    loading: "Memuat…", loadError: "Game gagal dimuat.", retry: "Coba lagi", exit: "Keluar", soon: "Hari pertama segera dibuka.", back: "Kembali",
+    play: "Main", resume: "Lanjutkan", seeResult: "Lihat hasil", archive: "Hari sebelumnya", archiveTitle: "Hari sebelumnya", today: "Hari ini", next: "Berikutnya",
+    guestPast: "Kamu bermain sebagai tamu pada hari sebelumnya. Permainan ini tidak masuk peringkat.", guestToday: "Permainan hari ini memerlukan akun. Sebagai tamu, kamu bisa bermain pada hari-hari sebelumnya.",
+    playToday: "Daftar untuk ikut bermain hari ini", practice: "Hari ini tidak masuk peringkat (latihan).", rank: (n: number) => `Hari ini kamu berada di posisi #${n}`,
+    notices: { dayOver: "Hari ini sudah berakhir. Hari baru telah dibuka.", guestToday: "Permainan hari ini memerlukan akun.", maintenance: "Sedang ada pemeliharaan singkat. Coba lagi sebentar lagi.", restarted: "Konten hari ini diperbarui; kamu harus memulai lagi.", sessionChanged: "Sesi berubah. Mulai lagi.", actionError: "Terjadi kesalahan. Coba lagi.", connection: "Tidak ada koneksi: menghubungkan kembali…" },
+    share: "Bagikan", copy: "Salin", copied: "Tersalin", friends: "Main bareng teman (2–6)", friendsSignIn: "Masuk untuk bermain bersama teman", points: "poin",
+    board: { title: "Peringkat hari ini", players: (n: number) => `${n} pemain`, empty: "Belum ada yang menyelesaikan permainan hari ini. Jadilah yang pertama.", join: "Daftar untuk masuk ke papan peringkat.", joinButton: "Daftar" },
+  },
   it: {
     loading: "Caricamento…", loadError: "Impossibile caricare la partita.", retry: "Riprova", exit: "Esci", soon: "La prima giornata sarà disponibile a breve.", back: "Indietro",
     play: "Gioca", resume: "Continua", seeResult: "Vedi il risultato", archive: "Giorni passati", archiveTitle: "Giorni passati", today: "Oggi", next: "Avanti",
@@ -422,6 +459,14 @@ const sharedPlayerDaily = {
     endTitle: "Für heute fertig", result: (n: number, of: number) => `Gefundene Paare: ${n}/${of}`, summary: "Paare", notFound: "nicht gefunden", late: "Die Zeit war abgelaufen. Die Antwort zählt nicht.",
     shareText: (number: number, score: number, of: number) => `Spieler für beide Vereine #${number}: ${score}/${of}`, speedLabel: "Tempo",
   },
+  id: {
+    title: "Pernah Membela Keduanya", tag: "Sepuluh pasangan klub per hari",
+    lines: (seconds: number) => ["Sepuluh pasangan klub setiap hari.", `Untuk setiap pasangan, ketik nama pemain yang pernah membela kedua klub: kamu punya waktu ${seconds} detik.`, "Setiap pasangan yang kamu temukan bernilai 1 poin. Pemain yang lebih cepat mendapat peringkat lebih tinggi."],
+    pair: (n: number, of: number) => `Pasangan ${n}/${of}`, found: "Benar!", missed: "Waktu habis", yourAnswer: (name: string) => `Jawabanmu: ${name}`,
+    answersTomorrow: (n: number) => `Ada ${n} jawaban yang benar. Nama-nama pemainnya akan muncul setelah hari ini berakhir.`, nextPair: "Pasangan berikutnya", finish: "Lihat hasil", othersFound: "Pemain lain yang pernah membela keduanya", othersMissed: "Jawaban lain yang bisa kamu berikan",
+    endTitle: "Selesai untuk hari ini", result: (n: number, of: number) => `Kamu menemukan ${n} dari ${of} pasangan`, summary: "Pasangan klub", notFound: "belum ditemukan", late: "Waktunya habis, jadi jawaban ini tidak dihitung.",
+    shareText: (number: number, score: number, of: number) => `Pernah Membela Kedua Klub #${number}: ${score}/${of}`, speedLabel: "Kecepatan",
+  },
   it: {
     title: "Doppio ex", tag: "Dieci coppie di squadre al giorno",
     lines: (seconds: number) => ["Ogni giorno, dieci coppie di squadre.", `Per ogni coppia, scrivi il nome di un calciatore che ha giocato in entrambe le squadre: hai ${seconds} secondi.`, "Ogni coppia trovata vale 1 punto. Chi è più veloce sale in classifica."],
@@ -504,6 +549,14 @@ const nameChainDaily = {
     chainOver: "Kette vorbei", capped: "Kette komplett!", soFar: (n: number) => `Bisher: ${n} Spieler`, nextChain: "Nächste Kette", finish: "Ergebnis anzeigen",
     endTitle: "Für heute fertig", footballers: (n: number) => `${n} Fußballer`, longest: (n: number) => `Längste Kette: ${n}`, chains: "Ketten", longestLabel: "Längste",
     shareText: (number: number, score: number, chains: string) => `Fußballer-Wortkette #${number}: ${score} Fußballer (${chains})`,
+  },
+  id: {
+    title: "Sambung Nama Pemain", tag: "Tiga rantai per hari",
+    lines: ["Kami memberimu nama seorang pemain sepak bola. Ketik nama pemain lain yang diawali huruf terakhir dari nama tersebut.", "Nama depan atau nama belakang sama-sama bisa dipakai: Anthony Martial bisa menjadi jawaban untuk huruf A maupun M.", "Kamu punya 10 detik untuk setiap jawaban; waktunya makin singkat seiring bertambah panjangnya rantai. Ada tiga rantai setiap hari: berapa total pemain yang bisa kamu sebutkan?"],
+    chainOf: (n: number, of: number) => `Rantai ${n}/${of}`, tooFast: "Terlalu cepat! Tunggu sebentar.", late: "Waktunya habis, jadi jawaban ini tidak dihitung.",
+    chainOver: "Rantai berakhir", capped: "Rantai selesai!", soFar: (n: number) => `Sejauh ini ${n} pemain sepak bola`, nextChain: "Rantai berikutnya", finish: "Lihat hasil",
+    endTitle: "Selesai untuk hari ini", footballers: (n: number) => `${n} pemain sepak bola`, longest: (n: number) => `Rantai terpanjang: ${n}`, chains: "Rantai-rantai", longestLabel: "Terpanjang",
+    shareText: (number: number, score: number, chains: string) => `Sambung Nama Pemain #${number}: ${score} pemain sepak bola (${chains})`,
   },
   it: {
     title: "Catena di calciatori", tag: "Tre catene al giorno",

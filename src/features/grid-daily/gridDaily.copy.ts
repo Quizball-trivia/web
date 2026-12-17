@@ -338,6 +338,54 @@ const de: Copy = {
   reportFailed: "Die Meldung konnte nicht gesendet werden. Versuch es erneut.",
 };
 
+const id: Copy = {
+  title: "Tic-Tac-Toe Sepak Bola Harian",
+  subtitle: "Satu papan setiap hari. Sembilan tebakan untuk mengisi sembilan kotak.",
+  guesses: "Tebakan",
+  time: "Waktu",
+  filled: "Terisi",
+  tapCell: "Ketuk sebuah kotak, lalu sebutkan nama pemain sepak bola yang memenuhi kedua kriteria.",
+  finish: "Selesai di sini",
+  kickOff: "Mulai",
+  kickOffFailed: "Tic-Tac-Toe Sepak Bola gagal dimulai. Coba lagi.",
+  movedElsewhere: "Tic-Tac-Toe Sepak Bola ini berubah di tab lain, jadi tebakanmu tidak dihitung. Coba lagi.",
+  movedElsewhereDone: "Tic-Tac-Toe Sepak Bola ini sudah diselesaikan di tab lain, jadi tebakanmu tidak dihitung.",
+  kickOffNote: "Kotak-kotak akan tersembunyi sampai kamu memulai permainan. Waktu mulai dihitung saat itu.",
+  finishConfirm: "Berhenti dengan sisa {n} tebakan?",
+  yes: "Ya, selesai",
+  no: "Lanjut bermain",
+  ambiguous: "Sebutkan dengan lebih spesifik—tambahkan nama lengkap. Tebakanmu tidak terpakai.",
+  wrong: "Tidak cocok. Satu tebakan terpakai.",
+  alreadyUsed: "Kamu sudah memakai nama pemain itu. Satu tebakan terpakai.",
+  correct: "Kotak terisi!",
+  resultTitle: "{score} dari 9",
+  resultPerfect: "Tic-Tac-Toe Sepak Bola sempurna",
+  resultTime: "dalam {time}",
+  rank: "Peringkatmu hari ini: {rank}",
+  practice: "Latihan: tidak masuk papan peringkat.",
+  share: "Bagikan",
+  copied: "Tersalin",
+  shareText: "Tic-Tac-Toe Sepak Bola Harian Quizball #{n}\n{score}/9 · {time}\n{grid}\n{url}",
+  leaderboard: "Terbaik hari ini",
+  players: "{n} pemain",
+  empty: "Belum ada yang menyelesaikan. Jadilah yang pertama.",
+  leaderboardFailed: "Papan peringkat gagal dimuat.",
+  guestNote: "Kamu sedang memainkan Tic-Tac-Toe Sepak Bola kemarin. Masuk untuk memainkan edisi hari ini dan masuk papan peringkat.",
+  signIn: "Masuk",
+  loading: "Memuat Tic-Tac-Toe Sepak Bola…",
+  unavailable: "Tic-Tac-Toe Sepak Bola harian belum tersedia saat ini.",
+  retry: "Coba lagi",
+  back: "Kembali",
+  comeBack: "Grid baru hadir setiap hari.",
+  signInToday: "Masuk untuk memainkan grid hari ini. Grid lama bisa dimainkan tamu setelah harinya berakhir.",
+  alreadyTried: "Kamu sudah mencoba nama itu di sini. Tidak ada tebakan yang terpakai.",
+  maybeTried: "Percobaan terakhirmu dengan nama ini mungkin sudah dihitung. Kirim lagi untuk mencoba ulang.",
+  reportPrompt: "Menurutmu, “{name}” cocok dengan {square}?",
+  reportAction: "Laporkan",
+  reported: "Terima kasih—kami akan meninjaunya. Melapor tidak akan mengurangi tebakan.",
+  reportFailed: "Laporan gagal dikirim. Coba lagi.",
+};
+
 const it: Copy = {
   title: "Griglia giornaliera",
   subtitle: "Una griglia al giorno. Hai nove tentativi per riempire nove caselle.",
@@ -482,7 +530,7 @@ const el: Copy = {
   reportFailed: "Δεν ήταν δυνατή η αποστολή της αναφοράς. Δοκίμασε ξανά.",
 };
 
-export const GRID_DAILY_COPY: Record<Locale, Copy> = { en, ka, es, tr, ru, pt, de, it, fr, el };
+export const GRID_DAILY_COPY: Record<Locale, Copy> = { en, ka, es, tr, ru, pt, de, id, it, fr, el };
 export type GridDailyCopy = Copy;
 
 export const fillDaily = (template: string, values: Record<string, string | number>): string =>

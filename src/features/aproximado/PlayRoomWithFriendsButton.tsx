@@ -17,6 +17,7 @@ const COPY: Record<Locale, { label: string; hint: string }> = {
   ru: { label: "Играй с друзьями (2–6)", hint: "Приватная комната: поделись ссылкой и играй вместе в реальном времени, аккаунт не нужен." },
   pt: { label: "Jogue com amigos (2–6)", hint: "Sala privada: compartilhe o link e jogue ao vivo, sem precisar de conta." },
   de: { label: "Mit Freunden spielen (2–6)", hint: "Privater Raum: Teile den Link und spiel live mit, ganz ohne Konto." },
+  id: { label: "Main bareng teman (2–6)", hint: "Ruang privat: bagikan tautannya dan main langsung tanpa perlu akun." },
   it: { label: "Gioca con gli amici (2–6)", hint: "Una stanza privata: condividi il link e gioca in diretta, senza bisogno di un account." },
   fr: { label: "Jouer entre amis (2–6)", hint: "Salon privé : partage le lien et joue en direct, sans compte." },
   el: { label: "Παίξε με φίλους (2–6)", hint: "Ιδιωτικό δωμάτιο: μοιράσου τον σύνδεσμο και παίξε ζωντανά, χωρίς λογαριασμό." },

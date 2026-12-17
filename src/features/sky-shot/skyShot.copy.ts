@@ -1,5 +1,4 @@
 import { asWordLocale, russianPlural, type WordLocale } from "@/features/wordgames/copy";
-import type { BallSkinId } from "./skyShot.logic";
 
 /** Copy of Sky Shot's screens. The shared daily screens (intro, archive, sign-in, notices) keep the word games' copy. */
 
@@ -42,9 +41,6 @@ interface SkyShotCopy {
   streak: (days: number) => string;
   streakKeep: (days: number) => string;
   streakStart: string;
-  unlockIn: (days: number, ball: string) => string;
-  balls: Record<BallSkinId, string>;
-  yourBall: (ball: string) => string;
   shareText: (number: number, score: number, max: number, row: string) => string;
 }
 
@@ -88,9 +84,6 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days}-day streak`,
     streakKeep: (days) => `${days}-day streak. Play today to keep it.`,
     streakStart: "Play today to start a streak.",
-    unlockIn: (days, ball) => `${days} more ${days === 1 ? "day" : "days"} in a row unlocks the ${ball}.`,
-    balls: { match: "match ball", flame: "Flame ball", gold: "Golden ball", ice: "Ice ball", galaxy: "Galaxy ball" },
-    yourBall: (ball) => `Today’s ball: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   ka: {
@@ -132,9 +125,6 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days}-დღიანი სერია`,
     streakKeep: (days) => `${days}-დღიანი სერია. ითამაშე დღეს, რომ არ გაწყდეს.`,
     streakStart: "ითამაშე დღეს და დაიწყე სერია.",
-    unlockIn: (days, ball) => `კიდევ ${days} დღე ზედიზედ და გაიხსნება ${ball}.`,
-    balls: { match: "სამატჩო ბურთი", flame: "ცეცხლოვანი ბურთი", gold: "ოქროს ბურთი", ice: "ყინულის ბურთი", galaxy: "გალაქტიკის ბურთი" },
-    yourBall: (ball) => `დღევანდელი ბურთი: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   es: {
@@ -176,9 +166,6 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Racha de ${days} ${days === 1 ? "día" : "días"}`,
     streakKeep: (days) => `Racha de ${days} ${days === 1 ? "día" : "días"}. Jugá hoy para mantenerla.`,
     streakStart: "Jugá hoy para empezar una racha.",
-    unlockIn: (days, ball) => `${days} ${days === 1 ? "día" : "días"} seguidos más y desbloqueás la ${ball}.`,
-    balls: { match: "pelota de partido", flame: "pelota de fuego", gold: "pelota dorada", ice: "pelota de hielo", galaxy: "pelota galaxia" },
-    yourBall: (ball) => `La pelota de hoy: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   tr: {
@@ -220,9 +207,6 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days} günlük seri`,
     streakKeep: (days) => `${days} günlük seri. Korumak için bugün oyna.`,
     streakStart: "Seri başlatmak için bugün oyna.",
-    unlockIn: (days, ball) => `Üst üste ${days} gün daha oynarsan ${ball} açılır.`,
-    balls: { match: "maç topu", flame: "alev topu", gold: "altın top", ice: "buz topu", galaxy: "galaksi topu" },
-    yourBall: (ball) => `Bugünün topu: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   ru: {
@@ -264,9 +248,6 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Серия: ${days} ${russianPlural(days, "день", "дня", "дней")}`,
     streakKeep: (days) => `Серия: ${days} ${russianPlural(days, "день", "дня", "дней")}. Сыграй сегодня, чтобы не прервать её.`,
     streakStart: "Сыграй сегодня, чтобы начать серию.",
-    unlockIn: (days, ball) => `Ещё ${days} ${russianPlural(days, "день", "дня", "дней")} подряд, и откроется ${ball}.`,
-    balls: { match: "матчевый мяч", flame: "огненный мяч", gold: "золотой мяч", ice: "ледяной мяч", galaxy: "галактический мяч" },
-    yourBall: (ball) => `Мяч на сегодня: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   pt: {
@@ -308,9 +289,6 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Sequência de ${days} ${days === 1 ? "dia" : "dias"}`,
     streakKeep: (days) => `Sequência de ${days} ${days === 1 ? "dia" : "dias"}. Jogue hoje para mantê-la.`,
     streakStart: "Jogue hoje para começar uma sequência.",
-    unlockIn: (days, ball) => `Mais ${days} ${days === 1 ? "dia seguido" : "dias seguidos"} e você desbloqueia a ${ball}.`,
-    balls: { match: "bola de jogo", flame: "bola de fogo", gold: "bola dourada", ice: "bola de gelo", galaxy: "bola galáxia" },
-    yourBall: (ball) => `A bola de hoje: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   de: {
@@ -352,10 +330,49 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days} ${days === 1 ? "Tag" : "Tage"} in Serie`,
     streakKeep: (days) => `${days} ${days === 1 ? "Tag" : "Tage"} in Serie. Spiel heute, um sie zu halten.`,
     streakStart: "Spiel heute, um eine Serie zu starten.",
-    unlockIn: (days, ball) => `Noch ${days} ${days === 1 ? "Tag" : "Tage"} am Stück, dann gibt es den ${ball}.`,
-    balls: { match: "Spielball", flame: "Flammenball", gold: "Goldball", ice: "Eisball", galaxy: "Galaxieball" },
-    yourBall: (ball) => `Der Ball von heute: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+  },
+  id: {
+    brand: ["SKY", "SHOT"],
+    tag: "Semakin jarang jawaban dipilih, semakin tinggi bola melesat",
+    lines: (kicks, seconds) => [
+      `${kicks} tendangan per hari. Pertanyaan ${kicks} yang sama untuk semua orang.`,
+      `${seconds} detik untuk menyebutkan satu jawaban yang cocok.`,
+      "Jawaban yang diberikan semua orang hanya membuat bola melewati mistar. Jawaban yang tak terpikirkan siapa pun melesat ke orbit.",
+      "Satu kali bermain sehari. Kembali besok untuk mempertahankan rekor main harianmu.",
+    ],
+    tiers: ["Tendangan jarak dekat", "Keluar stadion", "Di atas awan", "Di tepi luar angkasa", "Meluncur ke orbit"],
+    tierLines: ["Jawaban yang diberikan semua orang.", "Pilihan yang mantap. Banyak juga yang memilihnya.", "Jarang ada yang memilih itu. Mantap.", "Pilihan yang benar-benar sulit ditebak.", "Hampir tak ada yang menyebut jawaban itu."],
+    miss: "Tendangannya melenceng",
+    missLine: "Waktu habis sebelum kamu menjawab. Bola nyaris tak bergerak.",
+    kick: (n, total) => `Tendangan ${n} dari ${total}`,
+    altitude: "Ketinggian",
+    points: "poin",
+    locked: (seconds) => `Tunggu ${seconds} d`,
+    sending: "Mengirim…",
+    placeholder: "Ketik jawabanmu",
+    wrong: (text) => `“${text}” tidak cocok. Coba jawaban lain.`,
+    used: (text) => `Kamu sudah menggunakan ${text} hari ini.`,
+    late: "Jawaban itu datang setelah peluit berbunyi.",
+    yourAnswer: (name) => `Jawabanmu: ${name}`,
+    obvious: "Jawaban yang disebut semua orang",
+    rarest: "Bisa melesat sampai ke orbit",
+    answers: (n) => `${n} jawaban cocok untuk soal ini.`,
+    nextKick: "Tendangan berikutnya",
+    finish: "Lihat hasilku",
+    guestPrompt: "Daftar untuk menyimpan progres dan bergabung di papan peringkat.",
+    kickOff: "Mulai",
+    nextIn: "Tendangan baru dalam",
+    endTitle: "Sky Shot",
+    verdicts: ["Masih membumi. Rumputnya pun nyaman.", "Melewati tribun. Lumayan juga hari ini.", "Di atas awan. Pengetahuanmu mantap.", "Di tepi luar angkasa. Dalam banget.", "Di luar angkasa. Gila."],
+    betterThan: (percent) => `Lebih baik daripada ${percent}% pemain hari ini`,
+    summary: "Tendanganmu",
+    notFound: "tanpa jawaban",
+    streak: (days) => `Rekor main ${days} hari berturut-turut`,
+    streakKeep: (days) => `Rekor main ${days} hari berturut-turut. Main hari ini untuk mempertahankannya.`,
+    streakStart: "Main hari ini untuk mulai membangun rekor main harian.",
+    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}
+${row} ${score}/${max}`,
   },
   it: {
     guestPrompt: "Registrati per salvare i progressi ed entrare in classifica.",
@@ -396,9 +413,6 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Serie di ${days} ${days === 1 ? "giorno" : "giorni"}`,
     streakKeep: (days) => `Serie di ${days} ${days === 1 ? "giorno" : "giorni"}. Gioca oggi per mantenerla.`,
     streakStart: "Gioca oggi per iniziare una serie.",
-    unlockIn: (days, ball) => `Ancora ${days} ${days === 1 ? "giorno" : "giorni"} di fila per sbloccare ${ball}.`,
-    balls: { match: "Pallone da partita", flame: "Pallone infuocato", gold: "Pallone dorato", ice: "Pallone ghiacciato", galaxy: "Pallone galattico" },
-    yourBall: (ball) => `Il pallone di oggi: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}
 ${row} ${score}/${max}`,
   },
@@ -441,9 +455,6 @@ ${row} ${score}/${max}`,
     streak: (days) => `Série de ${days} ${days === 1 ? "jour" : "jours"}`,
     streakKeep: (days) => `Série de ${days} ${days === 1 ? "jour" : "jours"}. Joue aujourd’hui pour la garder.`,
     streakStart: "Joue aujourd’hui pour lancer une série.",
-    unlockIn: (days, ball) => `Encore ${days} ${days === 1 ? "jour" : "jours"} d’affilée pour débloquer le ${ball}.`,
-    balls: { match: "ballon de match", flame: "ballon de feu", gold: "ballon doré", ice: "ballon de glace", galaxy: "ballon galaxie" },
-    yourBall: (ball) => `Le ballon du jour : ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
   el: {
@@ -485,9 +496,6 @@ ${row} ${score}/${max}`,
     streak: (days) => `Σερί ${days} ${days === 1 ? "μέρας" : "ημερών"}`,
     streakKeep: (days) => `Σερί ${days} ${days === 1 ? "μέρας" : "ημερών"}. Παίξε σήμερα για να το κρατήσεις.`,
     streakStart: "Παίξε σήμερα για να ξεκινήσεις σερί.",
-    unlockIn: (days, ball) => `Ακόμα ${days} ${days === 1 ? "μέρα" : "μέρες"} στη σειρά και ξεκλειδώνεις: ${ball}.`,
-    balls: { match: "μπάλα αγώνα", flame: "φλεγόμενη μπάλα", gold: "χρυσή μπάλα", ice: "παγωμένη μπάλα", galaxy: "μπάλα γαλαξία" },
-    yourBall: (ball) => `Η μπάλα της ημέρας: ${ball}`,
     shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
   },
 };

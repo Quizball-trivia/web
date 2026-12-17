@@ -17,6 +17,7 @@ export interface SquadSpinReel {
   label_de?: string | null;
   label_fr?: string | null;
   label_it?: string | null;
+  label_id?: string | null;
   label_el?: string | null;
   label_es?: string | null;
   label_tr?: string | null;

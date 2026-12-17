@@ -1,6 +1,20 @@
 import { reopenAdPrivacyChoices } from './googleConsent';
 
 export function AdvertisingPrivacyNotice({ locale }: { locale: string }) {
+  if (locale === 'id') return (
+    <section lang="id" className="space-y-3 text-sm leading-relaxed text-white/70">
+      <h2 className="text-lg font-semibold text-white">Pilihan iklan dan cookie</h2>
+      <p>Pemberitahuan iklan diperbarui pada 9 November 2026.</p>
+      <p>Quizball LLC mengelola quizball.io. Saat iklan diaktifkan, kami menggunakan Google AdSense untuk menampilkan iklan. Google dan mitra periklanannya dapat menggunakan cookie, suar web, alamat IP, informasi perangkat, dan data interaksi dengan iklan untuk menayangkan, mempersonalisasi, dan mengukur iklan serta mencegah penipuan.</p>
+      <p>Untuk pengunjung di Wilayah Ekonomi Eropa, Inggris Raya, atau Swiss, pesan persetujuan Google menyediakan opsi untuk menyetujui, menolak, atau mengelola tujuan periklanan dan mitra. Google menggunakan pilihan ini untuk menentukan iklan yang dapat ditampilkan. Saat iklan diaktifkan, kamu dapat meninjau kembali pilihanmu di pengaturan privasi dan cookie.</p>
+      <p>
+        Baca <a href="https://policies.google.com/technologies/partner-sites?hl=id" className="underline">cara Google menggunakan informasi dari situs yang memakai layanannya</a> dan kelola personalisasi di <a href="https://myadcenter.google.com/?hl=id" className="underline">Pusat Iklan Saya Google</a>. Jika ada pertanyaan tentang penggunaan data oleh Quizball, kirim email ke <a href="mailto:nika@quizball.io" className="underline">nika@quizball.io</a>.
+      </p>
+      {process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' && (
+        <button type="button" onClick={reopenAdPrivacyChoices} className="underline underline-offset-4">Pengaturan privasi dan cookie</button>
+      )}
+    </section>
+  );
   if (locale === 'it') return (
     <section lang="it" className="space-y-3 text-sm leading-relaxed text-white/70">
       <h2 className="text-lg font-semibold text-white">Pubblicità e preferenze sui cookie</h2>

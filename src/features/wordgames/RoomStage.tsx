@@ -2,9 +2,9 @@
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { seatAvatar } from "@/features/duel/DuelAvatar";
-import { DEFAULT_BALL, DEFAULT_CELEBRATIONS } from "@/features/locker-games/shuffle";
+import { seedOf } from "@/features/locker-games/shuffle";
 import { MatchStage, type StageSeat } from "@/features/stage/MatchStage";
-import { useMyLoadout } from "@/features/stage/myLoadout";
+import { rivalItems, useMyLoadout } from "@/features/stage/myLoadout";
 import { Callout, type CalloutWord } from "@/features/stage/set/Callout";
 import { SHOW, SHOW_LAYOUT, SHOW_RIVAL, SHOW_YOU, type RoomSetSpec, type SetCue, type ShowHit, type ShowState } from "@/features/stage/set/show";
 import { ShowPlates } from "@/features/stage/set/ShowPlates";
@@ -12,8 +12,9 @@ import { stageBurst, type StageShot } from "@/features/stage/stageExtras";
 import type { StageTierChoice } from "@/features/stage/stageTier";
 import { KICK_LAND_MS, QUICK_SHOT_LAND_MS } from "@/features/stage/stageTiming";
 import { useStageCue, type StageCue } from "@/features/stage/stageCue";
+import { useStageLab } from "@/features/stage/lab/stageLab";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
-import type { RoomStatePayload } from "@/lib/realtime/socket.types";
+import type { RoomStatePayload, StageItemsPayload } from "@/lib/realtime/socket.types";
 
 /**
  * A live room game on the match stage (features/stage): the stadium behind, the game's own screens in front, and the
@@ -83,13 +84,19 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   const order = useMemo(() => (orderKey ? orderKey.split(",").map(Number) : []), [orderKey]);
   const mine = admitted.find((s) => s.seat === snapshot.me.seat);
   const loadout = useMyLoadout(seatAvatar(mine ?? { userId: snapshot.me.userId, avatarCustomization: null, avatarUrl: null, isGuest: true }));
-  // Rivals wear their own look; their bought items are not in a room's state, so they bring the default ones.
-  const rivalsKey = JSON.stringify(order.slice(1).map((seat) => { const s = admitted.find((a) => a.seat === seat); return s ? [s.username, seatAvatar(s)] : null; }));
+  // Rivals wear their own look and the items they equipped (rivalItems: the free ones for whatever the room didn't send).
+  const rivalsKey = JSON.stringify(order.slice(1).map((seat) => { const s = admitted.find((a) => a.seat === seat); return s ? [s.username, seatAvatar(s), s.userId ?? s.username, s.items ?? null] : null; }));
   const myName = mine?.username ?? "";
+  const lab = useStageLab();
+  const labRival = lab?.rival;
   const seats = useMemo<StageSeat[]>(() => {
-    const rivals = (JSON.parse(rivalsKey) as Array<[string, StageSeat["look"]] | null>).flatMap((r) => (r ? [{ name: r[0], look: r[1], items: { celebration: DEFAULT_CELEBRATIONS[0] as string, ball: DEFAULT_BALL as BallStyle, tifo: null } }] : []));
+    const rivals = (JSON.parse(rivalsKey) as Array<[string, StageSeat["look"], string, StageItemsPayload | null] | null>).flatMap((r) => {
+      if (!r) return [];
+      const items = rivalItems(r[3], seedOf(r[2]));
+      return [{ name: r[0], look: r[1], items: { celebration: labRival?.celebration ?? items.celebration, ball: (labRival?.ball ?? items.ball) as BallStyle, tifo: labRival?.tifo ?? items.tifo } }];
+    });
     return [{ name: myName, look: loadout.look, items: { celebration: loadout.celebration, ball: loadout.ball, tifo: loadout.tifo } }, ...rivals];
-  }, [rivalsKey, myName, loadout.look, loadout.celebration, loadout.ball, loadout.tifo]);
+  }, [rivalsKey, myName, loadout.look, loadout.celebration, loadout.ball, loadout.tifo, labRival]);
 
   const mySeat = snapshot.me.seat;
   const speak = useMemo(() => roomCue(cue, order, mySeat), [cue, order, mySeat]);
@@ -107,6 +114,8 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   const [played, setPlayed] = useState<V>(view);
   const shown = mode.set ? played : view;
   const due = useRef(0);
+  const latest = useRef(view);
+  useLayoutEffect(() => { latest.current = view; });
   const timers = useRef(new Set<number>());
   const after = useCallback((ms: number, run: () => void) => {
     const id = window.setTimeout(() => { timers.current.delete(id); run(); }, ms);
@@ -116,23 +125,29 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   const hits = useRef<ShowHit[]>([]);
   const ids = useRef(1);
   const shot = useRef<StageShot | null>(null);
+  // Each seat's latest shot: one cued after it (the director keeps one ball a seat) takes over its camera.
+  const flights = useRef<number[]>([]);
   const [word, setWord] = useState<CalloutWord | null>(null);
   const setCue = useMemo<SetCue>(() => ({
     locale,
     after,
     say: (text, tone, delayMs = 0) => setWord({ key: `w${ids.current++}`, text, tone, delayMs }),
-    shoot: (seat, at, kind) => {
+    shoot: (seat, at, kind, _live, kick) => {
       const index = order.indexOf(seat);
       if (index < 0 || mode.reduced) return 0;
       const quick = kind === "in" || kind === "off";
       const land = quick ? QUICK_SHOT_LAND_MS : KICK_LAND_MS;
       const point = { x: at.x, y: at.y, z: at.z ?? SHOW.z };
-      cue.onShoot(index, point, { off: kind === "off", quick, finisher: kind === "win" });
-      hits.current = [...hits.current, { id: ids.current++, at: (performance.now() + land) / 1000, ...point, seat: index, color: index === 0 ? SHOW_YOU : SHOW_RIVAL, kind }].slice(-8);
-      // A big one: the camera goes in after the ball, holds on the hit and comes back.
+      cue.onShoot(index, point, { off: kind === "off", quick, finisher: kind === "win", kick });
+      // The seat's ball still in the air is replaced by this one (the director keeps one a seat): so is its impact.
+      const t = performance.now() / 1000;
+      hits.current = [...hits.current.filter((h) => h.seat !== index || h.at <= t), { id: ids.current++, at: t + land / 1000, ...point, seat: index, color: index === 0 ? SHOW_YOU : SHOW_RIVAL, kind }].slice(-8);
+      const flight = (flights.current[index] = (flights.current[index] ?? 0) + 1);
+      // A big one: the camera goes in after the ball, holds on the hit and comes back (unless a later shot took it).
       if (!quick) {
-        after(land - 650, () => { shot.current = { pos: [point.x * 0.7, point.y + 0.2, point.z + 11.5], look: [point.x * 0.7, point.y - 0.2, point.z] }; stageBurst(1); });
-        after(land + 1_000, () => { shot.current = null; stageBurst(1.2); });
+        const mine: StageShot = { pos: [point.x * 0.7, point.y + 0.2, point.z + 11.5], look: [point.x * 0.7, point.y - 0.2, point.z] };
+        after(land - 650, () => { if (flights.current[index] === flight) { shot.current = mine; stageBurst(1); } });
+        after(land + 1_000, () => { if (shot.current === mine) shot.current = null; stageBurst(1.2); });
       }
       return land;
     },
@@ -142,7 +157,7 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
     // The first cue (the walk-on) waits for your items, so it raises your own tifo.
     if (!ready || !loadout.ready || prev.current === view) return;
     let wait = 0;
-    const onSet: SetCue = { ...setCue, shoot: (seat, at, kind, live) => { const land = setCue.shoot(seat, at, kind); if (!live) wait = Math.max(wait, land); return land; } };
+    const onSet: SetCue = { ...setCue, shoot: (seat, at, kind, live, kick) => { const land = setCue.shoot(seat, at, kind, undefined, kick); if (!live) wait = Math.max(wait, land); return land; } };
     spec.cues(prev.current, view, mode.set && set ? { ...speak, set: onSet } : speak);
     prev.current = view;
     const now = performance.now();
@@ -160,14 +175,41 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
       const left = Math.max(1, Date.parse(deadline) - nowMs());
       clock.current = { iso: deadline, ends: performance.now() + left, total: left };
     } else if (!deadline) clock.current = null;
+    const before = state.current;
     // Alone on the set, both towers are yours.
     state.current = { view: shown, order, hits: hits.current, plates: solo && plates.length === 1 ? [plates[0], plates[0]] : plates, turn: cue.active, clock: clock.current, reduced: mode.reduced };
-    stageBurst(0.4);
+    // Full speed only for something new to draw: a parent re-rendering on its own timer keeps the idle rate.
+    if (before.view !== shown || before.turn !== cue.active || before.clock !== clock.current || before.reduced !== mode.reduced || before.order !== order) stageBurst(0.4);
   });
   // The turn is told to the stage in an effect: the set reads it from the cue itself.
-  useEffect(() => cue.subscribe((e) => { if (e.kind === "turn" || e.kind === "reset") state.current = { ...state.current, turn: cue.active }; if (e.kind === "shoot") state.current = { ...state.current, hits: hits.current }; }), [cue]);
+  useEffect(() => cue.subscribe((e) => {
+    if (e.kind === "reset") {
+      // A new round: what the last one still had coming (camera, impacts, callout, a held score) is dropped.
+      timers.current.forEach((id) => window.clearTimeout(id));
+      timers.current.clear();
+      hits.current = [];
+      shot.current = null;
+      due.current = 0;
+      setWord(null);
+      setPlayed(latest.current);
+      state.current = { ...state.current, hits: [], turn: cue.active };
+    } else if (e.kind === "turn") state.current = { ...state.current, turn: cue.active };
+    else if (e.kind === "shoot") state.current = { ...state.current, hits: hits.current };
+  }), [cue]);
   // A shot is put on the list right after it is cued.
   useEffect(() => { state.current = { ...state.current, hits: hits.current }; });
+
+  /* ── /dev/game-lab: its shots and callouts, by hand ── */
+  const onSet = !!set && mode.set;
+  useEffect(() => (lab && onSet && !mode.reduced ? lab.shooter({
+    shoot: (index, target, kind, kick) => {
+      if (!target.at || order[index] === undefined) return;
+      setCue.shoot(order[index], target.at, kind, false, kick);
+      // No game view comes with a lab shot to re-render the set: hand it the new hit at once.
+      state.current = { ...state.current, hits: hits.current };
+    },
+    say: (text, tone) => setCue.say(text, tone),
+  }) : undefined), [lab, onSet, mode.reduced, setCue, order]);
 
   const Scene = set?.Scene;
   const scene = useMemo(() => (Scene ? <Suspense fallback={null}><Scene state={state} /></Suspense> : null), [Scene]);

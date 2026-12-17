@@ -569,6 +569,89 @@ const de: Copy = {
   },
 };
 
+const id: Copy = {
+  brandA: "Tebak",
+  brandB: "Pemain",
+  player: (n, total) => `Pemain ${n} / ${total}`,
+  pointsInPlay: "Poin yang diperebutkan",
+  score: "Poin kamu",
+  revealClue: "Buka petunjuk",
+  clueLocked: "Petunjuk terkunci",
+  inputLabel: "Ketik nama belakang pemain",
+  inputPlaceholder: "Nama belakang…",
+  inputHint: "Nama belakang atau julukan · aksen dan huruf kapital tidak masalah",
+  guess: "Tebak",
+  giveUp: "Menyerah",
+  wrong: "Salah",
+  lastChance: (clues) => (clues > 0 ? `Kesempatan terakhir: kamu bisa membuka ${clues} petunjuk lagi dan menebak 1 kali.` : "Kesempatan terakhir: kamu punya 1 tebakan."),
+  solved: (n) => `Benar! +${n}`,
+  missed: "Belum berhasil kali ini",
+  was: (name) => `Jawabannya ${name}`,
+  revealLater: "Jawaban hari ini muncul besok di “Hari sebelumnya”.",
+  next: "Pemain berikutnya",
+  finish: "Lihat hasil",
+  kinds: { confed: "Konfederasi", position: "Posisi", foot: "Kaki terkuat", decade: "Dekade", fact: "Petunjuk" },
+  positions: { GK: "Kiper", DF: "Bek", MF: "Gelandang", FW: "Penyerang" },
+  feet: { left: "Keluar", right: "Benar" },
+  intro: {
+    lines: [
+      "10 pemain setiap hari, masing-masing dengan 10 petunjuk dari yang tersulit hingga termudah.",
+      "Tebak di petunjuk pertama untuk mendapat 10 poin. Setiap petunjuk yang kamu minta mengurangi 1 poin.",
+      "Ketik nama belakangnya (aksen tidak masalah). Jika sekali salah, kamu mendapat 1 tebakan lagi dan maksimal 3 petunjuk tambahan.",
+    ],
+    start: "Main",
+    resume: (n) => `Lanjut · pemain ${n}`,
+    past: "Hari sebelumnya",
+    newBoard: "10 pemain baru setiap hari pukul 00:00 (waktu Argentina).",
+    soon: "Petunjuk pertama segera hadir.",
+  },
+  end: {
+    score: "Poin",
+    of: (max) => `dari ${max}`,
+    solved: "Terpecahkan",
+    avgClues: "Petunjuk per jawaban benar",
+    streak: "Rentetan hari",
+    days: (n) => (n === 1 ? "1 hari" : `${n} hari`),
+    comeBack: "10 pemain baru besok.",
+    share: "Bagikan",
+    whatsapp: "WhatsApp",
+    copy: "Salin",
+    copied: "Tersalin!",
+    past: "Mainkan hari sebelumnya",
+    more: "Game lainnya",
+    answers: "Jawaban",
+    answersLater: "Jawaban hari ini muncul besok.",
+    clues: (n) => (n === 1 ? "1 petunjuk" : `${n} petunjuk`),
+  },
+  archive: { title: "Hari sebelumnya", played: (s) => `${s} poin`, inProgress: "Sedang berlangsung", notPlayed: "Belum dimainkan", today: "Hari ini", back: "Kembali" },
+  shareText: (n, score, grid, url) => `Tebak Pemain #${n} — ${score}/100
+${grid}
+Bisa mengalahkanku? ${url}`,
+  report: "Laporkan kesalahan petunjuk",
+  reported: "Terima kasih! Kami akan memeriksanya.",
+  exit: "Keluar",
+  loading: "Memuat petunjuk…",
+  loadError: "Petunjuk gagal dimuat. Coba lagi sebentar.",
+  retry: "Coba lagi",
+  actionError: "Koneksi terputus. Coba lagi.",
+  restarted: "Permainanmu berubah (di perangkat lain atau karena koreksi). Kami memuat ulang permainan.",
+  dayOver: "Hari di Argentina sudah berakhir: pemain baru sudah siap.",
+  guestYesterday: "Kamu sedang memainkan tantangan kemarin. Buat akun untuk memainkan tantangan hari ini dan ikut bersaing di papan peringkat.",
+  playToday: "Mainkan tantangan hari ini",
+  maintenance: "Game sedang dalam pemeliharaan. Kembali lagi nanti.",
+  sessionChanged: "Sesi berubah. Mulai lagi.",
+  board: {
+    title: "Peringkat hari ini",
+    players: (n) => (n === 1 ? "1 pemain selesai" : `${n} pemain selesai`),
+    empty: "Belum ada yang menyelesaikan petunjuk hari ini. Jadilah yang pertama!",
+    rank: (r) => `#${r} hari ini`,
+    join: "Buat akun untuk bergabung di peringkat hari ini",
+    joinButton: "Ikut peringkat",
+    unranked: "Hari sebelumnya tidak dihitung dalam peringkat.",
+    guestPlay: "Kamu bermain sebagai tamu: skormu tidak masuk peringkat.",
+  },
+};
+
 const it: Copy = {
   brandA: "Indovina",
   brandB: "il calciatore",
@@ -814,7 +897,7 @@ const el: Copy = {
   },
 };
 
-const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, it, fr, el };
+const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, id, it, fr, el };
 
 export const pistasCopy = (locale: string): Copy => COPY[locale] ?? en;
 

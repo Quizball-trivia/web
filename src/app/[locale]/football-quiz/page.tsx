@@ -183,6 +183,7 @@ export default async function FootballQuizHubPage({ params }: { params: Promise<
   if (rawLocale === 'de') permanentRedirect('/de/fussball-quiz');
   if (rawLocale === 'tr') permanentRedirect('/tr/futbol-bilgi-yarismasi');
   if (rawLocale === 'it') permanentRedirect('/it/quiz-calcio');
+  if (rawLocale === 'id') permanentRedirect('/id/kuis-sepak-bola');
   if (rawLocale === 'fr') permanentRedirect('/fr/quiz-foot');
   if (rawLocale === 'el') permanentRedirect('/el/kouiz-podosfairou');
   if (rawLocale !== 'en' && rawLocale !== 'ka') notFound();

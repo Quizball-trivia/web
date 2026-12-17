@@ -15,6 +15,7 @@ const TITLE: Record<string, Record<Board, string>> = {
   ru: { ranked: "Топ-10 — Рейтинговый", grid: "Топ-10 — Футбольные крестики-нолики", auction: "Топ-10 — Аукцион" },
   pt: { ranked: "Top 10 — Ranqueado", grid: "Top 10 — Jogo da Velha do Futebol", auction: "Top 10 — Leilão" },
   de: { ranked: "Top 10 — Ranked", grid: "Top 10 — Fußball Tic Tac Toe", auction: "Top 10 — Fußball-Auktion" },
+  id: { ranked: "10 Teratas — Peringkat", grid: "10 Teratas — Tic-Tac-Toe Sepak Bola", auction: "10 Teratas — Lelang Pemain" },
   it: { ranked: "Top 10 — Classificate", grid: "Top 10 — Tris di calcio", auction: "Top 10 — Asta" },
   fr: { ranked: "Top 10 — Duel classé", grid: "Top 10 — Morpion foot", auction: "Top 10 — Enchères foot" },
   el: { ranked: "Top 10 — Αγώνας κατάταξης", grid: "Top 10 — Ποδοσφαιρική τρίλιζα", auction: "Top 10 — Δημοπρασία ποδοσφαιριστών" },

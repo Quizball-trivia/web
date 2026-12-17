@@ -131,6 +131,20 @@ const COPY: Record<WordLocale, ClaimCopy> = {
       you: "Το βρήκες πρώτος!", rival: "Το βρήκε πρώτος ο αντίπαλος", nobody: "Δεν το βρήκε κανείς", next: "Έρχεται η επόμενη καριέρα…", last: "Ήταν η τελευταία", stat: "Καριέρες που βρέθηκαν",
     },
   },
+  id: {
+  countdown: {
+    brand: ["Duel", "Hitung Mundur"], rule: "Kalian berdua mendapat daftar yang sama. Siapa yang lebih dulu menyebutkan jawaban akan mendapatkannya.", listOf: (n: number, of: number) => `Daftar ${n} / ${of}`,
+    found: (n: number, of: number) => `${n} dari ${of} disebut`, placeholder: "Ketik jawaban", nothing: "Belum ada yang menyebut jawaban",
+    refused: { not_on_list: "Tidak ada di daftar", already_taken: "Lawanmu sudah mengambilnya", already_yours: "Kamu sudah memilikinya" },
+    closed: "Waktu habis", cleared: "Semua jawaban sudah disebut!", missed: "Tidak ada yang menyebut jawaban", next: "Daftar berikutnya segera hadir…", last: "Itu daftar terakhir", stat: "Jawaban",
+  },
+  career: {
+    brand: ["Jejak", "Karier"], rule: "Kalian berdua mendapat perjalanan karier yang sama. Siapa pun yang lebih dulu menyebut nama pemain sepak bola mendapat poin.", careerOf: (n: number, of: number) => `${n} / ${of}`,
+    question: "Siapa pemain dengan perjalanan karier ini?", tries: (n: number) => (n === 1 ? "1 kesempatan tersisa" : `${n} kesempatan tersisa`), wrong: (n: number) => (n === 1 ? "Bukan dia. Sisa 1 kesempatan" : `Bukan dia. Sisa ${n} kesempatan`),
+    pass: "Saya tidak tahu", passed: "Kamu melewatkan giliran. Lawanmu masih berpikir…", out: "Kesempatanmu habis. Lawanmu masih berpikir…", rivalOut: "Lawanmu gugur dari ronde ini",
+    you: "Kamu menebaknya lebih dulu!", rival: "Lawanmu menebaknya lebih dulu", nobody: "Tidak ada yang berhasil menebak", next: "Karier berikutnya segera dimulai…", last: "Itu yang terakhir", stat: "Karier yang berhasil disebut",
+  },
+},
   it: {
     countdown: {
       brand: ["Conto alla", "rovescia"], rule: "La stessa lista per entrambi. Chi dice per primo una risposta se la prende.", listOf: (n, of) => `Lista ${n} / ${of}`,

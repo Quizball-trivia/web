@@ -5,15 +5,15 @@ import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.log
 import { codenamesCopy } from "./codenames.copy";
 import type { CardKind, CodenamesSoloState } from "./codenames.view";
 
-/** Same calendar as the backend (codenames.days.ts): board #1 is the launch day. */
-export const CODENAMES_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-20", rankedStart: "2026-10-20", publishedDays: 66 };
+/** Same calendar as the backend (codenames.days.ts): board #1 is the launch day; open-ended, a day exists once it is seeded. */
+export const CODENAMES_CALENDAR: WordDailyCalendar = { contentStart: "2026-10-20", rankedStart: "2026-10-20", publishedDays: "open" };
 
 export const codenamesDailyGame = (locale: string): WordDailyGame => {
   const c = codenamesCopy(locale);
   return { modeId: "codenames", route: "/codenames", roomGame: "codenames", brand: c.brand, hero: "/assets/demos/game-modes/football-codenames.webp", calendar: CODENAMES_CALENDAR, tag: c.tag, lines: c.lines };
 };
 
-type Label = { en: string; es: string; tr: string; ru: string; pt?: string; de?: string; fr?: string; it?: string; el?: string; ka: string };
+type Label = { en: string; es: string; tr: string; ru: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; el?: string; ka: string };
 
 /** Server-held run state (backend codenames.types PublicRunState); the board has no clock, so it is never `open`. */
 export interface CodenamesDailyState extends WordRunStateBase {

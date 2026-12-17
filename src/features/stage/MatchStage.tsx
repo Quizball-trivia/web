@@ -26,6 +26,7 @@ import type { AvatarCustomization } from '@/types/game';
 import { cn } from '@/lib/utils';
 import { createFpsMeter, useFpsReading, useCadenceReady, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
 import type { StageCue, StageEvent } from './stageCue';
+import { useStageLab } from './lab/stageLab';
 import type { StageLayout } from './stage.director';
 import type { StageSceneInput, StageSeatView } from './StageScene';
 import type { StreetTrick } from './streetKicks';
@@ -302,6 +303,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   // No tier yet: the scene does not exist, and what is cued now would be skipped when it starts.
   const ready = shownTier === '2d' || (shownTier !== null && painted);
   useEffect(() => onReady?.(ready), [ready, onReady]);
+  const lab = useStageLab();
+  useEffect(() => (ready ? lab?.stage(cue, seats.length) : undefined), [lab, ready, cue, seats.length]);
 
   const [root, rootRef] = useBox();
   const [head, headRef] = useBox();
@@ -502,7 +505,13 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
 // The page-level fills a full game screen paints (its frame's background colour and pattern image): cleared so the
 // panel and the stage behind it show. Cards and panels inside the screen keep theirs.
 const PAGE = ':is([class*="min-h-screen"],[class*="min-h-dvh"],[class*="h-dvh"],[class*="100dvh"],[class*="inset-0"],main)';
+const DOCK = ':is(.answer-dock, .sticky:is([class*="bg-surface-page"],[class*="from-surface-page"],[class*="bg-slate-950"]))';
 const CLEAR_BODY_CSS = [
+  // A game's sticky bottom bar (answer box, power-ups) keeps no box of its own on the stage: what scrolls under it
+  // fades into the panel's colour, out to the panel's edges (its body is padded 16px; wider bars are clipped).
+  `.stage-clear-body { --answer-fade: rgba(7,14,24,0.92); overflow-x: hidden; }`,
+  `.stage-clear-body ${DOCK} { background: transparent !important; border-top-color: transparent !important; backdrop-filter: none !important; box-shadow: none !important; isolation: isolate; }`,
+  `.stage-clear-body ${DOCK}::before { content: ""; position: absolute; inset: -1.5rem -1rem 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, transparent, var(--answer-fade) 1.25rem, var(--answer-fade) 62%, transparent); }`,
   `.stage-clear-body [class*="bg-pattern"], .stage-clear-body [style*="bg-pattern"], .stage-clear-body ${PAGE}:is([class~="bg-surface-page-alt"],[class~="bg-surface-page"]) { background-color: transparent !important; background-image: none !important; }`,
   `.stage-clear-body :is([class*="min-h-screen"],[class*="min-h-dvh"]) { min-height: 100% !important; }`,
   `.stage-clear-body :is([class*="h-dvh"],[class*="100dvh"]):not([class*="min-h"]) { height: 100% !important; }`,

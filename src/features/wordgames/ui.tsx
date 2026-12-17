@@ -106,7 +106,7 @@ export function AnswerBox({ placeholder, say, disabled, note, onSubmit, classNam
     input.current?.focus({ preventScroll: true });
   };
   return (
-    <form className={cn("sticky bottom-0 mt-3 space-y-2 bg-surface-page-alt/95 pb-1 pt-2", className)} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className={cn("answer-dock sticky bottom-0 mt-3 space-y-2 pb-1 pt-2", className)} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <input ref={input} value={draft} disabled={disabled} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
         placeholder={disabled && note ? note : placeholder} aria-label={placeholder}
         className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"

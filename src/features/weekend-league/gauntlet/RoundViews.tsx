@@ -207,15 +207,18 @@ export function CareerChip({ item }: { item: CareerItem }) {
   }
   return (
     <span className="flex w-16 flex-col items-center gap-1 sm:w-20">
-      <Image
-        src={src}
-        alt={item.label ?? ''}
-        width={96}
-        height={96}
-        className="size-11 object-contain sm:size-14"
-        unoptimized
-        onError={() => setFailed((prev) => new Set(prev).add(src))}
-      />
+      {/* White tile: dark crests (Juventus, Newcastle…) vanish on the dark boards. */}
+      <span className="flex size-11 items-center justify-center rounded-[10px] bg-white p-1 sm:size-14">
+        <Image
+          src={src}
+          alt={item.label ?? ''}
+          width={96}
+          height={96}
+          className="size-full object-contain"
+          unoptimized
+          onError={() => setFailed((prev) => new Set(prev).add(src))}
+        />
+      </span>
       {item.label && (
         <span className="line-clamp-2 w-full break-words text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70">
           {item.label}

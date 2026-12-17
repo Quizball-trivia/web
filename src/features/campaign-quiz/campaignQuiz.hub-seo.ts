@@ -10,6 +10,7 @@ const LANGUAGE: Record<CampaignQuizLocale, string> = {
   pt: 'pt-BR',
   de: 'de-DE',
   tr: 'tr-TR',
+  id: "id-ID",
   it: "it-IT",
   fr: 'fr-FR',
   el: 'el-GR',

@@ -4,18 +4,32 @@
  * Sky Shot's 3D scene: the player's own avatar strikes the ball straight up and the camera rides with it, past the
  * stand, through the clouds and out to orbit. The climb is one journey: after each kick the avatar flies up to the ball
  * on a jetpack and takes the next one from there, picking up one more thing at every mark on the way: goggles, a scarf,
- * a hot-air balloon, wings, a space helmet, a flying saucer to stand on, boosters under it, a rocket to ride, and at the very top, by the Moon, a spaceship of its own. How far each kick goes is decided before it (the answer's points); the scene only plays it.
+ * a hot-air balloon, wings, a space helmet, a flying saucer to stand on, boosters under it, a rocket to ride, and at the very top a landing on the Moon in a space suit, planting your country's flag. How far each kick goes is decided before it (the answer's points); the scene only plays it.
  */
 
-import { Component, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Component, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
-import { useMatchBallGeometry, useMatchBallTexture, usePitchTurf } from "@/features/mini-games/components/footballVisuals";
+import type { CardAnimationId } from "@/features/card-animations/catalog";
+import { headTopOf, usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
+import { BALL_R, idleFrame, moveFor, PIVOT, type CardFrame, type Move } from "@/features/card-animations/moves";
+import { useMatchBallGeometry, useMatchBallTexture } from "@/features/mini-games/components/footballVisuals";
+import { useMyCosmetics } from "@/features/play-redesign/helplines/quizMatchItems";
+import { Stadium3D } from "@/features/stadium/Stadium3D";
+import { StadiumPitch } from "@/features/stadium/StadiumLab";
+import { SCENES } from "@/features/stadium/crowd/scenes";
+import type { StadiumTheme, ThemeDetail } from "@/features/stadium/theme";
+import { detailForTier } from "@/features/stadiums/themes";
+import { useMyStadium } from "@/features/stage/myLoadout";
+import { initialTier, TIER_SPEC } from "@/features/stage/stageTier";
+import { BALL_STYLES, ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
 import { celebratePose, FULL_GROUND, FULL_H, FULL_W, idlePose, STAND, strikePose, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";
 import type { AvatarCustomization } from "@/types/game";
 import { cn } from "@/lib/utils";
-import { heightOfScore, metresAt, gearLevelAt, MISS_HOP_Y, TOP_Y, type BallSkin } from "./skyShot.logic";
+import { heightOfScore, metresAt, gearLevelAt, MISS_HOP_Y, TOP_Y } from "./skyShot.logic";
+import { Earth, FlagArt, MoonSurface, moonFlag, SKY_BODY_AT, SuitArt, SUIT_KIT, SUIT_SHIRT_FILTER, type MoonDust } from "./moonLanding";
+import { useAuthStore } from "@/stores/auth.store";
 
 const BALL_RADIUS = 0.13;
 /** Kicks that climb at least this far (scene units) get a celebration. */
@@ -28,8 +42,14 @@ const SAUCER_LEVEL = 5;
 /** The saucer gets rocket boosters; one level on, the avatar rides a rocket instead. */
 const BOOSTER_LEVEL = 6;
 const ROCKET_LEVEL = 7;
-/** At the very top the avatar flies a spaceship: everything else it wore is inside. */
-const SHIP_LEVEL = 8;
+/** At the very top the avatar lands on the Moon in a space suit and plants its country's flag. */
+const MOON_LEVEL = 8;
+/** On the Moon the celebration's jumps are slow and high. */
+const MOON_BEAT_S = 1.5;
+const MOON_JUMP = 0.7;
+/** On the Moon the camera centres between the flag and the ball, and keeps this many units of them in the picture's width. */
+const MOON_LOOK_X = -0.6;
+const MOON_SPAN = 3.1;
 /** A miss: the ball hops and is back at the boot after this long. */
 const MISS_HOP_S = 0.9;
 /** The boot meets the ball this long after the kick starts. */
@@ -42,9 +62,13 @@ const FIGURE_X = -0.46;
 /** World height of the avatar's whole frame; its soles stand at FULL_GROUND of it. */
 const FIGURE_H = 2.0;
 const FIGURE_W_PX = 200;
-/** How far above the avatar's soles the pilot holds the ball (world units; SHIP_BALL in the ship's art). */
-const HELD_BALL_Y = ((FULL_GROUND * FULL_H - 66) / FULL_H) * FIGURE_H;
 const FIGURE_H_PX = FIGURE_W_PX * (FULL_H / FULL_W);
+/** Pixels per unit of the figure's art (the card animations' moves are planned in it). */
+const ART_PX = FIGURE_W_PX / FULL_W;
+/** The lobby's freestyle, played in turn: juggles, knees, chest, headers, the ball stalled on the neck, shoulder rolls. */
+const FREESTYLE: readonly CardAnimationId[] = ["keepy-ups", "knee-juggle", "chest-trap", "header-juggle", "headphones", "shoulder-roll", "golden-juggle"];
+/** A breath with the ball at the feet between two tricks. */
+const TRICK_REST_S = 0.5;
 const CAMERA_HOME = new THREE.Vector3(0.9, 1.25, 5.7);
 const FOV = 42;
 /** World units the view spans top to bottom, per unit of distance. */
@@ -77,7 +101,7 @@ export interface SkyShotKick {
 }
 
 /** What the avatar wears and how hard its jetpack burns, for this frame. */
-export interface FigureGear { /** How many gear levels the avatar has reached (skyShot.logic GEAR_LEVELS). */ level: number; /** 0 on the grass, 1 in the air. */ air: number; /** 0 hovering, 1 climbing flat out. */ thrust: number; now: number }
+export interface FigureGear { /** How many gear levels the avatar has reached (skyShot.logic GEAR_LEVELS). */ level: number; /** 0 on the grass, 1 in the air. */ air: number; /** 0 hovering, 1 climbing flat out. */ thrust: number; now: number; /** Standing on the Moon. */ landed?: boolean; /** How high a celebration has the avatar off its feet (the figure's own px): the planted flag stays down. */ hop?: number }
 
 /** Hanging under a jetpack: knees soft, legs swaying a little out of step. */
 function hoverPose(now: number): FullBodyPose {
@@ -98,6 +122,39 @@ function seeded(initial: number) {
 /** How long the ball takes to reach scene height `y`: a tap-in is over in a second, orbit takes a few. */
 const flightSeconds = (y: number) => 1.0 + y * 0.03;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const smooth = (t: number) => { const c = THREE.MathUtils.clamp(t, 0, 1); return c * c * (3 - 2 * c); };
+
+/** The last kick flies past the top by this much, so the Moon can come in under the ball. */
+const MOON_OVER = 2.4;
+const MOON_HOVER = 0.9;
+/** The Moon starts coming in at this share of the climb, and takes this long to settle under the ball. */
+const MOON_COMES_AT = 0.6;
+const MOON_COMES_S = 1.7;
+/** Then the ball drops onto it (slowly: Moon gravity) and bounces once. */
+const MOON_FALL_S = 1.05;
+const MOON_BOUNCE_S = 0.75;
+const MOON_BOUNCE_Y = 0.38;
+
+/**
+ * The kick that reaches the very top, `t` seconds after contact: the ball flies past the top and hangs while the Moon
+ * comes in under it (`approach`), then drops onto it and bounces once. `touched`: it has reached the ground; `done`: it rests.
+ */
+function moonFlight(t: number, from: number): { y: number; approach: number; touched: boolean; done: boolean } {
+  const top = TOP_Y + MOON_OVER;
+  const climb = flightSeconds(TOP_Y - from);
+  const comes = climb * MOON_COMES_AT;
+  // A long climb (a replay from the grass) outlasts the Moon's approach: it arrives once the ball is up, never before.
+  const arrives = Math.max(climb, comes + MOON_COMES_S);
+  const hover = (at: number) => top + (1 - Math.cos(Math.max(0, at - climb) * 1.6)) * 0.12;
+  const approach = smooth((t - comes) / (arrives - comes));
+  if (t < climb) return { y: from + (top - from) * easeOut(t / climb), approach, touched: false, done: false };
+  if (t < arrives) return { y: hover(t), approach, touched: false, done: false };
+  const fall = (t - arrives) / MOON_FALL_S;
+  if (fall < 1) { const high = hover(arrives); return { y: high - (high - TOP_Y) * fall * fall, approach: 1, touched: false, done: false }; }
+  const bounce = (t - arrives - MOON_FALL_S) / MOON_BOUNCE_S;
+  if (bounce < 1) return { y: TOP_Y + MOON_BOUNCE_Y * 4 * bounce * (1 - bounce), approach: 1, touched: true, done: false };
+  return { y: TOP_Y, approach: 1, touched: true, done: true };
+}
 
 const SKY_VERTEX = "varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 const SKY_FRAGMENT = "uniform vec3 uHorizon; uniform vec3 uZenith; varying vec3 vDir; void main() { float h = smoothstep(-0.12, 0.62, vDir.y); gl_FragColor = vec4(mix(uHorizon, uZenith, h), 1.0); }";
@@ -128,107 +185,19 @@ function Sky() {
   );
 }
 
-/** The crowd as a texture: thousands of coloured dots on dark tiers, the same on every device. */
-function useCrowdTexture() {
-  const texture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512; canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#141d3a"; ctx.fillRect(0, 0, 512, 128);
-      const random = seeded(5);
-      const shades = ["#ffd24a", "#ff5d5d", "#5db7ff", "#ffffff", "#7dffa0", "#ff9d4a", "#c9a6ff"];
-      for (let row = 0; row < 18; row += 1) {
-        ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fillRect(0, row * 7 + 6, 512, 1);
-        for (let x = 0; x < 512; x += 3) {
-          if (random() < 0.22) continue;
-          ctx.fillStyle = shades[Math.floor(random() * shades.length)];
-          ctx.globalAlpha = 0.45 + random() * 0.5;
-          ctx.fillRect(x + random(), row * 7 + 1 + random() * 2, 2, 3);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    const map = new THREE.CanvasTexture(canvas);
-    map.wrapS = THREE.RepeatWrapping; map.repeat.set(7, 1); map.colorSpace = THREE.SRGBColorSpace;
-    return map;
-  }, []);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return texture;
-}
+/** The crowd idles in the stand: the kick is the show. */
+const STAND_SCENE = SCENES.find((scene) => scene.id === "idle") ?? SCENES[0];
+/** The ground's roof and floodlights, without its sky: Sky Shot draws its own, all the way to the Moon. */
+const STAND_EXTERIOR = { sky: false, cull: "camera", beams: 0.45, pool: 0.25 } as const;
+const standClock = () => performance.now() / 1000;
+const standLamps = () => 0.9;
 
-/** Phone flashes in the stand: two sets that blink out of step. */
-function Flashes() {
-  const sets = useMemo(() => [41, 73].map((start) => {
-    const random = seeded(start);
-    const positions = new Float32Array(46 * 3);
-    for (let i = 0; i < 46; i += 1) {
-      const angle = random() * Math.PI * 2;
-      const up = 0.8 + random() * 5.4;
-      const radius = 23.2 + (up / 7) * 3.6;
-      positions[i * 3] = Math.sin(angle) * radius; positions[i * 3 + 1] = up; positions[i * 3 + 2] = Math.cos(angle) * radius;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    return geometry;
-  }), []);
-  useEffect(() => () => sets.forEach((g) => g.dispose()), [sets]);
-  const a = useRef<THREE.PointsMaterial>(null);
-  const b = useRef<THREE.PointsMaterial>(null);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (a.current) a.current.opacity = Math.max(0, Math.sin(t * 7.3)) ** 6;
-    if (b.current) b.current.opacity = Math.max(0, Math.sin(t * 5.1 + 1.7)) ** 6;
-  });
-  return (
-    <>
-      <points geometry={sets[0]}><pointsMaterial ref={a} color="#ffffff" size={0.5} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} /></points>
-      <points geometry={sets[1]}><pointsMaterial ref={b} color="#fff3c4" size={0.42} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} /></points>
-    </>
-  );
-}
-
-function Ground() {
-  const turf = usePitchTurf(10, 10);
-  const crowd = useCrowdTexture();
+/** The pitch and the same stadium every 3D game draws: your own ground if you have one, the standard bowl if not. */
+function Ground({ stadium }: { stadium: { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean; holdAbove: number } }) {
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[30, 48]} />
-        <meshStandardMaterial map={turf.map} bumpMap={turf.bumpMap} bumpScale={0.02} roughness={0.95} />
-      </mesh>
-      {/* The centre circle the kick is taken from. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
-        <ringGeometry args={[2.9, 3.0, 64]} />
-        <meshBasicMaterial color="#f4f7ff" transparent opacity={0.75} />
-      </mesh>
-      {/* The stand: a full bowl of people, with a lit rim for the ball to clear. */}
-      <mesh position={[0, 3.5, 0]}>
-        <cylinderGeometry args={[27, 23, 7, 64, 1, true]} />
-        <meshBasicMaterial map={crowd} side={THREE.BackSide} />
-      </mesh>
-      <mesh position={[0, 7, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[27, 0.14, 8, 64]} />
-        <meshBasicMaterial color="#fff3c4" />
-      </mesh>
-      <Flashes />
-      {[[-17, -17], [17, -17], [-19, 12], [19, 12]].map(([x, z]) => (
-        <group key={`${x}:${z}`} position={[x, 0, z]}>
-          <mesh position={[0, 6.5, 0]}>
-            <boxGeometry args={[0.28, 13, 0.28]} />
-            <meshStandardMaterial color="#6d7890" roughness={0.6} />
-          </mesh>
-          <mesh position={[0, 13.3, 0]}>
-            <boxGeometry args={[2.6, 1.3, 0.3]} />
-            <meshBasicMaterial color="#fffbe6" />
-          </mesh>
-          {/* The floodlight's beam, leaning in over the pitch. */}
-          <mesh position={[-x * 0.42, 6.9, -z * 0.42]} rotation={[Math.atan2(-z, 13.5) * 0.92, 0, Math.atan2(x, 13.5) * 0.92]}>
-            <coneGeometry args={[5.2, 15.5, 20, 1, true]} />
-            <meshBasicMaterial color="#fff1c9" transparent opacity={0.055} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
-          </mesh>
-        </group>
-      ))}
+      <StadiumPitch />
+      <Stadium3D scene={STAND_SCENE} clock={standClock} glow={standLamps} time="dusk" cutaway exterior={stadium.exterior} exteriorOptions={STAND_EXTERIOR} theme={stadium.theme} detail={stadium.detail} holdAbove={stadium.holdAbove} />
     </group>
   );
 }
@@ -295,74 +264,367 @@ function Stars() {
   );
 }
 
+/** The envelope's outline, bottom (the mouth) to crown: a teardrop that is widest a little above its middle. */
+const ENVELOPE = [
+  [0.34, -1.95], [0.55, -1.6], [0.95, -1.05], [1.32, -0.35], [1.52, 0.35], [1.55, 0.85], [1.45, 1.35], [1.18, 1.82], [0.72, 2.16], [0, 2.3],
+].map(([x, y]) => new THREE.Vector2(x, y));
+const GORES = 12;
+const GORE_COLOURS = ["#ff5d4a", "#ffd24a", "#2f6fe0", "#ffd24a"];
+const BASKET_Y = -2.85;
+
+/** A hot-air balloon: twelve striped panels, a gold band, ropes down to a wicker basket and the burner's glow. */
+function HotAirBalloon() {
+  const group = useRef<THREE.Group>(null);
+  const flame = useRef<THREE.Mesh>(null);
+  const gores = useMemo(() => Array.from({ length: GORES }, (_, i) => new THREE.LatheGeometry(ENVELOPE, 6, (i / GORES) * Math.PI * 2, (Math.PI * 2) / GORES)), []);
+  useEffect(() => () => gores.forEach((g) => g.dispose()), [gores]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (group.current) { group.current.position.y = 18.5 + Math.sin(t * 0.5) * 0.35; group.current.rotation.y = t * 0.08; }
+    if (flame.current) flame.current.scale.setScalar(0.8 + Math.max(0, Math.sin(t * 3.1)) * 0.5);
+  });
+  return (
+    <group ref={group} position={[-7, 18.5, -18]} scale={1.35}>
+      {gores.map((geometry, i) => (
+        <mesh key={i} geometry={geometry}>
+          <meshStandardMaterial color={GORE_COLOURS[i % GORE_COLOURS.length]} emissive={GORE_COLOURS[i % GORE_COLOURS.length]} emissiveIntensity={0.18} roughness={0.7} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+      {/* The band round its widest part. */}
+      <mesh position={[0, 0.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.56, 0.05, 8, 48]} />
+        <meshStandardMaterial color="#fff3c4" roughness={0.5} />
+      </mesh>
+      {/* Ropes from the mouth down to the basket's corners. */}
+      {[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => {
+        const top = new THREE.Vector3(x * 0.26, -1.9, z * 0.26);
+        const bottom = new THREE.Vector3(x * 0.22, BASKET_Y + 0.2, z * 0.22);
+        const mid = top.clone().add(bottom).multiplyScalar(0.5);
+        const length = top.distanceTo(bottom);
+        const tilt = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bottom).normalize());
+        return (
+          <mesh key={`${x}:${z}`} position={mid} quaternion={tilt}>
+            <cylinderGeometry args={[0.015, 0.015, length, 5]} />
+            <meshBasicMaterial color="#5a3a1c" />
+          </mesh>
+        );
+      })}
+      {/* The burner's flame, flaring now and then. */}
+      <mesh ref={flame} position={[0, -1.75, 0]}>
+        <sphereGeometry args={[0.16, 12, 10]} />
+        <meshBasicMaterial color="#ffb02e" transparent opacity={0.9} toneMapped={false} />
+      </mesh>
+      {/* A wicker basket with a darker rim. */}
+      <mesh position={[0, BASKET_Y, 0]}>
+        <cylinderGeometry args={[0.3, 0.24, 0.38, 10]} />
+        <meshStandardMaterial color="#a8743d" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, BASKET_Y + 0.19, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.3, 0.035, 6, 20]} />
+        <meshStandardMaterial color="#6b4220" roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
+/** The fuselage's outline, tail (-y) to nose (+y), turned onto the x axis so the plane flies nose-first along +x. */
+const FUSELAGE = [
+  [0, -2.25], [0.1, -2.15], [0.2, -1.8], [0.32, -1.05], [0.36, -0.3], [0.36, 1.35], [0.33, 1.8], [0.25, 2.08], [0.12, 2.26], [0, 2.3],
+].map(([x, y]) => new THREE.Vector2(x, y));
+
+function planform(points: ReadonlyArray<readonly [number, number]>, depth: number) {
+  const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+  geometry.translate(0, 0, -depth / 2);
+  return geometry;
+}
+
+/** Contrail segments behind each engine as [x, radius, opacity]. */
+const CONTRAIL: ReadonlyArray<readonly [number, number, number]> = [[-1.2, 0.035, 0.45], [-2.8, 0.045, 0.3], [-4.4, 0.056, 0.17], [-6, 0.07, 0.07]];
+
+/** A small airliner: rounded fuselage with a window line, swept wings with engines, a swept fin and tailplane, nav lights and two contrails. */
+function Airliner() {
+  const strobe = useRef<THREE.Mesh>(null);
+  const parts = useMemo(() => ({
+    fuselage: new THREE.LatheGeometry(FUSELAGE, 20),
+    // Planforms drawn in (x, span); laid flat by the mesh's rotation.
+    wing: planform([[0.55, 0.3], [-0.35, 0.3], [-1.05, 2.7], [-0.7, 2.7]], 0.07),
+    tailplane: planform([[-1.55, 0.15], [-2.05, 0.15], [-2.35, 1.05], [-2.12, 1.05]], 0.05),
+    fin: planform([[-1.3, 0.28], [-2.15, 0.28], [-2.42, 1.2], [-2.05, 1.2]], 0.06),
+  }), []);
+  useEffect(() => () => Object.values(parts).forEach((g) => g.dispose()), [parts]);
+  useFrame(({ clock }) => {
+    if (strobe.current) strobe.current.visible = clock.elapsedTime % 1.2 < 0.08;
+  });
+  return (
+    // Banked toward the camera so the wings read from the side.
+    <group rotation={[0.38, 0, 0.04]} scale={1.15}>
+      <mesh geometry={parts.fuselage} rotation={[0, 0, -Math.PI / 2]}>
+        <meshStandardMaterial color="#f7f9ff" emissive="#ffffff" emissiveIntensity={0.15} roughness={0.35} />
+      </mesh>
+      {/* Window line and cockpit glass, both sides. */}
+      <mesh position={[0.25, 0.09, 0]}>
+        <boxGeometry args={[2.6, 0.07, 0.735]} />
+        <meshStandardMaterial color="#1f3b73" roughness={0.3} />
+      </mesh>
+      <mesh position={[1.95, 0.12, 0]}>
+        <boxGeometry args={[0.28, 0.09, 0.56]} />
+        <meshStandardMaterial color="#1f3b73" roughness={0.2} />
+      </mesh>
+      {/* Brand stripe along the belly line. */}
+      <mesh position={[-0.1, -0.12, 0]}>
+        <boxGeometry args={[3.4, 0.05, 0.73]} />
+        <meshStandardMaterial color="#2f6fe0" roughness={0.4} />
+      </mesh>
+      {[1, -1].map((side) => (
+        <group key={side}>
+          <mesh geometry={parts.wing} position={[0, -0.12, 0]} rotation={[(side * Math.PI) / 2, 0, 0]}>
+            <meshStandardMaterial color="#dfe5ef" roughness={0.45} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh geometry={parts.tailplane} position={[0, 0.12, 0]} rotation={[(side * Math.PI) / 2, 0, 0]}>
+            <meshStandardMaterial color="#dfe5ef" roughness={0.45} side={THREE.DoubleSide} />
+          </mesh>
+          {/* An engine under each wing, its intake dark. */}
+          <group position={[0.15, -0.36, side * 1.05]}>
+            <mesh rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.17, 0.14, 0.7, 16]} />
+              <meshStandardMaterial color="#c9d0dc" metalness={0.3} roughness={0.4} />
+            </mesh>
+            <mesh position={[0.351, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+              <circleGeometry args={[0.15, 16]} />
+              <meshBasicMaterial color="#2a2f3a" />
+            </mesh>
+            {/* Contrail: thin at the engine, widening and fading behind. */}
+            {CONTRAIL.map(([x, radius, opacity]) => (
+              <mesh key={x} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[radius * 1.25, radius, 1.6, 8, 1, true]} />
+                <meshBasicMaterial color="#ffffff" transparent opacity={opacity} depthWrite={false} />
+              </mesh>
+            ))}
+          </group>
+          {/* Nav light: red on the left wingtip, green on the right. */}
+          <mesh position={[-0.88, -0.12, side * 2.72]}>
+            <sphereGeometry args={[0.06, 8, 6]} />
+            <meshBasicMaterial color={side > 0 ? "#3dff7a" : "#ff3d3d"} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+      <mesh geometry={parts.fin}>
+        <meshStandardMaterial color="#ff5d4a" roughness={0.5} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh ref={strobe} position={[-2.25, 1.22, 0]} visible={false}>
+        <sphereGeometry args={[0.07, 8, 6]} />
+        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** A latex weather balloon's outline, neck (-y) to crown. */
+const LATEX = [
+  [0, -1.25], [0.07, -1.2], [0.11, -1.1], [0.42, -0.86], [0.88, -0.42], [1.13, 0.12], [1.2, 0.55], [1.09, 0.98], [0.78, 1.34], [0.38, 1.52], [0, 1.57],
+].map(([x, y]) => new THREE.Vector2(x, y));
+const LATEX_SMOOTH = new THREE.SplineCurve(LATEX).getPoints(48);
+/** A small parachute canopy, rim to top. */
+const CANOPY = [[0.5, -0.08], [0.46, 0.06], [0.34, 0.18], [0.16, 0.25], [0, 0.27]].map(([x, y]) => new THREE.Vector2(x, y));
+
+function rope(top: THREE.Vector3, bottom: THREE.Vector3) {
+  return {
+    position: top.clone().add(bottom).multiplyScalar(0.5),
+    quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bottom).normalize()),
+    length: top.distanceTo(bottom),
+  };
+}
+
+/** A weather balloon: a pale latex envelope, a little orange parachute, and the instrument box with its antenna and beacon. */
+function WeatherBalloon() {
+  const group = useRef<THREE.Group>(null);
+  const beacon = useRef<THREE.Mesh>(null);
+  const parts = useMemo(() => ({
+    latex: new THREE.LatheGeometry(LATEX_SMOOTH, 40),
+    canopy: new THREE.LatheGeometry(CANOPY, 16),
+    shrouds: [0, 1, 2, 3, 4, 5].map((i) => {
+      const angle = (i / 6) * Math.PI * 2;
+      return rope(new THREE.Vector3(Math.cos(angle) * 0.48, -2.55, Math.sin(angle) * 0.48), new THREE.Vector3(0, -3.1, 0));
+    }),
+  }), []);
+  useEffect(() => () => { parts.latex.dispose(); parts.canopy.dispose(); }, [parts]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (group.current) { group.current.rotation.z = Math.sin(t * 0.6) * 0.06; group.current.position.y = 62 + Math.sin(t * 0.4) * 0.3; }
+    if (beacon.current) beacon.current.visible = t % 1.4 < 0.15;
+  });
+  return (
+    <group ref={group} position={[3.7, 62, -3]} scale={0.85}>
+      <mesh geometry={parts.latex}>
+        <meshStandardMaterial color="#fffaf0" emissive="#fff4e0" emissiveIntensity={0.28} roughness={0.2} transparent opacity={0.94} />
+      </mesh>
+      <mesh position={[0, -1.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.08, 0.03, 6, 14]} />
+        <meshStandardMaterial color="#e6dcc8" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, -1.85, 0]}>
+        <cylinderGeometry args={[0.01, 0.01, 1.2, 5]} />
+        <meshBasicMaterial color="#e8ecf4" />
+      </mesh>
+      <mesh geometry={parts.canopy} position={[0, -2.55, 0]}>
+        <meshStandardMaterial color="#ff7a3c" emissive="#ff5d2a" emissiveIntensity={0.2} roughness={0.7} side={THREE.DoubleSide} />
+      </mesh>
+      {parts.shrouds.map(({ position, quaternion, length }, i) => (
+        <mesh key={i} position={position} quaternion={quaternion}>
+          <cylinderGeometry args={[0.006, 0.006, length, 4]} />
+          <meshBasicMaterial color="#e8ecf4" />
+        </mesh>
+      ))}
+      <mesh position={[0, -3.35, 0]}>
+        <cylinderGeometry args={[0.01, 0.01, 0.5, 5]} />
+        <meshBasicMaterial color="#e8ecf4" />
+      </mesh>
+      {/* The instrument box: white foam with an orange band, a beacon on top and its antenna hanging below. */}
+      <group position={[0, -3.82, 0]} rotation={[0, 0.5, 0]}>
+        <mesh>
+          <boxGeometry args={[0.34, 0.44, 0.24]} />
+          <meshStandardMaterial color="#f4f6fa" roughness={0.85} />
+        </mesh>
+        <mesh>
+          <boxGeometry args={[0.345, 0.1, 0.245]} />
+          <meshStandardMaterial color="#ff7a3c" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, -0.5, 0]}>
+          <cylinderGeometry args={[0.008, 0.008, 0.56, 4]} />
+          <meshBasicMaterial color="#9aa3b5" />
+        </mesh>
+        <mesh ref={beacon} position={[0, 0.25, 0]} visible={false}>
+          <sphereGeometry args={[0.045, 8, 6]} />
+          <meshBasicMaterial color="#ff4a3d" toneMapped={false} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/** Solar-cell grid for the satellite's panels: dark blue cells between silver lines. */
+function solarCells() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 128;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = "#b9c2d4";
+    context.fillRect(0, 0, 64, 128);
+    for (let x = 0; x < 4; x++) for (let y = 0; y < 8; y++) {
+      const gradient = context.createLinearGradient(0, y * 16, 0, y * 16 + 16);
+      gradient.addColorStop(0, "#2a4ea8");
+      gradient.addColorStop(1, "#142a66");
+      context.fillStyle = gradient;
+      context.fillRect(x * 16 + 1, y * 16 + 1, 14, 14);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+/** Each wing's panels, outward from the body, as x centres. */
+const PANELS = [1.0, 1.78, 2.56];
+const DISH = [[0, 0], [0.18, 0.012], [0.34, 0.05], [0.48, 0.11], [0.56, 0.16]].map(([x, y]) => new THREE.Vector2(x, y));
+
+/** A satellite: a gold-foil body, two wings of solar panels on booms, a dish antenna, whip antennas and a blinking light. */
+function Satellite() {
+  const group = useRef<THREE.Group>(null);
+  const blink = useRef<THREE.Mesh>(null);
+  const parts = useMemo(() => ({ cells: solarCells(), dish: new THREE.LatheGeometry(DISH, 24) }), []);
+  useEffect(() => () => { parts.cells.dispose(); parts.dish.dispose(); }, [parts]);
+  useFrame(({ clock }, dt) => {
+    if (group.current) group.current.rotation.y += dt * 0.25;
+    if (blink.current) blink.current.visible = clock.elapsedTime % 1.1 < 0.1;
+  });
+  return (
+    <group ref={group} position={[-3.7, 92, -2]} rotation={[0.25, 0.4, 0.15]}>
+      {/* Body in gold foil, a silver deck on top and bottom. */}
+      <mesh>
+        <boxGeometry args={[0.7, 0.8, 0.7]} />
+        <meshStandardMaterial color="#f2c45c" emissive="#9a6a14" emissiveIntensity={0.55} metalness={0.7} roughness={0.32} />
+      </mesh>
+      {[0.42, -0.42].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <boxGeometry args={[0.76, 0.05, 0.76]} />
+          <meshStandardMaterial color="#d6dbe5" metalness={0.6} roughness={0.35} />
+        </mesh>
+      ))}
+      {[1, -1].map((side) => (
+        <group key={side} scale={[side, 1, 1]}>
+          <mesh position={[0.6, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.025, 0.025, 0.5, 6]} />
+            <meshStandardMaterial color="#c9d0dc" metalness={0.7} roughness={0.3} />
+          </mesh>
+          {PANELS.map((x) => (
+            <group key={x} position={[x, 0, 0]}>
+              <mesh>
+                <boxGeometry args={[0.74, 0.025, 1.02]} />
+                <meshStandardMaterial color="#c9d0dc" metalness={0.6} roughness={0.35} />
+              </mesh>
+              {[0.014, -0.014].map((y) => (
+                <mesh key={y} position={[0, y, 0]} rotation={[y > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0]}>
+                  <planeGeometry args={[0.7, 0.98]} />
+                  <meshStandardMaterial map={parts.cells} emissive="#14306e" emissiveIntensity={0.35} metalness={0.45} roughness={0.28} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+      ))}
+      {/* Dish antenna facing out of the front, with its feed. */}
+      <group position={[0, 0.05, 0.36]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh geometry={parts.dish} position={[0, 0.14, 0]} rotation={[Math.PI, 0, 0]}>
+          <meshStandardMaterial color="#f2f4f8" roughness={0.45} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position={[0, 0.05, 0]}>
+          <cylinderGeometry args={[0.05, 0.06, 0.14, 10]} />
+          <meshStandardMaterial color="#c9d0dc" metalness={0.6} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, -0.06, 0]}>
+          <cylinderGeometry args={[0.012, 0.012, 0.36, 5]} />
+          <meshStandardMaterial color="#9aa3b5" />
+        </mesh>
+      </group>
+      {/* Whip antennas on the top deck. */}
+      {[[-0.22, 0.15], [0.2, -0.18]].map(([x, z]) => (
+        <mesh key={x} position={[x, 0.72, z]}>
+          <cylinderGeometry args={[0.008, 0.008, 0.6, 4]} />
+          <meshStandardMaterial color="#d6dbe5" metalness={0.6} />
+        </mesh>
+      ))}
+      <mesh ref={blink} position={[-0.22, 1.03, 0.15]} visible={false}>
+        <sphereGeometry args={[0.04, 8, 6]} />
+        <meshBasicMaterial color="#ff4a3d" toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
 /** Things to fly past on the way up: a weather balloon in the thin air, a satellite in orbit, rocks in deep space, the Moon at the top. */
-function Landmarks() {
-  const satellite = useRef<THREE.Group>(null);
+function Landmarks({ approach }: { approach: RefObject<number> }) {
   const plane = useRef<THREE.Group>(null);
   const rocks = useRef<THREE.Group>(null);
+  const moon = useRef<THREE.Group>(null);
   useFrame(({ clock }, dt) => {
-    if (satellite.current) satellite.current.rotation.y += dt * 0.35;
+    // On the last kick the Moon leaves its place in the sky and comes in under the ball (MoonSurface draws it then).
+    if (moon.current) moon.current.visible = approach.current <= 0.0005;
     if (rocks.current) for (const rock of rocks.current.children) { rock.rotation.x += dt * 0.25; rock.rotation.y += dt * 0.18; }
     if (plane.current) plane.current.position.x = ((clock.elapsedTime * 2.4) % 44) - 22;
   });
   return (
     <group>
-      {/* A hot-air balloon just over the stand. */}
-      <group position={[-4.6, 13.5, -6]}>
-        <mesh scale={[1, 1.18, 1]}>
-          <sphereGeometry args={[1.5, 24, 18]} />
-          <meshStandardMaterial color="#ff5d4a" emissive="#ff8a3c" emissiveIntensity={0.35} roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 0.2, 0]} scale={[1.01, 0.34, 1.01]}>
-          <sphereGeometry args={[1.5, 24, 8]} />
-          <meshStandardMaterial color="#ffd24a" emissive="#ffd24a" emissiveIntensity={0.3} roughness={0.6} />
-        </mesh>
-        <mesh position={[0, -2.25, 0]}>
-          <boxGeometry args={[0.5, 0.4, 0.5]} />
-          <meshStandardMaterial color="#7a4a22" />
-        </mesh>
-      </group>
+      {/* A hot-air balloon drifting over the stadium roof. */}
+      <HotAirBalloon />
       {/* An airliner cruising through the cloud tops. */}
       <group ref={plane} position={[0, 39, -9]}>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[0.32, 3.2, 6, 12]} />
-          <meshStandardMaterial color="#f4f7ff" emissive="#ffffff" emissiveIntensity={0.2} roughness={0.4} />
-        </mesh>
-        <mesh position={[0.1, 0, 0]}>
-          <boxGeometry args={[0.9, 0.06, 4.6]} />
-          <meshStandardMaterial color="#dfe6f3" roughness={0.4} />
-        </mesh>
-        <mesh position={[-1.7, 0.45, 0]}>
-          <boxGeometry args={[0.5, 0.9, 0.06]} />
-          <meshStandardMaterial color="#ff5d4a" />
-        </mesh>
+        <Airliner />
       </group>
-      <group position={[3.7, 62, -3]}>
-        <mesh>
-          <sphereGeometry args={[1.1, 24, 18]} />
-          <meshStandardMaterial color="#f3f0e8" roughness={0.5} />
-        </mesh>
-        <mesh position={[0, -1.9, 0]}>
-          <boxGeometry args={[0.28, 0.28, 0.28]} />
-          <meshStandardMaterial color="#c9ced8" />
-        </mesh>
-        <mesh position={[0, -1.25, 0]}>
-          <cylinderGeometry args={[0.012, 0.012, 1.1, 6]} />
-          <meshBasicMaterial color="#d8dce4" />
-        </mesh>
-      </group>
-      <group ref={satellite} position={[-3.7, 92, -2]} rotation={[0.3, 0.4, 0.2]}>
-        <mesh>
-          <boxGeometry args={[0.7, 0.5, 0.5]} />
-          <meshStandardMaterial color="#d9c27a" metalness={0.6} roughness={0.35} />
-        </mesh>
-        {[-1, 1].map((side) => (
-          <mesh key={side} position={[side * 1.05, 0, 0]}>
-            <boxGeometry args={[1.3, 0.04, 0.55]} />
-            <meshStandardMaterial color="#2c4fa3" metalness={0.4} roughness={0.4} />
-          </mesh>
-        ))}
-      </group>
+      {/* A weather balloon in the thin air, its parachute and instrument box below. */}
+      <WeatherBalloon />
+      {/* A satellite turning slowly in orbit. */}
+      <Satellite />
       {/* Rocks tumbling through deep space, off to the sides of the ball's line. */}
       <group ref={rocks}>
         {ROCKS.map(([x, y, z, size]) => (
@@ -373,7 +635,7 @@ function Landmarks() {
         ))}
       </group>
       {/* The Moon: where a perfect run ends. */}
-      <group position={[5.5, TOP_Y + 5, -30]}>
+      <group ref={moon} position={SKY_BODY_AT}>
         <mesh>
           <sphereGeometry args={[6.5, 40, 28]} />
           <meshStandardMaterial color="#d9dbe0" roughness={1} emissive="#8f939c" emissiveIntensity={0.3} />
@@ -429,20 +691,73 @@ function Streaks({ motion }: { motion: RefObject<{ y: number; speed: number }> }
 }
 const STREAK_SPAN = 14;
 
-function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, onContact }: {
+/** What the stand draws: your ground's theme (null: the standard bowl), how much of it, and the roof and floodlights. */
+interface StadiumStage { theme: StadiumTheme | null; detail: ThemeDetail; exterior: boolean; holdAbove: number }
+
+function ClassicBall() {
+  const texture = useMatchBallTexture();
+  const geometry = useMatchBallGeometry(BALL_RADIUS);
+  return (
+    <mesh geometry={geometry} castShadow>
+      <meshStandardMaterial map={texture} roughness={0.48} metalness={0.03} />
+    </mesh>
+  );
+}
+
+function PlainBall() {
+  return (
+    <mesh castShadow>
+      <sphereGeometry args={[BALL_RADIUS, 20, 14]} />
+      <meshStandardMaterial color="#f4f6fa" roughness={0.5} />
+    </mesh>
+  );
+}
+
+/** A ball picture that fails to load leaves the plain ball, not a broken scene. */
+class BallBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? <PlainBall /> : this.props.children;
+  }
+}
+
+/** A design from the shop, drawn as its own picture (as every game draws it), spinning with the kick. */
+function BallSprite({ style }: { style: BallStyle }) {
+  const loaded = useLoader(THREE.TextureLoader, ballImage(style));
+  const map = useMemo(() => {
+    const texture = loaded.clone();
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }, [loaded]);
+  useEffect(() => () => map.dispose(), [map]);
+  const sprite = useRef<THREE.Sprite>(null);
+  useFrame(() => {
+    const s = sprite.current;
+    if (s?.parent) (s.material as THREE.SpriteMaterial).rotation = s.parent.rotation.x;
+  });
+  return (
+    <sprite ref={sprite} scale={BALL_RADIUS * 2.15}>
+      <spriteMaterial map={map} transparent depthWrite={false} />
+    </sprite>
+  );
+}
+
+function Stage({ onFigure, rest, kick, cover, intro, ball: ballStyle, stadium, tricks, onAltitude, onApex, onContact }: {
   /** The avatar's pose for this frame, where to draw it (null: out of frame) and what it wears. */
-  onFigure: (pose: FullBodyPose, transform: string | null, gear: FigureGear) => void; rest: number; kick: SkyShotKick | null; cover: number; intro: boolean; skin: BallSkin;
+  onFigure: (pose: FullBodyPose, transform: string | null, gear: FigureGear, trick: CardFrame | null) => void; rest: number; kick: SkyShotKick | null; cover: number; intro: boolean; ball: BallStyle; stadium: StadiumStage;
+  /** The lobby's freestyle with the ball; empty: the avatar just stands. */
+  tricks: readonly Move[];
   onAltitude?: (metres: number, progress: number) => void; onApex?: (key: string) => void; onContact?: (key: string) => void;
 }) {
-  const ballTexture = useMatchBallTexture();
-  const ballGeometry = useMatchBallGeometry(BALL_RADIUS);
-  const ball = useRef<THREE.Mesh>(null);
+  const ball = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
-  const glow = useRef<THREE.PointLight>(null);
   const trail = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Mesh>(null);
   const timeline = useRef<{ start: number | null }>({ start: null });
-  const playing = useRef<{ key: string; from: number; to: number; miss: boolean; apexSent: boolean; contactSent: boolean } | null>(null);
+  const playing = useRef<{ key: string; from: number; to: number; miss: boolean; apexSent: boolean; contactSent: boolean; touched: boolean; grounded: boolean } | null>(null);
   /** Where the ball and the avatar are (scene height), carried from frame to frame. */
   const heights = useRef({ ball: 0, figure: 0 });
   const lookAt = useRef(LOOK_HOME.clone().setX(REST_LOOK_X));
@@ -450,13 +765,17 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
   useEffect(() => { handlers.current = { onAltitude, onApex, onContact }; });
   const lastMetres = useRef(-1);
   const motion = useRef({ y: 0, speed: 0 });
+  /** 0 in flight, 1 standing on the Moon. */
+  const landing = useRef(0);
+  /** The Moon on the last kick: 0 in its place in the sky, 1 in under the ball. */
+  const approach = useRef(0);
+  const dust = useRef<MoonDust>({ ball: -10, figure: -10 });
 
   const figureShadow = useRef<THREE.Mesh>(null);
   const scratch = useMemo(() => ({ foot: new THREE.Vector3(), side: new THREE.Vector3(), right: new THREE.Vector3() }), []);
   // A cone that hangs below the ball: wide at the ball, a point one unit under it.
   const trailGeometry = useMemo(() => new THREE.ConeGeometry(BALL_RADIUS * 0.7, 1, 14, 1, true).rotateX(Math.PI).translate(0, -0.5, 0), []);
   useEffect(() => () => trailGeometry.dispose(), [trailGeometry]);
-  const trailColour = skin.id === "match" ? "#fff3c4" : skin.glow;
 
   useFrame(({ clock, camera, size }, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
@@ -464,8 +783,17 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
     // A new kick starts the taker's strike from wherever the run has climbed to; no kick leaves the ball waiting there.
     const restY = heightOfScore(rest);
     if (kick && playing.current?.key !== kick.key) {
-      playing.current = { key: kick.key, from: restY, to: heightOfScore(rest + kick.points), miss: kick.points <= 0, apexSent: false, contactSent: false };
+      playing.current = { key: kick.key, from: restY, to: heightOfScore(rest + kick.points), miss: kick.points <= 0, apexSent: false, contactSent: false, touched: false, grounded: false };
       timeline.current.start = now;
+      // The end screen flies the whole climb again from the grass: cut back there (avatar, ball, camera), no fall.
+      if (heights.current.figure - restY > 1) {
+        heights.current = { ball: restY, figure: restY };
+        motion.current = { y: restY, speed: 0 };
+        landing.current = 0;
+        approach.current = 0;
+        camera.position.y = CAMERA_HOME.y + restY;
+        lookAt.current.y = LOOK_HOME.y + restY;
+      }
     } else if (!kick && playing.current) {
       playing.current = null;
       timeline.current.start = null;
@@ -475,7 +803,25 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
     let sinceContact = -1;
     const run = playing.current;
     const start = timeline.current.start;
-    if (run && start !== null) {
+    // The kick that reaches the very top lands on the Moon.
+    const toMoon = run !== null && !run.miss && run.to >= TOP_Y - 0.01;
+    if (run && start !== null && toMoon) {
+      const t = now - start - KICK_LEAD_S;
+      const flight = moonFlight(Math.max(0, t), run.from);
+      y = flight.y;
+      approach.current = flight.approach;
+      if (t > 0) {
+        sinceContact = t;
+        if (!run.contactSent) { run.contactSent = true; handlers.current.onContact?.(run.key); }
+      }
+      if (flight.touched && !run.touched) { run.touched = true; dust.current.ball = now; }
+      // The result waits for the landing: it is the end of the run.
+      if (flight.done && !run.apexSent) {
+        run.apexSent = true;
+        handlers.current.onApex?.(run.key);
+      }
+    } else if (run && start !== null) {
+      approach.current = 0;
       const t = now - start - KICK_LEAD_S;
       const climb = run.to - run.from;
       const duration = run.miss ? MISS_HOP_S : flightSeconds(climb);
@@ -495,10 +841,24 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
         }
       }
     } else {
-      // Between kicks the ball waits where the run has got to (a run picked up again floats up to its height).
+      // Between kicks the ball waits where the run has got to (a run picked up again floats up to its height); a run
+      // that is over waits on the Moon.
       y = Math.abs(heights.current.ball - restY) < 0.002 ? restY : THREE.MathUtils.damp(heights.current.ball, restY, 5, dt);
+      approach.current = restY >= TOP_Y - 0.01 ? 1 : 0;
     }
     heights.current.ball = y;
+    // In the lobby, before the first kick, the avatar plays with the ball (drawn with the avatar, not in the scene).
+    const tricking = intro && !run && tricks.length > 0 && heights.current.figure === 0;
+    let trickFrame: CardFrame | null = null;
+    if (tricking) {
+      let t = now % tricks.reduce((sum, m) => sum + m.duration + TRICK_REST_S, 0);
+      for (const move of tricks) {
+        if (t < move.duration) { trickFrame = move.frame(t); break; }
+        t -= move.duration;
+        if (t < TRICK_REST_S) { trickFrame = idleFrame(now); break; }
+        t -= TRICK_REST_S;
+      }
+    }
 
     // The avatar takes the kick where it stands, then flies up after the ball and waits beside it.
     const sinceStart = run && start !== null ? now - start : -1;
@@ -506,29 +866,38 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
     const striking = sinceStart >= 0 && strikeClock < STRIKE_END;
     const before = heights.current.figure;
     let figureY = before;
+    // Down on the Moon the avatar stays on the ground while the ball bounces beside it.
+    const standsOnMoon = run ? run.grounded : approach.current >= 1;
+    // On the way to the Moon the avatar hovers just over where it will land, so the Moon stays in the picture while
+    // the ball goes higher and comes back down.
+    const follow = standsOnMoon ? Math.min(y, TOP_Y) : toMoon ? Math.min(y, TOP_Y + MOON_HOVER) : y;
     if (run && (striking || run.miss)) figureY = THREE.MathUtils.damp(before, run.from, 6, dt);
-    else figureY = Math.abs(before - y) < 0.002 ? y : THREE.MathUtils.damp(before, y, run ? 2.4 : 4, dt);
+    else figureY = Math.abs(before - follow) < 0.002 ? follow : THREE.MathUtils.damp(before, follow, run ? 2.4 : 4, dt);
     if (figureY < 0.004) figureY = 0;
     heights.current.figure = figureY;
+    // Touchdown: once the Moon is in place and the avatar has come down onto it (on the last kick, after the ball).
+    if (run && toMoon && !run.grounded && run.touched && figureY - TOP_Y < 0.06) {
+      run.grounded = true;
+      dust.current.figure = now;
+    }
+    const grounded = run ? run.grounded : approach.current >= 1 && Math.abs(figureY - TOP_Y) < 0.06;
+    landing.current = THREE.MathUtils.damp(landing.current, grounded ? 1 : 0, 3, dt);
+    if (landing.current > 0.999) landing.current = 1;
     const air = THREE.MathUtils.clamp(figureY / 0.5, 0, 1);
     const thrust = dt > 0 ? THREE.MathUtils.clamp((figureY - before) / dt / 9, 0, 1) : 0;
     // How far the ball is above the avatar: the camera pulls back for that, not for the altitude itself.
     const lift = Math.max(0, y - figureY);
-    // In the spaceship the ball is up in the pilot's hand: that is where the picture's centre goes.
-    const held = gearLevelAt(figureY) >= SHIP_LEVEL && lift < 0.5;
     const speed = dt > 0 ? Math.max(0, (y - motion.current.y) / dt) : 0;
     motion.current.speed = THREE.MathUtils.damp(motion.current.speed, speed, 12, dt);
     motion.current.y = y;
     const ballScale = 1 + Math.min(1.5, lift * 0.07);
     if (ball.current) {
-      // In the spaceship the pilot holds the ball up (it is drawn with the ship, over the canvas).
-      ball.current.visible = !held;
+      ball.current.visible = !tricking;
       ball.current.position.set(0, BALL_RADIUS + y, 0);
       // Not to scale either: the ball grows as the camera pulls back, so it stays the thing to watch.
       ball.current.scale.setScalar(ballScale);
       if (lift > 0.01) { ball.current.rotation.x -= dt * 9; ball.current.rotation.z += dt * 2.2; }
     }
-    if (glow.current) glow.current.position.set(0, BALL_RADIUS + y, 0.4);
     if (trail.current) {
       // A tail of light below the ball, as long as it is fast.
       const length = Math.min(4.5, motion.current.speed * 0.12);
@@ -549,7 +918,7 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
     }
     if (shadow.current) {
       const material = shadow.current.material as THREE.MeshBasicMaterial;
-      material.opacity = 0.32 * Math.max(0, 1 - y / 4);
+      material.opacity = tricking ? 0 : 0.32 * Math.max(0, 1 - y / 4);
     }
     // The counter stops at the kick's own height: the hang at the top is not more altitude.
     const counted = run ? Math.min(y, Math.max(run.from, run.to)) : y;
@@ -558,28 +927,35 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
 
     // The camera rides a little above the ball and pulls back as the ground falls away; at rest it drifts, so the
     // scene is never a still picture.
-    const up = Math.max(0, lift - 0.6);
+    // On the way to the Moon the camera frames the landing, not the ball's overshoot, so the Moon stays in shot.
+    const framed = toMoon ? Math.max(0, Math.min(y, TOP_Y) - figureY) : lift;
+    const up = Math.max(0, framed - 0.6);
     const resting = up <= 0;
     const sway = resting ? Math.sin(now * 0.35) * 0.55 : 0;
     const shake = sinceContact >= 0 && sinceContact < 0.4 ? (1 - sinceContact / 0.4) * 0.07 : 0;
     // The lobby poses the avatar beside the title; from the first prompt on the ball is the centre of the picture.
     // Under the hot-air balloon the camera stands further back: the whole balloon fits over the avatar's head.
     const homeZ = intro ? CAMERA_HOME.z : PLAY_Z + (gearLevelAt(figureY) === BALLOON_LEVEL ? BALLOON_BACK : 0);
-    const lookBase = intro ? LOOK_HOME.y : PLAY_LOOK_Y + (held ? HELD_BALL_Y : 0);
+    const lookBase = intro ? LOOK_HOME.y : PLAY_LOOK_Y;
     const targetY = CAMERA_HOME.y + figureY + up;
     // Once the ball hangs at its height a panel rises over the bottom of the screen (`cover` of it): the camera steps
     // back and looks lower, so the avatar arrives and celebrates in the band that is left above the panel.
     const settle = sinceContact >= 0 ? 1 - Math.min(1, motion.current.speed / 6) : 0;
     const band = Math.max(0.2, 1 - cover - HUD_TOP);
     const settleZ = Math.max(homeZ, FIGURE_ROOM / (band * VIEW_SPAN));
+    // On the Moon the picture is wide enough for the flag, the avatar and the ball, even on a narrow phone.
+    const moon = landing.current;
+    const moonZ = MOON_SPAN / (VIEW_SPAN * (size.width / size.height));
+    const frameZ = settleZ + (Math.max(settleZ, moonZ) - settleZ) * moon;
     const flightZ = homeZ + Math.min(3.6, up * 0.16);
-    const targetZ = flightZ + (Math.max(flightZ, settleZ) - flightZ) * settle;
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, CAMERA_HOME.x + sway, resting ? 1.4 : 4, dt) + Math.sin(now * 91) * shake;
+    const settledZ = flightZ + (Math.max(flightZ, frameZ) - flightZ) * settle;
+    const targetZ = settledZ + (Math.max(settledZ, moonZ) - settledZ) * moon;
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, CAMERA_HOME.x + (MOON_LOOK_X - CAMERA_HOME.x) * moon + sway, resting ? 1.4 : 4, dt) + Math.sin(now * 91) * shake;
     camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, up > 0 ? 9 : 3.2, dt) + Math.cos(now * 77) * shake;
     camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 4, dt);
-    const hang = settle * (lookBase - FIGURE_ROOM / 2 + (0.5 - HUD_TOP - band / 2) * settleZ * VIEW_SPAN);
-    lookAt.current.y = THREE.MathUtils.damp(lookAt.current.y, lookBase + figureY + (intro ? Math.max(0, lift - 0.1) : lift) - hang, up > 0 ? 10 : 3.6, dt);
-    lookAt.current.x = THREE.MathUtils.damp(lookAt.current.x, resting && intro ? REST_LOOK_X : 0, 5, dt);
+    const hang = settle * (lookBase - FIGURE_ROOM / 2 + (0.5 - HUD_TOP - band / 2) * frameZ * VIEW_SPAN);
+    lookAt.current.y = THREE.MathUtils.damp(lookAt.current.y, lookBase + figureY + (intro ? Math.max(0, lift - 0.1) : framed) - hang, up > 0 ? 10 : 3.6, dt);
+    lookAt.current.x = THREE.MathUtils.damp(lookAt.current.x, resting && intro ? REST_LOOK_X : MOON_LOOK_X * moon, 5, dt);
     camera.lookAt(lookAt.current);
     camera.updateMatrixWorld();
 
@@ -587,14 +963,19 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
     const celebrates = run !== null && run.apexSent && run.to - run.from >= CELEBRATE_FROM_CLIMB;
     let jump = 0;
     let pose: FullBodyPose;
-    if (striking) pose = strikePose(strikeClock);
+    if (trickFrame) pose = trickFrame.body;
+    else if (striking) pose = strikePose(strikeClock);
     else if (celebrates) {
-      pose = celebratePose(now);
-      const beat = (now % 0.85) / 0.85;
-      if (beat >= 0.25 && beat < 0.8) jump = Math.sin(((beat - 0.25) / 0.55) * Math.PI) * 0.32;
+      // On the Moon the same celebration, in its gravity: slower beats, higher jumps.
+      const onMoon = landing.current > 0.98;
+      const beatS = onMoon ? MOON_BEAT_S : 0.85;
+      pose = celebratePose(onMoon ? now * (0.85 / MOON_BEAT_S) : now);
+      const beat = (now % beatS) / beatS;
+      if (beat >= 0.25 && beat < 0.8) jump = Math.sin(((beat - 0.25) / 0.55) * Math.PI) * (onMoon ? MOON_JUMP : 0.32);
     } else pose = air > 0.5 && gearLevelAt(figureY) < SAUCER_LEVEL ? hoverPose(now) : idlePose(now);
-    // Under a jetpack nobody stands still.
-    jump += figureY + air * Math.sin(now * 2.3) * 0.045;
+    const hop = jump;
+    // Under a jetpack nobody stands still (on the Moon's ground the avatar stands).
+    jump += figureY + air * (1 - landing.current) * Math.sin(now * 2.3) * 0.045;
     const foot = scratch.foot.set(FIGURE_X, jump, 0).project(camera);
     const fx = ((foot.x + 1) / 2) * size.width;
     const fy = ((1 - foot.y) / 2) * size.height;
@@ -604,7 +985,7 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
     const scale = (FIGURE_H * pxPerUnit) / FIGURE_H_PX;
     // Out of frame once the camera has left with the ball: nothing to draw.
     const gone = foot.z > 1 || fy - FIGURE_H_PX * scale > size.height;
-    onFigure(pose, gone ? null : `translate3d(${(fx - (FIGURE_W_PX / 2) * scale).toFixed(1)}px, ${(fy - FIGURE_H_PX * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`, { level: gearLevelAt(figureY), air, thrust, now });
+    onFigure(pose, gone ? null : `translate3d(${(fx - (FIGURE_W_PX / 2) * scale).toFixed(1)}px, ${(fy - FIGURE_H_PX * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`, { level: approach.current >= 1 ? gearLevelAt(Math.max(figureY, TOP_Y)) : Math.min(gearLevelAt(figureY), ROCKET_LEVEL), air, thrust, now, landed: grounded, hop: (hop * FIGURE_H_PX) / FIGURE_H }, trickFrame);
     if (figureShadow.current) {
       figureShadow.current.scale.setScalar(Math.max(0.2, 1 - jump * 0.5));
       (figureShadow.current.material as THREE.MeshBasicMaterial).opacity = 0.3 * Math.max(0, 1 - figureY / 3);
@@ -618,24 +999,30 @@ function Stage({ onFigure, rest, kick, cover, intro, skin, onAltitude, onApex, o
       {/* The low sun from one side, the floodlights' cool fill from the other. */}
       <directionalLight position={[7, 9, 8]} intensity={2.3} color="#ffd9b0" castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-normalBias={0.025} />
       <directionalLight position={[-8, 12, -4]} intensity={0.9} color="#bcd4ff" />
-      <Ground />
+      <Ground stadium={stadium} />
       <Clouds />
       <Stars />
-      <Landmarks />
+      <Landmarks approach={approach} />
+      <Earth landing={landing} />
+      <MoonSurface approach={approach} landing={landing} dust={dust} figureX={FIGURE_X} />
       <Streaks motion={motion} />
       {/* The avatar's shadow on the grass (the avatar itself is drawn over the canvas). */}
       <mesh ref={figureShadow} rotation={[-Math.PI / 2, 0, 0]} position={[FIGURE_X, 0.011, 0]}>
         <circleGeometry args={[0.42, 24]} />
         <meshBasicMaterial color="#020906" transparent opacity={0.3} depthWrite={false} />
       </mesh>
-      <mesh ref={ball} geometry={ballGeometry} position={[0, BALL_RADIUS, 0]} castShadow>
-        <meshStandardMaterial map={ballTexture} color={skin.tint} emissive={skin.glow} emissiveIntensity={skin.id === "match" ? 0.12 : 0.4} roughness={0.48} metalness={skin.id === "gold" ? 0.45 : 0.03} />
-      </mesh>
+      <group ref={ball} position={[0, BALL_RADIUS, 0]}>
+        {/* Each design loads behind a plain white ball, so the kick never flies without one. */}
+        <BallBoundary key={ballStyle}>
+          <Suspense fallback={<PlainBall />}>
+            {ballStyle === "classic" ? <ClassicBall /> : <BallSprite style={ballStyle} />}
+          </Suspense>
+        </BallBoundary>
+      </group>
       <mesh ref={trail} visible={false}>
         <primitive object={trailGeometry} attach="geometry" />
-        <meshBasicMaterial color={trailColour} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#fff3c4" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
       </mesh>
-      {skin.id !== "match" && <pointLight ref={glow} color={skin.glow} intensity={2.4} distance={5} />}
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} visible={false}>
         <ringGeometry args={[0.82, 1, 48]} />
         <meshBasicMaterial color="#ffffff" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
@@ -757,14 +1144,52 @@ function HeadGearArt() {
 const SAUCER_LIGHTS = [70, 132, 194, 248, 302, 364, 426];
 /** Under the boots, in the whole figure's units: a flying saucer to stand on. */
 function SaucerArt() {
+  const id = useId();
   return (
     <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className={ROOT_GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="saucer" aria-hidden>
-      <path d="M150 880 L346 880 L420 1040 L76 1040 Z" data-gear-beam fill="#9dffe0" opacity="0.32" />
-      <ellipse cx="248" cy="868" rx="120" ry="30" fill="#4a5063" />
-      <ellipse cx="248" cy="846" rx="250" ry="44" fill="#8a92a6" />
-      <ellipse cx="248" cy="836" rx="250" ry="40" fill="#d9dee8" />
-      <ellipse cx="248" cy="828" rx="170" ry="22" fill="#f4f7ff" />
-      {SAUCER_LIGHTS.map((x, i) => <circle key={x} cx={x} cy={850 + Math.sin((i / 6) * Math.PI) * 14} r="11" data-gear-light fill="#ffd24a" />)}
+      <defs>
+        <linearGradient id={`${id}beam`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c8fff0" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#7dffd8" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${id}rim`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f4f7ff" />
+          <stop offset="0.55" stopColor="#c4cbd9" />
+          <stop offset="1" stopColor="#7d859a" />
+        </linearGradient>
+        <linearGradient id={`${id}belly`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5d6578" />
+          <stop offset="1" stopColor="#2c3140" />
+        </linearGradient>
+        <radialGradient id={`${id}deck`} cx="0.42" cy="0.35" r="0.7">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#d3d9e6" />
+        </radialGradient>
+        <radialGradient id={`${id}glow`}>
+          <stop offset="0" stopColor="#eafff8" />
+          <stop offset="0.5" stopColor="#7dffd8" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#7dffd8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* The tractor beam: a soft cone fading out, with rings travelling down it. */}
+      <path d="M178 884 L318 884 L400 1090 L96 1090 Z" fill={`url(#${id}beam)`} />
+      {[930, 985, 1040].map((y, i) => (
+        <ellipse key={y} cx="248" cy={y} rx={92 + i * 40} ry={10 + i * 4} fill="none" stroke="#c8fff0" strokeWidth="3" opacity={0.45 - i * 0.12} />
+      ))}
+      {/* Belly, its glowing emitter, the rim and the deck the player stands on. */}
+      <ellipse cx="248" cy="866" rx="200" ry="40" fill={`url(#${id}belly)`} />
+      <ellipse cx="248" cy="884" rx="96" ry="22" fill={`url(#${id}glow)`} />
+      <ellipse cx="248" cy="878" rx="56" ry="12" fill="#eafff8" />
+      <ellipse cx="248" cy="846" rx="252" ry="44" fill={`url(#${id}rim)`} />
+      <ellipse cx="248" cy="834" rx="246" ry="36" fill="#e6eaf2" />
+      <ellipse cx="248" cy="828" rx="176" ry="22" fill={`url(#${id}deck)`} stroke="#b8c0cf" strokeWidth="3" />
+      <path d="M40 840 Q120 812 220 808" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
+      {SAUCER_LIGHTS.map((x, i) => (
+        <g key={x} data-gear-light>
+          <circle cx={x} cy={856 + Math.sin((i / 6) * Math.PI) * 12} r="20" fill="#ffd24a" opacity="0.3" />
+          <circle cx={x} cy={856 + Math.sin((i / 6) * Math.PI) * 12} r="9" fill="#fff3c4" />
+        </g>
+      ))}
     </svg>
   );
 }
@@ -815,66 +1240,22 @@ function RocketArt() {
   );
 }
 
-const SHIP_ENGINES = [128, 248, 368];
-/** Where the pilot holds the ball up (figure units): over the right hand, which is the ball's own spot in the scene. */
-const SHIP_BALL = { x: 440, y: 66 };
-/**
- * Over the whole figure at the very top: the avatar's own spaceship, seen from the front. The hull hides the body and
- * everything it wore; the head sits under the glass and the hands wave from the open sides of the cockpit.
- */
-function ShipArt({ skin }: { skin: BallSkin }) {
-  return (
-    <svg viewBox={`0 0 ${FULL_W} ${FULL_H}`} className={ROOT_GEAR_BOX} style={{ ...GEAR_FADE, opacity: 0 }} data-gear="ship" aria-hidden>
-      {SHIP_ENGINES.map((x) => (
-        <g key={x} data-gear-flame style={{ transformOrigin: `${x}px 800px` }}>
-          <path d={`M${x - 42} 798 Q${x - 46} 930 ${x} 1040 Q${x + 46} 930 ${x + 42} 798 Z`} fill="#4fc3ff" />
-          <path d={`M${x - 20} 798 Q${x - 22} 880 ${x} 950 Q${x + 22} 880 ${x + 20} 798 Z`} fill="#eafcff" />
-        </g>
-      ))}
-      {/* Fins. */}
-      <path d="M70 470 L-150 720 L-150 820 L80 760 Z" fill="#ff5d4a" />
-      <path d="M426 470 L646 720 L646 820 L416 760 Z" fill="#ff5d4a" />
-      <path d="M-150 760 L-150 820 L80 760 L80 720 Z" fill="#c9412f" />
-      <path d="M646 760 L646 820 L416 760 L416 720 Z" fill="#c9412f" />
-      {SHIP_ENGINES.map((x) => <path key={x} d={`M${x - 46} 770 L${x + 46} 770 L${x + 56} 812 L${x - 56} 812 Z`} fill="#4a5063" />)}
-      {/* The hull, up to the cockpit's rim under the chin. */}
-      <path d="M38 300 Q38 262 90 258 L406 258 Q458 262 458 300 L474 700 Q474 784 390 784 L106 784 Q22 784 22 700 Z" fill="#f4f7ff" />
-      <path d="M38 300 Q38 262 90 258 L150 258 L132 784 L106 784 Q22 784 22 700 Z" fill="#d9dee8" />
-      <path d="M26 560 L470 560 L472 620 L24 620 Z" fill="#ff5d4a" />
-      <circle cx="248" cy="430" r="62" fill="#ffd24a" />
-      <circle cx="248" cy="430" r="44" fill="#2148b8" />
-      <path d="M222 416 Q234 398 256 398" fill="none" stroke="#bfe6ff" strokeWidth="9" strokeLinecap="round" />
-      {[96, 400].map((x) => <circle key={x} cx={x} cy="690" r="20" data-gear-light fill="#ffd24a" />)}
-      {/* The glass over the pilot. */}
-      <path d="M70 262 Q60 -70 248 -74 Q436 -70 426 262 Z" fill="rgba(170,215,255,0.2)" stroke="#f4f7ff" strokeWidth="10" />
-      <path d="M112 120 Q118 -6 214 -36" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="14" strokeLinecap="round" />
-      <rect x="52" y="246" width="392" height="30" rx="15" fill="#8a92a6" />
-      {/* The ball, held up in the pilot's hand: it came all the way. */}
-      <g transform={`translate(${SHIP_BALL.x} ${SHIP_BALL.y})`}>
-        {skin.id !== "match" && <circle r="92" fill={skin.glow} opacity="0.35" />}
-        <circle r="70" fill={skin.tint} stroke="#1c2233" strokeWidth="6" />
-        <polygon points="0,-26 25,-8 15,21 -15,21 -25,-8" fill="#1c2233" />
-        {[0, 72, 144, 216, 288].map((turn) => <path key={turn} transform={`rotate(${turn})`} d="M0 -26 L0 -48 M-17 -66 L0 -48 L17 -66" fill="none" stroke="#1c2233" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />)}
-      </g>
-    </svg>
-  );
-}
-
 const UNDERLAY = <BackGearArt />;
 const OVERLAY = <HeadGearArt />;
 
-const GEAR_PARTS = ["pack", "balloon", "wings", "goggles", "scarf", "helmet", "saucer", "boosters", "rocket", "ship"] as const;
+const GEAR_PARTS = ["pack", "balloon", "wings", "goggles", "scarf", "helmet", "saucer", "boosters", "rocket", "suit", "flag"] as const;
 type GearPart = (typeof GEAR_PARTS)[number];
 interface GearEls {
   parts: Record<GearPart, SVGElement | null>; flames: SVGElement[]; flameFills: SVGElement[]; scarf: SVGElement | null; wings: SVGElement[];
-  lights: SVGElement[]; balloon: SVGElement | null; burner: SVGElement | null; shown: string;
+  lights: SVGElement[]; balloon: SVGElement | null; burner: SVGElement | null; flagDrop: SVGElement | null; root: HTMLElement; shown: string;
 }
 const findGear = (root: HTMLElement): GearEls => {
   const all = (selector: string) => [...root.querySelectorAll<SVGElement>(selector)];
   return {
     parts: Object.fromEntries(GEAR_PARTS.map((part) => [part, root.querySelector<SVGElement>(`[data-gear="${part}"]`)])) as Record<GearPart, SVGElement | null>,
     flames: all("[data-gear-flame]"), flameFills: all("[data-gear-flame-outer]"), scarf: root.querySelector<SVGElement>("[data-gear-scarf]"), wings: all("[data-gear-wing]"),
-    lights: all("[data-gear-light]"), balloon: root.querySelector<SVGElement>("[data-gear-balloon]"), burner: root.querySelector<SVGElement>("[data-gear-burner]"), shown: "",
+    lights: all("[data-gear-light]"), balloon: root.querySelector<SVGElement>("[data-gear-balloon]"), burner: root.querySelector<SVGElement>("[data-gear-burner]"),
+    flagDrop: root.querySelector<SVGElement>("[data-gear-flag-drop]"), root, shown: "",
   };
 };
 
@@ -882,24 +1263,32 @@ const findGear = (root: HTMLElement): GearEls => {
 function applyGear(els: GearEls, gear: FigureGear) {
   const flying = gear.air > 0.05;
   const level = flying ? gear.level : 0;
-  const shown = `${flying ? 1 : 0}:${level}`;
+  const shown = `${flying ? 1 : 0}:${level}:${gear.landed ? 1 : 0}`;
   if (els.shown !== shown) {
     els.shown = shown;
-    const ship = level >= SHIP_LEVEL;
-    const helmet = level >= 4 && !ship;
-    const rocket = level === ROCKET_LEVEL;
+    const moon = level >= MOON_LEVEL;
     const on: Record<GearPart, boolean> = {
-      pack: flying && !ship, goggles: level >= 1 && level < 4, scarf: level >= 1 && level < 4, balloon: level === BALLOON_LEVEL, wings: level >= 3 && level < ROCKET_LEVEL,
-      helmet, saucer: level >= SAUCER_LEVEL && level < ROCKET_LEVEL, boosters: level === BOOSTER_LEVEL, rocket, ship,
+      pack: flying, goggles: level >= 1 && level < 4, scarf: level >= 1 && level < 4, balloon: level === BALLOON_LEVEL, wings: level >= 3 && level < ROCKET_LEVEL,
+      helmet: level >= 4, saucer: level >= SAUCER_LEVEL && level < ROCKET_LEVEL, boosters: level === BOOSTER_LEVEL, rocket: level === ROCKET_LEVEL, suit: moon, flag: moon && !!gear.landed,
     };
     for (const part of GEAR_PARTS) { const el = els.parts[part]; if (el) el.style.opacity = on[part] ? "1" : "0"; }
+    // The flag is planted: its pole drops into the dust.
+    if (els.flagDrop) els.flagDrop.style.transform = moon && gear.landed ? "translateY(0px)" : "translateY(-420px)";
+    // The shirt goes white under the suit.
+    for (const img of els.root.querySelectorAll<HTMLImageElement>('[data-avatar-slot="jersey"] img')) img.style.filter = moon ? SUIT_SHIRT_FILTER : "";
     // Above the air the burn runs blue.
     for (const fill of els.flameFills) fill.setAttribute("fill", level >= 4 ? "#4fc3ff" : "#ff7a1a");
   }
+  const flag = els.parts.flag;
+  if (flag) {
+    const down = gear.landed && gear.hop ? `translateY(${gear.hop.toFixed(1)}px)` : "";
+    if (flag.style.transform !== down) flag.style.transform = down;
+  }
   if (!flying) return;
   const flicker = 0.12 * Math.sin(gear.now * 31) + 0.08 * Math.sin(gear.now * 47);
-  const burn = (0.42 + gear.thrust * 1.25 + flicker) * gear.air;
-  for (const flame of els.flames) flame.style.transform = `scale(${(0.8 + gear.thrust * 0.3).toFixed(2)}, ${Math.max(0.1, burn).toFixed(2)})`;
+  // Standing on the Moon the jetpack is off (it burns on the way down onto it).
+  const burn = gear.landed ? 0 : (0.42 + gear.thrust * 1.25 + flicker) * gear.air;
+  for (const flame of els.flames) flame.style.transform = `scale(${(0.8 + gear.thrust * 0.3).toFixed(2)}, ${(burn === 0 ? 0 : Math.max(0.1, burn)).toFixed(2)})`;
   if (level >= 1 && els.scarf) els.scarf.style.transform = `rotate(${(Math.sin(gear.now * 9) * 7 - gear.thrust * 26).toFixed(1)}deg)`;
   // The wings sweep back on the climb and rock a little in a hover.
   if (level >= 3) for (const wing of els.wings) wing.style.transform = `rotate(${(Math.sin(gear.now * 1.7) * 2.5 - gear.thrust * 16).toFixed(1)}deg)`;
@@ -915,7 +1304,7 @@ function applyGear(els: GearEls, gear: FigureGear) {
  * The scene alone, sized by its parent. `kick` plays once per key; clearing it leaves the ball waiting at `rest`.
  * `onAltitude` is called from the render loop (write it to the DOM, not to React state).
  */
-export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45, intro = false, skin, onAltitude, onApex, onContact, className }: {
+export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45, intro = false, ball: ballPick, flag: flagPick, onAltitude, onApex, onContact, className }: {
   customization: AvatarCustomization | null;
   /** Picks the look of a player without a saved avatar. */
   seed: number;
@@ -926,7 +1315,10 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   cover?: number;
   /** The lobby's framing: the avatar posed beside the title. Without it the ball is the centre of the picture. */
   intro?: boolean;
-  skin: BallSkin;
+  /** A ball to show instead of yours (the dev lab). */
+  ball?: BallStyle;
+  /** A country to plant on the Moon instead of your profile's (the dev lab); null: none, ours goes up. */
+  flag?: string | null;
   /** `progress`: 0 at the grass, 1 at the top of a perfect run. */
   onAltitude?: (metres: number, progress: number) => void;
   onApex?: (key: string) => void;
@@ -935,28 +1327,61 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
   className?: string;
 }) {
   const figure = useRef<{ root: HTMLDivElement | null; body: FullBodyEls | null; gear: GearEls | null }>({ root: null, body: null, gear: null });
+  const trickBody = useRef<HTMLDivElement>(null);
+  const trickBall = useRef<HTMLImageElement>(null);
   const keepRoot = useCallback((el: HTMLDivElement | null) => { figure.current.root = el; figure.current.gear = null; }, []);
   const keepBody = useCallback((els: FullBodyEls) => { figure.current.body = els; }, []);
-  const onFigure = useCallback((pose: FullBodyPose, transform: string | null, gear: FigureGear) => {
+  // On the Moon the legs are in the suit too (their colours are drawn by React; everything else is set per frame).
+  const [suited, setSuited] = useState(false);
+  const suitedNow = useRef(false);
+  const onFigure = useCallback((pose: FullBodyPose, transform: string | null, gear: FigureGear, trick: CardFrame | null) => {
+    const suit = gear.air > 0.05 && gear.level >= MOON_LEVEL;
+    if (suit !== suitedNow.current) { suitedNow.current = suit; setSuited(suit); }
     const { root, body } = figure.current;
     if (body) applyFullBodyPose(body, pose);
+    if (trickBody.current) trickBody.current.style.transform = trick ? `translate(${(trick.shift * ART_PX).toFixed(1)}px, ${(-trick.lift * ART_PX).toFixed(1)}px) rotate(${trick.tilt.toFixed(1)}deg)` : "";
+    const b = trick?.ball;
+    if (trickBall.current) {
+      trickBall.current.style.display = b ? "" : "none";
+      if (b) {
+        trickBall.current.style.transform = `translate(${((b.x - BALL_R) * ART_PX).toFixed(1)}px, ${((b.y - BALL_R) * ART_PX).toFixed(1)}px) rotate(${b.rot.toFixed(0)}deg)`;
+        trickBall.current.style.zIndex = b.behind ? "0" : "2";
+        trickBall.current.style.opacity = b.opacity < 0.999 ? b.opacity.toFixed(2) : "";
+      }
+    }
     if (!root) return;
     applyGear((figure.current.gear ??= findGear(root)), gear);
     root.style.opacity = transform ? "1" : "0";
     if (transform) root.style.transform = transform;
   }, []);
+  // Your equipped ball (the free classic one if you have none) and your ground (the standard bowl if you have none).
+  const equipped = useMyCosmetics().ball;
+  const ball: BallStyle = ballPick ?? (BALL_STYLES.some((b) => b.id === equipped) ? (equipped as BallStyle) : "classic");
+  const theme = useMyStadium().theme?.stadium ?? null;
+  const country = useAuthStore((s) => s.user?.country ?? null);
+  const flag = flagPick !== undefined ? flagPick : moonFlag(country);
+  const look = customization ?? FALLBACK_AVATAR;
+  const overlay = useMemo(() => <><SuitArt customization={look} flag={flag} style={{ ...GEAR_FADE, opacity: 0 }} />{OVERLAY}</>, [look, flag]);
+  const [tier] = useState(initialTier);
+  const spec = TIER_SPEC[tier === "2d" ? "low" : tier];
+  // The fans stop once the climb leaves them too small to see move (an old phone: as soon as the ball is up).
+  const stadium = useMemo<StadiumStage>(() => ({ theme, detail: detailForTier(tier), exterior: tier === "high", holdAbove: spec.crowd ? 40 : 12 }), [theme, tier, spec.crowd]);
+  // The lobby's freestyle, planned for this look's hair (headers meet the top of it).
+  const headTop = headTopOf(customization ?? FALLBACK_AVATAR);
+  const reduced = usePrefersReducedMotion();
+  const tricks = useMemo(() => (reduced ? [] : FREESTYLE.map((id) => moveFor(id, headTop))), [reduced, headTop]);
   return (
     <div className={cn("overflow-hidden", className)}>
       <SceneBoundary>
       <Canvas
-        shadows={{ type: THREE.PCFShadowMap }}
-        dpr={[1, 1.5]}
+        shadows={spec.shadows ? { type: THREE.PCFShadowMap } : false}
+        dpr={spec.dpr}
         camera={{ position: CAMERA_HOME.toArray(), fov: FOV, near: 0.1, far: 520 }}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+        gl={{ antialias: spec.antialias, alpha: false, powerPreference: "high-performance" }}
         onCreated={({ camera }) => camera.lookAt(REST_LOOK_X, LOOK_HOME.y, 0)}
       >
         <Suspense fallback={null}>
-          <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} intro={intro} skin={skin} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
+          <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} intro={intro} ball={ball} stadium={stadium} tricks={tricks} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
         </Suspense>
       </Canvas>
       </SceneBoundary>
@@ -966,8 +1391,13 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
         <BoostersArt />
         <SaucerArt />
         <RocketArt />
-        <AvatarFullBody customization={customization ?? FALLBACK_AVATAR} seed={seed % 6} onEls={keepBody} style={{ width: "100%" }} upperUnderlay={UNDERLAY} upperOverlay={OVERLAY} />
-        <ShipArt skin={skin} />
+        <FlagArt flag={flag} style={{ ...GEAR_FADE, opacity: 0 }} />
+        {/* The lobby trick's ball, in the figure's own art units (behind or in front of the body, as the move says). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={trickBall} src={ballImage(ball)} onError={(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = ballImage("classic"); } }} alt="" className="absolute left-0 top-0" style={{ display: "none", width: 2 * BALL_R * ART_PX, height: 2 * BALL_R * ART_PX }} />
+        <div ref={trickBody} className="relative z-[1]" style={{ transformOrigin: `${PIVOT[0] * ART_PX}px ${PIVOT[1] * ART_PX}px` }}>
+          <AvatarFullBody customization={look} seed={seed % 6} onEls={keepBody} movingArms="auto" style={{ width: "100%" }} upperUnderlay={UNDERLAY} upperOverlay={overlay} kit={suited ? SUIT_KIT : undefined} />
+        </div>
       </div>
     </div>
   );

@@ -604,6 +604,94 @@ const de: Copy = {
   },
 };
 
+const id: Copy = {
+  brandA: "Menit",
+  brandB: "Berapa?",
+  pageName: "Tebak Menit Gol",
+  round: (n, total) => `Gol ${n} / ${total}`,
+  withData: "Dengan data",
+  score: "Poin kamu",
+  scoredBy: "Pencetak gol",
+  goalOf: (a, b) => `Berhasil menjadikannya ${a}-${b}`,
+  penalty: "adu penalti",
+  aet: "Babak tambahan",
+  leg: { 1: "leg pertama", 2: "leg kedua" },
+  stages: { final: "Final", third: "Perebutan tempat ketiga", semi: "Semifinal", quarter: "Perempat final", r16: "Babak 16 besar", r32: "Babak 32 besar", group: "Babak grup", playoff: "Play-off", other: "" },
+  group: (g) => `Grup ${g}`,
+  comps: { FIWC: "Piala Dunia", EURO: "Euro", COPA: "Copa América", CL: "Liga Champions", EL: "Liga Europa", CLI: "Libertadores", KLUB: "Piala Dunia Antarklub", USC: "Piala Super UEFA" },
+  inputLabel: "Gol terjadi pada menit berapa?",
+  minuteBox: "Menit",
+  seatScore: (name: string, points: number) => `${name}: ${points} poin`,
+  inputPlaceholder: "Menit",
+  inputHint: "Waktu tambahan: 45+2 → masukkan 47",
+  invalidMinute: "Masukkan menit antara 1 dan 130.",
+  confirm: "Konfirmasi",
+  exact: "Tepat menitnya! +3",
+  off: (diff, points) => `Selisih ${diff} menit${points > 0 ? ` · +${points}` : ""}`,
+  was: (minute) => `Jawabannya ${minute}`,
+  yourGuess: (minute) => `Jawabanmu ${minute}`,
+  next: "Gol berikutnya",
+  finish: "Lihat hasil",
+  photo: "Foto",
+  intro: {
+    lines: [
+      "10 gol terkenal setiap hari: tebak menit terjadinya masing-masing gol.",
+      "Menit tepat: 3 poin. Selisih 2 menit: 2. Selisih 5 menit: 1.",
+      "Waktu tambahan ikut dihitung: gol pada 90+3 berarti menit ke-93.",
+    ],
+    start: "Main",
+    resume: (n) => `Lanjut · gol ${n}`,
+    past: "Hari-hari sebelumnya",
+    newBoard: "10 gol baru setiap hari pukul 00:00 (waktu Argentina).",
+    soon: "Gol pertama segera hadir.",
+  },
+  end: {
+    score: "Poin",
+    of: (max) => `dari ${max}`,
+    exact: "Tepat",
+    avgOff: "Rata-rata selisih",
+    minutes: (n) => `${n} mnt`,
+    streak: "Rentetan hari",
+    days: (n) => (n === 1 ? "1 hari" : `${n} hari`),
+    comeBack: "10 gol baru besok.",
+    share: "Bagikan",
+    whatsapp: "WhatsApp",
+    copy: "Salin",
+    copied: "Tersalin!",
+    past: "Mainkan permainan dari hari sebelumnya",
+    more: "Game lainnya",
+    answers: "Gol-golnya",
+    you: "Kamu",
+  },
+  archive: { title: "Hari-hari sebelumnya", played: (s) => `${s} poin`, inProgress: "Sedang berlangsung", notPlayed: "Belum dimainkan", today: "Hari ini", back: "Kembali" },
+  shareText: (n, score, grid, url) => `Menit Berapa? #${n} — ${score}/30
+${grid}
+Bisa kalahkan saya? ${url}`,
+  report: "Laporkan kesalahan pada gol ini",
+  reported: "Terima kasih! Kami akan memeriksanya.",
+  exit: "Keluar",
+  loading: "Memuat gol…",
+  loadError: "Gol gagal dimuat. Coba lagi sebentar.",
+  retry: "Coba lagi",
+  actionError: "Koneksi terputus. Coba lagi.",
+  restarted: "Permainanmu berubah (di perangkat lain atau karena koreksi). Kami memuat ulang permainan.",
+  dayOver: "Hari di Argentina sudah berakhir: gol-gol baru tersedia.",
+  guestYesterday: "Kamu sedang memainkan gol dari hari sebelumnya. Buat akun untuk memainkan gol hari ini dan ikut peringkat.",
+  playToday: "Mainkan gol hari ini",
+  maintenance: "Game sedang dalam pemeliharaan. Coba lagi sebentar.",
+  sessionChanged: "Sesi berubah. Mulai lagi.",
+  board: {
+    title: "Peringkat hari ini",
+    players: (n) => (n === 1 ? "1 pemain selesai" : `${n} pemain selesai`),
+    empty: "Belum ada yang menyelesaikan gol hari ini. Jadilah yang pertama!",
+    rank: (r) => `Peringkat #${r}`,
+    join: "Buat akun untuk ikut peringkat hari ini",
+    joinButton: "Ikut peringkat",
+    unranked: "Hari-hari sebelumnya tidak dihitung dalam peringkat.",
+    guestPlay: "Kamu bermain sebagai tamu: skormu tidak masuk peringkat.",
+  },
+};
+
 const it: Copy = {
   brandA: "A che",
   brandB: "minuto?",
@@ -864,8 +952,8 @@ const el: Copy = {
   },
 };
 
-const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, it, fr, el };
+const COPY: Record<string, Copy> = { es, en, ka, tr, ru, pt, de, id, it, fr, el };
 
 export const minutoCopy = (locale: string): Copy => COPY[locale] ?? en;
 
-export const nameFor = (name: LocalizedName, locale: string): string => (locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" ? (name as LocalizedName & { fr?: string; it?: string; el?: string })[locale] ?? name.en : name[(locale as MinutoLocale)] ?? name.en);
+export const nameFor = (name: LocalizedName, locale: string): string => (locale === "pt" || locale === "de" || locale === "fr" || locale === "el" || locale === "it" || locale === "id" ? (name as LocalizedName & { fr?: string; it?: string; id?: string; el?: string })[locale] ?? name.en : name[(locale as MinutoLocale)] ?? name.en);

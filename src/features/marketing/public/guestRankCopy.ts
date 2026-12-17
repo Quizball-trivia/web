@@ -36,6 +36,11 @@ export const guestRankCopy: Record<SeoPageLocale, { signup: string; provisional:
     provisional: "Seu ranking de visitante é temporário. Cadastre-se neste dispositivo para manter sua posição e seu progresso e entrar na classificação.",
     practice: "Treine grátis contra bots. Cadastre-se para jogar partidas ranqueadas e salvar seu progresso. Os pontos de treino não são transferidos.",
   },
+  id: {
+    signup: "Daftar",
+    provisional: "Peringkat tamu kamu hanya sementara. Daftar di perangkat ini untuk menyimpan peringkat dan progres, lalu bergabung ke papan peringkat.",
+    practice: "Berlatih gratis melawan bot. Daftar untuk bermain dalam pertandingan berperingkat dan menyimpan progres. Skor latihan tidak akan terbawa.",
+  },
   it: {
     signup: "Registrati",
     provisional: "La posizione da ospite è temporanea. Registrati su questo dispositivo per conservare la tua posizione e i tuoi progressi ed entrare in classifica.",

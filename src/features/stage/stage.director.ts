@@ -10,7 +10,7 @@ import { clipPose, blankPose, CUTOUT_H, type CutoutPose } from '@/features/zone-
 import { celebrationOf } from '@/features/locker-games/items';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import { StageCrowd, type CrowdHalf } from './stageCrowd';
-import { KICKS, kickPose, pickKick, type KickKind } from './kicks';
+import { KICKS, kickPose, kickReach, pickKick, type KickKind } from './kicks';
 import type { StageEvent } from './stageCue';
 import { KICK_LAND_MS, QUICK_SHOT_LAND_MS, STREET_KICK_LAND_MS } from './stageTiming';
 import { frameDistance, type StageSetLayout } from './set/stageSet';
@@ -24,6 +24,9 @@ const STRIKE_S = 1.45;
 const CONTACT_S = 0.72;
 const FLIGHT_S = 0.95;
 const HOP_S = 0.85;
+/** A seat's tifo after a right answer: how long it stays up, and the least time before the next one. */
+const CHEER_S = 3.2;
+const CHEER_GAP_S = 6;
 export { KICK_LAND_MS, stageCelebrationMs } from './stageTiming';
 const LINEUP_WALK_S = 1.6;
 
@@ -235,6 +238,7 @@ export class StageDirector {
   lite = false;
   items: StageSeatItems[] = [];
   private lastKick: (KickKind | null)[] = [];
+  private lastCheer: number[] = [];
   /** Which claims a ground board gets: the match kicks, or street tricks (`?moves=street`). */
   private kickSet: 'match' | 'street' = 'match';
   setKickSet(set: 'match' | 'street') {
@@ -284,6 +288,7 @@ export class StageDirector {
     this.actors = Array.from({ length: n }, (_, i) => this.actors[i] ?? { x: 0, z: LINE_Z, face: i % 2 ? -1 : 1, segments: [], pose: blankPose(), phase: (i * 0.37) % 1 });
     this.balls = Array.from({ length: n }, () => null);
     this.lastKick = Array.from({ length: n }, () => null);
+    this.lastCheer = [];
     this.lineups = Array.from({ length: n }, () => null);
     this.layoutKey = '';
     this.placed = false;
@@ -400,6 +405,14 @@ export class StageDirector {
     this.placed = r;
   }
 
+  /** A seat's answer goes in: their own tifo goes up in their half for a moment (not again while one is still up). */
+  private cheer(seat: number, at: number) {
+    const tifo = this.items[seat]?.tifo;
+    if (this.reduced || !tifo || at - (this.lastCheer[seat] ?? -100) < CHEER_GAP_S) return;
+    // A walk-on mosaic still up (or coming) keeps the stands: no cheer replaces it.
+    if (this.crowd.raiseTifo(halfOf(seat), tifo, at, CHEER_S, true)) this.lastCheer[seat] = at;
+  }
+
   private turn(now: number) {
     this.keepBusy(now + 1.2);
   }
@@ -411,6 +424,7 @@ export class StageDirector {
 
   private correct(seat: number, now: number) {
     this.crowd.react(halfOf(seat), 'applause', now, 2.2);
+    this.cheer(seat, now);
     if (!this.reduced && !this.backedUp(seat, now)) this.act(seat, Math.max(now, this.freeAt(seat, now)), HOP_S, 'celebrate');
     this.keepBusy(now + 1.2);
   }
@@ -424,6 +438,7 @@ export class StageDirector {
   private score(seat: number, now: number) {
     if (this.backedUp(seat, now)) {
       this.crowd.react(halfOf(seat), 'erupt', now, 2.6);
+      this.cheer(seat, now);
       return;
     }
     const start = Math.max(now, this.freeAt(seat, now));
@@ -434,6 +449,7 @@ export class StageDirector {
     const to = new THREE.Vector3(this.home[seat].x * 0.3, 9, -34);
     this.balls[seat] = this.reduced ? null : { t0: contact, t1: contact + FLIGHT_S, from, to };
     this.crowd.react(halfOf(seat), 'erupt', contact, 2.6);
+    this.cheer(seat, contact + FLIGHT_S);
     this.keepBusy(contact + FLIGHT_S + 0.3);
   }
 
@@ -475,16 +491,17 @@ export class StageDirector {
     const face: 1 | -1 = k.away ? (-towards as 1 | -1) : towards;
     const end = this.act(seat, now + runS, k.length, `kick_${kind}`, face);
     const contact = now + runS + k.contact;
-    const from = new THREE.Vector3(spot.x - stand * 0.45, k.strikeY, spot.z - 0.2);
+    const from = new THREE.Vector3(spot.x + (k.reach === undefined ? -stand * 0.45 : face * k.reach), k.strikeY, spot.z - 0.2);
     this.balls[seat] = { t0: contact, t1: contact + k.flight, from, to, arc: k.arc, r: 0.5, before: k.before, shown: now + runS, foot: new THREE.Vector3(spot.x - stand * 0.45, 0.5, spot.z - 0.2) };
     const back = this.run(seat, end, this.home[seat]);
     this.keepBusy(Math.max(land + 0.5, back + 0.1));
   }
 
   /** At the game's set: a run-up and one of the kicks (or a short strike), the ball flying to the point and, if it is off, back out. */
-  private shoot(seat: number, point: { x: number; y: number; z: number }, now: number, o: { off?: boolean; quick?: boolean; finisher?: boolean }) {
+  private shoot(seat: number, point: { x: number; y: number; z: number }, now: number, o: { off?: boolean; quick?: boolean; finisher?: boolean; kick?: KickKind }) {
     const land = now + (o.quick ? QUICK_SHOT_LAND_MS : KICK_LAND_MS) / 1000;
     this.crowd.react(halfOf(seat), o.off ? 'ooh' : o.finisher ? 'erupt' : 'applause', land, 2.4);
+    if (!o.off) this.cheer(seat, land);
     if (this.reduced) {
       this.keepBusy(now + 0.4);
       return;
@@ -495,27 +512,44 @@ export class StageDirector {
     a.segments = a.segments.filter((s) => s.t1 <= now);
     if (o.quick) {
       const contact = land - 0.58;
-      this.act(seat, contact - CONTACT_S, STRIKE_S, 'strike', point.x >= h.x ? 1 : -1);
-      const foot = new THREE.Vector3(h.x + (point.x >= h.x ? 0.5 : -0.5), 0.36, h.z + 0.1);
+      // Struck from wherever the figure is (a celebration or run back it was in is cut short), then home.
+      const at = this.endPoint(a);
+      const right = point.x >= at.x;
+      const strikeEnd = this.act(seat, contact - CONTACT_S, STRIKE_S, 'strike', right ? 1 : -1);
+      const foot = new THREE.Vector3(at.x + (right ? 0.5 : -0.5), 0.36, at.z + 0.1);
       this.balls[seat] = { t0: contact, t1: land, from: foot, to, arc: 0.7, r: 0.42, shown: now, off: o.off };
-      this.keepBusy(land + 1.2);
+      const back = this.run(seat, strikeEnd, h);
+      this.keepBusy(Math.max(land + 1.2, back + 0.1));
       return;
     }
-    const kind = pickKick({ finisher: !!o.finisher, last: this.lastKick[seat] ?? null, lite: this.lite, rand: Math.random });
+    const kind = o.kick ?? pickKick({ finisher: !!o.finisher, last: this.lastKick[seat] ?? null, lite: this.lite, rand: Math.random });
     this.lastKick[seat] = kind;
     const k = KICKS[kind];
     const side = h.x <= 0 ? -1 : 1;
     const stand = k.away ? -side : side;
-    // Struck from between the seat's own spot and below the target, so the ball always has somewhere to go.
-    const spot = this.set?.kickFrom === 'side' ? { x: h.x * 0.9, z: h.z + 1.2 } : { x: h.x * 0.45 + point.x * 0.3, z: h.z + 0.5 };
+    // Struck from between the seat's own spot and below the target, so the ball always has somewhere to go; pulled in
+    // as far as the kick throws the figure (and the ball it meets) outwards, the way it will really face.
+    const raw = this.set?.kickFrom === 'side' ? { x: h.x * 0.9, z: h.z + 1.2 } : { x: h.x * 0.45 + point.x * 0.3, z: h.z + 0.5 };
+    const rawTowards: 1 | -1 = point.x >= raw.x ? 1 : -1;
+    const rawFace: 1 | -1 = k.away ? (-rawTowards as 1 | -1) : rawTowards;
+    const touch = k.reach !== undefined && rawFace === side ? Math.abs(k.reach) + 0.5 : 0;
+    const margin = Math.max(2, 0.8 + kickReach(kind, rawFace, side), touch);
+    const spot = { x: this.inView(raw.x, raw.z, margin), z: raw.z };
     const runS = Math.max(0.3, KICK_LAND_MS / 1000 - k.contact - k.flight);
     a.segments.push({ t0: now, t1: now + runS, from: this.endPoint(a), to: spot, clip: 'run' });
     const towards: 1 | -1 = point.x >= spot.x ? 1 : -1;
-    const end = this.act(seat, now + runS, k.length, `kick_${kind}`, k.away ? (-towards as 1 | -1) : towards);
+    const face: 1 | -1 = k.away ? (-towards as 1 | -1) : towards;
+    const end = this.act(seat, now + runS, k.length, `kick_${kind}`, face);
     const contact = now + runS + k.contact;
-    const from = new THREE.Vector3(spot.x - stand * 0.45, k.strikeY, spot.z - 0.2);
+    const from = new THREE.Vector3(spot.x + (k.reach === undefined ? -stand * 0.45 : face * k.reach), k.strikeY, spot.z - 0.2);
     this.balls[seat] = { t0: contact, t1: contact + k.flight, from, to, arc: Math.min(0.8, k.arc), r: 0.42, before: k.before, shown: now + runS, foot: new THREE.Vector3(spot.x - stand * 0.45, 0.5, spot.z - 0.2), off: o.off };
-    const back = this.run(seat, end, h);
+    // A big one that goes in: the seat's own celebration back on its own spot, off the board the player still reads
+    // (struck from in front of it, it would stand over a row's clue; a winner's comes with the win).
+    let back = this.run(seat, end, h);
+    if (!o.off && !o.finisher) {
+      const celebration = celebrationOf(this.items[seat]?.celebration ?? 'classic');
+      back = this.act(seat, Math.max(back, land + 0.1), celebration.length + 0.2, `celebrate_${celebration.id}`, h.x <= 0 ? 1 : -1);
+    }
     this.keepBusy(Math.max(land + 1.2, back + 0.1));
   }
 
@@ -548,7 +582,10 @@ export class StageDirector {
 
   private win(seat: number, now: number) {
     const winner = halfOf(seat);
+    if (this.actors.length > 1) this.crowd.lower(winner === 'you' ? 'them' : 'you');
     const tifo = this.items[seat]?.tifo;
+    // Rivals share a half: another rival's tifo there comes down too, so only the winner's flies.
+    if (tifo && this.actors.some((_, i) => i !== seat && halfOf(i) === winner)) this.crowd.lower(winner);
     if (tifo) this.crowd.raiseTifo(winner, tifo, now + 0.1, 7);
     this.crowd.react(winner, 'erupt', now, 7);
     if (this.actors.length > 1) this.crowd.react(winner === 'you' ? 'them' : 'you', 'despair', now, 5);
@@ -557,21 +594,43 @@ export class StageDirector {
       return;
     }
     this.actors.forEach((_, i) => {
-      if (i !== seat) this.act(i, Math.max(now, this.freeAt(i, now)), 2.2, 'groan');
+      if (i !== seat) this.groanNow(i, now, 0, 2.2);
     });
     this.celebrate(seat, now);
+  }
+
+  /**
+   * x pulled in so a figure there (`margin`: how far its pose reaches sideways) stays in the picture: a spot nearer the
+   * camera than the set sees less width, and on a narrow phone the set already fills it.
+   */
+  private inView(x: number, z: number, margin: number): number {
+    if (!this.set) return x;
+    const fr = this.set.frame;
+    const d = frameDistance(fr, this.setAspect, STAGE_FOV);
+    const half = Math.tan((STAGE_FOV * Math.PI) / 360) * this.setAspect * Math.max(1, d - (z - fr.z)) - margin;
+    return half > 0 ? THREE.MathUtils.clamp(x, fr.x - half, fr.x + half) : fr.x;
   }
 
   /** Where a celebration plays: out front in the middle of a band; in a wing, a step forward on the spot. */
   private celebrateSpot(seat: number): { x: number; z: number } {
     const h = this.home[seat];
-    if (this.set) return { x: h.x * (this.set.kickFrom === 'side' ? 0.95 : 0.55), z: h.z + 1.2 };
+    if (this.set) return { x: this.inView(h.x * (this.set.kickFrom === 'side' ? 0.95 : 0.55), h.z + 1.2, 1.4), z: h.z + 1.2 };
     if (this.groundFit) return this.groundFit.wide ? { x: h.x, z: h.z + 1.6 } : { x: h.x * 0.3, z: h.z + 0.4 };
     return this.fit.wings ? { x: h.x, z: h.z + 1.2 } : { x: h.x * 0.25, z: h.z + 1.4 };
   }
 
   private celebrate(seat: number, now: number) {
     const a = this.actors[seat];
+    // Already celebrating the shot that won it (a big hit's own celebration): keep it, give it the camera.
+    const going = a.segments.find((s) => s.clip.startsWith('celebrate_') && s.t1 > now);
+    if (going) {
+      if (!this.fit.wings && !this.ground) {
+        this.shot(Math.max(now, going.t0 - 0.4), { kind: 'celebrate', seat });
+        this.shot(going.t1 + 0.4, { kind: 'game' });
+      }
+      this.keepBusy(going.t1 + 2.2);
+      return;
+    }
     a.segments = a.segments.filter((s) => s.t1 <= now);
     const there = this.run(seat, now, this.celebrateSpot(seat));
     const celebration = celebrationOf(this.items[seat]?.celebration ?? 'classic');
@@ -589,8 +648,17 @@ export class StageDirector {
   private draw(now: number) {
     this.crowd.react('you', 'applause', now + 0.5, 2.6);
     this.crowd.react('them', 'applause', now + 0.5, 2.6);
-    if (!this.reduced) this.actors.forEach((_, i) => this.act(i, Math.max(now + 0.4, this.freeAt(i, now)), 1.8, 'groan'));
+    if (!this.reduced) this.actors.forEach((_, i) => this.groanNow(i, now, 0.4, 1.8));
     this.keepBusy(now + 3);
+  }
+
+  /** It's over and this seat didn't win it: a celebration still queued from its last shot gives way to the groan. */
+  private groanNow(seat: number, now: number, delay: number, length: number) {
+    const a = this.actors[seat];
+    const cut = a.segments.findIndex((s) => s.clip.startsWith('celebrate') && s.t1 > now);
+    if (cut >= 0) a.segments = a.segments.slice(0, cut);
+    const end = this.act(seat, Math.max(now + delay, this.freeAt(seat, now)), length, 'groan');
+    if (cut >= 0) this.run(seat, end, this.home[seat]);
   }
 
   private preview(seat: number, now: number) {
@@ -609,6 +677,7 @@ export class StageDirector {
 
   private reset(now: number) {
     this.crowd.calm();
+    this.lastCheer = [];
     this.lineups = this.lineups.map(() => null);
     this.balls = this.balls.map(() => null);
     this.active = null;

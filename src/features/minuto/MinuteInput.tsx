@@ -52,7 +52,7 @@ export function MinuteInput({ locale, busy, onSubmit, autoFocus = true, id = "mi
             aria-describedby={`${id}-hint`}
             aria-invalid={invalid}
             disabled={busy}
-            className="h-full w-full bg-transparent text-center text-4xl font-black tabular-nums text-white placeholder:text-white/35 focus:outline-none disabled:opacity-60"
+            className="h-full w-full bg-transparent text-center text-4xl font-black tabular-nums text-white placeholder:text-white/70 focus:outline-none disabled:opacity-60"
             style={poppins}
           />
           <span aria-hidden className="pointer-events-none absolute right-3 top-2 text-2xl font-black text-white/60">&apos;</span>

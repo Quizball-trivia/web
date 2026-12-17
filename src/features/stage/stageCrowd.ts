@@ -62,12 +62,20 @@ export class StageCrowd {
   }
 
   /** A tifo goes up at `at` for `length` s (false: unknown or Matchday Mix — nothing to raise). */
-  raiseTifo(half: CrowdHalf, tifoId: string, at: number, length: number): boolean {
+  /** `keep`: a mosaic already up or waiting stays (one is shown at a time, and a new one replaces it at once). */
+  raiseTifo(half: CrowdHalf, tifoId: string, at: number, length: number, keep = false): boolean {
     const scene = tifoScene(tifoId, this.teams.colors[half]);
     if (!scene) return false;
+    if (isMosaic(scene) && keep && this.mosaic) return false;
     if (isMosaic(scene)) this.mosaic = { id: tifoId, half, scene, from: at, until: at + length };
     else this.cues[half].push({ kind: 'tifo', from: at, until: at + length, scene, tifoId });
     return true;
+  }
+
+  /** A half's tifo comes down (it lost): the winner's goes up alone. */
+  lower(half: CrowdHalf) {
+    this.cues[half] = this.cues[half].filter((c) => c.kind !== 'tifo');
+    if (this.mosaic?.half === half) this.mosaic = null;
   }
 
   /** Everything stops (a new board): the stands settle. */

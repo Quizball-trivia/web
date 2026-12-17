@@ -15,7 +15,7 @@ import { usePlayerAvatar } from '@/hooks/usePlayerAvatar';
 import { cn } from '@/lib/utils';
 import type { WlAnswerAck, WlDispatchEventPayload } from '@/lib/realtime/socket.types';
 import { skyShotCopy } from '@/features/sky-shot/skyShot.copy';
-import { BALL_SKINS, formatAltitude, heightOfScore, MAX_SCORE, metresAt, TIER_EMOJI, TOP_Y } from '@/features/sky-shot/skyShot.logic';
+import { formatAltitude, heightOfScore, MAX_SCORE, metresAt, TIER_EMOJI, TOP_Y } from '@/features/sky-shot/skyShot.logic';
 import { AltitudeGauge, altitudeOfScore, Burst, Chips, GLASS, Logo, Pips, ROUND, Sheet, TIER_GLOW, TimerRing, useVisibleViewport } from '@/features/sky-shot/skyShot.hud';
 import type { SkyShotKick } from '@/features/sky-shot/SkyShotScene';
 
@@ -295,7 +295,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
 
   return (
     <div lang="ka" className="fixed inset-x-0 z-[110] select-none overflow-hidden bg-skyshot-deep font-fun text-white" style={{ top: viewport?.top ?? 0, height: viewport ? viewport.height : '100dvh' }} data-sky-shot>
-      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked * scale} kick={canAnswer ? kick : null} cover={intro ? 0.6 : 0.47} intro={intro} skin={BALL_SKINS[0]} onAltitude={onAltitude} onApex={onApex} />
+      <SkyShotScene className="absolute inset-0" customization={avatarCustomization} seed={seed} rest={banked * scale} kick={canAnswer ? kick : null} cover={intro ? 0.6 : 0.47} intro={intro} onAltitude={onAltitude} onApex={onApex} />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/70 to-transparent" />
       <div className="pointer-events-none absolute inset-0">
