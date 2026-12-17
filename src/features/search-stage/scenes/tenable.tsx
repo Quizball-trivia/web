@@ -101,6 +101,9 @@ function TenableProp({ api, running, reduced }: SceneProps) {
     await a.wait(300);
     now.half += 1;
     if (now.half < halves.length) return;
+    // Advance before the cancellable ending so a restart always has a valid half.
+    now.game += 1;
+    now.half = 0;
     const top: Side | 'both' = now.hits.me === now.hits.rival ? 'both' : now.hits.me > now.hits.rival ? 'me' : 'rival';
     setWinner(top);
     if (top === 'both') a.cheer('both', 1500);
@@ -113,8 +116,6 @@ function TenableProp({ api, running, reduced }: SceneProps) {
     setLives(FULL_LIVES);
     setWinner(null);
     await a.wait(450);
-    now.game += 1;
-    now.half = 0;
   });
 
   const count = (side: Side) => lit.filter((s) => s === side).length;
