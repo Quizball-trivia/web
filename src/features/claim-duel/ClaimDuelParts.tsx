@@ -7,6 +7,8 @@ import { Check, WifiOff } from "lucide-react";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import type { ReviewRow } from "@/features/online-kit/reviewRows";
+import { MatchReview } from "@/features/online-kit/MatchReview";
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats } from "@/features/wordgames/RoomGameShell";
@@ -54,6 +56,12 @@ export function LeaveSheet({ open, onStay, onLeave, locale }: { open: boolean; o
       <QuietButton className="mt-3" onClick={onLeave}>{c.leaveYes}</QuietButton>
     </Sheet>
   );
+}
+
+/** The finished match's rounds under the result. */
+export function DuelReview({ rows, snapshot, seats, me, locale }: { rows: readonly ReviewRow[]; snapshot: RoomStatePayload; seats: readonly SeatRow[]; me: number; locale: string }) {
+  const rival = wordSeats(snapshot, seats).find((s) => s.seat !== me)?.name ?? wordSharedCopy(locale).rival;
+  return <MatchReview rows={rows} locale={locale} rivalName={rival} />;
 }
 
 interface ResultsProps {

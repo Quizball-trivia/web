@@ -7,6 +7,8 @@ import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { OffSet } from "@/features/stage/set/OffSet";
 import { useStageSet } from "@/features/stage/set/stageSet";
 import { CareerChip } from "@/features/weekend-league/gauntlet/RoundViews";
+import { GameBrief } from "@/features/online-kit/GameBrief";
+import { careerReview } from "@/features/online-kit/reviewRows";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import type { RoomConnection, RoomGameScreens } from "@/features/wordgames/RoomGameShell";
 import { AnswerBox, CountIn, Dots, TimeBar, TopBar, poppins, useResendRetained } from "@/features/wordgames/ui";
@@ -14,7 +16,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { brandOf, claimCopy } from "./claimDuel.copy";
 import { careerDuelStage } from "./claimDuel.cues";
-import { ClaimResults, DuelSeats, LeaveSheet, useMsLeft } from "./ClaimDuelParts";
+import { ClaimResults, DuelSeats, LeaveSheet, useMsLeft, DuelReview } from "./ClaimDuelParts";
 import type { CareerDuelCommand, CareerDuelView } from "./careerDuel.view";
 
 interface BoardProps { view: CareerDuelView; snapshot: RoomStatePayload; room: RoomConnection<CareerDuelCommand>; locale: string; error: string | null }
@@ -44,7 +46,7 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
       {view.phase === "intro" && (
         <>
           <CountIn label={c.startsIn} value={Math.max(1, secs)} />
-          <p className="mx-auto max-w-[320px] text-center text-sm font-semibold text-white/75">{t.rule}</p>
+          <GameBrief game="career_path" locale={locale} />
         </>
       )}
       {open && <OffSet><TimeBar className="mt-3" share={msLeft / view.careerMs} urgent={msLeft <= 5_000} /></OffSet>}
@@ -100,6 +102,7 @@ export const careerDuelScreens: RoomGameScreens<CareerDuelView, CareerDuelComman
     const { view } = props;
     return (
       <ClaimResults {...props} game="career_path" brand={t.brand} stat={t.stat}>
+        {view.review ? <DuelReview rows={careerReview(view.review, { me: view.mySeat, locale: props.locale })} snapshot={props.snapshot} seats={view.seats} me={view.mySeat} locale={props.locale} /> : (
         <ol className="mt-4 space-y-1.5">
           {view.results.map((r) => (
             <li key={r.career} className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-4 py-2 text-sm font-bold">
@@ -109,6 +112,7 @@ export const careerDuelScreens: RoomGameScreens<CareerDuelView, CareerDuelComman
             </li>
           ))}
         </ol>
+        )}
       </ClaimResults>
     );
   },

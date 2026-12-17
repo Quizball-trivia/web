@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UseRealtimeAuctionMatchParams } from '../realtime/useRealtimeAuctionMatch';
 import { AuctionFlowScreen } from '../AuctionFlowScreen';
@@ -83,6 +83,7 @@ const realtimeMock = vi.hoisted(() => ({
     humanPlayerId: string | null;
     status?: string;
     error?: string | null;
+    blockedBy?: 'match' | 'lobby' | null;
     versionGapDetected?: boolean;
     search?: {
       phase: 'starting' | 'queued' | 'match_found' | 'cancelled';
@@ -361,6 +362,30 @@ describe('AuctionFlowScreen live mode', () => {
 
     expect(realtimeMock.cancelSearch).toHaveBeenCalledTimes(1);
     expect(pushMock).toHaveBeenCalledWith('/play');
+  });
+
+  it('a search blocked by a running match keeps trying to return to it, then offers a way out', () => {
+    vi.useFakeTimers();
+    try {
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a match', blockedBy: 'match' };
+      render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(screen.queryByText('Auction unavailable')).toBeNull();
+      for (let tries = 0; tries < 3; tries += 1) act(() => { vi.advanceTimersByTime(2_100); });
+      expect(screen.getByText('We could not get you back into your match yet.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'common.tryAgain' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'matchmaking.backToPlay' }));
+      expect(pushMock).toHaveBeenCalledWith('/play');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a search blocked by a friend room says so and opens the room', () => {
+    realtimeMock.result = { state: null, humanPlayerId: null, status: 'error', error: 'Already in a lobby', blockedBy: 'lobby' };
+    render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+    expect(screen.getByText('You are still in a friend room. Leave it to play online.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open the room' }));
+    expect(pushMock).toHaveBeenCalledWith('/play/friend');
   });
 
   it('shows the removed result after the reconnect grace period expires', () => {

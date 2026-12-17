@@ -13,6 +13,8 @@ export interface ServerFavourites {
 export interface DoneToday {
   day: string;
   games: string[];
+  /** Finished games that keep a day of their own (Guess the Goal), with that day. */
+  ownDay?: Array<{ game: string; day: string }>;
 }
 
 export const DONE_TODAY_QUERY_KEY = ["play", "done-today"] as const;

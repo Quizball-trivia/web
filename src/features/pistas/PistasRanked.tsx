@@ -3,6 +3,7 @@
 import type { PistasDuelView } from "@/features/duel/duel.views";
 import { PistasDuelBoard } from "@/features/duel/PistasDuelBoard";
 import { duelRankedScreens, type DuelRankedView } from "@/features/online-kit/duelRanked";
+import { pistasReview } from "@/features/online-kit/reviewRows";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 import { pistasMoments, pistasSet } from "./pistas.stage";
 import { pistasCopy } from "./pistas.copy";
@@ -28,6 +29,7 @@ export const pistasRankedScreens = duelRankedScreens<PistasRankedView, PistasRan
   clock: (view) => view.phase === "clue",
   moments: pistasMoments,
   set: pistasSet,
+  review: (view, me, locale) => pistasReview(view.review ?? [], { me, locale }),
   board: ({ view, mySeat, names, copy, locale, finished, send }) => (
     <PistasDuelBoard key={view.round} view={view} mySeat={mySeat} names={names} copy={copy} locale={locale} finished={finished}
       onGuess={(text) => send({ type: "guess", round: view.round, text })} onPass={() => send({ type: "pass", round: view.round, clue: view.clue })} />

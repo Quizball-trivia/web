@@ -137,6 +137,11 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
             })}
             {!matches.length && <p role="status" className="col-span-2 p-3 text-sm text-white/75">{t("friend.noGamesFound")}</p>}
           </div>
+          {hasGuest && matches.some(({ choice }) => !LOBBY_MODES[choice.gameMode].guestAllowed) && (
+            <p data-guest-lock-note className="flex items-start gap-1.5 px-1 text-xs leading-snug text-white/75">
+              <Lock aria-hidden className="mt-0.5 size-3 shrink-0" />{t("friend.errorModeRequiresAccount")}
+            </p>
+          )}
         </div>
   );
   return (

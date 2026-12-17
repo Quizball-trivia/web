@@ -79,7 +79,7 @@ function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEn
         </button>
       </div>
       <AnimatePresence>
-        {sheet && <PreviewSheet card={card} onPlay={play && ((event) => { setSheet(false); play(event); })} onClose={() => setSheet(false)} unlockLabel={env.unlockLabel} resume={snapshot} />}
+        {sheet && <PreviewSheet card={card} onPlay={play && ((event) => { setSheet(false); play(event); })} onClose={() => setSheet(false)} unlockLabel={env.unlockLabel(card.slug)} resume={snapshot} />}
       </AnimatePresence>
       <button type="button" aria-pressed={fav} aria-label={t(fav ? "playSeason3.unpin" : "playSeason3.pin", { title: card.title })}
         onClick={() => env.onToggleFav(card.slug)}

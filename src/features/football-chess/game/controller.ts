@@ -102,6 +102,9 @@ export class ChessController {
   private rt = 0;
   private cpuPlanP: Promise<Plan> | null = null;
   private questions: ChessQuestion[] = [];
+  private nextQuestions: ChessQuestion[] | null = null;
+  /** Matches started on this page. */
+  matches = 0;
   private order: number[] = [];
   private qi = 0;
   private bnrTok = 0;
@@ -357,8 +360,14 @@ export class ChessController {
     this.trails = []; this.sel = null; this.inspect = null; this.plan = []; this.ps = null; this.beat = -1;
     this.render();
   }
+  /** The questions of the next match (the one being played keeps its own). */
+  setNextQuestions(questions: ChessQuestion[]) { if (questions.length) this.nextQuestions = questions; }
+  /** Drops a waiting set (it was loaded for another language). */
+  clearNextQuestions() { this.nextQuestions = null; }
   startMatch() {
     this.closeQuiz();
+    this.matches++;
+    if (this.nextQuestions) { this.questions = this.nextQuestions; this.nextQuestions = null; }
     const cpuForm = FORMATIONS[Math.floor(this.rng() * FORMATIONS.length)];
     this.s = mkMatch(this.myForm(), cpuForm, this.kick);
     this.order = shuffle(this.questions.map((_, i) => i), this.rng); this.qi = 0;

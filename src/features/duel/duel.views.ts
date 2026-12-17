@@ -1,9 +1,14 @@
 /** Game views as the duel engines send them (backend src/modules/duel/engines/*.engine.ts `view`). Seats are 0 | 1. */
 
+import type { BuscaminasReview, MinutoReview, PistasReview } from "@/features/online-kit/reviewRows";
+
 export type Seat = 0 | 1;
 export type Scores = [number, number];
 
-export interface BuscaminasDuelView {
+/** What a finished match adds to its view: every closed round (older servers send none). */
+interface Reviewed<R> { review?: R; /** The score could no longer be caught: the match stopped there. */ decided?: boolean }
+
+export interface BuscaminasDuelView extends Reviewed<BuscaminasReview> {
   phase: "turn" | "reveal" | "over";
   round: number;
   totalRounds: number;
@@ -27,7 +32,7 @@ export interface PistasDuelClue {
   text: string;
 }
 
-export interface PistasDuelView {
+export interface PistasDuelView extends Reviewed<PistasReview> {
   phase: "clue" | "reveal" | "over";
   round: number;
   totalRounds: number;
@@ -69,7 +74,7 @@ export interface UltimoDuelView {
 }
 
 /** "¿En qué minuto?": the goal card (never its minute before the reveal), your own guess, and only whether the rival answered. */
-export interface MinutoDuelView {
+export interface MinutoDuelView extends Reviewed<MinutoReview> {
   phase: "guess" | "reveal" | "over";
   round: number;
   totalRounds: number;

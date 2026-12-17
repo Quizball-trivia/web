@@ -24,6 +24,8 @@ export interface RoomQueue {
   /** Season 3: the player's own flair, sent with the opponent. */
   selfFlair: Flair | null;
   error: string | null;
+  /** The search may have failed, and the server is being asked: shown as still searching, never as an error yet. */
+  settling: boolean;
   /** Searches this screen has started (0 before the first). */
   attempts: number;
   /** The server has said where this player's search stands (or did not answer in time): a new search may start. */
@@ -36,6 +38,10 @@ export interface RoomQueue {
 
 /** How long the "found" moment plays before the room screen opens. */
 export const FOUND_MS = 2_400;
+/** How long a failure the server has not confirmed waits for a match that is just starting before it is shown. */
+export const SETTLE_MS = 4_000;
+/** A server that does not answer is asked this many times before the failure is shown anyway. */
+export const SETTLE_TRIES = 4;
 
 /**
  * The ranked 1v1 queue of one room game: the search on the server, its state, the move to the match once an opponent
@@ -67,10 +73,39 @@ export function useRoomQueue(game: string): RoomQueue {
   const foundRef = useRef(false);
   const matchRef = useRef<string | null>(null);
   const startedAtPerf = useRef<number | null>(null);
+  const [settling, setSettling] = useState(false);
+  const settleTimer = useRef<number | null>(null);
+  /** The server has said where this player stands since the failure was suspected. */
+  const answeredRef = useRef(false);
+
+  const endSettling = useCallback(() => {
+    if (settleTimer.current !== null) window.clearTimeout(settleTimer.current);
+    settleTimer.current = null;
+    setSettling(false);
+  }, []);
+  /** A failure this screen only infers: the match may be starting right now, so the server is asked before it is said. */
+  const failUnlessFound = useCallback((code: string) => {
+    if (settleTimer.current !== null) window.clearTimeout(settleTimer.current);
+    setSettling(true);
+    answeredRef.current = false;
+    const ask = (tries: number) => {
+      getSocket().emit("room:search_sync");
+      settleTimer.current = window.setTimeout(() => {
+        settleTimer.current = null;
+        if (foundRef.current) return;
+        if (!answeredRef.current && tries < SETTLE_TRIES) return ask(tries + 1);
+        setSettling(false);
+        setError(code);
+      }, SETTLE_MS);
+    };
+    ask(1);
+  }, []);
+  useEffect(() => () => { if (settleTimer.current !== null) window.clearTimeout(settleTimer.current); }, []);
 
   useEffect(() => {
     const s = getSocket();
     const onState = (p: RoomSearchStatePayload) => {
+      answeredRef.current = true;
       if (p.game && p.game !== game) {
         // A search of another game: nothing of this screen's, but the server has answered.
         setSynced(true);
@@ -88,6 +123,8 @@ export function useRoomQueue(game: string): RoomQueue {
         startingRef.current = false;
         searchRef.current = p.searchId;
         matchRef.current = p.matchId;
+        endSettling();
+        setError(null);
         setOpponent(p.opponent ?? null);
         setSelfFlair(p.selfFlair ?? null);
         setMatchId(p.matchId);
@@ -117,6 +154,7 @@ export function useRoomQueue(game: string): RoomQueue {
         const elapsed = p.createdAt ? Math.max(0, Date.parse(p.serverNow) - Date.parse(p.createdAt)) : 0;
         startedAtPerf.current = performance.now() - elapsed;
         setPhase("searching");
+        endSettling();
         setError(null);
       } else if (p.state === "idle" && (p.searchId ? p.searchId === searchRef.current : !startingRef.current)) {
         // An idle about no search in particular is the server's answer to "where do I stand": nothing is open. It
@@ -128,8 +166,10 @@ export function useRoomQueue(game: string): RoomQueue {
         searchRef.current = null;
         startedAtPerf.current = null;
         setPhase("idle");
-        if (p.reason && p.reason !== "cancelled") setError(p.reason);
-        else if (had && !p.searchId) setError("expired");
+        if (p.reason && p.reason !== "cancelled") {
+          endSettling();
+          setError(p.reason);
+        } else if (had && !p.searchId) failUnlessFound("expired");
       }
     };
     const onError = (e: { code?: string; matchId?: string }) => {
@@ -146,7 +186,13 @@ export function useRoomQueue(game: string): RoomQueue {
         }, 1_500);
         return;
       }
-      setError(e.code === "rate_limited" ? "room_queue_rate_limited" : e.code);
+      // "Already in a match" can be the very match this search just made: its "found" may be on the way.
+      if (e.code === "room_already_playing") failUnlessFound(e.code);
+      else {
+        // The server said why: shown at once, never held back as a suspected failure.
+        endSettling();
+        setError(e.code === "rate_limited" ? "room_queue_rate_limited" : e.code);
+      }
       // A start the server refused: this screen has no search.
       setPhase((current) => {
         if (current !== "starting") return current;
@@ -177,7 +223,7 @@ export function useRoomQueue(game: string): RoomQueue {
       s.off("connect", sync);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [game, socket]);
+  }, [game, socket, endSettling, failUnlessFound]);
 
   // A start nobody answered (the request or its answer was lost): ask where the search stands, then give up on it so
   // the screen is never stuck on "starting".
@@ -194,11 +240,11 @@ export function useRoomQueue(game: string): RoomQueue {
       startingRef.current = false;
       searchRef.current = null;
       startedAtPerf.current = null;
-      setError("default");
+      failUnlessFound("default");
       setPhase((current) => (current === "starting" ? "idle" : current));
     }, 10_000);
     return () => { window.clearTimeout(ask); window.clearTimeout(giveUp); };
-  }, [phase]);
+  }, [phase, failUnlessFound]);
 
   // Only when the screen really goes away (never when the connection object changes under it): closing it without a
   // match cancels the search. A table already found is left alone: another tab of the player may be the one playing
@@ -223,20 +269,22 @@ export function useRoomQueue(game: string): RoomQueue {
     startingRef.current = true;
     foundRef.current = false;
     startedAtPerf.current = performance.now();
+    endSettling();
     setError(null);
     setAttempts((n) => n + 1);
     setPhase("starting");
     getSocket().emit("room:search_start", { game, searchId, locale });
-  }, [game, locale]);
+  }, [game, locale, endSettling]);
 
   const cancel = useCallback(() => {
+    endSettling();
     // The search stays on screen until the server says idle: a table that formed meanwhile still opens.
     if (searchRef.current) droppedRef.current.add(searchRef.current);
     if (startingRef.current) cancelStartRef.current = true;
     getSocket().emit("room:search_cancel", { searchId: searchRef.current });
-  }, []);
+  }, [endSettling]);
 
   const searchingForMs = useCallback(() => (startedAtPerf.current === null ? null : performance.now() - startedAtPerf.current), []);
 
-  return { phase, searchingForMs, matchId, opponent, selfFlair, error, attempts, synced, start, cancel, ready: socket !== null && principal.kind !== "none" };
+  return { phase, searchingForMs, matchId, opponent, selfFlair, error, settling, attempts, synced, start, cancel, ready: socket !== null && principal.kind !== "none" };
 }

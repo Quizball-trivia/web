@@ -118,7 +118,7 @@ export function PlayCardScene() {
     })[0],
     [t, locale],
   );
-  const env: CardEnv = { isGuest: false, favs: [], onToggleFav: noop, onOpenOnline: () => setOpen(true), onOpenMode: noop, unlockLabel: '', showDevReset: false };
+  const env: CardEnv = { isGuest: false, favs: [], onToggleFav: noop, onOpenOnline: () => setOpen(true), onOpenMode: noop, unlockLabel: () => '', showDevReset: false };
   return (
     <div className="min-h-dvh bg-surface-page px-4 pt-6">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">

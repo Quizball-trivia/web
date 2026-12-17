@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { cn } from "@/lib/utils";
-import { INVENTED_CHESS_QUESTIONS } from "@/features/playground/fixtures/football-chess";
+import { QuestionsGate } from "@/features/practice-questions/QuestionsGate";
+import { useLoad } from "@/features/practice-questions/useLoad";
 import css from "./chess.module.css";
 import { AiClient } from "./engine/aiClient";
 import { FootballChessPreview } from "./FootballChessPreview";
@@ -15,23 +16,18 @@ import { makeCopy, type Copy } from "./game/copy";
 import { Board } from "./parts/Board";
 import { LineupPanel, MatchSide, MovePanel, Scorebug, poppins } from "./parts/Panels";
 import { QuizOverlay } from "./parts/QuizPanel";
-import { devPackSource, type ChessQuestion, type QuestionSource } from "./questions";
-
-/** Development plays the local private pack when it is there; everywhere else the invented set (the API comes later). */
-const defaultSource = (): QuestionSource => devPackSource(INVENTED_CHESS_QUESTIONS);
+import { bankSource, devPackSource, type ChessQuestion, type QuestionSource } from "./questions";
 
 /** Football Chess against the computer: line-up, then 20 rounds of plan three moves, answer one question, watch it play out. */
 export function FootballChessGame({ source }: { source?: QuestionSource }) {
   const { t, locale } = useLocale();
   const copy = useMemo(() => makeCopy(t, locale), [t, locale]);
-  const [questions, setQuestions] = useState<ChessQuestion[] | null>(null);
-  useEffect(() => {
-    let alive = true;
-    (source ?? defaultSource()).load().then((qs) => { if (alive) setQuestions(qs.length ? qs : INVENTED_CHESS_QUESTIONS); });
-    return () => { alive = false; };
-  }, [source]);
-  if (!questions) return <Frame copy={copy}><p className="m-auto py-20 text-sm text-white/60">{copy.g("loading")}</p></Frame>;
-  return <Game questions={questions} copy={copy} />;
+  const load = useCallback(() => (source ?? devPackSource(bankSource(locale))).load(), [source, locale]);
+  // The first set stays for the first match: a new language reaches the next one through `load`.
+  const [first] = useState(() => load);
+  const questions = useLoad(first);
+  if (questions.status !== "ready") return <Frame copy={copy}><QuestionsGate failed={questions.status === "error"} onRetry={questions.retry} /></Frame>;
+  return <Game questions={questions.data} load={load} loadedWith={first} copy={copy} />;
 }
 
 function Frame({ copy, onRules, children }: { copy: Copy; onRules?: () => void; children: React.ReactNode }) {
@@ -73,10 +69,21 @@ function RulesSheet({ copy, onClose }: { copy: Copy; onClose: () => void }) {
   );
 }
 
-function Game({ questions, copy }: { questions: ChessQuestion[]; copy: Copy }) {
+function Game({ questions, load, loadedWith, copy }: { questions: ChessQuestion[]; load: () => Promise<ChessQuestion[]>; loadedWith: () => Promise<ChessQuestion[]>; copy: Copy }) {
   const [ctl] = useState(() => new ChessController(() => new AiClient(), copy, questions));
   useSyncExternalStore(ctl.subscribe, ctl.getVersion, ctl.getVersion);
   const desktop = useIsDesktop();
+  // Each match gets new questions: the next set loads while this one is played. Should that fail, a rematch reuses the
+  // real questions it already has.
+  const match = ctl.matches;
+  const fetched = useRef({ match: 0, load: loadedWith });
+  useEffect(() => {
+    if (fetched.current.match === match && fetched.current.load === load) return;
+    // A set already waiting was loaded in the old language: it never reaches the next match.
+    if (fetched.current.load !== load) ctl.clearNextQuestions();
+    fetched.current = { match, load };
+    load().then((next) => { if (fetched.current.match === match && fetched.current.load === load) ctl.setNextQuestions(next); }, () => undefined);
+  }, [ctl, match, load]);
   const [rules, setRules] = useState(false);
   useEffect(() => { ctl.setCopy(copy); }, [ctl, copy]);
   useEffect(() => () => ctl.dispose(), [ctl]);

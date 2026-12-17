@@ -16,7 +16,7 @@ import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import type { Locale } from "@/lib/i18n/locale";
 import { PistasApiError, isNetworkFailure, pistasApi, type PistasReview, type PistasRun, type PistasRunState } from "@/lib/repositories/pistas.repo";
 import {
-  CLUES_PER_ROUND, MAX_SCORE, addDays, isClosedDay, isLiveDay, playableDays, pointsFor, puzzleNumber, releaseDay, resultGrid, resultTone,
+  CLUES_PER_ROUND, CONTENT_START, MAX_SCORE, addDays, isClosedDay, isLiveDay, playableDays, pointsFor, puzzleNumber, releaseDay, resultGrid, resultTone,
   type PistasClue, type ResultTone, type RoundResult,
 } from "./pistas.logic";
 import { clearRun, finishedFromServer, finishedScores, inProgressDays, loadRun, saveRun, streakFrom } from "./pistas.storage";
@@ -27,6 +27,7 @@ import { OffSet } from "@/features/stage/set/OffSet";
 import { SoloStage } from "@/features/wordgames/SoloStage";
 import { pistasStage } from "./pistas.stage";
 import { soloCluesView } from "./pistas.solo";
+import { isTodayMissing, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
 import { PistasLeaderboard } from "./PistasLeaderboard";
 import { PlayWithFriendButton } from "@/features/duel/PlayWithFriendButton";
 import { trackActionError, trackArchiveOpen, trackLoadError, trackReport, trackRoundEnd, trackRunComplete, trackRunStart, trackShare } from "./pistas.analytics";
@@ -53,6 +54,8 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const [versions, setVersions] = useState<Record<string, number> | null | undefined>(undefined);
   /** Bumped to re-read the published boards, e.g. after a content correction (content_changed). */
   const [boardsAttempt, setBoardsAttempt] = useState(0);
+  /** The release day the index was read on: an index from before midnight says nothing about the new day. */
+  const [indexDay, setIndexDay] = useState<string | null>(null);
   const firstTodayRef = useRef(today);
   // Calendar-eligible days that the server has actually published (a missing day is never offered).
   const days = useMemo(() => playableDays(today).filter((d) => !versions || d in versions), [today, versions]);
@@ -79,7 +82,8 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const openableDays = useMemo(() => (owner === "guest" ? days.filter((d) => isClosedDay(d, today)) : days), [days, owner, today]);
   const openable = (d: string | null) => (d && openableDays.includes(d) ? d : null);
   const day = openable(chosenDay) ?? openable(lockedDay) ?? openableDays[0] ?? null;
-  const guestOnPastBoard = owner === "guest" && day !== null && isClosedDay(day, today);
+  const todayMissing = isTodayMissing(versions, indexDay, today, CONTENT_START);
+  const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
   // A run is only ever shown (or saved) for the player and board it belongs to: a day or account switch can't leak it.
   const [entry, setEntry] = useState<{ owner: string; day: string; run: PistasRun } | null>(null);
   const run = entry && entry.owner === owner && entry.day === day ? entry.run : null;
@@ -112,7 +116,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
     pistasApi.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
-      .then((data) => { if (!cancelled) setVersions(data.days ?? {}); })
+      .then((data) => { if (!cancelled) { setVersions(data.days ?? {}); setIndexDay(today); } })
       .catch((error: unknown) => {
         if (cancelled) return;
         setVersions(null);
@@ -350,6 +354,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p></Centered>
         ) : !day ? (
           <Centered>
+            {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
             <Brand locale={locale} className="text-3xl" />
             <p className="mt-3 text-center text-sm text-white/75">{guestLockedOut ? c.guestYesterday : c.intro.soon}</p>
             {guestLockedOut && <SignInLink placement="pistas_intro" modeId="pistas" returnTo="/pistas" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>}
@@ -358,11 +363,11 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
         ) : view === "archive" ? (
           <Archive locale={locale} days={openableDays} lockedLiveDay={guestLockedOut ? newest : null} versions={versions} today={today} current={day} currentState={state} onBack={() => setView(state?.done ? "end" : "intro")} onOpen={openDay} />
         ) : view === "end" && state ? (
-          <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} onArchive={() => setView("archive")} onExit={onExit} />
+          <EndScreen locale={locale} day={day} today={today} state={state} days={days} versions={versions} boardRefresh={boardRefresh} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onArchive={() => setView("archive")} onExit={onExit} />
         ) : view === "play" && state ? (
           <Play key={`${run?.run.id ?? "run"}-${state.round}`} locale={locale} day={day} contentVersion={contentVersion ?? 0} state={state} pending={pending} notice={notice} onReveal={reveal} onGuess={guess} onGiveUp={giveUp} onNext={advance} onExit={onExit} />
         ) : (
-          <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
+          <Intro locale={locale} number={puzzleNumber(day)} state={state} busy={pending === "start"} notice={notice} guestOnPastBoard={guestOnPastBoard} guestLockedOut={guestLockedOut} todayMissingDay={todayMissing ? day : null} onStart={start} onArchive={() => setView("archive")} onExit={onExit} />
         )}
       </div>
     </div>
@@ -387,8 +392,10 @@ function Brand({ locale, className }: { locale: Locale; className?: string }) {
   );
 }
 
-export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, onStart, onArchive, onExit }: {
+export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, guestLockedOut, todayMissingDay = null, onStart, onArchive, onExit }: {
   locale: Locale; number: number; state: PistasRunState | null; busy: boolean; notice: string | null; guestOnPastBoard: boolean; guestLockedOut: boolean;
+  /** Today has no puzzle: the older day this screen opens instead. */
+  todayMissingDay?: string | null;
   onStart: () => void; onArchive: () => void; onExit?: () => void;
 }) {
   const c = pistasCopy(locale);
@@ -410,6 +417,7 @@ export function Intro({ locale, number, state, busy, notice, guestOnPastBoard, g
             <SignInLink placement="pistas_intro" modeId="pistas" returnTo="/pistas" className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep">{c.playToday}</SignInLink>
           </div>
         )}
+        {todayMissingDay && <TodayMissingNote locale={locale} day={todayMissingDay} className="mt-4" />}
         <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-2xl bg-game-art-night" aria-hidden>
           <Image src="/assets/demos/game-modes/pistas.webp" alt="" fill sizes="(max-width: 480px) 100vw, 448px" className="object-cover" priority />
         </div>
@@ -645,8 +653,8 @@ export function Play({ locale, day, contentVersion, state, pending, notice, onRe
   );
 }
 
-export function EndScreen({ locale, day, today, state, days, versions, boardRefresh, guestOnPastBoard, onArchive, onExit }: {
-  locale: Locale; day: string; today: string; state: PistasRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; guestOnPastBoard: boolean;
+export function EndScreen({ locale, day, today, state, days, versions, boardRefresh, guestOnPastBoard, todayMissing = false, onArchive, onExit }: {
+  locale: Locale; day: string; today: string; state: PistasRunState; days: string[]; versions?: Record<string, number>; boardRefresh: number; guestOnPastBoard: boolean; todayMissing?: boolean;
   onArchive: () => void; onExit?: () => void;
 }) {
   const c = pistasCopy(locale);
@@ -699,6 +707,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
           <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
         </header>
       )}
+      {todayMissing && <TodayMissingNote locale={locale} day={day} className="mb-4" />}
       <div className="rounded-3xl bg-brand-blue p-5 text-center">
         <Brand locale={locale} className="text-lg" />
         <p className="text-xs font-bold text-white/70" style={poppins}>#{number}</p>
@@ -707,7 +716,7 @@ export function EndScreen({ locale, day, today, state, days, versions, boardRefr
         {state.ranked && state.rank ? (
           <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.board.rank(state.rank)}</p>
         ) : (
-          <p className="mt-3 text-xs text-white/70">{guest ? (guestOnPastBoard ? c.guestYesterday : c.board.guestPlay) : live ? null : c.board.unranked}</p>
+          <p className="mt-3 text-xs text-white/70">{guest && !todayMissing ? (guestOnPastBoard ? c.guestYesterday : c.board.guestPlay) : live ? null : c.board.unranked}</p>
         )}
         <ol aria-hidden className="mx-auto mt-4 grid max-w-[18rem] grid-cols-10 gap-1">
           {results.map((r, i) => <li key={i} className="flex"><ResultChip result={r} tones={TONE_ON_CARD} className="h-7 w-full text-[11px]" /></li>)}

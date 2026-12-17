@@ -8,7 +8,7 @@ import { OffSet } from "@/features/stage/set/OffSet";
 import { cn } from "@/lib/utils";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
 import { aproximadoCopy, displayUnit, formatValue, type AproximadoCopy } from "./aproximado.copy";
-import { parseGuess, type RoundResult, type Standing } from "./aproximado.rules";
+import { parseGuess, sharedWins, type RoundResult, type Standing } from "./aproximado.rules";
 import type { AproximadoRoomView, PublicQuestion, RoomSeatView } from "./aproximado.views";
 import { scoreSourceAttr, toPartyStandings, useRoomScoreFlights } from "./AproximadoParty";
 import { PartyScoreFlights, PartyStandingsPill, PartyStandingsSidebar } from "@/features/party-kit";
@@ -419,13 +419,14 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
                 <td className="py-2 font-black" style={poppins}>{s.place}</td>
                 <td className="py-2"><span className="flex items-center gap-2"><DuelAvatar size="xs" customization={seat.avatar} /><span className="min-w-0 font-bold break-words [overflow-wrap:anywhere] leading-tight">{s.seat === view.mySeat ? copy.you : seat.name}</span>{seat.status === "withdrawn" && <span className="text-[10px] uppercase text-white/50">{copy.withdrawn}</span>}</span></td>
                 <td className="py-2 text-right font-black tabular-nums" style={poppins}>{s.points}</td>
-                <td className="py-2 text-right tabular-nums">{s.roundWins}</td>
+                <td className="py-2 text-right tabular-nums">{s.roundWins}{sharedWins(view.results, s.seat) > 0 && <span className="block text-[10px] font-semibold leading-tight text-white/55">{copy.winsShared(sharedWins(view.results, s.seat))}</span>}</td>
                 <td className="py-2 text-right tabular-nums text-white/70">{Math.round((s.totalError / rounds) * 100)}%</td>
               </tr>
             );
           })}
         </tbody>
       </table>
+      {view.results.some((r) => r.winners.length > 1) && <p className="-mt-3 text-xs text-white/60">{copy.winsSharedNote}</p>}
       {extra}
       <div className="mt-auto flex flex-col gap-2">
         <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>

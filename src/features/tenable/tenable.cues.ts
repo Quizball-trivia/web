@@ -1,7 +1,7 @@
 import { lazy } from "react";
 import { TowerSetPins, floorPoint } from "./TowerSetPins";
 import { scoreLine, soleWinner, type RoomCue, type RoomStageSpec } from "@/features/wordgames/RoomStage";
-import type { TenableView } from "./tenable.view";
+import { liveScore, type TenableView } from "./tenable.view";
 
 /**
  * Tenable on the match stage: the walk-on at the count-in, the seat on the clock steps forward, a right answer is a
@@ -19,7 +19,7 @@ export function tenableCues(prev: TenableView | null, next: TenableView, cue: Ro
       const top = last.rank !== null && last.rank <= 3;
       if (cue.set && last.rank !== null) land = cue.set.shoot(last.seat, floorPoint(last.rank), top ? "big" : "in");
       if (land === 0) (last.rank === 1 ? cue.onScore : cue.onCorrect)(last.seat);
-      const gain = (next.seats.find((s) => s.seat === last.seat)?.score ?? 0) - (prev.seats.find((s) => s.seat === last.seat)?.score ?? 0);
+      const gain = liveScore(next, last.seat) - liveScore(prev, last.seat);
       if (cue.set && next.seats.length > 1 && gain > 0) cue.set.say(`+${gain}`, last.seat === next.mySeat ? "you" : "rival", land);
       else if (cue.set && last.rank !== null) cue.set.say(`#${last.rank}`, last.rank === 1 ? "gold" : "you", land);
     } else if (last.kind === "wrong") {
@@ -40,7 +40,7 @@ export function tenableCues(prev: TenableView | null, next: TenableView, cue: Ro
     return;
   }
   cue.onTurn(next.phase === "turn" ? next.turn : null);
-  cue.setBoard(next.phase === "intro" ? null : scoreLine(next.seats.map((s) => ({ seat: s.seat, value: s.score })), next.mySeat));
+  cue.setBoard(next.phase === "intro" ? null : scoreLine(next.seats.map((s) => ({ seat: s.seat, value: next.seats.length === 1 ? s.score : liveScore(next, s.seat) })), next.mySeat));
 }
 
 /** The most one list is worth: every floor counts its number. */
@@ -53,7 +53,8 @@ export const tenableStage: RoomStageSpec<TenableView> = {
     Pins: TowerSetPins,
     plate: (view, seat) => {
       const s = view.seats.find((x) => x.seat === seat);
-      const score = s?.score ?? 0;
+      // Alone there are no turns to settle: the score is already the slots found.
+      const score = view.seats.length === 1 ? s?.score ?? 0 : liveScore(view, seat);
       return { value: String(score), share: view.seats.length === 1 ? score / 10 : score / Math.max(1, (view.lists * LIST_MAX) / 2), dots: { filled: s?.lives ?? 0, total: view.maxLives } };
     },
     deadline: (view) => (view.phase === "turn" ? view.deadline : null),

@@ -56,6 +56,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
       break;
     case "codenames":
       add("friends", isRoomGameEnabled("codenames", roomGames) ? "/friend/room/new?room=codenames" : null);
+      // Always a link: the Codenames screen also holds its practice modes and the day's result (the card shows Daily done).
       add("play", "/codenames");
       break;
   }

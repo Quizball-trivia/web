@@ -9,6 +9,8 @@ export type PersonalBestOutcome = "unknown" | "first" | "new" | "matched" | "sho
 /** How today's score compares with the best of earlier days (`undefined` = history not available). */
 export function personalBestOutcome(score: number, previous: number | null | undefined): PersonalBestOutcome {
   if (previous === undefined) return "unknown";
+  // Nothing scored and nothing to beat: no best was matched or set.
+  if (score <= 0 && (previous ?? 0) <= 0) return "unknown";
   if (previous === null) return "first";
   if (score > previous) return "new";
   if (score === previous) return "matched";

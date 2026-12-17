@@ -14,6 +14,9 @@ import type { RoomSetSpec } from "@/features/stage/set/show";
 import { onlineCopy } from "./copy";
 import { duelRankedStage, type DuelMoments } from "./duelRanked.cues";
 import { forfeitLine, RankResultPanel } from "./RankResultPanel";
+import { endedEarly } from "./endedEarly";
+import type { ReviewRow } from "./reviewRows";
+import { MatchReview } from "./MatchReview";
 import { ResultSeats } from "./ResultSeats";
 import { useRankResult } from "./useRankResult";
 
@@ -60,6 +63,8 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
   wide?: boolean;
   /** What only this game knows, for the match stage (a mine, a wrong name); the points and the result are played for every duel. */
   moments?: DuelMoments<V>;
+  /** The result screen's rounds, from what the server sends with a finished match. */
+  review?: (view: V, me: Seat, locale: string) => ReviewRow[];
   /** The game's centre piece on the shared show set. */
   set?: RoomSetSpec<V>;
 }): RoomGameScreens<V, C> {
@@ -115,7 +120,8 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
             {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{shared.rivalLeft}</p>}
             {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
           </div>
-          <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo={game.home} />
+          <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" />
+          {game.review && <MatchReview rows={game.review(view, me as Seat, locale)} locale={locale} rivalName={seats[rival]?.name ?? shared.rival} early={endedEarly(view)} />}
           <div className="flex-1" />
           <GreenButton className="mt-6" onClick={onRoom}>{onlineCopy(locale).result.findNew}</GreenButton>
           <QuietButton className="mt-3" onClick={onExit}>{shared.exit}</QuietButton>

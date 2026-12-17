@@ -50,12 +50,12 @@ export function roomClosestView(view: AproximadoRoomView, deadline: string | nul
 }
 
 /** The daily's slider: your needle moves with it, and the score is the running average the results show. */
-export function soloClosestView(run: { q: StatSniperQuestion; index: number; questions: number; guess: number; last: { points: number; guess: number } | null; total: number; deadline: string | null }): ClosestSetView {
+export function soloClosestView(run: { q: StatSniperQuestion; index: number; questions: number; guess: number; last: { points: number; guess: number | null } | null; total: number; deadline: string | null }): ClosestSetView {
   const { q, last } = run;
   const step = String(q.step).split(".")[1]?.length ?? 0;
   return {
     phase: last ? "reveal" : "guess", round: run.index, totalRounds: run.questions, unit: q.unit, precision: step, scale: { lo: q.min, hi: q.max },
-    marks: [{ seat: 0, value: last?.guess ?? run.guess }], answer: last ? q.value : null, points: last ? [{ seat: 0, points: last.points, exact: last.points >= 100 }] : [], winners: last && last.points >= 60 ? [0] : [],
+    marks: last && last.guess === null ? [] : [{ seat: 0, value: last?.guess ?? run.guess }], answer: last ? q.value : null, points: last ? [{ seat: 0, points: last.points, exact: last.points >= 100 }] : [], winners: last && last.points >= 60 ? [0] : [],
     scores: [{ seat: 0, score: run.total, answered: last !== null }], maxScore: run.questions * 100, mySeat: 0, champion: null, final: run.index + 1 >= run.questions, deadline: last ? null : run.deadline,
   };
 }

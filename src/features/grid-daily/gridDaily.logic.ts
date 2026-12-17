@@ -28,11 +28,12 @@ export const puzzleNumber = (day: string): number =>
 /**
  * The days a visitor may be given, best first. The server lists only days that have begun, so its latest day is
  * today by its own clock (this device's clock is not asked): a member gets that one; a guest, who may only play
- * days already over, gets the one before, then older ones should the server still refuse.
+ * days already over, gets the one before, then older ones should the server still refuse. When even the latest day is
+ * over by `today` (today's was not stored), a guest may have it too.
  */
-export function candidateDays(days: Readonly<Record<string, number>>, member: boolean): string[] {
+export function candidateDays(days: Readonly<Record<string, number>>, member: boolean, today?: string): string[] {
   const listed = Object.keys(days).sort().reverse();
-  return member ? listed : [...listed.slice(1), ...listed.slice(0, 1)];
+  return member || (today !== undefined && listed[0] !== undefined && listed[0] < today) ? listed : [...listed.slice(1), ...listed.slice(0, 1)];
 }
 
 /** Seconds a finished run took, from the board's `speed` (seconds left of the hour); null when it ran past the hour. */

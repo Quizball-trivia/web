@@ -1,5 +1,8 @@
 "use client";
 
+import { GameBrief } from "@/features/online-kit/GameBrief";
+import { nameChainReview } from "@/features/online-kit/reviewRows";
+import { MatchReview } from "@/features/online-kit/MatchReview";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, Crown } from "lucide-react";
@@ -178,7 +181,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
       <>
         {top}
         <PartyPage standings={standings} flights={flights} resolved={view.phase === "roundEnd"}>
-          {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
+          {view.phase === "intro" && <><CountIn label={c.startsIn} value={Math.max(1, secs)} /><GameBrief game="name_chain" locale={locale} /></>}
           {nameCard}
           {turnCard}
           {feedbackLine}
@@ -226,7 +229,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
         {mine && <SeatCard name={c.you} avatar={mine.avatar} flair={mine.flair} tone="you" active={myTurn} score={mine.score} marks={<Dots filled={Math.min(view.pointsToWin, mine.score)} total={view.pointsToWin} tone="you" />} />}
         {theirs && <SeatCard name={theirs.status === "away" ? `${theirs.name} · ${c.away}` : theirs.name} avatar={theirs.avatar} flair={theirs.flair} tone="rival" active={view.phase === "turn" && view.turn === rival} score={theirs.score} marks={<Dots filled={Math.min(view.pointsToWin, theirs.score)} total={view.pointsToWin} tone="rival" />} />}
       </div></OffSet>
-      {view.phase === "intro" && <CountIn label={c.startsIn} value={Math.max(1, secs)} />}
+      {view.phase === "intro" && <><CountIn label={c.startsIn} value={Math.max(1, secs)} /><GameBrief game="name_chain" locale={locale} /></>}
       <OffSet>{nameCard}</OffSet>
       {turnCard}
       {feedbackLine}
@@ -290,8 +293,9 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: NameChainVi
             </div>
           ))}
         </div>
-        <div className="flex-1" />
         {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/son-harfle" />}
+        <MatchReview rows={nameChainReview(view.review ?? [], { me, locale })} locale={locale} rivalName={seats[rival]?.name ?? c.rival} />
+        <div className="flex-1" />
         <GreenButton className="mt-6" onClick={onRoom}>{ranked ? onlineCopy(locale).result.findNew : c.backToRoom}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{c.exit}</QuietButton>
       </div>

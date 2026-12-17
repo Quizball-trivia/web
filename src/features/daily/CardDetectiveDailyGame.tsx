@@ -153,10 +153,11 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
     (didSolve: boolean) => {
       if (!card || status !== "play") return;
       const points = didSolve ? coins : 0;
-      const saved = pointsSaved(costs, card.id, open, didSolve, coins);
-      savedRef.current += saved;
+      // The free starters are the server's for a verified card (its id here is not the one they were drawn from).
       const free = freeOf(card.id);
-      const bought = currentView ? [...open].filter((k) => !free.has(k)).length : hintsBought(card.id, open);
+      const saved = pointsSaved(costs, free, open, didSolve, coins);
+      savedRef.current += saved;
+      const bought = hintsBought(free, open);
       setStatus("result");
       setSolved(didSolve);
       setReview({ bought, saved });
@@ -340,7 +341,7 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
         scoreLabel={t("Points")}
         challengeType={session.challengeType}
         scoreValue={t("{n} pts", { n: (final?.coins ?? 0).toLocaleString() })}
-        friendAction={final ? (
+        friendAction={final && final.solved > 0 && final.saved > 0 ? (
           <div data-card-detective-saved-total className="rounded-[18px] bg-black/18 px-5 py-4 font-poppins">
             <p className="text-xs font-semibold uppercase tracking-wide text-white/60">{t("Points saved through deduction")}</p>
             <p className="mt-1 text-3xl font-black leading-none text-brand-green-light">+{final.saved.toLocaleString()}</p>

@@ -28,6 +28,8 @@ describe("LobbySettings — guest rooms", () => {
     render(<LobbySettings isHost lobby={lobby([member("host", false, true), member("g1", true)])} categories={[]} onUpdateSettings={onUpdateSettings} />);
     const party = screen.getByRole("button", { name: /friend\.partyQuiz/ });
     expect(party.getAttribute("data-guest-locked")).toBe("true");
+    // The reason is on screen, not only behind the locked button.
+    expect(document.querySelector("[data-guest-lock-note]")).toHaveTextContent("friend.errorModeRequiresAccount");
     fireEvent.click(party);
     expect(toastError).toHaveBeenCalledWith("friend.errorModeRequiresAccount");
     expect(onUpdateSettings).not.toHaveBeenCalled();

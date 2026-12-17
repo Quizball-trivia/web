@@ -46,7 +46,7 @@ function Sky({ card, env, preview }: CardProps) {
   });
   const played = !preview && (card.dailyDone || !!data?.playedToday);
   const streak = preview ? 6 : env.isGuest ? 0 : (data?.current ?? 0);
-  const reset = preview ? "9 h 14 min" : env.unlockLabel.replace("h ", " h ").replace(/m$/, " min");
+  const reset = preview ? "9 h 14 min" : env.unlockLabel(card.slug).replace("h ", " h ").replace(/m$/, " min");
   return (
     <SkyBanner
       onClick={play ? (event) => {
@@ -121,7 +121,8 @@ function MoreGames({
     const actions = gameActions(card, { openOnline });
     const hasQueue = actions.some(action => action.kind === "online");
     const hasFriends = actions.some(action => action.kind === "friends");
-    const isOnline = hasQueue || hasFriends;
+    // "Online" is a match against an opponent found for you; a friends room alone is not it.
+    const isOnline = hasQueue;
     const modes = [
       actions.some(action => action.kind === "play") && t("playSeason3.badge.solo"),
       hasFriends && t("playSeason3.badge.friends"),

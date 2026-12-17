@@ -882,8 +882,16 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   socket.on('auction2:state', (data) => {
     auctionStore.setFromAuction2State(data, useRealtimeMatchStore.getState().selfUserId);
   });
+  // The result always goes to its own player; a match that ended while this tab was offline is asked about on reconnect.
   socket.on('auction2:finished', () => {
     auctionStore.clear();
+  });
+  socket.on('auction2:error', (data) => {
+    if (data.code === 'auction2_match_not_found' || data.code === 'auction2_not_in_match') auctionStore.clear();
+  });
+  socket.on('connect', () => {
+    const active = useAuctionActiveMatchStore.getState().activeAuctionMatch;
+    if (active?.v2) socket.emit('auction2:sync', { matchId: active.matchId });
   });
   socket.on('auction:rejoin_available', (data: AuctionRejoinAvailablePayload) => {
     logger.info('Socket event auction:rejoin_available', { matchId: data.matchId });
@@ -1041,6 +1049,12 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   });
   socket.on('grid:options', (data) => {
     useFootballGridStore.getState().setOptions(data);
+  });
+  socket.on('grid:answers', (data) => {
+    useFootballGridStore.getState().setAnswers(data);
+  });
+  socket.on('grid:review', (data) => {
+    useFootballGridStore.getState().setReview(data);
   });
   socket.on('grid:report_received', ({ attemptId }) => {
     logger.info('Socket event grid:report_received', { attemptId });

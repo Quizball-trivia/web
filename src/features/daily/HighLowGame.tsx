@@ -248,6 +248,7 @@ export function HighLowGame({
 
       <DailyChallengeCompleteModal
         practice={practice}
+        challengeType={session.challengeType}
         open={finished}
         title={session.title}
         correct={verified?.attempt.result?.score ?? roundScore}

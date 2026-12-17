@@ -15,7 +15,7 @@ import { PersonalBestNote } from "@/features/daily/components/PersonalBestNote";
 import { StatSniperLeaderboard } from "@/features/daily/StatSniperLeaderboard";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import type { StatSniperLeaderboard as StatSniperLeaderboardData, StatSniperQuestion, StatSniperSession } from "@/lib/domain/dailyChallenge";
-import { displayUnit } from "@/features/aproximado/aproximado.copy";
+import { aproximadoCopy, displayUnit } from "@/features/aproximado/aproximado.copy";
 import { useDailyAttempt } from "./verified/useDailyAttempt";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { OffSet } from "@/features/stage/set/OffSet";
@@ -44,7 +44,7 @@ const midpoint = (q: StatSniperQuestion) => Math.round((q.min + q.max) / 2 / q.s
 
 /** The run on the show set: the slider moves the needle's marker, the reveal runs the needle to the answer. */
 function ClosestDailyStage({ q, index, questions, guess, last, total, timeLeft, locale, children }: {
-  q: StatSniperQuestion; index: number; questions: number; guess: number; last: { points: number; guess: number } | null; total: number; timeLeft: number; locale: string; children: ReactNode;
+  q: StatSniperQuestion; index: number; questions: number; guess: number; last: { points: number; guess: number | null } | null; total: number; timeLeft: number; locale: string; children: ReactNode;
 }) {
   const deadline = useStageDeadline(last ? null : `${index}`, timeLeft);
   const view = useMemo(() => soloClosestView({ q, index, questions, guess, last, total, deadline }), [q, index, questions, guess, last, total, deadline]);
@@ -101,7 +101,7 @@ export function StatSniperGame({
   const [timeLeft, setTimeLeft] = useState(session.secondsPerQuestion);
   const [total, setTotal] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
   const [pending, setPending] = useState(false);
-  const [last, setLast] = useState<{ points: number; diff: number; guess: number; offPercent: number } | null>(null);
+  const [last, setLast] = useState<{ points: number; diff: number; guess: number | null; offPercent: number } | null>(null);
   // Explicit start: nothing ticks until the player has read the rules and tapped Start.
   const [started, setStarted] = useState(false);
   const [showQuit, setShowQuit] = useState(false);
@@ -114,25 +114,34 @@ export function StatSniperGame({
   // The countdown reads the latest guess through a ref: moving the slider must never restart the clock.
   const guessRef = useRef(guess);
   useEffect(() => { guessRef.current = guess; }, [guess]);
-  const lockIn = useCallback(() => {
+  /** The slider was moved on this number: at zero an untouched one is no guess (its start is not an answer). */
+  const touchedRef = useRef(false);
+  const lockIn = useCallback((timedOut = false) => {
     if (!q || phase !== "guessing" || pending) return;
     const current = guessRef.current;
+    const noGuess = timedOut && !touchedRef.current;
     if (verified) {
       setPending(true);
-      void verified.act<{ points: number; value: number; guess: number }, { value: number; guess: number | null; points: number }>(index, { type: "guess", value: current })
+      void verified.act<{ points: number; value: number; guess: number }, { value: number; guess: number | null; points: number }>(index, noGuess ? { type: "timeout" } : { type: "guess", value: current })
         .then((step) => {
           const value = step.feedback?.value ?? step.reveal?.value;
           if (value === undefined) return;
           const points = step.feedback?.points ?? step.reveal?.points ?? 0;
-          const locked = step.feedback?.guess ?? step.reveal?.guess ?? current;
+          const locked = step.feedback?.guess ?? step.reveal?.guess ?? null;
           const span = q.max - q.min;
           playSfx(points >= 60 ? "dailyCorrect" : "wrongAnswer");
-          setLast({ points, diff: Math.abs(locked - value), guess: locked, offPercent: span > 0 ? Math.round((Math.abs(locked - value) / span) * 1000) / 10 : 0 });
+          setLast(locked === null ? { points, diff: 0, guess: null, offPercent: 0 } : { points, diff: Math.abs(locked - value), guess: locked, offPercent: span > 0 ? Math.round((Math.abs(locked - value) / span) * 1000) / 10 : 0 });
           setTotal((s) => s + points);
           setPhase("reveal");
         })
         .catch(() => undefined)
         .finally(() => setPending(false));
+      return;
+    }
+    if (noGuess) {
+      playSfx("wrongAnswer");
+      setLast({ points: 0, diff: 0, guess: null, offPercent: 0 });
+      setPhase("reveal");
       return;
     }
     const points = sniperPoints(current, q);
@@ -150,7 +159,7 @@ export function StatSniperGame({
       setTimeLeft((s) => {
         if (s <= 1) {
           window.clearInterval(id);
-          window.setTimeout(() => lockInRef.current(), 0);
+          window.setTimeout(() => lockInRef.current(true), 0);
           return 0;
         }
         return s - 1;
@@ -179,6 +188,8 @@ export function StatSniperGame({
         const next = view.items[index + 1] as StatSniperQuestion | null;
         setIndex((i) => i + 1);
         if (next) setGuess(midpoint(next));
+        // A new number starts untouched: moves on the last one never count here.
+        touchedRef.current = false;
         setPhase("guessing");
         setLast(null);
         setTimeLeft(session.secondsPerQuestion);
@@ -188,6 +199,7 @@ export function StatSniperGame({
     const next = questions[index + 1];
     setIndex((i) => i + 1);
     setGuess(midpoint(next));
+    touchedRef.current = false;
     setPhase("guessing");
     setLast(null);
     setTimeLeft(session.secondsPerQuestion);
@@ -197,7 +209,7 @@ export function StatSniperGame({
   const staged = SEASON_3_ENABLED && started && !done;
 
   if (!q) return null;
-  const nudge = (dir: -1 | 1) => setGuess((g) => Math.min(q.max, Math.max(q.min, g + dir * q.step)));
+  const nudge = (dir: -1 | 1) => { touchedRef.current = true; setGuess((g) => Math.min(q.max, Math.max(q.min, g + dir * q.step))); };
 
   const game = (
       <DailyGameStage contentClassName={staged ? undefined : "lg:max-w-[1080px]"}>
@@ -259,7 +271,7 @@ export function StatSniperGame({
             {/* Guess readout — brand blue */}
             <OffSet>
             <motion.div key={`${index}-${phase}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-[20px] bg-brand-blue p-4 text-center" style={{ boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}>
-              <div className="text-4xl font-black tabular-nums text-white" style={poppins}>{guess.toLocaleString(numberLocale)}</div>
+              <div className="text-4xl font-black tabular-nums text-white" style={poppins}>{phase === "reveal" && last?.guess === null ? "–" : guess.toLocaleString(numberLocale)}</div>
               <div className="text-[11px] font-bold uppercase tracking-wide text-white/70" style={poppins}>{displayUnit(q.unit, locale)}</div>
             </motion.div>
             </OffSet>
@@ -274,7 +286,7 @@ export function StatSniperGame({
                     max={q.max}
                     step={q.step}
                     value={guess}
-                    onChange={(e) => setGuess(Number(e.target.value))}
+                    onChange={(e) => { touchedRef.current = true; setGuess(Number(e.target.value)); }}
                     className="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-brand-blue"
                   />
                   <button type="button" onClick={() => nudge(1)} aria-label="+" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70"><Plus className="size-4" /></button>
@@ -285,7 +297,7 @@ export function StatSniperGame({
                 </div>
                 <button
                   type="button"
-                  onClick={lockIn}
+                  onClick={() => lockIn()}
                   className="font-poppins mt-4 h-14 w-full rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep"
                   style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)" }}
                 >
@@ -296,12 +308,12 @@ export function StatSniperGame({
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-center">
                 {/* You · Answer · Off by (share of the range) → points: the scoring made explicit. */}
                 <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1" style={poppins}>
-                  {last && <span className="text-sm font-bold text-white/70">{t("statSniper.yourGuess", { value: last.guess.toLocaleString(numberLocale) })}</span>}
+                  {last && <span className="text-sm font-bold text-white/70">{last.guess === null ? aproximadoCopy(locale).noGuess : t("statSniper.yourGuess", { value: last.guess.toLocaleString(numberLocale) })}</span>}
                   <span className="text-lg font-black text-white">{t("statSniper.answer", { value: q.value.toLocaleString(numberLocale), unit: displayUnit(q.unit, locale) })}</span>
                 </div>
                 {last && (
                   <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-sm font-bold" style={poppins}>
-                    {last.points < 100 && (
+                    {last.points < 100 && last.guess !== null && (
                       <>
                         <span className="text-white/65">
                           {t("statSniper.offBy", { diff: last.diff.toLocaleString(numberLocale), pct: last.offPercent.toLocaleString(numberLocale) })}

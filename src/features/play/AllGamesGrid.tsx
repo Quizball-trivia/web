@@ -254,7 +254,7 @@ function GameSection({
   modes,
   headerRight,
   isCompleted,
-  unlockLabel = "",
+  unlockLabel,
   showDevReset = false,
   onOpenMode,
   isNew,
@@ -266,7 +266,7 @@ function GameSection({
   modes: DemoModeCard[];
   headerRight?: React.ReactNode;
   isCompleted?: (mode: DemoModeCard) => boolean;
-  unlockLabel?: string;
+  unlockLabel?: (slug: string) => string;
   showDevReset?: boolean;
   onOpenMode?: (slug: string) => void;
 }) {
@@ -303,7 +303,7 @@ function GameSection({
             index={index}
             completed={isCompleted?.(mode) ?? false}
             isNew={isNew?.(mode) ?? false}
-            unlockLabel={unlockLabel}
+            unlockLabel={unlockLabel?.(mode.slug)}
             showDevReset={showDevReset}
             onOpenMode={MODAL_SLUGS.has(mode.slug) ? onOpenMode : undefined}
           />
@@ -434,7 +434,7 @@ export function AllGamesGrid() {
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FinderFilter>("all");
-  const { openMode, modals } = usePlayCardModals({ completedByType, unlockLabel });
+  const { openMode, modals } = usePlayCardModals({ completedByType, unlockLabel: unlockLabel("daily-statSniper") });
   // Decided on the server (see playOrder.server.ts): the rows arrive already in order and nothing moves afterwards.
   const playOrder = usePlayOrder();
   const isNew = useCallback((mode: DemoModeCard) => playOrder.newSlugs.includes(mode.slug), [playOrder.newSlugs]);

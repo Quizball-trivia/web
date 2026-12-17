@@ -3,7 +3,7 @@
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { RankedTicketOffer } from '@/features/store/tickets/RankedTicketOffer';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -13,6 +13,8 @@ import { useAuctionActiveMatchStore } from '@/stores/auctionActiveMatch.store';
 import { QuitMatchModal } from '@/components/match/QuitMatchModal';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
 import { poppins, AUCTION_QUIT_MODAL_THEME, AUCTION_PURPLE } from './constants/auction.constants';
+import { AUCTION_STUCK_COPY } from './auctionStuck.copy';
+import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useAuctionGame } from './hooks/useAuctionGame';
 import { useAuctionAudio } from './hooks/useAuctionAudio';
 import {
@@ -43,6 +45,10 @@ const LIVE_AUCTION_FORMATION_NAME: AuctionFormationName = '2-2-2';
 const FALLBACK_SHOWDOWN_HOLD_MS = 3_000;
 // Mirrors the server's AUCTION_PREMATCH_COUNTDOWN_MS (5s → 3s).
 const FALLBACK_COUNTDOWN_MS = 3_000;
+
+/** A search refused over a running match is asked again this often, this many times. */
+const BLOCKED_RETRY_MS = 2_000;
+const BLOCKED_AUTO_RETRIES = 3;
 
 type AuctionPreMatchStage = 'lineup' | 'showdown' | 'countdown' | 'done';
 
@@ -203,6 +209,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   // style). Gated so it plays once when the match first reaches 'results'.
   const [resultsRevealed, setResultsRevealed] = useState(false);
   const authUser = useAuthStore((store) => store.user);
+  const lobbyCode = useRealtimeMatchStore((store) => store.lobby?.inviteCode ?? null);
   const authStatus = useAuthStore((store) => store.status);
   const connectionHealth = useRealtimeConnectionHealth();
   // Guests reach the live auction only through a friend room (resolved principal).
@@ -233,6 +240,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     rejoinAvailable,
     resumeCountdownEndsAtMs,
     search,
+    blockedBy,
     coinsAwarded,
     apEarned,
     selfForfeited,
@@ -386,6 +394,27 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
     actions.startGame(3);
   }, [actions, auction2]);
 
+  // Refused because this player's match is still running: the server puts them back in it as soon as it can, so
+  // ask again a few times before offering the buttons. A friend room is theirs to leave: no retry.
+  const [blockedTries, setBlockedTries] = useState(0);
+  const handleRetrySearch = useCallback(() => {
+    actions.resetSearchLatch?.();
+    actions.startGame(3);
+  }, [actions]);
+  const retryRef = useRef(handleRetrySearch);
+  useEffect(() => { retryRef.current = handleRetrySearch; }, [handleRetrySearch]);
+  const retryingBlocked = blockedBy === 'match' && blockedTries < BLOCKED_AUTO_RETRIES;
+  useEffect(() => {
+    if (!retryingBlocked) return;
+    const timer = window.setTimeout(() => {
+      setBlockedTries((tries) => tries + 1);
+      retryRef.current();
+    }, BLOCKED_RETRY_MS);
+    return () => window.clearTimeout(timer);
+    // `blockedTries`: the same refusal again changes nothing else, and the next try still has to be set.
+  }, [retryingBlocked, blockedTries]);
+  const reattaching = retryingBlocked || (blockedTries > 0 && search?.phase === 'starting');
+
   const handleExit = useCallback(() => {
     router.push('/play');
   }, [router]);
@@ -525,20 +554,48 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       status === 'auth_required' && authRequired ? t('auctionGame.signInToPlay') : error;
     // Error / auth states fall back to the plain screen (it shows the message);
     // the normal searching state shows the auction house filling up as bidders join.
-    if (searchError) {
-      return <MockSearchingScreen error={searchError} />;
+    if (searchError && !reattaching) {
+      const room = blockedBy === 'lobby';
+      return (
+        <MockSearchingScreen
+          error={room ? AUCTION_STUCK_COPY[locale].inRoom : blockedBy === 'match' ? AUCTION_STUCK_COPY[locale].stillBusy : searchError}
+          actions={(
+            <>
+              <AuctionPrimaryButton
+                onClick={room
+                  ? () => router.push(lobbyCode ? `/friend/room/${lobbyCode}?source=current_lobby` : '/play/friend')
+                  : () => { setBlockedTries(0); handleRetrySearch(); }}
+                size="wide"
+              >
+                {room ? AUCTION_STUCK_COPY[locale].openRoom : t('common.tryAgain')}
+              </AuctionPrimaryButton>
+              <AuctionPrimaryButton onClick={handleExit} size="wide" variant="outline">
+                {t('matchmaking.backToPlay')}
+              </AuctionPrimaryButton>
+            </>
+          )}
+        />
+      );
     }
     // Reload-recovery: we're re-attaching to a known match, not queueing — a
     // bare spinner instead of the "table is getting ready" search animation,
     // which reads as matchmaking having restarted.
-    if (restoringFromReload) {
+    if (restoringFromReload || reattaching) {
       return (
         <div
           role="status"
           aria-live="polite"
           className="flex min-h-screen items-center justify-center bg-surface-page"
         >
-          <div className="size-9 animate-spin rounded-full border-[4px] border-white/15 border-t-brand-yellow" />
+          <div className="flex flex-col items-center gap-6">
+            <div className="size-9 animate-spin rounded-full border-[4px] border-white/15 border-t-brand-yellow" />
+            {/* Getting back into a match can hang on a dropped connection: the way out always stays. */}
+            {reattaching && (
+              <AuctionPrimaryButton onClick={handleExit} size="wide" variant="outline">
+                {t('matchmaking.backToPlay')}
+              </AuctionPrimaryButton>
+            )}
+          </div>
           <span className="sr-only">{t('common.loading')}</span>
         </div>
       );
@@ -693,7 +750,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
 // Fallback searching screen: the mock flow's loader and the live flow's
 // error/auth state. The happy-path live searching UI is owned by `Auction2Search`
 // (this is only rendered when `error` is set or in the standalone mock flow).
-export function MockSearchingScreen({ error }: { error?: string | null }) {
+export function MockSearchingScreen({ error, actions }: { error?: string | null; actions?: ReactNode }) {
   const { t } = useLocale();
   const detail = error ?? t('auctionGame.lookingForOpponents', { count: 2 });
 
@@ -701,7 +758,7 @@ export function MockSearchingScreen({ error }: { error?: string | null }) {
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-surface-page">
       <div className="relative z-10 flex flex-col items-center gap-5">
         <div className="relative">
-          <div className="size-20 rounded-full border-[5px] border-white/10 border-t-brand-yellow animate-spin" />
+          <div className={`size-20 rounded-full border-[5px] border-white/10 ${error ? '' : 'animate-spin border-t-brand-yellow'}`} />
           <div className="absolute inset-0 flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -729,6 +786,7 @@ export function MockSearchingScreen({ error }: { error?: string | null }) {
             {detail}
           </p>
         </div>
+        {actions && <div className="flex w-full max-w-xs flex-col gap-3 px-4">{actions}</div>}
       </div>
     </div>
   );

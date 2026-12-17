@@ -160,4 +160,14 @@ describe('Grid snapshot delivery ordering', () => {
     store.setMatchFound(found('active-match', 8));
     expect(useFootballGridStore.getState().state?.matchId).toBe('active-match');
   });
+
+  it('keeps a square\'s answers when a late failure arrives, and drops the review of another match', () => {
+    const store = useFootballGridStore.getState();
+    const players = [{ playerId: 'p1', name: 'Invented One', nameKa: null, nameRu: null, nameEl: null, imageUrl: null }];
+    store.setAnswers({ matchId: 'match-1', cellIndex: 2, total: 1, players } as never);
+    store.setAnswers({ matchId: 'match-1', cellIndex: 2, total: 0, players: null } as never);
+    expect(useFootballGridStore.getState().answers['match-1:2'].players).toEqual(players);
+    store.setReview({ matchId: 'another', boards: [] } as never);
+    expect(useFootballGridStore.getState().review).toBeNull();
+  });
 });

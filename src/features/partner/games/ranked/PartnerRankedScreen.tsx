@@ -185,7 +185,7 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
   return (
     <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-page" data-testid="partner-ranked">
       <HideRankProvider>
-        <PlayerProvider>
+        <PlayerProvider namedByHost>
           <PartnerPlayerName />
           <GameConnectionIndicator />
           <GameStageRouter partner={partnerMode} />

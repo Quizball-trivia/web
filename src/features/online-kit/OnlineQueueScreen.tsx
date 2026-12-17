@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { onlineCopy, onlineErrorText } from "./copy";
+import { GameBrief } from "./GameBrief";
 import type { OnlineGameEntry } from "./onlineGames";
 import { useRankedOpenState } from "./useRankState";
 import { useRoomQueue } from "./useRoomQueue";
@@ -43,7 +44,7 @@ export function OnlineQueueScreen({ game, brand }: { game: OnlineGameEntry; bran
         {state === "unknown"
           ? <Loader2 className="size-8 animate-spin text-white/60 motion-reduce:animate-none" aria-label={c.connecting} />
           : <p className="text-lg font-bold text-white/85">{c.notAvailable}</p>}
-        {state === "closed" && <div className="w-full max-w-xs"><QuietButton onClick={() => router.push(game.home)}>{c.back}</QuietButton></div>}
+        {state === "closed" && <div className="w-full max-w-xs"><QuietButton onClick={() => router.push("/play")}>{c.back}</QuietButton></div>}
       </div>
     </Frame>
   );
@@ -88,12 +89,12 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
   }, [phase]);
   const elapsed = queue.searchingForMs();
 
-  const exit = () => router.push(game.home);
-  const searching = phase === "searching" || phase === "starting";
+  const exit = () => router.push("/play");
+  const searching = phase === "searching" || phase === "starting" || queue.settling;
   const found = phase === "found";
-  const idleError = phase === "idle" && queue.error;
+  const idleError = phase === "idle" && !queue.settling && queue.error;
   const headline = found ? c.found : idleError ? onlineErrorText(c, queue.error!) : !queue.ready ? (stuck ? c.errors.default : c.connecting)
-    : phase === "idle" && queue.attempts > 0 ? c.ranked : elapsed !== null && elapsed > 15_000 ? c.stillSearching : c.searching;
+    : phase === "idle" && !queue.settling && queue.attempts > 0 ? c.ranked : elapsed !== null && elapsed > 15_000 ? c.stillSearching : c.searching;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -135,11 +136,13 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
             {searching && <p className="mx-auto mt-2 max-w-xs text-sm text-white/60">{c.rankedHint}</p>}
           </div>
 
+          {(searching || found) && <GameBrief game={game.id} locale={locale} />}
+
           <div className="w-full max-w-xs">
             {searching && <QuietButton onClick={queue.cancel}>{c.cancel}</QuietButton>}
             {/* A search that ended (cancelled here, or by the server) leaves the screen with a way to search again. */}
-            {phase === "idle" && queue.ready && queue.attempts > 0 && <GreenButton onClick={queue.start}>{c.result.findNew}</GreenButton>}
-            {phase === "idle" && (queue.attempts > 0 || stuck) && <QuietButton className="mt-3" onClick={exit}>{c.back}</QuietButton>}
+            {phase === "idle" && !searching && queue.ready && queue.attempts > 0 && <GreenButton onClick={queue.start}>{c.result.findNew}</GreenButton>}
+            {phase === "idle" && !searching && (queue.attempts > 0 || stuck) && <QuietButton className="mt-3" onClick={exit}>{c.back}</QuietButton>}
           </div>
         </div>
       </Frame>

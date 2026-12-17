@@ -1,4 +1,4 @@
-import { demoText, type DemoModeCard } from "@/features/demos/demoModes";
+import { demoText, findDemoMode, type DemoModeCard } from "@/features/demos/demoModes";
 import { modeSearchTexts } from "@/features/play/playCards";
 import type { Locale } from "@/lib/i18n/messages";
 import { kindOf, type GameKind } from "./gameKinds";
@@ -70,6 +70,7 @@ export interface BuildCardsInput {
  * games and the coin games in the server's order. A game that is both (Codenames) appears once, as its online card.
  */
 export function buildSeason3Cards({ online, pages = [], dailyModes, coinModes, newSlugs, locale, isDailyCompleted, coinRewardFor }: BuildCardsInput): Season3Card[] {
+  const codenames = findDemoMode(ONLINE_MODE_SLUG.codenames);
   const onlineCards: Season3Card[] = online.map((entry) => {
     const slug = ONLINE_MODE_SLUG[entry.id];
     return {
@@ -80,7 +81,8 @@ export function buildSeason3Cards({ online, pages = [], dailyModes, coinModes, n
       isNew: newSlugs.includes(slug),
       group: "online",
       online: entry.id,
-      dailyDone: false,
+      // Codenames' daily board is its card's only daily; Tic Tac Toe's card is the live match, its daily has its own page.
+      dailyDone: entry.id === "codenames" && codenames !== undefined && isDailyCompleted(codenames),
       dailyCoins: null,
       searchTexts: [entry.title, entry.description, slug],
     };

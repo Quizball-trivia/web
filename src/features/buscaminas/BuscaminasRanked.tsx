@@ -3,6 +3,9 @@
 import { BuscaminasDuelBoard } from "@/features/duel/BuscaminasDuelBoard";
 import type { BuscaminasDuelView } from "@/features/duel/duel.views";
 import { duelRankedScreens, type DuelRankedView } from "@/features/online-kit/duelRanked";
+import { buscaminasReview } from "@/features/online-kit/reviewRows";
+import { duelCopy } from "@/features/duel/duel.copy";
+import type { Locale } from "@/lib/i18n/locale";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 import { buscaminasCopy } from "./buscaminas.copy";
 import { buscaminasMoments, buscaminasSet } from "./buscaminas.stage";
@@ -27,6 +30,7 @@ export const buscaminasRankedScreens = duelRankedScreens<BuscaminasRankedView, B
   clock: (view) => view.phase === "turn",
   moments: buscaminasMoments,
   set: buscaminasSet,
+  review: (view, me, locale) => buscaminasReview(view.review ?? [], { me, locale, random: duelCopy(locale as Locale).bm.random }),
   board: ({ view, mySeat, names, copy, finished, send }) => (
     <BuscaminasDuelBoard view={view} mySeat={mySeat} names={names} copy={copy} finished={finished}
       onPick={(cardId) => send({ type: "pick", round: view.round, at: view.pickIndex, cardId })} />

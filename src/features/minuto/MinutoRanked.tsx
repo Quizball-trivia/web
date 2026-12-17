@@ -6,6 +6,8 @@ import type { MinutoDuelView, Seat } from "@/features/duel/duel.views";
 import { MinutoDuelBoard } from "@/features/duel/MinutoDuelBoard";
 import { onlineCopy } from "@/features/online-kit/copy";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
+import { minutoReview } from "@/features/online-kit/reviewRows";
+import { MatchReview } from "@/features/online-kit/MatchReview";
 import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
@@ -104,6 +106,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: MinutoRanke
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
         <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/minuto" />
+        <MatchReview rows={minutoReview(view.review ?? [], { me, locale })} locale={locale} rivalName={seats[rival]?.name ?? shared.rival} />
         <div className="flex-1" />
         <GreenButton className="mt-6" onClick={onRoom}>{onlineCopy(locale).result.findNew}</GreenButton>
         <QuietButton className="mt-3" onClick={onExit}>{shared.exit}</QuietButton>

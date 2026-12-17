@@ -139,3 +139,6 @@ export function parseGuess(raw: string, precision: number): number | null {
 export const ROUND_MS = 20_000;
 export const REVEAL_MS = 6_000;
 export const ROUNDS = 10;
+
+/** The rounds a seat won level with someone else: they count as won for each of them, so the column can add up to more than the rounds. */
+export const sharedWins = (results: readonly RoundResult[], seat: number): number => results.filter((r) => r.winners.length > 1 && r.winners.includes(seat)).length;

@@ -21,7 +21,7 @@ import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { forfeitLine, RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
 import { Lives, TenableTower } from "./TenableTower";
-import type { TenableCommand, TenableView } from "./tenable.view";
+import { liveScore, type TenableCommand, type TenableView } from "./tenable.view";
 import { OffSet, OnSet } from "@/features/stage/set/OffSet";
 import { tenableStage } from "./tenable.cues";
 
@@ -44,7 +44,7 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   const c = wordSharedCopy(locale);
   const t = tenableCopy(locale);
   const roomCopy = aproximadoCopy(locale);
-  const seatRows = useMemo(() => view.seats.map((s) => ({ seat: s.seat, status: s.status, score: s.score })), [view.seats]);
+  const seatRows = useMemo(() => view.seats.map((s) => ({ seat: s.seat, status: s.status, score: liveScore(view, s.seat) })), [view]);
   const seats = useMemo(() => wordSeats(snapshot, seatRows), [snapshot, seatRows]);
   const me = view.mySeat;
   const duel = view.format === "duel";
@@ -58,7 +58,7 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   const busy = room.inFlight > 0 || unconfirmed;
   const [leaving, setLeaving] = useState(false);
   const gains = useMemo(() => view.seats.map((s) => (view.phase === "listEnd" ? view.listPoints?.[s.seat] ?? 0 : 0)), [view.seats, view.phase, view.listPoints]);
-  const { flights, holding } = useScoreFlights(!duel && view.phase === "listEnd" ? `l${view.list}` : null, gains);
+  const { flights } = useScoreFlights(!duel && view.phase === "listEnd" ? `l${view.list}` : null, gains);
 
   // My answers this list refused (a real footballer read as not on the list): reportable once the list is revealed.
   const refused = useRefused();
@@ -140,7 +140,8 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
   if (!duel) {
     const standings = toPartyStandings({
       seats, mySeat: me, answered: (seat) => view.phase !== "turn" || view.turn !== seat, labels: { away: c.away, left: c.left },
-      hold: holding ? gains : null, gains: view.phase === "listEnd" && !holding ? gains : null,
+      // The table already counted this list as it was played: nothing is held back for the flights.
+      hold: null, gains: view.phase === "listEnd" ? gains : null,
     }).map((row) => {
       const seat = seats.find((s) => `seat-${s.seat}` === row.userId);
       const out = seat && view.phase === "turn" && seat.status === "in" && view.seats[seat.seat].lives === 0;

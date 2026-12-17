@@ -72,6 +72,8 @@ export function useRealtimeFootballGrid({
   const commandResult = useFootballGridStore((current) => current.lastCommandResult);
   const turnResolved = useFootballGridStore((current) => current.lastTurnResolved);
   const options = useFootballGridStore((current) => current.options);
+  const answers = useFootballGridStore((current) => current.answers);
+  const review = useFootballGridStore((current) => current.review);
   const pendingCommandId = useFootballGridStore((current) => current.pendingCommandId);
   const reportedAttemptIds = useFootballGridStore((current) => current.reportedAttemptIds);
   const error = useFootballGridStore((current) => current.error);
@@ -336,6 +338,10 @@ export function useRealtimeFootballGrid({
     return true;
   }, [socket]);
 
+  /** The result's review: both replies land in the store. */
+  const requestReview = useCallback((matchId: string) => { socket.emit('grid:review_request', { matchId }); }, [socket]);
+  const requestAnswers = useCallback((matchId: string, cellIndex: number) => { socket.emit('grid:answers_request', { matchId, cellIndex }); }, [socket]);
+
   const acceptRematch = useCallback(() => {
     const current = useFootballGridStore.getState();
     if (!current.completed || !current.rematch || current.rematch.status !== 'pending') return false;
@@ -384,6 +390,8 @@ export function useRealtimeFootballGrid({
     commandResult,
     turnResolved,
     options,
+    answers,
+    review,
     pendingCommandId,
     reportedAttemptIds,
     error,
@@ -398,6 +406,8 @@ export function useRealtimeFootballGrid({
       offerDraw,
       respondToDraw,
       reportMissingAnswer,
+      requestReview,
+      requestAnswers,
       acceptRematch,
       declineRematch,
       clearCommandFeedback,

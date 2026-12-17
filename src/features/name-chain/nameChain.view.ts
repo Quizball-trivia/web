@@ -1,3 +1,4 @@
+import type { NameChainReview } from "@/features/online-kit/reviewRows";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 
 export type NameChainVerdict = "ok" | "unknown" | "letter" | "repeat";
@@ -28,6 +29,8 @@ export interface NameChainView {
   final: boolean;
   standings: Array<{ seat: number; points: number; roundWins: number; place: number }> | null;
   deadline: string | null;
+  /** Once the match is over: every closed round (older servers send none). */
+  review?: NameChainReview;
 }
 
 export type NameChainCommand = { type: "answer"; epoch: number; attempt: number; text: string } | { type: "pass"; epoch: number };

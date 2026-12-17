@@ -65,7 +65,6 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
     showRankedLobbyBanner,
     showDraftBanner,
     showRejoinBanner,
-    activeAuctionMatch,
     showAuctionRejoinBanner,
     handleRejoinAuction,
     showCompletedMatchBanner,
@@ -94,8 +93,6 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
   const rejoinActiveKey = isDesktop ? 'appShell.matchStillActiveAgainst' : 'appShell.matchActiveVs';
   const rejoinDescKey = isDesktop ? 'appShell.returnToLiveMatch' : 'appShell.returnToContinue';
   const rejoinLabel = isDesktop ? 'appShell.rejoinMatch' : 'appShell.rejoin';
-  const auctionOpponentName = activeAuctionMatch?.opponentName ?? t('appShell.opponentFallback');
-  const auctionTitleKey = isDesktop ? 'appShell.auctionStillActiveAgainst' : 'appShell.auctionActiveVs';
   const auctionDescKey = isDesktop ? 'appShell.returnToLiveAuction' : 'appShell.returnToContinue';
   const rankedDescKey = isDesktop
     ? 'appShell.returnToMatchmakingOrLeave'
@@ -270,7 +267,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-white">
-                    {t(auctionTitleKey, { name: auctionOpponentName })}
+                    {t('appShell.auctionStillOn')}
                   </p>
                   <p className="text-xs text-white/70">{t(auctionDescKey)}</p>
                 </div>

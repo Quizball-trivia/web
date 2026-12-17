@@ -103,7 +103,7 @@ export function D501EndView({ locale, number, state, guestOnPastBoard, leaderboa
   const result = out ? c.darts(used) : c.endLeft(state.remaining);
   return (
     <DailyEnd game={d501DailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, result, dartEmoji(state.darts))}
-      guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
+      guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={!out} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className={cn("rounded-3xl px-5 pb-5 pt-4 text-center", out ? "bg-brand-green text-black" : "bg-brand-blue")}>
         <p className={cn("text-xs font-black uppercase tracking-[0.2em]", out ? "text-black/70" : "text-white/75")}>{c.title} #{number}</p>
         <div className="mx-auto mt-3 flex items-center justify-center gap-4">

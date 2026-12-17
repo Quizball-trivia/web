@@ -84,6 +84,6 @@ export function cardBadges(card: Season3Card, onlineSlugs?: ReadonlySet<string>)
   if (playsWithFriends(card.slug)) badges.push("friends");
   if (isSolo(card.slug) || card.slug === "sky-shot") badges.push("solo");
   // A daily: a daily challenge type, or a game kept as one run per member and day.
-  if (card.mode?.dailyType || DAILY_RUN_SLUGS.has(card.slug) || card.slug === "sky-shot") badges.push("daily");
+  if (card.mode?.dailyType || DAILY_RUN_SLUGS.has(card.slug) || card.slug === "sky-shot" || card.slug === "mini-guess-the-goal") badges.push("daily");
   return badges;
 }
