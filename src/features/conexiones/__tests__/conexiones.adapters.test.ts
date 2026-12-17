@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { boardOf, toSoloState, withArrangement, type ConexionesDailyState } from "../conexiones.daily";
 import { conexionesRoomRules, toDuelState, type ConexionesServerView } from "../conexiones.server";
 import { conexionesCopy } from "../conexiones.copy";
-import { shareGrid, soloFound } from "../conexiones.logic";
+import { shareGrid, soloFound, tileName } from "../conexiones.logic";
 
 // Invented players and links only.
 const tiles = Array.from({ length: 16 }, (_, i) => ({ id: `tile${String(i).padStart(4, "0")}`, name: `Invented ${i}`, portrait: null }));
@@ -60,6 +60,16 @@ describe("conexiones daily adapter", () => {
     expect(s.solved[0]).toMatchObject({ groupId: "g1", tier: 2, missed: false });
     expect(s.status).toBe("playing");
     expect(boardOf(run()).tiles[3]).toMatchObject({ name: "Invented 3", nameKa: "ka Invented 3", nameRu: "ru Invented 3" });
+  });
+
+  it("uses Arabic tile names when supplied and falls back on legacy boards", () => {
+    const state = run();
+    const tile = state.tiles[0]!;
+    expect(tileName(boardOf(state).tiles[0]!, "ar")).toBe(tile.name.en);
+    tile.name.ar = "لاعب خيالي";
+    const translated = boardOf(state).tiles[0]!;
+    expect(tileName(translated, "ar")).toBe("لاعب خيالي");
+    expect(tileName(translated, "en")).toBe(tile.name.en);
   });
 
   it("a finished run whose day was corrected keeps its count without the groups", () => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { footballText } from "@/components/game/FootballText";
+
 /* eslint-disable @next/next/no-img-element -- portraits go through optimizedRemoteImageProps (resized, cached). */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimationControls } from "motion/react";
@@ -83,9 +85,9 @@ export function SolvedBand({ solved, board, locale, tone, label }: { solved: CxS
       className={cn("col-span-4 flex min-h-[64px] flex-col items-center justify-center rounded-2xl px-3 py-2 text-center", bg, dark ? "text-black" : "text-white", solved.missed && tone === "tier" && "opacity-80")}
       data-cx-solved={solved.groupId}>
       {label && <span className={cn("mb-0.5 rounded-full px-2 text-[10px] font-black uppercase tracking-wide", dark ? "bg-black/15" : "bg-white/20")} style={poppins}>{label}</span>}
-      <p className="text-[13px] font-black uppercase leading-tight tracking-wide sm:text-sm" style={poppins}>{textIn(solved.link, locale)}</p>
+      <p className="text-[13px] font-black uppercase leading-tight tracking-wide sm:text-sm" style={poppins}>{footballText(textIn(solved.link, locale))}</p>
       <p className="mt-0.5 text-[11px] font-semibold leading-snug opacity-80 sm:text-xs">{names.join(" · ")}</p>
-      {solved.note && <p className="mt-0.5 text-[10px] font-semibold opacity-70">{solved.note}</p>}
+      {solved.note && <p className="mt-0.5 text-[10px] font-semibold opacity-70">{footballText(solved.note)}</p>}
     </motion.div>
   );
 }

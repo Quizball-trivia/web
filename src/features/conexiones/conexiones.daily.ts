@@ -3,7 +3,7 @@ import { createWordDailyApi, type WordRun, type WordRunStateBase } from "@/featu
 import { textIn, type CxBoard, type CxSoloState, type CxSolved, type CxText, type CxTier, type CxVerdict } from "./conexiones.logic";
 
 type Localized = { en: string; es: string; ka: string; tr: string; ru: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; ar?: string; el?: string };
-interface ServerTile { id: string; name: { en: string; ka: string; ru: string }; portrait: string | null }
+interface ServerTile { id: string; name: { en: string; ka: string; ru: string; ar?: string }; portrait: string | null }
 interface ServerGroup { id: string; tier: CxTier; link: Localized; note: Localized | null; members: string[]; missed: boolean }
 
 /** Server-held run state (backend conexiones.rules PublicRunState): an unsolved group never leaves the server while the run is on. */
@@ -41,7 +41,7 @@ const asText = (t: Localized): CxText => ({ ...t });
 /** The board as the screens draw it: every tile, no groups (the server keeps them until they are out). */
 export const boardOf = (s: ConexionesDailyState): CxBoard => ({
   id: s.day,
-  tiles: s.tiles.map((t) => ({ id: t.id, name: t.name.en, nameKa: t.name.ka, nameRu: t.name.ru, portrait: t.portrait })),
+  tiles: s.tiles.map((t) => ({ id: t.id, name: t.name.en, nameKa: t.name.ka, nameRu: t.name.ru, nameAr: t.name.ar, portrait: t.portrait })),
   groups: [],
 });
 
