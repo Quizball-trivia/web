@@ -1709,7 +1709,7 @@
     "secondHalfOptional": "2.ª parte (opcional)",
     "pickSecondHalfHint": "Toca otra categoría para la segunda parte",
     "errorGuestLimit": "Una sala admite como máximo 3 invitados.",
-    "errorModeRequiresAccount": "Party Quiz pide una cuenta a cada jugador, porque los resultados se guardan en tu perfil. Los invitados pueden jugar a todo lo que no tiene candado. Registrarse es gratis.",
+    "errorModeRequiresAccount": "Este juego pide una cuenta a cada jugador, porque los resultados se guardan en tu perfil. Los invitados pueden jugar a todo lo que no tiene candado. Registrarse es gratis.",
     "errorRateLimited": "Has creado demasiadas salas. Espera un momento.",
     "errorCapabilityRequired": "Para eso hace falta una cuenta. Regístrate para continuar.",
     "errorNeedsReload": "Esta sala juega un juego nuevo: recargá la página para entrar.",

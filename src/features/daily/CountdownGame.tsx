@@ -84,6 +84,9 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   const [finished, setFinished] = useState(false);
   /** The list coming up, during the beat before it; null while a list is being played. */
   const [upNext, setUpNext] = useState<number | null>(null);
+  /** The next list could not be served: the beat waits for a retry instead of starting a round with no list. */
+  const [openFailed, setOpenFailed] = useState(false);
+  const [openTry, setOpenTry] = useState(0);
   const [allRoundAnswers, setAllRoundAnswers] = useState<string[][]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   // Guards round advancement against double-fire: handleRoundEnd is reachable
@@ -147,13 +150,15 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       setCurrentRound(upNext);
       setTimeRemaining(TIME_PER_ROUND);
       setUpNext(null);
+      setOpenFailed(false);
+      setOpenTry(0);
     };
     const timer = setTimeout(() => {
-      if (openRef.current) void openRef.current(upNext).then(start, start);
+      if (openRef.current) void openRef.current(upNext).then(start, () => { if (live) setOpenFailed(true); });
       else start();
-    }, NEXT_LIST_BEAT_MS);
+    }, openTry === 0 ? NEXT_LIST_BEAT_MS : 0);
     return () => { live = false; clearTimeout(timer); };
-  }, [TIME_PER_ROUND, upNext]);
+  }, [TIME_PER_ROUND, upNext, openTry]);
 
   // Tick down once per second while the round is live.
   useEffect(() => {
@@ -350,6 +355,12 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
             <p className="text-sm font-semibold text-brand-green-light">{t("dailyGames.countdownListFound", { n: allRoundAnswers.at(-1)?.length ?? 0 })}</p>
             <p className="mt-2 text-2xl font-black text-white">{t("dailyGames.countdownNext", { n: upNext + 1, total: totalRounds })}</p>
             <p className="mt-2 text-sm font-medium text-white/65">{t("dailyGames.countdownNextNote")}</p>
+            {openFailed && (
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <p className="text-sm text-white/80">{t("common.tryAgainHint")}</p>
+                <button type="button" onClick={() => { setOpenFailed(false); setOpenTry((n) => n + 1); }} className="h-10 rounded-full bg-brand-yellow px-5 text-sm font-black uppercase text-black">{t("common.tryAgain")}</button>
+              </div>
+            )}
           </div>
         ) : <CountdownBoard
           category={currentQuestion.category}

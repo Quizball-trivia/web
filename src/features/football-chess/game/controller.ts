@@ -362,6 +362,8 @@ export class ChessController {
   }
   /** The questions of the next match (the one being played keeps its own). */
   setNextQuestions(questions: ChessQuestion[]) { if (questions.length) this.nextQuestions = questions; }
+  /** Drops a waiting set (it was loaded for another language). */
+  clearNextQuestions() { this.nextQuestions = null; }
   startMatch() {
     this.closeQuiz();
     this.matches++;

@@ -1709,7 +1709,7 @@
     "secondHalfOptional": "2. yarı (isteğe bağlı)",
     "pickSecondHalfHint": "2. yarıyı ayarlamak için başka bir kategoriye dokun",
     "errorGuestLimit": "Bir odada en fazla 3 misafir olabilir.",
-    "errorModeRequiresAccount": "Party Quiz için her oyuncunun hesabı olmalı, çünkü sonuçlar profiline kaydedilir. Misafirler kilitsiz tüm oyunları oynayabilir. Kayıt ücretsiz.",
+    "errorModeRequiresAccount": "Bu oyun için her oyuncunun hesabı olmalı, çünkü sonuçlar profiline kaydedilir. Misafirler kilitsiz tüm oyunları oynayabilir. Kayıt ücretsiz.",
     "errorRateLimited": "Çok fazla oda oluşturuldu. Lütfen biraz bekle.",
     "errorCapabilityRequired": "Bunun için bir hesap gerekli. Devam etmek için kaydol.",
     "errorNeedsReload": "Bu oda yeni bir oyun oynuyor: katılmak için sayfayı yenile.",

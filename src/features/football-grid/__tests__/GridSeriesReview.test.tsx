@@ -59,3 +59,30 @@ it('an unanswered request offers another try', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(props.onRequestAnswers).toHaveBeenCalledTimes(2);
 });
+
+it('says a called-off board was called off, not drawn', () => {
+  const off = { ...board('m3', null, 'Carlo Terzo'), status: 'cancelled', completionReason: 'administrative_cancel' } as FootballGridState;
+  render(<GridSeriesReview {...props} last={off} boards={[off]} />);
+  expect(screen.getByText('This board was called off')).toBeInTheDocument();
+  expect(screen.queryByText('This board was drawn')).toBeNull();
+});
+
+it('asks for the board list again when no reply came, a few times at most', () => {
+  vi.useFakeTimers();
+  render(<GridSeriesReview {...props} boards={null} />);
+  act(() => { vi.advanceTimersByTime(6_100); });
+  expect(props.onRequestReview).toHaveBeenCalledTimes(2);
+  for (let i = 0; i < 6; i += 1) act(() => { vi.advanceTimersByTime(6_100); });
+  expect(props.onRequestReview).toHaveBeenCalledTimes(4);
+});
+
+it('tells how many answers were left out even when the short list shows whole', () => {
+  render(<GridSeriesReview {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Board 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Row B × Col 3' }));
+  const players = Array.from({ length: 5 }, (_, n) => ({ playerId: `q${n}`, name: `Made Up ${n}`, nameKa: null, nameRu: null, nameEl: null, imageUrl: null }));
+  render(<GridSeriesReview {...props} answers={{ 'm1:5': { matchId: 'm1', cellIndex: 5, total: 9, players } }} />);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Board 1' }).at(-1)!);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Row B × Col 3' }).at(-1)!);
+  expect(screen.getByText('and 4 more')).toBeInTheDocument();
+});

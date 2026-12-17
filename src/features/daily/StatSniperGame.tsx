@@ -120,7 +120,6 @@ export function StatSniperGame({
     if (!q || phase !== "guessing" || pending) return;
     const current = guessRef.current;
     const noGuess = timedOut && !touchedRef.current;
-    touchedRef.current = false;
     if (verified) {
       setPending(true);
       void verified.act<{ points: number; value: number; guess: number }, { value: number; guess: number | null; points: number }>(index, noGuess ? { type: "timeout" } : { type: "guess", value: current })
@@ -189,6 +188,8 @@ export function StatSniperGame({
         const next = view.items[index + 1] as StatSniperQuestion | null;
         setIndex((i) => i + 1);
         if (next) setGuess(midpoint(next));
+        // A new number starts untouched: moves on the last one never count here.
+        touchedRef.current = false;
         setPhase("guessing");
         setLast(null);
         setTimeLeft(session.secondsPerQuestion);
@@ -198,6 +199,7 @@ export function StatSniperGame({
     const next = questions[index + 1];
     setIndex((i) => i + 1);
     setGuess(midpoint(next));
+    touchedRef.current = false;
     setPhase("guessing");
     setLast(null);
     setTimeLeft(session.secondsPerQuestion);

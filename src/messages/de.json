@@ -1709,7 +1709,7 @@
     "secondHalfOptional": "2. Halbzeit (optional)",
     "pickSecondHalfHint": "Tippe auf eine weitere Kategorie, um die zweite Halbzeit festzulegen",
     "errorGuestLimit": "In einem Raum können höchstens 3 Gäste mitspielen.",
-    "errorModeRequiresAccount": "Für Party Quiz braucht jeder Spieler ein Konto, weil die Ergebnisse im Profil gespeichert werden. Gäste können alle Spiele ohne Schloss spielen. Die Anmeldung ist kostenlos.",
+    "errorModeRequiresAccount": "Für dieses Spiel braucht jeder Spieler ein Konto, weil die Ergebnisse im Profil gespeichert werden. Gäste können alle Spiele ohne Schloss spielen. Die Anmeldung ist kostenlos.",
     "errorRateLimited": "Zu viele Räume erstellt. Bitte warte kurz.",
     "errorCapabilityRequired": "Dafür brauchst du ein Konto. Melde dich an, um fortzufahren.",
     "errorNeedsReload": "In diesem Raum läuft ein neueres Spiel. Lade die Seite neu, um beizutreten.",

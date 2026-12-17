@@ -1709,7 +1709,7 @@
     "secondHalfOptional": "2e mi-temps (facultatif)",
     "pickSecondHalfHint": "Touche une autre catégorie pour définir la 2e mi-temps",
     "errorGuestLimit": "Un salon peut accueillir jusqu’à 3 invités.",
-    "errorModeRequiresAccount": "Party Quiz demande un compte à chaque joueur, car les résultats sont enregistrés sur ton profil. Les invités peuvent jouer à tous les jeux sans cadenas. L’inscription est gratuite.",
+    "errorModeRequiresAccount": "Ce jeu demande un compte à chaque joueur, car les résultats sont enregistrés sur ton profil. Les invités peuvent jouer à tous les jeux sans cadenas. L’inscription est gratuite.",
     "errorRateLimited": "Trop de salons ont été créés. Réessaie plus tard.",
     "errorCapabilityRequired": "Un compte est nécessaire. Inscris-toi pour continuer.",
     "errorNeedsReload": "Ce salon utilise une version plus récente du jeu. Recharge la page pour le rejoindre.",

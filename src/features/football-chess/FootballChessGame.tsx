@@ -79,6 +79,8 @@ function Game({ questions, load, loadedWith, copy }: { questions: ChessQuestion[
   const fetched = useRef({ match: 0, load: loadedWith });
   useEffect(() => {
     if (fetched.current.match === match && fetched.current.load === load) return;
+    // A set already waiting was loaded in the old language: it never reaches the next match.
+    if (fetched.current.load !== load) ctl.clearNextQuestions();
     fetched.current = { match, load };
     load().then((next) => { if (fetched.current.match === match && fetched.current.load === load) ctl.setNextQuestions(next); }, () => undefined);
   }, [ctl, match, load]);

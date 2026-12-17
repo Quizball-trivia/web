@@ -587,7 +587,15 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
           aria-live="polite"
           className="flex min-h-screen items-center justify-center bg-surface-page"
         >
-          <div className="size-9 animate-spin rounded-full border-[4px] border-white/15 border-t-brand-yellow" />
+          <div className="flex flex-col items-center gap-6">
+            <div className="size-9 animate-spin rounded-full border-[4px] border-white/15 border-t-brand-yellow" />
+            {/* Getting back into a match can hang on a dropped connection: the way out always stays. */}
+            {reattaching && (
+              <AuctionPrimaryButton onClick={handleExit} size="wide" variant="outline">
+                {t('matchmaking.backToPlay')}
+              </AuctionPrimaryButton>
+            )}
+          </div>
           <span className="sr-only">{t('common.loading')}</span>
         </div>
       );

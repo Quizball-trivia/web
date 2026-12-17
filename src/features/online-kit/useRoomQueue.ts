@@ -188,7 +188,11 @@ export function useRoomQueue(game: string): RoomQueue {
       }
       // "Already in a match" can be the very match this search just made: its "found" may be on the way.
       if (e.code === "room_already_playing") failUnlessFound(e.code);
-      else setError(e.code === "rate_limited" ? "room_queue_rate_limited" : e.code);
+      else {
+        // The server said why: shown at once, never held back as a suspected failure.
+        endSettling();
+        setError(e.code === "rate_limited" ? "room_queue_rate_limited" : e.code);
+      }
       // A start the server refused: this screen has no search.
       setPhase((current) => {
         if (current !== "starting") return current;

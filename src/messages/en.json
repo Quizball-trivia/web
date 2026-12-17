@@ -1709,7 +1709,7 @@
     "secondHalfOptional": "2nd half (optional)",
     "pickSecondHalfHint": "Tap another category to set the second half",
     "errorGuestLimit": "A room can hold at most 3 guests.",
-    "errorModeRequiresAccount": "Party Quiz needs an account for every player, because its results are saved to your profile. Guests can play every game without a lock. Signing up is free.",
+    "errorModeRequiresAccount": "This game needs an account for every player, because its results are saved to your profile. Guests can play every game without a lock. Signing up is free.",
     "errorRateLimited": "Too many rooms created. Please wait a while.",
     "errorCapabilityRequired": "An account is needed for that. Sign up to continue.",
     "errorNeedsReload": "This room plays a newer game: reload the page to join it.",

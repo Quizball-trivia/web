@@ -11,6 +11,10 @@ import { fillReview, GRID_REVIEW_COPY } from './gridReview.copy';
 
 /** The server answers within a second; after this long without a reply the list offers another try. */
 const REPLY_TIMEOUT_MS = 6_000;
+/** Ways a board stops without anyone winning or drawing it. */
+const CALLED_OFF = new Set(['administrative_cancel', 'loading_no_show', 'simultaneous_disconnect']);
+/** Asks for the board list again this many times when no reply comes (a reply lost to a dropped connection). */
+const REVIEW_RETRIES = 3;
 
 export const gridAnswersKey = (matchId: string, cellIndex: number) => `${matchId}:${cellIndex}`;
 
@@ -33,12 +37,21 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
   const [cell, setCell] = useState<number | null>(null);
   const lastId = last.matchId;
   useEffect(() => { onRequestReview(lastId); }, [lastId, onRequestReview]);
+  // A lost reply would leave only the last board: ask again a few times while the list has not come.
+  const waiting = !boards?.length;
+  const [asked, setAsked] = useState(0);
+  useEffect(() => {
+    if (!waiting || asked >= REVIEW_RETRIES) return;
+    const timer = window.setTimeout(() => { setAsked((n) => n + 1); onRequestReview(lastId); }, REPLY_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [waiting, asked, lastId, onRequestReview]);
 
   const shown = boards?.length ? boards : [last];
   const index = picked === null ? shown.length - 1 : Math.min(picked, shown.length - 1);
   const board = shown[index];
   const claims = new Map(board.claims.map((claim) => [claim.cellIndex, claim]));
-  const outcome = !board.winnerUserId ? copy.boardDrawn : board.winnerUserId === selfUserId ? copy.boardWon : copy.boardLost;
+  const calledOff = !board.winnerUserId && (board.status === 'cancelled' || CALLED_OFF.has(board.completionReason ?? ''));
+  const outcome = calledOff ? copy.boardCancelled : !board.winnerUserId ? copy.boardDrawn : board.winnerUserId === selfUserId ? copy.boardWon : copy.boardLost;
 
   return (
     <section className="mt-7 text-left" aria-label={copy.title}>
@@ -54,7 +67,7 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
           ))}
         </div>
       )}
-      <p className={cn('mt-3 px-1 text-sm font-bold', !board.winnerUserId ? 'text-brand-yellow' : board.winnerUserId === selfUserId ? 'text-brand-green' : 'text-brand-red-soft')}>{outcome}</p>
+      <p className={cn('mt-3 px-1 text-sm font-bold', calledOff ? 'text-white/70' : !board.winnerUserId ? 'text-brand-yellow' : board.winnerUserId === selfUserId ? 'text-brand-green' : 'text-brand-red-soft')}>{outcome}</p>
       <div className="mt-2 grid grid-cols-4 gap-1.5 rounded-[22px] bg-black/25 p-2">
         <span />
         {board.board.columns.map((column) => <Clue key={column.id} label={criterionLabel(column, locale)} />)}
@@ -137,7 +150,7 @@ function CellAnswers({ answers, title, ask }: { answers: FootballGridAnswersPayl
           {!all && players.length > visible.length && (
             <button type="button" onClick={() => setAll(true)} className="mt-3 w-full rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold text-white">{copy.showAll}</button>
           )}
-          {all && answers.total > players.length && <p className="mt-2 text-center text-xs font-semibold text-white/70">{fillReview(copy.moreAnswers, answers.total - players.length)}</p>}
+          {(all || players.length <= visible.length) && answers.total > players.length && <p className="mt-2 text-center text-xs font-semibold text-white/70">{fillReview(copy.moreAnswers, answers.total - players.length)}</p>}
         </>
       )}
     </div>

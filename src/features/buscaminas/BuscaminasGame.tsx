@@ -94,6 +94,8 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const content = loaded?.key === loadKey ? loaded.data : null;
   const loadFailed = failedKey === loadKey;
+  /** The index holds no day at all and the board could not be had: today's is simply not there yet. */
+  const noBoard = loadFailed && todayMissing && days.length === 0;
   const [run, setRun] = useState<BuscaminasRun | null>(null);
   const [view, setView] = useState<View>("intro");
   const [pending, setPending] = useState<string | null>(null);
@@ -380,7 +382,12 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
   const screen = (
     <div ref={scrollRef} className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-6 pt-3">
-        {loadFailed ? (
+        {noBoard ? (
+          <Centered>
+            <TodayMissingNote locale={locale} day={null} />
+            {onExit && <ExitLink label={c.exit} onExit={onExit} />}
+          </Centered>
+        ) : loadFailed ? (
           <Centered>
             <p className="text-center text-sm text-white/80">{c.loadError}</p>
             <button type="button" onClick={() => setAttempt((n) => n + 1)} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{c.retry}</button>

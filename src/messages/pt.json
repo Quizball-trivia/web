@@ -1709,7 +1709,7 @@
     "secondHalfOptional": "2º tempo (opcional)",
     "pickSecondHalfHint": "Toque em outra categoria para definir o 2º tempo",
     "errorGuestLimit": "Uma sala pode ter no máximo 3 convidados.",
-    "errorModeRequiresAccount": "O Party Quiz exige uma conta de cada jogador, porque os resultados ficam salvos no perfil. Convidados podem jogar tudo o que não tem cadeado. O cadastro é grátis.",
+    "errorModeRequiresAccount": "Este jogo exige uma conta de cada jogador, porque os resultados ficam salvos no perfil. Convidados podem jogar tudo o que não tem cadeado. O cadastro é grátis.",
     "errorRateLimited": "Muitas salas foram criadas. Aguarde um pouco.",
     "errorCapabilityRequired": "Você precisa de uma conta para isso. Cadastre-se para continuar.",
     "errorNeedsReload": "Esta sala está usando uma versão mais recente do jogo. Atualize a página para entrar.",

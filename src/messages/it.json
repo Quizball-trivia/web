@@ -1673,7 +1673,7 @@
     "secondHalfOptional": "2º tempo (facoltativo)",
     "pickSecondHalfHint": "Tocca un'altra categoria per impostare il 2º tempo",
     "errorGuestLimit": "La stanza può ospitare al massimo 3 ospiti.",
-    "errorModeRequiresAccount": "Quiz di gruppo richiede un account a ogni giocatore, perché i risultati si salvano sul profilo. Gli ospiti possono giocare a tutto ciò che non ha il lucchetto. Registrarsi è gratis.",
+    "errorModeRequiresAccount": "Questo gioco richiede un account a ogni giocatore, perché i risultati si salvano sul profilo. Gli ospiti possono giocare a tutto ciò che non ha il lucchetto. Registrarsi è gratis.",
     "errorRateLimited": "Hai creato troppe stanze. Attendi un po'.",
     "errorCapabilityRequired": "Per farlo serve un account. Registrati per continuare.",
     "errorNeedsReload": "Questa stanza usa una versione più recente del gioco: ricarica la pagina per entrare.",
