@@ -103,7 +103,7 @@ await build({
     'process.env.NEXT_PUBLIC_ROOM_GAMES_DISABLED': 'window.quizball.disabledRooms',
     'process.env.NEXT_PUBLIC_SEASON_3': '"1"',
     'process.env.NEXT_PUBLIC_GUEST_LOBBIES': '"1"',
-    'process.env.NEXT_PUBLIC_DUEL_GAMES': '"buscaminas,pistas,ultimo,minuto"',
+    'process.env.NEXT_PUBLIC_DUEL_GAMES': 'window.quizball.enabledDuels',
     'process.env.NEXT_PUBLIC_TIC_TAC_TOE_ENABLED': '"true"',
     'process.env.NEXT_PUBLIC_AUCTION_CARD_ENABLED': '"true"',
     'process.env.NEXT_PUBLIC_NATIVE_APP': '"1"',
