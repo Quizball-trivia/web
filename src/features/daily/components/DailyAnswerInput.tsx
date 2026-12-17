@@ -20,7 +20,7 @@ export function DailyAnswerInput({
   showPrompt?: boolean;
 }) {
   return (
-    <div className="mt-4 space-y-2">
+    <div className={showPrompt ? "mt-4 space-y-2 [@media(max-height:600px)]:mt-1 [@media(max-height:600px)]:space-y-1 [@media(max-height:600px)]:[&>input]:h-11 [@media(max-height:600px)]:[&>button]:h-11" : "mt-4 space-y-2"}>
       {showPrompt && <p className="text-center text-sm font-semibold leading-tight text-white">{placeholder}</p>}
       <input
         type="text"

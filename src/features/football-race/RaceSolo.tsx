@@ -63,9 +63,9 @@ export function LanesTrack({ view, locale, rivalTarget }: { view: RaceView; loca
                         style={i === goal ? GOAL_NET : undefined} />
                     ))}
                   </div>
-                  <motion.span className="absolute top-1/2 z-10" initial={false} style={{ x: "-50%", y: "-50%" }}
+                  <motion.span className="absolute top-1/2 z-10 flex" initial={false} style={{ x: "-50%", y: "-50%" }}
                     animate={{ left: `${((Math.min(moved, goal) + 0.5) / cols) * 100}%` }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
-                    <NationFlag nation={s.nation} round className={cn("block size-8 ring-2", me ? "ring-brand-yellow" : "ring-white")} />
+                    <NationFlag nation={s.nation} round className={cn("size-8 ring-2", me ? "ring-brand-yellow" : "ring-white")} />
                   </motion.span>
                   <Flag aria-hidden className="absolute top-1 size-3 -translate-x-1/2 text-white/85" style={{ left: `${((goal + 0.5) / cols) * 100}%` }} />
                 </div>
