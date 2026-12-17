@@ -30,7 +30,7 @@ function OptionRow({ index, option, color, textClass = 'text-white' }: {
       <div className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-black md:size-9 md:rounded-xl', color.light, color.text)}>
         {String.fromCharCode(65 + index)}
       </div>
-      <span className={cn('truncate text-sm font-bold md:text-base', textClass)} title={option}>{option}</span>
+      <span className={cn('min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug text-sm font-bold md:text-base', textClass)} title={option}>{option}</span>
     </div>
   );
 }

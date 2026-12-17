@@ -100,9 +100,9 @@ function SortableItem({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 lg:gap-3">
               {item.emoji ? <span className="text-xl lg:text-2xl">{item.emoji}</span> : null}
-              <span className="text-sm lg:text-base truncate text-white">{item.label}</span>
+              <span className="text-sm lg:text-base min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug text-white">{item.label}</span>
             </div>
-            {item.details ? <p className="text-xs lg:text-sm text-brand-slate mt-0.5 truncate">{item.details}</p> : null}
+            {item.details ? <p className="text-xs lg:text-sm text-brand-slate mt-0.5 min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{item.details}</p> : null}
           </div>
 
           {isRevealed ? (
@@ -342,7 +342,7 @@ export function PutInOrderGame({ session, onBack, onComplete, practice = false }
                   <p className="mb-1 text-white">
                     {t('dailyGames.dragAndDropInstruction', { instruction: roundInstruction })}
                   </p>
-                  <p className="text-center text-xs lg:text-sm text-brand-slate">{round.prompt}</p>
+                  <p className="[overflow-wrap:anywhere] text-center text-xs lg:text-sm text-brand-slate">{round.prompt}</p>
                 </div>
               </div>
             </div>

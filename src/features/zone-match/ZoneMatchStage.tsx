@@ -1127,7 +1127,7 @@ function FansPoll({ poll, options, hidden }: { poll: number[]; options: string[]
         {options.map((option, i) =>
           hidden.includes(i) ? null : (
             <div key={i} className="flex items-center gap-2" data-zm-fans-row={i}>
-              <span className="w-[42%] truncate text-[11px] uppercase text-white/85" style={poppins}>{option}</span>
+              <span className="w-[42%] whitespace-normal [overflow-wrap:anywhere] leading-snug text-[11px] uppercase text-white/85" style={poppins}>{option}</span>
               <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white/10">
                 <motion.span className="absolute inset-y-0 left-0 rounded-full" style={{ background: poll[i] === top ? '#FFE500' : '#3d6bff' }}
                   initial={{ width: 0 }} animate={{ width: `${poll[i]}%` }} transition={{ duration: 0.6, delay: i * 0.08, ease: 'easeOut' }} />

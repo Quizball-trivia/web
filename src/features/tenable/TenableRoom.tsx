@@ -107,7 +107,7 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
           <motion.p key={`${f.epoch}-${f.attempt}`} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: feedback.tone === "bad" ? [0, -6, 6, -3, 0] : 0 }} exit={{ opacity: 0 }}
             className={cn("flex items-center gap-1.5 text-sm font-bold", feedback.tone === "ok" ? "text-white" : feedback.tone === "bad" ? "text-brand-red-light" : "text-brand-yellow")}>
             {feedback.tone === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5 text-black" strokeWidth={3} /></span>}
-            <span className="min-w-0 truncate">{feedback.text}</span>
+            <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere]">{feedback.text}</span>
           </motion.p>
         )}
       </AnimatePresence>

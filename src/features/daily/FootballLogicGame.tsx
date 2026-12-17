@@ -187,7 +187,7 @@ export function FootballLogicGame({
               fontSize: 'clamp(15px, 1.9vw, 26px)',
             }}
           >
-            <p className="leading-snug">{currentQuestion.prompt}</p>
+            <p className="[overflow-wrap:anywhere] leading-snug">{currentQuestion.prompt}</p>
           </div>
         )}
 

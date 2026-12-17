@@ -1888,7 +1888,7 @@ export function ResultSampleGallery({
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-yellow font-poppins text-xs font-black text-black shadow-[0_6px_18px_rgba(255,229,0,.3)] sm:size-10">
             {sample.cellIndex + 1}
           </span>
-          <p className="line-clamp-3 pt-0.5 font-poppins text-[11px] font-black uppercase leading-tight text-white/80 sm:text-xs">
+          <p className="min-w-0 [overflow-wrap:anywhere] pt-0.5 font-poppins text-[11px] font-black uppercase leading-tight text-white/80 sm:text-xs">
             {row && column ? `${labelFor(row)} × ${labelFor(column)}` : `#${sample.cellIndex + 1}`}
           </p>
         </div>
@@ -1900,7 +1900,7 @@ export function ResultSampleGallery({
                 playerId={answerItem.playerId}
                 className="size-12 shrink-0 bg-surface-input shadow-[0_5px_16px_rgba(0,0,0,.3)] sm:size-14"
               />
-              <span className="line-clamp-2 min-w-0 font-poppins text-[11px] font-bold leading-tight text-white/90 sm:text-xs">
+              <span className="min-w-0 [overflow-wrap:anywhere] font-poppins text-[11px] font-bold leading-snug text-white/90 sm:text-xs">
                 {answerItem.name}
               </span>
             </div>
@@ -2304,7 +2304,7 @@ export function FootballGridTurnPanel({
                         index === highlightIndex ? 'bg-brand-blue/40' : 'hover:bg-white/5',
                       )}
                     >
-                      <span className="truncate font-poppins text-sm font-bold text-white">
+                      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-poppins text-sm font-bold text-white">
                         {localizedPlayerName(locale, suggestion.nameEn, suggestion)}
                       </span>
                       {localizedPlayerName(locale, suggestion.nameEn, suggestion) !== suggestion.nameEn && (

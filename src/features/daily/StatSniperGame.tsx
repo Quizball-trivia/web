@@ -265,7 +265,7 @@ export function StatSniperGame({
             ) : (
             <>
             <div className="rounded-[24px] border border-white/10 bg-white/5 px-5 py-4 text-center text-white backdrop-blur-sm" style={{ ...poppins, fontWeight: 700, fontSize: "clamp(15px, 1.9vw, 22px)" }}>
-              <p className="leading-snug">{q.prompt}</p>
+              <p className="[overflow-wrap:anywhere] leading-snug">{q.prompt}</p>
             </div>
 
             {/* Guess readout — brand blue */}

@@ -66,7 +66,7 @@ export function CluesList({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: EASE.smooth }}
-                className={cn('font-poppins font-semibold leading-snug', textSize, 'text-white')}
+                className={cn('min-w-0 flex-1 [overflow-wrap:anywhere] font-poppins font-semibold leading-snug', textSize, 'text-white')}
               >
                 {clue}
               </motion.p>

@@ -52,7 +52,7 @@ const OptionRow = ({ index, option, color, textClass = "text-white" }: { index: 
     <div className={cn("flex size-8 md:size-9 lg:size-11 shrink-0 items-center justify-center rounded-lg md:rounded-xl text-sm lg:text-base font-black", color.light, color.text)}>
       {String.fromCharCode(65 + index)}
     </div>
-    <span className={cn("text-sm md:text-base lg:text-lg font-bold truncate", textClass)} title={option}>{option}</span>
+    <span className={cn("text-sm md:text-base lg:text-lg font-bold min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug", textClass)} title={option}>{option}</span>
   </div>
 );
 
@@ -663,7 +663,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                 disabled={showResult || isAnimating || hasConfirmed}
               />
             </div>
-            <p className="text-center text-white text-lg md:text-xl lg:text-2xl font-bold leading-snug">
+            <p className="[overflow-wrap:anywhere] text-center text-white text-lg md:text-xl lg:text-2xl font-bold leading-snug">
               {currentQuestion.prompt}
             </p>
           </motion.div>
