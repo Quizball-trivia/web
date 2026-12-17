@@ -52,7 +52,7 @@ export function CardScroller({ children }: { children: React.ReactNode }) {
       {canScrollLeft && (
         <button
           type="button"
-          aria-label={locale === "it" ? "Scorri a sinistra" : "Scroll left"}
+          aria-label={locale === "it" ? "Scorri a sinistra" : locale === "id" ? "Gulir ke kiri" : "Scroll left"}
           onClick={() => scrollByPage(-1)}
           className={`${arrowBase} left-0 -translate-x-1/2`}
         >
@@ -69,7 +69,7 @@ export function CardScroller({ children }: { children: React.ReactNode }) {
       {canScrollRight && (
         <button
           type="button"
-          aria-label={locale === "it" ? "Scorri a destra" : "Scroll right"}
+          aria-label={locale === "it" ? "Scorri a destra" : locale === "id" ? "Gulir ke kanan" : "Scroll right"}
           onClick={() => scrollByPage(1)}
           className={`${arrowBase} right-0 translate-x-1/2`}
         >

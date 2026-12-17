@@ -28,8 +28,8 @@ const enKeys = Object.keys(en).sort();
 const locales = Object.keys(FLAIR_COPY).filter((locale) => locale !== "en");
 
 describe("flair copy", () => {
-  it("covers all nine locales", () => {
-    expect(Object.keys(FLAIR_COPY).sort()).toEqual(["de", "el", "en", "es", "fr", "it", "ka", "pt", "ru", "tr"]);
+  it("covers all supported locales", () => {
+    expect(Object.keys(FLAIR_COPY).sort()).toEqual(["de", "el", "en", "es", "fr", "id", "it", "ka", "pt", "ru", "tr"]);
   });
 
   describe.each(locales)("%s", (locale) => {

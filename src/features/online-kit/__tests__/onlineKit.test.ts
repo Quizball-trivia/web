@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const LOCALES = ["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "el", "it"];
+const LOCALES = ["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "el", "it", "id"];
 
 /** Every leaf of a copy object as "path:type" (a function's result is checked by calling it with sample numbers). */
 function shape(value: unknown, path = ""): string[] {
@@ -12,7 +12,7 @@ function shape(value: unknown, path = ""): string[] {
 afterEach(() => { vi.resetModules(); vi.unstubAllGlobals(); });
 
 describe("online kit copy", () => {
-  it("has the same keys in all nine languages, none empty", async () => {
+  it("has the same keys in all supported languages, none empty", async () => {
     const { onlineCopy } = await import("../copy");
     const en = shape(onlineCopy("en"));
     for (const locale of LOCALES) {

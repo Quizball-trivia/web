@@ -37,7 +37,7 @@ export interface GamePageEntry {
 }
 
 /** Locales with a public game page body; the rest (tr today) get the hub only and English pages from the cards. */
-export const SEO_PAGE_LOCALES = ["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it"] as const satisfies readonly Locale[];
+export const SEO_PAGE_LOCALES = ["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it", "id"] as const satisfies readonly Locale[];
 export type SeoPageLocale = (typeof SEO_PAGE_LOCALES)[number];
 export const isSeoPageLocale = (locale: Locale): locale is SeoPageLocale => (SEO_PAGE_LOCALES as readonly Locale[]).includes(locale);
 
@@ -51,51 +51,51 @@ export const isSeoPageLocale = (locale: Locale): locale is SeoPageLocale => (SEO
  * FR (docs/SEO-GAME-NAMING-FR-2026-11-06.md): French search names, accents stripped, apostrophes as hyphens.
  */
 const LOCALIZED_SLUGS: Record<string, Partial<Record<Locale, string>>> = {
-  "football-tic-tac-toe": { it: "tris-di-calcio", es: "tiki-taka-toe", tr: "futbol-xox", ru: "futbolnye-krestiki-noliki", pt: "jogo-da-velha-de-futebol", de: "fussball-tic-tac-toe" , fr: "morpion-foot", el: "podosfairiki-triliza" },
-  auction: { it: "asta-calciatori", es: "subasta", ru: "futbolnyy-auktsion", pt: "leilao-de-jogadores", de: "fussball-auktion" , fr: "encheres-foot", el: "dimoprasia-podosfairiston" },
-  friendly: { it: "quiz-calcio-con-amici", es: "partido-amistoso", ru: "viktorina-s-drugom", pt: "quiz-de-futebol-com-amigos", de: "fussball-quiz-mit-freunden" , fr: "quiz-foot-entre-amis", el: "podosfairiko-kouiz-me-filous" },
-  "true-or-false-football": { it: "vero-o-falso-calcio", es: "verdadero-o-falso", ru: "pravda-ili-lozh", pt: "verdadeiro-ou-falso-futebol", de: "wahr-oder-falsch-fussball" , fr: "vrai-ou-faux-foot", el: "sosto-i-lathos-podosfairo" },
-  "higher-or-lower": { it: "higher-or-lower-calcio", es: "higher-or-lower-futbolero", ru: "higher-or-lower", pt: "higher-or-lower", de: "higher-or-lower" , fr: "higher-or-lower", el: "higher-or-lower" },
-  "card-detective": { it: "indovina-la-carta", es: "cartas-de-jugadores", ru: "ugaday-po-kartochke", pt: "adivinhe-o-jogador-pela-carta", de: "spielerkarte-erraten" , fr: "devine-la-carte-foot", el: "vres-ton-paikti-apo-tin-karta" },
-  "guess-the-goal": { it: "indovina-il-gol", es: "adivina-el-gol", ru: "ugaday-gol", pt: "adivinhe-o-gol", de: "tor-erraten" , fr: "devine-le-but", el: "vres-to-gkol" },
-  "who-am-i": { it: "chi-sono", es: "quien-soy", ru: "ugaday-futbolista-po-faktam", pt: "quem-sou-eu-futebol", de: "wer-bin-ich-fussball" , fr: "qui-suis-je-foot", el: "poios-eimai-podosfairo" },
-  "career-path": { it: "indovina-il-calciatore-dalla-carriera", es: "trayectoria-del-jugador", ru: "ugaday-futbolista-po-karere", pt: "adivinhe-o-jogador-pela-carreira", de: "karrierestationen-erraten" , fr: "devine-le-joueur-avec-les-clubs", el: "vres-ton-paikti-apo-tin-kariera" },
-  "football-timeline": { it: "cronologia-calcio", es: "linea-de-tiempo", ru: "chto-bylo-ranshe", pt: "o-que-aconteceu-primeiro", de: "fussball-zeitstrahl" , fr: "frise-chronologique-foot", el: "podosfairiki-xronogrammi" },
-  "football-logic": { it: "rebus-calcio", es: "logica-futbolera", ru: "futbolnye-zagadki", pt: "charadas-de-futebol", de: "fussballer-bilderraetsel" , fr: "rebus-foot", el: "podosfairikoi-grifoi" },
-  "missing-xi": { it: "missing-11-indovina-la-formazione", es: "adivina-el-11", ru: "ugaday-sostav", pt: "adivinhe-a-escalacao", de: "aufstellung-erraten" , fr: "devine-le-11", el: "poios-leipei-apo-tin-endekada" },
-  "pass-chain": { it: "catena-di-passaggi", es: "conectando-jugadores", ru: "soedini-futbolistov", pt: "conectando-jogadores", de: "fussballer-verbinden" , fr: "relie-les-joueurs", el: "syndese-tous-podosfairistes" },
+  "football-tic-tac-toe": { id: "tic-tac-toe-sepak-bola", it: "tris-di-calcio", es: "tiki-taka-toe", tr: "futbol-xox", ru: "futbolnye-krestiki-noliki", pt: "jogo-da-velha-de-futebol", de: "fussball-tic-tac-toe" , fr: "morpion-foot", el: "podosfairiki-triliza" },
+  auction: { id: "lelang-pemain-bola", it: "asta-calciatori", es: "subasta", ru: "futbolnyy-auktsion", pt: "leilao-de-jogadores", de: "fussball-auktion" , fr: "encheres-foot", el: "dimoprasia-podosfairiston" },
+  friendly: { id: "kuis-bola-bersama-teman", it: "quiz-calcio-con-amici", es: "partido-amistoso", ru: "viktorina-s-drugom", pt: "quiz-de-futebol-com-amigos", de: "fussball-quiz-mit-freunden" , fr: "quiz-foot-entre-amis", el: "podosfairiko-kouiz-me-filous" },
+  "true-or-false-football": { id: "benar-atau-salah-sepak-bola", it: "vero-o-falso-calcio", es: "verdadero-o-falso", ru: "pravda-ili-lozh", pt: "verdadeiro-ou-falso-futebol", de: "wahr-oder-falsch-fussball" , fr: "vrai-ou-faux-foot", el: "sosto-i-lathos-podosfairo" },
+  "higher-or-lower": { id: "lebih-tinggi-atau-lebih-rendah", it: "higher-or-lower-calcio", es: "higher-or-lower-futbolero", ru: "higher-or-lower", pt: "higher-or-lower", de: "higher-or-lower" , fr: "higher-or-lower", el: "higher-or-lower" },
+  "card-detective": { id: "tebak-kartu-pemain", it: "indovina-la-carta", es: "cartas-de-jugadores", ru: "ugaday-po-kartochke", pt: "adivinhe-o-jogador-pela-carta", de: "spielerkarte-erraten" , fr: "devine-la-carte-foot", el: "vres-ton-paikti-apo-tin-karta" },
+  "guess-the-goal": { id: "tebak-gol", it: "indovina-il-gol", es: "adivina-el-gol", ru: "ugaday-gol", pt: "adivinhe-o-gol", de: "tor-erraten" , fr: "devine-le-but", el: "vres-to-gkol" },
+  "who-am-i": { id: "siapa-saya", it: "chi-sono", es: "quien-soy", ru: "ugaday-futbolista-po-faktam", pt: "quem-sou-eu-futebol", de: "wer-bin-ich-fussball" , fr: "qui-suis-je-foot", el: "poios-eimai-podosfairo" },
+  "career-path": { id: "tebak-pemain-dari-karier", it: "indovina-il-calciatore-dalla-carriera", es: "trayectoria-del-jugador", ru: "ugaday-futbolista-po-karere", pt: "adivinhe-o-jogador-pela-carreira", de: "karrierestationen-erraten" , fr: "devine-le-joueur-avec-les-clubs", el: "vres-ton-paikti-apo-tin-kariera" },
+  "football-timeline": { id: "linimasa-sepak-bola", it: "cronologia-calcio", es: "linea-de-tiempo", ru: "chto-bylo-ranshe", pt: "o-que-aconteceu-primeiro", de: "fussball-zeitstrahl" , fr: "frise-chronologique-foot", el: "podosfairiki-xronogrammi" },
+  "football-logic": { id: "teka-teki-sepak-bola", it: "rebus-calcio", es: "logica-futbolera", ru: "futbolnye-zagadki", pt: "charadas-de-futebol", de: "fussballer-bilderraetsel" , fr: "rebus-foot", el: "podosfairikoi-grifoi" },
+  "missing-xi": { id: "missing-11-tebak-susunan-pemain", it: "missing-11-indovina-la-formazione", es: "adivina-el-11", ru: "ugaday-sostav", pt: "adivinhe-a-escalacao", de: "aufstellung-erraten" , fr: "devine-le-11", el: "poios-leipei-apo-tin-endekada" },
+  "pass-chain": { id: "rantai-operan", it: "catena-di-passaggi", es: "conectando-jugadores", ru: "soedini-futbolistov", pt: "conectando-jogadores", de: "fussballer-verbinden" , fr: "relie-les-joueurs", el: "syndese-tous-podosfairistes" },
   // en/tr renamed 2026-10-05 to what people search ("closest wins", "en yakın tahmin oyunu"); ka keeps the brand slug.
-  "stat-sniper": { it: "chi-si-avvicina-di-piu", es: "aproximado-futbolero", en: "closest-wins", tr: "en-yakin-tahmin-oyunu", ru: "ugaday-statistiku", pt: "quem-chega-mais-perto", de: "schaetzfragen-fussball" , fr: "au-plus-proche-foot", el: "poios-plisiazei-perissotero" },
-  ranked: { it: "quiz-calcio-1v1", es: "quien-sabe-mas-de-futbol", ru: "viktorina-s-sopernikom", pt: "quem-sabe-mais-de-futebol", de: "fussball-quiz-duell" , fr: "quiz-foot-1v1", el: "podosfairiko-kouiz-1v1" },
-  "free-kicks": { it: "calci-di-punizione", es: "tiros-libres", ru: "shtrafnye-udary", pt: "cobranca-de-falta", de: "freistoss-spiel" , fr: "jeu-de-coup-franc", el: "ekteleseis-faoul" },
-  "road-to-goal": { it: "verso-il-gol", es: "camino-al-gol", ru: "doroga-k-golu", pt: "rumo-ao-gol", de: "weg-zum-tor" , fr: "direction-le-but", el: "dromos-gia-to-gkol" },
-  "trivia-mines": { it: "quiz-trappola", es: "minas-con-preguntas", ru: "minnoe-pole", pt: "minas-de-perguntas", de: "quiz-minenfeld" , fr: "quiz-terrain-mine", el: "narkopedio-erotiseon" },
-  "football-minesweeper": { it: "campo-minato-calcio", es: "buscaminas-futbolero", tr: "futbol-mayin-tarlasi", ru: "futbolnyy-saper", pt: "campo-minado-de-futebol", de: "fussball-minesweeper" , fr: "demineur-foot", el: "podosfairikos-narkalieftis" },
-  "football-clues": { it: "indovina-il-calciatore", es: "pistas-futboleras", tr: "futbolcu-tahmin-etme-oyunu", ru: "ugaday-futbolista-po-podskazkam", pt: "adivinhe-o-jogador-pelas-dicas", de: "fussballer-erraten-mit-hinweisen" , fr: "devine-le-joueur-avec-des-indices", el: "vres-ton-podosfairisti-me-stoixeia" },
-  "last-answer-standing": { it: "ultimo-in-gioco", es: "ultimo-en-pie-futbolero", tr: "futbolcu-sayma-oyunu", ru: "kto-bolshe-nazovet", pt: "quem-lembra-mais", de: "nenne-alle" , fr: "cite-les-tous", el: "vres-tous-olous" },
-  "guess-the-goal-minute": { it: "indovina-il-minuto-del-gol", es: "adivina-el-minuto-exacto-del-gol", tr: "gol-dakikasi-tahmin-oyunu", ru: "na-kakoy-minute-gol", pt: "em-que-minuto-foi-o-gol", de: "in-welcher-minute-fiel-das-tor" , fr: "a-quelle-minute", el: "se-poio-lepto-mpike-to-gkol" },
-  "squad-spin": { it: "ruota-del-calcio", es: "ruleta-futbolera", tr: "futbol-carki", ru: "futbolnaya-ruletka", pt: "roleta-de-futebol", de: "fussball-gluecksrad" , fr: "roue-du-foot", el: "podosfairikos-troxos" },
+  "stat-sniper": { id: "tebakan-terdekat", it: "chi-si-avvicina-di-piu", es: "aproximado-futbolero", en: "closest-wins", tr: "en-yakin-tahmin-oyunu", ru: "ugaday-statistiku", pt: "quem-chega-mais-perto", de: "schaetzfragen-fussball" , fr: "au-plus-proche-foot", el: "poios-plisiazei-perissotero" },
+  ranked: { id: "kuis-bola-1v1", it: "quiz-calcio-1v1", es: "quien-sabe-mas-de-futbol", ru: "viktorina-s-sopernikom", pt: "quem-sabe-mais-de-futebol", de: "fussball-quiz-duell" , fr: "quiz-foot-1v1", el: "podosfairiko-kouiz-1v1" },
+  "free-kicks": { id: "tendangan-bebas", it: "calci-di-punizione", es: "tiros-libres", ru: "shtrafnye-udary", pt: "cobranca-de-falta", de: "freistoss-spiel" , fr: "jeu-de-coup-franc", el: "ekteleseis-faoul" },
+  "road-to-goal": { id: "menuju-gawang", it: "verso-il-gol", es: "camino-al-gol", ru: "doroga-k-golu", pt: "rumo-ao-gol", de: "weg-zum-tor" , fr: "direction-le-but", el: "dromos-gia-to-gkol" },
+  "trivia-mines": { id: "kuis-ranjau", it: "quiz-trappola", es: "minas-con-preguntas", ru: "minnoe-pole", pt: "minas-de-perguntas", de: "quiz-minenfeld" , fr: "quiz-terrain-mine", el: "narkopedio-erotiseon" },
+  "football-minesweeper": { id: "minesweeper-sepak-bola", it: "campo-minato-calcio", es: "buscaminas-futbolero", tr: "futbol-mayin-tarlasi", ru: "futbolnyy-saper", pt: "campo-minado-de-futebol", de: "fussball-minesweeper" , fr: "demineur-foot", el: "podosfairikos-narkalieftis" },
+  "football-clues": { id: "tebak-pemain-bola", it: "indovina-il-calciatore", es: "pistas-futboleras", tr: "futbolcu-tahmin-etme-oyunu", ru: "ugaday-futbolista-po-podskazkam", pt: "adivinhe-o-jogador-pelas-dicas", de: "fussballer-erraten-mit-hinweisen" , fr: "devine-le-joueur-avec-des-indices", el: "vres-ton-podosfairisti-me-stoixeia" },
+  "last-answer-standing": { id: "pemain-terakhir", it: "ultimo-in-gioco", es: "ultimo-en-pie-futbolero", tr: "futbolcu-sayma-oyunu", ru: "kto-bolshe-nazovet", pt: "quem-lembra-mais", de: "nenne-alle" , fr: "cite-les-tous", el: "vres-tous-olous" },
+  "guess-the-goal-minute": { id: "tebak-menit-gol", it: "indovina-il-minuto-del-gol", es: "adivina-el-minuto-exacto-del-gol", tr: "gol-dakikasi-tahmin-oyunu", ru: "na-kakoy-minute-gol", pt: "em-que-minuto-foi-o-gol", de: "in-welcher-minute-fiel-das-tor" , fr: "a-quelle-minute", el: "se-poio-lepto-mpike-to-gkol" },
+  "squad-spin": { id: "putar-skuad", it: "ruota-del-calcio", es: "ruleta-futbolera", tr: "futbol-carki", ru: "futbolnaya-ruletka", pt: "roleta-de-futebol", de: "fussball-gluecksrad" , fr: "roue-du-foot", el: "podosfairikos-troxos" },
   // Names follow what people search (2026-10-08): "played for both clubs", "jugador en común", "ortak futbolcu oyunu",
   // "football name chain", "son harfle futbolcu". KA follows EN.
-  "played-for-both-clubs": { it: "doppio-ex", es: "jugador-en-comun", tr: "ortak-futbolcu-oyunu", ru: "igravshie-za-oba-kluba", pt: "jogador-em-comum", de: "spieler-fuer-beide-vereine" , fr: "joueur-en-commun", el: "epaiksan-kai-stis-dyo-omades" },
-  "football-name-chain": { it: "catena-di-calciatori", es: "cadena-de-futbolistas", tr: "son-harfle-futbolcu", ru: "futbolisty-na-poslednyuyu-bukvu", pt: "jogo-da-ultima-letra", de: "fussballer-wortkette" , fr: "jeu-de-la-derniere-lettre", el: "alysida-podosfairiston" },
-  "money-drop": { it: "money-drop-calcio", ru: "monety-na-otvety", pt: "moedas-nas-respostas", de: "muenzen-verteilen" , fr: "repartis-tes-pieces", el: "moirase-ta-nomismata" },
-  countdown: { it: "conto-alla-rovescia", ru: "nazovi-futbolistov", pt: "fale-jogadores-de-futebol", de: "fussballer-aufzaehlen" , fr: "cite-le-plus-de-joueurs", el: "onomase-podosfairistes" },
-  imposter: { it: "impostore-calcio", ru: "naydi-lishnego", pt: "encontre-o-intruso", de: "wer-passt-nicht-in-die-reihe" , fr: "trouve-l-intrus-foot", el: "poios-den-tairiazei" },
+  "played-for-both-clubs": { id: "pemain-dua-klub", it: "doppio-ex", es: "jugador-en-comun", tr: "ortak-futbolcu-oyunu", ru: "igravshie-za-oba-kluba", pt: "jogador-em-comum", de: "spieler-fuer-beide-vereine" , fr: "joueur-en-commun", el: "epaiksan-kai-stis-dyo-omades" },
+  "football-name-chain": { id: "sambung-nama-pemain", it: "catena-di-calciatori", es: "cadena-de-futbolistas", tr: "son-harfle-futbolcu", ru: "futbolisty-na-poslednyuyu-bukvu", pt: "jogo-da-ultima-letra", de: "fussballer-wortkette" , fr: "jeu-de-la-derniere-lettre", el: "alysida-podosfairiston" },
+  "money-drop": { id: "money-drop-sepak-bola", it: "money-drop-calcio", ru: "monety-na-otvety", pt: "moedas-nas-respostas", de: "muenzen-verteilen" , fr: "repartis-tes-pieces", el: "moirase-ta-nomismata" },
+  countdown: { id: "hitung-mundur", it: "conto-alla-rovescia", ru: "nazovi-futbolistov", pt: "fale-jogadores-de-futebol", de: "fussballer-aufzaehlen" , fr: "cite-le-plus-de-joueurs", el: "onomase-podosfairistes" },
+  imposter: { id: "penyusup-sepak-bola", it: "impostore-calcio", ru: "naydi-lishnego", pt: "encontre-o-intruso", de: "wer-passt-nicht-in-die-reihe" , fr: "trouve-l-intrus-foot", el: "poios-den-tairiazei" },
   // Google Suggest 2026-10-15: "adivina el top 10 de fútbol" (ar/es/mx), "futbol top 10" (tr); en/ka "football tenable"; ru "угадай топ-10".
-  "football-tenable": { it: "football-tenable", es: "adivina-el-top-10", tr: "futbol-top-10", ru: "ugaday-top-10", pt: "acerte-o-top-10", de: "top-10-erraten" , fr: "quiz-top-10-foot", el: "vres-to-top-10" },
-  "football-horserace": { it: "corsa-delle-nazionali", es: "carrera-de-caballos-futbolera", tr: "futbol-at-yarisi", ru: "futbolnye-skachki", pt: "corrida-das-selecoes", de: "nationen-rennen" , fr: "course-des-nations", el: "koursa-ethnikon" },
-  "football-codenames": { it: "codenames-calcio", es: "codenames-futbolero", tr: "futbol-codenames", ru: "kodovye-imena-futbol", pt: "codenames-futebol", de: "fussball-codenames" , fr: "codenames-foot", el: "codenames-podosfairou" },
-  "football-odd-one-out": { it: "trova-l-intruso-calcio", es: "dato-falso-futbolero", tr: "hangisi-yanlis", ru: "lozhnyj-fakt", pt: "qual-e-a-mentira", de: "welche-aussage-ist-falsch" , fr: "trouve-le-faux", el: "poio-einai-to-psema" },
-  "football-connections": { it: "connections-calcio", es: "conexiones-futboleras", tr: "futbol-connections", ru: "futbolnye-svyazi", pt: "conexoes-do-futebol", de: "fussball-connections" , fr: "connections-foot", el: "connections-podosfairou" },
+  "football-tenable": { id: "tebak-top-10-sepak-bola", it: "football-tenable", es: "adivina-el-top-10", tr: "futbol-top-10", ru: "ugaday-top-10", pt: "acerte-o-top-10", de: "top-10-erraten" , fr: "quiz-top-10-foot", el: "vres-to-top-10" },
+  "football-horserace": { id: "balapan-timnas", it: "corsa-delle-nazionali", es: "carrera-de-caballos-futbolera", tr: "futbol-at-yarisi", ru: "futbolnye-skachki", pt: "corrida-das-selecoes", de: "nationen-rennen" , fr: "course-des-nations", el: "koursa-ethnikon" },
+  "football-codenames": { id: "codenames-sepak-bola", it: "codenames-calcio", es: "codenames-futbolero", tr: "futbol-codenames", ru: "kodovye-imena-futbol", pt: "codenames-futebol", de: "fussball-codenames" , fr: "codenames-foot", el: "codenames-podosfairou" },
+  "football-odd-one-out": { id: "cari-yang-berbeda", it: "trova-l-intruso-calcio", es: "dato-falso-futbolero", tr: "hangisi-yanlis", ru: "lozhnyj-fakt", pt: "qual-e-a-mentira", de: "welche-aussage-ist-falsch" , fr: "trouve-le-faux", el: "poio-einai-to-psema" },
+  "football-connections": { id: "koneksi-sepak-bola", it: "connections-calcio", es: "conexiones-futboleras", tr: "futbol-connections", ru: "futbolnye-svyazi", pt: "conexoes-do-futebol", de: "fussball-connections" , fr: "connections-foot", el: "connections-podosfairou" },
   // Owner brief 2026-10-28: every name keeps the word for darts. KA follows EN.
-  "football-darts-501": { it: "freccette-calcio-501", es: "dardos-futboleros-501", tr: "futbol-dart-oyunu", ru: "futbolnyy-darts-501", pt: "dardos-com-jogadores-de-futebol", de: "fussball-darts-501" , fr: "flechettes-foot-501", el: "podosfairika-velakia-501" },
+  "football-darts-501": { id: "dart-sepak-bola-501", it: "freccette-calcio-501", es: "dardos-futboleros-501", tr: "futbol-dart-oyunu", ru: "futbolnyy-darts-501", pt: "dardos-com-jogadores-de-futebol", de: "fussball-darts-501" , fr: "flechettes-foot-501", el: "podosfairika-velakia-501" },
   // Working names: the owner has not chosen the final ones. KA follows EN.
-  "football-draft-game": { it: "draft-calcio", es: "draft-de-futbol", tr: "futbol-draft-oyunu", ru: "futbolnyy-draft", pt: "draft-de-futebol", de: "fussball-draft-spiel", fr: "draft-de-foot", el: "podosfairiko-draft" },
+  "football-draft-game": { id: "draft-sepak-bola", it: "draft-calcio", es: "draft-de-futbol", tr: "futbol-draft-oyunu", ru: "futbolnyy-draft", pt: "draft-de-futebol", de: "fussball-draft-spiel", fr: "draft-de-foot", el: "podosfairiko-draft" },
   // Season 3 (pages only with the flag on). Working slugs from the in-game names; the owner has not chosen SEO names yet.
-  "quiz-match": { it: "quiz-match", tr: "quiz-maci", ru: "kviz-match" },
-  "football-treble": { it: "triplete", es: "triplete-futbolero", tr: "futbol-treble", ru: "futbolnyy-trebl", pt: "triplice-do-futebol", de: "fussball-triple", fr: "triple-du-foot", el: "podosfairiko-trempl" },
-  "football-chess": { it: "scacchi-calcio", es: "ajedrez-futbolero", tr: "futbol-satranci", ru: "futbolnye-shakhmaty", pt: "xadrez-do-futebol", de: "fussball-schach", fr: "echecs-du-foot", el: "podosfairiko-skaki" },
+  "quiz-match": { id: "duel-kuis", it: "quiz-match", tr: "quiz-maci", ru: "kviz-match" },
+  "football-treble": { id: "treble", it: "triplete", es: "triplete-futbolero", tr: "futbol-treble", ru: "futbolnyy-trebl", pt: "triplice-do-futebol", de: "fussball-triple", fr: "triple-du-foot", el: "podosfairiko-trempl" },
+  "football-chess": { id: "catur-sepak-bola", it: "scacchi-calcio", es: "ajedrez-futbolero", tr: "futbol-satranci", ru: "futbolnye-shakhmaty", pt: "xadrez-do-futebol", de: "fussball-schach", fr: "echecs-du-foot", el: "podosfairiko-skaki" },
 };
 
 /** Earlier ES slugs; the middleware 308s them so indexed pages keep their ranking. */
@@ -115,7 +115,7 @@ const PREVIOUS_FOLDER: Partial<Record<Locale, { folder: string; dailyCollection:
   tr: { folder: "football-games", dailyCollection: "daily-challenges" },
 };
 
-const cta = { en: "Play now", ka: "ითამაშე ახლავე", es: "Jugar ahora", tr: "Hemen oyna", ru: "Играть", pt: "Jogar agora", de: "Jetzt spielen", it: "Gioca ora", fr: "Jouer maintenant", el: "Παίξε τώρα" } as const;
+const cta = { en: "Play now", ka: "ითამაშე ახლავე", es: "Jugar ahora", tr: "Hemen oyna", ru: "Играть", pt: "Jogar agora", de: "Jetzt spielen", id: "Main sekarang", it: "Gioca ora", fr: "Jouer maintenant", el: "Παίξε τώρα" } as const;
 
 function daily(
   type: keyof typeof DAILY_CHALLENGE_SLUGS,
@@ -135,6 +135,7 @@ function daily(
       ru: { ...copy.ru, cta: cta.ru },
       pt: { ...copy.pt, cta: cta.pt },
       de: { ...copy.de, cta: cta.de },
+      id: { ...copy.id, cta: cta.id },
       it: { ...copy.it, cta: cta.it },
       fr: { ...copy.fr, cta: cta.fr },
       el: { ...copy.el, cta: cta.el },
@@ -162,6 +163,7 @@ function mode(
       ru: { ...copy.ru, cta: cta.ru },
       pt: { ...copy.pt, cta: cta.pt },
       de: { ...copy.de, cta: cta.de },
+      id: { ...copy.id, cta: cta.id },
       it: { ...copy.it, cta: cta.it },
       fr: { ...copy.fr, cta: cta.fr },
       el: { ...copy.el, cta: cta.el },
@@ -226,6 +228,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Fünf Hinweise zu einem Fußballer. Nenne den Spieler so früh wie möglich: Je weniger Hinweise du brauchst, desto mehr Punkte bekommst du.",
       howToPlay: ["Lies den ersten Hinweis und gib deine Antwort ein.", "Falsch? Der nächste Hinweis wird freigeschaltet und bringt weniger Punkte.", "Errate alle fünf Spieler, bevor die Zeit abläuft."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    id: {
+      metaTitle: "Siapa Saya? Tebak Pemain Bola dari 5 Petunjuk | Quizball",
+      metaDescription: "Tebak pemain sepak bola dari lima petunjuk. Makin sedikit petunjuk yang dipakai, makin banyak poin yang didapat. Tantangan Siapa Saya? baru setiap hari.",
+      title: "Siapa Saya? — Tebak Pemain Sepak Bola",
+      intro: "Lima petunjuk tentang satu pemain sepak bola. Sebutkan nama pemain secepat mungkin: makin sedikit petunjuk yang kamu butuhkan, makin banyak poin yang kamu dapat.",
+      howToPlay: ["Baca petunjuk pertama dan masukkan tebakanmu.", "Salah? Petunjuk berikutnya terbuka, dengan nilai poin lebih rendah.", "Tebak kelima pemain sebelum waktu habis."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
     },
     it: {
       metaTitle: "Chi sono? Indovina il calciatore da cinque indizi | Quizball",
@@ -309,6 +319,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Frage und ihre vier Antwortmöglichkeiten.", "Verteile Münzen auf eine oder mehrere Antworten.", "Nur die Münzen auf der richtigen Antwort bleiben. Nimm sie durch fünf Fragen mit."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    id: {
+      metaTitle: "Money Drop – Kuis Sepak Bola Harian | Quizball",
+      metaDescription: "Sebarkan uang taruhanmu ke empat pilihan dan pertahankan uang yang jatuh pada jawaban benar. Lima pertanyaan sepak bola, satu pot harian.",
+      title: "Money Drop",
+      intro: "Kamu memulai dengan sejumlah uang di pot. Sebarkan ke jawaban yang kamu yakini; uang yang ada pada jawaban benar dibawa ke pertanyaan berikutnya.",
+      howToPlay: ["Baca pertanyaan dan empat pilihannya.", "Taruh uangmu pada satu atau beberapa jawaban.", "Hanya uang pada jawaban yang benar yang tersisa. Pertahankan hingga lima pertanyaan selesai."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
+    },
     it: {
       metaTitle: "Money Drop – Quiz di calcio a eliminazione | Quizball",
       metaDescription: "Distribuisci le monete su quattro risposte e tieni ciò che finisce su quella corretta. Cinque domande di calcio, un montepremi giornaliero.",
@@ -390,6 +408,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Eine Aussage über Fußball, 15 Sekunden und zwei Schaltflächen. Vertraue deinem Instinkt und sammle richtige Antworten.",
       howToPlay: ["Lies die Aussage.", "Tippe auf „Wahr“ oder „Falsch“, bevor die Zeit abläuft.", "Jede richtige Antwort zählt für deine Tageswertung."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    id: {
+      metaTitle: "Kuis Sepak Bola Benar atau Salah | Quizball",
+      metaDescription: "Kuis fakta sepak bola cepat, lima belas detik per soal. Benar atau salah? Soal baru setiap hari.",
+      title: "Benar atau Salah",
+      intro: "Satu pernyataan sepak bola, lima belas detik, dua tombol. Ikuti nalurimu dan kumpulkan jawaban benar.",
+      howToPlay: ["Baca pernyataannya.", "Pilih Benar atau Salah sebelum waktu habis.", "Setiap jawaban benar menambah skor harianmu."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
     },
     it: {
       metaTitle: "Vero o falso – Quiz sul calcio | Quizball",
@@ -473,6 +499,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Kategorie, zum Beispiel die Startelf von Manchester United im Finale 2008.", "Tippe die Antworten einzeln ein; jede richtige erscheint in deiner Liste.", "Deine Punktzahl entspricht der Zahl gültiger Antworten über alle Runden."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    id: {
+      metaTitle: "Hitung Mundur – Sebutkan Pemain Sebelum Waktu Habis | Quizball",
+      metaDescription: "Kalahkan waktu: ketik sebanyak mungkin jawaban sepak bola yang valid untuk tiap kategori. Tantangan Hitung Mundur baru setiap hari.",
+      title: "Hitung Mundur",
+      intro: "Sebuah kategori, waktu yang terus berjalan, dan kotak kosong. Ketik semua jawaban valid yang terpikir sebelum waktu habis.",
+      howToPlay: ["Baca kategorinya, misalnya sebelas pemain inti Manchester United di final 2008.", "Ketik jawaban satu per satu; setiap jawaban benar muncul dalam daftarmu.", "Skor dihitung dari jumlah jawaban valid di semua ronde."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
+    },
     it: {
       metaTitle: "Conto alla rovescia – Quanti calciatori conosci? | Quizball",
       metaDescription: "Sfida il tempo: scrivi tutte le risposte valide che riesci a trovare per ogni categoria. Ogni giorno c’è una nuova sfida Conto alla rovescia.",
@@ -554,6 +588,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Eine Reihe von Vereinswappen, vom ältesten zum neuesten. Zu welchem Fußballer gehört diese Karriere? Tippe den Namen ein und finde es heraus.",
       howToPlay: ["Sieh dir die Reihenfolge der Vereine an.", "Tippe den Spieler ein, an den du denkst.", "Richtige Antworten zählen für deine Tageswertung."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    id: {
+      metaTitle: "Jejak Karier – Tebak Pemain dari Urutan Klub | Quizball",
+      metaDescription: "Lihat lambang klub secara berurutan, lalu tebak pemain yang pernah membela klub-klub itu. Tantangan Jejak Karier baru setiap hari.",
+      title: "Jejak Karier",
+      intro: "Jejak lambang klub dari yang paling lama hingga terbaru. Karier pesepak bola siapa ini? Ketik namanya untuk mencari tahu.",
+      howToPlay: ["Amati urutan klubnya.", "Ketik nama pemain yang kamu tebak.", "Jawaban benar menambah skor harianmu."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
     },
     it: {
       metaTitle: "Indovina il calciatore dalla carriera e dai club | Quizball",
@@ -637,6 +679,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die verglichene Statistik.", "Wähle den Spieler, dessen Wert deiner Meinung nach höher ist.", "Mit jeder richtigen Wahl geht die Runde weiter."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    id: {
+      metaTitle: "Lebih Tinggi atau Lebih Rendah? Kuis Statistik Bola | Quizball",
+      metaDescription: "Dua pemain, satu statistik. Siapa yang angkanya lebih tinggi? Pertahankan rentetan kemenanganmu dalam tantangan harian Lebih Tinggi atau Lebih Rendah.",
+      title: "Lebih Tinggi atau Lebih Rendah",
+      intro: "Dua pemain sepak bola berdampingan, satu statistik. Tebak siapa yang angkanya lebih tinggi dan pertahankan rentetan kemenanganmu.",
+      howToPlay: ["Baca statistik yang dibandingkan.", "Pilih pemain yang menurutmu memiliki nilai lebih tinggi.", "Pilihan benar membuat ronde berlanjut."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
+    },
     it: {
       metaTitle: "Higher or Lower – Confronta le statistiche di calcio | Quizball",
       metaDescription: "Due calciatori, una statistica. Chi ha il valore più alto? Mantieni viva la tua serie nella sfida giornaliera Higher or Lower.",
@@ -718,6 +768,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Jede Option klingt plausibel, aber einige gehören nicht dazu. Wähle genau die passenden Antworten aus und keine weitere.",
       howToPlay: ["Lies die Frage und die Antwortliste.", "Tippe auf jede Option, die deiner Meinung nach stimmt.", "Sende deine Auswahl ab; nur eine exakt passende Auswahl zählt."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    id: {
+      metaTitle: "Penyusup – Temukan Jawaban yang Salah | Quizball",
+      metaDescription: "Daftar jawaban, beberapa di antaranya adalah penyusup. Pilih tepat kumpulan jawaban yang benar. Tantangan Penyusup baru setiap hari.",
+      title: "Penyusup Sepak Bola: Temukan yang Berbeda",
+      intro: "Semua pilihan tampak masuk akal, tetapi beberapa tidak termasuk. Pilih tepat jawaban yang benar dan jangan pilih yang lain.",
+      howToPlay: ["Baca pertanyaan dan daftar pilihan.", "Ketuk semua pilihan yang menurutmu benar.", "Kirim jawaban; skor hanya diberikan jika pilihanmu persis cocok."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
     },
     it: {
       metaTitle: "L’impostore – Trova gli intrusi nel quiz di calcio | Quizball",
@@ -801,6 +859,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Zahlenfrage: Ablöse, Marktwert, Tore eines Spielers oder Zuschauerzahl.", "Gib deine Schätzung ab: Schiebe den Regler in der Tages-Challenge oder tippe sie beim Spiel mit Freunden ein.", "Die genaueste Schätzung bringt die meisten Punkte; eine exakte Antwort gibt extra Punkte."],
       reward: "Sammle Münzen und XP in der Tages-Challenge und steige in der Rangliste auf; mit Freunden spielst du um den Spitzenplatz.",
     },
+    id: {
+      metaTitle: "Tebakan Terdekat – Kuis Statistik Sepak Bola | Quizball",
+      metaDescription: "Tebak biaya transfer, nilai pasar, jumlah gol, dan penonton. Main solo setiap hari atau tantang teman secara langsung. Tebakan terdekat menang!",
+      title: "Tebakan Terdekat: Kuis Tebak Statistik Sepak Bola",
+      intro: "Sepuluh angka nyata seputar sepak bola, dari biaya transfer hingga jumlah penonton final piala. Tebak sedekat mungkin: main sendiri dalam tantangan harian atau bertanding melawan teman; tebakan terdekat memenangkan ronde.",
+      howToPlay: ["Baca pertanyaan angka: biaya transfer, nilai pasar, gol pemain, atau jumlah penonton.", "Masukkan tebakanmu: geser ke angkanya dalam tantangan harian, ketik saat bermain dengan teman.", "Tebakan terdekat mendapat skor tertinggi; tebakan yang tepat mendapat bonus."],
+      reward: "Dapatkan koin dan XP dalam tantangan harian lalu naikkan peringkat di papan skor; saat bermain dengan teman, kalian bersaing untuk podium.",
+    },
     it: {
       metaTitle: "Chi si avvicina di più? Quiz sulle statistiche di calcio | Quizball",
       metaDescription: "Indovina numeri reali del calcio: costi dei trasferimenti, valori di mercato, gol stagionali e spettatori. Gioca da solo alla sfida giornaliera o in diretta con 2–6 amici: vince chi si avvicina di più.",
@@ -882,6 +948,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Zwei Spieler, eine Kette. Verbinde sie über Mitspieler, die mit ihnen im selben Verein gespielt haben, bis du das Ziel erreichst.",
       howToPlay: ["Tippe einen Spieler ein, der mit dem letzten Spieler der Kette im selben Verein war.", "Fahre fort, bis jemand in der Kette mit dem Zielspieler im selben Verein gespielt hat.", "Bilde für die volle Punktzahl die kürzestmögliche Kette."],
       reward: "Sammle Münzen und XP für jede abgeschlossene Kette.",
+    },
+    id: {
+      metaTitle: "Rantai Operan – Hubungkan Pemain lewat Rekan Setim | Quizball",
+      metaDescription: "Dua rantai setiap hari. Hubungkan pemain awal ke target lewat rekan setim yang pernah bermain di klub yang sama. Makin sedikit tautan, makin tinggi skornya.",
+      title: "Rantai Operan",
+      intro: "Dua pemain, satu rantai. Lewati rekan setim yang pernah bermain di klub yang sama hingga mencapai target.",
+      howToPlay: ["Ketik nama pemain yang pernah satu klub dengan pemain terakhir dalam rantai.", "Teruskan operan hingga ada pemain dalam rantai yang pernah satu klub dengan target.", "Samai par, yaitu jumlah tautan paling sedikit yang mungkin, untuk meraih skor sempurna."],
+      reward: "Dapatkan koin dan XP setiap kali berhasil menyelesaikan rantai.",
     },
     it: {
       metaTitle: "Catena di passaggi – Collega i compagni di squadra | Quizball",
@@ -965,6 +1039,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Tippe auf ein leeres Trikot auf dem Spielfeld.", "Tippe den Spieler ein, der dort in der Startelf stand – der Nachname reicht.", "Nenne alle 11, bevor die Zeit abläuft oder deine drei Fehlversuche aufgebraucht sind."],
       reward: "Sammle Münzen und XP für jedes Trikot, das du richtig benennst.",
     },
+    id: {
+      metaTitle: "Missing 11 – Tebak Susunan Pemain Inti | Quizball",
+      metaDescription: "Tiga susunan pemain inti terkenal setiap hari. Ketuk kostum, sebutkan pemain yang menjadi starter di posisi itu, lalu lengkapi susunan sebelum waktu habis.",
+      title: "Missing 11",
+      intro: "Susunan pemain inti legendaris dengan nama-nama tersembunyi. Isi semua kostum dari ingatanmu.",
+      howToPlay: ["Ketuk kostum kosong di lapangan.", "Ketik nama pemain yang menjadi starter di posisi itu — nama belakang saja cukup.", "Lengkapi semua 11 pemain sebelum waktu habis atau tiga kesempatan salahmu terpakai."],
+      reward: "Dapatkan koin dan XP untuk setiap nama pemain yang kamu isi.",
+    },
     it: {
       metaTitle: "Missing 11 – Indovina la formazione titolare | Quizball",
       metaDescription: "Tre formazioni titolari famose al giorno. Tocca una maglia, scrivi il nome del calciatore che è partito titolare in quella posizione e completa la formazione prima che scada il tempo.",
@@ -1046,6 +1128,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Zwei Bilder, ein versteckter Fußballer. Füge die Hinweise zusammen und tippe den Namen ein.",
       howToPlay: ["Sieh dir beide Bilder an.", "Finde heraus, auf welchen Spieler sie hinweisen.", "Tippe den Namen ein, bevor die Zeit abläuft."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    id: {
+      metaTitle: "Teka-Teki Sepak Bola – Tebak Pemain dari Gambar | Quizball",
+      metaDescription: "Dua gambar mengarah ke satu pesepak bola. Pecahkan teka-teki visual dalam tantangan harian Teka-Teki Sepak Bola.",
+      title: "Teka-Teki Sepak Bola",
+      intro: "Dua gambar, satu pesepak bola tersembunyi. Gabungkan petunjuknya dan ketik namanya.",
+      howToPlay: ["Perhatikan kedua gambar.", "Tebak pemain yang dimaksud.", "Ketik namanya sebelum waktu habis."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
     },
     it: {
       metaTitle: "Rebus di calcio – Indovina il calciatore dalle immagini | Quizball",
@@ -1129,6 +1219,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies, was die Runde ordnen soll, zum Beispiel Ablösesummen.", "Ziehe die Elemente in die richtige Reihenfolge.", "Sende deine Antwort ab; jede vollständig richtige Runde bringt Punkte."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
     },
+    id: {
+      metaTitle: "Linimasa Sepak Bola – Urutkan Peristiwa | Quizball",
+      metaDescription: "Seret peristiwa, transfer, dan rekor sepak bola ke urutan yang benar. Tantangan baru Linimasa Sepak Bola setiap hari.",
+      title: "Linimasa Sepak Bola",
+      intro: "Empat hal tentang sepak bola dalam urutan yang salah. Seret ke urutan yang benar sebelum waktu habis.",
+      howToPlay: ["Baca apa yang harus diurutkan dalam ronde ini, misalnya biaya transfer.", "Seret semua hal ke urutan yang benar.", "Kirim jawaban; setiap ronde yang sepenuhnya benar mendapat skor."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
+    },
     it: {
       metaTitle: "Cronologia del calcio – Metti gli eventi in ordine | Quizball",
       metaDescription: "Trascina eventi calcistici, trasferimenti e record nell’ordine corretto. Ogni giorno una nuova sfida per mettere tutto in ordine.",
@@ -1210,6 +1308,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Eine Spielerkarte, auf der alle Felder gesperrt sind. Jeder Hinweis kostet Münzen: Decke so wenig wie möglich auf und errate dann den Spieler.",
       howToPlay: ["Öffne einen Hinweis: Bewertung, Position, Verein oder Nation – jeder hat seinen Preis in Münzen.", "Tippe den Spieler ein, sobald du ihn erkennst.", "Je mehr Münzen du behältst, desto mehr Punkte bekommst du."],
       reward: "Sammle Münzen und XP an jedem Tag, an dem du spielst.",
+    },
+    id: {
+      metaTitle: "Tebak Kartu Pemain dari Petunjuk | Quizball",
+      metaDescription: "Buka petunjuk di kartu pemain dan tebak siapa pemiliknya. Setiap petunjuk punya harga. Berapa banyak koin yang bisa kamu sisakan?",
+      title: "Tebak Kartu",
+      intro: "Kartu pemain dengan semua bagiannya terkunci. Tiap petunjuk berharga koin: buka sesedikit mungkin, lalu tebak nama pemainnya.",
+      howToPlay: ["Buka petunjuk: rating, posisi, klub, atau negara; masing-masing ada harganya.", "Ketik nama pemain begitu kamu tahu.", "Semakin banyak koin yang kamu simpan, semakin tinggi skormu."],
+      reward: "Dapatkan koin dan XP setiap hari kamu bermain.",
     },
     it: {
       metaTitle: "Indovina la carta del calciatore dagli indizi | Quizball",
@@ -1293,6 +1399,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Stelle dich der Suche und finde in Sekunden einen Gegner.", "Antworte schneller und genauer, um den Ballbesitz zu halten.", "Gewinne das Match, steige in den Ligen auf und klettere in der Rangliste."],
       reward: "Sammle Ranked-Punkte, Münzen und XP pro Match.",
     },
+    id: {
+      metaTitle: "Kuis Sepak Bola 1v1 – Duel Peringkat Online | Quizball",
+      metaDescription: "Hadapi lawan sungguhan dalam kuis sepak bola 1v1 secara langsung. Babak dengan sistem penguasaan bola, adu penalti, poin peringkat, dan papan peringkat.",
+      title: "Duel 1v1 Berperingkat",
+      intro: "Inti Quizball: kuis sepak bola langsung satu lawan satu melawan pemain sungguhan, dengan penguasaan bola, adu penalti, dan sistem peringkat.",
+      howToPlay: ["Masuk antrean dan dapatkan lawan dalam hitungan detik.", "Jawab lebih cepat dan tepat untuk mempertahankan penguasaan bola.", "Menang untuk naik divisi dan peringkat."],
+      reward: "Dapatkan poin peringkat, koin, dan XP setiap pertandingan.",
+    },
     it: {
       metaTitle: "Quiz di calcio 1 contro 1 – Sfida classificata | Quizball",
       metaDescription: "Sfida un avversario vero in un quiz di calcio 1 contro 1 in diretta. Turni basati sul possesso palla, rigori, punti in classifica e classifiche.",
@@ -1374,6 +1488,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Du hast 300 Mio. € für deine Startelf. Biete gegen drei andere Manager auf echte Fußballer. Den Namen kennst du sofort, die Bewertung siehst du erst nach dem Verkauf. Gewinnt deine Elf das Finale?",
       howToPlay: ["Vier Manager sitzen am Tisch. Jeder startet mit €300M und verpflichtet 11 Spieler für die gewählte Formation.", "Jedes Los ist ein echter Fußballer: Du siehst Foto, Position, Verein und Liga. Seine Wertung bleibt verborgen, bis er verkauft ist.", "Jedes Gebot startet die zehn Sekunden neu. Bei Ablauf erhält der Höchstbietende den Spieler.", "Die Kader spielen eine simulierte Liga, dann treffen Erster und Zweiter im Finale aufeinander. Gewinne das Finale, um die Auktion zu gewinnen."],
       reward: "Trainiere als Gast gegen Bots. Melde dich an, um in der Rangliste zu spielen und Auktionspunkte zu sammeln.",
+    },
+    id: {
+      metaTitle: "Lelang Pemain Bola Online – Susun Tim Impian | Quizball",
+      metaDescription: "Ikuti lelang pemain bola online. Atur anggaran, ajukan tawaran, dan susun tim impianmu. Kamu bisa mencoba mode latihan gratis tanpa akun.",
+      title: "Lelang Pemain",
+      intro: "Susun tim impianmu lewat lelang. Pelajari petunjuk yang tersedia, atur anggaran, dan ajukan tawaran sebelum waktu habis.",
+      howToPlay: ["Pemain dilelang satu per satu. Gunakan petunjuk untuk memperkirakan siapa pemainnya.", "Bersainglah dengan manajer lain. Penawar tertinggi mendapatkan pemain tersebut.", "Sisakan anggaran yang cukup untuk setiap posisi dalam formasi pilihanmu.", "Lengkapi skuad dan lihat hasil pertandingan untuk mengetahui pemenangnya."],
+      reward: "Bermain sebagai tamu hanya untuk latihan. Masuk untuk mendapatkan koin dan naik peringkat.",
     },
     it: {
       metaTitle: "Asta di calcio online – Crea la tua squadra | Quizball",
@@ -1457,6 +1579,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Erstelle einen Raum und teile den Einladungslink oder tritt dem Raum eines Freundes bei.", "Beide beantworten dieselben Fußballfragen gegen die Uhr.", "Schnellere richtige Antworten bringen mehr Punkte.", "Wer nach der letzten Frage mehr Punkte hat, gewinnt."],
       reward: "Freundschafts-Matches bringen keine Ranked-Punkte – spiel um den Spaß und zum Angeben.",
     },
+    id: {
+      metaTitle: "Kuis Sepak Bola Bersama Teman | Quizball",
+      metaDescription: "Tantang teman dalam kuis sepak bola di Quizball. Buat atau ikuti laga persahabatan lewat browser tanpa perlu mendaftar lebih dulu.",
+      title: "Mainkan Laga Kuis Sepak Bola Persahabatan",
+      intro: "Mainkan laga kuis sepak bola bersama teman. Buat ruang atau bergabung lewat opsi undangan, lalu bertanding satu lawan satu. Poin peringkat dan hadiah Liga Akhir Pekan tersedia di mode kompetitif tersendiri.",
+      howToPlay: ["Buat ruang dan bagikan tautan undangan, atau bergabung ke ruang teman.", "Kedua pemain menjawab pertanyaan sepak bola yang sama sebelum waktu habis.", "Jawaban benar yang lebih cepat mendapat skor lebih tinggi.", "Pemain dengan total skor lebih tinggi setelah pertanyaan terakhir menang."],
+      reward: "Laga persahabatan tidak memberi poin peringkat; bermainlah demi gengsi.",
+    },
     it: {
       metaTitle: "Quiz di calcio con amici – Sfida un amico online | Quizball",
       metaDescription: "Sfida un amico a un quiz sul calcio su Quizball. Crea una partita amichevole o unisciti a una nel browser, senza registrarti.",
@@ -1538,6 +1668,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Miss dein Fußballwissen am Spielfeld. Wähle ein Feld, nenne einen Spieler, der zu beiden Kategorien passt, und verbinde drei in einer Reihe. Starte als Gast und wähle aus den verfügbaren Spieloptionen.",
       howToPlay: ["Wähle ein Feld: Zeile und Spalte geben zwei Kategorien vor, etwa Verein und Nation.", "Nenne einen Spieler, der zu beiden passt. Nachnamen und kleine Schreibfehler werden akzeptiert.", "Mit einem richtigen Namen gehört das Feld dir; drei in einer Reihe gewinnen das Spiel.", "Bei knappen Matches entscheidet eine Best-of-three-Serie."],
       reward: "Für Ranked-Punkte brauchst du ein Konto; Gast-Matches sind zum Üben da.",
+    },
+    id: {
+      metaTitle: "Tic-Tac-Toe Sepak Bola Online – Tiki Taka Toe | Quizball",
+      metaDescription: "Mainkan Tic-Tac-Toe Sepak Bola online. Sebutkan pemain yang cocok dengan kedua kategori pada papan, klaim kotak, dan raih tiga kotak berderet. Mulai tanpa akun.",
+      title: "Tic-Tac-Toe Sepak Bola",
+      intro: "Uji pengetahuan sepak bolamu lewat papan. Pilih kotak, sebutkan pemain yang cocok dengan kedua kategori, lalu raih tiga kotak berderet. Mulai sebagai tamu dan pilih permainan lewat opsi pengaturan yang tersedia.",
+      howToPlay: ["Pilih kotak: baris dan kolomnya menunjukkan dua kategori, seperti klub dan negara.", "Sebutkan pemain yang cocok dengan keduanya. Nama keluarga dan sedikit salah ketik tetap diterima.", "Jawaban benar mengamankan kotak; pemain pertama yang meraih tiga kotak berderet menang.", "Seri dengan format terbaik dari tiga laga menentukan pemenang dalam pertandingan ketat."],
+      reward: "Hadiah poin peringkat memerlukan akun; permainan sebagai tamu hanya untuk latihan.",
     },
     it: {
       metaTitle: "Tris di calcio – Gioca a Tiki Taka Toe online | Quizball",
@@ -1621,6 +1759,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Wähle Münzen für die Runde.", "Beantworte Fragen, um Zonen zu öffnen.", "Schieß: Je mehr Zonen offen sind, desto besser deine Chance."],
       reward: "Bei jedem verwandelten Freistoß erhältst du Münzen.",
     },
+    id: {
+      metaTitle: "Tendangan Bebas – Jawab Kuis dan Cetak Gol | Quizball",
+      metaDescription: "Jawab pertanyaan sepak bola untuk membuka area sasaran, lalu ambil tendangan bebas. Mainkan Tendangan Bebas QuizBall untuk mendapatkan koin.",
+      title: "Tendangan Bebas",
+      intro: "Setiap jawaban benar membuka area sasaran di gawang. Lalu bersiaplah menendang demi koin.",
+      howToPlay: ["Pasang koin untuk memulai babak.", "Jawab pertanyaan untuk membuka area sasaran.", "Tendang; makin banyak area terbuka, makin besar peluangmu."],
+      reward: "Menangkan koin setiap kali tendanganmu menjadi gol.",
+    },
     it: {
       metaTitle: "Calci di punizione – Rispondi e tira in porta | Quizball",
       metaDescription: "Rispondi alle domande sul calcio per aprire le zone della porta, poi calcia la punizione. Sfida il portiere gratis con monete di prova.",
@@ -1702,6 +1848,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Du startest in der eigenen Hälfte. Jede richtige Antwort bringt den Ball weiter nach vorn; mit jedem Schritt wächst der Münzvorrat. Sichere ihn oder geh bis zum Tor.",
       howToPlay: ["Wähle Münzen und stoße an.", "Antworte, um dich Zone für Zone vorzuarbeiten.", "Sichere deine Münzen jederzeit oder triff für den höchsten Multiplikator."],
       reward: "Mit jedem Schritt nach vorn kannst du Münzen sammeln.",
+    },
+    id: {
+      metaTitle: "Menuju Gawang – Kuis Sepak Bola Berhadiah Koin | Quizball",
+      metaDescription: "Majukan bola di lapangan dengan satu jawaban benar setiap kali, tukarkan kemenanganmu dengan koin atau terus maju demi gol. Mainkan Menuju Gawang untuk mendapatkan koin.",
+      title: "Menuju Gawang",
+      intro: "Mulai dari wilayah pertahananmu. Setiap jawaban benar memajukan bola; setiap langkah menaikkan hadiah. Tukarkan kemenanganmu dengan koin atau terus maju demi gol.",
+      howToPlay: ["Pasang koin dan mulai pertandingan.", "Jawab pertanyaan untuk maju dari satu zona ke zona berikutnya.", "Tukarkan kemenanganmu dengan koin kapan saja atau cetak gol untuk mendapat pengali tertinggi."],
+      reward: "Menangkan koin di setiap langkah maju.",
     },
     it: {
       metaTitle: "Verso il gol – Quiz di calcio sul campo | Quizball",
@@ -1785,6 +1939,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Sieh zu, wie der Spielzug auf dem Board entsteht.", "Wähle das Tor aus vier Möglichkeiten.", "Sieh den echten Clip und beantworte danach die Bonusfrage.", "Jeden Tag gibt es fünf Tore."],
       reward: "Spiele ohne Konto kostenlos; melde dich an und sammle Münzen und XP für jedes Tor, das du beim ersten Versuch errätst.",
     },
+    id: {
+      metaTitle: "Tebak Gol Legendaris dari Papan Taktik | Quizball",
+      metaDescription: "Gol legendaris diputar ulang di papan taktik: operan, pergerakan, dan penyelesaian akhir. Tebak golnya, lalu tonton cuplikan aslinya. Lima gol setiap hari, gratis dimainkan.",
+      title: "Tebak Gol",
+      intro: "Gol terkenal diputar ulang di papan taktik, tahap demi tahap, dengan nama-nama disembunyikan. Amati operan dan pergerakannya, lalu pilih gol yang tepat sebelum penyelesaian akhirnya membocorkan jawaban.",
+      howToPlay: ["Lihat rangkaian serangan terbentuk di papan.", "Pilih golnya dari empat opsi.", "Tonton cuplikan aslinya, lalu jawab pertanyaan bonus.", "Lima gol sehari."],
+      reward: "Main gratis tanpa akun. Masuk untuk mendapatkan koin dan XP saat pertama kali berhasil menebak setiap gol.",
+    },
     it: {
       metaTitle: "Indovina il gol dalla lavagna tattica | Quizball",
       metaDescription: "Una rete leggendaria rivive su una lavagna tattica: passaggi, movimenti e conclusione. Indovina il gol e guarda il filmato originale. Cinque gol al giorno, gratis.",
@@ -1866,6 +2028,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "In jeder Runde siehst du 16 Fußballer und einen Hinweis. Zwölf passen dazu, vier sind Minen. Finde die richtigen Spieler, sichere deine Punkte, bevor du auf eine Mine trittst. Das Tagesspiel hat 5 schnelle Runden; wer mehr will, spielt danach 15 schwerere Runden.",
       howToPlay: ["Lies den Hinweis: eine Vereinssaison, der Kader für ein Finale, ein Geburtsort …", "Tippe auf die passenden Spieler. Jeder Treffer bringt einen Punkt in die Runde.", "Bei einer Mine verlierst du die Punkte der Runde. Sichere sie jederzeit.", "Finde alle 12 für eine perfekte Runde und 3 Bonuspunkte. Teile deine 5 Felder."],
       reward: "Spiele das Feld von gestern ohne Konto; melde dich für das heutige Feld an, halte deine Serie und steige in die tägliche Rangliste auf.",
+    },
+    id: {
+      metaTitle: "Minesweeper Sepak Bola – Cari 12 Pemain yang Tepat | Quizball",
+      metaDescription: "Kuis Minesweeper sepak bola harian: 5 ronde cepat dengan 16 pemain, plus tantangan panjang opsional. Ketuk 12 pemain yang sesuai petunjuk dan hindari 4 ranjau. Papan baru setiap hari.",
+      title: "Minesweeper Sepak Bola",
+      intro: "Setiap ronde menampilkan 16 pemain dan satu petunjuk. Dua belas sesuai, empat adalah ranjau. Temukan yang tepat dan amankan poin sebelum menginjak ranjau. Permainan harian terdiri dari 5 ronde cepat; kalau mau lanjut, ada 15 ronde tantangan tambahan yang lebih sulit.",
+      howToPlay: ["Baca petunjuknya: musim sebuah klub, skuad pertandingan pada sebuah final, tempat lahir…", "Ketuk pemain yang sesuai. Setiap jawaban benar menambah satu poin ke total poin ronde.", "Kalau kena ranjau, poin ronde itu hilang. Amankan poin kapan saja.", "Temukan semua 12 pemain untuk ronde sempurna dan bonus +3. Bagikan 5 kotakmu."],
+      reward: "Mainkan papan kemarin tanpa akun; masuk untuk memainkan papan hari ini, mempertahankan rekor kemenangan beruntun, dan masuk papan peringkat harian.",
     },
     it: {
       metaTitle: "Campo minato – Trova i calciatori giusti | Quizball",
@@ -1949,6 +2119,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Der erste Hinweis ist gratis: Nationalität, Position, ein vager Fakt …", "Decke Hinweise einzeln auf. Jeder Hinweis senkt die erreichbare Punktzahl von 10 auf 1.", "Tippe den Nachnamen ein; Umlaute und Akzente sind egal. Bei einem Fehler hast du noch einen Versuch und kannst höchstens drei weitere Hinweise öffnen.", "Zehn Spieler pro Tag, höchstens 100 Punkte. Teile deine zehn Felder."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Hinweise an, halte deine Serie und steige in die tägliche Rangliste auf.",
     },
+    id: {
+      metaTitle: "Tebak Pemain Bola dari Petunjuk – Solo atau 1v1 | Quizball",
+      metaDescription: "Tebak 10 pemain bola setiap hari dari maksimal 10 petunjuk. Jawab di petunjuk pertama untuk meraih 10 poin, atau tantang teman dalam duel 1v1.",
+      title: "Tebak Pemain",
+      intro: "Satu pemain sepak bola tersembunyi dan sepuluh petunjuk, dari yang tersulit hingga termudah. Buka petunjuk satu per satu, ketik nama belakangnya saat kamu tahu, dan raih hingga 10 poin per pemain. Sepuluh pemain baru setiap hari.",
+      howToPlay: ["Petunjuk pertama gratis: kewarganegaraan, posisi, fakta samar…", "Buka petunjuk satu per satu. Setiap petunjuk yang dibuka menurunkan poin yang bisa diraih dari 10 menjadi 1.", "Ketik nama belakangnya (aksen tidak berpengaruh). Jika tebakanmu salah, kamu masih punya satu kesempatan lagi dan bisa membuka paling banyak tiga petunjuk tambahan.", "Sepuluh pemain sehari, maksimal 100 poin. Bagikan sepuluh kotakmu."],
+      reward: "Mainkan hari-hari sebelumnya tanpa akun; masuk untuk melihat petunjuk hari ini, mempertahankan rekor kemenangan beruntun, dan masuk papan peringkat harian.",
+    },
     it: {
       metaTitle: "Indovina il calciatore dagli indizi – Quiz di calcio | Quizball",
       metaDescription: "Un quiz giornaliero di calcio: 10 calciatori nascosti, 10 indizi ciascuno. Indovina al primo indizio per fare 10 punti o sfida un amico online in una partita 1 contro 1.",
@@ -2030,6 +2208,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Ein berühmtes Tor, das Match und der Torschütze: Nenne die Minute. Jeden Tag gibt es zehn Tore aus WM-Finals, Champions-League-Abenden und Copa-América-Klassikern. Die exakte Minute zählt 3 Punkte, eine knappe Schätzung ebenfalls. Fordere einen Freund zum 1-gegen-1-Duell heraus – die genaueste Schätzung holt das Tor.",
       howToPlay: ["Lies die Karte: Match, Endstand, Runde und Torschütze.", "Tippe die Minute ein, in der das Tor deiner Meinung nach fiel. Nachspielzeit zählt dazu: 90+3 ist Minute 93.", "Exakte Minute: 3 Punkte. Höchstens 2 Minuten daneben: 2. Höchstens 5: 1.", "Zehn Tore pro Tag, höchstens 30 Punkte. Teile deine zehn Felder oder fordere einen Freund zum 1 gegen 1 heraus."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Tore an, halte deine Serie und steige in die tägliche Rangliste auf.",
+    },
+    id: {
+      metaTitle: "Tebak Menit Gol – 10 Gol Terkenal Setiap Hari | Quizball",
+      metaDescription: "Tebak menit terjadinya 10 gol terkenal dari Piala Dunia, Liga Champions, dan Copa América. Tebakan tepat bernilai 3 poin. Main solo atau 1v1.",
+      title: "Tebak Menit Gol",
+      intro: "Satu gol terkenal, pertandingannya, dan pencetak golnya: tebak menitnya. Sepuluh gol setiap hari dari final Piala Dunia, malam-malam Liga Champions, dan laga klasik Copa América. Menit yang tepat bernilai 3 poin, tebakan yang nyaris tepat tetap mendapat poin, dan kamu bisa menantang teman dalam duel 1 lawan 1; tebakan terdekat menang.",
+      howToPlay: ["Baca kartunya: pertandingan, skor akhir, babak, dan pencetak gol.", "Ketik menit saat gol itu tercipta. Waktu tambahan dihitung terus: 90+3 berarti menit ke-93.", "Menit tepat: 3 poin. Selisih 2 menit: 2. Selisih 5 menit: 1.", "Sepuluh gol sehari, maksimal 30 poin. Bagikan sepuluh kotakmu atau tantang teman dalam duel 1 lawan 1."],
+      reward: "Mainkan hari-hari sebelumnya tanpa akun; masuk untuk melihat gol hari ini, mempertahankan rekor kemenangan beruntun, dan masuk papan peringkat harian.",
     },
     it: {
       metaTitle: "Indovina il minuto del gol – 10 gol famosi al giorno | Quizball",
@@ -2113,6 +2299,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Lies die Kategorie: Die Liste ist festgelegt, jede Antwort ist also richtig oder falsch.", "Nenne die Antworten nacheinander. Die Uhr startet bei 20 Sekunden und zählt pro Antwort bis auf 6 herunter.", "Drei Fehler in Folge oder ein Zeitablauf beenden die Kategorie. Jede Antwort zählt 1 Punkt.", "Nenne die ganze Liste für 5 Bonuspunkte. Teile deine fünf Felder."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Kategorien an, halte deine Serie und steige in die tägliche Rangliste auf.",
     },
+    id: {
+      metaTitle: "Pemain Terakhir – Kuis Daftar Pemain Bola | Quizball",
+      metaDescription: "Sebutkan nama dalam 5 kategori harian, dari skuad Piala Dunia hingga juara Copa Libertadores. Berapa banyak jawaban yang kamu ingat?",
+      title: "Pemain Terakhir",
+      intro: "Setiap hari ada lima kategori sepak bola dengan daftar jawaban tertutup: skuad Piala Dunia, juara Copa Libertadores, pencetak gol terbanyak sebuah klub. Sebutkan jawabannya satu per satu sambil waktu makin singkat setiap kali, dari 20 detik hingga 6 detik. Tiga jawaban salah berturut-turut atau kehabisan waktu mengakhiri kategori.",
+      howToPlay: ["Baca kategorinya: daftarnya sudah ditentukan, jadi setiap jawaban pasti benar atau salah.", "Sebutkan jawaban satu per satu. Waktu dimulai dari 20 detik dan berkurang setiap kali, hingga 6 detik.", "Tiga jawaban salah berturut-turut atau kehabisan waktu mengakhiri kategori. Setiap jawaban benar bernilai 1 poin.", "Sebutkan seluruh jawaban dalam daftar untuk bonus +5. Bagikan lima kotakmu."],
+      reward: "Mainkan hari-hari sebelumnya tanpa akun; masuk untuk melihat kategori hari ini, mempertahankan rekor kemenangan beruntun, dan masuk papan peringkat harian.",
+    },
     it: {
       metaTitle: "Ultimo in gioco – Elenca i calciatori per categoria | Quizball",
       metaDescription: "Un gioco quotidiano di liste di calcio: 5 categorie con elenchi chiusi, come una rosa dei Mondiali o le squadre vincitrici della Libertadores. Trova le risposte mentre il conto alla rovescia scende da 20 a 6 secondi, oppure sfida un amico 1 contro 1.",
@@ -2194,6 +2388,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Zwei Vereine erscheinen auf dem Bildschirm: Arsenal und Barcelona, AC Mailand und Inter Mailand, Galatasaray und Fenerbahçe. Du hast 20 Sekunden, um einen Fußballer zu nennen, der für beide gespielt hat. Jeden Tag gibt es zehn Paare, einen Punkt pro Treffer und eine Rangliste für die Schnellsten.",
       howToPlay: ["Die Wappen zweier Vereine erscheinen gleichzeitig.", "Nenne einen Fußballer, der für beide Vereine gespielt hat. Der Nachname reicht; kleine Schreibfehler werden verziehen.", "Du hast 20 Sekunden pro Paar. Eine falsche Antwort sperrt dich 1 Sekunde, wildes Raten hilft also nicht.", "Finde ein Paar für 1 Punkt. Bei Gleichstand steht der schnellere Spieler weiter vorn. Teile dein Ergebnis oder fordere Freunde in einem Raum heraus."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen zehn Paare und die tägliche Rangliste an.",
+    },
+    id: {
+      metaTitle: "Siapa yang Pernah Membela Kedua Klub? | Quizball",
+      metaDescription: "Dua klub, satu pemain. Kamu punya 20 detik untuk menyebutkan pemain yang pernah membela keduanya. Coba 10 pasangan klub baru setiap hari.",
+      title: "Pernah Membela Keduanya",
+      intro: "Dua klub muncul di layar: Arsenal dan Barcelona, Milan dan Inter, Galatasaray dan Fenerbahçe. Kamu punya 20 detik untuk mengetik nama pemain yang pernah membela keduanya. Ada sepuluh pasangan setiap hari, satu poin untuk setiap pemain yang kamu temukan, dan papan peringkat harian untuk pemain tercepat.",
+      howToPlay: ["Dua lambang klub muncul bersamaan.", "Ketik nama pemain yang pernah membela kedua klub. Nama belakang saja cukup, salah ketik kecil masih ditoleransi.", "Kamu punya 20 detik untuk setiap pasangan. Jawaban salah membuatmu tak bisa menjawab selama 1 detik, jadi menebak asal tidak ada gunanya.", "Temukan satu pemain untuk mendapat 1 poin. Jika skornya sama, pemain yang lebih cepat berada di peringkat lebih tinggi. Bagikan hasilmu atau tantang teman di ruang bersama."],
+      reward: "Mainkan hari-hari sebelumnya tanpa akun; masuk untuk memainkan sepuluh pasangan hari ini dan masuk papan peringkat harian.",
     },
     it: {
       metaTitle: "Doppio ex – Chi ha giocato in entrambe le squadre? | Quizball",
@@ -2277,6 +2479,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Das Spiel nennt einen Startspieler und zeigt dir den Buchstaben, den du brauchst.", "Tippe einen Fußballer ein, dessen Vor- oder Nachname mit diesem Buchstaben beginnt. Anthony Martial zählt für A und M.", "Du hast 10 Sekunden pro Name; alle fünf Namen wird die Zeit um 1 Sekunde kürzer. Kein Spieler darf doppelt vorkommen.", "Läuft die Zeit ab, endet die Kette und eine neue beginnt. Drei pro Tag; deine Punktzahl entspricht der Zahl deiner genannten Spieler."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutigen Ketten und die tägliche Rangliste an.",
     },
+    id: {
+      metaTitle: "Sambung Nama Pemain Bola dari Huruf Terakhir | Quizball",
+      metaDescription: "Sambung nama pemain bola dari huruf terakhir nama sebelumnya. Kamu hanya punya 10 detik untuk setiap nama. Seberapa panjang rantaimu?",
+      title: "Sambung Nama Pemain",
+      intro: "Kami memberi satu nama pemain sepak bola; jawab dengan nama pemain lain yang diawali huruf terakhir nama pemain tersebut. Kane, lalu Eto'o, kemudian Ozil, lalu Lewandowski. Kamu punya 10 detik per nama dan waktu makin singkat seiring panjangnya rantai. Ada tiga rantai sehari: berapa banyak pemain yang bisa kamu sebutkan?",
+      howToPlay: ["Game memberimu nama pemain pembuka dan menunjukkan huruf yang harus kamu gunakan.", "Ketik nama pemain yang nama depan atau nama belakangnya diawali huruf itu. Anthony Martial bisa dipakai untuk A maupun M.", "Kamu punya 10 detik per nama; setiap lima nama, waktunya berkurang satu detik. Pemain yang sama tidak boleh dipakai dua kali.", "Saat waktu habis, rantai berakhir dan rantai baru dimulai. Ada tiga rantai sehari; skormu adalah jumlah pemain yang berhasil kamu sebutkan."],
+      reward: "Mainkan hari-hari sebelumnya tanpa akun; masuk untuk memainkan rantai hari ini dan masuk papan peringkat harian.",
+    },
     it: {
       metaTitle: "Catena di calciatori – Gioca con l’ultima lettera | Quizball",
       metaDescription: "Il gioco della catena di calciatori: trova un calciatore il cui nome inizi con l’ultima lettera del precedente. 10 secondi per ogni nome, tre catene al giorno, oppure gioca con un massimo di 5 amici.",
@@ -2358,6 +2568,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Wähle eine Nation in einem Turnier: Dänemark bei der EM oder Marokko bei der WM. Drei gegnerische Nationen treten gegen dich an. Wähle eine Statistik, in der deine Nation vorn liegt, etwa die meisten Tore in einem Spiel oder die wenigsten Gegentore. Liegt deine Wahl richtig, rückt deine Flagge ein Feld vor. Sonst rückt die Nation vor, die tatsächlich führt.",
       howToPlay: ["Das Tagesrennen nutzt ein Turnier und dieselben vier Nationen für alle. Wähle deine Nation; die anderen drei sind Gegner. Du brauchst fünf Felder, jeder Gegner drei.", "Wähle eine Statistik aus der Liste oder tippe eine ein: Siege, Elfmeter, Zu-null-Spiele, rote Karten, Comebacks und mehr. Alle Werte sind echte Turnierrekorde.", "Die Nation mit dem besten Wert rückt ein Feld vor – unabhängig davon, wer sie gewählt hat. Bei Gleichstand rücken alle führenden Nationen vor.", "Erreiche das Ziel vor den Gegnern und brauche dafür so wenige Wahlen wie möglich. Fünf richtige Wahlen ergeben ein perfektes Rennen."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für das heutige Rennen und die tägliche Rangliste an.",
+    },
+    id: {
+      metaTitle: "Balapan Timnas – Adu Statistik Sepak Bola | Quizball",
+      metaDescription: "Bawa timnas pilihanmu melawan tiga negara dalam satu turnamen. Pilih statistik yang diungguli timmu dan capai garis finis lebih dulu.",
+      title: "Balapan Timnas",
+      intro: "Pilih negara dalam sebuah turnamen: Denmark di Piala Eropa, Maroko di Piala Dunia. Tiga negara rival berlomba melawanmu. Pilih statistik yang menurutmu dipimpin negaramu, seperti gol terbanyak dalam satu pertandingan atau gol paling sedikit yang kemasukan. Jika benar, bendera negaramu maju satu petak. Jika salah, negara yang benar-benar memimpin statistik itu yang maju.",
+      howToPlay: ["Balapan setiap hari memakai satu turnamen dan empat negara, sama untuk semua pemain: pilih negaramu, tiga lainnya menjadi rival. Kamu perlu lima petak, setiap rival perlu tiga.", "Pilih statistik dari daftar atau ketik sendiri: kemenangan, adu penalti, nirbobol, kartu merah, kebangkitan skor, dan lainnya. Semua statistik adalah rekor nyata dari turnamen itu.", "Negara yang memimpin statistik maju satu petak, siapa pun yang memilihnya. Jika seri, setiap negara yang berbagi posisi teratas ikut maju.", "Capai garis finis sebelum lawan, dengan sesedikit mungkin pilihan. Lima dari lima adalah hasil sempurna."],
+      reward: "Mainkan hari-hari sebelumnya tanpa akun; masuk untuk mengikuti balapan hari ini dan melihat klasemen harian.",
     },
     it: {
       metaTitle: "Corsa delle nazionali – Sfida di statistiche sul calcio | Quizball",
@@ -2441,6 +2659,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Das Tagesfeld hat 20 Karten und ist für alle gleich: 8 gehören dir, 7 dem Gegner, 4 sind neutral und eine ist das Eigentor. Nur der Hinweisgeber kennt die Zuordnung.", "Der Bot-Hinweisgeber gibt dir drei Hinweise, einen nach dem anderen: ein Fußballwort und eine Zahl, etwa „Real Madrid · 3“. Die Zahl sagt, auf wie viele deiner Karten der Hinweis passt.", "Dreh eine Karte um, die deiner Meinung nach passt. Bei einem Treffer geht der Hinweis weiter; eine gegnerische oder neutrale Karte beendet ihn und der nächste Hinweis folgt.", "Finde alle 8 Karten, bevor die Hinweise aufgebraucht sind. Das Eigentor beendet das Match sofort. Teile dein Feld und steige in der täglichen Rangliste auf."],
       reward: "Spiele frühere Felder ohne Konto; melde dich für das heutige Feld und die tägliche Rangliste an.",
     },
+    id: {
+      metaTitle: "Codenames Sepak Bola – Tebak Kartu dari Petunjuk | Quizball",
+      metaDescription: "Gunakan satu petunjuk dan satu angka untuk menemukan 8 kartumu di antara 20 kartu bergambar. Hindari kartu Gol Bunuh Diri!",
+      title: "Codenames Sepak Bola",
+      intro: "Dua puluh kartu bergambar sepak bola: karikatur para legenda, stadion terkenal, dan meme sepak bola. Scout-mu memberi satu petunjuk sepak bola dan satu angka, seperti “Ferguson · 2” atau “Tangan Tuhan · 1”, lalu kamu mencari kartu yang dimaksud. Delapan kartu milik timmu dan satu adalah Gol Bunuh Diri: jika kamu membukanya, permainan langsung berakhir.",
+      howToPlay: ["Papan setiap hari terdiri dari 20 kartu dan sama untuk semua orang: 8 milikmu, 7 milik lawan, 4 netral, dan satu adalah Gol Bunuh Diri. Hanya Scout yang tahu kartu mana milik tim mana.", "Scout bot memberimu tiga petunjuk, satu per satu: satu kata sepak bola dan satu angka, seperti “Real Madrid · 3”. Angka itu menunjukkan jumlah kartu timmu yang dimaksud.", "Buka kartu yang menurutmu cocok. Kartu yang benar membuat petunjuk tetap berlanjut; kartu lawan atau netral mengakhiri petunjuk itu dan memunculkan petunjuk berikutnya.", "Temukan semua 8 kartu timmu sebelum petunjuk habis. Gol Bunuh Diri langsung mengakhiri permainan. Bagikan papanmu dan naikkan peringkat di klasemen harian."],
+      reward: "Mainkan papan hari-hari sebelumnya tanpa akun; masuk untuk memainkan papan hari ini dan melihat klasemen harian.",
+    },
     it: {
       metaTitle: "Codenames di calcio – Indovina le carte dagli indizi | Quizball",
       metaDescription: "Il gioco Codenames di calcio: 20 carte illustrate, un indizio calcistico e un numero. Trova le tue 8 carte ed evita l’Autogol. Ogni giorno una nuova griglia, oppure gioca in squadre con 2–8 amici.",
@@ -2522,6 +2748,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Ein Fußballer, eine Aussage und fünf Optionen: „spielte bei ALLEN diesen Vereinen“, „trug ALLE diese Rückennummern“. Vier Aussagen stimmen, eine ist falsch. Finde den Ausreißer, bevor die 30 Sekunden ablaufen.",
       howToPlay: ["Jede Karte zeigt einen Fußballer und eine Aussage, etwa zu seinen Vereinen, Ligen, WM-Kadern, Rückennummern oder Titeln. Darunter stehen fünf Optionen.", "Vier Optionen stimmen, eine ist falsch. Tippe auf die falsche und bestätige deine Wahl. Du hast 30 Sekunden pro Karte.", "Eine richtige Antwort bringt 1 Punkt. Zwei Joker, je einmal pro Tag: „2 entfernen“ blendet zwei richtige Optionen aus; „Doppelt oder nichts“ bringt +2 bei richtig und −1 bei falsch.", "Zehn Karten pro Tag, für alle gleich. Beende das Spiel, sieh deinen Punktestand, teile dein Feld und steige in der täglichen Rangliste auf."],
       reward: "Spiele Karten früherer Tage ohne Konto; melde dich für die heutigen Karten und die tägliche Rangliste an.",
+    },
+    id: {
+      metaTitle: "Cari yang Berbeda – Fakta Sepak Bola Mana yang Salah? | Quizball",
+      metaDescription: "Dari lima pilihan tentang satu pemain, empat benar dan satu salah. Temukan jawaban yang berbeda di 10 kartu harian dengan bantuan dua joker.",
+      title: "Cari yang Berbeda",
+      intro: "Satu pemain sepak bola, satu klaim, dan lima pilihan: “pernah membela SEMUA klub ini”, “pernah memakai SEMUA nomor punggung ini”. Empat benar dan satu palsu. Temukan yang berbeda sebelum 30 detik habis.",
+      howToPlay: ["Setiap kartu menampilkan pemain sepak bola dan klaim, seperti semua klub yang pernah dibelanya, liga yang pernah diikutinya, skuad Piala Dunia yang pernah diikutinya, nomor punggungnya, atau trofinya, dengan lima pilihan di bawahnya.", "Empat pilihan benar dan satu palsu. Ketuk pilihan yang menurutmu palsu, lalu konfirmasi. Waktumu 30 detik untuk setiap kartu.", "Jawaban benar bernilai +1. Ada dua joker yang masing-masing bisa dipakai sekali sehari: Hapus 2 menyamarkan dua pilihan yang benar; Ganda atau Tidak Sama Sekali bernilai +2 jika jawabanmu benar dan −1 jika salah.", "Sepuluh kartu setiap hari, sama untuk semua orang. Selesaikan permainan untuk melihat skormu, bagikan papanmu, dan naikkan peringkat di klasemen harian."],
+      reward: "Mainkan kartu hari-hari sebelumnya tanpa akun; masuk untuk memainkan kartu hari ini dan melihat klasemen harian.",
     },
     it: {
       metaTitle: "Trova l’intruso – Quale risposta sul calcio è falsa? | Quizball",
@@ -2605,6 +2839,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Jedes Brett zeigt 16 Fußballer, die 4 Gruppen mit je 4 Spielern verstecken. Wähle 4 Spieler mit einer gemeinsamen Verbindung und tippe auf Abschicken.", "Eine richtige Gruppe rastet ein. Ein falscher Versuch kostet einen Fehler, und stimmen drei von vier, erscheint „Einer fehlt!“. Vier Fehler beenden das Brett. Ein Vierer, den du schon versucht hast, kostet nichts.", "Das Tagesbrett ist für alle gleich. Die Rangliste zählt zuerst die gefundenen Gruppen, dann die wenigsten Fehler, dann die Zeit. Teile am Ende dein Raster; frühere Bretter kannst du jederzeit noch einmal spielen.", "Mit einem Freund spielst du ein 1-gegen-1 über 5 Bretter. Ihr seid abwechselnd dran, pro Zug gibt es einen Versuch, Treffer oder Fehlschlag. Sind drei Gruppen gefunden, nennt der Spieler am Zug die letzte Verbindung aus 4 Optionen und bekommt dafür einen Punkt. Es stehen weder Münzen noch RP auf dem Spiel."],
       reward: "Spiele frühere Bretter ohne Konto; melde dich für das heutige Brett und die tägliche Rangliste an.",
     },
+    id: {
+      metaTitle: "Koneksi Sepak Bola – Temukan 4 Kelompok Pemain | Quizball",
+      metaDescription: "Temukan 4 kelompok berisi 4 pemain dari 16 nama. Cari kesamaan mereka sebelum kamu membuat 4 kesalahan. Papan baru setiap hari!",
+      title: "Koneksi Sepak Bola",
+      intro: "Enam belas pemain sepak bola, empat kelompok tersembunyi yang masing-masing berisi empat pemain, dan setiap kelompok punya satu kaitan. Cari tahu apa yang menghubungkan mereka, pilih keempatnya, lalu kirim jawaban. Waspadai jebakan: beberapa pemain tampak cocok dengan dua kelompok.",
+      howToPlay: ["Setiap papan berisi 16 pemain sepak bola yang menyembunyikan 4 kelompok berisi 4 pemain. Pilih 4 pemain dengan kaitan yang sama, lalu tekan Kirim.", "Kelompok yang benar akan terkunci. Tebakan salah menambah satu kesalahan. Jika tiga dari empat pilihanmu benar, kamu akan diberi tahu “Kurang satu…”. Empat kesalahan mengakhiri permainan. Mengirim ulang kombinasi empat pemain yang sudah pernah kamu coba tidak menambah kesalahan.", "Semua orang mendapat papan yang sama setiap hari. Klasemen mengurutkan berdasarkan kelompok yang ditemukan lebih dulu, lalu jumlah kesalahan paling sedikit, kemudian waktu. Bagikan papanmu setelah selesai, dan mainkan kembali papan sebelumnya kapan saja.", "Tantang teman dalam duel 1 lawan 1 selama 5 papan. Kalian bergiliran, satu kesempatan setiap giliran, berhasil atau gagal. Setelah tiga kelompok ditemukan, pemain yang mendapat giliran menebak kaitan terakhir dari 4 pilihan untuk mendapat satu poin. Tidak ada koin atau RP yang dipertaruhkan."],
+      reward: "Mainkan papan hari-hari sebelumnya tanpa akun; masuk untuk memainkan papan hari ini dan melihat klasemen harian.",
+    },
     it: {
       metaTitle: "Connessioni di calcio – Trova i 4 gruppi di calciatori | Quizball",
       metaDescription: "Connessioni di calcio: 16 calciatori nascondono 4 gruppi da 4. Trova il legame di ciascun gruppo prima di commettere 4 errori. Ogni giorno una nuova griglia, oppure sfida un amico 1 contro 1.",
@@ -2686,6 +2928,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Darts mit Fußballern. Du startest bei 501, und jeder Pfeil ist ein Spieler aus der Kategorie des Tages: seine Zahl darin wird von deinem Punktestand abgezogen. Lande zwischen 0 und −10, um mit möglichst wenigen Pfeilen auszuchecken.",
       howToPlay: ["Du startest bei 501. Nenne einen Spieler aus der Kategorie: Er ist dein Pfeil, und seine Zahl (Spiele, Tore oder was die Kategorie zählt) wird von deinem Punktestand abgezogen.", "Ausgecheckt hast du, wenn du zwischen 0 und −10 landest. Eine Zahl über 180 zählt nichts, und unter −10 zu rutschen ist ein Bust: Der Pfeil ist verbraucht, dein Punktestand bleibt. Auch ein Name, der nicht in der Kategorie ist, verbraucht einen Pfeil und zählt nichts.", "Du hast 10 Pfeile. Ein Name, den du schon geworfen hast, oder einer, den wir nicht finden, kostet nichts: Prüfe die Schreibweise und wirf noch einmal. Die Tagesrangliste zählt zuerst die wenigsten Pfeile, dann die Nähe zu 0.", "Mit Freunden öffnest du einen Raum für 2 bis 6 Spieler. Ihr werft abwechselnd, jeder auf seine eigenen 501. Checkt jemand aus, wird die Runde zu Ende gespielt, und wer am nächsten an 0 ist, gewinnt das Leg. Gespielt wird Best of 3."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für das heutige Spiel und die tägliche Rangliste an.",
+    },
+    id: {
+      metaTitle: "Dart Sepak Bola 501 – Tebak Pemain dan Skornya | Quizball",
+      metaDescription: "Mulai dari 501 poin. Sebutkan pemain sesuai kategori untuk mengurangi skormu dengan angka mereka. Atur strategi agar bisa menutup permainan.",
+      title: "Dart Sepak Bola 501",
+      intro: "Dart dengan pemain sepak bola. Kamu mulai dari 501, dan setiap lemparan adalah nama pemain sepak bola dari kategori hari ini: jumlahnya dalam kategori itu mengurangi skormu. Capai skor antara 0 dan −10 untuk menyelesaikan permainan, dengan lemparan sesedikit mungkin.",
+      howToPlay: ["Kamu mulai dari 501. Sebutkan nama pemain sepak bola dari kategori: dia menjadi lemparanmu, dan jumlahnya (penampilan, gol, atau apa pun yang dihitung kategori) mengurangi skormu.", "Selesaikan dengan mencapai skor 0 hingga −10. Angka di atas 180 tidak mengurangi skor, dan jika skormu turun di bawah −10, lemparan itu hangus: tetap terpakai, tetapi skormu tidak berubah. Nama yang tidak termasuk kategori juga menghabiskan satu lemparan dan tidak mengurangi skor.", "Kamu mendapat 10 lemparan. Nama yang sudah pernah kamu sebutkan atau tidak bisa kami temukan tidak menghabiskan lemparan: periksa ejaannya lalu coba lagi. Klasemen harian mengutamakan jumlah lemparan paling sedikit, lalu skor yang paling dekat ke 0.", "Buka ruang untuk 2 hingga 6 pemain dan ajak teman bermain. Kalian bergiliran, masing-masing dengan skor 501 sendiri. Begitu ada pemain yang menyelesaikan permainan, ronde berakhir dan pemain dengan skor paling dekat ke 0 menang leg tersebut. Pertandingan menggunakan format best of 3 leg."],
+      reward: "Mainkan permainan hari-hari sebelumnya tanpa akun; masuk untuk bermain hari ini dan melihat klasemen harian.",
     },
     it: {
       metaTitle: "Freccette 501 – Gioca con le statistiche dei calciatori | Quizball",
@@ -2769,6 +3019,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Dreh einen echten Verein und eine Saison und verpflichte einen seiner Spieler. Wiederhole das, bis alle 11 Plätze deiner Elf besetzt sind.", "Du hast 300 Mio. € für deine Elf. Bessere Spieler kosten mehr, ein Schnäppchen mit niedrigerer Wertung kann also der kluge Kauf sein, und ein Jugendspieler mit Wertung 50 ist immer gratis.", "Dann spielt dein Team eine simulierte Ligasaison. Jeden Tag gibt es einen neuen Draft, mit denselben Drehs für alle und einer Rangliste. Hast du heute gespielt, kannst du jedes Team der Rangliste öffnen und mit deiner Elf dagegen antreten.", "Im freien Spiel wählst du Liga (Premier League, LaLiga, Serie A, Bundesliga oder Ligue 1), Ära und Formation. Mit Freunden forderst du jemanden mit denselben Drehs heraus oder öffnest einen Live-Raum für 2 bis 6, in dem ein vergebener Spieler weg ist. Team gegen Team wird in Hin- und Rückspiel entschieden."],
       reward: "Kostenlos und ohne Download. Spiele frühere Tage und das freie Spiel ohne Konto; melde dich für den heutigen Draft und die Rangliste an.",
     },
+    id: {
+      metaTitle: "Draft Sepak Bola – Susun 11 Pemain Inti | Quizball",
+      metaDescription: "Putar roda untuk mendapatkan klub dan musim, rekrut pemain, lalu susun tim inti untuk menghadapi satu musim liga. Draft baru setiap hari.",
+      title: "Draft Sepak Bola",
+      intro: "Putar roda untuk mendapatkan klub dan musim nyata, rekrut salah satu pemainnya, lalu ulangi sampai kamu memiliki skuad lengkap berisi 11 pemain. Setelah itu, timmu menjalani simulasi satu musim liga untuk melihat seberapa bagus pilihanmu.",
+      howToPlay: ["Putar roda untuk mendapatkan klub dan musim nyata, lalu rekrut salah satu pemainnya. Ulangi sampai semua 11 posisi di skuadmu terisi.", "Kamu punya €300M untuk merekrut pemain ke dalam skuad. Pemain dengan rating lebih tinggi harganya lebih mahal, jadi pemain dengan rating lebih rendah bisa menjadi pilihan cerdas, sementara pemain akademi dengan rating 50 selalu gratis.", "Tim kamu kemudian menjalani simulasi satu musim liga. Draft harian baru hadir setiap hari dengan hasil undian yang sama untuk semua orang dan satu klasemen. Setelah bermain hari ini, buka tim mana pun di klasemen dan tandingkan skuadmu melawannya.", "Dalam mode bermain bebas, kamu bisa memilih liga (Liga Inggris, LaLiga, Serie A, Bundesliga, atau Ligue 1), era, dan formasi. Tantang teman dengan hasil undian yang sama atau buka ruang langsung untuk 2 hingga 6 pemain. Pemain yang sudah direkrut tak bisa dipilih lagi, dan pertandingan antartim ditentukan lewat dua leg, kandang dan tandang."],
+      reward: "Gratis dimainkan, tanpa unduhan. Mainkan permainan hari-hari sebelumnya dan mode bermain bebas tanpa akun; masuk untuk bermain draft hari ini dan melihat klasemen.",
+    },
     it: {
       metaTitle: "Draft di calcio – Crea la tua formazione titolare | Quizball",
       metaDescription: "Draft calcistico: estrai un club e una stagione reali, ingaggia un calciatore, crea la tua formazione titolare e poi gioca un campionato. Ogni giorno un nuovo draft; disponibili anche il gioco libero e stanze da 2 a 6 giocatori.",
@@ -2850,6 +3108,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Jeden Tag gibt es eine versteckte Top-10-Liste: die Torschützen der Champions League, die teuersten Transfers oder die Trainer mit den meisten Titeln. Nenne die Gesuchten. Jede richtige Antwort rückt auf ihren Platz im Turm; bei drei Fehlern gewinnt der Turm. Schaffst du alle zehn?",
       howToPlay: ["Lies den Titel der heutigen Liste: Er verrät genau, was die zehn Einträge gemeinsam haben.", "Tippe einen Namen ein oder wähle einen Vorschlag. Bei einer richtigen Antwort erscheint er mit seinem Wert auf dem passenden Rang im Turm.", "Ein echter Spieler, der nicht auf der Liste steht, kostet ein Leben. Ein Name, der schon im Turm steht oder den wir nicht kennen, kostet nichts. Du hast 3 Leben.", "Deine Punktzahl entspricht der Zahl der gefundenen Einträge. Teile deinen Turm oder spiel mit Freunden: Ihr seid abwechselnd am selben Turm; jeder Platz zählt so viele Punkte wie seine Nummer."],
       reward: "Spiele frühere Tage ohne Konto; melde dich für die heutige Liste und die tägliche Rangliste an.",
+    },
+    id: {
+      metaTitle: "Tebak Top 10 Sepak Bola – Tantangan Harian | Quizball",
+      metaDescription: "Tebak 10 besar setiap hari. Sebutkan pemain, pelatih, klub, atau negara yang masuk daftar sebelum menaramu runtuh.",
+      title: "Tebak Top 10",
+      intro: "Satu daftar 10 besar tersembunyi setiap hari: pencetak gol terbanyak Liga Champions, transfer termahal, atau manajer dengan gelar terbanyak. Sebutkan siapa saja yang ada di dalamnya. Setiap jawaban benar naik ke posisi yang sesuai di menara; tiga jawaban salah dan menara menang. Bisakah kamu menebak kesepuluhnya?",
+      howToPlay: ["Baca judul daftar hari ini: judul itu memberi tahu dengan tepat kesamaan sepuluh nama tersebut.", "Ketik nama atau pilih dari saran. Jawaban benar muncul di posisi peringkatnya beserta angkanya.", "Pemain sungguhan yang tidak ada di daftar mengurangi satu nyawa. Nama yang sudah ada di menara atau nama yang tidak kami kenali tidak mengurangi nyawa. Kamu punya 3 nyawa.", "Skormu adalah jumlah dari sepuluh nama yang berhasil kamu temukan. Bagikan menaramu atau mainkan game yang sama bersama teman: bergiliran menebak di satu menara, dan setiap posisi bernilai sesuai peringkatnya."],
+      reward: "Mainkan daftar hari-hari sebelumnya tanpa akun; masuk untuk bermain hari ini dan melihat klasemen harian.",
     },
     it: {
       metaTitle: "Football Tenable – Indovina la top 10 di calcio | Quizball",
@@ -2933,6 +3199,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       howToPlay: ["Wähle die Münzzahl für die Runde; als Gast spielst du mit Übungspunkten.", "Öffne ein Feld: Ist es sicher, wächst dein Münzvorrat; ein Verteidiger beendet die Runde.", "Finde bis zu dreimal durch eine Fußballfrage heraus, wo Gefahr lauert.", "Nach deinem ersten sicheren Feld kannst du deine Münzen jederzeit sichern."],
       reward: "Für Münzen brauchst du ein Konto; als Gast spielst du nur mit Übungspunkten.",
     },
+    id: {
+      metaTitle: "Kuis Ranjau – Hindari 4 Bek Tersembunyi | Quizball",
+      metaDescription: "Buka petak dan hindari empat bek tersembunyi. Jawab pertanyaan sepak bola untuk mengetahui posisi mereka. Coba gratis sebagai tamu.",
+      title: "Kuis Ranjau",
+      intro: "Dua puluh lima petak menyembunyikan empat bek. Buka petak yang aman untuk menambah hadiah, jawab pertanyaan sepak bola untuk mencari petunjuk bahaya, lalu amankan hadiah sebelum kamu terkena tekel.",
+      howToPlay: ["Pilih taruhan (koin latihan jika bermain sebagai tamu).", "Buka satu petak: petak aman menambah hadiah, petak berisi bek mengakhiri ronde.", "Cari petunjuk hingga tiga kali dengan menjawab pertanyaan sepak bola.", "Ambil hadiah kapan saja setelah membuka petak aman pertama."],
+      reward: "Koin sungguhan memerlukan akun; ronde tamu hanya memakai koin latihan.",
+    },
     it: {
       metaTitle: "Quiz trappola – Evita i difensori nascosti | Quizball",
       metaDescription: "Apri le caselle, evita i quattro difensori e fai crescere il montepremi. Rispondi a domande sul calcio per scoprire dove si nascondono. Allenati come ospite o gioca per monete con un account.",
@@ -3014,6 +3288,14 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       intro: "Die Walzen zeigen einen Verein, eine Position und eine Nation. Nenne einen Spieler, auf den alles zutrifft, bevor die Zeit abläuft; jede richtige Antwort vervielfacht den Münzvorrat.",
       howToPlay: ["Wähle 3, 4 oder 5 Walzen: mehr Walzen bedeuten genauere Hinweise und einen höheren Multiplikator.", "Tippe innerhalb von 15 Sekunden einen Spieler ein, auf den alle Walzen zutreffen.", "Sichere deine Münzen oder dreh weiter, bevor die nächsten Walzen erscheinen.", "Ein Fehler beendet die Serie."],
       reward: "Für Münzen brauchst du ein Konto; als Gast spielst du nur mit Übungspunkten.",
+    },
+    id: {
+      metaTitle: "Putar Skuad – Tebak Pemain dari 3 Petunjuk | Quizball",
+      metaDescription: "Putar tiga gulungan dan tebak pemain yang cocok dengan klub, posisi, serta negaranya dalam 15 detik. Coba mode latihan sebagai tamu.",
+      title: "Putar Skuad",
+      intro: "Roda berhenti pada klub, posisi, dan negara. Sebutkan pemain yang cocok dengan semuanya sebelum waktu habis; setiap jawaban benar melipatgandakan hadiah.",
+      howToPlay: ["Dalam mode latihan, kamu bermain dengan 3 gulungan. Di aplikasi, pilih 3, 4, atau 5 gulungan. Makin banyak gulungan, makin besar pengalinya.", "Ketik nama pemain yang cocok dengan semua roda dalam 15 detik.", "Ambil hadiah atau putar lagi sebelum roda berikutnya muncul.", "Satu jawaban salah mengakhiri permainan."],
+      reward: "Bermain sebagai tamu hanya menggunakan koin latihan. Masuk untuk memakai koin dalam game dari akunmu.",
     },
     it: {
       metaTitle: "Gira la rosa – Indovina il calciatore dai simboli | Quizball",

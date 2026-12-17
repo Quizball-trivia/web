@@ -38,6 +38,11 @@ function isGermanLanguageTag(value: string | null | undefined): boolean {
   return normalized === 'de' || normalized?.startsWith('de-') === true;
 }
 
+function isIndonesianLanguageTag(value: string | null | undefined): boolean {
+  const normalized = value?.trim().toLowerCase().replace('_', '-');
+  return normalized === 'id' || normalized?.startsWith('id-') === true;
+}
+
 function isItalianLanguageTag(value: string | null | undefined): boolean {
   const normalized = value?.trim().toLowerCase().replace('_', '-');
   return normalized === 'it' || normalized?.startsWith('it-') === true;
@@ -84,6 +89,7 @@ export function inferLocaleFromSignals({
     if (isRussianLanguageTag(tag)) return 'ru';
     if (isPortugueseLanguageTag(tag)) return 'pt';
     if (isGermanLanguageTag(tag)) return 'de';
+    if (isIndonesianLanguageTag(tag)) return 'id';
     if (isItalianLanguageTag(tag)) return 'it';
     if (isFrenchLanguageTag(tag)) return 'fr';
     if (isGreekLanguageTag(tag)) return 'el';

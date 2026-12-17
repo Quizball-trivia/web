@@ -18,6 +18,7 @@ export const STAT_SNIPER_JOIN_COPY: Record<Locale, { text: string; signUp: strin
   ru: { text: "Создай аккаунт, чтобы твой результат попал в сегодняшний рейтинг.", signUp: "Создать аккаунт" },
   pt: { text: "Crie uma conta para colocar sua pontuação no ranking de hoje.", signUp: "Criar conta" },
   de: { text: "Erstelle ein Konto, damit deine Punktzahl in der heutigen Rangliste erscheint.", signUp: "Konto erstellen" },
+  id: { text: "Buat akun untuk memasukkan skor ke papan peringkat hari ini.", signUp: "Buat akun" },
   it: { text: "Crea un account per inserire il tuo punteggio nella classifica di oggi.", signUp: "Crea account" },
   fr: { text: "Crée un compte pour voir ton score dans le classement du jour.", signUp: "Créer un compte" },
   el: { text: "Δημιούργησε λογαριασμό για να μπει η βαθμολογία σου στη σημερινή κατάταξη.", signUp: "Εγγραφή" },

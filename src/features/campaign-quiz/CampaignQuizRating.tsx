@@ -38,6 +38,17 @@ export function CampaignQuizRating({ slug, initialRating, locale = 'en' }: Campa
         rating: 'Bewertung',
         ratings: 'Bewertungen',
       }
+    : locale === 'id'
+    ? {
+        saved: 'Terima kasih! Penilaianmu sudah disimpan.',
+        failed: 'Penilaian gagal disimpan. Coba lagi.',
+        heading: 'Berapa nilai yang kamu berikan untuk kuis ini?',
+        first: 'Jadilah yang pertama memberi nilai.',
+        rate: 'Beri nilai',
+        outOf: 'dari 5',
+        rating: 'penilaian',
+        ratings: 'penilaian',
+      }
     : locale === 'it'
     ? {
         saved: 'Grazie! Abbiamo salvato il tuo voto.',

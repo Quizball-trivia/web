@@ -57,6 +57,13 @@ const COPY = {
     thanks: "Danke! Wir lesen jede Antwort.", stars: (n: number) => `${n} von 5 Sternen`,
     error: "Senden fehlgeschlagen. Bitte versuch es erneut.", sending: "Wird gesendet…",
   },
+  id: {
+    title: (game: string) => `Bagaimana menurutmu tentang ${game}?`,
+    online: "Mau bermain online melawan lawan acak, seperti di mode Ranked atau Tic-Tac-Toe Sepak Bola?",
+    yes: "Ya", no: "Tidak", comment: "Ada yang ingin disampaikan? (opsional)", send: "Kirim", later: "Nanti saja", close: "Tutup",
+    thanks: "Terima kasih! Semua jawaban kami baca.", stars: (n: number) => `${n} dari 5 bintang`,
+    error: "Gagal mengirim. Coba lagi.", sending: "Mengirim…",
+  },
   it: {
     title: (game: string) => `Che ne pensi di ${game}?`,
     online: "Ti piacerebbe giocarci online contro un avversario casuale, come in Classificata o a Tris di calcio?",

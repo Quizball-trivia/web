@@ -104,6 +104,37 @@ const es: NameTable = {
   bundle: { worldClassics: "Clásicos mundiales", vintageClassics: "Clásicos vintage", partyMoves: "Pasos de fiesta" },
 };
 
+const id: NameTable = {
+  celebration: {
+    classic: "Lompatan klasik", heart: "Hati dengan tangan", aeroplane: "Pesawat", shaka: "Salam shaka", phone: "Telepon",
+    robot: "Robot", samba: "Langkah samba", dab: "Dab ganda", zen: "Lutut zen", cradle: "Ayunan buaian",
+    ear: "Tangan di telinga", sky: "Ke arah langit", archer: "Pemanah", siu: "Lompatan dan putaran", cornerflag: "Bendera sudut",
+  },
+  tifo: {
+    "matchday-mix": "Campuran hari pertandingan", "flag-wave": "Lambaian bendera", "paper-rain": "Hujan konfeti",
+    "scarf-twirl": "Putaran syal", "big-clap": "Tepuk tangan meriah", hoops: "Lingkaran", "scarf-wall": "Tembok syal",
+    "torch-wave": "Gelombang cahaya", "twelfth-man": "Pemain ke-12", "sinister-eyes": "Tatapan menyeramkan",
+    inferno: "Neraka", lookout: "Pengintai", "devil-reveal": "Iblis muncul", "roaring-lion": "Singa mengaum",
+    "boxer-victory": "Kemenangan petinju", "cannon-goal": "Tendangan meriam", "giant-scarf": "Syal raksasa",
+    "matrix-save": "Penyelamatan ala Matrix", "power-hero": "Pahlawan penuh tenaga", "lions-cup": "Piala Singa",
+  },
+  ball: {
+    classic: "Klasik", classicred: "Klasik merah", classicblue: "Klasik biru", classicgreen: "Klasik hijau",
+    classicblack: "Klasik hitam", quizball: "Quizball", winter: "Musim dingin neon", pixels18: "Piksel ’18",
+    white74: "Serba putih ’74", streaks16: "Jejak ’16", silverstream00: "Triad perak ’00", triads78: "Segitiga ’78",
+    aztec86: "Mozaik ’86", lions90: "Medali ’90", tricolour98: "Tiga warna ’98", propeller06: "Baling-baling ’06",
+    triangles10: "Sebelas garis ’10", ribbons14: "Kincir ’14", waves22: "Ombak ’22", flow26: "Aliran ’26",
+    snoworange: "Salju oranye", orbits94: "Orbit ’94", silversweep04: "Lengkung perak ’04", dots08: "Bintik ’08",
+    brushstrokes12: "Sapuan kuas ’12", lines20: "Garis ’20", wings24: "Sayap ’24", leather: "Kulit bertali",
+    zigzag54: "Zigzag ’54", amber66: "Panel amber ’66", flame02: "Api ’02", goldribbons14: "Kincir emas ’14",
+    redpixels18: "Piksel merah ’18", starfinal: "Malam berbintang", redstars08: "Bintang merah ’08", laceup30: "Bertali ’30",
+    goldfinal06: "Final emas ’06", goldfinal10: "Pita Emas ’10", goldwaves22: "Gelombang Emas ’22",
+    goldflow26: "Aliran Emas ’26", silverstars11: "Bintang Perak ’11", explorer: "Bola Penjelajah",
+    perfect: "Bola Sempurna", season3: "Bola Musim 3",
+  },
+  bundle: { worldClassics: "Klasik Dunia", vintageClassics: "Klasik Vintage", partyMoves: "Gerakan Pesta" },
+};
+
 const it: NameTable = {
   celebration: {
     classic: "Salto classico", heart: "Cuore con le mani", aeroplane: "Aereo", shaka: "Saluto shaka", phone: "Telefonata",
@@ -292,7 +323,7 @@ const tr: NameTable = {
   bundle: { worldClassics: "Dünya Klasikleri", vintageClassics: "Eski Usul Klasikler", partyMoves: "Parti Hareketleri" },
 };
 
-export const COSMETIC_NAMES: Readonly<Record<Exclude<Locale, "en">, NameTable>> = { de, el, es, fr, it, ka, pt, ru, tr };
+export const COSMETIC_NAMES: Readonly<Record<Exclude<Locale, "en">, NameTable>> = { de, el, es, fr, it, id, ka, pt, ru, tr };
 
 /** The English (registry) name of a shop item or bundle; null for an id this build doesn't sell. */
 function englishName(kind: NameKind, id: string): string | null {

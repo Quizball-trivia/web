@@ -51,6 +51,13 @@ const practice = {
     endChain: "Kette beenden", chainOver: "Kette vorbei", newChain: "Neue Kette", back: "Zurück zum Tagesspiel", fromEnd: "Entspanntes Training (ohne Timer)",
     nobodyLeft: "Keine Startnamen mehr übrig. Starkes Training!",
   },
+  id: {
+    open: "Latihan santai", hint: "Tanpa batas waktu dan tanpa peringkat: pelajari nama-namanya dengan santai.", badge: "Latihan",
+    banner: "Tanpa timer. Santai saja: latihan tidak pernah dihitung dalam papan peringkat.",
+    inChain: (n: number) => `${n} dalam rantai ini`, best: (n: number) => `Rantai terpanjang: ${n}`,
+    endChain: "Akhiri rantai", chainOver: "Rantai berakhir", newChain: "Rantai baru", back: "Kembali ke harian", fromEnd: "Latihan santai (tanpa timer)",
+    nobodyLeft: "Tak ada nama awal tersisa. Latihan yang bagus!",
+  },
   it: {
     open: "Allenamento senza pressioni", hint: "Nessun timer, nessuna classifica: impara i nomi con i tuoi tempi.", badge: "Allenamento",
     banner: "Nessun timer. Fai con calma: l'allenamento non vale mai per la classifica.",

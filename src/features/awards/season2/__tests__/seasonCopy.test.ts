@@ -8,8 +8,8 @@ const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1
 const enLeaves = new Map(leaves(en));
 
 describe('season awards copy', () => {
-  it('covers the nine app languages', () => {
-    expect(Object.keys(SEASON_COPY).sort()).toEqual(['de', 'el', 'en', 'es', 'fr', 'it', 'ka', 'pt', 'ru', 'tr']);
+  it('covers all app languages', () => {
+    expect(Object.keys(SEASON_COPY).sort()).toEqual(['de', 'el', 'en', 'es', 'fr', 'id', 'it', 'ka', 'pt', 'ru', 'tr']);
   });
   for (const [locale, copy] of Object.entries(SEASON_COPY)) {
     it(`${locale}: the same keys and {placeholders} as English, nothing empty`, () => {
