@@ -55,7 +55,7 @@ export const BALL_SHADE: CSSProperties = { background: "radial-gradient(closest-
 const HIS_SHADE: CSSProperties = { background: "radial-gradient(closest-side, rgba(0,0,0,0.3) 82%, rgba(0,0,0,0) 100%)" };
 
 /** The player's equipped shorts, socks and boots in the rig's colours (the still figure wears the same). */
-function kitOf(customization: AvatarCustomization): Partial<FullBodyColors> {
+export function kitOf(customization: AvatarCustomization): Partial<FullBodyColors> {
   // Resolved first, as the still figure does (an old look saved as a single `base` value).
   const c = resolveAvatarCustomization(customization);
   const shorts = kitColors("shorts", c.shorts, c.jersey);

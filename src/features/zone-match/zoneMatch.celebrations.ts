@@ -98,12 +98,14 @@ const siu: Celebration = {
       body = runPose(t * 2.6, 1);
       arms = runningArms(t * 2.6);
     } else if (t < jump.land) {
-      body = mixPose(celebratePose(0.5), STAND, 0.2);
+      // Off the running stride into the tuck, and the legs straighten again to meet the grass.
+      const tuck = mixPose(mixPose(celebratePose(0.5), STAND, 0.2), STAND, smooth((t - (jump.land - 0.22)) / 0.22));
+      body = mixPose(runPose(jump.take * 2.6, 1), tuck, smooth((t - jump.take) / 0.14));
       arms = mixArms(runningArms(jump.take * 2.6), both(150, 165, 172, 'open'), smooth((t - jump.take) / 0.2));
     } else {
       body = mixPose(STAND, wide, smooth((t - jump.land) / 0.12));
       // The arms come down hard and out.
-      arms = mixArms(both(150, 165, 172, 'open'), both(42, 36, 30, 'open'), smooth((t - jump.land) / 0.1));
+      arms = mixArms(both(150, 165, 172, 'open'), both(42, 36, 30, 'open'), smooth((t - jump.land) / 0.14));
     }
     const shout = bell(t, jump.land, L - 0.3);
     return frame(
@@ -183,11 +185,11 @@ const sky: Celebration = {
   frame(t) {
     const L = this.length;
     const walking = t < 0.9;
-    const body = walking ? runPose(t * 1.6, 0.05) : legs(t, L, { ...STAND, lean: -9 });
+    const body = mixPose(runPose(Math.min(t, 0.9) * 1.6, 0.05), legs(t, L, { ...STAND, lean: -9 }), smooth((t - 0.8) / 0.25));
     const reach = smooth((t - 0.8) / 0.35);
     const pump = 6 * Math.sin((t - 1.2) * 5) * bell(t, 1.2, L - 0.5);
     const up = both(165 - pump, 172 - pump, 179, 'point');
-    const arms = mixArms(both(12, 8, 6, 'open'), up, reach);
+    const arms = mixArms(both(12, 8, 6, 'relaxed'), up, reach);
     return frame({ ...body, arms: withArms(t, L, arms) }, { shift: walking ? lerp(-20, 0, t / 0.9) : 0 });
   },
 };
@@ -222,8 +224,8 @@ const folded: Celebration = {
   frame(t) {
     const L = this.length;
     const arms: ArmPose = {
-      L: reachArm('L', 318, 392, 96, 'fist'),
-      R: reachArm('R', 178, 382, -96, 'fist'),
+      L: reachArm('L', 296, 398, 96, 'fist'),
+      R: reachArm('R', 200, 388, -96, 'fist'),
     };
     return frame({ ...legs(t, L, { ...STAND, lean: -5, bodyY: STAND.bodyY - 2 * Math.sin(t * 2) }), arms: withArms(t, L, arms) });
   },
@@ -239,9 +241,9 @@ const shush: Celebration = {
   frame(t) {
     const L = this.length;
     const walking = t < 0.8;
-    const body = walking ? runPose(t * 1.8, 0.05) : legs(t, L, { ...STAND, lean: 4 });
+    const body = mixPose(runPose(Math.min(t, 0.8) * 1.8, 0.05), legs(t, L, { ...STAND, lean: 4 }), smooth((t - 0.7) / 0.25));
     const arms: ArmPose = {
-      L: { upper: -10, fore: -6, hand: -4, shape: 'open' },
+      L: { upper: -10, fore: -6, hand: -4, shape: 'relaxed' },
       R: reachArm('R', 282, 236, -176, 'point'),
     };
     return frame({ ...body, arms: withArms(t, L, arms) }, { shift: walking ? lerp(-18, 0, t / 0.8) : 0, caption: t > 0.8 ? { text: 'shh…', opacity: bell(t, 0.8, L - 0.3), scale: 0.8 } : null });
@@ -355,11 +357,12 @@ const phone: Celebration = {
 /* ── 12. The Robot: stiff, stepped arm and knee moves that snap from one pose to the next ── */
 
 const ROBOT_POSES: ArmPose[] = [
-  { L: { upper: -90, fore: -180, hand: -180, shape: 'flat' }, R: { upper: 90, fore: 0, hand: 0, shape: 'flat' } },
-  { L: { upper: -90, fore: 0, hand: 0, shape: 'flat' }, R: { upper: 90, fore: 180, hand: 180, shape: 'flat' } },
-  { L: { upper: -90, fore: -90, hand: -90, shape: 'flat' }, R: { upper: 90, fore: 0, hand: 0, shape: 'flat' } },
-  { L: { upper: -90, fore: 0, hand: 0, shape: 'flat' }, R: { upper: 90, fore: 90, hand: 90, shape: 'flat' } },
-  { L: { upper: -90, fore: -180, hand: -180, shape: 'flat' }, R: { upper: 90, fore: 180, hand: 180, shape: 'flat' } },
+  // Straight up/down set 1° outward: exactly ±180 blends the short way round inwards, through the shoulder.
+  { L: { upper: -90, fore: -179, hand: -179, shape: 'flat' }, R: { upper: 90, fore: 1, hand: 1, shape: 'flat' } },
+  { L: { upper: -90, fore: -1, hand: -1, shape: 'flat' }, R: { upper: 90, fore: 179, hand: 179, shape: 'flat' } },
+  { L: { upper: -90, fore: -90, hand: -90, shape: 'flat' }, R: { upper: 90, fore: 1, hand: 1, shape: 'flat' } },
+  { L: { upper: -90, fore: -1, hand: -1, shape: 'flat' }, R: { upper: 90, fore: 90, hand: 90, shape: 'flat' } },
+  { L: { upper: -90, fore: -179, hand: -179, shape: 'flat' }, R: { upper: 90, fore: 179, hand: 179, shape: 'flat' } },
 ];
 
 const robot: Celebration = {
@@ -373,7 +376,8 @@ const robot: Celebration = {
     const start = 0.25;
     const u = Math.max(0, t - start) / BEAT;
     const i = Math.min(ROBOT_POSES.length - 1, Math.floor(u));
-    const snap = smooth((u - Math.floor(u)) / 0.22);
+    // Past the last beat the final pose holds (the fraction would start the last snap over again).
+    const snap = u >= ROBOT_POSES.length ? 1 : smooth((u - Math.floor(u)) / 0.26);
     const from = ROBOT_POSES[Math.max(0, i - 1)];
     const to = ROBOT_POSES[i];
     const arms = t < start ? ROBOT_POSES[0] : i === 0 ? to : mixArms(from, to, snap);
@@ -419,8 +423,8 @@ const ear: Celebration = {
     const WIDE = 2.3;
     const bob = Math.sin(t * 7) * bell(t, 0.9, WIDE);
     const listen: ArmPose = {
-      L: reachArm('L', 98 - 4 * bob, 268, -178, 'open'),
-      R: reachArm('R', 340 + 6 * bob, 228, 168, 'open'),
+      L: reachArm('L', 98 - 4 * bob, 268, -178, 'curl'),
+      R: reachArm('R', 340 + 6 * bob, 228, 168, 'curl'),
     };
     const wide: ArmPose = { L: { upper: -118, fore: -132, hand: -138, shape: 'open' }, R: { upper: 118, fore: 132, hand: 138, shape: 'open' } };
     const pose = t < WIDE ? listen : mixArms(listen, wide, smooth((t - WIDE) / 0.18));
@@ -454,8 +458,9 @@ const archer: Celebration = {
     const drawn: ArmSegments = { upper: -110 - tremble, fore: 110, hand: 100, shape: 'fist' };
     const loose: ArmSegments = { upper: -70, fore: -96, hand: -100, shape: 'open' };
     const drawK = smooth((t - 0.55) / 0.6);
-    const relK = smooth((t - RELEASE) / 0.08);
-    const ready: ArmPose = { L: reachArm('L', 250, 330, 90, 'fist'), R: { upper: 60, fore: 80, hand: 80, shape: 'fist' } };
+    const relK = smooth((t - RELEASE) / 0.13);
+    // The drawing hand starts at shoulder height, or the forearm folds flat onto the upper arm on the way up.
+    const ready: ArmPose = { L: reachArm('L', 240, 290, 90, 'fist'), R: { upper: 60, fore: 80, hand: 80, shape: 'fist' } };
     const aim: ArmPose = { L: drawn, R: { ...bow, upper: bow.upper + tremble } };
     const fly: ArmPose = { L: loose, R: { upper: 148, fore: 156, hand: 160, shape: 'point' } };
     let arms = mixArms(ready, aim, drawK);
@@ -484,23 +489,22 @@ const cornerFlag: Celebration = {
     const high: ArmSegments = { upper: 120 + 12 * swing, fore: 130 + 16 * swing, hand: 132 + 30 * swing, shape: 'cornerflag' };
     const aloft: ArmSegments = { upper: 126, fore: 140, hand: 138, shape: 'cornerflag' };
     const pump = Math.abs(Math.sin((t - HOLD) * 8)) * smooth((t - HOLD) / 0.15);
-    let R: ArmSegments;
-    if (t < GRAB) R = runningArms(t * 2.6).R;
-    else if (t < PULL) R = mixArms({ L: low, R: low }, { L: high, R: high }, smooth((t - GRAB - 0.2) / 0.24)).R;
-    else if (t < HOLD) R = high;
-    else R = mixArms({ L: high, R: high }, { L: aloft, R: aloft }, smooth((t - HOLD) / 0.2)).R;
-    if (t >= GRAB && t < GRAB + 0.2) R = low;
-    const Larm: ArmSegments =
-      t < HOLD
-        ? { upper: -40 - 30 * Math.max(0, -swing), fore: -40 - 40 * Math.max(0, -swing), hand: -40, shape: 'fist' }
-        : { upper: -150 + 25 * pump, fore: -170 + 60 * pump, hand: -172 + 60 * pump, shape: 'fist' };
+    // Each arm leaves the run from where its swing was when it set off (a swinging source can wrap the long way round).
+    const run = (from: number) => runningArms(Math.min(t, from) * 2.6);
+    // Reaching down for it from the run, the pull up overhead, then held up straight.
+    let R = mixArms(run(GRAB - 0.16), { L: low, R: low }, smooth((t - (GRAB - 0.16)) / 0.2)).R;
+    R = mixArms({ L: R, R }, { L: high, R: high }, smooth((t - GRAB - 0.2) / 0.24)).R;
+    R = mixArms({ L: R, R }, { L: aloft, R: aloft }, smooth((t - HOLD) / 0.2)).R;
+    const balance: ArmSegments = { upper: -40 - 30 * Math.max(0, -swing), fore: -40 - 40 * Math.max(0, -swing), hand: -40, shape: 'fist' };
+    const fist: ArmSegments = { upper: -150 + 25 * pump, fore: -170 + 60 * pump, hand: -172 + 60 * pump, shape: 'fist' };
+    let Larm = mixArms(run(RUN), { L: balance, R: balance }, smooth((t - RUN) / 0.2)).L;
+    Larm = mixArms({ L: Larm, R: Larm }, { L: fist, R: fist }, smooth((t - HOLD) / 0.22)).L;
     // In from the art's arms; no blend back at the end: he finishes with the flag up (the match cuts away from here).
-    const k = smooth(t / 0.12);
-    const arms = mixArms(ARMS_REST, { L: t < RUN ? runningArms(t * 2.6).L : Larm, R }, k);
+    const arms = mixArms(ARMS_REST, { L: Larm, R }, smooth(t / 0.12));
     if (t < RUN) return frame({ ...runPose(t * 2.6, 1), arms }, { shift: lerp(-34, 0, smooth(t / RUN)), tilt: -3 });
     const stoop = bell(t, RUN - 0.05, PULL);
     const body = mixPose(runPose(RUN * 2.6, 1), { ...STAND, lean: 16 * stoop - 4 * bell(t, PULL, HOLD), bodyY: STAND.bodyY + 44 * stoop, bodyX: 6 * swing }, smooth((t - RUN) / 0.18));
-    return frame({ ...body, arms }, { lift: 1.5 * pump, tilt: 2 * swing });
+    return frame({ ...body, arms }, { lift: 1.5 * pump, tilt: 2 * swing - 3 * (1 - smooth((t - RUN) / 0.18)) });
   },
 };
 

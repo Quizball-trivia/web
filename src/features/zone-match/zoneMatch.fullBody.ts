@@ -18,7 +18,22 @@ export const FULL_GROUND = 830 / FULL_H;
 /** A hand's shape: which fingers are out (drawn by AvatarFullBody). */
 /** Hand shapes for the moving arms; `glove` / `grip` are a goalkeeper's gloved hand, open and holding the ball; `flag` grips
  * the offside flag, `cornerflag` a corner flag (the Corner Flag celebration). */
-export type HandShape = 'open' | 'flat' | 'fist' | 'point' | 'thumb' | 'shaka' | 'heart' | 'ok' | 'glove' | 'grip' | 'flag' | 'cornerflag' | 'phone';
+export type HandShape =
+  | 'open'
+  | 'relaxed'
+  | 'curl'
+  | 'flat'
+  | 'fist'
+  | 'point'
+  | 'thumb'
+  | 'shaka'
+  | 'heart'
+  | 'ok'
+  | 'glove'
+  | 'grip'
+  | 'flag'
+  | 'cornerflag'
+  | 'phone';
 
 /**
  * One arm, as screen directions in degrees (0 = straight down, 90 = towards +x, 180 = straight up, −90 = towards −x):
@@ -194,7 +209,7 @@ export function fullBodyColors(customization: AvatarCustomization | null | undef
  * The arm skeleton in the upper body's art units (496 × 543; measured on the skin art): the shoulder joints (inside the
  * sleeves), the segment lengths, and how thick the arm is.
  */
-export const ARM = { shoulder: { L: [148, 298] as [number, number], R: [347, 298] as [number, number] }, upper: 136, fore: 156, hand: 66, upperW: 54, foreW: 48 };
+export const ARM = { shoulder: { L: [148, 298] as [number, number], R: [347, 298] as [number, number] }, upper: 114, fore: 126, hand: 66, upperW: 54, foreW: 48 };
 
 const dir = (deg: number): [number, number] => [Math.sin((deg * Math.PI) / 180), Math.cos((deg * Math.PI) / 180)];
 const angleOf = (dx: number, dy: number) => (Math.atan2(dx, dy) * 180) / Math.PI;
@@ -235,15 +250,19 @@ export const ARMS_REST: ArmPose = {
   R: { upper: 46, fore: 174, hand: 178, shape: 'thumb' },
 };
 
+const wrap180 = (d: number) => ((((d % 360) + 540) % 360) - 180);
 /** Angles blended the short way round. */
-const mixAngle = (a: number, b: number, k: number) => a + ((((b - a + 540) % 360) - 180) * k);
+const mixAngle = (a: number, b: number, k: number) => a + wrap180(b - a) * k;
+/**
+ * Upper arm and forearm each turn the short way; the hand keeps its bend at the wrist on the way (on its own short
+ * way it could spin right round against the forearm mid-blend).
+ */
 export function mixArms(a: ArmPose, b: ArmPose, k: number): ArmPose {
-  const seg = (x: ArmSegments, y: ArmSegments): ArmSegments => ({
-    upper: mixAngle(x.upper, y.upper, k),
-    fore: mixAngle(x.fore, y.fore, k),
-    hand: mixAngle(x.hand, y.hand, k),
-    shape: k < 0.5 ? x.shape : y.shape,
-  });
+  const seg = (x: ArmSegments, y: ArmSegments): ArmSegments => {
+    const fore = mixAngle(x.fore, y.fore, k);
+    const wrist = wrap180(x.hand - x.fore);
+    return { upper: mixAngle(x.upper, y.upper, k), fore, hand: fore + wrist + (wrap180(y.hand - y.fore) - wrist) * k, shape: k < 0.5 ? x.shape : y.shape };
+  };
   return { L: seg(a.L, b.L), R: seg(a.R, b.R) };
 }
 
