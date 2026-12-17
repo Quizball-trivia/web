@@ -143,9 +143,10 @@ function moonFlight(t: number, from: number): { y: number; approach: number; tou
   const top = TOP_Y + MOON_OVER;
   const climb = flightSeconds(TOP_Y - from);
   const comes = climb * MOON_COMES_AT;
-  const arrives = comes + MOON_COMES_S;
+  // A long climb (a replay from the grass) outlasts the Moon's approach: it arrives once the ball is up, never before.
+  const arrives = Math.max(climb, comes + MOON_COMES_S);
   const hover = (at: number) => top + (1 - Math.cos(Math.max(0, at - climb) * 1.6)) * 0.12;
-  const approach = smooth((t - comes) / MOON_COMES_S);
+  const approach = smooth((t - comes) / (arrives - comes));
   if (t < climb) return { y: from + (top - from) * easeOut(t / climb), approach, touched: false, done: false };
   if (t < arrives) return { y: hover(t), approach, touched: false, done: false };
   const fall = (t - arrives) / MOON_FALL_S;

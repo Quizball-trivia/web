@@ -111,7 +111,8 @@ function write(style: CSSStyleDeclaration, key: 'transform' | 'opacity' | 'zInde
   if (style[key] !== value) style[key] = value;
 }
 
-const plateWidth = new WeakMap<HTMLElement, number>();
+/** A plate's measured width and the screen width it was measured at (a wider screen can widen a truncated name). */
+const plateWidth = new WeakMap<HTMLElement, { w: number; at: number }>();
 
 /**
  * Place a figure (and its plate) for `pose`. The figure stays upright on screen whatever the camera's pitch; a lean
@@ -156,8 +157,9 @@ export function placeFigure(els: FigureEls, pose: CutoutPose, camera: THREE.Came
   const headY = foot.y - CUTOUT_H * CUTOUT_BASE * ppu * pose.sy * 0.98;
   if (els.plate) {
     // Kept on screen: a figure near the edge of a phone would push its name half off it.
-    let w = plateWidth.get(els.plate);
-    if (!w) plateWidth.set(els.plate, (w = els.plate.offsetWidth));
+    let measured = plateWidth.get(els.plate);
+    if (!measured?.w || measured.at !== size.width) plateWidth.set(els.plate, (measured = { w: els.plate.offsetWidth, at: size.width }));
+    const w = measured.w;
     const x = w ? THREE.MathUtils.clamp(foot.x, w / 2 + 4, Math.max(w / 2 + 4, size.width - w / 2 - 4)) : foot.x;
     write(els.plate.style, 'opacity', opacity.toFixed(2));
     write(els.plate.style, 'transform', `translate3d(${x.toFixed(1)}px, ${(headY - 4).toFixed(1)}px, 0) translate(-50%, -100%)`);
