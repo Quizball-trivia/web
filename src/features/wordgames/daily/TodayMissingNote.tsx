@@ -13,6 +13,7 @@ const copy = {
   fr: { title: "Le jeu du jour n’est pas encore prêt", older: (d: string) => `Voici un jeu plus ancien, du ${d}. Il ne compte pas pour le classement.`, board: (d: string) => `Classement du ${d}` },
   el: { title: "Το σημερινό παιχνίδι δεν είναι ακόμα έτοιμο", older: (d: string) => `Αυτό είναι παλαιότερο, με ημερομηνία ${d}. Δεν μετράει στην κατάταξη.`, board: (d: string) => `Κατάταξη: ${d}` },
   it: { title: "Il gioco di oggi non è ancora pronto", older: (d: string) => `Questo è un gioco precedente, del ${d}. Non vale per la classifica.`, board: (d: string) => `Classifica del ${d}` },
+  id: { title: "Teka-teki hari ini belum siap", older: (d: string) => `Kamu sedang melihat yang lebih lama, dari ${d}. Ini tidak dihitung untuk peringkat.`, board: (d: string) => `Peringkat ${d}` },
 } as const;
 
 /** "12 December 2026" in the player's language (a calendar day: never shifted by the device's time zone). */

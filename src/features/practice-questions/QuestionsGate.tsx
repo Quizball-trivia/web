@@ -16,6 +16,7 @@ const COPY: Record<Locale, GateCopy> = {
   fr: { loading: "Chargement des questions…", title: "Les questions n’ont pas chargé", text: "Vérifie ta connexion et réessaie.", retry: "Réessayer", back: "Retour aux jeux" },
   el: { loading: "Φόρτωση ερωτήσεων…", title: "Οι ερωτήσεις δεν φορτώθηκαν", text: "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.", retry: "Δοκίμασε ξανά", back: "Πίσω στα παιχνίδια" },
   it: { loading: "Caricamento delle domande…", title: "Le domande non si sono caricate", text: "Controlla la connessione e riprova.", retry: "Riprova", back: "Torna ai giochi" },
+  id: { loading: "Memuat pertanyaan…", title: "Pertanyaan gagal dimuat", text: "Periksa koneksimu lalu coba lagi.", retry: "Coba lagi", back: "Kembali ke Main" },
 };
 
 /** What a match shows before it has its questions: loading, or what went wrong with a way to try again. */

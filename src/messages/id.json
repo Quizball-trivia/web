@@ -976,7 +976,15 @@
     "countdownReviewTitle": "Jawabanmu, ronde demi ronde",
     "countdownMissed": "Terlewat",
     "countdownRoundFound": "{found}/{total} ditemukan",
-    "countdownAllFound": "Kamu menemukan semua jawaban!"
+    "countdownAllFound": "Kamu menemukan semua jawaban!",
+    "moneyDropAllHere": "Semua di sini",
+    "moneyDropSplit": "Bagi rata",
+    "moneyDropRecap": "Bank kamu, pertanyaan demi pertanyaan",
+    "moneyDropNoBet": "Tidak bertaruh",
+    "countdownNext": "Daftar berikutnya: {n} dari {total}",
+    "countdownNextNote": "Waktu mulai berjalan saat daftar muncul.",
+    "countdownListFound": "Daftar terakhir: {n} ditemukan",
+    "countdownFinish": "Selesai dan lihat semua jawaban"
   },
   "dailyChallenge": {
     "answerPrefix": "Jawaban",
@@ -1701,7 +1709,7 @@
     "secondHalfOptional": "Babak kedua (opsional)",
     "pickSecondHalfHint": "Ketuk kategori lain untuk mengatur babak kedua",
     "errorGuestLimit": "Satu ruangan bisa menampung maksimal 3 tamu.",
-    "errorModeRequiresAccount": "Tamu hanya bisa memainkan Tic-Tac-Toe Sepak Bola, Lelang Pemain, Simulasi Peringkat, dan duel. Daftar untuk membuka semua mode.",
+    "errorModeRequiresAccount": "Game ini butuh akun untuk setiap pemain, karena hasilnya disimpan di profilmu. Tamu bisa memainkan semua game tanpa gembok. Daftar gratis.",
     "errorRateLimited": "Terlalu banyak ruangan dibuat. Tunggu sebentar.",
     "errorCapabilityRequired": "Kamu perlu akun untuk itu. Daftar untuk melanjutkan.",
     "errorNeedsReload": "Ruangan ini menjalankan game versi lebih baru. Muat ulang halaman untuk bergabung.",
@@ -2038,7 +2046,8 @@
     "return": "Kembali",
     "rankedLobbyActive": "Lobi peringkat aktif",
     "rankedLobbyActiveDesktop": "Kamu masih berada di lobi peringkat.",
-    "rankedLobbyActiveMobile": "Masih berada di lobi peringkat."
+    "rankedLobbyActiveMobile": "Masih berada di lobi peringkat.",
+    "auctionStillOn": "Lelangmu masih berlangsung"
   },
   "settingsHeader": {
     "level": "Lvl {level}",
@@ -3070,7 +3079,12 @@
     "skipSquad": "Lewati skuad ini",
     "nextSquad": "Skuad berikutnya",
     "seeResults": "Lihat hasil",
-    "keyboardHint": "Enter untuk menebak · ↑ ↓ ganti jersey · Esc untuk memilih yang lain"
+    "keyboardHint": "Enter untuk menebak · ↑ ↓ ganti jersey · Esc untuk memilih yang lain",
+    "endComplete": "Seluruh susunan pemain tersebut!",
+    "endMisses": "Tebakan habis: {n} salah",
+    "endTime": "Waktu habis",
+    "endSkipped": "Kamu melewati skuad ini",
+    "endNamed": "{n} dari {total} disebut"
   },
   "squadSpin": {
     "title": "Putar Skuad",
@@ -3322,7 +3336,8 @@
     "packShow13": "Liga Inggris Sepanjang Masa",
     "packShow14": "Piala Negara-Negara Afrika",
     "packShow15": "Pemenang Ballon d'Or",
-    "packDrawing": "Mengundi paket…"
+    "packDrawing": "Mengundi paket…",
+    "maxBidReserve": "Maksimummu: {amount}. {reserve} disimpan untuk posisi kosongmu yang lain ({count})."
   },
   "cosmetics": {
     "celebrationsTitle": "Perayaan",
@@ -4325,7 +4340,10 @@
       "resetIn": "Tugas harian baru dalam {time}",
       "nextBonus": "Berikutnya: {days} hari",
       "perNewGame": "per game yang baru dimainkan"
-    }
+    },
+    "outcomeLeft": "Pertandingan ini tidak dihitung karena kamu keluar.",
+    "outcomeDraftShort": "Draft ini tidak dihitung: butuh minimal 6 ronde, dan separuh pilihanmu harus kamu buat sendiri.",
+    "outcomeTooLittle": "Pertandingan ini tidak dihitung: berakhir terlalu cepat, atau kamu terlalu sedikit bermain."
   },
   "profileCollection": {
     "tabs": {

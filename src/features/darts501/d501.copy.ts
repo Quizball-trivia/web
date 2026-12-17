@@ -263,7 +263,7 @@ const copy = {
     ],
     roomLines: ["Bergiliran melempar, masing-masing dengan skor 501 sendiri.", "Setelah ada yang menutup leg dengan skor 0 hingga −10, ronde selesai; yang paling dekat ke 0 menang. Pemenang ditentukan dari 3 leg terbaik.", "Skor di atas 180, melewati −10, nama salah, atau waktu habis: skor tidak dihitung."],
     dartsWord: (n: number) => (n === 1 ? "lemparan" : "lemparan"),
-    left: "Keluar", darts: (n: number) => `${n} dart`, dartsLeft: (n: number) => `Sisa ${n} dart`,
+    leftAll: "Sisa dari semua leg", left: "Keluar", darts: (n: number) => `${n} dart`, dartsLeft: (n: number) => `Sisa ${n} dart`,
     window: (lo: number, hi: number) => `Tutup dengan skor ${lo}–${hi}`, maxHint: "Maksimal 180 poin per lemparan",
     typeMore: "Ketik nama lengkap atau pilih saran",
     placeholder: "Sebutkan nama pemain", say: "Lempar", giveUp: "Menyerah", asOf: (d: string) => `Hingga ${d}`,
