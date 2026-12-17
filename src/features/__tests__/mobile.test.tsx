@@ -55,12 +55,12 @@ describe('Ranked grid answer keyboard', () => {
   it.each(LOCALES)('preserves edits and requires confirmation after selecting a suggestion in $code', ({ code }) => {
     const { input, submit } = setup(code);
     expect(input).toHaveAttribute('dir', 'auto');
-    expect(input.classList.contains('text-right')).toBe(code === 'ar');
     const names: Partial<Record<Locale, string>> = { ka: player.nameKa, ru: player.nameRu, ar: player.nameAr, el: player.nameEl };
     const name = names[code] ?? player.nameEn;
     for (const value of ['Messi', 'Mess', '', 'Fer', 'Ferr', 'Ferran', name.slice(0, 3)]) {
       fireEvent.change(input, { target: { value } });
       expect(input).toHaveValue(value);
+      if (code === 'ar') expect(input).toHaveStyle({ textAlign: 'right' });
     }
     // VoiceOver and TalkBack can activate a suggestion without a mouse-down.
     fireEvent.click(screen.getByRole('option').querySelector('button')!);

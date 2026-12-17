@@ -2295,10 +2295,8 @@ export function FootballGridTurnPanel({
                 role="combobox"
                 aria-expanded={suggestions.length > 0}
                 aria-controls="grid-typeahead-listbox"
-                className={cn(
-                  'mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60',
-                  locale === 'ar' && 'text-right',
-                )}
+                className="mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60"
+                style={locale === 'ar' ? { textAlign: 'right' } : undefined}
               />
               <ul
                 id="grid-typeahead-listbox"
