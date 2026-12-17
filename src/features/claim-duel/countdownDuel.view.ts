@@ -1,4 +1,5 @@
 import type { CountdownSetView } from "@/features/daily/stage/CountdownSetPins";
+import type { CountdownReview } from "@/features/online-kit/reviewRows";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 
 export interface CountdownDuelSeat { seat: number; status: "in" | "away" | "withdrawn"; score: number; here: number }
@@ -21,6 +22,8 @@ export interface CountdownDuelView {
   results: number[][];
   standings: ClaimStanding[] | null;
   deadline: string | null;
+  /** Once the match is over: every closed list (older servers send none). */
+  review?: CountdownReview;
 }
 
 /** `n`: how many answers of this list you had when you typed it. */

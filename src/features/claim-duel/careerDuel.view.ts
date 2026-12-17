@@ -1,4 +1,5 @@
 import type { CareerSetView } from "@/features/daily/stage/CareerSetPins";
+import type { CareerReview } from "@/features/online-kit/reviewRows";
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
 import type { ClaimStanding } from "./countdownDuel.view";
 
@@ -20,6 +21,8 @@ export interface CareerDuelView {
   results: CareerDuelResult[];
   standings: ClaimStanding[] | null;
   deadline: string | null;
+  /** Once the match is over: every closed career (older servers send none). */
+  review?: CareerReview;
 }
 
 /** `n`: the tries you had used when you typed it (the server judges one guess once). */
