@@ -152,6 +152,23 @@ const UI_COPY = {
     score: 'Mein Ergebnis ansehen',
     next: 'Nächste Frage',
   },
+  id: {
+    answerError: "Jawaban itu tidak dapat kami periksa. Coba lagi.",
+    fullTime: "Pertandingan berakhir",
+    youScored: "Skormu",
+    playRanked: "Mainkan Mode Peringkat",
+    playAgain: "Mainkan kuis lagi",
+    question: "Pertanyaan",
+    of: "dari",
+    correctCount: "jawaban benar",
+    correctAnswer: "Jawaban benar",
+    incorrectAnswer: "Jawabanmu salah",
+    checking: "Memeriksa jawabanmu…",
+    correctFeedback: "Benar — bagus sekali!",
+    incorrectFeedback: "Belum tepat — jawaban yang benar sudah disorot.",
+    score: "Lihat skorku",
+    next: "Pertanyaan berikutnya",
+  },
   it: {
     answerError: "Non è stato possibile verificare la risposta. Riprova.",
     fullTime: "Fine della partita",
@@ -410,7 +427,7 @@ export function CampaignQuizGame({
           {copy.question} {currentIndex + 1} {copy.of} {questions.length}
         </div>
         <div className="flex h-12 min-w-28 shrink-0 items-center justify-center rounded-2xl bg-brand-blue px-4 font-semibold text-white sm:h-14 sm:text-lg">
-          {score} {locale === 'it' ? (score === 1 ? 'risposta corretta' : 'risposte corrette') : locale === 'fr' && score > 1 ? 'bonnes réponses' : locale === 'el' && score === 1 ? 'σωστή απάντηση' : copy.correctCount}
+          {score} {locale === 'id' ? 'jawaban benar' : locale === 'it' ? (score === 1 ? 'risposta corretta' : 'risposte corrette') : locale === 'fr' && score > 1 ? 'bonnes réponses' : locale === 'el' && score === 1 ? 'σωστή απάντηση' : copy.correctCount}
         </div>
       </div>
 

@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { trackEvent } from "@/lib/posthog";
 import type { SeoPageLocale } from "@/lib/seo/game-pages";
 
-type BuscaminasBannerLocale = SeoPageLocale | "pt" | "de" | "fr" | "el" | "it";
+type BuscaminasBannerLocale = SeoPageLocale | "pt" | "de" | "fr" | "el" | "it" | "id";
 
 const TO_TRIVIA: Record<BuscaminasBannerLocale, { title: string; text: string }> = {
   es: { title: "¿Buscabas Minas de trivia?", text: "El juego de casillas con defensas ocultos, preguntas y monedas sigue acá." },
@@ -15,6 +15,7 @@ const TO_TRIVIA: Record<BuscaminasBannerLocale, { title: string; text: string }>
   ru: { title: "Ищешь «Минное поле с викториной»?", text: "Игра с клетками, скрытыми защитниками, вопросами и монетами уже здесь." },
   pt: { title: "Procurando Minas de Trivia?", text: "O jogo de casas com defensores escondidos, perguntas e moedas está aqui." },
   de: { title: "Suchst du Quiz-Minenfeld?", text: "Das Kachelspiel mit versteckten Verteidigern, Fragen und Münzen findest du hier." },
+  id: { title: "Cari Kuis Ranjau?", text: "Game ubin dengan bek tersembunyi, kuis sepak bola, dan koin sudah hadir." },
   it: { title: "Cerchi Campo minato a quiz?", text: "Il gioco con tessere, difensori nascosti, domande e monete è qui." },
   fr: { title: "Tu cherchais Terrain miné ?", text: "Le jeu de cases avec des défenseurs cachés, des questions et des pièces est ici." },
   el: { title: "Ψάχνεις το Ναρκοπέδιο ερωτήσεων;", text: "Το παιχνίδι με τετράγωνα, κρυμμένους αμυντικούς, ερωτήσεις και νομίσματα είναι εδώ." },
@@ -28,6 +29,7 @@ const COPY: Record<BuscaminasBannerLocale, { title: string; text: string }> = {
   ru: { title: "Ищешь версию с игроками?", text: "Футбольный сапёр: 16 игроков, 12 подходят под подсказку, 4 — мины. 5 быстрых раундов, каждый день новое поле." },
   pt: { title: "Procurando a versão com jogadores?", text: "Campo Minado do Futebol: 16 jogadores, 12 combinam com a dica e 4 são minas. 5 rodadas rápidas, um tabuleiro novo por dia." },
   de: { title: "Suchst du die Version mit Spielern?", text: "Fußball-Minesweeper: 16 Spieler, 12 passen zum Hinweis und 4 sind Minen. 5 schnelle Runden, jeden Tag ein neues Spielfeld." },
+  id: { title: "Cari versi tebak pemain?", text: "Minesweeper Sepak Bola: 16 pemain, 12 cocok dengan petunjuk dan 4 adalah ranjau. 5 babak cepat, papan baru setiap hari." },
   it: { title: "Cerchi la versione con i calciatori?", text: "Campo minato di calcio: 16 calciatori, 12 corrispondono all'indizio e 4 sono mine. 5 turni rapidi, una nuova griglia ogni giorno." },
   fr: { title: "Tu cherchais la version avec des joueurs ?", text: "Démineur foot : 16 joueurs, 12 correspondent à l’indice et 4 sont des mines. 5 manches rapides, un nouveau plateau chaque jour." },
   el: { title: "Ψάχνεις την έκδοση με τους παίκτες;", text: "Ποδοσφαιρικός ναρκαλιευτής: 16 παίκτες, 12 ταιριάζουν με το στοιχείο και 4 είναι νάρκες. 5 γρήγοροι γύροι, νέο ταμπλό κάθε μέρα." },

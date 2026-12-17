@@ -33,6 +33,14 @@
 @source "../app/[locale]/(hub)/(word-shell)/futbolnye-igry/igravshie-za-oba-kluba/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/futbolnye-igry/kodovye-imena-futbol/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/futbolnye-igry/lozhnyj-fakt/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/balapan-timnas/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/cari-yang-berbeda/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/codenames-sepak-bola/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/dart-sepak-bola-501/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/draft-sepak-bola/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/koneksi-sepak-bola/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/pemain-dua-klub/page.tsx";
+@source "../app/[locale]/(hub)/(word-shell)/game-sepak-bola/sambung-nama-pemain/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/catena-di-calciatori/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/codenames-calcio/page.tsx";
 @source "../app/[locale]/(hub)/(word-shell)/giochi-di-calcio/connections-calcio/page.tsx";
@@ -80,6 +88,7 @@
 @source "../app/locale-asset-providers.el.tsx";
 @source "../app/locale-asset-providers.es.tsx";
 @source "../app/locale-asset-providers.fr.tsx";
+@source "../app/locale-asset-providers.id.tsx";
 @source "../app/locale-asset-providers.it.tsx";
 @source "../app/locale-asset-providers.ka.tsx";
 @source "../app/locale-asset-providers.pt.tsx";
@@ -218,6 +227,7 @@
 @source "../features/mini-games/lib/i18n.el.ts";
 @source "../features/mini-games/lib/i18n.es.ts";
 @source "../features/mini-games/lib/i18n.fr.ts";
+@source "../features/mini-games/lib/i18n.id.ts";
 @source "../features/mini-games/lib/i18n.it.ts";
 @source "../features/mini-games/lib/i18n.ru.ts";
 @source "../features/mini-games/lib/i18n.tr.ts";

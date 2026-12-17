@@ -22,6 +22,7 @@ const WEEKDAYS: Record<string, readonly string[]> = {
   ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
   pt: ['Dom.', 'Seg.', 'Ter.', 'Qua.', 'Qui.', 'Sex.', 'Sáb.'],
   de: ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'],
+  id: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
   it: ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"],
   fr: ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'],
   el: ['Κυρ.', 'Δευ.', 'Τρί.', 'Τετ.', 'Πέμ.', 'Παρ.', 'Σάβ.'],

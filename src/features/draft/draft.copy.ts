@@ -46,6 +46,7 @@ const LINE_NAMES = {
   pt: { gk: "Goleiro", def: "Defesa", mid: "Meio-campo", att: "Ataque", overall: "Time" },
   de: { gk: "Torwart", def: "Abwehr", mid: "Mittelfeld", att: "Angriff", overall: "Team" },
   ru: { gk: "Вратарь", def: "Защита", mid: "Полузащита", att: "Атака", overall: "Команда" },
+  id: { gk: "Penjaga gawang", def: "Lini pertahanan", mid: "Lini tengah", att: "Lini serang", overall: "Tim" },
   it: { gk: "Portiere", def: "Difesa", mid: "Centrocampo", att: "Attacco", overall: "Squadra" },
   fr: { gk: "Gardien", def: "Défense", mid: "Milieu", att: "Attaque", overall: "Équipe" },
   el: { gk: "Τερματοφύλακας", def: "Άμυνα", mid: "Κέντρο", att: "Επίθεση", overall: "Ομάδα" },
@@ -277,6 +278,40 @@ const ru: Base = {
   roomStandings: "Таблица", teamRating: "Рейтинг команды", finalTable: "Итоговая таблица", you: "Ты", yourTeam: "Твоя команда",
 };
 
+const id: Base = {
+  brand: ["Draft", "Sepak Bola"], tag: "Susun pemain inti · jalani musim",
+  rules: ["Putar untuk memilih klub dan musim, lalu ambil salah satu pemainnya.", "Isi semua 11 slot, lalu pemain intimu akan menjalani satu musim liga penuh.", "Juara liga dan kalahkan rekor terbaikmu. Musim sempurna adalah bonus langka.", "2 putaran ulang gratis dalam draft solo. Semua orang berbagi putaran dalam duel dan room, jadi tidak ada putaran ulang gratis di sana."],
+  exit: "Keluar", classic: "Klasik", knowledge: "Wawasan Sepak Bola", classicHint: "Rating ditampilkan", knowledgeHint: "Rating disembunyikan · koin ekstra",
+  playDaily: "Mainkan draft hari ini", freePlay: "Main gratis", withFriends: "Main bersama teman", leagueOfDay: "Liga hari ini", modern: "2004–sekarang", legends: "Legenda", allTime: "Sepanjang masa",
+  pickN: (n, of) => `Pilih ${n} dari ${of}`, spinning: "Sedang memutar…", club: "Klub", season: "Musim", legendTag: "Era legenda",
+  respin: "Putar lagi", respinsLeft: (n) => (n === 1 ? "1 gratis" : `${n} gratis`), respinCoins: (c) => `${c} koin`, noCoins: "Koinmu tidak cukup untuk memutar ulang.", noFit: "Tidak ada pemain yang cocok untuk slot kosongmu, jadi kamu mendapat satu putaran gratis.",
+  squad: "Skuad", tapPlayer: "Ketuk pemain untuk merekrutnya", tapSlot: "Ketuk slot yang disorot", place: "Rekrut", offPosition: "Di luar posisi (−4)", noSlot: "Tidak ada slot kosong", takenBy: (n) => `Direkrut oleh ${n}`,
+  shareFailed: "Gambar gagal dibuat. Coba lagi atau salin teksnya.", stillPerfect: (n) => `Masih sempurna: ${n} dari ${n}`, runEnded: (w, s, o) => `Rekor sempurna berakhir pada pekan ${w}: ${s} ${o}`, friendsRule: "Semua orang berbagi setiap putaran dan pemain yang sudah dipilih tidak bisa dipilih lagi. Pilihan pertama bergiliran ke setiap pemain. Kalau waktumu habis, kami akan memilihkan pemain untukmu.", respinShared: "Klub dan musim menggunakan jatah putaran ulang yang sama",
+  spin: "Putar", spinHint: "Putar untuk melihat skuad", newClub: "Klub baru", newSeason: "Musim baru", noOtherSeason: "Tidak ada musim lain untuk klub ini.", table: "Klasemen liga", allResults: "Semua hasil",
+  setupTitle: "Siapkan draft-mu", setLeague: "Liga", setEra: "Era", setFormation: "Formasi", setPlayers: "Pemain", setMode: "Mode", start: "Mulai menyusun skuad", dailySetup: (f) => `Skuad sepanjang masa · ${f}`, personalBest: (r) => `Skor terbaikmu: ${r}`, newBest: "Rekor pribadi baru!", nextDaily: (t) => `Draft harian berikutnya dalam ${t}`,
+  compareTitle: "Pilihan demi pilihan", compareRespun: "diputar ulang", signedFeed: (w, p, cl, se) => `${w} merekrut ${p} (${cl} ${se})`, teamOf: (n) => `Tim ${n}`, whyLegend: "Legenda permainan",
+  shareTitle: "Bagikan musim yang kamu jalani", shareNames: "Tampilkan nama pemain", shareNamesOn: "Semua orang bisa melihat 11 pemain intimu", shareNamesOff: "Hanya rating, supaya tantangannya tidak terbongkar", shareSave: "Simpan gambar", shareCopy: "Salin teks", shareCopied: "Tersalin", shareCta: "Kalahkan draft-ku",
+  all: "Semua", posShort: { GK: "Kiper", DEF: "Bek", MID: "Gelandang", FWD: "Penyerang" }, alreadyIn: "Sudah ada di 11 pemain intimu", tapFor: (s) => `Pilih pemain untuk posisi ${s}`, academyNotice: "Tak ada pemain tersisa yang cocok dengan slot kosongmu, jadi pemain akademi mengisi salah satunya.", undo: "Urungkan", signed: (n) => `${n} direkrut`,
+  pos: { GK: "Penjaga gawang", DEF: "Bek", MID: "Gelandang", FWD: "Penyerang" }, apps: (n) => `${n} penampilan`, goals: (n) => `${n} gol`, assists: (n) => `${n} asis`, cs: (n) => `${n} clean sheet`,
+  ratingWhy: "Kenapa rating ini?", whyBase: "Dasar", whyMinutes: "Menit bermain", whyClub: "Posisi akhir klub", whyOutput: "Gol, asis, clean sheet", whyCap: "Maksimal 97", close: "Tutup",
+  xiReady: "Skuad intimu siap", playSeason: "Jalani musim", matchweek: (n, of) => `Pekan pertandingan ${n} / ${of}`, skip: "Langsung ke akhir", ft: "FT", budget: "Anggaran", budgetHint: (m) => `Bentuk 11 pemain intimu dengan €${m}M`, budgetRule: "Pemain yang lebih bagus harganya lebih mahal. Habiskan semuanya untuk para bintang, dan pemain lain di timmu yang menanggung akibatnya. Pemain akademi dengan rating 50 selalu gratis: ketuk posisi di lapangan untuk memilih tempatnya.", tooExpensive: "Terlalu mahal", noMoney: "Uangmu tak cukup untuk siapa pun di sini: pilih posisi untuk pemain akademi gratis.", spendUpTo: (m) => `Kamu bisa menghabiskan hingga €${m}M untuk perekrutan ini`, moneyLeft: (m, n) => `Sisa €${m}M · ${n} pemain lagi`, spent: (a, b) => `Terpakai €${a}M dari €${b}M`, bestValue: "Paling sepadan", biggestBuy: "Pembelian terbesar", boardTap: "Ketuk tim untuk melihat dan melawannya", playThem: "Tandingkan pemain intimu dengan mereka", playMatch: "Lawan mereka satu lawan satu", backToResult: "Kembali ke hasilmu", roomError: "Aksimu tidak berhasil. Coba lagi.", loadFailed: "Game gagal dimuat. Coba lagi.", moveFailed: "Langkah itu gagal: draft-mu mengikuti data di server.", dayOver: "Draft hari ini sudah ditutup.", ownChallenge: "Ini tantanganmu sendiri: kirim ke teman.", challengeShare: "Kalahkan draft-ku", challengeGone: "Tantangan ini sudah tidak ada.", loading: "Memuat skuad…", guestPractice: "Berlatih dengan draft kemarin", guestSignIn: "Masuk untuk mengikuti draft hari ini dan melihat papan peringkat", resumeDraft: "Lanjutkan draft gratis", noSuchEra: "Liga ini tidak punya skuad dari era itu: pilih era lain.", eachPlace: (m) => `≈ €${m}M per pemain`, perPlace: (m, n) => `Sekitar €${m}M per posisi · ${n} pemain lagi`, academyKid: "Pemain akademi", free: "Gratis", forecast: (pos, pts, title) => `Prediksi: peringkat ke-${pos}, sekitar ${pts} poin · peluang juara ${title}%`, againstForecast: (n) => n > 0 ? `${n} poin di atas prediksi` : n < 0 ? `${-n} poin di bawah prediksi` : "Tepat sesuai prediksi", raceTop: (gap, other) => `Puncak klasemen · unggul ${gap} poin atas ${other}`, raceOff: (pos, gap, leader) => `Peringkat ke-${pos} · tertinggal ${gap} poin dari ${leader}`, goldenBoot: "Sepatu Emas", topAssists: "Asis terbanyak", goldenGlove: "Nirbobol", playerStats: "Statistik pemain intimu", dailySeen: "Lihat hasil hari ini", closePosition: (n) => `Bukan posisi terbaiknya (−${n})`,
+  w: "M", d: "S", l: "K", record: "Rekor", perfectTarget: (g) => `Musim sempurna = ${g}–0–0`,
+  finish: { perfect: "Musim sempurna!", champions: "Juara", europe: "Eropa", mid: "Papan tengah", relegation: "Degradasi" }, position: (n) => `Finis di posisi ke-${n}`,
+  weakLink: "Titik lemah", weakLinkLine: (w) => `Pemain selevel dengan timmu sebagai pengganti ${w.slot} ${w.name || "pemain akademi"} (${w.rating}) akan menambah sekitar ${w.pointsLost} poin dalam simulasi ini`, losses: "Alasan kamu kalah", pts: "poin", vs: "vs",
+  reason: (r, o) => (r.kind === "day" ? `Hari yang buruk: XI ini seharusnya tidak kalah dari ${o}` : r.kind === "outclassed" ? `Jaraknya terlalu jauh: tidak ada satu lini pun yang bisa menyelamatkan tim ini dari ${o}` : r.line === "att" ? `Serangan yang lebih kuat bisa menyelamatkan tim ini (seranganmu ${r.mine}, pertahanan mereka ${r.theirs})` : r.line === "mid" ? `Lini tengah yang lebih kuat bisa menyelamatkan tim ini (milikmu ${r.mine}, milik mereka ${r.theirs})` : r.line === "def" ? `Pertahanan yang lebih kuat bisa menyelamatkan tim ini (milikmu ${r.mine}, serangan mereka ${r.theirs})` : `Penjaga gawang yang lebih baik bisa menyelamatkan tim ini (milikmu ${r.mine}, serangan mereka ${r.theirs})`), academy: "Pemain akademi",
+  coinsEarned: (n) => `+${n} koin`, coins: "koin", share: "Bagikan", shareText: (no, rec, sq, f, m, l) => `Draft Sepak Bola #${no} · ${m}
+${rec} · ${f}
+${sq}
+Kalahkan draft saya: ${l}`,
+  revealTitle: "Pilihanmu terungkap", revealBest: (n, r) => `Pilihan terbaik yang tersedia: ${n} (${r})`, revealTop: "Pilihan terbaik yang tersedia",
+  challengeFriend: "Tantang teman", challengeTitle: (n) => `${n} menantangmu`, challengeBody: (rec, lg, m) => `${rec} di ${lg}, ${m}. Putaran dan jadwal pertandingan sama. Kalahkan dia.`, challengeStart: "Terima tantangan",
+  challengeWon: (n, rec) => `Kamu mengalahkan ${rec} milik ${n}!`, challengeLost: (n, rec) => `${rec} milik ${n} bertahan`, challengeLevel: (n, rec) => `Imbang dengan ${rec} milik ${n}`,
+  board: "Peringkat hari ini", boardYou: "Kamu", again: "Draft lagi", back: "Kembali",
+  yourTurn: "Pilihanmu", rivalPicking: (n) => `${n} sedang memilih…`, firstPick: (n) => `${n} memilih lebih dulu di babak ini`, round: (n) => `Babak ${n} / 11`,
+  matchDay: "Hari pertandingan", legN: (n) => `Leg ${n}`, legHome: "Kamu bermain kandang", legAway: "Kamu bermain tandang", onTotal: "Skor agregat", attack: "Seranganmu vs pertahanan mereka", midfield: "Lini tengah", defence: "Pertahananmu vs serangan mereka", youWin: "Kamu menang!", youLose: "Kamu kalah", penalties: (a, b) => `${a}–${b} lewat adu penalti`, penaltiesNote: "Penjaga gawang yang lebih baik unggul dalam adu penalti.",
+  roomStandings: "Klasemen", teamRating: "Rating tim", finalTable: "Klasemen akhir", you: "Kamu", yourTeam: "Tim kamu",
+} satisfies Base;
+
 const it: Base = {
   brand: ["Draft", "di calcio"], tag: "Componi una formazione titolare · gioca la stagione",
   rules: ["Estrai una squadra e una stagione, poi scegli uno dei suoi calciatori.", "Completa tutti gli 11 slot, poi la tua formazione titolare giocherà un'intera stagione di campionato.", "Vinci il campionato e supera il tuo record. Una stagione perfetta è il bonus più raro.", "2 nuovi giri gratuiti in un draft in solitaria. Nei duelli e nelle stanze ogni giro è condiviso, quindi non ce ne sono."],
@@ -373,7 +408,7 @@ const el: Base = {
   roomStandings: "Βαθμολογία", teamRating: "Βαθμολογία ομάδας", finalTable: "Τελική βαθμολογία", you: "Εσύ", yourTeam: "Η ομάδα σου",
 };
 
-const ALL = { en, es, tr, ka, pt, de, ru, it, fr, el } as const;
+const ALL = { en, es, tr, ka, pt, de, ru, id, it, fr, el } as const;
 
 export function draftCopy(locale: string) {
   const key = (locale in ALL ? locale : "en") as keyof typeof ALL;

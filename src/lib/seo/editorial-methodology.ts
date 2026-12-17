@@ -410,6 +410,59 @@ const methodologyCopy: Record<Locale, EditorialMethodologyCopy> = {
     careerPathLink: "Quiz zum Karriereweg eines Fußballers",
     clubBadgesLink: "Quiz zu Fußballvereinswappen",
   },
+  id: {
+    metaTitle: "Metodologi Editorial QuizBall — Cara Pertanyaan Kuis Diperiksa",
+    metaDescription:
+      "Lihat cara QuizBall meriset, meninjau, memperbarui, dan mengoreksi pertanyaan trivia sepak bola untuk kuis gratis dan game multipemain.",
+    backLabel: "Tentang QuizBall",
+    eyebrow: "Standar editorial",
+    title: "Cara QuizBall memeriksa pertanyaan kuis sepak bola",
+    intro:
+      "Kuis sepak bola yang baik seharusnya menguji pengetahuan, bukan menebak maksud kalimat yang samar. Inilah proses kami untuk membuat pertanyaan yang jelas, terkini, dan adil.",
+    updated: "Terakhir diperbarui: 30 Agustus 2026",
+    sections: [
+      {
+        title: "1. Mulai dari fakta sepak bola yang bisa diverifikasi",
+        body:
+          "Setiap pertanyaan berawal dari fakta yang bisa diidentifikasi tentang pemain, klub, kompetisi, pertandingan, atau rekor. Jika memungkinkan, kami mengutamakan sumber resmi kompetisi dan klub, basis data statistik tepercaya, serta laporan media bereputasi daripada daftar tanpa sumber.",
+      },
+      {
+        title: "2. Periksa jawaban dan pilihan lainnya",
+        body:
+          "Kami meninjau jawaban yang benar, susunan kata, dan setiap pilihan lainnya secara bersamaan. Pilihan pengecoh harus cukup masuk akal agar pertanyaan menarik, tetapi tidak boleh membuka peluang untuk jawaban kedua yang juga bisa dibenarkan.",
+      },
+      {
+        title: "3. Cantumkan tanggal atau musim jika fakta bisa berubah",
+        body:
+          "Transfer, rekor, peringkat, dan skuad saat ini bisa berubah. Pertanyaan tentang fakta yang berubah sebaiknya mencantumkan musim, kompetisi, atau tanggal terkait agar jawabannya tetap jelas.",
+      },
+      {
+        title: "4. Atur tingkat kesulitan tanpa menjebak pemain",
+        body:
+          "Tingkat kesulitan sebaiknya ditentukan oleh pengetahuan sepak bola yang dibutuhkan, bukan tata bahasa yang membingungkan atau asumsi tersembunyi. Kami memadukan pertanyaan yang mudah dijawab dengan fakta yang lebih mendalam, lalu meninjau data performa setelah cukup banyak pemain menjawab.",
+      },
+      {
+        title: "5. Pisahkan kuis publik dari ketersediaan di laga peringkat",
+        body:
+          "Menerbitkan kuis untuk pengunjung dari hasil pencarian tidak otomatis memasukkan pertanyaannya ke laga Ranked. Halaman kuis publik dan kumpulan pertanyaan kompetitif memiliki pengaturan ketersediaan masing-masing.",
+      },
+      {
+        title: "6. Perbaiki kesalahan penting dan catat pembaruan yang nyata",
+        body:
+          "Jika menemukan kesalahan penting, kami memperbaiki atau menghapus pertanyaan yang terdampak. Penanda pembaruan halaman, termasuk tanggal di sitemap, hanya berubah setelah ada pembaruan konten yang berarti—bukan otomatis setiap kali halaman diminta.",
+      },
+    ],
+    correctionHeading: "Menemukan pertanyaan yang perlu ditinjau ulang?",
+    correctionBody:
+      "Kirim nama kuis, pertanyaan, dan sumber yang menurutmu mendukung koreksi. Kami akan meninjau fakta dan susunan katanya.",
+    correctionLink: "Email nika@quizball.io",
+    exploreHeading: "Lihat metodenya langsung",
+    exploreBody:
+      "Coba dua format kuis sepak bola QuizBall yang paling bermanfaat, atau jelajahi semua kuis gratis.",
+    hubLink: "Jelajahi semua kuis sepak bola",
+    careerPathLink: "Kuis Jejak Karier Sepak Bola",
+    clubBadgesLink: "Kuis Logo Klub Sepak Bola",
+  },
   it: {
     metaTitle: "Metodo editoriale di Quizball: come verifichiamo le domande",
     metaDescription:
@@ -676,6 +729,21 @@ export const ABOUT_CREDIBILITY_COPY: Record<Locale, AboutCredibilityCopy> = {
     hubLink: "Alle Fußballquizze",
     careerPathLink: "Karriereweg-Quiz",
     clubBadgesLink: "Vereinswappen-Quiz",
+  },
+  id: {
+    eyebrow: "Dirancang untuk kuis trivia sepak bola yang tepercaya",
+    title: "Pertanyaan jelas, fakta terverifikasi, pembaruan transparan",
+    body:
+      "QuizBall mendokumentasikan cara pertanyaan bersumber, ditinjau, dan dikoreksi. Ketersediaan kuis publik dari hasil pencarian juga diatur secara terpisah dari kumpulan pertanyaan laga Ranked.",
+    methodologyLink: "Baca metodologi editorial kami",
+    reportLink: "Baca Indeks Pengetahuan Sepak Bola 2026",
+    pressLink: "Sumber untuk media dan kutipan",
+    exploreHeading: "Jelajahi QuizBall",
+    exploreBody:
+      "Jelajahi semua kuis sepak bola gratis atau mulai dengan Jejak Karier dan Kuis Logo Klub—dua format yang paling diminati penggemar.",
+    hubLink: "Semua kuis sepak bola",
+    careerPathLink: "Kuis Jejak Karier",
+    clubBadgesLink: "Kuis Logo Klub",
   },
   it: {
     eyebrow: "Quiz sul calcio basati su fonti affidabili",

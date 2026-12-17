@@ -335,6 +335,42 @@ const COPY = {
     target: 'Ziel',
     finish: 'Tor',
   },
+  id: {
+    title: "Menuju Gawang",
+    subtitle: "Lewati 10 bek dan penjaga gawang. Satu pertanyaan sepak bola di setiap zona.",
+    balance: "Saldo",
+    zone: "Zona",
+    stake: "Taruhan",
+    introEyebrow: "Tantangan sebelas zona",
+    introTitle: "Tahu jawabannya. Giring bolanya. Amankan hadiahnya.",
+    introBody: "Setiap jawaban memicu undian untuk menentukan apakah kamu bertahan. Jawaban benar memberimu peluang lebih besar untuk bertahan. Setelah melewati setiap zona dengan aman, amankan hadiahnya atau hadapi bek berikutnya.",
+    kickOff: "Mulai dengan taruhan {stake}",
+    noFunds: "Poin tidak cukup untuk taruhan ini",
+    nextReturn: "Hasil berikutnya",
+    currentReturn: "Hasil saat ini",
+    question: "Pertanyaan",
+    answerFast: "Jawab sebelum bek menutup ruang gerakmu",
+    clean: "Bek dilewati",
+    cleanBody: "Kamu berhasil melewati zona {zone}. Bek berikutnya sudah maju menghadang.",
+    continue: "Serang zona {zone}",
+    cashOut: "Amankan {amount}",
+    saved: "Ditepis!",
+    savedBody: "Penjaga gawang menepis tembakan terakhirmu. Taruhanmu hangus.",
+    tackled: "Direbut!",
+    tackledBody: "Bek menghentikan larimu di zona {zone}. Taruhanmu hangus.",
+    correctWas: "Jawaban benar: {answer}",
+    newRun: "Mulai lagi",
+    cashed: "Hasil diamankan",
+    cashedBody: "{zones} zona dilewati dengan pengali {mult}×.",
+    finalTitle: "Gol!",
+    finalBody: "Sepuluh bek dilewati. Penjaga gawang ditaklukkan. Lari sempurna dengan pengali 4.00×.",
+    won: "Kamu mengamankan {amount}",
+    startAgain: "Main lagi",
+    liveRoute: "Rute saat ini",
+    safe: "dilewati",
+    target: "target",
+    finish: "Garis finis",
+  },
   it: {
     title: "Verso il gol",
     subtitle: "Supera 10 difensori e il portiere. Una domanda di calcio per zona.",
@@ -469,7 +505,7 @@ function buildRun(bank: TriviaQuestion[], random: () => number = Math.random): T
 }
 
 function points(value: number, locale: string) {
-  return value.toLocaleString(locale === 'de' ? 'de-DE' : locale === 'it' ? 'it-IT' : locale === 'fr' ? 'fr-FR' : locale === 'el' ? 'el-GR' : locale === 'pt' ? 'pt-BR' : undefined, {
+  return value.toLocaleString(locale === 'de' ? 'de-DE' : locale === 'it' ? 'it-IT' : locale === 'id' ? 'id-ID' : locale === 'fr' ? 'fr-FR' : locale === 'el' ? 'el-GR' : locale === 'pt' ? 'pt-BR' : undefined, {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   });
@@ -645,7 +681,7 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
         transition={{ type: 'spring', stiffness: 105, damping: 22, mass: 0.8 }}
       >
         <div className="absolute bottom-[66px] left-1 h-[170px] w-[74px] rounded-t-full border-[5px] border-b-0 border-game-stadium-frame bg-game-stadium-tunnel shadow-[0_0_28px_rgba(0,0,0,.65)]" />
-        <div className="absolute bottom-[62px] left-[14px] font-poppins text-[9px] font-black uppercase tracking-widest text-white/30">{locale === 'it' ? 'Partenza' : 'START'}</div>
+        <div className="absolute bottom-[62px] left-[14px] font-poppins text-[9px] font-black uppercase tracking-widest text-white/30">{locale === 'it' ? 'Partenza' : locale === 'id' ? 'MULAI' : 'START'}</div>
 
         {MULTIPLIERS.map((multiplier, index) => {
           const x = FIRST_ZONE_X + index * LANE;
@@ -678,7 +714,7 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
           );
         })}
 
-        <GoalFrame x={FIRST_ZONE_X + ZONES * LANE - 30} label={locale === 'it' ? 'Porta' : 'GOAL'} />
+        <GoalFrame x={FIRST_ZONE_X + ZONES * LANE - 30} label={locale === 'it' ? 'Porta' : locale === 'id' ? 'GOL' : 'GOAL'} />
 
         <motion.div
           className="absolute top-[206px] z-30 -translate-x-1/2"

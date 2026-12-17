@@ -277,6 +277,45 @@ const de: D501DaysCopy = {
   copyLink: "Link kopieren", copied: "Kopiert",
 };
 
+const id: D501DaysCopy = {
+  unavailable: "Papan itu tidak bisa dibuka sekarang. Coba lagi sebentar lagi.",
+  historyFailed: "Hasilmu tidak dapat dimuat",
+  units: { apps: "Penampilan", goals: "Gol", caps: "Penampilan bersama timnas", apps_minus_goals: "Penampilan − gol", market_value_eur_m: "Nilai pasar (€m)" } as Record<string, string>,
+  kinds: { apps: "Penampilan bersama klub", goals: "Gol", cl: "Liga Champions", nt: "Tim nasional", combined: "Gabungan", value: "Nilai dalam juta euro", minus: "Penampilan − gol" } as Record<D501BoardKind, string>,
+  tiers: { easy: "Mudah", medium: "Sedang", hard: "Sulit" } as Record<D501Tier, string>,
+  allDays: (n: number) => `Semua hari · ${n}`,
+  back: "Kembali", close: "Tutup", searchFilter: "Cari dan filter", calendar: "Kalender", list: "Daftar",
+  today: "Hari ini", todayBoard: "Papan hari ini",
+  noBoardToday: "Papan hari ini segera hadir", pastOpen: "Sambil menunggu, semua papan hari sebelumnya bisa dimainkan", random: "Acak",
+  closesIn: (t: string) => `ditutup dalam ${t}`, nextAt: (n: number, at: string) => `#${n} di ${at}`, newOnWay: "papan baru segera hadir",
+  signUp: "Daftar", play: (n: number) => `Mainkan #${n}`,
+  statPlayed: "dimainkan", statCheckouts: "leg yang berhasil ditutup", statBest: "jumlah lemparan terbaik", statStreak: "streak harian",
+  statsChip: (played: number, total: number, streak: number) => `Dimainkan ${played}/${total} · streak ${streak} hari`,
+  prevMonth: "Bulan sebelumnya", nextMonth: "Bulan berikutnya", jumpToMonth: "Lompat ke bulan", soon: "segera",
+  monthSummary: (played: number, total: number) => `Dimainkan ${played}/${total}`,
+  checkoutsN: (n: number) => `${n} checkout`, bestN: (n: number) => `terbaik dalam ${n} lemparan`,
+  matching: (m: number, total: number) => `${m} dari ${total} papan cocok`, othersDimmed: "lainnya diredupkan",
+  noBoardsMonth: "Tidak ada papan bulan ini", aheadMonth: "Papan dibuka satu per hari, pada tengah malam waktu Buenos Aires",
+  legendCheckout: "checkout", legendLeft: "poin tersisa", legendGaveUp: "menyerah", legendToPlay: "belum dimainkan", legendNext: "berikutnya",
+  pillDarts: "lemparan", pillLeft: "tersisa", pillGaveUp: "Menyerah", pillResume: "Lanjutkan", pillPlay: "Main",
+  boardsN: (n: number) => `${n} papan`, playedWord: "dimainkan",
+  clearFilter: "hapus filter", noMatch: "Tidak ada papan yang cocok.", clearFilters: "Hapus filter",
+  firstBoard: (date: string) => `#1 · ${date} · papan pertama`,
+  findBoard: "Cari papan", searchPlaceholder: "Klub, tim nasional, liga, atau #angka", clearSearch: "Hapus pencarian",
+  show: "Tampilkan", statusAll: "Semua", statusTodo: "Belum dimainkan", statusDone: "Sudah dimainkan", statusAllAria: "Semua hari", statusTodoAria: "Belum dimainkan",
+  boardType: "Jenis papan", allTypes: "Semua jenis", clear: "Hapus", showN: (n: number) => `Tampilkan ${n} papan`,
+  hiddenNote: "Kategori terungkap saat kamu mulai. Papan hari ini masuk peringkat.", rankedToday: "Berperingkat hari ini",
+  yourResult: "Hasilmu", resultOut: (n: number) => `${n} dart · berhasil menutup skor`,
+  resultLeft: (n: number) => `Sisa ${n} · kehabisan dart`, resultGaveUp: (n: number) => `Menyerah · sisa ${n}`,
+  resultStarted: (left: number, darts: number) => `Sedang bermain · sisa ${left} setelah ${darts} dart`,
+  notThrownToday: "Belum melempar hari ini", notPlayed: "Belum bermain",
+  statPlayers: "pemain", statCheckedOut: "berhasil menutup skor",
+  signUpToday: "Daftar untuk ikut bermain hari ini", continueRun: "Lanjutkan", seeResult: "Lihat hasil",
+  practiceNote: "Hari-hari sebelumnya hanya untuk latihan: tidak masuk peringkat, dimainkan sekadar untuk bersenang-senang.",
+  staleNote: "Papan ini dikoreksi setelah kamu memainkannya; hasilmu tetap berlaku.",
+  copyLink: "Salin tautan", copied: "Tersalin",
+};
+
 const it: D501DaysCopy = {
   unavailable: "Non puoi aprire questa tabella al momento. Riprova tra un minuto.",
   historyFailed: "Impossibile caricare i tuoi risultati",
@@ -396,7 +435,7 @@ const el: D501DaysCopy = {
 
 const copy: Record<ReturnType<typeof asWordLocale>, D501DaysCopy> = {
   en,
-  es, ka, tr, ru, pt, de, it, fr, el,
+  es, ka, tr, ru, pt, de, id, it, fr, el,
 };
 
 export const d501DaysCopy = (locale: string): D501DaysCopy => copy[asWordLocale(locale)];

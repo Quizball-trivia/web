@@ -625,6 +625,97 @@ const de: Copy = {
   },
 };
 
+const id: Copy = {
+  brandA: "Minesweeper",
+  brandB: "Sepak Bola",
+  round: (n, total) => `Ronde ${n} dari ${total}`,
+  extendedRound: (n, total) => `Tantangan panjang · Ronde ${n} dari ${total}`,
+  difficulty: { easy: "Mudah", medium: "Sedang", hard: "Sulit" },
+  found: "Ditemukan",
+  pot: "Pot hadiah",
+  points: "poin",
+  bank: (n) => `Amankan · +${n}`,
+  bankHint: "Temukan setidaknya satu pemain yang cocok untuk mengamankan poin",
+  next: "Ronde berikutnya",
+  finish: "Lihat hasil",
+  perfect: (n) => `Ronde sempurna! +${n}`,
+  banked: (n) => `Poin diamankan: +${n}`,
+  mine: (lost) => (lost > 1 ? `Ranjau! Kamu kehilangan ${lost} poin ronde ini` : lost === 1 ? "Ranjau! Kamu kehilangan satu poin ronde ini" : "Ranjau!"),
+  mineCard: "Ranjau",
+  fitCard: "Cocokkan dengan petunjuk",
+  revealLater: "Jawaban hari ini akan muncul besok di “Hari Sebelumnya”.",
+  tooManyRuns: "Batas bermain sebagai tamu hari ini sudah tercapai. Buat akun untuk terus bermain dan masuk peringkat.",
+  intro: {
+    title: (n) => `Minesweeper Sepak Bola #${n}`,
+    /** First intro line on a day before the short daily run (all 20 rounds ranked). */
+    longRun: "20 ronde yang makin sulit seiring permainan berlangsung.",
+    lines: [
+      "5 ronde singkat per hari, sekitar 2 menit. Mau lebih? Tantangan panjang tersedia setelahnya.",
+      "Setiap ronde menampilkan 16 pemain: 12 cocok dengan petunjuk dan 4 adalah ranjau.",
+      "Ketuk pemain yang cocok. Kalau kena ranjau, poin ronde itu hilang.",
+      "Amankan poinmu kapan saja. Berhasil memilih semua 12 pemain akan memberimu bonus +3.",
+    ],
+    start: "Main",
+    resume: (n) => `Lanjut · ronde ${n}`,
+    past: "Hari-hari sebelumnya",
+    newBoard: "Papan baru tersedia setiap hari pada tengah malam (waktu Argentina).",
+  },
+  end: {
+    title: (n) => `Minesweeper Sepak Bola #${n}`,
+    score: "Poin",
+    of: (max) => `dari ${max}`,
+    perfects: "Ronde sempurna",
+    mines: "Ranjau yang terpilih",
+    streak: "Rentetan hari",
+    days: (n) => (n === 1 ? "1 hari" : `${n} hari`),
+    comeBack: "Papan baru tersedia besok.",
+    daily: "Permainan harian",
+    extendedTitle: "Masih mau tantangan?",
+    extendedHint: (n) => `Tantangan lanjutan: ${n} ronde tambahan yang lebih sulit. Tantangan ini opsional; skor peringkatmu tetap.`,
+    extendedStart: "Mainkan tantangan lanjutan",
+    extendedResume: (n) => `Lanjutkan tantangan lanjutan · ronde ${n}`,
+    extendedScore: (score, rounds) => `Tantangan lanjutan: ${score} poin dalam ${rounds} ronde`,
+    share: "Bagikan hasil",
+    whatsapp: "WhatsApp",
+    copy: "Salin",
+    copied: "Tersalin!",
+    past: "Mainkan permainan dari hari sebelumnya",
+    signup: "Buat akun dan mainkan semua permainan QuizBall",
+    signupButton: "Daftar",
+    more: "Game lainnya",
+    trivia: "Kuis Ranjau",
+    grid: "Tic-Tac-Toe Sepak Bola",
+  },
+  archive: { title: "Hari-hari sebelumnya", played: (s) => `${s} poin`, inProgress: "Sedang berlangsung", notPlayed: "Belum dimainkan", today: "Hari ini", back: "Kembali" },
+  shareText: (n, score, grid, url) => `Minesweeper Sepak Bola #${n} — ${score} poin
+${grid}
+Bisa kalahkan aku? ${url}`,
+  report: "Laporkan kesalahan",
+  reported: "Terima kasih! Kami akan memeriksanya.",
+  exit: "Keluar",
+  loading: "Memuat papan…",
+  loadError: "Kami tidak bisa memuat papan. Coba lagi sebentar.",
+  retry: "Coba lagi",
+  actionError: "Koneksi terputus. Coba lagi.",
+  restarted: "Permainanmu berubah (di perangkat lain atau karena koreksi). Kami memuat ulang permainanmu.",
+  dayOver: "Hari sudah berganti di Argentina: papan baru siap.",
+  guestYesterday: "Kamu sedang memainkan papan kemarin. Buat akun agar bisa memainkan papan hari ini dan masuk peringkat.",
+  playToday: "Mainkan papan hari ini",
+  maintenance: "Game sedang dalam pemeliharaan. Silakan kembali lagi nanti.",
+  sessionChanged: "Sesi kamu berubah. Mulai ulang papan.",
+  board: {
+    title: "Peringkat hari ini",
+    players: (n) => (n === 1 ? "1 pemain selesai" : `${n} pemain selesai`),
+    empty: "Belum ada yang menyelesaikan papan hari ini. Jadilah yang pertama!",
+    you: "Kamu",
+    rank: (r) => `Peringkat #${r}`,
+    join: "Buat akun untuk masuk ke peringkat hari ini",
+    joinButton: "Gabung ke peringkat",
+    unranked: "Hari-hari sebelumnya tidak dihitung dalam peringkat.",
+    guestPlay: "Kamu bermain sebagai tamu: skormu tidak masuk peringkat.",
+  },
+};
+
 const it: Copy = {
   brandA: "Campo",
   brandB: "minato",
@@ -894,7 +985,7 @@ const el: Copy = {
   },
 };
 
-export const buscaminasCopy = (locale: string): Copy => (locale === "es" ? es : locale === "ka" ? ka : locale === "tr" ? tr : locale === "ru" ? ru : locale === "pt" ? pt : locale === "de" ? de : locale === "it" ? it : locale === "fr" ? fr : locale === "el" ? el : en);
+export const buscaminasCopy = (locale: string): Copy => (locale === "es" ? es : locale === "ka" ? ka : locale === "tr" ? tr : locale === "ru" ? ru : locale === "pt" ? pt : locale === "de" ? de : locale === "it" ? it : locale === "id" ? id : locale === "fr" ? fr : locale === "el" ? el : en);
 /** Prompts ship in es/en and, from content v2, ka/tr/ru/pt; a missing locale falls back to English. */
-export const promptFor = (prompt: { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; el?: string }, locale: string) =>
-  (locale === "es" ? prompt.es : locale === "ka" ? prompt.ka : locale === "tr" ? prompt.tr : locale === "ru" ? prompt.ru : locale === "pt" ? prompt.pt : locale === "de" ? prompt.de : locale === "it" ? prompt.it : locale === "fr" ? prompt.fr : locale === "el" ? prompt.el : undefined) ?? prompt.en;
+export const promptFor = (prompt: { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; el?: string }, locale: string) =>
+  (locale === "es" ? prompt.es : locale === "ka" ? prompt.ka : locale === "tr" ? prompt.tr : locale === "ru" ? prompt.ru : locale === "pt" ? prompt.pt : locale === "de" ? prompt.de : locale === "it" ? prompt.it : locale === "id" ? prompt.id : locale === "fr" ? prompt.fr : locale === "el" ? prompt.el : undefined) ?? prompt.en;

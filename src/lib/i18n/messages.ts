@@ -5,6 +5,7 @@ import pt from "@/messages/pt.json";
 import de from "@/messages/de.json";
 import fr from "@/messages/fr.json";
 import it from "@/messages/it.json";
+import id from "@/messages/id.json";
 import el from "@/messages/el.json";
 import ru from "@/messages/ru.json";
 import tr from "@/messages/tr.json";
@@ -12,7 +13,7 @@ import tr from "@/messages/tr.json";
 import type { Locale } from "./locale-config";
 export { LOCALES, isSupportedLocale, normalizeLocale, type Locale } from "./locale-config";
 
-export const messages = { en, ka, es, tr, ru, pt, de, fr, el, it } as const;
+export const messages = { en, ka, es, tr, ru, pt, de, fr, el, it, id } as const;
 
 type Primitive = string | number | boolean | null;
 type DotPrefix<TPrefix extends string, TKey extends string> = TPrefix extends "" ? TKey : `${TPrefix}.${TKey}`;
