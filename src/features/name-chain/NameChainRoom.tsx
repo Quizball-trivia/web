@@ -214,7 +214,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
           )}
           <div className="flex-1" />
           {answerBox && (
-            <div className="sticky bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] z-20 flex flex-col bg-surface-page-alt lg:bottom-0">
+            <div className="sticky bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] z-20 flex flex-col lg:bottom-0">
               {answerBox}
             </div>
           )}

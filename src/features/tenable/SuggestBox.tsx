@@ -107,7 +107,7 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
   const hint = Boolean(floorHint) && blocked && (held || unknownName);
 
   return (
-    <form className={cn("answer-dock sticky bottom-0 mt-3 space-y-2 pb-1 pt-2", className)}
+    <form className={cn("answer-dock sticky bottom-[env(safe-area-inset-bottom,0px)] mt-3 space-y-2 pb-1 pt-2", className)}
       onSubmit={(e) => { e.preventDefault(); if (current >= 0 && shown[current]) choose(shown[current]); else send(draft, null); }}>
       {shown.length > 0 && (
         <ul id={listId} role="listbox" aria-label={placeholder} className="max-h-56 overflow-y-auto rounded-2xl bg-surface-card p-1 shadow-2xl shadow-black/40">

@@ -1,6 +1,5 @@
-/* Keep the prompt and answer in one scroll flow when a phone keyboard
-   or a short viewport leaves too little space for the floating form. */
-@media (max-height: 660px) and (max-width: 1023px) {
+/* Keep the prompt and answer in one scroll flow when a short viewport leaves too little space for the floating form. */
+@media (max-height: 720px) and (max-width: 1023px) {
   [data-closest-guess] { gap: 0.5rem; }
   [data-closest-guess] > .sticky {
     position: relative;
@@ -19,5 +18,9 @@
 }
 @media (max-height: 520px) and (max-width: 1023px) {
   [data-stage-band]:has(+ div [data-closest-guess]) { display: none; }
+  [data-stage-body]:has([data-closest-guess]) { background: #0b1722 !important; }
   [data-closest-guess] > ol { display: none; }
+}
+@media (min-width: 1024px) {
+  .stage-clear-body [data-closest-guess] > .sticky::before { display: none; }
 }

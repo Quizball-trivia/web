@@ -255,7 +255,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
     <>
     <div aria-hidden className="fixed inset-0 z-50 bg-black/55" />
     <motion.div role="dialog" aria-modal="true" initial={{ y: 40 }} animate={{ y: 0 }}
-      className="fixed inset-x-0 bottom-0 z-[51] mx-auto max-h-[min(88dvh,100%)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-brand-blue px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-5 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
+      className="fixed inset-x-0 bottom-0 z-[51] mx-auto max-h-[min(88dvh,100%)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-brand-blue px-5 pt-5 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
       <div className={cn("rounded-2xl p-3 text-center", result?.winnerSeat === me && "bg-brand-green text-black")}>
         <p className="text-3xl font-black uppercase" style={poppins}>{headline}</p>
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-start gap-3">
@@ -275,7 +275,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
       </div>
       {reason && <p className="mt-3 text-center text-sm text-white/85">{reason}</p>}
       <MatchReview rows={rows} locale={locale} rivalName={names[me === 0 ? 1 : 0]} early={left === null && endedEarly((snapshot.view ?? {}) as Parameters<typeof endedEarly>[0])} />
-      <div className="sticky bottom-0 mt-5 bg-brand-blue pt-2">
+      <div className="sticky bottom-0 mt-5 bg-brand-blue pt-2 pb-[max(env(safe-area-inset-bottom,0px),20px)]">
         <button type="button" onClick={onRoom} className="h-14 w-full rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.result.backToRoom}</button>
         <button type="button" onClick={onExit} className="mt-2 h-11 w-full rounded-full bg-white/15 text-sm font-bold uppercase text-white hover:bg-black/15" style={poppins}>{copy.result.exit}</button>
       </div>

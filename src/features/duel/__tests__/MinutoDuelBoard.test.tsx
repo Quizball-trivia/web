@@ -25,7 +25,7 @@ describe("MinutoDuelBoard", () => {
 
   it("keeps the minute form in the mobile answer dock", () => {
     board(view({}));
-    expect(screen.getByRole("textbox").closest(".sticky.bottom-0")).toBeTruthy();
+    expect(screen.getByRole("textbox").closest(".sticky")?.classList.contains("bottom-[env(safe-area-inset-bottom,0px)]")).toBe(true);
   });
 
   it("before the reveal the rival is only 'answered', in words for screen readers, never a minute", () => {
