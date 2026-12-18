@@ -177,7 +177,7 @@ function IdleWarning({ at, text, inline }: { at: number | null | undefined; text
   });
   if (left === null) return null;
   return (
-    <div className={inline ? "pointer-events-none flex justify-center px-2" : "pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4"} data-zm-idle-warning>
+    <div className={inline ? "pointer-events-none mt-2 flex justify-center px-2" : "pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4"} data-zm-idle-warning>
       <div className="rounded-2xl bg-brand-orange px-3 py-1 text-center text-xs font-black uppercase text-black sm:text-sm shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>
         {fill(text, { s: left })}
       </div>

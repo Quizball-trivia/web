@@ -642,13 +642,13 @@ function BallStrip({ possession }: { possession: Possession }) {
   return (
     <div className="relative mx-3 mt-2 flex items-center gap-1">
       <span className="h-6 w-1 rounded-full bg-brand-blue/70" title={c.stage.yourGoal} />
-      <div className="relative h-9 flex-1">
-        <div dir="ltr" className="absolute inset-0 grid grid-cols-3 gap-1">
+      <div className="relative flex-1">
+        <div dir="ltr" className="grid grid-cols-3 gap-1">
           {c.pitch.zones.map((label, zone) => (
             <div
               key={label}
               className={cn(
-                'grid place-items-end justify-center rounded-lg pb-0.5 text-[9px] uppercase tracking-wide transition-colors duration-500',
+                'grid place-items-end justify-center rounded-lg px-0.5 pb-0.5 pt-6 text-center text-[9px] leading-tight [overflow-wrap:anywhere] uppercase tracking-wide transition-colors duration-500',
                 zone === column ? (mine ? 'bg-brand-blue/45 text-white' : 'bg-brand-red-soft/45 text-white') : 'bg-white/[0.06] text-white/45',
               )}
               style={poppins}
@@ -922,6 +922,7 @@ export function McqPanel({
   const myResult = revealed && answerKnown && mine !== null ? (mine === correctIndex ? 'correct' : 'wrong') : ownResult;
   const chipVars = {
     '--zm-you': JSON.stringify(`${c.common.you}${myResult === 'correct' ? ' ✓' : myResult === 'wrong' ? ' ✗' : ''}`),
+    '--zm-opp-dir': /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(opponentName) ? 'rtl' : 'ltr',
     '--zm-opp': JSON.stringify(`${chipName(opponentName)}${mark(theirs)}`),
   } as CSSProperties;
   // The moment your result lands (a lock, or a Second Ball miss): the answer pops or shakes, with a sound and a buzz.
@@ -1088,7 +1089,7 @@ function pickChipStyle(scope: string, mine: number | null, theirs: number | null
       `${at(i)} > span{padding-block:20px 4px;}`,
     ),
     mine !== null ? `${at(mine)}::before{content:var(--zm-you);left:8px;${look}${chip}}` : '',
-    theirs !== null ? `${at(theirs)}::after{content:var(--zm-opp);right:14px;background:rgba(8,12,28,.82);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);${chip}}` : '',
+    theirs !== null ? `${at(theirs)}::after{content:var(--zm-opp);direction:var(--zm-opp-dir);unicode-bidi:isolate;right:14px;background:rgba(8,12,28,.82);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);${chip}}` : '',
   ].join('');
 }
 
@@ -1351,7 +1352,7 @@ function NumericVerdict({ result, precision, unit, opponentName }: { result: Non
       <div className={cn('flex items-center justify-between gap-3 rounded-xl px-3 py-1.5', won ? 'bg-brand-green/20 ring-1 ring-brand-green/60' : 'bg-white/[0.06]')}>
         <span className="truncate text-xs uppercase" style={poppins}>{name}</span>
         <span className="shrink-0 text-sm tabular-nums" style={poppins}>
-          {guess === null ? c.sky.noAnswer : `${fmt(guess)}${diff !== null ? ` · ${diff === 0 ? v.exact : fill(v.offBy, { off: fmt(Math.abs(diff)) })}` : ''}`}
+          {guess === null ? c.sky.noAnswer : <><bdi>{fmt(guess)}</bdi>{diff !== null && <> · <bdi>{diff === 0 ? v.exact : fill(v.offBy, { off: fmt(Math.abs(diff)) })}</bdi></>}</>}
         </span>
       </div>
     );
@@ -1391,15 +1392,15 @@ function ZoneTrack({ from, outcome }: { from: Possession; outcome: BattleOutcome
   const toColumn = outcome.kind === 'goal' ? (outcome.scorer === 'player' ? 3 : -1) : pitchColumn(outcome.next);
   const nextIsMe = outcome.next.attacker === 'player';
   return (
-    <div className="relative mx-auto mt-3 h-10 w-full max-w-[300px]">
+    <div className="relative mx-auto mt-3 w-full max-w-[300px]">
       <div className="absolute inset-y-1 left-0 w-1.5 rounded-full bg-white/50" />
       <div className="absolute inset-y-1 right-0 w-1.5 rounded-full bg-white/50" />
-      <div dir="ltr" className="absolute inset-y-0 left-3 right-3 grid grid-cols-3 gap-1">
+      <div dir="ltr" className="mx-3 grid grid-cols-3 gap-1">
         {c.pitch.zones.map((label, column) => (
           <div
             key={label}
             className={cn(
-              'grid place-items-end justify-center rounded-lg pb-0.5 text-[8px] uppercase tracking-wide transition-colors duration-500',
+              'grid place-items-end justify-center rounded-lg pt-7 px-0.5 pb-0.5 text-[9px] leading-tight text-center [overflow-wrap:anywhere] uppercase tracking-wide transition-colors duration-500',
               column === toColumn ? (nextIsMe ? 'bg-brand-blue/50 text-white' : 'bg-brand-red-soft/50 text-white') : 'bg-black/20 text-white/50',
             )}
             style={poppins}
@@ -1412,7 +1413,7 @@ function ZoneTrack({ from, outcome }: { from: Possession; outcome: BattleOutcome
         src={ballSrc}
         alt=""
         draggable={false}
-        className="absolute top-[38%] size-6 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)]"
+        className="absolute top-[14px] size-6 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)]"
         initial={{ left: trackLeft(fromColumn) }}
         animate={{ left: trackLeft(toColumn), rotate: (toColumn - fromColumn) * 180 }}
         transition={{ delay: 0.35, type: 'spring', stiffness: 110, damping: 16 }}

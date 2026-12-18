@@ -331,7 +331,7 @@ export function AttackCounter({ state, side, name }: { state: MatchState; side: 
       {name && (
         <div className={cn('flex max-w-full items-center gap-0.5 text-[9px] font-bold leading-none text-white/85 sm:hidden', right && 'flex-row-reverse')}>
           {live && <span aria-label={c.hand.attacking}>⚽</span>}
-          <span className="truncate">{name}</span>
+          <span dir="auto" className="truncate">{name}</span>
         </div>
       )}
       <div className={cn('flex items-center gap-[2px] sm:gap-1', right && 'flex-row-reverse')}>

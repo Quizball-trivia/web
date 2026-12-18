@@ -262,7 +262,7 @@ export function SkyShot({
           const launched = t >= SKY_KICK_AT && f.guess !== null;
           const diff = result.diffs[side];
           // The pills sit beside the ball, on the outside, kept on screen (PILL_ROOM for the widest number).
-          const pillStyle = side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
+          const pillStyle = side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM - 6) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM - 6) };
           return (
             <div key={side} data-zm-sky-ball={side} data-zm-sky-value={f.landed ? f.guess : undefined}>
               {/* Launch puff at the boot. */}
@@ -315,7 +315,7 @@ export function SkyShot({
                     ...pillStyle,
                     maxWidth: PILL_ROOM,
                     top: (y + answerY) / 2,
-                    background: won ? WIN_GREEN : 'rgba(255,255,255,0.14)',
+                    background: won ? WIN_GREEN : '#334155',
                     color: 'white',
                     // Under the value pill when the ball sits right on the line.
                     marginTop: Math.abs(answerY - y) < 40 ? 30 : 0,
@@ -368,16 +368,16 @@ export function SkyShot({
                     opacity: lost ? 0.6 : 1,
                   }}
                 >
-                  <div className="truncate text-[9px] uppercase leading-tight opacity-80">{side === 'player' ? c.common.you : opponentName}</div>
+                  <div dir="auto" className="truncate text-[9px] uppercase leading-tight opacity-80">{side === 'player' ? c.common.you : opponentName}</div>
                   <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.value)}</div>
                 </div>
               )}
               {won && (!showVerdict || y - 58 > top + 92) && (
                 <span
-                  className="absolute max-w-[132px] rounded-lg px-2.5 py-1 text-center text-xs leading-tight [overflow-wrap:anywhere] sm:text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
+                  className="absolute max-w-[120px] rounded-lg px-1.5 py-1 text-center text-xs leading-tight [overflow-wrap:anywhere] sm:text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
                   style={{
                     ...poppins,
-                    left: Math.max(74, Math.min(x, window.innerWidth - 74)),
+                    left: side === 'player' ? Math.max(68, Math.min(x, mid - 84)) : Math.min(window.innerWidth - 68, Math.max(x, mid + 84)),
                     top: y - 58,
                     background: WIN_GREEN,
                     transform: `translateX(-50%) rotate(-8deg) scale(${Math.min(1, 0.4 + (t - allLanded - WINNER_AFTER) * 4)})`,
