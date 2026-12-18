@@ -157,12 +157,15 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
           <h3 className="text-sm font-semibold text-white">{current?.label ?? t("friend.roomGameUnknown")}</h3>
           <p className="mt-1 line-clamp-2 text-xs text-white/75" title={description}>{description}</p>
         </div>
-        <button ref={trigger} type="button" aria-expanded={open} aria-controls={open ? id : undefined}
-          onClick={() => open ? close() : setOpen(true)}
-          className="ml-auto flex min-h-10 items-center gap-1 rounded-[10px] bg-brand-blue px-3 text-xs font-semibold text-white">
-          {t(open ? "friend.closePicker" : "friend.changeGame")}
-          <ChevronDown aria-hidden className={cn("size-4", open && "rotate-180")} />
-        </button>
+        {/* On phones the Games tab remains available for read-only browsing. */}
+        {(!mobile || canEdit) && (
+          <button ref={trigger} type="button" aria-expanded={open} aria-controls={open ? id : undefined}
+            onClick={() => open ? close() : setOpen(true)}
+            className="ml-auto flex min-h-10 items-center gap-1 rounded-[10px] bg-brand-blue px-3 text-xs font-semibold text-white">
+            {t(open ? "friend.closePicker" : "friend.changeGame")}
+            <ChevronDown aria-hidden className={cn("size-4", open && "rotate-180")} />
+          </button>
+        )}
       </div>
       {open && panel}
     </div>

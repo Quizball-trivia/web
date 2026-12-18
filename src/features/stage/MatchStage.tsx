@@ -113,7 +113,8 @@ export interface MatchStageProps {
 export interface StageSet {
   layout: (tall: boolean) => StageSetLayout;
   dock: 'foot' | 'side';
-  pins?: ReactNode;
+  /** Responsive overlays use the visible scene, excluding the header and answer panel. */
+  pins?: ReactNode | ((stage: StageLayout) => ReactNode);
   /** Shown in the body while the set is not (no 3D, still loading): the game's flat board. */
   flat?: ReactNode;
 }
@@ -415,7 +416,9 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
           <div ref={headRef} className="absolute inset-x-0 top-0 z-20" style={{ background: !header ? undefined : onSet ? HUD_FADE_LIGHT : HUD_FADE }}>
             {header}
           </div>
-          {onSet && <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" data-stage-pins>{set.pins}</div>}
+          {onSet && <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" data-stage-pins>
+            {typeof set.pins === 'function' ? set.pins(layout) : set.pins}
+          </div>}
           {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />}
           {!onSet && !wings && <Scoreboard cue={cue} className="absolute left-1/2 z-20 max-w-[60%] -translate-x-1/2 truncate" top={head.h + bandH - 34} />}
           <div

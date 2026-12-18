@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MatchStage, groundTarget, type StageSeat } from '../MatchStage';
+import { ShowPlates } from '../set/ShowPlates';
+import { SHOW_LAYOUT } from '../set/show';
 import { createStageCue } from '../stageCue';
 
 const SEATS: StageSeat[] = [
@@ -24,6 +26,26 @@ afterEach(() => {
 });
 
 describe('MatchStage', () => {
+  it('keeps both scores out of the projected names while typing and restores the pins afterwards', () => {
+    const plates = [{ value: '501', share: 0, dots: { total: 2, filled: 1 } }, { value: '23', share: 0.5, done: true }];
+    const scores = (height: number, bottom: number) => (
+      <ShowPlates plates={plates} layout={SHOW_LAYOUT}
+        stage={{ width: 393, height, top: 0, left: 0, right: 0, bottom, clear: 0 }} />
+    );
+    const { container, rerender } = render(scores(412, 336));
+    for (const [i, plate] of plates.entries()) {
+      const corner = container.querySelector(`[data-corner-score="${i}"]`);
+      expect(corner?.textContent).toBe(plate.value);
+      expect(corner?.classList.contains(i === 0 ? 'left-2' : 'right-2')).toBe(true);
+    }
+    expect(container.querySelector('[data-corner-score="1"] svg')).toBeTruthy();
+    rerender(scores(500, 385));
+    expect(container.querySelectorAll('[data-corner-score]')).toHaveLength(2);
+    rerender(scores(760, 441));
+    expect(container.querySelectorAll('[data-corner-score]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-show-plate]')).toHaveLength(2);
+  });
+
   it('renders the game’s header and body at once on the flat tier, with the ground board flat in the body', () => {
     const cue = createStageCue();
     render(
