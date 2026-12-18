@@ -21,6 +21,8 @@ export interface RoomQueue {
   /** The match a table formed for (the screen moves there after its found moment). */
   matchId: string | null;
   opponent: QueueOpponent | null;
+  /** An online table: every other seat (in seat order) once found. */
+  opponents: QueueOpponent[];
   /** Season 3: the player's own flair, sent with the opponent. */
   selfFlair: Flair | null;
   error: string | null;
@@ -59,6 +61,7 @@ export function useRoomQueue(game: string): RoomQueue {
   const [phase, setPhase] = useState<QueuePhase>("idle");
   const [matchId, setMatchId] = useState<string | null>(null);
   const [opponent, setOpponent] = useState<QueueOpponent | null>(null);
+  const [opponents, setOpponents] = useState<QueueOpponent[]>([]);
   const [selfFlair, setSelfFlair] = useState<Flair | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -126,6 +129,7 @@ export function useRoomQueue(game: string): RoomQueue {
         endSettling();
         setError(null);
         setOpponent(p.opponent ?? null);
+        setOpponents(p.opponents ?? (p.opponent ? [p.opponent] : []));
         setSelfFlair(p.selfFlair ?? null);
         setMatchId(p.matchId);
         setPhase("found");
@@ -286,5 +290,5 @@ export function useRoomQueue(game: string): RoomQueue {
 
   const searchingForMs = useCallback(() => (startedAtPerf.current === null ? null : performance.now() - startedAtPerf.current), []);
 
-  return { phase, searchingForMs, matchId, opponent, selfFlair, error, settling, attempts, synced, start, cancel, ready: socket !== null && principal.kind !== "none" };
+  return { phase, searchingForMs, matchId, opponent, opponents, selfFlair, error, settling, attempts, synced, start, cancel, ready: socket !== null && principal.kind !== "none" };
 }

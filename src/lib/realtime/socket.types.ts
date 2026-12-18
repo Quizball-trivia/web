@@ -20,7 +20,7 @@ export interface LobbySeenGame {
 
 export type LobbyGameMode = 'friendly_possession' | 'friendly_party_quiz' | 'football_grid' | 'ranked_sim' | 'auction' | 'duel' | 'room_game';
 /** Games for 2–6 players in one friend room (lobby game mode 'room_game'). */
-export type RoomGameId = 'aproximado' | 'shared_player' | 'name_chain' | 'tenable' | 'football_race' | 'codenames' | 'dato_falso' | 'conexiones' | 'darts501' | 'draft' | 'zone_match' | 'countdown' | 'career_path';
+export type RoomGameId = 'aproximado' | 'shared_player' | 'name_chain' | 'tenable' | 'football_race' | 'codenames' | 'dato_falso' | 'conexiones' | 'darts501' | 'draft' | 'zone_match' | 'countdown' | 'career_path' | 'football_treble';
 /** Daily mini-games that can be played as a friend duel (lobby game mode 'duel'). */
 export type DuelGameId = 'buscaminas' | 'pistas' | 'ultimo' | 'minuto';
 /**
@@ -1184,6 +1184,8 @@ export interface RoomSearchStatePayload {
   matchId?: string;
   /** The other seat, for the found moment (Season 3: with its flair, absent when switched off or not read in time). */
   opponent?: { userId: string; username: string; avatarUrl: string | null; avatarCustomization: AvatarCustomization | null; country: string | null; isGuest: boolean; flair?: Flair | null };
+  /** An online table (several seats): every other seat, in seat order (`opponent` is the first of them). */
+  opponents?: Array<NonNullable<RoomSearchStatePayload['opponent']>>;
   /** Season 3, with `opponent`: the searcher's own flair, from the same read. */
   selfFlair?: Flair | null;
   reason?: 'expired' | 'cancelled' | 'unavailable' | 'no_opponent' | 'offline' | 'claimed' | 'other_queue';
@@ -1849,7 +1851,7 @@ export interface RoomSeatPayload {
   items?: StageItemsPayload;
 }
 
-export interface RoomStandingPayload { seat: number; userId: string; points: number; roundWins: number; place: number; withdrawn: boolean }
+export interface RoomStandingPayload { seat: number; userId: string; points: number; roundWins: number; place: number; withdrawn: boolean; /** An online table: the coins this seat won. */ coins?: number }
 
 /** Full snapshot of a room match for one player; `view` is game-specific (null until admitted and started). */
 export interface RoomStatePayload {

@@ -63,7 +63,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
   }
 
   if (kit) {
-    if (openOnline.has(kit.slug)) add("online", onlineQueuePath(kit));
+    if (openOnline.has(kit.slug) || (kit.table && isRoomGameEnabled(kit.id, roomGames))) add("online", onlineQueuePath(kit));
     if (isRoomGameEnabled(kit.id, roomGames)) add("friends", `/friend/room/new?room=${kit.id}`);
   }
   const duel = DUEL_ID[kit?.id ?? card.slug];

@@ -1040,7 +1040,7 @@ export function leave(state: BoardState, seatNo: number, now: number): BoardStat
     return s;
   }
   // A duel whose rival left stays a duel (its stakes): the rival's answer counts as missed, the card settles as a duel.
-  if (s.phase.k === "challenge" && s.phase.rival === seatNo && s.phase.answers[seatNo] === null) { s.phase.answers[seatNo] = { kind: "timeout" }; s.window += 1; }
+  if (s.phase.k === "challenge" && s.phase.rival === seatNo && s.phase.answers[seatNo] === null) s.phase.answers[seatNo] = { kind: "timeout" };
   if (s.turn === seatNo) endTurn(s, now);
   return s;
 }

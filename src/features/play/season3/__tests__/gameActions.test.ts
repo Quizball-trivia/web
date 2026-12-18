@@ -57,7 +57,11 @@ describe("game page actions", () => {
 
   it("marks a finished daily as done and keeps a page game's own page", () => {
     expect(summary("daily-careerPath", [], (slug) => slug === "daily-careerPath")).toEqual(["play(done) /daily/challenges/career-path"]);
+    // Football Treble's table is unranked: its queue is open whatever the ranked release state says, while the room
+    // game is switched on (its kill switch takes the table and friends away, practice stays).
     expect(summary("football-treble")).toEqual(["play /football-treble"]);
+    expect(gameActions(card("football-treble"), { openOnline: new Set(), roomGames: ["football_treble"], duelGames: [] }).map((a) => `${a.kind} ${a.href}`))
+      .toEqual(["online /online/football-treble", "friends /friend/room/new?room=football_treble", "play /football-treble"]);
   });
 
   it("shows a rank-layer table only while that game's queue is open", () => {

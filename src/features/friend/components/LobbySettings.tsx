@@ -14,6 +14,7 @@ import type { DuelGameId, LobbyGameMode, LobbySeenGame, LobbySettings as LobbySe
 import { DUEL_GAMES_ENABLED, ROOM_GAMES_ENABLED } from "@/lib/config";
 import { auctionRoomSize, LOBBY_MODES, type LobbyModeChoice, modeChoiceKey, roomGameLabels, ROOM_GAMES, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
 import { FootballRaceOptions } from "./FootballRaceOptions";
+import { TrebleRoomOptions } from "./TrebleRoomOptions";
 import { CodenamesRoomOptions } from './CodenamesRoomOptions';
 import { RoomGameOptions } from "./RoomGameOptions";
 import { GridRoomOptions } from './GridRoomOptions';
@@ -796,7 +797,7 @@ export function LobbySettings({
         )}
 
         {mode === 'room_game' && roomGame && roomGame === serverRoomGame &&
-          ['shared_player', 'codenames', 'draft', 'football_race'].includes(roomGame) && (
+          ['shared_player', 'codenames', 'draft', 'football_race', 'football_treble'].includes(roomGame) && (
           <div className="rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
             {roomGame === 'shared_player' && (
               <RoomGameOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
@@ -809,6 +810,9 @@ export function LobbySettings({
             )}
             {roomGame === 'football_race' && (
               <FootballRaceOptions options={settings?.roomOptions ?? null} memberCount={memberCount} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
+            )}
+            {roomGame === 'football_treble' && (
+              <TrebleRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
           </div>
         )}

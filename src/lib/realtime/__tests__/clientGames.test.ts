@@ -17,8 +17,8 @@ describe("declared room games", () => {
     }
   });
   it("every lobby room game is declared", () => {
-    // (Countdown and Career Path come with Season 3.)
-    const season3Only = ["countdown", "career_path"];
+    // (Countdown, Career Path and Football Treble come with Season 3.)
+    const season3Only = ["countdown", "career_path", "football_treble"];
     for (const game of ROOM_GAMES) if (!season3Only.includes(game)) expect(CLIENT_ROOM_GAMES).toContain(game);
   });
 });

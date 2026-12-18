@@ -51,7 +51,7 @@ export function botMove(s: BoardState, idx: PackIndex, seat: number, skill: numb
   const me = s.seats[seat];
   if (p.k === "roll" && s.turn === seat) return { k: "roll" };
   if (p.k === "jail" && s.turn === seat) return me.money >= s.config.bail + 150 ? { k: "jail", choice: "pay" } : { k: "jail", choice: random() < 0.6 ? "challenge" : "wait" };
-  if (p.k === "stake" && s.turn === seat) return { k: "stake", double: canDouble(s, seat) && (style === "smart" ? skill >= 0.6 : random() < skill - 0.2) };
+  if (p.k === "stake" && s.turn === seat) return { k: "stake", double: canDouble(s, seat) && random() < skill - (style === "smart" ? 0.1 : 0.2) };
   if (p.k === "pick" && s.turn === seat) return { k: "pick", seat: rankSeats(s).find((i) => i !== seat && !s.seats[i].left)! };
   if ((p.k === "challenge" && canAct(s, seat)) || (p.k === "scout" && s.turn === seat)) {
     const card = idx.cards.get(p.card)!;

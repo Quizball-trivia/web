@@ -35,6 +35,7 @@ const SCENES: Record<string, SearchScene> = {
   countdown: countdownScene,
   career_path: careerPathScene,
   darts501: dartsScene,
+  football_treble: passScene,
 };
 
 export const searchSceneFor = (gameId: string): SearchScene =>

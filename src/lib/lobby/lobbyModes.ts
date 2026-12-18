@@ -29,7 +29,7 @@ export const LOBBY_MODES: Readonly<Record<LobbyGameMode, LobbyModeCapabilities>>
   room_game: { capacity: 8, playable: 8, guestAllowed: true, hostStart: { min: 2, max: 8 }, needsCategories: false, promotesToPartyQuiz: false },
 };
 
-export const ROOM_GAMES: readonly RoomGameId[] = ["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match", "countdown", "career_path"];
+export const ROOM_GAMES: readonly RoomGameId[] = ["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match", "countdown", "career_path", "football_treble"];
 
 /** Seats of a room game without its own cap (the room mode holds eight; only Football Codenames uses them). */
 const ROOM_GAME_DEFAULT_SEATS = 6;
@@ -79,6 +79,7 @@ export const ROOM_GAME_LABEL_KEYS: Readonly<Record<RoomGameId, { tab: MessageKey
   draft: { tab: "friend.roomTabDraft", title: "friend.roomDraft", description: "friend.roomDraftDescription" },
   countdown: { tab: "friend.roomTabCountdown", title: "friend.roomCountdown", description: "friend.roomCountdownDescription" },
   career_path: { tab: "friend.roomTabCareerPath", title: "friend.roomCareerPath", description: "friend.roomCareerPathDescription" },
+  football_treble: { tab: "friend.roomTabTreble", title: "friend.roomTreble", description: "friend.roomTrebleDescription" },
   zone_match: { tab: "playSeason3.quizMatch", title: "playSeason3.quizMatch", description: "friend.roomZoneMatchDescription" },
 };
 

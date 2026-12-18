@@ -52,7 +52,9 @@ export interface RoomGameScreens<V, C> {
   /** A game that shows no clock at all: the ready gate keeps its deadline but does not count it down on screen. */
   clockless?: boolean;
   /** The game's own title and text for a cancelled match (null: the generic notice). */
-  cancelled?: (view: V, locale: string) => readonly [string, string] | null;
+  cancelled?: (view: V, locale: string, snapshot: RoomStatePayload) => readonly [string, string] | null;
+  /** The game's own title and text for a seat no longer in a match that goes on (null: the generic "you left"). */
+  removed?: (view: V, locale: string, snapshot: RoomStatePayload) => readonly [string, string] | null;
   /** The game's own ready gate (waiting for every seat to load); the generic one when absent. */
   ReadyGate?: ComponentType<RoomReadyGateProps>;
   /**
@@ -180,10 +182,11 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     );
   } else if (!snapshot) {
     body = <RoomConnecting error={error} fatal={fatal} connected={room.connected} resync={resync} principal={room.principal} guestStatus={room.guestStatus} locale={locale} onExit={exit} overlay={sceneOn} />;
-  } else if (snapshot.status === "cancelled" && online) {
+  // (An unranked table has no rank to work out: its game's own notice says what happened.)
+  } else if (snapshot.status === "cancelled" && online && !online.table) {
     results = <OnlineMatchEnded snapshot={snapshot} locale={locale} onFindNew={toRoom} onExit={exit} />;
   } else if (snapshot.status === "cancelled") {
-    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} message={view && screens.cancelled ? screens.cancelled(view, locale) : null} />;
+    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} message={view && screens.cancelled ? screens.cancelled(view, locale, snapshot) : null} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
   } else if (snapshot.status === "ready" && screens.ReadyGate) {
@@ -232,7 +235,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     onStage = snapshot.me.admitted;
     results = <screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} />;
   } else if (!snapshot.me.active) {
-    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} message={view && screens.removed ? screens.removed(view, locale, snapshot) : null} />;
   } else if (view) {
     wide = screens.wide(view);
     full = screens.full?.(view) ?? false;

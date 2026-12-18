@@ -11,6 +11,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { onlineGameBySlug } from "@/features/online-kit/onlineGames";
 import { onlineBrand } from "@/features/online-kit/onlineBrands";
 import { OnlineQueueScreen } from "@/features/online-kit/OnlineQueueScreen";
+import { TrebleQueue } from "@/features/football-board/TrebleQueue";
 
 export default function OnlineQueuePage({ params }: { params: Promise<{ game: string }> }) {
   const { game: slug } = use(params);
@@ -18,5 +19,6 @@ export default function OnlineQueuePage({ params }: { params: Promise<{ game: st
   const game = onlineGameBySlug(slug);
   // A build without Season 3, or a game this build has no queue for: the route does not exist.
   if (!game) notFound();
+  if (game.table) return <TrebleQueue game={game} />;
   return <OnlineQueueScreen game={game} brand={onlineBrand(game.id, locale)} />;
 }

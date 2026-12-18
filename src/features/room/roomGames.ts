@@ -2,6 +2,7 @@ import { aproximadoRoomRules } from "@/features/aproximado/useRoom";
 import { codenamesRoomRules } from "@/features/codenames/codenames.server";
 import { conexionesRoomRules } from "@/features/conexiones/conexiones.server";
 import { d501RoomRules } from "@/features/darts501/d501.view";
+import { trebleRoomRules } from "@/features/football-board/TrebleRoom";
 import { datoFalsoRoomRules } from "@/features/dato-falso/datoFalso.server";
 import { draftRoomRules } from "@/features/draft/draft.room";
 import { footballRaceRoomRules } from "@/features/football-race/race.server";
@@ -43,6 +44,7 @@ const RULES: Record<string, RoomClientRules<never>> = {
         buscaminas: buscaminasRoomRules as RoomClientRules<never>,
         pistas: pistasRoomRules as RoomClientRules<never>,
         ultimo: ultimoRoomRules as RoomClientRules<never>,
+        football_treble: trebleRoomRules as RoomClientRules<never>,
       }
     : {}),
 };

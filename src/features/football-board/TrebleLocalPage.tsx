@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
+import { isRoomGameEnabled } from "@/lib/lobby/lobbyModes";
+import { useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { randomBotAvatar } from "@/features/auction/data/botAvatars";
 import { inventedBoardPack } from "@/features/playground/fixtures/football-board";
 import { loadPracticeSet, type PracticeQuestion } from "@/features/practice-questions/practiceQuestions";
@@ -38,8 +40,8 @@ async function loadPack(locale: string): Promise<BoardPack> {
 }
 
 /**
- * Football Treble against the computer, played in the browser: the rules, the length and the extra rules, then a game
- * with three bots. The online table and friend rooms come with the online kit.
+ * Football Treble's page: Play online (a table of four), Play with friends (a room), or practice in the browser against
+ * three computer players (the length and the extra rules, then the game).
  */
 export function TrebleLocalPage() {
   const { locale } = useLocale();
@@ -51,7 +53,20 @@ export function TrebleLocalPage() {
   const pack = useLoad(useCallback(() => loadPack(deal.locale), [deal]));
   const [length, setLength] = useState<GameLength>("normal");
   const [extras, setExtras] = useState(false);
-  if (!started) return <BoardIntro locale={locale} seats={SEATS} party length={length} onLength={setLength} extras={extras} onExtras={setExtras} onStart={() => setStarted(true)} />;
+  const [practice, setPractice] = useState(false);
+  const principal = useRealtimePrincipal();
+  // Online and friends only while the room game is switched on (its kill switch leaves practice alone).
+  const live = isRoomGameEnabled("football_treble");
+  if (!practice && live) {
+    return (
+      <BoardIntro locale={locale} seats={SEATS} onStart={() => router.push("/online/football-treble")} onBack={() => router.push("/play")}
+        online={{ onFriends: () => router.push("/friend/room/new?room=football_treble"), onPractice: () => setPractice(true), guest: principal.kind === "guest" || principal.kind === "none" }} />
+    );
+  }
+  if (!started) {
+    return <BoardIntro locale={locale} seats={SEATS} party length={length} onLength={setLength} extras={extras} onExtras={setExtras} onStart={() => setStarted(true)}
+      onBack={live ? () => setPractice(false) : () => router.push("/play")} />;
+  }
   if (pack.status !== "ready") return <BoardFrame><QuestionsGate failed={pack.status === "error"} onRetry={pack.retry} /></BoardFrame>;
   return <LocalGame key={deal.game} pack={pack.data} length={length} extras={extras} locale={locale} onPlayAgain={() => setDeal((d) => ({ game: d.game + 1, locale }))} onLeave={() => router.push("/play")} />;
 }

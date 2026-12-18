@@ -119,9 +119,13 @@ export interface BoardCopy {
   rulesTitle: string;
   leave: { button: string; title: string; text: string; yes: string; no: string };
   /** The end screen: coins this player won, and why a player was taken out of the game. */
-  end: { coins: (n: number) => string; droppedIdle: string; youLeft: string };
+  end: {
+    coins: (n: number) => string; droppedIdle: string; youLeft: string;
+    /** A top-two place that paid nothing, and why: a guest, the day's coin limit, a table won because the others left. */
+    noCoins: { guest: string; limit: string; alone: string };
+  };
   online: {
-    play: string; friends: string; coins: string; searching: string; players: (n: number, of: number) => string;
+    play: string; friends: string; practice: string; coins: string; guestCoins: string; cancelled: string; searching: string; players: (n: number, of: number) => string;
     startsIn: (s: number) => string; starting: string; found: string; cancel: string; you: string;
     errors: Record<string, string>;
   };
@@ -142,6 +146,8 @@ export interface BoardCopy {
   howToPlay: string;
   rulesExtra: string[];
   extrasName: string;
+  /** The other choice beside the extra rules (a friend room's options). */
+  standardName: string;
   extrasHelp: string;
   answerNow: string;
   answerNowSub: (name: string) => string;
@@ -297,11 +303,13 @@ const en: BoardCopy = {
   playAgain: "Play again",
   rulesTitle: "How to play",
   online: {
-    play: "Play online", friends: "Play with friends", coins: "Top 2 win coins: 1st 500 · 2nd 300", searching: "Finding players",
+    play: "Play online", friends: "Play with friends", practice: "Practice vs computer", coins: "Top 2 win coins: 1st 500 · 2nd 300", guestCoins: "Sign in to win coins", cancelled: "Search cancelled", searching: "Finding players",
     players: (n, of) => `${n} of ${of} players`, startsIn: (s) => `Kick-off in ${s}s`, starting: "Kick-off…", found: "Table ready!", cancel: "Cancel", you: "You",
     errors: { expired: "No table yet. Try again.", unavailable: "The table could not start. Try again.", room_already_playing: "You are already in a game.", room_queue_unavailable: "Online play is not available right now.", default: "Something went wrong. Try again." },
   },
-  end: { coins: (n) => `+${n} coins`, droppedIdle: "You were taken out after missing 3 turns in a row.", youLeft: "You left this game." },
+  end: { coins: (n) => `+${n} coins`, droppedIdle: "You were taken out after missing 3 turns in a row.", youLeft: "You left this game.",
+    noCoins: { guest: "Sign in to win coins at tables", limit: "Daily coin limit reached: no coins this time", alone: "No coins: the others left before the end" },
+  },
   leave: { button: "Leave the game", title: "Leave the game?", text: "You cannot come back to this game, and you earn nothing from it.", yes: "Leave", no: "Keep playing" },
   rules: [
     "Roll the die and move around the board. Every lap is a season.",
@@ -355,6 +363,7 @@ const en: BoardCopy = {
   ],
   howToPlay: "All rules",
   extrasName: "Extra rules",
+  standardName: "Standard rules",
   extrasHelp: "Double up, release clauses, the season window and red cards for rivals.",
   answerNow: "Answer now",
   answerNowSub: (name) => `${name}'s card · everyone answers`,
@@ -505,11 +514,13 @@ const es: BoardCopy = {
   playAgain: "Jugar de nuevo",
   rulesTitle: "Cómo se juega",
   online: {
-    play: "Jugar online", friends: "Jugar con amigos", coins: "Los 2 primeros ganan monedas: 1.º 500 · 2.º 300", searching: "Buscando jugadores",
+    play: "Jugar online", friends: "Jugar con amigos", practice: "Practicar contra la compu", coins: "Los 2 primeros ganan monedas: 1.º 500 · 2.º 300", guestCoins: "Iniciá sesión para ganar monedas", cancelled: "Búsqueda cancelada", searching: "Buscando jugadores",
     players: (n, of) => `${n} de ${of} jugadores`, startsIn: (s) => `Arranca en ${s} s`, starting: "Arrancando…", found: "¡Mesa lista!", cancel: "Cancelar", you: "Vos",
     errors: { expired: "Todavía no hay mesa. Probá de nuevo.", unavailable: "La mesa no pudo arrancar. Probá de nuevo.", room_already_playing: "Ya estás en una partida.", room_queue_unavailable: "El juego online no está disponible ahora.", default: "Algo salió mal. Probá de nuevo." },
   },
-  end: { coins: (n) => `+${n} monedas`, droppedIdle: "Saliste de la partida por perder 3 turnos seguidos.", youLeft: "Dejaste esta partida." },
+  end: { coins: (n) => `+${n} monedas`, droppedIdle: "Saliste de la partida por perder 3 turnos seguidos.", youLeft: "Dejaste esta partida.",
+    noCoins: { guest: "Iniciá sesión para ganar monedas en las mesas", limit: "Llegaste al límite diario de monedas: esta vez no hay", alone: "Sin monedas: los demás se fueron antes del final" },
+  },
   leave: { button: "Salir de la partida", title: "¿Salir de la partida?", text: "No podrás volver a esta partida y no ganarás nada en ella.", yes: "Salir", no: "Seguir jugando" },
   rules: [
     "Tirá el dado y avanzá por el tablero. Cada vuelta es una temporada.",
@@ -565,6 +576,7 @@ const es: BoardCopy = {
   ],
   howToPlay: "Todas las reglas",
   extrasName: "Reglas extra",
+  standardName: "Reglas estándar",
   extrasHelp: "Doblar, cláusulas, la ventana de temporada y rojas para los rivales.",
   answerNow: "Respondé ya",
   answerNowSub: (name) => `tarjeta de ${name} · responden todos`,
@@ -716,11 +728,13 @@ const ka: BoardCopy = {
   playAgain: "ხელახლა თამაში",
   rulesTitle: "როგორ ვითამაშოთ",
   online: {
-    play: "ონლაინ თამაში", friends: "მეგობრებთან თამაში", coins: "პირველი ორი იგებს მონეტებს: 1-ლი 500 · მე-2 300", searching: "მოთამაშეების ძებნა",
+    play: "ონლაინ თამაში", friends: "მეგობრებთან თამაში", practice: "ვარჯიში კომპიუტერთან", coins: "პირველი ორი იგებს მონეტებს: 1-ლი 500 · მე-2 300", guestCoins: "შედი ანგარიშზე, რომ მონეტები მოიგო", cancelled: "ძებნა გაუქმდა", searching: "მოთამაშეების ძებნა",
     players: (n, of) => `${n} / ${of} მოთამაშე`, startsIn: (s) => `დაწყებამდე ${s} წმ`, starting: "იწყება…", found: "მაგიდა მზადაა!", cancel: "გაუქმება", you: "შენ",
     errors: { expired: "მაგიდა ჯერ არ არის. სცადე თავიდან.", unavailable: "მაგიდა ვერ დაიწყო. სცადე თავიდან.", room_already_playing: "უკვე თამაშობ.", room_queue_unavailable: "ონლაინ თამაში ახლა მიუწვდომელია.", default: "რაღაც შეცდომაა. სცადე თავიდან." },
   },
-  end: { coins: (n) => `+${n} მონეტა`, droppedIdle: "თამაშიდან გახვედი, რადგან ზედიზედ 3 სვლა გამოტოვე.", youLeft: "ამ თამაშს დატოვე." },
+  end: { coins: (n) => `+${n} მონეტა`, droppedIdle: "თამაშიდან გახვედი, რადგან ზედიზედ 3 სვლა გამოტოვე.", youLeft: "ამ თამაშს დატოვე.",
+    noCoins: { guest: "შედი ანგარიშზე, რომ მაგიდებზე მონეტები მოიგო", limit: "დღის მონეტების ლიმიტი ამოიწურა: ამჯერად მონეტები არ არის", alone: "მონეტები არ არის: დანარჩენებმა თამაში დასრულებამდე დატოვეს" },
+  },
   leave: { button: "თამაშიდან გასვლა", title: "გახვალ თამაშიდან?", text: "ამ თამაშში ვეღარ დაბრუნდები და ვერაფერს მოიგებ.", yes: "გასვლა", no: "თამაშის გაგრძელება" },
   rules: [
     "გააგორე კამათელი და იარე დაფაზე. ყოველი წრე ერთი სეზონია.",
@@ -776,6 +790,7 @@ const ka: BoardCopy = {
   ],
   howToPlay: "ყველა წესი",
   extrasName: "დამატებითი წესები",
+  standardName: "ჩვეულებრივი წესები",
   extrasHelp: "გაორმაგება, საკომპენსაციო, სეზონის ფანჯარა და წითელი ბარათები მეტოქეებისთვის.",
   answerNow: "უპასუხე ახლა",
   answerNowSub: (name) => `ბარათი: ${name} · პასუხობს ყველა`,
@@ -929,11 +944,13 @@ const tr: BoardCopy = {
   playAgain: "Tekrar oyna",
   rulesTitle: "Nasıl oynanır",
   online: {
-    play: "Online oyna", friends: "Arkadaşlarla oyna", coins: "İlk 2 coin kazanır: 1. 500 · 2. 300", searching: "Oyuncular aranıyor",
+    play: "Online oyna", friends: "Arkadaşlarla oyna", practice: "Bilgisayara karşı antrenman", coins: "İlk 2 coin kazanır: 1. 500 · 2. 300", guestCoins: "Coin kazanmak için giriş yap", cancelled: "Arama iptal edildi", searching: "Oyuncular aranıyor",
     players: (n, of) => `${n}/${of} oyuncu`, startsIn: (s) => `Başlamasına ${s} sn`, starting: "Başlıyor…", found: "Masa hazır!", cancel: "İptal", you: "Sen",
     errors: { expired: "Henüz masa yok. Tekrar dene.", unavailable: "Masa başlatılamadı. Tekrar dene.", room_already_playing: "Zaten bir oyundasın.", room_queue_unavailable: "Online oyun şu an kullanılamıyor.", default: "Bir şeyler ters gitti. Tekrar dene." },
   },
-  end: { coins: (n) => `+${n} coin`, droppedIdle: "Üst üste 3 sırayı kaçırdığın için oyundan çıkarıldın.", youLeft: "Bu oyundan ayrıldın." },
+  end: { coins: (n) => `+${n} coin`, droppedIdle: "Üst üste 3 sırayı kaçırdığın için oyundan çıkarıldın.", youLeft: "Bu oyundan ayrıldın.",
+    noCoins: { guest: "Masalarda coin kazanmak için giriş yap", limit: "Günlük coin sınırına ulaştın: bu sefer coin yok", alone: "Coin yok: diğerleri oyun bitmeden ayrıldı" },
+  },
   leave: { button: "Oyundan ayrıl", title: "Oyundan ayrılınsın mı?", text: "Bu oyuna geri dönemezsin ve bu oyundan hiçbir şey kazanmazsın.", yes: "Ayrıl", no: "Oynamaya devam" },
   rules: [
     "Zarı at ve tahtada ilerle. Her tur bir sezondur.",
@@ -987,6 +1004,7 @@ const tr: BoardCopy = {
   ],
   howToPlay: "Tüm kurallar",
   extrasName: "Ekstra kurallar",
+  standardName: "Standart kurallar",
   extrasHelp: "İkiye katlama, fesih bedelleri, sezon penceresi ve rakiplere kırmızı kart.",
   answerNow: "Şimdi cevapla",
   answerNowSub: (name) => `kart: ${name} · herkes cevaplar`,
@@ -1146,11 +1164,13 @@ const ru: BoardCopy = {
   playAgain: "Играть снова",
   rulesTitle: "Как играть",
   online: {
-    play: "Играть онлайн", friends: "Играть с друзьями", coins: "Топ-2 получают монеты: 1-й 500 · 2-й 300", searching: "Ищем игроков",
+    play: "Играть онлайн", friends: "Играть с друзьями", practice: "Тренировка с компьютером", coins: "Топ-2 получают монеты: 1-й 500 · 2-й 300", guestCoins: "Войди, чтобы выигрывать монеты", cancelled: "Поиск отменён", searching: "Ищем игроков",
     players: (n, of) => `${n} из ${of} игроков`, startsIn: (s) => `Начало через ${s} с`, starting: "Начинаем…", found: "Стол готов!", cancel: "Отмена", you: "Ты",
     errors: { expired: "Стола пока нет. Попробуй ещё раз.", unavailable: "Не удалось запустить стол. Попробуй ещё раз.", room_already_playing: "Ты уже в игре.", room_queue_unavailable: "Онлайн-игра сейчас недоступна.", default: "Что-то пошло не так. Попробуй ещё раз." },
   },
-  end: { coins: (n) => `+${n} ${ruPlural(n, "монета", "монеты", "монет")}`, droppedIdle: "Тебя убрали из игры: 3 пропущенных хода подряд.", youLeft: "Ты вне этой игры." },
+  end: { coins: (n) => `+${n} ${ruPlural(n, "монета", "монеты", "монет")}`, droppedIdle: "Тебя убрали из игры: 3 пропущенных хода подряд.", youLeft: "Ты вне этой игры.",
+    noCoins: { guest: "Войди, чтобы выигрывать монеты за столами", limit: "Дневной лимит монет исчерпан: в этот раз без монет", alone: "Без монет: остальные ушли до конца игры" },
+  },
   leave: { button: "Выйти из игры", title: "Выйти из игры?", text: "Вернуться в эту игру нельзя, и награды за неё не будет.", yes: "Выйти", no: "Продолжить" },
   rules: [
     "Бросай кубик и двигайся по полю. Каждый круг — один сезон.",
@@ -1204,6 +1224,7 @@ const ru: BoardCopy = {
   ],
   howToPlay: "Все правила",
   extrasName: "Дополнительные правила",
+  standardName: "Обычные правила",
   extrasHelp: "Удвоение, отступные, окно сезона и красные карточки для соперников.",
   answerNow: "Отвечай сейчас",
   answerNowSub: (name) => `карточка: ${name} · отвечают все`,
@@ -1357,11 +1378,13 @@ const pt: BoardCopy = {
   playAgain: "Jogar de novo",
   rulesTitle: "Como jogar",
   online: {
-    play: "Jogar online", friends: "Jogar com amigos", coins: "Os 2 primeiros ganham moedas: 1º 500 · 2º 300", searching: "Procurando jogadores",
+    play: "Jogar online", friends: "Jogar com amigos", practice: "Treinar contra o computador", coins: "Os 2 primeiros ganham moedas: 1º 500 · 2º 300", guestCoins: "Entre para ganhar moedas", cancelled: "Busca cancelada", searching: "Procurando jogadores",
     players: (n, of) => `${n} de ${of} jogadores`, startsIn: (s) => `Começa em ${s}s`, starting: "Começando…", found: "Mesa pronta!", cancel: "Cancelar", you: "Você",
     errors: { expired: "Ainda sem mesa. Tente de novo.", unavailable: "A mesa não pôde começar. Tente de novo.", room_already_playing: "Você já está em uma partida.", room_queue_unavailable: "O jogo online não está disponível agora.", default: "Algo deu errado. Tente de novo." },
   },
-  end: { coins: (n) => `+${n} moedas`, droppedIdle: "Você foi removido por perder 3 jogadas seguidas.", youLeft: "Você saiu desta partida." },
+  end: { coins: (n) => `+${n} moedas`, droppedIdle: "Você foi removido por perder 3 jogadas seguidas.", youLeft: "Você saiu desta partida.",
+    noCoins: { guest: "Entre para ganhar moedas nas mesas", limit: "Limite diário de moedas atingido: desta vez sem moedas", alone: "Sem moedas: os outros saíram antes do fim" },
+  },
   leave: { button: "Sair da partida", title: "Sair da partida?", text: "Você não poderá voltar a esta partida e não ganha nada nela.", yes: "Sair", no: "Continuar jogando" },
   rules: [
     "Jogue o dado e ande pelo tabuleiro. Cada volta é uma temporada.",
@@ -1415,6 +1438,7 @@ const pt: BoardCopy = {
   ],
   howToPlay: "Todas as regras",
   extrasName: "Regras extras",
+  standardName: "Regras padrão",
   extrasHelp: "Dobrar, cláusulas, a janela da temporada e vermelhos para rivais.",
   answerNow: "Responda agora",
   answerNowSub: (name) => `carta de ${name} · todos respondem`,
@@ -1568,11 +1592,13 @@ const de: BoardCopy = {
   playAgain: "Nochmal spielen",
   rulesTitle: "So geht's",
   online: {
-    play: "Online spielen", friends: "Mit Freunden spielen", coins: "Die Top 2 gewinnen Coins: 1. 500 · 2. 300", searching: "Spieler werden gesucht",
+    play: "Online spielen", friends: "Mit Freunden spielen", practice: "Training gegen den Computer", coins: "Die Top 2 gewinnen Coins: 1. 500 · 2. 300", guestCoins: "Melde dich an, um Coins zu gewinnen", cancelled: "Suche abgebrochen", searching: "Spieler werden gesucht",
     players: (n, of) => `${n} von ${of} Spielern`, startsIn: (s) => `Anpfiff in ${s} s`, starting: "Anpfiff…", found: "Tisch bereit!", cancel: "Abbrechen", you: "Du",
     errors: { expired: "Noch kein Tisch. Versuch es nochmal.", unavailable: "Der Tisch konnte nicht starten. Versuch es nochmal.", room_already_playing: "Du bist schon in einem Spiel.", room_queue_unavailable: "Online-Spiel ist gerade nicht verfügbar.", default: "Etwas ist schiefgelaufen. Versuch es nochmal." },
   },
-  end: { coins: (n) => `+${n} Coins`, droppedIdle: "Du wurdest nach 3 verpassten Zügen in Folge entfernt.", youLeft: "Du hast dieses Spiel verlassen." },
+  end: { coins: (n) => `+${n} Coins`, droppedIdle: "Du wurdest nach 3 verpassten Zügen in Folge entfernt.", youLeft: "Du hast dieses Spiel verlassen.",
+    noCoins: { guest: "Melde dich an, um an Tischen Coins zu gewinnen", limit: "Tägliches Coin-Limit erreicht: diesmal keine Coins", alone: "Keine Coins: Die anderen sind vor dem Ende gegangen" },
+  },
   leave: { button: "Spiel verlassen", title: "Spiel verlassen?", text: "Du kannst nicht zu diesem Spiel zurückkehren und bekommst dafür nichts.", yes: "Verlassen", no: "Weiterspielen" },
   rules: [
     "Würfle und zieh über das Brett. Jeder Umlauf ist eine Saison.",
@@ -1626,6 +1652,7 @@ const de: BoardCopy = {
   ],
   howToPlay: "Alle Regeln",
   extrasName: "Zusatzregeln",
+  standardName: "Standardregeln",
   extrasHelp: "Verdoppeln, Ausstiegsklauseln, das Saisonfenster und Rote Karten für Gegner.",
   answerNow: "Jetzt antworten",
   answerNowSub: (name) => `Karte von ${name} · alle antworten`,
@@ -1779,11 +1806,13 @@ const id: BoardCopy = {
   playAgain: "Main lagi",
   rulesTitle: "Cara bermain",
   online: {
-    play: "Main online", friends: "Main bersama teman", coins: "2 pemain teratas mendapat koin: peringkat 1 500 · peringkat 2 300", searching: "Mencari pemain",
+    play: "Main online", friends: "Main bersama teman", practice: "Latihan lawan komputer", coins: "2 pemain teratas mendapat koin: peringkat 1 500 · peringkat 2 300", guestCoins: "Masuk untuk memenangkan koin", cancelled: "Pencarian dibatalkan", searching: "Mencari pemain",
     players: (n, of) => `${n} dari ${of} pemain`, startsIn: (s) => `Kick-off dalam ${s} detik`, starting: "Kick-off…", found: "Meja permainan siap!", cancel: "Batal", you: "Kamu",
     errors: { expired: "Meja belum tersedia. Coba lagi.", unavailable: "Meja permainan gagal dimulai. Coba lagi.", room_already_playing: "Kamu sudah berada dalam permainan.", room_queue_unavailable: "Mode online sedang tidak tersedia.", default: "Terjadi kesalahan. Coba lagi." },
   },
-  end: { coins: (n) => `+${n} koin`, droppedIdle: "Kamu dikeluarkan setelah melewatkan 3 giliran berturut-turut.", youLeft: "Kamu keluar dari permainan ini." },
+  end: { coins: (n) => `+${n} koin`, droppedIdle: "Kamu dikeluarkan setelah melewatkan 3 giliran berturut-turut.", youLeft: "Kamu keluar dari permainan ini.",
+    noCoins: { guest: "Masuk untuk memenangkan koin di meja", limit: "Batas koin harian tercapai: kali ini tanpa koin", alone: "Tanpa koin: yang lain keluar sebelum selesai" },
+  },
   leave: { button: "Keluar dari permainan", title: "Keluar dari permainan?", text: "Kamu tidak bisa kembali ke permainan ini dan tidak mendapat apa pun darinya.", yes: "Tinggalkan", no: "Lanjut bermain" },
   rules: [
     "Lempar dadu dan bergerak mengelilingi papan. Setiap putaran adalah satu musim.",
@@ -1837,6 +1866,7 @@ const id: BoardCopy = {
   ],
   howToPlay: "Semua aturan",
   extrasName: "Aturan tambahan",
+  standardName: "Aturan standar",
   extrasHelp: "Gandakan taruhan, klausul pelepasan, jendela musim, dan kartu merah untuk rival.",
   answerNow: "Jawab sekarang",
   answerNowSub: (name) => `Kartu milik ${name} · semua menjawab`,
@@ -1990,11 +2020,13 @@ const ar: BoardCopy = {
   playAgain: "العب مجددًا",
   rulesTitle: "طريقة اللعب",
   online: {
-    play: "العب عبر الإنترنت", friends: "العب مع الأصدقاء", coins: "يفوز أول لاعبين بالعملات: الأول 500 · الثاني 300", searching: "جارٍ البحث عن لاعبين",
+    play: "العب عبر الإنترنت", friends: "العب مع الأصدقاء", practice: "تدرّب ضد الكمبيوتر", coins: "يفوز أول لاعبين بالعملات: الأول 500 · الثاني 300", guestCoins: "سجّل الدخول لتربح العملات", cancelled: "أُلغي البحث", searching: "جارٍ البحث عن لاعبين",
     players: (n, of) => `${n} من أصل ${of} لاعبًا`, startsIn: (s) => `ركلة البداية بعد ${s} ثانية`, starting: "ركلة البداية…", found: "اللوحة جاهزة!", cancel: "إلغاء", you: "أنت",
     errors: { expired: "لا توجد لوحة بعد. حاول مجددًا.", unavailable: "تعذر بدء المباراة. حاول مجددًا.", room_already_playing: "أنت تلعب مباراة بالفعل.", room_queue_unavailable: "اللعب عبر الإنترنت غير متاح حاليًا.", default: "حدث خطأ ما. حاول مرة أخرى." },
   },
-  end: { coins: (n) => `+${n} عملة`, droppedIdle: "أُخرجت من المباراة بعد تفويت 3 أدوار متتالية.", youLeft: "غادرت هذه المباراة." },
+  end: { coins: (n) => `+${n} عملة`, droppedIdle: "أُخرجت من المباراة بعد تفويت 3 أدوار متتالية.", youLeft: "غادرت هذه المباراة.",
+    noCoins: { guest: "سجّل الدخول لتربح العملات على الطاولات", limit: "بلغت حد العملات اليومي: لا عملات هذه المرة", alone: "لا عملات: غادر الآخرون قبل النهاية" },
+  },
   leave: { button: "غادر المباراة", title: "هل تريد مغادرة المباراة؟", text: "لن تتمكن من العودة إلى هذه المباراة، ولن تكسب منها شيئًا.", yes: "غادر", no: "تابع اللعب" },
   rules: [
     "ارمِ النرد وتحرك حول اللوحة. كل دورة تمثل موسمًا.",
@@ -2048,6 +2080,7 @@ const ar: BoardCopy = {
   ],
   howToPlay: "كل القواعد",
   extrasName: "قواعد إضافية",
+  standardName: "القواعد العادية",
   extrasHelp: "مضاعفة الرهان، وشروط فسخ العقود، ونافذة الموسم، والبطاقات الحمراء للمنافسين.",
   answerNow: "أجب الآن",
   answerNowSub: (name) => `بطاقة ${name} · يجيب الجميع`,
@@ -2201,11 +2234,13 @@ const it: BoardCopy = {
   playAgain: "Gioca ancora",
   rulesTitle: "Come si gioca",
   online: {
-    play: "Gioca online", friends: "Gioca con gli amici", coins: "I primi 2 vincono monete: 1° 500 · 2° 300", searching: "Ricerca giocatori",
+    play: "Gioca online", friends: "Gioca con gli amici", practice: "Allenamento contro il computer", coins: "I primi 2 vincono monete: 1° 500 · 2° 300", guestCoins: "Accedi per vincere monete", cancelled: "Ricerca annullata", searching: "Ricerca giocatori",
     players: (n, of) => `${n} di ${of} giocatori`, startsIn: (s) => `Calcio d’inizio tra ${s}s`, starting: "Calcio d’inizio…", found: "Partita pronta!", cancel: "Annulla", you: "Tu",
     errors: { expired: "Nessun tavolo trovato. Riprova.", unavailable: "Impossibile avviare la partita. Riprova.", room_already_playing: "Sei già in una partita.", room_queue_unavailable: "Il gioco online non è al momento disponibile.", default: "Qualcosa è andato storto. Riprova." },
   },
-  end: { coins: (n) => `+${n} ${n === 1 ? "moneta" : "monete"}`, droppedIdle: "Sei stato eliminato dopo aver saltato 3 turni di fila.", youLeft: "Hai abbandonato questa partita." },
+  end: { coins: (n) => `+${n} ${n === 1 ? "moneta" : "monete"}`, droppedIdle: "Sei stato eliminato dopo aver saltato 3 turni di fila.", youLeft: "Hai abbandonato questa partita.",
+    noCoins: { guest: "Accedi per vincere monete ai tavoli", limit: "Limite giornaliero di monete raggiunto: niente monete questa volta", alone: "Niente monete: gli altri sono usciti prima della fine" },
+  },
   leave: { button: "Abbandona la partita", title: "Vuoi abbandonare la partita?", text: "Non potrai rientrare in questa partita e non otterrai alcuna ricompensa.", yes: "Abbandona", no: "Continua a giocare" },
   rules: [
     "Tira il dado e avanza sul tabellone. Ogni giro corrisponde a una stagione.",
@@ -2259,6 +2294,7 @@ const it: BoardCopy = {
   ],
   howToPlay: "Tutte le regole",
   extrasName: "Regole extra",
+  standardName: "Regole standard",
   extrasHelp: "Raddoppio, clausole rescissorie, finestra di mercato e cartellini rossi agli avversari.",
   answerNow: "Rispondi ora",
   answerNowSub: (name) => `Carta di ${name} · rispondono tutti`,
@@ -2412,11 +2448,13 @@ const fr: BoardCopy = {
   playAgain: "Rejouer",
   rulesTitle: "Comment jouer",
   online: {
-    play: "Jouer en ligne", friends: "Jouer entre amis", coins: "Les 2 premiers gagnent des pièces : 1er 500 · 2e 300", searching: "Recherche de joueurs",
+    play: "Jouer en ligne", friends: "Jouer entre amis", practice: "Entraînement contre l'ordinateur", coins: "Les 2 premiers gagnent des pièces : 1er 500 · 2e 300", guestCoins: "Connecte-toi pour gagner des pièces", cancelled: "Recherche annulée", searching: "Recherche de joueurs",
     players: (n, of) => `${n} sur ${of} joueurs`, startsIn: (s) => `Coup d'envoi dans ${s} s`, starting: "Coup d'envoi…", found: "Table prête !", cancel: "Annuler", you: "Toi",
     errors: { expired: "Pas encore de table. Réessaie.", unavailable: "La table n'a pas pu démarrer. Réessaie.", room_already_playing: "Tu es déjà dans une partie.", room_queue_unavailable: "Le jeu en ligne n'est pas disponible pour le moment.", default: "Un problème est survenu. Réessaie." },
   },
-  end: { coins: (n) => `+${n} pièces`, droppedIdle: "Tu as été retiré après 3 tours manqués d'affilée.", youLeft: "Tu as quitté cette partie." },
+  end: { coins: (n) => `+${n} pièces`, droppedIdle: "Tu as été retiré après 3 tours manqués d'affilée.", youLeft: "Tu as quitté cette partie.",
+    noCoins: { guest: "Connecte-toi pour gagner des pièces aux tables", limit: "Limite quotidienne de pièces atteinte : pas de pièces cette fois", alone: "Pas de pièces : les autres sont partis avant la fin" },
+  },
   leave: { button: "Quitter la partie", title: "Quitter la partie ?", text: "Tu ne pourras pas revenir dans cette partie et tu n'y gagneras rien.", yes: "Quitter", no: "Continuer à jouer" },
   rules: [
     "Lance le dé et avance sur le plateau. Chaque tour de plateau est une saison.",
@@ -2470,6 +2508,7 @@ const fr: BoardCopy = {
   ],
   howToPlay: "Toutes les règles",
   extrasName: "Règles bonus",
+  standardName: "Règles standard",
   extrasHelp: "Doubler, clauses, fenêtre de saison et cartons rouges pour les rivaux.",
   answerNow: "Réponds maintenant",
   answerNowSub: (name) => `carte de ${name} · tout le monde répond`,
@@ -2623,11 +2662,13 @@ const el: BoardCopy = {
   playAgain: "Παίξε ξανά",
   rulesTitle: "Πώς παίζεται",
   online: {
-    play: "Παίξε online", friends: "Παίξε με φίλους", coins: "Οι 2 πρώτοι κερδίζουν νομίσματα: 1ος 500 · 2ος 300", searching: "Αναζήτηση παικτών",
+    play: "Παίξε online", friends: "Παίξε με φίλους", practice: "Προπόνηση με τον υπολογιστή", coins: "Οι 2 πρώτοι κερδίζουν νομίσματα: 1ος 500 · 2ος 300", guestCoins: "Συνδέσου για να κερδίζεις νομίσματα", cancelled: "Η αναζήτηση ακυρώθηκε", searching: "Αναζήτηση παικτών",
     players: (n, of) => `${n} από ${of} παίκτες`, startsIn: (s) => `Σέντρα σε ${s}δ`, starting: "Σέντρα…", found: "Το τραπέζι είναι έτοιμο!", cancel: "Ακύρωση", you: "Εσύ",
     errors: { expired: "Δεν υπάρχει τραπέζι ακόμα. Δοκίμασε ξανά.", unavailable: "Το τραπέζι δεν μπόρεσε να ξεκινήσει. Δοκίμασε ξανά.", room_already_playing: "Είσαι ήδη σε παιχνίδι.", room_queue_unavailable: "Το online παιχνίδι δεν είναι διαθέσιμο αυτή τη στιγμή.", default: "Κάτι πήγε στραβά. Δοκίμασε ξανά." },
   },
-  end: { coins: (n) => `+${n} νομίσματα`, droppedIdle: "Βγήκες από το παιχνίδι επειδή έχασες 3 συνεχόμενες σειρές.", youLeft: "Αποχώρησες από αυτό το παιχνίδι." },
+  end: { coins: (n) => `+${n} νομίσματα`, droppedIdle: "Βγήκες από το παιχνίδι επειδή έχασες 3 συνεχόμενες σειρές.", youLeft: "Αποχώρησες από αυτό το παιχνίδι.",
+    noCoins: { guest: "Συνδέσου για να κερδίζεις νομίσματα στα τραπέζια", limit: "Έφτασες το ημερήσιο όριο νομισμάτων: αυτή τη φορά χωρίς νομίσματα", alone: "Χωρίς νομίσματα: οι άλλοι έφυγαν πριν από το τέλος" },
+  },
   leave: { button: "Αποχώρηση από το παιχνίδι", title: "Να αποχωρήσεις από το παιχνίδι;", text: "Δεν μπορείς να επιστρέψεις σε αυτό το παιχνίδι και δεν κερδίζεις τίποτα από αυτό.", yes: "Αποχώρηση", no: "Συνέχεια παιχνιδιού" },
   rules: [
     "Ρίξε το ζάρι και κινήσου στο ταμπλό. Κάθε κύκλος είναι μια σεζόν.",
@@ -2681,6 +2722,7 @@ const el: BoardCopy = {
   ],
   howToPlay: "Όλοι οι κανόνες",
   extrasName: "Επιπλέον κανόνες",
+  standardName: "Βασικοί κανόνες",
   extrasHelp: "Διπλασιασμός, ρήτρες αποδέσμευσης, μεταγραφικό παράθυρο σεζόν και κόκκινες κάρτες για αντιπάλους.",
   answerNow: "Απάντησε τώρα",
   answerNowSub: (name) => `κάρτα: ${name} · απαντούν όλοι`,
