@@ -84,21 +84,21 @@ const podiumConfig: Record<
   }
 > = {
   1: {
-    height: "h-28 sm:h-52",
+    height: "h-[102px] sm:h-52",
     bg: "#FFD700",
     nameColor: "text-black",
     rpColor: "text-black",
     order: "order-2",
   },
   2: {
-    height: "h-[92px] sm:h-40",
+    height: "h-[84px] sm:h-40",
     bg: "#C7CBD1",
     nameColor: "text-black",
     rpColor: "text-black",
     order: "order-1",
   },
   3: {
-    height: "h-[72px] sm:h-32",
+    height: "h-[66px] sm:h-32",
     bg: "#CD7F32",
     nameColor: "text-black",
     rpColor: "text-black",
@@ -133,8 +133,8 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
 
   if (!isEventMode) {
     return (
-      <div className={`overflow-visible px-4 sm:px-6 ${SEASON_3_ENABLED ? "pt-2 sm:pt-6" : "pt-10 sm:pt-14"}`}>
-        <div className={`flex items-end justify-center gap-2 sm:gap-4 w-full max-w-md mx-auto ${SEASON_3_ENABLED ? "relative" : ""}`}>
+      <div className={`overflow-visible min-[380px]:px-4 sm:px-6 ${SEASON_3_ENABLED ? "sm:pt-6" : "pt-10 sm:pt-14"}`}>
+        <div className={`flex items-end justify-center gap-1 min-[380px]:gap-2 sm:gap-4 w-full max-w-md mx-auto ${SEASON_3_ENABLED ? "relative" : ""}`}>
           {players.map(({ entry, rank }) => {
             const config = podiumConfig[rank];
 
@@ -199,7 +199,7 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                   data-podium-block={rank}
                 >
                   <span
-                    className={`w-full text-[10px] sm:text-xs uppercase ${config.nameColor} text-center font-fun font-black leading-tight break-all line-clamp-2`}
+                    className={`w-full text-[10px] sm:text-xs uppercase ${config.nameColor} text-center font-fun font-black leading-tight truncate sm:whitespace-normal sm:break-words sm:line-clamp-2 max-[379px]:tracking-tight`}
                     title={entry.username}
                   >
                     {entry.username}

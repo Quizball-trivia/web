@@ -161,10 +161,10 @@ export function LeaderboardView(props: LeaderboardViewProps) {
           </div>
           {userEntry && (
             <div
-              className="ms-auto shrink-0 text-end text-[clamp(16px,5vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
+              className="ms-auto shrink-0 text-end text-[clamp(16px,5vw,24px)] sm:text-3xl md:text-4xl text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
               style={poppinsTitle}
             >
-              {userEntry.rankPoints.toLocaleString(locale)} {pointsUnit}
+              <span className="tabular-nums">{userEntry.rankPoints.toLocaleString(locale)} {pointsUnit}</span>
             </div>
           )}
         </div>

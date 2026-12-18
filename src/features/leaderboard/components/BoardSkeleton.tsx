@@ -23,9 +23,9 @@ export function GameStripSkeleton({ className }: { className?: string }) {
 
 /** Podium bar heights, avatar sizes and row heights mirror LeaderboardPodium and LeaderboardTable, so nothing moves when the board arrives. */
 const PODIUM_BARS = [
-  { key: 2, bar: "h-[92px] sm:h-40" },
-  { key: 1, bar: "h-28 sm:h-52" },
-  { key: 3, bar: "h-[72px] sm:h-32" },
+  { key: 2, bar: "h-[84px] sm:h-40" },
+  { key: 1, bar: "h-[102px] sm:h-52" },
+  { key: 3, bar: "h-[66px] sm:h-32" },
 ] as const;
 
 const ROWS = 8;
@@ -51,8 +51,8 @@ function BoardSkeletonShape({ withBadges = false, withPodium = true }: BoardSkel
   return (
     <div data-lb-board aria-hidden className="animate-pulse space-y-5 sm:space-y-6">
       {withPodium && (
-        <div className={cn("px-4 sm:px-6", SEASON_3_ENABLED ? "pt-2 sm:pt-6" : "pt-10 sm:pt-14")}>
-          <div className="mx-auto flex w-full max-w-md items-end justify-center gap-2 sm:gap-4">
+        <div className={cn("min-[380px]:px-4 sm:px-6", SEASON_3_ENABLED ? "sm:pt-6" : "pt-10 sm:pt-14")}>
+          <div className="mx-auto flex w-full max-w-md items-end justify-center gap-1 min-[380px]:gap-2 sm:gap-4">
             {PODIUM_BARS.map(({ key, bar }) => (
               <div key={key} className="flex min-w-0 flex-1 flex-col items-center">
                 {SEASON_3_ENABLED ? (
