@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, ChevronDown, Check, Hourglass, Play, Plus, Search, Star, User, Users, Wifi, X, type LucideIcon } from "lucide-react";
 
@@ -8,9 +8,9 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { colors } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
-import { GameplayPreview } from "./GameplayPreview";
+import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
 import { matchesSearch } from "@/features/play/playCards";
-import { KIND_COLOR, KIND_LABEL_KEY } from "./gameKinds";
+import { KIND_LABEL_KEY } from "./gameKinds";
 import { featuredDailies, cardBadges, type CardBadge, type PlayLayout } from "./playLayout";
 import { useCardPlay, type CardEnv } from "./Season3Card";
 import type { Season3Card } from "./season3Cards";
@@ -195,7 +195,7 @@ function GameBody({ card, env, look, play, compact }: { card: Season3Card; env: 
         <FavStar card={card} env={env} className={cn("size-9 bg-black/10", env.favs.includes(card.slug) ? "!text-play-ink" : "!text-play-ink/60 hover:!text-play-ink")} />
       </div>
       <div className={cn("relative flex aspect-[4/3] w-full shrink-0 items-center self-center overflow-hidden", compact ? "order-first rounded-[14px]" : "rounded-2xl")} style={{ background: INK }}>
-        <GameplayPreview key={card.slug} slug={card.slug} glow={KIND_COLOR[card.kind]} />
+        <ArtPanel slug={card.slug} className="size-full" artClassName="size-[70%]" />
       </div>
       <p className="font-poppins text-sm font-semibold leading-snug lg:text-[15px]">{card.description}</p>
       <Badges card={card} env={env} />
@@ -275,9 +275,6 @@ function Row({ entry, look, selected, open, env, play, onSelect, onToggle }: {
 }) {
   const { t } = useLocale();
   const card = entry.type === "game" ? entry.card : null;
-  // Crossing another row on the way to Play shouldn't replace the game under the pointer.
-  const hoverTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const onClick = (event: MouseEvent) => {
     // All games opens the other games right under it, on every screen.
     if (entry.type === "library" || clickPlays()) {
@@ -288,11 +285,7 @@ function Row({ entry, look, selected, open, env, play, onSelect, onToggle }: {
   const idle = card?.dailyDone ? "rgba(255,255,255,0.45)" : "#fff";
   return (
     <li className="border-t-2" style={{ borderColor: LINE }} data-play-index-row={entry.key}>
-      <div className="flex items-center gap-1" onFocus={onSelect}
-        onPointerEnter={(event) => {
-          if (event.pointerType === "mouse" && !selected) hoverTimer.current = window.setTimeout(onSelect, 140);
-        }}
-        onPointerLeave={() => window.clearTimeout(hoverTimer.current)}>
+      <div className="flex items-center gap-1">
         <button type="button" onClick={onClick}
           aria-expanded={entry.type === "library" ? entry.open : open}
           className={cn("flex min-h-[52px] min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 lg:gap-5",
@@ -400,7 +393,7 @@ export type IndexVariant = "index" | "words";
  * - `index` (concept 7 · Big type index): every game as one big numbered name.
  * - `words` (concept C · Type + reel, the default): huge words for Friends, the ranked games and the daily challenge,
  *   then All games, which opens every other game right under it. A filter or a search lists the matching games.
- * Desktop: hover a word to fill the side panel (live gameplay preview), click to play. Phone: tap a word to open it.
+ * Desktop: click a word to open its page. Phone: tap a word to open it.
  */
 export function BigTypeIndex({ variant, layout, env, onOpenFriendly }: { variant: IndexVariant; layout: PlayLayout; env: CardEnv; onOpenFriendly: () => void }) {
   const { t } = useLocale();

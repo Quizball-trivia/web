@@ -17,7 +17,7 @@ vi.mock("../GameplayPreview", () => ({ GameplayPreview: ({ slug }: { slug: strin
 
 afterEach(cleanup);
 
-it.each([true, false])("previews ranked and library games on keyboard focus with isGuest=%s", (isGuest) => {
+it.each([true, false])("keeps ranked and library artwork on focus, mouse and touch with isGuest=%s", (isGuest) => {
   session.user = isGuest ? null : { id: "member" };
   const cards = buildSeason3Cards({
     online: [{ id: "auction", title: "Auction", description: "" }],
@@ -33,7 +33,17 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   for (const slug of ["auction", "football-chess"]) {
     const button = container.querySelector<HTMLButtonElement>(`[data-play-card="${slug}"]`)!;
     act(() => button.focus());
-    expect(button.querySelector("video")).toHaveAttribute("data-preview", slug);
+    fireEvent.pointerMove(button, { pointerType: "mouse" });
+    expect(button.querySelector("video")).toBeNull();
+    vi.useFakeTimers();
+    try {
+      fireEvent.pointerDown(button, { pointerType: "touch", isPrimary: true });
+      act(() => vi.advanceTimersByTime(500));
+      expect(button.querySelector("video")).toBeNull();
+      fireEvent.pointerUp(button, { pointerType: "touch" });
+    } finally {
+      vi.useRealTimers();
+    }
     act(() => button.blur());
     expect(button.querySelector("video")).toBeNull();
   }
@@ -67,15 +77,6 @@ it("sorts featured and library cards independently by favourites then weekly pla
   expect(container.querySelector('[data-play-card="football-chess"]')?.parentElement?.querySelector("[aria-pressed]")).toBeTruthy();
   const slugs = () => Array.from(container.querySelectorAll<HTMLElement>("[data-play-card]"), el => el.dataset.playCard);
   expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
-  const auction = container.querySelector<HTMLButtonElement>('[data-play-card="auction"]')!;
-  const kickOff = container.querySelector<HTMLButtonElement>('[data-play-card="match"]')!;
-  act(() => auction.focus());
-  expect(auction.querySelector("video")).toBeTruthy();
-  fireEvent.pointerMove(kickOff, { pointerType: "mouse" });
-  expect(auction.querySelector("video")).toBeNull();
-  expect(kickOff.querySelector("video")).toBeTruthy();
-  fireEvent.pointerLeave(kickOff);
-  expect(container.querySelector("video")).toBeNull();
   rerender(page(["mini-football-grid", "football-treble"]));
   expect(slugs()).toEqual(["mini-football-grid", "auction", "match", "football-treble", "football-chess"]);
 });

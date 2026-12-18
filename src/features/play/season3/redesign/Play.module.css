@@ -470,7 +470,7 @@
     inset-inline-end: -8px;
     bottom: -10px;
   }
-  .body .rk > span:not(.rankClip) {
+  .body .rk > span {
     inset-inline-start: 18px;
     top: 18px;
   }
@@ -636,52 +636,6 @@
 .tile .gc small {
   padding-right: 40px;
 }
-.clip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #0b1020;
-  pointer-events: none;
-}
-
-/* Expand only the media. Keep the title and star in place and anchor edge columns inward. */
-@container play (min-width:525px) {
-  .tile:has(.clip) {
-    z-index: 1;
-  }
-  .gc:has(.clip) {
-    overflow: visible;
-  }
-  .pic:has(.clip) {
-    border-radius: 16px;
-  }
-  .clip {
-    inset: auto auto 0 -20%;
-    width: 140%;
-    aspect-ratio: 4 / 3;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px #0008, 0 0 0 2px #ffffff40;
-  }
-}
-@container play (min-width:525px) and (max-width:859px) {
-  .tile:nth-child(3n + 1) .clip {
-    left: 0;
-  }
-  .tile:nth-child(3n) .clip {
-    left: auto;
-    right: 0;
-  }
-}
-@container play (min-width:860px) {
-  .tile:nth-child(5n + 1) .clip {
-    left: 0;
-  }
-  .tile:nth-child(5n) .clip {
-    left: auto;
-    right: 0;
-  }
-}
-
 .star {
   position: absolute;
   right: 1px;
@@ -704,42 +658,5 @@
   }
   .filter svg {
     flex: none;
-  }
-}
-
-.rk > .rankClip {
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-  background: #0b1020;
-}
-.rk:has(.rankClip) > span:last-child {
-  opacity: 0;
-}
-
-/* Let the landscape recording fill the card height without cropping the game or moving the grid. */
-@container play (min-width:860px) {
-  .rankSlot:has(.rankClip) {
-    z-index: 1;
-  }
-  .rk:has(.rankClip) {
-    overflow: visible;
-  }
-  .rk > .rankClip {
-    inset: 0 auto auto 50%;
-    height: 100%;
-    aspect-ratio: 4 / 3;
-    transform: translateX(-50%);
-    box-shadow: 0 8px 24px #0008, 0 0 0 2px #ffffff40;
-  }
-  .rankSlot:first-child .rankClip {
-    left: 0;
-    transform: none;
-  }
-  .rankSlot:has(+ .fr) .rankClip {
-    left: auto;
-    right: 0;
-    transform: none;
   }
 }
