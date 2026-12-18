@@ -123,6 +123,7 @@ export function ZoneMatchStage({
   onReaction,
   onHomeCategory,
   onPickCategory,
+  idleWarning,
   opponentAnswered = false,
   helplineWallet,
 }: {
@@ -143,6 +144,8 @@ export function ZoneMatchStage({
   /** Your attack: the category you pick for it. */
   onPickCategory: (categoryId: string) => void;
   /** Online: the other side has answered the open question (their answer itself stays hidden). */
+  /** Inside the measured HUD so the warning cannot cover a result or tiebreak. */
+  idleWarning?: ReactNode;
   opponentAnswered?: boolean;
   /** Paid helplines (Ranked 2.0 room): the seat's coins, for the prices on the live chips. */
   helplineWallet?: HelplineWallet;
@@ -325,13 +328,14 @@ export function ZoneMatchStage({
 
       {/* Top: the slim HUD and any effects in play, over a soft gradient. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[45]" style={{ background: HUD_FADE }}>
-        <div ref={hudRef} className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
+        <div ref={hudRef} className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5 max-[400px]:[&_[data-zm-fut-mini]]:hidden">
           <StageHud model={hudModel} state={state} now={now} running={clockRunning} />
           {/* Each side's playstyles, under its score (the hand lives in the step card now). */}
           <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} paid={!!helplineWallet} />
           <div className="px-3 sm:px-4">
             <StandingEffects state={state} opponentName={opponent.name} />
           </div>
+          {idleWarning}
         </div>
       </div>
 
@@ -1075,10 +1079,14 @@ function revealWords(c: ZoneMatchCopy, you: boolean, them: boolean, name: string
  */
 function pickChipStyle(scope: string, mine: number | null, theirs: number | null, result: 'correct' | 'wrong' | null): string {
   const chip =
-    'position:absolute;top:4px;z-index:12;padding:1px 6px;border-radius:999px;font-size:9px;line-height:14px;letter-spacing:.06em;font-weight:700;pointer-events:none;max-width:46%;overflow:hidden;white-space:nowrap;';
+    'position:absolute;top:3px;z-index:12;padding:1px 5px;border-radius:999px;font-size:9px;line-height:13px;letter-spacing:.06em;font-weight:700;pointer-events:none;max-width:calc(50% - 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
   const at = (i: number) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]`;
   const look = result === 'correct' ? 'background:#fff;color:#1f7a08;' : result === 'wrong' ? 'background:#FB3101;color:#fff;' : 'background:#fff;color:#0b1020;';
   return [
+    // Keep wrapped answer text below both chips, including when both seats picked the same option.
+    ...[...new Set([mine, theirs])].filter((i): i is number => i !== null).map((i) =>
+      `${at(i)} > span{padding-block:20px 4px;}`,
+    ),
     mine !== null ? `${at(mine)}::before{content:var(--zm-you);left:8px;${look}${chip}}` : '',
     theirs !== null ? `${at(theirs)}::after{content:var(--zm-opp);right:14px;background:rgba(8,12,28,.82);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);${chip}}` : '',
   ].join('');

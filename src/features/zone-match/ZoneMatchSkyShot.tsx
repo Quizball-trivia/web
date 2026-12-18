@@ -50,6 +50,7 @@ interface Lanes {
   /** Each ball's column (the player's centre) and launch height (their feet), in px. */
   x: Record<DuelSide, number>;
   launch: number;
+  chartBottom: number;
 }
 
 /** The scale: the value at the launch height and at the top of the sky, and its tick step. */
@@ -76,15 +77,23 @@ const decelerate = (k: number) => 1 - (1 - k) ** 2;
 const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
 
 /** Where each player's feet are on screen, from their cut-outs (or fixed columns without the 3D view). */
-function measureLanes(): Lanes {
+export function measureLanes(): Lanes {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const fallback: Lanes = { x: { player: width * 0.36, opponent: width * 0.64 }, launch: height * 0.86 };
+  // The verdict sheet enters after kickoff. Reserve its settled space even while it is transparent.
+  const sheet = document.querySelector<HTMLElement>('[data-zm-numeric-verdict]');
+  const chartBottom = sheet ? height - sheet.offsetHeight - (parseFloat(getComputedStyle(sheet).bottom) || 0) - 24 : height;
+  const fallback: Lanes = { chartBottom, x: { player: width * 0.36, opponent: width * 0.64 }, launch: height * 0.86 };
   const rects = SIDES.map((side) => document.querySelector(`[data-zm-cutout="${side}"]`)?.getBoundingClientRect() ?? null);
   if (rects.some((rect) => !rect || rect.width === 0)) return fallback;
   const [p, o] = rects as DOMRect[];
   const feet = (rect: DOMRect) => rect.top + rect.height * CUTOUT_BASE;
-  return { x: { player: p.left + p.width / 2, opponent: o.left + o.width / 2 }, launch: Math.min(height - 24, Math.max(feet(p), feet(o)) - 8) };
+  const player = p.left + p.width / 2;
+  const opponent = o.left + o.width / 2;
+  const launch = Math.min(height - 24, Math.max(feet(p), feet(o)) - 8);
+  // On a cold GPU both cutouts can still be at their unprojected origin on the kick frame.
+  if (opponent - player < 88 || player < 48 || opponent > width - 48 || launch < height / 2) return fallback;
+  return { chartBottom, x: { player, opponent }, launch };
 }
 
 /**
@@ -135,7 +144,7 @@ export function SkyShot({
 
   // Room under the HUD for the verdict.
   const ceiling = top + 78;
-  const floor = Math.max(ceiling + 120, lanes.launch);
+  const floor = Math.max(ceiling + 96, Math.min(lanes.launch, lanes.chartBottom));
   const yOf = (value: number) => floor - ((value - scale.bottom) / (scale.top - scale.bottom)) * (floor - ceiling);
   const answerY = yOf(result.answer);
 
@@ -148,9 +157,11 @@ export function SkyShot({
       const duration = guess === null ? 0 : CLIMB_MIN_S + (CLIMB_S - CLIMB_MIN_S) * Math.sqrt(heights[i] / highest);
       const k = guess === null ? 0 : clamp01((t - SKY_KICK_AT) / duration);
       const value = guess === null ? scale.bottom : scale.bottom + (guess - scale.bottom) * decelerate(k);
-      return [side, { guess, duration, k, value, landed: guess !== null && k >= 1 }];
+      // The launch can be below the chart. The flare and the ball must use the same rendered position.
+      const y = yOf(value) + (lanes.launch - floor) * (1 - decelerate(k));
+      return [side, { guess, duration, k, value, y, landed: guess !== null && k >= 1 }];
     }),
-  ) as Record<DuelSide, { guess: number | null; duration: number; k: number; value: number; landed: boolean }>;
+  ) as Record<DuelSide, { guess: number | null; duration: number; k: number; value: number; y: number; landed: boolean }>;
   const allLanded = SKY_KICK_AT + Math.max(...SIDES.map((side) => flights[side].duration));
   const showGaps = t >= allLanded + GAPS_AFTER;
   const showWinner = t >= allLanded + WINNER_AFTER;
@@ -158,7 +169,7 @@ export function SkyShot({
   // The answer line flares as a ball flies through it.
   const flare = SIDES.some((side) => {
     const f = flights[side];
-    return f.guess !== null && f.guess > result.answer && Math.abs(f.value - result.answer) < (scale.top - scale.bottom) * 0.05 && f.k < 1;
+    return f.guess !== null && f.guess > result.answer && Math.abs(f.y - answerY) < (floor - ceiling) * 0.05 && f.k < 1;
   });
 
   const left = Math.min(lanes.x.player, lanes.x.opponent);
@@ -219,7 +230,7 @@ export function SkyShot({
 
         {/* The answer: a gold line across both flights. */}
         <div
-          className="absolute h-[3px] -translate-y-1/2 rounded-full"
+          className="absolute h-[3px] rounded-full"
           style={{
             left: lineFrom,
             width: lineTo - lineFrom,
@@ -232,7 +243,7 @@ export function SkyShot({
         />
         {/* A compact flag between the two flights, so a ball landing on the line stays clear of it. */}
         <div
-          className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
+          className="absolute flex flex-col items-center rounded-xl px-2 py-0.5 text-center tabular-nums shadow-[0_4px_16px_rgba(0,0,0,0.5)]"
           style={{ ...poppins, left: mid, top: answerY, background: GOLD, color: INK, opacity: clamp01(t / 0.4), transform: `translate(-50%, -50%) scale(${flare ? 1.12 : 1})`, maxWidth: Math.max(64, right - left - 56) }}
           data-zm-sky-answer
         >
@@ -243,7 +254,7 @@ export function SkyShot({
         {SIDES.map((side) => {
           const f = flights[side];
           const x = lanes.x[side];
-          const y = yOf(f.value);
+          const y = f.y;
           const color = SIDE_COLOR[side];
           const outer = side === 'player' ? -1 : 1;
           const won = showWinner && side === winner;
@@ -302,6 +313,7 @@ export function SkyShot({
                   style={{
                     ...poppins,
                     ...pillStyle,
+                    maxWidth: PILL_ROOM,
                     top: (y + answerY) / 2,
                     background: won ? WIN_GREEN : 'rgba(255,255,255,0.14)',
                     color: 'white',
@@ -348,23 +360,24 @@ export function SkyShot({
                   style={{
                     ...poppins,
                     ...pillStyle,
-                    top: f.guess === null ? lanes.launch - 30 : y,
+                    maxWidth: PILL_ROOM,
+                    top: f.guess === null ? floor - 30 : y,
                     background: f.landed ? color : 'rgba(5,11,18,0.85)',
                     borderColor: color,
                     color: 'white',
                     opacity: lost ? 0.6 : 1,
                   }}
                 >
-                  <div className="text-[9px] uppercase leading-tight opacity-80">{side === 'player' ? c.common.you : opponentName}</div>
+                  <div className="truncate text-[9px] uppercase leading-tight opacity-80">{side === 'player' ? c.common.you : opponentName}</div>
                   <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.value)}</div>
                 </div>
               )}
-              {won && (
+              {won && (!showVerdict || y - 58 > top + 92) && (
                 <span
-                  className="absolute -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
+                  className="absolute max-w-[132px] rounded-lg px-2.5 py-1 text-center text-xs leading-tight [overflow-wrap:anywhere] sm:text-sm uppercase text-white shadow-[0_6px_18px_rgba(0,0,0,0.5)]"
                   style={{
                     ...poppins,
-                    left: x,
+                    left: Math.max(74, Math.min(x, window.innerWidth - 74)),
                     top: y - 58,
                     background: WIN_GREEN,
                     transform: `translateX(-50%) rotate(-8deg) scale(${Math.min(1, 0.4 + (t - allLanded - WINNER_AFTER) * 4)})`,
@@ -381,16 +394,15 @@ export function SkyShot({
         {/* The verdict, under the sky. */}
         {showVerdict && (
           <div
-            className="absolute -translate-x-1/2 whitespace-nowrap rounded-[18px] border-2 border-white/70 px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            className="absolute inset-x-2 mx-auto w-fit max-w-[calc(100%-1rem)] rounded-[18px] border-2 border-white/70 px-3 [overflow-wrap:anywhere] sm:px-5 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
             style={{
-              left: mid,
               top: top + 6,
               background: SIDE_COLOR[winner],
-              transform: `translateX(-50%) scale(${Math.min(1, 0.5 + (t - allLanded - VERDICT_AFTER) * 5)})`,
+              transform: `scale(${Math.min(1, 0.5 + (t - allLanded - VERDICT_AFTER) * 5)})`,
             }}
             data-zm-sky-verdict={winner}
           >
-            <div className="text-lg uppercase leading-tight text-white sm:text-xl" style={poppins}>{winnerName}</div>
+            <div className="text-base uppercase leading-tight text-white sm:text-xl" style={poppins}>{winnerName}</div>
             <div className="text-[10px] uppercase tracking-[0.1em] text-white/85" style={poppins}>
               {translate(REASON_KEY[result.reason])} · {fill(c.sky.answerInline, { value: fmt(result.answer, true) })}
             </div>
