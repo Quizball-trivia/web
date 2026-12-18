@@ -75,7 +75,7 @@ export function soleWinner(standings: ReadonlyArray<{ seat: number; place: numbe
 }
 
 /** The stage's most seats: a bigger room plays without it. */
-export const ROOM_STAGE_MAX_SEATS = 6;
+export const ROOM_STAGE_MAX_SEATS = 8;
 
 export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs = Date.now, tier, solo = false, children }: { spec: RoomStageSpec<V>; snapshot: RoomStatePayload; view: V; wide: boolean; locale?: string; /** The server's clock. */ nowMs?: () => number; tier?: StageTierChoice; /** A daily played alone: one seat, the same set (SoloStage). */ solo?: boolean; children: ReactNode }) {
   const cue = useStageCue();

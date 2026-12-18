@@ -14,7 +14,7 @@ import { duelRankedStage } from "@/features/online-kit/duelRanked.cues";
 import type { DuelRankedView } from "@/features/online-kit/duelRanked";
 import { draftCues } from "@/features/draft/draft.cues";
 import type { DraftRoomView } from "@/features/draft/draft.room";
-import { roomCue, scoreLine, soleWinner, stageOrder } from "../RoomStage";
+import { ROOM_STAGE_MAX_SEATS, roomCue, scoreLine, soleWinner, stageOrder } from "../RoomStage";
 
 /** A stage cue and what it was told, as "kind:seat" in the stage's own seat numbers. */
 function recorder(order: number[]) {
@@ -232,4 +232,13 @@ describe("Football Draft rooms on the stage", () => {
     draftCues(draft({ activeSeat: 1 }), draft({ phase: "over", activeSeat: null, winner: 1 }), room);
     expect(take()).toEqual([]);
   });
+});
+
+it("keeps a full Codenames room on stage with the eighth player as viewer", () => {
+  expect(ROOM_STAGE_MAX_SEATS).toBeGreaterThanOrEqual(8);
+  const seats = stageOrder([0, 1, 2, 3, 4, 5, 6, 7], 7);
+  expect(seats).toEqual([7, 0, 1, 2, 3, 4, 5, 6]);
+  const { room, said } = recorder(seats);
+  room.onCorrect(6);
+  expect(said).toEqual(["correct:7"]);
 });

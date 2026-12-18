@@ -49,7 +49,7 @@ describe('stage framing', () => {
 
   it('gives every player a distinct slot beside the board and in the phone band', () => {
     for (const [width, clear] of [[320, 0], [375, 0], [908, 240], [1440, 240], [1560, 566], [1920, 566]]) {
-      for (let n = 3; n <= 6; n++) {
+      for (let n = 3; n <= 8; n++) {
         const fit = fitStage({ ...PHONE, width, clear, top: 0, height: clear ? 900 : 140, bottom: 0 }, n);
         const centers = fit.xs.map(x => x * fit.ppu).sort((a, b) => a - b);
         for (const [i, x] of centers.entries()) {
