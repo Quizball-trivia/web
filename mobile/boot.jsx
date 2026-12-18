@@ -5,7 +5,7 @@ const supportedDuels = ['buscaminas', 'pistas', 'ultimo', 'minuto'];
 const send = (payload) => window.ReactNativeWebView?.postMessage(JSON.stringify(payload));
 window.startQuizball = async ({ api, supabase, site, platform, version, path, locale, token }) => {
   if (window.quizball) return;
-  window.quizball = { api, supabase, site, platform, version, send, token, enabledDuels: supportedDuels.join(',') };
+  window.quizball = { api, supabase, site, platform, version, send, token, enabledDuels: '' };
   // Shared repositories include browser cookies on web. The native session
   // uses only the explicit bearer or guest token, even for direct fetch calls.
   const capabilities = new AbortController();
@@ -22,9 +22,11 @@ window.startQuizball = async ({ api, supabase, site, platform, version, path, lo
       window.quizball.zoneQueue = state.zoneQueue === true ? '1' : '0';
       window.quizball.isGeorgia = state.isGeorgia === true;
       // Older APIs omit enabledDuels. An explicit empty list disables all four.
-      if (Array.isArray(state.enabledDuels)) {
-        window.quizball.enabledDuels = supportedDuels.filter((id) => state.enabledDuels.includes(id)).join(',');
+      const duels = state.enabledDuels === undefined ? supportedDuels : state.enabledDuels;
+      if (Array.isArray(duels)) {
+        window.quizball.enabledDuels = supportedDuels.filter((id) => duels.includes(id)).join(',');
       }
+      window.quizball.guestRooms = state.guestRooms;
       window.quizball.disabledRooms = Array.isArray(state.disabledRooms) ? state.disabledRooms.join(',') : '';
     }
   } catch {
