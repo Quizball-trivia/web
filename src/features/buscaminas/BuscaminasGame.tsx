@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { ArrowLeft, Bomb, Check, Copy, Flag, Share2, X } from "lucide-react";
+import { ArrowLeft, Bomb, Check, Flag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ResultShareButtons } from "@/features/daily/ResultShareButtons";
+import { ResultStat, ResultStats } from "@/features/daily/ResultStats";
+import { shareWhatsApp } from "@/lib/shareWhatsApp";
 import { API_BASE_URL } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUserPreferences } from "@/lib/preferences/userPreferences";
@@ -662,7 +665,7 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
 
   const whatsapp = () => {
     trackShare({ puzzleId: day, method: "whatsapp", result: "attempted", score });
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    shareWhatsApp(text);
   };
   const native = async () => {
     try {
@@ -701,27 +704,21 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
           <p className="mt-3 text-xs text-white/70">{guest && !todayMissing ? (guestOnYesterday ? c.guestYesterday : c.board.guestPlay) : rankedDay ? null : c.board.unranked}</p>
         )}
         <p aria-hidden className="mt-4 whitespace-pre text-xl leading-snug tracking-[0.12em]">{grid}</p>
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-          <Stat label={c.end.perfects} value={String(perfects)} />
-          <Stat label={c.end.mines} value={String(mines)} />
-          <Stat label={c.end.streak} value={c.end.days(streak)} />
-        </dl>
+        <ResultStats>
+          <ResultStat label={c.end.perfects} value={String(perfects)} />
+          <ResultStat label={c.end.mines} value={String(mines)} />
+          <ResultStat label={c.end.streak} value={c.end.days(streak)} />
+        </ResultStats>
         {extendedSummary && <p className="mt-3 text-xs font-bold text-white/75">{extendedSummary}</p>}
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" onClick={whatsapp} className="col-span-2 flex h-14 items-center justify-center gap-2 rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>
-          <Share2 className="size-5" /> {c.end.whatsapp}
-        </button>
-        {canNativeShare && (
-          <button type="button" onClick={native} className="flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold uppercase text-white hover:bg-white/15" style={poppins}>
-            <Share2 className="size-4" /> {c.end.share}
-          </button>
-        )}
-        <button type="button" onClick={copy} className={cn("flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold uppercase text-white hover:bg-white/15", !canNativeShare && "col-span-2")} style={poppins}>
-          <Copy className="size-4" /> {copied ? c.end.copied : c.end.copy}
-        </button>
-      </div>
+      <ResultShareButtons
+        labels={c.end}
+        copied={copied}
+        onWhatsApp={whatsapp}
+        onShare={canNativeShare ? native : undefined}
+        onCopy={copy}
+      />
 
       {extendedLeft && (
         <div className="mt-4 rounded-2xl border border-brand-yellow/50 bg-brand-yellow/10 px-4 py-3">
@@ -735,7 +732,7 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
 
       {isToday && <p className="mt-3 text-center text-sm text-white/60">{c.end.comeBack}</p>}
       <PlayWithFriendButton game="buscaminas" locale={locale} className="mt-3" />
-      <button type="button" onClick={onArchive} className="mt-3 h-11 rounded-full border border-white/15 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/10" style={poppins}>{c.end.past}</button>
+      <button type="button" onClick={onArchive} className="mt-3 min-h-11 px-3 py-1 leading-tight rounded-full border border-white/15 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/10" style={poppins}>{c.end.past}</button>
 
       {liveDay && <BuscaminasLeaderboard locale={locale} day={liveDay} refreshKey={boardRefresh} placement="end" className="mt-4" />}
 
@@ -745,15 +742,6 @@ function EndScreen({ locale, day, liveDay, todayMissing, guestOnYesterday, state
           <PublicCardGrid games={related} locale={locale} surface="game_result" />
         </section>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl bg-black/20 px-2 py-2">
-      <dt className="text-[10px] font-bold uppercase leading-tight text-white/60">{label}</dt>
-      <dd className="mt-0.5 text-lg font-black tabular-nums" style={poppins}>{value}</dd>
     </div>
   );
 }
