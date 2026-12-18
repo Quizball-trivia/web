@@ -22,6 +22,8 @@ import {
   type NotificationItem,
 } from "@/lib/queries/notifications.queries";
 import { getI18nText } from "@/lib/utils/i18n";
+import { isLetterNotification } from "@/lib/notifications/letter";
+import { useLetterPromptStore } from "@/stores/letterPrompt.store";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getSocket } from "@/lib/realtime/socket-client";
 import type { ErrorPayload, LobbyChallengeStatusPayload } from "@/lib/realtime/socket.types";
@@ -271,7 +273,11 @@ function NotificationRow({
   const hasDeltas = coinsDelta || ticketsDelta || xpDelta || rpDelta;
   // Fall back to the server body text only when there are no structured deltas
   // to render as chips (keeps non-points notification types working).
-  const body = !hasDeltas && item.body ? getI18nText(item.body, locale) : null;
+  // A letter's body is long and opens as a pop-up, so the row shows the title
+  // only and reopens the letter when tapped.
+  const isLetter = isLetterNotification(item);
+  const reopenLetter = useLetterPromptStore((state) => state.reopen);
+  const body = !isLetter && !hasDeltas && item.body ? getI18nText(item.body, locale) : null;
 
   const created = new Date(item.createdAt);
   const relative = formatRelativeTime(item.createdAt);
@@ -291,7 +297,17 @@ function NotificationRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate font-poppins text-xs font-semibold text-white">{title}</p>
+          {isLetter ? (
+            <button
+              type="button"
+              onClick={() => reopenLetter(item.id)}
+              className="min-w-0 truncate text-left font-poppins text-xs font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white"
+            >
+              {title}
+            </button>
+          ) : (
+            <p className="truncate font-poppins text-xs font-semibold text-white">{title}</p>
+          )}
           <span
             className="shrink-0 font-poppins text-[10px] text-white/45"
             title={absolute}

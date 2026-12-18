@@ -24,6 +24,7 @@ import { DeferredShellRealtime } from "./app-shell/DeferredShellRealtime";
 // Member notifications, invitations and rewards do not exist for guests. Load
 // their animated UI after authentication; their stores and delivery stay intact.
 const ChallengeInvitePrompt = dynamic(() => import("@/components/layout/ChallengeInvitePrompt").then((module) => module.ChallengeInvitePrompt), { ssr: false });
+const LetterPrompt = dynamic(() => import("@/components/layout/LetterPrompt").then((module) => module.LetterPrompt), { ssr: false });
 const NotificationsDropdown = dynamic(() => import("@/components/layout/NotificationsDropdown").then((module) => module.NotificationsDropdown), { ssr: false });
 const EventAwardCeremony = dynamic(() => import("@/components/shared/EventAwardCeremony").then((module) => module.EventAwardCeremony), { ssr: false });
 const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rewards/WlRewardCeremonyHost").then((module) => module.WlRewardCeremonyHost), { ssr: false });
@@ -96,6 +97,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     <div className="relative min-h-screen text-foreground" data-shell="app">
       <DeferredShellRealtime />
       {!isGuest && <ChallengeInvitePrompt />}
+      {!isGuest && <LetterPrompt paused={!showHeader} />}
       <AppShellPageChrome />
 
       <div className="relative z-10 flex min-h-screen flex-col xl:grid xl:h-dvh xl:grid-cols-[auto_minmax(0,1fr)] xl:overflow-hidden">
