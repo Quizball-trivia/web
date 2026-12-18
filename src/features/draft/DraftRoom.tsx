@@ -5,6 +5,7 @@ import { wordSharedCopy } from "@/features/wordgames/copy";
 import { wordSeats, type RoomConnection, type RoomGameScreens } from "@/features/wordgames/RoomGameShell";
 import { Frame, Sheet, QuietButton, GreenButton, useResendRetained } from "@/features/wordgames/ui";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
+import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { draftCopy } from "./draft.copy";
 import { DraftBoard, MatchDayView, RoomTable, type BoardSeat } from "./DraftViews";
 import { flipTie } from "./draft.match";
@@ -51,7 +52,7 @@ function Board({ view, snapshot, room, locale, error }: { view: DraftRoomView; s
     <>
       <DraftBoard locale={locale} slots={FORMATIONS[view.formation]} spin={spin} league={league} variant={view.variant} round={view.round} seats={seats} myPicks={view.picks[me]}
         taken={view.taken.map((t) => ({ playerId: t.playerId, by: youOr(t.seat) }))} respins={0} respinCost={null} coins={null} mode={view.seats === 2 ? "duel" : "room"} budget={view.budget ?? undefined}
-        notice={error ? c.roomError : null} seconds={myTurn ? seconds : null} waitingFor={myTurn ? null : youOr(view.activeSeat ?? 0)} feed={last ? c.signedFeed(youOr(last.seat), last.name, last.club, last.season) : null}
+        notice={error ? (error === "stale_turn" || error === "not_your_turn" ? aproximadoCopy(locale).errors[error] : c.roomError) : null} seconds={myTurn ? seconds : null} waitingFor={myTurn ? null : youOr(view.activeSeat ?? 0)} feed={last ? c.signedFeed(youOr(last.seat), last.name, last.club, last.season) : null}
         onPick={(playerId, slotId) => { if (myTurn && !unconfirmed && room.inFlight === 0) room.send({ type: "pick", round: view.round, turn: view.turn, playerId, slotId }); }}
         onAcademy={(slotId) => { if (myTurn && !unconfirmed && room.inFlight === 0) room.send({ type: "academy", round: view.round, turn: view.turn, slotId }); }}
         onRespin={() => undefined} onExit={() => setLeaving(true)} />

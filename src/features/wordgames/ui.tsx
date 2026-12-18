@@ -109,7 +109,7 @@ export function AnswerBox({ placeholder, say, disabled, note, onSubmit, classNam
     <form className={cn("answer-dock sticky bottom-[env(safe-area-inset-bottom,0px)] mt-3 space-y-2 pb-1 pt-2", className)} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <input ref={input} value={draft} disabled={disabled} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
         placeholder={disabled && note ? note : placeholder} aria-label={placeholder}
-        className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
+        className={cn("font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50", disabled && note && "text-ellipsis placeholder:text-sm placeholder:normal-case placeholder:tracking-normal")}
         style={{ fontWeight: 600, letterSpacing: "0.08em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }} />
       <button type="submit" disabled={disabled || !draft.trim()}
         className="font-poppins h-14 w-full rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-40"

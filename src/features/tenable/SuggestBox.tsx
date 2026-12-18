@@ -34,8 +34,10 @@ export type SuggestLookup = (kind: EntityKind, release: string, q: string, local
  * suggestion, or the text as typed when none is highlighted. Results belong to the text and the list (kind, release)
  * they were fetched for: a change of either drops them (and the highlight) at once, so Enter can never send an older pick.
  */
-export function SuggestBox({ kind, release, locale, placeholder, say, disabled, note, className, lookup = fetchSuggestions, floor, floorHint, onSubmit }: {
+export function SuggestBox({ kind, release, locale, placeholder, say, disabled, note, className, overlayList, lookup = fetchSuggestions, floor, floorHint, onSubmit }: {
   kind: EntityKind | undefined; release: string | undefined; locale?: string; placeholder: string; say: string; disabled?: boolean; note?: string | null; className?: string;
+  /** Float the suggestions over the content above, so opening them never pushes the field and button down the page. */
+  overlayList?: boolean;
   lookup?: SuggestLookup;
   floor?: AnswerFloor;
   /** Shown (and announced) when the floor held a typed answer back. */
@@ -110,7 +112,7 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
     <form className={cn("answer-dock sticky bottom-[env(safe-area-inset-bottom,0px)] mt-3 space-y-2 pb-1 pt-2", className)}
       onSubmit={(e) => { e.preventDefault(); if (current >= 0 && shown[current]) choose(shown[current]); else send(draft, null); }}>
       {shown.length > 0 && (
-        <ul id={listId} role="listbox" aria-label={placeholder} className="max-h-56 overflow-y-auto rounded-2xl bg-surface-card p-1 shadow-2xl shadow-black/40">
+        <ul id={listId} role="listbox" aria-label={placeholder} className={cn("max-h-56 overflow-y-auto rounded-2xl bg-surface-card p-1 shadow-2xl shadow-black/40", overlayList && "absolute inset-x-0 bottom-full z-30 mb-1 max-h-40")}>
           {shown.map((s, i) => (
             <li key={s.eid} id={optionId(i)} role="option" aria-selected={i === current}
               // The input keeps the focus (the phone keyboard stays up); the pick itself is a click, so a drag that
@@ -152,7 +154,7 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
         aria-activedescendant={current >= 0 && shown[current] ? optionId(current) : undefined}
         autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
         placeholder={disabled && note ? note : placeholder} aria-label={placeholder}
-        className="font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
+        className={cn("font-poppins h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50", disabled && note && "text-ellipsis placeholder:text-sm placeholder:normal-case placeholder:tracking-normal")}
         style={{ fontWeight: 600, letterSpacing: "0.08em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }} />
       {floorHint && <p id={`${listId}-hint`} role="status" className={cn("text-center text-xs font-semibold text-white/70", !hint && "sr-only")}>{hint ? floorHint : ""}</p>}
       <button type="submit" disabled={disabled || !(picked || typedOk(draft))}
