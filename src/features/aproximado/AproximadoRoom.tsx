@@ -267,7 +267,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   const { flights, holding } = useRoomScoreFlights(view, party);
   const standings = party ? toPartyStandings(view, holding, copy) : [];
   const board = (
-    <div className={cn("flex flex-1 flex-col gap-3", party && "pb-24 lg:pb-0")}>
+    <div className={cn("flex flex-1 flex-col gap-3", party && "pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0")}>
       <header className="flex items-center gap-2">
         {onLeave && (
           <button ref={leaveButton} type="button" onClick={() => setConfirmLeave(true)} aria-label={copy.leave} aria-haspopup="dialog" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
@@ -291,7 +291,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       <RoundDots view={view} />
       {/* Phones keep the guess box near the thumb; reveals and desktop follow the question (no gap, nothing pushed off-screen). */}
       <div className={cn(view.phase === "guess" ? "mt-auto lg:mt-1" : "mt-1",
-        view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" && cn("sticky z-20 bg-surface-page-alt lg:static lg:bg-transparent", party ? "bottom-[104px] lg:bottom-0" : "bottom-0"))}>
+        view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" && cn("sticky z-20 bg-surface-page-alt lg:relative lg:bg-transparent", party ? "bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:bottom-0" : "bottom-0"))}>
         {view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" ? (
           <GuessInput key={view.round} question={view.question} copy={copy} locale={locale} busy={busy || !connected} autoFocus={!confirmLeave} onSubmit={onGuess} retry={retry} />
         ) : view.phase === "guess" ? (

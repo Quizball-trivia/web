@@ -81,7 +81,7 @@ export function useScoreFlights(key: string | null, gains: readonly number[]): {
 export function PartyPage({ standings, flights, resolved, children }: { standings: PartyStandingViewModel[]; flights: ScoreFlight[]; resolved: boolean; children: ReactNode }) {
   return (
     <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-0">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0">{children}</div>
       <PartyStandingsSidebar standings={standings} roundResolved={resolved} showOptions={!resolved} />
       <PartyStandingsPill standings={standings} flyingTo={flights.map((f) => f.userId)} />
       {/* On the page itself: flights are placed in viewport coordinates, and a staged room's panel is transformed. */}

@@ -151,14 +151,14 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
   );
   const waitingNote = !view.seats[me].alive ? g.youOut : view.turn !== null && view.turn !== me ? g.seatTurn(nameOf(view.turn), view.letter) : busy ? g.sending : !room.connected ? c.offline : null;
   const answerBox = view.phase === "turn" && (
-    <>
-      <AnswerBox className={duel ? undefined : "bottom-[104px] z-20 lg:bottom-0"} placeholder={c.placeholder} say={c.say} disabled={!myTurn || busy || !room.connected} note={duel && !myTurn ? g.waiting : waitingNote}
+    <div className={duel ? "flex flex-col" : "sticky bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] z-20 flex flex-col bg-surface-page-alt lg:bottom-0"}>
+      <AnswerBox className={duel ? undefined : "relative"} placeholder={c.placeholder} say={c.say} disabled={!myTurn || busy || !room.connected} note={duel && !myTurn ? g.waiting : waitingNote}
         onSubmit={(text) => room.send({ type: "answer", epoch: view.epoch, attempt: view.attempt, text })} />
       {myTurn && (
         <button type="button" disabled={busy} onClick={() => room.send({ type: "pass", epoch: view.epoch })}
           className="mx-auto mt-1 min-h-9 px-3 text-xs font-bold uppercase tracking-wide text-white/55 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">{g.giveUp}</button>
       )}
-    </>
+    </div>
   );
   const leaveSheet = leaving && (
     <Sheet label={c.leave} asks>
