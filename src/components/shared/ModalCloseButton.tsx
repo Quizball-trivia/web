@@ -25,14 +25,15 @@ interface ModalCloseButtonProps {
   /** Override the absolute position if a specific modal needs to nudge
    *  the button (rare — prefer keeping the default for consistency). */
   className?: string;
+  label?: string;
 }
 
-export function ModalCloseButton({ onClose, className }: ModalCloseButtonProps) {
+export function ModalCloseButton({ onClose, className, label = "Close" }: ModalCloseButtonProps) {
   return (
     <button
       type="button"
       onClick={onClose}
-      aria-label="Close"
+      aria-label={label}
       className={cn(
         "absolute top-4 right-4 z-20 flex size-12 items-center justify-center",
         "rounded-xl bg-brand-red text-white shadow-sm transition-colors",

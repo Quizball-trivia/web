@@ -6,6 +6,11 @@ const api = vi.hoisted(() => ({ GET: vi.fn() }));
 vi.mock("@/lib/api/api", () => ({ api, ApiError: class ApiError extends Error { status = 0; data: unknown = null; } }));
 const realMoney = vi.hoisted(() => ({ startRealMoneyCheckout: vi.fn(), fetchRealMoneyPurchase: vi.fn() }));
 vi.mock("@/features/store/coins/realMoney", () => realMoney);
+const native = vi.hoisted(() => ({ active: false, buy: vi.fn() }));
+vi.mock("@/features/store/nativeBilling", () => ({
+  get nativeStore() { return native.active; },
+  buyNative: native.buy,
+}));
 const auth = vi.hoisted(() => ({ status: "authenticated", user: { id: "buyer" } }));
 vi.mock("@/stores/auth.store", () => {
   const state = auth;
@@ -21,7 +26,52 @@ const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientPro
 describe("useAuctionPackCheckout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    native.active = false;
+    auth.user.id = "buyer";
     vi.spyOn(window, "open").mockReturnValue({ close: vi.fn(), location: { href: "" }, opener: null } as never);
+  });
+
+  describe("device billing", () => {
+    beforeEach(() => {
+      native.active = true;
+      api.GET.mockResolvedValue({ offers: [{ slug: "auction_pack_legends", packs: ["legends"], quoteHash: "h" }] });
+    });
+
+    async function buyPack() {
+      const handlers = { onUnlocked: vi.fn(), onFailure: vi.fn() };
+      const { result } = renderHook(() => useAuctionPackCheckout(handlers), { wrapper });
+      await act(async () => { await result.current.buy("auction_pack_legends", { packs: ["legends"] }); });
+      expect(window.open).not.toHaveBeenCalled();
+      expect(realMoney.startRealMoneyCheckout).not.toHaveBeenCalled();
+      expect(native.buy).toHaveBeenCalledWith("auction_pack_legends", "h");
+      expect(result.current.paying).toBe(false);
+      return handlers;
+    }
+
+    it("unlocks the quoted pack after confirmation", async () => {
+      native.buy.mockResolvedValueOnce({ purchaseId: "receipt" });
+      const handlers = await buyPack();
+      expect(handlers.onUnlocked).toHaveBeenCalledWith(["legends"], "receipt");
+      expect(handlers.onFailure).not.toHaveBeenCalled();
+    });
+
+    it.each(["timeout", "no receipt"])("keeps the payment unconfirmed on %s", async (reason) => {
+      if (reason === "timeout") native.buy.mockRejectedValueOnce(Error("bridge timeout"));
+      else native.buy.mockResolvedValueOnce({});
+      const handlers = await buyPack();
+      expect(handlers.onFailure).toHaveBeenCalledWith("timeout");
+      expect(handlers.onUnlocked).not.toHaveBeenCalled();
+    });
+
+    it("does not show the previous buyer's result after a switch", async () => {
+      native.buy.mockImplementationOnce(async () => {
+        auth.user.id = "another";
+        return { purchaseId: "receipt" };
+      });
+      const handlers = await buyPack();
+      expect(handlers.onUnlocked).not.toHaveBeenCalled();
+      expect(handlers.onFailure).not.toHaveBeenCalled();
+    });
   });
 
   it("the bundle lost a pack since the sheet opened: nothing is bought, the buyer is asked to look again", async () => {

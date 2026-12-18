@@ -271,10 +271,12 @@ export function useAuctionPackCheckout(handlers: {
       }
       if (nativeStore) {
         window.clearTimeout(deadline);
-        const result = await buyNative(productSlug,offer.quoteHash);
-        if (!result.purchaseId) throw Error("No receipt");
-        await queryClient.invalidateQueries({queryKey:MY_AUCTION_PACKS_KEY});
-        if (useAuthStore.getState().user?.id === userId) handlersRef.current.onUnlocked([...offer.packs],result.purchaseId);
+        // The store may still complete a purchase after a bridge timeout.
+        const result = await buyNative(productSlug, offer.quoteHash).catch(() => null);
+        await queryClient.invalidateQueries({ queryKey: [...MY_AUCTION_PACKS_KEY, userId] });
+        if (useAuthStore.getState().user?.id !== userId) return;
+        if (!result?.purchaseId) fail("timeout");
+        else handlersRef.current.onUnlocked([...offer.packs], result.purchaseId);
         return;
       }
       const started = (await untilAborted(startRealMoneyCheckout({ productSlug, quoteHash: offer.quoteHash, standard: false, locale: document.documentElement.lang || "en", expectedUser: userId, signal: attempt.signal, replaces: mine.openCheckouts.filter((id) => seen.includes(id)) }), attempt.signal)) as { url: string; sessionId?: string };

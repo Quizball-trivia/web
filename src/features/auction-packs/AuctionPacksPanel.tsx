@@ -39,7 +39,7 @@ export function BundleBanner({ packs, bundle, unlocked, onOpen }: { packs: reado
   const save = nativeStore ? 0 : bundleSavePercent(packs, bundle, unlocked);
   const separate = bundleSeparateCents(packs, bundle, unlocked);
   return (
-    <button type="button" onClick={onOpen} data-auction-bundle="" className={cn(styles.bundle, "w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-white")}>
+    <button type="button" onClick={onOpen} data-auction-bundle="" className={cn(styles.bundle, "w-full text-start outline-none focus-visible:ring-2 focus-visible:ring-white")}>
       <span className={cn(styles.bundleInner, "flex items-center gap-2.5 py-4 pl-2 pr-3.5 sm:gap-4 sm:pl-3 sm:pr-5")}>
         <span className="absolute inset-0 overflow-hidden rounded-[20px]"><Snowfall count={22} /></span>
         <Sparkles />
@@ -77,9 +77,9 @@ export function MiniFan({ slugs, size = 34 }: { slugs: readonly string[]; size?:
   const shown = slugs.slice(0, 5);
   const middle = (shown.length - 1) / 2;
   return (
-    <span className={styles.fan} style={{ width: size * 2.5, height: size * 1.5 }} aria-hidden="true">
+    <span className={styles.fan} style={{ "--pack-size": size + "px" } as React.CSSProperties} aria-hidden="true">
       {shown.map((slug, index) => (
-        <span key={slug} className={styles.fanPack} style={{ "--k": index - middle, zIndex: 10 - Math.abs(Math.round(index - middle)), width: size } as React.CSSProperties}>
+        <span key={slug} className={styles.fanPack} style={{ "--k": index - middle, zIndex: 10 - Math.abs(Math.round(index - middle)) } as React.CSSProperties}>
           <PackWrapper slug={slug} size="sm" delay={300 + index * 90} />
         </span>
       ))}
@@ -119,12 +119,12 @@ function PackTile({ pack, tag, index, selected, disabled, onClick }: { pack: Auc
 }
 
 function TagPill({ tag }: { tag: Tag }) {
-  const base = "inline-flex h-7 max-w-full items-center justify-center gap-1 truncate rounded-full px-2.5 text-xs font-black transition-transform group-hover:scale-105";
+  const base = "inline-flex min-h-7 max-w-full items-center justify-center gap-1 rounded-2xl px-2 py-1 text-center text-xs font-black leading-tight [overflow-wrap:anywhere] [&>svg]:shrink-0 transition-transform group-hover:scale-105";
   switch (tag.kind) {
     case "playing":
       return <span className={cn(base, "bg-brand-yellow text-black shadow-[0_0_14px_rgba(255,229,0,0.45)]")}><Check className="size-3.5" strokeWidth={3.25} aria-hidden="true" />{tag.label}</span>;
     case "price":
-      return <span className={cn(base, "bg-white px-3 text-[13px] text-black tabular-nums")}>{tag.label}</span>;
+      return <span className={cn(base, "bg-white px-1.5 text-[13px] text-black tabular-nums")}>{tag.label}</span>;
     case "free":
       return <span className={cn(base, "bg-brand-green text-white")}>{tag.label}</span>;
     case "yours":
@@ -166,15 +166,23 @@ export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unl
     else if (tag.kind === "ask") onAsk(pack.slug);
     else if (pickable(pack, tag)) onSelect(pack.slug);
   };
+  const missingPrices = nativeStore && isHost && device.canRestore &&
+    packs.some((pack) => pack.paid && pack.productSlug && !unlocked.has(pack.slug)) &&
+    !packs.some((pack) => pack.paid && device.price(pack.productSlug));
   const offeredBundle = isHost ? bundleWorthIt(packs, bundle, unlocked) : null;
   return (
     <section className="flex w-full min-w-0 flex-col gap-3" aria-label={t("auctionPacks.title")}>
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-xl font-black uppercase tracking-tight text-white">{t("auctionPacks.title")}</h3>
         <span className="text-xs font-bold text-white/50">{t("auctionPacks.packCount", { count: packs.length })}</span>
       </div>
+      {missingPrices && device.retry && (
+        <button type="button" disabled={device.loading} onClick={device.retry} className="min-h-11 rounded-xl bg-white/10 px-3 text-sm font-bold text-white disabled:opacity-60">
+          {t(device.loading ? "common.loading" : "common.tryAgain")}
+        </button>
+      )}
       {offeredBundle && (!nativeStore || device.price(offeredBundle.productSlug)) && <BundleBanner packs={packs} bundle={offeredBundle} unlocked={unlocked} onOpen={onOpenBundle} />}
-      <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-x-3 xl:grid-cols-5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(106px,100%),1fr))] gap-x-2 gap-y-5 pt-3 sm:gap-x-3">
         {packs.map((pack, index) => {
           const tag = tagOf(pack);
           const actionable = tag.kind === "price" || tag.kind === "ask" || pickable(pack, tag);
