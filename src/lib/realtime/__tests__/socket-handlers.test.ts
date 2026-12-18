@@ -453,7 +453,7 @@ describe('registerSocketHandlers', () => {
       placementPlayed: 3,
       placementRequired: 3,
     });
-    expect(queryClient.invalidateQueries).toHaveBeenCalled();
+    expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.leaderboard.all });
     expect(mockSocket.socket.emit).toHaveBeenCalledWith('match:final_results_ack', {
       matchId: 'match-1',
       resultVersion: 123,

@@ -10,7 +10,12 @@ export function prepareGuestHandoff(account) {
   const token = peekGuestToken();
   try {
     const previous = localStorage.getItem(key);
-    if (token && previous !== 'guest' && previous !== account) retireGuestToken(token);
+    // Before the owner marker, an anonymous WebView could leave a token
+    // behind after a failed link. Continue an anonymous visit, but never
+    // infer the owner of an unmarked token from whoever signs in next.
+    // Production native credentials have their own SecureStore link flow.
+    const canContinue = previous === null ? account === null : previous === 'guest' || previous === account;
+    if (token && !canContinue) retireGuestToken(token);
     localStorage.setItem(key, account ?? 'guest');
   } catch {
     if (token) retireGuestToken(token);

@@ -206,6 +206,20 @@ describe('native game navigation', () => {
 
 describe('guest progress when the native settings screen replaces the game', () => {
   afterEach(() => localStorage.clear());
+  it('does not claim an unmarked WebView credential for a member on upgrade', async () => {
+    const { prepareGuestHandoff } = await import('../../../mobile/guestHandoff.js');
+    localStorage.setItem('qb_guest_token', 'unknown-owner');
+    prepareGuestHandoff('new-member');
+    expect(localStorage.getItem('qb_guest_token')).toBeNull();
+  });
+  it('continues an anonymous upgrade and keeps its credential through a same-member link retry', async () => {
+    const { prepareGuestHandoff } = await import('../../../mobile/guestHandoff.js');
+    localStorage.setItem('qb_guest_token', 'anonymous-visit');
+    prepareGuestHandoff(null);
+    prepareGuestHandoff('member');
+    prepareGuestHandoff('member');
+    expect(localStorage.getItem('qb_guest_token')).toBe('anonymous-visit');
+  });
   it.each([null, 'other-player'])('retires an unlinked credential on a return as %s', async (next) => {
     const { prepareGuestHandoff } = await import('../../../mobile/guestHandoff.js');
     prepareGuestHandoff(null);

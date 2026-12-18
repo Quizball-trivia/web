@@ -166,9 +166,9 @@ export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unl
     else if (tag.kind === "ask") onAsk(pack.slug);
     else if (pickable(pack, tag)) onSelect(pack.slug);
   };
-  const missingPrices = nativeStore && isHost && device.canRestore &&
-    packs.some((pack) => pack.paid && pack.productSlug && !unlocked.has(pack.slug)) &&
-    !packs.some((pack) => pack.paid && device.price(pack.productSlug));
+  // Restore capability is only known after the first catalogue succeeds.
+  const missingPrices = nativeStore && isHost && packs.some((pack) =>
+    pack.paid && pack.productSlug && !unlocked.has(pack.slug) && !device.price(pack.productSlug));
   const offeredBundle = isHost ? bundleWorthIt(packs, bundle, unlocked) : null;
   return (
     <section className="flex w-full min-w-0 flex-col gap-3" aria-label={t("auctionPacks.title")}>
