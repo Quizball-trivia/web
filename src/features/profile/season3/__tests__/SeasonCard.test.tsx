@@ -80,6 +80,16 @@ describe("SeasonCard: one game at a time", () => {
 });
 
 describe("profile ranks", () => {
+  it("keeps confirmed scores and offers a retry instead of calling unavailable ranks unplayed", () => {
+    const ranks = profileRanks(null, null, { auction: { rank: 5, points: 505, total: 20 }, ticTacToe: null });
+    const retry = vi.fn();
+    const { container } = render(<RanksSection {...ranks} isSelf retryRank={retry} />);
+    expect(screen.getByText("#5")).toBeTruthy();
+    expect(container.querySelector("[data-profile-unranked]")).toBeNull();
+    fireEvent.click(screen.getByText("profileCollection.collection.retry"));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
   it.each([true, false])("shows the three games once and limits Play links to the owner (self=%s)", (isSelf) => {
     const ranks = profileRanks(null, null, { auction: { rank: 5, points: 505, total: 20 }, ticTacToe: null });
     const { container } = render(<RanksSection {...ranks} isSelf={isSelf} />);

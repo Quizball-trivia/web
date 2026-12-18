@@ -41,9 +41,11 @@ async function readForViewer<T>(read: () => Promise<T>, belongs: (value: T) => b
 /** `userId`: whose standing the server read (the session's account, which can differ from the store's mid-switch). */
 type OwnStanding = GameStanding & { userId?: string };
 
-async function fetchOwnStanding(gameId: string, token: string): Promise<OwnStanding | null> {
+async function fetchOwnStanding(gameId: string, token: string): Promise<OwnStanding | null | undefined> {
   const res = await fetch(`${API_BASE_URL}/api/v1/rank/games/${gameId}/me`, authorized(token));
-  return res.ok ? ((await res.json()) as OwnStanding | null) : null;
+  // A successful null means no matches. A failed read must leave the
+  // game's existing profile rank available as a fallback.
+  return res.ok ? ((await res.json()) as OwnStanding | null) : undefined;
 }
 
 /**
@@ -69,11 +71,17 @@ export function useGameStandings(enabled: boolean): Standings {
     void (async () => {
       const read = async () => {
         const token = await getSupabaseAccessToken();
-        return token ? Promise.all(games.map((g) => fetchOwnStanding(g.id, token).catch(() => null))) : null;
+        return token ? Promise.all(games.map((g) => fetchOwnStanding(g.id, token).catch(() => undefined))) : null;
       };
       // Read for another account (the session and the store disagree for a moment): never kept; read again shortly.
-      const values = await readForViewer(read, (v) => !v || v.every((s) => s === null || s.userId === viewerId), () => alive);
-      if (alive && values) setStandings({ viewerId, value: Object.fromEntries(games.map((g, i) => [g.slug, values[i]])) });
+      const values = await readForViewer(read, (v) => !v || v.every((s) => s == null || s.userId === viewerId), () => alive);
+      if (alive && values) {
+        const value: Standings = {};
+        values.forEach((standing, i) => {
+          if (standing !== undefined) value[games[i].slug] = standing;
+        });
+        setStandings({ viewerId, value });
+      }
     })();
     return () => { alive = false; };
   }, [enabled, games, viewerId]);

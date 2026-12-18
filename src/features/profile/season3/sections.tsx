@@ -168,7 +168,8 @@ function UnrankedGames({ unranked, isSelf }: { unranked: string[]; isSelf: boole
  * My ranks (owner 12-04: "merge this and clean it up"): one card. A game with this season's record opens in place to its
  * season detail (matches, W/D/L, past seasons, leaderboard); the rank, tier and RP stay on the row only.
  */
-export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber = null, season, past = [] }: {
+export function RanksSection({ retryRank, rows, unranked, rankedCount, isSelf, seasonNumber = null, season, past = [] }: {
+  retryRank?: () => void;
   rows: RankRow[];
   unranked: string[];
   rankedCount: number;
@@ -247,7 +248,14 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
             />
           );
         })}
-        {unranked.length > 0 && <UnrankedGames unranked={unranked} isSelf={isSelf} />}
+        {retryRank ? (
+          <div className="p-3 text-center">
+            <p role="status" className="text-sm text-white/80">{t("profileCollection.playStats.failed")}</p>
+            <button type="button" onClick={retryRank} className="mt-2 min-h-11 rounded-full bg-white/10 px-5 text-sm font-bold text-white hover:bg-white/15">
+              {t("profileCollection.collection.retry")}
+            </button>
+          </div>
+        ) : unranked.length > 0 && <UnrankedGames unranked={unranked} isSelf={isSelf} />}
       </div>
       )}
     </section>

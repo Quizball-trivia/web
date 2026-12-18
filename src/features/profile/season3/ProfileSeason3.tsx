@@ -78,6 +78,7 @@ export interface ProfileSeason3Props {
   matchStatsSummary?: MatchStatsSummary | null;
   rankedProfile?: RankedProfileResponse | null;
   rankedProfileLoading?: boolean;
+  retryRank?: () => void;
   /** Tic Tac Toe and Auction places (public profile). */
   boards?: ProfileBoards | null;
   /** The card animation viewers see (public profile; null: still). */
@@ -127,6 +128,7 @@ export function ProfileSeason3({
   matchStatsSummary = null,
   rankedProfile = null,
   rankedProfileLoading = false,
+  retryRank,
   boards = null,
   cardAnimation = null,
   flair = null,
@@ -156,6 +158,8 @@ export function ProfileSeason3({
   const { games: gameRanks, hidden: ranksHidden } = useProfileStandings(player.id, isSelf);
   const ranks = useMemo(() => profileRanks(rankedProfile, globalRank, boards, gameRanks), [rankedProfile, globalRank, boards, gameRanks]);
   const best = ranks.best;
+  const missingRank = !!retryRank && !("match" in gameRanks);
+  const cardTier = best ? tierLabel(best.tier) : missingRank || rankedProfileLoading ? "" : t("profileScreen.unranked");
   const customization = player.avatarCustomization ?? {};
   const [pickerOpen, setPickerOpen] = useState(false);
   const [savingAvatar, setSavingAvatar] = useState(false);
@@ -270,7 +274,7 @@ export function ProfileSeason3({
       tier={frame}
       portrait
       ballId={isSelf ? ballId : flair?.ball}
-      tierLabel={best ? tierLabel(best.tier) : t("profileScreen.unranked")}
+      tierLabel={cardTier}
       rewardFrame
       flairFrame={localFrame ? { kind: "store", id: localFrame.id } : flairFrame}
       customization={customization}
@@ -285,7 +289,7 @@ export function ProfileSeason3({
     ? recentMatches.filter((match) => match.competition === "ranked").slice(0, 3).reverse()
         .map((match): FormResult => match.result === "Win" ? "W" : match.result === "Loss" ? "L" : "D")
     : [];
-  const bestChip = ranksHidden || rankedProfileLoading ? null : best ? (
+  const bestChip = ranksHidden || rankedProfileLoading || (missingRank && !best) ? null : best ? (
     <Link
       href={`/leaderboard?game=${best.slug}`}
       title={`${t("profileS3.bestRank")} · ${gameName(best.slug)}${best.rank == null ? "" : " #" + best.rank.toLocaleString(locale)}`}
@@ -351,7 +355,7 @@ export function ProfileSeason3({
           ) : ranksHidden ? (
             <section data-profile-ranks><Label>{t("profileS3.ranks")}</Label><Hidden visibility={ranksHidden} name={player.username} kind="stats" /></section>
           ) : (
-            <RanksSection rows={ranks.rows} unranked={ranks.unranked} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
+            <RanksSection retryRank={missingRank ? retryRank : undefined} rows={ranks.rows} unranked={ranks.unranked} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
           {seasonHonours ?? liveHonours ?? (!honoursHidden && !honoursLoading && (eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>
@@ -396,7 +400,7 @@ export function ProfileSeason3({
 
       {isSelf && (
         <AvatarPicker open={pickerOpen} onOpenChange={setPickerOpen} currentCustomization={player.avatarCustomization ?? null} onSelect={handleAvatarSelect} isSaving={savingAvatar}
-          initialTab={pickerTab} card={{ tier: frame, tierLabel: best ? tierLabel(best.tier) : t("profileScreen.unranked"), rpLabel: best ? `${best.rp}RP` : undefined }} />
+          initialTab={pickerTab} card={{ tier: frame, tierLabel: cardTier, rpLabel: best ? `${best.rp}RP` : undefined }} />
       )}
     </div>
   );

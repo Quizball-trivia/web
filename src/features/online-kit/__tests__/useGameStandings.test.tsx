@@ -78,6 +78,13 @@ describe("useProfileStandings", () => {
     expect(calls().some((url) => url.includes("/rank/users/"))).toBe(false);
   });
 
+  it("distinguishes a rate-limited rank from a confirmed unplayed game", async () => {
+    fetchMock.mockImplementation((url) => String(url).includes("zone_match") ? json({}, 429) : json(null));
+    const { result } = renderHook(() => useProfileStandings("me", true));
+    await waitFor(() => expect(result.current.games).toStrictEqual({ tenable: null }));
+    expect(result.current.games).not.toHaveProperty("match");
+  });
+
   it("own profile with nothing listed: no reads at all", async () => {
     rankState.value = { season: null, games: [], placementGames: 3 };
     const { result } = renderHook(() => useProfileStandings("me", true));
