@@ -1,6 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
+import "./compact-guess.css";
 import { footballText } from '@/components/game/FootballText';
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
@@ -267,7 +268,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   const { flights, holding } = useRoomScoreFlights(view, party);
   const standings = party ? toPartyStandings(view, holding, copy) : [];
   const board = (
-    <div className={cn("flex flex-1 flex-col gap-3", party && "pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0")}>
+    <div data-closest-guess={view.phase === "guess" ? "" : undefined} className={cn("flex flex-1 flex-col gap-3", party && "pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0")}>
       <header className="flex items-center gap-2">
         {onLeave && (
           <button ref={leaveButton} type="button" onClick={() => setConfirmLeave(true)} aria-label={copy.leave} aria-haspopup="dialog" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>

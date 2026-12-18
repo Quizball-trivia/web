@@ -1,0 +1,23 @@
+/* Keep the prompt and answer in one scroll flow when a phone keyboard
+   or a short viewport leaves too little space for the floating form. */
+@media (max-height: 660px) and (max-width: 1023px) {
+  [data-closest-guess] { gap: 0.5rem; }
+  [data-closest-guess] > .sticky {
+    position: relative;
+    bottom: auto;
+    margin-top: 0.25rem;
+  }
+  .stage-clear-body [data-closest-guess] > .sticky::before { display: none; }
+  [data-closest-guess] > div:has(> #aproximado-question) { padding: 0.75rem; }
+  [data-closest-guess] #aproximado-question { margin-top: 0.375rem; font-size: 1rem; }
+  [data-closest-guess] form > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  [data-closest-guess] form > div > * { height: 3.25rem; }
+  [data-closest-guess] form button { padding-inline: 0.25rem; font-size: 0.75rem; }
+}
+@media (max-height: 520px) and (max-width: 1023px) {
+  [data-stage-band]:has(+ div [data-closest-guess]) { display: none; }
+  [data-closest-guess] > ol { display: none; }
+}
