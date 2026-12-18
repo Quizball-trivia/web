@@ -1,5 +1,7 @@
 'use client';
 
+import { answerInputProps, composingAnswer } from '@/lib/answerKeyboard';
+
 import { footballText } from '@/components/game/FootballText';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -180,7 +182,9 @@ export function CluesBoard({
             placeholder={t('possession.typeYourAnswerPlaceholder')}
             value={guess}
             onChange={(event) => onGuessChange(event.target.value)}
+            {...answerInputProps}
             onKeyDown={(event) => {
+              if (composingAnswer(event)) return;
               if (event.key === 'Enter') onSubmit();
             }}
             disabled={inputLocked}

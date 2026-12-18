@@ -144,7 +144,7 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, o
         <motion.div
           key="unlock"
           ref={dialog}
-          className="fixed inset-0 z-[95] flex items-center justify-center overflow-hidden bg-[#070D1F]/95 px-4"
+          className="fixed inset-0 z-[95] flex items-center justify-center overflow-hidden bg-[#070D1F] px-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

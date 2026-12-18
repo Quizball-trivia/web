@@ -107,7 +107,7 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
               document.getElementById(`profile-tabbtn-${next}`)?.focus();
             }}
             data-profile-tab={id}
-            className={cn("-mb-px h-11 border-b-2 px-3.5 text-[13px] uppercase transition-colors md:px-5 md:text-[14px]",
+            className={cn("-mb-px min-h-11 min-w-0 border-b-2 px-2 py-2 text-[12px] [overflow-wrap:anywhere] sm:px-3.5 sm:text-[13px] uppercase transition-colors md:px-5 md:text-[14px]",
               tab === id ? "border-brand-yellow text-white" : "border-transparent text-white/55 hover:text-white")}
             style={H}>
             {t(`profileCollection.tabs.${id}`)}

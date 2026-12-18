@@ -1,5 +1,7 @@
 "use client";
 
+import { answerInputProps, composingAnswer } from '@/lib/answerKeyboard';
+
 import { footballText } from '@/components/game/FootballText';
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
@@ -79,6 +81,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   const [currentRound, setCurrentRound] = useState(() => verified?.startIndex ?? 0);
   const [timeRemaining, setTimeRemaining] = useState(() => verified?.startSeconds(TIME_PER_ROUND) ?? TIME_PER_ROUND);
   const [inputValue, setInputValue] = useState("");
+  const [composing, setComposing] = useState(false);
   const [foundAnswers, setFoundAnswers] = useState<string[]>(() => (verified ? verified.item<{ found: string[] }>(verified.startIndex)?.found ?? [] : []));
   const [recentAnswer, setRecentAnswer] = useState<string | null>(null);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
@@ -118,6 +121,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       // A short beat first: the next list is asked for (which starts its clock) only once the beat is over.
       setAllRoundAnswers((prev) => [...prev, foundAnswers]);
       setFoundAnswers([]);
+      setComposing(false);
       setInputValue("");
       setRecentAnswer(null);
       setUpNext(currentRound + 1);
@@ -246,7 +250,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       lastAutoCheckedRef.current = "";
       return;
     }
-    if (trimmed.length < 3 || trimmed.toLowerCase() === lastAutoCheckedRef.current) return;
+    if (composing || trimmed.length < 3 || trimmed.toLowerCase() === lastAutoCheckedRef.current) return;
 
     autoCheckDebounceRef.current = setTimeout(() => {
       autoCheckDebounceRef.current = null;
@@ -271,7 +275,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     return () => {
       if (autoCheckDebounceRef.current) clearTimeout(autoCheckDebounceRef.current);
     };
-  }, [inputValue, checkAnswer, checkVerified, verified]);
+  }, [composing, inputValue, checkAnswer, checkVerified, verified]);
 
   // Manual submit on Enter or the Send button. No answer suggestions are
   // ever shown (they'd leak the answers); a guess is only revealed once accepted.
@@ -369,6 +373,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
           inputRef={inputRef}
           inputValue={inputValue}
           onInputChange={setInputValue}
+          onComposingChange={setComposing}
           onSubmit={submitInput}
           recentAnswer={recentAnswer}
           foundAnswers={foundAnswers}
@@ -467,6 +472,7 @@ export interface CountdownBoardProps {
   inputRef: React.RefObject<HTMLInputElement | null>;
   inputValue: string;
   onInputChange: (value: string) => void;
+  onComposingChange?: (composing: boolean) => void;
   onSubmit: () => void;
   recentAnswer: string | null;
   foundAnswers: string[];
@@ -481,6 +487,7 @@ export function CountdownBoard({
   inputRef,
   inputValue,
   onInputChange,
+  onComposingChange,
   onSubmit,
   recentAnswer,
   foundAnswers,
@@ -506,11 +513,15 @@ export function CountdownBoard({
           type="text"
           value={inputValue}
           onChange={(e) => onInputChange(e.target.value)}
+          onCompositionStart={() => onComposingChange?.(true)}
+          onCompositionEnd={() => onComposingChange?.(false)}
+          onBlur={() => onComposingChange?.(false)}
+          {...answerInputProps}
           onKeyDown={(e) => {
+            if (composingAnswer(e)) return;
             if (e.key === "Enter") onSubmit();
           }}
           placeholder={t("dailyGames.pressEnterPlaceholder")}
-          autoComplete="off"
           autoCapitalize="off"
           className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base uppercase text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none"
           style={{

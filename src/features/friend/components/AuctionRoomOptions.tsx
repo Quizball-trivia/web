@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
-import type { AuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
+import { useAuctionFriendlyOptions, type AuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
 import { formatMoney } from "@/features/auction/data";
 import { AuctionRoomPacks } from "@/features/auction-packs/AuctionRoomPacks";
 import { packInPlay, packTitle } from "@/features/auction-packs/packs";
@@ -118,6 +118,7 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
   );
   return (
     <div className="mt-1 flex w-full flex-col gap-3 text-left">
+      {catalog.enabled && catalog.packs.length === 0 && <EmptyCatalog count={memberCount} />}
       {catalog.packs.length > 0 && (
         <AuctionRoomPacks
           lobbyId={lobbyId}
@@ -150,6 +151,19 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
       {chips("friend.auctionOptionClock", "clock", catalog.clocks, (value) => t("friend.gridTurnSeconds", { n: value }))}
       {chips("friend.auctionOptionManagers", "managers", [true, false] as const, (value) => t(value ? "friend.auctionManagersOn" : "friend.auctionManagersOff"))}
       {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
+    </div>
+  );
+}
+
+function EmptyCatalog({ count }: { count: number }) {
+  const { t } = useLocale();
+  const { isFetching, refetch } = useAuctionFriendlyOptions(false);
+  return (
+    <div role="alert" className="flex items-center gap-2 rounded-lg bg-brand-yellow/15 px-3 text-xs text-brand-yellow">
+      <span className="flex-1">{t("friend.auctionNoPackWarning", { count })}</span>
+      <button className="min-h-11 font-bold underline" disabled={isFetching} onClick={() => void refetch()} type="button">
+        {t("friend.retry")}
+      </button>
     </div>
   );
 }

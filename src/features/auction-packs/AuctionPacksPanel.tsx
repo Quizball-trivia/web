@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeStore, useDeviceStore } from "@/features/store/nativeBilling";
 import { Check, Lock } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { AuctionFriendlyPack, AuctionPackBundle } from "@/lib/queries/auctionFriendly.queries";
@@ -34,7 +35,8 @@ type Tag = { kind: "playing" | "free" | "yours" | "hostOwns" | "price" | "locked
 
 export function BundleBanner({ packs, bundle, unlocked, onOpen }: { packs: readonly AuctionFriendlyPack[]; bundle: AuctionPackBundle; unlocked: ReadonlySet<string>; onOpen: () => void }) {
   const { t } = useLocale();
-  const save = bundleSavePercent(packs, bundle, unlocked);
+  const device = useDeviceStore();
+  const save = nativeStore ? 0 : bundleSavePercent(packs, bundle, unlocked);
   const separate = bundleSeparateCents(packs, bundle, unlocked);
   return (
     <button type="button" onClick={onOpen} data-auction-bundle="" className={cn(styles.bundle, "w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-white")}>
@@ -48,8 +50,8 @@ export function BundleBanner({ packs, bundle, unlocked, onOpen }: { packs: reado
           <span className="mt-0.5 block text-xs font-semibold leading-snug text-white/65 sm:text-[13px]">{t("auctionPacks.bundleSub")}</span>
         </span>
         <span className="relative flex shrink-0 flex-col items-end">
-          {separate > bundle.priceCents && <s className="text-xs font-bold text-white/40 tabular-nums">{formatUsd(separate)}</s>}
-          <b className="text-[26px] font-black leading-none text-brand-yellow tabular-nums sm:text-[30px]">{formatUsd(bundle.priceCents)}</b>
+          {!nativeStore && separate > bundle.priceCents && <s className="text-xs font-bold text-white/40 tabular-nums">{formatUsd(separate)}</s>}
+          <b className="text-[26px] font-black leading-none text-brand-yellow tabular-nums sm:text-[30px]">{nativeStore ? device.price(bundle.productSlug) ?? "—" : formatUsd(bundle.priceCents)}</b>
           {save > 0 && <span className={cn(styles.stamp, "mt-1.5 rounded-md bg-brand-yellow px-1.5 py-0.5 text-[11px] font-black uppercase text-black")}>{t("auctionPacks.save", { percent: save })}</span>}
         </span>
       </span>
@@ -143,6 +145,7 @@ function TagPill({ tag }: { tag: Tag }) {
 /** The host picks and buys; everyone else sees what plays and can ask the host for a pack. */
 export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unlocked, isHost, memberCount, asked, onSelect, onOpenPack, onOpenBundle, onAsk }: AuctionPacksPanelProps) {
   const { t } = useLocale();
+  const device = useDeviceStore();
   const picks = isHost && canPick !== false;
   // The fallback playing in place of a pick the host may not use: picking it makes it the room's own pick.
   const pickable = (pack: AuctionFriendlyPack, tag: Tag) =>
@@ -154,8 +157,8 @@ export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unl
     // With nothing for sale (paid packs off) "Free" says nothing: the table size does.
     if (!pack.paid) return anyPaid ? { kind: "free", label: t("auctionPacks.free") } : { kind: "seats", label: t("auctionPacks.fits", { players: pack.maxPlayers }) };
     if (unlocked.has(pack.slug)) return isHost ? { kind: "yours", label: t("auctionPacks.yours") } : { kind: "hostOwns", label: t("auctionPacks.hostOwns") };
-    if (!pack.productSlug) return { kind: "locked", label: t("auctionPacks.locked") };
-    if (isHost) return { kind: "price", label: formatUsd(pack.priceCents) };
+    if (!pack.productSlug || (nativeStore && isHost && !device.price(pack.productSlug))) return { kind: "locked", label: t("auctionPacks.locked") };
+    if (isHost) return { kind: "price", label: nativeStore ? device.price(pack.productSlug) ?? "—" : formatUsd(pack.priceCents) };
     return asked === pack.slug ? { kind: "asked", label: t("auctionPacks.asked") } : { kind: "ask", label: t("auctionPacks.askHost") };
   };
   const click = (pack: AuctionFriendlyPack, tag: Tag) => {
@@ -170,7 +173,7 @@ export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unl
         <h3 className="text-xl font-black uppercase tracking-tight text-white">{t("auctionPacks.title")}</h3>
         <span className="text-xs font-bold text-white/50">{t("auctionPacks.packCount", { count: packs.length })}</span>
       </div>
-      {offeredBundle && <BundleBanner packs={packs} bundle={offeredBundle} unlocked={unlocked} onOpen={onOpenBundle} />}
+      {offeredBundle && (!nativeStore || device.price(offeredBundle.productSlug)) && <BundleBanner packs={packs} bundle={offeredBundle} unlocked={unlocked} onOpen={onOpenBundle} />}
       <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-x-3 xl:grid-cols-5">
         {packs.map((pack, index) => {
           const tag = tagOf(pack);

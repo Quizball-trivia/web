@@ -147,17 +147,17 @@ export function PackFront({ kind = "matchday", count = 5, className, style }: { 
         <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 45% 25% at 8% 6%,rgba(255,255,255,0.45),transparent 70%),radial-gradient(ellipse 45% 25% at 92% 6%,rgba(255,255,255,0.45),transparent 70%)" }} />
         <Scene kind={kind} />
 
-        <div className="absolute inset-x-0 bottom-[6%] z-10 flex h-[17%] flex-col items-center justify-center" style={{ background: look.band }}>
+        <div className="absolute inset-x-0 bottom-[6%] [@container(max-width:55px)]:[&>div:not(:first-child)]:hidden z-10 flex h-[17%] flex-col items-center justify-center" style={{ background: look.band }}>
           <div className="absolute inset-x-0 top-0 h-[1.6cqw]" style={{ background: look.accent }} />
           <div className="font-poppins text-[10cqw] font-black leading-none tracking-[0.04em]" style={{ color: look.accent }}>SHMANINI</div>
           <div className="mt-[1.2cqw] font-poppins text-[5.4cqw] font-extrabold uppercase leading-none tracking-[0.22em] text-white/85">{t(`stickers.packs.${kind}` as never)}</div>
         </div>
 
-        <div className="absolute right-[5%] top-[9.5%] z-10 flex size-[22cqw] flex-col items-center justify-center rounded-full border-[1.4cqw]" style={{ background: look.band, borderColor: look.accent }}>
+        <div className="absolute right-[5%] top-[9.5%] [@container(max-width:55px)]:hidden z-10 flex size-[22cqw] flex-col items-center justify-center rounded-full border-[1.4cqw]" style={{ background: look.band, borderColor: look.accent }}>
           <span className="font-poppins text-[10cqw] font-black leading-none" style={{ color: look.accent }}>{count}</span>
           <span className="font-poppins text-[3.6cqw] font-extrabold uppercase leading-none tracking-[0.08em] text-white">{t("stickers.packCardsWord")}</span>
         </div>
-        <div className="absolute left-[5%] top-[10%] z-10 rounded-[2cqw] px-[2.4cqw] py-[1cqw] font-poppins text-[6cqw] font-black leading-none" style={{ background: look.accent, color: look.band }}>S3</div>
+        <div className="absolute left-[5%] top-[10%] [@container(max-width:55px)]:hidden z-10 rounded-[2cqw] px-[2.4cqw] py-[1cqw] font-poppins text-[6cqw] font-black leading-none" style={{ background: look.accent, color: look.band }}>S3</div>
 
         <div className="absolute inset-x-0 top-0 z-20 h-[7%]" style={{ background: look.seal }} />
         <div className="absolute inset-x-0 bottom-0 z-20 h-[6%]" style={{ background: look.seal }} />

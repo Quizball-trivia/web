@@ -39,7 +39,7 @@ export function FriendInviteEntry() {
   const returning = ['rematch', 'current_lobby', 'create'].includes(search.get('source') ?? '');
   // ...nor someone reloading an open room page (?web=1: an older page told to reload).
   const reloadedOnWeb = search.get('web') === '1';
-  if (isHost || playOnWeb || returning || reloadedOnWeb || status === 'authenticated' || status === 'banned') {
+  if (process.env.NEXT_PUBLIC_NATIVE_APP === '1' || isHost || playOnWeb || returning || reloadedOnWeb || status === 'authenticated' || status === 'banned') {
     return <AppAuthGate><AppShell><FriendLobbyScreen key={code} roomCode={code} isHost={isHost}
       inviteSource={parseFriendLobbyInviteSource(search.get('source'))} newRoomDuelGame={newRoomDuelGame} newRoomRoomGame={newRoomRoomGame} newRoomGameMode={newRoomGameMode} /></AppShell></AppAuthGate>;
   }

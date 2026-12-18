@@ -34,39 +34,139 @@ const VS_AFTER_FLIP_MS = 100;
 /** The search state the 3D scene reads every frame: when the opponent was found (canvas clock, s). */
 type Live = { found: number | null };
 
-/** The big screen over the far stand: the search clock, then the pairing. */
-function BigScreen({ text }: { text: string }) {
+/** What the big screen shows: the search (its label, the clock, the seconds for the ring), or the two names. */
+type ScreenShow = { kind: 'search'; label: string; clock: string; seconds: number } | { kind: 'pair'; left: string; right: string };
+
+const SCREEN = { w: 1536, h: 384 };
+const YELLOW = '#FFE500';
+const BLUE = '#1645FF';
+
+/** Fits `text` in `max` px, starting at `size` and shrinking to `min`. */
+function fitFont(ctx: CanvasRenderingContext2D, text: string, size: number, min: number, max: number, weight = 900) {
+  let px = size;
+  ctx.font = `${weight} ${px}px Poppins, sans-serif`;
+  while (px > min && ctx.measureText(text).width > max) {
+    px -= 4;
+    ctx.font = `${weight} ${px}px Poppins, sans-serif`;
+  }
+  return px;
+}
+
+/** The board's face: a dark LED panel, the search ring + label + clock, or the two names round a VS badge. */
+function drawScreen(ctx: CanvasRenderingContext2D, show: ScreenShow) {
+  const { w, h } = SCREEN;
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0d1838');
+  bg.addColorStop(1, '#050915');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  // A soft light pooled in the middle of the panel, as a lit LED wall reads from the stands.
+  const pool = ctx.createRadialGradient(w / 2, h * 0.55, 20, w / 2, h * 0.55, w * 0.55);
+  pool.addColorStop(0, 'rgba(22,69,255,0.28)');
+  pool.addColorStop(1, 'rgba(22,69,255,0)');
+  ctx.fillStyle = pool;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.textBaseline = 'middle';
+  if (show.kind === 'search') {
+    // The ring, then the label over the clock, the group centred on the panel.
+    const ring = 104;
+    ctx.font = '900 200px Poppins, sans-serif';
+    const clockW = ctx.measureText(show.clock).width;
+    const labelPx = fitFont(ctx, show.label, 64, 30, w - ring * 2 - 260, 800);
+    const labelW = ctx.measureText(show.label).width;
+    const textW = Math.max(clockW, labelW);
+    const left = (w - (ring * 2 + 70 + textW)) / 2;
+    const cx = left + ring;
+    const cy = h / 2 + 4;
+    // Twelve lamps, one lit per second with a fading tail.
+    for (let i = 0; i < 12; i++) {
+      const age = (show.seconds - i + 1200) % 12;
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * (ring - 16), cy + Math.sin(a) * (ring - 16), age === 0 ? 18 : 13, 0, Math.PI * 2);
+      ctx.fillStyle = age === 0 ? YELLOW : age < 4 ? `rgba(255,229,0,${0.6 - age * 0.14})` : 'rgba(255,255,255,0.16)';
+      ctx.shadowColor = YELLOW;
+      ctx.shadowBlur = age === 0 ? 30 : 0;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    const x = left + ring * 2 + 70;
+    ctx.textAlign = 'left';
+    ctx.font = `800 ${labelPx}px Poppins, sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillText(show.label, x + 6, 96);
+    ctx.font = '900 200px Poppins, sans-serif';
+    ctx.fillStyle = YELLOW;
+    ctx.shadowColor = 'rgba(255,229,0,0.6)';
+    ctx.shadowBlur = 40;
+    ctx.fillText(show.clock, x, 252);
+    ctx.shadowBlur = 0;
+  } else {
+    const half = w / 2;
+    const room = half - 170;
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'right';
+    fitFont(ctx, show.left, 120, 48, room);
+    ctx.fillText(show.left, half - 130, h / 2 + 6);
+    ctx.textAlign = 'left';
+    fitFont(ctx, show.right, 120, 48, room);
+    ctx.fillText(show.right, half + 130, h / 2 + 6);
+    ctx.beginPath();
+    ctx.arc(half, h / 2, 92, 0, Math.PI * 2);
+    ctx.fillStyle = BLUE;
+    ctx.shadowColor = 'rgba(22,69,255,0.9)';
+    ctx.shadowBlur = 40;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = '900 92px Poppins, sans-serif';
+    ctx.fillText('VS', half, h / 2 + 6);
+  }
+
+  // The LED rows: faint scan lines, light enough not to dim the panel from the stands.
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
+}
+
+/** The video board over the far stand: a dark housing with depth, its LED face, a light strip underneath. */
+function BigScreen({ show }: { show: ScreenShow }) {
+  const key = JSON.stringify(show);
   const texture = useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 256;
-    const ctx = c.getContext('2d')!;
-    ctx.fillStyle = '#05080f';
-    ctx.fillRect(0, 0, 1024, 256);
-    ctx.strokeStyle = '#1CB0F6';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(6, 6, 1012, 244);
-    ctx.fillStyle = '#FFE500';
-    // Shrunk to fit long names.
-    let size = 110;
-    ctx.font = `bold ${size}px Poppins, sans-serif`;
-    while (size > 40 && ctx.measureText(text).width > 960) {
-      size -= 6;
-      ctx.font = `bold ${size}px Poppins, sans-serif`;
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 512, 132);
+    c.width = SCREEN.w;
+    c.height = SCREEN.h;
+    drawScreen(c.getContext('2d')!, JSON.parse(key) as ScreenShow);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
     return t;
-  }, [text]);
+  }, [key]);
   useEffect(() => () => texture.dispose(), [texture]);
   return (
-    <mesh position={[0, 13, -27]}>
-      <planeGeometry args={[26, 6.5]} />
-      <meshBasicMaterial map={texture} toneMapped={false} />
-    </mesh>
+    <group position={[0, 13, -27]}>
+      <mesh position={[0, 0, -0.5]}>
+        <boxGeometry args={[27.4, 7.9, 0.9]} />
+        <meshStandardMaterial color="#141a2a" metalness={0.55} roughness={0.45} />
+      </mesh>
+      <mesh position={[0, -4.05, -0.3]}>
+        <boxGeometry args={[27.4, 0.22, 0.6]} />
+        <meshBasicMaterial color="#1CB0F6" toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.01]}>
+        <planeGeometry args={[26, 6.5]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </group>
   );
 }
 
@@ -220,7 +320,7 @@ export function SearchStadium3D({
         <Lights live={live} />
         <StadiumPitch />
         <Stadium3D scene={scene} text="" clock={clock} brightness={brightness} fill={crowd} exterior glow={glow} cutaway />
-        <BigScreen text={opponent ? `${self.name}  vs  ${opponent.name}` : reveal ? `${self.name}  vs  ???` : fill(c.search.screenSearching, { clock: clockText(seconds) })} />
+        <BigScreen show={opponent || reveal ? { kind: 'pair', left: self.name, right: opponent?.name ?? '???' } : { kind: 'search', label: fill(c.search.screenSearching, { clock: '' }).trim(), clock: clockText(seconds), seconds }} />
         <Camera live={live} phone={phone} startedAt={startedAt} />
       </Canvas>
       )}
@@ -230,7 +330,7 @@ export function SearchStadium3D({
       {/* A soft vignette, darker behind the header so its text always reads. */}
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: 'linear-gradient(180deg, rgba(5,9,22,0.72) 0%, rgba(5,9,22,0.25) 14%, transparent 26%), radial-gradient(120% 90% at 50% 55%, transparent 55%, rgba(3,6,16,0.55) 100%)' }}
+        style={{ background: 'linear-gradient(180deg, rgba(5,9,22,0.72) 0%, rgba(5,9,22,0.25) 14%, transparent 26%), radial-gradient(130% 100% at 50% 50%, transparent 65%, rgba(3,6,16,0.28) 100%)' }}
       />
       <div className={cn('pointer-events-none absolute inset-x-0 text-center', phone ? 'top-[max(14px,env(safe-area-inset-top))] px-4' : 'top-6')}>
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-yellow sm:text-xs">{c.search.eyebrow}</p>

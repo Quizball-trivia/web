@@ -63,6 +63,7 @@ function isPaniniData(v: unknown): v is PaniniData {
 export function usePaniniData(): { source: PaniniSource; data: PaniniData } {
   const [state, setState] = useState<{ source: PaniniSource; data: PaniniData }>({ source: "loading", data: FALLBACK });
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") return;
     let live = true;
     fetch(PANINI_URL)
       .then((r) => (r.ok ? r.json() : null))

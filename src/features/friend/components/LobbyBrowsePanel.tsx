@@ -46,8 +46,8 @@ export function LobbyBrowsePanel({ onJoin, isJoiningCode, onActionTriggered }: L
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 font-poppins sm:gap-3">
-        <label className="relative min-w-0 flex-1">
+      <div className="flex flex-wrap items-center gap-2 font-poppins sm:gap-3">
+        <label className="relative min-w-0 flex-1 max-[400px]:basis-full">
           <Search
             aria-hidden
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/75 sm:left-5 sm:size-5"
@@ -61,10 +61,10 @@ export function LobbyBrowsePanel({ onJoin, isJoiningCode, onActionTriggered }: L
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
-        <label className="relative shrink-0">
+        <label className="relative shrink-0 max-[400px]:grow">
           <select
             aria-label={t("friendHub.browseRooms")}
-            className="h-12 cursor-pointer appearance-none rounded-2xl bg-white/10 pl-3 pr-8 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-brand-yellow sm:h-14 sm:pl-5 sm:pr-11"
+            className="h-12 max-[400px]:w-full cursor-pointer appearance-none rounded-2xl bg-white/10 pl-3 pr-8 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-brand-yellow sm:h-14 sm:pl-5 sm:pr-11"
             value={filter}
             onChange={(event) => setFilter(event.target.value === "open" ? "open" : "all")}
           >

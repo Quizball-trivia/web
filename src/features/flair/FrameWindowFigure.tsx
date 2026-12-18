@@ -165,8 +165,8 @@ function openingMask(inset: number) {
   return v;
 }
 
-/** The flag badge's centre: on the card's right edge where the lower point begins, outside the opening. */
-const FLAG_AT = [198, 280] as const;
+/** The flag badge's centre: inside the card's top-right corner, clear of the rounded edge and the player's head. */
+const FLAG_AT = [158, 58] as const;
 
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
 

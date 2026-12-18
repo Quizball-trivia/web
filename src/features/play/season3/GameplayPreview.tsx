@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import updatedPreviews from "./previewVersions.json";
 
 const SnippetStage = dynamic(() => import("@/features/play-redesign/v2/Snippets").then(m => m.SnippetStage));
 const ExtraPreview = dynamic(() => import("./gamePage/ExtraPreview"));
@@ -34,7 +35,11 @@ const recordings = new Set([
   "shared-player",
   "sky-shot",
   "tenable",
+  "ultimo",
 ]);
+
+// Re-recorded in the 3D match stage; the rest still play their v5 clip.
+const v6 = new Set(updatedPreviews);
 
 const aliases: Record<string, string> = {
   "dato-falso": "dato-falso-futbolero",
@@ -54,14 +59,17 @@ export function GameDetailPreview({ slug }: { slug: string }) {
 export function GameplayPreview({ slug, glow, detail = false }: { slug: string; glow: string; detail?: boolean }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
-  const path = `/assets/play-previews/v5/${slug}`;
+  const path = `/assets/play-previews/${v6.has(slug) ? "v6" : "v5"}/${slug}`;
 
   useEffect(() => {
     const video = ref.current;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (!video) return;
     if (detail && !video.src) video.src = path + ".mp4";
-    if (connection?.saveData || !window.IntersectionObserver) return;
+    if (connection?.saveData || !window.IntersectionObserver) {
+      if (detail) video.controls = true;
+      return;
+    }
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
@@ -69,6 +77,7 @@ export function GameplayPreview({ slug, glow, detail = false }: { slug: string; 
     function syncPlayback() {
       if (!video) return;
       window.clearTimeout(timer);
+      if (detail && motion.matches) video.controls = true;
       if (!visible || document.hidden || motion.matches) {
         video.pause();
         return;
@@ -78,7 +87,8 @@ export function GameplayPreview({ slug, glow, detail = false }: { slug: string; 
         if (!video.src) video.src = path + ".mp4";
         video.muted = true;
         void video.play().catch(() => {
-          // Some browsers block autoplay even when muted. Keep the poster.
+          // Let the viewer start playback if the WebView blocks autoplay.
+          if (detail && ref.current === video && visible && !document.hidden) video.controls = true;
         });
       };
       if (detail) play();
@@ -113,7 +123,7 @@ export function GameplayPreview({ slug, glow, detail = false }: { slug: string; 
       height={600}
       className="absolute inset-0 size-full"
       style={{ objectFit: "contain" }}
-      controls={detail}
+      controls={detail && process.env.NEXT_PUBLIC_NATIVE_APP !== "1"}
       aria-hidden={detail ? undefined : true}
       muted
       playsInline

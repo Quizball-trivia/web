@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 export interface LeaderboardSelectOption<T extends string> {
   value: T;
   label: string;
+  /** Shown instead of `label` on phones when the select fills a narrow slot ("S3" for "Season 3"). */
+  shortLabel?: string;
   /** Optional leading glyph for the row (e.g. a trophy on finished seasons). */
   icon?: LucideIcon;
 }
@@ -24,6 +26,8 @@ interface LeaderboardSelectProps<T extends string> {
   ariaLabel: string;
   /** Event mode swaps brand orange for the Betsson accent. */
   accentHex?: string;
+  /** Fills its slot (beside the board card) instead of sitting at its own height. */
+  fill?: boolean;
 }
 
 export function LeaderboardSelect<T extends string>({
@@ -34,6 +38,7 @@ export function LeaderboardSelect<T extends string>({
   onChange,
   ariaLabel,
   accentHex,
+  fill = false,
 }: LeaderboardSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value) ?? options[0];
@@ -48,16 +53,24 @@ export function LeaderboardSelect<T extends string>({
           aria-label={ariaLabel}
           aria-haspopup="listbox"
           aria-expanded={open}
-          className="flex h-11 min-w-0 items-center gap-2 rounded-lg border bg-black/40 px-2.5 text-left transition-colors hover:bg-black/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className={cn(
+            "flex min-w-0 items-center gap-2 rounded-lg border bg-black/40 px-2.5 text-left transition-colors hover:bg-black/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+            fill ? "size-full rounded-xl border-2 max-sm:gap-1 max-sm:px-1.5" : "h-11",
+          )}
           style={{ borderColor: accent }}
         >
-          <Icon className="size-3.5 shrink-0" aria-hidden style={{ color: accent }} />
-          <span className="min-w-0 leading-none">
-            <span className="block text-[8px] font-black uppercase tracking-[0.16em] text-white/50">
+          <Icon className={cn("size-3.5 shrink-0", fill && "max-sm:hidden")} aria-hidden style={{ color: accent }} />
+          <span className={cn("min-w-0 leading-none", fill && "flex-1")}>
+            <span className="block text-[9px] leading-tight [overflow-wrap:anywhere] font-black uppercase sm:tracking-[0.16em] text-white/50">
               {eyebrow}
             </span>
             <span className="mt-0.5 block truncate text-[11px] font-black uppercase tracking-wide text-white">
-              {selected?.label}
+              {fill && selected?.shortLabel ? (
+                <>
+                  <span className="sm:hidden">{selected.shortLabel}</span>
+                  <span className="max-sm:hidden">{selected.label}</span>
+                </>
+              ) : selected?.label}
             </span>
           </span>
           <ChevronDown

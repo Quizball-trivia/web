@@ -355,7 +355,7 @@ export function TierPill({ s, h }: { s: Side; h: number }) {
   return (
     <span ref={wrap} className="relative flex min-w-0 max-w-full overflow-hidden">
       <span ref={measure} className="pointer-events-none invisible absolute left-0 top-0 flex w-max flex-col items-start" aria-hidden>
-        {steps.map((t) => <span key={t} className={pill} style={style}>{t}</span>)}
+        {steps.map((t, i) => <span key={i} className={pill} style={style}>{t}</span>)}
       </span>
       <span className={cn(pill, 'min-w-0 max-w-full')} style={style} data-showdown-rp data-rank-step={step}>{steps[step]}</span>
     </span>

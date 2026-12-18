@@ -86,7 +86,7 @@ export function TierFrameAvatar({
             cardWidth={cardW}
             mirror={mirrorAvatar}
             countryCode={countryCode}
-            flagSize={Math.round(frame * 0.3)}
+            flagSize={Math.round(frame * 0.24)}
           />
         </div>
       </div>

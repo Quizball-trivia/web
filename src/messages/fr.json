@@ -1,4 +1,17 @@
 {
+  "deviceStore": {
+    "topUpsUnavailable": "L’achat de pièces est indisponible pour le moment. Tu peux toujours dépenser tes pièces.",
+    "month": "Mensuel",
+    "year": "Annuel",
+    "renew": "Renouvellement automatique jusqu’à résiliation.",
+    "manage": "Gérer l’abonnement",
+    "restore": "Restaurer les achats",
+    "restored": "Achats restaurés.",
+    "none": "Aucun achat à restaurer.",
+    "retry": "Réessaie ou restaure tes achats.",
+    "until": "Actif jusqu’au {date}",
+    "original": "Gère cet abonnement sur la plateforme d’achat."
+  },
   "season3": {
     "eyebrow": "SAISON 3 · TA VOIX",
     "voteQuestion": "Faut-il supprimer ces manches de la saison 3 ? Vote pour chacune séparément.",
@@ -3657,6 +3670,14 @@
         "recent": "Parties récentes",
         "more": "Tout voir ({count})",
         "less": "Voir moins"
+      },
+      "skyShot": {
+        "streakKeep": "Termine aujourd’hui pour passer à {next}",
+        "streakSafe": "C’est fait pour aujourd’hui. Reviens demain pour {next}",
+        "streakStart": "Joue aujourd’hui pour lancer une série",
+        "notPlayed": "Pas joué",
+        "you": "Toi",
+        "fullTable": "Classement complet"
       }
     }
   },
@@ -4344,6 +4365,30 @@
     }
   },
   "profileCollection": {
+    "shelf": {
+      "profile": "Profil",
+      "showcase": "Vitrine",
+      "rarest": "Les plus rares",
+      "swipe": "Balayer",
+      "next": "À suivre",
+      "locked": "À gagner",
+      "view": "Tout voir",
+      "honours": "Médailles et titres",
+      "all": "Tous les objets de collection",
+      "type": "Par type",
+      "source": "Comment les obtenir",
+      "closest": "Bientôt débloqués",
+      "road": "Pass de saison",
+      "signature": "Succès par jeu",
+      "mastery": "Maîtrise",
+      "goat": "GOAT",
+      "topfan": "Meilleur fan",
+      "streak": "Séries",
+      "league": "Ligue du week-end",
+      "feats": "Exploits",
+      "title": "Titre",
+      "badge": "Badge"
+    },
     "tabs": {
       "overview": "Aperçu",
       "collection": "Collection",

@@ -174,7 +174,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
       {sections.seasonRoad}
       <div ref={room} className="scroll-mt-4 md:grid md:grid-cols-[280px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
         <aside className="md:sticky md:top-4 md:self-start">
-          <div className="flex flex-row items-center gap-4 rounded-[18px] bg-white/[0.05] p-4 md:max-h-[calc(100dvh-112px)] md:flex-col md:items-stretch">
+          <div className="flex flex-row items-center gap-2 rounded-[18px] bg-white/[0.05] p-3 sm:gap-4 sm:p-4 md:max-h-[calc(100dvh-112px)] md:flex-col md:items-stretch">
             <DressingRoomPlayer customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
             <nav aria-label={t("store.dressingRoom.sections")} className="min-h-0 min-w-0 flex-auto overflow-y-auto [scrollbar-width:thin] max-md:hidden">
               {renderGroups(false)}
@@ -183,9 +183,9 @@ export function DressingRoom({ sections, present, counts, header, customization 
             <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:hidden">
               {shownGroup?.title && <span className="px-1 font-poppins text-[11px] font-bold uppercase tracking-[0.12em] text-white/45">{t(shownGroup.title)}</span>}
               <button type="button" onClick={() => setListOpen(true)} data-dressing-picker aria-haspopup="dialog"
-                className="flex h-12 w-full items-center gap-2.5 rounded-[14px] bg-white px-3.5 text-left font-poppins text-[15px] font-bold text-black">
-                {ShownIcon && <ShownIcon className="size-5 shrink-0" />}
-                <span className="flex-1 truncate">{shown ? titleOf(shown) : ""}</span>
+                className="flex min-h-12 w-full items-center gap-1.5 rounded-[14px] bg-white px-2 py-2 text-start font-poppins text-[14px] sm:gap-2.5 sm:px-3.5 sm:text-[15px] font-bold text-black">
+                {ShownIcon && <ShownIcon className="size-5 shrink-0 max-[375px]:hidden" />}
+                <span className="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{shown ? titleOf(shown) : ""}</span>
                 {shown && counts[shown] && shown !== "coins" ? <span className="text-[12px] font-semibold text-black/50">{counts[shown]}</span> : null}
                 <ChevronDown className="size-5 shrink-0" />
               </button>

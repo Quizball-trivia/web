@@ -104,11 +104,12 @@ export interface ProfileSeason3Props {
 /** The favourite club as its crest (the name for screen readers and as a tooltip); the name alone when it has no crest. */
 function ClubMark({ club }: { club: string }) {
   const c = getClub(club);
-  if (!c?.logo) return <span className="max-w-[200px] truncate">{c?.label ?? club}</span>;
+  const [failed, setFailed] = useState<string>();
+  if (!c?.logo || failed === c.logo) return <span className="max-w-full [overflow-wrap:anywhere]">{c?.label ?? club}</span>;
   return (
     <span className="inline-flex items-center gap-1.5" title={c.label}>
       {/* eslint-disable-next-line @next/next/no-img-element -- remote club crest, small and fixed size */}
-      <img src={c.logo} alt={c.label} width={22} height={22} className="size-[22px] object-contain" loading="lazy" />
+      <img src={c.logo} onError={() => setFailed(c.logo)} alt={c.label} width={22} height={22} className="size-[22px] object-contain" loading="lazy" />
       <span className="sr-only">{c.label}</span>
     </span>
   );
@@ -303,7 +304,7 @@ export function ProfileSeason3({
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-3 font-poppins md:px-6 lg:pt-8" data-profile-s3={viewMode}>
       <div className="relative">
-      {isSelf && <ProfileStadiumPicker className="absolute right-3 top-3 z-10 md:right-4 md:top-4" />}
+      {isSelf && <ProfileStadiumPicker className="relative z-10 mb-2 ms-auto flex w-fit md:absolute md:end-4 md:top-4" />}
       <ProfileStadiumBackdrop stadium={homeStadium}>
       <div className="flex items-center gap-3 md:gap-7">
         <div className="relative flex w-[112px] shrink-0 flex-col items-center md:w-[150px]" data-profile-card>
@@ -460,7 +461,7 @@ function NameBlock({
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          <h1 className="truncate text-[26px] uppercase leading-none text-white md:text-[40px]" style={poppins} title={name} data-profile-name>{name}</h1>
+          <h1 className="min-w-0 [overflow-wrap:anywhere] text-[clamp(20px,6vw,26px)] uppercase leading-tight text-white md:text-[40px]" style={poppins} title={name} data-profile-name>{name}</h1>
           {isSelf && (canEdit ? (
             <button
               type="button"

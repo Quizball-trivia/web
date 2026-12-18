@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeStore, useDeviceStore } from "@/features/store/nativeBilling";
 import { useEffect, useRef } from "react";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { createPortal } from "react-dom";
@@ -79,7 +80,8 @@ function Shell({ open, busy, onClose, children, label }: { open: boolean; busy: 
 
 function BundleRow({ packs, bundle, unlocked, busy, onBuy }: { packs: readonly AuctionFriendlyPack[]; bundle: AuctionPackBundle; unlocked: ReadonlySet<string>; busy: boolean; onBuy: () => void }) {
   const { t } = useLocale();
-  const save = bundleSavePercent(packs, bundle, unlocked);
+  const device = useDeviceStore();
+  const save = nativeStore ? 0 : bundleSavePercent(packs, bundle, unlocked);
   const separate = bundleSeparateCents(packs, bundle, unlocked);
   return (
     <button type="button" disabled={busy} onClick={onBuy} data-pack-buy="bundle" className={`${styles.bundle} relative mt-6 block w-full text-left disabled:opacity-60`}>
@@ -91,8 +93,8 @@ function BundleRow({ packs, bundle, unlocked, busy, onBuy }: { packs: readonly A
           {save > 0 && <span className="block text-sm font-bold text-brand-yellow">{t("auctionPacks.save", { percent: save })}</span>}
         </span>
         <span className="flex shrink-0 flex-col items-end">
-          {separate > bundle.priceCents && <s className="text-xs font-bold text-white/40 tabular-nums">{formatUsd(separate)}</s>}
-          <b className="text-2xl font-black leading-none text-brand-yellow tabular-nums">{formatUsd(bundle.priceCents)}</b>
+          {!nativeStore && separate > bundle.priceCents && <s className="text-xs font-bold text-white/40 tabular-nums">{formatUsd(separate)}</s>}
+          <b className="text-2xl font-black leading-none text-brand-yellow tabular-nums">{nativeStore ? device.price(bundle.productSlug) ?? "—" : formatUsd(bundle.priceCents)}</b>
         </span>
       </span>
     </button>
@@ -101,8 +103,9 @@ function BundleRow({ packs, bundle, unlocked, busy, onBuy }: { packs: readonly A
 
 export function PackSheet({ target, packs, bundle, unlocked, busy, onBuy, onClose }: PackSheetProps) {
   const { t, locale } = useLocale();
+  const device = useDeviceStore();
   const pack = target?.kind === "pack" ? packs.find((entry) => entry.slug === target.slug) ?? null : null;
-  const open = target !== null && (target.kind === "bundle" ? bundle !== null : pack !== null && pack.productSlug !== null);
+  const open = target !== null && (!nativeStore || !!device.price(target.kind === "bundle" ? bundle?.productSlug : pack?.productSlug)) && (target.kind === "bundle" ? bundle !== null : pack !== null && pack.productSlug !== null);
   const label = pack ? packTitle(pack, locale) : bundle ? t("auctionPacks.bundleTitle", { count: bundle.packs.length }) : "";
 
   return (
@@ -135,16 +138,16 @@ export function PackSheet({ target, packs, bundle, unlocked, busy, onBuy, onClos
               <Users className="size-6 shrink-0" aria-hidden="true" />
               {t("auctionPacks.buyOnce")}
             </p>
-            {bundle && <BundleRow packs={packs} bundle={bundle} unlocked={unlocked} busy={busy} onBuy={() => onBuy(bundle.productSlug)} />}
+            {bundle && (!nativeStore || device.price(bundle.productSlug)) && <BundleRow packs={packs} bundle={bundle} unlocked={unlocked} busy={busy} onBuy={() => onBuy(bundle.productSlug)} />}
             <button
               type="button"
               disabled={busy}
               onClick={() => onBuy(pack.productSlug!)}
               data-pack-buy="single"
-              className={`${bundle ? "mt-3" : "mt-5"} flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-yellow text-base font-black text-black shadow-[0_6px_20px_rgba(255,229,0,0.3)] transition-transform hover:brightness-105 active:scale-[0.99] disabled:opacity-60`}
+              className={`${bundle ? "mt-3" : "mt-5"} flex min-h-14 px-3 py-2 w-full items-center justify-center gap-2 rounded-2xl bg-brand-yellow text-base font-black text-black shadow-[0_6px_20px_rgba(255,229,0,0.3)] transition-transform hover:brightness-105 active:scale-[0.99] disabled:opacity-60`}
             >
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-              {t("auctionPacks.onlyPack", { pack: packTitle(pack, locale), price: formatUsd(pack.priceCents) })}
+              {t("auctionPacks.onlyPack", { pack: packTitle(pack, locale), price: nativeStore ? device.price(pack.productSlug) ?? "—" : formatUsd(pack.priceCents) })}
             </button>
           </div>
         </div>
@@ -173,13 +176,13 @@ export function PackSheet({ target, packs, bundle, unlocked, busy, onBuy, onClos
             disabled={busy}
             onClick={() => onBuy(bundle.productSlug)}
             data-pack-buy="bundle"
-            className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-yellow text-base font-black text-black transition-transform active:scale-[0.99] disabled:opacity-60"
+            className="mt-5 flex min-h-14 px-3 py-2 w-full items-center justify-center gap-2 rounded-2xl bg-brand-yellow text-base font-black text-black transition-transform active:scale-[0.99] disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {t("auctionPacks.getAll", { count: bundle.packs.length, price: formatUsd(bundle.priceCents) })}
+            {t("auctionPacks.getAll", { count: bundle.packs.length, price: nativeStore ? device.price(bundle.productSlug) ?? "—" : formatUsd(bundle.priceCents) })}
           </button>
           <p className="mt-2.5 text-center text-xs font-semibold text-white/75">
-            {t("auctionPacks.separately", { price: formatUsd(bundleSeparateCents(packs, bundle, unlocked)) })}
+            {!nativeStore && t("auctionPacks.separately", { price: formatUsd(bundleSeparateCents(packs, bundle, unlocked)) })}
           </p>
         </div>
       )}

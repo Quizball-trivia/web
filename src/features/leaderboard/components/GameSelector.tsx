@@ -100,7 +100,10 @@ function GameStrip({ value, onChange, games }: GameSelectorProps & { games: read
             >
               {art && <Image unoptimized src={ART + art.image} width={44} height={44} alt="" className="size-11 shrink-0 object-contain" />}
               <span className="min-w-0 [overflow-wrap:anywhere]">
-                {name}
+                {slug === "auction" ? <>
+                  <span className="sm:hidden">{t("auction2.title")}</span>
+                  <span className="max-sm:hidden">{name}</span>
+                </> : name}
               </span>
             </button>
           );

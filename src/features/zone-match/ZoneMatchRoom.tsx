@@ -637,12 +637,12 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
-    {rank && rank.state !== 'unrated' && (
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+8px)] z-[60] flex justify-center px-4" data-zm-rank-result={rank.state}>
-        <RankResultChip className="pointer-events-auto" result={rank} locale={locale} returnTo="/ranked2" />
-      </div>
-    )}
     <FullTime
+      rankResult={rank && rank.state !== 'unrated' ? (
+        <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
+          <RankResultChip result={rank} locale={locale} returnTo="/ranked2" />
+        </div>
+      ) : null}
       state={view.match}
       player={seats.player}
       opponent={seats.opponent}

@@ -594,7 +594,15 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
   // Verified: the question is on its way from the server (served only when it opens).
   if (verified && !currentView && finalMoney === null) {
-    return <div className="fixed inset-0 z-40 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" aria-busy="true" />;
+    const done = verified.attempt.state === "finished";
+    return (
+      <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat p-6 text-center font-poppins text-white">
+        <p role="status">{t(done ? "dailyGames.hubUnavailable" : "dailyGames.loadingQuestions")}</p>
+        <button type="button" onClick={onBack} className="min-h-12 rounded-full bg-white/10 px-6 py-2 text-sm font-bold">
+          {t("dailyGames.unavailableBack")}
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -982,7 +990,6 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
         onOpenChange={setShowQuitDialog}
         onQuit={onBack}
         title={t("dailyQuit.quitMoneyDrop")}
-        description={`You'll lose your current balance of ${formatMoney(currentMoney)}.`}
       />
 
       <DailyChallengeCompleteModal

@@ -35,8 +35,8 @@ export const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-
 export function Logo({ words, className }: { words: readonly [string, string]; className?: string }) {
   return (
     <h1 className={cn("-skew-x-6 font-black uppercase italic leading-[0.82] tracking-tight drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]", className)} style={poppins}>
-      <span className="block text-white">{words[0]}</span>
-      <span className="block text-brand-yellow">{words[1]}</span>
+      <span className="block leading-[0.95] text-white">{words[0]}</span>
+      <span className="block leading-[0.95] text-brand-yellow">{words[1]}</span>
     </h1>
   );
 }
@@ -58,12 +58,12 @@ export function TimerRing({ seconds, share, urgent }: { seconds: number; share: 
 /** The day's kicks as a row of slots: what each one reached, and which one is up. */
 export function Pips({ results, current, total }: { results: ReadonlyArray<{ tier: number | null }>; current: number | null; total: number }) {
   return (
-    <ol className="flex items-center gap-1.5" data-sky-shot-pips>
+    <ol className="flex min-w-0 flex-1 items-center justify-center gap-0.5 sm:gap-1.5" data-sky-shot-pips>
       {Array.from({ length: total }, (_, i) => {
         const done = results[i];
         return (
-          <li key={i} className={cn("flex size-8 items-center justify-center rounded-full border text-sm", done ? "border-white/25 bg-black/55" : i === current ? "animate-pulse border-brand-yellow bg-brand-yellow/25" : "border-white/20 bg-black/30")}>
-            {done ? (done.tier === null ? <X className="size-4 text-brand-red-soft" strokeWidth={3} aria-hidden /> : TIER_EMOJI[done.tier]) : <span className="size-1.5 rounded-full bg-white/50" />}
+          <li key={i} className={cn("flex aspect-square min-w-0 w-8 shrink items-center justify-center rounded-full border text-[clamp(10px,3.3vw,14px)]", done ? "border-white/25 bg-black/55" : i === current ? "animate-pulse border-brand-yellow bg-brand-yellow/25" : "border-white/20 bg-black/30")}>
+            {done ? (done.tier === null ? <X className="size-4 max-w-full text-brand-red-soft" strokeWidth={3} aria-hidden /> : TIER_EMOJI[done.tier]) : <span className="size-1.5 rounded-full bg-white/50" />}
           </li>
         );
       })}
@@ -75,11 +75,11 @@ export function Pips({ results, current, total }: { results: ReadonlyArray<{ tie
 export function AltitudeGauge({ marker, score, labels = false }: { marker?: RefObject<HTMLDivElement | null>; /** The run's score so far: marks it has passed light up. */ score: number; labels?: boolean }) {
   const height = heightOfScore(score);
   return (
-    <div className="pointer-events-none absolute bottom-[30%] right-2 top-[24%] w-9" aria-hidden data-sky-shot-gauge>
+    <div className="pointer-events-none absolute bottom-[30%] right-2 top-[24%] w-9" dir="ltr" aria-hidden data-sky-shot-gauge>
       <div className="absolute inset-y-0 right-3 w-1 rounded-full bg-white/20" />
       {ALTITUDE_MARKS.map((mark, i) => (
         <div key={i} className="absolute right-0 flex translate-y-1/2 flex-row items-center justify-end gap-1" style={{ bottom: `${(mark.y / TOP_Y) * 100}%` }}>
-          {labels && <span className="whitespace-nowrap rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[Math.min(i, TIER_GLOW.length - 1)] }}>{formatAltitude(mark.metres)}</span>}
+          {labels && <span className="whitespace-nowrap rounded-full bg-black/80 px-2 py-0.5 text-[11px] font-black tabular-nums backdrop-blur-sm" style={{ ...poppins, color: TIER_GLOW[Math.min(i, TIER_GLOW.length - 1)] }}>{formatAltitude(mark.metres)}</span>}
           <span className={cn("text-base drop-shadow", labels || height >= mark.y ? "opacity-100" : "opacity-55")}>{mark.emoji}</span>
           <span className="h-0.5 w-3 rounded-full bg-white/70" />
         </div>

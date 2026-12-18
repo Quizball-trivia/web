@@ -38,6 +38,7 @@ import {
 } from "@/lib/avatars/parts";
 import {
   customizationFromAvatarValue,
+  resolveAvatarCustomization,
 } from "@/lib/avatars";
 import { useAuthStore } from "@/stores/auth.store";
 import { isUnlimitedDevEmail } from "@/lib/auth/devUnlimited";
@@ -171,7 +172,12 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const [buyModal, setBuyModal] = useState<BuyModalState | null>(null);
   /** Currently saved customization (decoded from avatar_url). */
   const currentCustomization = useMemo<AvatarCustomization>(() => {
-    return localPreview?.customization ?? authUser?.avatar_customization ?? customizationFromAvatarValue(authUser?.avatar_url ?? player.avatarCustomization?.base);
+    // Resolve a frame-only or kit-only profile before setting a structured
+    // slot. Otherwise the first jersey silently removes the default hair.
+    return resolveAvatarCustomization(
+      localPreview?.customization ?? authUser?.avatar_customization ??
+      customizationFromAvatarValue(authUser?.avatar_url ?? player.avatarCustomization?.base),
+    );
   }, [localPreview?.customization, authUser?.avatar_customization, authUser?.avatar_url, player.avatarCustomization?.base]);
 
   /** Set of part ids the user already owns (free defaults + purchased). */
@@ -353,19 +359,22 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     });
   }, [productsBySlug]);
 
-  const purchasePending = checkoutMutation.isPending || coinPurchaseMutation.isPending;
+  const [equipping, setEquipping] = useState(false);
+  const purchasePending = equipping || checkoutMutation.isPending || coinPurchaseMutation.isPending;
 
   /** Persist structured customization to the backend. */
   const persistCustomization = async (next: AvatarCustomization) => {
     try {
-      if (localPreview) { localPreview.onEquip(next); return; }
+      if (localPreview) { localPreview.onEquip(next); return true; }
       const updated = await updateMe({ avatar_customization: next });
       updateStats({ avatarCustomization: next });
       if (authUser) {
         setAuthenticated({ ...authUser, avatar_customization: updated.avatar_customization ?? next });
       }
+      return true;
     } catch {
       toast.error(t("store.couldNotSaveAvatar"));
+      return false;
     }
   };
 
@@ -410,7 +419,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   // must not consult the wallet for an owned part in equip mode.
   const modalCanConfirm = affordabilityAllowsConfirm(buyModal?.mode, modalAffordable);
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!buyModal || purchasePending) return;
     if (localPreview) {
       if (!buyModal.avatarPart) return;
@@ -424,7 +433,10 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     }
     if (buyModal.mode === "equip" && buyModal.avatarPart) {
       const part = buyModal.avatarPart;
-      void persistCustomization({ ...currentCustomization, [part.slot]: part.id });
+      setEquipping(true);
+      const saved = await persistCustomization({ ...currentCustomization, [part.slot]: part.id });
+      setEquipping(false);
+      if (!saved) return;
       trackAvatarPartEquipped(part.slot, part.id);
       toast.success(t("store.equipped", { name: translatePartName(part.name) }));
       setBuyModal(null);
@@ -729,7 +741,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
         {!isLocalPreview && <PurchaseReturn />}
         <StoreSearchProvider enabled={searchEnabled} parts={partLists} kitIds={kitIds} rarities={partRarities}>
         {/* --coins: cards whose price is above it grey out in CSS (afford.module), with no re-render on a balance change. */}
-        <div ref={searchEnabled ? setStoreRoot : undefined} className={cn("container mx-auto max-w-5xl py-8 space-y-14 px-4 md:px-0", searchEnabled && "pt-3")}
+        <div ref={searchEnabled ? setStoreRoot : undefined} className={cn("container mx-auto max-w-5xl py-8 space-y-4 md:space-y-14 px-4 md:px-0", searchEnabled && "pt-3")}
           style={s3Coins !== null ? ({ ["--coins" as string]: s3Coins } as CSSProperties) : undefined}>
 
           {searchEnabled ? (

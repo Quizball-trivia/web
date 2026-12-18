@@ -163,17 +163,17 @@ export function ItemCard({
       // animated frame on the page (its card animations) slow on weak phones. Its box keeps the card's own shape (the
       // same ratio and minimum height), so a skipped card holds exactly its size; the clip margin keeps the image's soft
       // shadow.
-      className={`relative flex flex-col${SEASON_3_ENABLED ? " aspect-[4/5] min-h-[218px] [content-visibility:auto] [overflow-clip-margin:16px] [contain-intrinsic-size:auto_225px] sm:min-h-[270px]" : ""}${coins != null && !owned ? ` ${afford.card}` : ""}`}
+      className={`relative flex flex-col${SEASON_3_ENABLED ? " w-full min-w-0 sm:aspect-[4/5] min-h-[218px] [content-visibility:auto] [overflow-clip-margin:16px] [contain-intrinsic-size:auto_225px] sm:min-h-[270px]" : ""}${coins != null && !owned ? ` ${afford.card}` : ""}`}
       style={coins != null && !owned && priceValue > 0 ? ({ ["--price" as string]: priceValue } as CSSProperties) : undefined}
     >
       <div
-        className="relative flex min-h-[218px] flex-col rounded-[16px] border-[3px] aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
+        className="relative flex w-full min-w-0 min-h-[218px] flex-col rounded-[16px] border-[3px] sm:aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
         style={{ backgroundColor: CARD_BG, borderColor: PURPLE }}
       >
         <RarityDot rarity={rarity} label={rarity ? t(`store.rarity.${rarity}` as MessageKey) : undefined} />
         {/* Title */}
         <div
-          className={`line-clamp-2 min-h-[2.3em] min-w-0 break-words text-center text-[11px] uppercase leading-[1.15] text-white sm:text-[16px]${rarity && rarity !== "starter" ? " px-2" : ""}`}
+          className={`sm:line-clamp-2 min-h-[2.3em] min-w-0 break-words text-center text-[11px] uppercase leading-[1.15] text-white sm:text-[16px]${rarity && rarity !== "starter" ? " px-3 sm:px-2" : ""}`}
           style={poppins}
         >
           {name}

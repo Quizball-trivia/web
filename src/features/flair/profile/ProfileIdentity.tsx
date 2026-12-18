@@ -40,11 +40,11 @@ export function ProfilePins({ flair, isSelf, userId, onPinBadges, className }: {
   if (pins.length === 0) {
     if (!isSelf || !flair || !loadout?.badgesEnabled) return null;
     return (
-      <div className={cn("mt-3 flex items-center gap-3", className)} data-profile-pins="empty">
+      <div className={cn("mt-3 flex flex-wrap items-center gap-3", className)} data-profile-pins="empty">
         <button
           type="button"
           onClick={onPinBadges}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-dashed border-white/25 px-3.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/75 transition-colors hover:bg-white/[0.06]"
+          className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-dashed border-white/25 px-3.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/75 transition-colors hover:bg-white/[0.06]"
         >
           <Pin className="size-3.5" aria-hidden />
           {copy.ui.pinBadges}
@@ -54,8 +54,8 @@ export function ProfilePins({ flair, isSelf, userId, onPinBadges, className }: {
     );
   }
   return (
-    <div className={cn("mt-3 flex items-center gap-2", className)} data-profile-pins>
-      <ul className="flex items-center gap-1.5" aria-label={copy.ui.pinned}>
+    <div className={cn("mt-3 flex flex-wrap items-center gap-2", className)} data-profile-pins>
+      <ul className="flex flex-wrap items-center gap-1.5" aria-label={copy.ui.pinned}>
         {pins.map((pin, i) => (
           <li key={pin.ref} title={pin.name} className="relative" data-pin={i + 1}>
             <BadgeMedal art={pin.art} grade={pin.grade} size={40} label={pin.name} />
@@ -64,7 +64,7 @@ export function ProfilePins({ flair, isSelf, userId, onPinBadges, className }: {
       </ul>
       <Link
         href={cabinetHref}
-        className="ml-1 inline-flex items-center gap-0.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-brand-yellow hover:underline"
+        className="inline-flex max-w-full items-center gap-0.5 [overflow-wrap:anywhere] font-poppins text-[12px] font-bold uppercase tracking-wide text-brand-yellow hover:underline"
         data-profile-cabinet-link
       >
         {copy.ui.seeAll}

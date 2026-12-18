@@ -122,10 +122,11 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   const isVisitor = !!groupKind && !!groupValue && groupValue !== mine;
   const showStandings = !noBoard && !rankLayer && !!groupKind && view === "standings";
   const topThree = entries ? entries.slice(0, 3) : [];
+  const besideCard = !!groupKind && !!groupValue;
   const seasonPicker = noBoard || !isRanked || showStandings
     ? undefined
     : seasonsPending
-      ? <SeasonSelectSkeleton />
+      ? <SeasonSelectSkeleton className={besideCard ? "h-full w-full rounded-xl" : undefined} />
       : seasonOptions.length > 1
         ? (
           <LeaderboardSelect
@@ -136,10 +137,11 @@ export function LeaderboardView(props: LeaderboardViewProps) {
             value={seasonValue}
             onChange={onSeasonChange}
             accentHex={accentHex}
+            fill={besideCard}
           />
         )
-        // No past season (or the list failed): keep the row the skeleton held, so the board does not jump up.
-        : <div aria-hidden className="invisible"><SeasonSelectSkeleton /></div>;
+        // No past season (or the list failed): keep the row the skeleton held, so the board does not jump up. Beside the board card the card holds the row.
+        : besideCard ? undefined : <div aria-hidden className="invisible"><SeasonSelectSkeleton /></div>;
   const boardHeading = groupKind === "club" && groupValue
     ? t("leaderboard.fansHeading", { name: boardName("club", groupValue, locale) })
     : groupKind === "country" && groupValue
@@ -149,16 +151,16 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   return (
     <div className="relative flex flex-col bg-transparent font-fun" style={{ minHeight: "calc(100vh - 4rem)" }}>
       <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-6 space-y-5 sm:space-y-6">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
+            <h1 className="text-[clamp(28px,8.6vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
               {titleOverride ?? t("leaderboard.title")}
             </h1>
             {subtitle && <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>}
           </div>
           {userEntry && (
             <div
-              className="shrink-0 text-right text-2xl sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
+              className="ml-auto shrink-0 text-right text-[clamp(18px,5.6vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
               style={poppinsTitle}
             >
               {userEntry.rankPoints.toLocaleString()} {pointsUnit}

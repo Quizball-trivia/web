@@ -131,8 +131,8 @@ export function ViewerSkeleton() {
 }
 
 /** Same reserved space as the season picker, so the row does not appear late. */
-export function SeasonSelectSkeleton() {
-  return <div aria-hidden className="h-11 w-[124px] animate-pulse rounded-lg border border-white/10 bg-black/40" />;
+export function SeasonSelectSkeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("h-11 w-[124px] animate-pulse rounded-lg border border-white/10 bg-black/40", className)} />;
 }
 
 /**

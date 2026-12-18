@@ -16,7 +16,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import {
   Fig, FrameBorder, Grass, StadiumPanorama, VsDisc, px, useKind, useU, type DesignProps, type MobilePanel, type Side,
 } from './parts';
-import { FramePanel, panelMetrics } from './framePanel';
+import { CornerMedallions, FramePanel, panelMetrics } from './framePanel';
 
 const T = { side: 0.05, scene: 0.2, fig: 0.35, lower: 0.7, vs: 0.8 };
 const EASE = [0.2, 0.8, 0.2, 1] as const;
@@ -28,7 +28,7 @@ function WideHalf({ s, pair, pingLabel, w, h }: { s: Side; pair: Side; pingLabel
   const you = s.side === 'you';
   const b = px(u, 5);
   const drawer = s.loadout.cardAnimation ? px(u, 86) : 0;
-  const lower = panelMetrics(u, 'lg', 'wide', [s, pair]).height + px(u, 22) + drawer;
+  const lower = panelMetrics(u, 'lg', 'wide', [s, pair], false).height + px(u, 22) + drawer;
   const sceneH = h - 2 * b - lower;
   const grass = sceneH * 0.2;
   const figH = sceneH * 0.8;
@@ -49,6 +49,10 @@ function WideHalf({ s, pair, pingLabel, w, h }: { s: Side; pair: Side; pingLabel
         </div>
       </div>
       <FrameBorder s={s} b={b} />
+      {/* The flag and club crest in the screen's outer top corner: yours top left, theirs top right. */}
+      <div className="absolute z-[3]" style={{ top: b + px(u, 16), ...(you ? { left: b + px(u, 16) } : { right: b + px(u, 16) }) }}>
+        <CornerMedallions s={s} size={px(u, 52)} end={!you} delay={T.lower + 0.2} reduce={reduce} />
+      </div>
       {s.loadout.featuredSticker && (
         <motion.div initial={reduce ? { opacity: 0 } : { y: 20, opacity: 0, rotate: you ? -14 : 14 }} animate={{ y: 0, opacity: 1, rotate: you ? -6 : 6 }} transition={{ delay: T.lower + 0.3, duration: 0.4, ease: EASE }}
           className="absolute z-[2]" style={{ bottom: lower - px(u, 10), height: px(u, 170), aspectRatio: '3 / 4', ...(you ? { left: b + px(u, 22) } : { right: b + px(u, 22) }) }} data-showdown-featured-sticker>
@@ -57,7 +61,7 @@ function WideHalf({ s, pair, pingLabel, w, h }: { s: Side; pair: Side; pingLabel
       )}
       <motion.div initial={reduce ? { opacity: 0 } : { y: '30%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.lower, duration: 0.45, ease: EASE }}
         className="absolute inset-x-0 bottom-0 flex flex-col items-center justify-center" style={{ height: lower }} data-showdown-lower-third>
-        <FramePanel s={s} pair={pair} w={Math.min(w / 2 - px(u, 48), px(u, 720))} size="lg" orient="wide" pingLabel={pingLabel} end={!you} delay={T.lower + 0.15} reduce={reduce} />
+        <FramePanel s={s} pair={pair} w={Math.min(w / 2 - px(u, 48), px(u, 720))} size="lg" orient="wide" pingLabel={pingLabel} end={!you} delay={T.lower + 0.15} reduce={reduce} medallions={false} />
         {s.loadout.cardAnimation && (
           <div className="relative -mt-px overflow-hidden" style={{ width: Math.min(w / 2 - px(u, 48), px(u, 720)) * 0.62, height: drawer - px(u, 6) }} data-showdown-card-animation>
             {s.loadout.cardAnimation}
@@ -76,7 +80,7 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
   const b = px(u, 4);
   const inner = h - 2 * b;
   const strip = place === 'strip';
-  const pm = panelMetrics(u, 'sm', strip ? 'strip' : 'tall', [s]);
+  const pm = panelMetrics(u, 'sm', strip ? 'strip' : 'tall', [s], false);
   const inset = px(u, 6);
   // Strip: the scene above it, the strip on the grass along the bottom. Corner: the scene fills the band.
   const floor = strip ? pm.height + inset : 0;
@@ -103,7 +107,7 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
         </div>
         <motion.div initial={reduce ? { opacity: 0 } : strip ? { y: 30, opacity: 0 } : { x: you ? 30 : -30, opacity: 0 }} animate={{ x: 0, y: 0, opacity: 1 }} transition={{ delay: T.lower, duration: 0.4, ease: EASE }}
           className="absolute" style={strip ? { left: inset, right: inset, bottom: inset } : { bottom: inset, ...(you ? { right: inset } : { left: inset }) }} data-showdown-lower-third>
-          <FramePanel s={s} w={strip ? w - 2 * b - 2 * inset : (w - 2 * b) * 0.52} size="sm" orient={strip ? 'strip' : 'tall'} pingLabel={pingLabel} end={!strip && you} delay={T.lower + 0.1} reduce={reduce} />
+          <FramePanel s={s} w={strip ? w - 2 * b - 2 * inset : (w - 2 * b) * 0.52} size="sm" orient={strip ? 'strip' : 'tall'} pingLabel={pingLabel} end={!strip && you} delay={T.lower + 0.1} reduce={reduce} medallions={false} />
         </motion.div>
         {(s.loadout.featuredSticker || s.loadout.cardAnimation) && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T.lower + 0.25, duration: 0.3 }}
@@ -114,6 +118,10 @@ function Band({ s, pingLabel, w, h, place }: { s: Side; pingLabel: string; w: nu
         )}
       </div>
       <FrameBorder s={s} b={b} />
+      {/* The flag and club crest in the top corner away from the figure, so they never cover the head. */}
+      <div className="absolute z-[3]" style={{ top: b + px(u, 10), ...(you ? { right: b + px(u, 10) } : { left: b + px(u, 10) }) }}>
+        <CornerMedallions s={s} size={px(u, 32)} end={you} delay={T.lower + 0.15} reduce={reduce} />
+      </div>
     </motion.section>
   );
 }
@@ -139,7 +147,7 @@ export function DesignA({ you, them, layout, gameMode, ranked, pingLabel, w, h, 
     );
   }
   const b = px(u, 5);
-  const sceneH = h - 2 * b - panelMetrics(u, 'lg', 'wide', [you, them]).height - px(u, 22);
+  const sceneH = h - 2 * b - panelMetrics(u, 'lg', 'wide', [you, them], false).height - px(u, 22);
   return (
     <div className="relative flex h-full w-full" data-design="a">
       <WideHalf s={you} pair={them} pingLabel={pingLabel} w={w} h={h} />

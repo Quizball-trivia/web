@@ -199,14 +199,16 @@ export function PassChainGame({
             total={puzzleCount}
             timeLeft={Math.max(0, timeLeft)}
             centerLabel={t("passChain.chainCounter", { current: String(index + 1), total: String(puzzleCount) })}
-            className="px-0 pt-0"
+            className="shrink-0 px-0 pt-0"
           />
         }
-        contentClassName="max-w-md"
+        className="[@media(max-height:600px)]:h-dvh [@media(max-height:600px)]:flex-none [@media(max-height:600px)]:overflow-hidden [@media(max-height:600px)]:py-1"
+        contentClassName="max-w-md [@media(max-height:600px)]:min-h-0 [@media(max-height:600px)]:gap-1"
       >
-        <div className="mx-auto w-full max-w-md">
+        {/* Keep the clock and form outside the scrolling list when a phone keyboard opens. */}
+        <div className="mx-auto w-full max-w-md [@media(max-height:600px)]:min-h-0 [@media(max-height:600px)]:flex-1 [@media(max-height:600px)]:overflow-y-auto">
           {/* The rule, spelled out with tonight's names: what "link" means is not obvious. */}
-          <div className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-3 text-center backdrop-blur-sm">
+          <div className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-3 [@media(max-height:600px)]:py-1 text-center backdrop-blur-sm">
             <p className="text-[13px] font-semibold leading-snug text-white md:text-sm" style={poppins}>
               {t("passChain.rule", { start: surname(puzzle.start.name), target: surname(puzzle.target.name) })}
             </p>
@@ -218,7 +220,7 @@ export function PassChainGame({
             </p>
           </div>
 
-          <div className="mt-4 flex flex-col items-center">
+          <div className="mt-4 flex flex-col items-center [@media(max-height:600px)]:mt-1">
             <ChainNode player={puzzle.start} tone="start" caption={t("passChain.start")} />
             <AnimatePresence initial={false}>
               {chain.map((link) => (
@@ -263,17 +265,20 @@ export function PassChainGame({
 
           {error && <p className="mt-3 text-center text-sm font-semibold text-brand-red-soft" style={poppins}>{error}</p>}
 
+        </div>
+        <div className="mx-auto w-full max-w-md shrink-0">
           {!finished && (
             <>
               <DailyAnswerInput
                 value={answer}
                 onChange={(v) => { setAnswer(v); setError(null); }}
                 onSubmit={submit}
+                showPrompt
                 placeholder={t("passChain.whoLinks", { name: surname(last.name) })}
                 submitLabel={t("common.submit")}
                 disabled={pending}
               />
-              <button type="button" onClick={reveal} className="mx-auto mt-3 block text-sm font-semibold text-white/45 underline-offset-4 transition-colors hover:text-white/80 hover:underline" style={poppins}>
+              <button type="button" onClick={reveal} className="mx-auto mt-3 block text-sm font-semibold text-white/70 [@media(max-height:600px)]:mt-1 underline-offset-4 transition-colors hover:text-white/80 hover:underline" style={poppins}>
                 {t("passChain.skip")}
               </button>
             </>
@@ -398,7 +403,7 @@ function ChainNode({ player, tone, caption }: { player: PassChainPlayer; tone: "
     "end-done": "border-brand-green bg-brand-green/10 text-brand-green",
   };
   return (
-    <div className={cn("flex w-full max-w-[320px] items-center gap-3 rounded-2xl border-2 px-3 py-2.5", styles[tone])}>
+    <div className={cn("flex w-full max-w-[320px] items-center gap-3 rounded-2xl border-2 px-3 py-2.5 [@media(max-height:600px)]:py-1", styles[tone])}>
       {src && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" width={44} height={44} decoding="async" onError={() => setFailed(true)} className="size-11 shrink-0 rounded-full border border-white/20 object-cover" />
@@ -420,7 +425,7 @@ function Connector({ club, kind = "club", pending }: { club: string | null; kind
   const { t } = useLocale();
   return (
     <div className="flex flex-col items-center py-1">
-      <div className="h-3 w-0.5 bg-white/15" />
+      <div className="h-3 w-0.5 bg-white/15 [@media(max-height:600px)]:h-1" />
       {club ? (
         <span className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide", kind === "manager" ? "bg-brand-orange/15 text-brand-orange" : "bg-white/[0.08] text-white/70")} style={poppins}>
           {kind === "manager" ? <UserRoundCog className="size-3" /> : <Shield className="size-3" />}
@@ -431,7 +436,7 @@ function Connector({ club, kind = "club", pending }: { club: string | null; kind
           <ArrowDown className="size-3" /> ?
         </span>
       )}
-      <div className="h-3 w-0.5 bg-white/15" />
+      <div className="h-3 w-0.5 bg-white/15 [@media(max-height:600px)]:h-1" />
     </div>
   );
 }

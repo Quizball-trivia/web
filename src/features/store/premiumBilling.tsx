@@ -10,6 +10,7 @@ import { useAuthStore } from "@/stores/auth.store";
 
 export type Plan = "year" | "month";
 export interface Membership {
+  provider?: "ios" | "android" | "stripe";
   mode?: "test" | "live";
   checkoutEnabled?: boolean;
   active: boolean;
@@ -94,6 +95,7 @@ export function PremiumCheckout({
     onError: () => onPending(false),
     mutationFn: async () => {
       const owner = useAuthStore.getState().user?.id;
+      if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") throw Error("Use device billing");
       const result = await apiFetch("post", "/api/v1/store/premium/checkout", {
         body: { plan },
         headers: accountHeaders(),

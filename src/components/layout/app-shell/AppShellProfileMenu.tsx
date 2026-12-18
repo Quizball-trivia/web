@@ -18,7 +18,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogOut, Settings, User } from 'lucide-react';
+import { LogOut, Settings, User, Users } from 'lucide-react';
 import type { PlayerStats } from '@/types/game';
 
 // Signed-out headers never render this menu, so they do not need the avatar
@@ -82,10 +82,10 @@ export function AppShellProfileMenu({
         size="sm"
       />
       <div className={`flex min-w-0 flex-col items-start text-left ${compactOnPhone ? "max-md:sr-only" : ""}`}>
-        <div className="max-w-[8.5rem] truncate text-sm font-black uppercase tracking-[0.03em] text-white">
+        <div className="max-w-[min(100%,8.5rem)] truncate text-sm max-[360px]:text-xs font-black uppercase tracking-[0.03em] text-white">
           {playerStats.username}
         </div>
-        <div className="mt-1 inline-flex flex-col items-center self-start rounded-full bg-brand-yellow px-3 py-1 font-black uppercase leading-none text-black">
+        <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black">
           <span className="text-[12px] tabular-nums">{playerStats.rankPoints ?? 0}</span>
           <span className="text-[9px] tracking-wide">RP</span>
         </div>
@@ -129,6 +129,13 @@ export function AppShellProfileMenu({
           <Settings className="mr-2 h-4 w-4 text-brand-yellow" />
           <span>{t('navigation.settings')}</span>
         </DropdownMenuItem>
+        {process.env.NEXT_PUBLIC_NATIVE_APP === "1" && <DropdownMenuItem
+          className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
+          onClick={() => router.push('/social')}
+        >
+          <Users className="me-2 size-4 text-brand-yellow" />
+          <span>{t('navigation.social')}</span>
+        </DropdownMenuItem>}
         <DropdownMenuItem
           onClick={onRequestLogout}
           className="mt-2 justify-center rounded-[16px] bg-brand-red-soft px-3 py-3 font-poppins text-sm font-semibold uppercase text-white transition-colors focus:bg-brand-red-deep focus:text-white hover:bg-brand-red-deep"

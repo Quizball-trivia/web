@@ -13,7 +13,7 @@
  *   e  Face-off poster: two big figures in their stances, each before their own stadium, split on a diagonal.
  *
  * `variant` 'auto' picks the layout from the showdown's own measured width (not the window's). The app's background
- * is behind every design. `onComplete` fires after 4.5 s, as ShowdownScreen.
+ * is behind every design. `onComplete` fires after 5 s.
  */
 
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
@@ -59,7 +59,7 @@ export function ShowdownV2({
   const health = useRealtimeConnectionHealth();
   const [ref, box] = useBoxSize<HTMLDivElement>();
   useEffect(() => {
-    const timer = setTimeout(() => onComplete(), 4500);
+    const timer = setTimeout(() => onComplete(), 5000);
     return () => clearTimeout(timer);
   }, [onComplete]);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { DeviceNotifications } from "./components/DeviceNotifications";
 import { latinDigits } from "@/lib/i18n/digits";
 import { useAuthStore } from "@/stores/auth.store";
 import { Button } from "@/components/ui/button";
@@ -397,6 +398,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
 
          {/* Game Alerts */}
          <SettingsSection title={t("settings.gameAlerts")} icon={<Bell className="size-5" />}>
+            {user && process.env.NEXT_PUBLIC_NATIVE_APP === "1" && <DeviceNotifications />}
             <SettingsToggle
                label={t("settings.matchInvites")}
                description={t("settings.matchInvitesDescription")}
@@ -548,7 +550,9 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
          <SettingsSection title={t("settings.about")} icon={<HelpCircle className="size-5" />}>
              <div className="p-4 text-center">
                 <p className="font-bold text-lg">QuizBall</p>
-                <p className="text-sm text-muted-foreground">{t("settings.version")}</p>
+                <p className="text-sm text-muted-foreground">{process.env.NEXT_PUBLIC_NATIVE_APP === "1"
+                    ? (window as Window & { quizball?: {version?: string} }).quizball?.version
+                    : t("settings.version")}</p>
                 <p className="text-xs text-muted-foreground mt-1">ID: {user?.id?.slice(0, 8) ?? t("settings.guest")}</p>
              </div>
          </SettingsSection>

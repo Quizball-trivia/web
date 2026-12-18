@@ -45,7 +45,7 @@ export const STANCES: Stance[] = [
   { id: 'thumbs', name: 'Thumbs Up', body: onBall(BX), ball: BALL, armsOnly: true },
   {
     id: 'crossed', name: 'Arms Crossed', body: onBall(BX, -5), ball: BALL, armsOnly: true,
-    arms: { L: reachArm('L', 318, 392, 96, 'fist'), R: reachArm('R', 178, 382, -96, 'fist') },
+    arms: { L: reachArm('L', 296, 398, 96, 'fist'), R: reachArm('R', 200, 388, -96, 'fist') },
   },
   {
     id: 'landing', name: 'The Landing', armsOnly: false, body: onBall(BX + 40, 0, 48),

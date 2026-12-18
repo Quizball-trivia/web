@@ -97,7 +97,8 @@ export function useAuctionFriendlyOptions(enabled: boolean) {
     // The generated API types predate this route.
     queryFn: async () => parseAuctionFriendlyOptions(await api.GET('/api/v1/auction/friendly-options' as never)),
     enabled,
-    staleTime: 60_000,
+    staleTime: ({ state: { data } }) => data?.enabled && !data.packs.length ? 0 : 60_000,
+    refetchOnReconnect: true,
     retry: 1,
   });
 }

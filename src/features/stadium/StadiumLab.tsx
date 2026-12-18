@@ -11,6 +11,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { cn } from '@/lib/utils';
 import { GOAL_X, PITCH_HALF_W } from '@/features/zone-match/zoneMatch3d.layout';
+import { TRACK_W } from './stadium3d.layout';
 import { SCENE_GROUPS, SCENES, type CrowdScene } from './crowd/scenes';
 import { STADIUMS } from '@/features/stadiums/catalog';
 import { THEMES, detailForTier } from '@/features/stadiums/themes';
@@ -58,13 +59,42 @@ export function StadiumPitch() {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, []);
-  useEffect(() => () => texture.dispose(), [texture]);
+  // The run-off: the pitch's own mowing stripes carried on out to the ad boards, a shade darker.
+  const runOff = useMemo(() => {
+    const w = 2 * (TRACK_W.hx - 1.1);
+    const h = 2 * (TRACK_W.hz - 1.1);
+    const stripe = (2 * (GOAL_X + 1)) / 12;
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 2;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#319540';
+    ctx.fillRect(0, 0, 32, 2);
+    ctx.fillStyle = '#2B853A';
+    ctx.fillRect(32, 0, 32, 2);
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    const repeat = w / (2 * stripe);
+    t.repeat.set(repeat, 1);
+    // A period starts on the pitch's first stripe (x = -(GOAL_X + 1)), so the stripes line up across the touchline.
+    t.offset.x = -((((w / 2 - (GOAL_X + 1)) / (2 * stripe)) % 1) + 1) % 1;
+    return { t, w, h };
+  }, []);
+  useEffect(() => () => {
+    texture.dispose();
+    runOff.t.dispose();
+  }, [texture, runOff]);
   return (
     <group>
-      {/* The track round the pitch. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-        <planeGeometry args={[2 * (GOAL_X + 6), 2 * (PITCH_HALF_W + 6)]} />
-        <meshStandardMaterial color="#1a1d22" roughness={1} />
+      {/* Behind the boards and under the stands' front: plain grass, wide enough that no edge shows. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.024, 0]}>
+        <planeGeometry args={[2 * (TRACK_W.hx + 14), 2 * (TRACK_W.hz + 14)]} />
+        <meshStandardMaterial color="#2a7a3a" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.012, 0]} receiveShadow>
+        <planeGeometry args={[runOff.w, runOff.h]} />
+        <meshStandardMaterial map={runOff.t} roughness={1} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[2 * (GOAL_X + 1), 2 * PITCH_HALF_W]} />

@@ -182,7 +182,7 @@ export function Auction2BiddingScreen({
           )}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent px-3 pb-10 pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 md:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="min-w-0">
             <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
             <p className="truncate text-[11px] tabular-nums text-white/60 @2xl:text-xs" style={poppins}>
@@ -192,12 +192,12 @@ export function Auction2BiddingScreen({
           <button
             type="button"
             onClick={() => { onView(selfSeat?.seatId ?? state.seats[0].seatId); showSquad(); }}
-            className={`pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs text-white backdrop-blur-md ${wallSquadShown ? '@5xl:hidden' : ''}`}
+            className={`pointer-events-auto flex max-w-[55%] shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs text-white backdrop-blur-md ${wallSquadShown ? '@5xl:hidden' : ''}`}
             style={poppins}
           >
-            <Users className="size-4" aria-hidden="true" />
-            {t('auction2.mySquad')}
-            <ChevronDown className="size-4" aria-hidden="true" />
+            <Users className="size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 text-balance leading-tight">{t('auction2.mySquad')}</span>
+            <ChevronDown className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
           </button>
         </div>
 

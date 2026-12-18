@@ -437,7 +437,7 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
   const label = (id: StoreSectionId | "all") => (id === "all" ? t("store.search.all") : t(STORE_SECTION_TITLE[id]));
 
   return (
-    <div ref={slot} className="mb-8" style={stuck ? { height } : undefined} data-store-search-slot>
+    <div ref={slot} className="mb-2 md:mb-8" style={stuck ? { height } : undefined} data-store-search-slot>
       <div
         ref={bar}
         data-store-search-bar
@@ -445,7 +445,7 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
         className={cn("z-30", stuck && "fixed border-b border-white/10 bg-surface-page/90 shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md")}
         style={stuck ? { top: stuck.top, left: stuck.left, width: stuck.width } : undefined}
       >
-        <div className={cn("flex items-center gap-2 py-2.5", stuck && "container mx-auto max-w-5xl px-4 md:px-0")}>
+        <div className={cn("flex items-center gap-2 py-1 md:py-2.5", stuck && "container mx-auto max-w-5xl px-4 md:px-0")}>
           {/* Same search as the Play page: a round button on the left that slides open into the blue field. */}
           <form
             role="search"
@@ -464,11 +464,13 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
               aria-expanded={expanded}
               className={cn(
                 "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                !showChips && !expanded && "max-md:w-auto max-md:gap-2 max-md:px-4",
                 expanded ? "bg-brand-yellow text-black" : "bg-white/[0.07] text-white/75 hover:bg-white/[0.12] hover:text-white",
               )}
               data-store-search-toggle={expanded ? "close" : "open"}
             >
               {expanded ? <X className="size-[18px]" aria-hidden /> : <Search className="size-[18px]" aria-hidden />}
+              {!showChips && !expanded && <span className="text-sm font-semibold md:hidden">{t("store.search.label")}</span>}
             </button>
             <AnimatePresence initial={false}>
               {expanded && (

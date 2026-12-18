@@ -650,6 +650,7 @@ function isPlayableMcq(question: GameQuestion): boolean {
 
 /** The live results hero + match stats, as the training match uses them. */
 export function FullTime({
+  rankResult,
   state,
   player,
   opponent,
@@ -663,6 +664,7 @@ export function FullTime({
   player: ZoneMatchSeat;
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
+  rankResult?: React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
   /** Back to the playstyle picker; left out where there is no picker (a Ranked 2.0 room: helplines, no loadout). */
@@ -693,9 +695,10 @@ export function FullTime({
           ? `${fill(playerWon ? c.fullTime.wonPens : c.fullTime.lostPens, { a: pens.player, b: pens.opponent })}${state.shootout?.decidedBy ? ` · ${state.shootout.decidedBy === 'coin' ? c.fullTime.byCoin : c.fullTime.byFaster}` : ''}`
           : c.common.fullTime;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-surface-page-alt p-3 md:p-6">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-surface-page-alt p-3 md:p-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" />
-      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 w-full max-w-[1280px] space-y-4 font-poppins md:space-y-6">
+      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 my-auto w-full max-w-[1280px] space-y-4 font-poppins md:space-y-6">
+        {rankResult}
         {SEASON_3_ENABLED ? (
           <FullTimeCards
             player={player}

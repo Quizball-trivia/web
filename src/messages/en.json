@@ -1,4 +1,17 @@
 {
+  "deviceStore": {
+    "topUpsUnavailable": "Coin purchases are unavailable right now. You can still spend your coins.",
+    "month": "Monthly",
+    "year": "Yearly",
+    "renew": "Renews automatically until canceled.",
+    "manage": "Manage subscription",
+    "restore": "Restore purchases",
+    "restored": "Purchases restored.",
+    "none": "No purchases to restore.",
+    "retry": "Try again or restore your purchases.",
+    "until": "Active until {date}",
+    "original": "Manage this subscription where you purchased it."
+  },
   "season3": {
     "eyebrow": "SEASON 3 · YOUR VOICE",
     "voteQuestion": "Should we remove these rounds from Season 3? Vote on each one separately.",
@@ -3657,6 +3670,14 @@
         "recent": "Recent games",
         "more": "View all {count}",
         "less": "Show less"
+      },
+      "skyShot": {
+        "streakKeep": "Finish today to make it {next}",
+        "streakSafe": "Done for today. Back tomorrow for {next}",
+        "streakStart": "Play today to start a streak",
+        "notPlayed": "Not played",
+        "you": "You",
+        "fullTable": "Full table"
       }
     }
   },
@@ -4344,6 +4365,30 @@
     }
   },
   "profileCollection": {
+    "shelf": {
+      "profile": "Profile",
+      "showcase": "Showcase",
+      "rarest": "Rarest earned",
+      "swipe": "Swipe",
+      "next": "Next up",
+      "locked": "To earn",
+      "view": "View all",
+      "honours": "Medals & titles",
+      "all": "All collectibles",
+      "type": "By type",
+      "source": "How to earn",
+      "closest": "Closest to earn",
+      "road": "Season Pass",
+      "signature": "Game signatures",
+      "mastery": "Mastery",
+      "goat": "GOAT",
+      "topfan": "Top Fan",
+      "streak": "Streaks",
+      "league": "Weekend League",
+      "feats": "Feats",
+      "title": "Title",
+      "badge": "Badge"
+    },
     "tabs": {
       "overview": "Overview",
       "collection": "Collection",

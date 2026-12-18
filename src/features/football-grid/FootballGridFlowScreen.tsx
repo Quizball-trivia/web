@@ -1,5 +1,7 @@
 'use client';
 
+import { answerInputProps, composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
+
 import { StageLabel } from '@/features/stage/StageLabel';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED, SEASON_3_ENABLED } from '@/lib/config';
@@ -18,6 +20,8 @@ import { FootballGridPortrait } from './components/FootballGridPortrait';
 import { GridSeriesReview } from './GridSeriesReview';
 import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
+import { SearchStage } from '@/features/search-stage/SearchStage';
+import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
 import { GRID_WALL_WIN_HOLD_MS } from './stage/gridWall';
 import { LiveGridStage } from './stage/LiveGridStage';
@@ -50,7 +54,6 @@ import { AuctionLeaveControl } from '@/features/auction/components/shared/Auctio
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
-import type { AvatarCustomization } from '@/types/game';
 import { cn } from '@/lib/utils';
 import {
   trackFootballGridEngagementEnded,
@@ -1372,10 +1375,10 @@ export function GridHud({
   const live = state.phase === 'turn';
   return (
     <div className="px-1 py-2">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 max-sm:px-9">
+        <div className="flex min-w-0 items-center gap-2 max-sm:flex-col max-sm:gap-0">
           <MatchHudAvatar customization={selfCustomization ?? null} side="player" rankPoints={selfRankPoints} />
-          <span className="truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
+          <span className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
         </div>
         <div className="flex flex-col items-center">
           <div className="flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 font-poppins text-xl font-black tabular-nums text-white">
@@ -1387,8 +1390,8 @@ export function GridHud({
             </span>
           )}
         </div>
-        <div className="flex min-w-0 items-center justify-end gap-2">
-          <span className="truncate font-poppins text-xs font-black uppercase text-white">{opponent?.username ?? copy.opponent}</span>
+        <div className="flex min-w-0 items-center justify-end gap-2 max-sm:flex-col-reverse max-sm:gap-0">
+          <span className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{opponent?.username ?? copy.opponent}</span>
           <MatchHudAvatar
             customization={opponent?.avatarCustomization ?? { base: opponent?.avatarUrl ?? undefined }}
             side="opponent"
@@ -1397,7 +1400,7 @@ export function GridHud({
           />
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-2 flex items-center gap-3">
         <span
           className={cn(
             'shrink-0 rounded-full px-3 py-1 font-poppins text-[11px] font-black uppercase tracking-wide',
@@ -1561,16 +1564,6 @@ const GRID_ACCENT = '#E04242';
 const FOOTBALL_GRID_BOARD_REVEAL_MS = 3_000;
 
 const resolveGridAvatarAsset = (asset: string) => footballGridAssetUrl(asset) ?? GRID_AVATAR_FALLBACK;
-
-/** Fixed roster the opponent card cycles through while searching (deterministic — no hydration drift). */
-const SEARCH_CYCLE_AVATARS: AvatarCustomization[] = [
-  { skin: 'skin_male_white', hair: 'hair_ronaldo_goat', jersey: 'jersey_real' },
-  { skin: 'skin_male_dark', hair: 'hair_cornrows', jersey: 'jersey_barcelona' },
-  { skin: 'skin_male_white_alt', hair: 'hair_wave', jersey: 'jersey_liverpool', facialHair: 'beard' },
-  { skin: 'skin_male_dark_alt', hair: 'hair_buzz', jersey: 'jersey_brazil_retro' },
-  { skin: 'skin_male_white', hair: 'hair_curly_crop', jersey: 'jersey_milan', glasses: 'glasses_wayfarer' },
-  { skin: 'skin_male_dark', hair: 'hair_hamsik', jersey: 'jersey_psg_retro' },
-];
 
 // The board assembles during the 5s pre-match countdown: headers and cells
 // pop in one by one (mount-time stagger — the board is hidden behind the
@@ -2126,6 +2119,18 @@ export function FootballGridTurnPanel({
   };
 
   const handleAnswerKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // Composition keys belong to the keyboard's candidate list, even
+    // when WebKit exposes only the legacy IME key code.
+    if (composingAnswer(event)) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
+    if (isAndroidSend(event)) {
+      event.preventDefault();
+      if (highlightIndex >= 0 && suggestions[highlightIndex]) pickSuggestion(highlightIndex);
+      else if (!pending && answer.trim()) event.currentTarget.form?.requestSubmit();
+      return;
+    }
     if (suggestions.length === 0) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -2163,11 +2168,11 @@ export function FootballGridTurnPanel({
   }, [cellPicked, isMyTurn, optionsReady, picking, selectedCell]);
   // iOS lays fixed elements against the layout viewport, so the on-screen
   // keyboard would cover the sheet's buttons; track the visual viewport instead.
-  const [keyboardInset, setKeyboardInset] = useState(0);
+  const [visualBox, setVisualBox] = useState<{top:number;height:number} | null>(null);
   useEffect(() => {
     const viewport = typeof window !== 'undefined' ? window.visualViewport : null;
     if (!viewport || !(isMyTurn && cellPicked)) return;
-    const update = () => setKeyboardInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
+    const update = () => setVisualBox({top:viewport.offsetTop, height:viewport.height});
     const frame = window.requestAnimationFrame(update);
     viewport.addEventListener('resize', update);
     viewport.addEventListener('scroll', update);
@@ -2175,7 +2180,7 @@ export function FootballGridTurnPanel({
       window.cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', update);
       viewport.removeEventListener('scroll', update);
-      setKeyboardInset(0);
+      setVisualBox(null);
     };
   }, [cellPicked, isMyTurn]);
 
@@ -2189,12 +2194,13 @@ export function FootballGridTurnPanel({
           <motion.div
             key="answer-sheet"
             className="fixed inset-x-0 top-0 z-[100] flex items-end justify-center sm:items-center"
-            style={{ bottom: keyboardInset }}
+            style={visualBox ?? {bottom:0}}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onKeyDown={(event) => {
               // Escape closes the sheet once the suggestion list is already gone.
+              if (composingAnswer(event)) return;
               if (event.key === 'Escape' && suggestions.length === 0) { event.preventDefault(); onCancel?.(); }
             }}
           >
@@ -2208,7 +2214,7 @@ export function FootballGridTurnPanel({
               exit={{ y: 48, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               className={cn(
-                'relative w-full max-w-md rounded-t-3xl border-t-2 bg-surface-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl shadow-black/50 sm:rounded-3xl sm:border-2 sm:pb-4',
+                'relative max-h-full overflow-y-auto w-full max-w-md rounded-t-3xl border-t-2 bg-surface-card px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl shadow-black/50 sm:rounded-3xl sm:border-2 sm:pb-4',
                 feedback === 'wrong' || feedback === 'already_used' ? 'border-brand-red/70' : 'border-white/15',
               )}
             >
@@ -2285,25 +2291,27 @@ export function FootballGridTurnPanel({
                 onKeyDown={handleAnswerKeyDown}
                 placeholder={copy.answerPlaceholder}
                 maxLength={100}
-                autoComplete="off"
+                {...answerInputProps}
                 role="combobox"
                 aria-expanded={suggestions.length > 0}
                 aria-controls="grid-typeahead-listbox"
                 className="mt-3 h-12 w-full rounded-xl border-none bg-brand-blue px-3 text-base font-bold text-white outline-none placeholder:text-white/60"
+                style={locale === 'ar' ? { textAlign: 'right' } : undefined}
               />
               <ul
                 id="grid-typeahead-listbox"
                 role="listbox"
-                className={cn('mt-2 max-h-56 overflow-y-auto rounded-xl bg-white/[0.04]', suggestions.length === 0 && 'hidden')}
+                className={cn('mt-2 max-h-[min(14rem,23dvh)] overflow-y-auto rounded-xl bg-white/[0.04]', suggestions.length === 0 && 'hidden')}
               >
                 {suggestions.map((suggestion, index) => (
                   <li key={suggestion.id} role="option" aria-selected={index === highlightIndex}>
                     <button
                       type="button"
-                      onMouseDown={(event) => { event.preventDefault(); pickSuggestion(index); }}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => pickSuggestion(index)}
                       onMouseEnter={() => setHighlightIndex(index)}
                       className={cn(
-                        'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-left last:border-b-0',
+                        'flex w-full items-baseline justify-between gap-2 border-b border-white/5 px-3 py-3 text-start last:border-b-0',
                         index === highlightIndex ? 'bg-brand-blue/40' : 'hover:bg-white/5',
                       )}
                     >
@@ -2452,12 +2460,6 @@ export function SearchScreen({
   copy: FootballGridCopy;
 }) {
   const paired = status === 'pairing' || status === 'matched';
-  const [cycleIndex, setCycleIndex] = useState(0);
-  useEffect(() => {
-    if (opponent || paired) return;
-    const interval = window.setInterval(() => setCycleIndex((index) => (index + 1) % SEARCH_CYCLE_AVATARS.length), 650);
-    return () => window.clearInterval(interval);
-  }, [opponent, paired]);
   // Elapsed search clock (ranked/auction parity): starts when the search
   // screen mounts, freezes once an opponent is locked in.
   // Stamped inside the effect: Date.now() during render is impure (and lints).
@@ -2473,88 +2475,25 @@ export function SearchScreen({
     return () => window.clearInterval(interval);
   }, [opponent, paired, queuedAt]);
   const elapsedLabel = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
-  const opponentCustomization = opponent
-    ? opponent.avatarCustomization ?? { base: opponent.avatarUrl ?? undefined }
-    : SEARCH_CYCLE_AVATARS[cycleIndex];
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
-      <div className="relative z-10 w-full max-w-xl text-center">
+      <div className="relative z-10 w-full max-w-4xl text-center">
         <h1 className="text-3xl font-black uppercase tracking-tight sm:text-5xl">{opponent || status === 'pairing' ? copy.ready : copy.searching}</h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/55 sm:text-base">{opponent ? copy.getReady : status === 'pairing' ? copy.matching : copy.searchingBody}</p>
         {!opponent && !paired && (
           <p className="mt-2 font-poppins text-lg font-black tabular-nums text-white/70">{elapsedLabel}</p>
         )}
 
-        <div className="relative mx-auto my-10 grid max-w-sm grid-cols-[1fr_auto_1fr] items-center gap-4">
-          <div className="rounded-[28px] bg-brand-blue p-4 shadow-[0_14px_40px_rgba(22,69,255,.35)]">
-            <AvatarDisplay customization={customization ?? { base: avatar }} size="lg" className="mx-auto" assetResolver={resolveGridAvatarAsset} />
-            <p className="mt-2 truncate text-sm font-black text-white">{playerName}</p>
-          </div>
-          <div className="relative z-10 grid place-items-center">
-            <motion.div
-              className="relative grid size-12 place-items-center rounded-full bg-white text-lg font-black text-surface-page shadow-[0_10px_30px_rgba(0,0,0,.4)]"
-              animate={opponent ? { scale: [1, 1.25, 1], rotate: [0, -8, 8, 0] } : { scale: 1 }}
-              transition={{ duration: 0.6, ease: 'easeInOut' }}
-            >
-              VS
-            </motion.div>
-          </div>
-          <div className="relative overflow-hidden rounded-[28px] bg-brand-yellow p-4 text-surface-page shadow-[0_14px_40px_rgba(255,229,0,.22)]">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={opponent ? 'opponent' : paired ? 'silhouette' : cycleIndex}
-                initial={{ opacity: 0, rotateY: 90, scale: 0.8 }}
-                animate={{ opacity: opponent ? 1 : 0.85, rotateY: 0, scale: 1 }}
-                exit={{ opacity: 0, rotateY: -90, scale: 0.8 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                style={{ transformPerspective: 600 }}
-              >
-                <AvatarDisplay
-                  customization={opponentCustomization}
-                  size="lg"
-                  className={cn('mx-auto -scale-x-100', !opponent && paired && 'opacity-50 brightness-0')}
-                  assetResolver={resolveGridAvatarAsset}
-                />
-              </motion.div>
-            </AnimatePresence>
-            {opponent ? (
-              <p className="mt-2 truncate text-sm font-black">{opponent.username}</p>
-            ) : (
-              <div className="mx-auto mt-3 h-3 w-20 animate-pulse rounded-full bg-black/15" />
-            )}
-          </div>
+        <div className="my-8 sm:my-10">
+          <SearchStage
+            scene={tttScene}
+            me={{ name: playerName, customization: customization ?? { base: avatar } }}
+            opponent={opponent ? { name: opponent.username, customization: opponent.avatarCustomization ?? { base: opponent.avatarUrl ?? undefined } } : null}
+            found={Boolean(opponent)}
+            countdown={countdownSeconds}
+            waitingLabel={copy.searchingBody}
+          />
         </div>
-
-        {countdownSeconds !== null ? (
-          <div className="mb-9 grid h-24 place-items-center">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.p
-                key={countdownSeconds}
-                initial={{ scale: 0.5, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.4, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                className="text-7xl font-black tabular-nums text-brand-yellow"
-              >
-                {countdownSeconds}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-        ) : (
-          <div className="mx-auto mb-9 grid w-36 grid-cols-3 gap-2">
-            {Array.from({ length: 9 }, (_, index) => (
-              <motion.span
-                key={index}
-                className="aspect-square rounded-lg bg-white/[0.06]"
-                animate={{
-                  backgroundColor: ['rgba(255,255,255,.06)', index % 2 ? '#1645ff' : '#ffe500', 'rgba(255,255,255,.06)'],
-                  scale: [1, 1.12, 1],
-                }}
-                transition={{ repeat: Infinity, duration: 1.8, delay: (index % 3) * 0.14 + Math.floor(index / 3) * 0.14, ease: 'easeInOut' }}
-              />
-            ))}
-          </div>
-        )}
 
         {!opponent && (
           <button type="button" onClick={onCancel} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-bold text-white/70 transition hover:bg-white/5 hover:text-white">
@@ -2656,7 +2595,7 @@ export function PhaseOverlay({ state, remaining, copy, selfDisconnected = false 
   // blurring everything out.
   if (state.phase === 'countdown') {
     return (
-      <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 flex justify-center">
         <motion.div
           initial={{ y: -16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -3286,7 +3225,7 @@ export function FootballGridFlowScreen() {
         selectedCell={selectedCellIsClaimed ? null : selectedCell}
         miss={wall}
         tense={state.phase === 'turn' && remaining > 0 && remaining <= 5_000}
-        header={<div className="mx-auto w-full max-w-[28rem] px-12 pt-1 sm:px-2">{hud}{drawOffer}</div>}
+        header={<div className="mx-auto w-full max-w-[28rem] px-2 pt-1">{hud}{drawOffer}</div>}
         board={boardFor}
         foot={panels}
         overlay={<>{strips}{chrome}</>}

@@ -29,6 +29,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 it("only loads the visible selection and pauses when it leaves the screen", () => {
@@ -80,9 +81,29 @@ it.each(["auction", "mini-football-grid", "football-chess", "sky-shot"])(
     const video = container.querySelector("video")!;
     expect(video.width / video.height).toBe(4 / 3);
     expect(video.style.objectFit).toBe("contain");
-    expect(video.poster).toContain(`/v5/${slug}.webp`);
+    expect(video.poster).toContain(`/${recordingVersion(slug)}/${slug}.webp`);
     intersect(true);
     vi.advanceTimersByTime(200);
-    expect(video.src).toContain(`/v5/${slug}.mp4`);
+    expect(video.src).toContain(`/${recordingVersion(slug)}/${slug}.mp4`);
   },
 );
+
+// Pin both clip generations. Older games still use v5 artwork.
+function recordingVersion(slug: string) {
+  return ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
+    "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
+}
+
+
+it.each(["reduced", "saveData", "autoplay blocked"])("keeps native detail playback available for %s", async (reason) => {
+  vi.stubEnv("NEXT_PUBLIC_NATIVE_APP", "1");
+  motion.matches = reason === "reduced";
+  if (reason === "saveData") vi.stubGlobal("navigator", { connection: { saveData: true } });
+  if (reason === "autoplay blocked") vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error("blocked"));
+  const { container } = render(<GameplayPreview slug="auction" glow="orange" detail />);
+  if (reason !== "saveData") intersect(true);
+  await Promise.resolve();
+  const video = container.querySelector("video")!;
+  expect(video.controls).toBe(true);
+  if (reason !== "autoplay blocked") expect(video.play).not.toHaveBeenCalled();
+});

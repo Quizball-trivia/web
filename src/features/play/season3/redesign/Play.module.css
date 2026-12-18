@@ -6,7 +6,7 @@
     500 16px/1.5 Poppins,
     system-ui,
     sans-serif;
-  text-align: left;
+  text-align: start;
 }
 .frame :where(*) {
   box-sizing: border-box;
@@ -23,7 +23,7 @@
   background: none;
   padding: 0;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 .frame button:disabled {
   cursor: default;
@@ -75,6 +75,12 @@
   display: flex;
   flex-direction: column;
   background: linear-gradient(90deg, #071238d9 35%, #07123800 78%);
+}
+[dir="rtl"] .sky {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .sc {
+  background: linear-gradient(270deg, #071238d9 35%, #07123800 78%);
 }
 .sh {
   display: flex;
@@ -129,7 +135,7 @@
 }
 .skyc u {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   bottom: 12px;
   background: var(--yel);
   color: #000;
@@ -170,9 +176,9 @@
 }
 .rk > span {
   position: absolute;
-  left: 14px;
+  inset-inline-start: 14px;
   top: 13px;
-  right: 10px;
+  inset-inline-end: 10px;
   bottom: 12px;
   display: flex;
   flex-direction: column;
@@ -199,7 +205,7 @@
 }
 .rk img {
   position: absolute;
-  right: -12px;
+  inset-inline-end: -12px;
   bottom: -12px;
   width: 112px;
   height: auto;
@@ -230,7 +236,7 @@
   }
   .rankSlot:first-child .rk img {
     width: 150px;
-    right: 4px;
+    inset-inline-end: 4px;
     bottom: -8px;
   }
 }
@@ -389,7 +395,7 @@
     font-size: 11px;
   }
   .skyc u {
-    right: 8px;
+    inset-inline-end: 8px;
     padding-inline: 12px;
   }
   .rankSlot:not(:first-child) .rk b {
@@ -401,7 +407,7 @@
     grid-template-columns: repeat(3, 1fr);
   }
   .rk img {
-    right: 0;
+    inset-inline-end: 0;
     width: 142px;
   }
   .rankSlot:first-child .rk img {
@@ -409,8 +415,8 @@
   }
   .sky {
     width: 375px;
-    left: auto;
-    right: 70px;
+    inset-inline-start: auto;
+    inset-inline-end: 70px;
   }
   .skyc {
     background: linear-gradient(#081642, #1b4da8 65%, #58a7dd);
@@ -427,15 +433,15 @@
     padding: 12px 22px;
   }
   .body .skyc u {
-    right: 24px;
+    inset-inline-end: 24px;
     bottom: 34px;
     padding: 12px 32px;
     font-size: 17px;
   }
   .body .sky {
-    left: auto;
+    inset-inline-start: auto;
     width: 357px;
-    right: 170px;
+    inset-inline-end: 170px;
   }
   .body .skyc {
     background: linear-gradient(#081642, #1b4da8 65%, #58a7dd);
@@ -461,11 +467,11 @@
   }
   .body .rk img {
     width: 20.38cqw;
-    right: -8px;
+    inset-inline-end: -8px;
     bottom: -10px;
   }
   .body .rk > span:not(.rankClip) {
-    left: 18px;
+    inset-inline-start: 18px;
     top: 18px;
   }
   .body .fr {

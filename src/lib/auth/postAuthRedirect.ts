@@ -15,7 +15,8 @@ export function buildFriendInvitePath(code: string): string | null {
 export function buildFriendInviteUrl(code: string, origin?: string): string | null {
   const path = buildFriendInvitePath(code);
   if (!path) return null;
-  const baseOrigin = origin ?? (typeof window !== "undefined" ? window.location.origin : "");
+  const baseOrigin = origin ?? (process.env.NEXT_PUBLIC_NATIVE_APP === "1" ? process.env.NEXT_PUBLIC_SITE_URL
+    : typeof window !== "undefined" ? window.location.origin : "");
   return baseOrigin ? `${baseOrigin}${path}` : path;
 }
 

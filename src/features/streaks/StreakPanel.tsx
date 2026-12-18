@@ -1,5 +1,6 @@
 "use client";
 
+import { nativeStore, useDeviceStore, buyNative } from "@/features/store/nativeBilling";
 import { useEffect, useState } from "react";
 import { Snowflake } from "lucide-react";
 import { toast } from "sonner";
@@ -37,6 +38,7 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
     setOpen(kind ? { kind, owner: viewer, lostDay } : null);
   const full = streak.freezes >= streak.freezesMax;
   const fitsPack = streak.freezesMax - streak.freezes >= 3;
+  const device = useDeviceStore();
   const offers = useRealMoneyOffers(!demo && !!viewer && fitsPack, true);
   const pack = offers.data?.offers.find(o => o.quote.kind === "freeze_pack" && o.slug === "s3_streak_freezes_3" && o.quote.priceCents === 99 && o.quote.currency === "usd");
   const [starting, setStarting] = useState(false);
@@ -44,6 +46,12 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
     if (!pack || !viewer || starting || demo || !fitsPack || useAuthStore.getState().user?.id !== viewer) return;
     setStarting(true);
     try {
+      if (nativeStore) {
+        const purchase = await buyNative(pack.slug, pack.quoteHash);
+        if (!purchase.purchaseId) throw new Error("Unconfirmed freeze pack");
+        if (useAuthStore.getState().user?.id === viewer) toast.success("+ " + tr("streak.freezePack"));
+        return;
+      }
       const { url } = await startRealMoneyCheckout({ productSlug: pack.slug, quoteHash: pack.quoteHash, standard: true, locale, expectedUser: viewer });
       if (useAuthStore.getState().user?.id === viewer) window.location.assign(url);
     } catch {
@@ -133,13 +141,13 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
         )}
       </section>
 
-      {fitsPack && (demo || (viewer && pack)) && (
+      {fitsPack && (demo || (viewer && pack && (!nativeStore || device.price(pack.slug)))) && (
         <button type="button" data-streak-buy-pack disabled={demo || starting || purchase.pending !== null}
           onClick={buyPack} aria-busy={starting}
           className="flex min-h-12 items-center gap-2 rounded-full bg-brand-yellow px-4 py-2 font-poppins text-sm font-bold text-black hover:brightness-105 disabled:cursor-default">
           <Snowflake aria-hidden className="size-5 shrink-0 text-brand-blue" />
           <span className="text-left">{tr("streak.freezePack")}</span>
-          <span className="ml-auto whitespace-nowrap">{starting ? "…" : formatUsd(pack?.quote.priceCents ?? 99, locale)}</span>
+          <span className="ml-auto whitespace-nowrap">{starting ? "…" : nativeStore ? device.price(pack?.slug) : formatUsd(pack?.quote.priceCents ?? 99, locale)}</span>
         </button>
       )}
 

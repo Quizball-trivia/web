@@ -96,23 +96,23 @@ export function PassStrip({ className }: { className?: string }) {
     <Link
       href={owned ? seasonRoadHref() : `${seasonRoadHref()}?pass=buy`}
       className={cn(
-        "group flex items-end gap-3 overflow-hidden rounded-[12px] bg-road-night pl-2 pr-3 pt-1.5 transition-colors hover:bg-road-night/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow sm:pr-4",
+        "group flex items-center gap-3 overflow-hidden rounded-[12px] bg-road-night max-[420px]:grid max-[420px]:grid-cols-[auto_minmax(0,1fr)] max-[420px]:gap-y-1 pl-2 pr-3 pt-1.5 transition-colors hover:bg-road-night/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow sm:pr-4",
         className,
       )}
       data-pass-strip={pass.state}
     >
-      <PassShowcase layout="compact" className="w-[64px] shrink-0 sm:w-[72px]" />
+      <PassShowcase layout="compact" className="w-[64px] shrink-0 max-[420px]:row-span-2 sm:w-[72px]" />
       <span className="min-w-0 flex-1 self-center pb-1.5">
         <span className="block font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">
           <span className="text-brand-yellow">{copy.name}</span>
         </span>
-        <span className="mt-1 block truncate font-poppins text-[13px] font-semibold text-white sm:text-[14px]">
+        <span className="mt-1 block [overflow-wrap:anywhere] font-poppins text-[13px] font-semibold text-white sm:text-[14px]">
           {owned ? copy.active : fill(copy.storeLine, { n })}
         </span>
       </span>
       <span
         className={cn(
-          "mb-2.5 inline-flex shrink-0 items-center gap-1 self-center rounded-full px-3 py-1.5 font-poppins text-[12px] font-bold tabular-nums transition-[filter] group-hover:brightness-110",
+          "mb-2.5 inline-flex shrink-0 items-center gap-1 self-center justify-self-start rounded-full px-3 py-1.5 font-poppins text-[12px] font-bold tabular-nums transition-[filter] group-hover:brightness-110",
           owned ? "text-white/70" : "bg-brand-yellow text-road-ink",
         )}
       >
@@ -154,7 +154,7 @@ export function TicketBanner({ previewGuest = false, className, compact = false 
   return (
     <BannerLink href={seasonRoadHref(d.road ? d.target : undefined)} label={d.aria} className={className}>
       <div
-        className={cn("flex overflow-hidden", compact ? "min-h-[76px] [--stub:0px] sm:[--stub:184px]" : "h-[98px] rounded-[14px] [--stub:112px] sm:h-[88px] sm:[--stub:204px]")}
+        className={cn("flex overflow-hidden", compact ? "min-h-[76px] [--stub:0px] sm:[--stub:184px]" : "min-h-[98px] rounded-[14px] [--stub:112px] sm:h-[88px] sm:[--stub:204px]")}
         style={compact ? undefined : { WebkitMask: notch, mask: notch }}
         data-banner="a"
       >
@@ -162,9 +162,9 @@ export function TicketBanner({ previewGuest = false, className, compact = false 
           className="relative flex min-w-0 flex-1 flex-col justify-between bg-[#0E1B3D] py-2 pl-4 pr-5 sm:py-2.5 sm:pl-5 sm:pr-5"
           style={{ backgroundImage: TICKET_STRIPES }}
         >
-          <div className="flex items-center gap-3 font-poppins text-[10px] font-bold uppercase tracking-[0.18em]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide sm:tracking-[0.18em]">
             <span className="max-w-full shrink-0 truncate text-brand-yellow">{copy.season}{compact && d.road && ` · ${fill(copy.lv, { n: d.level })}`}{demo && !compact && " · Preview"}</span>
-            <span className="truncate text-white/55">{d.road && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.title}</span>
+            <span className="[overflow-wrap:anywhere] text-white/70">{d.road && !d.done ? fill(copy.nextItem, { item: d.name, level: d.target }) : d.title}</span>
           </div>
           <p className="line-clamp-2 font-poppins text-[16px] font-bold leading-tight text-white sm:line-clamp-1 sm:text-[20px]">{d.member ? (d.done ? copy.roadComplete : copy.stamp) : copy.guestPitch}</p>
           <div className="flex items-center gap-3">

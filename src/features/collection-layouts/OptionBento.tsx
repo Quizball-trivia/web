@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/contexts/LocaleContext";
+
 import Link from "next/link";
 import { useState } from "react";
 
@@ -89,22 +91,23 @@ export function OptionBento() {
 
 /** "23 / 66 earned" with the bar, and the way to everything. */
 export function Summary({ owned, total }: { owned: number; total: number }) {
+  const { t } = useLocale();
   const { data } = useLab();
-  const line = data.isSelf ? `Earned by playing, never sold · ${total - owned} to go` : `${data.ownerName} has earned ${owned} of ${total} · earned by playing, never sold`;
+  const line = data.isSelf ? t("profileCollection.collection.toGo", { n: total - owned }) : data.ownerName;
   return (
     <header data-collection-summary>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-2">
             <span className="font-poppins text-[28px] font-bold leading-none tabular-nums text-white md:text-[32px]">{owned}</span>
-            <span className="font-poppins text-[15px] font-semibold tabular-nums text-white/45">/ {total} collectibles</span>
+            <span className="font-poppins text-[15px] font-semibold tabular-nums text-white/45">/ {total} · {t("profileCollection.collection.earned")}</span>
           </div>
           <p className="mt-1.5 font-poppins text-[12px] font-medium text-white/50">{line}</p>
         </div>
-        <SeeAll label="See all collectibles" className="hidden bg-white/[0.07] hover:bg-white/[0.12] md:inline-flex" />
+        <SeeAll label={t("profileCollection.shelf.all")} className="hidden bg-white/[0.07] hover:bg-white/[0.12] md:inline-flex" />
       </div>
       <Bar value={owned} target={total} className="mt-3 h-1.5" />
-      <SeeAll label="See all collectibles" className="mt-3 flex h-11 w-full justify-between rounded-[12px] bg-white/[0.06] px-4 text-[13px] text-white md:hidden" />
+      <SeeAll label={t("profileCollection.shelf.all")} className="mt-3 flex min-h-11 w-full justify-between rounded-[12px] bg-white/[0.06] px-4 text-[13px] text-white md:hidden" />
     </header>
   );
 }
@@ -272,7 +275,7 @@ function AlbumTile() {
         })}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
-        <div className="flex items-baseline gap-2">
+        <div className="flex flex-wrap items-baseline gap-2">
           <span className="font-poppins text-[12.5px] font-bold uppercase tracking-[0.06em] text-white/90">Sticker album</span>
           <span className="font-poppins text-[12px] font-bold tabular-nums text-white">{a.have}<span className="text-white/40">/{a.total}</span></span>
         </div>
