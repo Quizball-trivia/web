@@ -62,6 +62,7 @@ export function SettingsToggle({
         </div>
       </div>
       <Switch
+        aria-label={label}
         checked={checked}
         onCheckedChange={handleChange}
         disabled={disabled}

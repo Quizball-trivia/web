@@ -46,7 +46,7 @@ function Sky({ card, env, preview }: CardProps) {
   });
   const played = !preview && (card.dailyDone || !!data?.playedToday);
   const streak = preview ? 6 : env.isGuest ? 0 : (data?.current ?? 0);
-  const reset = preview ? "9 h 14 min" : env.unlockLabel(card.slug).replace("h ", " h ").replace(/m$/, " min");
+  const reset = preview ? t("profileCollection.playStats.hoursMinutes", { h: 9, m: 14 }) : env.unlockLabel(card.slug);
   return (
     <SkyBanner
       onClick={play ? (event) => {

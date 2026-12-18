@@ -1,3 +1,5 @@
+import { prepareGuestHandoff } from './guestHandoff';
+import { connectDevicePreferences } from '@/lib/preferences/devicePreferences';
 import { DevicePurchases } from '@/features/store/nativeBilling';
 import '@/styles/poppins.css';
 import '@/styles/globals.css';
@@ -178,7 +180,9 @@ const loadOrder = createPlayOrderLoader(async () => {
   });
   return response.ok ? parsePlayPopularity(await response.json()) : null;
 });
-export async function mount(locale) {
+export async function mount(locale, preferences, account) {
+  prepareGuestHandoff(account);
+  connectDevicePreferences(preferences, window.quizball.send);
   const order = await loadOrder();
   if (isSupportedLocale(locale)) storage.set(STORAGE_KEYS.LOCALE, locale);
   window.quizball.router = router;

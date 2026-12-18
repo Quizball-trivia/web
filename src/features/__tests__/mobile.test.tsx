@@ -169,6 +169,18 @@ describe("Season 3 mobile catalog", () => {
 
 
 describe('native game navigation', () => {
+  it('opens native settings without replacing the current game URL on supported apps', async () => {
+    const { router } = await import('../../../mobile/navigation.jsx');
+    const send = vi.fn();
+    vi.stubGlobal('quizball', { token: 'test', nativeSettings: true, send });
+    const before = location.href;
+    router.push('/settings');
+    expect(send).toHaveBeenCalledWith({ type: 'settings' });
+    expect(location.href).toBe(before);
+    router.push('https://example.test/settings');
+    expect(send).toHaveBeenLastCalledWith({ type: 'external', url: 'https://example.test/settings' });
+  });
+
   it('prefers a static sibling under a locale parameter and recovers malformed links', async () => {
     const { routePriority, decodePath } = await import('../../../mobile/navigation.jsx');
     const routes = [['/[locale]/football-games/[slug]'], ['/[locale]/football-games/daily-challenges']];
@@ -189,5 +201,19 @@ describe('native game navigation', () => {
       expect(view.result.current).toBe(Boolean(token));
     }
     view.unmount();
+  });
+});
+
+describe('guest progress when the native settings screen replaces the game', () => {
+  afterEach(() => localStorage.clear());
+  it.each([null, 'other-player'])('retires an unlinked credential on a return as %s', async (next) => {
+    const { prepareGuestHandoff } = await import('../../../mobile/guestHandoff.js');
+    prepareGuestHandoff(null);
+    localStorage.setItem('qb_guest_token', 'example');
+    prepareGuestHandoff('first-player');
+    prepareGuestHandoff('first-player');
+    expect(localStorage.getItem('qb_guest_token')).toBe('example');
+    prepareGuestHandoff(next);
+    expect(localStorage.getItem('qb_guest_token')).toBeNull();
   });
 });

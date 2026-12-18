@@ -144,16 +144,20 @@ export function formatCountdown(ms: number): string {
 }
 
 /** Coarse "7h 23m" label for a time left. */
-export function formatUnlockIn(ms: number): string {
+export function formatUnlockIn(ms: number, t?: ReturnType<typeof useLocale>["t"]): string {
   const totalMinutes = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
+  if (t) return h > 0
+    ? t("profileCollection.playStats.hoursMinutes", { h, m })
+    : t("profileCollection.playStats.minutes", { m });
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
 /** Coarse "7h 23m" label until a game's own reset, by its slug, refreshed every 30s (drives the
  *  per-card "unlocks in" text; minute precision is plenty). Empty until mount. */
 export function useUnlockInLabel(): (slug: string) => string {
+  const { t } = useLocale();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -161,7 +165,7 @@ export function useUnlockInLabel(): (slug: string) => string {
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
-  return useCallback((slug) => (now ? formatUnlockIn(msUntilReset(resetZoneOf(slug), now)) : ""), [now]);
+  return useCallback((slug) => (now ? formatUnlockIn(msUntilReset(resetZoneOf(slug), now), t) : ""), [now, t]);
 }
 
 /** Live HH:MM:SS to the daily reset; null until mount (avoids a hydration mismatch). */

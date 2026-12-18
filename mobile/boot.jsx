@@ -4,9 +4,9 @@ import { installSharing } from './share';
 const supportedDuels = ['buscaminas', 'pistas', 'ultimo', 'minuto'];
 // No auth values, account ids or API addresses in links or persisted page history.
 const send = (payload) => window.ReactNativeWebView?.postMessage(JSON.stringify(payload));
-window.startQuizball = async ({ api, supabase, site, platform, version, path, locale, token }) => {
+window.startQuizball = async ({ api, supabase, site, platform, version, path, locale, token, nativeSettings, preferences, account }) => {
   if (window.quizball) return;
-  window.quizball = { api, supabase, site, platform, version, send, token, enabledDuels: supportedDuels.join(',') };
+  window.quizball = { api, supabase, site, platform, version, send, token, nativeSettings, enabledDuels: supportedDuels.join(',') };
   // Shared repositories include browser cookies on web. The native session
   // uses only the explicit bearer or guest token, even for direct fetch calls.
   const capabilities = await loadCapabilities(api);
@@ -38,7 +38,7 @@ window.startQuizball = async ({ api, supabase, site, platform, version, path, lo
   try {
     installSharing(window.quizball);
     const { mount } = await import('./main.jsx');
-    await mount(locale);
+    await mount(locale, preferences, account);
   } catch (err) {
     console.error(err);
     send({ type: 'failed' });
