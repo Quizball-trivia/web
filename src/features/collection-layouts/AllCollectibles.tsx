@@ -263,7 +263,7 @@ function EarnedCard({ c, className }: { c: Collectible; className?: string }) {
   const kind = useKindWord(c);
   return (
     <Tap c={c} className={cn(className, "flex flex-col gap-1.5 rounded-[12px] bg-white/[0.035] p-2 transition-colors hover:bg-white/[0.06]", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/50")}>
-      <span className="relative block aspect-square">
+      <span className="relative block aspect-square w-full shrink-0">
         <span className="absolute inset-[6%] overflow-hidden"><Thing c={c} sealSize={36} /></span>
         <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-brand-yellow text-surface-page"><TickIcon className="size-2.5" /></span>
       </span>
