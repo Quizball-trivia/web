@@ -49,6 +49,8 @@ export function AppShellProfileMenu({
   const isDesktop = variant === 'desktop';
   const align = isDesktop ? 'end' : 'start';
   const { data: rankedProfile } = useRankedProfile();
+  // PlayerContext starts with sample points. Wait for the account's rank.
+  const rp = rankedProfile?.rp ?? '–';
   const tier = rankedProfile?.tier ?? 'Academy';
 
   const trigger = isDesktop ? (
@@ -66,7 +68,7 @@ export function AppShellProfileMenu({
           {playerStats.username}
         </div>
         <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">
-          {playerStats.rankPoints ?? 0}RP
+          {rp}RP
         </div>
       </div>
     </button>
@@ -86,7 +88,7 @@ export function AppShellProfileMenu({
           {playerStats.username}
         </div>
         <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black">
-          <span className="text-[12px] tabular-nums">{playerStats.rankPoints ?? 0}</span>
+          <span className="text-[12px] tabular-nums">{rp}</span>
           <span className="text-[9px] tracking-wide">RP</span>
         </div>
       </div>
@@ -110,7 +112,7 @@ export function AppShellProfileMenu({
             <p className="font-poppins text-xs font-medium leading-none text-white/70">
               {t('accountMenu.levelAndRp', {
                 level: playerStats.level,
-                rp: playerStats.rankPoints ?? 0,
+                rp,
               })}
             </p>
           </div>
