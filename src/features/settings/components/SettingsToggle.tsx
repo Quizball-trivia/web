@@ -66,7 +66,7 @@ export function SettingsToggle({
         checked={checked}
         onCheckedChange={handleChange}
         disabled={disabled}
-        className="data-[state=checked]:bg-brand-green"
+        className="data-[state=checked]:bg-brand-green data-[state=unchecked]:bg-slate-600 dark:data-[state=unchecked]:bg-slate-600 [&_[data-slot=switch-thumb]]:bg-white"
       />
     </div>
   );
