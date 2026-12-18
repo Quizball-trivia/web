@@ -159,14 +159,18 @@ export function ProfileSeason3({
   // Season 3 per-game ranks; another player's only as far as their Stats visibility lets the viewer see them.
   // Only the two replacing boards feed profileRanks. A slow unrelated game
   // should not delay the card or send the entire catalogue of /me requests.
-  const { games: gameRanks, hidden: ranksHidden, pending, matchUnavailable, retry: retryStandings } = useProfileStandings(player.id, isSelf, true);
+  const { games: gameRanks, hidden: ranksHidden, pending, matchUnavailable, gridUnavailable, retry: retryStandings } = useProfileStandings(player.id, isSelf, true);
   const rankedProfileLoading = pending || (legacyLoading && !("match" in gameRanks));
   // A failed live board is not proof the old table applies. Keep other
   // successfully read boards visible and offer retry for the missing ones.
-  const ranks = useMemo(() => profileRanks(matchUnavailable ? null : rankedProfile, globalRank, boards, gameRanks), [rankedProfile, globalRank, boards, gameRanks, matchUnavailable]);
+  const ranks = useMemo(() => profileRanks(
+    matchUnavailable ? null : rankedProfile, globalRank,
+    gridUnavailable && boards ? { ...boards, ticTacToe: null } : boards, gameRanks,
+  ), [rankedProfile, globalRank, boards, gameRanks, matchUnavailable, gridUnavailable]);
   const best = pending ? null : ranks.best;
   const missingRank = !!(retryRank || matchUnavailable) && !("match" in gameRanks);
-  const retryRanks = missingRank || retryStandings ? () => {
+  const retryProfile = missingRank || retryStandings || retryIdentity ? () => {
+    retryIdentity?.();
     retryStandings?.();
     if (missingRank) retryRank?.();
   } : undefined;
@@ -356,17 +360,9 @@ export function ProfileSeason3({
         </div>
       </div>
       </ProfileStadiumBackdrop>
-      {(retryIdentity || retryStandings) && (
-        <button type="button" className="mt-2 min-h-11 max-w-full rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white" onClick={() => {
-          retryIdentity?.();
-          retryRanks?.();
-        }}>
-          {t("profileCollection.playStats.failed")} {t("profileCollection.collection.retry")}
-        </button>
-      )}
       </div>
 
-      <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} ownerCountry={country} isSelf={isSelf} overview={
+      <ProfileTabs retryProfile={retryProfile} ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} ownerCountry={country} isSelf={isSelf} overview={
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
         <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           {rankedProfileLoading ? (
@@ -374,7 +370,7 @@ export function ProfileSeason3({
           ) : ranksHidden ? (
             <section data-profile-ranks><Label>{t("profileS3.ranks")}</Label><Hidden visibility={ranksHidden} name={player.username} kind="stats" /></section>
           ) : (
-            <RanksSection retryRank={retryRanks} rows={ranks.rows} unranked={ranks.unranked} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
+            <RanksSection retryRank={retryProfile} rows={ranks.rows} unranked={ranks.unranked} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
           {seasonHonours ?? liveHonours ?? (!honoursHidden && !honoursLoading && (eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>

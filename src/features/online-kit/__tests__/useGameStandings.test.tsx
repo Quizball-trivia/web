@@ -85,6 +85,15 @@ describe("useProfileStandings", () => {
     expect(result.current.games).not.toHaveProperty("match");
   });
 
+  it("keeps the legacy Kick Off table available if only the replacing Grid board failed", async () => {
+    rankState.value = { season: { number: 3 }, games: ["football_grid"], placementGames: 3 };
+    fetchMock.mockImplementation(() => json({}, 429));
+    const { result } = renderHook(() => useProfileStandings("viewer-1", true, true));
+    await waitFor(() => expect(result.current.retry).toBeDefined());
+    expect(result.current.gridUnavailable).toBe(true);
+    expect(result.current.matchUnavailable).toBeFalsy();
+  });
+
   it("can recover from failed discovery without remounting the profile", async () => {
     rankState.value = null;
     const { result } = renderHook(() => useProfileStandings("viewer-1", true, true));

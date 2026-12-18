@@ -9,7 +9,6 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { components } from "@/types/api.generated";
 import { ONLINE_GAMES } from "./onlineGames";
 import type { GameStanding } from "./OnlineGameDialog";
-import { useOpenOnlineSlugs } from "./useOpenOnlineGames";
 
 type Standings = Record<string, GameStanding | null>;
 
@@ -57,16 +56,15 @@ async function fetchOwnStanding(gameId: string, token: string): Promise<OwnStand
  */
 function useOwnStandings(enabled: boolean, rankedTabsOnly = false) {
   const [attempt, setAttempt] = useState(0);
-  const open = useOpenOnlineSlugs();
   const { games: rankGames, retry: retryDiscovery } = useRankDiscovery();
   const viewerId = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
   const games = useMemo(() => [
-    ...ONLINE_GAMES.filter((g) => !rankedTabsOnly && open.has(g.slug)).map((g) => ({ id: g.id as string, slug: g.slug })),
+    ...ONLINE_GAMES.filter((g) => !rankedTabsOnly && rankGames?.includes(g.id)).map((g) => ({ id: g.id as string, slug: g.slug })),
     ...REPLACED.flatMap((game) => {
       const key = rankLayerBoardOf(game, rankGames);
       return key && game ? [{ id: key as string, slug: game.slug }] : [];
     }),
-  ], [open, rankGames, rankedTabsOnly]);
+  ], [rankGames, rankedTabsOnly]);
   // Kept with the account they were read for: after an account switch nothing shows until that account's own reads are in.
   const [standings, setStandings] = useState<{ viewerId: string; value: Standings; games: typeof games; attempt: number } | null>(null);
   useEffect(() => {
@@ -101,8 +99,10 @@ function useOwnStandings(enabled: boolean, rankedTabsOnly = false) {
     (games.length > 0 && (standings?.viewerId !== viewerId || standings.games !== games || standings.attempt !== attempt)));
   const failed = games.some(game => !(game.slug in visible));
   const retryRead = failed ? () => setAttempt(n => n + 1) : undefined;
-  const matchUnavailable = enabled && !!viewerId && (!!retryDiscovery || (games.some(g => g.slug === "match") && !("match" in visible)));
-  return { games: visible, pending, matchUnavailable, retry: enabled && viewerId ? retryDiscovery ?? retryRead : undefined };
+  const unavailable = (slug: string) => enabled && !!viewerId && (!!retryDiscovery || (games.some(g => g.slug === slug) && !(slug in visible)));
+  const matchUnavailable = unavailable("match");
+  const gridUnavailable = unavailable("mini-football-grid");
+  return { games: visible, pending, matchUnavailable, gridUnavailable, retry: enabled && viewerId ? retryDiscovery ?? retryRead : undefined };
 }
 
 export function useGameStandings(enabled: boolean): Standings {
@@ -137,6 +137,7 @@ export function standingsBySlug(games: UserGamesResponse["games"]): Standings {
 export interface ProfileStandings {
   pending?: boolean;
   matchUnavailable?: boolean;
+  gridUnavailable?: boolean;
   retry?: () => void;
   games: Standings;
   /** The owner keeps their Stats (and so their ranks) to friends or to themself: what they chose; null when shown. */
@@ -167,6 +168,10 @@ export function useProfileStandings(userId: string, isSelf: boolean, rankedTabsO
     });
     return () => { alive = false; };
   }, [key, userId, isSelf, viewerId]);
-  if (isSelf) return own.pending ? { ...EMPTY, pending: true } : { games: own.games, hidden: null, matchUnavailable: own.matchUnavailable || undefined, retry: own.retry };
+  if (isSelf) return own.pending ? { ...EMPTY, pending: true } : {
+    games: own.games, hidden: null, retry: own.retry,
+    matchUnavailable: own.matchUnavailable || undefined,
+    gridUnavailable: own.gridUnavailable || undefined,
+  };
   return key && other?.key === key ? other.value : EMPTY;
 }
