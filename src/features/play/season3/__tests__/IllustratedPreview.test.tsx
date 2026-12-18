@@ -11,7 +11,7 @@ vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import(
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("../BandsPlay", () => ({ useRoomEntry: () => ({ code: "" }) }));
 vi.mock("../Season3Card", () => ({ useCardPlay: () => vi.fn() }));
-vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [], useRankLayerBoardRank: () => ({}) }));
+vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankDiscovery: () => ({ games: [] }), useRankLayerBoardRank: () => ({}) }));
 vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoardRank: () => ({ data: { entry: { rank: 12 } } }) }));
 vi.mock("../GameplayPreview", () => ({ GameplayPreview: ({ slug }: { slug: string }) => <video data-preview={slug} /> }));
 

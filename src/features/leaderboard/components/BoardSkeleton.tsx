@@ -111,7 +111,7 @@ function BoardSkeletonShape({ withBadges = false, withPodium = true }: BoardSkel
  * ranked member. A guest's sign-in card, a visitor notice or nothing at all sit
  * in the same height, so the board never moves once the session is known.
  */
-export const VIEWER_SLOT_CLASS = "min-h-[122px] sm:min-h-[138px]";
+export const VIEWER_SLOT_CLASS = "min-h-[106px] sm:min-h-[138px]";
 
 /** The rank strip and its context line while the session and rank load. */
 export function ViewerSkeleton() {

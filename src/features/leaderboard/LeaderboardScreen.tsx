@@ -39,7 +39,7 @@ import {
   sameScope,
   type LeaderboardMode,
 } from "./boards";
-import { useRankGames, useRankLayerBoard, useRankLayerBoardRank } from "./rankLayerBoards";
+import { useRankDiscovery, useRankLayerBoard, useRankLayerBoardRank } from "./rankLayerBoards";
 import { LeaderboardView } from "./LeaderboardView";
 import { useLeaderboardGameOrder } from "./useGameOrder";
 import type { LeaderboardSelectOption } from "./components/LeaderboardSelect";
@@ -154,9 +154,11 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   const groupKind = scope.kind === "global" ? null : scope.kind;
   // Quiz Match and Tic Tac Toe: the rank layer's table replaces the legacy one while the backend lists the game (the live
   // season only). Until the rank state is known neither loads, so the legacy rows never flash first.
-  const rankGames = useRankGames();
+  const { games: rankGames, retry: retryDiscovery } = useRankDiscovery();
   const layer = rankLayerBoardOf(selected, rankGames, seasonId !== null);
-  const layerKnown = !SEASON_3_ENABLED || !selected?.rankLayer || rankGames !== null;
+  const needsDiscovery = SEASON_3_ENABLED && !!selected?.rankLayer && seasonId === null;
+  const retryLayer = needsDiscovery ? retryDiscovery : undefined;
+  const layerKnown = !needsDiscovery || (rankGames !== null && !retryLayer);
   const modeBoard = hasBoard && layerKnown && !layer;
   // The rank layer has no nation or club standings: a standings view (or link) on its table is the players view.
   if (layer && view === "standings") setView("players");
@@ -237,11 +239,11 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
     [archivedSeasons, currentSeasonNumber, t],
   );
 
-  const entries = hasBoard ? board.data : undefined;
-  const userEntry = hasBoard ? entries?.find((entry) => entry.isCurrentUser || entry.id === currentPlayerId) ?? rank.data?.entry ?? null : null;
+  const entries = hasBoard && layerKnown ? board.data : undefined;
+  const userEntry = hasBoard && layerKnown ? entries?.find((entry) => entry.isCurrentUser || entry.id === currentPlayerId) ?? rank.data?.entry ?? null : null;
   // Until the session check ends nobody knows whether this is a member (rank strip) or a visitor (sign-in prompt).
   const viewerPending = authStatus === "loading" || (authStatus === "authenticated" && !!currentPlayerId && rank.isPending);
-  const boardStanding: BoardStanding | null = rank.data
+  const boardStanding: BoardStanding | null = layerKnown && rank.data
     ? { rank: rank.data.entry.rank, total: rank.data.entry.total, nextTarget: rank.data.nextTarget, topTenSlot: null, topTenGap: null }
     : null;
 
@@ -294,7 +296,7 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
   return (
     <LeaderboardView
       mode={mode}
-      rankLayer={!!layer}
+      rankLayer={!!layer || !layerKnown}
       onModeChange={setMode}
       seasonOptions={seasonOptions}
       seasonValue={seasonId ?? CURRENT_SEASON_VALUE}
@@ -318,9 +320,10 @@ export function LeaderboardScreen({ currentPlayerId }: LeaderboardScreenProps) {
       standings={modeBoard ? toStandings(activeStandings.data) : []}
       standingsLoading={modeBoard && activeStandings.isLoading}
       entries={entries}
-      isError={board.isError}
+      isError={!!retryLayer || (layerKnown && board.isError)}
+      onRetry={retryLayer ?? (() => { void board.refetch(); })}
       userEntry={userEntry}
-      viewerPending={viewerPending}
+      viewerPending={!layerKnown || viewerPending}
       boardStanding={boardStanding}
       groupStanding={groupStanding}
       currentPlayerId={currentPlayerId}

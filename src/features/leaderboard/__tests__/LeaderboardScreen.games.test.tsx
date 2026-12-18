@@ -14,7 +14,10 @@ vi.mock('@/lib/config', async (importOriginal) => ({
 }));
 
 // These fixtures exercise the legacy tables when no live rank season is open.
-vi.mock('@/features/online-kit/useRankState', () => ({ fetchRankState: async () => null }));
+const discovery = vi.hoisted(() => ({ failed: false }));
+vi.mock('@/features/online-kit/useRankState', () => ({
+  fetchRankState: async () => discovery.failed ? null : { season: null, games: [], placementGames: 3 },
+}));
 
 const playModes = vi.hoisted(() => ({ isAuctionCardEnabled: true, isTicTacToeEnabled: true }));
 vi.mock('@/lib/features/playModes', async (importOriginal) => ({
@@ -55,7 +58,10 @@ const stripOrder = (container: HTMLElement) => [...container.querySelectorAll('[
 const replaceState = vi.spyOn(window.history, 'replaceState');
 
 beforeEach(() => {
+  // The game picker writes the actual URL in place. Isolate it from the previous test.
+  window.history.replaceState(null, "", "/leaderboard");
   vi.clearAllMocks();
+  discovery.failed = false;
   nav.search = '';
   window.localStorage.clear();
   getBoardMock.mockResolvedValue([row('p1', 'TopOne', 1), row('p2', 'Second', 2), row('p3', 'Third', 3)]);
@@ -64,6 +70,19 @@ beforeEach(() => {
 });
 
 describe('LeaderboardScreen game selector (Season 3)', () => {
+  it('offers a retry when discovery fails and reads legacy rows only once no season is confirmed', async () => {
+    discovery.failed = true;
+    const user = userEvent.setup();
+    render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
+    const retry = await screen.findByRole('button', { name: /try again/i });
+    expect(getBoardMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Play Kick Off to get your rank')).not.toBeInTheDocument();
+    discovery.failed = false;
+    await user.click(retry);
+    await waitFor(() => expect(getBoardMock).toHaveBeenCalledWith('ranked', { kind: 'global' }, 50, 0, undefined));
+    expect(retry).not.toBeInTheDocument();
+  });
+
   it('opens on Kick Off, the ranked table, and names the game in the URL', async () => {
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     expect(await screen.findByRole('radio', { name: 'Kick Off' })).toHaveAttribute('aria-checked', 'true');
@@ -163,6 +182,7 @@ describe('LeaderboardScreen game selector (Season 3)', () => {
     first.unmount();
 
     vi.clearAllMocks();
+  discovery.failed = false;
     nav.search = 'mode=ticTacToe';
     render(<LeaderboardScreen currentPlayerId="me" />, { wrapper });
     expect(await screen.findByRole('radio', { name: 'Tic-Tac-Toe' })).toHaveAttribute('aria-checked', 'true');

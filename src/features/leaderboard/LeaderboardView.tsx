@@ -74,6 +74,7 @@ export interface LeaderboardViewProps {
   /** Undefined until this board's rows arrive (also while the session check holds the request back). */
   entries: LeaderboardEntry[] | undefined;
   isError: boolean;
+  onRetry?: () => void;
   userEntry: LeaderboardEntry | null;
   /** The session or the viewer's own rank is still loading, so neither the rank strip nor a sign-in prompt is known yet. */
   viewerPending?: boolean;
@@ -102,7 +103,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
     scope, view, countryChoice, clubChoice, myCountry, myClub,
     onSelectKind, onSelectGroup, onViewChange, pickerKind, onOpenPicker, onClosePicker,
     pickerStandings, standings, standingsLoading,
-    entries, isError, userEntry, viewerPending = false, boardStanding, groupStanding,
+    entries, isError, onRetry, userEntry, viewerPending = false, boardStanding, groupStanding,
     currentPlayerId, onEntryClick, onSignIn, isEventMode, modeTabs, title: titleOverride, subtitle: subtitleOverride, noBoard = false, playCta,
   } = props;
   const { t, locale } = useLocale();
@@ -226,7 +227,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
         {/* Where the viewer stands on this board. The slot keeps one height while the session and rank load, whatever ends up in it. */}
         {noBoard ? (
           playCta
-        ) : !showStandings ? (
+        ) : isError && !userEntry && !showStandings ? null : !showStandings ? (
           <div className={VIEWER_SLOT_CLASS}>
             {userEntry && !isVisitor ? (
               <div className="relative space-y-2">
@@ -286,6 +287,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
             {isError && (
               <div className="rounded-[10px] border-2 border-brand-red-soft/40 bg-brand-red-soft/10 px-4 py-6 text-center">
                 <p className="text-sm font-fun font-black uppercase tracking-wide text-brand-red-soft">{t("leaderboard.loadFailed")}</p>
+                {onRetry && <button type="button" className="mt-2 min-h-11 rounded-full bg-white/10 px-5 text-sm font-bold text-white" onClick={onRetry}>
+                  {t("profileCollection.collection.retry")}
+                </button>}
               </div>
             )}
             {!isError && entries && (

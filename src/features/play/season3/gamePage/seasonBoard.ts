@@ -1,7 +1,7 @@
 "use client";
 
 import { leaderboardGame, rankLayerBoardOf, type LeaderboardMode } from "@/features/leaderboard/boards";
-import { useRankGames, useRankLayerBoard, useRankLayerBoardRank } from "@/features/leaderboard/rankLayerBoards";
+import { useRankDiscovery, useRankLayerBoard, useRankLayerBoardRank } from "@/features/leaderboard/rankLayerBoards";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { BoardScope, LeaderboardEntry, UserRank } from "@/lib/domain/leaderboard";
@@ -30,9 +30,11 @@ export function useGameSeasonBoard(slug: string, userId: string | undefined) {
   const game = leaderboardGame(slug);
   const mode: LeaderboardMode = game?.board ?? "ranked";
   const exists = !!game?.board;
-  const rankGames = useRankGames();
+  const { games: rankGames, retry: retryDiscovery } = useRankDiscovery();
   const layer = rankLayerBoardOf(game, rankGames);
-  const known = !SEASON_3_ENABLED || !game?.rankLayer || rankGames !== null;
+  const needsDiscovery = SEASON_3_ENABLED && !!game?.rankLayer;
+  const retryLayer = needsDiscovery ? retryDiscovery : undefined;
+  const known = !needsDiscovery || (rankGames !== null && !retryLayer);
   const legacy = exists && known && !layer;
   const legacyRows = useBoard(mode, WORLD, userId, undefined, legacy);
   const legacyRank = useBoardRank(mode, WORLD, userId, undefined, legacy);
@@ -43,7 +45,7 @@ export function useGameSeasonBoard(slug: string, userId: string | undefined) {
   const mine = rank.data?.entry ?? null;
   // Only a successful null response means the viewer hasn't played.
   const waitingForRank = !!userId && rank.data === undefined;
-  const data: WordBoard | null = rows.data && !waitingForRank
+  const data: WordBoard | null = known && rows.data && !waitingForRank
     ? { day: "season", players: mine?.total ?? 0, top: rows.data.slice(0, 10).map(toRow), me: mine ? toRow(mine) : null }
     : null;
   const unit = mode === "auction" ? t("leaderboard.colAP") : mode === "ticTacToe" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
@@ -51,9 +53,10 @@ export function useGameSeasonBoard(slug: string, userId: string | undefined) {
     exists,
     data,
     unit,
-    isPending: !known || rows.isPending || (!rows.isError && waitingForRank && rank.isPending),
-    isError: rows.isError || (waitingForRank && rank.isError),
+    isPending: !retryLayer && (!known || rows.isPending || (!rows.isError && waitingForRank && rank.isPending)),
+    isError: !!retryLayer || (known && (rows.isError || (waitingForRank && rank.isError))),
     refetch: () => {
+      if (retryLayer) { retryLayer(); return; }
       void rows.refetch();
       if (userId) void rank.refetch();
     },
