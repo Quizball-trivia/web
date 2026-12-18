@@ -206,8 +206,8 @@ function ChainNode({ player, tone }: { player: ChainPlayer; tone: 'start' | 'mid
         {initials(player.name)}
       </span>
       <div className="min-w-0">
-        <div className="truncate font-poppins text-sm font-black text-white">{player.name}</div>
-        <div className="truncate font-poppins text-[10px] font-semibold text-white/40">
+        <div className="whitespace-normal [overflow-wrap:anywhere] font-poppins text-sm font-black text-white">{player.name}</div>
+        <div className="whitespace-normal [overflow-wrap:anywhere] font-poppins text-[10px] font-semibold text-white/40">
           {tone === 'start' ? t('START') : tone === 'end' || tone === 'end-done' ? t('TARGET') : player.clubs.slice(0, 3).join(' · ')}
         </div>
       </div>

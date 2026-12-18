@@ -1,5 +1,6 @@
 "use client";
 
+import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 
@@ -262,7 +263,7 @@ export function TrueFalseBoard({
         minHeight: 'clamp(108px, 15vw, 176px)',
       }}
     >
-      <p className="leading-snug">{prompt}</p>
+      <p className="leading-snug">{footballText(prompt)}</p>
     </div>
 
     {/* Timeout-only inline note (correct/wrong use the fly-in splash). */}
@@ -285,7 +286,7 @@ export function TrueFalseBoard({
     )}
 
     {/* Answer buttons — 2 column grid matching ranked style */}
-    <div className="mt-3 grid grid-cols-2 gap-2.5">
+    <div dir="ltr" className="mt-3 grid grid-cols-2 gap-2.5">
       {options.map((option) => {
         const isSelected = selected === option.value;
         const shouldShowCorrect = showResult && option.value === correctAnswer;
@@ -298,7 +299,7 @@ export function TrueFalseBoard({
             type="button"
             disabled={showResult || disabled}
             onClick={() => onAnswer(option.value)}
-            className="relative flex items-center justify-center overflow-hidden rounded-[16px] px-3 transition-shadow duration-150 h-[60px] sm:h-[78px] md:h-[94px]"
+            className="relative flex items-center justify-center overflow-hidden rounded-[16px] px-3 py-2 transition-shadow duration-150 min-h-[60px] sm:min-h-[78px] md:min-h-[94px]"
             style={{
               ...poppins,
               fontSize: 'clamp(14px, 2vw, 28px)',
@@ -318,10 +319,10 @@ export function TrueFalseBoard({
               cursor: showResult ? 'default' : 'pointer',
             }}
           >
-            <div className="flex items-center gap-3">
-              <span>{option.label}</span>
-              {showResult && shouldShowCorrect && <CheckCircle2 className="size-6" />}
-              {showResult && shouldShowWrong && <XCircle className="size-6" />}
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <span dir="auto" className="min-w-0 leading-tight [overflow-wrap:anywhere]">{option.label}</span>
+              {showResult && shouldShowCorrect && <CheckCircle2 className="size-6 shrink-0" />}
+              {showResult && shouldShowWrong && <XCircle className="size-6 shrink-0" />}
             </div>
           </button>
         );

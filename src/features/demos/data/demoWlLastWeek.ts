@@ -12,7 +12,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
         "en": "Germany and Brazil have played against each other in two Men's FIFA World Cup Finals.",
         "ka": "გერმანიასა და ბრაზილიას ერთმანეთის წინააღმდეგ მამაკაცთა ფიფას მსოფლიო ჩემპიონატის ორ ფინალში აქვთ ნათამაშები.",
         "it": "Germania e Brasile si sono affrontate in due finali dei Mondiali maschili FIFA.",
-        "id": "Jerman dan Brasil pernah bertemu di final Piala Dunia FIFA putra sebanyak dua kali."
+        "id": "Jerman dan Brasil pernah bertemu di final Piala Dunia FIFA putra sebanyak dua kali.",
+        "ar": "واجهت ألمانيا والبرازيل بعضهما في نهائيين من نهائيات كأس العالم FIFA للرجال."
       }
     },
     "evaluation": {
@@ -31,7 +32,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Netherlands",
             "ka": "ნიდერლანდები",
             "it": "Paesi Bassi",
-            "id": "Belanda"
+            "id": "Belanda",
+            "ar": "هولندا"
           }
         },
         {
@@ -41,7 +43,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Zaire",
             "ka": "ზაირი",
             "it": "Zaire",
-            "id": "Zaire"
+            "id": "Zaire",
+            "ar": "زائير"
           }
         },
         {
@@ -51,7 +54,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Italy",
             "ka": "იტალია",
             "it": "Italia",
-            "id": "Italia"
+            "id": "Italia",
+            "ar": "إيطاليا"
           }
         },
         {
@@ -61,7 +65,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Yugoslavia",
             "ka": "იუგოსლავია",
             "it": "Jugoslavia",
-            "id": "Yugoslavia"
+            "id": "Yugoslavia",
+            "ar": "يوغوسلافيا"
           }
         }
       ],
@@ -69,7 +74,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
         "en": "Order these teams by Total Goals Scored in the World Cup 1974 (High to Low)",
         "ka": "დაალაგეთ ეს გუნდები 1974 წლის მსოფლიო ჩემპიონატზე გატანილი გოლების საერთო რაოდენობის მიხედვით (მაღლიდან დაბლისკენ)",
         "it": "Ordina le nazionali per gol segnati ai Mondiali del 1974, da quella che ne ha segnati di più a quella che ne ha segnati di meno.",
-        "id": "Urutkan tim-tim ini berdasarkan jumlah gol yang dicetak di Piala Dunia 1974 (Terbanyak ke Tersedikit)"
+        "id": "Urutkan tim-tim ini berdasarkan jumlah gol yang dicetak di Piala Dunia 1974 (Terbanyak ke Tersedikit)",
+        "ar": "رتب هذه المنتخبات حسب إجمالي الأهداف المسجلة في كأس العالم 1974 (من الأعلى إلى الأقل)"
       },
       "direction": "desc",
       "instruction": null
@@ -98,7 +104,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
         "en": "Who was the Liverpool goalkeeper beaten by this strike in the 2018 Champions League final?",
         "ka": "ვინ იყო ლივერპულის მეკარე, რომელიც 2018 წლის ჩემპიონთა ლიგის ფინალში ამ დარტყმამ დაამარცხა?",
         "it": "Quale portiere del Liverpool fu battuto da questo tiro nella finale di Champions League del 2018?",
-        "id": "Siapa penjaga gawang Liverpool yang kebobolan gol lewat tendangan ini di final Liga Champions 2018?"
+        "id": "Siapa penjaga gawang Liverpool yang kebobolan gol lewat tendangan ini di final Liga Champions 2018?",
+        "ar": "من كان حارس مرمى ليفربول الذي تلقت شباكه هذه التسديدة في نهائي دوري أبطال أوروبا 2018؟"
       },
       "options": [
         {
@@ -107,7 +114,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Simon Mignolet",
             "ka": "სიმონ მინიოლე",
             "it": "Simon Mignolet",
-            "id": "Simon Mignolet"
+            "id": "Simon Mignolet",
+            "ar": "سيمون مينيوليه"
           }
         },
         {
@@ -116,7 +124,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Alisson Becker",
             "ka": "ალისონ ბეკერი",
             "it": "Alisson Becker",
-            "id": "Alisson Becker"
+            "id": "Alisson Becker",
+            "ar": "أليسون بيكر"
           }
         },
         {
@@ -125,7 +134,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Loris Karius",
             "ka": "ლორის კარიუსი",
             "it": "Loris Karius",
-            "id": "Loris Karius"
+            "id": "Loris Karius",
+            "ar": "لوريس كاريوس"
           }
         },
         {
@@ -134,7 +144,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "Pepe Reina",
             "ka": "პეპე რეინა",
             "it": "Pepe Reina",
-            "id": "Pepe Reina"
+            "id": "Pepe Reina",
+            "ar": "بيبي رينا"
           }
         }
       ]
@@ -152,37 +163,43 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
           "en": "Metz",
           "ka": "მეცი",
           "it": "Metz",
-          "id": "Metz"
+          "id": "Metz",
+          "ar": "ميتز"
         },
         {
           "en": "Red Bull Salzburg",
           "ka": "რედ ბულ ზალცბურგი",
           "it": "Red Bull Salzburg",
-          "id": "Red Bull Salzburg"
+          "id": "Red Bull Salzburg",
+          "ar": "ريد بول سالزبورغ"
         },
         {
           "en": "Southampton",
           "ka": "საუთჰემპტონი",
           "it": "Southampton",
-          "id": "Southampton"
+          "id": "Southampton",
+          "ar": "ساوثهامبتون"
         },
         {
           "en": "Liverpool",
           "ka": "ლივერპული",
           "it": "Liverpool",
-          "id": "Liverpool"
+          "id": "Liverpool",
+          "ar": "ليفربول"
         },
         {
           "en": "Bayern Munich",
           "ka": "მიუნხენის ბაიერნი",
           "it": "Bayern Monaco",
-          "id": "Bayern Munich"
+          "id": "Bayern Munich",
+          "ar": "بايرن ميونخ"
         },
         {
           "en": "Al Nassr",
           "ka": "ალ ნასრი",
           "it": "Al Nassr",
-          "id": "Al Nassr"
+          "id": "Al Nassr",
+          "ar": "النصر"
         }
       ]
     },
@@ -191,7 +208,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
         "en": "Sadio Mané",
         "ka": "სადიო მანე",
         "it": "Sadio Mané",
-        "id": "Sadio Mané"
+        "id": "Sadio Mané",
+        "ar": "ساديو ماني"
       },
       "accepted_answers": [
         "Sadio Mané",
@@ -214,7 +232,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "I started my career at Racing Club in Argentina before moving to Italian side Genoa in Serie B in 2004.",
             "ka": "კარიერა არგენტინულ „რასინგ კლუბში“ დავიწყე, სანამ 2004 წელს იტალიურ „ჯენოაში“, სერია B-ში გადავიდოდი.",
             "it": "Ho iniziato la mia carriera al Racing Club in Argentina, prima di passare al Genoa in Serie B nel 2004.",
-            "id": "Saya memulai karier di Racing Club, Argentina, sebelum pindah ke klub Italia Genoa di Serie B pada 2004."
+            "id": "Saya memulai karier di Racing Club, Argentina, sebelum pindah ke klub Italia Genoa di Serie B pada 2004.",
+            "ar": "بدأت مسيرتي في راسينغ كلوب بالأرجنتين، ثم انتقلت إلى جنوى الإيطالي في دوري الدرجة الثانية عام 2004."
           }
         },
         {
@@ -223,7 +242,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "I scored 24 La Liga goals for Real Zaragoza in the 2006-07 season, outscoring both Ronaldinho and Ruud van Nistelrooy in open play.",
             "ka": "2006-07 წლების სეზონში „რეალ სარაგოსას“ შემადგენლობაში ლა ლიგაში 24 გოლი გავიტანე და თამაშიდან გატანილი გოლებით რონალდინიოსაც და რუდ ვან ნისტელროისაც ვაჯობე.",
             "it": "Ho segnato 24 gol nella Liga con il Real Zaragoza nella stagione 2006-07, più di Ronaldinho e Ruud van Nistelrooy su azione.",
-            "id": "Saya mencetak 24 gol La Liga untuk Real Zaragoza pada musim 2006-07, lebih banyak daripada Ronaldinho dan Ruud van Nistelrooy dalam permainan terbuka."
+            "id": "Saya mencetak 24 gol La Liga untuk Real Zaragoza pada musim 2006-07, lebih banyak daripada Ronaldinho dan Ruud van Nistelrooy dalam permainan terbuka.",
+            "ar": "سجلت 24 هدفًا في الدوري الإسباني لريال سرقسطة خلال موسم 2006-07، متفوقًا في اللعب المفتوح على كل من رونالدينيو ورود فان نيستلروي."
           }
         },
         {
@@ -232,7 +252,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "I am the older brother of a former FC Barcelona center-back.",
             "ka": "მე „ბარსელონას“ ყოფილი ცენტრალური მცველის უფროსი ძმა ვარ.",
             "it": "Sono il fratello maggiore di un ex difensore centrale del Barcellona.",
-            "id": "Saya adalah kakak laki-laki mantan bek tengah FC Barcelona."
+            "id": "Saya adalah kakak laki-laki mantan bek tengah FC Barcelona.",
+            "ar": "أنا الشقيق الأكبر لمدافع سابق لعب في قلب دفاع برشلونة."
           }
         },
         {
@@ -241,7 +262,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "I scored both goals in the 2010 UEFA Champions League Final against Bayern Munich to secure Inter Milan's treble.",
             "ka": "2010 წლის უეფას ჩემპიონთა ლიგის ფინალში მიუნხენის „ბაიერნის“ წინააღმდეგ ორივე გოლი გავიტანე და „ინტერს“ ტრებლი მოვაპოვებინე.",
             "it": "Ho segnato entrambi i gol nella finale di Champions League del 2010 contro il Bayern Monaco, regalando all’Inter il triplete.",
-            "id": "Saya mencetak kedua gol di final Liga Champions UEFA 2010 melawan Bayern Munich untuk memastikan Inter Milan meraih treble."
+            "id": "Saya mencetak kedua gol di final Liga Champions UEFA 2010 melawan Bayern Munich untuk memastikan Inter Milan meraih treble.",
+            "ar": "سجلت هدفي المباراة في نهائي دوري أبطال أوروبا 2010 أمام بايرن ميونخ، لأضمن الثلاثية لإنتر ميلان."
           }
         },
         {
@@ -250,7 +272,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
             "en": "I am an Argentine striker nicknamed \"El Príncipe\" (The Prince) due to my physical resemblance to Enzo Francescoli.",
             "ka": "მე არგენტინელი თავდამსხმელი ვარ, მეტსახელად „El Príncipe“ (პრინცი), რადგან გარეგნულად ენცო ფრანჩესკოლის ვგავარ.",
             "it": "Sono un attaccante argentino soprannominato «El Príncipe» (Il Principe) per la mia somiglianza fisica con Enzo Francescoli.",
-            "id": "Saya penyerang Argentina berjuluk \"El Príncipe\" (Sang Pangeran) karena kemiripan fisik saya dengan Enzo Francescoli."
+            "id": "Saya penyerang Argentina berjuluk \"El Príncipe\" (Sang Pangeran) karena kemiripan fisik saya dengan Enzo Francescoli.",
+            "ar": "أنا مهاجم أرجنتيني لُقبت بـ\"الأمير\" بسبب شبهي الجسدي بإنزو فرانشيسكولي."
           }
         }
       ]
@@ -260,7 +283,8 @@ export const WL_LAST_WEEK_QUESTIONS: SimQuestion[] = [
         "en": "Diego Milito",
         "ka": "დიეგო მილიტო",
         "it": "Diego Milito",
-        "id": "Diego Milito"
+        "id": "Diego Milito",
+        "ar": "دييغو ميليتو"
       },
       "accepted_answers": [
         "Diego Milito",

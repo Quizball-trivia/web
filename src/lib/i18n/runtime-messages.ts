@@ -219,6 +219,30 @@ const id = {
   "errors.INSUFFICIENT_TICKETS": "Tiket tidak cukup"
 } satisfies Record<keyof typeof en, string>;
 
+const ar = {
+  "dailyChallenge.answerPrefix": "الإجابة",
+  "dailyChallenge.chainComplete": "اكتملت السلسلة.",
+  "dailyChallenge.correct": "صحيح.",
+  "dailyChallenge.correctAnswers": "الإجابات الصحيحة",
+  "dailyChallenge.higherValueInstruction": "اختر اللاعب الأعلى قيمةً. تنهي الإجابة الخاطئة السلسلة.",
+  "dailyChallenge.imposterInstruction": "اختر المجموعة التي تضم الإجابات الصحيحة بالضبط.",
+  "dailyChallenge.matchup": "مواجهة",
+  "dailyChallenge.pick": "اختر",
+  "dailyChallenge.round": "جولة",
+  "dailyChallenge.roundFailed": "فشلت الجولة.",
+  "dailyChallenge.score": "النتيجة",
+  "common.submit": "إرسال",
+  "dailyChallenge.submitSelection": "أكّد اختيارك",
+  "dailyChallenge.typePlayerName": "اكتب اسم اللاعب",
+  "dailyChallenge.typeYourAnswer": "اكتب إجابتك",
+  "auth.sessionEnded": "انتهت جلستك",
+  "notifications.challengeReceivedToast": "تحدٍ من {name}",
+  "notifications.challengeAccepted": "تم قبول التحدي",
+  "notifications.challengeDeclined": "تم رفض التحدي",
+  "notifications.challengeExpired": "انتهت صلاحية التحدي",
+  "errors.INSUFFICIENT_TICKETS": "التذاكر غير كافية"
+} satisfies Record<keyof typeof en, string>;
+
 const it = {
   "dailyChallenge.answerPrefix": "Risposta",
   "dailyChallenge.chainComplete": "Catena completata.",
@@ -269,7 +293,7 @@ const el = {
 
 export type RuntimeMessageKey = keyof typeof en;
 export const RUNTIME_MESSAGE_KEYS = Object.keys(en) as RuntimeMessageKey[];
-const dictionaries: Record<Locale, Readonly<Record<RuntimeMessageKey, string>>> = { en, es, ka, tr, ru, pt, de, fr, el, it, id };
+const dictionaries: Record<Locale, Readonly<Record<RuntimeMessageKey, string>>> = { en, es, ka, tr, ru, pt, de, fr, el, it, id, ar };
 
 export function translateRuntimeCopy(locale: Locale, key: RuntimeMessageKey, params?: Record<string, string | number>): string {
   const template = dictionaries[locale][key];

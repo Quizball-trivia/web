@@ -47,6 +47,7 @@ const LINE_NAMES = {
   de: { gk: "Torwart", def: "Abwehr", mid: "Mittelfeld", att: "Angriff", overall: "Team" },
   ru: { gk: "Вратарь", def: "Защита", mid: "Полузащита", att: "Атака", overall: "Команда" },
   id: { gk: "Penjaga gawang", def: "Lini pertahanan", mid: "Lini tengah", att: "Lini serang", overall: "Tim" },
+  ar: { gk: "حارس مرمى", def: "الدفاع", mid: "خط الوسط", att: "الهجوم", overall: "الفريق" },
   it: { gk: "Portiere", def: "Difesa", mid: "Centrocampo", att: "Attacco", overall: "Squadra" },
   fr: { gk: "Gardien", def: "Défense", mid: "Milieu", att: "Attaque", overall: "Équipe" },
   el: { gk: "Τερματοφύλακας", def: "Άμυνα", mid: "Κέντρο", att: "Επίθεση", overall: "Ομάδα" },
@@ -312,6 +313,40 @@ Kalahkan draft saya: ${l}`,
   roomStandings: "Klasemen", teamRating: "Rating tim", finalTable: "Klasemen akhir", you: "Kamu", yourTeam: "Tim kamu",
 } satisfies Base;
 
+const ar: Base = {
+  brand: ["درافت", "كرة القدم"], tag: "اختر تشكيلة من 11 لاعبًا · العب الموسم",
+  rules: ["أدر عجلة لاختيار نادٍ وموسم، ثم اختر أحد لاعبيه.", "املأ الخانات الـ11، ثم تخوض تشكيلتك موسمًا كاملًا في الدوري.", "فز بالدوري وحسّن أفضل نتيجة لك. والموسم المثالي مكافأة إضافية نادرة.", "لديك فرصتا إعادة تدوير مجانيتان في الدرافت الفردي. تتشارك المواجهات والغرف جميع مرات التدوير، لذا لا تتوفر فيها فرص إضافية."],
+  exit: "خروج", classic: "كلاسيكي", knowledge: "معرفة كرة القدم", classicHint: "التقييمات ظاهرة", knowledgeHint: "التقييمات مخفية · عملات أكثر",
+  playDaily: "العب درافت اليوم", freePlay: "لعب مجاني", withFriends: "العب مع الأصدقاء", leagueOfDay: "دوري اليوم", modern: "2004–اليوم", legends: "أساطير", allTime: "على مر العصور",
+  pickN: (n, of) => `اختر ${n} من أصل ${of}`, spinning: "جارٍ التدوير…", club: "نادٍ", season: "الموسم", legendTag: "حقبة الأساطير",
+  respin: "أعد التدوير", respinsLeft: (n) => (n === 1 ? "1 مجانية" : `${n} مجانية`), respinCoins: (c) => `${c} قطعة نقدية`, noCoins: "لا تملك ما يكفي من القطع النقدية لإعادة التدوير.", noFit: "لا يناسب أي لاعب من بينهم خاناتك الشاغرة، لذا حصلت على تدويرة مجانية.",
+  squad: "الفريق", tapPlayer: "انقر على لاعب للتعاقد معه", tapSlot: "انقر على خانة مميزة", place: "تعاقد", offPosition: "في غير مركزه (−4)", noSlot: "لا توجد خانة شاغرة", takenBy: (n) => `اختاره ${n}`,
+  shareFailed: "تعذر إنشاء الصورة. حاول مجددًا أو انسخ النص.", stillPerfect: (n) => `ما زلت تحقق العلامة الكاملة: ${n} من ${n}`, runEnded: (w, s, o) => `انتهى مشوارك المثالي في الأسبوع ${w}: ${s} ${o}`, friendsRule: "يشترك الجميع في كل تدويرة، ويخرج اللاعب الذي يتم اختياره من القائمة. يتناوب اللاعبون على الاختيار الأول. إذا انتهى وقتك، سنتعاقد مع لاعب نيابةً عنك.", respinShared: "تشترك إعدادات النادي والموسم في تدويراتك الإضافية",
+  spin: "دوّر", spinHint: "أدر العجلة لرؤية التشكيلة", newClub: "نادٍ جديد", newSeason: "موسم جديد", noOtherSeason: "ليس لدينا موسم آخر لهذا النادي.", table: "جدول الدوري", allResults: "كل النتائج",
+  setupTitle: "أعدّ درافتك", setLeague: "الدوري", setEra: "الحقبة", setFormation: "الخطة", setPlayers: "اللاعبون", setMode: "النمط", start: "ابدأ الدرافت", dailySetup: (f) => `تشكيلات على مر العصور · ${f}`, personalBest: (r) => `أفضل نتيجة لك: ${r}`, newBest: "أفضل نتيجة شخصية جديدة!", nextDaily: (t) => `الدرافت اليومي التالي بعد ${t}`,
+  compareTitle: "اختيارًا تلو الآخر", compareRespun: "أعاد التدوير", signedFeed: (w, p, cl, se) => `تعاقد ${w} مع ${p} (${cl} ${se})`, teamOf: (n) => `فريق ${n}`, whyLegend: "أسطورة اللعبة",
+  shareTitle: "شارك موسمك", shareNames: "أظهر أسماء اللاعبين", shareNamesOn: "سيشاهد الجميع تشكيلتك الأساسية", shareNamesOff: "التقييمات فقط، حتى لا ينكشف التحدي", shareSave: "احفظ الصورة", shareCopy: "انسخ النص", shareCopied: "تم النسخ", shareCta: "تفوّق على تشكيلتي",
+  all: "الكل", posShort: { GK: "حارس مرمى", DEF: "مدافع", MID: "لاعب وسط", FWD: "مهاجم" }, alreadyIn: "موجود بالفعل ضمن تشكيلتك الأساسية", tapFor: (s) => `اختر لاعبًا لـ${s}`, academyNotice: "لم يبقَ أي لاعب يناسب خاناتك الشاغرة، لذا شغل إحداها لاعب من الأكاديمية.", undo: "تراجع", signed: (n) => `تعاقد ${n} مع لاعب`,
+  pos: { GK: "حراس مرمى", DEF: "المدافعون", MID: "لاعبو وسط", FWD: "مهاجمون" }, apps: (n) => `المشاركات: ${n}`, goals: (n) => `الأهداف: ${n}`, assists: (n) => `التمريرات الحاسمة: ${n}`, cs: (n) => `المباريات بشباك نظيفة: ${n}`,
+  ratingWhy: "لماذا هذا التقييم؟", whyBase: "التقييم الأساسي", whyMinutes: "دقائق اللعب", whyClub: "مركز النادي في نهاية الموسم", whyOutput: "الأهداف والتمريرات الحاسمة والشباك النظيفة", whyCap: "الحد الأقصى 97", close: "إغلاق",
+  xiReady: "تشكيلتك جاهزة", playSeason: "العب الموسم", matchweek: (n, of) => `الجولة ${n} / ${of}`, skip: "انتقل إلى النهاية", ft: "نهاية المباراة", budget: "الميزانية", budgetHint: (m) => `اشترِ تشكيلتك بـ €${m}M`, budgetRule: "اللاعبون الأفضل أعلى سعرًا. إذا أنفقت الميزانية كلها على النجوم، ستتأثر بقية تشكيلتك. لاعب الأكاديمية بتقييم 50 مجاني دائمًا: انقر على مركز في الملعب لتختار مكانه.", tooExpensive: "السعر مرتفع جدًا", noMoney: "لا تملك ما يكفي من المال لشراء أي لاعب هنا: اختر مكانًا للاعب أكاديمية مجاني.", spendUpTo: (m) => `يمكنك إنفاق ما يصل إلى €${m}M على هذا التعاقد`, moneyLeft: (m, n) => `المتبقي €${m}M · يلزم ضم ${n}`, spent: (a, b) => `أنفقت €${a}M من €${b}M`, bestValue: "أفضل قيمة", biggestBuy: "أكبر صفقة شراء", boardTap: "انقر على فريق لرؤيته ومواجهته", playThem: "واجههم بتشكيلتك", playMatch: "واجههم في مباراة مباشرة", backToResult: "العودة إلى نتيجتك", roomError: "لم ينجح ذلك. حاول مجددًا.", loadFailed: "تعذّر تحميل اللعبة. حاول مرة أخرى.", moveFailed: "تعذّر تنفيذ هذه الخطوة: تشكيلتك الحالية مطابقة لما هو محفوظ على الخادم.", dayOver: "أُغلق درافت اليوم.", ownChallenge: "هذا تحديك أنت: أرسله إلى صديق.", challengeShare: "تفوّق على تشكيلتي", challengeGone: "هذا التحدي لم يعد موجودًا.", loading: "جارٍ تحميل التشكيلات…", guestPractice: "تدرّب على درافت الأمس", guestSignIn: "سجّل الدخول للمشاركة في درافت اليوم والاطّلاع على لوحة الصدارة", resumeDraft: "تابع درافتك المجاني", noSuchEra: "لا توجد تشكيلات لهذا الدوري في تلك الحقبة: اختر حقبة أخرى.", eachPlace: (m) => `≈ €${m}M لكل لاعب`, perPlace: (m, n) => `حوالي €${m}M لكل مركز · يلزم التعاقد مع ${n}`, academyKid: "لاعب أكاديمية", free: "مجانًا", forecast: (pos, pts, title) => `التوقعات: ${pos}، نحو ${pts} نقطة · فرصة الفوز باللقب ${title}%`, againstForecast: (n) => n > 0 ? `فوق التوقعات بفارق ${n} نقطة` : n < 0 ? `دون التوقعات بفارق ${-n} نقطة` : "مطابق تمامًا للتوقعات", raceTop: (gap, other) => `في الصدارة · تتقدم على ${other} بفارق ${gap} نقطة`, raceOff: (pos, gap, leader) => `${pos} · تتأخر عن ${leader} بفارق ${gap} نقطة`, goldenBoot: "الحذاء الذهبي", topAssists: "أكبر عدد من التمريرات الحاسمة", goldenGlove: "الشباك النظيفة", playerStats: "تشكيلتك بالأرقام", dailySeen: "اطّلع على نتيجة اليوم", closePosition: (n) => `ليس مركزه الأفضل (−${n})`,
+  w: "ف", d: "ت", l: "خ", record: "السجل", perfectTarget: (g) => `موسم مثالي = ${g}–0–0`,
+  finish: { perfect: "موسم مثالي!", champions: "الأبطال", europe: "أوروبا", mid: "منتصف الترتيب", relegation: "هابط" }, position: (n) => `أنهيت الموسم في المركز ${n}`,
+  weakLink: "نقطة الضعف", weakLinkLine: (w) => `لو شارك لاعب بمستوى فريقك بدلًا من ${w.slot} ${w.name || "لاعب الأكاديمية"} (${w.rating}) لربحت نحو ${w.pointsLost} نقطة إضافية.`, losses: "لماذا خسرت", pts: "نقطة", vs: "ضد",
+  reason: (r, o) => (r.kind === "day" ? `يوم سيئ: لا ينبغي لهذه التشكيلة أن تخسر أمام ${o}` : r.kind === "outclassed" ? `فارق كبير جدًا: لم يكن أي خط سيُنقذ هذه المباراة أمام ${o}` : r.line === "att" ? `كان هجوم أقوى سينقذ هذه المباراة (هجومك ${r.mine}، دفاعهم ${r.theirs})` : r.line === "mid" ? `كان وسط أقوى سينقذ هذه المباراة (وسطك ${r.mine}، وسطهم ${r.theirs})` : r.line === "def" ? `كان دفاع أقوى سينقذ هذه المباراة (دفاعك ${r.mine}، هجومهم ${r.theirs})` : `كان حارس مرمى أفضل سينقذ هذه المباراة (حارسك ${r.mine}، هجومهم ${r.theirs})`), academy: "لاعب أكاديمية",
+  coinsEarned: (n) => `+${n} عملة`, coins: "عملات", share: "مشاركة", shareText: (no, rec, sq, f, m, l) => `درافت كرة القدم #${no} · ${m}
+${rec} · ${f}
+${sq}
+تغلّب على درافتي: ${l}`,
+  revealTitle: "كُشف عن اختياراتك", revealBest: (n, r) => `أفضل لاعب معروض: ${n} (${r})`, revealTop: "أفضل لاعب معروض",
+  challengeFriend: "تحدَّ صديقًا", challengeTitle: (n) => `تحدّاك ${n}`, challengeBody: (rec, lg, m) => `${rec} في ${lg}، ${m}. السحبات نفسها والمباريات نفسها. تغلّب عليه.`, challengeStart: "اقبل التحدي",
+  challengeWon: (n, rec) => `تغلّبت على ${rec} الخاص بـ${n}!`, challengeLost: (n, rec) => `نتيجة ${rec} الخاصة بـ${n} صامدة`, challengeLevel: (n, rec) => `تعادل تام مع ${rec} الخاصة بـ${n}`,
+  board: "لوحة صدارة اليوم", boardYou: "أنت", again: "كوّن تشكيلة من جديد", back: "رجوع",
+  yourTurn: "اختيارك", rivalPicking: (n) => `يختار ${n}…`, firstPick: (n) => `يختار ${n} أولًا في هذه الجولة`, round: (n) => `الجولة ${n} / 11`,
+  matchDay: "يوم المباراة", legN: (n) => `الذهاب أو الإياب ${n}`, legHome: "تلعب على أرضك", legAway: "تلعب خارج أرضك", onTotal: "مجموع النتيجة", attack: "هجومك ضد دفاعهم", midfield: "خط الوسط", defence: "دفاعك ضد هجومهم", youWin: "فزت!", youLose: "خسرت", penalties: (a, b) => `${a}–${b} بركلات الترجيح`, penaltiesNote: "يمتلك حارس المرمى الأفضل أفضلية في ركلات الترجيح.",
+  roomStandings: "الترتيب", teamRating: "تقييم الفريق", finalTable: "الترتيب النهائي", you: "أنت", yourTeam: "فريقك",
+} satisfies Base;
+
 const it: Base = {
   brand: ["Draft", "di calcio"], tag: "Componi una formazione titolare · gioca la stagione",
   rules: ["Estrai una squadra e una stagione, poi scegli uno dei suoi calciatori.", "Completa tutti gli 11 slot, poi la tua formazione titolare giocherà un'intera stagione di campionato.", "Vinci il campionato e supera il tuo record. Una stagione perfetta è il bonus più raro.", "2 nuovi giri gratuiti in un draft in solitaria. Nei duelli e nelle stanze ogni giro è condiviso, quindi non ce ne sono."],
@@ -408,7 +443,7 @@ const el: Base = {
   roomStandings: "Βαθμολογία", teamRating: "Βαθμολογία ομάδας", finalTable: "Τελική βαθμολογία", you: "Εσύ", yourTeam: "Η ομάδα σου",
 };
 
-const ALL = { en, es, tr, ka, pt, de, ru, id, it, fr, el } as const;
+const ALL = { en, es, tr, ka, pt, de, ru, id, ar, it, fr, el } as const;
 
 export function draftCopy(locale: string) {
   const key = (locale in ALL ? locale : "en") as keyof typeof ALL;

@@ -4,7 +4,7 @@ import type { CardBlocker, CardEffectKey } from '../zoneMatch.machine';
 /** Wording that depends on whose card it is: `mine` when the reader owns the card, `theirs` when the opponent does. */
 export type BySide = { mine: string; theirs: string };
 /** Counted wording, one form per plural category the language uses for small numbers (`{n}` is the count). */
-export type Plural = { one?: string; few?: string; many?: string; other: string };
+export type Plural = { zero?: string; one?: string; two?: string; few?: string; many?: string; other: string };
 
 export const en = {
   brand: ['Ranked 2.0', 'Beta'] as [string, string],

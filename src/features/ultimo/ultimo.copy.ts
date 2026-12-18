@@ -638,6 +638,80 @@ const id: UltimoCopy = {
   board: { title: "Peringkat Harian", players: (n) => (n === 1 ? "1 pemain" : `${n} pemain`), empty: "Belum ada yang menyelesaikan tantangan hari ini. Jadilah yang pertama!", join: "Masuk untuk memainkan tantangan hari ini dan masuk peringkat.", joinButton: "Masuk" },
 };
 
+const ar: UltimoCopy = {
+  brandA: "آخر",
+  brandB: "لاعب",
+  loading: "جارٍ التحميل…",
+  loadError: "تعذر تحميل الفئات. حاول مجددًا.",
+  retry: "إعادة المحاولة",
+  exit: "خروج",
+  soon: "الفئات الأولى قادمة قريبًا.",
+  guestYesterday: "سجّل الدخول للعب تحدي اليوم والمنافسة على لوحة الصدارة. وفي هذه الأثناء، العب تحديات الأيام السابقة.",
+  playToday: "العب تحدي اليوم",
+  dayOver: "انتهى ذلك اليوم. ننقلك إلى تحدي اليوم.",
+  maintenance: "نجري إصلاحًا سريعًا. حاول مجددًا قريبًا.",
+  actionError: "حدث خطأ ما. حاول مرة أخرى.",
+  connection: "الاتصال غير مستقر: جارٍ استعادة لعبتك…",
+  restarted: "تم تحديث الفئات: ابدأ من جديد.",
+  sessionChanged: "تغيرت جلستك: ابدأ من جديد.",
+  intro: {
+    lines: [
+      "5 فئات يوميًا، وهي نفسها للجميع.",
+      "اذكر الإجابات واحدة تلو الأخرى من دون تكرار: يبدأ الوقت عند 20 s ويقصر مع كل إجابة صحيحة.",
+      "إذا نفد الوقت أو أخطأت 3 مرات متتالية، تنتهي الفئة.",
+      "1 نقطة لكل إجابة و+5 عند إكمال القائمة.",
+    ],
+    start: "العب",
+    resume: (n) => `متابعة · الفئة ${n}`,
+    finished: "عرض النتيجة",
+    past: "الأيام السابقة",
+    newBoard: "فئات جديدة كل يوم عند منتصف الليل بتوقيت الأرجنتين.",
+  },
+  category: (n, total) => `الفئة ${n} من ${total}`,
+  perTurn: (s) => `${s} ثانية لكل دور`,
+  left: (n, total) => `تبقّى ${n} من أصل ${total}`,
+  begin: "ابدأ الفئة",
+  startsIn: "يبدأ خلال…",
+  go: "انطلق!",
+  turnFirst: "انطلق!",
+  turnNext: "اذكر اسمًا آخر",
+  errors: "أخطاء",
+  placeholder: "اكتب إجابة",
+  say: "اذكر",
+  you: "أنت",
+  pts: "نقطة",
+  feedback: {
+    wrong: (t, n, max) => `✗ «${t}» ليست ضمن القائمة (${n}/${max})`,
+    repeat: (t, n, max) => `↺ سبق أن ذكرت «${t}» (${n}/${max})`,
+    ambiguous: (t) => `أي «${t}»؟ هناك أكثر من واحد: اكتب الاسم الكامل`,
+    late: "انتهى الوقت",
+  },
+  catEnd: {
+    time: "انتهى الوقت",
+    misses: (max) => `${max} إخفاقات متتالية`,
+    complete: "لم يبقَ شيء لم يُذكر اسمه",
+    titleComplete: "اكتملت القائمة!",
+    titleOut: "انتهت محاولاتك",
+    named: (n, total, pts) => `ذكرت ${n} من أصل ${total} · +${pts} نقطة`,
+    missing: (n) => `أخفقت ${n} مرات`,
+    revealLater: "ستُكشف الإجابات التي أخطأت فيها عند انتهاء اليوم.",
+    next: "الفئة التالية",
+    result: "عرض النتيجة",
+  },
+  end: {
+    title: "التحدي اليومي",
+    points: (n) => (n === 1 ? "نقطة" : "نقاط"),
+    answers: (n) => (n === 1 ? "إجابة واحدة" : `${n} إجابة`),
+    rank: (n) => `#${n} اليوم`,
+    share: "مشاركة",
+    copied: "تم النسخ!",
+    leaderboard: "ترتيب اليوم",
+    noPlayers: "لم يُكمل أحد تحدي اليوم بعد.",
+  },
+  archive: { title: "الأيام السابقة", back: "رجوع", day: (n) => `اليوم #${n}`, today: "اليوم" },
+  board: { title: "الترتيب اليومي", players: (n) => (n === 1 ? "لاعب واحد" : `${n} لاعبًا`), empty: "لم يُكمل أحد تحدي اليوم بعد. كن الأول!", join: "سجّل الدخول للعب تحدي اليوم والظهور في الترتيب.", joinButton: "تسجيل الدخول" },
+};
+
 const it: UltimoCopy = {
   brandA: "Ultimo",
   brandB: "in gioco",
@@ -860,7 +934,7 @@ const el: UltimoCopy = {
   board: { title: "Κατάταξη ημέρας", players: (n) => (n === 1 ? "1 παίκτης" : `${n} παίκτες`), empty: "Κανείς δεν έχει ολοκληρώσει ακόμα σήμερα. Γίνε ο πρώτος!", join: "Συνδέσου για να παίξεις τη σημερινή πρόκληση και να εμφανιστείς στην κατάταξη.", joinButton: "Σύνδεση" },
 };
 
-const COPY: Record<string, UltimoCopy> = { es, en, ka, tr, ru, pt, de, id, it, fr, el };
+const COPY: Record<string, UltimoCopy> = { es, en, ka, tr, ru, pt, de, id, ar, it, fr, el };
 
 export const ultimoCopy = (locale: Locale | string): UltimoCopy => COPY[locale] ?? en;
 
@@ -868,5 +942,5 @@ export const ultimoCopy = (locale: Locale | string): UltimoCopy => COPY[locale] 
 export const textFor = (text: LocalizedText | null | undefined, locale: Locale | string): string => {
   if (!text) return "";
   const value = (text as Record<string, string | undefined>)[locale];
-  return value?.trim() ? value : locale === "ru" ? text.en : locale === "pt" ? text.en : locale === "de" ? text.en : locale === "it" ? text.en : locale === "id" ? text.en : locale === "fr" ? text.en : locale === "el" ? text.en : text.es;
+  return value?.trim() ? value : locale === "ru" ? text.en : locale === "pt" ? text.en : locale === "de" ? text.en : locale === "it" ? text.en : locale === "ar" ? text.en : locale === "id" ? text.en : locale === "fr" ? text.en : locale === "el" ? text.en : text.es;
 };

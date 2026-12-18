@@ -1,5 +1,7 @@
 "use client";
 
+import { footballText } from "@/components/game/FootballText";
+
 import { motion } from "motion/react";
 import { Check, WifiOff, X } from "lucide-react";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
@@ -88,8 +90,8 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
           <div className="mt-2 grid gap-2">
             {state.nameOptions.map((o) => (
               <button key={o.en} type="button" disabled={!myTurn || pending} onClick={() => onName(o.en)}
-                className="min-h-12 rounded-2xl bg-brand-blue px-4 py-2 text-left text-sm font-bold text-white hover:bg-brand-blue/85 disabled:opacity-60">
-                {textIn(o, locale)}
+                className="min-h-12 rounded-2xl bg-brand-blue px-4 py-2 text-start text-sm font-bold text-white hover:bg-brand-blue/85 disabled:opacity-60">
+                {footballText(textIn(o, locale))}
               </button>
             ))}
           </div>
@@ -122,7 +124,7 @@ function BoardSheet({ state, me, seats, locale, onNext }: { state: CxDuelState; 
       {naming && g && (
         <p className="mt-2 flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm font-bold">
           {naming.kind === "named" ? <Check className="size-4 shrink-0 text-brand-green-light" /> : <X className="size-4 shrink-0 text-brand-red-light" />}
-          <span className="min-w-0">{textIn(g.link, locale)}</span>
+          <span className="min-w-0">{footballText(textIn(g.link, locale))}</span>
         </p>
       )}
       <div className="mt-3 space-y-1.5">
@@ -170,7 +172,7 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
         <div className="mt-2 grid grid-cols-[auto_repeat(5,minmax(0,1fr))] items-center gap-x-2 gap-y-1.5 text-center text-sm font-black tabular-nums" style={poppins}>
           {([me, rival] as CxSeat[]).map((seat) => (
             <div key={seat} className="contents">
-              <span className="pr-2 text-left text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat].name}</span>
+              <span className="pe-2 text-start text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat].name}</span>
               {Array.from({ length: state.boards.length }, (_, i) => {
                 const p = state.perBoard[i];
                 const v = p ? p[seat] : null;

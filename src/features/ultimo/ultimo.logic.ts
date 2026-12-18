@@ -19,7 +19,7 @@ export const PUBLISHED_DAYS = "open";
 /** No fixed end: the seeded days are the end. */
 export const LAST_DAY = "9999-12-31";
 
-export type LocalizedText = { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; el?: string };
+export type LocalizedText = { es: string; en: string; ka?: string; tr?: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; ar?: string; el?: string };
 export type EndReason = "time" | "misses" | "complete";
 
 export interface CategoryResult {

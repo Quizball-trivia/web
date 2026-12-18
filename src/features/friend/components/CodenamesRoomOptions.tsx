@@ -11,7 +11,7 @@ import { poppins } from "@/features/wordgames/ui";
 import { cn } from "@/lib/utils";
 
 /** The board languages and how each is written in itself. */
-const LANGUAGE: Record<string, string> = { en: "English", es: "Español", tr: "Türkçe", ru: "Русский", pt: "Português", de: "Deutsch", id: "Bahasa Indonesia", it: "Inglese", fr: "Français", el: "Ελληνικά", ka: "ქართული" };
+const LANGUAGE: Record<string, string> = { en: "English", es: "Español", tr: "Türkçe", ru: "Русский", pt: "Português", de: "Deutsch", id: "Bahasa Indonesia", ar: "العربية", it: "Inglese", fr: "Français", el: "Ελληνικά", ka: "ქართული" };
 
 /** Seconds per clue and per team's guessing that the host may pick (the server's TURN_TIMERS); null: no clock. */
 export const TURN_TIMERS = [null, 60, 90, 120] as const;
@@ -43,7 +43,8 @@ function TimerPicker({ locale, value, onChange }: { locale: string; value: TurnT
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!onChange || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();
-    const step = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+    const previous = document.documentElement.dir === "rtl" ? "ArrowRight" : "ArrowLeft";
+    const step = event.key === previous || event.key === "ArrowUp" ? -1 : 1;
     const next = TURN_TIMERS[(TURN_TIMERS.indexOf(value) + step + TURN_TIMERS.length) % TURN_TIMERS.length];
     onChange(next);
     event.currentTarget.querySelector<HTMLButtonElement>(`[data-timer="${next ?? "off"}"]`)?.focus();

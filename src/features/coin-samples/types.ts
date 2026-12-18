@@ -1,5 +1,5 @@
 /** Multilingual text as the pool stores it. */
-export type SampleText = { en: string; ka: string; es: string; tr: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; el?: string };
+export type SampleText = { en: string; ka: string; es: string; tr: string; ru?: string; pt?: string; de?: string; fr?: string; it?: string; id?: string; ar?: string; el?: string };
 
 /** One MCQ from the frozen bank (Trivia Mines, Free Kicks, Road to Goal samples). */
 export interface SampleQuestion {
@@ -23,6 +23,7 @@ export interface SampleSquadSpinReel {
   label_fr?: string | null;
   label_it?: string | null;
   label_id?: string | null;
+  label_ar?: string | null;
   label_el?: string | null;
   asset_key: string | null;
 }

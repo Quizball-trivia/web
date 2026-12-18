@@ -1,5 +1,6 @@
 'use client';
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { Check, Loader2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,7 +23,7 @@ interface WelcomePhoneAuthFormProps {
 
 /** Format the stored full number for display, e.g. "+995 598 370 017". */
 function formatDisplayNumber(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
+  const digits = latinDigits(phone).replace(/\D/g, '');
   const local = (digits.startsWith('995') ? digits.slice(3) : digits).slice(0, LOCAL_DIGITS);
   const grouped = local.replace(/(\d{3})(\d{3})(\d{0,3})/, (_, a, b, c) => [a, b, c].filter(Boolean).join(' '));
   return `${GE_PREFIX} ${grouped}`.trim();
@@ -30,7 +31,7 @@ function formatDisplayNumber(phone: string): string {
 
 /** Strip everything but the 9 local digits from a stored full/partial number. */
 function toLocalDigits(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
+  const digits = latinDigits(phone).replace(/\D/g, '');
   const withoutCountry = digits.startsWith('995') ? digits.slice(3) : digits;
   return withoutCountry.slice(0, LOCAL_DIGITS);
 }
@@ -51,7 +52,7 @@ export function WelcomePhoneAuthForm({
   const handleLocalChange = (raw: string) => {
     // Tolerate a pasted full number (+995…, 995…) by stripping a leading country
     // code before keeping the 9 local digits — so paste never doubles the prefix.
-    const digits = raw.replace(/\D/g, '');
+    const digits = latinDigits(raw).replace(/\D/g, '');
     const local = (digits.startsWith('995') ? digits.slice(3) : digits).slice(0, LOCAL_DIGITS);
     // Always emit the full number so the rest of the flow is unchanged.
     onPhoneChange(local ? `${GE_PREFIX}${local}` : '');
@@ -124,7 +125,7 @@ export function WelcomePhoneAuthForm({
               maxLength={6}
               autoFocus
               value={otp}
-              onChange={(event) => onOtpChange(event.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(event) => onOtpChange(latinDigits(event.target.value).replace(/\D/g, '').slice(0, 6))}
               placeholder={t('welcome.otpPlaceholder')}
               className="h-12 rounded-2xl border-white/15 bg-white/10 text-center font-poppins text-lg font-bold tracking-[0.5em] text-white placeholder:tracking-normal placeholder:text-white/40 focus-visible:ring-white/25"
               disabled={submitting}

@@ -386,8 +386,8 @@ function ChainNode({ player, tone, caption }: { player: PassChainPlayer; tone: "
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/30 text-sm font-black" style={poppins}>{initials(player.name)}</span>
       )}
       <div className="min-w-0">
-        <div className="truncate text-sm font-black text-white" style={poppins}>{player.name}</div>
-        <div className="line-clamp-2 text-[10px] font-semibold leading-snug text-white/40" style={poppins}>
+        <div className="whitespace-normal [overflow-wrap:anywhere] text-sm font-black text-white" style={poppins}>{player.name}</div>
+        <div className="whitespace-normal [overflow-wrap:anywhere] text-[10px] font-semibold leading-snug text-white/40" style={poppins}>
           {caption ? <span className="text-white/60">{caption} · </span> : null}
           {player.clubs.slice(0, caption ? 5 : 3).join(" · ")}
         </div>

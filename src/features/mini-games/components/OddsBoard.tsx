@@ -47,7 +47,7 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
     >
       <div className="mt-2 rounded-2xl border border-white/[0.08] bg-surface-card/60 p-4">
         <div className="mb-1 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-cyan">{t('Market {n}', { n: qi % oddsQuestions.length + 1 })}</div>
-        <p className="font-poppins text-base font-bold leading-snug text-white">{q.q}</p>
+        <p className="[overflow-wrap:anywhere] font-poppins text-base font-bold leading-snug text-white">{q.q}</p>
       </div>
 
       {/* Priced answers */}
@@ -75,7 +75,7 @@ export function OddsBoard({ backHref }: { backHref?: string } = {}) {
               }`}
             >
               <div className="min-w-0 flex-1">
-                <div className="truncate font-poppins text-sm font-black text-white">{o.text}</div>
+                <div className="whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-sm font-black text-white">{o.text}</div>
                 <div className="font-poppins text-[10px] font-semibold text-white/40">{t('{pct}% implied', { pct: impliedPct(o.odds) })}</div>
               </div>
               {state === 'correct' && <Check className="size-4 shrink-0 text-brand-green" />}

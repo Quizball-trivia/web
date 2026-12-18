@@ -94,6 +94,7 @@ const DE_MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni",
   "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const ID_MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const IT_MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
   "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 const FR_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin",
@@ -110,7 +111,7 @@ export function wlAwardWeekLabel(eventSlug: string, locale: Locale = "ka"): stri
   if (!isWlAwardSlug(eventSlug)) return undefined;
   const m = eventSlug.match(/(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return undefined;
-  const months = locale === "ka" ? KA_MONTHS : locale === "es" ? ES_MONTHS : locale === "pt" ? PT_MONTHS : locale === "de" ? DE_MONTHS : locale === "it" ? IT_MONTHS : locale === "id" ? ID_MONTHS : locale === "fr" ? FR_MONTHS : locale === "el" ? EL_MONTHS : locale === "tr" ? TR_MONTHS : locale === "ru" ? RU_MONTHS : EN_MONTHS;
+  const months = locale === "ka" ? KA_MONTHS : locale === "es" ? ES_MONTHS : locale === "pt" ? PT_MONTHS : locale === "de" ? DE_MONTHS : locale === "it" ? IT_MONTHS : locale === "ar" ? AR_MONTHS : locale === "id" ? ID_MONTHS : locale === "fr" ? FR_MONTHS : locale === "el" ? EL_MONTHS : locale === "tr" ? TR_MONTHS : locale === "ru" ? RU_MONTHS : EN_MONTHS;
   const month = months[Number(m[2]) - 1] ?? m[2];
   return `${Number(m[3])} ${month} ${m[1]}`;
 }

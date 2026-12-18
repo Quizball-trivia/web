@@ -81,8 +81,8 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
               <div key={s.club} className={`flex items-center gap-3 px-4 py-2.5 transition-colors ${active ? 'bg-brand-gold/[0.06]' : ''}`}>
                 <ClubCrest club={s.club} size={26} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-poppins text-sm font-black text-white">{t(s.pick)}</div>
-                  <div className="truncate font-poppins text-[10px] font-semibold text-white/40">{s.match}</div>
+                  <div className="whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-sm font-black text-white">{t(s.pick)}</div>
+                  <div className="whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-[10px] font-semibold text-white/40">{s.match}</div>
                 </div>
                 <div className="shrink-0 text-right">
                   <AnimatePresence mode="popLayout">
@@ -129,7 +129,7 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
               <div className="mb-2 flex items-center gap-1.5 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-yellow">
                 <Zap className="size-3.5" /> {t('Boost leg {n} · {club}', { n: leg + 1, club: SLIP[leg].club.replace(/ (CF|FC)$/i, '') })}
               </div>
-              <p className="mb-3 font-poppins text-base font-bold leading-snug text-white">{SLIP[leg].question.q}</p>
+              <p className="[overflow-wrap:anywhere] mb-3 font-poppins text-base font-bold leading-snug text-white">{SLIP[leg].question.q}</p>
               <div className="grid grid-cols-1 gap-2">
                 {SLIP[leg].question.options.map((opt, i) => {
                   const q = SLIP[leg].question;
@@ -140,7 +140,7 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
                       type="button"
                       disabled={selected !== null}
                       onClick={() => answer(i)}
-                      className={`flex items-center justify-between rounded-xl border-2 px-3.5 py-3 text-left font-poppins text-sm font-bold transition-colors ${
+                      className={`flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-3 text-start font-poppins text-sm font-bold transition-colors ${
                         state === 'idle'
                           ? 'border-brand-yellow/70 bg-transparent text-white shadow-[0_0_6px_1px_rgba(255,229,0,0.12)] hover:border-brand-yellow'
                           : state === 'correct'
@@ -150,9 +150,9 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
                               : 'border-white/15 bg-transparent text-white/40'
                       }`}
                     >
-                      {opt}
-                      {state === 'correct' && <Check className="size-4 text-brand-green" />}
-                      {state === 'wrong' && <X className="size-4 text-brand-red" />}
+                      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
+                      {state === 'correct' && <Check className="size-4 shrink-0 text-brand-green" />}
+                      {state === 'wrong' && <X className="size-4 shrink-0 text-brand-red" />}
                     </button>
                   );
                 })}

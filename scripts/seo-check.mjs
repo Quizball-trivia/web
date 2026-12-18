@@ -4,10 +4,12 @@ const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`); };
 const get = (path, redirect = "manual") => fetch(base + path, { redirect, headers: { "user-agent": "seo-check" } });
+// Next serializes Arabic URLs as either Unicode or percent-encoded paths.
+const decoded = (url) => url == null ? null : decodeURI(url);
 const attr = (html, re) => (html.match(re) ?? [])[1] ?? null;
 
 const sitemap = await (await get("/sitemap.xml", "follow")).text();
-const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decoded(m[1]));
 check("sitemap has entries", urls.length > 20, `${urls.length} urls`);
 check("sitemap excludes bare /", !urls.some((u) => /^https?:\/\/[^/]+\/?$/.test(u)));
 check("sitemap excludes /play and /demos", !urls.some((u) => /\/(play|demos)(\/|$)/.test(u)));
@@ -24,6 +26,7 @@ const clusters = [
     "de": "/de",
     "it": "/it",
     "id": "/id",
+    "ar": "/ar",
     "fr": "/fr",
     "el": "/el"
   },
@@ -37,6 +40,7 @@ const clusters = [
     "de": "/de/fussballspiele/fussball-auktion",
     "it": "/it/giochi-di-calcio/asta-calciatori",
     "id": "/id/game-sepak-bola/lelang-pemain-bola",
+    "ar": "/ar/ألعاب-كرة-القدم/مزاد-اللاعبين",
     "fr": "/fr/jeux-de-foot/encheres-foot",
     "el": "/el/podosfairika-paixnidia/dimoprasia-podosfairiston"
   },
@@ -50,6 +54,7 @@ const clusters = [
     "de": "/de/fussballspiele/fussball-quiz-duell",
     "it": "/it/giochi-di-calcio/quiz-calcio-1v1",
     "id": "/id/game-sepak-bola/kuis-bola-1v1",
+    "ar": "/ar/ألعاب-كرة-القدم/تحدي-واحد-ضد-واحد",
     "fr": "/fr/jeux-de-foot/quiz-foot-1v1",
     "el": "/el/podosfairika-paixnidia/podosfairiko-kouiz-1v1"
   },
@@ -63,6 +68,7 @@ const clusters = [
     "de": "/de/fussballspiele/fussball-tic-tac-toe",
     "it": "/it/giochi-di-calcio/tris-di-calcio",
     "id": "/id/game-sepak-bola/tic-tac-toe-sepak-bola",
+    "ar": "/ar/ألعاب-كرة-القدم/إكس-أو-كرة-القدم",
     "fr": "/fr/jeux-de-foot/morpion-foot",
     "el": "/el/podosfairika-paixnidia/podosfairiki-triliza"
   },
@@ -76,6 +82,7 @@ const clusters = [
     "de": "/de/fussballspiele/taegliche-raetsel",
     "it": "/it/giochi-di-calcio/sfide-giornaliere",
     "id": "/id/game-sepak-bola/tantangan-harian",
+    "ar": "/ar/ألعاب-كرة-القدم/التحديات-اليومية",
     "fr": "/fr/jeux-de-foot/jeux-quotidiens",
     "el": "/el/podosfairika-paixnidia/kathimerina-paixnidia"
   }
@@ -88,11 +95,11 @@ for (const path of pages) {
   const html = await res.text();
   const robots = res.headers.get("x-robots-tag") ?? "";
   const metaRobots = attr(html, /<meta name="robots" content="([^"]+)"/i) ?? "";
-  const canonical = attr(html, /<link rel="canonical" href="([^"]+)"/i);
+  const canonical = decoded(attr(html, /<link rel="canonical" href="([^"]+)"/i));
   const h1 = /<h1[\s>]/i.test(html);
   const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/gi)].map((m) => [m[1], m[2]]);
   const expected = expectedAlternates.get(path);
-  const got = Object.fromEntries(alternates.map(([l, h]) => [l, h.replace(/^https?:\/\/[^/]+/, "")]));
+  const got = Object.fromEntries(alternates.map(([l, h]) => [l, decoded(h).replace(/^https?:\/\/[^/]+/, "")]));
   const exact = Object.keys(expected).length === Object.keys(got).length && Object.entries(expected).every(([l, h]) => got[l] === h);
   check(`${path} 200`, res.status === 200, String(res.status));
   check(`${path} indexable`, !/noindex/i.test(robots + metaRobots), robots || metaRobots || "no robots directive");
@@ -115,14 +122,14 @@ for (const path of ["/en/games/auction", "/en/daily/money-drop", "/es/football-g
   check(`${path} 404`, res.status === 404, String(res.status));
 }
 // Every published game page from the sitemap: self-canonical, indexable, one H1, and an exact reciprocal hreflang cluster.
-const gamePaths = urls.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).filter((p) => /^\/(en|ka|es|tr|ru|pt|de|it|id|fr|el)\/(football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|game-sepak-bola|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\//.test(p) && !pages.includes(p));
+const gamePaths = urls.map((u) => u.replace(/^https?:\/\/[^/]+/, "")).filter((p) => /^\/(en|ka|es|tr|ru|pt|de|it|id|ar|fr|el)\/(football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|ألعاب-كرة-القدم|game-sepak-bola|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\//.test(p) && !pages.includes(p));
 const alternatesOf = new Map();
 const readAlternates = async (path) => {
   if (alternatesOf.has(path)) return alternatesOf.get(path);
   const res = await get(path);
   const html = await res.text();
-  const got = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/gi)].map((m) => [m[1], m[2].replace(/^https?:\/\/[^/]+/, "")]));
-  const entry = { status: res.status, got, canonical: attr(html, /<link rel="canonical" href="([^"]+)"/i), h1s: (html.match(/<h1[\s>]/gi) ?? []).length, noindex: /noindex/i.test((res.headers.get("x-robots-tag") ?? "") + (attr(html, /<meta name="robots" content="([^"]+)"/i) ?? "")) };
+  const got = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/gi)].map((m) => [m[1], decoded(m[2]).replace(/^https?:\/\/[^/]+/, "")]));
+  const entry = { status: res.status, got, canonical: decoded(attr(html, /<link rel="canonical" href="([^"]+)"/i)), h1s: (html.match(/<h1[\s>]/gi) ?? []).length, noindex: /noindex/i.test((res.headers.get("x-robots-tag") ?? "") + (attr(html, /<meta name="robots" content="([^"]+)"/i) ?? "")) };
   alternatesOf.set(path, entry);
   return entry;
 };
@@ -150,7 +157,7 @@ for (const path of Object.values(clusters[0])) {
   check(`${path} has no /demos links`, !/href="\/demos\//.test(html));
   check(`${path} server HTML is the guest variant`, /data-chrome="guest"/.test(html) && !/data-chrome="member"/.test(html));
   // Every locale-folder link on the hub must resolve (a locale without that page links to the English one).
-  const localLinks = [...new Set([...html.matchAll(/href="(\/(?:en|ka|es|tr|ru|pt|de|it|id|fr|el)\/(?:football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|game-sepak-bola|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+  const localLinks = [...new Set([...html.replace(/href="([^"]+)"/g, (attr, url) => url.startsWith("/ar/") ? `href="${decoded(url)}"` : attr).matchAll(/href="(\/(?:en|ka|es|tr|ru|pt|de|it|id|ar|fr|el)\/(?:football-games|juegos-de-futbol|futbol-oyunlari|futbolnye-igry|jogos-de-futebol|fussballspiele|ألعاب-كرة-القدم|game-sepak-bola|giochi-di-calcio|jeux-de-foot|podosfairika-paixnidia)\/[a-z0-9ء-غف-ي-]+)"/g)].map((m) => m[1]))];
   const dead = [];
   for (const link of localLinks) { if ((await get(link)).status !== 200) dead.push(link); }
   check(`${path} hub links resolve`, dead.length === 0, dead.join(", "));

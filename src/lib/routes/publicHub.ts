@@ -25,7 +25,18 @@ export const isHubPath = (pathname: string | null | undefined): boolean => hubLo
 export function isPublicGamePath(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   const segments = segmentsOf(pathname);
-  return segments.length >= 2 && isLocale(segments[0]) && segments[1] === PUBLIC_GAMES_FOLDER[segments[0]];
+  const [locale, folder] = segments;
+  if (!folder || !isLocale(locale)) return false;
+  // usePathname returns Arabic folders percent-encoded after hydration.
+  // Compare a single segment so escaped separators cannot change the route.
+  if (locale === "ar" && folder.includes("%")) {
+    try {
+      return decodeURIComponent(folder) === PUBLIC_GAMES_FOLDER.ar;
+    } catch {
+      return false;
+    }
+  }
+  return folder === PUBLIC_GAMES_FOLDER[locale];
 }
 
 /** Locale of the public surface the visitor is on, if any. */

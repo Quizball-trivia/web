@@ -165,7 +165,7 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
                 {t(question.difficulty)}
               </span>
             </div>
-            <p className="mb-2.5 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
+            <p className="[overflow-wrap:anywhere] mb-2.5 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
             <div className="grid grid-cols-1 gap-1.5">
               {question.options.map((opt, i) => {
                 const isAnswer = i === question.answer;
@@ -177,7 +177,7 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
                     type="button"
                     disabled={selected !== null}
                     onClick={() => answer(i)}
-                    className={`flex items-center justify-between rounded-lg border-2 px-3 py-2.5 text-left font-poppins text-[13px] font-bold transition-colors ${
+                    className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-start font-poppins text-[13px] font-bold transition-colors ${
                       state === 'idle'
                         ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-red/50'
                         : state === 'correct'
@@ -187,7 +187,7 @@ export function Survivor({ backHref }: { backHref?: string } = {}) {
                             : 'border-white/5 bg-white/[0.02] text-white/35'
                     }`}
                   >
-                    <span className="min-w-0 truncate">{opt}</span>
+                    <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
                     {state === 'correct' && <Check className="size-4 shrink-0 text-brand-green" />}
                     {state === 'wrong' && <X className="size-4 shrink-0 text-brand-red" />}
                   </button>

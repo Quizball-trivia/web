@@ -37,7 +37,7 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
       <DialogContent
         className={cn(
           'max-w-md w-[92vw] rounded-[24px] border-0',
-          '!flex flex-col !gap-0 px-5 pt-5 pb-5 sm:px-6',
+          '!flex max-h-[90dvh] overflow-y-auto [&>*]:shrink-0 flex-col !gap-0 px-5 pt-5 pb-5 sm:px-6',
           '[&>button]:hidden',
         )}
         style={{ backgroundColor: AUCTION_PURPLE }}
@@ -58,12 +58,12 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
           />
           <div className="min-w-0">
             <DialogTitle
-              className="text-left text-2xl uppercase leading-[0.95] text-brand-yellow sm:text-[28px]"
+              className="text-start text-2xl uppercase leading-tight [overflow-wrap:anywhere] text-brand-yellow sm:text-[28px]"
               style={poppins}
             >
               {t('play.auctionTitle')}
             </DialogTitle>
-            <DialogDescription className="mt-1 text-left text-[12px] font-medium leading-snug text-white/80">
+            <DialogDescription className="mt-1 text-start text-[12px] font-medium leading-snug text-white/80">
               {t('play.auctionRulesDescription')}
             </DialogDescription>
           </div>
@@ -77,7 +77,7 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={onFindOnline}
-            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
+            className="flex min-h-12 w-full px-2 py-1.5 [overflow-wrap:anywhere] items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
             style={{ fontSize: 'clamp(14px, 2.4vw, 17px)', ...poppins }}
           >
             <Swords className="size-5" strokeWidth={2.5} />
@@ -91,11 +91,11 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
                 <button
                   type="button"
                   onClick={onPlayWithFriend}
-                  className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15"
+                  className="flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15"
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
                 >
                   <Users className="size-4 shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap leading-normal">{t('friend.playWithFriend')}</span>
+                  <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-normal">{t('friend.playWithFriend')}</span>
                 </button>
               )}
               {/* Training — the scripted tutorial auction (no coins, no opponents). */}
@@ -104,13 +104,13 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
                   type="button"
                   onClick={onTraining}
                   className={cn(
-                    'flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
+                    'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
                     !onPlayWithFriend && 'col-span-2',
                   )}
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
                 >
                   <Dumbbell className="size-4 shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap leading-normal">{t('play.guestDemoCta')}</span>
+                  <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-normal">{t('play.guestDemoCta')}</span>
                 </button>
               )}
             </div>

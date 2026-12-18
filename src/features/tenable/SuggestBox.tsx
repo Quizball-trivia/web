@@ -115,8 +115,8 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
               // scrolls the list never picks anything.
               onPointerDown={(e) => e.preventDefault()} onClick={() => choose(s)}
               className={cn("flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm", i === current ? "bg-brand-blue text-white" : "text-white/90 hover:bg-white/10")}>
-              <span className="min-w-0 truncate font-semibold">{s.label}</span>
-              {s.qualifier && <span className="shrink-0 text-xs text-white/60">{s.qualifier}</span>}
+              <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-semibold">{s.label}</span>
+              {s.qualifier && <span className="max-w-[45%] whitespace-normal [overflow-wrap:anywhere] text-end text-xs text-white/60">{s.qualifier}</span>}
             </li>
           ))}
         </ul>

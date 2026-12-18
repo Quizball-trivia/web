@@ -15,7 +15,7 @@ import type { BoardKind } from './codenames.view';
 
 const MODAL_BG = '#1F6B08'; // a deeper shade of the Play card's green so white text keeps contrast
 const poppins = { fontFamily: 'var(--font-poppins)', fontWeight: 900 } as const;
-const secondary = 'flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15';
+const secondary = 'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15';
 const noSubscription = () => () => {};
 
 function CodenamesRulesModal({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
@@ -27,7 +27,7 @@ function CodenamesRulesModal({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
         <div className="absolute right-5 top-5 z-30">
           <ModalCloseButton onClose={() => onOpenChange(false)} className="!static !size-9 rounded-lg [&>svg]:size-4" />
         </div>
-        <DialogTitle className="pr-10 text-left text-2xl uppercase leading-[0.95] text-brand-yellow" style={poppins}>{c.rulesTitle}</DialogTitle>
+        <DialogTitle className="pr-10 text-start text-2xl uppercase leading-tight [overflow-wrap:anywhere] text-brand-yellow" style={poppins}>{c.rulesTitle}</DialogTitle>
         <ol data-codenames-rules className="mt-4 space-y-2.5 overflow-y-auto">
           {c.rulesList.map((rule, i) => (
             <li key={i} className="flex items-start gap-3 rounded-xl bg-black/25 px-3.5 py-2.5">
@@ -61,7 +61,7 @@ export function CodenamesModeModal({ isOpen, onOpenChange, onPlayWithFriend, onD
   const pick = (next: BoardKind) => { setPicked(next); writeBoard(next); };
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent data-codenames-modal className="!flex w-[92vw] max-w-md flex-col !gap-0 rounded-[24px] border-0 px-5 pb-5 pt-5 sm:px-6 [&>button]:hidden" style={{ backgroundColor: MODAL_BG }}>
+      <DialogContent data-codenames-modal className="!flex max-h-[90dvh] overflow-y-auto [&>*]:shrink-0 w-[92vw] max-w-md flex-col !gap-0 rounded-[24px] border-0 px-5 pb-5 pt-5 sm:px-6 [&>button]:hidden" style={{ backgroundColor: MODAL_BG }}>
         <div className="absolute right-4 top-4 z-30">
           <ModalCloseButton onClose={() => onOpenChange(false)} className="!static !size-9 rounded-lg [&>svg]:size-4" />
         </div>
@@ -69,8 +69,8 @@ export function CodenamesModeModal({ isOpen, onOpenChange, onPlayWithFriend, onD
         <div className="flex items-center gap-3 pr-10">
           <img src="/assets/codenames-card-icon.webp" alt="" className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.35)]" />
           <div className="min-w-0">
-            <DialogTitle className="text-left text-2xl uppercase leading-[0.95] text-brand-yellow sm:text-[28px]" style={poppins}>{t('play.codenamesTitle')}</DialogTitle>
-            <DialogDescription className="mt-1 text-left text-[12px] font-medium leading-snug text-white/80">{c.modal.tagline}</DialogDescription>
+            <DialogTitle className="text-start text-2xl uppercase leading-tight [overflow-wrap:anywhere] text-brand-yellow sm:text-[28px]" style={poppins}>{t('play.codenamesTitle')}</DialogTitle>
+            <DialogDescription className="mt-1 text-start text-[12px] font-medium leading-snug text-white/80">{c.modal.tagline}</DialogDescription>
           </div>
         </div>
 
@@ -81,14 +81,14 @@ export function CodenamesModeModal({ isOpen, onOpenChange, onPlayWithFriend, onD
 
         <div className="mt-4">
           <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={() => onPlayWithFriend(board)} data-codenames-mode="friend"
-            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
+            className="flex min-h-12 w-full px-2 py-1.5 [overflow-wrap:anywhere] items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
             style={{ fontSize: 'clamp(14px, 2.4vw, 17px)', ...poppins }}>
             <Users className="size-5" strokeWidth={2.5} />
             {t('friend.playWithFriend')}
           </motion.button>
           <button type="button" onClick={onDaily} data-codenames-mode="daily" className={`${secondary} mt-2.5 w-full`} style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}>
             <CalendarDays className="size-4 shrink-0" strokeWidth={2.5} />
-            <span className="whitespace-nowrap leading-normal">{c.modal.daily}</span>
+            <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-normal">{c.modal.daily}</span>
           </button>
           <p className="mt-2.5 text-center text-[11px] font-semibold text-white/60">{c.modal.onlineSoon}</p>
           <button type="button" onClick={() => setRulesOpen(true)}

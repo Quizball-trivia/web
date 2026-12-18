@@ -22,20 +22,24 @@ export function CardScroller({ children }: { children: React.ReactNode }) {
     const el = scrollerRef.current;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(el.scrollLeft < max - 4);
+    // RTL scrollLeft starts at zero at the right edge and becomes negative.
+    const fromLeft = getComputedStyle(el).direction === "rtl" ? max + el.scrollLeft : el.scrollLeft;
+    setCanScrollLeft(fromLeft > 4);
+    setCanScrollRight(fromLeft < max - 4);
   }, []);
 
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    syncArrows();
     const observer = new ResizeObserver(syncArrows);
     observer.observe(el);
     return () => observer.disconnect();
   }, [syncArrows]);
-  // Filtering changes scrollWidth without resizing the scroller; re-check after every render.
-  useEffect(syncArrows);
+  // Filtering changes scrollWidth without resizing the scroller; measure after the cards or direction change.
+  useEffect(() => {
+    const frame = requestAnimationFrame(syncArrows);
+    return () => cancelAnimationFrame(frame);
+  }, [children, locale, syncArrows]);
 
   const scrollByPage = (direction: 1 | -1) => {
     const el = scrollerRef.current;
@@ -52,11 +56,11 @@ export function CardScroller({ children }: { children: React.ReactNode }) {
       {canScrollLeft && (
         <button
           type="button"
-          aria-label={locale === "it" ? "Scorri a sinistra" : locale === "id" ? "Gulir ke kiri" : "Scroll left"}
+          aria-label={locale === "it" ? "Scorri a sinistra" : locale === "ar" ? "مرّر لليسار" : locale === "id" ? "Gulir ke kiri" : "Scroll left"}
           onClick={() => scrollByPage(-1)}
           className={`${arrowBase} left-0 -translate-x-1/2`}
         >
-          <ChevronLeft className="size-5" />
+          <ChevronLeft data-physical-direction="" className="size-5" />
         </button>
       )}
       <div
@@ -69,11 +73,11 @@ export function CardScroller({ children }: { children: React.ReactNode }) {
       {canScrollRight && (
         <button
           type="button"
-          aria-label={locale === "it" ? "Scorri a destra" : locale === "id" ? "Gulir ke kanan" : "Scroll right"}
+          aria-label={locale === "it" ? "Scorri a destra" : locale === "ar" ? "مرّر لليمين" : locale === "id" ? "Gulir ke kanan" : "Scroll right"}
           onClick={() => scrollByPage(1)}
           className={`${arrowBase} right-0 translate-x-1/2`}
         >
-          <ChevronRight className="size-5" />
+          <ChevronRight data-physical-direction="" className="size-5" />
         </button>
       )}
     </div>

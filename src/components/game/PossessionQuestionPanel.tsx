@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Volume2, VolumeX, X } from 'lucide-react';
@@ -238,11 +239,12 @@ export function PossessionQuestionPanel({
 
   const questionPill = (
     <div
-      className={`${questionPillClass} h-[40px] min-w-0 flex-1 px-3 sm:h-[52px] sm:px-5 md:h-[62px] lg:h-[72px] ${
+      className={`${questionPillClass} min-h-[40px] py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-3 sm:min-h-[52px] sm:px-5 md:min-h-[62px] lg:min-h-[72px] ${
         partyMatchHeader ? '' : 'px-5'
       }`}
       style={{
         ...poppins,
+        lineHeight: 1.4,
         fontSize: partyMatchHeader ? 'clamp(12px, 3vw, 18px)' : 'clamp(14px, 2.2vw, 26px)',
       }}
     >
@@ -265,7 +267,7 @@ export function PossessionQuestionPanel({
     <div className="mt-1.5 px-3 sm:px-4" data-question-panel="true">
       {partyMatchHeader ? (
         <>
-          <div className="flex h-10 items-center gap-2 sm:h-[52px] sm:gap-2.5 lg:hidden">
+          <div className="flex min-h-10 items-center gap-2 sm:min-h-[52px] sm:gap-2.5 lg:hidden">
             <MatchHudIconButton
               onClick={partyMatchHeader.onToggleMute}
               className="shrink-0"
@@ -300,8 +302,8 @@ export function PossessionQuestionPanel({
 
           <div className="hidden items-stretch gap-2.5 lg:flex">
             <div
-              className={`${questionPillClass} h-[40px] min-w-0 flex-1 px-5 sm:h-[52px] md:h-[62px] lg:h-[72px]`}
-              style={{ ...poppins, fontSize: 'clamp(14px, 2.2vw, 26px)' }}
+              className={`${questionPillClass} min-h-[40px] py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-5 sm:min-h-[52px] md:min-h-[62px] lg:min-h-[72px]`}
+              style={{ ...poppins, lineHeight: 1.4, fontSize: 'clamp(14px, 2.2vw, 26px)' }}
             >
               {questionCounterLabel}
             </div>
@@ -349,7 +351,7 @@ export function PossessionQuestionPanel({
                 : 'clamp(108px, 15vw, 176px)',
             }}
           >
-            <p className="leading-snug">{question.prompt}</p>
+            <p className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(question.prompt)}</p>
           </div>
 
           {/* +points floating splash — player on left, opponent on right.
@@ -519,10 +521,10 @@ export function PossessionQuestionPanel({
               )}
 
               <motion.span
-                className={`relative z-[1] flex w-full items-center justify-center ${
+                className={`relative z-[1] flex min-w-0 w-full items-center justify-center ${
                   stackedAnswers
                     ? 'px-5 py-4'
-                    : 'h-full overflow-hidden px-3.5 py-2.5 sm:px-4 sm:py-3'
+                    : 'px-3.5 py-2.5 sm:px-4 sm:py-3'
                 }`}
                 initial={false}
                 animate={{ opacity: showOptions ? 1 : 0, y: showOptions ? 0 : 6 }}
@@ -533,14 +535,14 @@ export function PossessionQuestionPanel({
                     long ones simply wrap. Replaces the adaptive measurer that
                     made answers different sizes / too big. */}
                 <span
-                  className="block w-full text-center leading-[1.15] [overflow-wrap:anywhere]"
+                  className="block w-full text-center leading-tight [overflow-wrap:anywhere]"
                   style={{
                     fontSize: hasQuestionImage
                       ? 'clamp(13px, 3.4vw, 18px)'
                       : 'clamp(14px, 3.8vw, 20px)',
                   }}
                 >
-                  {opt}
+                  {footballText(opt)}
                 </span>
               </motion.span>
             </motion.button>

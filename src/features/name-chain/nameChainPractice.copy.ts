@@ -58,6 +58,13 @@ const practice = {
     endChain: "Akhiri rantai", chainOver: "Rantai berakhir", newChain: "Rantai baru", back: "Kembali ke harian", fromEnd: "Latihan santai (tanpa timer)",
     nobodyLeft: "Tak ada nama awal tersisa. Latihan yang bagus!",
   },
+  ar: {
+    open: "تدريب هادئ", hint: "بلا مؤقت أو ترتيب: تعلّم الأسماء على راحتك.", badge: "تدريب",
+    banner: "لا مؤقت. خذ وقتك: التدريب لا يُحتسب أبدًا في لوحة الصدارة.",
+    inChain: (n: number) => `${n} في هذه السلسلة`, best: (n: number) => `أطول سلسلة: ${n}`,
+    endChain: "إنهاء السلسلة", chainOver: "انتهت السلسلة", newChain: "سلسلة جديدة", back: "العودة إلى التحدي اليومي", fromEnd: "تدريب هادئ (بلا مؤقت)",
+    nobodyLeft: "لم تبقَ أسماء للبدء بها. تدريب رائع!",
+  },
   it: {
     open: "Allenamento senza pressioni", hint: "Nessun timer, nessuna classifica: impara i nomi con i tuoi tempi.", badge: "Allenamento",
     banner: "Nessun timer. Fai con calma: l'allenamento non vale mai per la classifica.",

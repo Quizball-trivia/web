@@ -18269,6 +18269,2384 @@ const SESSIONS = {
         }
       ]
     }
+  },
+  "ar": {
+    "trueFalse": {
+      "challengeType": "trueFalse",
+      "title": "صح أم خطأ",
+      "description": "حدد ما إذا كانت كل عبارة عن كرة القدم صحيحة أم خاطئة",
+      "questionCount": 10,
+      "secondsPerQuestion": 15,
+      "questions": [
+        {
+          "id": "pool-tf-1",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "لم يتأهل منتخب إيطاليا إلى كأس العالم 2022 في قطر.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        },
+        {
+          "id": "pool-tf-2",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "سجل غاريث بيل هدفًا بضربة مقصية في نهائي دوري أبطال أوروبا 2018 أمام ليفربول.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        },
+        {
+          "id": "pool-tf-3",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "شهدت النسخة الأولى من كأس العالم للرجال عام 1930 مشاركة 32 منتخبًا بالضبط.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": false
+        },
+        {
+          "id": "pool-tf-4",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "فازت البرتغال بنهائي يورو 2016 رغم خروج كريستيانو رونالدو مصابًا في الشوط الأول.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        },
+        {
+          "id": "pool-tf-5",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "البرازيل هي الدولة الوحيدة التي شاركت في جميع نسخ كأس العالم للرجال.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        },
+        {
+          "id": "pool-tf-6",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "فاز زلاتان إبراهيموفيتش بلقب دوري أبطال أوروبا خلال لعبه مع برشلونة.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": false
+        },
+        {
+          "id": "pool-tf-7",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "فاز بيب غوارديولا بكأس أوروبا / دوري أبطال أوروبا لاعبًا ومدربًا مع برشلونة.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        },
+        {
+          "id": "pool-tf-8",
+          "category": "كأس العالم",
+          "difficulty": "hard",
+          "prompt": "فاز منتخب أوروغواي بكوبا أمريكا مرات أكثر من منتخب البرازيل.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        },
+        {
+          "id": "pool-tf-9",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "فاز مانشستر سيتي بالدوري الإنجليزي الممتاز برصيد 100 نقطة بالضبط في موسم 2017-2018.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        },
+        {
+          "id": "pool-tf-10",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "لم يلعب الأسطورة البرازيلي بيليه كرة قدم احترافية مع أي نادٍ أوروبي.",
+          "trueLabel": "صحيح",
+          "falseLabel": "خطأ",
+          "correctAnswer": true
+        }
+      ]
+    },
+    "clues": {
+      "challengeType": "clues",
+      "title": "من أنا؟",
+      "description": "خمن اللاعب من خلال التلميحات — تلميحات أقل، نقاط أكثر",
+      "questionCount": 5,
+      "secondsPerClueStep": 12,
+      "questions": [
+        {
+          "id": "pool-cl-1",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "displayAnswer": "كاكا",
+          "acceptedAnswers": [
+            "Kaka",
+            "Ricardo Izecson dos Santos Leite",
+            "კაკა",
+            "რიკარდო იზეკსონ დოს სანტოს ლეიტე",
+            "كاكا"
+          ],
+          "clues": [
+            {
+              "type": "text",
+              "content": "بدأت مسيرتي في ساو باولو قبل الانتقال إلى أوروبا عام 2003."
+            },
+            {
+              "type": "text",
+              "content": "قدمت التمريرة الحاسمة المذهلة من مسافة بعيدة إلى هرنان كريسبو في نهائي دوري أبطال أوروبا 2005 في إسطنبول."
+            },
+            {
+              "type": "text",
+              "content": "فزت بجائزة أفضل لاعب في العالم من FIFA والكرة الذهبية عام 2007، وكنت آخر من فاز بها قبل حقبة ميسي ورونالدو."
+            },
+            {
+              "type": "text",
+              "content": "فزت بدوري أبطال أوروبا عام 2007 مع ميلان، ثم انتقلت إلى ريال مدريد عام 2009."
+            },
+            {
+              "type": "text",
+              "content": "أنا صانع ألعاب برازيلي ارتديت الرقم 22 مع ميلان والرقم 8 مع ريال مدريد، وأشتهر بمراوغاتي الرشيقة."
+            }
+          ]
+        },
+        {
+          "id": "pool-cl-2",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "displayAnswer": "تشافي",
+          "acceptedAnswers": [
+            "Xavi",
+            "Xavi Hernández",
+            "Xavi Hernandez",
+            "ჩავი",
+            "ჩავი ერნანდესი",
+            "تشافي"
+          ],
+          "clues": [
+            {
+              "type": "text",
+              "content": "خضت مباراتي الأولى مع الفريق الأول لبرشلونة تحت قيادة لويس فان خال عام 1998."
+            },
+            {
+              "type": "text",
+              "content": "قدمت 20 تمريرة حاسمة في موسم واحد من الدوري الإسباني 2008-09، واختيرت أفضل لاعب في يورو 2008."
+            },
+            {
+              "type": "text",
+              "content": "كنت المايسترو الذي يضبط إيقاع أسلوب «تيكي تاكا» في برشلونة وإسبانيا."
+            },
+            {
+              "type": "text",
+              "content": "فزت بكأس العالم عام 2010 وببطولتي أوروبا متتاليتين عامي 2008 و2012."
+            },
+            {
+              "type": "text",
+              "content": "أنا لاعب وسط إسباني أسطوري ارتديت الرقم 6 مع برشلونة، ثم عدت لاحقًا لتدريب النادي."
+            }
+          ]
+        },
+        {
+          "id": "pool-cl-3",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "displayAnswer": "صامويل إيتو",
+          "acceptedAnswers": [
+            "Samuel Eto'o",
+            "სამუელ ეტო'ო",
+            "Eto'o",
+            "Samuel",
+            "ეტო'ო",
+            "სამუელ",
+            "صامويل إيتو"
+          ],
+          "clues": [
+            {
+              "type": "text",
+              "content": "تعاقد معي ريال مدريد لاعبًا شابًا، لكنني قضيت معظم وقتي معارًا قبل أن أتألق مع مايوركا."
+            },
+            {
+              "type": "text",
+              "content": "أنا اللاعب الوحيد في التاريخ الذي فاز بالثلاثية الأوروبية في موسمين متتاليين مع ناديين مختلفين (برشلونة عام 2009 وإنتر ميلان عام 2010)."
+            },
+            {
+              "type": "text",
+              "content": "سجلت في نهائيين منفصلين لدوري أبطال أوروبا (2006 و2009) مع برشلونة."
+            },
+            {
+              "type": "text",
+              "content": "فزت بجائزة أفضل لاعب أفريقي أربع مرات وبالميدالية الذهبية الأولمبية عام 2000."
+            },
+            {
+              "type": "text",
+              "content": "أنا مهاجم كاميروني أسطوري قُدت هجوم برشلونة وإنتر ميلان وتشيلسي."
+            }
+          ]
+        },
+        {
+          "id": "pool-cl-4",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "displayAnswer": "فرانك ريبيري",
+          "acceptedAnswers": [
+            "Franck Ribery",
+            "ფრანკ რიბერი",
+            "Ribery",
+            "Franck",
+            "რიბერი",
+            "ფრანკ",
+            "ფრანკ რიბერ",
+            "რიბერ",
+            "فرانك ريبيري"
+          ],
+          "clues": [
+            {
+              "type": "text",
+              "content": "لعبت مع بولوني وأليه وبريست وميتز وغلطة سراي قبل التوقيع لمارسيليا عام 2005."
+            },
+            {
+              "type": "text",
+              "content": "اختيرت أفضل لاعب فرنسي ثلاث مرات، وحللت ثالثًا في تصويت الكرة الذهبية لعام 2013."
+            },
+            {
+              "type": "text",
+              "content": "قضيت 12 موسمًا مع بايرن ميونخ، وفزت بـ9 ألقاب في الدوري الألماني وبدوري أبطال أوروبا عام 2013."
+            },
+            {
+              "type": "text",
+              "content": "شكلت شراكة الأجنحة الأسطورية «روبينيري» مع أريين روبن."
+            },
+            {
+              "type": "text",
+              "content": "أنا جناح فرنسي معروف بندبتي على الوجه وسرعتي الانفجارية وارتدائي الرقم 7 مع بايرن ميونخ."
+            }
+          ]
+        },
+        {
+          "id": "pool-cl-5",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "displayAnswer": "دافيد فيا",
+          "acceptedAnswers": [
+            "David Villa",
+            "დავიდ ვილია",
+            "Villa",
+            "David",
+            "ვილია",
+            "დავიდ",
+            "دافيد فيا"
+          ],
+          "clues": [
+            {
+              "type": "text",
+              "content": "بدأت مسيرتي مع سبورتينغ خيخون وريال سرقسطة قبل أن أتألق مع فالنسيا من 2005 إلى 2010."
+            },
+            {
+              "type": "text",
+              "content": "فزت بالحذاء الذهبي في يورو 2008 بتسجيل 4 أهداف، فيما فازت إسبانيا بالبطولة."
+            },
+            {
+              "type": "text",
+              "content": "سجلت 5 أهداف في كأس العالم 2010، ولعبت دورًا حاسمًا في فوز إسبانيا."
+            },
+            {
+              "type": "text",
+              "content": "انتقلت إلى برشلونة عام 2010 وسجلت هدفًا مقوسًا في نهائي دوري أبطال أوروبا 2011 أمام مانشستر يونايتد."
+            },
+            {
+              "type": "text",
+              "content": "أنا الهداف التاريخي لمنتخب إسبانيا برصيد 59 هدفًا، ولقبي «إل غواخي» (الفتى)."
+            }
+          ]
+        }
+      ]
+    },
+    "countdown": {
+      "challengeType": "countdown",
+      "title": "العد التنازلي",
+      "description": "اذكر أكبر عدد ممكن من الإجابات الصحيحة قبل انتهاء الوقت",
+      "roundCount": 2,
+      "secondsPerRound": 30,
+      "rounds": [
+        {
+          "id": "pool-cd-1",
+          "category": "كأس العالم",
+          "prompt": "جميع القادة الذين رفعوا كأس العالم",
+          "answerGroups": [
+            {
+              "id": "641e6dd4-60f6-4a3c-9ba1-702591b9333c",
+              "display": "خوسيه نازاسي",
+              "acceptedAnswers": [
+                "Jose Nasazzi",
+                "Nasazzi",
+                "ხოსე ნასასი",
+                "خوسيه نازاسي"
+              ]
+            },
+            {
+              "id": "787f3eb3-8e18-4b6f-8c37-00bab6dc2632",
+              "display": "جانبييرو كومبي",
+              "acceptedAnswers": [
+                "Gianpiero Combi",
+                "Combi",
+                "ჯანპიერო კომბი",
+                "جانبييرو كومبي"
+              ]
+            },
+            {
+              "id": "97a8b60c-f2f9-43bc-97b0-565cf7a23296",
+              "display": "جوزيبي مياتزا",
+              "acceptedAnswers": [
+                "Giuseppe Meazza",
+                "Meazza",
+                "ჯუზეპე მეაცა",
+                "جوزيبي مياتزا"
+              ]
+            },
+            {
+              "id": "0f48bae0-e9af-4a52-a577-f29df25ac5db",
+              "display": "أوبدوليو فاريلا",
+              "acceptedAnswers": [
+                "Obdulio Varela",
+                "Varela",
+                "ობდულიო ვარელა",
+                "أوبدوليو فاريلا"
+              ]
+            },
+            {
+              "id": "4390dd50-8720-4453-a757-09937d27a500",
+              "display": "فريتز فالتر",
+              "acceptedAnswers": [
+                "Fritz Walter",
+                "Walter",
+                "ფრიც ვალტერი",
+                "فريتز فالتر"
+              ]
+            },
+            {
+              "id": "82294a5a-7626-4e60-9922-cb5ebce3a868",
+              "display": "بيليني",
+              "acceptedAnswers": [
+                "Bellini",
+                "Hilderaldo Bellini",
+                "ბელინი",
+                "بيليني"
+              ]
+            },
+            {
+              "id": "0ec7e730-261a-4156-bae5-92b24c2405f9",
+              "display": "ماورو",
+              "acceptedAnswers": [
+                "Mauro",
+                "Mauro Ramos",
+                "მაურო",
+                "ماورو"
+              ]
+            },
+            {
+              "id": "69809a40-8648-4d54-bacd-81ea14be10bf",
+              "display": "بوبي مور",
+              "acceptedAnswers": [
+                "Bobby Moore",
+                "Moore",
+                "ბობი მური",
+                "بوبي مور"
+              ]
+            },
+            {
+              "id": "4bf64e04-982d-4203-af3e-df1541fd6ec4",
+              "display": "كارلوس ألبرتو",
+              "acceptedAnswers": [
+                "Carlos Alberto",
+                "Carlos Alberto Torres",
+                "კარლოს ალბერტო",
+                "كارلوس ألبرتو"
+              ]
+            },
+            {
+              "id": "0b236c65-6209-4976-b315-e2173d40be8a",
+              "display": "فرانز بيكنباور",
+              "acceptedAnswers": [
+                "Franz Beckenbauer",
+                "Beckenbauer",
+                "Der Kaiser",
+                "ფრანც ბეკენბაუერი",
+                "فرانز بيكنباور"
+              ]
+            },
+            {
+              "id": "7d445ceb-4765-4ada-9cea-efb2b40b10b3",
+              "display": "دانييل باساريلا",
+              "acceptedAnswers": [
+                "Daniel Passarella",
+                "Passarella",
+                "დანიელ პასარელა",
+                "دانييل باساريلا"
+              ]
+            },
+            {
+              "id": "0328c7b6-ad3e-4a91-ac20-68f5a039b49f",
+              "display": "دينو زوف",
+              "acceptedAnswers": [
+                "Dino Zoff",
+                "Zoff",
+                "დინო ძოფი",
+                "دينو زوف"
+              ]
+            },
+            {
+              "id": "d65a8d36-6dfd-4302-bd72-820689cb07e8",
+              "display": "دييغو مارادونا",
+              "acceptedAnswers": [
+                "Diego Maradona",
+                "Maradona",
+                "El Diego",
+                "დიეგო მარადონა",
+                "دييغو مارادونا"
+              ]
+            },
+            {
+              "id": "30dbdf79-f4f7-4b39-a1c5-5822497cd20b",
+              "display": "لوثار ماتيوس",
+              "acceptedAnswers": [
+                "Lothar Matthaus",
+                "Matthaus",
+                "ლოთარ მათეუსი",
+                "لوثار ماتيوس"
+              ]
+            },
+            {
+              "id": "c2fe8b02-5551-4ef1-8b09-802f4d2bdc9b",
+              "display": "دونغا",
+              "acceptedAnswers": [
+                "Dunga",
+                "Carlos Caetano Bledorn Verri",
+                "დუნგა",
+                "دونغا"
+              ]
+            },
+            {
+              "id": "ccc447c4-a8b5-47f3-8dc3-a5ff70dd31dc",
+              "display": "ديدييه ديشان",
+              "acceptedAnswers": [
+                "Didier Deschamps",
+                "Deschamps",
+                "დიდიე დეშამი",
+                "ديدييه ديشان"
+              ]
+            },
+            {
+              "id": "2d4d3be7-cea9-481b-8a58-5296192ed5ce",
+              "display": "كافو",
+              "acceptedAnswers": [
+                "Cafu",
+                "Marcos Evangelista de Morais",
+                "კაფუ",
+                "كافو"
+              ]
+            },
+            {
+              "id": "40a23e8e-b060-4d17-ad8b-1157c3699b9e",
+              "display": "فابيو كانافارو",
+              "acceptedAnswers": [
+                "Fabio Cannavaro",
+                "Cannavaro",
+                "ფაბიო კანავარო",
+                "فابيو كانافارو"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pool-cd-2",
+          "category": "كأس العالم",
+          "prompt": "جميع اللاعبين الذين فازوا بكأس العالم مرتين أو أكثر",
+          "answerGroups": [
+            {
+              "id": "a6802d9d-b9af-42c6-aaa1-3e4f369c4dc8",
+              "display": "بيليه",
+              "acceptedAnswers": [
+                "Pele",
+                "Edson Arantes do Nascimento",
+                "პელე",
+                "بيليه"
+              ]
+            },
+            {
+              "id": "8d65c7ca-8974-4379-bdf4-05345d9a2aa4",
+              "display": "بيليني",
+              "acceptedAnswers": [
+                "Bellini",
+                "Hilderaldo Bellini",
+                "ბელინი",
+                "بيليني"
+              ]
+            },
+            {
+              "id": "9a792ec4-4c8c-4220-99e2-420de24711a7",
+              "display": "كافو",
+              "acceptedAnswers": [
+                "Cafu",
+                "Marcos Evangelista de Morais",
+                "კაფუ",
+                "كافو"
+              ]
+            },
+            {
+              "id": "c9666d25-5400-4364-baf8-a83c093590dc",
+              "display": "كاستيلو",
+              "acceptedAnswers": [
+                "Castilho",
+                "Carlos Jose Castilho",
+                "კასტილიო",
+                "كاستيلو"
+              ]
+            },
+            {
+              "id": "2b86138e-3128-4b09-b4a3-bb7a83ca608a",
+              "display": "ديدي",
+              "acceptedAnswers": [
+                "Didi",
+                "Waldyr Pereira",
+                "დიდი",
+                "ديدي"
+              ]
+            },
+            {
+              "id": "c0e147e7-ed58-45ed-8489-acb3e1123320",
+              "display": "جالما سانتوس",
+              "acceptedAnswers": [
+                "Djalma Santos",
+                "Santos",
+                "ჯალმა სანტოსი",
+                "جالما سانتوس"
+              ]
+            },
+            {
+              "id": "b6cf6fc4-39ac-46ab-a0be-5dc76b798f9d",
+              "display": "غارينشا",
+              "acceptedAnswers": [
+                "Garrincha",
+                "Manuel Francisco dos Santos",
+                "გარინჩა",
+                "غارينشا"
+              ]
+            },
+            {
+              "id": "fd09e5c4-ff77-4d3e-ad27-621de3e336d9",
+              "display": "جيلمار",
+              "acceptedAnswers": [
+                "Gilmar",
+                "Gylmar dos Santos Neves",
+                "ჟილმარი",
+                "جيلمار"
+              ]
+            },
+            {
+              "id": "eb674d1a-116a-4783-85b4-70b49b562c64",
+              "display": "ماورو",
+              "acceptedAnswers": [
+                "Mauro",
+                "Mauro Ramos",
+                "მაურო",
+                "ماورو"
+              ]
+            },
+            {
+              "id": "95e22f8d-49f7-4ca1-94c0-c8b389eff7e5",
+              "display": "نينتون سانتوس",
+              "acceptedAnswers": [
+                "Nilton Santos",
+                "Santos",
+                "ნილტონ სანტოსი",
+                "نينتون سانتوس"
+              ]
+            },
+            {
+              "id": "f4250d72-0ff3-44c3-9c4e-54eada796605",
+              "display": "بيبي",
+              "acceptedAnswers": [
+                "Pepe",
+                "Jose Macia",
+                "პეპე",
+                "بيبي"
+              ]
+            },
+            {
+              "id": "ce92005b-b05e-4b0b-9c22-d517693e8d6d",
+              "display": "رونالدو",
+              "acceptedAnswers": [
+                "Ronaldo",
+                "Ronaldo Nazario",
+                "R9",
+                "რონალდო",
+                "رونالدو"
+              ]
+            },
+            {
+              "id": "bfa20c3b-49be-4232-9bea-92e532908593",
+              "display": "فافا",
+              "acceptedAnswers": [
+                "Vava",
+                "Edvaldo Izidio Neto",
+                "ვავა",
+                "فافا"
+              ]
+            },
+            {
+              "id": "492209b5-ae77-4a9c-ab31-3f81454a5a63",
+              "display": "زاجالو",
+              "acceptedAnswers": [
+                "Zagallo",
+                "Mario Zagallo",
+                "ზაგალო",
+                "زاجالو"
+              ]
+            },
+            {
+              "id": "e6891cd2-29d1-474f-88e6-082dd27aacbe",
+              "display": "زيتو",
+              "acceptedAnswers": [
+                "Zito",
+                "Jose Ely de Miranda",
+                "ზიტო",
+                "زيتو"
+              ]
+            },
+            {
+              "id": "033eaaa9-cc2e-4209-9623-11564432b647",
+              "display": "جيوفاني فيراري",
+              "acceptedAnswers": [
+                "Giovanni Ferrari",
+                "Ferrari",
+                "ჯოვანი ფერარი",
+                "جيوفاني فيراري"
+              ]
+            },
+            {
+              "id": "66e2eddc-3a38-4db7-9667-7ca6eeb92b55",
+              "display": "غويدو ماسيتّي",
+              "acceptedAnswers": [
+                "Guido Masetti",
+                "Masetti",
+                "გუიდო მასეტი",
+                "غويدو ماسيتّي"
+              ]
+            },
+            {
+              "id": "5ba9e187-1664-4637-8ed0-8a9712718342",
+              "display": "جوزيبي مياتزا",
+              "acceptedAnswers": [
+                "Giuseppe Meazza",
+                "Meazza",
+                "ჯუზეპე მეაცა",
+                "جوزيبي مياتزا"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pool-cd-3",
+          "category": "كأس العالم",
+          "prompt": "جميع المنتخبات التي بلغت نصف نهائي كأس العالم FIFA منذ 2002",
+          "answerGroups": [
+            {
+              "id": "03e9926b-1b45-4de5-a506-728ed530cdbe",
+              "display": "البرازيل",
+              "acceptedAnswers": [
+                "Brazil",
+                "ბრაზილია",
+                "البرازيل"
+              ]
+            },
+            {
+              "id": "a025db72-e262-4ff0-adf9-412001d97e72",
+              "display": "ألمانيا",
+              "acceptedAnswers": [
+                "Germany",
+                "გერმანია",
+                "ألمانيا"
+              ]
+            },
+            {
+              "id": "9bd41960-66bc-4d88-8e4c-9bbb67e57cc1",
+              "display": "تركيا",
+              "acceptedAnswers": [
+                "Turkey",
+                "თურქეთი",
+                "تركيا"
+              ]
+            },
+            {
+              "id": "5168d3d6-042e-491d-94ed-cb955ea17ad6",
+              "display": "كوريا الجنوبية",
+              "acceptedAnswers": [
+                "South Korea",
+                "Korea Republic",
+                "სამხრეთ კორეა",
+                "كوريا الجنوبية"
+              ]
+            },
+            {
+              "id": "a6bdbdaf-a2b1-41ea-8ac4-b5a1734407f5",
+              "display": "إيطاليا",
+              "acceptedAnswers": [
+                "Italy",
+                "იტალია",
+                "إيطاليا"
+              ]
+            },
+            {
+              "id": "d31e6eed-ec51-4b72-9566-e16a5bb6ca39",
+              "display": "فرنسا",
+              "acceptedAnswers": [
+                "France",
+                "საფრანგეთი",
+                "فرنسا"
+              ]
+            },
+            {
+              "id": "f0856e5a-317a-4e23-84be-7cb31a3cafe4",
+              "display": "البرتغال",
+              "acceptedAnswers": [
+                "Portugal",
+                "პორტუგალია",
+                "البرتغال"
+              ]
+            },
+            {
+              "id": "e9f42a16-feec-47e5-833e-e981d50c1d7d",
+              "display": "إسبانيا",
+              "acceptedAnswers": [
+                "Spain",
+                "ესპანეთი",
+                "إسبانيا"
+              ]
+            },
+            {
+              "id": "3c1a2990-1847-459c-a4f6-52b082ebc6b9",
+              "display": "هولندا",
+              "acceptedAnswers": [
+                "Netherlands",
+                "ნიდერლანდები",
+                "هولندا"
+              ]
+            },
+            {
+              "id": "371c42c6-18cc-4c3c-b730-401152f4b022",
+              "display": "أوروغواي",
+              "acceptedAnswers": [
+                "Uruguay",
+                "ურუგვაი",
+                "أوروغواي"
+              ]
+            },
+            {
+              "id": "70619804-d46a-4120-acab-00e97b8095d1",
+              "display": "الأرجنتين",
+              "acceptedAnswers": [
+                "Argentina",
+                "არგენტინა",
+                "الأرجنتين"
+              ]
+            },
+            {
+              "id": "e437d383-6847-4b69-bd7a-36d8303731b5",
+              "display": "كرواتيا",
+              "acceptedAnswers": [
+                "Croatia",
+                "ხორვატია",
+                "كرواتيا"
+              ]
+            },
+            {
+              "id": "04d95f17-ea43-4c74-b5cf-68c58e3cb7bb",
+              "display": "بلجيكا",
+              "acceptedAnswers": [
+                "Belgium",
+                "ბელგია",
+                "بلجيكا"
+              ]
+            },
+            {
+              "id": "a11d2b5b-4e85-4db4-bea9-e83be19d2df9",
+              "display": "إنجلترا",
+              "acceptedAnswers": [
+                "England",
+                "ინგლისი",
+                "إنجلترا"
+              ]
+            },
+            {
+              "id": "02af830a-473d-4021-bd28-4a937a00ff50",
+              "display": "المغرب",
+              "acceptedAnswers": [
+                "Morocco",
+                "მაროკო",
+                "المغرب"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pool-cd-4",
+          "category": "كأس العالم",
+          "prompt": "جميع اللاعبين الذين سجلوا 3 أهداف أو أكثر في مباراة واحدة بكأس العالم FIFA منذ 1990",
+          "answerGroups": [
+            {
+              "id": "71cd73b1-bd60-4f7a-a210-c97ad53bbc17",
+              "display": "ميشيل",
+              "acceptedAnswers": [
+                "Michel",
+                "Jose Miguel Gonzalez Martin del Campo",
+                "მიჩელი",
+                "ميشيل"
+              ]
+            },
+            {
+              "id": "f3a874ed-d2db-444a-8633-748a82dd2d3a",
+              "display": "توماش سكوهرافي",
+              "acceptedAnswers": [
+                "Tomas Skuhravy",
+                "Skuhravy",
+                "ტომაშ სკუჰრავი",
+                "توماش سكوهرافي"
+              ]
+            },
+            {
+              "id": "1c04b4e7-c43a-4685-a976-2c383c7d587e",
+              "display": "أوليغ سالينكو",
+              "acceptedAnswers": [
+                "Oleg Salenko",
+                "Salenko",
+                "ოლეგ სალენკო",
+                "أوليغ سالينكو"
+              ]
+            },
+            {
+              "id": "28769775-2ad7-4330-ae7e-d667718f8b28",
+              "display": "غابرييل باتيستوتا",
+              "acceptedAnswers": [
+                "Gabriel Batistuta",
+                "Batistuta",
+                "Batigol",
+                "გაბრიელ ბატისტუტა",
+                "غابرييل باتيستوتا"
+              ]
+            },
+            {
+              "id": "fc76787c-f37a-4508-b640-0dbb29fb5237",
+              "display": "باوليتا",
+              "acceptedAnswers": [
+                "Pauleta",
+                "Pedro Pauleta",
+                "პაულეტა",
+                "باوليتا"
+              ]
+            },
+            {
+              "id": "9146a037-4053-460d-9db3-b8b2c5d08823",
+              "display": "ميروسلاف كلوزه",
+              "acceptedAnswers": [
+                "Miroslav Klose",
+                "Klose",
+                "მიროსლავ კლოზე",
+                "ميروسلاف كلوزه"
+              ]
+            },
+            {
+              "id": "771ab91c-1ee7-4069-8933-eac7fce62d5c",
+              "display": "غونزالو هيغواين",
+              "acceptedAnswers": [
+                "Gonzalo Higuain",
+                "Higuain",
+                "Pipita",
+                "გონსალო იგუაინი",
+                "غونزالو هيغواين"
+              ]
+            },
+            {
+              "id": "cd719e68-aa1c-4c21-901b-33cc41b4d734",
+              "display": "توماس مولر",
+              "acceptedAnswers": [
+                "Thomas Muller",
+                "Muller",
+                "თომას მიულერი",
+                "توماس مولر"
+              ]
+            },
+            {
+              "id": "65891bc2-2c6f-4841-a2f1-5a3c36da0d4f",
+              "display": "شيردان شاكيري",
+              "acceptedAnswers": [
+                "Xherdan Shaqiri",
+                "Shaqiri",
+                "ჯერდან შაქირი",
+                "شيردان شاكيري"
+              ]
+            },
+            {
+              "id": "db19fae4-8921-4825-9ee0-c877a6d0cba6",
+              "display": "كريستيانو رونالدو",
+              "acceptedAnswers": [
+                "Cristiano Ronaldo",
+                "Ronaldo",
+                "CR7",
+                "კრიშტიანუ რონალდუ",
+                "كريستيانو رونالدو"
+              ]
+            },
+            {
+              "id": "f30c1d95-1516-4c0a-87d9-345d8bc85d8c",
+              "display": "هاري كين",
+              "acceptedAnswers": [
+                "Harry Kane",
+                "Kane",
+                "ჰარი კეინი",
+                "هاري كين"
+              ]
+            },
+            {
+              "id": "ec58c3bf-e780-4865-be09-c48e4a2cf2a0",
+              "display": "كيليان مبابي",
+              "acceptedAnswers": [
+                "Kylian Mbappe",
+                "Mbappe",
+                "კილიან მბაპე",
+                "كيليان مبابي"
+              ]
+            },
+            {
+              "id": "1c34274d-8cb1-4738-8db2-ba581bb4d22b",
+              "display": "غونزالو راموس",
+              "acceptedAnswers": [
+                "Goncalo Ramos",
+                "Ramos",
+                "გონსალუ რამოსი",
+                "غونزالو راموس"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pool-cd-5",
+          "category": "كأس العالم",
+          "prompt": "جميع اللاعبين الذين سجلوا أهدافًا في نهائي كأس العالم FIFA منذ 1998",
+          "answerGroups": [
+            {
+              "id": "4a90e271-6272-4452-8643-5599833a0540",
+              "display": "زين الدين زيدان",
+              "acceptedAnswers": [
+                "Zinedine Zidane",
+                "Zidane",
+                "Zizou",
+                "ზინედინ ზიდანი",
+                "زين الدين زيدان"
+              ]
+            },
+            {
+              "id": "1fd7a05a-9f15-4c1d-8428-a7b41c8e0403",
+              "display": "إيمانويل بيتي",
+              "acceptedAnswers": [
+                "Emmanuel Petit",
+                "Petit",
+                "ემანუელ პეტი",
+                "إيمانويل بيتي"
+              ]
+            },
+            {
+              "id": "101b0e9e-1fc7-4d74-9b85-e9a6b1242a3b",
+              "display": "رونالدو",
+              "acceptedAnswers": [
+                "Ronaldo",
+                "Ronaldo Nazario",
+                "R9",
+                "რონალდო",
+                "رونالدو"
+              ]
+            },
+            {
+              "id": "a9dea5f5-eb89-467b-b795-7cd63bec623a",
+              "display": "ماركو ماتيراتزي",
+              "acceptedAnswers": [
+                "Marco Materazzi",
+                "Materazzi",
+                "Matrix",
+                "მარკო მატერაცი",
+                "ماركو ماتيراتزي"
+              ]
+            },
+            {
+              "id": "fbcafd6c-5d83-42c7-9b5c-3600ecaa0d2a",
+              "display": "أندريس إنييستا",
+              "acceptedAnswers": [
+                "Andres Iniesta",
+                "Iniesta",
+                "ანდრეს ინიესტა",
+                "أندريس إنييستا"
+              ]
+            },
+            {
+              "id": "05889171-f733-488d-a682-5b2dc882bb58",
+              "display": "ماريو غوتزه",
+              "acceptedAnswers": [
+                "Mario Gotze",
+                "Gotze",
+                "მარიო გიოტცე",
+                "ماريو غوتزه"
+              ]
+            },
+            {
+              "id": "cf222d7a-b66b-4573-a3ca-97001d8151c6",
+              "display": "ماريو ماندجوكيتش",
+              "acceptedAnswers": [
+                "Mario Mandzukic",
+                "Mandzukic",
+                "მარიო მანჯუკიჩი",
+                "ماريو ماندجوكيتش"
+              ]
+            },
+            {
+              "id": "fab16a9e-bbe4-4036-b1a1-9fba802eaf66",
+              "display": "إيفان بيريشيتش",
+              "acceptedAnswers": [
+                "Ivan Perisic",
+                "Perisic",
+                "ივან პერიშიჩი",
+                "إيفان بيريشيتش"
+              ]
+            },
+            {
+              "id": "907a34c0-9175-42c9-a5b7-7295a06dc23a",
+              "display": "أنطوان غريزمان",
+              "acceptedAnswers": [
+                "Antoine Griezmann",
+                "Griezmann",
+                "ანტუან გრიზმანი",
+                "أنطوان غريزمان"
+              ]
+            },
+            {
+              "id": "5030357d-e1d9-45d1-a8f5-30290874fc2a",
+              "display": "بول بوغبا",
+              "acceptedAnswers": [
+                "Paul Pogba",
+                "Pogba",
+                "პოლ პოგბა",
+                "بول بوغبا"
+              ]
+            },
+            {
+              "id": "34d9a023-1d08-4228-a511-27779f045fba",
+              "display": "كيليان مبابي",
+              "acceptedAnswers": [
+                "Kylian Mbappe",
+                "Mbappe",
+                "კილიან მბაპე",
+                "كيليان مبابي"
+              ]
+            },
+            {
+              "id": "90b4aaa7-b31b-4015-88e7-61c0da99f1a6",
+              "display": "ليونيل ميسي",
+              "acceptedAnswers": [
+                "Lionel Messi",
+                "Messi",
+                "Leo Messi",
+                "ლიონელ მესი",
+                "ليونيل ميسي"
+              ]
+            },
+            {
+              "id": "444c701e-244e-4cdf-8de6-87c919d76cc4",
+              "display": "أنخيل دي ماريا",
+              "acceptedAnswers": [
+                "Angel Di Maria",
+                "Di Maria",
+                "ანხელ დი მარია",
+                "أنخيل دي ماريا"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pool-cd-6",
+          "category": "كأس العالم",
+          "prompt": "جميع اللاعبين الذين شاركوا في نهائي كأس العالم FIFA 2006",
+          "answerGroups": [
+            {
+              "id": "761f7add-4219-4682-b99a-3570d8fb51c6",
+              "display": "جانلويجي بوفون",
+              "acceptedAnswers": [
+                "Gianluigi Buffon",
+                "Buffon",
+                "Gigi Buffon",
+                "ჯანლუიჯი ბუფონი",
+                "جانلويجي بوفون"
+              ]
+            },
+            {
+              "id": "aa05d9e9-abb4-4e90-a310-298f297ec57c",
+              "display": "جانلوكا زامبروتا",
+              "acceptedAnswers": [
+                "Gianluca Zambrotta",
+                "Zambrotta",
+                "ჯანლუკა ძამბროტა",
+                "جانلوكا زامبروتا"
+              ]
+            },
+            {
+              "id": "04f12dd5-c4bc-4a83-b5e8-aa675a666545",
+              "display": "فابيو كانافارو",
+              "acceptedAnswers": [
+                "Fabio Cannavaro",
+                "Cannavaro",
+                "ფაბიო კანავარო",
+                "فابيو كانافارو"
+              ]
+            },
+            {
+              "id": "4223940f-ca69-419e-bff4-8488f509b03e",
+              "display": "ماركو ماتيراتزي",
+              "acceptedAnswers": [
+                "Marco Materazzi",
+                "Materazzi",
+                "Matrix",
+                "მარკო მატერაცი",
+                "ماركو ماتيراتزي"
+              ]
+            },
+            {
+              "id": "63269df2-6d7e-4e67-8ee7-fed83fc1153d",
+              "display": "فابيو غروسو",
+              "acceptedAnswers": [
+                "Fabio Grosso",
+                "Grosso",
+                "ფაბიო გროსო",
+                "فابيو غروسو"
+              ]
+            },
+            {
+              "id": "0e785189-efec-44ed-b9fc-a5e5cf18f725",
+              "display": "ماورو كامورانيزي",
+              "acceptedAnswers": [
+                "Mauro Camoranesi",
+                "Camoranesi",
+                "მაურო კამორანეზი",
+                "ماورو كامورانيزي"
+              ]
+            },
+            {
+              "id": "88c61f53-3f51-406d-8a00-1d9197022777",
+              "display": "جينارو غاتوزو",
+              "acceptedAnswers": [
+                "Gennaro Gattuso",
+                "Gattuso",
+                "Rino Gattuso",
+                "ჯენარო გატუზო",
+                "جينارو غاتوزو"
+              ]
+            },
+            {
+              "id": "f868f04f-e985-4f22-8a54-ac3d345ed2e8",
+              "display": "أندريا بيرلو",
+              "acceptedAnswers": [
+                "Andrea Pirlo",
+                "Pirlo",
+                "ანდრეა პირლო",
+                "أندريا بيرلو"
+              ]
+            },
+            {
+              "id": "a2ec8927-287d-4a97-80bd-e7a7e8f8c6f9",
+              "display": "سيموني بيروتا",
+              "acceptedAnswers": [
+                "Simone Perrotta",
+                "Perrotta",
+                "სიმონე პეროტა",
+                "سيموني بيروتا"
+              ]
+            },
+            {
+              "id": "d6218bca-f2a6-4999-a38c-ae1f060248d1",
+              "display": "فرانشيسكو توتي",
+              "acceptedAnswers": [
+                "Francesco Totti",
+                "Totti",
+                "ფრანჩესკო ტოტი",
+                "فرانشيسكو توتي"
+              ]
+            },
+            {
+              "id": "8f80ea91-79d6-4278-be46-3c8e9b475419",
+              "display": "لوكا توني",
+              "acceptedAnswers": [
+                "Luca Toni",
+                "Toni",
+                "ლუკა ტონი",
+                "لوكا توني"
+              ]
+            },
+            {
+              "id": "84f67da4-aacc-497e-aff2-1be764a3e97b",
+              "display": "دانييلي دي روسي",
+              "acceptedAnswers": [
+                "Daniele De Rossi",
+                "De Rossi",
+                "დანიელე დე როსი",
+                "دانييلي دي روسي"
+              ]
+            },
+            {
+              "id": "8a9e86f1-3914-4de2-a27a-c73465fc28ba",
+              "display": "فينتشنزو ياكوينتا",
+              "acceptedAnswers": [
+                "Vincenzo Iaquinta",
+                "Iaquinta",
+                "ვინჩენცო იაკვინტა",
+                "فينتشنزو ياكوينتا"
+              ]
+            },
+            {
+              "id": "7934f4d9-1578-4d85-aa61-0f17611038c2",
+              "display": "أليساندرو ديل بييرو",
+              "acceptedAnswers": [
+                "Alessandro Del Piero",
+                "Del Piero",
+                "ალესანდრო დელ პიერო",
+                "أليساندرو ديل بييرو"
+              ]
+            },
+            {
+              "id": "fc938b4d-eb41-446e-82fc-032efa8f707f",
+              "display": "فابيان بارتيز",
+              "acceptedAnswers": [
+                "Fabien Barthez",
+                "Barthez",
+                "ფაბიენ ბარტეზი",
+                "فابيان بارتيز"
+              ]
+            },
+            {
+              "id": "0fa2d341-21cd-4fea-95f7-50d3742bdb0e",
+              "display": "ويلي سانيول",
+              "acceptedAnswers": [
+                "Willy Sagnol",
+                "Sagnol",
+                "ვილი სანიოლი",
+                "ويلي سانيول"
+              ]
+            },
+            {
+              "id": "b52d06b4-269e-4a1b-8ef8-f699d7bcaa55",
+              "display": "ليليان تورام",
+              "acceptedAnswers": [
+                "Lilian Thuram",
+                "Thuram",
+                "ლილიან ტიურამი",
+                "ليليان تورام"
+              ]
+            },
+            {
+              "id": "daabef11-4158-404a-919c-1e26e7c841d3",
+              "display": "ويليام غالاس",
+              "acceptedAnswers": [
+                "William Gallas",
+                "Gallas",
+                "უილიამ გალასი",
+                "ويليام غالاس"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "imposter": {
+      "challengeType": "imposter",
+      "title": "الدخيل",
+      "description": "اختر كل الإجابات الصحيحة — وتجنب الدخلاء",
+      "questionCount": 10,
+      "secondsPerQuestion": 30,
+      "questions": [
+        {
+          "id": "pool-im-1",
+          "category": "الدخيل",
+          "difficulty": "hard",
+          "prompt": "أي من هؤلاء اللاعبين حطم رسميًا الرقم القياسي لأعلى رسوم انتقال في تاريخ كرة القدم خلال مسيرته؟",
+          "options": [
+            {
+              "id": "cd283be0-4a85-4f8e-868e-fb1af1f87e01",
+              "text": "نيمار"
+            },
+            {
+              "id": "8345d674-8713-4e71-9e71-33ad6fc41ca7",
+              "text": "بول بوغبا"
+            },
+            {
+              "id": "2082e185-aab4-4331-a5d4-07d00b36971d",
+              "text": "غاريث بيل"
+            },
+            {
+              "id": "278c1e03-bf9c-4315-9aeb-dc159d57f8d7",
+              "text": "كريستيانو رونالدو"
+            },
+            {
+              "id": "8ef2ce16-488b-4ca1-ba94-db25b816de94",
+              "text": "زين الدين زيدان"
+            },
+            {
+              "id": "d6e9d49e-447e-4e3c-a9fd-fb9e4aea76c0",
+              "text": "لويس فيغو"
+            },
+            {
+              "id": "855e1a76-3e79-4234-bffb-0ea77304e4b4",
+              "text": "كيليان مبابي"
+            },
+            {
+              "id": "0ff5663a-f4c1-419c-b122-e1f89c0a1d41",
+              "text": "ليونيل ميسي"
+            },
+            {
+              "id": "8c7b9499-8d9f-483a-9d7a-6d2927abddcd",
+              "text": "إرلينغ هالاند"
+            },
+            {
+              "id": "f601f5af-ad31-4b7e-8a5f-a1cfaa647920",
+              "text": "كيفن دي بروين"
+            }
+          ],
+          "correctOptionIds": [
+            "cd283be0-4a85-4f8e-868e-fb1af1f87e01",
+            "8345d674-8713-4e71-9e71-33ad6fc41ca7",
+            "2082e185-aab4-4331-a5d4-07d00b36971d",
+            "278c1e03-bf9c-4315-9aeb-dc159d57f8d7",
+            "8ef2ce16-488b-4ca1-ba94-db25b816de94",
+            "d6e9d49e-447e-4e3c-a9fd-fb9e4aea76c0"
+          ]
+        },
+        {
+          "id": "pool-im-2",
+          "category": "الدخيل",
+          "difficulty": "hard",
+          "prompt": "أي من هؤلاء اللاعبين فاز بجائزة FIFA بوشكاش لأجمل هدف في العام؟",
+          "options": [
+            {
+              "id": "1e941467-d22d-4788-883b-9005a09b9a31",
+              "text": "كريستيانو رونالدو"
+            },
+            {
+              "id": "48c0af0a-a39b-4bf3-8ab0-7a3a5fda9829",
+              "text": "نيمار"
+            },
+            {
+              "id": "3cb4d290-d83e-4034-bf2d-f738cb58d1c2",
+              "text": "زلاتان إبراهيموفيتش"
+            },
+            {
+              "id": "9231e525-b0ee-410d-88f1-ac4b589b85b3",
+              "text": "خاميس رودريغيز"
+            },
+            {
+              "id": "bb3e30e8-67c7-42d0-9aa8-e2c6889ff6e9",
+              "text": "أوليفييه جيرو"
+            },
+            {
+              "id": "8b5e358c-ad2e-47c8-9b3e-dc79d2268330",
+              "text": "محمد صلاح"
+            },
+            {
+              "id": "971c0f5d-f7ef-47c9-b49e-fdf3e216ff0a",
+              "text": "ليونيل ميسي"
+            },
+            {
+              "id": "209cc029-54cf-42b0-a3c7-5b97ac0f2a76",
+              "text": "واين روني"
+            },
+            {
+              "id": "c256f0bd-d46e-466e-acb9-82aee2b4f932",
+              "text": "غاريث بيل"
+            },
+            {
+              "id": "f9192ce0-99cb-48d9-95de-9c5c8abaefdc",
+              "text": "لويس سواريز"
+            }
+          ],
+          "correctOptionIds": [
+            "1e941467-d22d-4788-883b-9005a09b9a31",
+            "48c0af0a-a39b-4bf3-8ab0-7a3a5fda9829",
+            "3cb4d290-d83e-4034-bf2d-f738cb58d1c2",
+            "9231e525-b0ee-410d-88f1-ac4b589b85b3",
+            "bb3e30e8-67c7-42d0-9aa8-e2c6889ff6e9",
+            "8b5e358c-ad2e-47c8-9b3e-dc79d2268330"
+          ]
+        },
+        {
+          "id": "pool-im-3",
+          "category": "الدخيل",
+          "difficulty": "medium",
+          "prompt": "أي من هؤلاء اللاعبين شارك في مباريات رسمية مع الفريق الأول لكل من تشيلسي وأرسنال؟",
+          "options": [
+            {
+              "id": "6b08478e-c982-43b6-8376-c7c221b97bdc",
+              "text": "أي من هؤلاء اللاعبين شارك في مباريات رسمية مع الفريق الأول لتشيلسي وأرسنال؟"
+            },
+            {
+              "id": "6f109426-07e3-48c9-99af-b5d14695e83a",
+              "text": "بيتر تشيك"
+            },
+            {
+              "id": "e43b1bb1-d234-4159-8fca-a1d2ee720d0a",
+              "text": "أوليفييه جيرو"
+            },
+            {
+              "id": "221f11ba-53da-4bc3-9417-79b799351963",
+              "text": "سيسك فابريغاس"
+            },
+            {
+              "id": "fb42f673-b1a7-46e8-8d2c-bf19447cf350",
+              "text": "بيير إيميريك أوباميانغ"
+            },
+            {
+              "id": "4bca8460-be51-4e6b-92c8-5d33cffcee0d",
+              "text": "كاي هافيرتز"
+            },
+            {
+              "id": "5460a318-e4b8-4491-914d-9e504b4f18eb",
+              "text": "إيدين هازارد"
+            },
+            {
+              "id": "dc055843-a012-4f1a-9464-5c83da11c5b2",
+              "text": "فرانك لامبارد"
+            },
+            {
+              "id": "22998b99-33b7-405e-911b-b68eee1ac8c0",
+              "text": "مسعود أوزيل"
+            },
+            {
+              "id": "30b280ed-1957-4d4d-a4f5-38fea489a124",
+              "text": "أليكسيس سانشيز"
+            }
+          ],
+          "correctOptionIds": [
+            "6b08478e-c982-43b6-8376-c7c221b97bdc",
+            "6f109426-07e3-48c9-99af-b5d14695e83a",
+            "e43b1bb1-d234-4159-8fca-a1d2ee720d0a",
+            "221f11ba-53da-4bc3-9417-79b799351963",
+            "fb42f673-b1a7-46e8-8d2c-bf19447cf350",
+            "4bca8460-be51-4e6b-92c8-5d33cffcee0d"
+          ]
+        },
+        {
+          "id": "pool-im-4",
+          "category": "الدخيل",
+          "difficulty": "medium",
+          "prompt": "أي من هؤلاء اللاعبين سجل 50 هدفًا رسميًا أو أكثر لمنتخب بلاده الأول؟",
+          "options": [
+            {
+              "id": "75fe5d1a-6655-4114-ae51-71ce9e5b6bdc",
+              "text": "كريستيانو رونالدو"
+            },
+            {
+              "id": "7b0444f8-ce9c-44fb-962a-94ecb93dddf0",
+              "text": "ليونيل ميسي"
+            },
+            {
+              "id": "ce07e566-501e-49e9-a084-6bca158b0ccd",
+              "text": "روبرت ليفاندوفسكي"
+            },
+            {
+              "id": "f3062504-1861-4a55-9e62-07cfdd1d2db3",
+              "text": "روميلو لوكاكو"
+            },
+            {
+              "id": "88222b36-997c-4665-8aa1-2cfd4b7969ff",
+              "text": "هاري كين"
+            },
+            {
+              "id": "202215ba-d933-41db-8f1d-9f3b8646bcc6",
+              "text": "نيمار"
+            },
+            {
+              "id": "5b65f1c5-a06a-40bf-a903-e017e4476f33",
+              "text": "كريم بنزيما"
+            },
+            {
+              "id": "23efa1b9-3f20-4b54-8e4a-222ae6d6f90f",
+              "text": "سيرخيو أغويرو"
+            },
+            {
+              "id": "0b25bd03-0772-4bff-bffe-27e2e4918b30",
+              "text": "إيدين هازارد"
+            },
+            {
+              "id": "bb5a3905-c255-4b67-ba47-6da2454fc87c",
+              "text": "دييغو مارادونا"
+            }
+          ],
+          "correctOptionIds": [
+            "75fe5d1a-6655-4114-ae51-71ce9e5b6bdc",
+            "7b0444f8-ce9c-44fb-962a-94ecb93dddf0",
+            "ce07e566-501e-49e9-a084-6bca158b0ccd",
+            "f3062504-1861-4a55-9e62-07cfdd1d2db3",
+            "88222b36-997c-4665-8aa1-2cfd4b7969ff",
+            "202215ba-d933-41db-8f1d-9f3b8646bcc6"
+          ]
+        },
+        {
+          "id": "pool-im-5",
+          "category": "الدخيل",
+          "difficulty": "hard",
+          "prompt": "أي من هؤلاء اللاعبين فاز بالكرة الذهبية أثناء لعبه لريال مدريد؟",
+          "options": [
+            {
+              "id": "c2a2bcef-29e4-43e8-a001-7ea0258e701d",
+              "text": "كريستيانو رونالدو"
+            },
+            {
+              "id": "6f6fcb16-b42b-4dde-876e-3e66b66e6746",
+              "text": "لوكا مودريتش"
+            },
+            {
+              "id": "14dc6772-e3c7-4695-bfe8-4ecd6d72f115",
+              "text": "كريم بنزيما"
+            },
+            {
+              "id": "3373a54d-5c3b-43e3-a198-d231f6f5103a",
+              "text": "لويس فيغو"
+            },
+            {
+              "id": "ba6c9db0-b437-45e5-9d7b-e49062124e06",
+              "text": "رونالدو نازاريو"
+            },
+            {
+              "id": "80d51981-d426-4ccf-904e-e6c6a0cff56a",
+              "text": "فابيو كانافارو"
+            },
+            {
+              "id": "7c35cd7c-3794-420a-b138-d5960509f0b0",
+              "text": "زين الدين زيدان"
+            },
+            {
+              "id": "36a0e56d-44c7-491c-9487-eb67d28a9b26",
+              "text": "كاكا"
+            },
+            {
+              "id": "81b9afd7-8b48-4585-a04a-66ab87ec1540",
+              "text": "راؤول"
+            },
+            {
+              "id": "f3b6e339-ad21-40ec-aad9-c14f21f97ce8",
+              "text": "غاريث بيل"
+            }
+          ],
+          "correctOptionIds": [
+            "c2a2bcef-29e4-43e8-a001-7ea0258e701d",
+            "6f6fcb16-b42b-4dde-876e-3e66b66e6746",
+            "14dc6772-e3c7-4695-bfe8-4ecd6d72f115",
+            "3373a54d-5c3b-43e3-a198-d231f6f5103a",
+            "ba6c9db0-b437-45e5-9d7b-e49062124e06",
+            "80d51981-d426-4ccf-904e-e6c6a0cff56a"
+          ]
+        },
+        {
+          "id": "pool-im-6",
+          "category": "الدخيل",
+          "difficulty": "hard",
+          "prompt": "أي من هؤلاء اللاعبين سجل هدفًا لليفربول في نهائي دوري أبطال أوروبا؟",
+          "options": [
+            {
+              "id": "86e4998d-4799-4cf1-a04d-0c124335b490",
+              "text": "ستيفن جيرارد"
+            },
+            {
+              "id": "cbce1a7f-d147-413a-8e70-3a2db3d792a0",
+              "text": "تشابي ألونسو"
+            },
+            {
+              "id": "fc83e7da-54d8-42e4-93bc-5dcf78870902",
+              "text": "فلاديمير شميتسر"
+            },
+            {
+              "id": "23776345-2186-469a-bdd0-f12af53ca238",
+              "text": "محمد صلاح"
+            },
+            {
+              "id": "65f09cd2-5a27-49fc-b32a-b44e96126236",
+              "text": "ديوغو جوتا"
+            },
+            {
+              "id": "51b55aaa-c0ee-4bf9-bb9c-ab7db80f3e47",
+              "text": "ساديو ماني"
+            },
+            {
+              "id": "c569d08d-5fb2-478d-b6d1-4b8d48b78a17",
+              "text": "روبرتو فيرمينو"
+            },
+            {
+              "id": "5879509b-72ac-42b8-bb12-6832d49d0ec3",
+              "text": "فرناندو توريس"
+            },
+            {
+              "id": "1b42316a-9565-4ac4-a9e0-e66ee915715a",
+              "text": "لويس سواريز"
+            },
+            {
+              "id": "e11e081e-4cbf-41a3-8ed6-782653ffc317",
+              "text": "مايكل أوين"
+            }
+          ],
+          "correctOptionIds": [
+            "86e4998d-4799-4cf1-a04d-0c124335b490",
+            "cbce1a7f-d147-413a-8e70-3a2db3d792a0",
+            "fc83e7da-54d8-42e4-93bc-5dcf78870902",
+            "23776345-2186-469a-bdd0-f12af53ca238",
+            "65f09cd2-5a27-49fc-b32a-b44e96126236",
+            "51b55aaa-c0ee-4bf9-bb9c-ab7db80f3e47"
+          ]
+        },
+        {
+          "id": "pool-im-7",
+          "category": "الدخيل",
+          "difficulty": "medium",
+          "prompt": "أي من هذه الأندية فاز بالدوري الإنجليزي الممتاز منذ انطلاقه بصيغته الجديدة في موسم 1992/93؟",
+          "options": [
+            {
+              "id": "db293312-8add-438e-94d4-79052af8761f",
+              "text": "بلاكبيرن روفرز"
+            },
+            {
+              "id": "a94d081b-38c8-44cb-ba52-a4aa15dff7ef",
+              "text": "ليستر سيتي"
+            },
+            {
+              "id": "9844b8d9-eaf0-4e82-9357-a158d0ab5a7e",
+              "text": "تشيلسي"
+            },
+            {
+              "id": "11e8c495-80b3-4319-be48-ce20ab4b80d6",
+              "text": "مانشستر سيتي"
+            },
+            {
+              "id": "67e686c9-4d25-4e08-8102-6d7b9ebe7a15",
+              "text": "أرسنال"
+            },
+            {
+              "id": "89310ddd-157b-4d0d-8a1b-ff892c086273",
+              "text": "ليفربول"
+            },
+            {
+              "id": "893d9e78-6ea4-49a2-b453-6214fa5cd9ed",
+              "text": "نيوكاسل يونايتد"
+            },
+            {
+              "id": "875f7e24-76e7-43a9-a417-8a6e93b2ed7b",
+              "text": "توتنهام هوتسبير"
+            },
+            {
+              "id": "17d3f902-c6c8-4a12-a2ce-beb729941ac0",
+              "text": "أستون فيلا"
+            },
+            {
+              "id": "b79019a1-6b6a-47c5-b681-f511d530153f",
+              "text": "إيفرتون"
+            }
+          ],
+          "correctOptionIds": [
+            "db293312-8add-438e-94d4-79052af8761f",
+            "a94d081b-38c8-44cb-ba52-a4aa15dff7ef",
+            "9844b8d9-eaf0-4e82-9357-a158d0ab5a7e",
+            "11e8c495-80b3-4319-be48-ce20ab4b80d6",
+            "67e686c9-4d25-4e08-8102-6d7b9ebe7a15",
+            "89310ddd-157b-4d0d-8a1b-ff892c086273"
+          ]
+        },
+        {
+          "id": "pool-im-8",
+          "category": "الدخيل",
+          "difficulty": "hard",
+          "prompt": "أي من هؤلاء اللاعبين فاز بجائزة الفتى الذهبي الأوروبية؟",
+          "options": [
+            {
+              "id": "91aa0c4d-f7ec-4902-991f-c4569d2c63bf",
+              "text": "واين روني"
+            },
+            {
+              "id": "d5065fb1-e01e-4fb7-a303-05081ecc936d",
+              "text": "ليونيل ميسي"
+            },
+            {
+              "id": "bb9e6db3-0a78-4be9-9c91-18049febeaa7",
+              "text": "كيليان مبابي"
+            },
+            {
+              "id": "21e4a79e-85bb-4bb1-a248-88b10f8152d5",
+              "text": "إرلينغ هالاند"
+            },
+            {
+              "id": "71e512eb-dcb6-41f9-8a99-e781a0864271",
+              "text": "بيدري"
+            },
+            {
+              "id": "3b2ca30a-c068-4fca-8811-423f7a7d0c63",
+              "text": "جود بيلينغهام"
+            },
+            {
+              "id": "df25562a-cfad-496d-9513-743d0437a904",
+              "text": "كريستيانو رونالدو"
+            },
+            {
+              "id": "973489f8-7600-4ce8-b689-fe8733c29840",
+              "text": "نيمار"
+            },
+            {
+              "id": "ebb960ef-f3da-456a-96cc-f3f03c1e85f2",
+              "text": "هاري كين"
+            },
+            {
+              "id": "577bdb16-e146-43b8-8838-87e3ad803754",
+              "text": "كيفن دي بروين"
+            }
+          ],
+          "correctOptionIds": [
+            "91aa0c4d-f7ec-4902-991f-c4569d2c63bf",
+            "d5065fb1-e01e-4fb7-a303-05081ecc936d",
+            "bb9e6db3-0a78-4be9-9c91-18049febeaa7",
+            "21e4a79e-85bb-4bb1-a248-88b10f8152d5",
+            "71e512eb-dcb6-41f9-8a99-e781a0864271",
+            "3b2ca30a-c068-4fca-8811-423f7a7d0c63"
+          ]
+        },
+        {
+          "id": "pool-im-9",
+          "category": "الدخيل",
+          "difficulty": "easy",
+          "prompt": "أي من هؤلاء اللاعبين شارك رسميًا في مباراة رسمية مع أرسنال؟",
+          "options": [
+            {
+              "id": "159c9f94-2e3b-42fb-b1c2-1c159896842d",
+              "text": "سيسك فابريغاس"
+            },
+            {
+              "id": "aa263574-b7f4-4ca9-ad3d-52caa13b60ed",
+              "text": "روبن فان بيرسي"
+            },
+            {
+              "id": "bbcb32be-beaa-4fb7-a9cb-500aa7cb69a4",
+              "text": "أي من هؤلاء اللاعبين شارك في مباريات رسمية مع الفريق الأول لتشيلسي وأرسنال؟"
+            },
+            {
+              "id": "5b884a4d-53fd-4f7e-b879-2d98b62362f4",
+              "text": "سمير نصري"
+            },
+            {
+              "id": "d204d645-b169-45b6-b923-188033a60b07",
+              "text": "أوليفييه جيرو"
+            },
+            {
+              "id": "6793ba14-c1ef-4432-a891-cecf3d210832",
+              "text": "أليكسيس سانشيز"
+            },
+            {
+              "id": "e0b71616-2ff1-4cc3-af4a-20256fd12a11",
+              "text": "غاريث بيل"
+            },
+            {
+              "id": "a1ff7a09-866f-4c04-b7ee-454ef1c38c07",
+              "text": "لوكا مودريتش"
+            },
+            {
+              "id": "cca56fc4-9811-43b4-bfdd-a264323f38b6",
+              "text": "إيدين هازارد"
+            },
+            {
+              "id": "f3075652-7e6c-48a2-b909-603c9f2bc905",
+              "text": "كيفن دي بروين"
+            }
+          ],
+          "correctOptionIds": [
+            "159c9f94-2e3b-42fb-b1c2-1c159896842d",
+            "aa263574-b7f4-4ca9-ad3d-52caa13b60ed",
+            "bbcb32be-beaa-4fb7-a9cb-500aa7cb69a4",
+            "5b884a4d-53fd-4f7e-b879-2d98b62362f4",
+            "d204d645-b169-45b6-b923-188033a60b07",
+            "6793ba14-c1ef-4432-a891-cecf3d210832"
+          ]
+        },
+        {
+          "id": "pool-im-10",
+          "category": "الدخيل",
+          "difficulty": "medium",
+          "prompt": "أي من هذه المنتخبات فاز ببطولة أمم أوروبا؟",
+          "options": [
+            {
+              "id": "dd7649d9-19c7-4209-b043-1fca69c5c604",
+              "text": "إيطاليا"
+            },
+            {
+              "id": "0a7860ce-6642-49e8-9e32-7d8784beae52",
+              "text": "البرتغال"
+            },
+            {
+              "id": "023626b1-d025-421d-871d-e1af8387bc79",
+              "text": "هولندا"
+            },
+            {
+              "id": "c81935a6-26fd-4175-84ee-a6271dd8063f",
+              "text": "اليونان"
+            },
+            {
+              "id": "087b074e-ec0d-4140-9cb3-f67ef72fe091",
+              "text": "الدنمارك"
+            },
+            {
+              "id": "85249799-7726-4e18-9754-052dec852365",
+              "text": "إسبانيا"
+            },
+            {
+              "id": "74c71a4d-3b05-4690-93a3-a61ecc9ae098",
+              "text": "إنجلترا"
+            },
+            {
+              "id": "bee6aa86-fa7d-4e22-beae-4bde2962a19a",
+              "text": "بلجيكا"
+            },
+            {
+              "id": "2d36cf35-d987-42aa-a672-4e7a99f8fce5",
+              "text": "كرواتيا"
+            },
+            {
+              "id": "2225dfa8-2a85-4cd7-b249-0d9a923804db",
+              "text": "السويد"
+            }
+          ],
+          "correctOptionIds": [
+            "dd7649d9-19c7-4209-b043-1fca69c5c604",
+            "0a7860ce-6642-49e8-9e32-7d8784beae52",
+            "023626b1-d025-421d-871d-e1af8387bc79",
+            "c81935a6-26fd-4175-84ee-a6271dd8063f",
+            "087b074e-ec0d-4140-9cb3-f67ef72fe091",
+            "85249799-7726-4e18-9754-052dec852365"
+          ]
+        }
+      ]
+    },
+    "careerPath": {
+      "challengeType": "careerPath",
+      "title": "مسيرة اللاعب",
+      "description": "خمن اللاعب من سجل انتقالاته",
+      "questionCount": 10,
+      "secondsPerQuestion": 25,
+      "questions": [
+        {
+          "id": "pool-cp-1",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "ساوثهامبتون",
+            "توتنهام هوتسبير",
+            "ريال مدريد",
+            "لوس أنجلوس إف سي"
+          ],
+          "displayAnswer": "غاريث بيل",
+          "acceptedAnswers": [
+            "Gareth Bale",
+            "Bale",
+            "გარეთ ბეილი",
+            "Gareth",
+            "ბეილი",
+            "გარეთ",
+            "გარეთ ბეილ",
+            "ბეილ",
+            "غاريث بيل"
+          ]
+        },
+        {
+          "id": "pool-cp-2",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "شالكه 04",
+            "فيردر بريمن",
+            "ريال مدريد",
+            "أرسنال",
+            "فنربخشة",
+            "باشاك شهير"
+          ],
+          "displayAnswer": "مسعود أوزيل",
+          "acceptedAnswers": [
+            "Mesut Özil",
+            "Ozil",
+            "Oezil",
+            "მესუთ ოზილი",
+            "Mesut",
+            "ოზილი",
+            "მესუთ",
+            "მესუთ ოზილ",
+            "ოზილ",
+            "Mesut Oezil",
+            "مسعود أوزيل"
+          ]
+        },
+        {
+          "id": "pool-cp-3",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "زنيتش بروشكوڤ",
+            "ليخ بوزنان",
+            "بوروسيا دورتموند",
+            "بايرن ميونخ",
+            "برشلونة"
+          ],
+          "displayAnswer": "روبرت ليفاندوفسكي",
+          "acceptedAnswers": [
+            "Robert Lewandowski",
+            "Lewandowski",
+            "Lewy",
+            "რობერტ ლევანდოვსკი",
+            "Robert",
+            "ლევანდოვსკი",
+            "რობერტ",
+            "რობერტ ლევანდოვსკ",
+            "ლევანდოვსკ",
+            "روبرت ليفاندوفسكي"
+          ]
+        },
+        {
+          "id": "pool-cp-4",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "برشلونة",
+            "باريس سان جيرمان",
+            "إنتر ميامي"
+          ],
+          "displayAnswer": "ليونيل ميسي",
+          "acceptedAnswers": [
+            "Lionel Messi",
+            "Messi",
+            "LM10",
+            "ლიონელ მესი",
+            "Lionel",
+            "მესი",
+            "ლიონელ",
+            "ლიონელ მეს",
+            "მეს",
+            "ليونيل ميسي"
+          ]
+        },
+        {
+          "id": "pool-cp-5",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "جينك",
+            "تشيلسي",
+            "فيردر بريمن",
+            "فولفسبورغ",
+            "مانشستر سيتي",
+            "نابولي"
+          ],
+          "displayAnswer": "كيفن دي بروين",
+          "acceptedAnswers": [
+            "Kevin De Bruyne",
+            "De Bruyne",
+            "KDB",
+            "კევინ დე ბრუინი",
+            "Bruyne",
+            "Kevin",
+            "დე ბრუინი",
+            "ბრუინი",
+            "კევინ",
+            "კევინ დე ბრუინ",
+            "დე ბრუინ",
+            "ბრუინ",
+            "كيفن دي بروين"
+          ]
+        },
+        {
+          "id": "pool-cp-6",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "برمنغهام سيتي",
+            "بوروسيا دورتموند",
+            "ريال مدريد"
+          ],
+          "displayAnswer": "جود بيلينغهام",
+          "acceptedAnswers": [
+            "Jude Bellingham",
+            "Bellingham",
+            "ჯუდ ბელინგემი",
+            "Jude",
+            "ბელინგემი",
+            "ჯუდ",
+            "ჯუდ ბელინგემ",
+            "ბელინგემ",
+            "جود بيلينغهام"
+          ]
+        },
+        {
+          "id": "pool-cp-7",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "برينه",
+            "مولده",
+            "ريد بول سالزبورغ",
+            "بوروسيا دورتموند",
+            "مانشستر سيتي"
+          ],
+          "displayAnswer": "إرلينغ هالاند",
+          "acceptedAnswers": [
+            "Erling Haaland",
+            "Haaland",
+            "ერლინგ ჰოლანდი",
+            "Erling",
+            "ჰოლანდი",
+            "ერლინგ",
+            "ერლინგ ჰოლანდ",
+            "ჰოლანდ",
+            "إرلينغ هالاند"
+          ]
+        },
+        {
+          "id": "pool-cp-8",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "توتنهام هوتسبير",
+            "ليتون أورينت",
+            "ميلوول",
+            "ليستر سيتي",
+            "نورويتش سيتي",
+            "بايرن ميونخ"
+          ],
+          "displayAnswer": "هاري كين",
+          "acceptedAnswers": [
+            "Harry Kane",
+            "Kane",
+            "ჰარი კეინი",
+            "Harry",
+            "კეინი",
+            "ჰარი",
+            "ჰარი კეინ",
+            "კეინ",
+            "ჰარ",
+            "هاري كين"
+          ]
+        },
+        {
+          "id": "pool-cp-9",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "بايرن ميونخ",
+            "باير ليفركوزن",
+            "ريال مدريد"
+          ],
+          "displayAnswer": "توني كروس",
+          "acceptedAnswers": [
+            "Toni Kroos",
+            "Kroos",
+            "ტონი კროოსი",
+            "Toni",
+            "კროოსი",
+            "ტონი",
+            "ტონი კროოს",
+            "კროოს",
+            "ტონ",
+            "توني كروس"
+          ]
+        },
+        {
+          "id": "pool-cp-10",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "لمن هذه المسيرة الاحترافية؟",
+          "clubs": [
+            "دينامو زغرب",
+            "زرينيسكي موستار",
+            "إنتر زابريشيتش",
+            "توتنهام هوتسبير",
+            "ريال مدريد"
+          ],
+          "displayAnswer": "لوكا مودريتش",
+          "acceptedAnswers": [
+            "Luka Modrić",
+            "Modric",
+            "ლუკა მოდრიჩი",
+            "Luka",
+            "მოდრიჩი",
+            "ლუკა",
+            "ლუკა მოდრიჩ",
+            "მოდრიჩ",
+            "لوكا مودريتش"
+          ]
+        }
+      ]
+    },
+    "highLow": {
+      "challengeType": "highLow",
+      "title": "أعلى أم أقل",
+      "description": "اختر القيمة الأعلى لتواصل سلسلتك",
+      "roundCount": 2,
+      "secondsPerRound": 30,
+      "rounds": [
+        {
+          "id": "pool-hl-1",
+          "category": "كأس العالم",
+          "difficulty": "medium",
+          "prompt": "من سجل أهدافًا أكثر في تاريخ الدوري الإنجليزي الممتاز؟ (يواصل الفائز اللعب)",
+          "statLabel": "أهداف الدوري الإنجليزي الممتاز عبر التاريخ",
+          "matchups": [
+            {
+              "id": "m0",
+              "leftName": "مايكل أوين",
+              "leftValue": 150,
+              "rightName": "روبن فان بيرسي",
+              "rightValue": 144
+            },
+            {
+              "id": "m1",
+              "leftName": "مايكل أوين",
+              "leftValue": 150,
+              "rightName": "جيرمين ديفو",
+              "rightValue": 162
+            },
+            {
+              "id": "m2",
+              "leftName": "تييري هنري",
+              "leftValue": 175,
+              "rightName": "جيرمين ديفو",
+              "rightValue": 162
+            },
+            {
+              "id": "m3",
+              "leftName": "تييري هنري",
+              "leftValue": 175,
+              "rightName": "سيرخيو أغويرو",
+              "rightValue": 184
+            },
+            {
+              "id": "m4",
+              "leftName": "أندرو كول",
+              "leftValue": 187,
+              "rightName": "سيرخيو أغويرو",
+              "rightValue": 184
+            }
+          ]
+        },
+        {
+          "id": "pool-hl-2",
+          "category": "كأس العالم",
+          "difficulty": "easy",
+          "prompt": "من سجل أهدافًا أكثر في تاريخ دوري أبطال أوروبا؟ (يواصل الفائز اللعب)",
+          "statLabel": "أهداف دوري أبطال أوروبا عبر التاريخ",
+          "matchups": [
+            {
+              "id": "m0",
+              "leftName": "رود فان نيستلروي",
+              "leftValue": 56,
+              "rightName": "راؤول",
+              "rightValue": 71
+            },
+            {
+              "id": "m1",
+              "leftName": "كريم بنزيما",
+              "leftValue": 90,
+              "rightName": "راؤول",
+              "rightValue": 71
+            },
+            {
+              "id": "m2",
+              "leftName": "كريم بنزيما",
+              "leftValue": 90,
+              "rightName": "روبرت ليفاندوفسكي",
+              "rightValue": 94
+            },
+            {
+              "id": "m3",
+              "leftName": "ليونيل ميسي",
+              "leftValue": 129,
+              "rightName": "روبرت ليفاندوفسكي",
+              "rightValue": 94
+            },
+            {
+              "id": "m4",
+              "leftName": "ليونيل ميسي",
+              "leftValue": 129,
+              "rightName": "كريستيانو رونالدو",
+              "rightValue": 140
+            }
+          ]
+        }
+      ]
+    },
+    "putInOrder": {
+      "challengeType": "putInOrder",
+      "title": "رتّب",
+      "description": "اسحب العناصر لترتيبها ترتيبًا صحيحًا",
+      "roundCount": 2,
+      "itemsPerRound": 4,
+      "rounds": [
+        {
+          "id": "pool-po-1",
+          "category": "الدوري الإيطالي",
+          "prompt": "رتب هؤلاء اللاعبين حسب عدد مشاركاتهم في الدوري الإيطالي خلال مسيرتهم، من الأقل إلى الأكثر.",
+          "direction": "asc",
+          "items": [
+            {
+              "id": "d8a6a6b5-d699-4e52-86f7-e6a21ca07709",
+              "label": "غابرييل باتيستوتا",
+              "details": null,
+              "emoji": null,
+              "sortValue": 1
+            },
+            {
+              "id": "9453f3c4-4681-48db-8b7d-aa133b0e0091",
+              "label": "أليساندرو ديل بييرو",
+              "details": null,
+              "emoji": null,
+              "sortValue": 2
+            },
+            {
+              "id": "3b147471-63f4-45a2-8071-418cbb618954",
+              "label": "فرانشيسكو توتي",
+              "details": null,
+              "emoji": null,
+              "sortValue": 3
+            },
+            {
+              "id": "822ce937-06f4-442a-812c-52614b737f5b",
+              "label": "باولو مالديني",
+              "details": null,
+              "emoji": null,
+              "sortValue": 4
+            }
+          ]
+        },
+        {
+          "id": "pool-po-2",
+          "category": "كأس العالم جنوب أفريقيا 2010",
+          "prompt": "رتب ملاعب كأس العالم 2010 حسب سعتها الرسمية (من الأكبر إلى الأصغر)",
+          "direction": "desc",
+          "items": [
+            {
+              "id": "015a242f-13db-4971-8327-c534aa3fc65f",
+              "label": "ملعب لوفتوس فيرسفيلد",
+              "details": null,
+              "emoji": null,
+              "sortValue": 3
+            },
+            {
+              "id": "e694e42b-f8ad-45d7-9382-50e4fd5b6233",
+              "label": "ملعب كيب تاون",
+              "details": null,
+              "emoji": null,
+              "sortValue": 2
+            },
+            {
+              "id": "6f926788-ec90-4fb0-8f37-efb61322da4d",
+              "label": "ملعب رويال بافوكينغ",
+              "details": null,
+              "emoji": null,
+              "sortValue": 4
+            },
+            {
+              "id": "078741dd-d88d-4163-bdbd-c1195a76b4a1",
+              "label": "سوكر سيتي",
+              "details": null,
+              "emoji": null,
+              "sortValue": 1
+            }
+          ]
+        },
+        {
+          "id": "pool-po-3",
+          "category": "الكرة الذهبية",
+          "prompt": "رتب هؤلاء اللاعبين حسب آخر فوز لهم بالكرة الذهبية، من الأحدث إلى الأقدم",
+          "direction": "desc",
+          "items": [
+            {
+              "id": "d25f1f8c-373a-409c-89d5-230872bbf90e",
+              "label": "ليونيل ميسي",
+              "details": null,
+              "emoji": null,
+              "sortValue": 1
+            },
+            {
+              "id": "2a3e26db-ccad-4710-8a5d-27dee1864d7c",
+              "label": "لوكا مودريتش",
+              "details": null,
+              "emoji": null,
+              "sortValue": 2
+            },
+            {
+              "id": "cc3e7b9a-b219-4b31-bc98-624dc18b78c7",
+              "label": "كاكا",
+              "details": null,
+              "emoji": null,
+              "sortValue": 3
+            },
+            {
+              "id": "467b7bbb-2037-4953-8861-612ce03fb345",
+              "label": "جورج ويا",
+              "details": null,
+              "emoji": null,
+              "sortValue": 4
+            }
+          ]
+        },
+        {
+          "id": "pool-po-4",
+          "category": "عقد 2010",
+          "prompt": "رتب هؤلاء اللاعبين حسب إجمالي رسوم انتقالاتهم خلال عقد 2010، من الأعلى إلى الأقل",
+          "direction": "desc",
+          "items": [
+            {
+              "id": "5aa5f0bc-1369-4822-ab92-109b63916d93",
+              "label": "نيمار (إلى باريس سان جيرمان)",
+              "details": null,
+              "emoji": null,
+              "sortValue": 1
+            },
+            {
+              "id": "0691cb88-2082-42f6-9e88-f0ec21ad382b",
+              "label": "كيليان مبابي (إلى باريس سان جيرمان)",
+              "details": null,
+              "emoji": null,
+              "sortValue": 2
+            },
+            {
+              "id": "dde07dcb-64e9-4296-b3ea-996b4180fa62",
+              "label": "بول بوغبا (إلى مانشستر يونايتد)",
+              "details": null,
+              "emoji": null,
+              "sortValue": 3
+            },
+            {
+              "id": "b0d919d8-19bf-48c3-a875-bb817a202598",
+              "label": "أليسون بيكر (إلى ليفربول)",
+              "details": null,
+              "emoji": null,
+              "sortValue": 4
+            }
+          ]
+        }
+      ]
+    }
   }
 } as const;
 

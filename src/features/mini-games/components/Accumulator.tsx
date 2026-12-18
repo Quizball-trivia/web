@@ -114,7 +114,7 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
                     <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border-2 ${sel ? 'border-brand-green bg-brand-green text-black' : 'border-white/25'}`}>
                       {sel && <Check className="size-3" />}
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-poppins text-sm font-bold text-white">{q.q}</span>
+                    <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-sm font-bold text-white">{q.q}</span>
                     <span className="shrink-0 rounded-md bg-white/[0.06] px-2 py-1 font-poppins text-xs font-black tabular-nums text-brand-green">{formatOdds(oddsFor(q))}</span>
                   </button>
                 );
@@ -273,7 +273,7 @@ function QuestionBlock({
         <span className="font-poppins text-[10px] font-black uppercase tracking-wider" style={{ color: accent }}>{t('Leg {n}', { n: legNo })}</span>
         <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-poppins text-xs font-black tabular-nums" style={{ color: accent }}>{formatOdds(odds)}x</span>
       </div>
-      <p className="mb-3 font-poppins text-base font-bold leading-snug text-white">{q.q}</p>
+      <p className="[overflow-wrap:anywhere] mb-3 font-poppins text-base font-bold leading-snug text-white">{q.q}</p>
       <div className="grid grid-cols-1 gap-2">
         {q.options.map((opt, i) => {
           const isAnswer = i === q.answer;
@@ -285,7 +285,7 @@ function QuestionBlock({
               type="button"
               disabled={answered}
               onClick={() => onAnswer(i)}
-              className={`flex items-center justify-between rounded-xl border-2 px-3.5 py-3 text-left font-poppins text-sm font-bold transition-colors ${
+              className={`flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-3 text-start font-poppins text-sm font-bold transition-colors ${
                 state === 'idle'
                   ? 'border-white/10 bg-white/[0.03] text-white hover:border-white/30'
                   : state === 'correct'
@@ -295,9 +295,9 @@ function QuestionBlock({
                       : 'border-white/5 bg-white/[0.02] text-white/35'
               }`}
             >
-              {opt}
-              {state === 'correct' && <Check className="size-4 text-brand-green" />}
-              {state === 'wrong' && <X className="size-4 text-brand-red" />}
+              <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
+              {state === 'correct' && <Check className="size-4 shrink-0 text-brand-green" />}
+              {state === 'wrong' && <X className="size-4 shrink-0 text-brand-red" />}
             </button>
           );
         })}
