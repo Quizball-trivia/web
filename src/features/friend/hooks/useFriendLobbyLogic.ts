@@ -785,6 +785,15 @@ export function useFriendLobbyLogic({
   const consumeRoomHandoff = useFriendRoomHandoffStore((state) => state.consume);
   const roomPointerAsked = useRef<{ key: string; answers: number; mark: number } | null>(null);
   // Keyed by the values that matter (an identical lobby:state must not cancel a pending retry).
+  // The server allows 20s for room:ready. Start fetching the shared game bundle
+  // while players gather. Only the mounted match screen may acknowledge readiness.
+  const waitingForRoomGame = activeLobby?.settings.gameMode === 'room_game' && activeLobby.status === 'waiting';
+  useEffect(() => {
+    if (waitingForRoomGame) void import('@/features/room/RoomScreen').catch(() => {
+      // A speculative load can fail offline. Navigation retries the actual route.
+    });
+  }, [waitingForRoomGame]);
+
   const roomPointerKey = activeLobby?.settings.gameMode === "room_game" ? `${activeLobby.lobbyId}:${activeLobby.status}` : null;
   // Every question unanswered (the start broadcast and each answer lost): Retry / Leave instead of an endless spinner.
   // Recorded only when the last retry runs out (never set from an effect); a retry, a reconnect or any later answer

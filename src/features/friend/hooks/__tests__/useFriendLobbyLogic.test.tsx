@@ -10,6 +10,7 @@ import { ROOM_GAMES_ENABLED } from '@/lib/config';
 
 const mocks = vi.hoisted(() => ({
   socketEmit: vi.fn(),
+  warmRoom: vi.fn(),
   routerPush: vi.fn(),
   routerReplace: vi.fn(),
   startSession: vi.fn(),
@@ -734,6 +735,11 @@ describe('useFriendLobbyLogic duel rooms', () => {
   });
 });
 
+vi.mock('@/features/room/RoomScreen', () => {
+  mocks.warmRoom();
+  return { RoomScreen: () => null };
+});
+
 describe('useFriendLobbyLogic room-game rooms', () => {
   function roomLobby(status: 'waiting' | 'active' = 'waiting'): LobbyState {
     const base = makeLobby('ROOM01');
@@ -754,6 +760,14 @@ describe('useFriendLobbyLogic room-game rooms', () => {
     mocks.socketEmit.mockImplementation(() => undefined);
     useRealtimeMatchStore.getState().reset();
     useFriendRoomHandoffStore.setState({ found: null, sittingOut: null, endedIds: [], answers: 0, lastAnswerLive: false });
+  });
+
+  it('loads the room screen in the waiting lobby before the server starts its ready timer', async () => {
+    useRealtimeMatchStore.getState().setLobby(roomLobby());
+    renderHook(() => useFriendLobbyLogic({ roomCode: 'ROOM01', isHost: false }));
+    await waitFor(() => expect(mocks.warmRoom).toHaveBeenCalled());
+    expect(mocks.routerPush).not.toHaveBeenCalled();
+    expect(mocks.socketEmit).not.toHaveBeenCalledWith('room:ready', expect.anything());
   });
 
   it("hands off to /sala/<matchId> when this room's game starts", async () => {
