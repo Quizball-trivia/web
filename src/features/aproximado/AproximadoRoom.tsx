@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Check, Clock3, Crosshair, LogOut, Moon, WifiOff, X } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useStageSet } from "@/features/stage/set/stageSet";
 import { OffSet } from "@/features/stage/set/OffSet";
 import { cn } from "@/lib/utils";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
@@ -264,6 +265,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   const pending = view.seats.filter((s) => s.status === "in" && !s.answered && !s.idle).length;
   const active = view.seats.filter((s) => s.status !== "withdrawn");
   const gained = view.phase !== "guess" && view.reveal ? new Map(view.reveal.entries.map((e) => [e.seat, e.points])) : undefined;
+  const onSet = useStageSet() !== null;
   const party = layout === "party";
   const { flights, holding } = useRoomScoreFlights(view, party);
   const standings = party ? toPartyStandings(view, holding, copy) : [];
@@ -329,7 +331,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
   );
   if (!party) return board;
   return (
-    <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className={cn("grid min-w-0 flex-1 gap-4", !onSet && "lg:grid-cols-[minmax(0,1fr)_320px]")}>
       {board}
       <PartyStandingsSidebar standings={standings} roundResolved={view.phase === "reveal"} showOptions={view.phase === "guess"} />
       <PartyStandingsPill standings={standings} flyingTo={flights.map((f) => f.userId)} />

@@ -101,7 +101,7 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
       )}
 
       {state.phase === "turn" && (
-        <div className="sticky bottom-0 mt-4 grid grid-cols-[1fr_2fr] gap-2 bg-surface-page-alt/95 pb-1 pt-2">
+        <div className="mt-2 grid grid-cols-[1fr_2fr] gap-2 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-2">
           <QuietButton className="h-14" onClick={onClear}>{c.clear}</QuietButton>
           <GreenButton disabled={!myTurn || selected.length !== 4 || pending} onClick={onSubmit}>
             {!myTurn ? c.rivalTurn(seats[rival].name) : selected.length === 4 ? c.submit : c.pickFour(selected.length)}

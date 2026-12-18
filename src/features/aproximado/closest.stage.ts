@@ -1,3 +1,4 @@
+import { closestPartyLayout } from "./closestPartyLayout";
 import { lazy } from "react";
 import { scoreLine, type RoomCue, type RoomStageSpec } from "@/features/wordgames/RoomStage";
 import { ClosestSetPins, scalePoint } from "./ClosestSetPins";
@@ -35,6 +36,7 @@ export function closestCues(prev: ClosestSetView | null, next: ClosestSetView, c
 export const closestStage: RoomStageSpec<ClosestSetView> = {
   cues: closestCues,
   set: {
+    partyLayout: closestPartyLayout,
     Scene: lazy(() => import("./ClosestSetScene")),
     Pins: ClosestSetPins,
     plate: (view, seat) => {

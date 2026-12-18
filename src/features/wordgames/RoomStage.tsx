@@ -106,8 +106,9 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
   const [ready, setReady] = useState(false);
 
   /* ── the show set ── */
-  const set = order.length === 2 || (solo && order.length === 1) ? spec.set ?? null : null;
-  const layout = set?.layout ?? SHOW_LAYOUT;
+  const partyLayout = useMemo(() => spec.set?.partyLayout?.(order.length), [spec.set, order.length]);
+  const set = order.length === 2 || (solo && order.length === 1) || partyLayout ? spec.set ?? null : null;
+  const layout = partyLayout ?? set?.layout ?? SHOW_LAYOUT;
   const [mode, setMode] = useState({ set: false, reduced: false });
   const onMode = useCallback((m: string, o: { reduced: boolean }) => setMode((cur) => (cur.set === (m === "set") && cur.reduced === o.reduced ? cur : { set: m === "set", reduced: o.reduced })), []);
   // What the set shows runs behind the game by the ball in the air: a score changes when the shot lands.

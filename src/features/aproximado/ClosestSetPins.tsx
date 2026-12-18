@@ -72,12 +72,14 @@ export function ClosestSetPins({ view, order, locale, state }: { view: ClosestSe
         </motion.div>
       </SetPin>
       {scale && view.marks.map((m) => {
+        // Group results list every guess below. Pin the viewer and the best rival on the narrow rail.
+        if (order.length > 2 && m.seat !== view.mySeat && m.seat !== view.winners.find(s => s !== view.mySeat)) return null;
         const index = order.indexOf(m.seat);
         if (index < 0) return null;
         // Guesses close together hang at two heights.
         const at = scalePoint(m.value, scale);
         const crowded = view.marks.some((o) => o.seat !== m.seat && Math.abs(scalePoint(o.value, scale).x - at.x) < 1.7);
-        const low = crowded && index === 1;
+        const low = crowded && index !== 0;
         return (
           <SetPin key={`${view.round}-${m.seat}`} width={1.5} at={(now, out) => { out.x = at.x + wobble(now); out.y = SCALE_Y - (low ? 1.55 : 0.85); out.z = SHOW.z + 0.7 + (low ? 0 : 0.1); return true; }}>
             <motion.div data-closest-guess={index} initial={alone ? false : { scale: 0, y: -40 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 15, delay: alone ? 0 : 0.1 + index * 0.15 }} className="flex w-[150px] flex-col items-center font-poppins">

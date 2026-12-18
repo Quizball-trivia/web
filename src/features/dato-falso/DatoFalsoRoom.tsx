@@ -123,7 +123,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
       {view.phase === "card" && card && (
         <>
           <div className="flex-1" />
-          <div className={cn("sticky bottom-[env(safe-area-inset-bottom,0px)] z-20 mt-5 space-y-3 bg-surface-page-alt/95 pb-1 pt-2", !duel && "bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:bottom-0")}>
+          <div className={cn("relative z-20 mt-2 space-y-2 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-1 lg:mt-5 lg:space-y-3", !duel && "sticky bg-surface-page-alt/95 bottom-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:bottom-0")}>
             {locked ? (
               <p className="flex h-14 items-center justify-center gap-2 rounded-full bg-white/[0.07] text-sm font-black uppercase tracking-wide text-white/80" style={poppins} data-df-locked>
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4 text-brand-green-light" strokeWidth={3} aria-hidden />}

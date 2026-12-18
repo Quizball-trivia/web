@@ -80,6 +80,7 @@ export interface RoomSetSpec<V> {
   /** The winner, for a result that plays its own reveal first and then calls the link's `finish`. */
   winner?: (view: V) => number | null;
   layout?: StageSetLayout;
+  partyLayout?: (count: number) => StageSetLayout | null;
 }
 
 /** The sideways shiver of the set after a hit. */
