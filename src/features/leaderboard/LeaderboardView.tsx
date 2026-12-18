@@ -150,7 +150,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
 
   return (
     <div className="relative flex flex-col bg-transparent font-fun" style={{ minHeight: "calc(100vh - 4rem)" }}>
-      <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-6 space-y-5 sm:space-y-6">
+      <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-2 sm:pt-6 pb-6 space-y-3 sm:space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
             <h1 className="text-[clamp(28px,8.6vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
@@ -163,13 +163,13 @@ export function LeaderboardView(props: LeaderboardViewProps) {
               className="ml-auto shrink-0 text-right text-[clamp(18px,5.6vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
               style={poppinsTitle}
             >
-              {userEntry.rankPoints.toLocaleString()} {pointsUnit}
+              {userEntry.rankPoints.toLocaleString(locale)} {pointsUnit}
             </div>
           )}
         </div>
 
         {/* Mode tabs + season, then the board picker. */}
-        <div className="space-y-4">
+        <div className="space-y-2 sm:space-y-4">
           {modeTabs ?? <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/10">
             <div className="flex items-center gap-4 sm:gap-7" role="tablist" aria-label={t("leaderboard.modeTablistAriaLabel")}>
               {MODE_TABS.map((tab) => {

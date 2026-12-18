@@ -79,6 +79,7 @@ export interface ProfileSeason3Props {
   rankedProfile?: RankedProfileResponse | null;
   rankedProfileLoading?: boolean;
   retryRank?: () => void;
+  retryIdentity?: () => void;
   /** Tic Tac Toe and Auction places (public profile). */
   boards?: ProfileBoards | null;
   /** The card animation viewers see (public profile; null: still). */
@@ -127,8 +128,9 @@ export function ProfileSeason3({
   globalRank = null,
   matchStatsSummary = null,
   rankedProfile = null,
-  rankedProfileLoading = false,
+  rankedProfileLoading: legacyLoading = false,
   retryRank,
+  retryIdentity,
   boards = null,
   cardAnimation = null,
   flair = null,
@@ -155,10 +157,19 @@ export function ProfileSeason3({
   // Preferences sit in the aside on desktop and under the matches on phones; one copy only, so an open picker menu never belongs to a hidden twin.
   const isDesktop = useIsDesktop();
   // Season 3 per-game ranks; another player's only as far as their Stats visibility lets the viewer see them.
-  const { games: gameRanks, hidden: ranksHidden } = useProfileStandings(player.id, isSelf);
-  const ranks = useMemo(() => profileRanks(rankedProfile, globalRank, boards, gameRanks), [rankedProfile, globalRank, boards, gameRanks]);
-  const best = ranks.best;
-  const missingRank = !!retryRank && !("match" in gameRanks);
+  // Only the two replacing boards feed profileRanks. A slow unrelated game
+  // should not delay the card or send the entire catalogue of /me requests.
+  const { games: gameRanks, hidden: ranksHidden, pending, matchUnavailable, retry: retryStandings } = useProfileStandings(player.id, isSelf, true);
+  const rankedProfileLoading = pending || (legacyLoading && !("match" in gameRanks));
+  // A failed live board is not proof the old table applies. Keep other
+  // successfully read boards visible and offer retry for the missing ones.
+  const ranks = useMemo(() => profileRanks(matchUnavailable ? null : rankedProfile, globalRank, boards, gameRanks), [rankedProfile, globalRank, boards, gameRanks, matchUnavailable]);
+  const best = pending ? null : ranks.best;
+  const missingRank = !!(retryRank || matchUnavailable) && !("match" in gameRanks);
+  const retryRanks = missingRank || retryStandings ? () => {
+    retryStandings?.();
+    if (missingRank) retryRank?.();
+  } : undefined;
   const cardTier = best ? tierLabel(best.tier) : missingRank || rankedProfileLoading ? "" : t("profileScreen.unranked");
   const customization = player.avatarCustomization ?? {};
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -345,6 +356,14 @@ export function ProfileSeason3({
         </div>
       </div>
       </ProfileStadiumBackdrop>
+      {(retryIdentity || retryStandings) && (
+        <button type="button" className="mt-2 min-h-11 max-w-full rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white" onClick={() => {
+          retryIdentity?.();
+          retryRanks?.();
+        }}>
+          {t("profileCollection.playStats.failed")} {t("profileCollection.collection.retry")}
+        </button>
+      )}
       </div>
 
       <ProfileTabs ownerId={player.id} ownerName={player.username} owner={customization} ownerClub={favoriteClub} ownerCountry={country} isSelf={isSelf} overview={
@@ -355,7 +374,7 @@ export function ProfileSeason3({
           ) : ranksHidden ? (
             <section data-profile-ranks><Label>{t("profileS3.ranks")}</Label><Hidden visibility={ranksHidden} name={player.username} kind="stats" /></section>
           ) : (
-            <RanksSection retryRank={missingRank ? retryRank : undefined} rows={ranks.rows} unranked={ranks.unranked} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
+            <RanksSection retryRank={retryRanks} rows={ranks.rows} unranked={ranks.unranked} rankedCount={ranks.rankedCount} isSelf={isSelf} seasonNumber={seasonNumber} season={season} past={past} />
           )}
           {seasonHonours ?? liveHonours ?? (!honoursHidden && !honoursLoading && (eventAwards?.length ?? 0) > 0 && (
             <section data-profile-trophies>

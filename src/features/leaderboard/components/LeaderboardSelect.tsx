@@ -55,17 +55,17 @@ export function LeaderboardSelect<T extends string>({
           aria-expanded={open}
           className={cn(
             "flex min-w-0 items-center gap-2 rounded-lg border bg-black/40 px-2.5 text-left transition-colors hover:bg-black/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-            fill ? "size-full rounded-xl border-2 max-sm:gap-1 max-sm:px-1.5" : "h-11",
+            fill ? "size-full rounded-xl border-2 max-sm:gap-1 max-sm:px-1.5" : "h-11 max-sm:gap-1 max-sm:px-2",
           )}
           style={{ borderColor: accent }}
         >
-          <Icon className={cn("size-3.5 shrink-0", fill && "max-sm:hidden")} aria-hidden style={{ color: accent }} />
+          <Icon className="size-3.5 shrink-0 max-sm:hidden" aria-hidden style={{ color: accent }} />
           <span className={cn("min-w-0 leading-none", fill && "flex-1")}>
-            <span className="block text-[9px] leading-tight [overflow-wrap:anywhere] font-black uppercase sm:tracking-[0.16em] text-white/50">
+            <span className={cn("block text-[9px] leading-tight [overflow-wrap:anywhere] font-black uppercase sm:tracking-[0.16em] text-white/50", !fill && "max-sm:sr-only")}>
               {eyebrow}
             </span>
             <span className="mt-0.5 block truncate text-[11px] font-black uppercase tracking-wide text-white">
-              {fill && selected?.shortLabel ? (
+              {selected?.shortLabel ? (
                 <>
                   <span className="sm:hidden">{selected.shortLabel}</span>
                   <span className="max-sm:hidden">{selected.label}</span>

@@ -6,6 +6,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { PaniniPage, PaniniSticker } from "@/features/flair/proto/panini/data";
 import type { PlayerAlbum } from "@/features/profile/season3/collection/album";
 import { ItemSheet } from "@/features/profile/season3/collection/ItemSheet";
+import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { useLayoutData, type LayoutData } from "./data";
@@ -26,6 +27,7 @@ export interface PreviewOwner {
 
 /** The layouts' context for one profile (whose items, tap = item sheet, stickers = sticker sheet). */
 export function PreviewProvider({ layout, owner, children }: { layout: TabLayout; owner: PreviewOwner; children: (data: LayoutData) => ReactNode }) {
+  const { t } = useLocale();
   const data = useLayoutData("live", { id: owner.id, name: owner.name, customization: owner.customization, album: owner.album });
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState<Collectible | null>(null);
@@ -41,6 +43,14 @@ export function PreviewProvider({ layout, owner, children }: { layout: TabLayout
     openSticker: (page: PaniniPage, s: PaniniSticker) => setSticker({ page, sticker: s }),
     nav: { layout, owner: ownerParam },
   }), [data, active, layout, ownerParam]);
+  if (data.retry) return (
+    <div className="mx-auto my-4 max-w-lg rounded-xl bg-white/5 p-4 text-center font-poppins text-sm text-white" data-collection-state="failed">
+      <p role="status">{t("profileCollection.collection.failed")}</p>
+      <button type="button" className="mt-3 min-h-11 rounded-full bg-white/10 px-5 font-bold" onClick={data.retry}>
+        {t("profileCollection.collection.retry")}
+      </button>
+    </div>
+  );
   return (
     <LabContext.Provider value={lab}>
       {children(data)}

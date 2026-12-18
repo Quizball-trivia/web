@@ -63,11 +63,11 @@ export function BoardScopeBar({
 
   const besideCard = !!(groupKind && groupValue);
   return (
-    <div className="space-y-3">
+    <div className={cn("flex flex-col gap-3", !groupKind && trailing && "max-sm:flex-row max-sm:items-center max-sm:gap-1.5")}>
       <div
         role="tablist"
         aria-label={t("leaderboard.boardTablistAriaLabel")}
-        className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/40 p-1"
+        className="grid min-w-0 flex-1 grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/40 p-1"
       >
         {tabs.map((tab) => {
           const active = scope.kind === tab.kind;
@@ -88,7 +88,7 @@ export function BoardScopeBar({
               )}
               style={active ? { backgroundColor: accent } : undefined}
             >
-              {tab.icon}
+              <span className={cn("shrink-0", !groupKind && trailing && "max-[420px]:hidden")}>{tab.icon}</span>
               <span className="min-w-0 leading-tight [overflow-wrap:anywhere]">{tab.label}</span>
             </button>
           );
@@ -129,7 +129,7 @@ export function BoardScopeBar({
 
       {/* The season sits beside the board card when there is one, else on this row. */}
       {((groupKind && !hideViewToggle) || (trailing && !besideCard)) && (
-        <div className="flex min-h-11 items-center justify-between gap-3">
+        <div className={cn("flex min-h-11 items-center justify-between gap-3", !groupKind && "max-sm:shrink-0 max-sm:gap-0")}>
           {groupKind && !hideViewToggle ? (
             <div role="tablist" aria-label={t("leaderboard.viewTablistAriaLabel")} className="inline-flex rounded-lg border border-white/10 bg-black/40 p-1">
               {(["players", "standings"] as const).map((value) => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { rankLayerBoardOf, leaderboardGame, slugOfRankKey } from "@/features/leaderboard/boards";
-import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
+import { useRankDiscovery } from "@/features/leaderboard/rankLayerBoards";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { API_BASE_URL, SEASON_3_ENABLED } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth.store";
@@ -42,7 +42,10 @@ async function readForViewer<T>(read: () => Promise<T>, belongs: (value: T) => b
 type OwnStanding = GameStanding & { userId?: string };
 
 async function fetchOwnStanding(gameId: string, token: string): Promise<OwnStanding | null | undefined> {
-  const res = await fetch(`${API_BASE_URL}/api/v1/rank/games/${gameId}/me`, authorized(token));
+  const res = await fetch(`${API_BASE_URL}/api/v1/rank/games/${gameId}/me`, {
+    ...authorized(token),
+    signal: AbortSignal.timeout?.(10_000),
+  });
   // A successful null means no matches. A failed read must leave the
   // game's existing profile rank available as a fallback.
   return res.ok ? ((await res.json()) as OwnStanding | null) : undefined;
@@ -52,19 +55,20 @@ async function fetchOwnStanding(gameId: string, token: string): Promise<OwnStand
  * The signed-in player's own standing in every game whose ranked queue is open, by slug (null: no ranked match yet).
  * Empty with the flag off, for a backend that lists no game, or when not `enabled`; only the games open now are shown.
  */
-export function useGameStandings(enabled: boolean): Standings {
+function useOwnStandings(enabled: boolean, rankedTabsOnly = false) {
+  const [attempt, setAttempt] = useState(0);
   const open = useOpenOnlineSlugs();
-  const rankGames = useRankGames();
+  const { games: rankGames, retry: retryDiscovery } = useRankDiscovery();
   const viewerId = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
   const games = useMemo(() => [
-    ...ONLINE_GAMES.filter((g) => open.has(g.slug)).map((g) => ({ id: g.id as string, slug: g.slug })),
+    ...ONLINE_GAMES.filter((g) => !rankedTabsOnly && open.has(g.slug)).map((g) => ({ id: g.id as string, slug: g.slug })),
     ...REPLACED.flatMap((game) => {
       const key = rankLayerBoardOf(game, rankGames);
       return key && game ? [{ id: key as string, slug: game.slug }] : [];
     }),
-  ], [open, rankGames]);
+  ], [open, rankGames, rankedTabsOnly]);
   // Kept with the account they were read for: after an account switch nothing shows until that account's own reads are in.
-  const [standings, setStandings] = useState<{ viewerId: string; value: Standings } | null>(null);
+  const [standings, setStandings] = useState<{ viewerId: string; value: Standings; games: typeof games; attempt: number } | null>(null);
   useEffect(() => {
     if (!enabled || !viewerId || games.length === 0) return;
     let alive = true;
@@ -74,23 +78,35 @@ export function useGameStandings(enabled: boolean): Standings {
         return token ? Promise.all(games.map((g) => fetchOwnStanding(g.id, token).catch(() => undefined))) : null;
       };
       // Read for another account (the session and the store disagree for a moment): never kept; read again shortly.
-      const values = await readForViewer(read, (v) => !v || v.every((s) => s == null || s.userId === viewerId), () => alive);
-      if (alive && values) {
+      const values = await readForViewer(read, (v) => !v || v.every((s) => s == null || s.userId === viewerId), () => alive).catch(() => null);
+      if (alive) {
         const value: Standings = {};
-        values.forEach((standing, i) => {
+        values?.forEach((standing, i) => {
           if (standing !== undefined) value[games[i].slug] = standing;
         });
-        setStandings({ viewerId, value });
+        setStandings({ viewerId, games, value, attempt });
       }
     })();
     return () => { alive = false; };
-  }, [enabled, games, viewerId]);
-  return useMemo(() => {
+  }, [enabled, games, viewerId, attempt]);
+  const visible = useMemo(() => {
     if (!enabled || !viewerId || standings?.viewerId !== viewerId || games.length === 0) return NO_STANDINGS;
     // A game whose queue closed since the read is gone at once; one that opened shows once its read is in.
     const shown = games.filter((g) => g.slug in standings.value);
     return shown.length === Object.keys(standings.value).length ? standings.value : Object.fromEntries(shown.map((g) => [g.slug, standings.value[g.slug] ?? null]));
   }, [enabled, viewerId, standings, games]);
+  // Empty while discovering the boards is different from a completed read
+  // with no Season 3 standings. Only the latter may fall back to legacy RP.
+  const pending = enabled && !!viewerId && (rankGames === null ||
+    (games.length > 0 && (standings?.viewerId !== viewerId || standings.games !== games || standings.attempt !== attempt)));
+  const failed = games.some(game => !(game.slug in visible));
+  const retryRead = failed ? () => setAttempt(n => n + 1) : undefined;
+  const matchUnavailable = enabled && !!viewerId && (!!retryDiscovery || (games.some(g => g.slug === "match") && !("match" in visible)));
+  return { games: visible, pending, matchUnavailable, retry: enabled && viewerId ? retryDiscovery ?? retryRead : undefined };
+}
+
+export function useGameStandings(enabled: boolean): Standings {
+  return useOwnStandings(enabled).games;
 }
 
 const NO_STANDINGS: Standings = {};
@@ -119,6 +135,9 @@ export function standingsBySlug(games: UserGamesResponse["games"]): Standings {
 }
 
 export interface ProfileStandings {
+  pending?: boolean;
+  matchUnavailable?: boolean;
+  retry?: () => void;
   games: Standings;
   /** The owner keeps their Stats (and so their ranks) to friends or to themself: what they chose; null when shown. */
   hidden: Visibility | null;
@@ -131,8 +150,8 @@ const EMPTY: ProfileStandings = { games: {}, hidden: null };
  * visibility. Empty with the Season 3 flag off. Another player's answer belongs to the viewer it was read for: after a
  * sign-out or an account switch nothing is shown until the new viewer's own answer is in.
  */
-export function useProfileStandings(userId: string, isSelf: boolean): ProfileStandings {
-  const own = useGameStandings(SEASON_3_ENABLED && isSelf);
+export function useProfileStandings(userId: string, isSelf: boolean, rankedTabsOnly = false): ProfileStandings {
+  const own = useOwnStandings(SEASON_3_ENABLED && isSelf, rankedTabsOnly);
   const viewerId = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
   const key = viewerId && userId ? `${viewerId}:${userId}` : null;
   const [other, setOther] = useState<{ key: string; value: ProfileStandings } | null>(null);
@@ -148,6 +167,6 @@ export function useProfileStandings(userId: string, isSelf: boolean): ProfileSta
     });
     return () => { alive = false; };
   }, [key, userId, isSelf, viewerId]);
-  if (isSelf) return { games: own, hidden: null };
+  if (isSelf) return own.pending ? { ...EMPTY, pending: true } : { games: own.games, hidden: null, matchUnavailable: own.matchUnavailable || undefined, retry: own.retry };
   return key && other?.key === key ? other.value : EMPTY;
 }

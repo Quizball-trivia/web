@@ -111,13 +111,13 @@ function BoardSkeletonShape({ withBadges = false, withPodium = true }: BoardSkel
  * ranked member. A guest's sign-in card, a visitor notice or nothing at all sit
  * in the same height, so the board never moves once the session is known.
  */
-export const VIEWER_SLOT_CLASS = "min-h-[134px] sm:min-h-[138px]";
+export const VIEWER_SLOT_CLASS = "min-h-[122px] sm:min-h-[138px]";
 
 /** The rank strip and its context line while the session and rank load. */
 export function ViewerSkeleton() {
   return (
     <div aria-hidden className="animate-pulse space-y-2" data-lb-viewer-skeleton>
-      <div className="flex items-center gap-3 rounded-[10px] border-2 border-brand-green/40 px-3 py-3 sm:gap-4 sm:px-4 sm:py-3.5">
+      <div className="flex items-center gap-3 rounded-[10px] border-2 border-brand-green/40 px-3 py-1.5 sm:gap-4 sm:px-4 sm:py-3.5">
         <div className="h-[81px] w-[58px] shrink-0 rounded-md bg-white/[0.07]" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className={cn(block, "h-4 w-2/5 sm:h-5")} />
@@ -132,7 +132,7 @@ export function ViewerSkeleton() {
 
 /** Same reserved space as the season picker, so the row does not appear late. */
 export function SeasonSelectSkeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("h-11 w-[124px] animate-pulse rounded-lg border border-white/10 bg-black/40", className)} />;
+  return <div aria-hidden className={cn("h-11 w-14 sm:w-[124px] animate-pulse rounded-lg border border-white/10 bg-black/40", className)} />;
 }
 
 /**
@@ -147,12 +147,12 @@ export function LeaderboardPageSkeleton({ params, soon = false }: { params: Boar
   return (
     <div className="relative flex flex-col bg-transparent font-fun" style={{ minHeight: "calc(100vh - 4rem)" }}>
       <span role="status" className="sr-only">{t("leaderboard.loading")}</span>
-      <div aria-hidden className="container mx-auto max-w-3xl flex-1 space-y-5 px-4 pb-6 pt-4 sm:space-y-6 sm:px-6 sm:pt-6">
+      <div aria-hidden className="container mx-auto max-w-3xl flex-1 space-y-3 px-4 pb-6 pt-2 sm:space-y-6 sm:px-6 sm:pt-6">
         <div className={cn("animate-pulse", !SEASON_3_ENABLED && "h-[61px] sm:h-[88px]")}>
           <div className={cn(block, "h-9 w-56 sm:h-12 sm:w-80")} />
           {!SEASON_3_ENABLED && <div className={cn(block, "mt-2 h-[15px] w-40 sm:h-[17px]")} />}
         </div>
-        <div className="animate-pulse space-y-4">
+        <div className="animate-pulse space-y-2 sm:space-y-4">
           {SEASON_3_ENABLED ? (
             <GameStripSkeleton />
           ) : (
@@ -162,8 +162,8 @@ export function LeaderboardPageSkeleton({ params, soon = false }: { params: Boar
               ))}
             </div>
           )}
-          <div className="space-y-3">
-            <div className="h-[50px] rounded-xl border border-white/10 bg-black/40" />
+          <div className={cn("flex flex-col gap-3", !group && controlsRow && "max-sm:flex-row max-sm:items-center max-sm:gap-1.5")}>
+            <div className="h-[50px] grow rounded-xl border border-white/10 bg-black/40" />
             {group && <div className="h-[63px] rounded-xl border-2 border-white/10 sm:h-[67px]" />}
             {controlsRow && (
               <div className="flex h-11 items-center justify-between">

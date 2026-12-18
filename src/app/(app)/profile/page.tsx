@@ -48,7 +48,7 @@ export default function ProfilePage() {
   const { data: achievements = [] } = useMyAchievements();
   // Own previous nicknames come from the public profile so self and visitor
   // views render from the same server-filtered list.
-  const { data: ownPublicProfile } = usePublicProfile(authUser?.id);
+  const { data: ownPublicProfile, isError: identityFailed, refetch: retryIdentity } = usePublicProfile(authUser?.id);
 
   const { setLocale, t, locale } = useLocale();
   const [isUpdating, setIsUpdating] = useState(false);
@@ -241,6 +241,7 @@ export default function ProfilePage() {
         rankedProfile={rankedProfile ?? null}
         rankedProfileLoading={rankedProfileLoading}
         retryRank={rankFailed && !rankedProfile ? () => void retryRank() : undefined}
+        retryIdentity={identityFailed && !ownPublicProfile ? () => void retryIdentity() : undefined}
         boards={ownPublicProfile?.boards ?? null}
         cardAnimation={ownPublicProfile?.cardAnimation ?? null}
         flair={ownPublicProfile?.flair ?? null}
