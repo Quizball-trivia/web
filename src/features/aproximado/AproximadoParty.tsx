@@ -108,13 +108,11 @@ export function AproximadoPartyResults({ view, locale, onRoom, onExit }: { view:
     durationMs: 0,
     resultVersion: 1,
   };
-  // If everyone else left, show the whole table together instead of a lone podium block.
-  const walkover = view.seats.filter(s => s.status !== "withdrawn").length < 2;
   const rounds = Math.max(1, view.results.length);
   const rowDetail = Object.fromEntries(table.map((s) => [idOf(s.seat), `${copy.resultDetail(s.roundWins, Math.round((s.totalError / rounds) * 100))}${sharedWins(view.results, s.seat) > 0 ? ` · ${copy.winsShared(sharedWins(view.results, s.seat))}` : ""}`]));
   return (
     <PartyQuizResultsScreen finalResults={finalResults} participants={participants} selfUserId={idOf(view.mySeat)}
       onPlayAgain={onRoom} onMainMenu={onExit} headline={headline} hideXp correctLabel={copy.colWins} useGivenRanks
-      rowDetail={rowDetail} notOnPodium={view.seats.filter((s) => walkover || s.status === "withdrawn").map((s) => idOf(s.seat))} />
+      rowDetail={rowDetail} notOnPodium={view.seats.filter((s) => s.status === "withdrawn").map((s) => idOf(s.seat))} />
   );
 }

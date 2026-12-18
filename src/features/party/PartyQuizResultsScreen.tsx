@@ -458,7 +458,7 @@ export function PartyQuizResultsScreen({
       : t('partyResults.tied'));
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-surface-page-alt text-white">
+    <div className="relative min-h-dvh shrink-0 overflow-x-clip bg-surface-page-alt text-white">
       <AppShellPageChrome />
       <AnimatePresence>{selfWon && <CelebrationBurst />}</AnimatePresence>
 
@@ -615,6 +615,8 @@ export function PartyQuizResultsScreen({
 
 function podiumByPlaces<T extends { userId: string; rank: number }>(standings: T[], notOnPodium: readonly string[]): T[] {
   const eligible = standings.filter((standing) => standing.rank <= 3 && !notOnPodium.includes(standing.userId));
+  // Keep the winner and players who left in one table for a walkover.
+  if (eligible.length < 2) return [];
   const podium: T[] = [];
   for (const place of [...new Set(eligible.map((standing) => standing.rank))].sort((a, b) => a - b)) {
     const group = eligible.filter((standing) => standing.rank === place);
