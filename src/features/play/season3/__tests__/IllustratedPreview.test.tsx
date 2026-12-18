@@ -6,7 +6,7 @@ import { IllustratedPlay } from "../redesign/IllustratedPlay";
 import { DAILY_CHALLENGE_MODES } from "@/features/play/playCards";
 import { skyShotBoardQuery, skyShotStreakQuery } from "../gamePage/skyShotBoardQuery";
 import { rewardsQueryKey } from "@/features/rewards/useRewards";
-import { releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
+import { addDays, releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
 import { buildSeason3Cards } from "../season3Cards";
 
 const session = vi.hoisted(() => ({ user: null as { id: string } | null, get status() { return this.user ? "authenticated" : "anonymous"; } }));
@@ -222,7 +222,7 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveAccessibleName(/The Daily Longshot/);
   expect(container).toHaveTextContent("playSeason3.memberPerks");
   expect(container).not.toHaveTextContent("rewards.calendarStep");
-  const streak = { rule: "sky_shot", days: 2, countedToday: false, milestones: [
+  const streak = { rule: "sky_shot", today: releaseDay(), days: 2, countedToday: false, milestones: [
     { days: 3, coins: 100, paid: true }, { days: 7, coins: 325, paid: false },
   ] };
   client.setQueryData(rewardsQueryKey("a"), { streak });
@@ -230,9 +230,17 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   rerender(page("a"));
   expect(container).toHaveTextContent("+325");
   expect(container).not.toHaveTextContent("+100");
+  const refresh = vi.spyOn(client, "invalidateQueries").mockResolvedValue(undefined);
+  client.setQueryData(rewardsQueryKey("stale"), { streak: { ...streak, today: addDays(releaseDay(), -1), countedToday: true } });
+  client.setQueryData(skyShotStreakQuery("stale", "en").queryKey, { current: 2, playedToday: false });
+  rerender(page("stale"));
+  expect(container).toHaveTextContent("playSeason3.questionsToday");
+  expect(container).not.toHaveTextContent("playSeason3.seeRanked");
+  expect(refresh).toHaveBeenCalledWith({ queryKey: rewardsQueryKey("stale") });
+  refresh.mockRestore();
   for (const id of ["b", "c"]) {
     client.setQueryData(rewardsQueryKey(id), { streak: { ...streak, countedToday: true } });
-    client.setQueryData(skyShotStreakQuery(id, "en").queryKey, { current: 2, playedToday: true });
+    client.setQueryData(skyShotStreakQuery(id, "en").queryKey, { current: 2, playedToday: id === "c" });
     client.setQueryData(skyShotBoardQuery(id, "en").queryKey, { day: releaseDay(), me: { userId: "b", score: 400 } });
     rerender(page(id));
     expect(container).not.toHaveTextContent("+325");

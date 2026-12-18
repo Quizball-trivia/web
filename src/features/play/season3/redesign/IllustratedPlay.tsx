@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { skyShotBoardQuery, skyShotStreakQuery } from "../gamePage/skyShotBoardQuery";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChartNoAxesColumnIncreasing, Check, Clock3, Search, Star, Trophy, Wifi, X } from "lucide-react";
@@ -8,7 +8,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { leaderboardGame, rankLayerBoardOf } from "@/features/leaderboard/boards";
 import { useRankGames, useRankLayerBoardRank } from "@/features/leaderboard/rankLayerBoards";
 import { nextStreakBonus } from "@/features/rewards/MatchdayStreakCard";
-import { useRewardsState } from "@/features/rewards/useRewards";
+import { rewardsQueryKey, useRewardsState } from "@/features/rewards/useRewards";
 import { skyShotCopy } from "@/features/sky-shot/skyShot.copy";
 import { formatAltitude, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
 import { releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
@@ -109,16 +109,23 @@ function Sky({ card, env, preview }: CardProps) {
     enabled: !preview && !env.isGuest && !!id,
   });
   const rewards = useRewardsState();
-  const memberStreak = !env.isGuest && rewards?.streak.rule === "sky_shot" ? rewards.streak : null;
+  const day = releaseDay();
+  // Rewards are cached by account, while the daily challenge resets at midnight in Buenos Aires.
+  const cachedStreak = !preview && !env.isGuest && rewards?.streak.rule === "sky_shot" ? rewards.streak : null;
+  const staleDay = !!cachedStreak?.today && cachedStreak.today !== day;
+  useEffect(() => {
+    if (staleDay && id) void client.invalidateQueries({ queryKey: rewardsQueryKey(id) });
+  }, [client, day, id, staleDay]);
+  const memberStreak = staleDay ? null : cachedStreak;
   const sample = preview ? dailySamples[preview === true ? "returning" : preview] : null;
-  const played = sample ? sample.score !== null : card.dailyDone || !!data?.playedToday || !!memberStreak?.countedToday;
+  const played = sample ? sample.score !== null : card.dailyDone || !!data?.playedToday || (memberStreak?.today === day && memberStreak.countedToday);
   const streak = sample?.streak ?? (env.isGuest ? 0 : memberStreak?.days ?? data?.current ?? 0);
   const bonus = sample ? sample.bonus : memberStreak ? nextStreakBonus(memberStreak) : null;
   const { data: board } = useQuery({
     ...skyShotBoardQuery(id, locale),
     enabled: played && !preview && !env.isGuest && !!id,
   });
-  const today = id && !env.isGuest && board?.day === releaseDay() && board.me?.userId === id ? board.me : null;
+  const today = id && !env.isGuest && board?.day === day && board.me?.userId === id ? board.me : null;
   const score = sample ? sample.score : today?.score;
   const copy = skyShotCopy(locale);
   const result = score == null ? null : formatAltitude(metresAt(heightOfScore(score))) + " · " + score + "/" + MAX_SCORE + " " + copy.points;
