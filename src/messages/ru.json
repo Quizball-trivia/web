@@ -523,7 +523,7 @@
     },
     "earn": {
       "allRounder": "Пройди {n} разных игр",
-      "onFire": "Серия Sky Shot: {n} дн.",
+      "onFire": "Серия Longshot: {n} дн.",
       "perfectMatch": "{n} идеальных матчей",
       "comeback": "{n} побед с камбэком",
       "cabinet": "{n} разных значков",
@@ -3470,11 +3470,18 @@
     }
   },
   "playSeason3": {
+    "seeRanked": "Рейтинговые игры",
+    "auctionFormat": "4 тренера",
+    "matchFormat": "Дуэль 1×1",
+    "gridFormat": "Поле 3×3",
+    "memberPerks": "Серии и монеты для участников",
+    "startStreak": "Начни серию",
     "rankedGames": "Рейтинговые игры",
     "moreGames": "Другие игры",
     "joinRoom": "Войти",
     "unrankedHint": "С друзьями, без рейтинга.",
     "position": "Место №{rank}",
+    "longshotTitle": "Ежедневный {title}",
     "questionsToday": "Сегодня 7 новых вопросов",
     "endsIn": "Осталось {time}",
     "table": "Таблица",
@@ -4322,8 +4329,8 @@
     "goalMatchdayToday": "Заверши игру сегодня: игровой день {number} даёт {coins} монет",
     "goalCalendar": "Возвращайся завтра: игровой день {number} даёт {coins} монет",
     "goalCalendarHelpline": "Возвращайся завтра: игровой день {number} даёт {coins} монет + подсказку",
-    "goalStreak": "Sky Shot: серия {days} дн. даёт {coins} монет",
-    "goalStreakHelpline": "Sky Shot: серия {days} дн. даёт {coins} монет + подсказку",
+    "goalStreak": "Longshot: серия {days} дн. даёт {coins} монет",
+    "goalStreakHelpline": "Longshot: серия {days} дн. даёт {coins} монет + подсказку",
     "nextGoal": "Следующая цель",
     "continue": "Продолжить",
     "close": "Закрыть",
@@ -4356,7 +4363,7 @@
       "seeDetails": "Награды на сегодня",
       "detailsTitle": "Награды на сегодня",
       "calendarHow": "Завершай любую игру раз в день, чтобы отметить следующий игровой день; пропуск никогда не вернёт тебя к игровому дню 1.",
-      "streakHow": "Заверши все 7 ударов в сегодняшнем Sky Shot, чтобы продлить серию на день. Счёт не важен.",
+      "streakHow": "Заверши все 7 ударов в сегодняшнем Longshot, чтобы продлить серию на день. Счёт не важен.",
       "howItWorks": "Как это работает",
       "gamesHow": "Первое завершение каждой игры сегодня даёт +{coins} или больше, до {cap} игр.",
       "resetIn": "Новые задания через {time}",
@@ -4501,10 +4508,10 @@
     }
   },
   "streak": {
-    "skyNeed": "Заверши сегодняшний Sky Shot",
-    "skyDone": "Sky Shot пройден",
-    "skyHint": "Заверши все 7 ударов в сегодняшнем Sky Shot, чтобы продлить серию на день. Счёт не важен.",
-    "skyTitle": "Серия Sky Shot",
+    "skyNeed": "Заверши сегодняшний Longshot",
+    "skyDone": "Longshot пройден",
+    "skyHint": "Заверши все 7 ударов в сегодняшнем Longshot, чтобы продлить серию на день. Счёт не важен.",
+    "skyTitle": "Серия Longshot",
     "kicker": "Ежедневная серия",
     "skip": "Пропустить",
     "dayStreak": "дн. подряд",
@@ -4530,7 +4537,7 @@
     "getAnotherFreeze": "Ещё одна заморозка",
     "freezePack": "3 заморозки серии",
     "freezeName": "Заморозка серии",
-    "freezeDesc": "Если пропустишь день в Sky Shot, заморозка автоматически сохранит серию.",
+    "freezeDesc": "Если пропустишь день в Longshot, заморозка автоматически сохранит серию.",
     "freezesFull": "У тебя уже максимум заморозок",
     "freezeEarnHint": "Также даётся за 7, 30, 100 и 365 дней",
     "best": "Рекорд {days}",
@@ -4569,7 +4576,7 @@
       "today": "Сегодня"
     },
     "cancel": "Отмена",
-    "repairConfirmBody": "Восстанови серию за пропущенные дни. Завершай Sky Shot каждый день, чтобы сохранить серию."
+    "repairConfirmBody": "Восстанови серию за пропущенные дни. Завершай Longshot каждый день, чтобы сохранить серию."
   },
   "crates": {
     "title": "Кубковая жеребьёвка",

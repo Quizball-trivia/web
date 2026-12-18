@@ -1,21 +1,31 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { PlayOrderProvider } from "../../PlayOrderProvider";
 import { IllustratedPlay } from "../redesign/IllustratedPlay";
 import { DAILY_CHALLENGE_MODES } from "@/features/play/playCards";
+import { skyShotBoardQuery, skyShotStreakQuery } from "../gamePage/skyShotBoardQuery";
+import { rewardsQueryKey } from "@/features/rewards/useRewards";
+import { releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
 import { buildSeason3Cards } from "../season3Cards";
 
-const session = vi.hoisted(() => ({ user: null as { id: string } | null }));
+const session = vi.hoisted(() => ({ user: null as { id: string } | null, get status() { return this.user ? "authenticated" : "anonymous"; } }));
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
 vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: { title?: string }) => key === "playSeason3.longshotTitle" ? `The Daily ${values?.title}` : key }) }));
 vi.mock("../BandsPlay", () => ({ useRoomEntry: () => ({ code: "" }) }));
 vi.mock("../Season3Card", () => ({ useCardPlay: () => vi.fn() }));
 vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [], useRankLayerBoardRank: () => ({}) }));
-vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoardRank: () => ({ data: { entry: { rank: 12 } } }) }));
+vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoardRank: () => ({ data: { entry: { rank: 12, rankPoints: 875 } } }) }));
+vi.mock("@/features/profile/season3/collection/api", () => ({
+  usePlayStats: () => ({ data: { visible: true, games: [{ game: "auction", wins: 3, decided: 4 }] } }),
+}));
 vi.mock("../GameplayPreview", () => ({ GameplayPreview: ({ slug }: { slug: string }) => <video data-preview={slug} /> }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 it.each([true, false])("previews ranked and library games on keyboard focus with isGuest=%s", (isGuest) => {
   session.user = isGuest ? null : { id: "member" };
@@ -28,8 +38,15 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   const env = { isGuest, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
   const { container } = render(<IllustratedPlay cards={cards} env={env} preview={false} />);
   const badge = container.querySelector('[data-play-card="auction"] em');
-  if (isGuest) expect(badge).toBeNull();
-  else expect(badge).toHaveTextContent("playSeason3.position");
+  const auction = container.querySelector('[data-play-card="auction"]');
+  if (isGuest) {
+    expect(badge).toBeNull();
+    expect(auction).toHaveTextContent("playSeason3.auctionFormat");
+  } else {
+    expect(badge).toHaveTextContent("playSeason3.position");
+    expect(badge).toHaveTextContent("875 leaderboard.colAP");
+    expect(auction).toHaveTextContent("75%");
+  }
   for (const slug of ["auction", "football-chess"]) {
     const button = container.querySelector<HTMLButtonElement>(`[data-play-card="${slug}"]`)!;
     act(() => button.focus());
@@ -71,8 +88,11 @@ it("sorts featured and library cards independently by favourites then weekly pla
   const kickOff = container.querySelector<HTMLButtonElement>('[data-play-card="match"]')!;
   act(() => auction.focus());
   expect(auction.querySelector("video")).toBeTruthy();
+  vi.useFakeTimers();
   fireEvent.pointerMove(kickOff, { pointerType: "mouse" });
   expect(auction.querySelector("video")).toBeNull();
+  expect(kickOff.querySelector("video")).toBeNull();
+  act(() => { vi.advanceTimersByTime(600); });
   expect(kickOff.querySelector("video")).toBeTruthy();
   fireEvent.pointerLeave(kickOff);
   expect(container.querySelector("video")).toBeNull();
@@ -101,4 +121,122 @@ it("Online lists only games with an opponent search (a friends room alone is not
   expect(container.querySelector('[data-play-card="pistas"]')).toBeNull();
   fireEvent.click(online);
   expect(container.querySelector('[data-play-card="football-chess"]')).toBeInTheDocument();
+});
+
+it("moves from the daily challenge to ranked games only after Longshot is complete", () => {
+  session.user = null;
+  const cards = buildSeason3Cards({
+    online: [{ id: "ranked", title: "Kick Off", description: "" }],
+    pages: [], dailyModes: DAILY_CHALLENGE_MODES.filter(mode => mode.slug === "sky-shot"),
+    coinModes: [], newSlugs: [], locale: "en", isDailyCompleted: () => false, coinRewardFor: () => undefined,
+  });
+  const env = { isGuest: true, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const client = new QueryClient();
+  const page = (preview: "new" | true | "done") => (
+    <QueryClientProvider client={client}>
+      <IllustratedPlay cards={cards} env={env} preview={preview} />
+    </QueryClientProvider>
+  );
+  const { container, rerender, getByRole, queryByRole } = render(page("new"));
+  const sky = () => container.querySelector('[data-play-card="sky-shot"]');
+  const match = () => container.querySelector('[data-play-card="match"]');
+  expect(sky()).toHaveAccessibleName(/The Daily Longshot/);
+  expect(sky()).toHaveTextContent("The rarer the answer, the higher the ball");
+  expect(sky()).toHaveTextContent("playSeason3.startStreak");
+  expect(sky()).toHaveTextContent("+100");
+  expect(match()).toHaveTextContent("playSeason3.matchFormat");
+  expect(match()).not.toHaveTextContent("%");
+  rerender(page(true));
+  expect(sky()).toHaveTextContent("playSeason3.streak");
+  expect(sky()).toHaveTextContent("+300");
+  expect(match()).toHaveTextContent("68%");
+  expect(match()).toHaveTextContent("1,840 leaderboard.colRP");
+  expect(queryByRole("link", { name: "playSeason3.seeRanked" })).toBeNull();
+  rerender(page("done"));
+  expect(getByRole("link", { name: "playSeason3.seeRanked" })).toHaveAttribute("href", "#ranked-games");
+  expect(container.querySelector("h2#ranked-games")).toBeInTheDocument();
+  expect(sky()).toHaveTextContent("playSeason3.table");
+  expect(container).toHaveTextContent("400 km · 500/700 pts");
+  expect(container).not.toHaveTextContent("+300");
+});
+
+it("only previews a settled pointer, and cancels pending or open clips when browsing", () => {
+  vi.useFakeTimers();
+  session.user = null;
+  const cards = buildSeason3Cards({
+    online: [{ id: "auction", title: "Auction", description: "" }],
+    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
+    isDailyCompleted: () => false, coinRewardFor: () => undefined,
+  });
+  const env = { isGuest: true, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const { container } = render(<IllustratedPlay cards={cards} env={env} preview={false} />);
+  const auction = container.querySelector<HTMLButtonElement>('[data-play-card="auction"]')!;
+  const chess = container.querySelector<HTMLButtonElement>('[data-play-card="football-chess"]')!;
+  const move = (button: HTMLButtonElement, clientX: number) => fireEvent.pointerMove(button, { pointerType: "mouse", clientX, clientY: 50 });
+  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  const clip = () => container.querySelector("video");
+
+  move(auction, 12);
+  wait(300);
+  fireEvent.pointerLeave(auction);
+  move(chess, 20);
+  wait(400);
+  expect(clip()).toBeNull();
+  move(chess, 70);
+  wait(400);
+  expect(clip()).toBeNull();
+  move(chess, 72);
+  wait(160);
+  expect(clip()).toHaveAttribute("data-preview", "football-chess");
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(clip()).toBeNull();
+
+  move(auction, 32);
+  fireEvent.scroll(window);
+  wait(650);
+  expect(clip()).toBeNull();
+  move(auction, 48);
+  fireEvent.pointerDown(auction, { pointerType: "mouse" });
+  wait(650);
+  expect(clip()).toBeNull();
+  fireEvent.pointerDown(auction, { pointerType: "touch", isPrimary: true });
+  wait(360);
+  expect(clip()).toHaveAttribute("data-preview", "auction");
+  fireEvent.pointerUp(auction, { pointerType: "touch" });
+  expect(clip()).toBeNull();
+});
+
+it("uses the account's next unpaid bonus and today's own altitude only in the regular view", () => {
+  const cards = buildSeason3Cards({
+    online: [], pages: [], dailyModes: DAILY_CHALLENGE_MODES.filter(mode => mode.slug === "sky-shot"),
+    coinModes: [], newSlugs: [], locale: "en", isDailyCompleted: () => false, coinRewardFor: () => undefined,
+  });
+  const client = new QueryClient();
+  const page = (id: string | null) => {
+    session.user = id ? { id } : null;
+    const env = { isGuest: !id, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+    return <QueryClientProvider client={client}><IllustratedPlay cards={cards} env={env} preview={false} /></QueryClientProvider>;
+  };
+  const { container, rerender } = render(page(null));
+  expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveAccessibleName(/The Daily Longshot/);
+  expect(container).toHaveTextContent("playSeason3.memberPerks");
+  expect(container).not.toHaveTextContent("rewards.calendarStep");
+  const streak = { rule: "sky_shot", days: 2, countedToday: false, milestones: [
+    { days: 3, coins: 100, paid: true }, { days: 7, coins: 325, paid: false },
+  ] };
+  client.setQueryData(rewardsQueryKey("a"), { streak });
+  client.setQueryData(skyShotStreakQuery("a", "en").queryKey, { current: 2, playedToday: false });
+  rerender(page("a"));
+  expect(container).toHaveTextContent("+325");
+  expect(container).not.toHaveTextContent("+100");
+  for (const id of ["b", "c"]) {
+    client.setQueryData(rewardsQueryKey(id), { streak: { ...streak, countedToday: true } });
+    client.setQueryData(skyShotStreakQuery(id, "en").queryKey, { current: 2, playedToday: true });
+    client.setQueryData(skyShotBoardQuery(id, "en").queryKey, { day: releaseDay(), me: { userId: "b", score: 400 } });
+    rerender(page(id));
+    expect(container).not.toHaveTextContent("+325");
+    if (id === "b") expect(container).toHaveTextContent("100 km · 400/700 pts");
+    else expect(container).not.toHaveTextContent("400/700");
+  }
 });

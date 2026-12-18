@@ -125,7 +125,7 @@ describe("Your streak sheet", () => {
     act(() => openStreakSheet());
     const sheet = baseElement.querySelector("[data-streak-sheet]")!;
     expect(sheet.getAttribute("data-streak-sheet")).toBe("view");
-    expect(sheet.textContent).toContain("Sky Shot streak");
+    expect(sheet.textContent).toContain("Longshot streak");
     expect(sheet.querySelector("[data-streak-panel-days]")?.getAttribute("data-streak-panel-days")).toBe("4");
     expect(sheet.querySelector("[data-streak-buy-freeze]")?.textContent).toMatch(/Buy.*500/);
     expect(sheet.querySelector("[data-streak-panel-repair]")).toBeNull();

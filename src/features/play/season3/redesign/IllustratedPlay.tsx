@@ -3,10 +3,18 @@
 import { useRef, useState } from "react";
 import { skyShotBoardQuery, skyShotStreakQuery } from "../gamePage/skyShotBoardQuery";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Search, Star, Wifi, X } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Check, Clock3, Search, Star, Trophy, Wifi, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { leaderboardGame, rankLayerBoardOf } from "@/features/leaderboard/boards";
 import { useRankGames, useRankLayerBoardRank } from "@/features/leaderboard/rankLayerBoards";
+import { nextStreakBonus } from "@/features/rewards/MatchdayStreakCard";
+import { useRewardsState } from "@/features/rewards/useRewards";
+import { skyShotCopy } from "@/features/sky-shot/skyShot.copy";
+import { formatAltitude, heightOfScore, MAX_SCORE, metresAt } from "@/features/sky-shot/skyShot.logic";
+import { releaseDay } from "@/features/wordgames/daily/wordDaily.logic";
+import { usePlayStats } from "@/features/profile/season3/collection/api";
+import { playSlugOf, winRate } from "@/features/profile/season3/collection/playTime";
+import { GAME_DURATIONS } from "../gameDurations";
 import { useBoardRank } from "@/lib/queries/leaderboard.queries";
 import { extractFriendInviteCode } from "@/lib/friend/inviteCode";
 import { useAuthStore } from "@/stores/auth.store";
@@ -22,18 +30,74 @@ import { library, ranked, type GameArt } from "./art";
 import { GameTile, PlayGrid, SkyBanner } from "./PlayGrid";
 import s from "./Play.module.css";
 
-type CardProps = { card: Season3Card; env: CardEnv; preview: boolean };
+type Sample = boolean | "new" | "done";
+type CardProps = { card: Season3Card; env: CardEnv; preview: Sample };
 const world = { kind: "global" } as const;
 
-function Rank({ slug, userId, games }: { slug: string; userId: string; games: readonly string[] | null }) {
+function Format({ slug }: { slug: string }) {
   const { t } = useLocale();
+  const format = slug === "auction" ? t("playSeason3.auctionFormat") : slug === "match" ? t("playSeason3.matchFormat") : t("playSeason3.gridFormat");
+  const minutes = Math.round(GAME_DURATIONS[slug].medianSec / 60);
+  return (
+    <span className={s.format}>
+      <span>{format}</span>
+      <span><Clock3 size={13} aria-hidden />{t("profileCollection.playStats.minutes", { m: minutes })}</span>
+    </span>
+  );
+}
+
+function RankLabel({ slug, rank, points, rate, layer }: {
+  slug: string; rank?: number; points?: number; rate: number | null; layer?: boolean;
+}) {
+  const { t, locale } = useLocale();
+  const unit = slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  if (!rank && rate === null) return <Format slug={slug} />;
+  return (
+    <>
+      {rank ? (
+        <em>
+          <Trophy size={14} strokeWidth={2.5} aria-hidden />
+          <span className="sr-only">{t("playSeason3.position", { rank })}</span>
+          <span aria-hidden>#{rank.toLocaleString(locale)}</span>
+          {points != null && <span className={s.points}>{points.toLocaleString(locale)} {unit}</span>}
+        </em>
+      ) : null}
+      {rate !== null && (
+        <span className={s.rate}>
+          <ChartNoAxesColumnIncreasing size={16} strokeWidth={3} aria-hidden />
+          <strong>{rate}%</strong> {t("playSeason3.gamePage.record.winRate")}
+        </span>
+      )}
+    </>
+  );
+}
+
+function Rank({ slug, userId, games }: { slug: string; userId: string; games: readonly string[] | null }) {
   const mode = slug === "match" ? "ranked" : slug === "mini-football-grid" ? "ticTacToe" : "auction";
   const layer = rankLayerBoardOf(leaderboardGame(slug), games);
   const legacy = useBoardRank(mode, world, userId, undefined, !layer && (games !== null || mode === "auction"));
   const current = useRankLayerBoardRank(layer, world, userId, !!layer);
-  const rank = (layer ? current : legacy).data?.entry.rank;
-  return rank ? <em>{t("playSeason3.position", { rank })}</em> : null;
+  const entry = (layer ? current : legacy).data?.entry;
+  // Reuse the profile's single account-scoped query for all three games.
+  const { data } = usePlayStats(userId, true);
+  const record = data?.visible && !data.pending ? data.games?.find(g => playSlugOf(g.game) === slug) : undefined;
+  const rate = record ? winRate(record.wins, record.decided) : null;
+  return <RankLabel slug={slug} rank={entry?.rank} points={entry?.rankPoints} rate={rate} layer={!!layer} />;
 }
+
+function SampleRank({ slug }: { slug: string }) {
+  const sample = slug === "match" ? { rank: 128, points: 1840, rate: 68 }
+    : slug === "auction" ? { rank: 206, points: 1260, rate: 42 }
+    : { rank: 41, points: 2125, rate: 74 };
+  return <RankLabel slug={slug} {...sample} layer />;
+}
+
+// Illustrative player states for development previews only.
+const dailySamples = {
+  new: { streak: 0, bonus: { days: 3, coins: 100 }, score: null },
+  returning: { streak: 6, bonus: { days: 7, coins: 300 }, score: null },
+  done: { streak: 7, bonus: null, score: 500 },
+};
 
 function Sky({ card, env, preview }: CardProps) {
   const { t, locale } = useLocale();
@@ -44,8 +108,20 @@ function Sky({ card, env, preview }: CardProps) {
     ...skyShotStreakQuery(id, locale),
     enabled: !preview && !env.isGuest && !!id,
   });
-  const played = !preview && (card.dailyDone || !!data?.playedToday);
-  const streak = preview ? 6 : env.isGuest ? 0 : (data?.current ?? 0);
+  const rewards = useRewardsState();
+  const memberStreak = !env.isGuest && rewards?.streak.rule === "sky_shot" ? rewards.streak : null;
+  const sample = preview ? dailySamples[preview === true ? "returning" : preview] : null;
+  const played = sample ? sample.score !== null : card.dailyDone || !!data?.playedToday || !!memberStreak?.countedToday;
+  const streak = sample?.streak ?? (env.isGuest ? 0 : memberStreak?.days ?? data?.current ?? 0);
+  const bonus = sample ? sample.bonus : memberStreak ? nextStreakBonus(memberStreak) : null;
+  const { data: board } = useQuery({
+    ...skyShotBoardQuery(id, locale),
+    enabled: played && !preview && !env.isGuest && !!id,
+  });
+  const today = id && !env.isGuest && board?.day === releaseDay() && board.me?.userId === id ? board.me : null;
+  const score = sample ? sample.score : today?.score;
+  const copy = skyShotCopy(locale);
+  const result = score == null ? null : formatAltitude(metresAt(heightOfScore(score))) + " · " + score + "/" + MAX_SCORE + " " + copy.points;
   const reset = preview ? "9 h 14 min" : env.unlockLabel(card.slug).replace("h ", " h ").replace(/m$/, " min");
   return (
     <SkyBanner
@@ -54,11 +130,14 @@ function Sky({ card, env, preview }: CardProps) {
         if (!preview) void client.prefetchQuery(skyShotBoardQuery(id, locale));
         play(event);
       } : undefined}
-      streak={streak}
+      title={card.title}
+      guest={env.isGuest && !preview && !played}
       played={played}
-      streakLabel={preview || (!env.isGuest && data) ? t("playSeason3.streak", { count: streak }) : ""}
+      bonus={played ? null : bonus}
+      subtitle={played ? result : copy.tag}
+      streakLabel={streak ? t("playSeason3.streak", { count: streak }) : played ? t("playSeason3.dailyDone") : t("playSeason3.startStreak")}
       caption={played ? t("playSeason3.dailyDone") : t("playSeason3.questionsToday")}
-      reset={reset ? (played ? t("playSeason3.newIn") + " " + reset : t("playSeason3.endsIn", { time: reset })) : ""}
+      reset={played && reset ? t("playSeason3.newIn") + " " + reset : ""}
       cta={played ? t("playSeason3.table") : t("playSeason3.play")}
     />
   );
@@ -76,12 +155,13 @@ function Tile({
   const { t, locale } = useLocale();
   const play = useCardPlay(card, env);
   const userId = useAuthStore((state) => state.user?.id);
-  const done = preview ? ["name-chain", "tenable"].includes(card.slug) : card.dailyDone;
+  const done = preview === "new" ? false : preview ? ["name-chain", "tenable"].includes(card.slug) : card.dailyDone;
   let label;
   if (primary) {
-    if (preview)
-      label = <em>{t("playSeason3.position", { rank: card.slug === "match" ? 128 : card.slug === "auction" ? 206 : 41 })}</em>;
+    if (preview === "new") label = <Format slug={card.slug} />;
+    else if (preview) label = <SampleRank slug={card.slug} />;
     else if (userId && !env.isGuest) label = <Rank slug={card.slug} games={games ?? null} userId={userId} />;
+    else label = <Format slug={card.slug} />;
   } else {
     label = <>{done && <Check aria-label={t("playSeason3.dailyDone")} size={13} />}{modes}</>;
   }
@@ -105,7 +185,7 @@ function MoreGames({
 }: {
   bySlug: Map<string, Season3Card>;
   env: CardEnv;
-  preview: boolean;
+  preview: Sample;
   games: readonly string[] | null;
 }) {
   const { t } = useLocale();
@@ -210,7 +290,7 @@ function MoreGames({
   );
 }
 
-export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[]; env: CardEnv; preview: boolean }) {
+export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[]; env: CardEnv; preview: Sample }) {
   const { t } = useLocale();
   const { pending, code, setCode, enterRoom, join } = useRoomEntry(env.isGuest);
   const dialog = useRef<HTMLDialogElement>(null);
