@@ -1,3 +1,4 @@
+import { androidAssociation, appleAssociation } from "@/lib/mobile-associations";
 import { internalArabicSlug } from "@/lib/seo/arabic-route-segment";
 import { checkStagingAccess } from "@/lib/staging-access";
 import { googleAnalyticsId } from "@/lib/analytics/google-analytics";
@@ -251,6 +252,17 @@ function arabicDestination(pathname: string) {
 }
 
 export async function middleware(req: NextRequest) {
+  // OS link verifiers cannot sign in. Return only these two public JSON
+  // documents directly. Never forward an unauthenticated request to the app.
+  if (req.headers.get("host") === "staging.quizball.io" && (req.method === "GET" || req.method === "HEAD")) {
+    const path = req.nextUrl.pathname;
+    const association = path === "/.well-known/assetlinks.json" ? androidAssociation
+      : path === "/.well-known/apple-app-site-association" ? appleAssociation : null;
+    if (association) {
+      const response = association();
+      return req.method === "HEAD" ? new Response(null, response) : response;
+    }
+  }
   const access = await checkStagingAccess(req);
   if (access) return access;
 
