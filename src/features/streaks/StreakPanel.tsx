@@ -125,7 +125,7 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="font-poppins text-[14px] font-extrabold uppercase leading-tight text-white">{tr("streak.freezeName")}</h3>
-          <p className={cn("mt-0.5 font-poppins text-[12px] font-semibold tabular-nums rtl:text-right", full ? "text-brand-yellow" : "text-white/85")} data-freezes-held={streak.freezes} data-streak-freezes-label>
+          <p className={cn("mt-0.5 font-poppins text-[12px] font-semibold [font-variant-numeric:tabular-nums]", full ? "text-brand-yellow" : "text-white/85")} data-freezes-held={streak.freezes} data-streak-freezes-label>
             {tr("streak.freezesHeldFull", { count: streak.freezes, max: streak.freezesMax })}
           </p>
           <p className="mt-0.5 font-poppins text-[11px] font-medium leading-snug text-white/65">{tr("streak.freezeEarnHint")}</p>

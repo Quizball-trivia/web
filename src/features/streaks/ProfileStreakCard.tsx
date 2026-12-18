@@ -26,7 +26,7 @@ export function ProfileStreakCard({ streak, className }: { streak: StreakState; 
           <span className="mt-1 block font-poppins text-[11px] font-bold uppercase tracking-[0.14em] text-white/90">{tr("streak.dayStreak")}</span>
         </span>
         <span className="col-start-2 max-w-full justify-self-start rounded-full bg-white/[0.06] @min-[350px]:col-start-3 px-2.5 py-1 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white/85">{tr("streak.best", { days: streak.best })}</span>
-        <ChevronRight className="col-start-3 row-start-1 size-4 shrink-0 text-white/80 rtl:rotate-180 @min-[350px]:col-start-4 transition-colors group-hover:text-white" aria-hidden />
+        <ChevronRight className="col-start-3 row-start-1 size-4 shrink-0 text-white/80 @min-[350px]:col-start-4 transition-colors group-hover:text-white" aria-hidden />
       </button>
       <div className="mt-4 rounded-[12px] bg-white/10 px-2 py-3">
         <WeekTrack week={streak.week} today={streak.today ?? null} />
