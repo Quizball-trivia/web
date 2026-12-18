@@ -95,8 +95,13 @@ describe('Auction2TournamentScreen with a friendly table', () => {
     const { rerender } = render(<Auction2TournamentScreen {...props} rematchStatus="pending" />);
     fireEvent.click(screen.getByText('friend.joining'));
     expect(play).not.toHaveBeenCalled();
-    rerender(<Auction2TournamentScreen {...props} rematchStatus="unavailable" />);
+    const create = vi.fn();
+    rerender(<Auction2TournamentScreen {...props} rematchStatus="unavailable" onCreateRoom={create} />);
+    fireEvent.click(screen.getByText('friend.retry'));
+    expect(play).toHaveBeenCalledOnce();
+    expect(create).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('friend.inviteNewRoom'));
+    expect(create).toHaveBeenCalledOnce();
     expect(play).toHaveBeenCalledOnce();
   });
 

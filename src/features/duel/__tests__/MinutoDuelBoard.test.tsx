@@ -23,6 +23,11 @@ const board = (v: MinutoDuelView, mySeat: 0 | 1 = 0) =>
 
 describe("MinutoDuelBoard", () => {
 
+  it("keeps the minute form in the mobile answer dock", () => {
+    board(view({}));
+    expect(screen.getByRole("textbox").closest(".sticky.bottom-0")).toBeTruthy();
+  });
+
   it("before the reveal the rival is only 'answered', in words for screen readers, never a minute", () => {
     board(view({ me: { answered: true, guess: 61 }, rival: { answered: true }, answered: [true, true] }));
     expect(screen.getByLabelText("Rival: Answered")).toBeTruthy();

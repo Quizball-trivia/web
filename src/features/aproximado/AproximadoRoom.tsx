@@ -289,7 +289,8 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       <QuestionCard question={view.question} copy={copy} />
       <RoundDots view={view} />
       {/* Phones keep the guess box near the thumb; reveals and desktop follow the question (no gap, nothing pushed off-screen). */}
-      <div className={view.phase === "guess" ? "mt-auto lg:mt-1" : "mt-1"}>
+      <div className={cn(view.phase === "guess" ? "mt-auto lg:mt-1" : "mt-1",
+        view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" && "sticky bottom-0 z-10 bg-surface-page-alt lg:static lg:bg-transparent")}>
         {view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" ? (
           <GuessInput key={view.round} question={view.question} copy={copy} locale={locale} busy={busy || !connected} autoFocus={!confirmLeave} onSubmit={onGuess} retry={retry} />
         ) : view.phase === "guess" ? (

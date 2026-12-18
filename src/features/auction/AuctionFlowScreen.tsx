@@ -507,13 +507,13 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         selfCustomization={avatarCustomization}
         playerClubId={authUser?.favorite_club ?? null}
         rematchStatus={rematchStatus}
+        onCreateRoom={auction2.state.friendly ? () => {
+          if (rematching.current) return;
+          auction2.reset();
+          router.push('/friend/room/new?game=auction');
+        } : undefined}
         onPlayAgain={auction2.state.friendly ? async () => {
           if (rematching.current || !auction2.state) return;
-          if (rematchStatus === 'unavailable') {
-            auction2.reset();
-            router.push('/friend/room/new?game=auction');
-            return;
-          }
           rematching.current = true;
           setRematchStatus('pending');
           try {

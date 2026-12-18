@@ -31,6 +31,7 @@ interface Auction2FlowProps {
   selfCustomization?: AvatarCustomization | null;
   playerClubId?: string | null;
   rematchStatus?: 'pending' | 'unavailable';
+  onCreateRoom?: () => void;
   onPlayAgain: () => void;
   onExit: () => void;
 }
@@ -45,6 +46,7 @@ export function Auction2Flow({
   selfCustomization,
   playerClubId,
   rematchStatus,
+  onCreateRoom,
   onPlayAgain,
   onExit,
 }: Auction2FlowProps) {
@@ -179,6 +181,7 @@ export function Auction2Flow({
           onTactic={(tactic) => match.setTactic(tactic, true)}
           finished={match.finished}
           rematchStatus={rematchStatus}
+          onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}
           onExit={onExit}
         />

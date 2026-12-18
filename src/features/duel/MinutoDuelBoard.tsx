@@ -145,7 +145,7 @@ export function MinutoDuelBoard({ view, mySeat, names, avatars, copy, locale, fi
       </>}
 
       {open && !meAnswered && (
-        <div className={w(cn(bottomBar, "lg:relative lg:col-start-1 lg:row-start-3 lg:mx-4 lg:mb-5"))}>
+        <div className={w(cn(bottomBar, "sticky bottom-0 z-10 bg-surface-page-alt lg:relative lg:col-start-1 lg:row-start-3 lg:mx-4 lg:mb-5 lg:bg-transparent"))}>
           <MinuteInput key={view.round} locale={locale} busy={busy || paused} onSubmit={onGuess} id={`minuto-duel-${view.round}`} stackOnDesktop={!onSet} />
         </div>
       )}
