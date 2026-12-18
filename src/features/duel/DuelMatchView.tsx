@@ -19,6 +19,7 @@ import { MatchReview } from "@/features/online-kit/MatchReview";
 import { endedEarly } from "@/features/online-kit/endedEarly";
 import { DuelStage } from "./DuelStage";
 import { DuelIntro } from "./DuelIntro";
+import { SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { DuelAvatar, seatAvatar } from "./DuelAvatar";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -160,7 +161,7 @@ export function DuelMatchView({ snapshot, locale, copy, secondsLeft, connected, 
 export function Shell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <div className="min-h-dvh bg-surface-page-alt text-white">
-      <div className={cn("mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-4 pt-[max(env(safe-area-inset-top),16px)]", wide && "lg:max-w-7xl lg:px-8")}>{children}</div>
+      <div className={cn("mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-4 pt-[max(env(safe-area-inset-top),16px)]", wide && "lg:max-w-7xl")}>{children}</div>
     </div>
   );
 }
@@ -181,7 +182,7 @@ function Scoreboard({ snapshot, names, turnSeat, copy }: { snapshot: DuelStatePa
         const side = me ? "me" : "rival";
         return (
           <div key={seat} className={cn("flex items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", turnSeat === seat ? SEAT_BG[side] : "bg-white/[0.05]", !me && "flex-row-reverse text-right")}>
-            <DuelAvatar size="xs"
+            <DuelAvatar size="xs" flair={snapshot.seats.find(s => s.seat === seat)?.flair}
               customization={seatAvatar(snapshot.seats.find((s) => s.seat === seat) ?? { userId: `seat-${seat}`, avatarCustomization: null, avatarUrl: null, isGuest: true })} />
             <div className="min-w-0 flex-1">
               <p className={cn("truncate text-xs font-bold", SEAT_LABEL[side])}>{me ? copy.you : names[seat]}</p>
@@ -255,20 +256,23 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
     <div aria-hidden className="fixed inset-0 z-30 bg-black/55" />
     <motion.div role="dialog" aria-modal="true" initial={{ y: 40 }} animate={{ y: 0 }}
       className="fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-brand-blue px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-5 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
-      <p className="text-center text-3xl font-black uppercase" style={poppins}>{headline}</p>
-      {result && result.reason !== "cancelled" && (
-        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-start gap-3 text-center">
-          <div className="min-w-0">
-            <p className="text-4xl font-black leading-none tabular-nums" style={poppins}>{result.scores[me]}</p>
-            <p className="mt-1 truncate text-xs font-bold uppercase text-white/85">{copy.you}</p>
-          </div>
-          <span className="text-4xl font-black leading-none text-white/40" style={poppins}>–</span>
-          <div className="min-w-0">
-            <p className="text-4xl font-black leading-none tabular-nums" style={poppins}>{result.scores[me === 0 ? 1 : 0]}</p>
-            <p className="mt-1 truncate text-xs font-bold uppercase text-white/85">{names[me === 0 ? 1 : 0]}</p>
-          </div>
+      <div className={cn("rounded-2xl p-3 text-center", result?.winnerSeat === me && "bg-brand-green text-black")}>
+        <p className="text-3xl font-black uppercase" style={poppins}>{headline}</p>
+        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-start gap-3">
+          {([me, me === 0 ? 1 : 0] as const).map((id, index) => {
+            const seat = snapshot.seats.find(s => s.seat === id);
+            return (
+              <div key={id} className={cn("flex min-w-0 flex-col items-center gap-1", index === 1 && "col-start-3 row-start-1")}>
+                {seat && <DuelAvatar customization={seatAvatar(seat)} flair={seat.flair} size="md" />}
+                {result && result.reason !== "cancelled" && <p className="text-4xl font-black leading-none tabular-nums" style={poppins}>{result.scores[id]}</p>}
+                <p className="w-full truncate text-xs font-bold uppercase">{id === me ? copy.you : names[id]}</p>
+                <SeatFlairTitle flair={seat?.flair} className="justify-center rounded-full bg-black/55 px-2 py-[3px]" />
+              </div>
+            );
+          })}
+          {result && result.reason !== "cancelled" && <span className="col-start-2 row-start-1 self-center text-3xl font-black opacity-50">–</span>}
         </div>
-      )}
+      </div>
       {reason && <p className="mt-3 text-center text-sm text-white/85">{reason}</p>}
       <MatchReview rows={rows} locale={locale} rivalName={names[me === 0 ? 1 : 0]} early={left === null && endedEarly((snapshot.view ?? {}) as Parameters<typeof endedEarly>[0])} className="max-h-[44dvh] overflow-y-auto overscroll-contain" />
       <button type="button" onClick={onRoom} className="mt-5 h-14 w-full rounded-full bg-brand-green text-base font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.result.backToRoom}</button>

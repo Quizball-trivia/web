@@ -18,10 +18,10 @@ import { useLocale } from "@/contexts/LocaleContext";
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** Full-height frame every room screen sits in; wider on desktop for the chalkboard. */
-export function AproximadoFrame({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
+export function AproximadoFrame({ children, wide = false, clear = false }: { clear?: boolean; children: React.ReactNode; wide?: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh bg-surface-page-alt text-white">
+      <div className={cn("min-h-dvh text-white", !clear && "bg-surface-page-alt")}>
         <div className={cn("mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-6 pt-4", wide ? "lg:max-w-5xl lg:px-8" : "lg:max-w-3xl")}>{children}</div>
       </div>
     </MotionConfig>
@@ -70,7 +70,7 @@ export function RosterStrip({ seats, mySeat, copy, gained }: { seats: RoomSeatVi
               me ? "border-brand-green bg-brand-green/15" : "border-white/10 bg-white/[0.05]", out && "opacity-45 grayscale", s.status === "away" && "opacity-70")}>
             {/* Avatar and total on top, the name below at the box's full width, so it never needs cutting. */}
             <span className={cn("flex items-center", duel ? "gap-2.5" : "flex-col gap-1")}>
-              <span className="relative shrink-0"><DuelAvatar size={duel ? "sm" : "xs"} customization={s.avatar} /><SeatBadge s={s} revealed={gained !== undefined} /></span>
+              <span className="relative shrink-0"><DuelAvatar size={duel ? "sm" : "xs"} flair={s.flair} customization={s.avatar} /><SeatBadge s={s} revealed={gained !== undefined} /></span>
               {duel && <span className="text-3xl font-black tabular-nums leading-none" style={poppins}>{s.score}</span>}
             </span>
             <span className={cn("block w-full font-black uppercase text-white/80 break-words [overflow-wrap:anywhere] leading-tight", duel ? "text-[11px] tracking-wide" : "text-[10px]")} style={poppins}>{me ? copy.you : s.name}</span>
@@ -205,7 +205,7 @@ export function Chalkboard({ result, question, seats, mySeat, copy, locale }: {
           return (
             <li key={e.seat} className={cn("flex items-center gap-2 rounded-xl px-2 py-1.5", me ? "bg-brand-green/25" : "bg-black/15")}>
               <span className="w-5 text-center text-sm font-black text-white/60" style={poppins}>{e.rank ?? "–"}</span>
-              <DuelAvatar size="xs" customization={seat.avatar} />
+              <DuelAvatar size="xs" flair={seat.flair} customization={seat.avatar} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>{me ? copy.you : seat.name}</span>
                 <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px] text-white/60">
@@ -348,7 +348,7 @@ export function AproximadoIntro({ seats, mySeat, scoring, locale, secondsLeft }:
       <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
         {seats.map((s, i) => (
           <motion.li key={s.seat} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.08 * i }} className="flex min-w-0 flex-col items-center gap-1.5">
-            <DuelAvatar size="md" customization={s.avatar} />
+            <DuelAvatar size="md" flair={s.flair} customization={s.avatar} />
             <span className={cn("w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight", s.seat === mySeat && "text-brand-green-light")} style={poppins}>{s.seat === mySeat ? copy.you : s.name}</span>
           </motion.li>
         ))}
@@ -395,7 +395,7 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
         {order.map((g, i) => (
           <motion.div key={g.place} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 * i }} className="flex min-w-0 max-w-[8rem] flex-1 flex-col items-center gap-1.5">
             <span className="flex -space-x-3">
-              {g.seats.slice(0, 3).map((s) => <DuelAvatar key={s.seat} size={g.step === 0 ? "md" : "sm"} customization={seatOf(s.seat).avatar} />)}
+              {g.seats.slice(0, 3).map((s) => <DuelAvatar key={s.seat} size={g.step === 0 ? "md" : "sm"} flair={seatOf(s.seat).flair} customization={seatOf(s.seat).avatar} />)}
               {g.seats.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/80">+{g.seats.length - 3}</span>}
             </span>
             <span className="w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>
@@ -418,7 +418,7 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
             return (
               <tr key={s.seat} className={cn("border-t border-white/10", s.seat === view.mySeat && "bg-brand-green/15", seat.status === "withdrawn" && "opacity-50")}>
                 <td className="py-2 font-black" style={poppins}>{s.place}</td>
-                <td className="py-2"><span className="flex items-center gap-2"><DuelAvatar size="xs" customization={seat.avatar} /><span className="min-w-0 font-bold break-words [overflow-wrap:anywhere] leading-tight">{s.seat === view.mySeat ? copy.you : seat.name}</span>{seat.status === "withdrawn" && <span className="text-[10px] uppercase text-white/50">{copy.withdrawn}</span>}</span></td>
+                <td className="py-2"><span className="flex items-center gap-2"><DuelAvatar size="xs" flair={seat.flair} customization={seat.avatar} /><span className="min-w-0 font-bold break-words [overflow-wrap:anywhere] leading-tight">{s.seat === view.mySeat ? copy.you : seat.name}</span>{seat.status === "withdrawn" && <span className="text-[10px] uppercase text-white/50">{copy.withdrawn}</span>}</span></td>
                 <td className="py-2 text-right font-black tabular-nums" style={poppins}>{s.points}</td>
                 <td className="py-2 text-right tabular-nums">{s.roundWins}{sharedWins(view.results, s.seat) > 0 && <span className="block text-[10px] font-semibold leading-tight text-white/55">{copy.winsShared(sharedWins(view.results, s.seat))}</span>}</td>
                 <td className="py-2 text-right tabular-nums text-white/70">{Math.round((s.totalError / rounds) * 100)}%</td>

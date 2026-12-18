@@ -129,7 +129,7 @@ export function ZoneMatchStadium({ matchId, snapshot, view, showing }: RoomBackd
   // The room's own seat once it is here (the same name, form and club the search showed); before that the search's card.
   const selfKey = JSON.stringify(mine ? seatCard(mine, handoff?.self.ballId) : handoff?.self ?? { name: authUser?.nickname ?? c.common.you, avatarCustomization: authUser?.avatar_customization ?? null, rankPoints: null });
   // Revealed once the match is on (the showdown); kept for the fade.
-  const oppKey = theirs && (snapshot?.status === 'active' || snapshot?.status === 'completed') ? JSON.stringify(seatCard(theirs)) : null;
+  const oppKey = theirs && (snapshot?.lobbyId || snapshot?.status === 'active' || snapshot?.status === 'completed') ? JSON.stringify(seatCard(theirs)) : null;
   const self = useMemo(() => JSON.parse(selfKey) as FutSeat, [selfKey]);
   const opponent = useMemo(() => (oppKey ? (JSON.parse(oppKey) as FutSeat) : null), [oppKey]);
   const helplines = helplinesOf(view?.loadouts?.you.helplines) ?? handoff?.helplines ?? [];

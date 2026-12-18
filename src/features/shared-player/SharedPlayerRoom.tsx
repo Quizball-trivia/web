@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultSeats } from "@/features/online-kit/ResultSeats";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, X } from "lucide-react";
@@ -248,12 +249,13 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
   return (
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
-        <div className="mt-4 rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{g.brand.join(" ")}</p>
+        <div className={`mt-4 rounded-3xl ${firsts.length === 1 && firsts[0].seat === me ? "bg-brand-green text-black" : "bg-brand-blue"} px-5 pb-5 pt-4 text-center`}>
+          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{g.brand.join(" ")}</p>
           <p className="mt-2 text-3xl font-black" style={poppins}>{firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}</p>
           <p className="mt-1 text-5xl font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</p>
-          {rivalLeft && <p className="mt-2 text-sm text-white/80">{c.rivalLeft}</p>}
-          {forfeitLine(rank, locale) && <p className="mt-2 text-sm text-white/80">{forfeitLine(rank, locale)}</p>}
+          {rivalLeft && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
+          {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
+          <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you} />
         </div>
         {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/ortak-futbolcu" />}
         <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/60">{g.summary}</p>

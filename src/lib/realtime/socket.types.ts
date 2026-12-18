@@ -1775,6 +1775,8 @@ export type MatchCluesAnswerPayload =
   | MatchCluesAnswerGiveUpPayload;
 
 export interface DuelSeatPayload {
+  items?: StageItemsPayload;
+  flair?: Flair | null;
   seat: 0 | 1;
   userId: string;
   username: string;
@@ -1903,6 +1905,8 @@ export interface ClientToServerEvents {
     data: { tournament_id: string; attempt_id: string; answer: unknown },
     ack?: (result: WlAnswerAck) => void
   ) => void;
+  'lobby:resync': () => void;
+  'lobby:auction_rematch': (matchId: string, ack: (inviteCode: string | null) => void) => void;
   'lobby:create': (
     data: {
       mode: MatchMode;

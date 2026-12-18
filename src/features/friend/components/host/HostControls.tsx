@@ -1,14 +1,13 @@
 "use client";
 
+import { DuelAvatar, seatAvatar } from "@/features/duel/DuelAvatar";
 import { useEffect, useRef, useState } from "react";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Crown, Loader2 } from "lucide-react";
-import { AvatarDisplay } from "@/components/AvatarDisplay";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useLocale } from "@/contexts/LocaleContext";
-import { DEFAULT_AVATAR_SECONDARY } from "@/lib/avatars";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 
@@ -119,9 +118,9 @@ export function ChangeHostSheet({ open, members, myUserId, initial, busy, onConf
                     <li key={member.userId}>
                       <button type="button" role="radio" aria-checked={selected} data-host-candidate={member.userId} disabled={busy}
                         onClick={() => setPicked(member.userId)}
-                        className={cn("flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left ring-2 transition-colors",
+                        className={cn("flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-start ring-2 transition-colors",
                           selected ? "bg-white/20 ring-brand-yellow" : "bg-black/20 ring-transparent hover:bg-black/30")}>
-                        <AvatarDisplay customization={member.avatarCustomization ?? { base: member.avatarUrl ?? DEFAULT_AVATAR_SECONDARY }} size="sm" className="shrink-0 rounded-full" />
+                        <DuelAvatar size="sm" flair={member.flair} customization={seatAvatar(member)} />
                         <span className="min-w-0 flex-1">
                           <b className="block truncate text-[15px] font-black text-white">{member.username}</b>
                           {member.isGuest && <span className="text-[11px] font-semibold uppercase tracking-wide text-white/55">{t("friend.guestBadge")}</span>}

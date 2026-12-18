@@ -220,7 +220,7 @@ export function LobbyHeader({
 
       </div>
       {rosterScene && (
-        <div className="relative mb-0!">
+        <div className={cn("relative mb-0!", details && "[&_[data-winter-pitch]]:rounded-b-none!")}>
           {rosterScene}
           <button type="button" aria-expanded={details} onClick={() => setDetails(!details)}
             className="absolute top-2 left-2 flex min-h-11 items-center gap-2 rounded-xl bg-black/65 px-3 text-xs text-white">

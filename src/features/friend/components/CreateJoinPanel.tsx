@@ -1,10 +1,10 @@
+import { lobbyErrorKey } from "@/lib/lobby/lobbyErrors";
 import { useState } from "react";
 import { Plus, Lock, Globe, ArrowRight, Loader2, Hash } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { trackFriendInviteAccepted } from "@/lib/analytics/game-events";
-import { defaultFriendGame } from "@/lib/lobby/lobbyModes";
 import { useLocale } from "@/contexts/LocaleContext";
 import { extractFriendInviteCode } from "@/lib/friend/inviteCode";
 import { useLobbyCommandMachine } from "../hooks/useLobbyCommandMachine";
@@ -65,10 +65,10 @@ export function CreateJoinPanel({
     onActionTriggered?.(code ? "manual_code" : "create");
     const result = code
       ? await joinByCode(code)
-      : await createLobby({ mode: "friendly", isPublic, ...defaultFriendGame() });
+      : await createLobby({ mode: "friendly", isPublic });
     if (!result || !result.ok) {
       onFailure?.();
-      if (result) toast.error(result.message);
+      if (result) toast.error(t(lobbyErrorKey(result.code, code ? "join" : "create")));
     }
   }
 

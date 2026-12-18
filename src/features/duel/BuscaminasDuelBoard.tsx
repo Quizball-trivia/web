@@ -86,7 +86,7 @@ function DuelCard({ card, index, mySeat, copy, enabled, onPick }: {
     >
       <div className={cn("relative w-full bg-white/[0.04]", onSet ? "aspect-[4/5] [@media(max-height:940px)]:aspect-[6/5] max-[899px]:absolute max-[899px]:inset-0 max-[899px]:aspect-auto max-[899px]:[&>img]:hidden" : "aspect-[4/5]")}>
         {failed ? (
-          <div className="flex size-full items-center justify-center text-lg font-black text-white/40" style={poppins}>{initials}</div>
+          <div className={cn("flex size-full items-center justify-center text-lg font-black text-white/40", onSet && "max-[899px]:hidden")} style={poppins}>{initials}</div>
         ) : (
           <Image src={card.img} alt="" fill unoptimized sizes="96px" draggable={false} onError={() => setFailed(true)} className={cn("object-cover", mine && "saturate-50")} />
         )}
@@ -97,12 +97,12 @@ function DuelCard({ card, index, mySeat, copy, enabled, onPick }: {
           </span>
         )}
         {card.pick?.auto && (
-          <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[8px] font-black uppercase text-white/85">
+          <span className={cn("absolute left-1 top-1 flex items-center gap-0.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[8px] font-black uppercase text-white/85", onSet && "max-[899px]:hidden")}>
             <Shuffle className="size-2.5" />{copy.bm.random}
           </span>
         )}
       </div>
-      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]",
+      <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", onSet && (picked || (revealedOnly && mine)) && "max-[899px]:pt-4", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]",
         card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]",
         mine && picked ? "text-brand-red-soft" : card.pick ? SEAT_LABEL[card.pick.seat === mySeat ? "me" : "rival"] : "text-white")} style={poppins}>
         {card.name}

@@ -103,7 +103,6 @@ describe("CreateJoinPanel", () => {
     expect(onActionTriggered).toHaveBeenCalledOnce();
     expect(mocks.socketEmit).toHaveBeenCalledWith("lobby:create", {
       mode: "friendly",
-      gameMode: "auction",
       isPublic: false,
       correlationId: expect.any(String),
     }, expect.any(Function));

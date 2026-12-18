@@ -33,6 +33,7 @@ const summary = (slug: string, openOnline: string[] = [], done?: (slug: string) 
 
 describe("game page actions", () => {
   it("gives Kick Off its queue and the friend hub", () => {
+    expect(gameActions(card("match"), { openOnline: new Set(), roomGames: ["zone_match"] })).toContainEqual({ kind: "friends", href: "/friend/room/new?room=zone_match" });
     expect(summary("match")).toEqual(["online /ranked2", "friends /play/friend"]);
   });
 

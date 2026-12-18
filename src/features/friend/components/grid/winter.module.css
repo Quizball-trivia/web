@@ -6,7 +6,7 @@
 .person{filter:drop-shadow(0 2px 1px #13234755)}
 .shadow,.ballShade{position:absolute;left:50%;bottom:-4px;background:radial-gradient(ellipse,#182e58aa,transparent 70%);width:125%;height:14px;transform:translateX(-50%)}
 .ball,.ballShade{position:absolute;left:0;top:0;will-change:transform}
-.ball{z-index:2;background:url('/assets/balls/toon/winter.webp') center/contain no-repeat;filter:drop-shadow(0 1px 1px #1a2a58a6);border-radius:50%}
+.ball{z-index:2;background:center/contain no-repeat;filter:drop-shadow(0 1px 1px #1a2a58a6);border-radius:50%}
 .name{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:20px;white-space:nowrap;font-size:12px;font-weight:600;background:#0d213de6;text-overflow:ellipsis;overflow:hidden;text-align:center;color:#fff}
 .host{color:#ffe272}
 .controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#cde3ff;margin:0 0 12px}

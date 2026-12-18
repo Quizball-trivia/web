@@ -1,5 +1,6 @@
 "use client";
 
+import { lobbyErrorKey } from "@/lib/lobby/lobbyErrors";
 import { LobbyHubLayout } from "@/features/social/LobbyHubLayout";
 import { SocialNavigation } from "@/features/social/SocialNavigation";
 import { useIncomingFriendRequestCount } from "@/lib/queries/social.queries";
@@ -133,7 +134,7 @@ export function FriendMatchHubPage() {
           ),
         );
       } else {
-        toast.error(result.message);
+        toast.error(t(lobbyErrorKey(result.code, "join")));
       }
       resetJoinNavigationState();
     });

@@ -33,10 +33,10 @@ export function DuelIntro({ snapshot, names, copy, locale, secondsLeft }: {
   return (
     <div className="flex flex-1 flex-col items-center justify-center text-center">
       <div className="flex w-full items-center justify-between gap-2">
-        <Player name={copy.you} avatar={avatarOf(me)} side="me" ready={seat(me)?.ready ?? false} showReady={!counting} />
+        <Player flair={seat(me)?.flair} name={copy.you} avatar={avatarOf(me)} side="me" ready={seat(me)?.ready ?? false} showReady={!counting} />
         <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }}
           className="shrink-0 text-4xl font-black italic text-brand-yellow" style={poppins}>{copy.intro.vs}</motion.span>
-        <Player name={names[rival]} avatar={avatarOf(rival)} side="rival" ready={seat(rival)?.ready ?? false} showReady={!counting} />
+        <Player flair={seat(rival)?.flair} name={names[rival]} avatar={avatarOf(rival)} side="rival" ready={seat(rival)?.ready ?? false} showReady={!counting} />
       </div>
 
       <ul className="mt-8 w-full space-y-2 rounded-2xl border border-white/10 bg-transparent px-4 py-3 text-left">
@@ -64,11 +64,11 @@ export function DuelIntro({ snapshot, names, copy, locale, secondsLeft }: {
   );
 }
 
-function Player({ name, avatar, side, ready, showReady }: { name: string; avatar: AvatarCustomization; side: "me" | "rival"; ready: boolean; showReady: boolean }) {
+function Player({ name, avatar, side, ready, showReady, flair }: { flair?: DuelStatePayload["seats"][number]["flair"]; name: string; avatar: AvatarCustomization; side: "me" | "rival"; ready: boolean; showReady: boolean }) {
   return (
     <motion.div initial={{ x: side === "me" ? -24 : 24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="flex min-w-0 flex-1 flex-col items-center gap-2">
       <span className="relative">
-        <DuelAvatar customization={avatar} size="lg" />
+        <DuelAvatar flair={flair} customization={avatar} size="lg" />
         {showReady && ready && (
           <span className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-brand-green text-black ring-2 ring-surface-page-alt"><Check className="size-4" strokeWidth={3} /></span>
         )}

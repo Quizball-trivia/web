@@ -88,6 +88,18 @@ describe('Auction2TournamentScreen with a friendly table', () => {
     expect(screen.queryByText(/auction2\.restingManagers/)).toBeNull();
   });
 
+  it('disables a pending replay and offers a new room if the table is unavailable', () => {
+    const { state, tournament } = tableOf(4, 0, 'finished');
+    const play = vi.fn();
+    const props = { state, tournament, selfSeat: state.seats[0], serverOffsetMs: 0, finished: null, onPlayAgain: play, onExit: vi.fn() };
+    const { rerender } = render(<Auction2TournamentScreen {...props} rematchStatus="pending" />);
+    fireEvent.click(screen.getByText('friend.joining'));
+    expect(play).not.toHaveBeenCalled();
+    rerender(<Auction2TournamentScreen {...props} rematchStatus="unavailable" />);
+    fireEvent.click(screen.getByText('friend.inviteNewRoom'));
+    expect(play).toHaveBeenCalledOnce();
+  });
+
   it('ends with three on the podium and everyone else listed below, ten in all', () => {
     const { state } = show(10, 'seat-1', 0, 'finished');
     const places = screen.getAllByRole('listitem').map((item) => item.getAttribute('aria-label')).filter((label): label is string => Boolean(label && /^\d+\. /.test(label)));

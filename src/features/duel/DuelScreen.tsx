@@ -1,5 +1,7 @@
 "use client";
 
+import { RoomConnecting } from "@/features/room/RoomConnecting";
+import { SEASON_3_ENABLED } from "@/lib/config";
 import { reloadGame } from "@/lib/reloadGame";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -80,6 +82,10 @@ function DuelRoom({ matchId }: { matchId: string }) {
     router.push(roomPath);
   };
 
+  if (!snapshot && SEASON_3_ENABLED) {
+    return <Shell><RoomConnecting error={error} fatal={fatal} connected={duel.connected} resync={duel.resync} principal={duel.principal}
+      guestStatus={duel.guestStatus} locale={locale} onExit={() => router.push("/play")} /></Shell>;
+  }
   if (!snapshot) {
     const stuck = fatal ?? (error || stalled || duel.guestStatus === "refused" ? error ?? "default" : null);
     const retry = () => {

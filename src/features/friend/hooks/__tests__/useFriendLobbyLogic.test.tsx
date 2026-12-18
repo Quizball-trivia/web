@@ -200,6 +200,25 @@ describe('useFriendLobbyLogic invite links', () => {
     vi.useRealTimers();
   });
 
+  it.each(['LOBBY_READY_ERROR', 'GAME_NEEDS_RELOAD', 'LOBBY_SETTINGS_CHANGED', 'LOBBY_BUSY', 'TRANSITION_IN_PROGRESS', 'LOBBY_NOT_WAITING', 'LOBBY_MODE_REQUIRES_ACCOUNT'])('rolls back Ready after %s', async code => {
+    useRealtimeMatchStore.setState({ lobby: makeLobby('NAYRR5'), selfUserId: 'user-1' });
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: true }));
+    act(() => result.current.actions.handleReadyToggle());
+    expect(result.current.optimisticReady).toBe(true);
+    await act(async () => { useRealtimeMatchStore.getState().setError({ code, message: 'refused' }); });
+    expect(result.current.optimisticReady).toBeNull();
+  });
+
+  it('requests authoritative room state when Ready has no reply', async () => {
+    vi.useFakeTimers();
+    useRealtimeMatchStore.setState({ lobby: makeLobby('NAYRR5'), selfUserId: 'user-1' });
+    const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: true }));
+    act(() => result.current.actions.handleReadyToggle());
+    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(mocks.socketEmit).toHaveBeenCalledWith('lobby:resync');
+    expect(result.current.optimisticReady).toBeNull();
+  });
+
   it('joins a concrete invite code instead of creating a lobby even if host query state is present', async () => {
     renderHook(() =>
       useFriendLobbyLogic({ roomCode: 'NAYRR5', isHost: true }),
@@ -639,6 +658,19 @@ describe('useFriendLobbyLogic duel rooms', () => {
     mocks.socketEmit.mockImplementation(() => undefined);
     useRealtimeMatchStore.getState().reset();
     useFriendDuelHandoffStore.setState({ found: null });
+  });
+
+  it('gives the next duel in the same room its own handoff window', async () => {
+    vi.useFakeTimers();
+    try {
+      useRealtimeMatchStore.getState().setLobby(duelLobby('active'));
+      const { result } = renderHook(() => useFriendLobbyLogic({ roomCode: 'DUEL01', isHost: false }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(8000); });
+      expect(result.current.roomHandoffStalled).toBe(true);
+      act(() => useRealtimeMatchStore.getState().setLobby(duelLobby('waiting')));
+      act(() => useRealtimeMatchStore.getState().setLobby(duelLobby('active')));
+      expect(result.current.roomHandoffStalled).toBe(false);
+    } finally { vi.useRealTimers(); }
   });
 
   it("hands off to /duelo/<matchId> when this room's duel is found", async () => {

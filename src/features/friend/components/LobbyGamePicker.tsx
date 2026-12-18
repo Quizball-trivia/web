@@ -12,7 +12,7 @@ const filters = ["filterAll", "filterQuiz", "filterGuess", "filterStrategy", "fi
 type Filter = typeof filters[number];
 const catalog: Record<string, [string, Exclude<Filter, "filterAll">]> = {
   friendly_possession: ["quiz-match", "filterQuiz"],
-  friendly_party_quiz: ["countdown", "filterQuiz"],
+  friendly_party_quiz: ["squad-spin", "filterQuiz"],
   ranked_sim: ["football-treble", "filterQuiz"],
   football_grid: ["mini-football-grid", "filterPuzzle"],
   auction: ["auction", "filterStrategy"],
@@ -95,10 +95,10 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
   const panel = (
         <div id={id} data-catalog="" className="space-y-2 rounded-[14px] border border-white/10 bg-white/[0.03] p-2.5 backdrop-blur-sm">
           <div className="relative">
-            <Search aria-hidden className="pointer-events-none absolute top-3 left-3 size-4 text-white/70" />
+            <Search aria-hidden className="pointer-events-none absolute top-3 start-3 size-4 text-white/70" />
             <input type="search" aria-label={search} placeholder={search} value={query}
               onChange={event => setQuery(event.target.value)}
-              className="h-10 w-full rounded-[10px] border-2 border-brand-blue bg-black/40 pr-3 pl-9 text-base text-white placeholder:text-white/65 focus:ring-2 focus:ring-brand-blue focus:outline-none sm:text-sm" />
+              className="h-10 w-full rounded-[10px] border-2 border-brand-blue bg-black/40 pe-3 ps-9 text-base text-white placeholder:text-white/65 focus:ring-2 focus:ring-brand-blue focus:outline-none sm:text-sm" />
           </div>
           <div className="flex flex-wrap gap-1">
             {filters.filter(f => f === "filterAll" || games.some(game => game.group === f)).map(f => (
@@ -108,7 +108,7 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-1">
+          <div data-games="" className="grid grid-cols-2 gap-1">
             {matches.map(({ key, choice, label, src }) => {
               const overCapacity = memberCount > choicePlayable(choice, auctionRoom);
               const guestLocked = hasGuest && !LOBBY_MODES[choice.gameMode].guestAllowed;
@@ -127,11 +127,14 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
                     // show. The phone grid is its own step and always hands over to the game's setup.
                     if (mobile || choice.gameMode === "auction") close();
                   }}
-                  className={cn("flex min-h-12 scroll-mt-44 items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-xs font-semibold text-white disabled:cursor-not-allowed sm:text-[13px]",
+                  className={cn("flex min-h-12 scroll-mt-44 items-center gap-2 rounded-[10px] px-2 py-1.5 text-start text-xs font-semibold text-white disabled:cursor-not-allowed sm:text-[13px]",
                     selectedKey === key ? "bg-brand-blue" : "bg-white/5 enabled:hover:bg-white/10", overCapacity && "opacity-40")}>
                   <span aria-hidden className="size-7 shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${src})` }} />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{mobile ? label.replace(/(\d)–(\d)/g,"$1‑$2") : label}</span>
-                  {guestLocked && <Lock aria-hidden className="ml-auto size-3 shrink-0" />}
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{label.replace(/(\d+)[–‑-](\d+)/g, (_, low, high) => {
+                    const range = low + (mobile ? "‑" : "–") + high;
+                    return locale === "ar" ? `\u2066${range}\u2069` : range;
+                  })}</span>
+                  {guestLocked && <Lock aria-hidden className="ms-auto size-3 shrink-0" />}
                 </button>
               );
             })}
@@ -159,7 +162,7 @@ export function LobbyGamePicker({ mobile, tabs, selectedKey, description, member
         </div>
         <button ref={trigger} type="button" aria-expanded={open} aria-controls={open ? id : undefined}
           onClick={() => open ? close() : setOpen(true)}
-          className="ml-auto flex min-h-10 items-center gap-1 rounded-[10px] bg-brand-blue px-3 text-xs font-semibold text-white">
+          className="ms-auto flex min-h-10 items-center gap-1 rounded-[10px] bg-brand-blue px-3 text-xs font-semibold text-white">
           {t(open ? "friend.closePicker" : "friend.changeGame")}
           <ChevronDown aria-hidden className={cn("size-4", open && "rotate-180")} />
         </button>

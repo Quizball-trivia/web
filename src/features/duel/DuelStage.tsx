@@ -1,5 +1,6 @@
 "use client";
 
+import { ultimoRankedScreens } from "@/features/ultimo/UltimoRanked";
 import { useMemo, type ReactNode } from "react";
 import { buscaminasStage } from "@/features/buscaminas/buscaminas.stage";
 import { minutoStage } from "@/features/minuto/minuto.stage";
@@ -10,7 +11,7 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import type { DuelStatePayload, RoomStatePayload } from "@/lib/realtime/socket.types";
 
 /** The friend duels that have a set of their own: the very same one as their online matches. */
-const STAGES: Partial<Record<DuelStatePayload["game"], unknown>> = { pistas: pistasStage, buscaminas: buscaminasStage, minuto: minutoStage };
+const STAGES: Partial<Record<DuelStatePayload["game"], unknown>> = { ultimo: ultimoRankedScreens.stage, pistas: pistasStage, buscaminas: buscaminasStage, minuto: minutoStage };
 
 /** The duel's view with what a ranked room adds to it: who won, and the clock while it is the game's own. */
 function asRanked(snapshot: DuelStatePayload): DuelRankedView {
@@ -31,7 +32,7 @@ export function DuelStage({ snapshot, locale, nowMs, children }: { snapshot: Due
   const room = useMemo<RoomStatePayload>(() => ({
     matchId: snapshot.matchId, lobbyId: snapshot.lobbyId, game: "darts501", stateVersion: 1, status: "active", phaseToken: 1, phaseDeadlineAt: null, serverNow: snapshot.serverNow,
     me: { userId: snapshot.seats.find((s) => s.seat === snapshot.mySeat)?.userId ?? "me", admitted: true, active: true, seat: snapshot.mySeat, slot: snapshot.mySeat, ready: true },
-    seats: snapshot.seats.map((s) => ({ seat: s.seat, slot: s.seat, userId: s.userId, username: s.username, avatarUrl: s.avatarUrl, avatarCustomization: s.avatarCustomization, isGuest: s.isGuest, ready: true, connected: s.connected, admitted: true, active: true })),
+    seats: snapshot.seats.map((s) => ({ seat: s.seat, slot: s.seat, userId: s.userId, username: s.username, items: s.items, flair: s.flair, avatarUrl: s.avatarUrl, avatarCustomization: s.avatarCustomization, isGuest: s.isGuest, ready: true, connected: s.connected, admitted: true, active: true })),
     view: null, result: null,
   }), [snapshot]);
   if (!spec || !view || snapshot.seats.length !== 2) return children;

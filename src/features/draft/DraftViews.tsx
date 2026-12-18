@@ -381,7 +381,7 @@ export function RatingSheet({ c, player, spin, teams, onClose }: { c: DraftText;
 
 // ── The draft board (solo, duel, room) ─────────────────────────────────────────────────────────────────────────────
 
-export interface BoardSeat { name: string; avatar: AvatarCustomization | null; picks: (Pick | null)[]; me: boolean; active: boolean; note?: string | null }
+export interface BoardSeat { flair?: import("@/features/flair/api").Flair | null; name: string; avatar: AvatarCustomization | null; picks: (Pick | null)[]; me: boolean; active: boolean; note?: string | null }
 
 export function DraftBoard({ locale, slots, spin, league, variant, round, seats, myPicks, taken, respins, respinCost, coins, mode, notice, spinning, armed = false, seconds, waitingFor, side, pool, feed = null, initialWhy = null, initialTeam = null, undoName = null, onUndo, onSpin, onReelStop, onPick, onRespin, onExit, budget = BUDGET.total, onAcademy }: {
   locale: string; slots: Slot[]; spin: ClubSeason; league: League; variant: Variant; round: number; seats: BoardSeat[]; myPicks: (Pick | null)[];
@@ -556,7 +556,7 @@ function SeatChip({ seat, slots, c, hidden, tight, onOpen }: { seat: BoardSeat; 
   useEffect(() => { if (seat.active) self.current?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }, [seat.active]);
   return (
     <button ref={self} type="button" onClick={onOpen} aria-label={seat.me ? c.yourTeam : c.teamOf(seat.name)} className={cn("flex min-w-[8.5rem] flex-1 items-center gap-2 rounded-2xl px-2.5 text-left", tight ? "py-1" : "py-2", seat.active ? (seat.me ? "bg-brand-green/15 ring-2 ring-brand-green" : "bg-brand-blue/25 ring-2 ring-brand-blue") : "bg-surface-card")}>
-      {seat.avatar ? <DuelAvatar customization={seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
+      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-bold text-white/80">{seat.me ? c.you : seat.name}{seat.note ? ` · ${seat.note}` : ""}</span>
         <span className="block text-lg font-black leading-none tabular-nums" style={poppins}>{hidden ? `${n}/11` : <>{n ? Math.round(team.overall) : "–"}<span className="ml-1 text-[10px] font-bold text-white/70">{n}/11</span></>}</span>
@@ -1070,7 +1070,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
 function SeatHead({ seat, c }: { seat: BoardSeat; c: DraftText }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-1">
-      {seat.avatar ? <DuelAvatar customization={seat.avatar} size="sm" /> : <span className="size-12 rounded-full bg-white/15" />}
+      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="sm" /> : <span className="size-12 rounded-full bg-white/15" />}
       <p className="w-full truncate text-center text-xs font-bold">{seat.me ? c.you : seat.name}</p>
     </div>
   );
@@ -1094,7 +1094,7 @@ export function RoomTable({ locale, rows, slots, initialTeam = null, againLabel,
           <li key={r.seat.name}>
            <button type="button" onClick={() => setTeamSeat(r.seat.name)} aria-label={r.seat.me ? c.yourTeam : c.teamOf(r.seat.name)} className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left", r.seat.me ? "bg-brand-green/15 ring-1 ring-brand-green" : "bg-surface-card")}>
             <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-black", medal[i] ?? "bg-white/10")} style={poppins}>{i + 1}</span>
-            {r.seat.avatar ? <DuelAvatar customization={r.seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
+            {r.seat.avatar ? <DuelAvatar flair={r.seat.flair} customization={r.seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{r.seat.me ? c.you : r.seat.name}</p><p className="text-[11px] text-white/70">{c.teamRating} {Math.round(r.team)} · {c.finish[r.season.finish]}</p></div>
             <div className="text-right"><p className="text-lg font-black tabular-nums" style={poppins}>{record(r.season)}</p><p className="text-[11px] text-white/70 tabular-nums">{r.season.points} {c.pts}</p></div>
            </button>

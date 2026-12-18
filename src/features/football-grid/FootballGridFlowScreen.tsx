@@ -1,5 +1,6 @@
 'use client';
 
+import { FriendlyStage } from '@/features/stage/FriendlyStage';
 import { answerInputProps, composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
 
 import { StageLabel } from '@/features/stage/StageLabel';
@@ -2676,7 +2677,7 @@ export function resultNote(state: Pick<FootballGridState, 'completionReason'>, w
 export function FootballGridFlowScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale];
   const { player } = usePlayer();
   const authStatus = useAuthStore((current) => current.status);
@@ -2954,6 +2955,10 @@ export function FootballGridFlowScreen() {
   // The server countdown is 8 s: the kickoff gate holds for the first 5, then
   // the board mounts and builds in over the last 3 before the first turn.
   // A missing/zero deadline means "no countdown data": show the board rather than a frozen gate.
+  const stagePlayers = source === 'friend_lobby' && grid.opponent && selfUserId ? [
+    { id: selfUserId, name: player.username, look: player.avatarCustomization ?? { base: player.avatar } },
+    { id: grid.opponent.id, name: grid.opponent.username, look: grid.opponent.avatarCustomization ?? { base: grid.opponent.avatarUrl ?? undefined }, items: grid.opponent.items },
+  ] : [];
   const boardRevealing = grid.state?.phase === 'countdown' && (remaining <= 0 || remaining <= FOOTBALL_GRID_BOARD_REVEAL_MS);
   const gateSeconds = Math.max(1, Math.ceil((remaining - FOOTBALL_GRID_BOARD_REVEAL_MS) / 1_000));
   if (grid.state && (grid.state.phase === 'handoff' || grid.state.phase === 'loading' || (grid.state.phase === 'countdown' && !boardRevealing))) {
@@ -3000,7 +3005,7 @@ export function FootballGridFlowScreen() {
       );
     }
     return (
-      <>
+      <FriendlyStage players={stagePlayers}>
         {/* The pre-board screens froze silently when the transport dropped
             (observed: countdown stuck at 1) — surface the drop here too. */}
         {connectionDegraded && (
@@ -3029,9 +3034,12 @@ export function FootballGridFlowScreen() {
           opponentRankPoints={grid.opponent?.rp ?? null}
           playerReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId === selfUserId)?.ready)}
           opponentReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId !== selfUserId)?.ready)}
-          className="h-dvh min-h-dvh w-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+          className={cn(
+            "w-full bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat",
+            SEASON_3_ENABLED && stagePlayers.length === 2 ? "h-full min-h-0" : "h-dvh min-h-dvh",
+          )}
         />
-      </>
+      </FriendlyStage>
     );
   }
 
@@ -3062,6 +3070,7 @@ export function FootballGridFlowScreen() {
     const rematchPending = grid.rematch?.status === 'pending';
     const accepted = Boolean(grid.rematch?.acceptedUserIds.includes(selfUserId));
     return (
+      <FriendlyStage players={stagePlayers} winner={grid.state.winnerUserId ?? null}>
       <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
         <div className="mx-auto max-w-3xl text-center font-poppins">
           <div className="mx-auto max-w-xl">
@@ -3113,11 +3122,15 @@ export function FootballGridFlowScreen() {
               <button type="button" onClick={handleFindNew} className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">{copy.newOpponent}</button>
             )}
             {rematchPending && !accepted && <button type="button" onClick={grid.actions.declineRematch} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.declineRematch}</button>}
+            {source === 'friend_lobby' && !rematchPending && (
+              <button type="button" onClick={() => { grid.actions.clear(); router.push('/play/friend'); }} className="w-full rounded-2xl bg-brand-blue px-6 py-4 font-bold text-white">{t('friendHub.title')}</button>
+            )}
             <GuestResultsCta />
             <button type="button" onClick={() => { grid.actions.clear(); router.push('/play'); }} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.backToPlay}</button>
           </div>
         </div>
       </main>
+      </FriendlyStage>
     );
   }
 

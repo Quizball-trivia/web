@@ -5,14 +5,14 @@ import { LobbyGamePicker, type MobilePicker } from "./LobbyGamePicker";
 import { optimizedRemoteImageProps } from "@/lib/images/remoteImage";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { Check, Eye, EyeOff, Lock, Search, Shuffle, Swords, Trophy } from "lucide-react";
+import { Check, Eye, EyeOff, Lock, Search, Shuffle, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { CategorySummary } from "@/lib/domain";
 import type { DuelGameId, LobbyGameMode, LobbySeenGame, LobbySettings as LobbySettingsState, LobbyState, RoomGameId } from "@/lib/realtime/socket.types";
 import { DUEL_GAMES_ENABLED, ROOM_GAMES_ENABLED } from "@/lib/config";
-import { auctionRoomSize, DUEL_GAME_LABEL_KEYS, LOBBY_MODES, type LobbyModeChoice, modeChoiceKey, roomGameLabels, ROOM_GAMES, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
+import { auctionRoomSize, LOBBY_MODES, type LobbyModeChoice, modeChoiceKey, roomGameLabels, ROOM_GAMES, settingsChoiceKey } from "@/lib/lobby/lobbyModes";
 import { FootballRaceOptions } from "./FootballRaceOptions";
 import { CodenamesRoomOptions } from './CodenamesRoomOptions';
 import { RoomGameOptions } from "./RoomGameOptions";
@@ -795,20 +795,6 @@ export function LobbySettings({
           </div>
         )}
 
-        {mode === 'duel' && duelGame && (
-          <div className="flex flex-col items-center gap-2.5 rounded-[14px] border border-brand-blue/30 bg-brand-blue/10 p-5 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-blue">
-              <Swords className="size-7 text-brand-yellow" strokeWidth={2.5} />
-            </div>
-            <h4
-              className="uppercase text-white"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
-            >
-              {t(DUEL_GAME_LABEL_KEYS[duelGame])}
-            </h4>
-          </div>
-        )}
-
         {mode === 'room_game' && roomGame && roomGame === serverRoomGame &&
           ['shared_player', 'codenames', 'draft', 'football_race'].includes(roomGame) && (
           <div className="rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
@@ -876,7 +862,7 @@ export function LobbySettings({
             )}>
               {isPublic ? <Eye className="size-4 text-white" /> : <EyeOff className="size-4 text-brand-slate" />}
             </div>
-            <div className="min-w-0 text-left [overflow-wrap:anywhere]">
+            <div className="min-w-0 text-start [overflow-wrap:anywhere]">
               <div
                 className="text-white"
                 style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
@@ -899,7 +885,7 @@ export function LobbySettings({
           )}>
             <div className={cn(
               "absolute top-0.5 size-5 rounded-full bg-white transition-all shadow-sm",
-              isPublic ? "left-[18px]" : "left-0.5"
+              isPublic ? "start-[18px]" : "start-0.5"
             )} />
           </div>
         </button>
@@ -929,7 +915,7 @@ export function LobbySettings({
               )}>
                 <Shuffle className={cn("size-4", isRandom ? "text-surface-page" : "text-brand-slate")} />
               </div>
-              <div className="min-w-0 text-left [overflow-wrap:anywhere]">
+              <div className="min-w-0 text-start [overflow-wrap:anywhere]">
                 <div
                   className="text-white"
                   style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
@@ -950,7 +936,7 @@ export function LobbySettings({
             )}>
               <div className={cn(
                 "absolute top-0.5 size-5 rounded-full bg-white transition-all shadow-sm",
-                isRandom ? "left-[18px]" : "left-0.5"
+                isRandom ? "start-[18px]" : "start-0.5"
               )} />
             </div>
           </button>
@@ -966,13 +952,13 @@ export function LobbySettings({
                   : t("friend.pickCategoryClassic")}
               </p>
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-white/45" />
+                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 size-4 text-white/45" />
                 <input
                   type="text"
                   placeholder={t("friend.searchCategoryPlaceholder")}
                   value={categorySearch}
                   onChange={(e) => setCategorySearch(e.target.value)}
-                  className="h-11 w-full rounded-[14px] border-2 border-brand-blue bg-transparent pl-10 pr-3 text-sm uppercase text-white outline-none placeholder:text-white/40 placeholder:tracking-[0.06em] focus:outline-none"
+                  className="h-11 w-full rounded-[14px] border-2 border-brand-blue bg-transparent ps-10 pe-3 text-sm uppercase text-white outline-none placeholder:text-white/40 placeholder:tracking-[0.06em] focus:outline-none"
                   style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.04em' }}
                 />
               </div>
@@ -1018,7 +1004,7 @@ export function LobbySettings({
                           : <span className="text-xl">{cat.icon}</span>
                         }
                       </div>
-                      <span className="flex-1 text-left text-sm truncate">{cat.name}</span>
+                      <span className="flex-1 text-start text-sm truncate">{cat.name}</span>
                       {supportsSecondHalf && (isSelected || isNextSecondHalf) && (
                         <span
                           className={cn(

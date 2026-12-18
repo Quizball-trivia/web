@@ -155,18 +155,18 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
   const title = winner === null ? c.draw : winner === me ? c.win : c.lose;
   return (
     <div className="flex flex-1 flex-col" data-cx-result>
-      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 rounded-3xl bg-brand-blue px-5 pb-5 pt-5 text-center">
+      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`mt-6 rounded-3xl ${winner === me ? "bg-brand-green text-black" : "bg-brand-blue"} px-5 pb-5 pt-5 text-center`}>
         <p className="text-4xl font-black uppercase" style={poppins}>{title}</p>
-        {state.result?.reason === "forfeit" && <p className="mt-1 text-sm font-bold text-white/70">{c.byForfeit}</p>}
+        {state.result?.reason === "forfeit" && <p className="mt-1 text-sm font-bold opacity-70">{c.byForfeit}</p>}
         <div className="mt-5 flex items-center justify-center gap-5">
           {([me, rival] as CxSeat[]).map((seat, i) => (
             <div key={seat} className="flex items-center gap-5">
-              {i === 1 && <span className="text-2xl font-black text-white/50">–</span>}
+              {i === 1 && <span className="text-2xl font-black opacity-50">–</span>}
               <div className="flex flex-col items-center gap-1.5">
                 <SeatFlairAvatar customization={seats[seat].avatar} flair={seats[seat].flair} width={48}
-                  fallback={<div className={cn("rounded-full p-0.5 ring-2", seat === me ? "ring-brand-green" : "ring-white/40")}><DuelAvatar customization={seats[seat].avatar} size="md" /></div>} />
-                <span className="max-w-24 truncate text-xs font-bold text-white/85">{seat === me ? c.you : seats[seat].name}</span>
-                <SeatFlairTitle flair={seats[seat].flair} className="max-w-28 justify-center" />
+                  fallback={<div className={cn("rounded-full p-0.5 ring-2", winner === me ? "ring-black/60" : seat === me ? "ring-brand-green" : "ring-white/40")}><DuelAvatar customization={seats[seat].avatar} size="md" /></div>} />
+                <span className="max-w-24 truncate text-xs font-bold opacity-85">{seat === me ? c.you : seats[seat].name}</span>
+                <SeatFlairTitle flair={seats[seat].flair} className="max-w-28 justify-center rounded-full bg-black/55 px-2 py-[3px]" />
                 <span className="text-4xl font-black tabular-nums" style={poppins}>{state.scores[seat]}</span>
               </div>
             </div>

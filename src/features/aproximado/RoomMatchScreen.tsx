@@ -113,9 +113,10 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   const toRoom = () => router.push(roomPath);
   const exit = () => router.push("/play");
 
-  // Season 3: two players meet on the show set, board and result alike. A bigger table keeps its party screen.
-  const duel = snapshot?.seats.filter((s) => s.seat !== null).length === 2;
-  const onStage = useMemo(() => (view && duel ? roomClosestView(snapshot?.status === "completed" ? { ...view, phase: "over" } : view, deadline ?? null) : null), [view, duel, snapshot?.status, deadline]);
+  const playerCount = snapshot?.seats.filter(s => s.seat !== null).length ?? 0;
+  const duel = playerCount === 2;
+  const stageEligible = playerCount >= 2 && playerCount <= 6 && snapshot?.me.admitted;
+  const onStage = useMemo(() => (view && stageEligible ? roomClosestView(snapshot?.status === "completed" ? { ...view, phase: "over" } : view, deadline ?? null) : null), [view, stageEligible, snapshot?.status, deadline]);
   const staged = SEASON_3_ENABLED && onStage !== null && (snapshot?.status === "active" || snapshot?.status === "completed") && !fatal && layout === "party";
 
   let body: React.ReactNode;
@@ -157,17 +158,17 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   } else if (view) {
     body = (
       <AproximadoBoard view={view} locale={locale} secondsLeft={secondsLeft} busy={room.inFlight > 0} connected={room.connected} error={error}
-        onGuess={(value) => room.guess(view.round, value)} onLeave={room.leave} retry={room.retained?.round === view.round ? room.retained.value : null} layout={staged ? "stage" : layout} />
+        onGuess={(value) => room.guess(view.round, value)} onLeave={room.leave} retry={room.retained?.round === view.round ? room.retained.value : null} layout={staged && duel ? "stage" : layout} />
     );
   } else {
     body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/60" /></div>;
   }
   const boardShown = snapshot?.status === "active" && snapshot.me.active && view && view.phase !== "intro" && !fatal;
-  const screen = <AproximadoFrame wide={layout === "party" && Boolean(boardShown) && !staged}>{body}</AproximadoFrame>;
+  const screen = <AproximadoFrame clear={staged} wide={layout === "party" && Boolean(boardShown) && (!staged || !duel)}>{body}</AproximadoFrame>;
   if (!staged || !onStage) return screen;
   return (
     <div className="fixed inset-0 z-40">
-      <RoomStage key={snapshot!.matchId} spec={closestStage} snapshot={snapshot!} view={onStage} wide={false} locale={locale} nowMs={room.nowMs}>{screen}</RoomStage>
+      <RoomStage key={snapshot!.matchId} spec={closestStage} snapshot={snapshot!} view={onStage} wide={!duel} locale={locale} nowMs={room.nowMs}>{screen}</RoomStage>
     </div>
   );
 }

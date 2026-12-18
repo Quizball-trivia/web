@@ -5,12 +5,14 @@ import { cn } from '@/lib/utils';
  *  again). Flat brand-green, uppercase, with a tap-scale. `size` covers the few
  *  width/height variants the screens use. */
 export function AuctionPrimaryButton({
+  disabled,
   onClick,
   children,
   size = 'full',
   variant = 'solid',
   className,
 }: {
+  disabled?: boolean;
   onClick?: () => void;
   children: React.ReactNode;
   size?: 'full' | 'auto' | 'wide';
@@ -21,6 +23,7 @@ export function AuctionPrimaryButton({
     <motion.button
       type="button"
       whileTap={{ scale: 0.97 }}
+      disabled={disabled}
       onClick={onClick}
       className={cn(
         'flex items-center justify-center rounded-[20px] font-poppins font-semibold uppercase text-white shadow-none transition-colors hover:shadow-none',

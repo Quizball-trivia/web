@@ -35,7 +35,7 @@ function TeamPill({ c, players, left, mine, active, label, bot }: { c: Codenames
         )}
         {players.map((p) => (
           <span key={p.seat} className={cn("relative", p.status !== "in" && "opacity-40")} title={p.name}>
-            <DuelAvatar customization={p.avatar} size="xs" />
+            <DuelAvatar flair={p.flair} customization={p.avatar} size="xs" />
             {p.scout && <Eye className="absolute -bottom-1 -right-1 size-3.5 rounded-full bg-white p-0.5 text-black" aria-label={c.scout} />}
           </span>
         ))}
@@ -229,7 +229,7 @@ export function CodenamesTeams({ view, locale, error, onSend, onExit, onBoard }:
         </div>
         <p className="mt-3 flex items-center gap-1 text-[11px] font-black uppercase tracking-wide text-white/55"><Eye className="size-3" />{c.scout}</p>
         <div className="mt-1 flex items-center gap-2 rounded-2xl bg-black/20 px-2 py-1.5">
-          {scout ? (<><DuelAvatar customization={scout.avatar} size="xs" /><span className="min-w-0 flex-1 truncate text-sm font-bold">{name(scout)}</span></>)
+          {scout ? (<><DuelAvatar flair={scout.flair} customization={scout.avatar} size="xs" /><span className="min-w-0 flex-1 truncate text-sm font-bold">{name(scout)}</span></>)
             : <span className="flex-1 py-1.5 pl-1 text-sm font-semibold text-white/45">{c.noScout}</span>}
           {!imScout && (
             <button type="button" onClick={() => onSend({ type: "join", team: t, scout: true })}
@@ -240,7 +240,7 @@ export function CodenamesTeams({ view, locale, error, onSend, onExit, onBoard }:
         <ul className="mt-1 space-y-1.5">
           {guessers.map((p) => (
             <li key={p.seat} className="flex items-center gap-2 rounded-2xl bg-black/20 px-2 py-1.5">
-              <DuelAvatar customization={p.avatar} size="xs" />
+              <DuelAvatar flair={p.flair} customization={p.avatar} size="xs" />
               <span className="min-w-0 flex-1 truncate text-sm font-bold">{name(p)}</span>
             </li>
           ))}
@@ -270,7 +270,7 @@ export function CodenamesTeams({ view, locale, error, onSend, onExit, onBoard }:
           <div className="mt-1.5 flex flex-wrap gap-2">
             {unseated.map((p) => (
               <span key={p.seat} className="flex items-center gap-1.5 rounded-full bg-white/10 py-0.5 pl-0.5 pr-3 text-sm font-bold">
-                <DuelAvatar customization={p.avatar} size="xs" />{name(p)}
+                <DuelAvatar flair={p.flair} customization={p.avatar} size="xs" />{name(p)}
               </span>
             ))}
           </div>

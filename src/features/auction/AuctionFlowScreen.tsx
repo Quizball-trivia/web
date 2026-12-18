@@ -1,5 +1,7 @@
 'use client';
 
+import { getSocket } from '@/lib/realtime/socket-client';
+import { toast } from 'sonner';
 import { GuestResultsCta } from '@/features/friend/components/GuestResultsCta';
 import { GUEST_LOBBIES_ENABLED } from '@/lib/config';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
@@ -225,6 +227,9 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   // Auction 2.0 runs on its own events. Which mode a table plays is the
   // server's call: the search is the same, and whichever state arrives decides
   // the screens.
+  const rematching = useRef(false);
+  const [rematchStatus, setRematchStatus] = useState<'pending' | 'unavailable'>();
+  useEffect(() => () => { rematching.current = false; }, []);
   const auction2 = useAuction2Match({ enabled: realtimeEnabled, selfUserId: principal.userId });
   const {
     state,
@@ -416,6 +421,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
   const reattaching = retryingBlocked || (blockedTries > 0 && search?.phase === 'starting');
 
   const handleExit = useCallback(() => {
+    rematching.current = false;
     router.push('/play');
   }, [router]);
 
@@ -500,8 +506,30 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
         )}
         selfCustomization={avatarCustomization}
         playerClubId={authUser?.favorite_club ?? null}
-        // A friendly table's room closed with the match: playing again means a new room, not the ranked queue.
-        onPlayAgain={auction2.state.friendly ? () => { auction2.reset(); router.push('/friend/room/new?game=auction'); } : handlePlayAgain}
+        rematchStatus={rematchStatus}
+        onPlayAgain={auction2.state.friendly ? async () => {
+          if (rematching.current || !auction2.state) return;
+          if (rematchStatus === 'unavailable') {
+            auction2.reset();
+            router.push('/friend/room/new?game=auction');
+            return;
+          }
+          rematching.current = true;
+          setRematchStatus('pending');
+          try {
+            const code = await getSocket().timeout(10000).emitWithAck('lobby:auction_rematch', auction2.state.matchId);
+            if (!rematching.current) return;
+            if (!code) throw new Error('Rematch room unavailable');
+            auction2.reset();
+            router.push(`/friend/room/${code}?source=rematch`);
+          } catch {
+            if (!rematching.current) return;
+            setRematchStatus('unavailable');
+            toast.error(t('friend.toastJoinFailed'));
+          } finally {
+            rematching.current = false;
+          }
+        } : handlePlayAgain}
         onExit={handleExit}
       />
     );

@@ -23,12 +23,15 @@ describe("Stat Sniper: play with friends entry points", () => {
     expect(click.defaultPrevented).toBe(true);
   });
 
-  it("carousel dialog after today's daily: no solo button, when it unlocks, friends still open", () => {
+  it("carousel dialog after today's daily: no solo button, when it unlocks, friends still open", async () => {
     const onPlayWithFriends = vi.fn();
-    render(<StatSniperModeModal isOpen onOpenChange={vi.fn()} completed unlockLabel="12h 50m" onPlaySolo={vi.fn()} onPlayWithFriends={onPlayWithFriends} />);
+    const { unmount } = render(<StatSniperModeModal isOpen onOpenChange={vi.fn()} completed unlockLabel="12h 50m" onPlaySolo={vi.fn()} onPlayWithFriends={onPlayWithFriends} />);
     expect(screen.queryByRole("button", { name: /jugar el reto de hoy/i })).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("12h 50m");
     fireEvent.click(screen.getByRole("button", { name: /jugar con amigos/i }));
     expect(onPlayWithFriends).toHaveBeenCalledOnce();
+    // Radix restores focus on the next tick. Let it dispatch inside this jsdom instance.
+    unmount();
+    await new Promise(resolve => setTimeout(resolve, 0));
   });
 });

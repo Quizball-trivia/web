@@ -138,11 +138,6 @@ export function settingsChoiceKey(settings: { gameMode: LobbyGameMode; duelGame?
   });
 }
 
-/** Generic friend rooms start in Auction (owner 2026-12-16). Explicit game links take precedence. */
-export function defaultFriendGame() {
-  return { gameMode: "auction" } as const;
-}
-
 /** Localized names shared by live presence and public room cards. */
 export const gameNames: Record<string, MessageKey> = {
   friendly_possession: "playSeason3.quizMatch",

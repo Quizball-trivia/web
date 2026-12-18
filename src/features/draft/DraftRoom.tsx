@@ -30,7 +30,7 @@ function useSecondsLeft(deadline: number, nowMs: () => number, live: boolean): n
 
 const seatsOf = (view: DraftRoomView, snapshot: RoomStatePayload, labels: { away: string; left: string }): BoardSeat[] => {
   const rows = wordSeats(snapshot, view.status.map((status, seat) => ({ seat, status, score: 0 })));
-  return view.picks.map((picks, seat) => ({ name: rows[seat]?.name ?? "—", avatar: rows[seat]?.avatar ?? null, picks, me: seat === view.you, active: view.activeSeat === seat, note: view.status[seat] === "away" ? labels.away : view.status[seat] === "withdrawn" ? labels.left : null }));
+  return view.picks.map((picks, seat) => ({ name: rows[seat]?.name ?? "—", flair: rows[seat]?.flair, avatar: rows[seat]?.avatar ?? null, picks, me: seat === view.you, active: view.activeSeat === seat, note: view.status[seat] === "away" ? labels.away : view.status[seat] === "withdrawn" ? labels.left : null }));
 };
 
 function Board({ view, snapshot, room, locale, error }: { view: DraftRoomView; snapshot: RoomStatePayload; room: RoomConnection<DraftRoomCommand>; locale: string; error: string | null }) {

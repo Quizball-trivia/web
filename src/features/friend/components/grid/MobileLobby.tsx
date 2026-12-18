@@ -1,3 +1,4 @@
+import { DuelAvatar, seatAvatar } from "@/features/duel/DuelAvatar";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CheckCircle2, Copy, Link2, LogOut, Pause, Play, SlidersHorizontal, Users, X } from "lucide-react";
 import { toast } from "sonner";
@@ -87,7 +88,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
       <header className={styles.top}>
         {onLeave && <button disabled={leaving} aria-label={t("friend.leaveLobby")} onClick={onLeave}><LogOut size={18} className="ltr:-scale-x-100"/></button>}
         <h1>{name || t("friend.friendlyLobby")}</h1>
-        <button disabled={!code} aria-label={t("friend.copyLobbyCode")} onClick={()=>copy(false)}>{code}<Copy size={15}/></button>
+        <button data-room-code="" disabled={!code} aria-label={t("friend.copyLobbyCode")} onClick={()=>copy(false)}>{code}<Copy size={15}/></button>
         <button disabled={!code} aria-label={t("friend.copyInviteLink")} onClick={()=>copy(true)}><Link2 size={17}/>{t("friend.gridInvite")}</button>
         {resizeTeam && <button aria-label="Preview controls" onClick={()=>preview.current?.showModal()}><SlidersHorizontal size={17}/></button>}
       </header>
@@ -106,10 +107,11 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
         {h2h && count===2 && h2h.total>0 && <p>{t("friend.headToHead")}<span>{h2h.winsA} – {h2h.winsB}</span></p>}
         {hostStrip}
         {members.map(m=>{
-          const label = <>{m.username}{m.isHost && <HostCrown className="ml-2 align-middle"/>}<span>{t(m.isReady?"friend.ready":"friend.waiting")}</span></>;
+          const label = <><DuelAvatar customization={seatAvatar(m)} size="sm" flair={m.flair}/>
+            <bdi className="min-w-0 flex-1 text-start">{m.username}{m.isGuest && <small className="ms-1">{t("friend.guestBadge")}</small>}</bdi>{m.isHost && <HostCrown className="ms-2 align-middle"/>}<span>{t(m.isReady?"friend.ready":"friend.waiting")}</span></>;
           return onPickHost && m.userId !== myUserId
-            ? <p key={m.userId}><button type="button" data-pick-host={m.userId} aria-label={`${t("lobbyHost.makeHost")}: ${m.username}`} onClick={()=>onPickHost(m.userId)} className="flex w-full items-center justify-between gap-2 text-left">{label}</button></p>
-            : <p key={m.userId}>{label}</p>;
+            ? <div data-roster-row="" key={m.userId}><button type="button" data-pick-host={m.userId} aria-label={`${t("lobbyHost.makeHost")}: ${m.username}`} onClick={()=>onPickHost(m.userId)} className="flex w-full items-center justify-between gap-2 text-start">{label}</button></div>
+            : <div data-roster-row="" key={m.userId}>{label}</div>;
         })}
       </div>}
       <div hidden={section==="players"} data-browsing={section==="games"}>

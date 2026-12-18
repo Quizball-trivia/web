@@ -25,7 +25,7 @@ function usePeople(snapshot: RoomStatePayload, seats: number) {
     const bySeat = new Map(snapshot.seats.filter((s) => s.seat !== null).map((s) => [s.seat!, s]));
     return Array.from({ length: seats }, (_, seat) => {
       const who = bySeat.get(seat);
-      return { seat, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(seat), avatarCustomization: null, avatarUrl: null, isGuest: true }) };
+      return { seat, flair: who?.flair, name: who?.username ?? "—", avatar: seatAvatar(who ?? { userId: String(seat), avatarCustomization: null, avatarUrl: null, isGuest: true }) };
     });
   }, [snapshot.seats, seats]);
 }

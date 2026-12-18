@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { useAuthStore } from "@/stores/auth.store";
 import { renderHook } from "@testing-library/react";
 
 import { LEGACY_BALL_IMAGE, ballImage, matchBallImage, setBallStyle, useMatchBallImage } from "../zoneMatch.ballSkin";
@@ -20,7 +21,10 @@ describe("the match's 2D ball picture", () => {
     setBallStyle("classic");
   });
 
-  it.runIf(SEASON_3)("flag on: your equipped design's toon picture", () => {
+  it.runIf(SEASON_3)("flag on: your equipped design's toon picture", ({ onTestFinished }) => {
+    const before = useAuthStore.getState();
+    onTestFinished(() => useAuthStore.setState(before));
+    useAuthStore.setState({ status: "authenticated", user: { id: "ball-test" } } as never);
     setBallStyle("aztec86");
     const { result } = renderHook(() => useMatchBallImage());
     expect(result.current).toBe(ballImage("aztec86"));

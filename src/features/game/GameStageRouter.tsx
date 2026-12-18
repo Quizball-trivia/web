@@ -743,6 +743,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
       if (isPartyQuizMatch && final) {
         return (
           <PartyQuizResultsScreen
+            showStadium
             finalResults={final}
             participants={realtimeMatch?.participants ?? []}
             selfUserId={selfUserId}

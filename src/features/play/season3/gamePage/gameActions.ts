@@ -44,7 +44,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
     case "ranked":
       add("online", QUIZ_MATCH_HREF);
       if (ZONE_BOT_ENABLED && process.env.NEXT_PUBLIC_NATIVE_ZONE_QUEUE === "1") add("zone", "/ranked2");
-      add("friends", "/play/friend");
+      add("friends", isRoomGameEnabled("zone_match", roomGames) ? "/friend/room/new?room=zone_match" : "/play/friend");
       break;
     case "grid":
       add("online", "/tic-tac-toe?source=matchmaking&pack=european");

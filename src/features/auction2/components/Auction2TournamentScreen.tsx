@@ -56,6 +56,7 @@ interface Auction2TournamentScreenProps {
   pickedTactic?: Auction2Tactic | null;
   /** Change tactic in the window after the first matchday. */
   onTactic?: (tactic: Auction2Tactic) => void;
+  rematchStatus?: 'pending' | 'unavailable';
   onPlayAgain: () => void;
   onExit: () => void;
 }
@@ -75,6 +76,7 @@ export function Auction2TournamentScreen({
   finished,
   pickedTactic = null,
   onTactic,
+  rematchStatus,
   onPlayAgain,
   onExit,
 }: Auction2TournamentScreenProps) {
@@ -306,7 +308,9 @@ export function Auction2TournamentScreen({
             <TournamentNumbers state={state} tournament={tournament} selfSeatId={self} />
             {stage.kind === 'done' && (
               <div className="sticky bottom-3 z-20 flex flex-col gap-2 sm:flex-row">
-                <AuctionPrimaryButton onClick={onPlayAgain}>{t('auction2.playAgain')}</AuctionPrimaryButton>
+                <AuctionPrimaryButton disabled={rematchStatus === 'pending'} onClick={onPlayAgain}>
+                  {t(rematchStatus === 'pending' ? 'friend.joining' : rematchStatus === 'unavailable' ? 'friend.inviteNewRoom' : 'auction2.playAgain')}
+                </AuctionPrimaryButton>
                 <AuctionPrimaryButton onClick={onExit} variant="outline">{t('auction2.exit')}</AuctionPrimaryButton>
               </div>
             )}

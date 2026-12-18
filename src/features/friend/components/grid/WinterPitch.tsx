@@ -1,7 +1,9 @@
 "use client";
 
+import { seatAvatar } from "@/features/duel/DuelAvatar";
 import { memo, useEffect, useRef } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useMatchBallImage } from "@/features/zone-match/zoneMatch.ballSkin";
 import { Crown } from "lucide-react";
 import type { LobbyMember } from "@/lib/realtime/socket.types";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
@@ -12,13 +14,15 @@ import { BALL_R, PIVOT, type CardBall } from "@/features/card-animations/moves";
 import styles from "./winter.module.css";
 
 // Ready changes should only update the name tag, not rebuild the layered avatar.
-const PlayerBody = memo(function PlayerBody({id, customization, seed, rigs}: {
+const PlayerBody = memo(function PlayerBody({id, customization, avatarUrl, isGuest, seed, rigs}: {
   id: string;
   customization: LobbyMember["avatarCustomization"];
+  avatarUrl: LobbyMember["avatarUrl"];
+  isGuest: LobbyMember["isGuest"];
   seed: number;
   rigs: React.RefObject<Map<string, FullBodyEls>>;
 }) {
-  return <div data-body><AvatarFullBody customization={customization??null} movingArms seed={seed}
+  return <div data-body><AvatarFullBody customization={seatAvatar({ userId: id, avatarCustomization: customization, avatarUrl, isGuest })} movingArms seed={seed}
     onEls={els=>{rigs.current.set(id,els)}} className={styles.person} /></div>;
 });
 
@@ -26,6 +30,7 @@ const ground=207;
 /** `onPickHost` (host only, before the start): another player's figure becomes a button that opens "Make host". */
 export function WinterPitch({members,paused,onPickHost,pickLabel}:{members:LobbyMember[];paused:boolean;onPickHost?:(userId:string)=>void;pickLabel?:(name:string)=>string}){
   const { t } = useLocale();
+  const ballImage = useMatchBallImage();
   const root=useRef<HTMLDivElement>(null);
   const rigs=useRef(new Map<string,FullBodyEls>());
   const ball=useRef<HTMLDivElement>(null);
@@ -164,11 +169,11 @@ export function WinterPitch({members,paused,onPickHost,pickLabel}:{members:Lobby
     <div ref={shade} hidden={!members.length} className={styles.ballShade}/>
     {members.map((m,i)=><div key={m.userId} data-player={m.userId} data-seated={onRail(i,members.length)} className={styles.player}>
       <div className={styles.shadow}/>
-      <PlayerBody id={m.userId} customization={m.avatarCustomization} seed={i} rigs={rigs} />
+      <PlayerBody id={m.userId} customization={m.avatarCustomization} avatarUrl={m.avatarUrl} isGuest={m.isGuest} seed={i} rigs={rigs} />
       <span className={styles.name} data-host={m.isHost||undefined} style={{maxWidth:"var(--label)"}}>{m.isHost&&<Crown aria-label={t("lobbyHost.host")} className={styles.host} size={12} strokeWidth={2.75}/>}{m.username}{m.isReady?" ✓":""}</span>
       {onPickHost&&!m.isHost&&<button type="button" data-pick-host={m.userId} className={styles.pick}
         aria-label={pickLabel?.(m.username)??m.username} title={pickLabel?.(m.username)} onClick={()=>onPickHost(m.userId)}/>}
     </div>)}
-    <div ref={ball} hidden={!members.length} className={styles.ball} aria-hidden/>
+    <div ref={ball} hidden={!members.length} className={styles.ball} style={{ backgroundImage: `url(${ballImage})` }} aria-hidden/>
   </div>
 }

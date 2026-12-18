@@ -1,10 +1,10 @@
+import { lobbyErrorKey } from "@/lib/lobby/lobbyErrors";
 import { useGuestPrincipalStore, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
 import { roomOptionsKey } from "@/lib/realtime/roomOptionsKey";
 import { useAuthPromptStore } from '@/stores/authPrompt.store';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { defaultFriendGame } from "@/lib/lobby/lobbyModes";
 import { useLocale } from "@/contexts/LocaleContext";
 
 const LOBBY_LOCALES = ["en", "ka", "es", "pt", "de", "fr", "el", "it", "id", "ar", "tr", "ru"] as const;
@@ -79,28 +79,6 @@ export function parseFriendLobbyInviteSource(value: string | null): FriendLobbyI
 }
 
 /**
- * Lobby error codes we render our own localized copy for. Everything else falls
- * through to the server's (English) message.
- */
-const LOBBY_ERROR_COPY_KEYS: Record<string, MessageKey> = {
-  LOBBY_MODE_CAPACITY: "friend.errorModeCapacity",
-  MEMBER_BUSY: "friend.errorMemberBusy",
-  LOBBY_GUEST_LIMIT: "friend.errorGuestLimit",
-  LOBBY_FULL: "friend.inviteFullTitle",
-  LOBBY_GAME_STARTED: "friend.inviteInProgressDescription",
-  LOBBY_ENDED: "friend.inviteEndedTitle",
-  LOBBY_MODE_REQUIRES_ACCOUNT: "friend.errorModeRequiresAccount",
-  RATE_LIMITED: "friend.errorRateLimited",
-  CAPABILITY_REQUIRED: "friend.errorCapabilityRequired",
-  GAME_NEEDS_RELOAD: "friend.errorNeedsReload",
-  DUEL_UNAVAILABLE: "friend.errorDuelUnavailable",
-  ROOM_GAME_UNAVAILABLE: "friend.errorRoomGameUnavailable",
-  LOBBY_READY_LOCKED: "friend.errorReadyLocked",
-  LOBBY_SETTINGS_CHANGED: "friend.errorSettingsChanged",
-  LOBBY_SETTINGS_LOCKED: "friend.errorSettingsBusy",
-};
-
-/**
  * A duel:found this recent may still be the one the room is about to show as active (the
  * found can beat the room's lobby:state). Older ones for a waiting room are finished duels.
  */
@@ -132,9 +110,7 @@ const FRIENDLY_QUESTION_COUNT = 10;
 
 /** Copy for a failed invite join, by code: our own text for every code, never the server's English. */
 function inviteFailureKey(code: string): MessageKey {
-  if (code === "LOBBY_NOT_FOUND") return "friend.inviteExpiredReason";
-  if (code === "LOBBY_STATE_TIMEOUT") return "friend.inviteStateTimeoutReason";
-  return LOBBY_ERROR_COPY_KEYS[code] ?? "friend.toastJoinFailed";
+  return lobbyErrorKey(code, "join");
 }
 
 interface InviteJoinFailure {
@@ -342,6 +318,14 @@ export function useFriendLobbyLogic({
     // start, party transition) must show instead of a stale "ready".
     setOptimisticReadyState(null);
   }
+  useEffect(() => {
+    if (!optimisticReadyState) return;
+    const timer = window.setTimeout(() => {
+      getSocket().emit("lobby:resync");
+      setOptimisticReadyState(null);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [optimisticReadyState]);
   const otherMembers = members.filter((member) => member.userId !== selfUserId);
   const opponent = otherMembers[0];
 
@@ -430,7 +414,7 @@ export function useFriendLobbyLogic({
             ? { mode: "friendly", isPublic: false, gameMode: "room_game", roomGame: newRoomRoomGame }
             : newRoomGameMode
               ? { mode: "friendly", isPublic: false, gameMode: newRoomGameMode }
-              : { mode: "friendly", ...defaultFriendGame() },
+              : { mode: "friendly" },
       ).then((result) => {
         // null = skipped as a duplicate of the create still in flight: that one clears the flag when it answers.
         if (result) createInFlightRef.current = false;
@@ -445,7 +429,7 @@ export function useFriendLobbyLogic({
         if (!result || result.ok || leavingRef.current || inviteJoinCancelledRef.current) return;
         createdRef.current = false;
         initActionRef.current = null;
-        toast.error(tRef.current(LOBBY_ERROR_COPY_KEYS[result.code] ?? "friend.toastCreateFailed"));
+        toast.error(tRef.current(lobbyErrorKey(result.code, "create")));
       });
       logger.info("Socket emit lobby:create via command machine", { mode: "friendly", duelGame: newRoomDuelGame, roomGame: newRoomRoomGame });
       return;
@@ -827,18 +811,35 @@ export function useFriendLobbyLogic({
     let timer = ask(0);
     return () => window.clearTimeout(timer);
   }, [roomPointerKey, roomPointerRound]);
-  const roomHandoffStalled = Boolean(
+  const activeDuelId = activeLobby?.settings.gameMode === "duel" && activeLobby.status === "active" ? activeLobby.lobbyId : null;
+  const [stalledDuel, setStalledDuel] = useState<string | null>(null);
+  if (stalledDuel && stalledDuel !== activeDuelId) setStalledDuel(null);
+  useEffect(() => {
+    if (!activeDuelId) return;
+    const timer = window.setTimeout(() => setStalledDuel(activeDuelId), 8000);
+    return () => window.clearTimeout(timer);
+  }, [activeDuelId, roomPointerRound]);
+  const roomHandoffStalled = Boolean((activeDuelId && stalledDuel === activeDuelId) ||
     roomPointerKey && roomPointerStall?.key === roomPointerKey && roomPointerStall.round === roomPointerRound && roomPointerStall.answers === roomAnswers,
   );
   // A reconnect while stalled asks again by itself.
   useEffect(() => {
     if (!roomHandoffStalled) return;
     const socket = getSocket();
-    const again = () => setRoomPointerRound((n) => n + 1);
+    const again = () => {
+      if (activeDuelId) {
+        setStalledDuel(null);
+        socket.emit("lobby:resync");
+      }
+      setRoomPointerRound((n) => n + 1);
+    };
     socket.on("connect", again);
     return () => { socket.off("connect", again); };
-  }, [roomHandoffStalled]);
-  const handleRoomHandoffRetry = () => setRoomPointerRound((n) => n + 1);
+  }, [roomHandoffStalled, activeDuelId]);
+  const handleRoomHandoffRetry = () => {
+    if (activeDuelId) window.location.reload();
+    else setRoomPointerRound((n) => n + 1);
+  };
   // Not lobby:leave: the server refuses it while this player still holds a live seat (the match they never reached).
   // Back to the menu; that unused seat is withdrawn by the match's own absence rules.
   const handleRoomHandoffExit = () => router.push("/play");
@@ -871,6 +872,10 @@ export function useFriendLobbyLogic({
 
   useEffect(() => {
     if (!error) return;
+    if (["LOBBY_BUSY", "TRANSITION_IN_PROGRESS"].includes(error.code) && leavingRef.current) {
+      clearError();
+      return;
+    }
 
     const isLobbySettingsError =
       error.code === "LOBBY_READY_LOCKED" ||
@@ -914,7 +919,9 @@ export function useFriendLobbyLogic({
     }
     // The server failed the change before writing it (no rollback: the screen keeps the choice until it times out).
     if (error.code === "LOBBY_SETTINGS_ERROR") queueMicrotask(() => setSettingsRefusedVersion((current) => current + 1));
-    if (error.code === "LOBBY_SETTINGS_CHANGED" || error.code === "LOBBY_SETTINGS_LOCKED") {
+    if (["LOBBY_SETTINGS_CHANGED", "LOBBY_SETTINGS_LOCKED", "LOBBY_READY_ERROR", "LOBBY_READY_LOCKED", "GAME_NEEDS_RELOAD",
+      "LOBBY_MODE_REQUIRES_ACCOUNT", "LOBBY_GUEST_LIMIT", "LOBBY_FULL", "LOBBY_NOT_WAITING", "NOT_IN_LOBBY",
+      "LOBBY_NOT_FOUND", "TRANSITION_IN_PROGRESS", "LOBBY_BUSY"].includes(error.code)) {
       // The refused Ready never happened: without this the button would keep showing it.
       queueMicrotask(() => setOptimisticReadyState(null));
     }
@@ -925,7 +932,7 @@ export function useFriendLobbyLogic({
     queueMicrotask(() => setIsStartingMatch(false));
     if (!isInviteTransitionBusy && !isInviteNotFound) {
       // Server messages are raw English: every code gets our own copy (a join failure, or a generic room error).
-      toast.error(t(error.code === "LOBBY_JOIN_ERROR" ? inviteFailureKey(error.code) : LOBBY_ERROR_COPY_KEYS[error.code] ?? "friend.toastLobbyError"));
+      toast.error(t(error.code === "LOBBY_JOIN_ERROR" ? inviteFailureKey(error.code) : lobbyErrorKey(error.code)));
     }
     clearError();
   }, [clearError, clearStartMatchTimeout, error, expectsInviteLobby, inviteJoinFailure, isPreparingMatch, isResolvingInvite, normalizedRoomCode, t]);
@@ -1056,7 +1063,7 @@ export function useFriendLobbyLogic({
       if (!result) return;
       if (!result.ok) {
         leavingRef.current = false;
-        toast.error(tRef.current(LOBBY_ERROR_COPY_KEYS[result.code] ?? "friend.toastLeaveFailed"));
+        toast.error(tRef.current(lobbyErrorKey(result.code, "leave")));
         return;
       }
       logger.info("Socket ack lobby:leave", {

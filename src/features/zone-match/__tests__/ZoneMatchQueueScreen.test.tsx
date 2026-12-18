@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// The loadout queue is covered in ZoneMatchQueueScreen.items.test.tsx.
+vi.mock("@/lib/config", async load => ({ ...await load<typeof import("@/lib/config")>(), SEASON_3_ENABLED: false }));
+
 type Handler = (payload?: unknown) => void;
 const socket = vi.hoisted(() => {
   const handlers = new Map<string, Handler[]>();
