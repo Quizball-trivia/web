@@ -163,17 +163,20 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
     <>
       {view.phase === "intro" && <><CountIn label={c.startsIn} value={Math.max(1, secs)} /><GameBrief game="darts501" locale={locale} /></>}
       <CategoryCard className="mt-3" locale={locale} category={view.current} />
-      {stage3d && !onSet && <D501Stage className="mt-3 h-44 shrink-0 sm:h-60" darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
-      {!onSet && board}
-      {turnCard}
+      {!duel && turnCard}
+      {stage3d && !onSet && <D501Stage className={duel ? "mt-3 h-44 shrink-0 sm:h-60" : "mt-2 h-32 shrink-0 sm:h-44"} darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
+      {duel && !onSet && board}
+      {duel && turnCard}
       {feedbackLine}
+      {!duel && answerBox}
+      {!duel && board}
       {legEnd}
       <div className="mt-3 flex items-start gap-3">
         {stage3d === false && !onSet && <Dartboard darts={view.darts} className="hidden size-24 shrink-0 sm:block" />}
         <DartLog className="min-w-0 flex-1" locale={locale} darts={view.darts} who={nameOf} limit={onSet ? 4 : stage3d ? 2 : 3} />
       </div>
-      <div className="flex-1" />
-      {answerBox}
+      {duel && <div className="flex-1" />}
+      {duel && answerBox}
     </>
   );
 
