@@ -1,3 +1,4 @@
+import { loadCapabilities } from './capabilities';
 import { installSharing } from './share';
 
 const supportedDuels = ['buscaminas', 'pistas', 'ultimo', 'minuto'];
@@ -8,31 +9,21 @@ window.startQuizball = async ({ api, supabase, site, platform, version, path, lo
   window.quizball = { api, supabase, site, platform, version, send, token, enabledDuels: '' };
   // Shared repositories include browser cookies on web. The native session
   // uses only the explicit bearer or guest token, even for direct fetch calls.
-  const capabilities = new AbortController();
-  const timer = setTimeout(() => capabilities.abort(), 2500);
-  try {
-    const response = await fetch(api + '/api/v1/guest/mobile', {
-      signal: capabilities.signal,
-      credentials: 'omit',
-    });
-    if (response.ok) {
-      const state = await response.json();
-      window.quizball.zoneBot = state.zoneBot === true ? '1' : '0';
-      window.quizball.zoneRated = state.zoneRated === true ? '1' : '0';
-      window.quizball.zoneQueue = state.zoneQueue === true ? '1' : '0';
-      window.quizball.isGeorgia = state.isGeorgia === true;
-      // Older APIs omit enabledDuels. An explicit empty list disables all four.
-      const duels = state.enabledDuels === undefined ? supportedDuels : state.enabledDuels;
-      if (Array.isArray(duels)) {
-        window.quizball.enabledDuels = supportedDuels.filter((id) => duels.includes(id)).join(',');
-      }
-      window.quizball.guestRooms = state.guestRooms;
-      window.quizball.disabledRooms = Array.isArray(state.disabledRooms) ? state.disabledRooms.join(',') : '';
+  const capabilities = await loadCapabilities(api);
+  window.quizball.capabilitiesUnavailable = capabilities.unavailable === true;
+  if (capabilities.state) {
+    const state = capabilities.state;
+    window.quizball.zoneBot = state.zoneBot === true ? '1' : '0';
+    window.quizball.zoneRated = state.zoneRated === true ? '1' : '0';
+    window.quizball.zoneQueue = state.zoneQueue === true ? '1' : '0';
+    window.quizball.isGeorgia = state.isGeorgia === true;
+    // Older APIs omit enabledDuels. An explicit empty list disables all four.
+    const duels = state.enabledDuels === undefined ? supportedDuels : state.enabledDuels;
+    if (Array.isArray(duels)) {
+      window.quizball.enabledDuels = supportedDuels.filter((id) => duels.includes(id)).join(',');
     }
-  } catch {
-    /* An older or unavailable API still allows the existing games. */
-  } finally {
-    clearTimeout(timer);
+    window.quizball.guestRooms = state.guestRooms;
+    window.quizball.disabledRooms = Array.isArray(state.disabledRooms) ? state.disabledRooms.join(',') : '';
   }
   const request = window.fetch.bind(window);
   const apiOrigin = new URL(api).origin;

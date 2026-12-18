@@ -91,6 +91,25 @@ function RoomNotice({ message, login }) {
     </main>
   );
 }
+function BackToPlay() {
+  const { t } = useLocale();
+  return (
+    <button type="button" className="min-h-12 text-brand-yellow" onClick={() => router.replace('/play')}>
+      {t('navigation.home')}
+    </button>
+  );
+}
+function RetryGames() {
+  const { t } = useLocale();
+  return (
+    <div role="status" data-games-unavailable className="mx-4 my-2 flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-brand-yellow px-3 font-poppins text-sm text-black">
+      <span className="py-2">{t('common.connectionBad')}</span>
+      <button type="button" className="min-h-11 font-bold underline" onClick={router.refresh}>
+        {t('common.tryAgain')}
+      </button>
+    </div>
+  );
+}
 function Screens() {
   const path = usePathname(),
     query = useSearchParams();
@@ -107,7 +126,16 @@ function Screens() {
   }, [path, query]);
   const creating = group === 'invite' && params.code?.toLowerCase() === 'new';
   const hub = path === '/play/friend';
-  const { token, guestRooms } = window.quizball;
+  const { token, guestRooms, capabilitiesUnavailable } = window.quizball;
+  const retryGames = capabilitiesUnavailable && (path === '/play' || path.startsWith('/play/game/') || hub);
+  if (creating && capabilitiesUnavailable && (query.has('duel') || query.has('room'))) {
+    return (
+      <div className="flex min-h-dvh flex-col justify-center">
+        <RetryGames />
+        <BackToPlay />
+      </div>
+    );
+  }
   if (!token && ((guestRooms === 'closed' && (hub || group === 'invite')) ||
       (guestRooms === 'rejoin' && (hub || creating)))) {
     return <RoomNotice message="welcome.loginTitle" login />;
@@ -124,6 +152,7 @@ function Screens() {
         <div className="m-auto size-8 animate-spin rounded-full border-4 border-white/20 border-t-white" />
       }
     >
+      {retryGames && <RetryGames />}
       <Page key={path} params={promised} searchParams={search} />
     </Suspense>
   );
