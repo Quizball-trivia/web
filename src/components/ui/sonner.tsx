@@ -13,9 +13,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       mobileOffset={{ bottom: "calc(84px + env(safe-area-inset-bottom))" }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
+          "--normal-bg": "hsl(var(--popover))",
+          "--normal-text": "hsl(var(--popover-foreground))",
+          "--normal-border": "hsl(var(--border))",
         } as React.CSSProperties
       }
       {...props}
