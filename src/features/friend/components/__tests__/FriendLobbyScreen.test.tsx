@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FriendLobbyScreen } from "../FriendLobbyScreen";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -166,7 +166,9 @@ describe("FriendLobbyScreen auction rooms", () => {
     const hosting = render(<FriendLobbyScreen roomCode="AUCT01" isHost />);
     expect(document.querySelector("[data-host-strip]")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "lobbyHost.changeHost" }));
-    expect(document.querySelector("[data-change-host-sheet]")).not.toBeNull();
+    const sheet = screen.getByRole("dialog", { name: "lobbyHost.sheetTitle" });
+    expect(within(sheet).getByRole("button", { name: "common.close" })).toBeEnabled();
+    expect(within(sheet).getByRole("radio").querySelector("b")).toHaveAttribute("dir", "auto");
     hosting.unmount();
 
     mocks.useFriendLobbyLogic.mockReturnValue({ ...room, me: room.members[1] });

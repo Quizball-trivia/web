@@ -101,13 +101,13 @@ export function ChangeHostSheet({ open, members, myUserId, initial, busy, onConf
             onClick={(event) => event.stopPropagation()}
             className="relative flex max-h-[88vh] w-full max-w-[440px] flex-col rounded-t-[28px] bg-brand-blue outline-none px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 shadow-[0_30px_80px_rgba(22,69,255,0.45)] ring-1 ring-white/20 sm:rounded-[28px]"
             style={{ backgroundImage: "radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,0.18), transparent 60%), linear-gradient(180deg, transparent 40%, rgba(6,16,61,0.55) 100%)" }}>
-            <div className="absolute right-3 top-3">
-              <ModalCloseButton onClose={() => !busy && onClose()} />
+            <div className="flex shrink-0 items-center gap-3">
+              <h2 id="change-host-title" className="flex min-w-0 flex-1 items-center gap-2 text-xl font-black leading-tight text-white sm:text-2xl">
+                <Crown className="size-6 shrink-0 text-brand-yellow" strokeWidth={2.5} aria-hidden="true" />
+                {t("lobbyHost.sheetTitle")}
+              </h2>
+              <ModalCloseButton className="static shrink-0" label={t("common.close")} onClose={() => !busy && onClose()} />
             </div>
-            <h2 id="change-host-title" className="flex items-center gap-2 pr-14 text-2xl font-black text-white">
-              <Crown className="size-6 text-brand-yellow" strokeWidth={2.5} aria-hidden="true" />
-              {t("lobbyHost.sheetTitle")}
-            </h2>
             <p className="mt-2 text-sm font-medium leading-snug text-white/80">{t("lobbyHost.sheetSub")}</p>
             {others.length === 0 ? (
               <p className="mt-5 text-sm font-semibold text-white/80">{t("lobbyHost.noOne")}</p>
@@ -123,7 +123,7 @@ export function ChangeHostSheet({ open, members, myUserId, initial, busy, onConf
                           selected ? "bg-white/20 ring-brand-yellow" : "bg-black/20 ring-transparent hover:bg-black/30")}>
                         <AvatarDisplay customization={member.avatarCustomization ?? { base: member.avatarUrl ?? DEFAULT_AVATAR_SECONDARY }} size="sm" className="shrink-0 rounded-full" />
                         <span className="min-w-0 flex-1">
-                          <b className="block truncate text-[15px] font-black text-white">{member.username}</b>
+                          <b dir="auto" className="block truncate text-[15px] font-black text-white">{member.username}</b>
                           {member.isGuest && <span className="text-[11px] font-semibold uppercase tracking-wide text-white/55">{t("friend.guestBadge")}</span>}
                         </span>
                         <span className={cn("grid size-7 shrink-0 place-items-center rounded-full border-2", selected ? "border-brand-yellow bg-brand-yellow text-black" : "border-white/40")}>
@@ -137,9 +137,9 @@ export function ChangeHostSheet({ open, members, myUserId, initial, busy, onConf
             )}
             {others.length > 0 && (
               <button type="button" data-confirm-host="" disabled={!choice || busy} onClick={() => choice && onConfirm(choice.userId)}
-                className="mt-4 flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-brand-yellow text-base font-black text-black transition-transform active:scale-[0.99] disabled:opacity-50">
-                {busy ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Crown className="size-5" strokeWidth={2.5} aria-hidden="true" />}
-                {choice ? t("lobbyHost.confirm", { name: choice.username }) : t("lobbyHost.makeHost")}
+                className="mt-4 flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-brand-yellow px-3 py-2 text-base font-black text-black transition-transform active:scale-[0.99] disabled:opacity-50">
+                {busy ? <Loader2 className="size-5 shrink-0 animate-spin" aria-hidden="true" /> : <Crown className="size-5 shrink-0" strokeWidth={2.5} aria-hidden="true" />}
+                <span className="min-w-0 [overflow-wrap:anywhere]">{choice ? t("lobbyHost.confirm", { name: choice.username }) : t("lobbyHost.makeHost")}</span>
               </button>
             )}
           </motion.div>
