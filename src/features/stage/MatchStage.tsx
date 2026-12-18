@@ -227,8 +227,10 @@ function Scoreboard({ cue, className, top }: { cue: StageCue; className?: string
   const [text, setText] = useState(cue.board);
   useEffect(() => cue.subscribe((e) => e.kind === 'board' && setText(cue.board)), [cue]);
   if (!text) return null;
+  // Six three-digit scores (Darts 501) overflow the board on a phone at the normal size: tighten long lines instead.
+  const long = text.length > 24;
   return (
-    <div aria-hidden style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-yellow shadow-[0_0_14px_rgba(255,214,10,0.25)]', className)} data-stage-scoreboard>
+    <div aria-hidden style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-yellow shadow-[0_0_14px_rgba(255,214,10,0.25)]', long && 'px-2 text-[10px] tracking-normal', className)} data-stage-scoreboard>
       {text}
     </div>
   );
