@@ -117,7 +117,7 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
         {error && <p role="alert" className="text-sm font-semibold text-brand-red-light">{roomCopy.errors[error] ?? roomCopy.errors.default}</p>}
       </div>
       <div className="flex-1" />
-      <AnswerBox placeholder={c.placeholder} say={c.say} disabled={note !== null} note={note}
+      <AnswerBox className={duel ? undefined : "bottom-[104px] z-20 lg:bottom-0"} placeholder={c.placeholder} say={c.say} disabled={note !== null} note={note}
         onSubmit={(text) => room.send({ type: "answer", round: view.round, attempt: view.myAttempt, text })} />
     </>
   );

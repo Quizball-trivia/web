@@ -255,7 +255,7 @@ function ResultCard({ snapshot, names, copy, locale, onRoom, onExit }: { snapsho
     <>
     <div aria-hidden className="fixed inset-0 z-30 bg-black/55" />
     <motion.div role="dialog" aria-modal="true" initial={{ y: 40 }} animate={{ y: 0 }}
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-brand-blue px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-5 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[min(88dvh,100%)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-brand-blue px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-5 text-white shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
       <div className={cn("rounded-2xl p-3 text-center", result?.winnerSeat === me && "bg-brand-green text-black")}>
         <p className="text-3xl font-black uppercase" style={poppins}>{headline}</p>
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-start gap-3">

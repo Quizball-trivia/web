@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { footballText } from '@/components/game/FootballText';
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
@@ -290,7 +291,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       <RoundDots view={view} />
       {/* Phones keep the guess box near the thumb; reveals and desktop follow the question (no gap, nothing pushed off-screen). */}
       <div className={cn(view.phase === "guess" ? "mt-auto lg:mt-1" : "mt-1",
-        view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" && "sticky bottom-0 z-10 bg-surface-page-alt lg:static lg:bg-transparent")}>
+        view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" && cn("sticky z-20 bg-surface-page-alt lg:static lg:bg-transparent", party ? "bottom-[104px] lg:bottom-0" : "bottom-0"))}>
         {view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" ? (
           <GuessInput key={view.round} question={view.question} copy={copy} locale={locale} busy={busy || !connected} autoFocus={!confirmLeave} onSubmit={onGuess} retry={retry} />
         ) : view.phase === "guess" ? (
@@ -331,7 +332,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
       {board}
       <PartyStandingsSidebar standings={standings} roundResolved={view.phase === "reveal"} showOptions={view.phase === "guess"} />
       <PartyStandingsPill standings={standings} flyingTo={flights.map((f) => f.userId)} />
-      <PartyScoreFlights scoreFlights={flights} />
+      {typeof document !== "undefined" && createPortal(<PartyScoreFlights scoreFlights={flights} />, document.body)}
     </div>
   );
 }

@@ -148,7 +148,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   } else if (snapshot.status === "completed" && view) {
     // Its own full screen, outside AproximadoFrame: it needs the same reduced-motion policy.
     // (A ranked 1v1 uses the podium with the rank panel; the party screen is for rooms.)
-    if (layout === "party" && !online && !staged) return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
+    if (layout === "party" && !online) return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
     body = <AproximadoPodium view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit}
       extra={online ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" /> : null} roomLabel={online ? onlineCopy(locale).result.findNew : undefined} />;
   } else if (!snapshot.me.active) {

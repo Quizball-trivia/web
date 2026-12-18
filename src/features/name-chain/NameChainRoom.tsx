@@ -152,7 +152,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
   const waitingNote = !view.seats[me].alive ? g.youOut : view.turn !== null && view.turn !== me ? g.seatTurn(nameOf(view.turn), view.letter) : busy ? g.sending : !room.connected ? c.offline : null;
   const answerBox = view.phase === "turn" && (
     <>
-      <AnswerBox placeholder={c.placeholder} say={c.say} disabled={!myTurn || busy || !room.connected} note={duel && !myTurn ? g.waiting : waitingNote}
+      <AnswerBox className={duel ? undefined : "bottom-[104px] z-20 lg:bottom-0"} placeholder={c.placeholder} say={c.say} disabled={!myTurn || busy || !room.connected} note={duel && !myTurn ? g.waiting : waitingNote}
         onSubmit={(text) => room.send({ type: "answer", epoch: view.epoch, attempt: view.attempt, text })} />
       {myTurn && (
         <button type="button" disabled={busy} onClick={() => room.send({ type: "pass", epoch: view.epoch })}

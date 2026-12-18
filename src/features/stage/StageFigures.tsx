@@ -40,7 +40,7 @@ export interface FigureEls {
 export const emptyFigure = (): FigureEls => ({ root: null, art: null, plate: null, confetti: [], body: null });
 
 /** One seat's figure (memoised: posed through refs only). `plate`: its nameplate, kept above the head. */
-export const StageFigure = memo(function StageFigure({ customization, seed, els, plate, plateColor }: { customization: AvatarCustomization; seed: number; els: FigureEls; plate?: string; plateColor?: string }) {
+export const StageFigure = memo(function StageFigure({ customization, seed, els, plate, plateColor, compactPlate }: { customization: AvatarCustomization; seed: number; els: FigureEls; plate?: string; plateColor?: string; compactPlate?: boolean }) {
   return (
     <>
       <div
@@ -75,7 +75,7 @@ export const StageFigure = memo(function StageFigure({ customization, seed, els,
           className="absolute left-0 top-0"
           style={{ opacity: 0, willChange: 'transform' }}
         >
-          <span className="flex max-w-[min(30vw,7.5rem)] items-center gap-1 whitespace-nowrap rounded-full border-2 border-white/70 px-2 py-[1px] text-[10px] font-extrabold uppercase leading-[16px] text-white shadow-[0_3px_10px_rgba(0,0,0,0.45)]" style={{ background: plateColor }}>
+          <span className="flex max-w-[min(30vw,7.5rem)] items-center gap-1 whitespace-nowrap rounded-full border-2 border-white/70 px-2 py-[1px] text-[10px] font-extrabold uppercase leading-[16px] text-white shadow-[0_3px_10px_rgba(0,0,0,0.45)]" style={{ background: plateColor, maxWidth: compactPlate ? 'min(23vw, 7.5rem)' : undefined }}>
             <span className="truncate">{plate}</span>
           </span>
         </div>
@@ -165,7 +165,7 @@ export function placeFigure(els: FigureEls, pose: CutoutPose, camera: THREE.Came
     const w = measured.w;
     const x = w ? THREE.MathUtils.clamp(foot.x, w / 2 + 4, Math.max(w / 2 + 4, size.width - w / 2 - 4)) : foot.x;
     write(els.plate.style, 'opacity', opacity.toFixed(2));
-    write(els.plate.style, 'transform', `translate3d(${x.toFixed(1)}px, ${(headY - 4).toFixed(1)}px, 0) translate(-50%, -100%)`);
+    write(els.plate.style, 'transform', `translate3d(${x.toFixed(1)}px, ${Math.max(24, headY - 4).toFixed(1)}px, 0) translate(-50%, -100%)`);
     write(els.plate.style, 'zIndex', String(Math.round(foot.y) + 1));
   }
   return { x: foot.x, y: headY };
