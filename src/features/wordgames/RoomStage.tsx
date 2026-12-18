@@ -224,7 +224,7 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
         pins: (
           <>
             {Pins && <Pins view={shown} order={order} locale={locale} state={state} balls={balls} />}
-            <ShowPlates plates={plates} layout={layout} />
+            <ShowPlates names={partyLayout ? seats.map(s => s.name) : undefined} plates={plates} layout={layout} />
             <CalloutOver word={word} />
           </>
         ),

@@ -404,7 +404,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene key={shownTier} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
+          <StageScene namesOnScores={onSet && seats.length > 2} key={shownTier} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />
