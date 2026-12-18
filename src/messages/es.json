@@ -1,5 +1,6 @@
 {
   "deviceStore": {
+    "topUpsUnavailable": "No puedes comprar monedas ahora mismo. Puedes seguir usando las que tienes.",
     "month": "Mensual",
     "year": "Anual",
     "renew": "Se renueva automáticamente hasta que lo canceles.",

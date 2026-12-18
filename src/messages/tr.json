@@ -1,5 +1,6 @@
 {
   "deviceStore": {
+    "topUpsUnavailable": "Şu anda jeton satın alınamıyor. Mevcut jetonlarını kullanmaya devam edebilirsin.",
     "month": "Aylık",
     "year": "Yıllık",
     "renew": "İptal edilene kadar otomatik yenilenir.",
