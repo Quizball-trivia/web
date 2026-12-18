@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "عرض مباريات التصنيف",
-    "auctionFormat": "3–4 مدربين",
-    "matchFormat": "اختبار 1 ضد 1",
-    "gridFormat": "شبكة 3×3",
+    "auctionFormat": "4 لاعبين",
+    "extraRankedTickets": "تذاكر إضافية للمباريات المصنفة",
     "memberPerks": "سلاسل وعملات للأعضاء",
     "startStreak": "ابدأ سلسلة",
     "rankedGames": "مباريات التصنيف",

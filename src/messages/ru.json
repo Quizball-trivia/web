@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "Рейтинговые игры",
-    "auctionFormat": "3–4 тренера",
-    "matchFormat": "Дуэль 1×1",
-    "gridFormat": "Поле 3×3",
+    "auctionFormat": "4 игрока",
+    "extraRankedTickets": "Доп. билеты на рейтинговые матчи",
     "memberPerks": "Серии и монеты для участников",
     "startStreak": "Начни серию",
     "rankedGames": "Рейтинговые игры",

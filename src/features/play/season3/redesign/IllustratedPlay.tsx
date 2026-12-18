@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { skyShotBoardQuery, skyShotStreakQuery } from "../gamePage/skyShotBoardQuery";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChartNoAxesColumnIncreasing, Check, Clock3, Search, Star, Trophy, Wifi, X } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Check, Clock3, Search, Star, Swords, Trophy, UsersRound, Wifi, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { leaderboardGame, rankLayerBoardOf } from "@/features/leaderboard/boards";
 import { useRankGames, useRankLayerBoardRank } from "@/features/leaderboard/rankLayerBoards";
@@ -34,13 +34,26 @@ type Sample = boolean | "new" | "done";
 type CardProps = { card: Season3Card; env: CardEnv; preview: Sample };
 const world = { kind: "global" } as const;
 
+function Players({ slug }: { slug: string }) {
+  const { t } = useLocale();
+  if (slug === "auction") {
+    return (
+      <span className={s.players}>
+        <UsersRound size={15} strokeWidth={2.5} aria-hidden />
+        <span aria-hidden>4</span>
+        <span className="sr-only">{t("playSeason3.auctionFormat")}</span>
+      </span>
+    );
+  }
+  return <span className={s.players}><Swords size={14} strokeWidth={2.5} aria-hidden /><bdi dir="ltr">1v1</bdi></span>;
+}
+
 function Format({ slug }: { slug: string }) {
   const { t } = useLocale();
-  const format = slug === "auction" ? t("playSeason3.auctionFormat") : slug === "match" ? t("playSeason3.matchFormat") : t("playSeason3.gridFormat");
   const minutes = Math.round(GAME_DURATIONS[slug].medianSec / 60);
   return (
     <span className={s.format}>
-      <span>{format}</span>
+      <Players slug={slug} />
       <span><Clock3 size={13} aria-hidden />{t("profileCollection.playStats.minutes", { m: minutes })}</span>
     </span>
   );
@@ -60,8 +73,9 @@ function RankLabel({ slug, rank, points, rate, layer }: {
           <span className="sr-only">{t("playSeason3.position", { rank })}</span>
           <span aria-hidden>#{rank.toLocaleString(locale)}</span>
           {points != null && <span className={s.points}>{points.toLocaleString(locale)} {unit}</span>}
+          <Players slug={slug} />
         </em>
-      ) : null}
+      ) : <span className={s.format}><Players slug={slug} /></span>}
       {rate !== null && (
         <span className={s.rate}>
           <ChartNoAxesColumnIncreasing size={16} strokeWidth={3} aria-hidden />

@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "Ver jogos ranqueados",
-    "auctionFormat": "3–4 técnicos",
-    "matchFormat": "Quiz 1x1",
-    "gridFormat": "Grade 3×3",
+    "auctionFormat": "4 jogadores",
+    "extraRankedTickets": "Ingressos extras para ranqueadas",
     "memberPerks": "Sequências e moedas para membros",
     "startStreak": "Inicie uma sequência",
     "rankedGames": "Jogos ranqueados",

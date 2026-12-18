@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "Ver clasificatorias",
-    "auctionFormat": "3–4 técnicos",
-    "matchFormat": "Quiz 1v1",
-    "gridFormat": "Cuadro 3×3",
+    "auctionFormat": "4 jugadores",
+    "extraRankedTickets": "Tickets extra para clasificatorias",
     "memberPerks": "Rachas y monedas para miembros",
     "startStreak": "Inicia una racha",
     "rankedGames": "Partidas clasificatorias",

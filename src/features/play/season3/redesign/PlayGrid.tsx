@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowDown, Check, Clock3, Flame, Play, Star } from "lucide-react";
+import { ArrowDown, Check, Clock3, Flame, Play, Star, Ticket } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { GAME_DURATIONS } from "../gameDurations";
 import { GameplayPreview } from "../GameplayPreview";
@@ -11,7 +11,7 @@ export function Coin() {
   return <Image unoptimized className={s.coin} width={19} height={19} src={ART + "coin.png"} alt="" />;
 }
 function Art({ game }: { game: GameArt }) {
-  return <Image unoptimized src={`/assets/play-redesign/matchday/${game.image}`} width={480} height={320} loading="eager" alt="" />;
+  return <Image unoptimized src={`/assets/play-redesign/matchday/flat/${game.image}`} width={480} height={320} loading="eager" alt="" />;
 }
 
 // Native lazy loading can fetch the entire library several screens ahead.
@@ -175,6 +175,7 @@ export function SkyBanner({
           {played && <Check size={15} aria-hidden />}
           {played && subtitle ? subtitle : caption}
           {!played && <span><Clock3 size={13} aria-hidden />{t("profileCollection.playStats.minutes", { m: Math.round(GAME_DURATIONS["sky-shot"].medianSec / 60) })}</span>}
+          {!played && <span className={s.tickets}><Ticket size={15} strokeWidth={2.4} aria-hidden />{t("playSeason3.extraRankedTickets")}</span>}
           {played && reset && <span>{reset}</span>}
         </span>
         {!played && <span className="sr-only">{subtitle}</span>}

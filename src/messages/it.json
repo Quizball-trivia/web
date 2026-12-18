@@ -3435,9 +3435,8 @@
   },
   "playSeason3": {
     "seeRanked": "Vedi le classificate",
-    "auctionFormat": "3–4 allenatori",
-    "matchFormat": "Quiz 1v1",
-    "gridFormat": "Griglia 3×3",
+    "auctionFormat": "4 giocatori",
+    "extraRankedTickets": "Biglietti extra per le classificate",
     "memberPerks": "Serie e monete per gli iscritti",
     "startStreak": "Inizia una serie",
     "kind": {

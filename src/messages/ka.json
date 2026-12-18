@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "სარეიტინგო თამაშები",
-    "auctionFormat": "3–4 მენეჯერი",
-    "matchFormat": "1v1 ქვიზი",
-    "gridFormat": "3×3 ბადე",
+    "auctionFormat": "4 მოთამაშე",
+    "extraRankedTickets": "დამატებითი სარეიტინგო ბილეთები",
     "memberPerks": "სერია და მონეტები წევრებისთვის",
     "startStreak": "დაიწყე სერია",
     "rankedGames": "სარეიტინგო თამაშები",

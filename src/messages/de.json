@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "Ranglistenspiele",
-    "auctionFormat": "3–4 Manager",
-    "matchFormat": "1v1-Quiz",
-    "gridFormat": "3×3-Feld",
+    "auctionFormat": "4 Spieler",
+    "extraRankedTickets": "Extra Ranglisten-Tickets",
     "memberPerks": "Serien und Münzen für Mitglieder",
     "startStreak": "Starte eine Serie",
     "rankedGames": "Ranglistenspiele",

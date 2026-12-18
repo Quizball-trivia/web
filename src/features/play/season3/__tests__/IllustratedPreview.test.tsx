@@ -39,9 +39,9 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   const { container } = render(<IllustratedPlay cards={cards} env={env} preview={false} />);
   const badge = container.querySelector('[data-play-card="auction"] em');
   const auction = container.querySelector('[data-play-card="auction"]');
+  expect(auction).toHaveTextContent("playSeason3.auctionFormat");
   if (isGuest) {
     expect(badge).toBeNull();
-    expect(auction).toHaveTextContent("playSeason3.auctionFormat");
   } else {
     expect(badge).toHaveTextContent("playSeason3.position");
     expect(badge).toHaveTextContent("875 leaderboard.colAP");
@@ -84,6 +84,9 @@ it("sorts featured and library cards independently by favourites then weekly pla
   expect(container.querySelector('[data-play-card="football-chess"]')?.parentElement?.querySelector("[aria-pressed]")).toBeTruthy();
   const slugs = () => Array.from(container.querySelectorAll<HTMLElement>("[data-play-card]"), el => el.dataset.playCard);
   expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
+  for (const slug of ["match", "mini-football-grid"]) {
+    expect(container.querySelector(`[data-play-card="${slug}"]`)).toHaveTextContent("1v1");
+  }
   const auction = container.querySelector<HTMLButtonElement>('[data-play-card="auction"]')!;
   const kickOff = container.querySelector<HTMLButtonElement>('[data-play-card="match"]')!;
   act(() => auction.focus());
@@ -144,12 +147,15 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   expect(sky()).toHaveTextContent("The rarer the answer, the higher the ball");
   expect(sky()).toHaveTextContent("playSeason3.startStreak");
   expect(sky()).toHaveTextContent("+100");
-  expect(match()).toHaveTextContent("playSeason3.matchFormat");
+  expect(match()).toHaveTextContent("1v1");
+  expect(sky()).toHaveTextContent("playSeason3.extraRankedTickets");
   expect(match()).not.toHaveTextContent("%");
   rerender(page(true));
   expect(sky()).toHaveTextContent("playSeason3.streak");
   expect(sky()).toHaveTextContent("+300");
   expect(match()).toHaveTextContent("68%");
+  expect(match()).toHaveTextContent("1v1");
+  expect(sky()).toHaveTextContent("playSeason3.extraRankedTickets");
   expect(match()).toHaveTextContent("1,840 leaderboard.colRP");
   expect(queryByRole("link", { name: "playSeason3.seeRanked" })).toBeNull();
   rerender(page("done"));

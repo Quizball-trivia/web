@@ -3473,9 +3473,8 @@
   },
   "playSeason3": {
     "seeRanked": "Lihat game peringkat",
-    "auctionFormat": "3–4 manajer",
-    "matchFormat": "Kuis 1v1",
-    "gridFormat": "Papan 3×3",
+    "auctionFormat": "4 pemain",
+    "extraRankedTickets": "Tiket ranked ekstra",
     "memberPerks": "Rentetan dan koin untuk anggota",
     "startStreak": "Mulai rentetan",
     "rankedGames": "Pertandingan berperingkat",

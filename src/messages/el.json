@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "Παιχνίδια κατάταξης",
-    "auctionFormat": "3–4 μάνατζερ",
-    "matchFormat": "Κουίζ 1v1",
-    "gridFormat": "Πλέγμα 3×3",
+    "auctionFormat": "4 παίκτες",
+    "extraRankedTickets": "Έξτρα εισιτήρια κατάταξης",
     "memberPerks": "Σερί και νομίσματα για μέλη",
     "startStreak": "Ξεκίνα σερί",
     "rankedGames": "Αγώνες κατάταξης",

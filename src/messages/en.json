@@ -3471,9 +3471,8 @@
   },
   "playSeason3": {
     "seeRanked": "See ranked games",
-    "auctionFormat": "3–4 managers",
-    "matchFormat": "1v1 quiz",
-    "gridFormat": "3×3 grid",
+    "auctionFormat": "4 players",
+    "extraRankedTickets": "Extra ranked tickets",
     "memberPerks": "Streaks and coins for members",
     "startStreak": "Start a streak",
     "rankedGames": "Ranked games",
