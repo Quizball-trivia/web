@@ -20,6 +20,7 @@ import { Params, router, usePathname, useSearchParams, useParams } from './navig
 import { isSupportedLocale } from '@/lib/i18n/locale-config';
 import { storage, STORAGE_KEYS } from '@/utils/storage';
 import { useLocale } from '@/contexts/LocaleContext';
+import { isDuelGameEnabled, isRoomGameEnabled } from '@/lib/lobby/lobbyModes';
 import { hubLocaleOf, isPublicGamePath } from '@/lib/routes/publicHub';
 import { findPublishedGame } from '@/lib/seo/public-games';
 import pages from 'mobile-routes';
@@ -72,6 +73,24 @@ function Fallback() {
   useEffect(() => router.replace('/play'), []);
   return null;
 }
+// Never silently create the default Auction room for an expired game link.
+// A guest already in a room may still use its code during a provisioning drain.
+function RoomNotice({ message, login }) {
+  const { t } = useLocale();
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface-page p-6 text-center text-white">
+      <p role="alert" className="text-lg font-bold">{t(message)}</p>
+      {login && (
+        <button className="min-h-12 rounded-xl bg-brand-blue px-6 font-bold" onClick={() => window.quizball.send({ type: 'login' })}>
+          {t('welcome.signInTab')}
+        </button>
+      )}
+      <button className="min-h-12 px-4 font-bold text-brand-yellow" onClick={() => router.replace(login ? '/play' : '/play/friend')}>
+        {t(login ? 'navigation.home' : 'friend.backToFriendHub')}
+      </button>
+    </main>
+  );
+}
 function Screens() {
   const path = usePathname(),
     query = useSearchParams();
@@ -86,6 +105,19 @@ function Screens() {
   useEffect(() => {
     window.quizball.send({ type: 'route', path: path + location.search, canGoBack: !!(history.state?.gameGuard || history.state?.depth) });
   }, [path, query]);
+  const creating = group === 'invite' && params.code?.toLowerCase() === 'new';
+  const hub = path === '/play/friend';
+  const { token, guestRooms } = window.quizball;
+  if (!token && ((guestRooms === 'closed' && (hub || group === 'invite')) ||
+      (guestRooms === 'rejoin' && (hub || creating)))) {
+    return <RoomNotice message="welcome.loginTitle" login />;
+  }
+  if (creating && query.has('duel') && !isDuelGameEnabled(query.get('duel'))) {
+    return <RoomNotice message="friend.errorDuelUnavailable" />;
+  }
+  if (creating && query.has('room') && !isRoomGameEnabled(query.get('room'))) {
+    return <RoomNotice message="friend.errorRoomGameUnavailable" />;
+  }
   const content = (
     <Suspense
       fallback={
