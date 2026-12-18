@@ -16,7 +16,7 @@ const ROW_PX = 44;
  * The tower: ten slots, #1 on top. A found answer climbs from the foot of the tower into its slot; you are brand green,
  * everyone else brand blue (with the finder's face in rooms); slots revealed unfound at the end are dashed.
  */
-export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLabel, asOfLabel, compact = false, dense = false, wrapNames = false, stateLabels }: {
+export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLabel, asOfLabel, compact = false, dense = false, wrapNames = false, answer, stateLabels }: {
   list: TenableList; slots: readonly TenableSlot[]; mySeat?: number;
   /** Rank that was just found: it climbs. */
   fresh: number | null;
@@ -25,6 +25,8 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
   hiddenLabel: string; asOfLabel: (d: string) => string; compact?: boolean;
   /** Rooms on phones: shorter rows, so the tower and the answer box fit above the standings bar. */
   dense?: boolean;
+  /** Party controls stay next to the question even when the list is taller than the screen. */
+  answer?: React.ReactNode;
   /** The result: rows grow so a long name wraps in full instead of being cut off. */
   wrapNames?: boolean;
   /** Screen-reader words for a slot you found and a slot revealed unfound (the result; colour and outline alone say nothing). */
@@ -41,6 +43,7 @@ export function TenableTower({ list, slots, mySeat = 0, fresh, finder, hiddenLab
         {list.note && <p className="mt-0.5 text-[11px] font-semibold text-white/70">{footballText(list.note)}</p>}
         {list.asOf && <p className="mt-0.5 text-[11px] font-semibold text-white/50">{footballText(asOfLabel(list.asOf))}</p>}
       </header>
+      {answer}
       <ol className={cn("relative", onSet && "min-[900px]:hidden", compact ? "space-y-1" : "space-y-1.5")}>
         {slots.map((slot) => {
           const shown = slot.name !== null;

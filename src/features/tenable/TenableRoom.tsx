@@ -114,18 +114,18 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
       {error && <p role="alert" className="mt-1 text-sm font-semibold text-brand-red-light">{roomCopy.errors[error] ?? roomCopy.errors.default}</p>}
     </div>
   );
-  const tower = view.phase !== "intro" && (
-    <div className="mt-3">
-      <TenableTower list={view.current} slots={view.slots} mySeat={me} fresh={view.phase === "turn" ? fresh : null} hiddenLabel={t.hidden} asOfLabel={t.asOf} compact dense={!duel}
-        finder={(seat) => seatOf(seat)?.avatar ?? null} />
-    </div>
-  );
   const outOfLives = view.seats[me].lives === 0;
   const waitingNote = outOfLives ? t.youOut : busy ? t.sending : !room.connected ? c.offline : t.waiting;
   const answerBox = view.phase === "turn" && (
     <SuggestBox className={duel ? "z-20 max-[899px]:relative max-[899px]:bottom-auto max-[899px]:before:!hidden" : "relative z-20 bottom-auto before:!hidden"} kind={view.current.kind} release={view.current.release} locale={locale} lookup={lookup}
       placeholder={t.placeholder} say={t.say} disabled={!myTurn || busy || !room.connected} note={waitingNote}
       onSubmit={(text, pick) => room.send({ type: "answer", epoch: view.epoch, attempt: view.attempt, text, pick })} />
+  );
+  const tower = view.phase !== "intro" && (
+    <div className="mt-3">
+      <TenableTower list={view.current} slots={view.slots} mySeat={me} fresh={view.phase === "turn" ? fresh : null} hiddenLabel={t.hidden} asOfLabel={t.asOf} compact dense={!duel} answer={!duel && answerBox}
+        finder={(seat) => seatOf(seat)?.avatar ?? null} />
+    </div>
   );
   const leaveSheet = leaving && (
     <Sheet label={c.leave} asks>
@@ -171,8 +171,6 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
             </div>
           )}
           {tower}
-          <div className="flex-1" />
-          {answerBox}
         </PartyPage>
         {leaveSheet}
       </>
