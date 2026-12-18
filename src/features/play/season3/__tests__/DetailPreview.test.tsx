@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import updatedPreviews from "../previewVersions.json";
 import { useGameSeasonBoard } from "../gamePage/seasonBoard";
 import { Season3GamePage } from "../gamePage/GamePage";
 import { ranked, library } from "../redesign/art";
@@ -8,8 +9,8 @@ import { ranked, library } from "../redesign/art";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { id: "member" } }) }));
-// The desktop layout (jsdom has no matchMedia).
-vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => false }));
+const viewport = vi.hoisted(() => ({ phone: false }));
+vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => viewport.phone }));
 const auth = vi.hoisted(() => ({ status: "authenticated" }));
 vi.mock("@/features/marketing/public/PublicLinks", () => ({ SignInLink: () => <button>Sign up</button> }));
 vi.mock("@/stores/auth.store", () => ({
@@ -29,7 +30,7 @@ vi.mock("../useSeason3Cards", () => ({
 }));
 
 beforeEach(() => { vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {}); });
-afterEach(() => { auth.status = "authenticated"; cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { viewport.phone = false; auth.status = "authenticated"; cleanup(); vi.restoreAllMocks(); });
 
 it("shows each signed-in game’s own recording immediately, without a hover", () => {
   const client = new QueryClient();
@@ -39,12 +40,22 @@ it("shows each signed-in game’s own recording immediately, without a hover", (
   for (const { slug } of [...ranked, ...library, { slug: "sky-shot" }]) {
     view.rerender(<Season3GamePage slug={slug} />);
     expect(!!view.queryByText("Sky Shot streak")).toBe(slug === "sky-shot");
+    const version = updatedPreviews.includes(slug) ? "v6" : "v5";
     const video = view.container.querySelector("[data-game-page-hero] video");
-    expect(video).toHaveAttribute("poster", `/assets/play-previews/${recordingVersion(slug)}/${slug}.webp`);
-    expect(video).toHaveAttribute("src", `/assets/play-previews/${recordingVersion(slug)}/${slug}.mp4`);
+    expect(video).toHaveAttribute("poster", `/assets/play-previews/${version}/${slug}.webp`);
+    expect(video).toHaveAttribute("src", `/assets/play-previews/${version}/${slug}.mp4`);
     expect(video).toHaveAttribute("controls");
     if (slug === "auction") expect(view.container.querySelectorAll("ol li")).toHaveLength(7);
   }
+});
+
+it("places the phone Sky Shot action before its tall recording", () => {
+  viewport.phone = true;
+  const client = new QueryClient();
+  const view = render(<QueryClientProvider client={client}><Season3GamePage slug="sky-shot" /></QueryClientProvider>);
+  const controls = view.container.querySelectorAll("[data-game-action], [data-game-page-hero] video");
+  expect(controls[0]).toHaveAttribute("data-game-action");
+  expect(controls[1]?.tagName).toBe("VIDEO");
 });
 
 it("offers guests Sky Shot rules, free play, a preview and today's board without promising saved streaks", () => {
@@ -57,13 +68,6 @@ it("offers guests Sky Shot rules, free play, a preview and today's board without
   expect(view.getByText(/sign up to save your progress/i)).toBeInTheDocument();
   expect(view.getByText("Daily board")).toBeInTheDocument();
 });
-
-// Pin both clip generations. Older games still use v5 artwork.
-function recordingVersion(slug: string) {
-  return ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
-    "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
-}
-
 
 it("does not label a failed member rank as unplayed and retries both requests", () => {
   const client = new QueryClient();

@@ -74,26 +74,37 @@ it("keeps a fallback when a clip fails", async () => {
   expect(await view.findByText("tenable")).toBeTruthy();
 });
 
-it.each(["auction", "mini-football-grid", "football-chess", "sky-shot"])(
+it.each([
+  ["auction", "v5"],
+  ["football-chess", "v5"],
+  ["sky-shot", "v5"],
+  ["buscaminas", "v6"],
+  ["conexiones-futboleras", "v6"],
+  ["daily-statSniper", "v6"],
+  ["dato-falso-futbolero", "v6"],
+  ["football-codenames", "v6"],
+  ["football-darts-501", "v6"],
+  ["football-horserace", "v6"],
+  ["mini-football-grid", "v6"],
+  ["minuto", "v6"],
+  ["name-chain", "v6"],
+  ["pistas", "v6"],
+  ["shared-player", "v6"],
+  ["tenable", "v6"],
+  ["ultimo", "v6"],
+])(
   "fits the entire %s recording and poster inside the standard frame",
-  (slug) => {
+  (slug, version) => {
     const { container } = render(<GameplayPreview slug={slug} glow="orange" />);
     const video = container.querySelector("video")!;
     expect(video.width / video.height).toBe(4 / 3);
     expect(video.style.objectFit).toBe("contain");
-    expect(video.poster).toContain(`/${recordingVersion(slug)}/${slug}.webp`);
+    expect(video.poster).toContain(`/${version}/${slug}.webp`);
     intersect(true);
     vi.advanceTimersByTime(200);
-    expect(video.src).toContain(`/${recordingVersion(slug)}/${slug}.mp4`);
+    expect(video.src).toContain(`/${version}/${slug}.mp4`);
   },
 );
-
-// Pin both clip generations. Older games still use v5 artwork.
-function recordingVersion(slug: string) {
-  return ["buscaminas", "daily-statSniper", "football-darts-501", "football-horserace",
-    "mini-football-grid", "minuto", "pistas", "ultimo"].includes(slug) ? "v6" : "v5";
-}
-
 
 it.each(["reduced", "saveData", "autoplay blocked"])("keeps native detail playback available for %s", async (reason) => {
   vi.stubEnv("NEXT_PUBLIC_NATIVE_APP", "1");

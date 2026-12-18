@@ -3478,7 +3478,7 @@
     "unrankedHint": "Main bareng teman. Tanpa peringkat.",
     "position": "Posisimu #{rank}",
     "questionsToday": "7 pertanyaan baru hari ini",
-    "endsIn": "Berakhir dalam {time}",
+    "endsIn": "Sisa {time}",
     "table": "Lihat klasemen",
     "explore": "Main solo, tantang teman, atau cari lawan online.",
     "kind": {

@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Search, Star, Wifi, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { leaderboardGame, rankLayerBoardOf } from "@/features/leaderboard/boards";
-import { useRankGames, useRankLayerBoardRank } from "@/features/leaderboard/rankLayerBoards";
+import { useRankDiscovery, useRankLayerBoardRank } from "@/features/leaderboard/rankLayerBoards";
 import { useBoardRank } from "@/lib/queries/leaderboard.queries";
 import { extractFriendInviteCode } from "@/lib/friend/inviteCode";
 import { useAuthStore } from "@/stores/auth.store";
@@ -31,6 +31,7 @@ function Rank({ slug, userId, games }: { slug: string; userId: string; games: re
   const layer = rankLayerBoardOf(leaderboardGame(slug), games);
   const legacy = useBoardRank(mode, world, userId, undefined, !layer && (games !== null || mode === "auction"));
   const current = useRankLayerBoardRank(layer, world, userId, !!layer);
+  if (games === null && mode !== "auction") return null;
   const rank = (layer ? current : legacy).data?.entry.rank;
   return rank ? <em>{t("playSeason3.position", { rank })}</em> : null;
 }
@@ -46,7 +47,7 @@ function Sky({ card, env, preview }: CardProps) {
   });
   const played = !preview && (card.dailyDone || !!data?.playedToday);
   const streak = preview ? 6 : env.isGuest ? 0 : (data?.current ?? 0);
-  const reset = preview ? "9 h 14 min" : env.unlockLabel(card.slug).replace("h ", " h ").replace(/m$/, " min");
+  const reset = preview ? t("profileCollection.playStats.hoursMinutes", { h: 9, m: 14 }) : env.unlockLabel(card.slug);
   return (
     <SkyBanner
       onClick={play ? (event) => {
@@ -214,7 +215,8 @@ export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[];
   const { t } = useLocale();
   const { pending, code, setCode, enterRoom, join } = useRoomEntry(env.isGuest);
   const dialog = useRef<HTMLDialogElement>(null);
-  const games = useRankGames();
+  const discovery = useRankDiscovery();
+  const games = discovery.retry ? null : discovery.games;
   const bySlug = new Map(cards.map((card) => [card.slug, card]));
   const sky = bySlug.get("sky-shot");
   const { weeklyPlayers } = usePlayOrder();

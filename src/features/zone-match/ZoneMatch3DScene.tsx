@@ -510,12 +510,14 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
     // Two plates over each other (players side by side on screen): lift the farther one clear.
     const a = placed.player;
     const b = placed.opponent;
-    if (a.on && b.on && Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2) {
+    // Include the 36px result badges, which are absolutely positioned outside the plate boxes.
+    const separation = Math.max(36, a.h, b.h) + 4;
+    if (a.on && b.on && Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 44 && Math.abs(a.y - b.y) < separation) {
       const [top, bottom] = a.y <= b.y ? [a, b] : [b, a];
-      top.y = Math.min(top.y, bottom.y - (a.h + b.h) / 2 - 2);
+      top.y = Math.min(top.y, bottom.y - separation);
       if (top.y < insets.current.top + top.h + 6) {
         top.y = insets.current.top + top.h + 6;
-        bottom.y = top.y + (a.h + b.h) / 2 + 2;
+        bottom.y = top.y + separation;
       }
     }
     for (const side of SIDES) {

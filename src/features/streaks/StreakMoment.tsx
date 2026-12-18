@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { LifeBuoy, Snowflake, X } from "lucide-react";
+import { streakWeekdays } from "./streakWeekdays";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ import type { StreakDayState } from "@/features/rewards/rewards.api";
 import { ScoreboardNumber } from "./ScoreboardNumber";
 import { StreakFlame, type FlameMood } from "./StreakFlame";
 import { StreakWeek } from "./StreakWeek";
-import { timeLeft } from "./streakTime";
+import { useStreakCountdown } from "./useStreakCountdown";
 import { useShowingMoment } from "@/stores/moment.store";
 
 export type StreakMomentKind = "extended" | "milestone" | "saved" | "warning" | "lost";
@@ -134,7 +135,7 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
   return createPortal(
     <motion.div
       ref={rootRef}
-      className="fixed inset-0 z-[95] flex flex-col bg-surface-page text-white"
+      className="fixed inset-0 z-[95] flex flex-col overflow-x-hidden overflow-y-auto bg-surface-page text-white"
       role="dialog" aria-modal="true" aria-labelledby="streak-moment-title"
       initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}
       onKeyDown={onKeyDown}
@@ -144,7 +145,7 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
       <div className={cn("pointer-events-none absolute left-1/2 top-[34%] size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]", glow)} aria-hidden />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[repeating-linear-gradient(90deg,transparent_0_46px,hsl(var(--brand-green)/0.045)_46px_92px)] [mask-image:linear-gradient(to_top,black,transparent)]" aria-hidden />
 
-      <header className="relative flex items-center justify-between pl-4 pr-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] md:pl-8 md:pr-5">
+      <header className="relative flex shrink-0 items-center justify-between pl-4 pr-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] md:pl-8 md:pr-5">
         <span className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{tr("streak.skyTitle")}</span>
         <button
           ref={skipRef} type="button" onClick={(e) => { e.stopPropagation(); onClose(); }}
@@ -155,9 +156,9 @@ export function StreakMoment({ data, onClose, onRepair, onPlay, onBuyFreeze, rep
         </button>
       </header>
 
-      <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:flex-none md:pt-[8vh]">
+      <div className="relative mx-auto flex w-full max-w-sm grow shrink-0 flex-col justify-center px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:flex-none md:pt-[8vh]">
         <Stage key={instant ? "final" : "play"} data={data} instant={instant} tr={tr} />
-        <div className="mt-7" onClick={(e) => e.stopPropagation()}>
+        <div className="mt-7 [@media(max-height:680px)]:mt-4" onClick={(e) => e.stopPropagation()}>
           <Actions key={instant ? "final" : "play"} data={data} tr={tr} instant={instant} onClose={onClose} onRepair={onRepair} onPlay={onPlay} onBuyFreeze={onBuyFreeze} repairing={repairing} />
         </div>
       </div>
@@ -180,14 +181,8 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
     : kind === "milestone" && at(T.milestone.gold) ? "gold"
     : rolls && !at(0.12) ? "dim" : "lit";
   const fade = (delay: number) => (instant ? { initial: false as const } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.25 } });
-  const coveredDay = data.revealDay ? new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(`${data.revealDay}T00:00:00Z`)) : "";
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (kind !== "warning") return;
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(timer);
-  }, [kind]);
-  const clock = data.until ? timeLeft(data.until, now) : null;
+  const coveredDay = data.revealDay ? streakWeekdays(locale)(data.revealDay).long : "";
+  const clock = useStreakCountdown(kind === "warning" ? data.until : null, tr);
 
   const title = {
     extended: tr("streak.extendedTitle"),
@@ -207,7 +202,7 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
 
   return (
     <main className="flex flex-col items-center text-center">
-      <div className={cn("relative flex items-center justify-center", kind === "milestone" && "size-[184px]", kind === "warning" && "size-[132px]")}>
+      <div className={cn("relative flex items-center justify-center", kind === "milestone" && "size-[clamp(116px,21dvh,184px)]", kind === "warning" && "size-[clamp(96px,16dvh,132px)]")}>
         {kind === "milestone" && !instant && BURST.map((b, i) => (
           <motion.span
             key={i}
@@ -241,8 +236,8 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
 
       {kind === "warning" ? (
         <div className="mt-3 flex flex-col items-center" data-streak-clock>
-          <span className={cn("font-poppins text-[40px] font-extrabold leading-none tabular-nums", protectedTonight ? "text-brand-cyan" : "text-brand-orange")}>
-            {tr("streak.clock", { time: clock ?? "0m" })}
+          <span className={cn("font-poppins text-balance text-center text-[clamp(24px,8vw,36px)] font-extrabold leading-tight tabular-nums", protectedTonight ? "text-brand-cyan" : "text-brand-orange")}>
+            {tr("streak.clock", { time: clock ?? tr("profileCollection.playStats.minutes", { m: 0 }) })}
           </span>
         </div>
       ) : (
@@ -250,7 +245,7 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
           <ScoreboardNumber
             key={`${kind}:${data.days}`}
             from={rolls ? Math.max(0, data.days - 1) : data.days} to={data.days} delay={time.roll} play={!instant && rolls}
-            className={cn("font-poppins text-[80px] font-extrabold md:text-[92px]", kind === "milestone" ? "text-brand-gold" : kind === "lost" ? "text-brand-slate-light" : "text-white")}
+            className={cn("font-poppins text-[clamp(52px,10dvh,80px)] font-extrabold md:text-[92px]", kind === "milestone" ? "text-brand-gold" : kind === "lost" ? "text-brand-slate-light" : "text-white")}
           />
           <span className="mt-1 font-poppins text-[12px] font-bold uppercase tracking-[0.18em] text-white/55">{tr("streak.dayStreak")}</span>
         </div>
@@ -260,7 +255,7 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
       {body && <motion.p className="mt-1.5 text-balance text-[14px] leading-snug text-white/70" {...fade(time.title + 0.05)}>{body}</motion.p>}
 
       {kind !== "lost" && (
-        <motion.div className="mt-5" {...fade(Math.max(0, time.reveal - 0.15))}>
+        <motion.div className="mt-5 w-full" {...fade(Math.max(0, time.reveal - 0.15))}>
           <StreakWeek
             week={data.week} today={rolls ? data.revealDay ?? undefined : undefined}
             reveal={instant ? null : data.revealDay} revealDelay={time.reveal} atRisk={kind === "warning" && !protectedTonight} size="lg"
@@ -269,7 +264,7 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
       )}
 
       {kind === "milestone" && data.reward && (
-        <motion.ul className="mt-4 flex flex-nowrap items-center justify-center gap-1.5" {...fade(T.milestone.title)} data-streak-rewards>
+        <motion.ul className="mt-4 flex w-full flex-wrap items-center justify-center gap-1.5" {...fade(T.milestone.title)} data-streak-rewards>
           {data.reward.coins > 0 && <Chip><CoinIcon size={14} />+{data.reward.coins.toLocaleString()}</Chip>}
           {data.reward.helplines > 0 && <Chip tone="cyan"><LifeBuoy className="size-3.5" aria-hidden />{tr("rewards.helplines", { count: data.reward.helplines })}</Chip>}
           {data.reward.freeze && <Chip tone="cyan"><Snowflake className="size-3.5" aria-hidden />{tr("streak.freezeEarned")}</Chip>}
@@ -286,7 +281,7 @@ function Stage({ data, instant, tr }: { data: StreakMomentData; instant: boolean
 
 function Chip({ children, tone = "yellow" }: { children: ReactNode; tone?: "yellow" | "cyan" }) {
   return (
-    <li className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-poppins text-[12px] font-bold tabular-nums", tone === "yellow" ? "bg-brand-yellow/15 text-brand-yellow" : "bg-brand-cyan/15 text-brand-cyan")}>
+    <li className={cn("inline-flex max-w-full items-center justify-center gap-1 rounded-full px-2.5 py-1 font-poppins text-[12px] font-bold tabular-nums", tone === "yellow" ? "bg-brand-yellow/15 text-brand-yellow" : "bg-brand-cyan/15 text-brand-cyan")}>
       {children}
     </li>
   );
@@ -320,14 +315,14 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, onBuyFreeze, re
   const offerFreeze = onBuyFreeze && data.freezeCoins != null && data.freezes === 0 && data.freezesMax > 0;
   const freezeButton = (label: string) => (
     <button type="button" onClick={onBuyFreeze} disabled={!shown} className={cn(primary, "min-h-11 border border-brand-cyan/50 text-brand-cyan hover:bg-brand-cyan/10")} data-streak-moment-buy-freeze>
-      <Snowflake className="size-4" aria-hidden />{label}
-      <span className="inline-flex items-center gap-1 rounded-full bg-brand-cyan/15 px-2 py-0.5 normal-case text-white"><CoinIcon size={15} />{data.freezeCoins?.toLocaleString()}</span>
+      <Snowflake className="size-4 shrink-0" aria-hidden /><span className="min-w-0 text-balance">{label}</span>
+      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-brand-cyan/15 px-2 py-0.5 normal-case text-white"><CoinIcon size={15} />{data.freezeCoins?.toLocaleString()}</span>
     </button>
   );
 
+  const left = useStreakCountdown(data.kind === "lost" ? data.until : null, tr);
   let body: ReactNode;
   if (data.kind === "lost" && data.lost) {
-    const left = data.until ? timeLeft(data.until) : null;
     const offer = data.lost.canRepair && onRepair;
     body = (
       <div className="flex flex-col gap-2">
@@ -336,7 +331,7 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, onBuyFreeze, re
             {left && <p className="text-center font-poppins text-[12px] font-bold text-white/70">{tr("streak.repairLeft", { time: left })}</p>}
             <button type="button" onClick={onRepair} disabled={repairing || !shown} className={cn(primary, "bg-brand-yellow text-black hover:bg-brand-yellow-deep")} data-streak-repair-buy>
               {tr("streak.repairRestore")}
-              <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={15} />{data.lost.repairCoins.toLocaleString()}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap normal-case"><CoinIcon size={15} />{data.lost.repairCoins.toLocaleString()}</span>
             </button>
           </div>
         ) : null}

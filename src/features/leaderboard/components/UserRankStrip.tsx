@@ -1,3 +1,5 @@
+import { useTierLabel } from "@/hooks/useTierLabel";
+import { useLocale } from "@/contexts/LocaleContext";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import { useFrameResolver } from "@/features/flair/useCardFrame";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
@@ -21,17 +23,20 @@ const poppins = {
 } as const;
 
 export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }: UserRankStripProps) {
+  const tierLabel = useTierLabel();
+  const { locale } = useLocale();
   const frameOf = useFrameResolver();
   const { isEventMode } = useActiveEventMode();
   const tierAccent = getTierAccent(userEntry.tier);
   return (
     <div
-      className="relative flex items-center gap-3 sm:gap-4 rounded-[10px] border-2 px-3 sm:px-4 py-3 sm:py-3.5"
+      className="relative flex items-center gap-2 sm:gap-4 rounded-[10px] border-2 px-2 sm:px-4 py-1.5 sm:py-3.5"
       style={{ borderColor: isEventMode ? "#FF6C0A" : "#38B60E", backgroundColor: "transparent" }}
     >
       {/* Avatar + trophy badge */}
-      <div className="relative shrink-0">
+      <div className="relative shrink-0 max-sm:h-[65px] max-sm:w-[46px]">
         <TierFrameAvatar
+          className="max-sm:origin-top-left max-sm:scale-[0.8] rtl:max-sm:origin-top-right"
           ballId={userEntry.flair?.ball}
           tier={userEntry.tier}
           avatarCustomization={userEntry.avatarCustomization ?? { base: userEntry.avatar || "avatar-1" }}
@@ -53,19 +58,19 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
         >
           {userEntry.username}
         </div>
-        <div className="mt-1 flex items-center gap-2 text-[10px] sm:text-xs font-fun font-black uppercase tracking-wide">
+        <div className="mt-1 flex items-center flex-wrap gap-x-2 gap-y-1 text-[10px] sm:text-xs font-fun font-black uppercase sm:tracking-wide">
           {!hideTier && (
-            <span className="truncate" style={{ color: tierAccent }}>{userEntry.tier}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]" style={{ color: tierAccent }}>{tierLabel(userEntry.tier)}</span>
           )}
           <span className="tabular-nums shrink-0 text-white">
-            {userEntry.pointsText ?? <>{userEntry.rankPoints.toLocaleString()} {pointsUnit}</>}
+            {userEntry.pointsText ?? <>{userEntry.rankPoints.toLocaleString(locale)} {pointsUnit}</>}
           </span>
         </div>
       </div>
 
       {/* Rank */}
       <div
-        className="shrink-0 text-2xl sm:text-3xl text-white tabular-nums"
+        className="shrink-0 text-xl sm:text-3xl text-white tabular-nums"
         style={poppins}
       >
         #{userEntry.rank}

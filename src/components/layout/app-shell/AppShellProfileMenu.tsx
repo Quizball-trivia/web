@@ -6,9 +6,13 @@
  * headers; only the trigger layout + dropdown alignment differs.
  */
 
+import { useCardFrame } from "@/features/flair/useCardFrame";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { leaderboardGame, rankLayerBoardOf } from '@/features/leaderboard/boards';
+import { useRankDiscovery, useRankLayerBoardRank } from '@/features/leaderboard/rankLayerBoards';
+import { useAuthStore } from '@/stores/auth.store';
 import { useRankedProfile } from '@/lib/queries/ranked.queries';
 import { useLocale } from '@/contexts/LocaleContext';
 import {
@@ -45,16 +49,30 @@ export function AppShellProfileMenu({
 }: AppShellProfileMenuProps) {
   const router = useRouter();
   const ballId = useOwnedBall();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const isDesktop = variant === 'desktop';
   const align = isDesktop ? 'end' : 'start';
-  const { data: rankedProfile } = useRankedProfile();
-  const tier = rankedProfile?.tier ?? 'Academy';
+  // The account chip tracks the current Kick Off world board. Never substitute
+  // the old ladder for an unplaced player or while the active table is loading.
+  const viewerId = useAuthStore(state => state.user?.id);
+  const { games, retry } = useRankDiscovery();
+  const layer = rankLayerBoardOf(leaderboardGame('match'), games);
+  const current = useRankLayerBoardRank(layer, { kind: 'global' }, viewerId, !!layer);
+  const legacyActive = games !== null && !retry && !layer;
+  const { data: legacy } = useRankedProfile({ enabled: legacyActive });
+  const entry = current.data?.entry;
+  const own = layer && entry?.id === viewerId ? entry : undefined;
+  const points = legacyActive ? legacy?.rp : own?.rankPoints;
+  const rp = points?.toLocaleString(locale) ?? '–';
+  const tier = (legacyActive ? legacy?.tier : own?.tier) || 'Academy';
+
+  const frame = useCardFrame({ customization: playerStats.avatarCustomization, flairFrame: own?.flair?.frame, tier });
 
   const trigger = isDesktop ? (
     <button data-qb-profile-trigger="desktop" className="flex items-center gap-3 rounded-full px-1 py-1 hover:bg-white/5 transition-colors focus:outline-none">
       <TierFrameAvatar
         tier={tier}
+        flairFrame={frame}
         ballId={ballId}
         avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
         avatarFallback={playerStats.avatar}
@@ -66,7 +84,7 @@ export function AppShellProfileMenu({
           {playerStats.username}
         </div>
         <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">
-          {playerStats.rankPoints ?? 0}RP
+          {rp}RP
         </div>
       </div>
     </button>
@@ -75,6 +93,7 @@ export function AppShellProfileMenu({
       <TierFrameAvatar
         className={compactOnPhone ? "max-md:scale-110" : undefined}
         tier={tier}
+        flairFrame={frame}
         ballId={ballId}
         avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
         avatarFallback={playerStats.avatar}
@@ -85,8 +104,8 @@ export function AppShellProfileMenu({
         <div className="max-w-[min(100%,8.5rem)] truncate text-sm max-[360px]:text-xs font-black uppercase tracking-[0.03em] text-white">
           {playerStats.username}
         </div>
-        <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black">
-          <span className="text-[12px] tabular-nums">{playerStats.rankPoints ?? 0}</span>
+        <div dir="ltr" className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black">
+          <span className="text-[12px] tabular-nums">{rp}</span>
           <span className="text-[9px] tracking-wide">RP</span>
         </div>
       </div>
@@ -110,7 +129,7 @@ export function AppShellProfileMenu({
             <p className="font-poppins text-xs font-medium leading-none text-white/70">
               {t('accountMenu.levelAndRp', {
                 level: playerStats.level,
-                rp: playerStats.rankPoints ?? 0,
+                rp,
               })}
             </p>
           </div>

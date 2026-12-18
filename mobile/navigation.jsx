@@ -39,6 +39,11 @@ export function useSearchParams() {
 function move(href, replace = false, options) {
   const url = new URL(href, location.href);
   if (url.origin !== location.origin) return window.quizball.send({ type: 'external', url: url.href });
+  // Signed-in apps share one Settings screen with native links and push controls.
+  // Leave the previous game URL intact so Back restores the current screen.
+  if (url.pathname === '/settings' && window.quizball.nativeSettings && window.quizball.token) {
+    return window.quizball.send({ type: 'settings' });
+  }
   if (url.href === location.href) return;
   const oldURL = location.href,
     oldHash = location.hash;

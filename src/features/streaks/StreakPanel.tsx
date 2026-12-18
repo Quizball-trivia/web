@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { StreakConfirm } from "./StreakConfirm";
 import { StreakFlame } from "./StreakFlame";
 import { WeekTrack } from "./WeekTrack";
-import { timeLeft } from "./streakTime";
+import { useStreakCountdown } from "./useStreakCountdown";
 import { useStreakPurchase } from "./useStreakPurchase";
 
 /**
@@ -61,6 +61,7 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
     }
   }
   const repairable = streak.lost?.canRepair ? streak.lost : null;
+  const repairTime = useStreakCountdown(repairable?.repairUntil, tr);
   const price = confirm === "repair" ? repairable?.repairCoins ?? 0 : streak.freezeCoins;
   const alive = streak.days > 0;
   const line = tr(streak.countedToday ? "streak.skyDone" : "streak.skyHint");
@@ -86,45 +87,45 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
   };
 
   return (
-    <div className="flex flex-col gap-4" data-streak-panel>
+    <div className="@container flex flex-col gap-4" data-streak-panel>
       {repairable && (
         <div className="flex flex-col gap-2.5 rounded-[14px] bg-black/15 p-3 ring-1 ring-inset ring-brand-yellow/60 min-[400px]:flex-row min-[400px]:items-center" data-streak-panel-repair>
-          <div className="min-w-0 flex-1 text-left">
+          <div className="min-w-0 flex-1 text-start">
             <p className="font-poppins text-[13px] font-bold text-white">{tr("streak.repairTitle", { days: repairable.days })}</p>
-            <p className="font-poppins text-[12px] font-bold text-brand-yellow">{timeLeft(repairable.repairUntil) ? tr("streak.repairLeft", { time: timeLeft(repairable.repairUntil)! }) : tr("streak.repairHow")}</p>
+            <p className="font-poppins text-[12px] font-bold text-brand-yellow">{repairTime ? tr("streak.repairLeft", { time: repairTime }) : tr("streak.repairHow")}</p>
           </div>
           <button type="button" onClick={() => setConfirm("repair", repairable.lostDay)} disabled={starting || purchase.pending !== null}
             className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-yellow px-4 min-[400px]:w-auto font-poppins text-[12px] font-bold uppercase tracking-wide text-[#0E1B3D] hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             data-streak-panel-repair-buy>
             {tr("streak.repairStore")}
-            <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={15} />{repairable.repairCoins.toLocaleString()}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap normal-case"><CoinIcon size={15} />{repairable.repairCoins.toLocaleString()}</span>
           </button>
         </div>
       )}
 
-      <section className="flex items-center gap-4 px-1 pt-1" data-streak-panel-hero>
-        <div className="min-w-0 flex-1">
-          <div className={cn("font-poppins text-[64px] font-extrabold leading-[0.9] tabular-nums", alive ? "text-brand-yellow" : "text-white/40")} data-streak-panel-days={streak.days}>{streak.days}</div>
+      <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-1 pt-1 @min-[348px]:gap-x-4" data-streak-panel-hero>
+        <div className="min-w-0">
+          <div className={cn("font-poppins text-[clamp(38px,16cqw,64px)] font-extrabold leading-[0.9] tabular-nums rtl:text-right", alive ? "text-brand-yellow" : "text-white/40")} data-streak-panel-days={streak.days}>{streak.days}</div>
           <div className="mt-2 font-poppins text-[11px] font-bold uppercase tracking-[0.16em] text-white/80">{tr("streak.dayStreak")}</div>
-          <p className={cn("mt-2 font-poppins text-[13px] font-semibold leading-snug", streak.countedToday ? "text-brand-yellow" : "text-white")} data-streak-panel-line>{line}</p>
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-2">
+        <div className="col-start-2 row-start-1 flex max-w-[44cqw] flex-col items-center gap-2 @min-[348px]:row-span-2">
           <StreakFlame mood={alive ? "lit" : "out"} size={76} play={streak.countedToday} />
-          <span className="rounded-full bg-black/20 px-2.5 py-1 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white/85">{tr("streak.best", { days: streak.best })}</span>
+          <span className="rounded-full bg-black/20 text-center px-2.5 py-1 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white/85">{tr("streak.best", { days: streak.best })}</span>
         </div>
+        <p className={cn("col-span-full mt-2 font-poppins @min-[348px]:col-span-1 text-[13px] font-semibold leading-snug", streak.countedToday ? "text-brand-yellow" : "text-white")} data-streak-panel-line>{line}</p>
       </section>
 
       <section className="rounded-[14px] bg-white/10 px-3 py-4 sm:px-4" data-streak-panel-week>
         <WeekTrack week={streak.week} today={streak.today ?? null} />
       </section>
 
-      <section className="flex items-center gap-3 rounded-[14px] bg-white/10 p-3 sm:p-4" data-streak-freeze-card>
+      <section className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[14px] bg-white/10 p-3 @min-[348px]:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-4" data-streak-freeze-card>
         <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-white text-brand-blue" aria-hidden>
           <Snowflake className="size-6" strokeWidth={2.5} />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="font-poppins text-[14px] font-extrabold uppercase leading-tight text-white">{tr("streak.freezeName")}</h3>
-          <p className={cn("mt-0.5 font-poppins text-[12px] font-semibold tabular-nums", full ? "text-brand-yellow" : "text-white/85")} data-freezes-held={streak.freezes} data-streak-freezes-label>
+          <p className={cn("mt-0.5 font-poppins text-[12px] font-semibold [font-variant-numeric:tabular-nums]", full ? "text-brand-yellow" : "text-white/85")} data-freezes-held={streak.freezes} data-streak-freezes-label>
             {tr("streak.freezesHeldFull", { count: streak.freezes, max: streak.freezesMax })}
           </p>
           <p className="mt-0.5 font-poppins text-[11px] font-medium leading-snug text-white/65">{tr("streak.freezeEarnHint")}</p>
@@ -132,11 +133,11 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
         {!full && (
           <button
             type="button" disabled={starting || purchase.pending !== null} onClick={() => setConfirm("freeze")}
-            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-brand-yellow px-4 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="col-span-full inline-flex min-h-11 items-center justify-center gap-2 @min-[348px]:col-span-1 rounded-full bg-brand-yellow px-4 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             data-streak-buy-freeze
           >
             {tr("streak.buyFreeze")}
-            <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={14} />{streak.freezeCoins.toLocaleString()}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap normal-case"><CoinIcon size={14} />{streak.freezeCoins.toLocaleString()}</span>
           </button>
         )}
       </section>
@@ -146,8 +147,8 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
           onClick={buyPack} aria-busy={starting}
           className="flex min-h-12 items-center gap-2 rounded-full bg-brand-yellow px-4 py-2 font-poppins text-sm font-bold text-black hover:brightness-105 disabled:cursor-default">
           <Snowflake aria-hidden className="size-5 shrink-0 text-brand-blue" />
-          <span className="text-left">{tr("streak.freezePack")}</span>
-          <span className="ml-auto whitespace-nowrap">{starting ? "…" : nativeStore ? device.price(pack?.slug) : formatUsd(pack?.quote.priceCents ?? 99, locale)}</span>
+          <span className="text-start">{tr("streak.freezePack")}</span>
+          <span className="ms-auto whitespace-nowrap">{starting ? "…" : nativeStore ? device.price(pack?.slug) : formatUsd(pack?.quote.priceCents ?? 99, locale)}</span>
         </button>
       )}
 

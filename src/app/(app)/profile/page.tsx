@@ -43,12 +43,12 @@ export default function ProfilePage() {
     error: recentMatchesError,
   } = useRecentMatches(MAX_MATCHES_COUNT);
   const { data: matchStatsSummary = null } = useMatchStatsSummary();
-  const { data: rankedProfile, isLoading: rankedProfileLoading } = useRankedProfile();
+  const { data: rankedProfile, isLoading: rankedProfileLoading, isError: rankFailed, refetch: retryRank } = useRankedProfile();
   const { data: userRanks } = useUserRanks();
   const { data: achievements = [] } = useMyAchievements();
   // Own previous nicknames come from the public profile so self and visitor
   // views render from the same server-filtered list.
-  const { data: ownPublicProfile } = usePublicProfile(authUser?.id);
+  const { data: ownPublicProfile, isError: identityFailed, refetch: retryIdentity } = usePublicProfile(authUser?.id);
 
   const { setLocale, t, locale } = useLocale();
   const [isUpdating, setIsUpdating] = useState(false);
@@ -240,6 +240,8 @@ export default function ProfilePage() {
         matchStatsSummary={matchStatsSummary}
         rankedProfile={rankedProfile ?? null}
         rankedProfileLoading={rankedProfileLoading}
+        retryRank={rankFailed && !rankedProfile ? () => void retryRank() : undefined}
+        retryIdentity={identityFailed && !ownPublicProfile ? () => void retryIdentity() : undefined}
         boards={ownPublicProfile?.boards ?? null}
         cardAnimation={ownPublicProfile?.cardAnimation ?? null}
         flair={ownPublicProfile?.flair ?? null}

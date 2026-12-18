@@ -20,6 +20,7 @@ export type DataSource = "live" | "fixture";
 export interface LayoutData {
   source: DataSource;
   loading: boolean;
+  retry?: () => void;
   items: Collectible[];
   album: PlayerAlbum | null;
   owner: AvatarCustomization | null;
@@ -50,10 +51,10 @@ export function useLayoutData(want: DataSource, profile?: ProfileOwner): LayoutD
   const source: DataSource = want === "live" && status === "authenticated" && !!ownerId ? "live" : "fixture";
   const live = source === "live";
   const query = useCollection(ownerId, "all", "all", null, live);
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, isError } = query;
   useEffect(() => {
-    if (live && hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [live, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (live && hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
+  }, [live, hasNextPage, isFetchingNextPage, fetchNextPage, isError]);
   const progressOf = useViewerProgress(live);
   const ownAlbum = usePlayerAlbum(profile ? "" : live ? ownerId : "fixture-player", live ? user?.country ?? null : "GE");
   const sim = useSimLevel();
@@ -83,6 +84,12 @@ export function useLayoutData(want: DataSource, profile?: ProfileOwner): LayoutD
   return {
     source,
     loading: live && (query.isLoading || !!hasNextPage),
+    // A failed page must not turn into an empty cabinet or an automatic
+    // fetch loop. Resume the missing page only after an explicit retry.
+    retry: live && isError ? () => {
+      if (query.isFetchNextPageError) void fetchNextPage({ cancelRefetch: false });
+      else void query.refetch({ cancelRefetch: false });
+    } : undefined,
     items,
     album,
     owner: profile ? profile.customization : live ? ((user?.avatar_customization ?? {}) as AvatarCustomization) : ({} as AvatarCustomization),

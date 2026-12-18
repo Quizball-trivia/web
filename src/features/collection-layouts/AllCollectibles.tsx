@@ -125,7 +125,7 @@ function Catalogue({ back, loading }: { back: string; loading: boolean }) {
         : <Bar value={owned} target={items.length} className="mt-4 h-1.5" />}
 
       <div className="mt-5 xl:grid xl:grid-cols-[230px_minmax(0,1fr)] xl:gap-8">
-        <nav className="sticky top-0 z-20 -mx-4 flex gap-1.5 overflow-x-auto bg-surface-page/95 px-4 py-2 backdrop-blur [scrollbar-width:none] xl:top-20 xl:mx-0 xl:flex-col xl:gap-0.5 xl:self-start xl:overflow-visible xl:bg-transparent xl:px-0 xl:py-0 xl:backdrop-blur-none" aria-label={t("profileCollection.collection.filters")}>
+        <nav className="sticky top-0 z-20 flex snap-x snap-proximity gap-1.5 overflow-x-auto bg-surface-page/95 py-2 backdrop-blur [scrollbar-width:none] xl:top-20 xl:mx-0 xl:flex-col xl:gap-0.5 xl:self-start xl:overflow-visible xl:bg-transparent xl:px-0 xl:py-0 xl:backdrop-blur-none" aria-label={t("profileCollection.collection.filters")}>
           <RailItem active={group === null} onClick={() => set({ group: null })} name={t("profileCollection.collection.scopeAll")} have={owned} total={items.length} />
           {defs.map((g) => {
             const list = items.filter(g.match);
@@ -178,7 +178,7 @@ function Segmented<T extends string>({ label, value, onChange, options }: { labe
 function RailItem({ active, onClick, name, color, have, total }: { active: boolean; onClick: () => void; name: string; color?: string; have: number; total: number }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={cn("flex h-11 shrink-0 items-center gap-2 rounded-full px-4 font-poppins text-[12.5px] font-bold transition-colors xl:h-10 xl:w-full xl:rounded-[10px] xl:px-3 xl:text-[13px]",
+      className={cn("flex h-11 shrink-0 snap-start items-center gap-2 rounded-full px-4 font-poppins text-[12.5px] font-bold transition-colors xl:h-10 xl:w-full xl:rounded-[10px] xl:px-3 xl:text-[13px]",
         active ? "bg-white/[0.12] text-white" : "bg-white/[0.04] text-white/60 hover:text-white xl:bg-transparent")}>
       {color && <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />}
       <span className="whitespace-nowrap xl:flex-1 xl:text-left">{name}</span>
@@ -263,11 +263,11 @@ function EarnedCard({ c, className }: { c: Collectible; className?: string }) {
   const kind = useKindWord(c);
   return (
     <Tap c={c} className={cn(className, "flex flex-col gap-1.5 rounded-[12px] bg-white/[0.035] p-2 transition-colors hover:bg-white/[0.06]", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/50")}>
-      <span className="relative block aspect-square">
+      <span className="relative block aspect-square w-full shrink-0">
         <span className="absolute inset-[6%] overflow-hidden"><Thing c={c} sealSize={36} /></span>
         <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-brand-yellow text-surface-page"><TickIcon className="size-2.5" /></span>
       </span>
-      <span className="block [overflow-wrap:anywhere] min-h-[2.4em] font-poppins text-[11.5px] font-bold leading-tight text-white">{c.name}</span>
+      <span className="block w-full text-balance [overflow-wrap:anywhere] min-h-[2.4em] px-0.5 font-poppins text-[11.5px] font-bold leading-tight text-white">{c.name}</span>
       <span className="flex items-center gap-1.5">{kind ? <span className="font-poppins text-[9.5px] font-bold uppercase tracking-[0.08em] text-white/45">{kind}</span> : <TierTag c={c} className="text-[9.5px]" />}</span>
     </Tap>
   );

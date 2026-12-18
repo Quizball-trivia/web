@@ -13,7 +13,10 @@ const TTL_MS = 30_000;
 export async function fetchRankState(): Promise<RankState | null> {
   if (!SEASON_3_ENABLED) return null;
   if (cached && Date.now() - cached.at < TTL_MS) return cached.value;
-  inFlight ??= fetch(`${API_BASE_URL}/api/v1/rank/state`, { headers: { Accept: "application/json" } })
+  if (inFlight) return inFlight;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
+  inFlight = fetch(`${API_BASE_URL}/api/v1/rank/state`, { headers: { Accept: "application/json" }, signal: controller.signal })
     .then(async (res) => {
       if (!res.ok) return null;
       const value = (await res.json()) as RankState;
@@ -21,7 +24,7 @@ export async function fetchRankState(): Promise<RankState | null> {
       return value;
     })
     .catch(() => null)
-    .finally(() => { inFlight = null; });
+    .finally(() => { clearTimeout(timeout); inFlight = null; });
   return inFlight;
 }
 

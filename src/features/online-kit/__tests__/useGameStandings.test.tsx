@@ -78,6 +78,50 @@ describe("useProfileStandings", () => {
     expect(calls().some((url) => url.includes("/rank/users/"))).toBe(false);
   });
 
+  it("distinguishes a rate-limited rank from a confirmed unplayed game", async () => {
+    fetchMock.mockImplementation((url) => String(url).includes("zone_match") ? json({}, 429) : json(null));
+    const { result } = renderHook(() => useProfileStandings("me", true));
+    await waitFor(() => expect(result.current.games).toStrictEqual({ tenable: null }));
+    expect(result.current.games).not.toHaveProperty("match");
+  });
+
+  it("keeps the legacy Kick Off table available if only the replacing Grid board failed", async () => {
+    rankState.value = { season: { number: 3 }, games: ["football_grid"], placementGames: 3 };
+    fetchMock.mockImplementation(() => json({}, 429));
+    const { result } = renderHook(() => useProfileStandings("viewer-1", true, true));
+    await waitFor(() => expect(result.current.retry).toBeDefined());
+    expect(result.current.gridUnavailable).toBe(true);
+    expect(result.current.matchUnavailable).toBeFalsy();
+  });
+
+  it("can recover from failed discovery without remounting the profile", async () => {
+    rankState.value = null;
+    const { result } = renderHook(() => useProfileStandings("viewer-1", true, true));
+    await waitFor(() => expect(result.current.retry).toBeDefined());
+    expect(fetchMock).not.toHaveBeenCalled();
+    rankState.value = { season: { number: 3 }, games: ["zone_match"], placementGames: 3 };
+    fetchMock.mockImplementation(() => json(standing("zone_match", 482)));
+    act(() => { result.current.retry!(); });
+    await waitFor(() => expect(result.current.games.match?.rp).toBe(482));
+    expect(result.current.retry).toBeUndefined();
+  });
+
+  it("holds back legacy ranks during discovery and retries just the profile boards", async () => {
+    rankState.value = { season: { number: 3 }, games: ["tenable", "zone_match", "football_grid"], placementGames: 3 };
+    fetchMock.mockImplementation(url => String(url).includes("zone_match") ? json({}, 429) : json(null));
+    const { result } = renderHook(() => useProfileStandings("viewer-1", true, true));
+    expect(result.current.pending).toBe(true);
+    await waitFor(() => expect(result.current.retry).toBeDefined());
+    expect(result.current.games).toEqual({ "mini-football-grid": null });
+    fetchMock.mockImplementation(url => json(String(url).includes("zone_match") ? standing("zone_match", 1011) : null));
+    act(() => result.current.retry!());
+    expect(result.current.pending).toBe(true);
+    await waitFor(() => expect(result.current.games.match?.rp).toBe(1011));
+    expect(result.current.retry).toBeUndefined();
+    expect(calls()).toHaveLength(4);
+    expect(calls().some(url => url.includes("/tenable/"))).toBe(false);
+  });
+
   it("own profile with nothing listed: no reads at all", async () => {
     rankState.value = { season: null, games: [], placementGames: 3 };
     const { result } = renderHook(() => useProfileStandings("me", true));

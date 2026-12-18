@@ -45,7 +45,7 @@ export function ProfileAlbumStrip() {
   return album ? <AlbumStrip album={album} onOpen={openAlbum} /> : null;
 }
 
-export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, ownerCountry = null, isSelf, overview }: {
+export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, ownerCountry = null, isSelf, overview, retryProfile }: {
   ownerId: string;
   ownerName: string;
   owner: AvatarCustomization | null;
@@ -53,6 +53,7 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
   ownerCountry?: string | null;
   isSelf: boolean;
   overview: ReactNode;
+  retryProfile?: () => void;
 }) {
   const { t } = useLocale();
   const params = useSearchParams();
@@ -94,6 +95,12 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
   return (
     <TabsContext.Provider value={{ album, openAlbum }}>
     <OwnerClubContext.Provider value={ownerClub}>
+      {/* Overview already includes this action in the ranks section. */}
+      {tab !== "overview" && retryProfile && (
+        <button type="button" className="mt-2 min-h-11 max-w-full rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white" onClick={retryProfile}>
+          {t("profileCollection.playStats.failed")} {t("profileCollection.collection.retry")}
+        </button>
+      )}
       <div className="mt-6 flex gap-1 border-b border-white/10 lg:mt-8" role="tablist" aria-label={t("profileCollection.tabs.label")} data-profile-tabs>
         {TABS.map((id, i) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls={tab === id ? `profile-tab-${id}` : undefined} id={`profile-tabbtn-${id}`}

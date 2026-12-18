@@ -3,7 +3,7 @@ import tailwind from '@tailwindcss/postcss';
 import { fileURLToPath } from 'node:url';
 import { readdirSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import sharp from 'sharp';
-import { basename, dirname, extname, resolve } from 'node:path';
+import { basename, dirname, extname, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -170,7 +170,7 @@ for (const dir of ['art', 'thumb']) {
 const digest = createHash('sha256');
 const paths = readdirSync(out, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
-  .map((f) => resolve(f.parentPath, f.name).slice(out.length + 1))
+  .map((f) => resolve(f.parentPath, f.name).slice(out.length + 1).split(sep).join("/"))
   .sort();
 for (const path of paths) {
   digest.update(path).update(readFileSync(resolve(out, path)));

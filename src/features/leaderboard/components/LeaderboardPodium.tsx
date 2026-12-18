@@ -9,6 +9,7 @@ import { normalizeCountryCode } from "@/lib/geo/countryCode";
 import { TierFrameAvatar } from "@/components/TierFrameAvatar";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
 import { useActiveEventMode } from "@/lib/hooks/useActiveEventMode";
+import { useLocale } from "@/contexts/LocaleContext";
 import { useTierLabel } from "@/hooks/useTierLabel";
 
 interface LeaderboardPodiumProps {
@@ -83,21 +84,21 @@ const podiumConfig: Record<
   }
 > = {
   1: {
-    height: "h-40 sm:h-52",
+    height: "h-[102px] sm:h-52",
     bg: "#FFD700",
     nameColor: "text-black",
     rpColor: "text-black",
     order: "order-2",
   },
   2: {
-    height: "h-32 sm:h-40",
+    height: "h-[84px] sm:h-40",
     bg: "#C7CBD1",
     nameColor: "text-black",
     rpColor: "text-black",
     order: "order-1",
   },
   3: {
-    height: "h-24 sm:h-32",
+    height: "h-[66px] sm:h-32",
     bg: "#CD7F32",
     nameColor: "text-black",
     rpColor: "text-black",
@@ -109,6 +110,7 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
   const { isEventMode: regionEventMode } = useActiveEventMode();
   const tierLabelOf = useTierLabel();
   const isEventMode = eventMode ?? regionEventMode;
+  const { locale } = useLocale();
   const [rigs, setRigs] = useState<Partial<Record<PodiumRank, CardRigApi>>>({});
   const onRig = useMemo(() => {
     const set = (rank: PodiumRank) => (api: CardRigApi | null) => setRigs((prev) => (prev[rank] === (api ?? undefined) ? prev : { ...prev, [rank]: api ?? undefined }));
@@ -131,8 +133,8 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
 
   if (!isEventMode) {
     return (
-      <div className={`overflow-visible px-4 sm:px-6 ${SEASON_3_ENABLED ? "pt-4 sm:pt-6" : "pt-10 sm:pt-14"}`}>
-        <div className={`flex items-end justify-center gap-2 sm:gap-4 w-full max-w-md mx-auto ${SEASON_3_ENABLED ? "relative" : ""}`}>
+      <div className={`overflow-visible min-[380px]:px-4 sm:px-6 ${SEASON_3_ENABLED ? "sm:pt-6" : "pt-10 sm:pt-14"}`}>
+        <div className={`flex items-end justify-center gap-1 min-[380px]:gap-2 sm:gap-4 w-full max-w-md mx-auto ${SEASON_3_ENABLED ? "relative" : ""}`}>
           {players.map(({ entry, rank }) => {
             const config = podiumConfig[rank];
 
@@ -192,21 +194,21 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
 
                 {/* Bar */}
                 <div
-                  className={`relative w-full ${config.height} flex flex-col items-center justify-center gap-2 rounded-[10px] px-2 sm:px-3 overflow-hidden ${SEASON_3_ENABLED ? "z-30" : ""}`}
+                  className={`relative w-full ${config.height} flex flex-col items-center justify-start pt-2 gap-1 sm:justify-center sm:pt-0 sm:gap-2 rounded-[10px] px-1 sm:px-3 overflow-hidden ${SEASON_3_ENABLED ? "z-30" : ""}`}
                   style={{ backgroundColor: config.bg }}
                   data-podium-block={rank}
                 >
                   <span
-                    className={`w-full text-[10px] sm:text-xs uppercase ${config.nameColor} text-center font-fun font-black leading-tight break-all line-clamp-2`}
+                    className={`w-full text-[10px] sm:text-xs uppercase ${config.nameColor} text-center font-fun font-black leading-tight truncate sm:whitespace-normal sm:break-words sm:line-clamp-2 max-[379px]:tracking-tight`}
                     title={entry.username}
                   >
                     {entry.username}
                   </span>
                   <span
-                    className={`text-lg sm:text-2xl tabular-nums ${config.rpColor}`}
+                    className={`text-base sm:text-2xl tabular-nums ${config.rpColor}`}
                     style={poppins}
                   >
-                    {entry.rankPoints.toLocaleString()}
+                    {entry.rankPoints.toLocaleString(locale)}
                   </span>
                 </div>
               </div>
@@ -309,7 +311,7 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
                   className="text-lg sm:text-2xl tabular-nums text-white"
                   style={poppins}
                 >
-                  {entry.rankPoints.toLocaleString()}
+                  {entry.rankPoints.toLocaleString(locale)}
                 </span>
 
               </div>

@@ -56,6 +56,12 @@ interface SettingsScreenProps {
   onBack: () => void;
 }
 
+// Match the native Settings picker without changing routing or other menus.
+const settingsOrder = ["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it", "id", "ar"];
+const settingsLocales = [...LOCALES].sort(
+  (a, b) => settingsOrder.indexOf(a.code) - settingsOrder.indexOf(b.code),
+);
+
 function elapsedSince(startedAt: number): number {
   return Math.max(0, Date.now() - startedAt);
 }
@@ -347,7 +353,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
          {/* Language & Experience */}
          <SettingsSection title={t("settings.languageAndExperience")} icon={<Globe className="size-5" />}>
             <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4" role="group" aria-label={t("settings.languageAndExperience")}>
-              {LOCALES.map((language) => {
+              {settingsLocales.map((language) => {
                 const selected = locale === language.code;
                 return (
                   <button
@@ -383,6 +389,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             <SettingsToggle
                label={t("settings.matchSounds")}
                description={t("settings.matchSoundsDescription")}
+               icon={<Volume2 className="size-4" />}
                checked={soundEnabled}
                onCheckedChange={setSoundEnabled}
                toastMessage={soundEnabled ? t("settings.matchSoundsMuted") : t("settings.matchSoundsEnabled")}
@@ -390,6 +397,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             <SettingsToggle
                label={t("settings.stadiumMusic")}
                description={t("settings.stadiumMusicDescription")}
+               icon={<Volume2 className="size-4" />}
                checked={musicEnabled}
                onCheckedChange={setMusicEnabled}
                toastMessage={musicEnabled ? t("settings.stadiumMusicMuted") : t("settings.stadiumMusicEnabled")}

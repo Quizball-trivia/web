@@ -67,6 +67,21 @@ function renderSettings(lobby: LobbyState) {
 }
 
 describe("LobbySettings auction mode", () => {
+  it("reserves the phone change action for editors while guests can still browse the Games tab", () => {
+    const lobby = makeLobby("friendly_party_quiz", 2);
+    const view = (isHost: boolean, open: boolean) => (
+      <LobbySettings isHost={isHost} lobby={lobby} categories={CATEGORIES}
+        mobilePicker={{ open, setOpen: vi.fn() }} onUpdateSettings={vi.fn()} />
+    );
+    const { rerender } = render(view(false, false));
+    expect(screen.queryByRole("button", { name: "friend.changeGame" })).toBeNull();
+    rerender(view(false, true));
+    expect(screen.getByRole("searchbox")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "friend.auction" })).toHaveProperty("disabled", true);
+    rerender(view(true, false));
+    expect(screen.getByRole("button", { name: "friend.changeGame" })).toBeTruthy();
+  });
+
   it("keeps tabs for a 3-player lobby but disables modes that seat only two", () => {
     renderSettings(makeLobby("friendly_party_quiz", 3));
 

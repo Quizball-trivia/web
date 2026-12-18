@@ -751,6 +751,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
         });
       }
       void qc.invalidateQueries({ queryKey: queryKeys.ranked.all });
+      void qc.invalidateQueries({ queryKey: queryKeys.leaderboard.all });
       void qc.invalidateQueries({ queryKey: queryKeys.stats.all });
       void qc.invalidateQueries({ queryKey: queryKeys.store.wallet() });
       void qc.invalidateQueries({ queryKey: queryKeys.store.inventory() });
@@ -758,7 +759,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       void qc.invalidateQueries({ queryKey: queryKeys.weekendLeague.all });
       logger.info('Invalidated post-match queries after match:final_results', {
         matchId: data.matchId,
-        invalidated: ['ranked.all', 'stats.all', 'store.wallet', 'store.inventory', 'users.all', 'weekendLeague.all'],
+        invalidated: ['ranked.all', 'leaderboard.all', 'stats.all', 'store.wallet', 'store.inventory', 'users.all', 'weekendLeague.all'],
       });
     }
     // A partner view has no Quizball account to refresh.

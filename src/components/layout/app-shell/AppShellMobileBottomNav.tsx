@@ -21,7 +21,7 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border/50 bg-background"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <nav className="grid grid-cols-5 items-stretch px-1 py-1.5">
+      <nav className="grid grid-cols-5 max-[360px]:grid-cols-[1fr_1.25fr_1fr_1fr_1fr] items-stretch px-1 py-1.5">
         {MOBILE_NAV_ITEMS.map((item) => {
           const isActive = isPathActive(item.path, undefined);
           const showSocialBadge = item.path === '/play/friend' && socialBadgeCount > 0;
@@ -37,7 +37,7 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
               )}
             >
               <item.icon className="size-5 shrink-0" />
-              <span className="max-w-full text-center text-[clamp(9px,2.6vw,11px)] leading-tight [overflow-wrap:anywhere]">{t(item.labelKey as MessageKey)}</span>
+              <span className="max-w-full text-center max-[360px]:tracking-tight text-[clamp(9px,2.6vw,11px)] leading-tight [overflow-wrap:anywhere]">{t(item.labelKey as MessageKey)}</span>
               {showSocialBadge && (
                 <span className="absolute right-1 top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black text-white">
                   {socialBadgeCount > 99 ? '99+' : socialBadgeCount}

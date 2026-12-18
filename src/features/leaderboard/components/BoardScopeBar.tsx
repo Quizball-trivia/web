@@ -63,11 +63,11 @@ export function BoardScopeBar({
 
   const besideCard = !!(groupKind && groupValue);
   return (
-    <div className="space-y-3">
+    <div className={cn("flex flex-col gap-3", !groupKind && trailing && "max-sm:flex-row max-sm:items-center max-sm:gap-1.5")}>
       <div
         role="tablist"
         aria-label={t("leaderboard.boardTablistAriaLabel")}
-        className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/40 p-1"
+        className="grid min-w-0 flex-1 grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/40 p-1"
       >
         {tabs.map((tab) => {
           const active = scope.kind === tab.kind;
@@ -88,7 +88,7 @@ export function BoardScopeBar({
               )}
               style={active ? { backgroundColor: accent } : undefined}
             >
-              {tab.icon}
+              <span className={cn("shrink-0", !groupKind && trailing && "max-[420px]:hidden")}>{tab.icon}</span>
               <span className="min-w-0 leading-tight [overflow-wrap:anywhere]">{tab.label}</span>
             </button>
           );
@@ -101,12 +101,12 @@ export function BoardScopeBar({
           type="button"
           aria-haspopup="dialog"
           onClick={() => onOpenPicker(groupKind)}
-          className="flex w-full min-w-0 flex-[3] items-center gap-2 rounded-xl border-2 px-2 sm:gap-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
+          className="flex w-full min-w-0 flex-[3] items-center gap-1.5 rounded-xl border-2 px-2 sm:gap-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
           style={{ borderColor: accent }}
         >
           <BoardBadge kind={groupKind} value={groupValue} className={groupKind === "club" ? "size-9" : "text-[28px]"} />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm [overflow-wrap:anywhere] font-black uppercase tracking-wide text-white sm:text-lg">
+            <span className="block text-[clamp(12px,3.5vw,14px)] [overflow-wrap:anywhere] font-black uppercase sm:tracking-wide text-white sm:text-lg">
               {boardName(groupKind, groupValue, locale)}
             </span>
             {/* The line keeps its place until the standings arrive, so the card does not grow. */}
@@ -118,7 +118,7 @@ export function BoardScopeBar({
                   : t("leaderboard.selectorMetaShort", { rank: group.rank, score: group.score.toLocaleString(), unit: pointsUnit })}
             </span>}
           </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
+          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-1.5 sm:px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
             <span className={cn(trailing && "max-sm:sr-only")}>{groupKind === "club" ? t("leaderboard.selectorChangeClub") : t("leaderboard.selectorChangeCountry")}</span>
             <ChevronDown className="size-3.5" aria-hidden />
           </span>
@@ -129,7 +129,7 @@ export function BoardScopeBar({
 
       {/* The season sits beside the board card when there is one, else on this row. */}
       {((groupKind && !hideViewToggle) || (trailing && !besideCard)) && (
-        <div className="flex min-h-11 items-center justify-between gap-3">
+        <div className={cn("flex min-h-11 items-center justify-between gap-3", !groupKind && "max-sm:shrink-0 max-sm:gap-0")}>
           {groupKind && !hideViewToggle ? (
             <div role="tablist" aria-label={t("leaderboard.viewTablistAriaLabel")} className="inline-flex rounded-lg border border-white/10 bg-black/40 p-1">
               {(["players", "standings"] as const).map((value) => {

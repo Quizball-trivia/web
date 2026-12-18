@@ -220,10 +220,10 @@ export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs 
       set={set ? {
         layout: () => layout,
         dock: "side",
-        pins: (
+        pins: (stage) => (
           <>
             {Pins && <Pins view={shown} order={order} locale={locale} state={state} balls={balls} />}
-            <ShowPlates plates={plates} layout={layout} />
+            <ShowPlates plates={plates} layout={layout} stage={stage} />
             <CalloutOver word={word} />
           </>
         ),

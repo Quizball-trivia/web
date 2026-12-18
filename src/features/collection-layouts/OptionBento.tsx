@@ -65,7 +65,7 @@ export function OptionBento() {
               <div className="grid grid-cols-3 gap-2">
                 {showcase.map((c) => (
                   <Tap key={c.key} c={c} className="flex flex-col gap-1.5 rounded-[12px] bg-white/[0.035] p-2">
-                    <span className="relative block aspect-square"><Art c={c} /></span>
+                    <span className="relative block aspect-square w-full shrink-0"><Art c={c} /></span>
                     <span className="truncate font-poppins text-[12px] font-bold text-white">{c.name}</span>
                     <TierTag c={c} />
                   </Tap>

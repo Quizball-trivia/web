@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { guestCardHref } from "@/lib/seo/public-games";
-import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
-import { Bot, CalendarDays, Check, Clock3, Hourglass, Play, Star, User, Users, Wifi, X, type LucideIcon } from "lucide-react";
+import { Bot, CalendarDays, Check, Clock3, Hourglass, Star, User, Users, Wifi, type LucideIcon } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
@@ -20,14 +18,12 @@ import { SnippetStage, hasSnippet } from "@/features/play-redesign/v2/Snippets";
 import { DailyDevResetButton } from "@/features/play/DailyDevResetButton";
 import { MODAL_SLUGS, MODAL_WHEN_COMPLETED, playCardGroup, playCardHref, usePlayCardClick } from "@/features/play/playCards";
 import { gamePagePath } from "./gamePage/gameActions";
-import { KIND_COLOR, KIND_LABEL_COLOR, KIND_LABEL_KEY } from "./gameKinds";
+import { KIND_COLOR, KIND_LABEL_KEY } from "./gameKinds";
 import type { OnlineModeId, Season3Card as CardData } from "./season3Cards";
 import { cardBadges, type CardBadge } from "./playLayout";
 import { type CardArt } from "./cardArt";
 
-export const PREVIEW_W = 320;
 type PlayAction = (event: MouseEvent) => void;
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 
 export interface CardEnv {
   isGuest: boolean;
@@ -125,89 +121,9 @@ function FavStar({ card, env, className }: { card: CardData; env: CardEnv; class
   );
 }
 
-/** Preview body shared by the hover card and the sheet: the looping snippet, kind, title, description, action. */
-function PreviewBody({ card, onPlay, unlockLabel, titleSize, children }: { card: CardData; onPlay: PlayAction | null; unlockLabel: string; titleSize: string; children?: ReactNode }) {
-  const { t } = useLocale();
-  const color = KIND_LABEL_COLOR;
-  return (
-    <>
-      {children}
-      <div className="p-3">
-        <span className="font-poppins text-[9px] font-black uppercase tracking-[0.14em]" style={{ color }}>{t(KIND_LABEL_KEY[card.kind])}</span>
-        <h3 className={cn("uppercase leading-tight text-white", titleSize)} style={poppins}>{card.title}</h3>
-        <p className="mt-1 line-clamp-3 font-poppins text-[12px] leading-snug text-white/60">{card.description}</p>
-        <div className="mt-2.5 flex items-center justify-between gap-2 font-poppins text-[11px] font-bold uppercase tracking-wide">
-          <Status card={card} />
-          {card.dailyDone && unlockLabel && (
-            <span className="inline-flex items-center gap-1 text-brand-yellow"><Clock3 className="size-3" />{t("play.unlocksIn", { time: unlockLabel })}</span>
-          )}
-        </div>
-        {onPlay && (
-          <button type="button" onClick={onPlay} data-play-preview-play
-            className="mt-2.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] bg-brand-green text-[13px] uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep"
-            style={poppins}>
-            {card.soon ? <><Hourglass className="size-4" />{t("playSeason3.preview")}</> : <><Play className="size-4 fill-current" />{t("common.play")}</>}
-          </button>
-        )}
-      </div>
-    </>
-  );
-}
-
-/** Desktop: the enlarged card shown over a game card while the mouse rests on it. `dx` keeps it inside the window. */
-function HoverPreview({ card, dx, onPlay, unlockLabel, resume }: { card: CardData; dx: number; onPlay: PlayAction | null; unlockLabel: string; resume: boolean }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94 }}
-      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-      style={{ left: dx, width: PREVIEW_W }}
-      data-play-preview={card.slug}
-      className="absolute top-[-14px] z-50 overflow-hidden rounded-[16px] bg-surface-deep shadow-[0_24px_60px_rgba(0,0,0,0.6)] ring-1 ring-white/10"
-    >
-      <PreviewBody card={card} onPlay={onPlay} unlockLabel={unlockLabel} titleSize="text-[16px]">
-        <SnippetStage slug={card.slug} glow={KIND_COLOR[card.kind]} frame={resume ? "resume" : undefined} />
-      </PreviewBody>
-    </motion.div>
-  );
-}
-
-/** Phones and tablets: ▶ on a card opens the same preview in a bottom sheet. */
-export function PreviewSheet({ card, onPlay, onClose, unlockLabel, resume = false }: { card: CardData; onPlay: PlayAction | null; onClose: () => void; unlockLabel: string; resume?: boolean }) {
-  const { t } = useLocale();
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = previous; };
-  }, [onClose]);
-  return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true"
-      aria-label={t("playSeason3.previewOf", { title: card.title })} data-play-preview={card.slug}>
-      <motion.button type="button" aria-label={t("common.close")} onClick={onClose} className="absolute inset-0 bg-black/65"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-      <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 36 }}
-        className="relative w-full max-w-md overflow-hidden rounded-t-[22px] bg-surface-deep pb-[max(12px,env(safe-area-inset-bottom))] sm:rounded-[22px]">
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
-        <div className="flex justify-end px-3 pt-2">
-          <button type="button" onClick={onClose} aria-label={t("common.close")} className="flex size-9 items-center justify-center rounded-full bg-white/[0.08] text-white/80">
-            <X className="size-4" />
-          </button>
-        </div>
-        <PreviewBody card={card} onPlay={onPlay} unlockLabel={unlockLabel} titleSize="text-[20px]">
-          <div className="mx-3 mt-2 overflow-hidden rounded-[14px]">
-            <SnippetStage slug={card.slug} glow={KIND_COLOR[card.kind]} frame={resume ? "resume" : undefined} />
-          </div>
-        </PreviewBody>
-      </motion.div>
-    </div>,
-    document.body,
-  );
-}
-
 const SURFACE = "flex h-full w-full flex-col overflow-hidden rounded-[16px] bg-surface-deep text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 
-/** What tapping a card (or its preview's Play) does: open the online dialog, the game, its own dialog, or nothing (done daily). */
+/** What tapping a card does: open the online dialog, the game, its own dialog, or nothing (done daily). */
 export function useCardPlay(card: CardData, env: CardEnv): PlayAction | null {
   const { locale } = useLocale();
   const onCardClick = usePlayCardClick();
@@ -278,37 +194,17 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
   const { t, locale } = useLocale();
   const onCardClick = usePlayCardClick();
   const onPageClick = usePageCardClick();
-  const [dx, setDx] = useState<number | null>(null);
-  const [sheet, setSheet] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
   const { mode } = card;
   const completed = card.dailyDone;
   const completedModal = completed && !env.isGuest && Boolean(mode && (MODAL_WHEN_COMPLETED.has(card.slug) || env.onlineDialogSlugs?.has(card.slug)));
   const href = mode ? playCardHref(mode, env.isGuest, locale) : null;
-  // What "Play" does from the preview: the same as tapping the card (a done daily has no play).
   const play = useCardPlay(card, env);
-
-  // Mouse: rest on a card to see it played. Touch: the ▶ button opens the same preview in a sheet.
-  const enter = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") return;
-    const el = event.currentTarget;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      const rect = el.getBoundingClientRect();
-      const ideal = rect.left + rect.width / 2 - PREVIEW_W / 2;
-      const left = Math.min(Math.max(ideal, 12), window.innerWidth - PREVIEW_W - 12);
-      setDx(left - rect.left);
-    }, 380);
-  };
-  const leave = () => { window.clearTimeout(timer.current); setDx(null); };
 
   // Brand-blue cards (owner 12-08), so the kind label is light on blue.
   const color = "rgba(255,255,255,0.78)";
   const snapshot = showsSnapshot(card, env);
   const tone = "bg-brand-blue hover:bg-brand-blue-soft/90";
-  // Over a game snapshot the badge, the star and the touch ▶ would hide the game: they move to the card's text.
+  // Over a game snapshot the badge and the star would hide the game: they move to the card's text.
   const badgeTone = card.soon ? "bg-brand-yellow text-black" : "bg-brand-red text-white";
   const badgeText = card.soon ? t("playSeason3.soonBadge") : card.isNew ? t("play.newBadge") : null;
   const badge = badgeText && (
@@ -338,7 +234,7 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
           style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>{card.title}</h3>
         <p className={cn("mt-1 line-clamp-2 min-h-[2.6em] font-poppins text-[11px] leading-snug md:text-[12px]", "text-white/85")}>{card.description}</p>
         <CardBadges card={card} env={env} className="mt-2" />
-        <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 font-poppins text-[10px] font-bold uppercase tracking-wide md:text-[11px]", snapshot && "[@media(hover:none)]:pr-8")}>
+        <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 font-poppins text-[10px] font-bold uppercase tracking-wide md:text-[11px]")}>
           {hasStatus(card) && <Status card={card} />}
           {completed && env.unlockLabel(card.slug) && (
             <span className="inline-flex items-center gap-1 text-brand-yellow"><Clock3 className="size-3" />{t("play.unlocksIn", { time: env.unlockLabel(card.slug) })}</span>
@@ -391,7 +287,7 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
   }
 
   return (
-    <div className="group relative min-w-0" onPointerEnter={enter} onPointerLeave={leave}>
+    <div className="group relative min-w-0">
       {surface}
       {snapshot
         ? <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[16/10]"><FavStar card={card} env={env} className="pointer-events-auto top-[calc(100%+4px)] size-7 [&_svg]:size-4" /></div>
@@ -401,16 +297,6 @@ export function Season3GameCard({ card, env }: { card: CardData; env: CardEnv })
           <DailyDevResetButton challengeType={mode.dailyType} title={card.title} />
         </div>
       )}
-      {/* Touch-only ▶ Preview: on the art's bottom-left corner, or the card's bottom-right under a snapshot. */}
-      <div className={cn("pointer-events-none absolute", snapshot ? "bottom-2 right-2 md:bottom-3 md:right-3" : "inset-x-0 top-0 aspect-[16/10]")}>
-        <button type="button" aria-label={t("playSeason3.previewOf", { title: card.title })} onClick={() => setSheet(true)} data-play-preview-open={card.slug}
-          className={cn("pointer-events-auto z-10 hidden h-7 items-center gap-1 rounded-full font-poppins text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-sm [@media(hover:none)]:inline-flex",
-            snapshot ? "relative w-7 justify-center bg-white/[0.1]" : "absolute bottom-1.5 left-1.5 bg-black/60 pl-2 pr-2.5")}>
-          <Play className="size-3 fill-current" />{!snapshot && t("playSeason3.preview")}
-        </button>
-      </div>
-      <AnimatePresence>{dx !== null && <HoverPreview card={card} dx={dx} onPlay={play} unlockLabel={env.unlockLabel(card.slug)} resume={snapshot} />}</AnimatePresence>
-      <AnimatePresence>{sheet && <PreviewSheet card={card} onPlay={play && ((event) => { setSheet(false); play(event); })} onClose={() => setSheet(false)} unlockLabel={env.unlockLabel(card.slug)} resume={snapshot} />}</AnimatePresence>
     </div>
   );
 }

@@ -4,7 +4,7 @@
 
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { FigureItemIcon } from "@/components/AvatarFigure";
-import { PREVIEW_PLAY_GAP_S, isCardAnimationId } from "@/features/card-animations/catalog";
+import { PREVIEW_PLAY_GAP_S, isCardMoveId } from "@/features/card-animations/catalog";
 import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { BadgeMedal } from "@/features/flair/BadgeMedal";
 import { FlairFrame, type FrameRef } from "@/features/flair/FlairFrame";
@@ -97,9 +97,9 @@ export function ItemThumb({ entry, owner, still = true, playing = false, classNa
       // The owner's card: still in grids (every move looks alike at rest), playing the move in the sheet.
       return (
         <div className={box}>
-          {owner && isCardAnimationId(id) ? (
+          {isCardMoveId(id) ? (
             <div className={still ? "relative aspect-[5/7] h-[96%] max-h-[154px]" : "relative w-[104px]"}>
-              <RankFrameCard tier="Academy" tierLabel="" customization={owner} animation={id} animationStill={!moving} animationGap={PREVIEW_PLAY_GAP_S}
+              <RankFrameCard tier="Academy" tierLabel="" customization={owner ?? {}} animation={id} animationStill={!moving} animationGap={PREVIEW_PLAY_GAP_S}
                 className="relative size-full sm:w-full" sizes={still ? "110px" : "104px"} />
             </div>
           ) : fallback}

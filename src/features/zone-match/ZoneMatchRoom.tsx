@@ -170,15 +170,15 @@ function useServerClock(room: RoomConnection<ZoneMatchCommand>): ZoneClock {
 }
 
 /** Silent for a long time: say so before the server forfeits the match. */
-function IdleWarning({ at, text }: { at: number | null | undefined; text: string }) {
+function IdleWarning({ at, text, inline }: { at: number | null | undefined; text: string; inline?: boolean }) {
   const left = useZoneTime((now) => {
     const s = at ? Math.ceil((at - now) / 1000) : null;
     return s !== null && s <= IDLE_WARNING_S && s > 0 ? s : null;
   });
   if (left === null) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4" data-zm-idle-warning>
-      <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>
+    <div className={inline ? "pointer-events-none mt-2 flex justify-center px-2" : "pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4"} data-zm-idle-warning>
+      <div className="rounded-2xl bg-brand-orange px-3 py-1 text-center text-xs font-black uppercase text-black sm:text-sm shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>
         {fill(text, { s: left })}
       </div>
     </div>
@@ -503,6 +503,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
     body = (
       <>
       <ZoneMatchStage
+        idleWarning={<IdleWarning inline at={view.idleForfeitAt} text={c.room.idleWarning} />}
         opponentAnswered={view.opponentAnswered}
         state={state}
         player={seats.player}
@@ -581,7 +582,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
           </ScreenFrame>
         </div>
       )}
-      <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
+      {state.stage !== 'play' && <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />}
       {notOwned && (
         <div role="alert" className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4" data-zm-not-owned>
           <span className="rounded-full bg-brand-red px-4 py-2 text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>

@@ -941,7 +941,7 @@ export const FutCard = memo(function FutCard({
           })}
 
           {/* Name plate. */}
-          <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: Math.round(height * MATCH_FOOTER), color: CARD_TEXT, textShadow: CARD_TEXT_SHADOW, ...poppins }}>
+          <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: Math.round(height * MATCH_FOOTER), transform: 'translateZ(15px)', color: CARD_TEXT, textShadow: CARD_TEXT_SHADOW, ...poppins }}>
             {/* A single name line leaves the same space for the title and ribbon on every frame. */}
             <span title={seat.name} className="max-w-[80%] truncate text-center font-black uppercase leading-[1.05]" style={{ fontSize: s(Math.max(0.056, Math.min(0.085, 0.85 / Math.max(10, seat.name.length)))) }}>
               {seat.name}

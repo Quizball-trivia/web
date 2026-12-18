@@ -74,6 +74,7 @@ export interface LeaderboardViewProps {
   /** Undefined until this board's rows arrive (also while the session check holds the request back). */
   entries: LeaderboardEntry[] | undefined;
   isError: boolean;
+  onRetry?: () => void;
   userEntry: LeaderboardEntry | null;
   /** The session or the viewer's own rank is still loading, so neither the rank strip nor a sign-in prompt is known yet. */
   viewerPending?: boolean;
@@ -102,7 +103,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
     scope, view, countryChoice, clubChoice, myCountry, myClub,
     onSelectKind, onSelectGroup, onViewChange, pickerKind, onOpenPicker, onClosePicker,
     pickerStandings, standings, standingsLoading,
-    entries, isError, userEntry, viewerPending = false, boardStanding, groupStanding,
+    entries, isError, onRetry, userEntry, viewerPending = false, boardStanding, groupStanding,
     currentPlayerId, onEntryClick, onSignIn, isEventMode, modeTabs, title: titleOverride, subtitle: subtitleOverride, noBoard = false, playCta,
   } = props;
   const { t, locale } = useLocale();
@@ -150,26 +151,26 @@ export function LeaderboardView(props: LeaderboardViewProps) {
 
   return (
     <div className="relative flex flex-col bg-transparent font-fun" style={{ minHeight: "calc(100vh - 4rem)" }}>
-      <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-6 space-y-5 sm:space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-2 sm:pt-6 pb-6 space-y-2 sm:space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-1 sm:gap-x-4">
           <div className="min-w-0">
-            <h1 className="text-[clamp(28px,8.6vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
+            <h1 className="text-[clamp(22px,7vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
               {titleOverride ?? t("leaderboard.title")}
             </h1>
             {subtitle && <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>}
           </div>
           {userEntry && (
             <div
-              className="ml-auto shrink-0 text-right text-[clamp(18px,5.6vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
+              className="ms-auto shrink-0 text-end text-[clamp(16px,5vw,24px)] sm:text-3xl md:text-4xl text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
               style={poppinsTitle}
             >
-              {userEntry.rankPoints.toLocaleString()} {pointsUnit}
+              <span className="tabular-nums">{userEntry.rankPoints.toLocaleString(locale)} {pointsUnit}</span>
             </div>
           )}
         </div>
 
         {/* Mode tabs + season, then the board picker. */}
-        <div className="space-y-4">
+        <div className="space-y-2 sm:space-y-4">
           {modeTabs ?? <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-white/10">
             <div className="flex items-center gap-4 sm:gap-7" role="tablist" aria-label={t("leaderboard.modeTablistAriaLabel")}>
               {MODE_TABS.map((tab) => {
@@ -226,7 +227,7 @@ export function LeaderboardView(props: LeaderboardViewProps) {
         {/* Where the viewer stands on this board. The slot keeps one height while the session and rank load, whatever ends up in it. */}
         {noBoard ? (
           playCta
-        ) : !showStandings ? (
+        ) : isError && !userEntry && !showStandings ? null : !showStandings ? (
           <div className={VIEWER_SLOT_CLASS}>
             {userEntry && !isVisitor ? (
               <div className="relative space-y-2">
@@ -286,6 +287,9 @@ export function LeaderboardView(props: LeaderboardViewProps) {
             {isError && (
               <div className="rounded-[10px] border-2 border-brand-red-soft/40 bg-brand-red-soft/10 px-4 py-6 text-center">
                 <p className="text-sm font-fun font-black uppercase tracking-wide text-brand-red-soft">{t("leaderboard.loadFailed")}</p>
+                {onRetry && <button type="button" className="mt-2 min-h-11 rounded-full bg-white/10 px-5 text-sm font-bold text-white" onClick={onRetry}>
+                  {t("profileCollection.collection.retry")}
+                </button>}
               </div>
             )}
             {!isError && entries && (

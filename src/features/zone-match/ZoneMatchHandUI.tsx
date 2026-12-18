@@ -329,9 +329,9 @@ export function AttackCounter({ state, side, name }: { state: MatchState; side: 
     >
       {/* Phones: the HUD hides the names, so they go here — with a ball by whoever is attacking now. */}
       {name && (
-        <div className={cn('flex max-w-[84px] items-center gap-1 text-[9px] font-bold leading-none text-white/85 sm:hidden', right && 'flex-row-reverse')}>
+        <div className={cn('flex max-w-full items-center gap-0.5 text-[9px] font-bold leading-none text-white/85 sm:hidden', right && 'flex-row-reverse')}>
           {live && <span aria-label={c.hand.attacking}>⚽</span>}
-          <span className="truncate">{name}</span>
+          <span dir="auto" className="truncate">{name}</span>
         </div>
       )}
       <div className={cn('flex items-center gap-[2px] sm:gap-1', right && 'flex-row-reverse')}>
@@ -353,7 +353,7 @@ export function AttackCounter({ state, side, name }: { state: MatchState; side: 
       </div>
       <div
         className={cn(
-          'whitespace-nowrap text-[8px] font-black uppercase leading-none tracking-[0.02em] sm:text-[10px] sm:tracking-[0.06em]',
+          'max-w-full text-[8px] font-black uppercase leading-none tracking-[0.02em] sm:whitespace-nowrap sm:text-[10px] sm:tracking-[0.06em]',
           live && left === 1 ? 'text-brand-yellow' : left === 0 ? 'text-white/40' : 'text-white/75',
         )}
       >

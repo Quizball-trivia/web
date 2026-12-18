@@ -65,13 +65,13 @@ export function Season3GamePage({ slug }: { slug: string }) {
       <div className="relative min-h-[calc(100dvh-4rem)]" data-game-page={card.slug}>
         <div className="relative mx-auto max-w-[1040px] px-4 pb-28 md:px-6 md:pb-14 md:pt-6 xl:px-0">
           {skyShot && phone ? (
-            // Phone: the game first, then the streak, the button and today's table under each other.
+            // Keep the daily action above the recording on short phones.
             <section className="pt-1" data-game-page-hero>
               <motion.div {...rise(0)}><GameHeading card={card} titleOnly /></motion.div>
-              <motion.div {...rise(0.04)} className="mt-2.5"><GameDetailPreview slug={slug} /></motion.div>
               {card.description && <motion.p {...rise(0.08)} className="mt-2.5 font-poppins text-[15px] leading-[22px] text-white/70">{card.description}</motion.p>}
               <motion.div {...rise(0.1)} className="mt-4"><SkyShotStreakCard /></motion.div>
               <motion.div {...rise(0.12)} className="mt-3"><GameActions actions={actions} /></motion.div>
+              <motion.div {...rise(0.13)} className="mt-4"><GameDetailPreview slug={slug} /></motion.div>
               {boardSpec && <motion.div {...rise(0.14)} className="mt-7"><DailyMiniBoard spec={boardSpec} /></motion.div>}
             </section>
           ) : (

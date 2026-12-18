@@ -13,18 +13,28 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { RankLayerBoard } from "./boards";
 
 const NONE: readonly string[] = [];
+// Retry all mounted consumers of the same discovery request together, so
+// the account chip does not stay on the old table when the profile recovers.
+const RETRY_RANKS = "quizball:retry-rank-discovery";
+const retryDiscovery = () => window.dispatchEvent(new Event(RETRY_RANKS));
 
 /**
  * The rank-layer games the backend lists now (open season, ranked switch, room kill switch). Null until it has answered;
  * empty with the Season 3 flag off, with no open season, or when the state cannot be read (the legacy tables stay).
  */
 export function useRankGames(): readonly string[] | null {
+  return useRankDiscovery().games;
+}
+
+export function useRankDiscovery() {
+  const [failed, setFailed] = useState(false);
   const [games, setGames] = useState<readonly string[] | null>(SEASON_3_ENABLED ? null : NONE);
   useEffect(() => {
     if (!SEASON_3_ENABLED) return;
     let alive = true;
     const read = () => void fetchRankState().then((state) => {
       if (!alive) return;
+      setFailed(!state);
       const next = state?.season ? state.games : NONE;
       setGames((current) => (current && current.length === next.length && next.every((g) => current.includes(g)) ? current : next));
     });
@@ -32,9 +42,19 @@ export function useRankGames(): readonly string[] | null {
     // A page left open follows the switch (the answer is cached for 30 s).
     const onVisible = () => { if (document.visibilityState === "visible") read(); };
     document.addEventListener("visibilitychange", onVisible);
-    return () => { alive = false; document.removeEventListener("visibilitychange", onVisible); };
+    const retry = () => {
+      setFailed(false);
+      setGames(null);
+      read();
+    };
+    window.addEventListener(RETRY_RANKS, retry);
+    return () => {
+      alive = false;
+      window.removeEventListener(RETRY_RANKS, retry);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
-  return games;
+  return { games, retry: failed ? retryDiscovery : undefined };
 }
 
 async function requestJson<T>(path: string): Promise<T> {
@@ -79,6 +99,8 @@ export function useRankLayerBoardRank(key: RankLayerBoard | null, scope: BoardSc
   const isAuthenticated = useAuthStore((state) => state.status === "authenticated");
   return useQuery({
     queryKey: ["leaderboard", "rank-layer-me", key, scopeKey(scope), userId ?? ""],
+    // Coming back from a match must refresh the shared header and board row.
+    staleTime: 0,
     queryFn: async () => {
       const data = await getRankLayerBoardRank(key!, scope);
       return data ? { entry: toUserRank(data), nextTarget: data.nextTarget ?? null } : null;

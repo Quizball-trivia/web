@@ -160,7 +160,7 @@
 .lock {
   position: absolute;
   top: calc(9% + 4cqw);
-  right: 5cqw;
+  inset-inline-end: 5cqw;
   display: grid;
   place-items: center;
   width: 15cqw;
@@ -195,6 +195,7 @@
 
 /* The bundle: a box set with a running gold edge. */
 .bundle {
+  container: offer / inline-size;
   position: relative;
   isolation: isolate;
   border-radius: 22px;
@@ -211,10 +212,14 @@
     #0d1117;
 }
 .fan {
+  --size: min(var(--pack-size), 11cqi);
+  width: calc(var(--size) * 2.5);
+  height: calc(var(--size) * 1.5);
   position: relative;
   flex: none;
 }
 .fanPack {
+  width: var(--size);
   position: absolute;
   bottom: 0;
   left: 50%;
@@ -286,4 +291,23 @@
 .snowfall { container-type: size; }
 @media (prefers-reduced-motion: reduce) {
   .flake { animation: none; display: none; }
+}
+
+/* Room panels can be narrow even on desktop. Give localized prices a
+   separate line alongside the pack art when the offer cannot fit a row. */
+@container offer (max-width: 460px) {
+  .bundleInner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 14px;
+    padding: 16px 14px;
+  }
+  .bundleInner > .fan { grid-row: 1 / 3; }
+  .bundleInner > :last-child {
+    grid-column: 2;
+    align-items: flex-start;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .bundleInner > :last-child b { font-size: 20px; }
 }
