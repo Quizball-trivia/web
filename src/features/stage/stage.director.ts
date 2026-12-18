@@ -207,7 +207,12 @@ export function fitStage(layout: StageLayout, n: number) {
   const openH = Math.max(90, layout.height - layout.top - layout.bottom);
   const wings = layout.clear > 0;
   // How tall a figure is on screen: most of a band; under half of a tall open area (they stand, not tower).
-  const figPx = wings ? Math.min(openH * 0.46, 360) : openH * 0.7;
+  const preferred = wings ? Math.min(openH * 0.46, 360) : openH * 0.7;
+  // Reserve a full slot for each player. Clamping individual positions at the
+  // screen edge stacks the outer players when three share a narrow wing.
+  const strip = Math.min(openW, openH * 5) * 0.94;
+  const slot = wings ? (openW / 2 - layout.clear) / Math.ceil(n / 2) : strip / n;
+  const figPx = n > 2 ? Math.min(preferred, Math.max(1, slot) / 0.68) : preferred;
   const tan = Math.tan(THREE.MathUtils.degToRad(STAGE_FOV / 2));
   const dist = (CUTOUT_H * openH) / (2 * tan * figPx);
   const ppu = figPx / CUTOUT_H;
@@ -219,11 +224,13 @@ export function fitStage(layout: StageLayout, n: number) {
       const side = i % 2 === 0 ? -1 : 1;
       const k = Math.floor(i / 2);
       const edge = openW / 2 - figPx * 0.32;
-      px = side * Math.min(edge, layout.clear + figPx * 0.26 + 20 + k * figPx * 0.46);
+      px = side * (n > 2
+        ? layout.clear + (k + 0.5) * Math.min(slot, figPx * 0.85)
+        : Math.min(edge, layout.clear + figPx * 0.26 + 20));
     } else {
       // A very wide band keeps the seats together in its middle (they are one scene, not the screen's corners).
-      const spread = n === 2 ? 0.5 : 0.8;
-      px = ((i + 0.5) / n - 0.5) * Math.min(openW, openH * 5) * spread;
+      const spread = n > 2 ? strip : Math.min(openW, openH * 5) * 0.5;
+      px = ((i + 0.5) / n - 0.5) * spread;
     }
     xs.push(px / ppu);
   }

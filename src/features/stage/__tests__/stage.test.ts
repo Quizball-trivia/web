@@ -47,6 +47,20 @@ describe('stage framing', () => {
     for (const x of wide.xs) expect(Math.abs(x * wide.ppu)).toBeGreaterThan(240);
   });
 
+  it('gives every player a distinct slot beside the board and in the phone band', () => {
+    for (const [width, clear] of [[320, 0], [375, 0], [908, 240], [1440, 240], [1560, 566], [1920, 566]]) {
+      for (let n = 3; n <= 6; n++) {
+        const fit = fitStage({ ...PHONE, width, clear, top: 0, height: clear ? 900 : 140, bottom: 0 }, n);
+        const centers = fit.xs.map(x => x * fit.ppu).sort((a, b) => a - b);
+        for (const [i, x] of centers.entries()) {
+          expect(Math.abs(x) + fit.figPx * 0.3).toBeLessThanOrEqual(width / 2 + 0.01);
+          if (clear) expect(Math.abs(x) - fit.figPx * 0.3).toBeGreaterThanOrEqual(clear - 0.01);
+          if (i) expect(x - centers[i - 1]).toBeGreaterThanOrEqual(fit.figPx * 0.6 - 0.01);
+        }
+      }
+    }
+  });
+
   it('the ground camera keeps the board and the players in frame, below the stadium', () => {
     for (const layout of [{ ...PHONE, bottom: 90 }, { width: 1440, height: 900, top: 150, bottom: 100, left: 0, right: 0, clear: 0 }]) {
       const g = fitGround(layout, 2, { w: 12, ratio: 1.1 });
