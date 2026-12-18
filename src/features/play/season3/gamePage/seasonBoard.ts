@@ -41,7 +41,9 @@ export function useGameSeasonBoard(slug: string, userId: string | undefined) {
   const rows = layer ? layerRows : legacyRows;
   const rank = layer ? layerRank : legacyRank;
   const mine = rank.data?.entry ?? null;
-  const data: WordBoard | null = rows.data
+  // Only a successful null response means the viewer hasn't played.
+  const waitingForRank = !!userId && rank.data === undefined;
+  const data: WordBoard | null = rows.data && !waitingForRank
     ? { day: "season", players: mine?.total ?? 0, top: rows.data.slice(0, 10).map(toRow), me: mine ? toRow(mine) : null }
     : null;
   const unit = mode === "auction" ? t("leaderboard.colAP") : mode === "ticTacToe" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
@@ -49,8 +51,11 @@ export function useGameSeasonBoard(slug: string, userId: string | undefined) {
     exists,
     data,
     unit,
-    isPending: !known || rows.isPending,
-    isError: rows.isError,
-    refetch: () => void rows.refetch(),
+    isPending: !known || rows.isPending || (!rows.isError && waitingForRank && rank.isPending),
+    isError: rows.isError || (waitingForRank && rank.isError),
+    refetch: () => {
+      void rows.refetch();
+      if (userId) void rank.refetch();
+    },
   };
 }

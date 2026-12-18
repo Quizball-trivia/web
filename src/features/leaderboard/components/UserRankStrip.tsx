@@ -58,7 +58,7 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
             <span className="truncate" style={{ color: tierAccent }}>{userEntry.tier}</span>
           )}
           <span className="tabular-nums shrink-0 text-white">
-            {userEntry.rankPoints.toLocaleString()} {pointsUnit}
+            {userEntry.pointsText ?? <>{userEntry.rankPoints.toLocaleString()} {pointsUnit}</>}
           </span>
         </div>
       </div>
