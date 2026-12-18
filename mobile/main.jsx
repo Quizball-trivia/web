@@ -16,7 +16,7 @@ import { LeaderboardPageScreen } from '@/features/leaderboard/LeaderboardScreen'
 import { TeamOfSeasonLink } from '@/features/awards/season2/TeamOfSeasonLink';
 import { Season3GamePage } from '@/features/play/season3/gamePage/GamePage';
 import { FriendInviteEntry } from '@/features/friend/components/FriendInviteEntry';
-import { Params, router, usePathname, useSearchParams, useParams } from './navigation';
+import { decodePath, routePriority, useSignedIn, Params, router, usePathname, useSearchParams, useParams } from './navigation';
 import { isSupportedLocale } from '@/lib/i18n/locale-config';
 import { storage, STORAGE_KEYS } from '@/utils/storage';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -46,8 +46,11 @@ routes.push(
   ['/duelo/[matchId]', 'fullscreen', () => <Duel matchId={useParams().matchId} />],
   ['/friend/room/[code]', 'invite', FriendInviteEntry],
 );
+routes.sort(routePriority);
 function resolvePage(path) {
-  const parts = decodeURI(path).split('/').filter(Boolean);
+  const decoded = decodePath(path);
+  if (decoded === null) return { group: 'app', Page: Fallback, params: {} };
+  const parts = decoded.split('/').filter(Boolean);
   for (const [key, group, Page] of routes) {
     const pattern = key.split('/').filter(Boolean);
     const params = {};
@@ -63,7 +66,7 @@ function resolvePage(path) {
     return { group, Page, params, promised: Promise.resolve(params) };
   }
   if (hubLocaleOf(path)) return { group: 'app', Page: PlayPageBody, params: {} };
-  if (isPublicGamePath(decodeURI(path))) {
+  if (isPublicGamePath(decoded)) {
     const game = findPublishedGame(...parts);
     if (game) return { group: 'app', Page: Landing, params: { game, locale: parts[0] } };
   }
@@ -126,7 +129,8 @@ function Screens() {
   }, [path, query]);
   const creating = group === 'invite' && params.code?.toLowerCase() === 'new';
   const hub = path === '/play/friend';
-  const { token, guestRooms, capabilitiesUnavailable } = window.quizball;
+  const signedIn = useSignedIn();
+  const { guestRooms, capabilitiesUnavailable } = window.quizball;
   const retryGames = capabilitiesUnavailable && (path === '/play' || path.startsWith('/play/game/') || hub);
   if (creating && capabilitiesUnavailable && (query.has('duel') || query.has('room'))) {
     return (
@@ -136,7 +140,7 @@ function Screens() {
       </div>
     );
   }
-  if (!token && ((guestRooms === 'closed' && (hub || group === 'invite')) ||
+  if (!signedIn && ((guestRooms === 'closed' && (hub || group === 'invite')) ||
       (guestRooms === 'rejoin' && (hub || creating)))) {
     return <RoomNotice message="welcome.loginTitle" login />;
   }

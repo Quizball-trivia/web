@@ -24,7 +24,7 @@ export function SkyShotBoard({ board, title, empty, players, fullWidth = false, 
   const { locale } = useLocale();
   const unit = unitOverride ?? wordDailyCopy(locale).points;
   const me = board?.me;
-  const entry = (row: WordBoard["top"][number]) => (points ? { ...toEntry(row, me?.userId), pointsText: points(row) } : toEntry(row, me?.userId));
+  const entry = (row: WordBoard["top"][number]) => toEntry(row, me?.userId, points);
   const entries = board?.top.slice(0, 10).map(entry) ?? [];
   const openProfile = (userId: string) => {
     const entry = entries.find(row => row.id === userId);
@@ -40,7 +40,7 @@ export function SkyShotBoard({ board, title, empty, players, fullWidth = false, 
       </div>
       {board && me && (
         <div className="mb-4 space-y-2" data-game-page-mine>
-          <UserRankStrip userEntry={toEntry(me, me.userId)} pointsUnit={unit} hideTier />
+          <UserRankStrip userEntry={entry(me)} pointsUnit={unit} hideTier />
           <BoardContext kind="global" value={null} pointsUnit={unit} standing={{
             rank: me.rank,
             total: board.players,

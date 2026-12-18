@@ -47,7 +47,8 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
     setStarting(true);
     try {
       if (nativeStore) {
-        await buyNative(pack.slug, pack.quoteHash);
+        const purchase = await buyNative(pack.slug, pack.quoteHash);
+        if (!purchase.purchaseId) throw new Error("Unconfirmed freeze pack");
         if (useAuthStore.getState().user?.id === viewer) toast.success("+ " + tr("streak.freezePack"));
         return;
       }

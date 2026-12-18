@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import updatedPreviews from "../previewVersions.json";
+import { useGameSeasonBoard } from "../gamePage/seasonBoard";
 import { Season3GamePage } from "../gamePage/GamePage";
 import { ranked, library } from "../redesign/art";
 
@@ -16,7 +17,11 @@ vi.mock("@/stores/auth.store", () => ({
   useAuthStore: (select: (s: unknown) => unknown) => select(auth),
 }));
 vi.mock("@/features/online-kit/useOpenOnlineGames", () => ({ useOpenOnlineSlugs: () => new Set() }));
-vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoard: () => ({ data: [] }), useBoardRank: () => ({}) }));
+const queries = vi.hoisted(() => ({ rows: vi.fn(), rank: vi.fn(), failed: false }));
+vi.mock("@/lib/queries/leaderboard.queries", () => ({
+  useBoard: () => ({ data: [], refetch: queries.rows }),
+  useBoardRank: () => ({ data: queries.failed ? undefined : null, isError: queries.failed, refetch: queries.rank }),
+}));
 vi.mock("../gamePage/SkyShotDailyBoard", () => ({ SkyShotStreakSummary: () => <div>Sky Shot streak</div>, SkyShotDailyBoard: () => <div>Daily board</div> }));
 vi.mock("../useSeason3Cards", () => ({
   useSeason3Cards: () => ({
@@ -53,4 +58,20 @@ it("offers guests Sky Shot rules, free play, a preview and today's board without
   expect(view.queryByText(/keep your streak/i)).toBeNull();
   expect(view.getByText(/sign up to save your progress/i)).toBeInTheDocument();
   expect(view.getByText("Daily board")).toBeInTheDocument();
+});
+
+it("does not label a failed member rank as unplayed and retries both requests", () => {
+  const client = new QueryClient();
+  queries.failed = true;
+  const view = renderHook(() => useGameSeasonBoard("auction", "member"), {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  });
+  expect(view.result.current.data).toBeNull();
+  expect(view.result.current.isError).toBe(true);
+  view.result.current.refetch();
+  expect(queries.rows).toHaveBeenCalledOnce();
+  expect(queries.rank).toHaveBeenCalledOnce();
+  queries.failed = false;
+  view.rerender();
+  expect(view.result.current.data?.me).toBeNull();
 });

@@ -43,7 +43,7 @@ export function gameActions(card: Season3Card, { openOnline, roomGames = ROOM_GA
   switch (card.online) {
     case "ranked":
       add("online", QUIZ_MATCH_HREF);
-      if (process.env.NEXT_PUBLIC_NATIVE_ZONE_QUEUE === "1") add("zone", "/ranked2");
+      if (ZONE_BOT_ENABLED && process.env.NEXT_PUBLIC_NATIVE_ZONE_QUEUE === "1") add("zone", "/ranked2");
       add("friends", "/play/friend");
       break;
     case "grid":

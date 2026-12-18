@@ -18,6 +18,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { fill, useFlairCopy, type FlairCopy } from "@/features/flair/copy";
 import { badgeName, displayParams } from "@/features/flair/display";
 import { GoldMark } from "@/features/flair/PlayerTitle";
+import { WL_FRAME_PARTS } from "@/lib/avatars/frames";
 import { howLine } from "@/features/profile/season3/collection/entry";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
@@ -231,7 +232,18 @@ export function useHow(): (c: Collectible, full?: boolean) => string {
   return (c: Collectible, full = false) => {
     const p = c.entry.path;
     if (locale !== "en" && p?.source === "season_tier") return t("profileCollection.collection.seasonTier") + " · " + c.stepLabel;
-    if (locale !== "en" && p?.source === "event") return howLine(c.entry, t, locale);
+    if (locale !== "en" && p?.source === "event") {
+      if (p.event === "season_board") {
+        return p.place && p.place !== 1 ? `${t("leaderboard.title")} · #${p.place.toLocaleString(locale)}` : copy.titleRules.board_no_1;
+      }
+      if (p.event === "weekend_league" || p.event === "wl") {
+        const frame = WL_FRAME_PARTS.find((part) => part.place === p.place);
+        if (frame) return t(frame.howKey);
+        if (c.entry.title?.id === "weekend_podium") return copy.titleRules.weekend_podium;
+        return t("profileCollection.collection.eventPodium");
+      }
+      return c.entry.kind === "title" ? titleHow(c, copy) : howLine(c.entry, t, locale);
+    }
     if (p?.source === "event" && p.event === "weekend_league" && PLACE[p.place ?? 0]) return PLACE[p.place!]!;
     if (c.entry.kind === "item") return p?.source === "season_tier" ? `Finish a season at ${c.stepLabel} rank` : howLine(c.entry, t, locale);
     if (p?.source === "event") return p.event === "season_board" ? "Finish No.1 on the season board" : `Weekend League · finish #${p.place ?? "?"}`;

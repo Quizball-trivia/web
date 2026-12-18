@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES, messages, type Locale } from '@/lib/i18n/messages';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
@@ -164,5 +164,30 @@ describe("Season 3 mobile catalog", () => {
       else if (placeholders(source) !== placeholders(value)) mismatched.push(key);
     }
     expect({ missing, mismatched }).toEqual({ missing: [], mismatched: [] });
+  });
+});
+
+
+describe('native game navigation', () => {
+  it('prefers a static sibling under a locale parameter and recovers malformed links', async () => {
+    const { routePriority, decodePath } = await import('../../../mobile/navigation.jsx');
+    const routes = [['/[locale]/football-games/[slug]'], ['/[locale]/football-games/daily-challenges']];
+    expect(routes.sort(routePriority)[0][0]).toBe('/[locale]/football-games/daily-challenges');
+    expect(decodePath('/play/%E0%A4%A')).toBeNull();
+    expect(decodePath('/profile/Zo%C3%AB')).toBe('/profile/Zoë');
+  });
+
+  it('updates the guest-room gate when the host changes the session in place', async () => {
+    const { useSignedIn } = await import('../../../mobile/navigation.jsx');
+    const session = { token: '' };
+    vi.stubGlobal('quizball', session);
+    const view = renderHook(useSignedIn);
+    expect(view.result.current).toBe(false);
+    for (const token of ['signed-in', '']) {
+      session.token = token;
+      act(() => { window.dispatchEvent(new Event('quizball-session')); });
+      expect(view.result.current).toBe(Boolean(token));
+    }
+    view.unmount();
   });
 });

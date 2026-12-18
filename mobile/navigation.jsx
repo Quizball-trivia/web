@@ -1,6 +1,29 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
 export const Params = createContext({});
 export const useParams = () => useContext(Params);
+function subscribeSession(listener) {
+  window.addEventListener('quizball-session', listener);
+  return () => window.removeEventListener('quizball-session', listener);
+}
+export const useSignedIn = () => useSyncExternalStore(subscribeSession, () => !!window.quizball.token);
+
+// Prefer the first literal segment over a parameter at the same depth.
+export function routePriority(a, b) {
+  const left = a[0].split('/'), right = b[0].split('/');
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    const difference = Number(left[i].startsWith('[')) - Number(right[i].startsWith('['));
+    if (difference) return difference;
+  }
+  return left.length - right.length;
+}
+
+export function decodePath(path) {
+  try {
+    return decodeURI(path);
+  } catch {
+    return null;
+  }
+}
 const events = new EventTarget();
 const notify = () => events.dispatchEvent(new Event('location'));
 window.addEventListener('popstate', notify);
