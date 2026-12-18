@@ -148,7 +148,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
     </section>
   );
   const answerBox = view.phase === "turn" && (
-    <SuggestBox className={duel ? "z-20 max-[899px]:relative max-[899px]:bottom-auto max-[899px]:before:!hidden" : "relative z-20 bottom-auto before:!hidden"} kind={view.current.kind} release={view.current.release} locale={locale} lookup={lookup}
+    <SuggestBox className={duel ? "z-20 max-[899px]:relative max-[899px]:bottom-auto max-[899px]:before:!hidden" : "relative z-[1] bottom-auto before:!hidden"} kind={view.current.kind} release={view.current.release} locale={locale} lookup={lookup}
       placeholder={t.placeholder} say={t.say} disabled={!myTurn || busy || !room.connected} note={busy ? t.sending : !room.connected ? c.offline : t.waiting}
       floor={D501_ANSWER_FLOOR} floorHint={t.typeMore} onSubmit={(text, pick) => room.send({ type: "throw", epoch: view.epoch, attempt: view.attempt, text, pick })} />
   );
@@ -164,11 +164,11 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
       {view.phase === "intro" && <><CountIn label={c.startsIn} value={Math.max(1, secs)} /><GameBrief game="darts501" locale={locale} /></>}
       <CategoryCard className="mt-3" locale={locale} category={view.current} />
       {!duel && turnCard}
+      {!duel && answerBox}
       {stage3d && !onSet && <D501Stage className={duel ? "mt-3 h-44 shrink-0 sm:h-60" : "mt-2 h-32 shrink-0 sm:h-44"} darts={view.darts} tone={flightTone} ringOf={flightTone} ring={view.turn !== null && view.turn !== me ? D501_TONES.rival : D501_TONES.mine} />}
       {duel && !onSet && board}
       {duel && turnCard}
       {feedbackLine}
-      {!duel && answerBox}
       {!duel && board}
       {legEnd}
       <div className="mt-3 flex items-start gap-3">
