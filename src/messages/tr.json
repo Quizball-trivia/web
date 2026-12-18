@@ -523,7 +523,7 @@
     },
     "earn": {
       "allRounder": "{n} farklı oyunu bitir",
-      "onFire": "{n} günlük Sky Shot serisi",
+      "onFire": "{n} günlük Longshot serisi",
       "perfectMatch": "{n} kusursuz maç",
       "comeback": "{n} geri dönüş galibiyeti",
       "cabinet": "{n} farklı rozet",
@@ -3470,11 +3470,17 @@
     }
   },
   "playSeason3": {
+    "seeRanked": "Dereceli oyunlara bak",
+    "auctionFormat": "4 oyuncu",
+    "extraRankedTickets": "Ek dereceli maç bileti",
+    "memberPerks": "Üyelere seriler ve jetonlar",
+    "startStreak": "Seri başlat",
     "rankedGames": "Dereceli oyunlar",
     "moreGames": "Diğer oyunlar",
     "joinRoom": "Odaya katıl",
     "unrankedHint": "Arkadaşlarınla puansız oyna.",
     "position": "Sıran #{rank}",
+    "longshotTitle": "Günlük {title}",
     "questionsToday": "Bugün 7 yeni soru",
     "endsIn": "Kalan süre {time}",
     "table": "Sıralama",
@@ -4322,8 +4328,8 @@
     "goalMatchdayToday": "Bugün bir oyun bitir: {number}. maç günü {coins} jeton öder",
     "goalCalendar": "Yarın tekrar gel: {number}. maç günü {coins} jeton öder",
     "goalCalendarHelpline": "Yarın tekrar gel: {number}. maç günü {coins} jeton + bir joker öder",
-    "goalStreak": "Sky Shot: {days} günlük seri {coins} jeton öder",
-    "goalStreakHelpline": "Sky Shot: {days} günlük seri {coins} jeton + bir joker öder",
+    "goalStreak": "Longshot: {days} günlük seri {coins} jeton öder",
+    "goalStreakHelpline": "Longshot: {days} günlük seri {coins} jeton + bir joker öder",
     "nextGoal": "Sıradaki hedef",
     "continue": "Devam et",
     "close": "Kapat",
@@ -4356,7 +4362,7 @@
       "seeDetails": "Bugünün ödüllerini gör",
       "detailsTitle": "Bugünün ödülleri",
       "calendarHow": "Sonraki maç gününü işaretlemek için günde bir kez herhangi bir oyunu bitir; kaçırılan bir gün seni asla 1. maç gününe döndürmez.",
-      "streakHow": "Bugünkü Sky Shot’ta 7 vuruşu da tamamla ve serine bir gün ekle. Puanın önemli değil.",
+      "streakHow": "Bugünkü Longshot’ta 7 vuruşu da tamamla ve serine bir gün ekle. Puanın önemli değil.",
       "howItWorks": "Nasıl çalışır",
       "gamesHow": "Bugün her oyunu ilk kez bitirmen +{coins} veya daha fazla öder, en fazla {cap} oyun.",
       "resetIn": "Yeni görevler {time} sonra",
@@ -4501,10 +4507,10 @@
     }
   },
   "streak": {
-    "skyNeed": "Bugünkü Sky Shot’ı tamamla",
-    "skyDone": "Sky Shot tamamlandı",
-    "skyHint": "Bugünkü Sky Shot’ta 7 vuruşu da tamamla ve serine bir gün ekle. Puanın önemli değil.",
-    "skyTitle": "Sky Shot serisi",
+    "skyNeed": "Bugünkü Longshot’ı tamamla",
+    "skyDone": "Longshot tamamlandı",
+    "skyHint": "Bugünkü Longshot’ta 7 vuruşu da tamamla ve serine bir gün ekle. Puanın önemli değil.",
+    "skyTitle": "Longshot serisi",
     "kicker": "Günlük seri",
     "skip": "Atla",
     "dayStreak": "günlük seri",
@@ -4530,7 +4536,7 @@
     "getAnotherFreeze": "Bir dondurucu daha al",
     "freezePack": "3 seri dondurucu",
     "freezeName": "Seri dondurucu",
-    "freezeDesc": "Sky Shot’ta bir gün kaçırırsan dondurma hakkı serini otomatik olarak korur.",
+    "freezeDesc": "Longshot’ta bir gün kaçırırsan dondurma hakkı serini otomatik olarak korur.",
     "freezesFull": "Tutabileceğin en fazla dondurucuya sahipsin",
     "freezeEarnHint": "7, 30, 100 ve 365. günlerde de kazanılır",
     "best": "En iyi {days}",
@@ -4569,7 +4575,7 @@
       "today": "Bugün"
     },
     "cancel": "İptal",
-    "repairConfirmBody": "Kaçırdığın günleri telafi ederek serini geri yükle. Serini korumak için her gün Sky Shot’ı tamamla."
+    "repairConfirmBody": "Kaçırdığın günleri telafi ederek serini geri yükle. Serini korumak için her gün Longshot’ı tamamla."
   },
   "crates": {
     "title": "Kupa Kurası",

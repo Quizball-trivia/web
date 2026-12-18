@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Season3Trailer } from "@/features/season3/Season3Trailer";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
@@ -243,12 +242,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
       <div className="relative z-10">
         {!introBelowGames && intro}
         <PlayModeScreen
-          playHomeNotice={
-            <>
-              <MobileVerificationReminderExperiment />
-              {!searchParams.get("view") && !searchParams.get("layout") && <Season3Trailer />}
-            </>
-          }
+          playHomeNotice={<MobileVerificationReminderExperiment />}
           initialMode={initialMode}
           onRankedGame={(rankedGame, onEmpty) => {
             void startMatch({ mode: "ranked", rankedGame }, reason => { if (reason === "empty") onEmpty(); });

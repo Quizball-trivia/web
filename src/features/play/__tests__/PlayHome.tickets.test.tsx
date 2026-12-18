@@ -53,7 +53,6 @@ vi.mock("@/features/training/hooks/useTrainingCompletion", () => ({
   useTrainingCompletion: () => ({ isComplete: () => true }),
 }));
 vi.mock("@/features/friend/hooks/useDirectFriendRoom", () => ({ useDirectFriendRoom: () => ({}) }));
-vi.mock("@/features/season3/Season3Trailer", () => ({ Season3Trailer: () => null }));
 vi.mock("@/features/ads/ManualAdSlot", () => ({ ManualAdSlot: () => null }));
 vi.mock("../MobileVerificationReminderExperiment", () => ({
   MobileVerificationReminderExperiment: () => null,

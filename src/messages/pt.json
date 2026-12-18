@@ -523,7 +523,7 @@
     },
     "earn": {
       "allRounder": "Termine {n} jogos diferentes",
-      "onFire": "Sequência de {n} dias no Sky Shot",
+      "onFire": "Sequência de {n} dias no Longshot",
       "perfectMatch": "{n} partidas perfeitas",
       "comeback": "{n} viradas",
       "cabinet": "{n} insígnias diferentes",
@@ -3470,11 +3470,17 @@
     }
   },
   "playSeason3": {
+    "seeRanked": "Ver jogos ranqueados",
+    "auctionFormat": "4 jogadores",
+    "extraRankedTickets": "Ingressos extras para ranqueadas",
+    "memberPerks": "Sequências e moedas para membros",
+    "startStreak": "Inicie uma sequência",
     "rankedGames": "Jogos ranqueados",
     "moreGames": "Mais jogos",
     "joinRoom": "Entrar na sala",
     "unrankedHint": "Com amigos, sem ranking.",
     "position": "Posição #{rank}",
+    "longshotTitle": "{title} diário",
     "questionsToday": "7 novas perguntas hoje",
     "endsIn": "Termina em {time}",
     "table": "Tabela",
@@ -4322,8 +4328,8 @@
     "goalMatchdayToday": "Termine uma partida hoje: o dia de jogo {number} paga {coins} moedas",
     "goalCalendar": "Volte amanhã: o dia de jogo {number} paga {coins} moedas",
     "goalCalendarHelpline": "Volte amanhã: o dia de jogo {number} paga {coins} moedas + uma ajuda",
-    "goalStreak": "Sky Shot: uma sequência de {days} dias paga {coins} moedas",
-    "goalStreakHelpline": "Sky Shot: uma sequência de {days} dias paga {coins} moedas + uma ajuda",
+    "goalStreak": "Longshot: uma sequência de {days} dias paga {coins} moedas",
+    "goalStreakHelpline": "Longshot: uma sequência de {days} dias paga {coins} moedas + uma ajuda",
     "nextGoal": "Próxima meta",
     "continue": "Continuar",
     "close": "Fechar",
@@ -4356,7 +4362,7 @@
       "seeDetails": "Ver as recompensas de hoje",
       "detailsTitle": "Recompensas de hoje",
       "calendarHow": "Termine qualquer jogo uma vez por dia para marcar o próximo dia de jogo; um dia perdido nunca te leva de volta ao dia de jogo 1.",
-      "streakHow": "Complete os 7 chutes de Sky Shot de hoje para somar um dia à sua sequência. A pontuação não importa.",
+      "streakHow": "Complete os 7 chutes de Longshot de hoje para somar um dia à sua sequência. A pontuação não importa.",
       "howItWorks": "Como funciona",
       "gamesHow": "Sua primeira partida concluída de cada jogo hoje paga +{coins} ou mais, até {cap} jogos.",
       "resetIn": "Novos desafios em {time}",
@@ -4501,10 +4507,10 @@
     }
   },
   "streak": {
-    "skyNeed": "Conclua o Sky Shot de hoje",
-    "skyDone": "Sky Shot concluído",
-    "skyHint": "Complete os 7 chutes de Sky Shot de hoje para somar um dia à sua sequência. A pontuação não importa.",
-    "skyTitle": "Sequência do Sky Shot",
+    "skyNeed": "Conclua o Longshot de hoje",
+    "skyDone": "Longshot concluído",
+    "skyHint": "Complete os 7 chutes de Longshot de hoje para somar um dia à sua sequência. A pontuação não importa.",
+    "skyTitle": "Sequência do Longshot",
     "kicker": "Sequência diária",
     "skip": "Pular",
     "dayStreak": "dias de sequência",
@@ -4530,7 +4536,7 @@
     "getAnotherFreeze": "Pegar outro congelamento",
     "freezePack": "3 congelamentos de sequência",
     "freezeName": "Congelamento de sequência",
-    "freezeDesc": "Se você perder um dia de Sky Shot, um congelamento protege sua sequência automaticamente.",
+    "freezeDesc": "Se você perder um dia de Longshot, um congelamento protege sua sequência automaticamente.",
     "freezesFull": "Você já tem o máximo de congelamentos",
     "freezeEarnHint": "Também ganho com 7, 30, 100 e 365 dias",
     "best": "Recorde {days}",
@@ -4569,7 +4575,7 @@
       "today": "Hoje"
     },
     "cancel": "Cancelar",
-    "repairConfirmBody": "Recupere sua sequência cobrindo os dias perdidos. Conclua o Sky Shot todos os dias para manter sua sequência."
+    "repairConfirmBody": "Recupere sua sequência cobrindo os dias perdidos. Conclua o Longshot todos os dias para manter sua sequência."
   },
   "crates": {
     "title": "Sorteio da Copa",
