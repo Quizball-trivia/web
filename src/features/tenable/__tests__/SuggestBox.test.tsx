@@ -13,10 +13,10 @@ const box = (lookup = vi.fn(async (_k: string, _r: string, q: string) => NAMES.f
 const type = async (input: HTMLElement, text: string) => { fireEvent.change(input, { target: { value: text } }); await waitFor(() => undefined); };
 
 describe("SuggestBox", () => {
-  it("in a room the suggestions float above the field, so the field and Send keep their place", async () => {
+  it("in a room on a phone the suggestions float above the field, so the field and Send keep their place above the standings bar", async () => {
     render(<SuggestBox kind="player" release="rel" placeholder="Who is on the list?" say="Send" overlayList lookup={async () => NAMES} onSubmit={vi.fn()} />);
     await type(screen.getByRole("combobox"), "Milo");
-    expect((await screen.findByRole("listbox")).className).toMatch(/\babsolute\b.*\bbottom-full\b/);
+    expect((await screen.findByRole("listbox")).className).toMatch(/max-lg:absolute\b.*max-lg:bottom-full\b/);
   });
 
   it("a picked suggestion is sent with its id; pointer-down alone picks nothing", async () => {

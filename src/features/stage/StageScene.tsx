@@ -566,7 +566,7 @@ function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, o
           shadows={spec.shadows ? { type: THREE.PCFShadowMap } : false}
           camera={{ position: [0, 3, 20], fov: STAGE_FOV, near: 0.1, far: 420 }}
           gl={{ antialias: spec.antialias, alpha: false, powerPreference: 'high-performance' }}
-          // A lost context (iOS under memory pressure) never comes back by itself: the flat backdrop takes over.
+          // A lost context (iOS under memory pressure) never comes back by itself: MatchStage remounts once, then goes flat.
           onCreated={({ gl }) =>
             gl.domElement.addEventListener(
               'webglcontextlost',

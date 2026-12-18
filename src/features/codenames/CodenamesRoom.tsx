@@ -26,9 +26,9 @@ function TeamPill({ c, players, left, mine, active, label, bot }: { c: Codenames
         <p className="truncate text-[11px] font-black uppercase tracking-wide text-white/70">{label}</p>
         <p className={cn("text-2xl font-black leading-none tabular-nums", mine ? "text-brand-green-light" : "text-white")} style={poppins} aria-label={c.left(left)}>{left}</p>
       </div>
-      <div className="mt-1.5 flex -space-x-1.5">
+      <div className="mt-1.5 flex flex-wrap gap-0.5">
         {bot && (
-          <span className="relative flex size-6 items-center justify-center rounded-full bg-white/15 ring-2 ring-surface-page-alt" title={c.botScout}>
+          <span className="relative mr-1 flex size-6 items-center justify-center rounded-full bg-white/15 ring-2 ring-surface-page-alt" title={c.botScout}>
             <Bot className="size-3.5 text-white" aria-hidden />
             <Eye className="absolute -bottom-1 -right-1 size-3.5 rounded-full bg-white p-0.5 text-black" aria-label={c.botScout} />
           </span>

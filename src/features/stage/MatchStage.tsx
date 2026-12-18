@@ -397,7 +397,12 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const [swellEl, setSwellEl] = useState<HTMLDivElement | null>(null);
   useSwell(cue, swellEl, colors, reduced);
   const onPainted = useCallback(() => setPaintedTier(shownTier), [shownTier]);
-  const onFailure = useCallback(() => setFailed(true), []);
+  // One fresh canvas after a lost context (a GPU reset or a backgrounded tab often gives it back); a second loss is final.
+  const [revived, setRevived] = useState(false);
+  const onFailure = useCallback(() => {
+    if (revived) setFailed(true);
+    else setRevived(true);
+  }, [revived]);
   const timed = useCadenceReady();
   const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0;
 
@@ -406,7 +411,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene namesOnScores={onSet && seats.length > 2} key={shownTier} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
+          <StageScene namesOnScores={onSet && seats.length > 2} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />
@@ -519,6 +524,8 @@ const CLEAR_BODY_CSS = [
   `.stage-clear-body { --answer-fade: rgba(7,14,24,0.92); overflow-x: hidden; }`,
   `.stage-clear-body ${DOCK} { background: transparent !important; border-top-color: transparent !important; backdrop-filter: none !important; box-shadow: none !important; isolation: isolate; }`,
   `.stage-clear-body ${DOCK}::before { content: ""; position: absolute; inset: -1.5rem -1rem 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, transparent, var(--answer-fade) 1.25rem, var(--answer-fade) 62%, transparent); }`,
+  // A bar pinned to the top (Codenames' clue) fades the other way, or what scrolls under it peeks above it.
+  `.stage-clear-body ${DOCK}:is([class^="top-"],[class*=" top-"])::before { inset: 0 -1rem -0.75rem; background: linear-gradient(to bottom, var(--answer-fade), var(--answer-fade) 70%, transparent); }`,
   `.stage-clear-body [class*="bg-pattern"], .stage-clear-body [style*="bg-pattern"], .stage-clear-body ${PAGE}:is([class~="bg-surface-page-alt"],[class~="bg-surface-page"]) { background-color: transparent !important; background-image: none !important; }`,
   `.stage-clear-body :is([class*="min-h-screen"],[class*="min-h-dvh"]) { min-height: 100% !important; }`,
   `.stage-clear-body :is([class*="h-dvh"],[class*="100dvh"]):not([class*="min-h"]) { height: 100% !important; }`,

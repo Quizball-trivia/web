@@ -112,7 +112,7 @@ export function SuggestBox({ kind, release, locale, placeholder, say, disabled, 
     <form className={cn("answer-dock sticky bottom-[env(safe-area-inset-bottom,0px)] mt-3 space-y-2 pb-1 pt-2", className)}
       onSubmit={(e) => { e.preventDefault(); if (current >= 0 && shown[current]) choose(shown[current]); else send(draft, null); }}>
       {shown.length > 0 && (
-        <ul id={listId} role="listbox" aria-label={placeholder} className={cn("max-h-56 overflow-y-auto rounded-2xl bg-surface-card p-1 shadow-2xl shadow-black/40", overlayList && "absolute inset-x-0 bottom-full z-30 mb-1 max-h-40")}>
+        <ul id={listId} role="listbox" aria-label={placeholder} className={cn("max-h-56 overflow-y-auto rounded-2xl bg-surface-card p-1 shadow-2xl shadow-black/40", overlayList && "max-lg:absolute max-lg:inset-x-0 max-lg:bottom-full max-lg:z-30 max-lg:mb-1 max-lg:max-h-40")}>
           {shown.map((s, i) => (
             <li key={s.eid} id={optionId(i)} role="option" aria-selected={i === current}
               // The input keeps the focus (the phone keyboard stays up); the pick itself is a click, so a drag that
