@@ -9,8 +9,8 @@ import { ranked, library } from "../redesign/art";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { id: "member" } }) }));
-// The desktop layout (jsdom has no matchMedia).
-vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => false }));
+const viewport = vi.hoisted(() => ({ phone: false }));
+vi.mock("@/hooks/useMobile", () => ({ useIsMobile: () => viewport.phone }));
 const auth = vi.hoisted(() => ({ status: "authenticated" }));
 vi.mock("@/features/marketing/public/PublicLinks", () => ({ SignInLink: () => <button>Sign up</button> }));
 vi.mock("@/stores/auth.store", () => ({
@@ -30,7 +30,7 @@ vi.mock("../useSeason3Cards", () => ({
 }));
 
 beforeEach(() => { vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {}); });
-afterEach(() => { auth.status = "authenticated"; cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { viewport.phone = false; auth.status = "authenticated"; cleanup(); vi.restoreAllMocks(); });
 
 it("shows each signed-in game’s own recording immediately, without a hover", () => {
   const client = new QueryClient();
@@ -47,6 +47,15 @@ it("shows each signed-in game’s own recording immediately, without a hover", (
     expect(video).toHaveAttribute("controls");
     if (slug === "auction") expect(view.container.querySelectorAll("ol li")).toHaveLength(7);
   }
+});
+
+it("places the phone Sky Shot action before its tall recording", () => {
+  viewport.phone = true;
+  const client = new QueryClient();
+  const view = render(<QueryClientProvider client={client}><Season3GamePage slug="sky-shot" /></QueryClientProvider>);
+  const controls = view.container.querySelectorAll("[data-game-action], [data-game-page-hero] video");
+  expect(controls[0]).toHaveAttribute("data-game-action");
+  expect(controls[1]?.tagName).toBe("VIDEO");
 });
 
 it("offers guests Sky Shot rules, free play, a preview and today's board without promising saved streaks", () => {

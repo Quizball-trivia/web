@@ -314,10 +314,10 @@ function Summary({ tiles, children }: { tiles: Tile[]; children: React.ReactNode
     <div className="rounded-[16px] bg-[linear-gradient(115deg,rgba(22,69,255,0.16),rgba(255,255,255,0.03)_70%)] p-4 ring-1 ring-inset ring-white/10 md:p-5" data-record-summary>
       <dl className={cn("grid gap-y-3", tiles.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
         {tiles.map((tile, i) => (
-          <div key={tile.key} className={cn("min-w-0 pl-3 sm:pl-5", i > 0 && "border-l border-white/10", tiles.length === 4 && i === 2 && "max-sm:border-l-0 max-sm:pl-0", i === 0 && "pl-0 sm:pl-0")} data-record-tile={tile.key}>
+          <div key={tile.key} className={cn("min-w-0", i > 0 && "border-s border-white/10 ps-3 sm:ps-5", tiles.length === 4 && i === 2 && "max-sm:border-s-0 max-sm:ps-0")} data-record-tile={tile.key}>
             <dt className="truncate font-poppins text-[12px] font-medium text-white/60">{tile.label}</dt>
-            <dd className={cn("font-poppins text-[26px] font-bold leading-tight tabular-nums tracking-[-0.03em] md:text-[30px]", tile.accent ? "text-brand-yellow" : "text-white")}>
-              {tile.value}{tile.out != null && <span className="ml-0.5 text-[15px] font-semibold text-white/45 md:text-[17px]">/{tile.out}</span>}
+            <dd className={cn("font-poppins text-[26px] font-bold leading-tight tracking-[-0.03em] md:text-[30px]", tile.accent ? "text-brand-yellow" : "text-white")}>
+              <bdi dir="ltr" className="tabular-nums">{tile.value}{tile.out != null && <span className="ml-0.5 text-[15px] font-semibold text-white/45 md:text-[17px]">/{tile.out}</span>}</bdi>
             </dd>
           </div>
         ))}

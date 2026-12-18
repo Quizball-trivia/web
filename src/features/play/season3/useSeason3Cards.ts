@@ -30,7 +30,7 @@ export function useSeason3Cards() {
     // Season 3's new games, both against the computer: Football Treble and Football Chess.
     const pages: PageCardInput[] = SEASON_3_ENABLED ? [
       { slug: "football-treble", title: t("playSeason3.treble.title"), description: t("playSeason3.treble.description"), href: "/football-treble" },
-      { slug: "football-chess", title: t("playSeason3.chess.title"), description: t("playSeason3.chess.description"), href: "/football-chess" },
+      { slug: "football-chess", title: t("playSeason3.chess.title"), description: t("footballChess.tagline"), href: "/football-chess" },
     ] : [];
     const rewardByType = new Map(dailyChallenges.map((challenge) => [challenge.challengeType, challenge.coinReward]));
     return buildSeason3Cards({
