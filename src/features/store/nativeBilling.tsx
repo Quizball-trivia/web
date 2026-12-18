@@ -31,24 +31,27 @@ function billing<T>(action: string, payload: object = {}): Promise<T> {
     bridge.send({ ...payload, type: 'billing', id, action });
   });
 }
-const BillingContext = createContext<Catalog>({ products: [], canRestore: false });
+const BillingContext = createContext<Catalog & { loading: boolean; retry?: () => void }>({
+  products: [], canRestore: false, loading: false,
+});
 export function useDeviceStore() {
   const data = useContext(BillingContext);
   return {
     price: (slug?: string | null) => data.products.find((p) => p.slug === slug)?.price,
     canRestore: data.canRestore,
+    loading: data.loading,
+    retry: data.retry,
   };
 }
 function useCatalog() {
   const owner = useAuthStore((s) => s.user?.id);
-  const { data } = useQuery({
+  return useQuery({
     queryKey: ['device-store', owner],
     queryFn: () => billing<Catalog>('catalog'),
     enabled: nativeStore && !!owner,
     staleTime: 300000,
     retry: false,
   });
-  return data;
 }
 export async function buyNative(slug: string, quoteHash?: string, choice?: string) {
   return billing<Purchase>('buy', { slug, quoteHash, choice });
@@ -56,7 +59,7 @@ export async function buyNative(slug: string, quoteHash?: string, choice?: strin
 export function DevicePurchases({ children }: { children: ReactNode }) {
   const cache = useQueryClient();
   const owner = useAuthStore((s) => s.user?.id);
-  const data = useCatalog();
+  const { data, isFetching, refetch } = useCatalog();
   const canRestore = data?.canRestore;
   useEffect(() => {
     if (!owner || !canRestore) return;
@@ -83,7 +86,12 @@ export function DevicePurchases({ children }: { children: ReactNode }) {
     };
   }, [owner, cache, canRestore]);
   return (
-    <BillingContext.Provider value={data ?? { products: [], canRestore: false }}>
+    <BillingContext.Provider value={{
+      products: data?.products ?? [],
+      canRestore: !!canRestore,
+      loading: isFetching,
+      retry: () => { void refetch(); },
+    }}>
       {children}
     </BillingContext.Provider>
   );

@@ -1,5 +1,6 @@
 {
   "deviceStore": {
+    "topUpsUnavailable": "L’achat de pièces est indisponible pour le moment. Tu peux toujours dépenser tes pièces.",
     "month": "Mensuel",
     "year": "Annuel",
     "renew": "Renouvellement automatique jusqu’à résiliation.",

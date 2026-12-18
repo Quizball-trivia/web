@@ -1,5 +1,6 @@
 {
   "deviceStore": {
+    "topUpsUnavailable": "Coin purchases are unavailable right now. You can still spend your coins.",
     "month": "Monthly",
     "year": "Yearly",
     "renew": "Renews automatically until canceled.",

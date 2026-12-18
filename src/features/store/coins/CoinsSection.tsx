@@ -18,7 +18,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
 import { ApiError } from "@/lib/api/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { useStoreProducts } from "@/lib/queries/store.queries";
+import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { isAccountMismatch } from "@/lib/auth/expectedUser";
@@ -255,7 +255,7 @@ export function usePurchaseReturn() {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const signedIn = useAuthStore((s) => s.status === "authenticated");
-  const sessionId = checkoutSessionFromParams(searchParams);
+  const sessionId = nativeStore ? null : checkoutSessionFromParams(searchParams);
   const [startedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
 
@@ -313,25 +313,32 @@ const OFF_SCREEN_SKIP = "[&>*]:[content-visibility:auto] [&>*]:[overflow-clip-ma
 export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: boolean } = {}) {
   const { t, locale } = useLocale();
   const signedIn = useAuthStore((s) => s.status === "authenticated");
-  const { data: products, isLoading } = useStoreProducts();
+  const productsQuery = useStoreProducts();
+  const { data: products, isLoading } = productsQuery;
+  const { data: wallet } = useStoreWallet({ enabled: nativeStore && signedIn });
   const [standard, setStandard] = useState(() => typeof window !== "undefined" && readStandard());
   const offersQuery = useRealMoneyOffers(true, standard);
   const offers = offersQuery.data;
   const offerBySlug = useMemo(() => new Map((offers?.offers ?? []).map((o) => [o.slug, o])), [offers]);
-  const packs = useMemo(() => coinPacksFrom(products?.items ?? []), [products]);
-  const chests = useMemo(() => chestsFrom(products?.items ?? [], offerBySlug), [products, offerBySlug]);
+  const allPacks = useMemo(() => coinPacksFrom(products?.items ?? []), [products]);
+  const allChests = useMemo(() => chestsFrom(products?.items ?? [], offerBySlug), [products, offerBySlug]);
   const [openSheet, setPending] = useState<Pending | null>(null);
   // The account the open sheet was opened for: a switch to another account (here or in another tab) closes it.
   const [pendingOwner, setPendingOwner] = useState<string | null>(null);
   const userId = useAuthStore((st) => st.user?.id ?? null);
   // A sheet opened for another account (signed out or switched since) is closed: it never buys for the new one.
-  const pending = openSheet && userId === pendingOwner ? openSheet : null;
+  const device = useDeviceStore();
+  const pending = openSheet && userId === pendingOwner && (!nativeStore || device.price(openSheet.offer.slug)) ? openSheet : null;
   const [choice, setChoice] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const back = usePurchaseReturn();
   const [revealed, setRevealed] = useState(false);
 
-  const device = useDeviceStore();
+  // A web product alone is not an offer from this device's store.
+  const available = ({ slug }: { slug: string }) =>
+    !nativeStore || !signedIn || (!!device.price(slug) && offerBySlug.has(slug));
+  const packs = allPacks.filter(available);
+  const chests = allChests.filter(available);
   const buyLabel = (slug: string, fallbackCents: number) =>
     (signedIn ? nativeStore ? device.price(slug) ?? "—" : formatUsd(offerBySlug.get(slug)?.quote.priceCents ?? fallbackCents) : t("store.rm.signInToBuy"));
 
@@ -496,6 +503,31 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
 
   // The paid-purchase return works even while a search hides the catalogue or the products went off sale.
   if (catalogueHidden) return overlays;
+  if (nativeStore && signedIn && !packs.length && !chests.length) {
+    const loading = productsQuery.isFetching || offersQuery.isFetching || device.loading;
+    return (
+      <section id="coins" className="scroll-mt-44 space-y-4 font-poppins text-white" data-store-coins>
+        <h3 className="text-[28px] uppercase" style={H}>{t("store.rm.title")}</h3>
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+          {wallet && <div className="flex items-center gap-2 text-xl font-bold tabular-nums">
+            <CoinIcon size={24} />{wallet.coins.toLocaleString(locale)}
+          </div>}
+          <p role="status" className="text-sm text-white/85">
+            {t(loading ? "common.loading" : "deviceStore.topUpsUnavailable")}
+          </p>
+          <button type="button" disabled={loading} onClick={() => {
+            device.retry?.();
+            void productsQuery.refetch();
+            void offersQuery.refetch();
+          }} className="min-h-11 rounded-xl bg-brand-blue px-5 py-2 text-sm font-bold disabled:opacity-60">
+            {t("common.tryAgain")}
+          </button>
+        </div>
+        {SEASON_ROAD_ENABLED && <PassStrip />}
+        {overlays}
+      </section>
+    );
+  }
   if (!packs.length && !chests.length) return (
     <>
       <ShelfFallback title={t("store.coinsTitle")} loading={isLoading}>
@@ -519,7 +551,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
     <section id="coins" className="scroll-mt-44 space-y-5 md:scroll-mt-28" data-store-coins data-rm-tier={offers?.tier ?? ""}>
       <div>
         <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={H}>{t("store.rm.title")}</h3>
-        <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={H}>{t("store.rm.subtitle")}</p>
+        {!nativeStore && <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={H}>{t("store.rm.subtitle")}</p>}
       </div>
 
       {chests.length > 0 && (

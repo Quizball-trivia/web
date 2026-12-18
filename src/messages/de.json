@@ -1,5 +1,6 @@
 {
   "deviceStore": {
+    "topUpsUnavailable": "Der Münzkauf ist gerade nicht verfügbar. Du kannst deine Münzen weiterhin ausgeben.",
     "month": "Monatlich",
     "year": "Jährlich",
     "renew": "Automatische Verlängerung bis zur Kündigung.",
