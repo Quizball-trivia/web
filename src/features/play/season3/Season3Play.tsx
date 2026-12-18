@@ -80,7 +80,8 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const layoutParam = searchParams.get("layout");
   const searchView = searchParams.get("view");
   const indexVariant = layoutParam === "cards" || !layoutParam ? null : layoutParam === "index" ? "index" : "words";
-  const preview = process.env.NODE_ENV === "development" && searchParams.get("sample") === "1";
+  const sample = process.env.NODE_ENV === "development" ? searchParams.get("sample") : null;
+  const preview = sample === "new" || sample === "done" ? sample : sample === "1";
   const illustrated = !layoutParam && !searchView;
   const bands = !layoutParam;
 

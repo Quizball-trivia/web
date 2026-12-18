@@ -523,7 +523,7 @@
     },
     "earn": {
       "allRounder": "Finish {n} different games",
-      "onFire": "{n}-day Sky Shot streak",
+      "onFire": "{n}-day Longshot streak",
       "perfectMatch": "{n} perfect matches",
       "comeback": "{n} comeback wins",
       "cabinet": "{n} different badges",
@@ -3474,11 +3474,17 @@
     }
   },
   "playSeason3": {
+    "seeRanked": "See ranked games",
+    "auctionFormat": "4 players",
+    "extraRankedTickets": "Extra ranked tickets",
+    "memberPerks": "Streaks and coins for members",
+    "startStreak": "Start a streak",
     "rankedGames": "Ranked games",
     "moreGames": "More games",
     "joinRoom": "Join room",
     "unrankedHint": "Play your friends. No rank.",
     "position": "You are #{rank}",
+    "longshotTitle": "The Daily {title}",
     "questionsToday": "7 new questions today",
     "endsIn": "Ends in {time}",
     "table": "See table",
@@ -4326,8 +4332,8 @@
     "goalMatchdayToday": "Finish a game today: Matchday {number} pays {coins} coins",
     "goalCalendar": "Come back tomorrow: Matchday {number} pays {coins} coins",
     "goalCalendarHelpline": "Come back tomorrow: Matchday {number} pays {coins} coins + a helpline",
-    "goalStreak": "Sky Shot: a {days}-day streak pays {coins} coins",
-    "goalStreakHelpline": "Sky Shot: a {days}-day streak pays {coins} coins + a helpline",
+    "goalStreak": "Longshot: a {days}-day streak pays {coins} coins",
+    "goalStreakHelpline": "Longshot: a {days}-day streak pays {coins} coins + a helpline",
     "nextGoal": "Next goal",
     "continue": "Continue",
     "close": "Close",
@@ -4360,7 +4366,7 @@
       "seeDetails": "See today’s rewards",
       "detailsTitle": "Today’s rewards",
       "calendarHow": "Finish any game once a day to tick the next Matchday; a missed day never sends you back to Matchday 1.",
-      "streakHow": "Complete all 7 kicks in today’s Sky Shot to add a day to your streak. Your score doesn’t matter.",
+      "streakHow": "Complete all 7 kicks in Longshot to add a day to your streak. Your score doesn’t matter.",
       "howItWorks": "How it works",
       "gamesHow": "Your first finish of each game today pays +{coins} or more, up to {cap} games.",
       "resetIn": "New dailies in {time}",
@@ -4505,10 +4511,10 @@
     }
   },
   "streak": {
-    "skyNeed": "Finish today’s Sky Shot",
-    "skyDone": "Sky Shot complete",
-    "skyHint": "Complete all 7 kicks in today’s Sky Shot to add a day to your streak. Your score doesn’t matter.",
-    "skyTitle": "Sky Shot streak",
+    "skyNeed": "Finish Longshot",
+    "skyDone": "Longshot complete",
+    "skyHint": "Complete all 7 kicks in Longshot to add a day to your streak. Your score doesn’t matter.",
+    "skyTitle": "Longshot streak",
     "kicker": "Daily streak",
     "skip": "Skip",
     "dayStreak": "day streak",
@@ -4534,7 +4540,7 @@
     "getAnotherFreeze": "Get another freeze",
     "freezePack": "3 Streak Freezes",
     "freezeName": "Streak freeze",
-    "freezeDesc": "A freeze automatically protects your streak if you miss a day of Sky Shot.",
+    "freezeDesc": "A freeze automatically protects your streak if you miss a day of Longshot.",
     "freezesFull": "You hold the most freezes you can",
     "freezeEarnHint": "Also earned at 7, 30, 100 and 365 days",
     "best": "Best {days}",
@@ -4573,7 +4579,7 @@
       "today": "Today"
     },
     "cancel": "Cancel",
-    "repairConfirmBody": "Restore your streak across the missed days. Finish Sky Shot each day to keep your streak."
+    "repairConfirmBody": "Restore your streak across the missed days. Finish Longshot each day to keep your streak."
   },
   "crates": {
     "title": "Cup Draw",

@@ -10,10 +10,10 @@ vi.mock("@/features/marketing/public/HowToPlay", () => ({ HowToPlay: () => null 
 vi.mock("../season3/GameplayPreview", () => ({ GameDetailPreview: () => null }));
 vi.mock("../season3/gamePage/SkyShotDailyBoard", () => ({ SkyShotDailyBoard: () => null }));
 
-it("carries the displayed guest language into Sky Shot when Play is clicked", () => {
+it("carries the displayed guest language into Longshot when Play is clicked", () => {
   const save = vi.spyOn(storage, "set").mockImplementation(() => {});
   render(<SkyShotGuestPage card={{
-    slug: "sky-shot", title: "Sky Shot", description: "", kind: "quiz", group: "page",
+    slug: "sky-shot", title: "Longshot", description: "", kind: "quiz", group: "page",
     isNew: true, dailyDone: false, dailyCoins: null, searchTexts: [],
   }} />);
   expect(save).not.toHaveBeenCalled();

@@ -523,7 +523,7 @@
     },
     "earn": {
       "allRounder": "Selesaikan {n} permainan yang berbeda",
-      "onFire": "Rangkaian Sky Shot selama {n} hari",
+      "onFire": "Rangkaian Longshot selama {n} hari",
       "perfectMatch": "{n} pertandingan sempurna",
       "comeback": "{n} kemenangan comeback",
       "cabinet": "{n} lencana berbeda",
@@ -3476,11 +3476,17 @@
     }
   },
   "playSeason3": {
+    "seeRanked": "Lihat game peringkat",
+    "auctionFormat": "4 pemain",
+    "extraRankedTickets": "Tiket ranked ekstra",
+    "memberPerks": "Rentetan dan koin untuk anggota",
+    "startStreak": "Mulai rentetan",
     "rankedGames": "Pertandingan berperingkat",
     "moreGames": "Game lainnya",
     "joinRoom": "Gabung ke ruang",
     "unrankedHint": "Main bareng teman. Tanpa peringkat.",
     "position": "Posisimu #{rank}",
+    "longshotTitle": "{title} harian",
     "questionsToday": "7 pertanyaan baru hari ini",
     "endsIn": "Berakhir dalam {time}",
     "table": "Lihat klasemen",
@@ -4325,8 +4331,8 @@
     "goalMatchdayToday": "Selesaikan satu game hari ini: Matchday {number} memberimu {coins} koin",
     "goalCalendar": "Kembali besok: Matchday {number} memberimu {coins} koin",
     "goalCalendarHelpline": "Kembali besok: Matchday {number} memberimu {coins} koin + petunjuk",
-    "goalStreak": "Sky Shot: streak {days} hari memberimu {coins} koin",
-    "goalStreakHelpline": "Sky Shot: streak {days} hari memberimu {coins} koin + petunjuk",
+    "goalStreak": "Longshot: streak {days} hari memberimu {coins} koin",
+    "goalStreakHelpline": "Longshot: streak {days} hari memberimu {coins} koin + petunjuk",
     "nextGoal": "Target berikutnya",
     "continue": "Lanjutkan",
     "close": "Tutup",
@@ -4359,7 +4365,7 @@
       "seeDetails": "Lihat hadiah hari ini",
       "detailsTitle": "Hadiah hari ini",
       "calendarHow": "Selesaikan game apa saja sekali sehari untuk menandai Matchday berikutnya; melewatkan sehari tidak akan mengembalikanmu ke Matchday 1.",
-      "streakHow": "Selesaikan semua 7 tendangan di Sky Shot hari ini untuk menambah satu hari ke streak-mu. Skormu tidak berpengaruh.",
+      "streakHow": "Selesaikan semua 7 tendangan di Longshot hari ini untuk menambah satu hari ke streak-mu. Skormu tidak berpengaruh.",
       "howItWorks": "Cara kerjanya",
       "gamesHow": "Penyelesaian pertama tiap game hari ini memberimu +{coins} koin atau lebih, maksimal {cap} game.",
       "resetIn": "Tugas harian baru dalam {time}",
@@ -4507,10 +4513,10 @@
     }
   },
   "streak": {
-    "skyNeed": "Selesaikan Sky Shot hari ini",
-    "skyDone": "Sky Shot selesai",
-    "skyHint": "Selesaikan semua 7 tendangan di Sky Shot hari ini untuk menambah satu hari ke rentetan harianmu. Skormu tidak berpengaruh.",
-    "skyTitle": "Rentetan Sky Shot",
+    "skyNeed": "Selesaikan Longshot hari ini",
+    "skyDone": "Longshot selesai",
+    "skyHint": "Selesaikan semua 7 tendangan di Longshot hari ini untuk menambah satu hari ke rentetan harianmu. Skormu tidak berpengaruh.",
+    "skyTitle": "Rentetan Longshot",
     "kicker": "Rentetan harian",
     "skip": "Lewati",
     "dayStreak": "hari berturut-turut",
@@ -4536,7 +4542,7 @@
     "getAnotherFreeze": "Dapatkan pelindung lagi",
     "freezePack": "3 Pelindung Rentetan",
     "freezeName": "Pelindung rentetan",
-    "freezeDesc": "Pelindung otomatis menjaga rentetanmu jika kamu melewatkan satu hari Sky Shot.",
+    "freezeDesc": "Pelindung otomatis menjaga rentetanmu jika kamu melewatkan satu hari Longshot.",
     "freezesFull": "Kamu sudah memiliki jumlah pelindung maksimal",
     "freezeEarnHint": "Juga didapat pada hari ke-7, 30, 100, dan 365",
     "best": "Rekor: {days} hari",
@@ -4575,7 +4581,7 @@
       "today": "Hari ini"
     },
     "cancel": "Batal",
-    "repairConfirmBody": "Pulihkan streak untuk hari-hari yang terlewat. Selesaikan Sky Shot setiap hari agar streak tetap terjaga."
+    "repairConfirmBody": "Pulihkan streak untuk hari-hari yang terlewat. Selesaikan Longshot setiap hari agar streak tetap terjaga."
   },
   "crates": {
     "title": "Undian Piala",

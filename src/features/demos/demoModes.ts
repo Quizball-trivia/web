@@ -136,7 +136,7 @@ const HIDDEN_DEMO_MODES: DemoModeCard[] = [
   },
   {
     slug: "sky-shot",
-    title: { en: "Sky Shot", ka: "Sky Shot", es: "Sky Shot", tr: "Sky Shot", ru: "Sky Shot", pt: "Sky Shot", de: "Sky Shot", id: "Sky Shot", ar: "تسديدة السماء", it: "Sky Shot", fr: "Sky Shot", el: "Sky Shot", },
+    title: { en: "Longshot", ka: "Longshot", es: "Longshot", tr: "Longshot", ru: "Longshot", pt: "Longshot", de: "Longshot", id: "Longshot", ar: "Longshot", it: "Longshot", fr: "Longshot", el: "Longshot", },
     description: {
       en: "7 kicks a day: type an answer that fits the prompt. The rarer your answer, the higher the ball flies, all the way to the Moon.",
       ka: "დღეში 7 დარტყმა: ჩაწერე პასუხი, რომელიც კითხვას ერგება. რაც უფრო იშვიათია პასუხი, მით უფრო მაღლა მიფრინავს ბურთი — მთვარემდე.",

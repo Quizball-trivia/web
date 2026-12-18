@@ -523,7 +523,7 @@
     },
     "earn": {
       "allRounder": "Termine {n} jeux différents",
-      "onFire": "Série de {n} jours sur Sky Shot",
+      "onFire": "Série de {n} jours sur Longshot",
       "perfectMatch": "{n} matchs parfaits",
       "comeback": "{n} victoires renversantes",
       "cabinet": "{n} badges différents",
@@ -3474,11 +3474,17 @@
     }
   },
   "playSeason3": {
+    "seeRanked": "Voir les jeux classés",
+    "auctionFormat": "4 joueurs",
+    "extraRankedTickets": "Tickets classés bonus",
+    "memberPerks": "Séries et pièces pour les membres",
+    "startStreak": "Lance ta série",
     "rankedGames": "Parties classées",
     "moreGames": "Plus de jeux",
     "joinRoom": "Rejoindre",
     "unrankedHint": "Entre amis, sans classement.",
     "position": "Rang nº {rank}",
+    "longshotTitle": "{title} du jour",
     "questionsToday": "7 nouvelles questions",
     "endsIn": "Fin dans {time}",
     "table": "Classement",
@@ -4326,8 +4332,8 @@
     "goalMatchdayToday": "Termine une partie aujourd’hui : la journée {number} rapporte {coins} pièces",
     "goalCalendar": "Reviens demain : la journée {number} rapporte {coins} pièces",
     "goalCalendarHelpline": "Reviens demain : la journée {number} rapporte {coins} pièces + un joker",
-    "goalStreak": "Sky Shot: une série de {days} jours rapporte {coins} pièces",
-    "goalStreakHelpline": "Sky Shot: une série de {days} jours rapporte {coins} pièces + un joker",
+    "goalStreak": "Longshot: une série de {days} jours rapporte {coins} pièces",
+    "goalStreakHelpline": "Longshot: une série de {days} jours rapporte {coins} pièces + un joker",
     "nextGoal": "Prochain objectif",
     "continue": "Continuer",
     "close": "Fermer",
@@ -4360,7 +4366,7 @@
       "seeDetails": "Voir les récompenses du jour",
       "detailsTitle": "Récompenses du jour",
       "calendarHow": "Termine un jeu une fois par jour pour valider la journée suivante ; un jour manqué ne te ramène jamais à la journée 1.",
-      "streakHow": "Termine les 7 tirs du Sky Shot du jour pour ajouter un jour à ta série, quel que soit ton score.",
+      "streakHow": "Termine les 7 tirs du Longshot du jour pour ajouter un jour à ta série, quel que soit ton score.",
       "howItWorks": "Comment ça marche",
       "gamesHow": "Ta première partie terminée de chaque jeu aujourd’hui rapporte +{coins} ou plus, jusqu’à {cap} jeux.",
       "resetIn": "Nouveaux défis dans {time}",
@@ -4505,10 +4511,10 @@
     }
   },
   "streak": {
-    "skyNeed": "Termine le Sky Shot du jour",
-    "skyDone": "Sky Shot terminé",
-    "skyHint": "Termine les 7 tirs du Sky Shot du jour pour ajouter un jour à ta série, quel que soit ton score.",
-    "skyTitle": "Série Sky Shot",
+    "skyNeed": "Termine le Longshot du jour",
+    "skyDone": "Longshot terminé",
+    "skyHint": "Termine les 7 tirs du Longshot du jour pour ajouter un jour à ta série, quel que soit ton score.",
+    "skyTitle": "Série Longshot",
     "kicker": "Série quotidienne",
     "skip": "Passer",
     "dayStreak": "jours de série",
@@ -4534,7 +4540,7 @@
     "getAnotherFreeze": "Prendre un autre gel",
     "freezePack": "3 gels de série",
     "freezeName": "Gel de série",
-    "freezeDesc": "Si tu manques un jour de Sky Shot, un gel protège automatiquement ta série.",
+    "freezeDesc": "Si tu manques un jour de Longshot, un gel protège automatiquement ta série.",
     "freezesFull": "Tu as déjà le maximum de gels",
     "freezeEarnHint": "Aussi gagné à 7, 30, 100 et 365 jours",
     "best": "Record {days}",
@@ -4573,7 +4579,7 @@
       "today": "Aujourd’hui"
     },
     "cancel": "Annuler",
-    "repairConfirmBody": "Rétablis ta série en couvrant les jours manqués. Termine Sky Shot chaque jour pour garder ta série."
+    "repairConfirmBody": "Rétablis ta série en couvrant les jours manqués. Termine Longshot chaque jour pour garder ta série."
   },
   "crates": {
     "title": "Tirage de la Coupe",

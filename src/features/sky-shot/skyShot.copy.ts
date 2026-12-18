@@ -1,6 +1,6 @@
 import { asWordLocale, russianPlural, type WordLocale } from "@/features/wordgames/copy";
 
-/** Copy of Sky Shot's screens. The shared daily screens (intro, archive, sign-in, notices) keep the word games' copy. */
+/** Copy of Longshot's screens. The shared daily screens (intro, archive, sign-in, notices) keep the word games' copy. */
 
 interface SkyShotCopy {
   brand: readonly [string, string];
@@ -46,7 +46,7 @@ interface SkyShotCopy {
 
 const copy: Record<WordLocale, SkyShotCopy> = {
   en: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "The rarer the answer, the higher the ball",
     lines: (kicks, seconds) => [
       `${kicks} kicks a day. The same ${kicks} questions for everyone.`,
@@ -76,7 +76,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "Sign up to save your progress and join the leaderboard.",
     kickOff: "Kick off",
     nextIn: "New kicks in",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Grounded. The grass is still nice.", "Over the stand. A decent day.", "Above the clouds. Good knowledge.", "Edge of space. Seriously deep.", "Out of this world. Absurd."],
     betterThan: (percent) => `Better than ${percent}% of today’s players`,
     summary: "Your kicks",
@@ -84,10 +84,10 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days}-day streak`,
     streakKeep: (days) => `${days}-day streak. Play today to keep it.`,
     streakStart: "Play today to start a streak.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   ka: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "რაც უფრო იშვიათია პასუხი, მით უფრო მაღლა მიდის ბურთი",
     lines: (kicks, seconds) => [
       `დღეში ${kicks} დარტყმა. ყველას ერთი და იგივე ${kicks} კითხვა აქვს.`,
@@ -117,7 +117,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "დარეგისტრირდი, რომ შეინახო პროგრესი და მოხვდე ლიდერთა ცხრილში.",
     kickOff: "დაარტყი",
     nextIn: "ახალ დარტყმებამდე",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["მიწაზე დარჩა. ბალახი მაინც კარგია.", "ტრიბუნას გადასცდა. ნორმალური დღეა.", "ღრუბლებს ზემოთ. კარგი ცოდნაა.", "კოსმოსის ზღვარზე. ძალიან ღრმაა.", "ამქვეყნიური აღარ არის. წარმოუდგენელია."],
     betterThan: (percent) => `დღევანდელი მოთამაშეების ${percent}%-ზე უკეთესი`,
     summary: "შენი დარტყმები",
@@ -125,10 +125,10 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days}-დღიანი სერია`,
     streakKeep: (days) => `${days}-დღიანი სერია. ითამაშე დღეს, რომ არ გაწყდეს.`,
     streakStart: "ითამაშე დღეს და დაიწყე სერია.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   es: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Cuanto más rara la respuesta, más alto vuela la pelota",
     lines: (kicks, seconds) => [
       `${kicks} remates por día. Las mismas ${kicks} preguntas para todos.`,
@@ -158,7 +158,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "Regístrate para guardar tu progreso y entrar en la clasificación.",
     kickOff: "¡A patear!",
     nextIn: "Nuevos remates en",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["En el piso. Al menos el césped está lindo.", "Por encima de la tribuna. Un día correcto.", "Sobre las nubes. Buen conocimiento.", "Al borde del espacio. Muy profundo.", "Fuera de este mundo. Absurdo."],
     betterThan: (percent) => `Mejor que el ${percent}% de los jugadores de hoy`,
     summary: "Tus remates",
@@ -166,10 +166,10 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Racha de ${days} ${days === 1 ? "día" : "días"}`,
     streakKeep: (days) => `Racha de ${days} ${days === 1 ? "día" : "días"}. Jugá hoy para mantenerla.`,
     streakStart: "Jugá hoy para empezar una racha.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   tr: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Cevap ne kadar nadirse top o kadar yükselir",
     lines: (kicks, seconds) => [
       `Günde ${kicks} vuruş. Herkese aynı ${kicks} soru.`,
@@ -199,7 +199,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "İlerlemeni kaydetmek ve sıralamaya girmek için kaydol.",
     kickOff: "Vur",
     nextIn: "Yeni vuruşlara kalan",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Yerde kaldı. Çimler yine de güzel.", "Tribünü aştı. Fena olmayan bir gün.", "Bulutların üstünde. İyi bilgi.", "Uzayın sınırında. Epey derin.", "Bu dünyadan değil. İnanılmaz."],
     betterThan: (percent) => `Bugünkü oyuncuların %${percent}’inden iyi`,
     summary: "Vuruşların",
@@ -207,10 +207,10 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days} günlük seri`,
     streakKeep: (days) => `${days} günlük seri. Korumak için bugün oyna.`,
     streakStart: "Seri başlatmak için bugün oyna.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   ru: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Чем реже ответ, тем выше летит мяч",
     lines: (kicks, seconds) => [
       `${kicks} ударов в день. У всех одни и те же ${kicks} вопросов.`,
@@ -240,7 +240,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "Зарегистрируйся, чтобы сохранить прогресс и попасть в рейтинг.",
     kickOff: "Бей",
     nextIn: "Новые удары через",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Остался на земле. Зато газон хороший.", "Выше трибуны. Нормальный день.", "Выше облаков. Хорошие знания.", "На границе космоса. Очень глубоко.", "Не от мира сего. Невероятно."],
     betterThan: (percent) => `Лучше, чем ${percent}% сегодняшних игроков`,
     summary: "Твои удары",
@@ -248,10 +248,10 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Серия: ${days} ${russianPlural(days, "день", "дня", "дней")}`,
     streakKeep: (days) => `Серия: ${days} ${russianPlural(days, "день", "дня", "дней")}. Сыграй сегодня, чтобы не прервать её.`,
     streakStart: "Сыграй сегодня, чтобы начать серию.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   pt: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Quanto mais rara a resposta, mais alto a bola sobe",
     lines: (kicks, seconds) => [
       `${kicks} chutes por dia. As mesmas ${kicks} perguntas para todo mundo.`,
@@ -281,7 +281,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "Cadastre-se para salvar seu progresso e entrar no ranking.",
     kickOff: "Chutar",
     nextIn: "Novos chutes em",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Ficou no chão. Pelo menos o gramado é bonito.", "Passou da arquibancada. Um dia razoável.", "Acima das nuvens. Bom conhecimento.", "No limite do espaço. Bem profundo.", "De outro mundo. Absurdo."],
     betterThan: (percent) => `Melhor que ${percent}% dos jogadores de hoje`,
     summary: "Seus chutes",
@@ -289,10 +289,10 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Sequência de ${days} ${days === 1 ? "dia" : "dias"}`,
     streakKeep: (days) => `Sequência de ${days} ${days === 1 ? "dia" : "dias"}. Jogue hoje para mantê-la.`,
     streakStart: "Jogue hoje para começar uma sequência.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   de: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Je seltener die Antwort, desto höher fliegt der Ball",
     lines: (kicks, seconds) => [
       `${kicks} Schüsse pro Tag. Dieselben ${kicks} Fragen für alle.`,
@@ -322,7 +322,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "Registriere dich, um deinen Fortschritt zu speichern und in die Rangliste zu kommen.",
     kickOff: "Anstoß",
     nextIn: "Neue Schüsse in",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Am Boden geblieben. Der Rasen ist trotzdem schön.", "Über die Tribüne. Ein ordentlicher Tag.", "Über den Wolken. Gutes Wissen.", "Am Rand des Weltalls. Richtig tief.", "Nicht von dieser Welt. Absurd."],
     betterThan: (percent) => `Besser als ${percent} % der heutigen Spieler`,
     summary: "Deine Schüsse",
@@ -330,10 +330,10 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `${days} ${days === 1 ? "Tag" : "Tage"} in Serie`,
     streakKeep: (days) => `${days} ${days === 1 ? "Tag" : "Tage"} in Serie. Spiel heute, um sie zu halten.`,
     streakStart: "Spiel heute, um eine Serie zu starten.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   id: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Semakin jarang jawaban dipilih, semakin tinggi bola melesat",
     lines: (kicks, seconds) => [
       `${kicks} tendangan per hari. Pertanyaan ${kicks} yang sama untuk semua orang.`,
@@ -363,7 +363,7 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     guestPrompt: "Daftar untuk menyimpan progres dan bergabung di papan peringkat.",
     kickOff: "Mulai",
     nextIn: "Tendangan baru dalam",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Masih membumi. Rumputnya pun nyaman.", "Melewati tribun. Lumayan juga hari ini.", "Di atas awan. Pengetahuanmu mantap.", "Di tepi luar angkasa. Dalam banget.", "Di luar angkasa. Gila."],
     betterThan: (percent) => `Lebih baik daripada ${percent}% pemain hari ini`,
     summary: "Tendanganmu",
@@ -371,11 +371,11 @@ const copy: Record<WordLocale, SkyShotCopy> = {
     streak: (days) => `Rekor main ${days} hari berturut-turut`,
     streakKeep: (days) => `Rekor main ${days} hari berturut-turut. Main hari ini untuk mempertahankannya.`,
     streakStart: "Main hari ini untuk mulai membangun rekor main harian.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}
 ${row} ${score}/${max}`,
   },
   ar: {
-    brand: ["تسديدة", "السماء"],
+    brand: ["LONG", "SHOT"],
     tag: "كلما كانت الإجابة أندر، ارتفعت الكرة أكثر",
     lines: (kicks, seconds) => [
       `${kicks} ركلات يوميًا. الأسئلة الـ${kicks} نفسها للجميع.`,
@@ -405,7 +405,7 @@ ${row} ${score}/${max}`,
     guestPrompt: "سجّل لحفظ تقدمك والانضمام إلى لوحة الصدارة.",
     kickOff: "ابدأ المباراة",
     nextIn: "الركلات الجديدة بعد",
-    endTitle: "تسديدة السماء",
+    endTitle: "Longshot",
     verdicts: ["على الأرض. والعشب لا يزال جميلاً.", "فوق المدرجات. يوم جيد.", "فوق السحب. معلوماتك جيدة.", "على حافة الفضاء. معلومات عميقة جداً.", "خارج هذا العالم. مذهل."],
     betterThan: (percent) => `أفضل من ${percent}% من لاعبي اليوم`,
     summary: "ركلاتك",
@@ -413,12 +413,12 @@ ${row} ${score}/${max}`,
     streak: (days) => `سلسلة من ${days} يوماً`,
     streakKeep: (days) => `سلسلة من ${days} يوماً. العب اليوم للحفاظ عليها.`,
     streakStart: "العب اليوم لبدء سلسلة لعب.",
-    shareText: (number, score, max, row) => `تسديدة السماء من QuizBall #${number}
+    shareText: (number, score, max, row) => `Longshot من QuizBall #${number}
 ${row} ${score}/${max}`,
   },
   it: {
     guestPrompt: "Registrati per salvare i progressi ed entrare in classifica.",
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Più rara è la risposta, più in alto sale il pallone",
     lines: (kicks, seconds) => [
       `${kicks} tiri al giorno. Le stesse ${kicks} domande per tutti.`,
@@ -447,7 +447,7 @@ ${row} ${score}/${max}`,
     finish: "Vedi il mio risultato",
     kickOff: "Dai il calcio d’inizio",
     nextIn: "Nuovi tiri tra",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["A terra. Almeno l'erba è bella.", "Oltre la tribuna. Una buona giornata.", "Sopra le nuvole. Ne sai parecchio.", "Ai confini dello spazio. Ne sai davvero tanto.", "Fuori dal mondo. Assurdo."],
     betterThan: (percent) => `Hai fatto meglio del ${percent}% dei giocatori di oggi`,
     summary: "I tuoi tiri",
@@ -455,11 +455,11 @@ ${row} ${score}/${max}`,
     streak: (days) => `Serie di ${days} ${days === 1 ? "giorno" : "giorni"}`,
     streakKeep: (days) => `Serie di ${days} ${days === 1 ? "giorno" : "giorni"}. Gioca oggi per mantenerla.`,
     streakStart: "Gioca oggi per iniziare una serie.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}
 ${row} ${score}/${max}`,
   },
   fr: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Plus la réponse est rare, plus le ballon monte",
     lines: (kicks, seconds) => [
       `${kicks} frappes par jour. Les mêmes ${kicks} questions pour tout le monde.`,
@@ -489,7 +489,7 @@ ${row} ${score}/${max}`,
     guestPrompt: "Inscris-toi pour sauvegarder ta progression et figurer au classement.",
     kickOff: "Frappe",
     nextIn: "Nouvelles frappes dans",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Resté au sol. La pelouse est belle quand même.", "Au-dessus de la tribune. Une journée correcte.", "Au-dessus des nuages. Belles connaissances.", "Aux portes de l’espace. Très pointu.", "Hors de ce monde. Absurde."],
     betterThan: (percent) => `Mieux que ${percent} % des joueurs du jour`,
     summary: "Tes frappes",
@@ -497,10 +497,10 @@ ${row} ${score}/${max}`,
     streak: (days) => `Série de ${days} ${days === 1 ? "jour" : "jours"}`,
     streakKeep: (days) => `Série de ${days} ${days === 1 ? "jour" : "jours"}. Joue aujourd’hui pour la garder.`,
     streakStart: "Joue aujourd’hui pour lancer une série.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
   el: {
-    brand: ["SKY", "SHOT"],
+    brand: ["LONG", "SHOT"],
     tag: "Όσο πιο σπάνια η απάντηση, τόσο πιο ψηλά πάει η μπάλα",
     lines: (kicks, seconds) => [
       `${kicks} σουτ τη μέρα. Οι ίδιες ${kicks} ερωτήσεις για όλους.`,
@@ -530,7 +530,7 @@ ${row} ${score}/${max}`,
     guestPrompt: "Κάνε εγγραφή για να αποθηκεύσεις την πρόοδό σου και να μπεις στην κατάταξη.",
     kickOff: "Σούταρε",
     nextIn: "Νέα σουτ σε",
-    endTitle: "Sky Shot",
+    endTitle: "Longshot",
     verdicts: ["Έμεινε στο έδαφος. Τουλάχιστον το χορτάρι είναι ωραίο.", "Πάνω από την κερκίδα. Μια αξιοπρεπής μέρα.", "Πάνω από τα σύννεφα. Καλές γνώσεις.", "Στα όρια του διαστήματος. Πολύ βαθιά.", "Εκτός κόσμου. Απίστευτο."],
     betterThan: (percent) => `Καλύτερα από το ${percent}% των σημερινών παικτών`,
     summary: "Τα σουτ σου",
@@ -538,7 +538,7 @@ ${row} ${score}/${max}`,
     streak: (days) => `Σερί ${days} ${days === 1 ? "μέρας" : "ημερών"}`,
     streakKeep: (days) => `Σερί ${days} ${days === 1 ? "μέρας" : "ημερών"}. Παίξε σήμερα για να το κρατήσεις.`,
     streakStart: "Παίξε σήμερα για να ξεκινήσεις σερί.",
-    shareText: (number, score, max, row) => `QuizBall Sky Shot #${number}\n${row} ${score}/${max}`,
+    shareText: (number, score, max, row) => `QuizBall Longshot #${number}\n${row} ${score}/${max}`,
   },
 };
 
