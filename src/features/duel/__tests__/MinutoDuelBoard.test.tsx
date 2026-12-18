@@ -1,3 +1,4 @@
+import { createStageSetLink, StageSetContext } from "@/features/stage/set/stageSet";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => <span data-testid="avatar" /> }));
@@ -22,6 +23,13 @@ const board = (v: MinutoDuelView, mySeat: 0 | 1 = 0) =>
   render(<MinutoDuelBoard view={v} mySeat={mySeat} names={mySeat === 0 ? ["Me", "Rival"] : ["Rival", "Me"]} avatars={[{}, {}]} copy={duelCopy("en")} locale="en" finished={false} busy={false} onGuess={vi.fn()} />);
 
 describe("MinutoDuelBoard", () => {
+
+  it("keeps the goal readable above the input on the 3D stage", () => {
+    render(<StageSetContext.Provider value={createStageSetLink()}>
+      <MinutoDuelBoard view={view({})} mySeat={0} names={["Me", "Rival"]} avatars={[{}, {}]} copy={duelCopy("en")} locale="en" finished={false} busy={false} onGuess={vi.fn()} />
+    </StageSetContext.Provider>);
+    expect(screen.getByRole("textbox").closest(".sticky")).toBeNull();
+  });
 
   it("keeps the minute form in the mobile answer dock", () => {
     board(view({}));

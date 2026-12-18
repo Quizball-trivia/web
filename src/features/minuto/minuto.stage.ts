@@ -1,3 +1,4 @@
+import { SHOW_LAYOUT } from "@/features/stage/set/show";
 import { lazy } from "react";
 import type { MinutoDuelView } from "@/features/duel/duel.views";
 import type { DuelRankedView } from "@/features/online-kit/duelRanked";
@@ -27,6 +28,7 @@ export function minutoMoments(prev: View, next: View, cue: RoomCue): boolean | n
 
 export const minutoSet: RoomSetSpec<View> = {
   Scene: lazy(() => import("./MinutoSetScene")),
+  layout: { ...SHOW_LAYOUT, share: 0.32 },
   Pins: MinutoSetPins,
   plate: (view, seat) => ({ value: String(view.scores[seat]), share: view.scores[seat] / (view.totalRounds * 3), done: view.phase === "guess" && view.answered[seat] === true }),
   deadline: (view) => (view.phase === "guess" ? view.deadline : null),
