@@ -24,7 +24,8 @@ export function normalizeAnswer(value: string): string {
     .normalize("NFKD")
     // Drop harakat, tatweel and decomposed hamza before punctuation becomes a word boundary.
     .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g, "")
-    .replace(/ى/g, "ي")
+    .replace(/[ىی]/g, "ي")
+    .replace(/ک/g, "ك")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()

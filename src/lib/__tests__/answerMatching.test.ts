@@ -84,3 +84,8 @@ describe("Greek answers", () => {
     expect(matchesName("Βελμορασ", ["Βελμόρας"]).ok).toBe(true);
   });
 });
+
+it("accepts names typed using an Arabic or Persian keyboard", () => {
+  expect(normalizeAnswer("کریم")).toBe(normalizeAnswer("كريم"));
+  expect(normalizeAnswer("کریم")).not.toBe(normalizeAnswer("سليم"));
+});
