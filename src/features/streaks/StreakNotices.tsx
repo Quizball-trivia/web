@@ -97,7 +97,7 @@ export function StreakRiskCard({ streak, className, now }: { streak: StreakState
     return () => clearInterval(timer);
   }, [now]);
   if (!atRisk(streak, tick)) return null;
-  const left = timeLeft(streak.todayEndsAt, tick) ?? "";
+  const left = timeLeft(streak.todayEndsAt, tick, tr) ?? "";
   const covered = streak.freezes > 0;
   const canBuy = !covered && streak.freezes < streak.freezesMax;
   return (

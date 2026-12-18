@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { StreakConfirm } from "./StreakConfirm";
 import { StreakFlame } from "./StreakFlame";
 import { WeekTrack } from "./WeekTrack";
-import { timeLeft } from "./streakTime";
+import { useStreakCountdown } from "./useStreakCountdown";
 import { useStreakPurchase } from "./useStreakPurchase";
 
 /**
@@ -61,6 +61,7 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
     }
   }
   const repairable = streak.lost?.canRepair ? streak.lost : null;
+  const repairTime = useStreakCountdown(repairable?.repairUntil, tr);
   const price = confirm === "repair" ? repairable?.repairCoins ?? 0 : streak.freezeCoins;
   const alive = streak.days > 0;
   const line = tr(streak.countedToday ? "streak.skyDone" : "streak.skyHint");
@@ -91,7 +92,7 @@ export function StreakPanel({ streak, coins, openFreeze = false, demo = false }:
         <div className="flex flex-col gap-2.5 rounded-[14px] bg-black/15 p-3 ring-1 ring-inset ring-brand-yellow/60 min-[400px]:flex-row min-[400px]:items-center" data-streak-panel-repair>
           <div className="min-w-0 flex-1 text-left">
             <p className="font-poppins text-[13px] font-bold text-white">{tr("streak.repairTitle", { days: repairable.days })}</p>
-            <p className="font-poppins text-[12px] font-bold text-brand-yellow">{timeLeft(repairable.repairUntil) ? tr("streak.repairLeft", { time: timeLeft(repairable.repairUntil)! }) : tr("streak.repairHow")}</p>
+            <p className="font-poppins text-[12px] font-bold text-brand-yellow">{repairTime ? tr("streak.repairLeft", { time: repairTime }) : tr("streak.repairHow")}</p>
           </div>
           <button type="button" onClick={() => setConfirm("repair", repairable.lostDay)} disabled={starting || purchase.pending !== null}
             className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-yellow px-4 min-[400px]:w-auto font-poppins text-[12px] font-bold uppercase tracking-wide text-[#0E1B3D] hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
