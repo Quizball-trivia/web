@@ -6,6 +6,7 @@
  * headers; only the trigger layout + dropdown alignment differs.
  */
 
+import { useCardFrame } from "@/features/flair/useCardFrame";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -65,10 +66,13 @@ export function AppShellProfileMenu({
   const rp = points?.toLocaleString(locale) ?? '–';
   const tier = (legacyActive ? legacy?.tier : own?.tier) || 'Academy';
 
+  const frame = useCardFrame({ customization: playerStats.avatarCustomization, flairFrame: own?.flair?.frame, tier });
+
   const trigger = isDesktop ? (
     <button data-qb-profile-trigger="desktop" className="flex items-center gap-3 rounded-full px-1 py-1 hover:bg-white/5 transition-colors focus:outline-none">
       <TierFrameAvatar
         tier={tier}
+        flairFrame={frame}
         ballId={ballId}
         avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
         avatarFallback={playerStats.avatar}
@@ -89,6 +93,7 @@ export function AppShellProfileMenu({
       <TierFrameAvatar
         className={compactOnPhone ? "max-md:scale-110" : undefined}
         tier={tier}
+        flairFrame={frame}
         ballId={ballId}
         avatarCustomization={playerStats.avatarCustomization || { base: playerStats.avatar }}
         avatarFallback={playerStats.avatar}

@@ -44,7 +44,7 @@ const poppins = {
 } as const;
 
 export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMode, pointsLabel, compact = false }: LeaderboardTableProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const hasTiers = entries.some(entry => !!entry.tier);
   const playerColumns = compact ? (hasTiers ? "col-span-5" : "col-span-8") : (hasTiers ? "col-span-7 sm:col-span-4" : "col-span-7");
   const tierColumns = !hasTiers ? "hidden" : compact ? "col-span-3" : "hidden sm:block sm:col-span-3";
@@ -208,7 +208,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                         className={cn(compact ? "text-sm" : "text-sm sm:text-lg", "tabular-nums font-black text-white")}
                         style={poppins}
                       >
-                        {entry.pointsText ?? entry.rankPoints.toLocaleString()}
+                        {entry.pointsText ?? entry.rankPoints.toLocaleString(locale)}
                       </span>
                     </div>
                   </div>

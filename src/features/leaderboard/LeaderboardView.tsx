@@ -150,17 +150,17 @@ export function LeaderboardView(props: LeaderboardViewProps) {
 
   return (
     <div className="relative flex flex-col bg-transparent font-fun" style={{ minHeight: "calc(100vh - 4rem)" }}>
-      <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-2 sm:pt-6 pb-6 space-y-3 sm:space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <div className="flex-1 container max-w-3xl mx-auto px-4 sm:px-6 pt-2 sm:pt-6 pb-6 space-y-2 sm:space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-1 sm:gap-x-4">
           <div className="min-w-0">
-            <h1 className="text-[clamp(28px,8.6vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
+            <h1 className="text-[clamp(22px,7vw,36px)] sm:text-5xl md:text-6xl uppercase text-white" style={poppinsTitle}>
               {titleOverride ?? t("leaderboard.title")}
             </h1>
             {subtitle && <p className="mt-2 text-[11px] sm:text-[13px] font-black uppercase tracking-[0.08em] text-white/70">{subtitle}</p>}
           </div>
           {userEntry && (
             <div
-              className="ml-auto shrink-0 text-right text-[clamp(18px,5.6vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
+              className="ms-auto shrink-0 text-end text-[clamp(16px,5vw,24px)] sm:text-3xl md:text-4xl tabular-nums text-brand-yellow drop-shadow-[0_2px_12px_rgba(255,229,0,0.25)]"
               style={poppinsTitle}
             >
               {userEntry.rankPoints.toLocaleString(locale)} {pointsUnit}

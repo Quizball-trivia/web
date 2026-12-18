@@ -101,12 +101,12 @@ export function BoardScopeBar({
           type="button"
           aria-haspopup="dialog"
           onClick={() => onOpenPicker(groupKind)}
-          className="flex w-full min-w-0 flex-[3] items-center gap-2 rounded-xl border-2 px-2 sm:gap-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
+          className="flex w-full min-w-0 flex-[3] items-center gap-1.5 rounded-xl border-2 px-2 sm:gap-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:px-4"
           style={{ borderColor: accent }}
         >
           <BoardBadge kind={groupKind} value={groupValue} className={groupKind === "club" ? "size-9" : "text-[28px]"} />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm [overflow-wrap:anywhere] font-black uppercase tracking-wide text-white sm:text-lg">
+            <span className="block text-[clamp(12px,3.5vw,14px)] [overflow-wrap:anywhere] font-black uppercase sm:tracking-wide text-white sm:text-lg">
               {boardName(groupKind, groupValue, locale)}
             </span>
             {/* The line keeps its place until the standings arrive, so the card does not grow. */}
@@ -118,7 +118,7 @@ export function BoardScopeBar({
                   : t("leaderboard.selectorMetaShort", { rank: group.rank, score: group.score.toLocaleString(), unit: pointsUnit })}
             </span>}
           </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
+          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-1.5 sm:px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
             <span className={cn(trailing && "max-sm:sr-only")}>{groupKind === "club" ? t("leaderboard.selectorChangeClub") : t("leaderboard.selectorChangeCountry")}</span>
             <ChevronDown className="size-3.5" aria-hidden />
           </span>

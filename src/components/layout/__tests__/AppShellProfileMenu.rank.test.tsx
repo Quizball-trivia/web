@@ -21,6 +21,7 @@ vi.mock("@/stores/auth.store", () => ({
   useAuthStore: (select: (s: { user: { id: string } }) => string) => select({ user: { id: "me" } }),
 }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
+vi.mock("@/features/flair/useCardFrame", () => ({ useCardFrame: () => null }));
 vi.mock("@/features/zone-match/api/zoneItems", () => ({ useOwnedBall: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));

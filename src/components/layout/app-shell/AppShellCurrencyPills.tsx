@@ -37,8 +37,8 @@ function PlusMark({ size }: { size: number }) {
 }
 
 export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: AppShellCurrencyPillsProps) {
-  const { t } = useLocale();
-  const coinsLabel = SEASON_3_ENABLED ? `${coins.toLocaleString()} · ${t('store.buyCoins')}` : undefined;
+  const { t, locale } = useLocale();
+  const coinsLabel = SEASON_3_ENABLED ? `${coins.toLocaleString(locale)} · ${t('store.buyCoins')}` : undefined;
   const [open, setOpen] = useState(false);
   const ticketButton = useRef<HTMLButtonElement>(null);
   const ticketPill = showTickets && (
@@ -61,7 +61,7 @@ export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: 
           className="flex w-max items-center gap-1 pl-1.5 pr-3.5 py-1 rounded-full bg-brand-yellow hover:bg-brand-yellow-deep transition-all active:scale-95"
         >
           <Image src="/assets/coin-1.png?v=2" alt="Coins" width={24} height={24} className="size-6 shrink-0" />
-          <span className="text-sm font-black text-black tabular-nums whitespace-nowrap">{coins.toLocaleString()}</span>
+          <span className="text-sm font-black text-black tabular-nums whitespace-nowrap">{coins.toLocaleString(locale)}</span>
           {SEASON_3_ENABLED && <PlusMark size={18} />}
         </Link>
         {ticketPill}
@@ -79,7 +79,7 @@ export function AppShellCurrencyPills({ variant, coins, tickets, showTickets }: 
         <span className="flex size-6 shrink-0 items-center justify-center">
           <img src="/assets/coin-1.png?v=2" alt="Coins" className="size-6 object-contain" />
         </span>
-        <span className="text-sm font-black text-black tabular-nums whitespace-nowrap">{coins.toLocaleString()}</span>
+        <span className="text-sm font-black text-black tabular-nums whitespace-nowrap">{coins.toLocaleString(locale)}</span>
         {SEASON_3_ENABLED && <PlusMark size={18} />}
       </Link>
 
