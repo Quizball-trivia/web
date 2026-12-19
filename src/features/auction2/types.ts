@@ -244,6 +244,8 @@ export interface Auction2Tournament {
   final: Auction2Fixture;
   championSeatId: string;
   awards?: Auction2Awards;
+  /** Each manager's chance to win the title, in whole percent, simulated when the league started. */
+  titleChances?: Record<string, number>;
 }
 
 export interface Auction2Ranking {
@@ -268,10 +270,50 @@ export interface Auction2Timeline {
   changeEvery?: boolean;
   /** …for this long. */
   changeMs?: number;
+  /** The talk after this matchday is the January transfer window, `transferMs` long (home-and-away leagues). */
+  transferAfterMatchday?: number;
+  transferMs?: number;
   finalMs: number;
   /** Added only when the final goes to penalties. */
   shootoutMs?: number;
   awardsMs?: number;
+}
+
+/** January transfer window: one player of the spun club and season (Football Draft's squads and season ratings). */
+export interface Auction2TransferPlayer {
+  id: string;
+  name: string;
+  /** The line he plays, then the others he covers. */
+  lines: PositionGroup[];
+  position: Auction2Position | null;
+  rating: number;
+  fee: number;
+  apps: number;
+  goals: number;
+}
+
+export interface Auction2TransferOffer {
+  clubId: string;
+  club: string;
+  season: string;
+  leagueId: string;
+  players: Auction2TransferPlayer[];
+}
+
+export interface Auction2TransferDeal {
+  seatId: string;
+  club: string;
+  season: string;
+  in: { id: string; name: string; rating: number };
+  out: { id: string; name: string; rating: number | null };
+  fee: number;
+}
+
+/** Every manager's spin is public; what each picks stays his until the window closes, then the deals are public. */
+export interface Auction2TransferWindow {
+  matchday: number;
+  offers: Record<string, Auction2TransferOffer> | null;
+  deals: Auction2TransferDeal[] | null;
 }
 
 export interface Auction2State {
@@ -283,7 +325,8 @@ export interface Auction2State {
   category: { id: string; slug: string; title: Record<string, string> } | null;
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
-  rules: { minBid: number; bidStep: number; bidClockMs: number };
+  /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
+  rules: { minBid: number; bidStep: number; bidClockMs: number; raiseClockMs?: number };
   seats: Auction2Seat[];
   currentLot: Auction2Lot | null;
   lotsPlayed: number;
@@ -301,6 +344,8 @@ export interface Auction2State {
   rankings: Auction2Ranking[] | null;
   createdAt: string;
   updatedAt: string;
+  /** The January transfer window, when this league has one. Absent from older servers. */
+  transferWindow?: Auction2TransferWindow | null;
 }
 
 export type Auction2StateEvent =

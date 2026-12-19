@@ -138,7 +138,7 @@ export function Auction2Flow({
           key={ownFormation ? 'synced' : 'fresh'}
           initial={pressedReady ? pickedFormation : ownFormation ?? undefined}
           initialReady={pressedReady || (match.own?.formationReady ?? false)}
-          onPick={(formation, ready) => { setPickedFormation(formation); if (ready) setPressedReady(true); match.setFormation(formation, ready); }}
+          onPick={(formation, ready) => { setPickedFormation(formation); setPressedReady(ready); match.setFormation(formation, ready); }}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
         {quitModal}
@@ -179,6 +179,7 @@ export function Auction2Flow({
           selfCustomization={selfCustomization}
           pickedTactic={match.own?.nextTactic ?? null}
           onTactic={(tactic) => match.setTactic(tactic, true)}
+          onTransfer={match.setTransfer}
           finished={match.finished}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}

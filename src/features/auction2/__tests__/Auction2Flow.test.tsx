@@ -52,7 +52,7 @@ function baseState(overrides: Partial<Auction2State> = {}): Auction2State {
 function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> = {}): UseAuction2MatchResult {
   return {
     state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
-    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: false,
+    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: false,
     ...overrides,
   };
 }
@@ -117,6 +117,12 @@ describe('Auction2Flow', () => {
     expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', true);
     expect(screen.getByRole('radio', { name: /3-5-2/ })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
+    // Ready can be taken back while the others are still choosing: the shapes open again.
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', false);
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('radio', { name: /4-4-2/ }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('4-4-2', false);
   });
 
   it('asks for a tactic before the league and locks it in on ready', () => {
@@ -128,6 +134,12 @@ describe('Auction2Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
     expect(result.setTactic).toHaveBeenLastCalledWith('aggressive', true);
     expect(screen.queryByRole('button', { name: 'auction2.ready' })).toBeNull();
+    // Taking it back opens the tactic again until everyone is ready or the clock ends.
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(result.setTactic).toHaveBeenLastCalledWith('aggressive', false);
+    fireEvent.click(screen.getAllByRole('radio')[1]);
+    expect(result.setTactic).toHaveBeenLastCalledWith('counter', false);
+    expect(screen.getByRole('button', { name: 'auction2.ready' })).toBeTruthy();
   });
 
   it('shows the final standings and rewards when the match is over', () => {
