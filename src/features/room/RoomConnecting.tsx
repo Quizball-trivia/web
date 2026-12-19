@@ -64,6 +64,8 @@ export function RoomConnecting({ error, fatal, connected, resync, principal, gue
       setTries((n) => n + 1);
       if (connected) resync();
       else if (guestStatus === "refused") void ensureGuestPrincipal(locale);
+      // Still signing in since before the internet came back: that attempt may yet fail, so one more follows it.
+      else if (guestStatus === "resolving") void ensureGuestPrincipal(locale).then((guest) => guest ?? ensureGuestPrincipal(locale));
     };
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);

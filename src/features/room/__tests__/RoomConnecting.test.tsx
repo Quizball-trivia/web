@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const ensureGuest = vi.hoisted(() => vi.fn(async () => null));
+const ensureGuest = vi.hoisted(() => vi.fn(async (): Promise<{ userId: string } | null> => null));
 vi.mock("@/lib/realtime/realtime-principal", () => ({ ensureGuestPrincipal: ensureGuest }));
 
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
@@ -26,6 +26,18 @@ it("signs a guest in again by itself once the internet is back", () => {
   expect(ensureGuest).not.toHaveBeenCalled();
   online();
   expect(ensureGuest).toHaveBeenCalledWith("en");
+});
+
+it("a sign-in still pending when the internet returns is followed by one more only if it fails", async () => {
+  render(<RoomConnecting {...props({ guestStatus: "resolving" })} />);
+  online();
+  await act(async () => {});
+  expect(ensureGuest).toHaveBeenCalledTimes(2);
+  ensureGuest.mockClear();
+  ensureGuest.mockResolvedValueOnce({ userId: "g1" });
+  online();
+  await act(async () => {});
+  expect(ensureGuest).toHaveBeenCalledTimes(1);
 });
 
 it("asks a connected room again when the internet is back, and nothing for a match that is gone", () => {
