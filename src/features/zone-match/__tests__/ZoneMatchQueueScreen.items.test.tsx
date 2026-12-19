@@ -57,13 +57,13 @@ describe("Kick Off picks (Season 3)", () => {
     find();
     expect(starts()).toHaveLength(0);
     // An older server's queue: the search goes without picks.
-    act(() => socket.fire("zone:queue_info", { versions: [2, 4] }));
+    act(() => socket.fire("zone:queue_info", { versions: [2, 6] }));
     find();
     expect(starts()[0]).not.toHaveProperty("helplines");
     // A new connection asks again; this server deals the items match.
     act(() => socket.fire("disconnect"));
     act(() => socket.fire("connect"));
-    act(() => socket.fire("zone:queue_info", { versions: [2, 4, 5] }));
+    act(() => socket.fire("zone:queue_info", { versions: [2, 6, 7] }));
     act(() => socket.fire("zone:search_state", { state: "idle", searchId: null, attemptId: starts()[0].attemptId }));
     find();
     expect(starts()[1].helplines).toEqual(["fifty", "fans"]);
@@ -74,7 +74,7 @@ describe("Kick Off picks (Season 3)", () => {
 
   it("hands its stadium to the room it opens, even when the match comes in the same batch as the first answer", () => {
     render(<ZoneMatchQueueScreen />);
-    act(() => socket.fire("zone:queue_info", { versions: [2, 4, 5] }));
+    act(() => socket.fire("zone:queue_info", { versions: [2, 6, 7] }));
     pick("50/50");
     find();
     const attemptId = starts()[0].attemptId;
@@ -94,7 +94,7 @@ describe("Kick Off picks (Season 3)", () => {
   it("a guest is told to sign in and plays without helplines", () => {
     account.signedIn = false;
     render(<ZoneMatchQueueScreen />);
-    act(() => socket.fire("zone:queue_info", { versions: [2, 4, 5] }));
+    act(() => socket.fire("zone:queue_info", { versions: [2, 6, 7] }));
     expect(document.querySelector("[data-zm-guest-helplines]")).not.toBeNull();
     find();
     expect(starts()[0]).not.toHaveProperty("helplines");
@@ -103,7 +103,7 @@ describe("Kick Off picks (Season 3)", () => {
   it("a locker that could not be read leaves Find open, without helplines", () => {
     account.lockerFailed = true;
     render(<ZoneMatchQueueScreen />);
-    act(() => socket.fire("zone:queue_info", { versions: [2, 4, 5] }));
+    act(() => socket.fire("zone:queue_info", { versions: [2, 6, 7] }));
     expect(document.querySelector("[data-zm-locker-error]")).not.toBeNull();
     savePicks(["fifty", "fans"]);
     find();

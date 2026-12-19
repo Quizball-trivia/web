@@ -91,7 +91,9 @@ export function ZoneMatchShootout({
   }, [mcq]);
 
   const lastKick = so.step === 'kick' || so.step === 'done' ? so.kicks[so.kicks.length - 1] : null;
-  const showQuestion = so.step === 'mcq' && mcq;
+  // The question stays through the battle of the points with its answers shown: the right one, what you tapped and
+  // what your opponent tapped (the kick's verdict above it only says who was right and how fast).
+  const showQuestion = (so.step === 'mcq' || so.step === 'battle') && mcq;
   const insets = useMemo(() => ({ top: 96, bottom: showQuestion ? 300 : 0, left: 0, right: 0 }), [showQuestion]);
   const youShoot = shooter === 'player';
 

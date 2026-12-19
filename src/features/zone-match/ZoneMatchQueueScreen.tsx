@@ -41,6 +41,8 @@ import { aproximadoCopy } from '@/features/aproximado/aproximado.copy';
 export const ZONE_QUEUED_MATCH_KEY = 'zone-queued-match';
 /** How long the screen waits for zone:queue_info before treating the server as one without the items match. */
 const QUEUE_INFO_WAIT_MS = 2500;
+/** The match version with Season 3 items (owned helplines picked before the search): a queue that lists it takes the picks. */
+const ITEMS_QUEUE_VERSION = 7;
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 /** Found, but still here after this long: the room route is stuck; offer it directly. */
@@ -203,7 +205,7 @@ export function ZoneMatchQueueScreen() {
     let infoTimer: number | undefined;
     const onQueueInfo = (info: { versions: number[] }) => {
       window.clearTimeout(infoTimer);
-      setQueueInfo(Array.isArray(info?.versions) && info.versions.includes(5) ? 'items' : 'legacy');
+      setQueueInfo(Array.isArray(info?.versions) && info.versions.includes(ITEMS_QUEUE_VERSION) ? 'items' : 'legacy');
     };
     const askQueue = () => {
       if (!SEASON_3_ENABLED) return;

@@ -9,7 +9,9 @@ describe("declared room games", () => {
   });
   it("Season 3 off: exactly the pre-Season 3 handshake (no Kick Off versions, no online-only tables)", () => {
     const on = process.env.NEXT_PUBLIC_SEASON_3 === "1";
-    for (const v of ["zone_match@2", "zone_match@4", "zone_match@5"]) expect(CLIENT_GAME_VERSIONS.includes(v)).toBe(on);
+    for (const v of ["zone_match@2", "zone_match@6", "zone_match@7"]) expect(CLIENT_GAME_VERSIONS.includes(v)).toBe(on);
+    // The turn-by-turn draft is gone from this build: it must never be dealt one.
+    for (const v of ["zone_match@4", "zone_match@5"]) expect(CLIENT_GAME_VERSIONS.includes(v)).toBe(false);
     for (const g of ["minuto", "buscaminas", "pistas", "ultimo"]) expect(CLIENT_ROOM_GAMES.includes(g)).toBe(on);
     if (!on) {
       expect(CLIENT_ROOM_GAMES).toEqual(["aproximado", "shared_player", "name_chain", "tenable", "football_race", "codenames", "dato_falso", "conexiones", "darts501", "draft", "zone_match"]);

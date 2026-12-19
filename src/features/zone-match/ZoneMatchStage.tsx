@@ -50,7 +50,7 @@ import { CategoryBanner, CategoryTile } from './ZoneMatchCategories';
 import { SkyShot } from './ZoneMatchSkyShot';
 import { FogWipe } from './ZoneMatchFogWipe';
 import { HIDDEN_ANSWER } from './zoneMatch.view';
-import { canAnswer } from './zoneMatch.answer';
+import { canAnswer, revealedPicks } from './zoneMatch.answer';
 import { cardEventLine, fill, type ZoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import { useZoneTime, ZoneNow } from './zoneMatch.clock';
@@ -899,8 +899,10 @@ export function McqPanel({
   // itself where the whole state is on hand. Until it arrives the tapped answer just shows as locked.
   const ownResult: 'correct' | 'wrong' | null =
     mine === null ? null : (mcq.mine ?? (answerKnown ? (mine === correctIndex ? 'correct' : 'wrong') : null));
+  // What each side tapped that the reveal must show: a Second Ball's first miss is not in `answers` (see revealedPicks).
+  const picks = revealedPicks(mcq, revealed);
   const states: AnswerState[] = visible.map((real) => {
-    if (revealed) return real === correctIndex ? 'correct' : real === mine ? 'wrong' : 'disabled';
+    if (revealed) return real === correctIndex ? 'correct' : real === picks.mine || real === picks.myMiss ? 'wrong' : 'disabled';
     if (mine !== null) return real === mine ? (ownResult ?? 'default') : 'disabled';
     if (real === mcq.firstMiss.player) return 'wrong';
     return 'default';
@@ -911,14 +913,22 @@ export function McqPanel({
   // The shared panel has no look for a struck-out option, so the cut is styled here, scoped to this question.
   const cutViews = cutting ? mcq.hidden.player.map((real) => visible.indexOf(real)).filter((i) => i >= 0) : [];
   const cutScope = `cut-${mcq.key}`;
-  // Who picked what, named on the answer itself: yours as soon as you lock it, theirs at the reveal.
-  const myView = toView(mine);
-  const theirView = revealed ? toView(theirs) : null;
+  // Who picked what, named on the answer itself: yours as soon as you lock it, theirs at the reveal. At the reveal
+  // every click shows: a side with no final answer is named on its Second Ball miss, and a miss that was followed by
+  // another answer keeps its own (dimmer) tag, so nothing either side tapped goes unshown.
+  const myShown = picks.mine;
+  const theirShown = picks.theirs;
+  const myView = toView(myShown);
+  const theirView = toView(theirShown);
+  const myMissView = toView(picks.myMiss);
+  const theirMissView = toView(picks.theirMiss);
   const mark = (side: number | null) => (!revealed || !answerKnown || side === null ? '' : side === correctIndex ? ' ✓' : ' ✗');
-  const myResult = revealed && answerKnown && mine !== null ? (mine === correctIndex ? 'correct' : 'wrong') : ownResult;
+  const myResult = revealed && answerKnown && myShown !== null ? (myShown === correctIndex ? 'correct' : 'wrong') : ownResult;
   const chipVars = {
     '--zm-you': JSON.stringify(`${c.common.you}${myResult === 'correct' ? ' ✓' : myResult === 'wrong' ? ' ✗' : ''}`),
-    '--zm-opp': JSON.stringify(`${chipName(opponentName)}${mark(theirs)}`),
+    '--zm-opp': JSON.stringify(`${chipName(opponentName)}${mark(theirShown)}`),
+    '--zm-you-miss': JSON.stringify(`${c.common.you} ✗`),
+    '--zm-opp-miss': JSON.stringify(`${chipName(opponentName)} ✗`),
   } as CSSProperties;
   // The moment your result lands (a lock, or a Second Ball miss): the answer pops or shakes, with a sound and a buzz.
   const missView = mine === null && !revealed ? toView(mcq.firstMiss.player) : null;
@@ -950,7 +960,9 @@ export function McqPanel({
       {cutViews.length > 0 && <style>{fiftyCutStyle(cutScope, cutViews)}</style>}
       {shuffledIn && <style>{shuffleInStyle(cutScope)}</style>}
       {noisy && <style>{noiseStyle(cutScope)}</style>}
-      {(myView !== null || theirView !== null) && <style>{pickChipStyle(cutScope, myView, theirView, myResult)}</style>}
+      {(myView !== null || theirView !== null || myMissView !== null || theirMissView !== null) && (
+        <style>{pickChipStyle(cutScope, myView, theirView, myResult, myMissView, theirMissView)}</style>
+      )}
       {feedback && <style>{answerFeedbackStyle(cutScope, feedback.at, feedback.result)}</style>}
       {/* A Substitution flips the question over to the new one. */}
       <AnimatePresence mode="wait" initial={false}>
@@ -984,7 +996,7 @@ export function McqPanel({
             showOptions={!dark}
             selectedAnswer={toView(mine)}
             answerStates={answerStates}
-            opponentAnswer={mine !== null || revealed ? toView(theirs) : null}
+            opponentAnswer={revealed ? theirView : mine !== null ? toView(theirs) : null}
             onAnswer={(viewIndex) => {
               const real = visible[viewIndex];
               // One answer per question: once yours is locked (or on its way) a tap sends nothing. Only Second Ball's
@@ -1073,7 +1085,7 @@ function revealWords(c: ZoneMatchCopy, you: boolean, them: boolean, name: string
  * The "You" / opponent name tags in the top corners of the answers picked (texts come from CSS vars on the panel);
  * yours turns green or red with your result.
  */
-function pickChipStyle(scope: string, mine: number | null, theirs: number | null, result: 'correct' | 'wrong' | null): string {
+function pickChipStyle(scope: string, mine: number | null, theirs: number | null, result: 'correct' | 'wrong' | null, myMiss: number | null = null, theirMiss: number | null = null): string {
   const chip =
     'position:absolute;top:4px;z-index:12;padding:1px 6px;border-radius:999px;font-size:9px;line-height:14px;letter-spacing:.06em;font-weight:700;pointer-events:none;max-width:46%;overflow:hidden;white-space:nowrap;';
   const at = (i: number) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]`;
@@ -1081,6 +1093,9 @@ function pickChipStyle(scope: string, mine: number | null, theirs: number | null
   return [
     mine !== null ? `${at(mine)}::before{content:var(--zm-you);left:8px;${look}${chip}}` : '',
     theirs !== null ? `${at(theirs)}::after{content:var(--zm-opp);right:14px;background:rgba(8,12,28,.82);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);${chip}}` : '',
+    // A Second Ball's first miss, when another answer followed it: never the option that carries the side's main tag.
+    myMiss !== null && myMiss !== mine ? `${at(myMiss)}::before{content:var(--zm-you-miss);left:8px;background:#FB3101;color:#fff;opacity:.85;${chip}}` : '',
+    theirMiss !== null && theirMiss !== theirs ? `${at(theirMiss)}::after{content:var(--zm-opp-miss);right:14px;background:rgba(8,12,28,.7);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);opacity:.85;${chip}}` : '',
   ].join('');
 }
 
@@ -1216,8 +1231,9 @@ function CardMoments({ state, opponentName, onMoment }: { state: MatchState; opp
   }, [currentId, hold]);
 
   // While a question or the number guess is open the question is what matters: a slim toast under the scoreboard,
-  // never the big card over the question text.
-  const answering = state.battleStep === 'mcq' || state.battleStep === 'numeric';
+  // never the big card over the question text. The same while the answers are shown (a Second Ball fires right then):
+  // the right answer and both picks are on screen for three seconds and nothing may cover them.
+  const answering = state.battleStep === 'mcq' || state.battleStep === 'numeric' || state.battleStep === 'mcqReveal';
   if (answering) {
     return (
       <AnimatePresence>

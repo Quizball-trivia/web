@@ -13,9 +13,11 @@ export const CLIENT_ROOM_GAMES: readonly string[] = [
 ];
 /**
  * Newer versions of a game this build draws (`<game>@<version>`): Codenames word boards (2) and turn timers (3), the
- * Season 3 only: the Quiz Match with paid helplines (2) and the category draft (4). Declared next to the
- * games. A tab that doesn't declare the draft gets the existing Quiz Match: the server deals a match the draft only
- * when every player's tab declares it. Season 3 also draws the items match (5: owned helplines picked before the search,
- * Fans / Freeze / Noise / Shuffle, both seats' celebration and tifo).
+ * Season 3 only: the Quiz Match with paid helplines (2) and the ban-only category draft (6: two bans each, the rest
+ * shuffled and dealt). Declared next to the games. A tab that doesn't declare the draft gets a Quiz Match dealt at
+ * random: the server deals a match the draft only when every player's tab declares it. Season 3 also draws the items
+ * match (7: owned helplines picked before the search, Fans / Freeze / Noise / Shuffle, both seats' celebration and
+ * tifo). The turn-by-turn draft (4) and its items match (5) are not declared: this build has no screen for picking,
+ * so a server that still deals them gives this tab a match dealt at random instead.
  */
-export const CLIENT_GAME_VERSIONS: readonly string[] = ["codenames@2", "codenames@3", ...(SEASON_3 ? ["zone_match@2", "zone_match@4", "zone_match@5"] : [])];
+export const CLIENT_GAME_VERSIONS: readonly string[] = ["codenames@2", "codenames@3", ...(SEASON_3 ? ["zone_match@2", "zone_match@6", "zone_match@7"] : [])];

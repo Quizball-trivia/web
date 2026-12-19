@@ -12,14 +12,10 @@ import { CLUB, PLAYERS } from '@/features/playground/fixtures/universe';
 import { HELPLINES, type CardId } from '../zoneMatch.cards';
 import {
   CATEGORY_REVEAL_MS,
+  DRAFT_BAN_MS,
   DRAFT_BAN_REVEAL_MS,
-  DRAFT_DONE_MS,
-  DRAFT_LEAD_MS,
-  DRAFT_ORDER,
-  DRAFT_TURN_MS,
+  DRAFT_DEAL_MS,
   IDLE,
-  draftAvailable,
-  draftTurnSide,
   LINEUP_MS,
   MCQ_REVEAL_MS,
   SHOWDOWN_MS,
@@ -155,17 +151,14 @@ export class MatchBuilder {
     return this.run((now) => ({ type: 'ADVANCE', content: this.content, now }));
   }
 
-  /**
-   * A drafting match (engine v4) up to the ban: the pool's first 14 categories with invented records (a few too thin
-   * to show), `first` taking the first pick.
-   */
-  draftIntro(kickoff: DuelSide, first: DuelSide = 'player'): this {
+  /** A drafting match up to the bans: the pool's first 14 categories with invented records (a few too thin to show). */
+  draftIntro(kickoff: DuelSide): this {
     const pool = this.pool.slice(0, 14).map((c) => c.id);
     this.run((now) => ({
       type: 'RESTART', categoryPool: this.pool, decks: { player: ROOM_DECK, opponent: ROOM_DECK }, windowMode: 'question', now,
       draft: { pool, stats: { player: storyStats(pool, 1), opponent: storyStats(pool, 2) } },
     }));
-    this.patch((s) => ({ kickoff, draft: s.draft ? { ...s.draft, firstPick: first } : s.draft }));
+    this.patch({ kickoff });
     return this.wait(SHOWDOWN_MS).advance();
   }
 
@@ -175,37 +168,20 @@ export class MatchBuilder {
     return this.run((now) => ({ type: 'DRAFT_BAN', side, categoryId: id, now }));
   }
 
-  /** Both bans in, then the reveal runs out: the first pick's clock starts. */
-  bans(mine = 0, theirs = 1): this {
-    return this.wait(1500).ban('player', mine).wait(1200).ban('opponent', theirs).wait(DRAFT_BAN_REVEAL_MS).advance();
+  /** Every ban in (two each), then the reveal runs out: the deal starts. */
+  bans(mine: [number, number] = [0, 3], theirs: [number, number] = [1, 4]): this {
+    return this.wait(1500).ban('player', mine[0]).wait(900).ban('opponent', theirs[0]).wait(900).ban('player', mine[1]).wait(900).ban('opponent', theirs[1])
+      .wait(DRAFT_BAN_REVEAL_MS).advance();
   }
 
-  /** Whoever's turn it is takes the open category at `index` (`ms` into their clock). */
-  draftPick(index = 0, ms = 1800): this {
-    const d = this.state.draft!;
-    const side = draftTurnSide(d)!;
-    const id = draftAvailable(d)[index] ?? draftAvailable(d)[0];
-    return this.wait(DRAFT_LEAD_MS + ms).run((now) => ({ type: 'DRAFT_PICK', side, turn: d.turn, categoryId: id, now }));
-  }
-
-  /** Picks until `turns` are made (each a frame when `frames`). */
-  draftPicks(turns: number, frames = false): this {
-    while (this.state.draft!.turn < Math.min(turns, DRAFT_ORDER.length)) {
-      this.draftPick(this.state.draft!.turn % 3);
-      if (frames) this.snap();
-    }
-    return this;
-  }
-
-  /** The open clock runs out: the server picks (or bans) for the side. */
+  /** The ban clock runs out: the bans made so far are shown (a ban not made is lost). */
   timeout(): this {
-    return this.wait(DRAFT_LEAD_MS + DRAFT_TURN_MS).advance();
+    return this.wait(DRAFT_BAN_MS).advance();
   }
 
-  /** The whole draft, then its last pick landing: the categories reveal. */
+  /** From the start of the deal: the deck is dealt out and the categories reveal follows. */
   drafted(): this {
-    this.draftPicks(DRAFT_ORDER.length);
-    return this.wait(DRAFT_DONE_MS).advance();
+    return this.wait(DRAFT_DEAL_MS).advance();
   }
 
   /** Showdown → categories → coin toss: stops at the step named (default: round 1's category pick). */
