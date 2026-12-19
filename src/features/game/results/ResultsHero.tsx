@@ -12,6 +12,7 @@
  * land at the same tick.
  */
 
+import { fitTitle } from '@/lib/fitTitle';
 import type { RankedProfileResponse } from '@/lib/repositories/ranked.repo';
 import type { AvatarCustomization } from '@/types/game';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
@@ -71,8 +72,9 @@ export function ResultsHero({
     <>
       <div className="pb-2 text-center">
         <h1
-          className="font-poppins text-[3rem] font-black uppercase tracking-[0] md:text-[3.75rem]"
+          className="font-poppins text-[length:min(3rem,var(--fit))] font-black uppercase tracking-[0] md:text-[3.75rem]"
           style={{
+            ...fitTitle(resultHeading),
             lineHeight: '1.3',
             color: isCancelledNoContest ? '#CBD5E1' : playerWon ? '#22C55E' : isDraw ? '#FACC15' : '#FB3101',
           }}
@@ -122,7 +124,8 @@ export function ResultsHero({
             </div>
             <div className="hidden min-w-0 sm:block">
               <div
-                className="truncate font-poppins font-semibold uppercase text-white text-base sm:text-lg md:text-xl"
+                dir="auto"
+                className="truncate font-poppins font-semibold uppercase text-white text-base sm:text-lg md:text-xl [text-align:-webkit-match-parent]"
               >
                 {playerUsername}
               </div>
@@ -189,7 +192,8 @@ export function ResultsHero({
             </div>
             <div className="hidden min-w-0 text-right sm:block">
               <div
-                className="truncate font-poppins font-semibold uppercase text-white text-base sm:text-lg md:text-xl"
+                dir="auto"
+                className="truncate font-poppins font-semibold uppercase text-white text-base sm:text-lg md:text-xl [text-align:-webkit-match-parent]"
               >
                 {opponentUsername}
               </div>

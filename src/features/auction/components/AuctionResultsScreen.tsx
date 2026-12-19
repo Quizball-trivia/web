@@ -1,5 +1,6 @@
 'use client';
 
+import { fitTitle } from '@/lib/fitTitle';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import Image from 'next/image';
@@ -190,6 +191,7 @@ export function AuctionResultsScreen({
   const winner = rankedPlayers[0];
   const humanRank = rankedPlayers.findIndex((p) => p.id === humanPlayerId);
   const humanWon = !forfeited && winner?.id === humanPlayerId;
+  const heading = forfeited ? t(removed ? 'auctionGame.removedFromMatch' : 'auctionGame.lostByForfeit') : humanWon ? t('auctionGame.youWin') : t('auctionGame.auctionOver');
   // A forfeiter leaves while the other two are still bidding, so no standing is
   // final yet — show only their own guaranteed last place and their own squad.
   // Revealing the podium here would leak an in-progress match's state.
@@ -245,18 +247,12 @@ export function AuctionResultsScreen({
           </motion.div>
           <h1
             className={cn(
-              'font-poppins text-[2.5rem] font-black uppercase tracking-[0] sm:text-[3rem]',
+              'font-poppins text-[length:min(2.5rem,var(--fit))] font-black uppercase tracking-[0] sm:text-[3rem]',
               forfeited ? 'text-brand-red' : humanWon ? 'text-brand-green' : 'text-brand-yellow',
             )}
-            style={{ lineHeight: '1.3' }}
+            style={{ ...fitTitle(heading), lineHeight: '1.3' }}
           >
-            {forfeited
-              ? removed
-                ? t('auctionGame.removedFromMatch')
-                : t('auctionGame.lostByForfeit')
-              : humanWon
-                ? t('auctionGame.youWin')
-                : t('auctionGame.auctionOver')}
+            {heading}
           </h1>
           {forfeited ? (
             <>
