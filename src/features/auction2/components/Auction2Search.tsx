@@ -11,14 +11,18 @@ import { poppins } from '@/features/auction/constants/auction.constants';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { statusKey, useSearchSlots, type SearchScreenProps } from '@/features/auction/components/screens/searchLineup';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
-import { ARM, FULL_GROUND, armJoints, idlePose, mixArms } from '@/features/zone-match/zoneMatch.fullBody';
+import { ARM, FULL_GROUND, FULL_W, armJoints, idlePose, mixArms } from '@/features/zone-match/zoneMatch.fullBody';
 import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
-import { ARMS_BID, ARMS_DOWN, BASE_H, BASE_W, Paddle, paddleRaise } from './AuctionRoom';
+import { useMyCosmetics } from '@/features/play-redesign/helplines/quizMatchItems';
+import { matchBallImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
+import { ARMS_BID, BASE_H, BASE_W, Paddle, paddleRaise } from './AuctionRoom';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type WallRect } from './AuctionRoomScene';
 import type { SearchStage } from './AuctionSearchScene';
 import { TEAM_COLORS } from './MatchPitch';
+import type { WallStyle } from './roomWalls';
+import { BALL_GROUND, BALL_R, DEFAULT_FX, PASS_AFTER, PASS_HOLD, PASS_SPOT, WALK_FROM, WALK_SECONDS, arrivalAt, fidgetAt, hash, juggleAt, juggler, mirrorArms, passFlight, passKickAt, passTrapAt, restArms, type SearchFx, type SeatMove } from './searchFx';
 
 const AuctionSearchScene = dynamic(() => import('./AuctionSearchScene'), { ssr: false, loading: () => null });
 
@@ -34,6 +38,11 @@ const TIP_SECONDS = 5;
 // the second picks the moment up from the first instead of knocking again.
 let lastFullAt = Number.NEGATIVE_INFINITY;
 const FULL_MOMENT_MS = 6000;
+
+/** Art units to the figure's pixels. */
+const ART = BASE_W / FULL_W;
+/** After this long the wave is over and a walked-in manager can fidget or juggle. */
+const SETTLE_MS = (WALK_SECONDS + 1.2) * 1000;
 
 const clockText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -51,17 +60,79 @@ function useElapsedSeconds(): number {
 function MysterySeat() {
   return (
     <div className="absolute inset-x-0 bottom-0 flex justify-center">
-      <div className="relative grid h-[230px] w-[146px] place-items-center overflow-hidden rounded-[22px] border-[3px] border-[#d7a53a]/60 bg-[#0d1418]/85">
-        <span className="text-[86px] leading-none text-[#d7a53a]/75" style={poppins}>?</span>
+      <div className="relative grid h-[230px] w-[146px] place-items-center overflow-hidden rounded-[22px] border-[3px] border-brand-blue bg-gradient-to-b from-brand-blue/35 to-black/80">
+        <span className="text-[86px] leading-none text-brand-yellow/85" style={poppins}>?</span>
         <motion.div
           className="absolute inset-x-0 h-12"
-          style={{ background: 'linear-gradient(180deg, transparent, rgba(215,165,58,0.5), transparent)' }}
+          style={{ background: 'linear-gradient(180deg, transparent, rgba(255,229,0,0.35), transparent)' }}
           animate={{ top: ['-20%', '100%'] }}
           transition={{ duration: 1.7, repeat: Infinity, ease: 'linear' }}
         />
       </div>
     </div>
   );
+}
+
+/** The manager's own match-day ball for the keepy-uppies (the free one when unknown), and its shadow; placed every frame. */
+function Ball({ src, keep }: { src: string; keep: (ball: HTMLDivElement | null, shadow: HTMLDivElement | null) => void }) {
+  const shadow = useRef<HTMLDivElement | null>(null);
+  const size = BALL_R * 2 * ART;
+  return (
+    <>
+      <div ref={shadow} className="absolute left-0 top-0 rounded-[50%] bg-black/45 opacity-0" style={{ width: size * 1.1, height: size * 0.28 }} />
+      <div ref={(el) => keep(el, shadow.current)} className="absolute left-0 top-0 opacity-0" style={{ width: size, height: size }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" draggable={false} className="size-full select-none object-contain" />
+      </div>
+    </>
+  );
+}
+
+type Placed = { x: number; y: number; scale: number; flipped: boolean; z: number };
+
+/** A point of a figure's art (full-body units), on the screen, for the figure as placed this frame. */
+function onScreen(at: Placed, [ax, ay]: [number, number]): [number, number] {
+  const x = at.flipped ? FULL_W - ax : ax;
+  return [at.x + x * ART * at.scale, at.y + ay * ART * at.scale];
+}
+
+/** The passed ball: at the passer's feet, then along the floor (or chipped, every third pass) to the next one. */
+function placePassBall(
+  el: { ball: HTMLDivElement | null; shadow: HTMLDivElement | null },
+  game: { from: number; to: number; kickAt: number; count: number } | null,
+  placed: Placed[],
+  now: number,
+  flightMs: (game: { from: number; to: number }) => number,
+) {
+  const { ball, shadow } = el;
+  if (!ball || !shadow) return;
+  const a = game && placed[game.from];
+  const b = game && placed[game.to];
+  if (!game || !a || !b) {
+    ball.style.opacity = '0';
+    shadow.style.opacity = '0';
+    return;
+  }
+  const s = Math.min(1, Math.max(0, (now - game.kickAt) / flightMs(game)));
+  const start = onScreen(a, PASS_SPOT);
+  const end = onScreen(b, PASS_SPOT);
+  const scale = a.scale + (b.scale - a.scale) * s;
+  const r = BALL_R * ART * scale;
+  const chip = game.count % 3 === 2;
+  const distance = Math.abs(end[0] - start[0]);
+  // Along the floor it skips once, low; a chip goes up and drops onto his boot.
+  const lift = chip ? distance * 0.32 * 4 * s * (1 - s) : r * 0.5 * Math.abs(Math.sin(Math.PI * 2 * s)) * (1 - s);
+  const x = start[0] + (end[0] - start[0]) * s;
+  const y = start[1] + (end[1] - start[1]) * s - lift;
+  const rolled = ((now - game.kickAt) / 1000) * (end[0] > start[0] ? 1 : -1);
+  ball.style.transform = `translate3d(${(x - r).toFixed(1)}px, ${(y - r).toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotate(${(s > 0 && s < 1 ? rolled * 720 : 0).toFixed(0)}deg)`;
+  ball.style.zIndex = String(Math.max(a.z, b.z) + 1);
+  // The first ball fades in at the passer's feet.
+  ball.style.opacity = (game.count === 0 ? Math.min(1, Math.max(0, (now - (game.kickAt - 1200)) / 400)) : 1).toFixed(2);
+  const groundY = start[1] + (end[1] - start[1]) * s + r;
+  shadow.style.transform = `translate3d(${(x - r * 1.1).toFixed(1)}px, ${(groundY - r * 0.14).toFixed(1)}px, 0) scale(${(scale * (1 - Math.min(0.5, lift / (r * 6)))).toFixed(4)})`;
+  shadow.style.zIndex = String(Math.max(a.z, b.z));
+  shadow.style.opacity = ball.style.opacity;
 }
 
 /**
@@ -79,7 +150,9 @@ export function Auction2Search({
   selfDisplayName,
   selfAvatarCustomization,
   onCancel,
-}: SearchScreenProps) {
+  fx = DEFAULT_FX,
+  wall,
+}: SearchScreenProps & { fx?: SearchFx; wall?: WallStyle }) {
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
   const { soundEnabled } = useUserPreferences();
@@ -100,6 +173,7 @@ export function Auction2Search({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  const myBall = useMyCosmetics().ball;
   const colors = useMemo(() => Array.from({ length: MAX_SEATS }, (_, index) => TEAM_COLORS[index % TEAM_COLORS.length]), []);
 
   const looks = useMemo(() => slots.map((slot) => (slot.avatarCustomization as AvatarCustomization | null | undefined) ?? randomBotAvatar(slot.userId)),
@@ -112,20 +186,57 @@ export function Auction2Search({
   const board = useRef<HTMLDivElement | null>(null);
   const els = useRef<(FullBodyEls | null)[]>([]);
   const paddles = useRef<({ group: SVGGElement | null; text: SVGGElement | null } | null)[]>([]);
-  const stage = useRef<SearchStage>({ total: seats, colors, filled: [], fullAt: 0, onFrame: () => {} });
+  const flips = useRef<(HTMLDivElement | null)[]>([]);
+  const balls = useRef<({ ball: HTMLDivElement | null; shadow: HTMLDivElement | null } | null)[]>([]);
+  const stage = useRef<SearchStage>({ total: seats, colors, filled: [], fullAt: 0, fx, arrivals: [], onFrame: () => {} });
+  // Passing: who has the ball, who it goes to, when it is kicked (ms), and who passed it last.
+  const pass = useRef<{ from: number; to: number; kickAt: number; before: number; count: number } | null>(null);
+  const passBall = useRef<{ ball: HTMLDivElement | null; shadow: HTMLDivElement | null; img: HTMLImageElement | null }>({ ball: null, shadow: null, img: null });
+  // Each seat's ball picture: his own match-day ball, the free one when unknown.
+  const ballSrcs = slots.map((slot) => matchBallImage(portraitBall(slot?.isSelf ? myBall : slot?.ballId)));
+  const ballSrcsRef = useRef(ballSrcs);
+  useEffect(() => { ballSrcsRef.current = ballSrcs; });
+  // When each manager took his seat, by who he is, so a re-render never walks him in again.
+  const joinedAt = useRef(new Map<string, number>());
+
+  const arrivalKey = slots.map((slot) => slot?.userId ?? '').join('|');
+  const arrivals = useMemo(() => {
+    const now = performance.now();
+    return Array.from({ length: seats }, (_, index) => {
+      const slot = slots[index];
+      if (!slot) return 0;
+      if (!joinedAt.current.has(slot.userId)) joinedAt.current.set(slot.userId, now);
+      return (joinedAt.current.get(slot.userId) ?? now) + WALK_SECONDS * 1000;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrivalKey, seats]);
+  // Walk-ins: the count on the board turns over as each manager reaches his spot.
+  const [arrivedCount, setArrivedCount] = useState(0);
+  useEffect(() => {
+    if (!fx.walkIn) return;
+    const update = () => { const now = performance.now(); setArrivedCount(arrivals.filter((at) => at && at <= now).length); };
+    const now = performance.now();
+    const ids = [0, ...arrivals.filter((at) => at > now).map((at) => at - now + 20)].map((delay) => window.setTimeout(update, delay));
+    return () => ids.forEach((id) => window.clearTimeout(id));
+  }, [arrivals, fx.walkIn]);
+  const arrived = fx.walkIn ? arrivedCount : Math.min(visibleJoined, seats);
 
   useEffect(() => {
     stage.current.total = seats;
     stage.current.colors = colors;
     stage.current.filled = Array.from({ length: seats }, (_, index) => Boolean(slots[index]));
+    stage.current.fx = fx;
+    stage.current.arrivals = arrivals;
   });
 
-  // The moment the table fills is recorded once, on that transition only.
+  // The moment the table fills is recorded once, on that transition only. With walk-ins it waits for the last one to arrive.
   useEffect(() => {
     if (!full) { stage.current.fullAt = 0; return; }
     const now = performance.now();
-    if (now - lastFullAt >= FULL_MOMENT_MS) lastFullAt = now;
+    const at = fx.walkIn ? Math.max(now, ...arrivals) : now;
+    if (now - lastFullAt >= FULL_MOMENT_MS) lastFullAt = at;
     stage.current.fullAt = lastFullAt;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full]);
   useEffect(() => {
     if (!full || !soundEnabled) return;
@@ -140,35 +251,115 @@ export function Auction2Search({
 
   const onFrame = useCallback((project: Project, spots: [number, number][], now: number, rect: WallRect) => {
     const seconds = now / 1000;
-    const fullAt = stage.current.fullAt;
-    spots.forEach(([x, z], index) => {
+    const { fullAt, fx: effects, arrivals: arrive, filled } = stage.current;
+    // Fidgets, keepy-uppies and passing only while the search runs, and only for managers already settled on their spot.
+    // A phone stands them shoulder to shoulder: the paddle rests close in, and each half of the line looks at the other.
+    const compact = spots.length > 1 && Math.abs(spots[1][0] - spots[0][0]) < 2;
+    const rest = restArms(compact);
+    const settledAt = arrive.map((at) => at - WALK_SECONDS * 1000 + (effects.walkIn ? SETTLE_MS : 0));
+    const settled = filled.map((on, index) => on && now >= settledAt[index]);
+
+    // Two or more left waiting a while: they pass a ball about between them until the table is full.
+    const passers = effects.pass && !fullAt ? settled.flatMap((on, index) => (on && now - settledAt[index] >= PASS_AFTER * 1000 ? [index] : [])) : [];
+    let game = pass.current;
+    if (game && (passers.length < 2 || !passers.includes(game.from) || !passers.includes(game.to))) game = null;
+    const flightMs = (g: { from: number; to: number }) => passFlight(Math.abs(g.to - g.from)) * 1000;
+    const nextTo = (from: number, count: number) => { const others = passers.filter((seat) => seat !== from); return others[hash(count * 7 + from) % others.length]; };
+    if (!game && passers.length >= 2) {
+      const from = passers[0];
+      game = { from, to: nextTo(from, 0), kickAt: now + 1200, before: -1, count: 0 };
+      if (passBall.current.img) passBall.current.img.src = ballSrcsRef.current[from] ?? '';
+    }
+    // The ball reached him: he keeps it a moment, then passes it on.
+    while (game && now >= game.kickAt + flightMs(game)) {
+      const arrivedAt = game.kickAt + flightMs(game);
+      const count = game.count + 1;
+      game = { from: game.to, to: nextTo(game.to, count), kickAt: arrivedAt + PASS_HOLD * 1000, before: game.from, count };
+    }
+    pass.current = game;
+    const passing = (seat: number) => Boolean(game && (seat === game.from || seat === game.to || passers.includes(seat)));
+    // Each passer faces the ball: the receiver turns to the kicker; with the ball, a moment later, to where it goes next.
+    const facing = (seat: number): 1 | -1 | 0 => {
+      if (!game) return 0;
+      const toward = (other: number) => (spots[other] && spots[seat] ? (spots[other][0] < spots[seat][0] ? -1 : 1) : 0);
+      if (seat === game.to) return toward(game.from);
+      if (seat === game.from) return game.before >= 0 && now < game.kickAt - (PASS_HOLD - 0.45) * 1000 ? toward(game.before) : toward(game.to);
+      return 0;
+    };
+
+    const juggle = effects.juggle && !fullAt ? juggler(seconds, settled.map((on, index) => on && !passing(index))) : null;
+    const placed: { x: number; y: number; scale: number; flipped: boolean; z: number }[] = [];
+    spots.forEach(([spotX, z], index) => {
+      let move: SeatMove | null = null;
+      let left = 0;
+      if (effects.walkIn && filled[index]) {
+        const walk = arrivalAt((now - (arrive[index] - WALK_SECONDS * 1000)) / 1000, rest);
+        left = walk.left;
+        move = walk.move;
+      }
+      if (!move && game && index === game.from) move = passKickAt((now - game.kickAt) / 1000, rest) ?? passTrapAt((now - (game.kickAt - PASS_HOLD * 1000)) / 1000, rest);
+      if (!move && game && index === game.to) move = passTrapAt((now - game.kickAt - flightMs(game)) / 1000, rest);
+      const juggling = !move && juggle?.seat === index ? juggleAt(juggle.t, compact) : null;
+      if (juggling) move = juggling;
+      if (!move && effects.fidget && !fullAt && settled[index] && !passing(index)) move = fidgetAt(seconds, index, rest);
+      // From the outside edge of the room, towards the middle.
+      const from = spotX < 0 || (spotX === 0 && index % 2 === 0) ? -1 : 1;
+      const x = spotX + from * WALK_FROM * left;
+      const faced = facing(index);
+      const flipped = left > 0 ? from > 0 : faced ? faced < 0 : !juggling && compact && index > (spots.length - 1) / 2;
+      // Drawn flipped, he still holds the paddle on the same side of the screen (in the other hand); not while juggling,
+      // where the paddle and the ball go together.
+      const otherHand = flipped && !juggling;
+      const flip = flips.current[index];
+      if (flip) flip.style.transform = flipped ? 'scaleX(-1)' : '';
+      const ball = balls.current[index];
+      if (ball?.ball && ball.shadow) {
+        if (juggling) {
+          const { x: bx, y: by, opacity } = juggling.ball;
+          const r = BALL_R * ART;
+          ball.ball.style.transform = `translate3d(${(bx * ART - r).toFixed(1)}px, ${(by * ART - r).toFixed(1)}px, 0) rotate(${(seconds * 540).toFixed(0)}deg)`;
+          ball.ball.style.opacity = opacity.toFixed(2);
+          const lift = Math.max(0, BALL_GROUND - by - BALL_R) / 400;
+          ball.shadow.style.transform = `translate3d(${(bx * ART - r * 1.1).toFixed(1)}px, ${(BALL_GROUND * ART - r * 0.14).toFixed(1)}px, 0) scale(${(1 - Math.min(0.6, lift)).toFixed(2)})`;
+          ball.shadow.style.opacity = (opacity * (1 - Math.min(0.7, lift))).toFixed(2);
+        } else if (ball.ball.style.opacity !== '0') {
+          ball.ball.style.opacity = '0';
+          ball.shadow.style.opacity = '0';
+        }
+      }
       const feet = project(x, 0, z);
       const head = project(x, ROOM_AVATAR_HEIGHT, z);
       const scale = (feet.y - head.y) / (BASE_H * FULL_GROUND);
       const figure = figures.current[index];
+      placed[index] = { x: feet.x - (BASE_W * scale) / 2, y: feet.y - BASE_H * FULL_GROUND * scale, scale, flipped, z: 10 + Math.round(z * 10) };
       if (figure) {
         figure.style.transform = `translate3d(${(feet.x - (BASE_W * scale) / 2).toFixed(1)}px, ${(feet.y - BASE_H * FULL_GROUND * scale).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
         figure.style.zIndex = String(10 + Math.round(z * 10));
       }
-      // Full table: the paddles go up one after another along the line.
+      // Full table: the paddles go up one after another along the line. A practice bid goes up the same way.
       const raise = fullAt ? paddleRaise((now - fullAt) / 1000 - 0.25 - index * 0.14, false) : 0;
-      const arms = mixArms(ARMS_DOWN, ARMS_BID, raise);
+      const posed = mixArms(move?.arms ?? rest, ARMS_BID, raise);
+      const arms = otherHand ? mirrorArms(posed) : posed;
       const parts = els.current[index];
       if (parts) {
-        const pose = idlePose(seconds, index * 1.7);
+        const pose = move?.pose ?? idlePose(seconds, index * 1.7);
         applyFullBodyPose(parts, { ...pose, bodyY: pose.bodyY - 6 * Math.max(0, raise - 0.6), arms });
       }
       const paddle = paddles.current[index];
       if (paddle?.group) {
-        const { wrist } = armJoints('R', arms.R);
-        const along = arms.R.hand;
+        const hand = otherHand ? 'L' : 'R';
+        const { wrist } = armJoints(hand, arms[hand]);
+        const along = arms[hand].hand;
         const rad = (along * Math.PI) / 180;
-        paddle.group.setAttribute('transform', `translate(${(wrist[0] + Math.sin(rad) * ARM.hand * 0.45).toFixed(1)} ${(wrist[1] + Math.cos(rad) * ARM.hand * 0.45).toFixed(1)}) rotate(${(-along).toFixed(1)})`);
-        paddle.text?.setAttribute('transform', `rotate(${along.toFixed(1)})`);
+        const spin = (move?.spin ?? 0) * (1 - raise) * (otherHand ? -1 : 1);
+        paddle.group.setAttribute('transform', `translate(${(wrist[0] + Math.sin(rad) * ARM.hand * 0.45).toFixed(1)} ${(wrist[1] + Math.cos(rad) * ARM.hand * 0.45).toFixed(1)}) rotate(${(-along + spin).toFixed(1)})`);
+        // The number stays upright, and reads the right way round while its manager walks in from the right.
+        paddle.text?.setAttribute('transform', `rotate(${along.toFixed(1)})${flipped ? ' scale(-1 1)' : ''}`);
       }
       const label = labels.current[index];
       if (label) label.style.transform = `translate3d(${feet.x.toFixed(1)}px, ${(feet.y + 4).toFixed(1)}px, 0) translateX(-50%)`;
     });
+    placePassBall(passBall.current, game, placed, now, flightMs);
     if (board.current) {
       const left = project(rect.x - rect.width / 2, rect.y + rect.height / 2, ROOM_WALL_Z);
       const right = project(rect.x + rect.width / 2, rect.y + rect.height / 2, ROOM_WALL_Z);
@@ -184,15 +375,15 @@ export function Auction2Search({
   const status = t(statusKey(Math.min(visibleJoined, seats - 1), seats));
 
   return (
-    <div ref={root} className="@container relative isolate h-[var(--auction-h,100dvh)] overflow-hidden bg-[#060d0c] text-white">
-      {room && <AuctionSearchScene stage={stage} />}
+    <div ref={root} className="@container relative isolate h-[var(--auction-h,100dvh)] overflow-hidden bg-[#040818] text-white">
+      {room && <AuctionSearchScene stage={stage} wall={wall} />}
 
       {/* The board in its gold frame: the search clock, then the call to start. */}
       <div
         ref={board}
         className={room
           ? 'pointer-events-none absolute left-0 top-0 flex origin-top-left flex-col items-center justify-center opacity-0'
-          : 'absolute left-1/2 top-[22%] flex max-w-[92cqw] -translate-x-1/2 flex-col items-center justify-center rounded-2xl border-4 border-[#d7a53a] bg-[#080d10] [zoom:0.55] sm:[zoom:0.8]'}
+          : 'absolute left-1/2 top-[22%] flex max-w-[92cqw] -translate-x-1/2 flex-col items-center justify-center rounded-2xl border-4 border-brand-blue bg-black ring-2 ring-inset ring-brand-yellow [zoom:0.55] sm:[zoom:0.8]'}
         style={{ width: BOARD_W, height: BOARD_H }}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -207,8 +398,22 @@ export function Auction2Search({
             {full ? t('auctionGame.auctionStarting') : t('auction2.searchBoard', { clock: clockText(elapsed) })}
           </motion.p>
         </AnimatePresence>
-        <p className="mt-2 text-[26px] tabular-nums tracking-[0.3em] text-[#d7a53a]" style={poppins}>
-          {Math.min(visibleJoined, seats)}/{seats}
+        <p className="mt-2 flex text-[26px] tabular-nums tracking-[0.3em] text-white/85 [perspective:200px]" style={poppins}>
+          {fx.walkIn ? (
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={arrived}
+                className="inline-block rounded-md bg-brand-blue/40 px-1"
+                initial={{ rotateX: -90, opacity: 0 }}
+                animate={{ rotateX: 0, opacity: 1 }}
+                exit={{ rotateX: 90, opacity: 0 }}
+                transition={{ duration: 0.28, ease: 'easeOut' }}
+              >
+                {arrived}
+              </motion.span>
+            </AnimatePresence>
+          ) : Math.min(visibleJoined, seats)}
+          <span>/{seats}</span>
         </p>
       </div>
 
@@ -243,18 +448,21 @@ export function Auction2Search({
               {slot ? (
                 <motion.div
                   key={slot.userId}
-                  initial={{ opacity: 0, y: 60, scale: 0.7 }}
+                  initial={fx.walkIn ? { opacity: 0 } : { opacity: 0, y: 60, scale: 0.7 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+                  transition={fx.walkIn ? { duration: 0.25 } : { type: 'spring', stiffness: 260, damping: 18 }}
                   style={{ transformOrigin: '50% 100%' }}
                 >
-                  <AvatarFullBody
-                    customization={looks[index] ?? null}
-                    seed={index}
-                    movingArms
-                    onEls={(parts) => { els.current[index] = parts; }}
-                    upperUnderlay={<Paddle number={index + 1} color={colors[index]} keep={(group, text) => { paddles.current[index] = { group, text }; }} />}
-                  />
+                  <div ref={(el) => { flips.current[index] = el; }} className="relative">
+                    <AvatarFullBody
+                      customization={looks[index] ?? null}
+                      seed={index}
+                      movingArms
+                      onEls={(parts) => { els.current[index] = parts; }}
+                      upperUnderlay={<Paddle number={index + 1} color={colors[index]} keep={(group, text) => { paddles.current[index] = { group, text }; }} />}
+                    />
+                    {fx.juggle && <Ball src={ballSrcs[index]} keep={(ball, shadow) => { balls.current[index] = { ball, shadow }; }} />}
+                  </div>
                 </motion.div>
               ) : (
                 <motion.div key="empty" className="absolute inset-0" exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.2 }}>
@@ -279,6 +487,16 @@ export function Auction2Search({
           </div>
         );
       })}
+
+      {room && fx.pass && (
+        <>
+          <div ref={(el) => { passBall.current.shadow = el; }} className="pointer-events-none absolute left-0 top-0 origin-top-left rounded-[50%] bg-black/45 opacity-0" style={{ width: BALL_R * 2 * ART * 1.1, height: BALL_R * 2 * ART * 0.28 }} />
+          <div ref={(el) => { passBall.current.ball = el; }} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0" style={{ width: BALL_R * 2 * ART, height: BALL_R * 2 * ART }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={(el) => { passBall.current.img = el; }} alt="" draggable={false} className="size-full select-none object-contain" />
+          </div>
+        </>
+      )}
 
       <div className={`pointer-events-none absolute inset-x-0 z-40 px-4 text-center ${phone ? 'top-[max(14px,env(safe-area-inset-top))]' : 'top-6'}`}>
         <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow sm:text-xs" style={poppins}>{t('auctionGame.searchMode')}</p>
@@ -332,24 +550,35 @@ export function Auction2Search({
 }
 
 const DEMO_NAMES = ['You', 'Giorgi_10', 'ElTitan', 'Panenka'];
+/** Rivals' equipped balls in the preview; the last has none and plays with the free one. */
+const DEMO_BALLS = [null, 'waves22', 'neon', null];
 
 /** Dev preview: the table fills one seat at a time, holds full, and starts over. */
-export function Auction2SearchDemo({ total = MAX_SEATS, selfAvatarCustomization }: { total?: number; selfAvatarCustomization?: AvatarCustomization | null }) {
+export function Auction2SearchDemo({ total = MAX_SEATS, selfAvatarCustomization, fx, wall, holdAt }: {
+  total?: number;
+  selfAvatarCustomization?: AvatarCustomization | null;
+  fx?: SearchFx;
+  wall?: WallStyle;
+  /** Stop filling at this many managers (to watch a long wait). */
+  holdAt?: number;
+}) {
   const [joined, setJoined] = useState(1);
   useEffect(() => {
-    const id = window.setInterval(() => setJoined((value) => (value >= total + 2 ? 1 : value + 1)), 2600);
+    const id = window.setInterval(() => setJoined((value) => (holdAt && value >= holdAt ? value : value >= total + 2 ? 1 : value + 1)), 2600);
     return () => window.clearInterval(id);
-  }, [total]);
+  }, [total, holdAt]);
   const count = Math.min(joined, total);
   return (
     <Auction2Search
       joined={count}
       total={total}
-      players={DEMO_NAMES.slice(0, count).map((displayName, index) => ({ userId: `demo-${index}`, displayName }))}
+      players={DEMO_NAMES.slice(0, count).map((displayName, index) => ({ userId: `demo-${index}`, displayName, ballId: DEMO_BALLS[index] }))}
       selfUserId="demo-0"
       selfDisplayName="You"
       selfAvatarCustomization={selfAvatarCustomization}
       onCancel={() => {}}
+      fx={fx}
+      wall={wall}
     />
   );
 }

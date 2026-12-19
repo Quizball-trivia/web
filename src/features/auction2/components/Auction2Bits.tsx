@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Star, Zap } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { AvatarPreview } from '@/components/AvatarPreview';
+import { TierFrameAvatar } from '@/components/TierFrameAvatar';
 import type { AvatarCustomization } from '@/types/game';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
@@ -33,6 +34,25 @@ export function SeatAvatar({
       aria-hidden="true"
     >
       <AvatarPreview customization={customization} width={size} />
+    </div>
+  );
+}
+
+/** A manager's full-body figure in his rank card, as on the leaderboard. */
+export function SeatFigure({ seat, selfCustomization = null, small = false, className = '' }: { seat: Auction2Seat; selfCustomization?: AvatarCustomization | null; small?: boolean; className?: string }) {
+  const customization = (seat.avatarCustomization as AvatarCustomization | null)
+    ?? selfCustomization
+    ?? randomBotAvatar(seat.seatId);
+  return (
+    <div className={`h-[62px] w-[44px] shrink-0 ${small ? '' : 'sm:h-[81px] sm:w-[58px]'} ${className}`} aria-hidden="true">
+      <TierFrameAvatar
+        fullBody
+        tier={seat.tier ?? ''}
+        ballId={seat.ballId}
+        avatarCustomization={customization}
+        size="md"
+        className={`origin-top-left scale-[0.76] ${small ? '' : 'sm:scale-100'}`}
+      />
     </div>
   );
 }

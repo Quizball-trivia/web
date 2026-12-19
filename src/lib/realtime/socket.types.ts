@@ -1357,6 +1357,8 @@ export interface AuctionQueuedPlayerSummary {
   displayName: string;
   /** Saved layered avatar so every waiting-room client renders the same outfit. */
   avatarCustomization?: AvatarCustomization | null;
+  /** The match-day ball they equipped (the free one when missing). */
+  ballId?: string | null;
 }
 
 export interface AuctionSearchCancelledPayload {

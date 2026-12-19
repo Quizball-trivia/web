@@ -1,9 +1,11 @@
 'use client';
 
-import { useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Lectern, ROOM_SPOTS, Room, gavelAngle, type Project, type WallRect } from './AuctionRoomScene';
+import type { WallStyle } from './roomWalls';
+import { gavelTap, type SearchFx } from './searchFx';
 
 /**
  * The auction house while the table fills: the same room as the auction, the
@@ -18,8 +20,11 @@ export interface SearchStage {
   total: number;
   colors: string[];
   filled: boolean[];
-  /** When the last seat was taken; 0 while the search runs. */
+  /** When the last seat was taken (with walk-ins, when the last manager reaches his spot); 0 while the search runs. */
   fullAt: number;
+  fx: SearchFx;
+  /** Walk-ins: when each seat's manager reaches his spot (0: nobody on the way). */
+  arrivals: number[];
   onFrame: (project: Project, spots: [number, number][], now: number, board: WallRect) => void;
 }
 
@@ -39,14 +44,61 @@ export function searchSpots(total: number, tall: boolean): [number, number][] {
   });
 }
 
+const BOARD_WIDE: WallRect = { x: 0, y: 4.5, width: 6.2, height: 2.0 };
+const BOARD_TALL: WallRect = { x: 0, y: 6.0, width: 5.6, height: 2.4 };
+
+/** A rectangle with round corners, centred on the origin. */
+function roundedRect(width: number, height: number, radius: number): THREE.Shape {
+  const x = -width / 2;
+  const y = -height / 2;
+  const r = Math.min(radius, width / 2, height / 2);
+  const shape = new THREE.Shape();
+  shape.moveTo(x + r, y);
+  shape.lineTo(x + width - r, y);
+  shape.quadraticCurveTo(x + width, y, x + width, y + r);
+  shape.lineTo(x + width, y + height - r);
+  shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  shape.lineTo(x + r, y + height);
+  shape.quadraticCurveTo(x, y + height, x, y + height - r);
+  shape.lineTo(x, y + r);
+  shape.quadraticCurveTo(x, y, x + r, y);
+  return shape;
+}
+
+/** The board's frame at its real size (scaling would stretch the round corners): blue slab, yellow line, navy face. */
+function BoardFrame({ width, height }: { width: number; height: number }) {
+  const shapes = useMemo(() => ({
+    slab: new THREE.ExtrudeGeometry(roundedRect(width + 0.4, height + 0.4, 0.5), { depth: 0.16, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 16 }),
+    line: new THREE.ShapeGeometry(roundedRect(width + 0.1, height + 0.1, 0.34), 16),
+    face: new THREE.ShapeGeometry(roundedRect(width, height, 0.3), 16),
+  }), [width, height]);
+  useEffect(() => () => { shapes.slab.dispose(); shapes.line.dispose(); shapes.face.dispose(); }, [shapes]);
+  return (
+    <>
+      <mesh geometry={shapes.slab} position={[0, 0, -4.44]}>
+        <meshStandardMaterial color="#1645FF" metalness={0.2} roughness={0.45} emissive="#1645FF" emissiveIntensity={0.55} />
+      </mesh>
+      <mesh geometry={shapes.line} position={[0, 0, -4.245]}>
+        <meshBasicMaterial color="#FFE500" />
+      </mesh>
+      <mesh geometry={shapes.face} position={[0, 0, -4.24]}>
+        <meshBasicMaterial color="#061033" />
+      </mesh>
+    </>
+  );
+}
+
 function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: RefObject<number> }) {
   const size = useThree((three) => three.size);
   const gavel = useRef<THREE.Group>(null);
   const lectern = useRef<THREE.Group>(null);
   const frame = useRef<THREE.Group>(null);
+  const frameWide = useRef<THREE.Group>(null);
+  const frameTall = useRef<THREE.Group>(null);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const rings = useRef<(THREE.Mesh | null)[]>([]);
   const lamps = useRef<(THREE.SpotLight | null)[]>([]);
+  const lit = useRef<boolean[]>([]);
   const point = useMemo(() => new THREE.Vector3(), []);
   const targets = useMemo(() => ROOM_SPOTS.map(() => { const o = new THREE.Object3D(); o.position.set(0, 1, 0); return o; }), []);
 
@@ -58,15 +110,18 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
     const aspect = size.width / Math.max(1, size.height);
     const tall = aspect < 1.05;
     const spots = searchSpots(s.total, tall);
-    const board: WallRect = tall ? { x: 0, y: 6.0, width: 5.6, height: 2.4 } : { x: 0, y: 4.5, width: 6.2, height: 2.0 };
-    if (frame.current) { frame.current.position.set(board.x, board.y, 0); frame.current.scale.set(board.width, board.height, 1); }
+    const board: WallRect = tall ? BOARD_TALL : BOARD_WIDE;
+    if (frame.current) frame.current.position.set(board.x, board.y, 0);
+    if (frameWide.current) frameWide.current.visible = !tall;
+    if (frameTall.current) frameTall.current.visible = tall;
     // With a manager in the middle the lectern stands behind the line, raised so the gavel shows over the heads.
     const raised = tall || spots.length % 2 === 1;
     lectern.current?.position.set(0, raised ? 0.9 : 0, raised ? -2.6 : -1.2);
 
     const sinceFull = s.fullAt ? (now - s.fullAt) / 1000 : -1;
+    const isFull = sinceFull >= 0;
     const swoop = sinceFull < 0 ? 0 : smooth(sinceFull / 1.6);
-    levelRef.current += ((s.fullAt ? 1 : HOUSE_LIGHTS_LOW) - levelRef.current) * 0.06;
+    levelRef.current += ((isFull ? 1 : HOUSE_LIGHTS_LOW) - levelRef.current) * 0.06;
 
     // Far enough back to keep every manager, paddle included, inside the width, and from the feet to the top of the board inside the height.
     const halfWidth = spots[spots.length - 1][0] + (tall ? 1.15 : 1.5);
@@ -84,7 +139,7 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
     camera.lookAt(0, tall ? 3.5 : 2.0, 0);
     camera.updateMatrixWorld();
 
-    if (gavel.current) gavel.current.rotation.z = gavelAngle(sinceFull);
+    if (gavel.current) gavel.current.rotation.z = !isFull && s.fx.walkIn ? gavelTap((now - s.arrivals.reduce((last, at) => (at <= now && at > last ? at : last), 0)) / 1000) : gavelAngle(sinceFull);
     for (let index = 0; index < MAX_SEATS; index += 1) {
       const group = groups.current[index];
       if (!group) continue;
@@ -92,7 +147,8 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
       group.visible = Boolean(spot);
       if (!spot) continue;
       group.position.set(spot[0], 0, spot[1]);
-      const filled = Boolean(s.filled[index]);
+      // A walking manager's lamp waits for him to reach his spot, then snaps on.
+      const filled = Boolean(s.filled[index]) && (!s.fx.walkIn || now >= (s.arrivals[index] ?? 0));
       const ring = rings.current[index];
       if (ring) {
         const material = ring.material as THREE.MeshBasicMaterial;
@@ -101,7 +157,12 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
         material.opacity = filled ? 0.75 : 0.16 + 0.1 * Math.sin(t * 2.2 + index);
       }
       const lamp = lamps.current[index];
-      if (lamp) lamp.intensity += ((filled ? (s.fullAt ? 46 : 34) : 3) - lamp.intensity) * 0.08;
+      if (lamp) {
+        const target = filled ? (isFull ? 46 : 34) : 3;
+        if (s.fx.walkIn && filled && !lit.current[index]) lamp.intensity = target * 1.5;
+        else lamp.intensity += (target - lamp.intensity) * 0.08;
+        lit.current[index] = filled;
+      }
     }
 
     const project: Project = (x, y, z) => {
@@ -136,16 +197,10 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
         </group>
       ))}
 
-      {/* The gold frame on the wall that holds the search clock. */}
+      {/* The board on the wall that holds the search clock: Quizball blue, a yellow line round a deep navy face. */}
       <group ref={frame}>
-        <mesh position={[0, 0, -4.36]} scale={[1.05, 1.14, 1]}>
-          <boxGeometry args={[1, 1, 0.16]} />
-          <meshStandardMaterial color="#d7a53a" metalness={0.75} roughness={0.3} emissive="#d7a53a" emissiveIntensity={0.25} />
-        </mesh>
-        <mesh position={[0, 0, -4.27]}>
-          <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial color="#080d10" />
-        </mesh>
+        <group ref={frameWide}><BoardFrame width={BOARD_WIDE.width} height={BOARD_WIDE.height} /></group>
+        <group ref={frameTall} visible={false}><BoardFrame width={BOARD_TALL.width} height={BOARD_TALL.height} /></group>
       </group>
 
       {/* A phone's camera stands far back: the floor runs on under it. */}
@@ -161,7 +216,7 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
   );
 }
 
-export default function AuctionSearchScene({ stage }: { stage: RefObject<SearchStage> }) {
+export default function AuctionSearchScene({ stage, wall }: { stage: RefObject<SearchStage>; wall?: WallStyle }) {
   const level = useRef(stage.current.fullAt ? 1 : HOUSE_LIGHTS_LOW);
   return (
     <Canvas
@@ -170,9 +225,9 @@ export default function AuctionSearchScene({ stage }: { stage: RefObject<SearchS
       camera={{ position: [0, 4.3, 12], fov: FOV, near: 0.1, far: 80 }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
     >
-      <color attach="background" args={['#060d0c']} />
-      <fog attach="fog" args={['#060d0c', 16, 36]} />
-      <Room level={level} />
+      <color attach="background" args={['#040818']} />
+      <fog attach="fog" args={['#040818', 16, 36]} />
+      <Room level={level} wall={wall} />
       <Rig stage={stage} levelRef={level} />
     </Canvas>
   );

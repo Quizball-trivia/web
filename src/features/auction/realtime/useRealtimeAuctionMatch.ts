@@ -166,6 +166,7 @@ export type AuctionSearchState = {
     userId: string;
     displayName: string;
     avatarCustomization?: AvatarCustomization | null;
+    ballId?: string | null;
   }>;
   botCount: number;
   botPlayers: Array<{ seatId: string; displayName: string }>;

@@ -3,6 +3,8 @@
 import { useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { DEFAULT_WALL, PLAIN_WALLS, WALL_ART, wallTextures, type WallStyle } from './roomWalls';
+import { ShirtFrames, TrophyCases } from './roomWallPieces';
 import { roomSeating, type RoomLayout, type RoomSeating, type RoomShape, type RoomSpot, type WallRect } from '../roomLayout';
 import { saleLamp } from '../saleMoment';
 
@@ -64,7 +66,6 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
   /** The screen the camera was last framed for. */
   const framed = useRef('');
   const groups = useRef<(THREE.Group | null)[]>([]);
-  const frames = useRef<(THREE.Group | null)[]>([]);
   const lectern = useRef<THREE.Group>(null);
   const gallery = useRef<THREE.Group>(null);
   const targets = useMemo(() => Array.from({ length: count }, () => { const o = new THREE.Object3D(); o.position.set(0, 1, 0); return o; }), [count]);
@@ -87,12 +88,6 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     const shape: RoomShape = tall ? 'tall' : short ? 'short' : 'wide';
     if (seated.current?.key !== `${count}:${shape}`) seated.current = { key: `${count}:${shape}`, seating: roomSeating(count, shape) };
     const { spots, layout, lectern: lecternAt, gallery: galleryAt } = seated.current.seating;
-    [layout.display, layout.squad].forEach((rect, index) => {
-      const frame = frames.current[index];
-      if (!frame) return;
-      frame.visible = rect !== null;
-      if (rect) { frame.position.set(rect.x, rect.y, 0); frame.scale.set(rect.width, rect.height, 1); }
-    });
     // On a tall screen (or with someone standing in front of it) the lectern stands behind the line, raised so the gavel shows over their heads.
     if (lectern.current) lectern.current.position.set(lecternAt[0], lecternAt[1], lecternAt[2]);
     if (gallery.current) {
@@ -201,20 +196,6 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
         </group>
       ))}
 
-      {/* The gold frames on the wall: the lot, and the squad. Sized every frame from the layout. */}
-      {[0, 1].map((index) => (
-        <group key={index} ref={(group) => { frames.current[index] = group; }}>
-          <mesh position={[0, 0, -4.36]} scale={[1.07, 1.1, 1]}>
-            <boxGeometry args={[1, 1, 0.16]} />
-            <meshStandardMaterial color="#d7a53a" metalness={0.75} roughness={0.3} />
-          </mesh>
-          <mesh position={[0, 0, -4.27]}>
-            <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial color="#0d1418" />
-          </mesh>
-        </group>
-      ))}
-
       {/* The gallery a second row stands on when the screen is tall: sized every frame, hidden for a single row. */}
       <group ref={gallery} visible={false}>
         <mesh position={[0, 0.5, 0]}>
@@ -277,13 +258,19 @@ export function Lectern({ groupRef, gavelRef }: { groupRef?: RefObject<THREE.Gro
 }
 
 /** The room itself: its lights, floor, carpet and back wall. */
-export function Room({ level }: { level?: RefObject<number> }) {
+export function Room({ level, wall: style = DEFAULT_WALL }: { level?: RefObject<number>; wall?: WallStyle }) {
   const ambient = useRef<THREE.AmbientLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const lamp = useRef<THREE.PointLight>(null);
   const wall = useRef<THREE.MeshBasicMaterial>(null);
-  const dark = useMemo(() => new THREE.Color('#0b1d19'), []);
-  const lit = useMemo(() => new THREE.Color('#1f4a3f'), []);
+  // Round a painted wall (where the floor and the painting end) the room is just dark.
+  const [darkColor, litColor] = PLAIN_WALLS[style] ?? ['#0a0d16', '#0f1420'];
+  const dark = useMemo(() => new THREE.Color(darkColor), [darkColor]);
+  const lit = useMemo(() => new THREE.Color(litColor), [litColor]);
+  const art = useMemo(() => wallTextures(style), [style]);
+  const painted = useRef<THREE.MeshBasicMaterial>(null);
+  const shaded = useMemo(() => new THREE.Color('#5f5f5f'), []);
+  const white = useMemo(() => new THREE.Color('#ffffff'), []);
   // The search screen keeps the house lights low until the table is full.
   useFrame(() => {
     if (!level) return;
@@ -292,6 +279,7 @@ export function Room({ level }: { level?: RefObject<number> }) {
     if (sun.current) sun.current.intensity = 0.9 * k;
     if (lamp.current) lamp.current.intensity = 60 * k;
     wall.current?.color.lerpColors(dark, lit, k);
+    painted.current?.color.lerpColors(shaded, white, k);
   });
   return (
     <>
@@ -317,16 +305,30 @@ export function Room({ level }: { level?: RefObject<number> }) {
         <planeGeometry args={[12, 4.2]} />
         <meshStandardMaterial color="#7a1626" roughness={0.9} />
       </mesh>
-      {/* Back wall: plain, one colour. */}
+      {/* Back wall: one colour, or painted (its lamps glow on top, never dimmed). */}
       <mesh position={[0, 5, -4.6]}>
         <boxGeometry args={[80, 30, 0.3]} />
-        <meshBasicMaterial ref={wall} color="#1f4a3f" />
+        <meshBasicMaterial ref={wall} color={litColor} />
       </mesh>
+      {art && (
+        <>
+          <mesh position={[0, WALL_ART.height / 2, -4.44]}>
+            <planeGeometry args={[WALL_ART.width, WALL_ART.height]} />
+            <meshBasicMaterial ref={painted} map={art.base} />
+          </mesh>
+          <mesh position={[0, WALL_ART.height / 2, -4.43]}>
+            <planeGeometry args={[WALL_ART.width, WALL_ART.height]} />
+            <meshBasicMaterial map={art.glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        </>
+      )}
+      {style === 'gallery' && <ShirtFrames level={level} />}
+      {style === 'trophies' && <TrophyCases />}
     </>
   );
 }
 
-export default function AuctionRoomScene({ stage, count = 4 }: { stage: RefObject<RoomStage>; count?: number }) {
+export default function AuctionRoomScene({ stage, count = 4, wall = 'brown' }: { stage: RefObject<RoomStage>; count?: number; wall?: WallStyle }) {
   return (
     <Canvas
       className="!absolute inset-0"
@@ -334,9 +336,10 @@ export default function AuctionRoomScene({ stage, count = 4 }: { stage: RefObjec
       camera={{ position: [0, 2.35, 9], fov: FOV, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
     >
-      <color attach="background" args={['#0c1a17']} />
-      <fog attach="fog" args={['#0c1a17', 14, 34]} />
-      <Room />
+      <color attach="background" args={['#060c22']} />
+      <fog attach="fog" args={['#060c22', 14, 34]} />
+      {/* Bidding: a plain wall, one colour. */}
+      <Room wall={wall} />
       <Rig stage={stage} count={count} />
     </Canvas>
   );

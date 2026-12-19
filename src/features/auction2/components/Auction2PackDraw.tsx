@@ -80,8 +80,8 @@ export function Auction2PackDraw({ title, drawKey }: {
   }, [drawKey, playSfx, skip, soundEnabled, still]);
 
   return (
-    <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-2 overflow-hidden rounded-3xl border border-brand-yellow/50 bg-gradient-to-b from-[#3a2f08] to-black/60 py-3 text-center shadow-[0_0_60px_rgba(255,200,0,0.18)]">
-      <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow" style={poppins} role="status">
+    <div className="relative mx-auto flex w-full max-w-xl flex-col items-center gap-2 overflow-hidden rounded-3xl border-2 border-brand-blue bg-gradient-to-b from-brand-blue/40 via-brand-blue/15 to-black/70 pb-3 text-center shadow-[0_0_50px_rgba(22,69,255,0.35)]">
+      <p className="w-full bg-brand-blue py-1.5 text-[10px] font-bold uppercase tracking-[0.3em] text-brand-yellow" style={poppins} role="status">
         {done ? t('auction2.packLabel') : t('auction2.packDrawing')}
         {/* The reel is for the eye; a screen reader is told the result. */}
         {done && <span className="sr-only">: {title}</span>}
@@ -110,17 +110,22 @@ export function Auction2PackDraw({ title, drawKey }: {
         </motion.div>
         {/* The marker the reel stops under, and a fade at both edges. */}
         <div className="pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-brand-yellow shadow-[0_0_12px_rgba(255,200,0,0.9)]" style={{ opacity: done ? 0 : 1 }} />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#1d1804] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#1d1804] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-black/70 to-transparent" />
       </div>
       <motion.div
         initial={false}
         animate={{ opacity: done ? 1 : 0 }}
-        className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-4 text-[11px] text-white/75 sm:text-xs"
+        className="flex flex-col items-center gap-1.5 px-4 text-[11px] text-white/75 sm:text-xs"
         style={poppins}
       >
-        <span className="flex items-center gap-1.5"><VersionTag version="prime" size="sm" />{t('auction2.packLegendPrime')}</span>
-        <span className="flex items-center gap-1.5"><VersionTag version="today" size="sm" />{t('auction2.packLegendToday')}</span>
+        {/* Tags in one column, their meaning in the next, so the two lines start together. */}
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 text-left">
+          <span className="flex"><VersionTag version="prime" size="sm" /></span>
+          <span>{t('auction2.packLegendPrime')}</span>
+          <span className="flex"><VersionTag version="today" size="sm" /></span>
+          <span>{t('auction2.packLegendToday')}</span>
+        </div>
         {/* Only once the legend is on screen: a link nobody can see must not take the keyboard. */}
         {done && <a href="/photo-credits" target="_blank" rel="noopener" className="text-white/50 underline underline-offset-2 hover:text-white">{t('auction2.photoCredits')}</a>}
       </motion.div>
