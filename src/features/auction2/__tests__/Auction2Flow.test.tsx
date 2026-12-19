@@ -57,6 +57,16 @@ function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> 
   };
 }
 
+const flow = (state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) => (
+  <Auction2Flow match={result} state={state} preMatchStage={preMatchStage} countdownEndsAtMs={null} lineup={<div>lineup</div>} onPlayAgain={vi.fn()} onExit={vi.fn()} />
+);
+function renderFlowView(state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) {
+  return render(flow(state, result, preMatchStage));
+}
+function rerenderFlow(view: ReturnType<typeof render>, state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) {
+  view.rerender(flow(state, result, preMatchStage));
+}
+
 function renderFlow(state: Auction2State, result = match(state), preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null = null) {
   render(
     <Auction2Flow
@@ -123,6 +133,20 @@ describe('Auction2Flow', () => {
     expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
     fireEvent.click(screen.getByRole('radio', { name: /4-4-2/ }));
     expect(result.setFormation).toHaveBeenLastCalledWith('4-4-2', false);
+  });
+
+  it('puts the formation screen back to ready when the server refuses taking Ready back', () => {
+    const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
+    const result = match(state);
+    const view = renderFlowView(state, result, 'done');
+    fireEvent.click(screen.getByRole('radio', { name: /3-5-2/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
+    // Everyone was ready already: the server says no, and the screen shows what the server holds (ready, locked).
+    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready', at: Date.now() } }, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
   });
 
   it('asks for a tactic before the league and locks it in on ready', () => {

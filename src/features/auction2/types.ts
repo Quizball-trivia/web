@@ -366,7 +366,11 @@ export interface Auction2StatePayload {
   serverNow: string;
   event: Auction2StateEvent;
   /** Only when the server answers this screen's own sync: this manager's choices, hidden from the table until revealed. */
-  own?: { formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean; nextTactic?: Auction2Tactic | null; lineup?: { formation: string; order: string[] } | null };
+  own?: {
+    formation: string; tactic: Auction2Tactic | null; tacticReady: boolean; formationReady?: boolean; nextTactic?: Auction2Tactic | null; lineup?: { formation: string; order: string[] } | null;
+    /** His pick in the January window: absent = none yet, null = he signs nobody. */
+    transfer?: { inId: string; outId: string } | null;
+  };
 }
 
 export interface Auction2FinishedPayload {

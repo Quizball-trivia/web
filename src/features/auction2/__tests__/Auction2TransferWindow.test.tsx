@@ -33,6 +33,15 @@ const offer: Auction2TransferOffer = {
 };
 
 describe('Auction 2.0 January transfer window', () => {
+  it('starts from the pick the server holds, and says so when the server refused the last one', () => {
+    const { unmount } = render(<Auction2TransferWindow offer={offer} selfSeat={seat} onTransfer={vi.fn()} held={{ inId: 'p-mid', outId: 'f2' }} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Okon Brask arrives for');
+    unmount();
+    render(<Auction2TransferWindow offer={offer} selfSeat={seat} onTransfer={vi.fn()} held={null} refused />);
+    expect(screen.getByRole('alert')).toHaveTextContent(TRANSFER_WINDOW_COPY.en.refused);
+    expect(screen.getByRole('status')).toHaveTextContent(TRANSFER_WINDOW_COPY.en.skipped);
+  });
+
   it('lengthens only the talk between the two rounds, and pushes back everything after it', () => {
     const timeline = { introMs: 1000, matchdayMs: 40_000, tableMs: 5000, finalMs: 14_000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30_000 };
     expect([1, 2, 3, 4, 5, 6].map((matchday) => changeMsAfter(timeline, matchday, 6))).toEqual([7000, 7000, 30_000, 7000, 7000, 7000]);

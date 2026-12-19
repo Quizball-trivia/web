@@ -65,6 +65,8 @@ export function Auction2Flow({
   const [pickedFormation, setPickedFormation] = useState<Auction2FormationName>('4-3-3');
   // Ready pressed here, before the server's own answer arrived: that answer must not unlock the screen again.
   const [pressedReady, setPressedReady] = useState(false);
+  // When Ready was last taken back here: a refusal after it (everyone was ready already) puts the screen back to ready.
+  const [unreadyAt, setUnreadyAt] = useState<number | null>(null);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
@@ -88,6 +90,7 @@ export function Auction2Flow({
     isEliminated: false,
   })), [selfCustomization, selfSeatId, state.formation, state.required, state.seats]);
 
+  const unreadyRefused = error !== null && unreadyAt !== null && error.at >= unreadyAt && error.at - unreadyAt < 3000 && state.phase === 'created' && error.code !== 'auction2_transfer_refused';
   const ownFormation = match.own && match.own.formation in AUCTION2_FORMATION_SHAPES ? (match.own.formation as Auction2FormationName) : null;
 
   const quitModal = (
@@ -135,10 +138,15 @@ export function Auction2Flow({
           packTitle={state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null}
           drawKey={state.matchId}
           // Remounted when the server's answer arrives, so the screen starts from what the server holds.
-          key={ownFormation ? 'synced' : 'fresh'}
-          initial={pressedReady ? pickedFormation : ownFormation ?? undefined}
-          initialReady={pressedReady || (match.own?.formationReady ?? false)}
-          onPick={(formation, ready) => { setPickedFormation(formation); setPressedReady(ready); match.setFormation(formation, ready); }}
+          key={`${ownFormation ? 'synced' : 'fresh'}|${unreadyRefused ? error?.at : ''}`}
+          initial={pressedReady || unreadyRefused ? pickedFormation : ownFormation ?? undefined}
+          initialReady={pressedReady || unreadyRefused || (match.own?.formationReady ?? false)}
+          onPick={(formation, ready) => {
+            if (!ready && (pressedReady || unreadyRefused)) setUnreadyAt(Date.now());
+            setPickedFormation(formation);
+            setPressedReady(ready);
+            match.setFormation(formation, ready);
+          }}
         />
         <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
         {quitModal}
@@ -180,6 +188,8 @@ export function Auction2Flow({
           pickedTactic={match.own?.nextTactic ?? null}
           onTactic={(tactic) => match.setTactic(tactic, true)}
           onTransfer={match.setTransfer}
+          transferHeld={match.own?.transfer}
+          transferRefusedAt={error?.code === 'auction2_transfer_refused' ? error.at : null}
           finished={match.finished}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}

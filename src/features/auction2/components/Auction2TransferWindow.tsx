@@ -12,6 +12,15 @@ import type { Auction2Footballer, Auction2Seat, Auction2State, Auction2TransferO
 const LINES: readonly PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
 type Pick = { in: Auction2TransferPlayer; out: Auction2Footballer | null } | 'none' | null;
 
+/** What the server holds, as this screen shows it: a signing found in his spin and squad, nobody, or no pick yet. */
+function heldPick(offer: Auction2TransferOffer | null, seat: Auction2Seat, held: { inId: string; outId: string } | null | undefined): Pick {
+  if (held === null) return 'none';
+  if (!held || !offer) return null;
+  const incoming = offer.players.find((player) => player.id === held.inId);
+  const out = LINES.flatMap((line) => seat.squad[line] ?? []).find((footballer) => footballer.id === held.outId);
+  return incoming && out ? { in: incoming, out } : null;
+}
+
 /**
  * The January transfer window, shown in the team talk between the two rounds. The manager's scouts have spun one
  * club and season; he may sign one of its players in place of one of his own (a slot the newcomer plays), paid from
@@ -22,14 +31,20 @@ export function Auction2TransferWindow({
   offer,
   selfSeat,
   onTransfer,
+  held,
+  refused = false,
 }: {
   offer: Auction2TransferOffer | null;
   selfSeat: Auction2Seat;
   onTransfer: (choice: { inId: string; outId: string } | null) => void;
+  /** His pick as the server holds it: absent = none yet, null = he signs nobody. The screen starts from it. */
+  held?: { inId: string; outId: string } | null;
+  /** The server has just refused his last pick (the parent remounts this window then, so it starts from `held`). */
+  refused?: boolean;
 }) {
   const { locale } = useLocale();
   const c = transferWindowCopy(locale);
-  const [pick, setPick] = useState<Pick>(null);
+  const [pick, setPick] = useState<Pick>(() => heldPick(offer, selfSeat, held));
   const money = selfSeat.budget;
   const ownIn = (lines: readonly PositionGroup[]) => LINES.filter((line) => lines.includes(line)).flatMap((line) => selfSeat.squad[line] ?? []);
 
@@ -53,6 +68,8 @@ export function Auction2TransferWindow({
           <p className="mt-0.5 text-xs leading-snug text-white/70" style={poppins}>{c.hint}</p>
         </div>
       </div>
+
+      {refused && <p className="rounded-xl bg-brand-red/15 px-3 py-2 text-sm text-white" style={poppins} role="alert">{c.refused}</p>}
 
       {offer ? (
         <div className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2">

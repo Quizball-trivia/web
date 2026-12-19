@@ -61,6 +61,9 @@ interface Auction2TournamentScreenProps {
   onTactic?: (tactic: Auction2Tactic) => void;
   /** January transfer window: sign one player in place of one of your own, or nobody (`null`). */
   onTransfer?: (choice: { inId: string; outId: string } | null) => void;
+  /** His window pick as the server holds it (sent to him alone), and when the server last refused one. */
+  transferHeld?: { inId: string; outId: string } | null;
+  transferRefusedAt?: number | null;
   rematchStatus?: 'pending' | 'unavailable';
   onCreateRoom?: () => void;
   onPlayAgain: () => void;
@@ -83,6 +86,8 @@ export function Auction2TournamentScreen({
   pickedTactic = null,
   onTactic,
   onTransfer,
+  transferHeld,
+  transferRefusedAt = null,
   rematchStatus,
   onCreateRoom,
   onPlayAgain,
@@ -295,7 +300,15 @@ export function Auction2TournamentScreen({
             {canChange && !watchingFinal && <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>}
             {transferHere && selfSeat && !selfSeat.forfeited && onTransfer && (
               // The January window: this talk, between the two rounds, is longer and opens the market.
-              <Auction2TransferWindow key={state.transferWindow?.offers ? 'dealt' : 'waiting'} offer={state.transferWindow?.offers?.[selfSeat.seatId] ?? null} selfSeat={selfSeat} onTransfer={onTransfer} />
+              <Auction2TransferWindow
+                // Remounted when the spin arrives or the server refuses a pick: it then starts from what the server holds.
+                key={`${state.transferWindow?.offers ? 'dealt' : 'waiting'}|${transferRefusedAt ?? ''}`}
+                offer={state.transferWindow?.offers?.[selfSeat.seatId] ?? null}
+                selfSeat={selfSeat}
+                onTransfer={onTransfer}
+                held={transferHeld}
+                refused={transferRefusedAt !== null}
+              />
             )}
             {state.transferWindow && stage.matchday === state.transferWindow.matchday + 1 && <Auction2TransferNews state={state} />}
             {watchingFinal && <WatchFinalNote state={state} tournament={tournament} />}
