@@ -21,6 +21,10 @@ export interface RoomQueue {
   /** The match a table formed for (the screen moves there after its found moment). */
   matchId: string | null;
   opponent: QueueOpponent | null;
+  /** An online table: every other seat (in seat order) once found. */
+  opponents: QueueOpponent[];
+  /** An online table while searching: people at this player's forming table, the player included (null: not told). */
+  seated: number | null;
   /** Season 3: the player's own flair, sent with the opponent. */
   selfFlair: Flair | null;
   error: string | null;
@@ -50,7 +54,7 @@ export const SETTLE_TRIES = 4;
  * reload, a second tab, a dropped connection), so a table that formed meanwhile still opens. The server never says
  * when a computer player would join, or whether the opponent is one.
  */
-export function useRoomQueue(game: string): RoomQueue {
+export function useRoomQueue(game: string, { foundMs = FOUND_MS }: { foundMs?: number } = {}): RoomQueue {
   const router = useRouter();
   const { locale } = useLocale();
   useEnsureGuestPrincipal(locale);
@@ -59,6 +63,8 @@ export function useRoomQueue(game: string): RoomQueue {
   const [phase, setPhase] = useState<QueuePhase>("idle");
   const [matchId, setMatchId] = useState<string | null>(null);
   const [opponent, setOpponent] = useState<QueueOpponent | null>(null);
+  const [opponents, setOpponents] = useState<QueueOpponent[]>([]);
+  const [seated, setSeated] = useState<number | null>(null);
   const [selfFlair, setSelfFlair] = useState<Flair | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -126,6 +132,7 @@ export function useRoomQueue(game: string): RoomQueue {
         endSettling();
         setError(null);
         setOpponent(p.opponent ?? null);
+        setOpponents(p.opponents ?? (p.opponent ? [p.opponent] : []));
         setSelfFlair(p.selfFlair ?? null);
         setMatchId(p.matchId);
         setPhase("found");
@@ -153,6 +160,7 @@ export function useRoomQueue(game: string): RoomQueue {
         // Anchored on the server's clock (a reload keeps the elapsed time), kept on the monotonic one.
         const elapsed = p.createdAt ? Math.max(0, Date.parse(p.serverNow) - Date.parse(p.createdAt)) : 0;
         startedAtPerf.current = performance.now() - elapsed;
+        if (typeof p.seated === "number") setSeated(p.seated);
         setPhase("searching");
         endSettling();
         setError(null);
@@ -165,6 +173,7 @@ export function useRoomQueue(game: string): RoomQueue {
         startingRef.current = false;
         searchRef.current = null;
         startedAtPerf.current = null;
+        setSeated(null);
         setPhase("idle");
         if (p.reason && p.reason !== "cancelled") {
           endSettling();
@@ -258,9 +267,9 @@ export function useRoomQueue(game: string): RoomQueue {
     const id = window.setTimeout(() => {
       try { sessionStorage.setItem(ONLINE_QUEUED_MATCH_KEY, matchId); } catch { /* private mode: the room still opens */ }
       router.push(`/sala/${matchId}`);
-    }, FOUND_MS);
+    }, foundMs);
     return () => window.clearTimeout(id);
-  }, [phase, matchId, router]);
+  }, [phase, matchId, router, foundMs]);
 
   const start = useCallback(() => {
     const searchId = createRealtimeCommandId();
@@ -271,6 +280,7 @@ export function useRoomQueue(game: string): RoomQueue {
     startedAtPerf.current = performance.now();
     endSettling();
     setError(null);
+    setSeated(null);
     setAttempts((n) => n + 1);
     setPhase("starting");
     getSocket().emit("room:search_start", { game, searchId, locale });
@@ -286,5 +296,5 @@ export function useRoomQueue(game: string): RoomQueue {
 
   const searchingForMs = useCallback(() => (startedAtPerf.current === null ? null : performance.now() - startedAtPerf.current), []);
 
-  return { phase, searchingForMs, matchId, opponent, selfFlair, error, settling, attempts, synced, start, cancel, ready: socket !== null && principal.kind !== "none" };
+  return { phase, searchingForMs, matchId, opponent, opponents, seated, selfFlair, error, settling, attempts, synced, start, cancel, ready: socket !== null && principal.kind !== "none" };
 }

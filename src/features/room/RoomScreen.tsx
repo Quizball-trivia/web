@@ -19,6 +19,7 @@ import { conexionesScreens } from "@/features/conexiones/ConexionesRoom";
 import type { CxCommand } from "@/features/conexiones/conexiones.server";
 import type { DfCommand } from "@/features/dato-falso/datoFalso.view";
 import { footballRaceScreens } from "@/features/football-race/FootballRaceRoom";
+import { trebleScreens, type TrebleCommand } from "@/features/football-board/TrebleRoom";
 import type { FootballRaceCommand } from "@/features/football-race/race.server";
 import { nameChainScreens } from "@/features/name-chain/NameChainRoom";
 import type { NameChainCommand } from "@/features/name-chain/nameChain.view";
@@ -70,6 +71,7 @@ function Room({ matchId }: { matchId: string }) {
   if (game === "draft") return <RoomGameShell room={room as Connection<DraftRoomCommand>} screens={draftScreens} />;
   if (game === "countdown") return <RoomGameShell room={room as Connection<CountdownDuelCommand>} screens={countdownDuelScreens} />;
   if (game === "career_path") return <RoomGameShell room={room as Connection<CareerDuelCommand>} screens={careerDuelScreens} />;
+  if (SEASON_3_ENABLED && game === "football_treble") return <RoomGameShell room={room as Connection<TrebleCommand>} screens={trebleScreens} />;
   // (An online-only game: not one of the lobby's room games, so not in their type.)
   if ((game as string) === "minuto") return <RoomGameShell room={room as Connection<MinutoRankedCommand>} screens={minutoRankedScreens} />;
   if ((game as string) === "buscaminas") return <RoomGameShell room={room as Connection<BuscaminasRankedCommand>} screens={buscaminasRankedScreens} />;

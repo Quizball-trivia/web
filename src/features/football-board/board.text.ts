@@ -3,8 +3,8 @@ import { SQUARE_ART } from "./board.art";
 import { BOARD, JAIL, l10n, type BoardConfig, type BoardEvent, type BoardState, type PackIndex } from "./board.rules";
 import type { Tone } from "./board.style";
 
-/** Events read in the third person ("X signs…"), so they name every seat, the viewer included. */
-const seatName = (s: BoardState, seat: number) => s.seats[seat].name;
+/** Events read in the third person ("X signs…"), so they name every seat, the viewer included. Isolated: a Latin name must not reorder an Arabic line. */
+const seatName = (s: BoardState, seat: number) => `\u2068${s.seats[seat].name}\u2069`;
 
 function squareLabel(square: number, idx: PackIndex, copy: BoardCopy, locale: string): string {
   const sq = BOARD[square];
@@ -38,8 +38,9 @@ export function describeEvent(e: BoardEvent, s: BoardState, idx: PackIndex, mySe
       const main = e.right ? copy.event.right(name, e.money, e.points ?? 0) : e.money ? copy.event.wrong(name, e.money) : copy.event.correct(name, false);
       const also = (e.others ?? []).filter((o) => o.right);
       const text = also.length ? `${main} · ${copy.event.othersRight(also.map((o) => seatName(s, o.seat)), also[0].money)}` : main;
-      // Coloured by the viewer's own result when they answered too; someone else's card alone reads neutral.
-      const mine = e.seat === mySeat ? e.right : e.others?.find((o) => o.seat === mySeat)?.right ?? null;
+      // Coloured by the viewer's own result. Someone else's "got it right" in red would read as a mistake, so their card
+      // is green when the viewer was right too and neutral otherwise.
+      const mine = e.seat === mySeat ? e.right : e.others?.some((o) => o.seat === mySeat && o.right) ? true : null;
       return { text, tone: mine === null ? "info" : mine ? "good" : "bad" };
     }
     case "luck": return { text: e.outcome === "again" ? copy.event.luckAgain(name) : e.outcome === "card" ? copy.event.luckCard(name) : copy.event.luckForward(name, e.steps), tone: "good" };

@@ -22,10 +22,10 @@ export const SQUARE_TONE: Record<string, { strip: string }> = {
 export const primaryButton = "rounded-xl bg-brand-green px-4 py-3 text-sm font-black uppercase text-black transition active:scale-[0.98] disabled:opacity-40";
 export const secondaryButton = "rounded-xl border-2 border-white/25 bg-transparent px-4 py-3 text-sm font-bold text-white transition hover:bg-white/5 active:scale-[0.98] disabled:opacity-40";
 
-/** The ranked match's question look: blue pills, a dark prompt box, transparent answers with a yellow border. */
+/** The ranked match's question look: blue pills, a solid brand-blue prompt box, transparent answers with a yellow border. */
 export const ranked = {
   pill: "flex items-center justify-center rounded-[16px] bg-brand-blue text-white",
-  prompt: "flex items-center rounded-[24px] bg-surface-card px-5 py-5 text-white",
+  prompt: "flex items-center rounded-[24px] bg-brand-blue px-5 py-5 text-white",
   answer: "relative flex min-h-[64px] items-center justify-center overflow-hidden rounded-[16px] border-2 border-brand-yellow bg-transparent px-3.5 py-2.5 text-center uppercase text-white shadow-[0_0_6px_1px_hsl(var(--brand-yellow)/0.25)] transition active:scale-[0.98]",
   answerPicked: "border-white shadow-[0_0_10px_2px_hsl(var(--brand-yellow)/0.45)]",
   answerRight: "border-transparent bg-brand-green shadow-[0_2px_6px_1px_hsl(var(--brand-green)/0.25)]",

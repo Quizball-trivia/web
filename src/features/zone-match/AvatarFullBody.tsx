@@ -863,7 +863,7 @@ const ARM_SVG_CLASS = 'pointer-events-none absolute inset-x-0 top-0 w-full overf
  * Behind the shirt: each upper arm and its sleeve (the jersey's sleeve colour and cuff band, sampled from its art),
  * reshaped every frame by applyFullBodyPose.
  */
-const MovingArmsBack = memo(function MovingArmsBack({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
+export const MovingArmsBack = memo(function MovingArmsBack({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
   const sleeve = useSleeveColors(jerseyUrl);
   const cloth = sleeve?.main ?? colors.shorts;
   return (
@@ -891,7 +891,7 @@ const MovingArmsBack = memo(function MovingArmsBack({ colors, els, jerseyUrl, au
 
 /** In front of the shirt: the forearms and hands, so a hand can come across the body (and, arm lowered, the upper arm out of the sleeve). */
 // Memoised: dozens of hand shapes, and a parent (a card in a search screen) can re-render several times a second.
-const MovingArmsFront = memo(function MovingArmsFront({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
+export const MovingArmsFront = memo(function MovingArmsFront({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
   const sleeve = useSleeveColors(jerseyUrl);
   return (
     <svg

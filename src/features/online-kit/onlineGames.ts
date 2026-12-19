@@ -12,6 +12,8 @@ export interface OnlineGameEntry {
   home: string;
   /** The queue's address when the slug is not a name for a URL (`/online/<route>`). */
   route?: string;
+  /** An unranked table of several seats (Football Treble): open with Season 3, outside the ranked release state. */
+  table?: boolean;
 }
 
 export const ONLINE_GAMES: readonly OnlineGameEntry[] = [
@@ -30,6 +32,7 @@ export const ONLINE_GAMES: readonly OnlineGameEntry[] = [
   { id: "countdown", slug: "daily-countdown", route: "countdown", home: "/play" },
   { id: "career_path", slug: "daily-careerPath", route: "career-path", home: "/play" },
   { id: "darts501", slug: "football-darts-501", home: "/football-darts-501" },
+  { id: "football_treble", slug: "football-treble", home: "/football-treble", table: true },
 ];
 
 export const onlineGameBySlug = (slug: string | null | undefined): OnlineGameEntry | null => (SEASON_3_ENABLED ? ONLINE_GAMES.find((g) => g.slug === slug || g.route === slug) ?? null : null);

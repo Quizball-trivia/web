@@ -6,7 +6,7 @@ import type { AvatarCustomization } from "@/types/game";
 import type { BoardCopy } from "../board.copy";
 import { TROPHY_ART, TROPHY_LOCKED } from "../board.art";
 import { IDLE_LIMIT, rankSeats, type BoardState, type PackIndex } from "../board.rules";
-import { poppins, primaryButton } from "../board.style";
+import { poppins, primaryButton, secondaryButton } from "../board.style";
 import { Confetti } from "../fx/Confetti";
 import { SeatAvatar } from "./SeatAvatar";
 import { TrophyRow } from "./TrophyRow";
@@ -15,7 +15,23 @@ import { TrophyRow } from "./TrophyRow";
 const TROPHY_STAGGER_S = 0.25;
 
 /** The end: the winner's trophies, headline, squad, play again. */
-export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins }: { state: BoardState; idx: PackIndex; mySeat: number; avatars: AvatarCustomization[]; copy: BoardCopy; onPlayAgain?: () => void; coins?: number | null }) {
+/** Places as the server pays them: seats level on trophies, points and money (and both in or both out) share one. */
+export function sharedPlaces(state: BoardState): Array<{ seat: number; place: number }> {
+  const out: Array<{ seat: number; place: number }> = [];
+  rankSeats(state).forEach((seat, i) => {
+    const prev = out[i - 1];
+    const x = state.seats[seat];
+    const y = prev ? state.seats[prev.seat] : null;
+    const level = y !== null && x.left === y.left && x.trophies === y.trophies && x.points === y.points && x.money === y.money;
+    out.push({ seat, place: level ? prev!.place : i + 1 });
+  });
+  return out;
+}
+
+export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins, coinsNote, exit }: {
+  state: BoardState; idx: PackIndex; mySeat: number; avatars: AvatarCustomization[]; copy: BoardCopy; onPlayAgain?: () => void;
+  coins?: number | null; coinsNote?: string | null; exit?: { label: string; onExit: () => void };
+}) {
   const p = state.phase as Extract<BoardState["phase"], { k: "over" }>;
   const winner = p.winner;
   const treble = p.reason === "treble";
@@ -37,6 +53,7 @@ export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins 
       <p className="mt-3 break-words text-xl font-black uppercase leading-tight sm:text-2xl" style={poppins}>{headline}</p>
       {sub && <p className="mt-1 text-sm text-white/60">{sub}</p>}
       {coins ? <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-base font-black text-black" style={poppins}>{copy.end.coins(coins)}</p> : null}
+      {!coins && coinsNote ? <p className="mx-auto mt-3 w-fit max-w-full rounded-full bg-white/10 px-4 py-1 text-xs font-bold text-white/80" style={poppins}>{coinsNote}</p> : null}
       {winner !== null && (
         <div className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-surface-page py-1 pl-1 pr-3">
           <SeatAvatar seat={winner} name={state.seats[winner].name} avatar={avatars[winner]} className="size-8" />
@@ -52,9 +69,9 @@ export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins 
       <p className="mt-5 text-left text-xs font-black uppercase text-brand-yellow" style={poppins}>{copy.finalTable}</p>
       <p className="text-left text-[11px] text-white/55">{copy.rankedBy}</p>
       <ol className="mt-2 grid gap-1 text-left">
-        {rankSeats(state).map((i, rank) => (
+        {sharedPlaces(state).map(({ seat: i, place }) => (
           <li key={i} className={cn("flex items-center gap-2 rounded-xl bg-surface-page px-2.5 py-1.5", i === mySeat && "ring-2 ring-brand-yellow")}>
-            <span className="w-3 text-center text-xs font-black tabular-nums text-white/50" style={poppins}>{rank + 1}</span>
+            <span className="w-3 text-center text-xs font-black tabular-nums text-white/50" style={poppins}>{place}</span>
             <SeatAvatar seat={i} name={state.seats[i].name} avatar={avatars[i]} className="size-6" />
             <span className="min-w-0 flex-1 break-words text-sm font-bold leading-tight">{i === mySeat ? copy.you : state.seats[i].name}</span>
             <TrophyRow count={state.seats[i].trophies} size="size-4" className="shrink-0" />
@@ -66,6 +83,7 @@ export function Results({ state, idx, mySeat, avatars, copy, onPlayAgain, coins 
         ))}
       </ol>
       {onPlayAgain && <button type="button" onClick={onPlayAgain} className={cn(primaryButton, "mt-5 w-full")}>{copy.playAgain}</button>}
+      {exit && <button type="button" onClick={exit.onExit} className={cn(secondaryButton, "mt-2 w-full")}>{exit.label}</button>}
     </div>
   );
 }

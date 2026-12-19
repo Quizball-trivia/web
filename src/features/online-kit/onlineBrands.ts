@@ -4,6 +4,7 @@ import { conexionesCopy } from "@/features/conexiones/conexiones.copy";
 import { d501Copy } from "@/features/darts501/d501.copy";
 import { draftCopy } from "@/features/draft/draft.copy";
 import { buscaminasCopy } from "@/features/buscaminas/buscaminas.copy";
+import { boardCopy } from "@/features/football-board/board.copy";
 import { raceCopy } from "@/features/football-race/race.copy";
 import { pistasCopy } from "@/features/pistas/pistas.copy";
 import { ultimoCopy } from "@/features/ultimo/ultimo.copy";
@@ -29,5 +30,6 @@ export function onlineBrand(gameId: string, locale: string): readonly string[] {
   if (gameId === "ultimo") { const c = ultimoCopy(locale); return [c.brandA, c.brandB]; }
   if (gameId === "countdown") return brandOf(claimCopy(locale).countdown.brand);
   if (gameId === "career_path") return brandOf(claimCopy(locale).career.brand);
+  if (gameId === "football_treble") { const c = boardCopy(locale); return [c.brandA, c.brandB]; }
   return [gameId];
 }

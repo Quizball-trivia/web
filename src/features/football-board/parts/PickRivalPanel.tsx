@@ -24,7 +24,7 @@ export function PickRivalPanel({ state, mySeat, avatars, copy, why, duelStake, o
             <button type="button" data-pick-rival onClick={() => onPick(i)} className="flex w-full items-center gap-3 rounded-xl bg-white/10 p-2.5 text-left transition hover:bg-white/5">
               <SeatAvatar seat={i} name={seat.name} avatar={avatars[i]} className="size-9" />
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5"><span className="truncate text-sm font-black">{seat.name}</span><TrophyRow count={seat.trophies} size="size-4" className="shrink-0" /></span>
+                <span className="flex items-center gap-1.5"><span dir="auto" className="truncate text-sm font-black">{seat.name}</span><TrophyRow count={seat.trophies} size="size-4" className="shrink-0" /></span>
                 <span className="block text-[11px] text-white/60">
                   {copy.points(seat.points)} · <span className="text-brand-yellow">{copy.money(seat.money)}</span> · {copy.pickTo((BOARD.length - seat.pos) % BOARD.length || BOARD.length)}
                 </span>

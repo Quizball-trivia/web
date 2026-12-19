@@ -24,6 +24,10 @@ export interface BoardScreenProps {
   refusals?: number;
   /** Coins this player won (an online table), shown on the result. */
   coins?: number | null;
+  /** Why a top-two place paid nothing (an online table), under the result. */
+  coinsNote?: string | null;
+  /** A way off the result besides playing again (an online table: back to the game's page). */
+  exit?: { label: string; onExit: () => void };
   onLeave?: () => void;
 }
 

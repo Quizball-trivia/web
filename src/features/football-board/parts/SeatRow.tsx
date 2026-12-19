@@ -34,7 +34,7 @@ export function SeatRow({ state, idx, seat: i, rank, mySeat, avatar, copy, float
         <SeatAvatar seat={i} name={seat.name} avatar={avatar} className={cn("relative size-8 ring-2", me ? "ring-brand-yellow" : "ring-white/60")} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-sm font-black">{me ? copy.you : seat.name}</span>
+            <span dir="auto" className="truncate text-sm font-black">{me ? copy.you : seat.name}</span>
             {seat.jail > 0 && <RectangleVertical aria-label={copy.squares.jail} className="size-3 shrink-0 fill-brand-red text-brand-red" />}
             {seat.left && <span className="text-[10px] font-bold text-brand-red-light">{copy.left}</span>}
           </span>

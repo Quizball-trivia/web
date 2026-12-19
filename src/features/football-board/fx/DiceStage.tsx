@@ -130,6 +130,12 @@ function simulate(from: { x: number; y: number; z: number; vx: number; vz: numbe
   return { frames, top };
 }
 
+/** Flicked from where it lies, across the pitch. */
+function flickFrom(p: THREE.Vector3, random: () => number): { x: number; y: number; z: number; vx: number; vz: number } {
+  const aim = new THREE.Vector2(-p.x + (random() - 0.5), -p.z + (random() - 0.5)).normalize().multiplyScalar(7 + random() * 2.5);
+  return { x: p.x, y: SIZE / 2, z: p.z, vx: aim.x, vz: aim.y };
+}
+
 /** A throw by someone else (or a tap): from a random side of the pitch towards its middle. */
 function throwFromSide(random: () => number): { x: number; y: number; z: number; vx: number; vz: number } {
   const side = Math.floor(random() * 4);
@@ -148,9 +154,11 @@ interface DieProps {
   reduced: boolean;
   thrown: React.MutableRefObject<DiceThrow | null>;
   onThrow: () => void;
+  /** The die slides here (stage units) and waits for its roller, whose roll then flicks it from there. */
+  offer?: { x: number; z: number } | null;
 }
 
-function Die({ value, rollKey, canThrow, reduced, thrown, onThrow }: DieProps) {
+function Die({ value, rollKey, canThrow, reduced, thrown, onThrow, offer = null }: DieProps) {
   const mesh = useRef<THREE.Mesh>(null);
   const geometry = useMemo(() => new RoundedBoxGeometry(SIZE, SIZE, SIZE, 4, SIZE * 0.14), []);
   const [values, setValues] = useState(() => faceValues(value, 2));
@@ -178,7 +186,7 @@ function Die({ value, rollKey, canThrow, reduced, thrown, onThrow }: DieProps) {
       if (m) m.quaternion.identity();
       return;
     }
-    const from = hand ? { x: hand.x, y: HELD_Y, z: hand.z, vx: hand.vx, vz: hand.vz } : throwFromSide(random);
+    const from = hand ? { x: hand.x, y: HELD_Y, z: hand.z, vx: hand.vx, vz: hand.vz } : offer ? flickFrom(m.position, random) : throwFromSide(random);
     const sim = simulate(from, m.quaternion, random);
     setValues(faceValues(value, sim.top));
     play.current = { frames: sim.frames, t0: performance.now() };
@@ -210,6 +218,11 @@ function Die({ value, rollKey, canThrow, reduced, thrown, onThrow }: DieProps) {
         play.current = null;
       }
       return;
+    }
+    if (offer) {
+      const k = Math.min(1, delta * 9);
+      rest.current.x += (offer.x - rest.current.x) * k;
+      rest.current.z += (offer.z - rest.current.z) * k;
     }
     const bob = canThrow ? Math.sin(performance.now() / 260) * 0.06 + 0.08 : 0;
     m.position.set(rest.current.x, SIZE / 2 + bob, rest.current.z);
@@ -269,13 +282,17 @@ function Die({ value, rollKey, canThrow, reduced, thrown, onThrow }: DieProps) {
   );
 }
 
+/** Where the stage is seen from. */
+export interface DiceView { position: readonly [number, number, number]; fov: number; lookZ: number }
+const BOARD_VIEW: DiceView = { position: [0, 9, 3.6], fov: 28, lookZ: 0.15 };
+
 /** The board's middle as a pitch for the die: drag it, let go, and it is thrown; others' rolls are thrown from a side. */
-export default function DiceStage(props: Omit<DieProps, "thrown" | "reduced"> & { className?: string }) {
+export default function DiceStage({ view = BOARD_VIEW, ...props }: Omit<DieProps, "thrown" | "reduced"> & { className?: string; view?: DiceView }) {
   const thrown = useRef<DiceThrow | null>(null);
   const reduced = useMemo(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, []);
   return (
     <div className={props.className} style={{ touchAction: props.canThrow ? "none" : "auto", pointerEvents: props.canThrow ? "auto" : "none", cursor: props.canThrow ? "grab" : undefined }}>
-      <Canvas dpr={[1, 2]} shadows camera={{ position: [0, 9, 3.6], fov: 28 }} gl={{ alpha: true, antialias: true }} onCreated={({ camera }) => camera.lookAt(0, 0, 0.15)}>
+      <Canvas dpr={[1, 2]} shadows="percentage" camera={{ position: [view.position[0], view.position[1], view.position[2]], fov: view.fov }} gl={{ alpha: true, antialias: true }} onCreated={({ camera }) => camera.lookAt(0, 0, view.lookZ)}>
         <ambientLight intensity={1.5} />
         <directionalLight position={[2.5, 8, 3]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3} />
         <Die {...props} thrown={thrown} reduced={reduced} />

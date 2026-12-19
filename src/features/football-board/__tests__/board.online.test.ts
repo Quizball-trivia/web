@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inventedBoardPack } from "@/features/playground/fixtures/football-board";
 import { botMove } from "../board.bots";
-import { act, BoardError, canAct as canActOf, createGame, EARLY_GRACE_MS, indexPack, LIST_SPARE_GUESSES, rebase, STANDARD_RULES, tick, type BoardState, type Challenge } from "../board.rules";
+import { act, BoardError, canAct as canActOf, createGame, EARLY_GRACE_MS, indexPack, leave, LIST_SPARE_GUESSES, PARTY_RULES, rankSeats, rebase, STANDARD_RULES, tick, type BoardState, type Challenge } from "../board.rules";
 
 const pack = inventedBoardPack();
 const idx = indexPack(pack);
@@ -184,5 +184,48 @@ describe("a bonus roll is not a new turn", () => {
     const s: BoardState = { ...s0, seats: s0.seats.map((x, i) => (i === seat ? { ...x, idle: 1 } : x)), phase: { k: "roll", extra: true }, opensAt: NOW, deadline: NOW + 1 };
     const after = tick(s, idx, NOW + 2);
     expect(after.seats[seat].idle).toBe(1);
+  });
+});
+
+describe("online rules: review fixes", () => {
+  const choiceCard = [...idx.cards.values()].find((c): c is Extract<Challenge, { kind: "choice" }> => c.kind === "choice")!;
+  /** A card every seat answers, opened on seat 0's turn. */
+  function onAllSeats(): BoardState {
+    const s = game();
+    return { ...s, opensAt: NOW, deadline: NOW + s.config.answerMs, phase: { k: "challenge", card: choiceCard.id, reason: "square", rival: null, all: true, answers: [null, null, null] } };
+  }
+
+  it("an answer that does not fit the open card is refused; a wrong option still counts", () => {
+    const s = onAllSeats();
+    expect(err(() => act(s, idx, 1, { k: "answer", answer: { kind: "index", value: 9 } }, NOW))).toBe("bad_answer");
+    expect(err(() => act(s, idx, 1, { k: "answer", answer: { kind: "year", value: 1999 } }, NOW))).toBe("bad_answer");
+    expect(err(() => act(s, idx, 1, { k: "answer", answer: { kind: "list", values: [] } }, NOW))).toBe("bad_answer");
+    const wrong = (choiceCard.answer + 1) % choiceCard.options.length;
+    const r = act(s, idx, 1, { k: "answer", answer: { kind: "index", value: wrong } }, NOW);
+    expect(r.phase.k === "challenge" && r.phase.answers[1]).toEqual({ kind: "index", value: wrong });
+  });
+
+  it("answering someone else's card resets the missed-turn count", () => {
+    const s = onAllSeats();
+    s.seats[1].idle = 2;
+    expect(act(s, idx, 1, { k: "answer", answer: { kind: "index", value: 0 } }, NOW).seats[1].idle).toBe(0);
+  });
+
+  it("a seat that left never shares first place with one still playing", () => {
+    const s = game(2);
+    const gone = leave(s, 1, NOW);
+    expect(gone.phase).toMatchObject({ k: "over", winner: 0, reason: "alone" });
+    expect(rankSeats(gone)[0]).toBe(0);
+  });
+
+  it("a release clause on a leaver's footballer is taken off the offers", () => {
+    const s = createGame(pack, ["P0", "P1", "P2"], 7, NOW, PARTY_RULES);
+    const player = pack.players[0];
+    const offers = [{ playerId: player.id, price: 100, from: 2 }, { playerId: pack.players[1].id, price: 50 }];
+    const buying: BoardState = { ...s, turn: 0, first: 0, opensAt: NOW, deadline: NOW + 10_000, phase: { k: "buy", square: 1, offers, note: "market" } };
+    buying.seats[2].owned = [player.id];
+    const r = leave(buying, 2, NOW);
+    expect(r.phase.k === "buy" && r.phase.offers).toEqual([offers[1]]);
+    expect(err(() => act(r, idx, 0, { k: "buy", playerId: player.id }, NOW))).toBe("not_on_offer");
   });
 });

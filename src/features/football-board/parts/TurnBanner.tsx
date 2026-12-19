@@ -26,7 +26,8 @@ export function TurnBanner({ state, mySeat, avatars, copy, now, hideClock, rolli
     : k === "challenge" || k === "scout" ? copy.doing.answer : k === "buy" ? copy.doing.buy : k === "pick" ? copy.doing.pick
     : k === "jail" ? copy.doing.jail : k === "stake" ? copy.doing.stake : copy.doing.wait;
   const head = answerOnTheirs ? (p.rival === mySeat ? copy.challenged : copy.answerNow) : t === mySeat ? copy.yourTurn : copy.turnOf(state.seats[t].name);
-  const sub = answerOnTheirs ? (p.rival === mySeat ? copy.challengedSub(state.seats[t].name) : copy.answerNowSub(state.seats[t].name)) : doing;
+  // What someone is doing is said in the third person; on your own turn the panel says what to do.
+  const sub = answerOnTheirs ? (p.rival === mySeat ? copy.challengedSub(state.seats[t].name) : copy.answerNowSub(state.seats[t].name)) : t !== mySeat ? doing : !rolling && k === "roll" ? doing : null;
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={`${t}-${answerOnTheirs}`} initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.3 }}
