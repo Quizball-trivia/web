@@ -251,7 +251,7 @@ describe('useFriendLobbyLogic invite links', () => {
     rerender({ roomCode: 'new' });
     await act(async () => { await Promise.resolve(); });
     expect(creates()).toBe(1);
-    // At the room's own link the guard is open again: it joins by code.
+    // Moving to the room's own link creates nothing either.
     rerender({ roomCode: 'CRE8ED' });
     expect(creates()).toBe(1);
   });

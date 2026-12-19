@@ -336,7 +336,8 @@ export function useFriendLobbyLogic({
 
   useEffect(() => {
     createdRef.current = false;
-    createInFlightRef.current = false;
+    // Only at a room's own link: on /new a replay of this effect (StrictMode) must not let a second create through.
+    if (normalizedRoomCode) createInFlightRef.current = false;
     leavingRef.current = false;
     initActionRef.current = null;
     analyticsTrackedRef.current = false;
