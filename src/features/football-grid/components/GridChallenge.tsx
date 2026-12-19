@@ -125,23 +125,35 @@ function Quiz({ challenge, remaining, copy, rivalName, pending, onAnswer }: {
   copy: ChallengeCopy;
   rivalName: string;
   pending: boolean;
-  onAnswer: (picks: Array<number | null>) => void;
+  onAnswer: (picks: Array<number | null>) => boolean;
 }) {
   const questions = challenge.questions ?? [];
   const [picks, setPicks] = useState<Array<number | null>>(() => questions.map(() => null));
-  const sent = useRef(false);
+  const [sent, setSent] = useState(false);
   const send = (answers: Array<number | null>) => {
-    if (sent.current) return;
-    sent.current = true;
-    onAnswer(answers);
+    if (sent) return;
+    // Latched only once the command really went out; a refused send leaves the quiz answerable.
+    if (onAnswer(answers)) setSent(true);
   };
-  // Out of time: send whatever was picked, so a half-answered quiz is judged on what is there.
+  // A sent answer that came back without ending the quiz was rejected (a stale version, say): open it up again.
+  // An accepted one ends the quiz, which unmounts this.
+  const wasPending = useRef(false);
   useEffect(() => {
-    if (remaining > 0 && remaining <= 400) send(picks);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fires once, at the deadline
+    if (wasPending.current && !pending) setSent(false);
+    wasPending.current = pending;
+  }, [pending]);
+  // The countdown is read a moment after the quiz clock starts, so its first value can still be the previous
+  // clock's last few milliseconds. Only a countdown that has been seen running may run out.
+  const armed = useRef(false);
+  if (remaining > 1_500) armed.current = true;
+  // Nearly out of time: send whatever was picked, so a half-answered quiz is judged on what is there. A second
+  // early, because the server refuses answers that arrive after its clock.
+  useEffect(() => {
+    if (armed.current && remaining > 0 && remaining <= 1_000) send(picks);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fires at the deadline
   }, [remaining]);
   const pick = (question: number, option: number) => {
-    if (sent.current || pending) return;
+    if (sent || pending) return;
     const next = picks.map((value, index) => (index === question ? option : value));
     setPicks(next);
     if (next.every((value) => value !== null)) send(next);
@@ -161,7 +173,7 @@ function Quiz({ challenge, remaining, copy, rivalName, pending, onAnswer }: {
               <button
                 key={option}
                 type="button"
-                disabled={sent.current || pending}
+                disabled={sent || pending}
                 onClick={() => pick(q, o)}
                 className={cn(
                   'min-h-10 rounded-xl border-2 px-2 py-1.5 font-poppins text-[12px] font-bold transition-colors disabled:opacity-60',
@@ -188,7 +200,8 @@ export function GridChallengeOverlay({ state, selfUserId, rivalName, remaining, 
   pending: boolean;
   onCall: () => void;
   onWaive: () => void;
-  onAnswer: (picks: Array<number | null>) => void;
+  /** Sends the answers; false when the command could not be sent. */
+  onAnswer: (picks: Array<number | null>) => boolean;
 }) {
   const copy = copyFor(locale);
   const view = challengeView(state, selfUserId);

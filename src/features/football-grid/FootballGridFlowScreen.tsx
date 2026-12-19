@@ -3228,7 +3228,7 @@ export function FootballGridFlowScreen() {
             pending={Boolean(grid.pendingCommandId)}
             onCall={() => { grid.actions.callChallenge(); }}
             onWaive={() => { grid.actions.waiveChallenge(); }}
-            onAnswer={(picks) => { grid.actions.answerChallenge(picks); }}
+            onAnswer={(picks) => grid.actions.answerChallenge(picks)}
           />
           <GridChallengeResult state={state} locale={locale} />
     </>
