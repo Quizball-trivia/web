@@ -37,6 +37,8 @@ export interface UseAuction2MatchResult {
   setFormation: (formation: Auction2FormationName, ready?: boolean) => void;
   /** Before the league: `ready` locks the choice in. */
   setTactic: (tactic: Auction2Tactic, ready: boolean) => void;
+  /** January transfer window: one signing, or none (`null`). */
+  setTransfer: (choice: { inId: string; outId: string } | null) => void;
   /** After the auction: the shape and who stands in each of its slots (one footballer id per slot, goalkeeper first). */
   setLineup: (formation: string, order: string[]) => void;
   forfeit: () => void;
@@ -166,6 +168,13 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
     socket.emit('auction2:tactic', { matchId: current.matchId, tactic, ready });
   }, [socket]);
 
+  /** January transfer window: sign one player in place of one of your own, or nobody (`null`). */
+  const setTransfer = useCallback((choice: { inId: string; outId: string } | null) => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:transfer', { matchId: current.matchId, choice });
+  }, [socket]);
+
   const setLineup = useCallback((formation: string, order: string[]) => {
     const current = stateRef.current;
     if (!current) return;
@@ -197,8 +206,8 @@ export function useAuction2Match(params: { enabled: boolean; selfUserId: string 
   );
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
-  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, bid, out, setFormation, setTactic, setLineup, forfeit, reset, own: null, lost: false };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, setLineup, forfeit, reset, own, lost };
+  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: false };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

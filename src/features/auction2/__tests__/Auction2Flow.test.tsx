@@ -52,9 +52,19 @@ function baseState(overrides: Partial<Auction2State> = {}): Auction2State {
 function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> = {}): UseAuction2MatchResult {
   return {
     state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
-    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: false,
+    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: false,
     ...overrides,
   };
+}
+
+const flow = (state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) => (
+  <Auction2Flow match={result} state={state} preMatchStage={preMatchStage} countdownEndsAtMs={null} lineup={<div>lineup</div>} onPlayAgain={vi.fn()} onExit={vi.fn()} />
+);
+function renderFlowView(state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) {
+  return render(flow(state, result, preMatchStage));
+}
+function rerenderFlow(view: ReturnType<typeof render>, state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) {
+  view.rerender(flow(state, result, preMatchStage));
 }
 
 function renderFlow(state: Auction2State, result = match(state), preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null = null) {
@@ -117,6 +127,50 @@ describe('Auction2Flow', () => {
     expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', true);
     expect(screen.getByRole('radio', { name: /3-5-2/ })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
+    // Ready can be taken back while the others are still choosing: the shapes open again.
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', false);
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('radio', { name: /4-4-2/ }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('4-4-2', false);
+  });
+
+  it('puts the formation screen back to ready when the server refuses taking Ready back', () => {
+    const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
+    const result = match(state);
+    const view = renderFlowView(state, result, 'done');
+    fireEvent.click(screen.getByRole('radio', { name: /3-5-2/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
+    // Everyone was ready already: the server says no, and the screen shows what the server holds (ready, locked).
+    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready', at: Date.now() } }, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('treats a Ready held from before a rejoin as one to take back, and a late refusal still puts it back', () => {
+    const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
+    const result = match(state, { own: { formation: '3-5-2', formationReady: true } as UseAuction2MatchResult['own'] });
+    const view = renderFlowView(state, result, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', false);
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
+    // However long the answer took, a refusal because the table is complete restores Ready on the shape held.
+    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready: the auction is starting', at: Date.now() + 10_000 } }, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('keeps the shapes open when an error has nothing to do with a take-back', () => {
+    const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
+    const result = match(state);
+    const view = renderFlowView(state, result, 'done');
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    rerenderFlow(view, state, { ...result, error: { code: 'auction_action_failed', message: 'Something else', at: Date.now() } }, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
   });
 
   it('asks for a tactic before the league and locks it in on ready', () => {
@@ -128,6 +182,12 @@ describe('Auction2Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
     expect(result.setTactic).toHaveBeenLastCalledWith('aggressive', true);
     expect(screen.queryByRole('button', { name: 'auction2.ready' })).toBeNull();
+    // Taking it back opens the tactic again until everyone is ready or the clock ends.
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(result.setTactic).toHaveBeenLastCalledWith('aggressive', false);
+    fireEvent.click(screen.getAllByRole('radio')[1]);
+    expect(result.setTactic).toHaveBeenLastCalledWith('counter', false);
+    expect(screen.getByRole('button', { name: 'auction2.ready' })).toBeTruthy();
   });
 
   it('shows the final standings and rewards when the match is over', () => {

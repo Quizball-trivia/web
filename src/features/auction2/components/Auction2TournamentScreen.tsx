@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { buildMatchScript, clockAt, scoreAt, type MatchScript } from '../matchSim';
 import { motion } from 'motion/react';
+import { Auction2TransferNews, Auction2TransferWindow } from './Auction2TransferWindow';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useAuction2HostLeague } from '../host/useAuction2Host';
 import type { AvatarCustomization } from '@/types/game';
@@ -17,6 +18,7 @@ import {
   formAfter,
   leagueMatchdays,
   matchdayView,
+  nextMatchOf,
   restingSeats,
   winStreak,
   type FormResult,
@@ -43,6 +45,7 @@ import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2Podium } from './Auction2Podium';
 import { MatchPitch } from './MatchPitch';
 import { SquadOnPitch, TacticPicker, tacticLabel } from './Auction2SetupScreens';
+import { OpponentScout, RoundLine, RoundOverBanner, WatchFinalNote } from './Auction2TeamTalk';
 
 interface Auction2TournamentScreenProps {
   state: Auction2State;
@@ -56,6 +59,13 @@ interface Auction2TournamentScreenProps {
   pickedTactic?: Auction2Tactic | null;
   /** Change tactic in the window after the first matchday. */
   onTactic?: (tactic: Auction2Tactic) => void;
+  /** January transfer window: sign one player in place of one of your own, or nobody (`null`). */
+  onTransfer?: (choice: { inId: string; outId: string } | null) => void;
+  /** His window pick as the server holds it (sent to him alone), and when the server last refused one. */
+  transferHeld?: { inId: string; outId: string } | null;
+  /** His own state (with his held pick) has arrived from the server: the window starts again from it once. */
+  transferSynced?: boolean;
+  transferRefusedAt?: number | null;
   rematchStatus?: 'pending' | 'unavailable';
   onCreateRoom?: () => void;
   onPlayAgain: () => void;
@@ -77,6 +87,10 @@ export function Auction2TournamentScreen({
   finished,
   pickedTactic = null,
   onTactic,
+  onTransfer,
+  transferHeld,
+  transferSynced = true,
+  transferRefusedAt = null,
   rematchStatus,
   onCreateRoom,
   onPlayAgain,
@@ -130,6 +144,11 @@ export function Auction2TournamentScreen({
   // The talk before the final is for the two sides that play it; before a league match, for every manager still in.
   const inFinal = self !== null && (tournament.final.homeSeatId === self || tournament.final.awaySeatId === self);
   const canChange = Boolean(selfSeat && !selfSeat.forfeited && (stage.kind !== 'change' || stage.matchday < matchdays || inFinal));
+  // Before the final, a manager who is not in it has no match to prepare: he is told the final is next, nothing to pick.
+  const watchingFinal = stage.kind === 'change' && stage.matchday >= matchdays && !inFinal;
+  const nextMatch = stage.kind === 'change' && !watchingFinal ? nextMatchOf(tournament, self, stage.matchday) : null;
+  // The talk between the two rounds is the January transfer window.
+  const transferHere = stage.kind === 'change' && state.transferWindow?.matchday === stage.matchday;
   const avatarFor = (seat: Auction2Seat) => (seat.seatId === self ? selfCustomization : null);
   const seatIds = state.seats.map((seat) => seat.seatId);
   // More than the ranked four: the squads are shown smaller, so the whole table fits.
@@ -143,12 +162,17 @@ export function Auction2TournamentScreen({
           {stage.kind === 'intro' && t('auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
           {stage.kind === 'table' && t('auction2.leagueTable')}
-          {stage.kind === 'change' && t('auction2.changeTitle')}
+          {stage.kind === 'change' && (watchingFinal ? t('auction2.watchFinalTitle') : t('auction2.changeTitle'))}
           {stage.kind === 'final' && t('auction2.final')}
           {stage.kind === 'shootout' && t('auction2.final')}
           {(stage.kind === 'awards' || stage.kind === 'done') && t('auction2.finalStandings')}
         </h1>
+        {(stage.kind === 'matchday' || stage.kind === 'table') && <RoundLine tournament={tournament} matchday={stage.matchday} />}
+        {stage.kind === 'change' && !watchingFinal && <RoundLine tournament={tournament} matchday={stage.matchday + 1} upcoming />}
 
+        {stage.kind === 'intro' && tournament.titleChances && (
+          <p className="-mt-2 text-center text-[11px] text-white/60" style={poppins}>{t('auction2.titleChanceHint')}</p>
+        )}
         {stage.kind === 'intro' && (
           // Every manager's eleven, side by side, with the tactic they chose now revealed.
           <div className={bigTable ? `grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${state.seats.length > 6 ? 'xl:grid-cols-4' : ''}` : 'grid gap-3 sm:grid-cols-2'}>
@@ -173,6 +197,13 @@ export function Auction2TournamentScreen({
                     </div>
                     {team && <RatingChip rating={Math.round(team.overall)} />}
                   </div>
+                  {typeof tournament.titleChances?.[seat.seatId] === 'number' && (
+                    // Simulated when the league started, never a result: how likely this squad is to lift the title.
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-2.5 py-1.5" title={t('auction2.titleChanceHint')}>
+                      <span className="text-[11px] uppercase text-white/70" style={poppins}>{t('auction2.titleChance')}</span>
+                      <span className="text-base tabular-nums text-brand-yellow" style={poppins}>{tournament.titleChances[seat.seatId]}%</span>
+                    </div>
+                  )}
                   {/* A big table on a phone: the name, the shape and the numbers; ten pitches would be a long scroll for a few seconds. */}
                   {bigTable
                     ? <div className="hidden sm:block"><SquadOnPitch wide seat={seat} required={seat.required ?? state.required} /></div>
@@ -269,17 +300,36 @@ export function Auction2TournamentScreen({
         {stage.kind === 'change' && (
           // The team talk before the next match: the table so far, and a few seconds to keep the tactic or change it.
           <div className="flex flex-col gap-3">
-            {canChange && <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>}
+            {canChange && !watchingFinal && <p className="text-center text-sm text-white/70" style={poppins}>{t('auction2.changeHint')}</p>}
+            {transferHere && selfSeat && !selfSeat.forfeited && onTransfer && (
+              // The January window: this talk, between the two rounds, is longer and opens the market.
+              <Auction2TransferWindow
+                // Remounted when the spin arrives or the server refuses a pick: it then starts from what the server holds.
+                key={`${state.transferWindow?.offers ? 'dealt' : 'waiting'}|${transferRefusedAt ?? ''}|${transferSynced ? 'synced' : 'unsynced'}`}
+                offer={state.transferWindow?.offers?.[selfSeat.seatId] ?? null}
+                selfSeat={selfSeat}
+                onTransfer={onTransfer}
+                held={transferHeld}
+                refused={transferRefusedAt !== null}
+              />
+            )}
+            {state.transferWindow && stage.matchday === state.transferWindow.matchday + 1 && <Auction2TransferNews state={state} />}
+            {watchingFinal && <WatchFinalNote state={state} tournament={tournament} />}
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
               <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer">{Math.ceil(stage.remainingMs / 1000)}</p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, timeline.changeMs ?? 1)) * 100)}%` }} />
+                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, changeMsAfter(timeline, stage.matchday, matchdays))) * 100)}%` }} />
               </div>
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
-              {canChange && selfSeat && onTactic ? (
-                <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic }); onTactic(tactic); }} />
-              ) : <div />}
+              <div className="flex flex-col gap-3">
+                {nextMatch && self && (
+                  <OpponentScout state={state} tournament={tournament} fixture={nextMatch} selfSeatId={self} completed={stage.matchday} selfCustomization={selfCustomization} />
+                )}
+                {canChange && !watchingFinal && selfSeat && onTactic && (
+                  <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic }); onTactic(tactic); }} />
+                )}
+              </div>
               <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday >= matchdays} form={formAfter(tournament, stage.matchday)} />
             </div>
           </div>
@@ -322,6 +372,8 @@ export function Auction2TournamentScreen({
           </div>
         )}
 
+        {stage.kind === 'table' && <RoundOverBanner tournament={tournament} matchday={stage.matchday} />}
+        {/* Between the two rounds (after the banner above) is where the transfer window goes. */}
         {stage.kind === 'table' && (
           <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday === matchdays} form={formAfter(tournament, stage.matchday)} />
         )}

@@ -223,7 +223,7 @@ export function Auction2BiddingScreen({
             {lot && lot.resolution === null ? (
               <div className="flex h-9 min-w-0 flex-1 items-center rounded-full border-2 border-white/10 bg-surface-page-alt/90 px-3 @xl:hidden">
                 <div className="w-full">
-                  <LotClock wide lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />
+                  <LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} />
                 </div>
               </div>
             ) : <div className="flex-1 @xl:hidden" />}
@@ -247,7 +247,7 @@ export function Auction2BiddingScreen({
           <div className="mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4">
             {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
             <div className="mb-2 hidden h-6 @xl:block">
-              {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />}
+              {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} />}
             </div>
             {dock}
           </div>
@@ -378,6 +378,11 @@ function ManagerBadge() {
 }
 
 /** The lot's countdown, on its own so only it re-renders ten times a second. */
+/** The full length of the clock now running: the opening clock until a lot has a bid, then the (shorter) raise clock. */
+export function clockTotalMs(rules: Auction2State['rules'], lot: Pick<Auction2Lot, 'highestBidderSeatId'>): number {
+  return lot.highestBidderSeatId ? rules.raiseClockMs ?? rules.bidClockMs : rules.bidClockMs;
+}
+
 function LotClock({ lot, totalMs, serverOffsetMs, wide = false }: { lot: Auction2Lot; totalMs: number; serverOffsetMs: number; wide?: boolean }) {
   const now = useServerNow(serverOffsetMs, 100, true);
   return <Clock wide={wide} remainingMs={lot.clockEndsAt ? Math.max(0, Date.parse(lot.clockEndsAt) - now) : 0} totalMs={totalMs} />;
@@ -572,7 +577,7 @@ function LotPanel({
           {lot.manager ? <ManagerBadge /> : <CardPositions footballer={footballer} />}
           <VersionTag version={footballer.version} />
         </div>
-        {bidding && <Clock remainingMs={remainingMs} totalMs={state.rules.bidClockMs} />}
+        {bidding && <Clock remainingMs={remainingMs} totalMs={clockTotalMs(state.rules, lot)} />}
       </div>
 
       <motion.div

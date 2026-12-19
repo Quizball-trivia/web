@@ -69,7 +69,9 @@ export function changeMsAfter(timeline: Auction2Timeline, matchday: number, matc
   const open = timeline.changeEvery
     ? matchday >= timeline.changeAfterMatchday && matchday <= matchdays
     : timeline.changeAfterMatchday === matchday && matchday < matchdays;
-  return open ? timeline.changeMs ?? 0 : 0;
+  if (!open) return 0;
+  // The talk between the two rounds of a home-and-away league is the January transfer window: it lasts longer.
+  return timeline.transferAfterMatchday === matchday ? timeline.transferMs ?? timeline.changeMs ?? 0 : timeline.changeMs ?? 0;
 }
 
 /**
@@ -341,4 +343,48 @@ export function squadAverage(seat: Auction2Seat): number | null {
     .filter((rating): rating is number => rating !== null);
   if (ratings.length === 0) return null;
   return Math.round((ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) * 10) / 10;
+}
+
+/**
+ * How the league is split: a table of up to four meets everyone twice, so its calendar is two rounds (the second
+ * mirrors the first); a bigger friendly table meets once, one round.
+ */
+export function leagueRounds(tournament: Auction2Tournament): { rounds: 1 | 2; perRound: number } {
+  const matchdays = leagueMatchdays(tournament);
+  const pairs = new Map<string, number>();
+  for (const fixture of tournament.league) {
+    const key = [fixture.homeSeatId, fixture.awaySeatId].sort().join('|');
+    pairs.set(key, (pairs.get(key) ?? 0) + 1);
+  }
+  const twice = matchdays > 1 && matchdays % 2 === 0 && [...pairs.values()].some((count) => count > 1);
+  return twice ? { rounds: 2, perRound: matchdays / 2 } : { rounds: 1, perRound: matchdays };
+}
+
+/** The round (1-based) a league matchday belongs to. */
+export const roundOfMatchday = (matchday: number, perRound: number): number => Math.max(1, Math.ceil(matchday / Math.max(1, perRound)));
+
+/**
+ * A manager's next game once `completed` matchdays have been shown: the league fixture of the next matchday, or the
+ * final after the last one (null when he is not in it, or rests that matchday).
+ */
+export function nextMatchOf(tournament: Auction2Tournament, seatId: string | null, completed: number): Auction2Fixture | null {
+  if (!seatId) return null;
+  const has = (fixture: Auction2Fixture) => fixture.homeSeatId === seatId || fixture.awaySeatId === seatId;
+  if (completed >= leagueMatchdays(tournament)) return has(tournament.final) ? tournament.final : null;
+  return tournament.league.find((fixture) => fixture.matchday === completed + 1 && has(fixture)) ?? null;
+}
+
+/** The league games two managers have already played against each other, up to `completed` matchdays, oldest first. */
+export function meetingsSoFar(tournament: Auction2Tournament, a: string, b: string, completed: number): Auction2Fixture[] {
+  return tournament.league
+    .filter((fixture) => fixture.matchday <= completed
+      && [fixture.homeSeatId, fixture.awaySeatId].includes(a) && [fixture.homeSeatId, fixture.awaySeatId].includes(b))
+    .sort((x, y) => x.matchday - y.matchday);
+}
+
+/** A manager's latest league game among the first `completed` matchdays. */
+export function lastMatchOf(tournament: Auction2Tournament, seatId: string, completed: number): Auction2Fixture | null {
+  return tournament.league
+    .filter((fixture) => fixture.matchday <= completed && (fixture.homeSeatId === seatId || fixture.awaySeatId === seatId))
+    .sort((x, y) => y.matchday - x.matchday)[0] ?? null;
 }

@@ -26,6 +26,24 @@ const FORMATIONS = Object.keys(AUCTION2_FORMATION_SHAPES) as Auction2FormationNa
 const ROWS: PositionGroup[] = ['FWD', 'MID', 'DEF', 'GK'];
 const DOT: Record<PositionGroup, string> = { GK: '#FFC800', DEF: '#1CB0F6', MID: '#58CC02', FWD: '#FF4B4B' };
 
+/** Ready, waiting for the others: one tap takes it back and opens the choices again until everyone is ready. */
+function ReadyWaiting({ onUnready }: { onUnready: () => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="flex flex-col items-center gap-2 py-1">
+      <p className="text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
+      <button
+        type="button"
+        onClick={onUnready}
+        className="min-h-11 rounded-2xl border-2 border-white/20 px-5 text-sm uppercase text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        style={poppins}
+      >
+        {t('auction2.unready')}
+      </button>
+    </div>
+  );
+}
+
 function Clock({ endsAtMs, serverOffsetMs, totalMs }: { endsAtMs: number | null; serverOffsetMs: number; totalMs: number }) {
   const { t } = useLocale();
   const now = useServerNow(serverOffsetMs, 200);
@@ -130,7 +148,7 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
         </div>
         <div className="mx-auto w-full max-w-xs">
           {ready ? (
-            <p className="py-3 text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
+            <ReadyWaiting onUnready={() => { setReady(false); onPick(picked, false); }} />
           ) : (
             <AuctionPrimaryButton onClick={() => { setReady(true); onPick(picked, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
           )}
@@ -402,7 +420,7 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
           <div className="flex flex-col gap-2">
             <TacticPicker value={tactic} disabled={ready} manager={seat?.manager ?? null} onPick={(next) => { setTactic(next); onTactic(next, false); }} />
             {ready ? (
-              <p className="py-3 text-center text-sm text-white/70" style={poppins} role="status">{t('auction2.waitingManagers')}</p>
+              <ReadyWaiting onUnready={() => { setReady(false); onTactic(tactic, false); }} />
             ) : (
               <AuctionPrimaryButton onClick={() => { setReady(true); onTactic(tactic, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
             )}
