@@ -1188,6 +1188,8 @@ export interface RoomSearchStatePayload {
   opponents?: Array<NonNullable<RoomSearchStatePayload['opponent']>>;
   /** Season 3, with `opponent`: the searcher's own flair, from the same read. */
   selfFlair?: Flair | null;
+  /** An online table while searching: how many people (this player included) would sit at its table now. A count only. */
+  seated?: number;
   reason?: 'expired' | 'cancelled' | 'unavailable' | 'no_opponent' | 'offline' | 'claimed' | 'other_queue';
 }
 

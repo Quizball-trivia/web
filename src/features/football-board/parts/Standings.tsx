@@ -39,7 +39,7 @@ export function Standings({ state, idx, mySeat, avatars, copy, fx }: { state: Bo
                   <span aria-hidden className={cn("absolute inset-y-1.5 left-0 w-0.5 rounded-r-full", seatTone(i))} />
                   <span className="w-3 text-center text-[11px] font-black tabular-nums text-white/50" style={poppins}>{rank + 1}</span>
                   <SeatAvatar seat={i} name={seat.name} avatar={avatars[i]} className="size-6" />
-                  <span className="min-w-0 flex-1 truncate text-xs font-bold">{i === mySeat ? copy.you : seat.name}</span>
+                  <span dir="auto" className="min-w-0 flex-1 truncate text-xs font-bold rtl:text-right">{i === mySeat ? copy.you : seat.name}</span>
                   {/* Narrow phones: trophies as a count, so points and money always fit. */}
                   <TrophyRow count={seat.trophies} size="size-4" className="hidden shrink-0 min-[360px]:flex" />
                   <span className="shrink-0 text-[11px] font-black tabular-nums text-white/70 min-[360px]:hidden" style={poppins}>{seat.trophies}/3</span>

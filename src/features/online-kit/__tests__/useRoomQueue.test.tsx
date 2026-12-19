@@ -69,3 +69,33 @@ describe("a search's error is said only once it really failed", () => {
     expect(result.current).toMatchObject({ error: "no_opponent", settling: false });
   });
 });
+
+describe("an online table's search counts the people at its table", () => {
+  it("follows the server's count while searching, forgets it when the search ends, and opens after the table's found moment", async () => {
+    const { result } = renderHook(() => useRoomQueue("football_treble", { foundMs: 5_000 }));
+    act(() => result.current.start());
+    expect(result.current.seated).toBeNull();
+    const id = searchId();
+    say("room:search_state", state({ game: "football_treble", state: "searching", searchId: id, seated: 1 }));
+    expect(result.current.seated).toBe(1);
+    say("room:search_state", state({ game: "football_treble", state: "searching", searchId: id, seated: 3 }));
+    expect(result.current.seated).toBe(3);
+    // A state without a count (a reload's sync before the next pass) keeps the last one.
+    say("room:search_state", state({ game: "football_treble", state: "searching", searchId: id }));
+    expect(result.current.seated).toBe(3);
+    say("room:search_state", state({ game: "football_treble", state: "found", searchId: id, matchId: "table-1", opponents: [] }));
+    await pass(FOUND_MS);
+    expect(push).not.toHaveBeenCalled();
+    await pass(5_000 - FOUND_MS);
+    expect(push).toHaveBeenCalledWith("/sala/table-1");
+  });
+
+  it("an ended search drops its count", () => {
+    const { result } = renderHook(() => useRoomQueue("football_treble"));
+    act(() => result.current.start());
+    const id = searchId();
+    say("room:search_state", state({ game: "football_treble", state: "searching", searchId: id, seated: 2 }));
+    say("room:search_state", state({ game: "football_treble", state: "idle", searchId: id, reason: "cancelled" }));
+    expect(result.current).toMatchObject({ seated: null, phase: "idle" });
+  });
+});

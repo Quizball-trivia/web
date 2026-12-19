@@ -10,6 +10,7 @@ import { targetsFor, type GameLength } from "../board.rules";
 import { poppins, primaryButton, secondaryButton } from "../board.style";
 import { BoardFrame } from "./BoardFrame";
 import { Brand } from "./Brand";
+import { CoinsLine } from "./CoinsLine";
 import { LengthPicker } from "./LengthPicker";
 import { RulesSheet } from "./RulesSheet";
 import { TrophyStrip } from "./TrophyStrip";
@@ -58,7 +59,7 @@ export function BoardIntro({ locale, onStart, seats, party, length = "normal", o
         {online ? (
           <>
             <button type="button" onClick={onStart} disabled={online.busy} className={cn(primaryButton, "mt-5 w-full py-4 text-base")}>{copy.online.play}</button>
-            <p className="mt-2 text-xs font-bold text-brand-yellow" style={poppins}>{copy.online.coins}</p>
+            <p className="mt-2 text-xs font-bold text-brand-yellow" style={poppins}><CoinsLine text={copy.online.coins} /></p>
             {online.guest && <p className="mt-0.5 text-xs font-bold text-white/60" style={poppins}>{copy.online.guestCoins}</p>}
             <button type="button" onClick={online.onFriends} className={cn(secondaryButton, "mt-3 w-full border-brand-blue bg-brand-blue hover:bg-brand-blue/85")}>{copy.online.friends}</button>
             <button type="button" onClick={online.onPractice} className={cn(secondaryButton, "mt-2 w-full")}>{copy.online.practice}</button>

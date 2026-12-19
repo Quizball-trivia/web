@@ -535,7 +535,7 @@ const ARM_W = 46;
  * and cuff band, sampled from its art) under a round shoulder cap, so it turns with the arm and never leaves a gap;
  * the forearm and the hand follow.
  */
-function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean }) {
+export function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean }) {
   const arm = (side: 'L' | 'R') => (els.arms[side] ??= { upper: null, fore: null, hand: null, shapes: {} });
   const sleeve = useSleeveColors(jerseyUrl);
   const cloth = sleeve?.main ?? colors.shorts;

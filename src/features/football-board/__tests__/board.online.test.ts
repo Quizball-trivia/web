@@ -199,6 +199,7 @@ describe("online rules: review fixes", () => {
     const s = onAllSeats();
     expect(err(() => act(s, idx, 1, { k: "answer", answer: { kind: "index", value: 9 } }, NOW))).toBe("bad_answer");
     expect(err(() => act(s, idx, 1, { k: "answer", answer: { kind: "year", value: 1999 } }, NOW))).toBe("bad_answer");
+    expect(err(() => act(s, idx, 1, { k: "answer", answer: { kind: "list", values: [] } }, NOW))).toBe("bad_answer");
     const wrong = (choiceCard.answer + 1) % choiceCard.options.length;
     const r = act(s, idx, 1, { k: "answer", answer: { kind: "index", value: wrong } }, NOW);
     expect(r.phase.k === "challenge" && r.phase.answers[1]).toEqual({ kind: "index", value: wrong });

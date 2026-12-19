@@ -47,7 +47,8 @@ function useSeats(view: BoardView, snapshot: RoomStatePayload, locale: string) {
     const avatars: AvatarCustomization[] = [];
     view.seats.forEach((_, seat) => {
       const who = bySeat.get(seat);
-      names.push(who?.userId === snapshot.me.userId ? you : who?.username ?? "—");
+      // The log speaks of every seat by name ("X signs…"); lists and banners say "You" themselves.
+      names.push(who?.username?.trim() || (who?.userId === snapshot.me.userId ? you : "—"));
       avatars.push(seatAvatar(who ?? { userId: String(seat), avatarCustomization: null, avatarUrl: null, isGuest: true }));
     });
     return { names, avatars };

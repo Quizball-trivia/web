@@ -9,6 +9,12 @@ import { LeagueMark } from "./LeagueMark";
 const CORNERS = new Set(["start", "jail", "market", "toJail"]);
 const LABEL_TONE: Record<string, string> = { start: "text-brand-green-light", luck: "text-brand-green-light", jail: "text-brand-red-light", toJail: "text-brand-red-light", badLuck: "text-brand-red-light", market: "text-brand-orange", challenge: "text-brand-yellow", legend: "text-brand-purple" };
 
+/** The label's size: as the square allows, smaller when its longest word (or all of it, on one line) would not fit. */
+const labelSize = (text: string, oneLine: boolean) => {
+  const longest = oneLine ? text.length : Math.max(...text.split(" ").map((w) => w.length));
+  return `clamp(7px, ${(140 / longest).toFixed(1)}cqw, clamp(8px, 12cqmin, 12px))`;
+};
+
 /** One square of the ring: its logo or icon and its name, over a lane for the tokens. On desktop also
  *  who owns some there (seat dots, ringed for a set); footballers left and the owners in full are in the square sheet. */
 export function BoardCell({ square, state, idx, copy, locale, active, occupied, onInfo }: { square: number; state: BoardState; idx: PackIndex; copy: BoardCopy; locale: string; active: boolean; occupied: boolean; onInfo: (square: number) => void }) {
@@ -20,6 +26,7 @@ export function BoardCell({ square, state, idx, copy, locale, active, occupied, 
     ? state.seats.map((seat, i) => ({ seat: i, count: seat.owned.filter((id) => idx.players.get(id)!.league === sq.league).length, set: setsOf(state, idx, i).includes(sq.league!) })).filter((o) => o.count > 0)
     : [];
   const label = league ? (sq.kind === "legend" ? copy.squares.legend : l10n(league.name, locale)) : copy.squares[sq.kind as keyof BoardCopy["squares"]];
+  const short = league && sq.kind === "league" ? league.short : copy.squaresShort[sq.kind as keyof BoardCopy["squaresShort"]];
   return (
     <button
       type="button"
@@ -40,9 +47,10 @@ export function BoardCell({ square, state, idx, copy, locale, active, occupied, 
         ) : (
           <img src={SQUARE_ART[sq.kind]} alt="" className={cn("object-contain", occupied ? "size-[28cqmin]" : CORNERS.has(sq.kind) ? "size-[46cqmin]" : "size-[38cqmin]")} />
         )}
-        <span className={cn("line-clamp-2 max-w-full break-words text-[clamp(8px,12cqmin,12px)] font-bold leading-tight", sq.kind === "start" && "whitespace-nowrap tracking-tight", LABEL_TONE[sq.kind] ?? "text-white/80")}>
-          <span className="lg:hidden">{league && sq.kind === "league" ? league.short : copy.squaresShort[sq.kind as keyof BoardCopy["squaresShort"]]}</span><span className="hidden lg:inline">{label}</span>
-        </span>
+        {[{ text: short, at: "line-clamp-2 lg:hidden" }, { text: label, at: "hidden lg:line-clamp-2" }].map(({ text, at }) => (
+          <span key={at} className={cn("max-w-full shrink-0 break-words font-bold leading-tight", at, sq.kind === "start" && "whitespace-nowrap tracking-tight", LABEL_TONE[sq.kind] ?? "text-white/80")}
+            style={{ fontSize: labelSize(text, sq.kind === "start") }}>{text}</span>
+        ))}
         {isLeague && owners.length > 0 && (
           <span aria-hidden className="hidden gap-0.5 [@container(min-height:118px)]:flex">
             {owners.map((o) => (

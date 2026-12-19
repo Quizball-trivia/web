@@ -17,6 +17,7 @@ const DiceStage = dynamic(() => import("../fx/DiceStage"), { ssr: false });
 
 /** The board's middle: the pitch, the 3D die, the throw hint or the last event, moment cards and the square sheet. */
 export function BoardCenter({ state, idx, mySeat, copy, locale, fx, held, skip, onAction, info, onInfo }: RingProps & { info: number | null; onInfo: (square: number | null) => void }) {
+  const dir = locale === "ar" ? "rtl" : "ltr";
   const last = state.events[state.events.length - 1];
   const said = last ? describeEvent(last, state, idx, mySeat, copy, locale) : null;
   const canThrow = state.phase.k === "roll" && canAct(state, mySeat) && !held;
@@ -26,14 +27,14 @@ export function BoardCenter({ state, idx, mySeat, copy, locale, fx, held, skip, 
       <div aria-hidden className="absolute inset-0 bg-cover bg-center saturate-[0.75] brightness-[0.85]" style={{ backgroundImage: "url(/assets/stadium-green.webp)" }} />
       {/* Play goes clockwise: one arrow on each edge of the pitch. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 text-white/70">
-        <ChevronRight className="absolute left-[18%] top-0.5 size-4 lg:size-6" />
+        <ChevronRight data-physical-direction="" className="absolute left-[18%] top-0.5 size-4 lg:size-6" />
         <ChevronDown className="absolute right-0.5 top-[18%] size-4 lg:size-6" />
-        <ChevronLeft className="absolute bottom-0.5 right-[18%] size-4 lg:size-6" />
+        <ChevronLeft data-physical-direction="" className="absolute bottom-0.5 right-[18%] size-4 lg:size-6" />
         <ChevronUp className="absolute bottom-[18%] left-0.5 size-4 lg:size-6" />
       </span>
       <DiceStage className="absolute inset-0" value={state.dice ?? 5} rollKey={fx?.dice?.key ?? null} canThrow={canThrow} onThrow={() => onAction({ k: "roll" })} />
-      <Brand copy={copy} className="pointer-events-none absolute left-1/2 top-2 hidden -translate-x-1/2 whitespace-nowrap rounded-xl bg-surface-page px-3 py-1 text-xl [@container(min-width:420px)]:block" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
+      <Brand copy={copy} dir={dir} className="pointer-events-none absolute left-1/2 top-2 hidden -translate-x-1/2 whitespace-nowrap rounded-xl bg-surface-page px-3 py-1 text-xl [@container(min-width:420px)]:block" />
+      <div dir={dir} className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
         <AnimatePresence mode="wait">
           {canThrow ? (
             <motion.p key="hint" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
@@ -46,8 +47,10 @@ export function BoardCenter({ state, idx, mySeat, copy, locale, fx, held, skip, 
           ) : null}
         </AnimatePresence>
       </div>
-      <MomentLayer moments={fx?.moments ?? []} onSkip={held ? skip : undefined} skipLabel={copy.tapToSkip} />
-      <AnimatePresence>{info !== null && <SquareSheet key={info} square={info} state={state} idx={idx} copy={copy} locale={locale} onClose={() => onInfo(null)} />}</AnimatePresence>
+      <div dir={dir} className="contents">
+        <MomentLayer moments={fx?.moments ?? []} onSkip={held ? skip : undefined} skipLabel={copy.tapToSkip} />
+        <AnimatePresence>{info !== null && <SquareSheet key={info} square={info} state={state} idx={idx} copy={copy} locale={locale} onClose={() => onInfo(null)} />}</AnimatePresence>
+      </div>
     </div>
   );
 }

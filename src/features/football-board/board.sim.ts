@@ -1,4 +1,4 @@
-import { botMove, type BotStyle } from "./board.bots";
+import { botMove, type BotPersona, type BotStyle, type CardOdds } from "./board.bots";
 import { act, BOARD, createGame, indexPack, tick, type BoardConfig, type BoardEvent, type BoardPack, type BoardState } from "./board.rules";
 
 /** One simulated game's numbers, for balance work (bots only, no clock of its own). */
@@ -19,7 +19,7 @@ export interface GameStats {
   counts: Record<string, number>;
 }
 
-export function playGame(pack: BoardPack, seats: number, seed: number, skills: number[], styles: BotStyle[], config: Partial<BoardConfig>): GameStats {
+export function playGame(pack: BoardPack, seats: number, seed: number, skills: Array<number | BotPersona>, styles: BotStyle[], config: Partial<BoardConfig>, odds?: CardOdds): GameStats {
   const idx = indexPack(pack);
   let now = 0;
   let s: BoardState = createGame(pack, Array.from({ length: seats }, (_, i) => `Bot ${i + 1}`), seed, now, config);
@@ -68,7 +68,7 @@ export function playGame(pack: BoardPack, seats: number, seed: number, skills: n
       continue;
     }
     for (let i = 0; i < seats; i++) {
-      const move = botMove(s, idx, i, skills[i], random, styles[i]);
+      const move = botMove(s, idx, i, skills[i], random, styles[i], odds);
       if (!move) continue;
       if (move.k === "answer" || move.k === "guess") st.answers[i]++;
       if (i === s.turn && move.k !== "roll") decided = true;
@@ -90,11 +90,12 @@ const q = (xs: number[], f: number) => { const v = [...xs].sort((x, y) => x - y)
 const mean = (xs: number[]) => xs.reduce((x, y) => x + y, 0) / Math.max(1, xs.length);
 
 /** Many games of one setup, summed into the numbers that show weak spots. */
-export function suite(pack: BoardPack, opts: { seats: number; games: number; config: Partial<BoardConfig>; skills?: number[]; styles?: BotStyle[] }) {
+export function suite(pack: BoardPack, opts: { seats: number; games: number; config: Partial<BoardConfig>; skills?: Array<number | BotPersona> | ((game: number) => Array<number | BotPersona>); styles?: BotStyle[]; odds?: CardOdds; firstSeed?: number }) {
   const { seats, games, config } = opts;
-  const skills = opts.skills ?? Array(seats).fill(0.6);
+  const skills = typeof opts.skills === "function" ? opts.skills : () => (opts.skills as Array<number | BotPersona> | undefined) ?? Array(seats).fill(0.6);
   const styles = opts.styles ?? Array(seats).fill("greedy");
-  const runs = Array.from({ length: games }, (_, g) => playGame(pack, seats, g + 1, skills, styles, config));
+  const first = opts.firstSeed ?? 1;
+  const runs = Array.from({ length: games }, (_, g) => playGame(pack, seats, g + first, skills(g + first), styles, config, opts.odds));
   const wins = Array(seats).fill(0);
   const byOrder = Array(seats).fill(0);
   let leaderHeld = 0;

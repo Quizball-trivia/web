@@ -61,7 +61,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
       )}
       {reveal?.note && <p className="px-1 text-center text-xs font-bold text-white/80">{reveal.note}</p>}
       {help && !reveal && <p className="px-1 text-xs font-semibold text-white/70">{help}</p>}
-      <div className={cn(ranked.prompt, "min-h-[108px]")} style={promptFont}><p className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(l10n(card.prompt, locale))}</p></div>
+      <div className={cn(ranked.prompt, "min-h-[108px]")} style={promptFont}><p dir="auto" className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(l10n(card.prompt, locale))}</p></div>
       {card.kind === "false" && <p className="px-1 text-xs font-semibold text-white/70">{copy.pickFalse}</p>}
 
       {options.length > 0 && (
@@ -72,7 +72,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
               initial={{ opacity: 0, y: 6 }} animate={{ opacity: reveal ? (i === correctIndex || i === picked ? 1 : 0.35) : picked !== null && picked !== i ? 0.4 : 1, y: 0 }} transition={{ duration: 0.25, delay: picked === null && !reveal ? i * ANSWER_STAGGER_S : 0 }}
               className={cn(ranked.answer, picked === i && ranked.answerPicked, reveal && i === correctIndex && cn(ranked.answerRight, "text-black"), reveal && picked === i && i !== correctIndex && ranked.answerWrong)} style={answerFont}>
               {picked === i && <motion.span aria-hidden initial={{ x: -14, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="absolute left-0 top-1/2 h-12 w-1.5 -translate-y-1/2 rounded-r-md bg-white" />}
-              <span className="block w-full leading-tight [overflow-wrap:anywhere]">{footballText(o)}</span>
+              <span dir="auto" className="block w-full leading-tight [overflow-wrap:anywhere]">{footballText(o)}</span>
             </motion.button>
           ))}
         </div>
