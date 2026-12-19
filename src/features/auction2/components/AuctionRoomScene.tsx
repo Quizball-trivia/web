@@ -66,6 +66,7 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
   /** The screen the camera was last framed for. */
   const framed = useRef('');
   const groups = useRef<(THREE.Group | null)[]>([]);
+  const frame = useRef<THREE.Group>(null);
   const lectern = useRef<THREE.Group>(null);
   const gallery = useRef<THREE.Group>(null);
   const targets = useMemo(() => Array.from({ length: count }, () => { const o = new THREE.Object3D(); o.position.set(0, 1, 0); return o; }), [count]);
@@ -88,6 +89,12 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     const shape: RoomShape = tall ? 'tall' : short ? 'short' : 'wide';
     if (seated.current?.key !== `${count}:${shape}`) seated.current = { key: `${count}:${shape}`, seating: roomSeating(count, shape) };
     const { spots, layout, lectern: lecternAt, gallery: galleryAt } = seated.current.seating;
+    // The gold frame the lot hangs in on the back wall, sized every frame from the layout.
+    if (frame.current) {
+      const rect = layout.display;
+      frame.current.visible = rect !== null;
+      if (rect) { frame.current.position.set(rect.x, rect.y, 0); frame.current.scale.set(rect.width, rect.height, 1); }
+    }
     // On a tall screen (or with someone standing in front of it) the lectern stands behind the line, raised so the gavel shows over their heads.
     if (lectern.current) lectern.current.position.set(lecternAt[0], lecternAt[1], lecternAt[2]);
     if (gallery.current) {
@@ -195,6 +202,18 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
           </mesh>
         </group>
       ))}
+
+      {/* The lot's gold frame on the wall. */}
+      <group ref={frame}>
+        <mesh position={[0, 0, -4.36]} scale={[1.07, 1.1, 1]}>
+          <boxGeometry args={[1, 1, 0.16]} />
+          <meshStandardMaterial color="#d7a53a" metalness={0.75} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0, -4.27]}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial color="#0d1418" />
+        </mesh>
+      </group>
 
       {/* The gallery a second row stands on when the screen is tall: sized every frame, hidden for a single row. */}
       <group ref={gallery} visible={false}>

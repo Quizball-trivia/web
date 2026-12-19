@@ -338,7 +338,7 @@ export function Auction2BiddingScreen({
         )}
 
         <div className="grid flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="flex min-h-[380px] flex-col rounded-[20px] border-2 border-white/15 bg-brand-blue p-4 sm:p-6">
+          <section className="flex min-h-[380px] flex-col rounded-3xl border border-white/10 bg-black/30 p-4 backdrop-blur-sm sm:p-6">
             {lot ? (
               <LotPanel
                 state={state}

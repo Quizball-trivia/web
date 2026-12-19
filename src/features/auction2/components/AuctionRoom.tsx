@@ -301,39 +301,38 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       {/* The lot, hanging in its frame on the back wall. */}
       <div ref={display} className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: DISPLAY_W, height: DISPLAY_H }}>
         {footballer && (
-          <motion.div key={lot?.lotId} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex size-full items-center justify-center gap-7 rounded-[28px] border-[3px] border-white/15 bg-brand-blue px-8 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+          <motion.div key={lot?.lotId} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex size-full items-center gap-5 px-6">
             <div className="relative shrink-0">
               <div ref={photoRef} className={`rounded-full transition-opacity duration-200 ${photoGone ? 'opacity-20' : ''}`}>
-                <FootballerPhoto footballer={footballer} size={184} className="border-4 border-brand-yellow" />
+                <FootballerPhoto footballer={footballer} size={198} className="border-4 border-auction-frame" />
               </div>
-              {/* The rating hangs from the bottom of the ring like a card's badge, cut out of the card's blue. */}
-              <span className={`absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/3 rounded-[18px] ring-[5px] ring-brand-blue ${lot?.manager ? 'hidden' : ''}`}>
+              <span className={`absolute -bottom-1 -right-2 origin-bottom-right scale-125 ${lot?.manager ? 'hidden' : ''}`}>
                 {typeof footballer.rating === 'number'
-                  ? <span className="block origin-center scale-[0.8]"><RatingChip rating={footballer.rating} size="xl" /></span>
-                  : <span className="flex size-16 items-center justify-center rounded-2xl bg-black text-3xl text-brand-yellow" style={heavy} aria-label={t('auction2.ratingHidden')}>?</span>}
+                  ? <RatingChip rating={footballer.rating} size="xl" />
+                  : <span className="inline-flex size-12 items-center justify-center rounded-xl bg-white/15 text-2xl text-white/80" style={poppins} aria-label={t('auction2.ratingHidden')}>?</span>}
               </span>
             </div>
-            <div className="flex min-w-0 max-w-[230px] flex-col items-start gap-2 text-left">
-              <p className="flex flex-wrap items-center gap-2 text-[17px] uppercase" style={heavy}>
-                <span className="flex h-9 items-center whitespace-nowrap rounded-[12px] bg-black px-3.5 text-brand-yellow">
+            <div className="min-w-0 flex-1 text-left">
+              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] uppercase tracking-widest text-auction-frame" style={poppins}>
+                <span className="flex flex-wrap">
                   {lot?.manager ? t('auction2.coach') : footballer.position ?? lot?.positionGroup}
+                  {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
+                    <span key={position} className="ms-2 whitespace-nowrap opacity-60">{position}</span>
+                  ))}
                 </span>
-                {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
-                  <span key={position} className="flex h-9 items-center whitespace-nowrap rounded-[12px] bg-black/25 px-3.5 text-white" style={poppins}>{position}</span>
-                ))}
+                <VersionTag version={footballer.version} size="lg" />
               </p>
-              <VersionTag version={footballer.version} size="lg" />
-              <p className="text-balance uppercase leading-[1.05] text-white" style={{
-                ...heavy,
-                fontSize: Math.max(17, Math.min(30, 330 / Math.max(...footballer.name.split(/\s+/).map(word => word.length), 1))),
+              <p className="mt-1 text-balance leading-tight text-white" style={{
+                ...poppins,
+                fontSize: Math.max(17, Math.min(30, 345 / Math.max(...footballer.name.split(/\s+/).map(word => word.length), 1))),
               }}>{footballer.name}</p>
               {lot?.manager && (
-                <p className="text-[17px] leading-snug text-white/80" style={poppins}>
+                <p className="mt-1 text-[17px] leading-snug text-white/80" style={poppins}>
                   <span className="text-brand-yellow">{styleName(lot.manager.style)}</span>
                   <span className="block text-[14px] text-white/60">{styleEffect(lot.manager.style)}</span>
                 </p>
               )}
-              {lot && lot.highestBid > 0 && <p className="mt-1 rounded-[14px] bg-black px-4 py-2 text-[34px] leading-none tabular-nums text-brand-yellow" style={heavy}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
+              {lot && lot.highestBid > 0 && <p className="mt-2 text-[34px] tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
             </div>
           </motion.div>
         )}
