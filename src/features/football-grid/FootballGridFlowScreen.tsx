@@ -1382,7 +1382,7 @@ export function GridHud({
           <span className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
         </div>
         <div className="flex flex-col items-center">
-          <div className="flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 font-poppins text-xl font-black tabular-nums text-white">
+          <div className="scoreline flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 font-poppins text-xl font-black tabular-nums text-white">
             {myWins}<span className="mx-1.5 text-white/60">–</span>{theirWins}
           </div>
           {series && series.format !== 'single' && (

@@ -592,7 +592,7 @@ const id: Copy = {
   finish: "Lihat hasil",
   kinds: { confed: "Konfederasi", position: "Posisi", foot: "Kaki terkuat", decade: "Dekade", fact: "Petunjuk" },
   positions: { GK: "Kiper", DF: "Bek", MF: "Gelandang", FW: "Penyerang" },
-  feet: { left: "Keluar", right: "Benar" },
+  feet: { left: "Kiri", right: "Kanan" },
   intro: {
     lines: [
       "10 pemain setiap hari, masing-masing dengan 10 petunjuk dari yang tersulit hingga termudah.",
@@ -675,7 +675,7 @@ const ar: Copy = {
   finish: "عرض النتيجة",
   kinds: { confed: "الاتحاد القاري", position: "مركز اللعب", foot: "القدم الأقوى", decade: "العقد", fact: "تلميح" },
   positions: { GK: "حارس مرمى", DF: "مدافع", MF: "لاعب وسط", FW: "مهاجم" },
-  feet: { left: "غادر", right: "صحيح" },
+  feet: { left: "اليسرى", right: "اليمنى" },
   intro: {
     lines: [
       "10 لاعبين يوميًا، لكل منهم 10 تلميحات من الأصعب إلى الأسهل.",
@@ -758,7 +758,7 @@ const it: Copy = {
   finish: "Vedi il risultato",
   kinds: { confed: "Confederazione", position: "Ruolo", foot: "Piede preferito", decade: "Decennio", fact: "Indizio" },
   positions: { GK: "POR", DF: "DIF", MF: "CEN", FW: "ATT" },
-  feet: { left: "Uscito", right: "Giuste" },
+  feet: { left: "Sinistro", right: "Destro" },
   intro: {
     lines: [
       "10 calciatori al giorno, ciascuno con 10 indizi dal più difficile al più facile.",

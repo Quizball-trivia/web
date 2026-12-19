@@ -372,7 +372,7 @@ function OtherMatch({ state, fixture, score, script, pitch = true, elapsedMs, st
         {clock && <span className="tabular-nums">{clock.fullTime ? t('auction2.fullTime') : clock.extra ? `${Math.floor(clock.minute)}+${clock.extra}'` : `${Math.floor(clock.minute)}'`}</span>}
       </span>
       <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5"><span className="truncate">{seatOf(state, fixture.homeSeatId)?.displayName}</span>{dot(fixture.homeSeatId)}</span>
-      <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
+      <span className="scoreline shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{dot(fixture.awaySeatId)}<span className="truncate">{seatOf(state, fixture.awaySeatId)?.displayName}</span></span>
       {last && <span className="w-full truncate text-center text-[10px] text-white/50">{last.minute}&apos; {last.scorerName}</span>}
       {script && pitch && <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} className="mt-1 w-full" />}
@@ -552,7 +552,7 @@ function FixtureCard({
     <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
       <div className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1 justify-end text-right">{name(fixture.homeSeatId, home?.displayName)}</span>
-        <span className={`shrink-0 rounded-xl bg-white/10 px-3 py-1 tabular-nums text-white ${big ? 'text-3xl' : 'text-xl'}`} style={poppins} aria-live="polite">
+        <span className={`scoreline shrink-0 rounded-xl bg-white/10 px-3 py-1 tabular-nums text-white ${big ? 'text-3xl' : 'text-xl'}`} style={poppins} aria-live="polite">
           {score.home} – {score.away}
         </span>
         <span className="flex min-w-0 flex-1">{name(fixture.awaySeatId, away?.displayName)}</span>

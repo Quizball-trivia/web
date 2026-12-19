@@ -25,9 +25,11 @@ export function Frame({ lang, wide = false, full = false, clear = false, childre
   );
 }
 
-export function Brand({ words, className }: { words: readonly [string, string] | readonly string[]; className?: string }) {
+/** `fit`: a page title (36px), smaller when its longest word (German compounds) would not fit a phone's width. */
+export function Brand({ words, className, fit }: { words: readonly [string, string] | readonly string[]; className?: string; fit?: boolean }) {
+  const longest = fit ? Math.max(...words.join(" ").split(/\s+/).map((word) => word.length)) : 0;
   return (
-    <p className={cn("font-black uppercase tracking-tight", className)} style={poppins}>
+    <p className={cn("font-black uppercase tracking-tight", className)} style={fit ? { ...poppins, fontSize: `min(2.25rem, calc((min(100vw, 28rem) - 2rem) / ${(longest * 0.76).toFixed(2)}))` } : poppins}>
       {words[0]} <span className="text-brand-green-light">{words[1]}</span>
     </p>
   );
@@ -67,7 +69,7 @@ export function SeatCard({ name, avatar, tone, active, score, unit, marks, flair
     <div className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", active ? ring : "bg-white/[0.05]")}>
       <SeatFlairAvatar customization={avatar} flair={flair} width={23} fallback={<DuelAvatar customization={avatar} size="xs" />} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-bold text-white/80">{name}</p>
+        <p className="text-xs font-bold text-white/80"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{name}</span></p>
         <p className="text-2xl font-black leading-none tabular-nums" style={poppins}>{score}{unit && <span className="ml-1 text-xs font-bold text-white/55">{unit}</span>}</p>
       </div>
       {marks}

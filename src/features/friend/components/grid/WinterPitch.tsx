@@ -170,7 +170,7 @@ export function WinterPitch({members,paused,onPickHost,pickLabel}:{members:Lobby
     {members.map((m,i)=><div key={m.userId} data-player={m.userId} data-seated={onRail(i,members.length)} className={styles.player}>
       <div className={styles.shadow}/>
       <PlayerBody id={m.userId} customization={m.avatarCustomization} avatarUrl={m.avatarUrl} isGuest={m.isGuest} seed={i} rigs={rigs} />
-      <span className={styles.name} data-host={m.isHost||undefined} style={{maxWidth:"var(--label)"}}>{m.isHost&&<Crown aria-label={t("lobbyHost.host")} className={styles.host} size={12} strokeWidth={2.75}/>}{m.username}{m.isReady?" ✓":""}</span>
+      <span dir="auto" className={styles.name} data-host={m.isHost||undefined} style={{maxWidth:"var(--label)"}}>{m.isHost&&<Crown aria-label={t("lobbyHost.host")} className={styles.host} size={12} strokeWidth={2.75}/>}{m.username}{m.isReady?" ✓":""}</span>
       {onPickHost&&!m.isHost&&<button type="button" data-pick-host={m.userId} className={styles.pick}
         aria-label={pickLabel?.(m.username)??m.username} title={pickLabel?.(m.username)} onClick={()=>onPickHost(m.userId)}/>}
     </div>)}

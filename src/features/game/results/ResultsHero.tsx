@@ -142,7 +142,7 @@ export function ResultsHero({
           {/* Center score pill */}
           <div className="flex flex-col items-center">
             <div
-              className="flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins font-semibold tabular-nums text-white text-2xl sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]"
+              className="scoreline flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins font-semibold tabular-nums text-white text-2xl sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]"
             >
               <AnimatedCounter from={0} to={playerScore} delay={0.25} />
               <span className="mx-1 sm:mx-1.5">:</span>

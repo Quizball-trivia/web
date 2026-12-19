@@ -2796,7 +2796,7 @@
     "gViewContinue": "Продолжить",
     "gPlayersRemain": "Осталось игроков: {count} · топ-{advance} {finalWord}",
     "gAdvanceWord": "проходят",
-    "gFieldLabel": "Поле",
+    "gFieldLabel": "Участники",
     "gRoundsLabel": "Раунды",
     "gReachFinalWord": "выйди в финал",
     "gNextLabel": "Далее",

@@ -209,7 +209,7 @@ export function Auction2MatchView({ state, fixture, stageMs, stageStartedAt, now
       <div className="rounded-2xl border border-white/10 bg-black/50 px-3 py-2">
         <div className="flex items-center gap-3">
           {name(home, fixture.homeSeatId, colors[0], 'right')}
-          <span className="shrink-0 rounded-xl bg-white/10 px-3 py-1 text-2xl tabular-nums text-white sm:text-3xl" style={poppins} aria-live="polite">
+          <span className="scoreline shrink-0 rounded-xl bg-white/10 px-3 py-1 text-2xl tabular-nums text-white sm:text-3xl" style={poppins} aria-live="polite">
             {score.home}{pens && <span className="text-base text-brand-yellow sm:text-lg"> ({pensScore(fixture.homeSeatId)})</span>}
             {' – '}
             {pens && <span className="text-base text-brand-yellow sm:text-lg">({pensScore(fixture.awaySeatId)}) </span>}{score.away}
@@ -478,7 +478,7 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
             {row.event.type === 'goal' && row.event.var && <span className="block truncate text-[10px] text-brand-green">VAR · {t('auction2.varStands')}</span>}
             {row.event.type === 'goal' && row.event.otherName && <span className="block truncate text-[10px] text-white/50">{t('auction2.assistBy', { player: row.event.otherName })}</span>}
           </span>
-          {row.event.type === 'goal' && <span className="shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] tabular-nums text-white">{row.score}</span>}
+          {row.event.type === 'goal' && <span className="shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] scoreline tabular-nums text-white">{row.score}</span>}
         </>
       )}
     </div>
@@ -500,7 +500,7 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
         {minute >= 45 && (
           <li className="flex items-center gap-2 text-[10px] uppercase text-white/50">
             <span className="h-px flex-1 bg-white/10" />
-            {t('auction2.halfTime')} · <span className="tabular-nums text-white/80">{breakScore}</span>
+            {t('auction2.halfTime')} · <span className="scoreline tabular-nums text-white/80">{breakScore}</span>
             <span className="h-px flex-1 bg-white/10" />
           </li>
         )}
@@ -508,7 +508,7 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
         {fullTime && (
           <li className="flex items-center gap-2 text-[10px] uppercase text-white/50">
             <span className="h-px flex-1 bg-white/10" />
-            {t('auction2.fullTime')} · <span className="tabular-nums text-white/80">{home} – {away}</span>
+            {t('auction2.fullTime')} · <span className="scoreline tabular-nums text-white/80">{home} – {away}</span>
             <span className="h-px flex-1 bg-white/10" />
           </li>
         )}

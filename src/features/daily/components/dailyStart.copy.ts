@@ -1,4 +1,5 @@
 import type { DailyChallengeSession } from "@/lib/domain/dailyChallenge";
+import type { Locale } from "@/lib/i18n/locale";
 
 /** The solo dailies that had no rules of their own before the first round (Closest Wins has its own start card; FIFA Cards is retired). */
 export type StartCardType = Exclude<DailyChallengeSession["challengeType"], "statSniper" | "fifaCards">;
@@ -11,7 +12,7 @@ interface StartCopy {
   rules: Record<StartCardType, string>;
 }
 
-const COPY: Record<string, StartCopy> = {
+const COPY: Record<Locale, StartCopy> = {
   en: {
     timed: (n, s) => `${n} ${n === 1 ? "round" : "rounds"} · ${s}s each`,
     perClue: (n, s) => `${n} ${n === 1 ? "round" : "rounds"} · ${s}s per clue`,
@@ -221,11 +222,30 @@ const COPY: Record<string, StartCopy> = {
       passChain: "Collega i due calciatori attraverso i compagni di squadra, un nome alla volta. Ogni catena risolta vale un punto.",
     },
   },
+  id: {
+    timed: (n, s) => `${n} ronde · ${s} dtk per ronde`,
+    perClue: (n, s) => `${n} ronde · ${s} dtk per petunjuk`,
+    untimed: (n) => `${n} ronde · tanpa batas waktu`,
+    rules: {
+      moneyDrop: "Kamu mulai dengan {start} koin. Taruh semuanya pada jawaban: hanya koin di jawaban yang benar yang tersisa. Jika belum ada koin yang ditaruh saat waktu habis, permainan berakhir.",
+      trueFalse: "Tentukan apakah setiap fakta benar atau salah. Setiap jawaban benar bernilai satu poin; kehabisan waktu dihitung salah.",
+      clues: "Tebak jawabannya dengan petunjuk sesedikit mungkin. Tebakan salah membuka petunjuk berikutnya, dan menebak lebih awal memberi poin lebih banyak.",
+      countdown: "Ketik semua jawaban yang kamu tahu. Sedikit salah ketik tidak masalah. Setiap jawaban yang ditemukan bernilai satu poin.",
+      putInOrder: "Susun semuanya dalam urutan yang benar, lalu kirim. Kamu punya satu kesempatan per ronde.",
+      imposter: "Pilih semua jawaban yang benar dan jangan pilih yang lain. Poin hanya didapat jika pilihanmu tepat semua.",
+      careerPath: "Lihat daftar klubnya dan sebutkan pemainnya. Kamu punya satu tebakan per ronde.",
+      highLow: "Pilih angka yang lebih tinggi di setiap pasangan. Satu pilihan salah mengakhiri ronde; selesaikan semua pasangan untuk mendapat poin.",
+      footballLogic: "Temukan jawabannya dari gambar. Kamu punya satu tebakan per ronde.",
+      cardDetective: "Setiap kartu mulai dengan {start} poin. Petunjuk dan nama yang salah mengurangi poin; sisa poin saat kamu menebak pemainnya adalah skormu.",
+      missingXi: "Ketuk jersey lalu sebutkan pemain yang menjadi starter di posisi itu. Setiap nama yang benar bernilai satu poin; tiga nama salah mengakhiri susunan pemain itu.",
+      passChain: "Hubungkan kedua pemain lewat rekan setim, satu nama demi satu nama. Setiap rantai yang selesai bernilai satu poin.",
+    },
+  },
 };
 
 /** A daily's length line and key rule; null for a game that explains itself (or that this build does not know). */
 export function dailyStartCopy(session: DailyChallengeSession, rounds: number, locale: string): { length: string; rule: string; timed: boolean } | null {
-  const copy = COPY[locale] ?? COPY.en;
+  const copy = COPY[locale as Locale] ?? COPY.en;
   if (session.challengeType === "statSniper" || session.challengeType === "fifaCards") return null;
   const rule = copy.rules[session.challengeType];
   if (!rule) return null;

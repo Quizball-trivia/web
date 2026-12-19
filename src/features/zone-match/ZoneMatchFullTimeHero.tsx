@@ -142,7 +142,7 @@ export function FullTimeCards({
 
   const score = (
     <div className="flex flex-col items-center" data-zm-ft-score>
-      <div className="flex h-[48px] min-w-[116px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins text-[28px] font-semibold tabular-nums text-white sm:h-[56px] sm:min-w-[140px] sm:text-[36px]">
+      <div className="scoreline flex h-[48px] min-w-[116px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins text-[28px] font-semibold tabular-nums text-white sm:h-[56px] sm:min-w-[140px] sm:text-[36px]">
         <AnimatedCounter from={0} to={playerScore} delay={0.25} />
         <span className="mx-1 sm:mx-1.5">:</span>
         <AnimatedCounter from={0} to={opponentScore} delay={0.25} />

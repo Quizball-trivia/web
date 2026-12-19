@@ -413,7 +413,7 @@ function NamePill({ side, children, extra }: { side: Side; children: ReactNode; 
         className="flex max-w-full items-center rounded-full border bg-black/45 px-3 py-1 font-poppins text-[min(3.2cqw,0.875rem)] font-black text-white backdrop-blur-sm"
         style={{ borderColor: `${color}99` }}
       >
-        <span className="truncate">{children}</span>
+        <span dir="auto" className="truncate">{children}</span>
       </span>
       {extra}
     </div>

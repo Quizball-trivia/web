@@ -252,7 +252,7 @@ export function StageSeatCard({ seat, color, align = 'left', animate = true, com
         </div>
       </div>
       <div className="min-w-0">
-        <div className="truncate font-poppins text-xs font-black uppercase leading-tight text-white">{seat.name}</div>
+        <div className="font-poppins text-xs font-black uppercase leading-tight text-white"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{seat.name}</span></div>
         <div className="mt-0.5 h-0.5 w-8 rounded-full" style={{ background: color, marginLeft: align === 'right' ? 'auto' : undefined }} />
         {title && !compact && <PlayerTitle title={title} size="sm" className="mt-0.5" />}
       </div>

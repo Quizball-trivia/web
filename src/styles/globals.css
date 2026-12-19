@@ -380,6 +380,11 @@ html:lang(ar) :is(input[type="email"], input[type="tel"], input[type="url"], inp
   unicode-bidi: isolate;
 }
 
+/* A score drawn between its two sides: the sides swap places in Arabic, so the two numbers do too. */
+html:lang(ar) .tabular-nums.scoreline {
+  direction: rtl;
+}
+
 html:lang(ar) :is(input[type="search"], textarea, [contenteditable="true"]) {
   unicode-bidi: plaintext;
 }

@@ -152,7 +152,7 @@ export function SeasonTicker({ locale, seed, season, slots, picks, variant, upTo
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 py-2">
             <p className="flex min-w-0 items-center gap-2 text-sm font-black" style={poppins}><span aria-hidden className="size-2.5 shrink-0 rounded-full bg-brand-green ring-1 ring-white" /><span className="truncate">{c.you}</span></p>
             <div className="text-center">
-              <p className="flex items-center justify-center gap-1 text-3xl font-black leading-none tabular-nums lg:text-4xl" style={poppins}>
+              <p className="scoreline flex items-center justify-center gap-1 text-3xl font-black leading-none tabular-nums lg:text-4xl" style={poppins}>
                 {[mine.length, theirs.length].map((v, i) => (
                   <span key={i} className="contents">{i === 1 && <span className="opacity-50">–</span>}<motion.span key={v} className="inline-block" initial={reduce || v === 0 ? false : { scale: 1.9, color: i === 0 ? "#FFE500" : "#FF4B4B" }} animate={{ scale: 1, color: "#ffffff" }} transition={{ duration: 0.35 }}>{v}</motion.span></span>
                 ))}
