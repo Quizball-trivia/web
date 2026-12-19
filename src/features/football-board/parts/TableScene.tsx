@@ -85,6 +85,14 @@ export function TableScene({ seats, searching, found, throwHint }: { seats: Tabl
   const holding = useRef(false);
   const lastSeat = useRef(-1);
 
+  // Let go anywhere: a press beside the die is not captured, and its release can land outside the scene.
+  useEffect(() => {
+    const release = () => { holding.current = false; };
+    window.addEventListener("pointerup", release, true);
+    window.addEventListener("pointercancel", release, true);
+    return () => { window.removeEventListener("pointerup", release, true); window.removeEventListener("pointercancel", release, true); };
+  }, []);
+
   useEffect(() => () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = []; }, []);
 
   /** The die leaves this seat's hand after `ms`; then it tumbles and the token walks. */
@@ -118,8 +126,10 @@ export function TableScene({ seats, searching, found, throwHint }: { seats: Tabl
         const here = SEATS.map((_, i) => i).filter((i) => joinedKey[i] === "1");
         const seat = here.find((i) => i > lastSeat.current) ?? here[0];
         setOffered(seat);
-        if (seat === 0) setStage("mine");
-        else ids.push(window.setTimeout(() => flick(seat), OFFER_MS));
+        if (seat === 0) { setStage("mine"); return; }
+        // The die may be grabbed while it slides to its roller: their flick waits for the hand to let go.
+        const offer = () => { if (holding.current) ids.push(window.setTimeout(offer, 500)); else flick(seat); };
+        ids.push(window.setTimeout(offer, OFFER_MS));
       }, ms));
     };
     later(REST_MS[0] + Math.random() * (REST_MS[1] - REST_MS[0]));
@@ -137,8 +147,7 @@ export function TableScene({ seats, searching, found, throwHint }: { seats: Tabl
   const canThrow = searching && !still && stage !== "playing";
   const myDie = SEATS[0].dieOnScreen;
   return (
-    <div dir="ltr" className="relative w-full select-none [container-type:inline-size]" style={{ aspectRatio: `100 / ${SCENE_H}` }} aria-hidden
-      onPointerUpCapture={() => { holding.current = false; }} onPointerCancelCapture={() => { holding.current = false; }}>
+    <div dir="ltr" className="relative w-full select-none [container-type:inline-size]" style={{ aspectRatio: `100 / ${SCENE_H}` }} aria-hidden>
       {/* Chairs and bodies, behind the table. */}
       {seats.map((seat, i) => (
         <div key={i} className={cn("absolute", SEATS[i].side ? "z-[12]" : "z-10", SEATS[i].mirrored && "-scale-x-100")} style={SEATS[i].box}>
