@@ -45,7 +45,7 @@ const copy = {
       "Dos comodines por día: Descartar 2 saca dos datos verdaderos y Doble o nada hace que la carta valga +2 o −1.",
     ],
     roomLines: ["Todos juegan la misma carta al mismo tiempo.", "Encuentra el falso: +1. Los mismos dos comodines, una vez por partida.", "Nadie ve tu comodín hasta que se revela la carta."],
-    eyebrow: "Hay un dato falso · eliminalo",
+    eyebrow: "Hay un dato falso · elimínalo",
     claims: {
       clubs: ["Jugó en", "TODOS", "estos clubes"], leagues: ["Jugó en la liga de", "TODOS", "estos países"], worldCups: ["Estuvo en", "TODOS", "estos Mundiales"],
       numbers: ["Usó", "TODOS", "estos dorsales"], trophies: ["Ganó", "TODAS", "estas competiciones"], coachedClubs: ["Dirigió a", "TODOS", "estos clubes"],
