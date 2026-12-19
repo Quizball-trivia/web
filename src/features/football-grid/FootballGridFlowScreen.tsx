@@ -1,5 +1,6 @@
 'use client';
 
+import { fitTitle } from '@/lib/fitTitle';
 import { FriendlyStage } from '@/features/stage/FriendlyStage';
 import { answerInputProps, composingAnswer, isAndroidSend } from '@/lib/answerKeyboard';
 
@@ -1379,7 +1380,7 @@ export function GridHud({
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 max-sm:px-9">
         <div className="flex min-w-0 items-center gap-2 max-sm:flex-col max-sm:gap-0">
           <MatchHudAvatar customization={selfCustomization ?? null} side="player" rankPoints={selfRankPoints} />
-          <span className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
+          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{selfName}</span>
         </div>
         <div className="flex flex-col items-center">
           <div className="scoreline flex h-9 min-w-[88px] items-center justify-center rounded-xl bg-brand-blue px-3 font-poppins text-xl font-black tabular-nums text-white">
@@ -1392,7 +1393,7 @@ export function GridHud({
           )}
         </div>
         <div className="flex min-w-0 items-center justify-end gap-2 max-sm:flex-col-reverse max-sm:gap-0">
-          <span className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{opponent?.username ?? copy.opponent}</span>
+          <span dir="auto" className="max-w-full truncate font-poppins text-xs font-black uppercase text-white">{opponent?.username ?? copy.opponent}</span>
           <MatchHudAvatar
             customization={opponent?.avatarCustomization ?? { base: opponent?.avatarUrl ?? undefined }}
             side="opponent"
@@ -1510,14 +1511,14 @@ export function SeriesSplash({
       <div className="mt-7 grid w-full max-w-md grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex min-w-0 flex-col items-center gap-2">
           <AvatarDisplay customization={selfCustomization} size="lg" shape="square" assetResolver={resolveGridAvatarAsset} />
-          <span className="w-full truncate text-sm font-semibold uppercase">{selfName}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase">{selfName}</span>
         </div>
-        <div className="flex h-[51px] min-w-[120px] items-center justify-center rounded-[20px] bg-brand-blue px-6 text-[32px] font-semibold tabular-nums">
+        <div className="scoreline flex h-[51px] min-w-[120px] items-center justify-center rounded-[20px] bg-brand-blue px-6 text-[32px] font-semibold tabular-nums">
           {myWins}<span className="mx-1.5 text-white/60">–</span>{theirWins}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2">
           <AvatarDisplay customization={opponent?.avatarCustomization ?? { base: opponent?.avatarUrl ?? undefined }} size="lg" shape="square" className="-scale-x-100" assetResolver={resolveGridAvatarAsset} />
-          <span className="w-full truncate text-sm font-semibold uppercase">{opponent?.username ?? copy.opponent}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase">{opponent?.username ?? copy.opponent}</span>
         </div>
       </div>
       <p className="mt-4 text-xs font-black uppercase tracking-wide text-brand-yellow">{lead}</p>
@@ -1788,9 +1789,10 @@ export function GridResultHero({
       <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{copy.title}</p>
       <h1
         className={cn(
-          'mt-2 font-poppins text-[2.5rem] font-black uppercase leading-[1.3] tracking-[0] sm:text-[3rem]',
+          'mt-2 font-poppins text-[length:min(2.5rem,var(--fit))] font-black uppercase leading-[1.3] tracking-[0] sm:text-[3rem]',
           tone === 'win' ? 'text-brand-green' : tone === 'draw' ? 'text-brand-yellow' : 'text-brand-red',
         )}
+        style={fitTitle(title, '5rem')}
       >
         {title}
       </h1>
@@ -1809,11 +1811,11 @@ export function GridResultHero({
             shape="square"
             assetResolver={resolveGridAvatarAsset}
           />
-          <span className="w-full truncate text-sm font-semibold uppercase text-white">{selfName}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase text-white">{selfName}</span>
         </div>
 
         <div className="flex flex-col items-center">
-          <div className="flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 text-2xl font-semibold tabular-nums text-white sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]">
+          <div className="scoreline flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 text-2xl font-semibold tabular-nums text-white sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]">
             <AnimatedCounter from={0} to={myScore} delay={0.25} />
             <span className="mx-1 sm:mx-1.5">:</span>
             <AnimatedCounter from={0} to={theirScore} delay={0.25} />
@@ -1829,7 +1831,7 @@ export function GridResultHero({
             className="-scale-x-100"
             assetResolver={resolveGridAvatarAsset}
           />
-          <span className="w-full truncate text-sm font-semibold uppercase text-white">{opponentName}</span>
+          <span dir="auto" className="w-full truncate text-center text-sm font-semibold uppercase text-white">{opponentName}</span>
         </div>
       </div>
       {friendTargetId && (

@@ -110,7 +110,7 @@ function OptionTile({ option, number, copy, gone, selected, mine, state, pickers
           <DfArtwork art={option.art} className={cn("max-h-full max-w-full", option.art.kind === "flag" ? "w-11 @xl:w-full" : "size-11 @xl:size-full")} />
           {state === "fake" && (
             <motion.span initial={{ scale: 1.8, opacity: 0, rotate: -18 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} transition={{ type: "spring", stiffness: 420, damping: 18 }}
-              className="absolute inset-x-[-6px] top-1/2 -translate-y-1/2 rounded-md border-2 border-brand-red-soft bg-surface-page-alt/90 px-1 py-0.5 text-center text-[10px] font-black uppercase tracking-wider text-brand-red-light @xl:text-sm" style={poppins}>
+              className={cn("absolute inset-x-[-6px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border-2 border-brand-red-soft bg-surface-page-alt/90 px-1 py-0.5 text-center font-black uppercase text-brand-red-light @xl:text-sm", copy.fakeStamp.length > 6 ? "text-[8px]" : "text-[10px] tracking-wider")} style={poppins}>
               {copy.fakeStamp}
             </motion.span>
           )}

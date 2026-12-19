@@ -241,6 +241,21 @@ describe('useFriendLobbyLogic invite links', () => {
     expect(useRealtimeMatchStore.getState().pendingLobbyHandoffCode).toBe('CRE8ED');
   });
 
+  it('creates one room while the move to its link is still on its way, whatever room state arrives meanwhile', async () => {
+    const { rerender } = renderHook(({ roomCode }) => useFriendLobbyLogic({ roomCode, isHost: true, newRoomRoomGame: 'codenames' }), { initialProps: { roomCode: 'new' } });
+    await waitFor(() => expect(mocks.routerReplace).toHaveBeenCalledWith('/friend/room/CRE8ED?source=create'));
+    const creates = () => mocks.socketEmit.mock.calls.filter(([event]) => event === 'lobby:create').length;
+    // The room's state comes and goes (a reconnect, the previous room closing) before the slow route change lands.
+    await act(async () => { useRealtimeMatchStore.getState().setLobby(makeLobby('CRE8ED')); });
+    await act(async () => { useRealtimeMatchStore.setState({ lobby: null }); });
+    rerender({ roomCode: 'new' });
+    await act(async () => { await Promise.resolve(); });
+    expect(creates()).toBe(1);
+    // At the room's own link the guard is open again: it joins by code.
+    rerender({ roomCode: 'CRE8ED' });
+    expect(creates()).toBe(1);
+  });
+
   it('does not expose a stale lobby when the URL invite code points to another room', async () => {
     act(() => {
       useRealtimeMatchStore.getState().setLobby(makeLobby('N3K5UZ'));

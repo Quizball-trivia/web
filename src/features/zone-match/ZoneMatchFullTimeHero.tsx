@@ -6,6 +6,7 @@
  * the classic jump, as their pick isn't sent yet); the loser's is dimmed. The form pills already count this result.
  */
 
+import { fitTitle } from '@/lib/fitTitle';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
@@ -154,7 +155,7 @@ export function FullTimeCards({
   const tone = winner === null ? 'draw' : winner === 'player' ? 'won' : 'lost';
   return (
     <div ref={ref} className="mx-auto w-full max-w-[1100px]" data-zm-ft-hero>
-      <h1 className="text-center font-poppins text-[2.6rem] font-black uppercase leading-[1.2] md:text-[3.5rem]" style={{ color: HEADING_COLOR[tone] }}>
+      <h1 className="text-center font-poppins text-[length:min(2.6rem,var(--fit))] font-black uppercase leading-[1.2] md:text-[3.5rem]" style={{ ...fitTitle(heading), color: HEADING_COLOR[tone] }}>
         {heading}
       </h1>
       {cardW > 0 &&

@@ -336,6 +336,7 @@ export function useFriendLobbyLogic({
 
   useEffect(() => {
     createdRef.current = false;
+    createInFlightRef.current = false;
     leavingRef.current = false;
     initActionRef.current = null;
     analyticsTrackedRef.current = false;
@@ -417,7 +418,9 @@ export function useFriendLobbyLogic({
               : { mode: "friendly" },
       ).then((result) => {
         // null = skipped as a duplicate of the create still in flight: that one clears the flag when it answers.
-        if (result) createInFlightRef.current = false;
+        // Created: held until the page is at the room's own link (a slow move there would otherwise create a second room,
+        // which closes this one while its link may already be shared).
+        if (result && !(result.ok && result.inviteCode)) createInFlightRef.current = false;
         // Left the page before the answer (e.g. its 10 s deadline): no toast on another screen.
         if (!mountedRef.current) return;
         if (result?.ok && result.inviteCode && !leavingRef.current && !inviteJoinCancelledRef.current) {
