@@ -129,8 +129,7 @@ export default function DevAuction2MatchPage() {
     setFx(next);
     const url = new URL(window.location.href);
     const on = SEARCH_FX_KEYS.filter((key) => next[key]);
-    if (on.length) url.searchParams.set('fx', on.length === SEARCH_FX_KEYS.length ? 'all' : on.join(','));
-    else url.searchParams.delete('fx');
+    url.searchParams.set('fx', on.length === 0 ? 'none' : on.length === SEARCH_FX_KEYS.length ? 'all' : on.join(','));
     window.history.replaceState(null, '', url);
   };
   const [selfIndex, setSelfIndex] = useState(0);

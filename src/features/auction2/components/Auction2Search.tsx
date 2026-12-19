@@ -202,6 +202,9 @@ export function Auction2Search({
   const arrivalKey = slots.map((slot) => slot?.userId ?? '').join('|');
   const arrivals = useMemo(() => {
     const now = performance.now();
+    // Whoever left walks in again if he comes back.
+    const here = new Set(slots.map((slot) => slot?.userId));
+    for (const id of [...joinedAt.current.keys()]) if (!here.has(id)) joinedAt.current.delete(id);
     return Array.from({ length: seats }, (_, index) => {
       const slot = slots[index];
       if (!slot) return 0;
@@ -564,7 +567,7 @@ export function Auction2SearchDemo({ total = MAX_SEATS, selfAvatarCustomization,
 }) {
   const [joined, setJoined] = useState(1);
   useEffect(() => {
-    const id = window.setInterval(() => setJoined((value) => (holdAt && value >= holdAt ? value : value >= total + 2 ? 1 : value + 1)), 2600);
+    const id = window.setInterval(() => setJoined((value) => (holdAt && value >= holdAt ? holdAt : value >= total + 2 ? 1 : value + 1)), 2600);
     return () => window.clearInterval(id);
   }, [total, holdAt]);
   const count = Math.min(joined, total);

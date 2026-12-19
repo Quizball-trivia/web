@@ -123,13 +123,22 @@ export function Auction2BiddingScreen({
   const [squadOpen, setSquadOpen] = useState(false);
   const showSquad = () => { if (!wallSquadShown) setSquadOpen(true); };
   const sheetOpen = squadOpen && !wallSquadShown;
+  const sheet = useRef<HTMLDivElement>(null);
   const sheetClose = useRef<HTMLButtonElement>(null);
-  // A modal sheet: focus moves into it, Escape closes it, and focus goes back to what opened it.
+  // A modal sheet: focus moves into it and stays there, Escape closes it, and focus goes back to what opened it.
   useEffect(() => {
     if (!sheetOpen) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     sheetClose.current?.focus();
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setSquadOpen(false); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSquadOpen(false);
+      if (event.key !== 'Tab' || !sheet.current) return;
+      const stops = [...sheet.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]')];
+      const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (document.activeElement !== edge && sheet.current.contains(document.activeElement)) return;
+      event.preventDefault();
+      (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
@@ -251,7 +260,8 @@ export function Auction2BiddingScreen({
               <motion.button
                 key="squad-backdrop"
                 type="button"
-                aria-label={t('common.close')}
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={() => setSquadOpen(false)}
                 className="absolute inset-0 z-30 bg-black/50"
                 initial={{ opacity: 0 }}
@@ -260,6 +270,7 @@ export function Auction2BiddingScreen({
               />
               <motion.div
                 key="squad-sheet"
+                ref={sheet}
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('auction2.mySquad')}

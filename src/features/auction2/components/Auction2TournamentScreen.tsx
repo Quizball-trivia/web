@@ -633,7 +633,7 @@ function LeagueTable({
                   <span className="flex min-w-0 flex-col gap-1.5">
                     <span className={`truncate text-sm uppercase ${text}`} style={{ ...poppins, fontWeight: 900 }}>{seat?.displayName ?? ''}</span>
                     {form && (
-                      <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" aria-label={results.join(' ')}>
+                      <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={results.join(' ') || undefined}>
                         {results.map((result, index) => (
                           <span
                             key={index}
