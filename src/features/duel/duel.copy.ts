@@ -203,7 +203,7 @@ const es: DuelCopy = {
     go: "¡A jugar!",
     startsIn: "Arranca en",
     rules: {
-      pistas: ["Las mismas pistas para los dos, una por vez.", "El primero que lo saca suma 11 − pistas.", "Si le fallas, tu rival tiene hasta 3 pistas más."],
+      pistas: ["Las mismas pistas para los dos, una por vez.", "El primero que lo saca suma 11 − pistas.", "Si fallas, tu rival tiene hasta 3 pistas más."],
       buscaminas: ["Elijan jugadores por turnos.", "Si tocas un impostor, suma tu rival.", "Si encuentran los 12, suman los dos."],
       ultimo: ["Por turnos, digan respuestas de la categoría, sin repetir.", "20 s por turno, cada vez menos. Si se te acaba o fallas 3 veces, pierde la categoría.", "Gana el primero en llevarse 3 categorías."],
       minuto: ["El mismo gol para los dos: escriban el minuto.", "Minuto exacto: 3 puntos. Si no, el que queda más cerca suma 1.", "Nadie ve el minuto del otro hasta que responden los dos."],

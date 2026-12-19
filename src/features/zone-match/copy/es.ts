@@ -480,7 +480,7 @@ export const es: ZoneMatchCopy = {
     callWaitSub: 'Espera tu turno. Lo que elija tu rival ya no será para ti.',
     youNext: 'Después eliges tú.',
     theyAgain: '{name} elige dos veces seguidas.',
-    statsLegend: '% = con qué frecuencia acertáis en esa categoría',
+    statsLegend: '% = con qué frecuencia aciertan en esa categoría',
   },
   loadout: {
     tooMuchInPlace: '{card} cuesta {cost}⚡; cuesta demasiado para sustituir a {other}',

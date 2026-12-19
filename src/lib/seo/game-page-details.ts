@@ -658,7 +658,7 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
       "Pistas futboleras es un juego de adivinar el jugador con una escalera de pistas. Cada día hay diez futbolistas ocultos y cada uno tiene diez pistas que arrancan vagas —de qué continente es, en qué puesto juega, con qué pierna le pega— y terminan con los datos que lo delatan: una final famosa, un pase, un récord.",
       "Tú decides cuántas pistas necesitas. Si escribes el apellido correcto con la primera pista ganas diez puntos, y cada pista que revelas baja un punto lo que está en juego, hasta un solo punto con la décima. Errarle no es el final: tienes un intento más y como máximo tres pistas para corregirlo.",
       "Cada día a la medianoche (hora de Argentina) llegan diez jugadores nuevos. Sin cuenta juegas las pistas de los días anteriores y ves todas las respuestas; con tu cuenta juegas las de hoy, entras al ranking del día y sumas racha. Al final tienes diez cuadraditos de colores para compartir.",
-      "También puedes jugar Pistas futboleras 1 contra 1 con un amigo online: mándale el link de la sala, ven las mismas pistas al mismo tiempo y el primero que escribe el apellido correcto se lleva los puntos. Si le fallas, tu rival tiene como máximo tres pistas más para sacarlo.",
+      "También puedes jugar Pistas futboleras 1 contra 1 con un amigo online: mándale el link de la sala, ven las mismas pistas al mismo tiempo y el primero que escribe el apellido correcto se lleva los puntos. Si fallas, tu rival tiene como máximo tres pistas más para sacarlo.",
     ],
     tr: [
       "Futbolcu Tahmin Etme Oyunu, ipucu merdiveniyle oynanan bir futbolcu tahmin oyunudur. Her gün on gizli futbolcu var ve her birinin belirsizden kesine giden on ipucu var.",

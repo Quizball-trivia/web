@@ -1666,7 +1666,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Reta a un amigo a un partido de trivia de fútbol en Quizball. Crea o únete a una partida amistosa en tu navegador.",
       title: "Juega un partido amistoso de trivia de fútbol",
       intro: "Juega un partido de trivia futbolera con un amigo. Crea una sala o únete con la invitación y responded cara a cara. Los puntos de clasificación y los premios de la Weekend League pertenecen a sus modos competitivos.",
-      howToPlay: ["Crea una sala y comparte la invitación, o únete a la sala de un amigo.", "Los dos respondéis las mismas preguntas contrarreloj.", "Las respuestas correctas más rápidas puntúan más.", "Gana quien tenga más puntos tras la última pregunta."],
+      howToPlay: ["Crea una sala y comparte la invitación, o únete a la sala de un amigo.", "Los dos responden las mismas preguntas contrarreloj.", "Las respuestas correctas más rápidas puntúan más.", "Gana quien tenga más puntos tras la última pregunta."],
       reward: "Los amistosos no dan puntos de clasificación.",
     },
     tr: {
@@ -2254,7 +2254,7 @@ const LIVE_GAME_PAGES: GamePageEntry[] = [
       metaDescription: "Pistas futboleras online: 10 jugadores por día con 10 pistas cada uno. Adivina con la primera y ganas 10 puntos, o juega 1 vs 1 contra un amigo.",
       title: "Pistas futboleras",
       intro: "Un futbolista oculto y diez pistas que van de lo más difícil a lo más fácil. Pide las pistas de a una, escribe el apellido cuando lo tengas y suma hasta 10 puntos por jugador. Diez jugadores nuevos cada día.",
-      howToPlay: ["La primera pista es gratis: de dónde es, en qué puesto juega, un dato vago…", "Revela pistas de a una. Cada pista que abres baja los puntos en juego de 10 a 1.", "Escribe el apellido (las tildes no importan). Si le fallas, tienes un intento más y como máximo tres pistas.", "Diez jugadores por día, 100 puntos como máximo. Comparte tus diez cuadraditos."],
+      howToPlay: ["La primera pista es gratis: de dónde es, en qué puesto juega, un dato vago…", "Revela pistas de a una. Cada pista que abres baja los puntos en juego de 10 a 1.", "Escribe el apellido (las tildes no importan). Si fallas, tienes un intento más y como máximo tres pistas.", "Diez jugadores por día, 100 puntos como máximo. Comparte tus diez cuadraditos."],
       reward: "Sin cuenta juegas los días anteriores; con tu cuenta, las pistas de hoy, tu racha y el ranking del día.",
     },
     tr: {

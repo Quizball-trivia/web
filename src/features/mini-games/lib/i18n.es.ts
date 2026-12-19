@@ -391,7 +391,7 @@ export const ES: Record<string, string> = {
   "Golden Goal": "Gol de Oro",
   "Sudden death — push the ball into their net": "Muerte súbita: mete el balón en su portería",
   "Round": "Ronda",
-  "Both of you answer the same question — faster and righter pushes the ball. Reach ±{n} and it is a goal. First goal wins.": "Ambos respondéis la misma pregunta: el más rápido y certero avanza. Llega a ±{n} y es gol. El primero en marcar gana.",
+  "Both of you answer the same question — faster and righter pushes the ball. Reach ±{n} and it is a goal. First goal wins.": "Ambos responden la misma pregunta: el más rápido y certero avanza. Llega a ±{n} y es gol. El primero en marcar gana.",
   "AI net": "Portería IA",
   "Your attack": "Tu ataque",
   "GOLDEN GOAL!": "¡GOL DE ORO!",

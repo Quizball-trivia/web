@@ -28,7 +28,7 @@ const es = {
     lines: [
       "10 jugadores por día, cada uno con 10 pistas que van de lo más difícil a lo más fácil.",
       "Adivina con la primera pista y ganas 10 puntos. Cada pista que pides resta 1.",
-      "Escribe el apellido (las tildes no importan). Si le fallas, tienes 1 intento más y como máximo 3 pistas.",
+      "Escribe el apellido (las tildes no importan). Si fallas, tienes 1 intento más y como máximo 3 pistas.",
     ],
     start: "Jugar",
     resume: (n: number) => `Seguir · jugador ${n}`,

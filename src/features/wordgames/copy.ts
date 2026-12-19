@@ -72,7 +72,7 @@ const shared = {
     exit: "Salir", you: "Tú", rival: "Rival", placeholder: "Escribe un futbolista", say: "Enviar", won: "¡Ganaste el partido!", lost: "Perdiste el partido", draw: "Empate",
     youWon: "¡Ganaste!", tieFirst: "¡Empate en el primer puesto!", youPlace: (n: number) => `Quedaste ${n}º`, left: "Se fue", away: "Desconectado", backToRoom: "Volver a la sala",
     rivalLeft: "Tu rival se fue.", offline: "Sin conexión: reconectando…", leave: "Salir del partido", leaveConfirm: "¿Salir del partido? No vas a poder volver a entrar.", leaveYes: "Salir", leaveNo: "Seguir jugando",
-    iWasRight: "Lo escribe bien", reported: "Gracias, lo vamos a revisar.", startsIn: "Empieza",
+    iWasRight: "Lo escribí bien", reported: "Gracias, lo vamos a revisar.", startsIn: "Empieza",
   },
   ka: {
     exit: "გასვლა", you: "შენ", rival: "მეტოქე", placeholder: "დაწერე ფეხბურთელი", say: "გაგზავნა", won: "მატჩი მოიგე!", lost: "მატჩი წააგე", draw: "ფრე",
