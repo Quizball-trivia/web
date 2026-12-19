@@ -13,7 +13,7 @@ import { attemptOf, guestAttemptTransport } from "@/features/daily/verified/atte
 
 const COPY: Record<Locale, { resultCta: string; loadError: string; retry: string }> = {
   en: { resultCta: "Sign up to get on the leaderboard", loadError: "Today's game didn't load.", retry: "Try again" },
-  es: { resultCta: "Creá tu cuenta y entrá al ranking", loadError: "No pudimos cargar el juego de hoy.", retry: "Reintentar" },
+  es: { resultCta: "Crea tu cuenta y entra al ranking", loadError: "No pudimos cargar el juego de hoy.", retry: "Reintentar" },
   ka: { resultCta: "შექმენი ანგარიში და მოხვდი რეიტინგში", loadError: "დღევანდელი თამაში ვერ ჩაიტვირთა.", retry: "თავიდან ცდა" },
   tr: { resultCta: "Hesap oluştur, sıralamaya gir", loadError: "Bugünün oyunu yüklenemedi.", retry: "Tekrar dene" },
   ru: { resultCta: "Зарегистрируйся, чтобы попасть в рейтинг", loadError: "Сегодняшняя игра не загрузилась.", retry: "Попробуй ещё раз" },

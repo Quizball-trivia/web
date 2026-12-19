@@ -31,6 +31,12 @@ const SIDE_RING: Record<DuelSide, string> = { player: 'ring-brand-blue', opponen
 const SIDE_BG: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-brand-red-soft' };
 const other = (side: DuelSide): DuelSide => (side === 'player' ? 'opponent' : 'player');
 
+/** A long word (GUARDIANES, TRASFERIMENTI) does not fit a phone's category tile at the normal size: smaller instead of broken. */
+const nameSize = (name: string) => {
+  const longest = Math.max(...name.split(/\s+/).map((word) => word.length));
+  return longest >= 11 ? 'text-[8.5px] tracking-tight' : longest >= 9 ? 'text-[10px]' : 'text-[12px]';
+};
+
 function Art({ category, className }: { category: Category; className?: string }) {
   if (category.imageUrl) return <img src={category.imageUrl} alt="" draggable={false} className={cn('object-cover', className)} />;
   return <span className={cn('flex items-center justify-center bg-white/[0.06] text-2xl leading-none', className)}>{category.icon ?? '⚽'}</span>;
@@ -151,7 +157,7 @@ function HandRow({ side, seat, ids, auto, byId, active, className }: { side: Due
       className={cn('flex min-w-0 items-center gap-2 rounded-[12px] px-2 py-1.5 ring-1 transition-[box-shadow,background-color] md:px-3 md:py-2', active ? cn('ring-2', SIDE_RING[side], side === 'player' ? 'bg-brand-blue/15' : 'bg-brand-red/15') : 'bg-surface-page/80 ring-white/10', className)}
       data-zm-draft-hand={side} data-active={active || undefined}>
       <div className="flex w-[52px] shrink-0 flex-col gap-0.5 md:w-[80px] lg:w-[112px] xl:w-[150px]">
-        <span className={cn('truncate text-[11px] uppercase leading-tight md:text-[13px] xl:text-[15px]', SIDE_TEXT[side])} style={poppins}>{side === 'player' ? c.common.you : seat.name}</span>
+        <span dir="auto" className={cn('max-w-full self-start truncate text-[11px] uppercase leading-tight md:text-[13px] xl:text-[15px]', SIDE_TEXT[side])} style={poppins}>{side === 'player' ? c.common.you : seat.name}</span>
         <span className="flex items-center gap-1 text-[10px] tabular-nums leading-none text-white/55 md:text-[12px] xl:text-[13px]" style={poppins}>
           {ids.length}/{CATEGORY_COUNT}
           {active && <span className={cn('size-1.5 animate-pulse rounded-full', SIDE_BG[side])} aria-hidden />}
@@ -238,7 +244,7 @@ function PoolCard({ category, draft, state, best, banning, disabled, index, take
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-1 md:px-3 md:pb-3 md:pt-2">
-        <span className="line-clamp-2 text-[12px] uppercase leading-tight text-white md:min-h-[2.4em] md:text-[14px] xl:text-[16px]" style={poppins}>{category.name}</span>
+        <span className={cn('line-clamp-2 uppercase text-white md:min-h-[2.4em] md:text-[14px] xl:text-[16px]', nameSize(category.name), 'leading-tight md:leading-tight md:tracking-normal xl:leading-tight')} style={poppins}>{category.name}</span>
         {banned && (
           <span className="text-[10px] uppercase text-brand-red-soft md:text-[12px]" style={poppins}>
             {state.by.length === 2 ? c.draft.banned : state.by[0] === 'player' ? c.draft.yourBan : c.draft.theirBan}

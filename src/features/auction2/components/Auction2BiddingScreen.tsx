@@ -414,8 +414,8 @@ function RoomDock({
         <div className="flex min-w-0 items-center gap-2">
           {lot.manager ? <ManagerBadge /> : <CardPositions footballer={footballer} />}
           <div className="min-w-0">
-            <p className="flex items-center gap-2 truncate text-sm text-white @xl:uppercase @2xl:text-base" style={heavy}>
-              <span className="truncate">{footballer.name}</span>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-white @xl:uppercase @2xl:text-base" style={heavy}>
+              <span className="min-w-0 max-w-full truncate">{footballer.name}</span>
               <VersionTag version={footballer.version} size="sm" />
             </p>
             {details.length > 0 && <p className="truncate text-[11px] text-white/55 @2xl:text-xs" style={poppins}>{details.join(' · ')}</p>}
@@ -505,7 +505,7 @@ function SeatStrip({
             <SeatAvatar seat={seat} size={36} selfCustomization={isSelf ? selfCustomization : null} />
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1 text-xs text-white sm:text-sm" style={poppins}>
-                <span className="truncate">{seat.displayName}</span>
+                <span dir="auto" className="truncate">{seat.displayName}</span>
                 {isSelf && <span className="shrink-0 text-[10px] uppercase text-brand-yellow">{t('auctionGame.you')}</span>}
               </span>
               <span className="mt-1 flex items-center gap-2 text-[11px] tabular-nums text-white/70 sm:text-xs" style={poppins}>

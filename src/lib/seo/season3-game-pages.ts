@@ -43,7 +43,7 @@ export const SEASON3_PAGE_COPY: Record<Season3PageSlug, Record<Locale, Omit<Game
       intro: "Un quiz de fútbol en vivo contra un rival. Cada uno elige cinco categorías, atacáis por turnos y cada acierto hace avanzar el balón. Márcale más goles a tu rival en diez rondas para ganar.",
       howToPlay: [
         "Lleva hasta tres comodines al partido y busca un rival.",
-        "Cada uno veta una categoría y luego elegís por turnos cinco cada uno.",
+        "Cada uno veta una categoría y luego eliges por turnos cinco cada uno.",
         "En tu ataque, elige una de tus categorías. Gana la pregunta y el balón avanza una zona; gánala en el campo rival y marcas.",
         "¿Aciertan los dos? Decide una pregunta numérica: gana la respuesta más cercana. ¿Empate tras diez rondas? Penaltis.",
       ],
@@ -499,7 +499,7 @@ export const SEASON3_PAGE_DETAILS: Record<Season3PageSlug, Record<SeoPageLocale,
       "დახმარებები მაღაზიაში ქოინებით იყიდება. მატჩში სამამდე წაიღე: თითოეული ერთხელ მუშაობს და იხარჯება მხოლოდ მაშინ, როცა გამოიყენებ. სტუმრები დახმარებების გარეშე თამაშობენ. ათი რაუნდის შემდეგ ფრეა? პენალტები: დამრტყმელი და მეკარე ერთსა და იმავე კითხვას პასუხობენ, ხოლო მეკარეზე სწრაფი სწორი პასუხი გოლია. თითოეულს ხუთი, შემდეგ — პირველ შეცდომამდე.",
     ],
     es: [
-      "Kick Off es el quiz de fútbol 1 contra 1 en vivo de Quizball. Cuando encuentras rival, los dos elegís de la misma lista de categorías: cada uno veta una en secreto y luego elegís por turnos hasta tener cinco cada uno. Una categoría que se lleva uno ya no está para el otro, y cada veto y cada elección van contra el reloj.",
+      "Kick Off es el quiz de fútbol 1 contra 1 en vivo de Quizball. Cuando encuentras rival, los dos eliges de la misma lista de categorías: cada uno veta una en secreto y luego eliges por turnos hasta tener cinco cada uno. Una categoría que se lleva uno ya no está para el otro, y cada veto y cada elección van contra el reloj.",
       "Una moneda decide quién saca. El partido dura diez rondas, cinco ataques cada uno. En tu ataque eliges una de tus categorías y los dos respondéis la misma pregunta. Gana el duelo y el balón avanza una zona; gánalo en el campo rival y marcas. Si aciertan los dos, una pregunta numérica decide el duelo y gana la respuesta más cercana. Si fallan los dos, el balón cambia de manos. Un defensor que acierta cuando el atacante falla roba el balón y lo lleva hacia delante, y cerca de la portería eso es gol directo.",
       "Los comodines se compran con monedas en la tienda. Lleva hasta tres a un partido: cada uno funciona una vez y solo se gasta cuando lo usas. Los invitados juegan sin comodines. ¿Empate tras diez rondas? Penaltis: el que tira y el portero responden la misma pregunta, y un acierto más rápido que el del portero es gol. Cinco cada uno y luego muerte súbita.",
     ],

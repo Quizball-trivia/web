@@ -47,7 +47,7 @@ export function decodePistasShare(code: string | null | undefined, today: string
 }
 
 export const PISTAS_SHARE_COPY: Record<ShareLocale, { brandA: string; brandB: string; points: string; challenge: string; title: (n: number, s: number) => string; description: string; open: string }> = {
-  es: { brandA: "Pistas", brandB: "futboleras", points: "/100", challenge: "¿Me superás?", title: (n, s) => `Pistas futboleras #${n}: ${s}/100`, description: "10 jugadores ocultos, 10 pistas cada uno. Adiviná con menos pistas y sumá más puntos.", open: "Jugar Pistas futboleras" },
+  es: { brandA: "Pistas", brandB: "futboleras", points: "/100", challenge: "¿Me superas?", title: (n, s) => `Pistas futboleras #${n}: ${s}/100`, description: "10 jugadores ocultos, 10 pistas cada uno. Adivina con menos pistas y suma más puntos.", open: "Jugar Pistas futboleras" },
   en: { brandA: "Football", brandB: "Clues", points: "/100", challenge: "Can you beat me?", title: (n, s) => `Football Clues #${n}: ${s}/100`, description: "10 hidden players, 10 clues each. Guess with fewer clues to score more.", open: "Play Football Clues" },
   ka: { brandA: "საფეხბურთო", brandB: "მინიშნებები", points: "/100", challenge: "მაჯობებ?", title: (n, s) => `საფეხბურთო მინიშნებები #${n}: ${s}/100`, description: "10 დამალული მოთამაშე, თითოეულს 10 მინიშნება.", open: "ითამაშე" },
   tr: { brandA: "Futbolcu", brandB: "Tahmini", points: "/100", challenge: "Beni geçebilir misin?", title: (n, s) => `Futbolcu Tahmin Etme Oyunu #${n}: ${s}/100`, description: "10 gizli oyuncu, her birine 10 ipucu. Daha az ipucuyla bil, daha çok puan al.", open: "Oyna" },

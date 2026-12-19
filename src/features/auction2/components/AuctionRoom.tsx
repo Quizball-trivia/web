@@ -375,7 +375,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             >
               <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[11cqw]' : 'max-w-[18cqw] @2xl:max-w-[min(10rem,15cqw)] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} @2xl:uppercase`} style={heavy}>
                 {leading && <Crown className={`size-3 shrink-0 text-brand-yellow ${compact ? '' : '@2xl:size-4'}`} aria-hidden="true" />}
-                <span className="truncate">{seat.displayName}</span>
+                <span dir="auto" className="truncate">{seat.displayName}</span>
               </span>
               {seat.forfeited ? (
                 <span className="text-[11px] text-white/70 @2xl:text-sm" style={poppins}>{t('auction2.left')}</span>

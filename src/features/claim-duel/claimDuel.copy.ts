@@ -22,8 +22,8 @@ const COPY: Record<WordLocale, ClaimCopy> = {
   es: {
     countdown: {
       brand: ["Contrarreloj", "futbolera"], rule: "La misma lista para los dos. Quien nombra primero una respuesta, se la queda.", listOf: (n, of) => `Lista ${n} / ${of}`,
-      found: (n, of) => `${n} de ${of} nombradas`, placeholder: "Escribí una respuesta", nothing: "Todavía nadie nombró ninguna",
-      refused: { not_on_list: "No está en la lista", already_taken: "Esa ya la tiene tu rival", already_yours: "Esa ya la tenés" },
+      found: (n, of) => `${n} de ${of} nombradas`, placeholder: "Escribe una respuesta", nothing: "Todavía nadie nombró ninguna",
+      refused: { not_on_list: "No está en la lista", already_taken: "Esa ya la tiene tu rival", already_yours: "Esa ya la tienes" },
       closed: "Se acabó el tiempo", cleared: "¡Todas nombradas!", missed: "Nadie nombró", next: "Ya viene la próxima lista…", last: "Era la última lista", stat: "Respuestas",
     },
     career: {
