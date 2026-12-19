@@ -1,6 +1,7 @@
 "use client";
 
 import { reloadGame } from "@/lib/reloadGame";
+import { onlineCopy } from "@/features/online-kit/copy";
 import { OnlineMatchEnded } from "@/features/online-kit/OnlineMatchEnded";
 import { onlineGameById, onlineQueuePath } from "@/features/online-kit/onlineGames";
 import { useEffect, useState, type ComponentType } from "react";
@@ -147,6 +148,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
+  const roomLabel = online ? onlineCopy(locale).result[online.table ? "findTable" : "findNew"] : undefined;
   const exit = () => router.push("/play");
   const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
 
@@ -163,7 +165,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <p role="alert" className="text-white/80">{copy.errors[fatal] ?? copy.errors.default}</p>
-        <button type="button" onClick={toRoom} className={quiet} style={poppins}>{copy.backToRoom}</button>
+        <button type="button" onClick={toRoom} className={quiet} style={poppins}>{roomLabel ?? copy.backToRoom}</button>
       </div>
     );
   } else if (!snapshot && !SEASON_3_ENABLED) {
@@ -186,9 +188,9 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
   } else if (snapshot.status === "cancelled" && online && !online.table) {
     results = <OnlineMatchEnded snapshot={snapshot} locale={locale} onFindNew={toRoom} onExit={exit} />;
   } else if (snapshot.status === "cancelled") {
-    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} message={view && screens.cancelled ? screens.cancelled(view, locale, snapshot) : null} />;
+    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} roomLabel={roomLabel} message={view && screens.cancelled ? screens.cancelled(view, locale, snapshot) : null} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
-    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "ready" && screens.ReadyGate) {
     body = (
       <screens.ReadyGate snapshot={snapshot} seconds={screens.clockless ? null : gateSeconds} error={error ? copy.errors[error] ?? copy.errors.default : null}
@@ -227,15 +229,15 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
       </div>
     );
   } else if (snapshot.status === "completed" && !view && snapshot.me.admitted) {
-    body = <AproximadoNotice kind="finished" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="finished" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (!snapshot.me.admitted && !snapshot.me.left) {
-    body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "completed" && view) {
     wide = screens.wide(view);
     onStage = snapshot.me.admitted;
     results = <screens.Results view={view} snapshot={snapshot} locale={locale} onRoom={toRoom} onExit={exit} />;
   } else if (!snapshot.me.active) {
-    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} message={view && screens.removed ? screens.removed(view, locale, snapshot) : null} />;
+    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} message={view && screens.removed ? screens.removed(view, locale, snapshot) : null} />;
   } else if (view) {
     wide = screens.wide(view);
     full = screens.full?.(view) ?? false;

@@ -4,7 +4,7 @@ import { reloadGame } from "@/lib/reloadGame";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
-import type { RealtimePrincipal } from "@/lib/realtime/realtime-principal";
+import { ensureGuestPrincipal, type RealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useAuthStore } from "@/stores/auth.store";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
@@ -55,6 +55,21 @@ export function RoomConnecting({ error, fatal, connected, resync, principal, gue
     else if (identifying) void useAuthStore.getState().bootstrap({ force: true });
     else reloadGame();
   };
+  // The internet is back: try again by itself. A guest whose sign-in failed offline has nothing else that would retry it;
+  // a socket reconnects on its own and only needs its full wait again.
+  useEffect(() => {
+    if (fatal) return;
+    const onOnline = () => {
+      setStalledAt(null);
+      setTries((n) => n + 1);
+      if (connected) resync();
+      else if (guestStatus === "refused") void ensureGuestPrincipal(locale);
+      // Still signing in since before the internet came back: that attempt may yet fail, so one more follows it.
+      else if (guestStatus === "resolving") void ensureGuestPrincipal(locale).then((guest) => guest ?? ensureGuestPrincipal(locale));
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [fatal, connected, resync, guestStatus, locale]);
   const stuck = fatal ?? (error || stalled || guestStatus === "refused" ? error ?? "default" : null);
   if (overlay && !stuck) {
     return (
@@ -67,7 +82,7 @@ export function RoomConnecting({ error, fatal, connected, resync, principal, gue
   }
   return (
     <div className={overlay ? "m-auto flex flex-col items-center gap-4 rounded-2xl bg-black/65 p-6 text-center backdrop-blur" : "flex flex-1 flex-col items-center justify-center gap-4 text-center"} data-room-connecting>
-      {stuck ? <p className="text-white/80">{copy.errors[stuck] ?? copy.errors.default}</p> : <Loader2 className="size-8 animate-spin text-white/60" />}
+      {stuck ? <p className="text-white/80">{stuck === "default" ? copy.connectFailed : copy.errors[stuck] ?? copy.connectFailed}</p> : <Loader2 className="size-8 animate-spin text-white/60" />}
       {!stuck && <p className="text-sm text-white/60">{copy.connecting}</p>}
       {stuck && (
         <div className="flex gap-2">

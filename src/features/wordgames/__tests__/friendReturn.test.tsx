@@ -30,3 +30,18 @@ it.each([
   fireEvent.click(screen.getByText("Again"));
   expect(push).toHaveBeenLastCalledWith(dest);
 });
+
+it.each([
+  { game: "football_treble", lobbyId: null, label: "Find a new table", dest: "/online/football-treble" },
+  { game: "tenable", lobbyId: null, label: "Find new opponent", dest: "/online/tenable" },
+  { game: "football_treble", lobbyId: "friendly", label: "Back to the room", dest: "/play/friend" },
+])("out of $game ($lobbyId): the button says $label and leads there", ({ game, lobbyId, label, dest }) => {
+  state.lobby = null;
+  const room = { snapshot: {
+    game, lobbyId, status: "active", view: {}, me: { active: false, admitted: true }, seats: [],
+  } } as unknown as RoomConnection<never>;
+  const screens = { wide: () => false, Results: () => null, Board: () => null, brand: () => ["A", "B"] } satisfies RoomGameScreens<object, never>;
+  render(<RoomGameShell room={room} screens={screens} />);
+  fireEvent.click(screen.getByText(label));
+  expect(push).toHaveBeenLastCalledWith(dest);
+});
