@@ -111,6 +111,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
+  const roomLabel = online ? onlineCopy(locale).result.findNew : undefined;
   const exit = () => router.push("/play");
 
   const playerCount = snapshot?.seats.filter(s => s.seat !== null).length ?? 0;
@@ -125,7 +126,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <p role="alert" className="text-white/80">{copy.errors[fatal] ?? copy.errors.default}</p>
-        <button type="button" onClick={toRoom} className="h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>{copy.backToRoom}</button>
+        <button type="button" onClick={toRoom} className="h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
       </div>
     );
   } else if (!snapshot) {
@@ -133,26 +134,26 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   } else if (snapshot.status === "cancelled" && online) {
     return <OnlineMatchEnded snapshot={snapshot} locale={locale} onFindNew={toRoom} onExit={exit} />;
   } else if (snapshot.status === "cancelled") {
-    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
-    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "ready") {
     // Leaving the gate waits for the server: its next state shows the "you left" notice (or the cancelled one).
     body = <Gate snapshot={snapshot} locale={locale} secondsLeft={secondsLeft} error={error} leaving={leavingGate}
       onLeave={() => { clearError(); setLeavingGate(true); room.leave(); }} />;
   } else if (snapshot.status === "completed" && !view && snapshot.me.admitted) {
     // A finished match whose questions are gone (retention): the result stands, the board cannot be rebuilt.
-    body = <AproximadoNotice kind="finished" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="finished" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (!snapshot.me.admitted && !snapshot.me.left) {
-    body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="excluded" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "completed" && view) {
     // Its own full screen, outside AproximadoFrame: it needs the same reduced-motion policy.
     // (A ranked 1v1 uses the podium with the rank panel; the party screen is for rooms.)
     if (layout === "party" && !online) return <MotionConfig reducedMotion="user"><AproximadoPartyResults view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit} /></MotionConfig>;
     body = <AproximadoPodium view={{ ...view, phase: "over" }} locale={locale} onRoom={toRoom} onExit={exit}
-      extra={online ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" /> : null} roomLabel={online ? onlineCopy(locale).result.findNew : undefined} />;
+      extra={online ? <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/play" /> : null} roomLabel={roomLabel} />;
   } else if (!snapshot.me.active) {
-    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} />;
+    body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (view?.phase === "intro") {
     body = <AproximadoIntro seats={view.seats} mySeat={view.mySeat} scoring={view.scoring} locale={locale} secondsLeft={secondsLeft} />;
   } else if (view) {

@@ -443,8 +443,11 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
 }
 
 /** A full-screen notice: the match was cancelled, you left it, or it started without you. */
-/** `message`: a game's own title and text for this notice (why its match was cancelled), instead of the generic one. */
-export function AproximadoNotice({ kind, locale, onRoom, message }: { kind: "cancelled" | "left" | "excluded" | "finished"; locale: string; onRoom: () => void; message?: readonly [string, string] | null }) {
+/**
+ * `message`: a game's own title and text for this notice (why its match was cancelled), instead of the generic one.
+ * `roomLabel`: what the button says when there is no room to go back to (an online match searches again).
+ */
+export function AproximadoNotice({ kind, locale, onRoom, message, roomLabel }: { kind: "cancelled" | "left" | "excluded" | "finished"; locale: string; onRoom: () => void; message?: readonly [string, string] | null; roomLabel?: string }) {
   const copy = aproximadoCopy(locale);
   const [title, text] = message ?? (kind === "cancelled" ? [copy.cancelledTitle, copy.cancelledText] : kind === "left" ? [copy.youLeftTitle, copy.youLeftText]
     : kind === "finished" ? [copy.finishedTitle, copy.finishedText] : [copy.excludedTitle, copy.excludedText]);
@@ -452,7 +455,7 @@ export function AproximadoNotice({ kind, locale, onRoom, message }: { kind: "can
     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-black" style={poppins}>{title}</p>
       <p className="max-w-xs text-sm text-white/70">{text}</p>
-      <button type="button" onClick={onRoom} className="mt-4 h-12 w-full max-w-xs rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{copy.backToRoom}</button>
+      <button type="button" onClick={onRoom} className="mt-4 h-12 w-full max-w-xs rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
     </div>
   );
 }

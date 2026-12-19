@@ -36,6 +36,8 @@ export interface OnlineCopy {
     guestBody: string;
     signUp: string;
     findNew: string;
+    /** The same at a table of several players. */
+    findTable: string;
     table: string;
     exit: string;
   };
@@ -89,6 +91,7 @@ const en: OnlineCopy = {
     guestBody: "This rank lives on this device for now. A free account keeps it for good.",
     signUp: "Create free account",
     findNew: "Find new opponent",
+    findTable: "Find a new table",
     table: "Table",
     exit: "Exit",
   },
@@ -142,6 +145,7 @@ const es: OnlineCopy = {
     guestBody: "Por ahora este rango vive en este dispositivo. Con una cuenta gratis lo conservas.",
     signUp: "Crear cuenta gratis",
     findNew: "Buscar otro rival",
+    findTable: "Buscar otra mesa",
     table: "Tabla",
     exit: "Salir",
   },
@@ -195,6 +199,7 @@ const ka: OnlineCopy = {
     guestBody: "ეს რანგი ჯერჯერობით მხოლოდ ამ მოწყობილობაზეა. უფასო ანგარიში მას სამუდამოდ შეინახავს.",
     signUp: "უფასო ანგარიშის შექმნა",
     findNew: "ახალი მეტოქის ძებნა",
+    findTable: "ახალი მაგიდის ძებნა",
     table: "ცხრილი",
     exit: "გასვლა",
   },
@@ -248,6 +253,7 @@ const tr: OnlineCopy = {
     guestBody: "Bu derece şimdilik yalnızca bu cihazda. Ücretsiz bir hesap onu kalıcı yapar.",
     signUp: "Ücretsiz hesap oluştur",
     findNew: "Yeni rakip bul",
+    findTable: "Yeni masa bul",
     table: "Tablo",
     exit: "Çık",
   },
@@ -301,6 +307,7 @@ const ru: OnlineCopy = {
     guestBody: "Пока этот ранг хранится только на этом устройстве. Бесплатный аккаунт сохранит его навсегда.",
     signUp: "Создать бесплатный аккаунт",
     findNew: "Найти нового соперника",
+    findTable: "Найти новый стол",
     table: "Таблица",
     exit: "Выйти",
   },
@@ -354,6 +361,7 @@ const pt: OnlineCopy = {
     guestBody: "Por enquanto este rank fica só neste aparelho. Uma conta grátis guarda ele de vez.",
     signUp: "Criar conta grátis",
     findNew: "Procurar outro adversário",
+    findTable: "Procurar outra mesa",
     table: "Tabela",
     exit: "Sair",
   },
@@ -407,6 +415,7 @@ const de: OnlineCopy = {
     guestBody: "Dieser Rang liegt vorerst nur auf diesem Gerät. Mit einem kostenlosen Konto bleibt er dir.",
     signUp: "Kostenloses Konto erstellen",
     findNew: "Neuen Gegner suchen",
+    findTable: "Neuen Tisch suchen",
     table: "Tabelle",
     exit: "Beenden",
   },
@@ -460,6 +469,7 @@ const id: OnlineCopy = {
     guestBody: "Untuk saat ini, peringkat ini tersimpan di perangkat ini. Akun gratis akan menyimpannya permanen.",
     signUp: "Buat akun gratis",
     findNew: "Cari lawan baru",
+    findTable: "Cari meja baru",
     table: "Klasemen",
     exit: "Keluar",
   },
@@ -513,6 +523,7 @@ const ar: OnlineCopy = {
     guestBody: "هذا التصنيف محفوظ على هذا الجهاز مؤقتًا. يضمن لك الحساب المجاني الاحتفاظ به.",
     signUp: "إنشاء حساب مجاني",
     findNew: "البحث عن خصم جديد",
+    findTable: "البحث عن مباراة جديدة",
     table: "الجدول",
     exit: "خروج",
   },
@@ -566,6 +577,7 @@ const it: OnlineCopy = {
     guestBody: "Per ora il tuo grado è salvato solo su questo dispositivo. Con un account gratuito lo conserverai per sempre.",
     signUp: "Crea un account gratis",
     findNew: "Trova un nuovo avversario",
+    findTable: "Trova un nuovo tavolo",
     table: "Classifica",
     exit: "Esci",
   },
@@ -619,6 +631,7 @@ const fr: OnlineCopy = {
     guestBody: "Pour l'instant, ce rang n'existe que sur cet appareil. Un compte gratuit le conserve.",
     signUp: "Créer un compte gratuit",
     findNew: "Trouver un nouvel adversaire",
+    findTable: "Trouver une nouvelle table",
     table: "Classement",
     exit: "Quitter",
   },
@@ -672,6 +685,7 @@ const el: OnlineCopy = {
     guestBody: "Προς το παρόν αυτή η κατάταξη υπάρχει μόνο σε αυτή τη συσκευή. Ένας δωρεάν λογαριασμός την κρατά για πάντα.",
     signUp: "Δημιουργία δωρεάν λογαριασμού",
     findNew: "Βρες νέο αντίπαλο",
+    findTable: "Βρες νέο τραπέζι",
     table: "Πίνακας",
     exit: "Έξοδος",
   },
