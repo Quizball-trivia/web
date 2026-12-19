@@ -22,6 +22,7 @@ import { FootballGridPortrait } from './components/FootballGridPortrait';
 import { GridSeriesReview } from './GridSeriesReview';
 import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
+import { GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
 import { SearchStage } from '@/features/search-stage/SearchStage';
 import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
@@ -70,7 +71,7 @@ import { CoinRewardChip, RewardChip } from '@/features/game/results/RankedProgre
 import { CriterionAsset } from './components/CriterionAsset';
 import { criterionPresentation } from './criterionPresentation';
 import { BOTH_CLUES_EXPLANATION, criterionExplanation } from './criterionExplanation';
-import { useRealtimeFootballGrid } from './realtime/useRealtimeFootballGrid';
+import { challengeOpen, useRealtimeFootballGrid } from './realtime/useRealtimeFootballGrid';
 import type { Locale } from '@/lib/i18n/messages';
 import { criterionLabel as localizedCriterionLabel } from './criterionLabel';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -1685,7 +1686,7 @@ export function MatchBoard({
     const player = localizedNames ? rosterById.get(claim.footballPlayerId) : undefined;
     return player ? localizedPlayerName(locale, claim.displayName ?? player.nameEn, player) : null;
   };
-  const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId);
+  const isMyTurn = state.phase === 'turn' && state.currentPlayerUserId === (activeUserId ?? selfUserId) && !challengeOpen(state);
   return (
     <motion.div
       variants={BOARD_BUILD_CONTAINER}
@@ -2772,7 +2773,8 @@ export function FootballGridFlowScreen() {
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     grid.serverTimeOffsetMs,
   );
-  const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId);
+  // While a "Prove it" challenge is being decided nobody is on the clock to answer.
+  const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId && !challengeOpen(grid.state));
 
   useEffect(() => {
     latestStateRef.current = grid.state;
@@ -3198,6 +3200,7 @@ export function FootballGridFlowScreen() {
               },
             } : undefined}
           />}
+          <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={Boolean(grid.pendingCommandId)} onCall={() => { grid.actions.callChallenge(); }} />
           <GridRulesPanel board={state.board} locale={locale} />
         {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
     </>
@@ -3216,6 +3219,18 @@ export function FootballGridFlowScreen() {
             </div>
           )}
           <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
+          <GridChallengeOverlay
+            state={state}
+            selfUserId={selfUserId}
+            rivalName={grid.opponent?.username ?? copy.opponent}
+            remaining={remaining}
+            locale={locale}
+            pending={Boolean(grid.pendingCommandId)}
+            onCall={() => { grid.actions.callChallenge(); }}
+            onWaive={() => { grid.actions.waiveChallenge(); }}
+            onAnswer={(picks) => { grid.actions.answerChallenge(picks); }}
+          />
+          <GridChallengeResult state={state} locale={locale} />
     </>
   );
   const chrome = (
