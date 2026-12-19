@@ -122,6 +122,20 @@ export function Auction2BiddingScreen({
   // Where the squad is not on the wall (a phone), it slides up over the room.
   const [squadOpen, setSquadOpen] = useState(false);
   const showSquad = () => { if (!wallSquadShown) setSquadOpen(true); };
+  const sheetOpen = squadOpen && !wallSquadShown;
+  const sheetClose = useRef<HTMLButtonElement>(null);
+  // A modal sheet: focus moves into it, Escape closes it, and focus goes back to what opened it.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    sheetClose.current?.focus();
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setSquadOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      opener?.focus();
+    };
+  }, [sheetOpen]);
   // Flip through the squads in table order, starting from the one on show.
   const stepSquad = (direction: -1 | 1) => {
     const at = state.seats.findIndex((seat) => seat.seatId === viewedSeat?.seatId);
@@ -157,36 +171,38 @@ export function Auction2BiddingScreen({
     return (
       <div className="@container h-[var(--auction-h,100dvh)] w-full overflow-y-auto overflow-x-hidden bg-surface-page-alt">
        <div ref={roomRef} className="relative h-[var(--auction-h,100dvh)] w-full overflow-hidden">
-        <AuctionRoom
-          onWallSquadShown={setWallSquadShown}
-          fill
-          state={state}
-          lot={lot}
-          selfSeatId={selfSeat?.seatId ?? null}
-          selfCustomization={selfCustomization}
-          viewSeatId={viewedSeat?.seatId ?? null}
-          onView={(seatId) => { onView(seatId); showSquad(); }}
-          insetRight={0}
-          insetBottom={insets.bottom}
-          // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
-          insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
-          compact={insets.low}
-          photoRef={photoRef}
-          photoGone={flying || landed}
-          wallSquad={viewedSeat && (
-            <SquadPanel
-              wide
-              onStep={stepSquad}
-              seat={viewedSeat}
-              required={viewedSeat.required ?? state.required}
-              isSelf={viewedSeat.seatId === selfSeat?.seatId}
-              pendingId={signingLotId && !landed ? signedId : null}
-              freshId={landed ? signedId : null}
-            />
-          )}
-        />
+        <div className="contents" inert={sheetOpen}>
+          <AuctionRoom
+            onWallSquadShown={(shown) => { setWallSquadShown(shown); if (shown) setSquadOpen(false); }}
+            fill
+            state={state}
+            lot={lot}
+            selfSeatId={selfSeat?.seatId ?? null}
+            selfCustomization={selfCustomization}
+            viewSeatId={viewedSeat?.seatId ?? null}
+            onView={(seatId) => { onView(seatId); showSquad(); }}
+            insetRight={0}
+            insetBottom={insets.bottom}
+            // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
+            insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
+            compact={insets.low}
+            photoRef={photoRef}
+            photoGone={flying || landed}
+            wallSquad={viewedSeat && (
+              <SquadPanel
+                wide
+                onStep={stepSquad}
+                seat={viewedSeat}
+                required={viewedSeat.required ?? state.required}
+                isSelf={viewedSeat.seatId === selfSeat?.seatId}
+                pendingId={signingLotId && !landed ? signedId : null}
+                freshId={landed ? signedId : null}
+              />
+            )}
+          />
+        </div>
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+        <div inert={sheetOpen} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
           <div className="flex items-center justify-between gap-2">
             <div className="hidden min-w-0 @xl:block">
               <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
@@ -218,7 +234,7 @@ export function Auction2BiddingScreen({
           </p>
         </div>
 
-        <div ref={dockRef} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
+        <div ref={dockRef} inert={sheetOpen} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
           <div className="mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4">
             {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
             <div className="mb-2 hidden h-6 @xl:block">
@@ -230,7 +246,7 @@ export function Auction2BiddingScreen({
 
         {/* Phone: the squad slides up over the room; the arrows flip to the other managers'. */}
         <AnimatePresence>
-          {squadOpen && !wallSquadShown && squadPanel && (
+          {sheetOpen && squadPanel && (
             <>
               <motion.button
                 key="squad-backdrop"
@@ -245,24 +261,37 @@ export function Auction2BiddingScreen({
               <motion.div
                 key="squad-sheet"
                 role="dialog"
+                aria-modal="true"
                 aria-label={t('auction2.mySquad')}
-                className="absolute inset-x-0 bottom-0 z-40 mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
+                className="absolute inset-x-0 bottom-0 z-40 mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto rounded-t-[20px] border-2 border-b-0 border-white/10 bg-surface-page-alt pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_40px_rgba(0,0,0,0.45)]"
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 36 }}
               >
-                <div className="mb-2 flex justify-end">
+                <div className="relative flex h-11 items-center justify-end px-2">
+                  <span className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-white/20" aria-hidden="true" />
                   <button
+                    ref={sheetClose}
                     type="button"
                     onClick={() => setSquadOpen(false)}
                     aria-label={t('common.close')}
-                    className="grid size-9 place-items-center rounded-full border-2 border-white/10 bg-surface-page-alt text-white transition hover:bg-white/10"
+                    className="grid size-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/15"
                   >
-                    <X className="size-5" aria-hidden="true" />
+                    <X className="size-4" aria-hidden="true" />
                   </button>
                 </div>
-                {squadPanel}
+                {viewedSeat && (
+                  <SquadPanel
+                    bare
+                    onStep={stepSquad}
+                    seat={viewedSeat}
+                    required={viewedSeat.required ?? state.required}
+                    isSelf={viewedSeat.seatId === selfSeat?.seatId}
+                    pendingId={signingLotId && !landed ? signedId : null}
+                    freshId={landed ? signedId : null}
+                  />
+                )}
               </motion.div>
             </>
           )}
@@ -782,9 +811,12 @@ export function SquadPanel({
   pendingId = null,
   freshId = null,
   wide = false,
+  bare = false,
   onStep,
 }: {
   wide?: boolean;
+  /** Inside the phone sheet, which is already the box. */
+  bare?: boolean;
   /** Shown as arrows either side of the name: look at the previous or the next manager's squad. */
   onStep?: (direction: -1 | 1) => void;
   seat: Auction2Seat;
@@ -799,7 +831,7 @@ export function SquadPanel({
   // Only this squad's own signing is still on its way: another manager's must not change this count.
   const arriving = pendingId && POSITIONS.some((position) => seat.squad[position].some((footballer) => footballer.id === pendingId)) ? 1 : 0;
   return (
-    <aside className="rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3">
+    <aside className={bare ? 'px-3 pb-3' : 'rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3'}>
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <span className="flex min-w-0 items-center gap-1">
           {onStep && (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DEFAULT_WALL, PLAIN_WALLS, WALL_ART, wallTextures, type WallStyle } from './roomWalls';
@@ -268,6 +268,13 @@ export function Room({ level, wall: style = DEFAULT_WALL }: { level?: RefObject<
   const dark = useMemo(() => new THREE.Color(darkColor), [darkColor]);
   const lit = useMemo(() => new THREE.Color(litColor), [litColor]);
   const art = useMemo(() => wallTextures(style), [style]);
+  useEffect(
+    () => () => {
+      art?.base.dispose();
+      art?.glow.dispose();
+    },
+    [art],
+  );
   const painted = useRef<THREE.MeshBasicMaterial>(null);
   const shaded = useMemo(() => new THREE.Color('#5f5f5f'), []);
   const white = useMemo(() => new THREE.Color('#ffffff'), []);

@@ -616,23 +616,24 @@ function LeagueTable({
             const mine = row.seatId === selfSeatId;
             const through = finalists && row.position <= 2;
             const results = (form?.[row.seatId] ?? []).slice(-5);
+            const text = finalists && !through ? 'text-white/50' : 'text-white';
             return (
               <motion.div
                 key={row.seatId}
                 role="row"
                 layout
                 transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-                className={`relative ${columns} px-3 py-2 ${mine ? 'bg-brand-green' : ''} ${finalists && !through ? 'opacity-55' : ''}`}
+                className={`relative ${columns} px-3 py-2 ${mine ? 'bg-brand-green' : ''}`}
               >
-                {/* Through to the final: a yellow edge on the left. */}
-                {through && <span className="absolute inset-y-0 left-0 w-1 bg-brand-yellow" aria-hidden="true" />}
-                <span role="cell" className="text-center text-xl tabular-nums text-white" style={{ ...poppins, fontWeight: 900 }}>#{row.position}</span>
+                {/* Through to the final: a yellow bar on the left. The others' text fades; their figures and form stay clear. */}
+                {through && <span className="absolute inset-y-2 left-1 w-1 rounded-full bg-brand-yellow" aria-hidden="true" />}
+                <span role="cell" className={`text-center text-xl tabular-nums ${text}`} style={{ ...poppins, fontWeight: 900 }}>#{row.position}</span>
                 <span role="cell" className="flex min-w-0 items-center gap-2.5">
                   {seat && <SeatFigure small seat={seat} />}
                   <span className="flex min-w-0 flex-col gap-1.5">
-                    <span className="truncate text-sm uppercase text-white" style={{ ...poppins, fontWeight: 900 }}>{seat?.displayName ?? ''}</span>
+                    <span className={`truncate text-sm uppercase ${text}`} style={{ ...poppins, fontWeight: 900 }}>{seat?.displayName ?? ''}</span>
                     {form && (
-                      <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/35 px-1.5" aria-label={results.join(' ')}>
+                      <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" aria-label={results.join(' ')}>
                         {results.map((result, index) => (
                           <span
                             key={index}
@@ -643,9 +644,9 @@ function LeagueTable({
                     )}
                   </span>
                 </span>
-                <span role="cell" className="text-center text-sm tabular-nums text-white">{row.played}</span>
-                <span role="cell" className="text-center text-sm tabular-nums text-white">{difference > 0 ? `+${difference}` : difference}</span>
-                <span role="cell" className="text-center text-lg tabular-nums text-white" style={{ ...poppins, fontWeight: 900 }}>{row.points}</span>
+                <span role="cell" className={`text-center text-sm tabular-nums ${text}`}>{row.played}</span>
+                <span role="cell" className={`text-center text-sm tabular-nums ${text}`}>{difference > 0 ? `+${difference}` : difference}</span>
+                <span role="cell" className={`text-center text-lg tabular-nums ${text}`} style={{ ...poppins, fontWeight: 900 }}>{row.points}</span>
               </motion.div>
             );
           })}

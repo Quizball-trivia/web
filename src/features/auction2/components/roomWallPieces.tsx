@@ -288,15 +288,13 @@ function framed(kit: Kit): HTMLCanvasElement {
   return el;
 }
 
-let kitTextures: THREE.CanvasTexture[] | null = null;
 function shirtTextures(): THREE.CanvasTexture[] {
-  kitTextures ??= KITS.map((kit) => {
+  return KITS.map((kit) => {
     const texture = new THREE.CanvasTexture(framed(kit));
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
     return texture;
   });
-  return kitTextures;
 }
 
 /** The frames a camera actually sees (beside the board, or the middle of the row over it): these are the ones that change. */
@@ -315,6 +313,7 @@ function shuffled(count: number): number[] {
 /** Framed shirts. Every few seconds one turns round on its hook and comes back as a different shirt. */
 export function ShirtFrames({ level }: { level?: RefObject<number> }) {
   const textures = useMemo(() => shirtTextures(), []);
+  useEffect(() => () => { for (const texture of textures) texture.dispose(); }, [textures]);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const faces = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const [initial] = useState(() => {
@@ -509,22 +508,12 @@ function Instances({ geometry, material, items }: { geometry: THREE.BufferGeomet
 export function TrophyCases() {
   const gl = useThree((three) => three.gl);
   const built = useMemo(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const scene = new RoomEnvironment();
-    const env = pmrem.fromScene(scene, 0.04).texture;
-    scene.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.geometry.dispose();
-        (object.material as THREE.Material).dispose();
-      }
-    });
-    pmrem.dispose();
     const materials = {
-      silver: new THREE.MeshStandardMaterial({ color: '#dfe4ee', metalness: 1, roughness: 0.2, envMap: env, envMapIntensity: 1.25 }),
-      gold: new THREE.MeshStandardMaterial({ color: '#f0be4d', metalness: 1, roughness: 0.26, envMap: env, envMapIntensity: 1.3 }),
-      green: new THREE.MeshStandardMaterial({ color: '#0d5c3c', metalness: 0.3, roughness: 0.3, envMap: env }),
-      dark: new THREE.MeshStandardMaterial({ color: '#17171f', metalness: 0.4, roughness: 0.35, envMap: env }),
-      wood: new THREE.MeshStandardMaterial({ color: '#4a2a17', metalness: 0.1, roughness: 0.5, envMap: env }),
+      silver: new THREE.MeshStandardMaterial({ color: '#dfe4ee', metalness: 1, roughness: 0.2, envMapIntensity: 1.25 }),
+      gold: new THREE.MeshStandardMaterial({ color: '#f0be4d', metalness: 1, roughness: 0.26, envMapIntensity: 1.3 }),
+      green: new THREE.MeshStandardMaterial({ color: '#0d5c3c', metalness: 0.3, roughness: 0.3 }),
+      dark: new THREE.MeshStandardMaterial({ color: '#17171f', metalness: 0.4, roughness: 0.35 }),
+      wood: new THREE.MeshStandardMaterial({ color: '#4a2a17', metalness: 0.1, roughness: 0.5 }),
     };
     const { width, shelves, top } = TROPHY_CASES;
     const glass = merge(
@@ -532,12 +521,36 @@ export function TrophyCases() {
         shelves.filter((shelf) => shelf + 0.2 < top).map((shelf) => new THREE.BoxGeometry(width - 0.2, 0.03, 0.75).translate(cx, shelf, -4.06)),
       ),
     );
-    const shelf = new THREE.MeshStandardMaterial({ color: '#9fb4ff', metalness: 0.2, roughness: 0.1, transparent: true, opacity: 0.35, envMap: env });
-    return { env, materials, shapes: shapes(), placed: layout(), glass, shelf };
-  }, [gl]);
+    const shelf = new THREE.MeshStandardMaterial({ color: '#9fb4ff', metalness: 0.2, roughness: 0.1, transparent: true, opacity: 0.35 });
+    return { materials, shapes: shapes(), placed: layout(), glass, shelf };
+  }, []);
+  // The reflections are rendered on the GPU, so they are made and released together, in one effect.
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const scene = new RoomEnvironment();
+    const target = pmrem.fromScene(scene, 0.04);
+    scene.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        (object.material as THREE.Material).dispose();
+      }
+    });
+    pmrem.dispose();
+    const lit = [...Object.values(built.materials), built.shelf];
+    for (const material of lit) {
+      material.envMap = target.texture;
+      material.needsUpdate = true;
+    }
+    return () => {
+      for (const material of lit) {
+        material.envMap = null;
+        material.needsUpdate = true;
+      }
+      target.dispose();
+    };
+  }, [gl, built]);
   useEffect(
     () => () => {
-      built.env.dispose();
       for (const material of Object.values(built.materials)) material.dispose();
       built.glass.dispose();
       built.shelf.dispose();

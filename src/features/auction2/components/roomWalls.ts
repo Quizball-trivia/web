@@ -691,8 +691,6 @@ function bokeh(): [HTMLCanvasElement, HTMLCanvasElement] {
   return [base, glow];
 }
 
-const cache = new Map<WallStyle, { base: THREE.CanvasTexture; glow: THREE.CanvasTexture }>();
-
 /** One-colour walls (nothing painted): their colour with the house lights down, and up. */
 export const PLAIN_WALLS: Partial<Record<WallStyle, readonly [string, string]>> = {
   plain: ['#0b1d19', '#1f4a3f'],
@@ -713,11 +711,9 @@ const DRAW: Record<Exclude<WallStyle, 'plain'>, () => [HTMLCanvasElement, HTMLCa
   gallery,
 };
 
-/** The wall's textures (made once per style); none for the plain wall. */
+/** The wall's textures, made fresh for each room (it disposes them when it closes); none for the plain wall. */
 export function wallTextures(style: WallStyle): { base: THREE.CanvasTexture; glow: THREE.CanvasTexture } | null {
   if (style === 'plain' || typeof document === 'undefined') return null;
-  const hit = cache.get(style);
-  if (hit) return hit;
   const [base, glow] = DRAW[style]();
   const texture = (el: HTMLCanvasElement) => {
     const t = new THREE.CanvasTexture(el);
@@ -725,7 +721,5 @@ export function wallTextures(style: WallStyle): { base: THREE.CanvasTexture; glo
     t.anisotropy = 4;
     return t;
   };
-  const made = { base: texture(base), glow: texture(glow) };
-  cache.set(style, made);
-  return made;
+  return { base: texture(base), glow: texture(glow) };
 }
