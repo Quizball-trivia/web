@@ -18,7 +18,7 @@ import { Ban, Check, Hourglass, Shuffle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import {
-  CATEGORY_COUNT, DRAFT_BAN_MS, DRAFT_BANS, DRAFT_DEAL_MS, draftBans, draftBest, draftPercent,
+  CATEGORY_COUNT, DRAFT_BAN_MS, DRAFT_BANS, DRAFT_DEAL_MS, draftBans, draftBest, draftDealOrder, draftPercent,
   type Category, type DraftState,
 } from './zoneMatch.machine';
 import type { ZoneMatchSeat } from './ZoneMatchStage';
@@ -361,21 +361,20 @@ export function ZoneMatchDraft({ draft, deadline, now, categories, seats, onBan 
     opponent: draftBest(draft, 'opponent', draft.pool),
   };
 
-  // The deal, read off the server's clock: which cards have left the deck for which hand.
-  const hands = draft.hands ?? { player: [], opponent: [] };
-  const total = hands.player.length + hands.opponent.length;
+  // The deal, read off the server's clock: which cards have left the deck for which hand. The order is the engine's
+  // (the same card to the same player on both screens), never "this seat first".
+  const order = draftDealOrder(draft);
+  const total = order.length;
   const elapsed = dealing ? (deadline === null ? DRAFT_DEAL_MS : DRAFT_DEAL_MS - left) : 0;
   const dealt = dealing ? dealtCount(elapsed, total) : 0;
-  const shown: Record<DuelSide, string[]> = {
-    player: hands.player.slice(0, Math.ceil(dealt / 2)),
-    opponent: hands.opponent.slice(0, Math.floor(dealt / 2)),
-  };
+  const shown: Record<DuelSide, string[]> = { player: [], opponent: [] };
+  for (const card of order.slice(0, dealt)) shown[card.side].push(card.id);
   const bannedBy = (id: string) => (['player', 'opponent'] as const).filter((side) => draftBans(draft, side).includes(id));
   const out = draft.pool.filter((id) => bannedBy(id).length > 0);
   // The deck, bottom to top: the cards nobody gets, then the hands' cards in reverse deal order (the next one on top).
-  const order = Array.from({ length: total }, (_, i) => (i % 2 === 0 ? hands.player[i / 2] : hands.opponent[(i - 1) / 2])).filter(Boolean);
-  const extras = draft.pool.filter((id) => !out.includes(id) && !order.includes(id));
-  const deck = [...extras, ...order.slice(dealt).reverse()];
+  const dealtIds = order.map((card) => card.id);
+  const extras = draft.pool.filter((id) => !out.includes(id) && !dealtIds.includes(id));
+  const deck = [...extras, ...dealtIds.slice(dealt).reverse()];
   const shuffling = dealing && elapsed >= DEAL_GATHER_MS && elapsed < DEAL_GATHER_MS + DEAL_SHUFFLE_MS;
   const dealDone = dealing && dealt >= total;
 

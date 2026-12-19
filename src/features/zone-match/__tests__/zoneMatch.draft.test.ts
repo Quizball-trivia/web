@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CATEGORY_COUNT, CATEGORY_REVEAL_MS, DRAFT_BAN_MS, DRAFT_BAN_REVEAL_MS, DRAFT_BANS, DRAFT_DEAL_MS, DRAFT_LEAD_MS, IDLE, SHOWDOWN_MS, draftAvailable, draftBans,
+  CATEGORY_COUNT, CATEGORY_REVEAL_MS, DRAFT_BAN_MS, DRAFT_BAN_REVEAL_MS, DRAFT_BANS, DRAFT_DEAL_MS, DRAFT_LEAD_MS, IDLE, SHOWDOWN_MS, draftAvailable, draftBans, draftDealOrder,
   reducer, type Category, type DraftState, type MatchState,
 } from '../zoneMatch.machine';
 import { HIDDEN_BAN, seatView } from '../zoneMatch.view';
@@ -138,9 +138,17 @@ describe('zone match draft: two bans each, then the deal', () => {
     let all = ban(s, 'opponent', 2);
     all = ban(all, 'opponent', 3);
     expect(seatView(all, 'opponent').state.draft!.bans).toEqual({ player: [ids[2], ids[3]], opponent: [ids[4], ids[8]] });
-    // And the deal is the same for both, turned round.
-    const hands = advance(all).draft!.hands!;
-    expect(seatView(advance(all), 'opponent').state.draft!.hands).toEqual({ player: hands.opponent, opponent: hands.player });
+    // And the deal is the same for both, turned round: the same card leaves the deck for the same player on both screens.
+    const dealing = advance(all);
+    const hands = dealing.draft!.hands!;
+    const theirDraft = seatView(dealing, 'opponent').state.draft!;
+    expect(theirDraft.hands).toEqual({ player: hands.opponent, opponent: hands.player });
+    const mineOrder = draftDealOrder(seatView(dealing, 'player').state.draft!);
+    const theirOrder = draftDealOrder(theirDraft);
+    expect(mineOrder).toHaveLength(2 * CATEGORY_COUNT);
+    expect(mineOrder.slice(0, 3)).toEqual([{ id: hands.player[0], side: 'player' }, { id: hands.opponent[0], side: 'opponent' }, { id: hands.player[1], side: 'player' }]);
+    expect(theirOrder.map((card) => card.id)).toEqual(mineOrder.map((card) => card.id));
+    expect(theirOrder.map((card) => card.side)).toEqual(mineOrder.map((card) => (card.side === 'player' ? 'opponent' : 'player')));
   });
 
   it('keeps each ban as its own command, settled once this seat has banned that category (or the bans are closed)', () => {
