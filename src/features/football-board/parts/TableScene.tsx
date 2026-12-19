@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Loader2, Pointer } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,13 +8,11 @@ import type { AvatarCustomization } from "@/types/game";
 import { playBoardSfx } from "../board.sounds";
 import { BOARD, cellOf } from "../board.rules";
 import { poppins, seatTone } from "../board.style";
+import { Dice } from "../fx/Dice";
 import type { DiceView } from "../fx/DiceStage";
 import { MiniBoard } from "./MiniBoard";
 import { Chair, FLICK_S, SeatedArms, SeatedBody, createSitter, poseSitter, startFlick, type Sitter } from "./SeatedPlayer";
 import { BOARD_SIDE, CY, DIE_UNIT, PERSPECTIVE, SCENE_H, SEATS, TABLE_D, TILT, onTable } from "./tableScene.geometry";
-
-// three.js only runs in the browser.
-const DiceStage = dynamic(() => import("../fx/DiceStage"), { ssr: false });
 
 export interface TableSeat {
   key: string;
@@ -191,7 +188,7 @@ export function TableScene({ seats, searching, found, throwHint }: { seats: Tabl
 
       <div className={cn("absolute z-40", !canThrow && "pointer-events-none")} style={{ left: `${50 - STAGE / 2}cqw`, top: `${CY - STAGE / 2}cqw`, width: `${STAGE}cqw`, height: `${STAGE}cqw` }}
         onPointerDownCapture={() => { holding.current = true; }}>
-        <DiceStage className="size-full" value={die.value} rollKey={die.key} canThrow={canThrow} view={VIEW} offer={offered === null ? null : SEATS[offered].offer}
+        <Dice className="size-full" value={die.value} rollKey={die.key} canThrow={canThrow} view={VIEW} offer={offered === null ? null : SEATS[offered].offer}
           onThrow={() => { holding.current = false; playBoardSfx("roll"); setKnowsHow(true); roll(0, 0, true); }} />
       </div>
       {/* The player's turn: a finger shows the throw until they have done it once. */}

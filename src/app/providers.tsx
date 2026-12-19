@@ -14,16 +14,17 @@ import { AccountScopeSync } from "@/components/auth/AccountScopeSync";
 import type { Locale } from "@/lib/i18n/messages";
 import type { MessageDictionary } from "@/lib/i18n/client-messages";
 import dynamic from "next/dynamic";
+import { keepLoading } from "@/lib/recovery/keepLoading";
 import { SEASON_3_ENABLED } from "@/lib/config";
 
 /** Season 3 reward sheet after results; not loaded at all while Season 3 is off. */
 const RewardSheetHost = SEASON_3_ENABLED
-  ? dynamic(() => import("@/features/rewards/RewardSheetHost").then((module) => module.RewardSheetHost), { ssr: false })
+  ? dynamic(() => keepLoading(() => import("@/features/rewards/RewardSheetHost")).then((module) => module.RewardSheetHost), { ssr: false })
   : null;
 
 /** Season 3 unlock moments from the server's feed (idle screens and after results); absent while Season 3 is off. */
 const UnlockHost = SEASON_3_ENABLED
-  ? dynamic(() => import("@/features/unlock/UnlockHost").then((module) => module.UnlockHost), { ssr: false })
+  ? dynamic(() => keepLoading(() => import("@/features/unlock/UnlockHost")).then((module) => module.UnlockHost), { ssr: false })
   : null;
 
 export type ProvidersProps = {

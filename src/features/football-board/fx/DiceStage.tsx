@@ -292,7 +292,7 @@ export default function DiceStage({ view = BOARD_VIEW, ...props }: Omit<DieProps
   const reduced = useMemo(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, []);
   return (
     <div className={props.className} style={{ touchAction: props.canThrow ? "none" : "auto", pointerEvents: props.canThrow ? "auto" : "none", cursor: props.canThrow ? "grab" : undefined }}>
-      <Canvas dpr={[1, 2]} shadows camera={{ position: [view.position[0], view.position[1], view.position[2]], fov: view.fov }} gl={{ alpha: true, antialias: true }} onCreated={({ camera }) => camera.lookAt(0, 0, view.lookZ)}>
+      <Canvas dpr={[1, 2]} shadows="percentage" camera={{ position: [view.position[0], view.position[1], view.position[2]], fov: view.fov }} gl={{ alpha: true, antialias: true }} onCreated={({ camera }) => camera.lookAt(0, 0, view.lookZ)}>
         <ambientLight intensity={1.5} />
         <directionalLight position={[2.5, 8, 3]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3} />
         <Die {...props} thrown={thrown} reduced={reduced} />
