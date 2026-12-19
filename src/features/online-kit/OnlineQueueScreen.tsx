@@ -153,7 +153,7 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
         </header>
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center" data-online-queue={phase}>
           <div>
-            <Brand words={brand} className="text-4xl leading-none" />
+            <Brand words={brand} fit className="leading-none" />
             <p className="mt-3 text-xs font-black uppercase tracking-[0.2em] text-brand-yellow" style={poppins}>{c.ranked} · 1v1</p>
           </div>
 
@@ -164,7 +164,7 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
               customization: me.customization,
               extra: (
                 <>
-                  {me.sub && <span className="max-w-full truncate text-xs font-bold text-white/55">{me.sub}</span>}
+                  {me.sub && <span dir="auto" className="max-w-full truncate text-xs font-bold text-white/55">{me.sub}</span>}
                   <SeatFlairTitle flair={found ? me.flair ?? null : null} className="justify-center" />
                 </>
               ),

@@ -44,7 +44,7 @@ const en = {
 export type D501DaysCopy = typeof en;
 
 const es: D501DaysCopy = {
-  unavailable: "Ese tablero no se puede abrir ahora. Probá de nuevo en un minuto.",
+  unavailable: "Ese tablero no se puede abrir ahora. Prueba de nuevo en un minuto.",
   historyFailed: "No se pudieron cargar tus resultados",
   units: { apps: "Partidos", goals: "Goles", caps: "Partidos con la selección", apps_minus_goals: "Partidos − goles", market_value_eur_m: "Valor de mercado (M€)" } as Record<string, string>,
   kinds: { apps: "Partidos en club", goals: "Goles", cl: "Champions League", nt: "Selección", combined: "Combinado", value: "Valor €m", minus: "Partidos − goles" },
@@ -54,7 +54,7 @@ const es: D501DaysCopy = {
   today: "Hoy", todayBoard: "Tablero de hoy",
   noBoardToday: "El tablero de hoy está en camino", pastOpen: "Mientras tanto, todos los días pasados están abiertos", random: "Al azar",
   closesIn: (t: string) => `cierra en ${t}`, nextAt: (n: number, at: string) => `#${n} a las ${at}`, newOnWay: "vienen tableros nuevos",
-  signUp: "Registrate", play: (n: number) => `Jugar #${n}`,
+  signUp: "Regístrate", play: (n: number) => `Jugar #${n}`,
   statPlayed: "jugados", statCheckouts: "cierres", statBest: "mejor en dardos", statStreak: "días seguidos",
   statsChip: (played: number, total: number, streak: number) => `${played}/${total} jugados · racha de ${streak} ${streak === 1 ? "día" : "días"}`,
   prevMonth: "Mes anterior", nextMonth: "Mes siguiente", jumpToMonth: "Ir a un mes", soon: "pronto",
@@ -76,7 +76,7 @@ const es: D501DaysCopy = {
   resultStarted: (left: number, darts: number) => `En curso · ${left === 1 ? "queda" : "quedan"} ${left} tras ${darts} ${darts === 1 ? "dardo" : "dardos"}`,
   notThrownToday: "Hoy todavía no tiraste", notPlayed: "Todavía no jugaste",
   statPlayers: "jugadores", statCheckedOut: "cerraron",
-  signUpToday: "Registrate para jugar hoy", continueRun: "Continuar", seeResult: "Ver resultado",
+  signUpToday: "Regístrate para jugar hoy", continueRun: "Continuar", seeResult: "Ver resultado",
   practiceNote: "Los días pasados son práctica: sin ranking, solo por diversión.",
   staleNote: "Este tablero se corrigió después de que jugaste; tu resultado se mantiene.",
   copyLink: "Copiar enlace", copied: "Copiado",

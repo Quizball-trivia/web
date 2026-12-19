@@ -199,7 +199,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     body = (
       <div className="flex flex-1 flex-col justify-center gap-6">
         <div className="text-center">
-          <Brand words={screens.brand(locale)} className="text-4xl leading-none" />
+          <Brand words={screens.brand(locale)} fit className="leading-none" />
           <p className="mt-3 text-sm font-black uppercase tracking-[0.2em] text-white/60" style={poppins} aria-live="polite">{copy.gateTitle}</p>
         </div>
         <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>

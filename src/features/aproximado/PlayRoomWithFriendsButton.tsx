@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n/locale";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 
 const COPY: Record<Locale, { label: string; hint: string }> = {
-  es: { label: "Jugar con amigos (2–6)", hint: "Sala privada: compartí el enlace y jueguen en vivo, sin cuenta." },
+  es: { label: "Jugar con amigos (2–6)", hint: "Sala privada: comparte el enlace y jueguen en vivo, sin cuenta." },
   en: { label: "Play with friends (2–6)", hint: "A private room: share the link and play live, no account needed." },
   ka: { label: "მეგობრებთან თამაში (2–6)", hint: "პირადი ოთახი: გაუზიარე ბმული და ითამაშეთ ერთად, ანგარიშის გარეშე." },
   tr: { label: "Arkadaşlarla oyna (2–6)", hint: "Özel oda: bağlantıyı paylaş, hesap olmadan canlı oynayın." },

@@ -10,8 +10,8 @@ const practice = {
     nobodyLeft: "No start names left. Great practice!",
   },
   es: {
-    open: "Práctica tranquila", hint: "Sin reloj y sin ranking: aprendé los nombres a tu ritmo.", badge: "Práctica",
-    banner: "Sin reloj. Tomate tu tiempo: la práctica no cuenta para el ranking.",
+    open: "Práctica tranquila", hint: "Sin reloj y sin ranking: aprende los nombres a tu ritmo.", badge: "Práctica",
+    banner: "Sin reloj. Tómate tu tiempo: la práctica no cuenta para el ranking.",
     inChain: (n: number) => `En esta cadena: ${n}`, best: (n: number) => `Cadena más larga: ${n}`,
     endChain: "Terminar cadena", chainOver: "Se acabó la cadena", newChain: "Nueva cadena", back: "Volver al desafío del día", fromEnd: "Práctica tranquila (sin reloj)",
     nobodyLeft: "No quedan nombres para empezar. ¡Buena práctica!",

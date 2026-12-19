@@ -20,7 +20,7 @@ const COPY = {
     online: "¿Lo jugarías online contra un rival al azar, como en Clasificatorio o el Tic Tac Toe futbolero?",
     yes: "Sí", no: "No", comment: "¿Algo para contarnos? (opcional)", send: "Enviar", later: "Ahora no", close: "Cerrar",
     thanks: "¡Gracias! Leemos todas las respuestas.", stars: (n: number) => `${n} de 5 estrellas`,
-    error: "No se pudo enviar. Probá de nuevo.", sending: "Enviando…",
+    error: "No se pudo enviar. Prueba de nuevo.", sending: "Enviando…",
   },
   ka: {
     title: (game: string) => `როგორ მოგეწონა „${game}“?`,
@@ -37,11 +37,11 @@ const COPY = {
     error: "Gönderilemedi. Tekrar dene.", sending: "Gönderiliyor…",
   },
   ru: {
-    title: (game: string) => `Как вам «${game}»?`,
-    online: "Сыграли бы вы онлайн со случайным соперником, как в рейтинговом режиме или в крестиках-ноликах?",
-    yes: "Да", no: "Нет", comment: "Хотите что-то добавить? (необязательно)", send: "Отправить", later: "Не сейчас", close: "Закрыть",
+    title: (game: string) => `Как тебе «${game}»?`,
+    online: "Хочешь играть онлайн со случайным соперником, как в рейтинговом режиме или в крестиках-ноликах?",
+    yes: "Да", no: "Нет", comment: "Хочешь что-то добавить? (необязательно)", send: "Отправить", later: "Не сейчас", close: "Закрыть",
     thanks: "Спасибо! Мы читаем каждый ответ.", stars: (n: number) => `${n} из 5 звёзд`,
-    error: "Не удалось отправить. Попробуйте ещё раз.", sending: "Отправка…",
+    error: "Не удалось отправить. Попробуй ещё раз.", sending: "Отправка…",
   },
   pt: {
     title: (game: string) => `O que você achou de ${game}?`,

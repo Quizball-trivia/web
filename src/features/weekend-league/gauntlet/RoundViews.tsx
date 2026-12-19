@@ -15,6 +15,7 @@ import { findClubByName, indexedClubCrest } from '@/lib/clubs';
 import { poppins } from '../constants';
 import type { RoundDef } from './gauntlet.types';
 import { AnswerBtn, GauntletHeader, QuestionCard, RoundProgressDashes, type AnswerState } from './RoundChrome';
+import { cn } from '@/lib/utils';
 import { upperText } from '@/lib/i18n/typography';
 
 export interface RoundHeaderModel {
@@ -180,6 +181,9 @@ export function CareerPathCard({ heading, items }: { heading: string; items: Car
   );
 }
 
+/** A label word too long for the tile (ΓΙΟΥΒΕΝΤΟΥΣ, ФИОРЕНТИНА) is set smaller instead of breaking in the middle. */
+const chipLabelSize = (label: string) => (label.split(/[\s-]+/).some((word) => word.length >= 9) ? 'text-[8px] leading-tight tracking-tight sm:text-[10px] sm:leading-tight' : 'text-[10px] leading-tight');
+
 /** One club in the chain: crest when we can resolve one (with the name under
  *  it), a text chip otherwise — never a bare unlabelled logo. */
 export function CareerChip({ item }: { item: CareerItem }) {
@@ -198,7 +202,7 @@ export function CareerChip({ item }: { item: CareerItem }) {
           {initials}
         </span>
         {item.label && (
-          <span className="w-full text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70 [overflow-wrap:anywhere]">
+          <span className={cn("w-full text-center font-poppins font-bold uppercase text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
             {item.label}
           </span>
         )}
@@ -220,7 +224,7 @@ export function CareerChip({ item }: { item: CareerItem }) {
         />
       </span>
       {item.label && (
-        <span className="w-full text-center font-poppins text-[10px] font-bold uppercase leading-tight text-white/70 [overflow-wrap:anywhere]">
+        <span className={cn("w-full text-center font-poppins font-bold uppercase text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
           {item.label}
         </span>
       )}

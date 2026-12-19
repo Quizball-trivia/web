@@ -30,6 +30,7 @@ import { useRecapPending } from "@/lib/queries/seasonRecap.queries";
 const LiveFriendsLauncher = dynamic(() => import("@/features/social/LiveFriendsLauncher").then((module) => module.LiveFriendsLauncher), { ssr: false });
 const StreakSheetHost = dynamic(() => import("@/features/streaks/StreakSheet").then((module) => module.StreakSheetHost), { ssr: false });
 const ChallengeInvitePrompt = dynamic(() => import("@/components/layout/ChallengeInvitePrompt").then((module) => module.ChallengeInvitePrompt), { ssr: false });
+const LetterPrompt = dynamic(() => import("@/components/layout/LetterPrompt").then((module) => module.LetterPrompt), { ssr: false });
 const NotificationsDropdown = dynamic(() => import("@/components/layout/NotificationsDropdown").then((module) => module.NotificationsDropdown), { ssr: false });
 const EventAwardCeremony = dynamic(() => import("@/components/shared/EventAwardCeremony").then((module) => module.EventAwardCeremony), { ssr: false });
 const SeasonRecapHost = dynamic(() => import("@/features/awards/season2/SeasonRecapHost").then((module) => module.SeasonRecapHost), { ssr: false });
@@ -109,6 +110,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
       <DeferredShellRealtime />
       {!isGuest && vm.navbarStreak && <StreakSheetHost streak={vm.navbarStreak} coins={vm.streakCoins} />}
       {!isGuest && <ChallengeInvitePrompt />}
+      {!isGuest && <LetterPrompt paused={!showHeader} />}
       <AppShellPageChrome />
 
       <div className="relative z-10 flex min-h-screen flex-col xl:grid xl:h-dvh xl:grid-cols-[auto_minmax(0,1fr)] xl:overflow-hidden">

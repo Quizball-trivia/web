@@ -305,7 +305,7 @@ export function SquadList({ c, players, slots, picks, taken, variant, pos, onPos
                   <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-black tabular-nums shadow-md", hidden ? "bg-brand-blue/40 text-white" : tierBg(rated(p)))} style={poppins}>{hidden ? "?" : rated(p)}</span>
                   <span className="min-w-0 flex-1">
                     <span className={cn("block truncate text-sm font-bold", !open && "text-white/40 line-through decoration-white/30")}>{p.name}</span>
-                    <span className="block truncate text-[11px] text-white/65">{tooDear(p) ? c.tooExpensive : !open ? unavailable(c, p, picks, takenBy) : hidden ? [p.pos, ...(p.alt ?? [])].map((x) => c.posShort[x]).join(" / ") : phone ? shortStat(c, p).join(" · ") : statLine(c, p)}</span>
+                    <span className="line-clamp-2 text-[11px] leading-tight text-white/65">{tooDear(p) ? c.tooExpensive : !open ? unavailable(c, p, picks, takenBy) : hidden ? [p.pos, ...(p.alt ?? [])].map((x) => c.posShort[x]).join(" / ") : phone ? shortStat(c, p).join(" · ") : statLine(c, p)}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-0.5">
                     {maxPrice !== null && <span className={cn("text-sm font-black tabular-nums", priceTone(priceOf(p), tooDear(p), each))} style={poppins}>{euros(priceOf(p))}</span>}
@@ -1007,7 +1007,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
   const legRow = (i: 0 | 1, s: [number, number]) => (
     <div className={cn("rounded-xl px-2 py-1.5 text-center", !over && i === leg ? "bg-brand-blue" : "bg-surface-card")}>
       <p className="text-[11px] font-bold leading-tight text-white/75">{c.legN(i + 1)} · {(i === 0) !== secondTeam ? c.legHome : c.legAway}</p>
-      <p className={cn("text-xl font-black tabular-nums leading-tight", !over && i > leg && "text-white/30")} style={poppins}>{s[0]}–{s[1]}</p>
+      <p className={cn("scoreline text-xl font-black tabular-nums leading-tight", !over && i > leg && "text-white/30")} style={poppins}>{s[0]}–{s[1]}</p>
     </div>
   );
   const pitches = (
@@ -1023,7 +1023,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
       <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <SeatHead seat={me} c={c} />
         <div className="text-center">
-          <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-5xl font-black tabular-nums" style={poppins}>{score[0]}–{score[1]}</motion.p>
+          <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="scoreline text-5xl font-black tabular-nums" style={poppins}>{score[0]}–{score[1]}</motion.p>
           <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{c.onTotal}</p>
           {!over && <p className={cn("mt-1 inline-block rounded px-1.5 text-[10px] font-black tabular-nums", legOver ? "bg-white/15 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{legOver ? c.ft : `${minute}'`}</p>}
         </div>

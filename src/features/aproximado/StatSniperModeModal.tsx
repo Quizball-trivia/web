@@ -26,9 +26,9 @@ const COPY: Record<Locale, {
     rulesTitle: "Cómo se juega",
     rulesList: [
       "Diez preguntas con una cifra real: el precio de un fichaje, los goles de una temporada, el público de una final.",
-      "Reto diario (solo): deslizá tu respuesta; cuanto más cerca, más puntos. 100 es un pleno.",
+      "Reto diario (solo): desliza tu respuesta; cuanto más cerca, más puntos. 100 es un pleno.",
       "Con amigos (2 a 6): todos ven la misma pregunta y escriben su cifra en 20 segundos.",
-      "2 jugadores: el más cercano se lleva la ronda. 3 o más: el más cercano suma más (hasta 3), luego el siguiente; +1 si la clavás.",
+      "2 jugadores: el más cercano se lleva la ronda. 3 o más: el más cercano suma más (hasta 3), luego el siguiente; +1 si la clavas.",
       "Gana quien más puntos suma en las diez preguntas.",
     ],
   },

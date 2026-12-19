@@ -50,7 +50,7 @@ describe("Aproximado on its public page", () => {
     // The real board (public endpoint) where the leaderboard sits, plus the way onto it.
     expect(screen.getByTestId("board")).toHaveAttribute("data-public", "yes");
     expect(screen.getByRole("link", { name: "Crear cuenta" }).getAttribute("href")).toBe("/play?signin=1");
-    expect(screen.getByTestId("result-cta")).toHaveTextContent("Creá tu cuenta y entrá al ranking");
+    expect(screen.getByTestId("result-cta")).toHaveTextContent("Crea tu cuenta y entra al ranking");
     expect(document.body.textContent).not.toMatch(/BOBBIGOL|TIKI_TAKA/);
 
     guestFetch.mockResolvedValueOnce({ status: "completed" });

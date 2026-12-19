@@ -4,8 +4,8 @@ import { useCallback, useLayoutEffect, useMemo } from "react";
 import { getAvatarPart } from "@/lib/avatars/parts";
 import { resolveAvatarCustomization } from "@/lib/avatars";
 import type { AvatarCustomization } from "@/types/game";
-import { AvatarFullBody, MovingArms, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match-legacy/AvatarFullBody";
-import { ARM, ARMS_REST, STAND, fullBodyColors, mixArms, reachArm, type ArmPose, type ArmSegments, type FullBodyPose } from "@/features/zone-match-legacy/zoneMatch.fullBody";
+import { AvatarFullBody, MovingArmsBack, MovingArmsFront, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
+import { ARM, ARMS_REST, STAND, fullBodyColors, mixArms, reachArm, type ArmPose, type ArmSegments, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";
 import { SEATS, UNIT } from "./tableScene.geometry";
 
 /** A flick, in seconds: the finger comes to the die, winds up, lets go at FLICK_S, then the arm goes home. */
@@ -142,10 +142,12 @@ export function SeatedArms({ customization, hidden, seed, sitter }: SeatedProps)
   const layer = useCallback((el: HTMLDivElement | null) => keepLayer(sitter, "arms", el), [sitter]);
   const resolved = useMemo(() => resolveAvatarCustomization(customization ?? { skin: "skin_male_white", jersey: "jersey_green", hair: "hair_boy_basic" }), [customization]);
   const colors = useMemo(() => fullBodyColors(resolved, seed), [resolved, seed]);
+  const jerseyUrl = getAvatarPart(resolved.jersey)?.asset ?? null;
   return (
     <div ref={layer} data-sitter="arms" className="absolute inset-0" style={{ filter: hidden ? SILHOUETTE : "none", opacity: 0 }}>
       <div ref={(el) => keepUpper(sitter, el)} className="absolute inset-x-0 top-0" style={{ aspectRatio: "496 / 543", transformOrigin: "50% 94.8%" }}>
-        <MovingArms colors={colors} els={sitter.arms} jerseyUrl={getAvatarPart(resolved.jersey)?.asset ?? null} />
+        <MovingArmsBack colors={colors} els={sitter.arms} jerseyUrl={jerseyUrl} />
+        <MovingArmsFront colors={colors} els={sitter.arms} jerseyUrl={jerseyUrl} />
       </div>
     </div>
   );

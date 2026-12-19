@@ -19,6 +19,14 @@ describe("SuggestBox", () => {
     expect((await screen.findByRole("listbox")).className).toMatch(/max-lg:absolute\b.*max-lg:bottom-full\b/);
   });
 
+  it("compact (1v1 on a phone): Send sits beside the field as an icon and keeps its name for a screen reader", () => {
+    render(<SuggestBox kind="player" release="rel" placeholder="Who is on the list?" say="Send" compact lookup={async () => []} onSubmit={vi.fn()} />);
+    const button = screen.getByRole("button", { name: "Send" });
+    expect(button.querySelector("svg")).not.toBeNull();
+    expect(button.parentElement?.className).toMatch(/max-\[899px\]:flex\b/);
+    expect(button.closest("form")?.className).toMatch(/\bsticky\b/);
+  });
+
   it("a picked suggestion is sent with its id; pointer-down alone picks nothing", async () => {
     const { input, onSubmit } = box();
     await type(input, "Milo");

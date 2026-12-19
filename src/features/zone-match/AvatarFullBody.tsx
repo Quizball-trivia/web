@@ -10,7 +10,7 @@
  * upper body leans / shifts with one CSS transform — animation never touches layout.
  */
 
-import { Fragment, memo, useId, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, memo, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { resolveAvatarCustomization } from '@/lib/avatars';
 import { getAvatarPart, getSkinPart } from '@/lib/avatars/parts';
@@ -29,6 +29,7 @@ import {
   mixHex,
   shade,
   type FullBodyColors,
+  type ArmPose,
   type FullBodyPose,
   type HandShape,
 } from './zoneMatch.fullBody';
@@ -102,10 +103,12 @@ export interface FullBodyEls {
   shorts: SVGPathElement | null;
   folds: SVGPathElement | null;
   /** Moving arms (celebrations): each arm's upper arm, forearm and hand, and the hand's shapes. */
-  arms: Partial<Record<'L' | 'R', { upper: SVGGElement | null; fore: SVGGElement | null; hand: SVGGElement | null; shapes: Partial<Record<HandShape, SVGGElement | null>> }>>;
+  arms: Partial<Record<'L' | 'R', { upper: SVGGElement | null; fore: SVGGElement | null; hand: SVGGElement | null; shapes: Partial<Record<HandShape, SVGGElement | null>>; sleeve?: SVGPathElement | null; cuff?: SVGPathElement | null; front?: SVGGElement | null; frontArm?: SVGPathElement | null; frontCuff?: SVGPathElement | null }>>;
   /** movingArms 'auto': the art (clipped with or without its own arms) and the moving arms' layers, switched per pose. */
   art?: HTMLDivElement | null;
   armLayers?: (SVGSVGElement | null)[];
+  /** The arms last posed, so a sleeve drawn later (its cuff once the colours are known) starts in place. */
+  lastArms?: ArmPose;
 }
 
 const FALLBACK: AvatarCustomization = { skin: 'skin_male_white', jersey: 'jersey_green', hair: 'hair_boy_basic' };
@@ -199,6 +202,7 @@ export function applyFullBodyPose(els: FullBodyEls, pose: FullBodyPose) {
     for (const layer of els.armLayers ?? []) if (layer && (layer.style.display === 'none') === shown) layer.style.display = shown ? '' : 'none';
   }
   if (pose.arms) {
+    els.lastArms = pose.arms;
     for (const side of ['L', 'R'] as const) {
       const a = pose.arms[side];
       const g = els.arms[side];
@@ -206,6 +210,15 @@ export function applyFullBodyPose(els: FullBodyEls, pose: FullBodyPose) {
       const [sx, sy] = ARM.shoulder[side];
       const { elbow, wrist } = armJoints(side, a);
       g.upper?.setAttribute('transform', `translate(${sx} ${sy}) rotate(${(-a.upper).toFixed(1)})`);
+      if (g.sleeve || g.cuff || g.front) {
+        const { sleeve, cuff, arm } = sleeveShape(side, a.upper);
+        g.sleeve?.setAttribute('d', sleeve);
+        g.cuff?.setAttribute('d', cuff);
+        g.frontArm?.setAttribute('d', arm);
+        g.frontCuff?.setAttribute('d', cuff);
+        const front = Math.abs(a.upper) <= FRONT_UPPER_MAX ? 'inline' : 'none';
+        if (g.front && g.front.getAttribute('display') !== front) g.front.setAttribute('display', front);
+      }
       g.fore?.setAttribute('transform', `translate(${elbow[0].toFixed(1)} ${elbow[1].toFixed(1)}) rotate(${(-a.fore).toFixed(1)})`);
       // (The hand art is drawn small: scaled up to the art's chunky hands.)
       g.hand?.setAttribute('transform', `translate(${wrist[0].toFixed(1)} ${wrist[1].toFixed(1)}) rotate(${(-a.hand).toFixed(1)}) scale(${side === 'R' ? -1.35 : 1.35} 1.35)`);
@@ -759,75 +772,150 @@ function useSleeveColors(url: string | null): SleeveColors | null {
 const ARM_W = 46;
 const WRIST_R = 17;
 /**
- * The shirt's own shoulders, drawn over the sleeves' tops: from inside the cut-away (so no seam shows) out to a round
- * cap a little above each shoulder joint, which keeps the shirt's own shoulder line and turns down into the sleeve's
- * outer side; the sleeve comes out from under it like a sewn-in sleeve.
+ * The sleeve is cloth, not a part: its top stays sewn to the shirt's armhole (where the art's own sleeve is cut away, from
+ * the shoulder seam to the armpit) and only its hem goes with the arm, so it stretches and folds as the arm moves. It is
+ * drawn behind the shirt, so the armhole's edge is the seam it comes out of and the shirt's pattern is never covered.
  */
-const YOKE_R = 34;
-const YOKE_RISE = 10;
-const YOKE_INNER = { L: 174, R: 320 };
-const SLEEVE_R = 33;
-const SLEEVE_HEM = 64;
-/** The sleeve's top, under the shirt's shoulder: kept flat, or it shows above shoulders that slope low. */
-const SLEEVE_TOP = 14;
-const SLEEVE_PATH = `M-${SLEEVE_R} 0 A${SLEEVE_R} ${SLEEVE_TOP} 0 0 1 ${SLEEVE_R} 0 V${SLEEVE_HEM} Q0 ${SLEEVE_HEM + 8} -${SLEEVE_R} ${SLEEVE_HEM} Z`;
-const CUFF_PATH = `M-${SLEEVE_R} ${SLEEVE_HEM - 11} Q0 ${SLEEVE_HEM - 3} ${SLEEVE_R} ${SLEEVE_HEM - 11} V${SLEEVE_HEM} Q0 ${SLEEVE_HEM + 8} -${SLEEVE_R} ${SLEEVE_HEM} Z`;
+const SLEEVE = { hem: 66, half: 30, cuff: 11, lift: 8 };
+/**
+ * Below this (the arm under shoulder height) the upper arm out of the sleeve and the cuff are drawn again in front of the
+ * shirt, so a hanging arm sits over the shirt's side instead of half behind it; raised higher, they stay behind (the arms
+ * go up behind the head). At this angle the arm is clear of the shirt and the head, so the switch never shows.
+ */
+const FRONT_UPPER_MAX = 120;
+/** The shirt's shoulder line as it reaches the armhole, heading out from the neck (slightly down). */
+const SHOULDER_SLOPE = { L: [-0.91, 0.42] as Pt, R: [0.91, 0.42] as Pt };
+const SEAM = {
+  L: { top: jerseyAt(SLEEVE_CUT.L[0]), pit: jerseyAt(SLEEVE_CUT.L[1]) },
+  R: { top: jerseyAt(SLEEVE_CUT.R[0]), pit: jerseyAt(SLEEVE_CUT.R[1]) },
+};
+
+/** Where the lines a + t·da and b − k·db meet, if ahead of both points (t, k > 0). */
+function meet(a: Pt, da: Pt, b: Pt, db: Pt): Pt | null {
+  const det = da[0] * db[1] - da[1] * db[0];
+  if (Math.abs(det) < 1e-3) return null;
+  const t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / det;
+  const k = ((b[0] - a[0]) * da[1] - (b[1] - a[1]) * da[0]) / det;
+  return t > 0 && k > 0 ? [a[0] + da[0] * t, a[1] + da[1] * t] : null;
+}
+
+/** The upper arm from just inside the sleeve's hem to the elbow, its end rounded like the forearm's top. */
+function upperArmBelow(c: Pt, u: Pt, n: Pt, elbow: Pt): string {
+  const h = ARM_W / 2;
+  const at = (p: Pt, k: number, back = 0): Pt => [p[0] + n[0] * k - u[0] * back, p[1] + n[1] * k - u[1] * back];
+  const a = at(c, h, 4);
+  const b = at(c, -h, 4);
+  const ea = at(elbow, h);
+  const eb = at(elbow, -h);
+  const flip = n[0] * u[1] - n[1] * u[0] > 0 ? 1 : 0;
+  return `M${fmt(a)} L${fmt(ea)} A${h} ${h} 0 0 ${flip} ${fmt(eb)} L${fmt(b)} Z`;
+}
+
+/** The sleeve and its cuff band for an upper arm pointing `upper` degrees (see armJoints), in the upper body's units. */
+export function sleeveShape(side: 'L' | 'R', upper: number): { sleeve: string; cuff: string; arm: string } {
+  const [jx, jy] = ARM.shoulder[side];
+  const r = (upper * Math.PI) / 180;
+  const u: Pt = [Math.sin(r), Math.cos(r)];
+  const n: Pt = [Math.cos(r), -Math.sin(r)];
+  // Raised overhead, a short sleeve rides up and bunches at the shoulder instead of stretching into a tube.
+  const reach = SLEEVE.hem - 24 * Math.min(1, Math.max(0, (Math.abs(upper) - 110) / 70));
+  const c: Pt = [jx + u[0] * reach, jy + u[1] * reach];
+  const p1: Pt = [c[0] + n[0] * SLEEVE.half, c[1] + n[1] * SLEEVE.half];
+  const p2: Pt = [c[0] - n[0] * SLEEVE.half, c[1] - n[1] * SLEEVE.half];
+  // A little above the seam's top: behind the shirt it is hidden, and it meets the shirt's own shoulder line.
+  const top: Pt = [SEAM[side].top[0], SEAM[side].top[1] - SLEEVE.lift];
+  const { pit } = SEAM[side];
+  const inward = side === 'L' ? 1 : -1;
+  // The same hem corner always joins the shoulder seam (the arm's top side: outward when it hangs, upward when it is out,
+  // toward the head when it is up), so the cloth never flips over mid-swing.
+  const [pa, pb] = side === 'R' ? [p1, p2] : [p2, p1];
+  // Over the shoulder the cloth leaves along the shirt's shoulder line and turns down (or up) the arm; when those never
+  // meet ahead (the arm across the body), it runs straight.
+  // Where the arm runs almost along the shoulder line (about 65° out) the two lines meet far away: the bend is kept
+  // within the sleeve's own length, so the cloth never shoots out into a spike.
+  const slope = SHOULDER_SLOPE[side];
+  const span = Math.hypot(pa[0] - top[0], pa[1] - top[1]);
+  const corner = meet(top, slope, pa, u) ?? meet(top, slope, pa, [-u[0], -u[1]]);
+  const along = corner ? (corner[0] - top[0]) * slope[0] + (corner[1] - top[1]) * slope[1] : span * 0.5;
+  const reachOut = Math.min(Math.max(along, 0), span * 0.6);
+  const round: Pt = [top[0] + slope[0] * reachOut, top[1] + slope[1] * reachOut];
+  const under: Pt = [(pb[0] + pit[0]) / 2 + (jx - (pb[0] + pit[0]) / 2) * 0.12, (pb[1] + pit[1]) / 2 + (jy - (pb[1] + pit[1]) / 2) * 0.12];
+  const hem: Pt = [c[0] + u[0] * 6, c[1] + u[1] * 6];
+  const band = (q: Pt): Pt => [q[0] - u[0] * SLEEVE.cuff, q[1] - u[1] * SLEEVE.cuff];
+  const qa = band(pa);
+  const qb = band(pb);
+  const bandMid: Pt = [c[0] - u[0] * (SLEEVE.cuff - 6), c[1] - u[1] * (SLEEVE.cuff - 6)];
+  return {
+    // Closed a little inside the armhole, under the shirt, so its edge never shows the background through.
+    sleeve: `M${fmt(top)} Q${fmt(round)} ${fmt(pa)} Q${fmt(hem)} ${fmt(pb)} Q${fmt(under)} ${fmt(pit)} L${fmt([pit[0] + inward * 10, pit[1]])} L${fmt([top[0] + inward * 10, top[1] + SLEEVE.lift])} Z`,
+    cuff: `M${fmt(qa)} L${fmt(pa)} Q${fmt(hem)} ${fmt(pb)} L${fmt(qb)} Q${fmt(bandMid)} ${fmt(qa)} Z`,
+    arm: upperArmBelow(c, u, n, [jx + u[0] * ARM.upper, jy + u[1] * ARM.upper]),
+  };
+}
+
 const FOREARM_PATH = `M-${ARM_W / 2} 0.9 A${ARM_W / 2} ${ARM_W / 2} 0 1 1 ${ARM_W / 2} 0.9 L${WRIST_R} ${(ARM.fore + 0.7).toFixed(1)} A${WRIST_R} ${WRIST_R} 0 0 1 -${WRIST_R} ${(ARM.fore + 0.7).toFixed(1)} Z`;
 
+type ArmLayerProps = { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean };
+const armSlot = (els: FullBodyEls, side: 'L' | 'R') => (els.arms[side] ??= { upper: null, fore: null, hand: null, shapes: {} });
+const ARM_SVG_CLASS = 'pointer-events-none absolute inset-x-0 top-0 w-full overflow-visible';
+
 /**
- * The moving arms, in front of the body: each upper arm in its own short sleeve (the jersey's sleeve colour and cuff
- * band, sampled from its art), then the shirt's own shoulders over the sleeves' tops, then the forearms and hands.
+ * Behind the shirt: each upper arm and its sleeve (the jersey's sleeve colour and cuff band, sampled from its art),
+ * reshaped every frame by applyFullBodyPose.
  */
-// Memoised: dozens of hand shapes, and a parent (a card in a search screen) can re-render several times a second.
-const MovingArms = memo(function MovingArms({ colors, els, jerseyUrl, auto = false }: { colors: FullBodyColors; els: FullBodyEls; jerseyUrl: string | null; auto?: boolean }) {
-  const arm = (side: 'L' | 'R') => (els.arms[side] ??= { upper: null, fore: null, hand: null, shapes: {} });
+export const MovingArmsBack = memo(function MovingArmsBack({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
   const sleeve = useSleeveColors(jerseyUrl);
   const cloth = sleeve?.main ?? colors.shorts;
-  const yokeId = `yoke${useId().replace(/:/g, '')}`;
   return (
     <svg
       ref={(el) => {
         if (auto) (els.armLayers ??= [])[0] = el;
       }}
-      className="pointer-events-none absolute inset-x-0 top-0 w-full overflow-visible"
+      className={ARM_SVG_CLASS}
       style={{ aspectRatio: '496 / 543', display: auto ? 'none' : undefined }}
       viewBox="0 0 496 543"
       aria-hidden
     >
       {(['L', 'R'] as const).map((side) => (
-        <g key={side} ref={(el) => void (arm(side).upper = el)}>
-          <rect x={-ARM_W / 2} y={0} width={ARM_W} height={ARM.upper + ARM_W / 2} rx={ARM_W / 2} fill={colors.skin} />
-          {/* The short sleeve, from under the shirt's shoulder down to a curved hem, the cuff band following it. */}
-          <path d={SLEEVE_PATH} fill={cloth} />
-          {sleeve?.trim && <path d={CUFF_PATH} fill={sleeve.trim} />}
+        <g key={side}>
+          <g ref={(el) => void (armSlot(els, side).upper = el)}>
+            <rect x={-ARM_W / 2} y={0} width={ARM_W} height={ARM.upper + ARM_W / 2} rx={ARM_W / 2} fill={colors.skin} />
+          </g>
+          <path ref={(el) => void (armSlot(els, side).sleeve = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).sleeve} fill={cloth} />
+          {sleeve?.trim && <path ref={(el) => void (armSlot(els, side).cuff = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).cuff} fill={sleeve.trim} />}
         </g>
       ))}
-      {jerseyUrl && (
-        <>
-          <clipPath id={yokeId}>
-            {(['L', 'R'] as const).map((side) => {
-              const [sx, sy] = ARM.shoulder[side];
-              const inner = YOKE_INNER[side];
-              // Shapes straight in the clip path: it ignores groups.
-              return (
-                <Fragment key={side}>
-                  <circle cx={sx} cy={sy - YOKE_RISE} r={YOKE_R} />
-                  <rect x={Math.min(sx, inner)} y={230} width={Math.abs(inner - sx)} height={sy - 230} />
-                </Fragment>
-              );
-            })}
-          </clipPath>
-          <image href={jerseyUrl} x={JERSEY_X} y={JERSEY_Y} width={JERSEY_W} height={JERSEY_W} preserveAspectRatio="xMinYMin meet" clipPath={`url(#${yokeId})`} />
-        </>
-      )}
+    </svg>
+  );
+});
+
+/** In front of the shirt: the forearms and hands, so a hand can come across the body (and, arm lowered, the upper arm out of the sleeve). */
+// Memoised: dozens of hand shapes, and a parent (a card in a search screen) can re-render several times a second.
+export const MovingArmsFront = memo(function MovingArmsFront({ colors, els, jerseyUrl, auto = false }: ArmLayerProps) {
+  const sleeve = useSleeveColors(jerseyUrl);
+  return (
+    <svg
+      ref={(el) => {
+        if (auto) (els.armLayers ??= [])[1] = el;
+      }}
+      className={ARM_SVG_CLASS}
+      style={{ aspectRatio: '496 / 543', display: auto ? 'none' : undefined }}
+      viewBox="0 0 496 543"
+      aria-hidden
+    >
       {(['L', 'R'] as const).map((side) => (
         <g key={side}>
-          <g ref={(el) => void (arm(side).fore = el)}>
+          <g ref={(el) => void (armSlot(els, side).front = el)} display={Math.abs(els.lastArms?.[side].upper ?? 0) <= FRONT_UPPER_MAX ? 'inline' : 'none'}>
+            <path ref={(el) => void (armSlot(els, side).frontArm = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).arm} fill={colors.skin} />
+            {/* The hem band (trim, or the sleeve's own colour when it has none), so the arm leaves the sleeve over the shirt. */}
+            <path ref={(el) => void (armSlot(els, side).frontCuff = el)} d={sleeveShape(side, els.lastArms?.[side].upper ?? 0).cuff} fill={sleeve?.trim ?? sleeve?.main ?? colors.shorts} />
+          </g>
+          <g ref={(el) => void (armSlot(els, side).fore = el)}>
             <path d={FOREARM_PATH} fill={colors.skin} />
           </g>
-          <g ref={(el) => void (arm(side).hand = el)}>
+          <g ref={(el) => void (armSlot(els, side).hand = el)}>
             {HAND_SHAPES.map((shape) => (
-              <g key={shape} display="none" ref={(el) => void (arm(side).shapes[shape] = el)}>
+              <g key={shape} display="none" ref={(el) => void (armSlot(els, side).shapes[shape] = el)}>
                 <HandShapeArt shape={shape} skin={colors.skin} skinShade={colors.skinShade} />
               </g>
             ))}
@@ -930,6 +1018,7 @@ export function AvatarFullBody({
         style={{ transformOrigin: `50% ${((HIP_Y / UPPER_H) * 100).toFixed(1)}%` }}
       >
         {upperUnderlay}
+        {movingArms && <MovingArmsBack colors={colors} els={els} jerseyUrl={jerseyUrl} auto={movingArms === 'auto'} />}
         <div
           ref={(el) => {
             if (movingArms === 'auto') keepArt(els, el);
@@ -941,7 +1030,7 @@ export function AvatarFullBody({
         >
           <UpperArt customization={look} />
         </div>
-        {movingArms && <MovingArms colors={colors} els={els} jerseyUrl={jerseyUrl} auto={movingArms === 'auto'} />}
+        {movingArms && <MovingArmsFront colors={colors} els={els} jerseyUrl={jerseyUrl} auto={movingArms === 'auto'} />}
         {gloves && (
           <div className="pointer-events-none absolute inset-x-0 top-0" style={{ aspectRatio: '496 / 543' }}>
             <KeeperGloves customization={customization} />

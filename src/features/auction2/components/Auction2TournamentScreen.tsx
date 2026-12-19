@@ -37,7 +37,7 @@ import type {
   Auction2Tournament,
 } from '../types';
 import { useServerNow } from '../useAuction2Match';
-import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar } from './Auction2Bits';
+import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar, SeatFigure } from './Auction2Bits';
 import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2Podium } from './Auction2Podium';
@@ -372,7 +372,7 @@ function OtherMatch({ state, fixture, score, script, pitch = true, elapsedMs, st
         {clock && <span className="tabular-nums">{clock.fullTime ? t('auction2.fullTime') : clock.extra ? `${Math.floor(clock.minute)}+${clock.extra}'` : `${Math.floor(clock.minute)}'`}</span>}
       </span>
       <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5"><span className="truncate">{seatOf(state, fixture.homeSeatId)?.displayName}</span>{dot(fixture.homeSeatId)}</span>
-      <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
+      <span className="scoreline shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{dot(fixture.awaySeatId)}<span className="truncate">{seatOf(state, fixture.awaySeatId)?.displayName}</span></span>
       {last && <span className="w-full truncate text-center text-[10px] text-white/50">{last.minute}&apos; {last.scorerName}</span>}
       {script && pitch && <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} className="mt-1 w-full" />}
@@ -552,7 +552,7 @@ function FixtureCard({
     <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
       <div className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1 justify-end text-right">{name(fixture.homeSeatId, home?.displayName)}</span>
-        <span className={`shrink-0 rounded-xl bg-white/10 px-3 py-1 tabular-nums text-white ${big ? 'text-3xl' : 'text-xl'}`} style={poppins} aria-live="polite">
+        <span className={`scoreline shrink-0 rounded-xl bg-white/10 px-3 py-1 tabular-nums text-white ${big ? 'text-3xl' : 'text-xl'}`} style={poppins} aria-live="polite">
           {score.home} – {score.away}
         </span>
         <span className="flex min-w-0 flex-1">{name(fixture.awaySeatId, away?.displayName)}</span>
@@ -596,52 +596,62 @@ function LeagueTable({
   form?: Record<string, FormResult[]>;
 }) {
   const { t } = useLocale();
+  // The leaderboard's own look: labels over a green-bordered board, #rank, the manager's full-body card, his name in capitals.
+  // Form sits under each name, so its dots start at the same place on every row.
+  const columns = 'grid grid-cols-[2.5rem_minmax(0,1fr)_1.75rem_2.25rem_2.5rem] items-center gap-2';
   return (
-    <table className="w-full overflow-hidden rounded-2xl border border-white/10 bg-black/30 text-left text-xs text-white sm:text-sm" style={poppins}>
-      <thead>
-        <tr className="text-[10px] uppercase text-white/50">
-          <th scope="col" className="w-10 px-3 py-2 font-normal">#</th>
-          <th scope="col" className="py-2 font-normal">{t('auction2.manager')}</th>
-          {form && <th scope="col" className="px-1 py-2 font-normal">{t('auction2.form')}</th>}
-          <th scope="col" className="w-12 px-2 py-2 text-right font-normal">{t('auction2.played')}</th>
-          <th scope="col" className="w-14 px-2 py-2 text-right font-normal">{t('auction2.goalDifference')}</th>
-          <th scope="col" className="w-12 px-3 py-2 text-right font-normal">{t('auction2.points')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {table.map((row) => {
-          const seat = seatOf(state, row.seatId);
-          const difference = row.goalsFor - row.goalsAgainst;
-          return (
-            <motion.tr
-              key={row.seatId}
-              layout
-              transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-              className={`border-t border-white/5 ${row.seatId === selfSeatId ? 'bg-brand-yellow/10' : ''} ${finalists && row.position <= 2 ? 'text-white' : finalists ? 'text-white/50' : ''}`}
-            >
-              <td className="px-3 py-2 tabular-nums" style={{ boxShadow: finalists && row.position <= 2 ? 'inset 3px 0 0 #58CC02' : undefined }}>{row.position}</td>
-              <td className="max-w-0 py-2">
-                <span className="flex min-w-0 items-center gap-2">
-                  {seat && <span className="shrink-0 rounded-full" style={{ boxShadow: `0 0 0 2px ${colorOfSeat(state, row.seatId)}` }}><SeatAvatar seat={seat} size={22} /></span>}
-                  <span className="truncate">{seat?.displayName ?? ''}</span>
-                </span>
-              </td>
-              {form && (
-                <td className="px-1 py-2">
-                  <span className="flex gap-0.5" aria-label={(form[row.seatId] ?? []).slice(-5).join(' ')}>
-                    {(form[row.seatId] ?? []).slice(-5).map((result, index) => (
-                      <span key={index} className={`size-2 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/40' : 'bg-[#E5322D]'}`} />
-                    ))}
+    <div role="table" style={poppins}>
+      <div role="row" className={`${columns} px-3 pb-2 text-[10px] font-black uppercase text-white/45`}>
+        <span role="columnheader" className="text-center">#</span>
+        <span role="columnheader">{t('auction2.manager')}{form ? ` · ${t('auction2.form')}` : ''}</span>
+        <span role="columnheader" className="text-center">{t('auction2.played')}</span>
+        <span role="columnheader" className="text-center">{t('auction2.goalDifference')}</span>
+        <span role="columnheader" className="text-center">{t('auction2.points')}</span>
+      </div>
+      <div className="overflow-hidden rounded-[10px] border-2 border-brand-green">
+        <div className="divide-y divide-brand-green/25">
+          {table.map((row) => {
+            const seat = seatOf(state, row.seatId);
+            const difference = row.goalsFor - row.goalsAgainst;
+            const mine = row.seatId === selfSeatId;
+            const through = finalists && row.position <= 2;
+            const results = (form?.[row.seatId] ?? []).slice(-5);
+            const text = finalists && !through ? 'text-white/50' : 'text-white';
+            return (
+              <motion.div
+                key={row.seatId}
+                role="row"
+                layout
+                transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+                className={`relative ${columns} px-3 py-2 ${mine ? 'bg-brand-green' : ''}`}
+              >
+                {/* Through to the final: a yellow bar on the left. The others' text fades; their figures and form stay clear. */}
+                {through && <span className="absolute inset-y-2 left-1 w-1 rounded-full bg-brand-yellow" aria-hidden="true" />}
+                <span role="cell" className={`text-center text-xl tabular-nums ${text}`} style={{ ...poppins, fontWeight: 900 }}>#{row.position}</span>
+                <span role="cell" className="flex min-w-0 items-center gap-2.5">
+                  {seat && <SeatFigure small seat={seat} />}
+                  <span className="flex min-w-0 flex-col gap-1.5">
+                    <span className={`truncate text-sm uppercase ${text}`} style={{ ...poppins, fontWeight: 900 }}>{seat?.displayName ?? ''}</span>
+                    {form && (
+                      <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={results.join(' ') || undefined}>
+                        {results.map((result, index) => (
+                          <span
+                            key={index}
+                            className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-brand-red'}`}
+                          />
+                        ))}
+                      </span>
+                    )}
                   </span>
-                </td>
-              )}
-              <td className="px-2 py-2 text-right tabular-nums">{row.played}</td>
-              <td className="px-2 py-2 text-right tabular-nums">{difference > 0 ? `+${difference}` : difference}</td>
-              <td className="px-3 py-2 text-right text-base tabular-nums">{row.points}</td>
-            </motion.tr>
-          );
-        })}
-      </tbody>
-    </table>
+                </span>
+                <span role="cell" className={`text-center text-sm tabular-nums ${text}`}>{row.played}</span>
+                <span role="cell" className={`text-center text-sm tabular-nums ${text}`}>{difference > 0 ? `+${difference}` : difference}</span>
+                <span role="cell" className={`text-center text-lg tabular-nums ${text}`} style={{ ...poppins, fontWeight: 900 }}>{row.points}</span>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }

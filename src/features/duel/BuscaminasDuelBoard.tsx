@@ -105,7 +105,7 @@ function DuelCard({ card, index, mySeat, copy, enabled, onPick }: {
       <span className={cn(onSet && "max-[899px]:relative max-[899px]:min-h-[42px] max-[899px]:w-full", onSet && (picked || (revealedOnly && mine)) && "max-[899px]:pt-4", "flex min-h-[26px] items-center justify-center px-1 py-0.5 text-center font-black uppercase leading-[1.1] [overflow-wrap:anywhere]",
         card.name.length > 11 || (onSet && card.name.length > 9) ? "text-[9px]" : "text-[10px]",
         mine && picked ? "text-brand-red-soft" : card.pick ? SEAT_LABEL[card.pick.seat === mySeat ? "me" : "rival"] : "text-white")} style={poppins}>
-        {card.name}
+        <bdi>{card.name}</bdi>
       </span>
     </motion.button>
   );

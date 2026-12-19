@@ -227,10 +227,11 @@ function Scoreboard({ cue, className, top }: { cue: StageCue; className?: string
   const [text, setText] = useState(cue.board);
   useEffect(() => cue.subscribe((e) => e.kind === 'board' && setText(cue.board)), [cue]);
   if (!text) return null;
+  // dir="auto": bare numbers stay left to right, as the players stand on the pitch (the stage never mirrors).
   // Six three-digit scores (Darts 501) overflow the board on a phone at the normal size: tighten long lines instead.
   const long = text.length > 24;
   return (
-    <div aria-hidden style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-yellow shadow-[0_0_14px_rgba(255,214,10,0.25)]', long && 'px-2 text-[10px] tracking-normal', className)} data-stage-scoreboard>
+    <div aria-hidden dir="auto" style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-yellow shadow-[0_0_14px_rgba(255,214,10,0.25)]', long && 'px-2 text-[10px] tracking-normal', className)} data-stage-scoreboard>
       {text}
     </div>
   );
@@ -252,7 +253,7 @@ export function StageSeatCard({ seat, color, align = 'left', animate = true, com
         </div>
       </div>
       <div className="min-w-0">
-        <div className="truncate font-poppins text-xs font-black uppercase leading-tight text-white">{seat.name}</div>
+        <div className="font-poppins text-xs font-black uppercase leading-tight text-white"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{seat.name}</span></div>
         <div className="mt-0.5 h-0.5 w-8 rounded-full" style={{ background: color, marginLeft: align === 'right' ? 'auto' : undefined }} />
         {title && !compact && <PlayerTitle title={title} size="sm" className="mt-0.5" />}
       </div>

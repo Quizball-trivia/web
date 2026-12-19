@@ -13,6 +13,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { setPitchLimbs } from '@/features/auction2/components/MatchPitch';
 import { Auction2SearchDemo } from '@/features/auction2/components/Auction2Search';
+import { DEFAULT_FX, SEARCH_FX_KEYS, type SearchFx } from '@/features/auction2/components/searchFx';
+import { DEFAULT_WALL, WALL_STYLES, type WallStyle } from '@/features/auction2/components/roomWalls';
 import { Auction2BiddingScreen } from '@/features/auction2/components/Auction2BiddingScreen';
 import { Auction2FormationScreen, Auction2TacticsScreen } from '@/features/auction2/components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from '@/features/auction2/components/Auction2TournamentScreen';
@@ -58,6 +60,28 @@ function withPositions(squad: Auction2Seat['squad']): Auction2Seat['squad'] {
   return { GK: line('GK'), DEF: line('DEF'), MID: line('MID'), FWD: line('FWD') };
 }
 
+const FX_LABELS: Record<(typeof SEARCH_FX_KEYS)[number], string> = {
+  fidget: 'Paddle fidgets',
+  juggle: 'Keepy-uppies',
+  walkIn: 'Walk in',
+  pass: 'Passing',
+};
+const WALL_LABELS: Record<WallStyle, string> = {
+  quizball: 'Quizball blue',
+  pitch: 'E Pitch lines',
+  studio: 'F TV studio',
+  doodles: 'G Doodles',
+  bokeh: 'H Stadium bokeh',
+  trophies: 'I Trophy room',
+  wood: 'Wood (bidding)',
+  plain: 'Original green',
+  brown: 'Plain brown',
+  panelled: 'A Auction house',
+  curtain: 'B Velvet curtain',
+  lounge: 'C Stadium window',
+  gallery: 'Wall: Shirts',
+};
+
 const DEV_MANAGER = { id: 'dev', name: 'Dev Manager', style: 'gegenpress' };
 const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
@@ -76,6 +100,38 @@ export default function DevAuction2MatchPage() {
   }, []);
   // The table on show: the ranked four of the canned sample, or a friendly table of another size built from it.
   const [seatCount, setSeatCount] = useState(4);
+  // The search room's animations (all on, as in the game), each switched off here; `?fx=fidget,pass` opens with only those.
+  const [fx, setFx] = useState<SearchFx>(DEFAULT_FX);
+  // `?wall=curtain`: the back wall to try; `?wait=2`: the search stops filling at that many managers.
+  const [wall, setWall] = useState<WallStyle>(DEFAULT_WALL);
+  const [holdAt, setHoldAt] = useState(0);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get('wall');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted && (WALL_STYLES as readonly string[]).includes(wanted)) setWall(wanted as WallStyle);
+    setHoldAt(Number(params.get('wait')) || 0);
+  }, []);
+  const setParam = (key: string, value: string | null) => {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+    window.history.replaceState(null, '', url);
+  };
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('fx');
+    if (!wanted) return;
+    const on = wanted === 'all' ? [...SEARCH_FX_KEYS] : wanted.split(',');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFx(Object.fromEntries(SEARCH_FX_KEYS.map((key) => [key, on.includes(key)])));
+  }, []);
+  const setFxParam = (next: SearchFx) => {
+    setFx(next);
+    const url = new URL(window.location.href);
+    const on = SEARCH_FX_KEYS.filter((key) => next[key]);
+    url.searchParams.set('fx', on.length === 0 ? 'none' : on.length === SEARCH_FX_KEYS.length ? 'all' : on.join(','));
+    window.history.replaceState(null, '', url);
+  };
   const [selfIndex, setSelfIndex] = useState(0);
   // The setup screens run on a clock; restart it every time one is opened, and keep the frozen lot's clock alive.
   const [openedAt, setOpenedAt] = useState(() => Date.now());
@@ -209,9 +265,9 @@ export default function DevAuction2MatchPage() {
     <div className="relative min-h-dvh">
       {screen === 'search' && (phone ? (
         <div className="mx-auto w-[390px] overflow-hidden border-x border-white/30" style={{ ['--auction-h' as string]: '780px' }}>
-          <Auction2SearchDemo />
+          <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />
         </div>
-      ) : <Auction2SearchDemo />)}
+      ) : <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />)}
       {screen === 'formation' && (
         <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="World Cup" drawKey="dev" onPick={() => {}} />
       )}
@@ -279,6 +335,24 @@ export default function DevAuction2MatchPage() {
             {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((size) => <option key={size} value={size} className="text-black">{size}</option>)}
           </select>
         </label>
+        {screen === 'search' && (
+          <>
+            <span className="px-1 text-white/40">|</span>
+            {SEARCH_FX_KEYS.map((key) => (
+              <button key={key} type="button" onClick={() => setFxParam({ ...fx, [key]: !fx[key] })} className={`rounded-md px-2 py-1 ${fx[key] ? 'bg-brand-yellow text-black' : 'bg-white/15 hover:bg-white/25'}`}>{FX_LABELS[key]}</button>
+            ))}
+            <label className="flex items-center gap-1 rounded-md bg-white/15 px-2 py-1">
+              Stop at
+              <select value={holdAt} onChange={(event) => { const next = Number(event.target.value); setHoldAt(next); setParam('wait', next ? String(next) : null); }} className="bg-transparent text-white">
+                {[0, 1, 2, 3].map((count) => <option key={count} value={count} className="text-black">{count ? `${count} joined` : 'full'}</option>)}
+              </select>
+            </label>
+            <span className="px-1 text-white/40">|</span>
+            {WALL_STYLES.map((style) => (
+              <button key={style} type="button" onClick={() => { setWall(style); setParam('wall', style === DEFAULT_WALL ? null : style); }} className={`rounded-md px-2 py-1 ${wall === style ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>{WALL_LABELS[style]}</button>
+            ))}
+          </>
+        )}
         <span className="px-1 text-white/40">|</span>
         {stops.map(([label, offset]) => (
           <button key={label} type="button" onClick={() => jump(offset)} className="rounded-md bg-white/15 px-2 py-1 hover:bg-white/25">{label}</button>

@@ -50,10 +50,11 @@ function TeamBadge({ team, size = "md" }: { team: MinutoTeam; size?: "sm" | "md"
 /** The match scoreline: "(4) 1-1 (2)" after a shootout; on narrow phones the shootout goes under the score to leave the names room. */
 function Scoreline({ goal }: { goal: MinutoGoalCard }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-surface-page px-2.5 py-1.5 text-xl font-black tabular-nums text-white min-[400px]:px-3.5 min-[400px]:py-2 min-[400px]:text-2xl lg:px-5 lg:text-4xl" style={poppins}>
+    <span className="scoreline flex shrink-0 items-center gap-1.5 rounded-2xl bg-surface-page px-2.5 py-1.5 text-xl font-black tabular-nums text-white min-[400px]:px-3.5 min-[400px]:py-2 min-[400px]:text-2xl lg:px-5 lg:text-4xl" style={poppins}>
       {goal.pens && <span className="hidden text-base text-white/70 min-[400px]:inline lg:text-2xl">({goal.pens[0]})</span>}
       <span className="flex flex-col items-center leading-none">
-        <span>{goal.score[0]}-{goal.score[1]}</span>
+        {/* An en dash: a hyphen would make "2-0" one number, which Arabic cannot mirror with the teams. */}
+        <span>{goal.score[0]}–{goal.score[1]}</span>
         {goal.pens && <span className="mt-1 text-[10px] font-bold text-white/70 min-[400px]:hidden">({goal.pens[0]}) ({goal.pens[1]})</span>}
       </span>
       {goal.pens && <span className="hidden text-base text-white/70 min-[400px]:inline lg:text-2xl">({goal.pens[1]})</span>}

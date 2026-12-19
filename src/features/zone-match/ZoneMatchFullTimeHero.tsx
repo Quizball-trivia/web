@@ -6,6 +6,7 @@
  * the classic jump, as their pick isn't sent yet); the loser's is dimmed. The form pills already count this result.
  */
 
+import { fitTitle } from '@/lib/fitTitle';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
@@ -142,7 +143,7 @@ export function FullTimeCards({
 
   const score = (
     <div className="flex flex-col items-center" data-zm-ft-score>
-      <div className="flex h-[48px] min-w-[116px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins text-[28px] font-semibold tabular-nums text-white sm:h-[56px] sm:min-w-[140px] sm:text-[36px]">
+      <div className="scoreline flex h-[48px] min-w-[116px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins text-[28px] font-semibold tabular-nums text-white sm:h-[56px] sm:min-w-[140px] sm:text-[36px]">
         <AnimatedCounter from={0} to={playerScore} delay={0.25} />
         <span className="mx-1 sm:mx-1.5">:</span>
         <AnimatedCounter from={0} to={opponentScore} delay={0.25} />
@@ -154,7 +155,7 @@ export function FullTimeCards({
   const tone = winner === null ? 'draw' : winner === 'player' ? 'won' : 'lost';
   return (
     <div ref={ref} className="mx-auto w-full max-w-[1100px]" data-zm-ft-hero>
-      <h1 className="text-center font-poppins text-[2.6rem] font-black uppercase leading-[1.2] md:text-[3.5rem]" style={{ color: HEADING_COLOR[tone] }}>
+      <h1 className="text-center font-poppins text-[length:min(2.6rem,var(--fit))] font-black uppercase leading-[1.2] md:text-[3.5rem]" style={{ ...fitTitle(heading), color: HEADING_COLOR[tone] }}>
         {heading}
       </h1>
       {cardW > 0 &&
