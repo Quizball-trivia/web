@@ -38,6 +38,11 @@ const TIP_SECONDS = 5;
 // the second picks the moment up from the first instead of knocking again.
 let lastFullAt = Number.NEGATIVE_INFINITY;
 const FULL_MOMENT_MS = 6000;
+// When each manager took his seat, by who he is: kept across those two mounts, so nobody walks in a second time.
+const joinedAt = new Map<string, number>();
+const HANDOVER_MS = 5000;
+let mounts = 0;
+let forget: ReturnType<typeof setTimeout> | undefined;
 
 /** Art units to the figure's pixels. */
 const ART = BASE_W / FULL_W;
@@ -196,25 +201,33 @@ export function Auction2Search({
   const ballSrcs = slots.map((slot) => matchBallImage(portraitBall(slot?.isSelf ? myBall : slot?.ballId)));
   const ballSrcsRef = useRef(ballSrcs);
   useEffect(() => { ballSrcsRef.current = ballSrcs; });
-  // When each manager took his seat, by who he is, so a re-render never walks him in again.
-  const joinedAt = useRef(new Map<string, number>());
+  useEffect(() => {
+    mounts += 1;
+    clearTimeout(forget);
+    return () => {
+      mounts -= 1;
+      clearTimeout(forget);
+      // No lineup took over: the next search starts with everyone walking in.
+      forget = setTimeout(() => { if (mounts === 0) joinedAt.clear(); }, HANDOVER_MS);
+    };
+  }, []);
 
   const arrivalKey = slots.map((slot) => slot?.userId ?? '').join('|');
   const arrivals = useMemo(() => {
     const now = performance.now();
     // Whoever left walks in again if he comes back.
     const here = new Set(slots.map((slot) => slot?.userId));
-    for (const id of [...joinedAt.current.keys()]) if (!here.has(id)) joinedAt.current.delete(id);
+    for (const id of [...joinedAt.keys()]) if (!here.has(id)) joinedAt.delete(id);
     return Array.from({ length: seats }, (_, index) => {
       const slot = slots[index];
       if (!slot) return 0;
-      if (!joinedAt.current.has(slot.userId)) joinedAt.current.set(slot.userId, now);
-      return (joinedAt.current.get(slot.userId) ?? now) + WALK_SECONDS * 1000;
+      if (!joinedAt.has(slot.userId)) joinedAt.set(slot.userId, now);
+      return (joinedAt.get(slot.userId) ?? now) + WALK_SECONDS * 1000;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrivalKey, seats]);
   // Walk-ins: the count on the board turns over as each manager reaches his spot.
-  const [arrivedCount, setArrivedCount] = useState(0);
+  const [arrivedCount, setArrivedCount] = useState(() => { const now = performance.now(); return arrivals.filter((at) => at && at <= now).length; });
   useEffect(() => {
     if (!fx.walkIn) return;
     const update = () => { const now = performance.now(); setArrivedCount(arrivals.filter((at) => at && at <= now).length); };
