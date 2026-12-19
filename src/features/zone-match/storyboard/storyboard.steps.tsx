@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react';
 import { HELPLINES as HELPLINE_DEFS, type HelplineId } from '@/features/play-redesign/helplines/helplineDefs';
 import { LAB_ENTRIES } from '../zoneMatch.lab';
-import { DRAFT_TURN_MS, MCQ_REVEAL_MS, OUTCOME_MS, SHOOTOUT_INTRO_MS, type MatchState } from '../zoneMatch.machine';
+import { DRAFT_BAN_MS, DRAFT_DEAL_MS, MCQ_REVEAL_MS, OUTCOME_MS, SHOOTOUT_INTRO_MS, type MatchState } from '../zoneMatch.machine';
 import { MATCHDAY_MIX } from '../zoneMatch.tifos';
 import { MATCH_ROUNDS } from '../zoneMatch.rules';
 import { cardsForPicks } from '../zoneMatch.picks';
@@ -219,33 +219,27 @@ const SEARCH: StoryStep[] = [
 const card = (i: number) => `[data-zm-draft-card]:nth-child(${i + 1})`;
 
 const DRAFT: StoryStep[] = [
-  { id: 'draft-ban', chapter: '4', title: 'Draft · ban one category', status: 'live', file: F.draft, dual: true,
-    caption: 'Right after the VS: the 14-category pool (the local pool\'s real categories, read at runtime), each card with "You %" and "Rival %" ("—" under 5 answers) and badges on your best and their best. On top, the steps (1 Ban › 2 Pick) and one banner that always says whose move it is and what to do — red "Tap one category to ban it" here, blue on your pick, a dim "<rival> is picking…" while you wait. Under it one slim band: your hand and theirs (5 empty slots each, counts) with the 8 s ring between them (desktop) or beside them (phone, where the band stays stuck to the top while the pool scrolls). Both ban at once, 8 s (after a 0.8 s lead-in); the dots show the snake order of the picks to come. The pool fills a desktop (7 big cards a row from 1280 px; a taken card names its taker) and the whole draft fits one 1440×900 screen.',
+  { id: 'draft-ban', chapter: '4', title: 'Draft · ban two categories', status: 'live', file: F.draft, dual: true,
+    caption: 'Right after the VS: the 14-category pool (the local pool\'s real categories, read at runtime), each card with "You %" and "Rival %" ("—" under 5 answers) and badges on your best and their best. On top, the steps (1 Ban › 2 Deal) and one banner that always says what is happening and what to do — red "Tap 2 categories to ban them" here. Under it one slim band: your hand and theirs (5 empty slots each, two ban pips each) with the 15 s ring between them (desktop) or beside them (phone, where the band stays stuck to the top while the pool scrolls). Both ban at once, 15 s (after a 0.8 s lead-in). Nobody picks a category: what is not banned is shuffled and dealt.',
     render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').start()} freezeAt={2500} /> },
   { id: 'draft-ban-tap', chapter: '4', title: 'Draft · tap a card → banned at once', status: 'live', file: F.draft, dual: true,
-    caption: 'No confirm (owner 11-27): a tap bans, like a pick. The card shrinks under the finger, its ring turns red and the ✕ flies in at once (optimistic; tapped for you at 1.2 s, in both panes); the other cards lock. A ban the server refuses, or one whose answer never came, re-opens the cards (a tap then retries that same ban). Nothing is shown to the rival but that you have banned.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').start()} freezeAt={2500} />, clicks: [{ at: 1200, target: card(2) }] },
-  { id: 'draft-ban-waiting', chapter: '4', title: 'Draft · you banned, rival still banning', status: 'live', file: F.draft, dual: true,
-    caption: 'Your ✕ is on your card; the banner says "Your ban is in · Waiting for <rival> to ban". Their screen (right): only "<you> has banned" — your choice stays hidden (the server swaps it for a placeholder) until both are in or the clock ends.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').wait(1500).ban('player', 2).start()} freezeAt={1500} /> },
-  { id: 'draft-ban-reveal', chapter: '4', title: 'Draft · both bans revealed', status: 'live', file: F.draft, dual: true,
-    caption: 'Both in: the ✕ stamps land on both banned cards ("Your ban" / "Their ban"; the same card twice removes just one), 2.8 s, then the picks start.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').wait(1500).ban('player', 2).start().wait(1200).ban('opponent', 5).snap()} />, loop: 5000 },
-  { id: 'draft-pick-yours', chapter: '4', title: 'Draft · your pick', status: 'live', file: F.draft, dual: true,
-    caption: 'Snake order A B B A A B B A A B, the first picker drawn at random. Your turn: your row glows blue, the 8 s ring runs, a tap takes the card at once. Their screen: "<you> is picking…", their cards locked.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().start()} freezeAt={3000} /> },
-  { id: 'draft-picks-fly', chapter: '4', title: 'Draft · picks fly to the taker\'s row', status: 'live', file: F.draft, dual: true,
-    caption: 'Six picks, one every 2.6 s: each card flies from the grid into its taker\'s next slot in the hands band (art + one-line name) with a yellow burst; the taker\'s row glows in their colour on their turn. The grid keeps a dim "Taken" in its place, so cards never move. A taken category is gone for the other side.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().start().draftPicks(6, true)} />, loop: 17000 },
-  { id: 'draft-pick-again', chapter: '4', title: 'Draft · "You pick again"', status: 'live', file: F.draft, dual: true,
-    caption: 'Snake order gives two picks in a row: after their 2nd and 3rd picks you are told "You pick again" (here you picked 4th and now 5th).',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().draftPicks(4).start()} freezeAt={3000} /> },
-  { id: 'draft-auto', chapter: '4', title: 'Draft · time runs out → auto-pick', status: 'live', file: F.draft, dual: true,
-    caption: 'Your clock runs out (at 2.5 s here): the server takes your best open category by your record (else one at random), the slot says "Auto" and an orange "Time\'s up — picked for you" shows. A silent ban is made the same way: the rival\'s best category by their record.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().wait(DRAFT_TURN_MS - 1700).start().wait(2500).advance().snap()} />, loop: 7000 },
-  { id: 'draft-done', chapter: '4', title: 'Draft · complete', status: 'live', file: F.draft, dual: true,
-    caption: 'The 10th pick lands: both rows full, "Draft complete"; 1.5 s later the categories reveal.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().draftPicks(10).start()} /> },
+    caption: 'No confirm (owner 11-27): a tap bans. The card shrinks under the finger, its ring turns red and the ✕ flies in at once (optimistic; tapped for you at 1.2 s and 2 s, in both panes); after the second ban the other cards lock. A ban the server refuses, or one whose answer never came, re-opens the card (a tap then retries that same ban). Nothing is shown to the rival but how many you have banned.',
+    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').start()} freezeAt={2500} />, clicks: [{ at: 1200, target: card(2) }, { at: 2000, target: card(6) }] },
+  { id: 'draft-ban-waiting', chapter: '4', title: 'Draft · your bans are in, rival still banning', status: 'live', file: F.draft, dual: true,
+    caption: 'Your two ✕ are on your cards and both your pips are red; the banner says "Your bans are in · Waiting for <rival>". Their screen (right): only your pips — which categories stays hidden (the server swaps them for placeholders) until every ban is in or the clock ends.',
+    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').wait(1500).ban('player', 2).wait(700).ban('player', 6).start()} freezeAt={1500} /> },
+  { id: 'draft-ban-reveal', chapter: '4', title: 'Draft · bans revealed', status: 'live', file: F.draft, dual: true,
+    caption: 'All four in: the ✕ stamps land on every banned card ("Your ban" / "Their ban"; a card both banned reads "Banned" and removes just one), 2.8 s, then the deal.',
+    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').wait(1500).ban('player', 2).ban('player', 6).start().wait(900).ban('opponent', 5).wait(900).ban('opponent', 9).snap()} />, loop: 5500 },
+  { id: 'draft-ban-timeout', chapter: '4', title: 'Draft · time runs out → unused bans are lost', status: 'live', file: F.draft, dual: true,
+    caption: 'The clock runs out (at 2.5 s here) with you on one ban and the rival on none: nothing is banned for anybody by the clock — only the bans actually made are shown, and more categories go into the shuffle (the deal still hands out five each; the extra ones are left out).',
+    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').wait(1500).ban('player', 2).wait(DRAFT_BAN_MS - 4000).start().wait(2500).advance().snap()} />, loop: 6000 },
+  { id: 'draft-deal', chapter: '4', title: 'Draft · shuffle and deal', status: 'live', file: F.draft, dual: true,
+    caption: 'The banned cards drop to a row of grey chips; the ten left gather into one deck (0.7 s), the deck riffles twice (1.3 s), then a card leaves it every 0.26 s — yours, theirs, yours… — and flies into the next slot of its hand with a yellow burst. 5.2 s in all (DRAFT_DEAL_MS), timed on the server\'s clock, so both players see the same card land at the same moment. With fewer than four different bans the cards the deal has no room for stay in the middle, greyed, "Left out".',
+    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().start()} />, loop: 6500 },
+  { id: 'draft-done', chapter: '4', title: 'Draft · dealt', status: 'live', file: F.draft, dual: true,
+    caption: 'The tenth card has landed: both rows full, "Categories dealt"; the categories reveal follows.',
+    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().wait(DRAFT_DEAL_MS - 400).start()} freezeAt={300} /> },
 ];
 
 const INTRO: StoryStep[] = [
@@ -260,7 +254,7 @@ const INTRO: StoryStep[] = [
     render: room({ build: (b) => b.intro('player', 'showdown').start() }), loop: 6500 },
   ...DRAFT,
   { id: 'categories-chosen', chapter: '4', title: 'Categories reveal · chosen by each player', status: 'live', file: F.categories, dual: true,
-    caption: 'After the draft (engine v4): each side\'s five, in pick order, flip in under "Chosen by each player" with "Draft complete"; then the coin toss. Each seat sees its five on the left.',
+    caption: 'After the draft: each side\'s dealt five flip in under "5 each · one per attack"; then the coin toss. Each seat sees its five on the left.',
     render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().drafted().start()} />, loop: 7000 },
   { id: 'categories', chapter: '4', title: 'Categories reveal · random deal (small pool)', status: 'live', file: F.categories, dual: true,
     caption: 'Only when the pool has fewer than 12 draftable categories (30+ questions each), or a version-2 match: five random categories each flip in (5 s), "Dealing…".',

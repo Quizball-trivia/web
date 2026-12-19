@@ -47,7 +47,7 @@ import { canAnswer } from './zoneMatch.answer';
 import { createZoneClock, useClockValue, useZoneTime, ZoneClockContext, ZoneNow, type ZoneClock } from './zoneMatch.clock';
 import type { CardId } from './zoneMatch.cards';
 import type { HelplineWallet } from './ZoneMatchHandUI';
-import type { Category, MatchState } from './zoneMatch.machine';
+import { DRAFT_BANS, draftBans, type Category, type MatchState } from './zoneMatch.machine';
 
 /** The server's view of the match for this seat (backend zone-match.engine viewOf). */
 export interface ZoneMatchServerView {
@@ -80,7 +80,6 @@ export type ZoneMatchCommand =
   /** Legacy: only a match stored before loadouts were removed still waits for one (its cards are ignored). */
   | { type: 'loadout'; cards: CardId[] }
   | { type: 'ban'; categoryId: string }
-  | { type: 'draftPick'; turn: number; categoryId: string }
   | { type: 'category'; round: number; categoryId: string }
   | { type: 'card'; duel: number; card: CardId | null }
   | { type: 'reaction'; duel: number; card: CardId }
@@ -99,9 +98,8 @@ export const zoneMatchRoomRules: RoomClientRules<ZoneMatchCommand> = {
       case 'loadout':
         return 'loadout';
       case 'ban':
-        return 'ban';
-      case 'draftPick':
-        return `draftPick:${c.turn}`;
+        // The category is part of the slot: each side makes several bans, each its own command.
+        return `ban:${c.categoryId}`;
       case 'category':
         return `category:${c.round}`;
       case 'answer':
@@ -123,9 +121,7 @@ export const zoneMatchRoomRules: RoomClientRules<ZoneMatchCommand> = {
     if (!m || v.phase !== 'match') return true;
     switch (c.type) {
       case 'ban':
-        return m.stage !== 'draft' || m.draft?.step !== 'ban' || m.draft.bans.player !== null;
-      case 'draftPick':
-        return m.stage !== 'draft' || m.draft?.step !== 'pick' || m.draft.turn !== c.turn;
+        return m.stage !== 'draft' || m.draft?.step !== 'ban' || draftBans(m.draft, 'player').includes(c.categoryId);
       case 'category':
         return m.round !== c.round || m.battleStep !== 'category';
       case 'card':
@@ -264,20 +260,17 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   const [pendingCard, setPendingCard] = useState<{ duel: number; card: CardId | null; at: number } | null>(null);
   const [pendingPlay, setPendingPlay] = useState<{ duel: number; card: CardId; at: number } | null>(null);
   const [pendingHome, setPendingHome] = useState<{ duel: number; id: string; at: number } | null>(null);
-  const [pendingBan, setPendingBan] = useState<{ id: string; at: number } | null>(null);
-  const [pendingDraftPick, setPendingDraftPick] = useState<{ turn: number; id: string; at: number } | null>(null);
+  const [pendingBans, setPendingBans] = useState<Array<{ id: string; at: number }>>([]);
   // A helpline the server refused comes straight back to the hand (no optimistic "played" left hiding the chips).
   const [seenRefused, setSeenRefused] = useState(false);
   if (refused !== seenRefused) {
     setSeenRefused(refused);
     if (refused) {
       setPendingPlay(null);
-      setPendingBan(null);
-      setPendingDraftPick(null);
+      setPendingBans([]);
     }
   }
   const [playAt, setPlayAt] = useState<number | null>(null);
-  const draftTurn = view.match.draft?.turn;
   // Every goal is noted as it plays, for the full-time replay of the winning one (the results screen reads them).
   useEffect(() => {
     noteGoal(snapshot.matchId, view.match);
@@ -295,18 +288,19 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   // What the board itself reads from the clock, re-rendering only when one of these changes (never on a bare tick):
   // whether each optimistic tap is still inside its window, the connection's slots (held in refs, so re-read with the
   // clock as before), and the countdown of the screens drawn right here.
-  const taps = [pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, pendingBan, pendingDraftPick];
+  const taps = [pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, ...pendingBans];
   const tick = useClockValue(clock, (now) => {
-    const pickSlot = `draftPick:${draftTurn}`;
     return {
       answer: pendingAnswer !== null && now - pendingAnswer.at < OPTIMISTIC_MS,
       // The other taps' windows are read where the patched view below is derived, on the half second (as it always
       // was), and only while one of them can still be open.
       half: taps.some((tap) => tap !== null && now - tap.at < OPTIMISTIC_MS + 500) ? Math.floor(now / 500) : null,
-      banHeld: room.isSlotPending('ban'),
-      banBusy: room.isSlotBusy('ban'),
-      pickHeld: draftTurn !== undefined && room.isSlotPending(pickSlot),
-      pickBusy: draftTurn !== undefined && room.isSlotBusy(pickSlot),
+      // The bans to show at once: out right now, or just tapped. One held by the connection but not out (its answer
+      // never came, or a transient error) shows as not made: the card stays open, and a tap retries that same command.
+      bans: pendingBans.filter((ban) => {
+        const busy = room.isSlotBusy(`ban:${ban.id}`);
+        return busy || (now - ban.at < OPTIMISTIC_MS && !room.isSlotPending(`ban:${ban.id}`));
+      }).map((ban) => ban.id).join('|'),
       timeLeft: countdownHere && view.match.advanceAt !== null ? Math.max(0, Math.ceil((view.match.advanceAt - now) / 1000)) : null,
       cover: playAt !== null && now - playAt < KICKOFF_COVER_MS,
     };
@@ -341,17 +335,12 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
       && open(pendingPlay) && !m.played.player.includes(pendingPlay.card)) {
       m = { ...m, played: { ...m.played, player: [...m.played.player, pendingPlay.card] } };
     }
-    // A draft ban or pick shows at once (a pick only on its own turn: the card flies to your row).
+    // A draft ban shows at once (the ✕ lands under the finger).
     const d = m.draft;
-    // Held by the connection but not out (its answer never came, or a transient error): shown as not sent at once.
-    // Shown while the command is out (a slow ack must not show a pick that isn't there). One whose answer never came
-    // shows nothing: the cards stay open, and a tap retries that same command.
-    if (m.stage === 'draft' && d?.step === 'ban' && d.bans.player === null && pendingBan && !(tick.banHeld && !tick.banBusy) && (open(pendingBan) || tick.banBusy)) {
-      m = { ...m, draft: { ...d, bans: { ...d.bans, player: pendingBan.id } } };
-    }
-    if (m.stage === 'draft' && d?.step === 'pick' && pendingDraftPick?.turn === d.turn && !(tick.pickHeld && !tick.pickBusy) && (open(pendingDraftPick) || tick.pickBusy)
-      && !d.picks.player.includes(pendingDraftPick.id) && !d.picks.opponent.includes(pendingDraftPick.id)) {
-      m = { ...m, draft: { ...d, picks: { ...d.picks, player: [...d.picks.player, pendingDraftPick.id] } } };
+    if (m.stage === 'draft' && d?.step === 'ban' && tick.bans) {
+      const mine = draftBans(d, 'player');
+      const shown = [...mine, ...tick.bans.split('|').filter((id) => !mine.includes(id))].slice(0, DRAFT_BANS);
+      if (shown.length > mine.length) m = { ...m, draft: { ...d, bans: { ...d.bans, player: shown } } };
     }
     // Home Advantage's category choice shows at once.
     if (m.battleStep === 'reveal' && pendingHome?.duel === m.duelNo && open(pendingHome) && m.homeCategoryId === null) {
@@ -360,7 +349,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
     return m;
     // `tick.half` re-derives it on the half second while a tap's window can still close.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.match, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, pendingBan, pendingDraftPick, answerPending, clock, tick.half, tick.banHeld, tick.banBusy, tick.pickHeld, tick.pickBusy]);
+  }, [view.match, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
 
@@ -442,44 +431,30 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   } else if (state.stage === 'draft' && state.draft) {
     const draft = state.draft;
     body = (
-      <ZoneNow>{(now) => {
-        // This turn's pick is out: the next tap waits for the server. One whose answer never came (a dropped connection)
-        // leaves the cards open once the turn shows still open: any tap then retries that pick, same command id.
-        const pickSlot = `draftPick:${draft.turn}`;
-        const pickRetained = room.isSlotPending(pickSlot) && !room.isSlotBusy(pickSlot);
-        const picking = draft.step === 'pick' && (room.isSlotBusy(pickSlot)
-          || (pendingDraftPick?.turn === draft.turn && now - pendingDraftPick.at < OPTIMISTIC_MS && !pickRetained));
-        return (
-          <ScreenFrame wide="full">
-            <ZoneMatchDraft draft={draft} deadline={state.advanceAt} now={now} categories={view.categories} seats={seats} picking={picking}
-              onBan={(categoryId) => {
-                if (draft.step !== 'ban' || draft.bans.player !== null) return;
-                if (room.isSlotPending('ban')) {
-                  if (!room.isSlotBusy('ban')) room.resendRetained();
-                  return;
-                }
-                setPendingBan({ id: categoryId, at: now });
-                send({ type: 'ban', categoryId });
-              }}
-              onPick={(categoryId) => {
-                // The connection still holds this turn's pick (retained after a drop): retry that one, as itself.
-                if (room.isSlotPending(`draftPick:${draft.turn}`)) {
-                  if (!room.isSlotBusy(`draftPick:${draft.turn}`)) room.resendRetained();
-                  return;
-                }
-                if (draft.step !== 'pick' || picking) return;
-                setPendingDraftPick({ turn: draft.turn, id: categoryId, at: now });
-                send({ type: 'draftPick', turn: draft.turn, categoryId });
-              }}
-            />
-          </ScreenFrame>
-        );
-      }}</ZoneNow>
+      <ZoneNow>{(now) => (
+        <ScreenFrame wide="full">
+          <ZoneMatchDraft draft={draft} deadline={state.advanceAt} now={now} categories={view.categories} seats={seats}
+            onBan={(categoryId) => {
+              if (draft.step !== 'ban') return;
+              // The connection still holds this ban (retained after a drop): retry that one, as itself.
+              const slot = `ban:${categoryId}`;
+              if (room.isSlotPending(slot)) {
+                if (!room.isSlotBusy(slot)) room.resendRetained();
+                return;
+              }
+              const mine = draftBans(draft, 'player');
+              if (mine.length >= DRAFT_BANS || mine.includes(categoryId)) return;
+              setPendingBans((bans) => [...bans.filter((ban) => ban.id !== categoryId), { id: categoryId, at: now }]);
+              send({ type: 'ban', categoryId });
+            }}
+          />
+        </ScreenFrame>
+      )}</ZoneNow>
     );
   } else if (state.stage === 'categories') {
     body = (
       <ScreenFrame wide>
-        <CategoriesReveal categories={state.categories} seats={seats} timeLeft={timeLeft} chosen={!!view.chosenCategories} />
+        <CategoriesReveal categories={state.categories} seats={seats} timeLeft={timeLeft} chosen={!!view.chosenCategories && !state.draft?.hands} />
       </ScreenFrame>
     );
   } else if (state.stage === 'lineup') {
