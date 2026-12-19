@@ -30,6 +30,35 @@ const PENDING_COMMAND_TIMEOUT_MS = 5_000;
 const BARRIER_RETRY_INITIAL_MS = 1_000;
 const BARRIER_RETRY_MAX_MS = 4_000;
 
+/** A "Prove it" challenge is being decided: no answers, passes or draw offers until it is. */
+export function challengeOpen(state: FootballGridState): boolean {
+  return state.challenge?.status === 'window' || state.challenge?.status === 'quiz';
+}
+
+/** The challenged footballer's name: sent with the quiz and the result, read off the square before that. */
+export function challengePlayerName(state: FootballGridState): string {
+  const challenge = state.challenge;
+  if (!challenge) return '';
+  return challenge.playerName || state.claims.find((claim) => claim.cellIndex === challenge.cellIndex)?.displayName || '';
+}
+
+/**
+ * Whether `selfUserId` may call "Prove it" right now: on the rival's answer that would win the board ('window'), or
+ * at the start of their own turn on the square the rival claimed the turn before.
+ */
+export function challengeTarget(state: FootballGridState, selfUserId: string | null): { cellIndex: number; playerName: string } | null {
+  if (!selfUserId || state.phase !== 'turn') return null;
+  const me = state.players.find((player) => player.userId === selfUserId);
+  if (!me?.challengeAvailable) return null;
+  const open = state.challenge;
+  if (open?.status === 'window') {
+    return open.byUserId === selfUserId ? { cellIndex: open.cellIndex, playerName: challengePlayerName(state) } : null;
+  }
+  if (open?.status === 'quiz' || state.currentPlayerUserId !== selfUserId) return null;
+  const last = state.claims.find((claim) => claim.claimantUserId !== selfUserId && claim.turnNumber === state.turnNumber - 1);
+  return last ? { cellIndex: last.cellIndex, playerName: last.displayName ?? '' } : null;
+}
+
 function versionedCommand(state: FootballGridState) {
   return {
     matchId: state.matchId,
@@ -251,6 +280,7 @@ export function useRealtimeFootballGrid({
       !snapshot ||
       !selfUserId ||
       snapshot.phase !== 'turn' ||
+      challengeOpen(snapshot) ||
       snapshot.currentPlayerUserId !== selfUserId ||
       current.pendingCommandId ||
       snapshot.claims.some((claim) => claim.cellIndex === cellIndex) ||
@@ -290,6 +320,7 @@ export function useRealtimeFootballGrid({
       !snapshot ||
       !selfUserId ||
       snapshot.phase !== 'turn' ||
+      challengeOpen(snapshot) ||
       snapshot.currentPlayerUserId !== selfUserId ||
       current.pendingCommandId
     ) return false;
@@ -312,7 +343,7 @@ export function useRealtimeFootballGrid({
   const offerDraw = useCallback(() => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || !selfUserId || snapshot.phase !== 'turn' || snapshot.drawOffer || current.pendingCommandId) return false;
+    if (!snapshot || !selfUserId || snapshot.phase !== 'turn' || challengeOpen(snapshot) || snapshot.drawOffer || current.pendingCommandId) return false;
     const me = snapshot.players.find((player) => player.userId === selfUserId);
     if (me && (me.drawOfferLockedUntilTurn ?? 0) > snapshot.turnNumber) return false;
     const command = versionedCommand(snapshot);
@@ -328,6 +359,41 @@ export function useRealtimeFootballGrid({
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
     socket.emit('grid:draw_respond', { ...command, accept });
+    return true;
+  }, [selfUserId, socket]);
+
+  /** "Prove it": doubts the rival's last answer. They get a quick quiz on that footballer. */
+  const callChallenge = useCallback(() => {
+    const current = useFootballGridStore.getState();
+    const snapshot = current.state;
+    if (!snapshot || current.pendingCommandId || !challengeTarget(snapshot, selfUserId)) return false;
+    const command = versionedCommand(snapshot);
+    current.markCommandPending(command.commandId);
+    socket.emit('grid:challenge_call', command);
+    return true;
+  }, [selfUserId, socket]);
+
+  /** The challenged player's answers, one option index per question (null = not answered). */
+  const answerChallenge = useCallback((picks: Array<number | null>) => {
+    const current = useFootballGridStore.getState();
+    const snapshot = current.state;
+    if (!snapshot || !selfUserId || current.pendingCommandId) return false;
+    if (snapshot.challenge?.status !== 'quiz' || snapshot.challenge.targetUserId !== selfUserId) return false;
+    const command = versionedCommand(snapshot);
+    current.markCommandPending(command.commandId);
+    socket.emit('grid:challenge_answer', { ...command, picks });
+    return true;
+  }, [selfUserId, socket]);
+
+  /** Lets a board-winning answer stand without challenging it. */
+  const waiveChallenge = useCallback(() => {
+    const current = useFootballGridStore.getState();
+    const snapshot = current.state;
+    if (!snapshot || !selfUserId || current.pendingCommandId) return false;
+    if (snapshot.challenge?.status !== 'window' || snapshot.challenge.byUserId !== selfUserId) return false;
+    const command = versionedCommand(snapshot);
+    current.markCommandPending(command.commandId);
+    socket.emit('grid:challenge_waive', command);
     return true;
   }, [selfUserId, socket]);
 
@@ -405,6 +471,9 @@ export function useRealtimeFootballGrid({
       forfeit,
       offerDraw,
       respondToDraw,
+      callChallenge,
+      answerChallenge,
+      waiveChallenge,
       reportMissingAnswer,
       requestReview,
       requestAnswers,
