@@ -49,8 +49,11 @@ export function RoundOverBanner({ tournament, matchday }: { tournament: Auction2
 }
 
 function FormDots({ results }: { results: FormResult[] }) {
+  const { t } = useLocale();
+  // Read out in the player's language, with the same letters the result chips show.
+  const label = results.map((result) => t(result === 'W' ? 'auction2.formWin' : result === 'D' ? 'auction2.formDraw' : 'auction2.formLoss')).join(' ');
   return (
-    <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={results.join(' ') || undefined}>
+    <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={label || undefined}>
       {results.map((result, index) => (
         <span key={index} className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-brand-red'}`} />
       ))}

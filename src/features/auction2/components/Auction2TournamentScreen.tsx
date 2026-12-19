@@ -63,6 +63,8 @@ interface Auction2TournamentScreenProps {
   onTransfer?: (choice: { inId: string; outId: string } | null) => void;
   /** His window pick as the server holds it (sent to him alone), and when the server last refused one. */
   transferHeld?: { inId: string; outId: string } | null;
+  /** His own state (with his held pick) has arrived from the server: the window starts again from it once. */
+  transferSynced?: boolean;
   transferRefusedAt?: number | null;
   rematchStatus?: 'pending' | 'unavailable';
   onCreateRoom?: () => void;
@@ -87,6 +89,7 @@ export function Auction2TournamentScreen({
   onTactic,
   onTransfer,
   transferHeld,
+  transferSynced = true,
   transferRefusedAt = null,
   rematchStatus,
   onCreateRoom,
@@ -302,7 +305,7 @@ export function Auction2TournamentScreen({
               // The January window: this talk, between the two rounds, is longer and opens the market.
               <Auction2TransferWindow
                 // Remounted when the spin arrives or the server refuses a pick: it then starts from what the server holds.
-                key={`${state.transferWindow?.offers ? 'dealt' : 'waiting'}|${transferRefusedAt ?? ''}`}
+                key={`${state.transferWindow?.offers ? 'dealt' : 'waiting'}|${transferRefusedAt ?? ''}|${transferSynced ? 'synced' : 'unsynced'}`}
                 offer={state.transferWindow?.offers?.[selfSeat.seatId] ?? null}
                 selfSeat={selfSeat}
                 onTransfer={onTransfer}
@@ -315,7 +318,7 @@ export function Auction2TournamentScreen({
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
               <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer">{Math.ceil(stage.remainingMs / 1000)}</p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, (transferHere ? timeline.transferMs : timeline.changeMs) ?? 1)) * 100)}%` }} />
+                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, changeMsAfter(timeline, stage.matchday, matchdays))) * 100)}%` }} />
               </div>
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">

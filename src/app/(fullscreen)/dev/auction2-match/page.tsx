@@ -191,12 +191,16 @@ export default function DevAuction2MatchPage() {
   const me = Math.min(selfIndex, seatCount - 1);
   const matchdays = leagueMatchdays(tournament);
   // A team talk follows every matchday's table.
-  // Where matchday `n` starts: every earlier matchday and table, and the talk (or the January window) after each.
-  const startOf = (n: number) => TIMELINE.introMs + (n - 1) * (TIMELINE.matchdayMs + TIMELINE.tableMs)
-    + Array.from({ length: n - 1 }, (_, index) => changeMsAfter(TIMELINE, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
-  const league = startOf(matchdays + 1);
-  // The January window opens only in a home-and-away league (up to four managers).
+  // The January window opens only in a home-and-away league (up to four managers); elsewhere every talk is a plain one.
   const hasWindow = matchdays > TIMELINE.transferAfterMatchday && table.seats.length <= 4;
+  const timeline = useMemo(() => {
+    if (hasWindow) return TIMELINE;
+    return { ...TIMELINE, transferAfterMatchday: undefined, transferMs: undefined };
+  }, [hasWindow]);
+  // Where matchday `n` starts: every earlier matchday and table, and the talk (or the January window) after each.
+  const startOf = (n: number) => timeline.introMs + (n - 1) * (timeline.matchdayMs + timeline.tableMs)
+    + Array.from({ length: n - 1 }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
+  const league = startOf(matchdays + 1);
 
   const state = useMemo<Auction2State>(() => ({
     matchId: 'dev', version: 1, phase: 'tournament', formation: '4-3-3',
@@ -216,9 +220,9 @@ export default function DevAuction2MatchPage() {
       titleChances: Object.fromEntries(table.seats.map((seat, index, all) => [seat.seatId, Math.round((100 * 2 ** (all.length - index - 1)) / (2 ** all.length - 1))])),
     },
     transferWindow: hasWindow ? { matchday: TIMELINE.transferAfterMatchday, offers: Object.fromEntries(table.seats.map((seat, index) => [seat.seatId, devOffer(index)])), deals: null } : null,
-    tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: TIMELINE,
+    tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: timeline,
     rankings: null, createdAt: '', updatedAt: '',
-  }), [startedAt, table, tournament, hasWindow]);
+  }), [startedAt, table, tournament, hasWindow, timeline]);
 
   if (process.env.NODE_ENV !== 'development') {
     return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;

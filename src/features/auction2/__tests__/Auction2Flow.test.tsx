@@ -149,6 +149,30 @@ describe('Auction2Flow', () => {
     expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
   });
 
+  it('treats a Ready held from before a rejoin as one to take back, and a late refusal still puts it back', () => {
+    const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
+    const result = match(state, { own: { formation: '3-5-2', formationReady: true } as UseAuction2MatchResult['own'] });
+    const view = renderFlowView(state, result, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', false);
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
+    // However long the answer took, a refusal because the table is complete restores Ready on the shape held.
+    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready: the auction is starting', at: Date.now() + 10_000 } }, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('keeps the shapes open when an error has nothing to do with a take-back', () => {
+    const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
+    const result = match(state);
+    const view = renderFlowView(state, result, 'done');
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
+    fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
+    rerenderFlow(view, state, { ...result, error: { code: 'auction_action_failed', message: 'Something else', at: Date.now() } }, 'done');
+    expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
+  });
+
   it('asks for a tactic before the league and locks it in on ready', () => {
     const result = renderFlow(baseState({ phase: 'tactics', currentLot: null, tacticsEndsAt: new Date(Date.now() + 20_000).toISOString() }));
     const radios = screen.getAllByRole('radio');
