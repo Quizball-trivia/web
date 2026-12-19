@@ -29,7 +29,7 @@ describe("RoomMatchScreen states", () => {
   it.each([
     ["a finished match whose questions were purged", snap("completed", { active: false }), /Partida terminada/],
     ["a player who left at the gate, after the others started", snap("active", { admitted: false, active: false, left: true, seat: null }), /Saliste de la partida/],
-    ["a player left out at the gate", snap("active", { admitted: false, active: false, left: false, seat: null }), /arrancó sin vos/],
+    ["a player left out at the gate", snap("active", { admitted: false, active: false, left: false, seat: null }), /arrancó sin ti/],
   ])("%s", (_label, snapshot, text) => {
     room.snapshot = snapshot;
     render(<RoomMatchScreen matchId="m1" />);

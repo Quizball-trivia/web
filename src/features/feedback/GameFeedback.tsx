@@ -20,7 +20,7 @@ const COPY = {
     online: "¿Lo jugarías online contra un rival al azar, como en Clasificatorio o el Tic Tac Toe futbolero?",
     yes: "Sí", no: "No", comment: "¿Algo para contarnos? (opcional)", send: "Enviar", later: "Ahora no", close: "Cerrar",
     thanks: "¡Gracias! Leemos todas las respuestas.", stars: (n: number) => `${n} de 5 estrellas`,
-    error: "No se pudo enviar. Probá de nuevo.", sending: "Enviando…",
+    error: "No se pudo enviar. Prueba de nuevo.", sending: "Enviando…",
   },
   ka: {
     title: (game: string) => `როგორ მოგეწონა „${game}“?`,
