@@ -1,5 +1,6 @@
 'use client';
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useEffect, useRef, useState } from 'react';
 import {
   Check,
@@ -390,7 +391,7 @@ export function MobileVerificationReminderExperiment() {
                   maxLength={6}
                   value={otp}
                   onChange={(event) => {
-                    setOtp(event.target.value.replace(/\D/g, '').slice(0, 6));
+                    setOtp(latinDigits(event.target.value).replace(/\D/g, '').slice(0, 6));
                     setError(null);
                   }}
                   placeholder={t('welcome.otpPlaceholder')}

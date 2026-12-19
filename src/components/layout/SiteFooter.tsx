@@ -19,6 +19,7 @@ const SECTION: Record<Locale, { games: string; daily: string; company: string; m
   pt: { games: 'Modos de jogo', daily: 'Desafios diários', company: 'QuizBall', methodology: 'Metodologia editorial', press: 'Imprensa', index: 'Índice de conhecimento sobre futebol' },
   de: { games: 'Spielmodi', daily: 'Tages-Challenges', company: 'QuizBall', methodology: 'Redaktionelle Methodik', press: 'Presse', index: 'Fußball-Wissensindex' },
   id: { games: "Mode permainan", daily: "Tantangan harian", company: "QuizBall", methodology: "Metodologi editorial", press: "Pers", index: "Indeks Pengetahuan Sepak Bola" },
+  ar: { games: "أنماط اللعب", daily: "التحديات اليومية", company: "Quizball", methodology: "منهجية التحرير", press: "الصحافة", index: "مؤشر المعرفة بكرة القدم" },
   it: { games: "Modalità di gioco", daily: "Sfide giornaliere", company: "Quizball", methodology: "Metodologia editoriale", press: "Stampa", index: "Indice delle conoscenze calcistiche" },
   fr: { games: 'Modes de jeu', daily: 'Défis du jour', company: 'QuizBall', methodology: 'Méthodologie éditoriale', press: 'Presse', index: 'Index des connaissances footballistiques' },
   el: { games: 'Λειτουργίες παιχνιδιού', daily: 'Καθημερινές προκλήσεις', company: 'QuizBall', methodology: 'Συντακτική μεθοδολογία', press: 'Τύπος', index: 'Δείκτης ποδοσφαιρικών γνώσεων' },

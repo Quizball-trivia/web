@@ -318,9 +318,9 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
               initial={false}
               animate={{ left: docked ? '47%' : '22%', right: docked ? '2%' : '22%' }}
               transition={{ type: 'spring', stiffness: 170, damping: 24 }}
-              className={cn(PANEL, 'absolute top-[10%] flex max-h-[81%] flex-col overflow-hidden px-5 py-4')}
+              className={cn(PANEL, 'absolute top-[10%] flex max-h-[81%] flex-col overflow-y-auto px-5 py-4')}
             >
-              <div className="flex items-center justify-between font-poppins text-sm font-black uppercase tracking-widest text-brand-yellow">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 font-poppins text-sm font-black uppercase tracking-widest text-brand-yellow [overflow-wrap:anywhere]">
                 <span>{L(KIND_LABEL[state.question.kind], locale)}</span>
                 {screen.kind === 'question' && (
                   <span className="flex items-center gap-4 tabular-nums text-white">
@@ -329,7 +329,7 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
                   </span>
                 )}
               </div>
-              <div className="mt-3 min-h-0 flex-1 overflow-hidden">
+              <div className="mt-3 shrink-0">
                 <QuestionView
                   key={state.question.id}
                   q={state.question}

@@ -108,7 +108,7 @@ export function StatSniper({ backHref }: { backHref?: string } = {}) {
 
             {phase === 'guessing' ? (
               <>
-                <div className="mb-2 flex items-center gap-2">
+                <div dir="ltr" className="mb-2 flex items-center gap-2">
                   <button type="button" onClick={() => nudge(-1)} aria-label="-" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70">
                     <Minus className="size-4" />
                   </button>
@@ -125,7 +125,7 @@ export function StatSniper({ backHref }: { backHref?: string } = {}) {
                     <Plus className="size-4" />
                   </button>
                 </div>
-                <div className="mb-4 flex justify-between font-poppins text-[10px] font-bold tabular-nums text-white/35">
+                <div dir="ltr" className="mb-4 flex justify-between font-poppins text-[10px] font-bold tabular-nums text-white/35">
                   <span>{round.min.toLocaleString()}</span>
                   <span>{round.max.toLocaleString()}</span>
                 </div>

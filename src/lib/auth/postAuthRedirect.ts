@@ -29,8 +29,17 @@ export function normalizePostAuthRedirect(pathname: string | null | undefined): 
   if (!pathname) return null;
   const code = extractFriendInviteCodeFromPath(pathname);
   if (code) return buildFriendInvitePath(code);
-  const path = pathname.split(/[?#]/)[0];
-  if (!path.startsWith("/") || path.startsWith("//") || !RETURNABLE_PATH.test(path)) return null;
+  let path = pathname.split(/[?#]/)[0];
+  if (path.startsWith("/ar/")) {
+    try {
+      path = decodeURI(path);
+    } catch {
+      return null;
+    }
+    if (/^\/ar(?:\/[a-z0-9ء-غف-ي-]+){1,2}\/?$/u.test(path)) return path.replace(/\/$/, "");
+  }
+  if (!path.startsWith("/") || path.startsWith("//")) return null;
+  if (!RETURNABLE_PATH.test(path)) return null;
   // The one query kept: a friend's challenge or a past day of Football Draft, so signing in returns to it.
   const kept = /^\/football-draft\?(challenge=[A-Za-z0-9_-]{6,16}|dia=\d{4}-\d{2}-\d{2})$/.exec(pathname);
   if (kept) return pathname;

@@ -35,7 +35,7 @@ export function DailyGameStage({
       className={cn(
         "flex flex-1 justify-center overflow-y-auto px-4 py-4",
         // Tall screens: hold the whole unit together, a little above centre.
-        "[@media(min-height:750px)]:items-center [@media(min-height:750px)]:pb-[8vh]",
+        "[@media(min-height:750px)]:items-center-safe [@media(min-height:750px)]:pb-[8vh]",
         className,
       )}
     >

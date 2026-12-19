@@ -327,3 +327,57 @@
 }
 
 /* Artwork palette for the released mini games; keeps their existing colours while sharing named tokens. */
+
+/* The Arabic subset is fetched only when the page needs Arabic glyphs. */
+@font-face {
+  font-family: 'Quizball Arabic';
+  src: url('/fonts/noto-sans-arabic.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+html:lang(ar) body,
+html:lang(ar) :is(.font-poppins, [style*="Poppins"], button, input, select, textarea) {
+  font-family: 'Quizball Arabic', 'Poppins', sans-serif !important;
+}
+
+/* Connected letters need normal tracking and room for marks above and below. */
+html:lang(ar) :is([class*="tracking-"], [style*="letter-spacing"]) {
+  letter-spacing: normal !important;
+}
+
+html:lang(ar) :is(.leading-none, .leading-tight, h1, h2, h3) {
+  line-height: 1.38;
+}
+
+html:lang(ar) .text-left {
+  text-align: start;
+}
+
+html:lang(ar) .text-right {
+  text-align: end;
+}
+
+html:lang(ar) :is(input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[inputmode="numeric"], time, code, .tabular-nums) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html:lang(ar) :is(input[type="search"], textarea, [contenteditable="true"]) {
+  unicode-bidi: plaintext;
+}
+
+html:lang(ar) :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right):not([data-physical-direction]) {
+  scale: -1 1;
+}
+
+/* Prefer normal word boundaries. Allow a last-resort break for names, codes
+   and translated compounds wider than their container. Explicit component
+   whitespace and wrapping utilities still take precedence. */
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6, p, li, label, button, [role="button"], [role="alert"], [role="status"]) {
+    overflow-wrap: anywhere;
+  }
+}

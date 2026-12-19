@@ -19,6 +19,7 @@ const COPY: Record<Locale, { resultCta: string; loadError: string; retry: string
   pt: { resultCta: "Crie sua conta para entrar no ranking", loadError: "O jogo de hoje não carregou.", retry: "Tente de novo" },
   de: { resultCta: "Registriere dich für die Rangliste", loadError: "Das heutige Spiel konnte nicht geladen werden.", retry: "Nochmal versuchen" },
   id: { resultCta: "Daftar untuk masuk ke papan peringkat", loadError: "Game hari ini gagal dimuat.", retry: "Coba lagi" },
+  ar: { resultCta: "أنشئ حسابًا للوصول إلى لوحة الصدارة", loadError: "تعذّر تحميل لعبة اليوم.", retry: "حاول مجددًا" },
   it: { resultCta: "Iscriviti per entrare in classifica", loadError: "La partita di oggi non si è caricata.", retry: "Riprova" },
   fr: { resultCta: "Inscris-toi pour rejoindre le classement", loadError: "Le jeu du jour ne s’est pas chargé.", retry: "Réessayer" },
   el: { resultCta: "Κάνε εγγραφή για την κατάταξη", loadError: "Το σημερινό παιχνίδι δεν φορτώθηκε.", retry: "Δοκίμασε ξανά" },

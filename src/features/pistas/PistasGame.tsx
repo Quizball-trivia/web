@@ -782,7 +782,7 @@ function Answers({ locale, day, closed, results }: { locale: Locale; day: string
             return (
               <li key={i} className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-2.5 py-2">
                 <ResultChip result={r} className="size-9 shrink-0 text-xs" />
-                <span className={cn("min-w-0 flex-1 truncate text-sm font-bold", r.outcome === "solved" ? "text-white" : "text-white/60")}>{answer ? textFor(answer.display, locale) : "…"}</span>
+                <span className={cn("min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] text-sm font-bold", r.outcome === "solved" ? "text-white" : "text-white/60")}>{answer ? textFor(answer.display, locale) : "…"}</span>
                 <span className="shrink-0 text-xs text-white/45">{r.outcome === "solved" ? c.end.clues(r.clues) : c.missed}</span>
               </li>
             );

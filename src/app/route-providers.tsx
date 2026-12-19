@@ -30,6 +30,7 @@ const LocaleAssetProviders = {
   it: dynamic(() => import("./locale-asset-providers.it").then((module) => module.LocaleAssetProviders)),
   id: dynamic(() => import("./locale-asset-providers.id").then((module) => module.LocaleAssetProviders)),
   el: dynamic(() => import("./locale-asset-providers.el").then((module) => module.LocaleAssetProviders)),
+  ar: dynamic(() => import("./locale-asset-providers.ar").then((module) => module.LocaleAssetProviders)),
 };
 
 type RouteProvidersProps = {

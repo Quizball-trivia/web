@@ -249,6 +249,32 @@ const COPY = {
     playQuiz: "Main",
     footer: "© 2026 QuizBall. Kuis sepak bola untuk persaingan sengit.",
   },
+  ar: {
+    rankedTrivia: "اختبار معلومات كرة القدم التنافسي",
+    playRanked: "العب ضمن التصنيف",
+    home: "الرئيسية",
+    footballQuiz: "اختبار كرة القدم",
+    verifiedQuestions: "أسئلة موثقة",
+    startQuiz: "ابدأ الاختبار",
+    noLogin: "لا حاجة إلى تسجيل الدخول",
+    easy: "سهل",
+    medium: "متوسط",
+    hard: "صعب",
+    soloWarmup: "إحماء فردي",
+    answerPrompt: "اختر إجابة واحدة لكل سؤال. ستظهر نتيجتك فورًا.",
+    factChecked: "أسئلة مدققة الحقائق",
+    updated: "تم التحديث في {date}",
+    fiveMinutes: "نحو 5 دقائق",
+    instantScore: "نتيجة فورية",
+    readyRanked: "هل أنت مستعد للمنافسة على لوحة الصدارة؟",
+    fairPlay: "مصمم للعب النزيه",
+    publicOnly: "تبقى أسئلة الإحماء العامة هذه منفصلة عن مجموعة أسئلة التصنيف.",
+    keepPlaying: "تابع اللعب",
+    relatedQuizzes: "اختبارات كرة قدم ذات صلة",
+    allQuizzes: "كل اختبارات كرة القدم",
+    playQuiz: "العب",
+    footer: "© 2026 QuizBall. اختبار معلومات كرة القدم مصمم لمنافسة حقيقية.",
+  },
   it: {
     rankedTrivia: "Quiz di calcio in modalità classificata",
     playRanked: "Gioca in modalità classificata",
@@ -425,7 +451,7 @@ function groupAboutBlocks(blocks: CampaignQuizAboutBlock[]): AboutSection[] {
 }
 
 const DATE_LOCALE: Record<CampaignQuizLocale, string> = {
-  en: 'en-GB', ka: 'ka-GE', es: 'es-ES', ru: 'ru-RU', pt: 'pt-BR', de: 'de-DE', tr: 'tr-TR', id: "id-ID", it: "it-IT", fr: 'fr-FR', el: 'el-GR',
+  en: 'en-GB', ka: 'ka-GE', es: 'es-ES', ru: 'ru-RU', pt: 'pt-BR', de: 'de-DE', tr: 'tr-TR', ar: "ar-u-ca-gregory-nu-latn", id: "id-ID", it: "it-IT", fr: 'fr-FR', el: 'el-GR',
 };
 
 /** The date the page's content last changed, for the visible "Updated" line (UTC, so server and client agree). */
@@ -471,7 +497,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
       />
       <header className="sticky top-0 z-50 bg-surface-page-alt/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
-          <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : locale === "id" ? "Beranda Quizball" : "QuizBall home"} className="shrink-0">
+          <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : locale === "ar" ? "الصفحة الرئيسية لـ Quizball" : locale === "id" ? "Beranda Quizball" : "QuizBall home"} className="shrink-0">
             <Image
               src="/assets/brand/quizball-logo.webp"
               alt="QuizBall"
@@ -790,7 +816,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
 
       <footer className="relative z-10 bg-surface-page-alt/80 px-4 py-10 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
-          <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : locale === "id" ? "Beranda Quizball" : "QuizBall home"}>
+          <Link href={`/${locale}`} aria-label={locale === "it" ? "Pagina iniziale di Quizball" : locale === "ar" ? "الصفحة الرئيسية لـ Quizball" : locale === "id" ? "Beranda Quizball" : "QuizBall home"}>
             <Image
               src="/assets/brand/quizball-logo.webp"
               alt="QuizBall"

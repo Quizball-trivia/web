@@ -47,3 +47,12 @@ describe('Grid name suggestions across interface languages', () => {
     expect(searchGridPlayers(el, 'ΛΕΥΤΕΡΗΣ ΒΑΡ', 'el').map((player) => player.id)).toEqual(['varkadakis']);
   });
 });
+
+it('accepts vocalized Arabic names with keyboard variants and preserves their display spelling', () => {
+  const nameAr = 'أحمد مُصطفى';
+  const player = { id: 'example', nameEn: 'Ahmed Mostafa', nameKa: null, nameAr,
+    wordsEn: ['ahmed', 'mostafa'], wordsKa: [], wordsRu: [], wordsEl: [], wordsAr: normalizeGridAnswerText(nameAr).split(' ') };
+  for (const query of ['احمـد', 'أَحْمَد مصطفي', 'Mostafa']) {
+    expect(searchGridPlayers([player], query, 'ar').map(row => row.nameAr)).toEqual([nameAr]);
+  }
+});

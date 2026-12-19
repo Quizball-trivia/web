@@ -144,6 +144,22 @@ const COPY: Record<Locale, {
       "Pemain dengan poin terbanyak setelah sepuluh pertanyaan menang.",
     ],
   },
+  ar: {
+    description: "10 أرقام حقيقية في كرة القدم: رسوم الانتقالات، والأهداف، والحضور الجماهيري. الأقرب يفوز، منفردًا أو مباشرةً مع أصدقائك.",
+    solo: "العب التحدي اليومي",
+    done: (time) => `أنهيت التحدي اليوم · عُد بعد ${time}`,
+    friends: "العب مع الأصدقاء (2–6)",
+    friendsHint: "غرفة خاصة برابط: يجيب الجميع عن السؤال نفسه في الوقت نفسه.",
+    rules: "طريقة اللعب",
+    rulesTitle: "طريقة اللعب",
+    rulesList: [
+      "10 أسئلة عن أرقام حقيقية: رسوم انتقال، أهداف موسم، حضور نهائي.",
+      "التحدي اليومي (فردي): حرّك المؤشر إلى تخمينك؛ كلما اقتربت زادت نقاطك. 100 تعني إصابة الهدف.",
+      "مع الأصدقاء (من 2 إلى 6): يرى الجميع السؤال نفسه ويكتبون رقمًا خلال 20 ثانية.",
+      "لاعبان: يفوز الأقرب بالجولة. 3 لاعبين أو أكثر: يحصل الأقرب على أكبر عدد من النقاط (حتى 3)، ثم الذي يليه؛ +1 للإجابة الدقيقة.",
+      "يفوز صاحب أكبر عدد من النقاط بعد 10 أسئلة.",
+    ],
+  },
   it: {
     description: "Dieci numeri reali del calcio: costi dei trasferimenti, gol, spettatori. Vince chi si avvicina di più, da solo o in diretta con gli amici.",
     solo: "Gioca alla sfida di oggi",

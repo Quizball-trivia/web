@@ -8,5 +8,6 @@ import { HTML_LANG, type Locale } from "./locale";
 export function useDocumentLanguage(language: Locale): void {
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[language];
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
 }

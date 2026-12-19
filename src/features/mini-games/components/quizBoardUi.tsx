@@ -1,5 +1,6 @@
 'use client';
 
+import { footballText } from '@/components/game/FootballText';
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Check, X, Zap } from 'lucide-react';
@@ -79,8 +80,8 @@ export function QuizBoardGrid({
           key={`${i}-${cat}`}
           className={
             partner
-              ? 'flex min-h-[2.25rem] items-center justify-center rounded-[12px] bg-brand-blue px-1.5 py-1.5 text-center font-poppins text-[10px] font-semibold uppercase leading-tight text-white'
-              : 'rounded-lg bg-white/[0.05] py-1.5 text-center font-poppins text-[9px] font-black uppercase tracking-wider text-brand-purple'
+              ? 'flex min-h-[2.25rem] items-center justify-center rounded-[12px] bg-brand-blue px-1.5 py-1.5 [overflow-wrap:anywhere] text-center font-poppins text-[10px] font-semibold uppercase leading-snug text-white'
+              : 'rounded-lg bg-white/[0.05] py-1.5 [overflow-wrap:anywhere] text-center font-poppins text-[9px] font-black uppercase tracking-wider text-brand-purple'
           }
         >
           {cat}
@@ -167,7 +168,7 @@ export function QuizBoardAiCard({
         {t('AI plays for {v}', { v: value })}
       </div>
       {/* No prompt while its question is a pending steal: the AI's turn shows without it. */}
-      {prompt ? <p className="mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{prompt}</p> : null}
+      {prompt ? <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{footballText(prompt)}</p> : null}
       <div
         className={`py-2 text-center font-poppins text-sm font-black uppercase ${
           result === 'correct' ? 'text-brand-red-soft' : result === 'wrong' ? 'text-brand-yellow' : 'text-white/40'
@@ -222,7 +223,7 @@ export function QuizBoardQuestionCard({
             // eslint-disable-next-line @next/next/no-img-element -- question images come from the content CDN at any size
             <img src={image.url} width={image.width} height={image.height} alt="" className="max-h-36 w-auto rounded-lg object-contain" />
           ) : null}
-          <p className="font-poppins text-sm font-bold leading-snug text-white sm:text-[15px]">{prompt}</p>
+          <p className="[overflow-wrap:anywhere] font-poppins text-sm font-bold leading-snug text-white sm:text-[15px]">{footballText(prompt)}</p>
         </div>
         <div className="mt-2.5 grid grid-cols-1 gap-2">
           {options.map((opt, i) => {
@@ -235,7 +236,7 @@ export function QuizBoardQuestionCard({
                 onClick={() => onAnswer(i)}
                 data-testid={`quiz-board-option-${i}`}
                 data-state={state}
-                className={`flex min-h-[46px] items-center justify-between gap-2 rounded-[16px] border-2 px-4 py-2 sm:min-h-[52px] text-left font-poppins text-sm font-semibold transition-colors ${
+                className={`flex min-h-[46px] items-center justify-between gap-2 rounded-[16px] border-2 px-4 py-2 sm:min-h-[52px] text-start font-poppins text-sm font-semibold transition-colors ${
                   state === 'idle'
                     ? 'border-brand-yellow text-white shadow-[0_0_6px_1px_hsl(var(--brand-yellow)/0.25)] hover:bg-brand-yellow/10'
                     : state === 'picked'
@@ -247,7 +248,7 @@ export function QuizBoardQuestionCard({
                           : 'border-white/10 text-white/35'
                 }`}
               >
-                <span className="min-w-0 truncate">{opt}</span>
+                <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{footballText(opt)}</span>
                 {state === 'correct' && <Check className="size-4 shrink-0 text-white" />}
                 {state === 'wrong' && <X className="size-4 shrink-0 text-brand-red" />}
               </button>
@@ -281,7 +282,7 @@ export function QuizBoardQuestionCard({
           className="mx-auto mb-2 max-h-36 w-auto rounded-lg object-contain"
         />
       ) : null}
-      <p className="mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{prompt}</p>
+      <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{footballText(prompt)}</p>
       <div className="grid grid-cols-1 gap-1.5">
         {options.map((opt, i) => {
           const state = optionState(i, selected, correctIndex);
@@ -293,7 +294,7 @@ export function QuizBoardQuestionCard({
               onClick={() => onAnswer(i)}
               data-testid={`quiz-board-option-${i}`}
               data-state={state}
-              className={`flex items-center justify-between rounded-lg border-2 px-3 py-2 text-left font-poppins text-xs font-bold transition-colors ${
+              className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2 text-start font-poppins text-xs font-bold transition-colors ${
                 state === 'idle'
                   ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-purple/60'
                   : state === 'picked'
@@ -305,7 +306,7 @@ export function QuizBoardQuestionCard({
                         : 'border-white/5 bg-white/[0.02] text-white/35'
               }`}
             >
-              <span className="min-w-0 truncate">{opt}</span>
+              <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{footballText(opt)}</span>
               {state === 'correct' && <Check className="size-3.5 shrink-0 text-brand-green" />}
               {state === 'wrong' && <X className="size-3.5 shrink-0 text-brand-red" />}
             </button>

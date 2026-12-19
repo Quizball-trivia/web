@@ -118,7 +118,7 @@ export function QuestionKindBadge({ kind }: { kind: LiveSpecialQuestion['kind'] 
   // reads as a chunky physical object landing — not just a spring slide.
   return (
     <motion.div
-      className="inline-flex items-center justify-center rounded-[18px] bg-brand-yellow px-4 py-1.5"
+      className="inline-flex max-w-full items-center justify-center rounded-[18px] bg-brand-yellow px-4 py-1.5"
       initial={{ y: -1000, opacity: 0, rotate: -28, scale: 0.55 }}
       animate={{
         opacity: 1,
@@ -135,7 +135,7 @@ export function QuestionKindBadge({ kind }: { kind: LiveSpecialQuestion['kind'] 
       style={{ transformOrigin: 'center' }}
     >
       <span
-        className="font-poppins text-surface-page uppercase whitespace-nowrap"
+        className="font-poppins text-surface-page uppercase text-center [overflow-wrap:anywhere]"
         style={{ fontWeight: 600, fontSize: 14 }}
       >
         {labels[kind]}

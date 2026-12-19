@@ -135,10 +135,10 @@ export function SoloPickScreen({
             <PlayerPhoto footballer={pick.optionA.footballer} size={56} className="shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="font-poppins text-[10px] font-black uppercase text-black/70">{t('auctionGame.knownPlayer')}</div>
-              <div className="font-poppins text-base font-black text-white truncate">{pick.optionA.footballer.name}</div>
+              <div className="font-poppins text-base font-black text-white whitespace-normal [overflow-wrap:anywhere]">{pick.optionA.footballer.name}</div>
               <div className="mt-0.5 flex items-center gap-1.5 font-poppins text-[11px] font-bold text-black/70">
                 <FlagChip country={pick.optionA.footballer.nationality} width={16} height={11} />
-                <span className="truncate">
+                <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere]">
                   {pick.optionA.footballer.nationality} · {t('auctionGame.valueAmount', { amount: formatMoney(pick.optionA.footballer.value) })}
                 </span>
               </div>
@@ -178,7 +178,7 @@ export function SoloPickScreen({
               ) : (
                 <div className="space-y-0.5">
                   {pick.optionB.clues?.map((clue, i) => (
-                    <p key={i} className="font-poppins text-[10px] font-semibold text-white/85 leading-snug">{clue}</p>
+                    <p key={i} className="[overflow-wrap:anywhere] font-poppins text-[10px] font-semibold text-white/85 leading-snug">{clue}</p>
                   ))}
                 </div>
               )}

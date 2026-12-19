@@ -89,6 +89,7 @@ export function inferLocaleFromSignals({
     if (isRussianLanguageTag(tag)) return 'ru';
     if (isPortugueseLanguageTag(tag)) return 'pt';
     if (isGermanLanguageTag(tag)) return 'de';
+    if (/^ar(?:[-_]|$)/i.test(tag?.trim() ?? "")) return 'ar';
     if (isIndonesianLanguageTag(tag)) return 'id';
     if (isItalianLanguageTag(tag)) return 'it';
     if (isFrenchLanguageTag(tag)) return 'fr';

@@ -11,6 +11,7 @@ interface LabelledCriterion {
   labelFr?: string | null;
   labelIt?: string | null;
   labelId?: string | null;
+  labelAr?: string | null;
   labelEl?: string | null;
 }
 
@@ -29,6 +30,8 @@ export function criterionLabel(criterion: LabelledCriterion, locale: Locale): st
       return criterion.labelPt || criterion.labelEn;
     case 'de':
       return criterion.labelDe || criterion.labelEn;
+    case 'ar':
+      return criterion.labelAr || criterion.labelEn;
     case 'id':
       return criterion.labelId || criterion.labelEn;
     case 'it':

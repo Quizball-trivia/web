@@ -1,3 +1,4 @@
+import { internalArabicSlug } from "@/lib/seo/arabic-route-segment";
 import { googleAnalyticsId } from "@/lib/analytics/google-analytics";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, HTML_LANG, type Locale } from "@/lib/i18n/locale";
@@ -62,6 +63,7 @@ const QUIZ_GONE: Record<CampaignQuizLocale, { title: string; message: string }> 
   es: { title: 'Quiz no disponible', message: 'Este quiz ya no está disponible.' },
   tr: { title: 'Test artık kullanılamıyor', message: 'Bu test artık kullanılamıyor.' },
   id: { title: "Kuis tidak lagi tersedia", message: "Kuis ini tidak lagi tersedia." },
+  ar: { title: "الاختبار لم يعد متاحًا", message: "هذا الاختبار لم يعد متاحًا." },
   it: { title: "Quiz non più disponibile", message: "Questo quiz non è più disponibile." },
   fr: { title: 'Quiz indisponible', message: 'Ce quiz n’est plus disponible.' },
   el: { title: 'Το κουίζ δεν είναι πλέον διαθέσιμο', message: 'Αυτό το κουίζ δεν είναι πλέον διαθέσιμο.' },
@@ -214,8 +216,42 @@ function partnerHostResponse(req: NextRequest, partner: PartnerSlug, nonce: stri
   return res;
 }
 
+// Keep the public URL in Arabic. The deployment router matches ASCII
+// filesystem segments reliably. Dynamic pages restore their public slugs.
+const arabicStaticGames = new Map(Object.entries({
+  "اختر-المختلف": "football-odd-one-out",
+  "الأسماء-الحركية": "football-codenames",
+  "سهام-كرة-القدم-501": "football-darts-501",
+  "درافت-كرة-القدم": "football-draft-game",
+  "سلسلة-أسماء-اللاعبين": "football-name-chain",
+  "لعب-للناديين": "played-for-both-clubs",
+  "روابط-كرة-القدم": "football-connections",
+  "سباق-المنتخبات": "football-horserace",
+  "التحديات-اليومية": "daily-challenges"
+}));
+
+function arabicDestination(pathname: string) {
+  const parts = pathname.split("/");
+  if (parts[1] !== "ar" || parts.length > 4) return null;
+  const folder = decodedPath(parts[2] ?? "");
+  const slug = decodedPath(parts[3] ?? "");
+  if (slug && !/^[a-z0-9ء-غف-ي]+(?:-[a-z0-9ء-غف-ي]+)*$/.test(slug)) return null;
+  if (folder === PUBLIC_GAMES_FOLDER.ar) {
+    if ([...arabicStaticGames.values()].includes(slug)) return null;
+    const leaf = arabicStaticGames.get(slug) ?? internalArabicSlug(slug);
+    return "/ar/ar-games" + (leaf ? "/" + leaf : "");
+  }
+  if (folder === CAMPAIGN_HUB_FOLDER.ar) {
+    return "/ar/ar-quizzes" + (slug ? "/" + internalArabicSlug(slug) : "");
+  }
+  return null;
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (/^\/[^/]+\/ar-(games|quizzes)(?:\/|$)/.test(decodedPath(pathname))) {
+    return new NextResponse("Not found", { status: 404 });
+  }
   const nonce = generateNonce();
   const partner = partnerFromHost(req.headers.get("host"));
   const csp = buildCsp(nonce, pathname, partner, req.headers.get("host"));
@@ -282,7 +318,7 @@ export async function middleware(req: NextRequest) {
   // A games folder belongs to its own locales (/en|ka/football-games,
   // /es/juegos-de-futbol, /tr/futbol-oyunlari, /pt/jogos-de-futebol, /de/fussballspiele, /fr/jeux-de-foot, /el/podosfairika-paixnidia). Other combinations answer 404
   // here, deterministically, instead of relying on a streamed notFound().
-  const folderMatch = pathname.match(/^\/(en|ka|es|tr|ru|pt|de|fr|el|it|id)\/([a-z-]+)(?:\/|$)/);
+  const folderMatch = decodedPath(pathname).match(/^\/(en|ka|es|tr|ru|pt|de|fr|el|it|id|ar)\/([a-zء-غف-ي-]+)(?:\/|$)/);
   if (folderMatch && GAME_FOLDERS.has(folderMatch[2]) && PUBLIC_GAMES_FOLDER[folderMatch[1] as Locale] !== folderMatch[2]) {
     return new NextResponse("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp } });
   }
@@ -290,7 +326,7 @@ export async function middleware(req: NextRequest) {
   // Slug changes and retired CMS quiz pages are resolved before Next renders.
   // This is the only reliable way to return a real 410 (rather than a themed
   // 404 page) while keeping redirects locale-aware.
-  const quizPath = pathname.match(/^\/(en|ka|es|ru|pt|de|tr|fr|el|it|id)\/([a-z-]+)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  const quizPath = decodedPath(pathname).match(/^\/(en|ka|es|ru|pt|de|tr|fr|el|it|id|ar)\/([a-zء-غف-ي-]+)\/([a-z0-9ء-غف-ي]+(?:-[a-z0-9ء-غف-ي]+)*)$/);
   const quizLocale = quizPath && CAMPAIGN_HUB_FOLDER[quizPath[1] as CampaignQuizLocale] === quizPath[2]
     ? quizPath[1] as CampaignQuizLocale
     : undefined;
@@ -333,7 +369,7 @@ export async function middleware(req: NextRequest) {
         if (route.kind === 'gone') {
           const gone = QUIZ_GONE[quizLocale!];
           return new NextResponse(
-            `<!doctype html><html lang="${HTML_LANG[quizLocale!]}"><head><title>${gone.title}</title></head><body><main><h1>${gone.message}</h1></main></body></html>`,
+            `<!doctype html><html lang="${HTML_LANG[quizLocale!]}"${quizLocale === "ar" ? ' dir="rtl"' : ""}><head><title>${gone.title}</title></head><body><main><h1>${gone.message}</h1></main></body></html>`,
             {
             status: 410,
             headers: {
@@ -355,7 +391,12 @@ export async function middleware(req: NextRequest) {
   // correctly. headers() in App Router can't see the request URL on its own.
   // Pathname only — localeFromPathname only inspects the first segment so
   // including the query string would just be noise.
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  const destination = arabicDestination(pathname);
+  const url = req.nextUrl.clone();
+  if (destination) url.pathname = destination;
+  const res = destination
+    ? NextResponse.rewrite(url, { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   res.headers.set("Content-Security-Policy", csp);
   res.headers.set("x-pathname", pathname);
   res.headers.set("x-nonce", nonce);

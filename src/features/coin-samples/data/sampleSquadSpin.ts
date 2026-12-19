@@ -18,7 +18,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Bayer 04 Leverkusen",
         "asset_key": "bayer-04-leverkusen",
         "label_it": "Bayer 04 Leverkusen",
-        "label_id": "Bayer 04 Leverkusen"
+        "label_id": "Bayer 04 Leverkusen",
+        "label_ar": "باير ليفركوزن 04"
       },
       {
         "family": "position",
@@ -31,7 +32,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Verteidiger",
         "asset_key": null,
         "label_it": "Difensore",
-        "label_id": "Bek"
+        "label_id": "Bek",
+        "label_ar": "مدافع"
       },
       {
         "id": "a1425bcb-8faf-4064-8482-ae01e8c84c7c",
@@ -44,7 +46,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Spanien",
         "asset_key": "es",
         "label_it": "Spagna",
-        "label_id": "Spanyol"
+        "label_id": "Spanyol",
+        "label_ar": "إسبانيا"
       }
     ],
     "answers": [
@@ -185,7 +188,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Málaga",
         "asset_key": "wl-malaga",
         "label_it": "Málaga",
-        "label_id": "Málaga"
+        "label_id": "Málaga",
+        "label_ar": "مالاغا"
       },
       {
         "family": "position",
@@ -198,7 +202,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Mittelfeldspieler",
         "asset_key": null,
         "label_it": "Centrocampista",
-        "label_id": "Gelandang"
+        "label_id": "Gelandang",
+        "label_ar": "لاعب وسط"
       },
       {
         "id": "a1425bcb-8faf-4064-8482-ae01e8c84c7c",
@@ -211,7 +216,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Spanien",
         "asset_key": "es",
         "label_it": "Spagna",
-        "label_id": "Spanyol"
+        "label_id": "Spanyol",
+        "label_ar": "إسبانيا"
       }
     ],
     "answers": [
@@ -383,7 +389,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Valencia CF",
         "asset_key": "valencia-cf",
         "label_it": "Valencia CF",
-        "label_id": "Valencia CF"
+        "label_id": "Valencia CF",
+        "label_ar": "فالنسيا"
       },
       {
         "family": "position",
@@ -396,7 +403,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Verteidiger",
         "asset_key": null,
         "label_it": "Difensore",
-        "label_id": "Bek"
+        "label_id": "Bek",
+        "label_ar": "مدافع"
       },
       {
         "id": "9ff9403f-4645-4bcd-a6e6-984ecae19d0d",
@@ -409,7 +417,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Portugal",
         "asset_key": "pt",
         "label_it": "Portogallo",
-        "label_id": "Portugal"
+        "label_id": "Portugal",
+        "label_ar": "البرتغال"
       }
     ],
     "answers": [
@@ -563,7 +572,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Monza",
         "asset_key": "wl-monza",
         "label_it": "Monza",
-        "label_id": "Monza"
+        "label_id": "Monza",
+        "label_ar": "مونزا"
       },
       {
         "family": "position",
@@ -576,7 +586,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Torwart",
         "asset_key": null,
         "label_it": "Portiere",
-        "label_id": "Penjaga gawang"
+        "label_id": "Penjaga gawang",
+        "label_ar": "حارس مرمى"
       },
       {
         "id": "d9fcd591-5a46-443e-9ae0-9243e7140b81",
@@ -589,7 +600,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Italien",
         "asset_key": "it",
         "label_it": "Italia",
-        "label_id": "Italia"
+        "label_id": "Italia",
+        "label_ar": "إيطاليا"
       }
     ],
     "answers": [
@@ -705,7 +717,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Rayo Vallecano",
         "asset_key": "wl-rayo-vallecano",
         "label_it": "Rayo Vallecano",
-        "label_id": "Rayo Vallecano"
+        "label_id": "Rayo Vallecano",
+        "label_ar": "رايو فايكانو"
       },
       {
         "family": "position",
@@ -718,7 +731,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Mittelfeldspieler",
         "asset_key": null,
         "label_it": "Centrocampista",
-        "label_id": "Gelandang"
+        "label_id": "Gelandang",
+        "label_ar": "لاعب وسط"
       },
       {
         "id": "a1425bcb-8faf-4064-8482-ae01e8c84c7c",
@@ -731,7 +745,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Spanien",
         "asset_key": "es",
         "label_it": "Spagna",
-        "label_id": "Spanyol"
+        "label_id": "Spanyol",
+        "label_ar": "إسبانيا"
       }
     ],
     "answers": [
@@ -953,7 +968,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Chelsea",
         "asset_key": "chelsea",
         "label_it": "Chelsea",
-        "label_id": "Chelsea"
+        "label_id": "Chelsea",
+        "label_ar": "تشيلسي"
       },
       {
         "family": "position",
@@ -966,7 +982,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "e64a784c-8b56-45ba-bdf7-7815d6539dda",
@@ -979,7 +996,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "England",
         "asset_key": "gb-eng",
         "label_it": "Inghilterra",
-        "label_id": "Inggris"
+        "label_id": "Inggris",
+        "label_ar": "إنجلترا"
       }
     ],
     "answers": [
@@ -1372,7 +1390,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Chelsea",
         "asset_key": "chelsea",
         "label_it": "Chelsea",
-        "label_id": "Chelsea"
+        "label_id": "Chelsea",
+        "label_ar": "تشيلسي"
       },
       {
         "family": "position",
@@ -1385,7 +1404,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Mittelfeldspieler",
         "asset_key": null,
         "label_it": "Centrocampista",
-        "label_id": "Gelandang"
+        "label_id": "Gelandang",
+        "label_ar": "لاعب وسط"
       },
       {
         "id": "7877c49f-628b-4207-81e9-2baca4016a26",
@@ -1398,7 +1418,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Argentinien",
         "asset_key": "ar",
         "label_it": "Argentina",
-        "label_id": "Argentina"
+        "label_id": "Argentina",
+        "label_ar": "الأرجنتين"
       }
     ],
     "answers": [
@@ -1514,7 +1535,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Sevilla FC",
         "asset_key": "sevilla-fc",
         "label_it": "Siviglia",
-        "label_id": "Sevilla FC"
+        "label_id": "Sevilla FC",
+        "label_ar": "إشبيلية"
       },
       {
         "family": "position",
@@ -1527,7 +1549,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "7877c49f-628b-4207-81e9-2baca4016a26",
@@ -1540,7 +1563,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Argentinien",
         "asset_key": "ar",
         "label_it": "Argentina",
-        "label_id": "Argentina"
+        "label_id": "Argentina",
+        "label_ar": "الأرجنتين"
       }
     ],
     "answers": [
@@ -1780,7 +1804,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "AC Mailand",
         "asset_key": "ac-milan",
         "label_it": "Milan",
-        "label_id": "AC Milan"
+        "label_id": "AC Milan",
+        "label_ar": "إيه سي ميلان"
       },
       {
         "family": "position",
@@ -1793,7 +1818,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "6d6f23c6-3ee4-42f1-87a3-faf78f37242e",
@@ -1806,7 +1832,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Kroatien",
         "asset_key": "hr",
         "label_it": "Croazia",
-        "label_id": "Kroasia"
+        "label_id": "Kroasia",
+        "label_ar": "كرواتيا"
       }
     ],
     "answers": [
@@ -1952,7 +1979,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Liverpool",
         "asset_key": "liverpool",
         "label_it": "Liverpool",
-        "label_id": "Liverpool"
+        "label_id": "Liverpool",
+        "label_ar": "ليفربول"
       },
       {
         "family": "position",
@@ -1965,7 +1993,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "a1425bcb-8faf-4064-8482-ae01e8c84c7c",
@@ -1978,7 +2007,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Spanien",
         "asset_key": "es",
         "label_it": "Spagna",
-        "label_id": "Spanyol"
+        "label_id": "Spanyol",
+        "label_ar": "إسبانيا"
       }
     ],
     "answers": [
@@ -2155,7 +2185,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Villarreal CF",
         "asset_key": "villarreal-cf",
         "label_it": "Villarreal",
-        "label_id": "Villarreal CF"
+        "label_id": "Villarreal CF",
+        "label_ar": "فياريال"
       },
       {
         "family": "position",
@@ -2168,7 +2199,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "f0e3273b-4f08-4822-b072-f390dfa816f3",
@@ -2181,7 +2213,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Kamerun",
         "asset_key": "cm",
         "label_it": "Camerun",
-        "label_id": "Kamerun"
+        "label_id": "Kamerun",
+        "label_ar": "الكاميرون"
       }
     ],
     "answers": [
@@ -2266,7 +2299,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "AS Monaco",
         "asset_key": "as-monaco",
         "label_it": "Monaco",
-        "label_id": "AS Monaco"
+        "label_id": "AS Monaco",
+        "label_ar": "إيه إس موناكو"
       },
       {
         "family": "position",
@@ -2279,7 +2313,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Mittelfeldspieler",
         "asset_key": null,
         "label_it": "Centrocampista",
-        "label_id": "Gelandang"
+        "label_id": "Gelandang",
+        "label_ar": "لاعب وسط"
       },
       {
         "id": "81fa0e0e-55dd-46fc-80f7-6d862a44d730",
@@ -2292,7 +2327,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Belgien",
         "asset_key": "be",
         "label_it": "Belgio",
-        "label_id": "Belgia"
+        "label_id": "Belgia",
+        "label_ar": "بلجيكا"
       }
     ],
     "answers": [
@@ -2413,7 +2449,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Olympiacos",
         "asset_key": "wl-olympiacos",
         "label_it": "Olympiacos",
-        "label_id": "Olympiacos"
+        "label_id": "Olympiacos",
+        "label_ar": "أولمبياكوس"
       },
       {
         "family": "position",
@@ -2426,7 +2463,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Mittelfeldspieler",
         "asset_key": null,
         "label_it": "Centrocampista",
-        "label_id": "Gelandang"
+        "label_id": "Gelandang",
+        "label_ar": "لاعب وسط"
       },
       {
         "id": "1167f154-6b3e-46f4-bacd-f3d916069427",
@@ -2439,7 +2477,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Brasilien",
         "asset_key": "br",
         "label_it": "Brasile",
-        "label_id": "Brasil"
+        "label_id": "Brasil",
+        "label_ar": "البرازيل"
       }
     ],
     "answers": [
@@ -2512,7 +2551,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "AFC Ajax",
         "asset_key": "afc-ajax",
         "label_it": "Ajax",
-        "label_id": "AFC Ajax"
+        "label_id": "AFC Ajax",
+        "label_ar": "أياكس أمستردام"
       },
       {
         "family": "position",
@@ -2525,7 +2565,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "7877c49f-628b-4207-81e9-2baca4016a26",
@@ -2538,7 +2579,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Argentinien",
         "asset_key": "ar",
         "label_it": "Argentina",
-        "label_id": "Argentina"
+        "label_id": "Argentina",
+        "label_ar": "الأرجنتين"
       }
     ],
     "answers": [
@@ -2617,7 +2659,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Bournemouth",
         "asset_key": "wl-bournemouth",
         "label_it": "Bournemouth",
-        "label_id": "Bournemouth"
+        "label_id": "Bournemouth",
+        "label_ar": "بورنموث"
       },
       {
         "family": "position",
@@ -2630,7 +2673,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "6fec083d-ea42-4eed-bd49-0292b6be1129",
@@ -2643,7 +2687,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Wales",
         "asset_key": "gb-wls",
         "label_it": "Galles",
-        "label_id": "Wales"
+        "label_id": "Wales",
+        "label_ar": "ويلز"
       }
     ],
     "answers": [
@@ -2716,7 +2761,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Queens Park Rangers",
         "asset_key": "wl-queens-park-rangers",
         "label_it": "Queens Park Rangers",
-        "label_id": "Queens Park Rangers"
+        "label_id": "Queens Park Rangers",
+        "label_ar": "كوينز بارك رينجرز"
       },
       {
         "family": "position",
@@ -2729,7 +2775,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Stürmer",
         "asset_key": null,
         "label_it": "Attaccante",
-        "label_id": "Penyerang"
+        "label_id": "Penyerang",
+        "label_ar": "مهاجم"
       },
       {
         "id": "87e44cc5-0093-4aae-b80b-db00bc86cb41",
@@ -2742,7 +2789,8 @@ export const SAMPLE_SQUAD_SPIN_COMBOS: SampleSquadSpinCombo[] = [
         "label_de": "Frankreich",
         "asset_key": "fr",
         "label_it": "Francia",
-        "label_id": "Prancis"
+        "label_id": "Prancis",
+        "label_ar": "فرنسا"
       }
     ],
     "answers": [

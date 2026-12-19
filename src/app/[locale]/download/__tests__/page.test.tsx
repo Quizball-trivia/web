@@ -22,6 +22,7 @@ describe('official Android download page', () => {
       el: 'https://quizball.io/el/download',
       it: 'https://quizball.io/it/download',
       id: 'https://quizball.io/id/download',
+      ar: 'https://quizball.io/ar/download',
       'x-default': 'https://quizball.io/en/download',
     });
     // Inherit production/preview robots from the root; do not accidentally index previews.

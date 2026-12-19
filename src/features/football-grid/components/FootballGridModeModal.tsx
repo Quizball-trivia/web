@@ -56,7 +56,7 @@ function FootballGridRulesModal({
         </div>
 
         <DialogTitle
-          className="pr-10 text-left text-2xl uppercase leading-[0.95] text-brand-yellow"
+          className="pr-10 text-start text-2xl uppercase leading-tight [overflow-wrap:anywhere] text-brand-yellow"
           style={poppins}
         >
           {t('play.gridRulesTitle')}
@@ -146,7 +146,7 @@ export function FootballGridModeModal({
       <DialogContent
         className={cn(
           'max-w-md w-[92vw] rounded-[24px] border-0',
-          '!flex flex-col !gap-0 px-5 pt-5 pb-5 sm:px-6',
+          '!flex max-h-[90dvh] overflow-y-auto [&>*]:shrink-0 flex-col !gap-0 px-5 pt-5 pb-5 sm:px-6',
           '[&>button]:hidden',
         )}
         style={{ backgroundColor: GRID_CARD_BG }}
@@ -167,12 +167,12 @@ export function FootballGridModeModal({
           )}
           <div className="min-w-0">
             <DialogTitle
-              className="text-left text-2xl uppercase leading-[0.95] text-brand-yellow sm:text-[28px]"
+              className="text-start text-2xl uppercase leading-tight [overflow-wrap:anywhere] text-brand-yellow sm:text-[28px]"
               style={poppins}
             >
               {t('play.footballGridTitle')}
             </DialogTitle>
-            <DialogDescription className="mt-1 text-left text-[12px] font-medium leading-snug text-white/80">
+            <DialogDescription className="mt-1 text-start text-[12px] font-medium leading-snug text-white/80">
               {t('play.gridRulesDescription')}
             </DialogDescription>
           </div>
@@ -191,14 +191,14 @@ export function FootballGridModeModal({
                 aria-pressed={pack === entry.key}
                 onClick={() => choosePack(entry.key)}
                 className={cn(
-                  'flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 transition-colors',
+                  'flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 transition-colors',
                   pack === entry.key
                     ? 'border-brand-yellow bg-black/30'
                     : 'border-white/15 bg-black/15 hover:border-white/35',
                 )}
               >
                 {entry.key === 'european' ? <BrandIcon name="globe" className="size-5" /> : <span aria-hidden="true" className="text-lg leading-none">{entry.flag}</span>}
-                <span className="line-clamp-2 break-words text-center font-poppins text-[9px] font-black uppercase leading-[1.1] text-white">
+                <span className="w-full [overflow-wrap:anywhere] text-center font-poppins text-[9px] font-black uppercase leading-[1.1] text-white">
                   {t(`play.gridPack_${entry.key}`)}
                 </span>
               </button>
@@ -211,7 +211,7 @@ export function FootballGridModeModal({
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={() => onFindOnline(pack)}
-            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
+            className="flex min-h-12 w-full px-2 py-1.5 [overflow-wrap:anywhere] items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
             style={{ fontSize: 'clamp(14px, 2.4vw, 17px)', ...poppins }}
           >
             <Swords className="size-5" strokeWidth={2.5} />
@@ -225,11 +225,11 @@ export function FootballGridModeModal({
                 <button
                   type="button"
                   onClick={onPlayWithFriend}
-                  className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15"
+                  className="flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15"
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
                 >
                   <Users className="size-4 shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap leading-normal">{t('friend.playWithFriend')}</span>
+                  <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-normal">{t('friend.playWithFriend')}</span>
                 </button>
               )}
               {/* Training — the scripted tutorial board (no coins, no opponents). */}
@@ -238,13 +238,13 @@ export function FootballGridModeModal({
                   type="button"
                   onClick={onTraining}
                   className={cn(
-                    'flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
+                    'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
                     !onPlayWithFriend && 'col-span-2',
                   )}
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
                 >
                   <Dumbbell className="size-4 shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap leading-normal">{t('play.guestDemoCta')}</span>
+                  <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-normal">{t('play.guestDemoCta')}</span>
                 </button>
               )}
             </div>
@@ -258,13 +258,13 @@ export function FootballGridModeModal({
                   onClick={onSamePhone}
                   data-grid-mode="same-phone"
                   className={cn(
-                    'flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
+                    'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
                     !onDailyGrid && 'col-span-2',
                   )}
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
                 >
                   <Smartphone className="size-4 shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap leading-normal">{t('play.gridSamePhone')}</span>
+                  <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-normal">{t('play.gridSamePhone')}</span>
                 </button>
               )}
               {onDailyGrid && (
@@ -273,13 +273,13 @@ export function FootballGridModeModal({
                   onClick={onDailyGrid}
                   data-grid-mode="daily"
                   className={cn(
-                    'flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
+                    'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
                     !onSamePhone && 'col-span-2',
                   )}
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
                 >
                   <CalendarDays className="size-4 shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap leading-normal">{t('play.gridDaily')}</span>
+                  <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-normal">{t('play.gridDaily')}</span>
                 </button>
               )}
             </div>

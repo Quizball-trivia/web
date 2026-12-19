@@ -1,5 +1,6 @@
 "use client";
 
+import { latinDigits } from "@/lib/i18n/digits";
 import { useAuthStore } from "@/stores/auth.store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -613,7 +614,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                   maxLength={6}
                   value={phoneOtp}
                   onChange={(event) => {
-                    setPhoneOtp(event.target.value.replace(/\D/g, "").slice(0, 6));
+                    setPhoneOtp(latinDigits(event.target.value).replace(/\D/g, "").slice(0, 6));
                     setPhoneError(null);
                   }}
                   placeholder={t("welcome.otpPlaceholder")}

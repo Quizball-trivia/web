@@ -8,10 +8,10 @@ export interface PracticeLink { pid: string; name: string; game: string; given: 
 
 /** The server's answer to one practice step. */
 /** The names and letters a practice chain froze at its start; sent back with every later step so they cannot change mid-chain. */
-export interface PracticeFrozen { ov?: string; oe?: string; al?: "cy" | "gr" }
+export interface PracticeFrozen { ov?: string; oe?: string; oa?: string; al?: "cy" | "gr" | "ar" }
 
 export interface PracticeStepResponse {
-  alphabet: "latin" | "cyrillic" | "greek";
+  alphabet: "latin" | "cyrillic" | "greek" | "arabic";
   /** Returned by servers that freeze practice chains (absent from older ones). */
   frozen?: PracticeFrozen;
   result: PracticeVerdict | null;

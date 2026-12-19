@@ -1,3 +1,5 @@
+import { latinDigits } from "./i18n/digits";
+
 const MIN_PREFIX_LENGTH = 3;
 
 type AcceptedAnswerMatchKind = "exact" | "wholeWord" | "alias" | "typo";
@@ -18,9 +20,11 @@ export interface RankedCountdownMatch {
 }
 
 export function normalizeAnswer(value: string): string {
-  return value
+  return latinDigits(value)
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
+    // Drop harakat, tatweel and decomposed hamza before punctuation becomes a word boundary.
+    .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g, "")
+    .replace(/ى/g, "ي")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()

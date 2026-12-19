@@ -6,7 +6,7 @@ const NUMBER_LOCALE: Record<Exclude<Locale, 'ka'>, string> = {
   ru: 'ru-RU',
   pt: 'pt-BR',
   de: 'de-DE',
-  id: "id-ID",
+  ar: "ar-SA-u-nu-latn", id: "id-ID",
   it: "it-IT",
   fr: 'fr-FR',
   el: 'el-GR',

@@ -88,7 +88,7 @@ const WORD_INSET_PX = 5;
  * A word card. The word is measured in its card and shrunk until it fits on one line: letter widths differ too much
  * between words and scripts for a size worked out from the length, and a word must never split.
  */
-function WordFace({ word, covered }: { word: string; covered: boolean }) {
+function WordFace({ word, revealed }: { word: string; revealed?: CardKind | null }) {
   const fitRef = useCallback((el: HTMLSpanElement | null) => {
     if (!el?.parentElement) return;
     const box = el.parentElement;
@@ -109,8 +109,8 @@ function WordFace({ word, covered }: { word: string; covered: boolean }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <span className={cn("absolute inset-0 flex items-center justify-center", covered && "opacity-0")}>
-      <span ref={fitRef} className="font-poppins inline-block whitespace-nowrap font-black uppercase leading-none tracking-tight text-black">{word}</span>
+    <span className={cn("flex w-full items-center justify-center", !revealed && "absolute inset-0")}>
+      <span ref={fitRef} dir="auto" className={cn("font-poppins inline-block whitespace-nowrap font-black uppercase leading-tight tracking-tight", !revealed || revealed === "mine" || revealed === "neutral" ? "text-black" : "text-white")}>{word}</span>
     </span>
   );
 }
@@ -140,7 +140,7 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
   return (
     <>
     {blast && <OwnGoalBlast label={kinds.owngoal} />}
-    <motion.div data-codenames-board={mode} data-codenames-words={words || undefined} className={cn("grid sm:gap-2", words ? "grid-cols-5 gap-1" : "grid-cols-4 gap-1.5 lg:grid-cols-5", className)}
+    <motion.div dir="ltr" data-codenames-board={mode} data-codenames-words={words || undefined} className={cn("grid sm:gap-2", words ? "grid-cols-5 gap-1" : "grid-cols-4 gap-1.5 lg:grid-cols-5", className)}
       animate={blast ? { x: [0, -14, 12, -9, 7, -4, 2, 0], y: [0, 6, -5, 4, -2, 0] } : undefined} transition={{ duration: 0.65 }}>
       {cards.map((card, position) => {
         const shown = card.revealed ?? (mode !== "guess" ? card.kind : null);
@@ -170,7 +170,7 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
             )}
           >
             {card.word !== undefined ? (
-              <WordFace word={card.word} covered={!!card.revealed} />
+              !card.revealed && <WordFace word={card.word} />
             ) : (
               <Image src={cardArt(card.id)} alt="" fill sizes="(max-width: 480px) 25vw, 200px" className={cn("object-cover", card.revealed && "scale-90 opacity-60 saturate-50")} />
             )}
@@ -182,9 +182,9 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
                 className={cn("absolute inset-0 flex items-center justify-center", COVER[card.revealed])}
               >
                 {card.word !== undefined ? (
-                  <span className="flex flex-col items-center gap-0.5">
+                  <span className="flex w-full flex-col items-center gap-0.5 [&>svg]:size-[min(36px,42cqi)]">
                     <CoverIcon kind={card.revealed} />
-                    <span className={cn("font-poppins max-w-full truncate px-1 text-[min(11px,11cqi)] font-black uppercase", card.revealed === "mine" || card.revealed === "neutral" ? "text-black/70" : "text-white/85")}>{card.word}</span>
+                    <WordFace word={card.word} revealed={card.revealed} />
                   </span>
                 ) : (
                   <CoverIcon kind={card.revealed} />
