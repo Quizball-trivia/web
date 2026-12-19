@@ -812,7 +812,7 @@ export function LobbySettings({
               <FootballRaceOptions options={settings?.roomOptions ?? null} memberCount={memberCount} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
             {roomGame === 'football_treble' && (
-              <TrebleRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
+              <TrebleRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} onPendingChange={onRoomOptionsPending} onAbandoned={onSettingsAbandoned} refusedVersion={settingsErrorVersion} />
             )}
           </div>
         )}
