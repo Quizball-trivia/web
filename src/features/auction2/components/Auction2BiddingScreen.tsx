@@ -3,11 +3,14 @@
 import { latinDigits } from "@/lib/i18n/digits";
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Users } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 import { formatMoney } from '@/features/auction/data';
 import { poppins } from '@/features/auction/constants/auction.constants';
+
+/** Auction 1.0's heavy type, for names, amounts and buttons. */
+const heavy = { ...poppins, fontWeight: 900 } as const;
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
 import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
@@ -61,7 +64,7 @@ export function Auction2BiddingScreen({
     if (!signingLotId || !signedId) return;
     const id = window.setTimeout(() => {
       const from = photoRef.current?.getBoundingClientRect();
-      // The squad is on the wall on a wide screen and below the room on a phone: fly to the one that is shown.
+      // The squad is on the wall on a wide screen and in the slide-up panel on a phone: fly to the one that is shown.
       const to = [...document.querySelectorAll(`[data-squad-slot="${CSS.escape(signedId)}"]`)].map((slot) => slot.getBoundingClientRect()).find((rect) => rect.width > 0);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!from || !to || still) setLandedLotId(signingLotId);
@@ -116,8 +119,32 @@ export function Auction2BiddingScreen({
     </motion.div>
   );
   const onView = (seatId: string) => { setViewSeatId(seatId); if (lot?.resolution) setPickedDuringLotId(lot.lotId); };
-  const squadBelow = useRef<HTMLDivElement>(null);
-  const showSquad = () => squadBelow.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  // Where the squad is not on the wall (a phone), it slides up over the room.
+  const [squadOpen, setSquadOpen] = useState(false);
+  const showSquad = () => { if (!wallSquadShown) setSquadOpen(true); };
+  const sheetOpen = squadOpen && !wallSquadShown;
+  const sheet = useRef<HTMLDivElement>(null);
+  const sheetClose = useRef<HTMLButtonElement>(null);
+  // A modal sheet: focus moves into it and stays there, Escape closes it, and focus goes back to what opened it.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    sheetClose.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSquadOpen(false);
+      if (event.key !== 'Tab' || !sheet.current) return;
+      const stops = [...sheet.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]')];
+      const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (document.activeElement !== edge && sheet.current.contains(document.activeElement)) return;
+      event.preventDefault();
+      (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      opener?.focus();
+    };
+  }, [sheetOpen]);
   // Flip through the squads in table order, starting from the one on show.
   const stepSquad = (direction: -1 | 1) => {
     const at = state.seats.findIndex((seat) => seat.seatId === viewedSeat?.seatId);
@@ -151,66 +178,73 @@ export function Auction2BiddingScreen({
   // The whole auction happens in the room: the hall fills the screen, the controls and the squad sit on top of it.
   if (webgl) {
     return (
-      <div className="@container h-[var(--auction-h,100dvh)] w-full overflow-y-auto overflow-x-hidden bg-[#0c1a17]">
+      <div className="@container h-[var(--auction-h,100dvh)] w-full overflow-y-auto overflow-x-hidden bg-surface-page-alt">
        <div ref={roomRef} className="relative h-[var(--auction-h,100dvh)] w-full overflow-hidden">
-        <AuctionRoom
-          onWallSquadShown={setWallSquadShown}
-          fill
-          state={state}
-          lot={lot}
-          selfSeatId={selfSeat?.seatId ?? null}
-          selfCustomization={selfCustomization}
-          viewSeatId={viewedSeat?.seatId ?? null}
-          onView={(seatId) => { onView(seatId); showSquad(); }}
-          insetRight={0}
-          insetBottom={insets.bottom}
-          // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
-          insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
-          compact={insets.low}
-          photoRef={photoRef}
-          photoGone={flying || landed}
-          wallSquad={viewedSeat && (
-            <SquadPanel
-              wide
-              onStep={stepSquad}
-              seat={viewedSeat}
-              required={viewedSeat.required ?? state.required}
-              isSelf={viewedSeat.seatId === selfSeat?.seatId}
-              pendingId={signingLotId && !landed ? signedId : null}
-              freshId={landed ? signedId : null}
-            />
-          )}
-        />
-
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 md:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
-          <div className="min-w-0">
-            <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
-            <p className="truncate text-[11px] tabular-nums text-white/60 @2xl:text-xs" style={poppins}>
-              {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => { onView(selfSeat?.seatId ?? state.seats[0].seatId); showSquad(); }}
-            className={`pointer-events-auto flex max-w-[55%] shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs text-white backdrop-blur-md ${wallSquadShown ? '@5xl:hidden' : ''}`}
-            style={poppins}
-          >
-            <Users className="size-4 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 text-balance leading-tight">{t('auction2.mySquad')}</span>
-            <ChevronDown className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
-          </button>
+        <div className="contents" inert={sheetOpen}>
+          <AuctionRoom
+            onWallSquadShown={(shown) => { setWallSquadShown(shown); if (shown) setSquadOpen(false); }}
+            fill
+            state={state}
+            lot={lot}
+            selfSeatId={selfSeat?.seatId ?? null}
+            selfCustomization={selfCustomization}
+            viewSeatId={viewedSeat?.seatId ?? null}
+            onView={(seatId) => { onView(seatId); showSquad(); }}
+            insetRight={0}
+            insetBottom={insets.bottom}
+            // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
+            insetTop={insets.width >= 576 ? (insets.low ? 44 : 16) : 100}
+            compact={insets.low}
+            photoRef={photoRef}
+            photoGone={flying || landed}
+            wallSquad={viewedSeat && (
+              <SquadPanel
+                wide
+                onStep={stepSquad}
+                seat={viewedSeat}
+                required={viewedSeat.required ?? state.required}
+                isSelf={viewedSeat.seatId === selfSeat?.seatId}
+                pendingId={signingLotId && !landed ? signedId : null}
+                freshId={landed ? signedId : null}
+              />
+            )}
+          />
         </div>
 
-        {lot && lot.resolution === null && (
-          <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 flex justify-center @xl:hidden">
-            <div className="rounded-full border border-white/15 bg-black/60 px-4 py-1.5 backdrop-blur-md">
-              <LotClock lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />
+        <div inert={sheetOpen} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/80">
+          <div className="flex items-center justify-between gap-2">
+            <div className="hidden min-w-0 @xl:block">
+              <p className="truncate text-xs uppercase tracking-wide @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
+              <p className="truncate text-[11px] tabular-nums text-white/60 @2xl:text-xs" style={poppins}>
+                {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
+              </p>
             </div>
+            {/* A narrow screen: the clock shares the top line with the squad button (a wider one has it in the controls). */}
+            {lot && lot.resolution === null ? (
+              <div className="flex h-9 min-w-0 flex-1 items-center rounded-full border-2 border-white/10 bg-surface-page-alt/90 px-3 @xl:hidden">
+                <div className="w-full">
+                  <LotClock wide lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />
+                </div>
+              </div>
+            ) : <div className="flex-1 @xl:hidden" />}
+            <button
+              type="button"
+              onClick={() => { onView(selfSeat?.seatId ?? state.seats[0].seatId); showSquad(); }}
+              className={`pointer-events-auto flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-white/10 bg-surface-page-alt/90 px-3 text-xs uppercase text-white ${wallSquadShown ? '@5xl:hidden' : ''}`}
+              style={poppins}
+            >
+              <Users className="size-4 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap leading-tight">{t('auction2.mySquad')}</span>
+              <ChevronDown className="hidden size-4 shrink-0 @xl:block" aria-hidden="true" />
+            </button>
           </div>
-        )}
+          <p className="mt-1.5 truncate text-[11px] tabular-nums text-white/70 @xl:hidden" style={poppins}>
+            {categoryTitle ?? t('auction2.title')} · {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
+          </p>
+        </div>
 
-        <div ref={dockRef} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
-          <div className="mx-auto w-full max-w-3xl rounded-3xl border border-white/15 bg-black/75 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md @2xl:p-4">
+        <div ref={dockRef} inert={sheetOpen} className="absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4">
+          <div className="mx-auto w-full max-w-3xl rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] @2xl:p-4">
             {/* On a wider screen the clock runs along the top of the controls, where the manager is already looking. */}
             <div className="mb-2 hidden h-6 @xl:block">
               {lot && lot.resolution === null && <LotClock wide lot={lot} totalMs={state.rules.bidClockMs} serverOffsetMs={serverOffsetMs} />}
@@ -218,12 +252,63 @@ export function Auction2BiddingScreen({
             {dock}
           </div>
         </div>
+
+        {/* Phone: the squad slides up over the room; the arrows flip to the other managers'. */}
+        <AnimatePresence>
+          {sheetOpen && squadPanel && (
+            <>
+              <motion.button
+                key="squad-backdrop"
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => setSquadOpen(false)}
+                className="absolute inset-0 z-30 bg-black/50"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              />
+              <motion.div
+                key="squad-sheet"
+                ref={sheet}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t('auction2.mySquad')}
+                className="absolute inset-x-0 bottom-0 z-40 mx-auto max-h-[85%] w-full max-w-xl overflow-y-auto rounded-t-[20px] border-2 border-b-0 border-white/10 bg-surface-page-alt pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_40px_rgba(0,0,0,0.45)]"
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ y: '100%' }}
+                transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+              >
+                <div className="relative flex h-11 items-center justify-end px-2">
+                  <span className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-white/20" aria-hidden="true" />
+                  <button
+                    ref={sheetClose}
+                    type="button"
+                    onClick={() => setSquadOpen(false)}
+                    aria-label={t('common.close')}
+                    className="grid size-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/15"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+                {viewedSeat && (
+                  <SquadPanel
+                    bare
+                    onStep={stepSquad}
+                    seat={viewedSeat}
+                    required={viewedSeat.required ?? state.required}
+                    isSelf={viewedSeat.seatId === selfSeat?.seatId}
+                    pendingId={signingLotId && !landed ? signedId : null}
+                    freshId={landed ? signedId : null}
+                  />
+                )}
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
        </div>
 
-        {/* Phone: scroll down from the room to the squad; the arrows flip to the other managers'. */}
-        <div ref={squadBelow} className={`mx-auto w-full max-w-xl px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 ${wallSquadShown ? '@5xl:hidden' : ''}`}>
-          {squadPanel}
-        </div>
         {flightLayer}
       </div>
     );
@@ -253,7 +338,7 @@ export function Auction2BiddingScreen({
         )}
 
         <div className="grid flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="flex min-h-[380px] flex-col rounded-3xl border border-white/10 bg-black/30 p-4 backdrop-blur-sm sm:p-6">
+          <section className="flex min-h-[380px] flex-col rounded-[20px] border-2 border-white/15 bg-brand-blue p-4 sm:p-6">
             {lot ? (
               <LotPanel
                 state={state}
@@ -329,7 +414,7 @@ function RoomDock({
         <div className="flex min-w-0 items-center gap-2">
           {lot.manager ? <ManagerBadge /> : <CardPositions footballer={footballer} />}
           <div className="min-w-0">
-            <p className="flex items-center gap-2 truncate text-sm text-white @2xl:text-base" style={poppins}>
+            <p className="flex items-center gap-2 truncate text-sm text-white @xl:uppercase @2xl:text-base" style={heavy}>
               <span className="truncate">{footballer.name}</span>
               <VersionTag version={footballer.version} size="sm" />
             </p>
@@ -339,14 +424,14 @@ function RoomDock({
         <div className="shrink-0 text-right" role="status" aria-live="polite">
           {bidding ? (
             <>
-              <p className="text-xl leading-none tabular-nums text-brand-yellow @2xl:text-2xl" style={poppins}>{leader ? formatMoney(lot.highestBid) : '—'}</p>
+              <p className="text-xl leading-none tabular-nums text-brand-yellow @2xl:text-2xl" style={heavy}>{leader ? formatMoney(lot.highestBid) : '—'}</p>
               <p className="mt-0.5 text-[11px] text-white/65 @2xl:text-xs" style={poppins}>{leader ? leader.displayName : t('auction2.noBids')}</p>
             </>
           ) : lot.resolution === 'unsold' ? (
             <p className="text-base uppercase text-white @2xl:text-lg" style={poppins}>{t('auction2.unsold')}</p>
           ) : (
             <>
-              <p className="text-base uppercase leading-none text-brand-yellow @2xl:text-lg" style={poppins}>
+              <p className="text-base uppercase leading-none text-brand-yellow @2xl:text-lg" style={heavy}>
                 {lot.resolution === 'sold' ? t('auction2.sold') : t('auction2.assigned')}
               </p>
               <p className="mt-0.5 text-xs text-white @2xl:text-sm" style={poppins}>
@@ -589,7 +674,7 @@ function Clock({ remainingMs, totalMs, wide = false }: { remainingMs: number; to
   const urgent = remainingMs <= 3000;
   return (
     <div className="flex items-center gap-2" role="timer" aria-label={`${seconds}`}>
-      <div className={`overflow-hidden rounded-full bg-white/15 ${wide ? 'h-2.5 flex-1' : 'h-2 w-28 sm:w-40'}`}>
+      <div className={`overflow-hidden rounded-full bg-white/10 ${wide ? 'h-2.5 flex-1' : 'h-2 w-28 sm:w-40'}`}>
         <div
           className={`h-full rounded-full ${urgent ? 'bg-brand-red' : 'bg-brand-yellow'}`}
           style={{ width: `${fraction * 100}%`, transition: 'width 100ms linear' }}
@@ -637,7 +722,7 @@ function BidControls({
   const typedValid = typedAmount !== null && Number.isFinite(typedAmount)
     && typedAmount >= lot.minBid && typedAmount <= seat.maxBid && typedAmount % step === 0;
   const stepLabel = (steps: number) => `+${(steps * step) / MILLION}`;
-  const raise = 'flex h-14 [@media(max-height:480px)]:h-11 flex-col items-center justify-center rounded-2xl px-3 text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40';
+  const raise = 'flex h-14 [@media(max-height:480px)]:h-11 flex-col items-center justify-center rounded-2xl px-3 uppercase text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40';
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -650,7 +735,7 @@ function BidControls({
           className={`${raise} col-span-2 bg-brand-green hover:bg-brand-green/90 @xl:order-2 @xl:flex-1`}
           style={poppins}
         >
-          <span className="text-xl leading-none">{stepLabel(1)}</span>
+          <span className="text-xl leading-none" style={heavy}>{stepLabel(1)}</span>
           <span className="mt-1 text-[11px] leading-none tabular-nums text-white/85">{formatMoney(plusOne)}</span>
         </motion.button>
         <motion.button
@@ -659,10 +744,10 @@ function BidControls({
           disabled={plusFive <= plusOne}
           onClick={() => onBid(plusFive)}
           aria-label={t('auction2.bidAmount', { amount: formatMoney(plusFive) })}
-          className={`${raise} col-span-2 bg-white/15 hover:bg-white/25 @xl:order-3 @xl:flex-1`}
+          className={`${raise} col-span-2 bg-white/10 hover:bg-white/15 @xl:order-3 @xl:flex-1`}
           style={poppins}
         >
-          <span className="text-xl leading-none">{stepLabel(5)}</span>
+          <span className="text-xl leading-none" style={heavy}>{stepLabel(5)}</span>
           <span className="mt-1 text-[11px] leading-none tabular-nums text-white/85">{formatMoney(plusFive)}</span>
         </motion.button>
         <motion.button
@@ -672,7 +757,7 @@ function BidControls({
           className={`${raise} col-span-2 @xl:order-5 @xl:flex-1 ${armed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-brand-yellow !text-black hover:bg-brand-yellow/90'}`}
           style={poppins}
         >
-          <span className="whitespace-nowrap text-sm leading-none tabular-nums @sm:text-base @xl:text-sm @3xl:text-base">{armed ? formatMoney(seat.maxBid) : t('auction2.allIn')}</span>
+          <span style={heavy} className="whitespace-nowrap text-sm leading-none tabular-nums @sm:text-base @xl:text-sm @3xl:text-base">{armed ? formatMoney(seat.maxBid) : t('auction2.allIn')}</span>
           <span className="mt-1 text-[11px] leading-none tabular-nums opacity-85">
             {armed ? t('auction2.allInConfirm') : formatMoney(seat.maxBid)}
           </span>
@@ -680,13 +765,13 @@ function BidControls({
         <button
           type="button"
           onClick={onOut}
-          className={`${raise} col-span-2 border-2 border-brand-red/70 text-base !text-brand-red hover:bg-brand-red/10 @xl:order-1 @xl:w-20 @3xl:w-24`}
-          style={poppins}
+          className={`${raise} col-span-2 bg-brand-red text-base hover:bg-brand-red/90 @xl:order-1 @xl:w-20 @3xl:w-24`}
+          style={heavy}
         >
           {t('auction2.fold')}
         </button>
         <form
-          className="col-span-4 flex h-14 [@media(max-height:480px)]:h-11 items-center gap-1 rounded-2xl border-2 border-white/20 bg-black/40 pl-3 pr-1.5 focus-within:border-brand-green @xl:order-4 @xl:w-40 @3xl:w-56"
+          className="col-span-4 flex h-14 [@media(max-height:480px)]:h-11 items-center gap-1 rounded-2xl border-2 border-white/10 bg-white/5 pl-3 pr-1.5 focus-within:border-brand-green @xl:order-4 @xl:w-40 @3xl:w-56"
           onSubmit={(event) => { event.preventDefault(); if (typedValid && typedAmount !== null) { onBid(typedAmount); setTyped(''); } }}
         >
           <span className="text-lg text-white/60" style={poppins}>€</span>
@@ -704,14 +789,14 @@ function BidControls({
           <button
             type="submit"
             disabled={!typedValid}
-            className="ml-1 h-10 [@media(max-height:480px)]:h-8 shrink-0 rounded-xl bg-brand-green px-3 text-sm text-white transition hover:bg-brand-green/90 disabled:bg-white/10 disabled:text-white/40"
+            className="ml-1 h-10 [@media(max-height:480px)]:h-8 shrink-0 rounded-xl bg-brand-green px-3 text-sm uppercase text-white transition hover:bg-brand-green/90 disabled:bg-white/10 disabled:text-white/30"
             style={poppins}
           >
             {t('auction2.bid')}
           </button>
         </form>
       </div>
-      <p className="text-center text-[11px] text-white/55 [@media(max-height:480px)]:hidden" style={poppins}>
+      <p className="text-center text-[11px] text-white/50 [@media(max-height:480px)]:hidden" style={poppins}>
         {reserve > 0
           ? t('auction2.maxBidReserve', { amount: formatMoney(seat.maxBid), reserve: formatMoney(reserve), count: Math.round(reserve / minPlayerCost) })
           : t('auction2.maxBid', { amount: formatMoney(seat.maxBid) })}
@@ -737,9 +822,12 @@ export function SquadPanel({
   pendingId = null,
   freshId = null,
   wide = false,
+  bare = false,
   onStep,
 }: {
   wide?: boolean;
+  /** Inside the phone sheet, which is already the box. */
+  bare?: boolean;
   /** Shown as arrows either side of the name: look at the previous or the next manager's squad. */
   onStep?: (direction: -1 | 1) => void;
   seat: Auction2Seat;
@@ -754,25 +842,25 @@ export function SquadPanel({
   // Only this squad's own signing is still on its way: another manager's must not change this count.
   const arriving = pendingId && POSITIONS.some((position) => seat.squad[position].some((footballer) => footballer.id === pendingId)) ? 1 : 0;
   return (
-    <aside className="rounded-3xl border border-white/10 bg-black/30 p-3 backdrop-blur-sm">
+    <aside className={bare ? 'px-3 pb-3' : 'rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3'}>
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <span className="flex min-w-0 items-center gap-1">
           {onStep && (
-            <button type="button" onClick={() => onStep(-1)} aria-label={t('auction2.previousSquad')} className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
+            <button type="button" onClick={() => onStep(-1)} aria-label={t('auction2.previousSquad')} className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/15 active:scale-95">
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
           )}
-          <h3 className="min-w-0 truncate text-sm uppercase tracking-wide text-white" style={poppins}>
+          <h3 className="min-w-0 truncate text-sm uppercase text-white" style={heavy}>
             {isSelf ? t('auction2.mySquad') : seat.displayName}
           </h3>
           {onStep && (
-            <button type="button" onClick={() => onStep(1)} aria-label={t('auction2.nextSquad')} className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
+            <button type="button" onClick={() => onStep(1)} aria-label={t('auction2.nextSquad')} className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/15 active:scale-95">
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>
           )}
         </span>
         <span className="flex shrink-0 items-center gap-2">
-          <span className="text-[11px] tabular-nums text-white/50" style={poppins}>
+          <span className="rounded-md bg-white/10 px-1.5 py-1 text-[11px] tabular-nums text-white/70" style={poppins}>
             {seat.formation ? `${seat.formation} · ` : ''}{squadCount(seat) - arriving}/{total}
           </span>
           {average !== null && <RatingChip rating={Math.round(average)} />}
@@ -780,7 +868,7 @@ export function SquadPanel({
       </div>
       {(seat.manager || seat.managerNeeded) && (
         // The bench: the manager he bought, or the place still waiting for one.
-        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-black/35 px-2 py-1 text-[11px] text-white/80" style={poppins}>
+        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-white/5 px-2 py-1 text-[11px] text-white/80" style={poppins}>
           <ClipboardList className="size-3.5 shrink-0 text-brand-yellow" aria-hidden="true" />
           {seat.manager ? (
             <>

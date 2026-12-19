@@ -14,6 +14,8 @@ type SearchPlayer = {
   userId: string;
   displayName: string;
   avatarCustomization?: AvatarCustomization | null;
+  /** The match-day ball they equipped, when the server sends it. */
+  ballId?: string | null;
 };
 
 const EMPTY_SEARCH_PLAYERS: SearchPlayer[] = [];
@@ -55,6 +57,7 @@ export interface SearchSlot {
   displayName: string;
   isSelf: boolean;
   avatarCustomization?: AvatarCustomization | null;
+  ballId?: string | null;
 }
 
 /** Who is at the table so far: you first, then everyone else in the order they arrive. */

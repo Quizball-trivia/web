@@ -34,6 +34,8 @@ interface TierFrameAvatarProps {
   featured?: boolean;
   /** Season 3: a store, Weekend League or season frame (features/flair) drawn instead of the tier card. */
   flairFrame?: FrameRef | null;
+  /** The full-body figure in its card even before Season 3 is switched on (games that already show bodies). */
+  fullBody?: boolean;
   className?: string;
 }
 
@@ -54,13 +56,14 @@ export function TierFrameAvatar({
   ballId,
   featured = false,
   flairFrame = null,
+  fullBody = false,
   className,
 }: TierFrameAvatarProps) {
   const slug = TIER_FRAME_SLUGS[tier] ?? 'academy';
   const { frame, avatarSize } = SIZES[size];
   const frameHeight = Math.round(frame * 1.4);
 
-  if (SEASON_3_ENABLED) {
+  if (SEASON_3_ENABLED || fullBody) {
     const flair = flairFrame && flairFrame.kind !== 'tier' ? flairFrame : null;
     // The card at its own shape (200:320), centred in the box.
     const cardW = frameHeight / CARD_ASPECT;
