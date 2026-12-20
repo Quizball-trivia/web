@@ -71,7 +71,6 @@ export default function DailyWeekendLeagueExperimentPreview() {
         isOpen={rankedConfirmOpen}
         onOpenChange={setRankedConfirmOpen}
         onConfirm={() => router.push(decision.nextPath)}
-        ticketsRemaining={5}
       />
     </main>
   );

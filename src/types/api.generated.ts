@@ -3366,14 +3366,6 @@ export interface paths {
                                 cardCountry: string | null;
                             } | null;
                             wallet: {
-                                premium?: {
-                                    active: boolean;
-                                    /** @enum {string|null} */
-                                    plan: "month" | "year" | null;
-                                    state: string;
-                                    paidUntil: string | null;
-                                    cancelAtEnd: boolean;
-                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -3457,14 +3449,6 @@ export interface paths {
                     content: {
                         "application/json": {
                             wallet: {
-                                premium?: {
-                                    active: boolean;
-                                    /** @enum {string|null} */
-                                    plan: "month" | "year" | null;
-                                    state: string;
-                                    paidUntil: string | null;
-                                    cancelAtEnd: boolean;
-                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -3936,14 +3920,6 @@ export interface paths {
                     content: {
                         "application/json": {
                             wallet: {
-                                premium?: {
-                                    active: boolean;
-                                    /** @enum {string|null} */
-                                    plan: "month" | "year" | null;
-                                    state: string;
-                                    paidUntil: string | null;
-                                    cancelAtEnd: boolean;
-                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -4068,14 +4044,6 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            premium?: {
-                                active: boolean;
-                                /** @enum {string|null} */
-                                plan: "month" | "year" | null;
-                                state: string;
-                                paidUntil: string | null;
-                                cancelAtEnd: boolean;
-                            };
                             coins: number;
                             coinDebt?: number;
                             tickets: number;
@@ -4216,14 +4184,6 @@ export interface paths {
                     content: {
                         "application/json": {
                             wallet: {
-                                premium?: {
-                                    active: boolean;
-                                    /** @enum {string|null} */
-                                    plan: "month" | "year" | null;
-                                    state: string;
-                                    paidUntil: string | null;
-                                    cancelAtEnd: boolean;
-                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -4315,14 +4275,6 @@ export interface paths {
                         "application/json": {
                             applied: boolean;
                             wallet: {
-                                premium?: {
-                                    active: boolean;
-                                    /** @enum {string|null} */
-                                    plan: "month" | "year" | null;
-                                    state: string;
-                                    paidUntil: string | null;
-                                    cancelAtEnd: boolean;
-                                };
                                 coins: number;
                                 coinDebt?: number;
                                 tickets: number;
@@ -4479,80 +4431,6 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/store/admin/reset-ticket-window": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reset a user ticket-purchase window
-         * @description Requires admin role. Voids the user's completed ticket-pack purchases inside the rolling 24h window so the per-day purchase cap no longer blocks them.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        userId: string;
-                        reason: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Reset result with refreshed wallet */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResetTicketWindowResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Insufficient permissions */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description User not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
         delete?: never;
         options?: never;
         head?: never;
@@ -17625,14 +17503,6 @@ export interface components {
             granted: string[];
         };
         StoreWalletResponse: {
-            premium?: {
-                active: boolean;
-                /** @enum {string|null} */
-                plan: "month" | "year" | null;
-                state: string;
-                paidUntil: string | null;
-                cancelAtEnd: boolean;
-            };
             coins: number;
             coinDebt?: number;
             tickets: number;
@@ -17712,14 +17582,6 @@ export interface components {
         };
         PurchaseWithCoinsResponse: {
             wallet: {
-                premium?: {
-                    active: boolean;
-                    /** @enum {string|null} */
-                    plan: "month" | "year" | null;
-                    state: string;
-                    paidUntil: string | null;
-                    cancelAtEnd: boolean;
-                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;
@@ -17751,14 +17613,6 @@ export interface components {
         ManualAdjustmentResponse: {
             applied: boolean;
             wallet: {
-                premium?: {
-                    active: boolean;
-                    /** @enum {string|null} */
-                    plan: "month" | "year" | null;
-                    state: string;
-                    paidUntil: string | null;
-                    cancelAtEnd: boolean;
-                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;
@@ -17900,14 +17754,6 @@ export interface components {
         };
         OpenCrateResponse: {
             wallet: {
-                premium?: {
-                    active: boolean;
-                    /** @enum {string|null} */
-                    plan: "month" | "year" | null;
-                    state: string;
-                    paidUntil: string | null;
-                    cancelAtEnd: boolean;
-                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;
@@ -18007,14 +17853,6 @@ export interface components {
         ResetTicketWindowResponse: {
             voided: number;
             wallet: {
-                premium?: {
-                    active: boolean;
-                    /** @enum {string|null} */
-                    plan: "month" | "year" | null;
-                    state: string;
-                    paidUntil: string | null;
-                    cancelAtEnd: boolean;
-                };
                 coins: number;
                 coinDebt?: number;
                 tickets: number;

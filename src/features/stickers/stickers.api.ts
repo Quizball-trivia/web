@@ -7,6 +7,7 @@ import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import { timeoutSignal } from "@/lib/timeoutSignal";
 import { queryKeys } from "@/lib/queries/queryKeys";
+import { toStoreWallet } from "@/lib/queries/storeWallet";
 import { useAuthStore } from "@/stores/auth.store";
 import type { components } from "@/types/api.generated";
 
@@ -128,7 +129,12 @@ export function useStickerActions() {
       method: "POST",
       body: JSON.stringify({ offer, requestId: createRealtimeCommandId() }),
     });
-    queryClient.setQueryData(queryKeys.store.wallet(), out.wallet);
+    // A reply that lands after another account signed in touches nothing of theirs.
+    if (useAuthStore.getState().user?.id === owner) {
+      // A balance read sent before the purchase must not land on top of it.
+      await queryClient.cancelQueries({ queryKey: queryKeys.store.wallet() });
+      queryClient.setQueryData(queryKeys.store.wallet(), toStoreWallet(out.wallet));
+    }
     refresh();
     return out;
   }, [owner, queryClient, refresh]);

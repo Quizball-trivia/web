@@ -1,4 +1,3 @@
-import { FeaturedBundleCard } from "./components/FeaturedBundleCard";
 import { affordabilityAllowsConfirm, type BuyModalMode } from "./lib/modalAffordability";
 import { BundleCard, type BundleProps } from "./components/BundleCard";
 import { ItemCard } from "./components/ItemCard";
@@ -62,7 +61,7 @@ import { asItemRarity, type ItemRarity } from "./rarity";
 const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
-  | "new" | "seasonRoad" | "crates" | "stickers" | "coins" | "stripeFeatured" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
+  | "new" | "seasonRoad" | "crates" | "stickers" | "coins" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
   | "stadiums" | "card-animations" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
@@ -79,7 +78,7 @@ const STORE_ORDER: readonly StoreBlockId[] = [
 
 /** The store without Season 3 (and the local preview): unchanged. */
 const LEGACY_ORDER: readonly StoreBlockId[] = [
-  "coins", "stripeFeatured", "stripeCoins", "frames", "celebrations", "tifos", "balls", "card-animations",
+  "coins", "stripeCoins", "frames", "celebrations", "tifos", "balls", "card-animations",
   "jerseys", "kit", "hair", "headwear", "accessories", "glasses", "facialHair",
 ];
 
@@ -158,7 +157,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const queryClient = useQueryClient();
   const { data: productsData } = useStoreProducts(!localPreview);
   const { data: remoteWallet } = useStoreWallet({ enabled: !localPreview });
-  const wallet = localPreview ? { coins: localPreview.coins, tickets: 0, ticketPurchaseCooldown: undefined } : remoteWallet;
+  const wallet = localPreview ? { coins: localPreview.coins } : remoteWallet;
   // Coins still owed after a refund (Season 3 backends; older ones send none).
   const coinDebt = remoteWallet?.coinDebt ?? 0;
   const { data: inventoryData } = useStoreInventory(!localPreview);
@@ -261,13 +260,6 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const byPrice = <P extends AvatarPart>(list: readonly P[]): P[] =>
     list.map((part, i) => ({ part, i, price: partPriceCoins(part) ?? Number.MAX_SAFE_INTEGER })).sort((a, b) => a.price - b.price || a.i - b.i).map(({ part }) => part);
 
-  const featuredBundleSlug = useMemo(() => {
-    if (productsBySlug.has("coin_pack_1200")) return "coin_pack_1200";
-    if (productsBySlug.has("coin_pack_550")) return "coin_pack_550";
-    const firstCoinPack = (productsData?.items ?? []).find((item) => item.type === "coin_pack");
-    return firstCoinPack?.slug ?? null;
-  }, [productsBySlug, productsData]);
-
   const checkoutMutation = useMutation({
     mutationFn: async (productSlug: string) => createStoreCheckout({ productSlug }),
     onSuccess: (result) => {
@@ -316,7 +308,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
       toast.error(t("store.purchaseFailed"));
     },
     // Re-sync wallet + inventory after EVERY attempt — success or failure — so a
-    // failed purchase never leaves a stale ticket/coin count on screen (which
+    // failed purchase never leaves a stale coin count on screen (which
     // previously made a rejected buy look like it "worked" after a manual reload).
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
@@ -540,33 +532,10 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   /** Every block of the page by id; STORE_ORDER (Season 3) / LEGACY_ORDER place them. */
   const sections: Record<StoreBlockId, ReactNode> = {
     new: null,
-    seasonRoad: searchEnabled && <SeasonRoadEntry membership={remoteWallet?.premium} />,
+    seasonRoad: searchEnabled && <SeasonRoadEntry />,
     crates: searchEnabled && <StoreCrates />,
     stickers: searchEnabled && <StoreStickers />,
     coins: <>{searchEnabled && <SearchAwareCoins />}</>,
-    stripeFeatured: <>{STRIPE_PURCHASES_ENABLED && (
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            >
-              <FeaturedBundleCard
-                onBuy={() => {
-                  if (!featuredBundleSlug) {
-                    toast.error(t("store.noCoinBundle"));
-                    return;
-                  }
-                  const product = productsBySlug.get(featuredBundleSlug);
-                  setBuyModal({
-                    name: t("store.unlockBundle"),
-                    price: product ? formatUsd(product.priceCents) : "$0.00",
-                    productSlug: featuredBundleSlug,
-                    mode: "stripe",
-                  });
-                }}
-              />
-            </motion.section>
-          )}</>,
     stripeCoins: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section
               initial={{ opacity: 0, y: 20 }}

@@ -24,6 +24,7 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useStoreWallet } from "@/lib/queries/store.queries";
+import { toStoreWallet } from "@/lib/queries/storeWallet";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { MomentLayer, unlockShowing, useMomentStore } from "@/stores/moment.store";
@@ -136,7 +137,7 @@ export function StoreCrates() {
       for (const { receipt, wallet: next } of await recoverOpens(account, shelfUsable)) {
         if (signedInAccount() !== account || !mounted.current) return;
         if (revealedOpens.has(receipt.requestId) || showingOpens.has(receipt.requestId)) continue;
-        queryClient.setQueryData(queryKeys.store.wallet(), next);
+        queryClient.setQueryData(queryKeys.store.wallet(), toStoreWallet(next));
         const listed = queryClient.getQueryData<CratesState | null>([...CRATES_QUERY_KEY, account])?.crates.find((c) => c.id === receipt.crateId);
         hold(receipt.requestId);
         ids.push(receipt.requestId);
@@ -180,7 +181,7 @@ export function StoreCrates() {
       const { receipt, wallet: next } = await confirmOpen(owner, crate.id, crate.version);
       // A reply that lands after another account signed in touches nothing of theirs.
       if (signedInAccount() !== owner) return;
-      queryClient.setQueryData(queryKeys.store.wallet(), next);
+      queryClient.setQueryData(queryKeys.store.wallet(), toStoreWallet(next));
       // Unmounted meanwhile: the next mount's recovery reveals it.
       if (!mounted.current || revealedOpens.has(receipt.requestId) || showingOpens.has(receipt.requestId)) return;
       hold(receipt.requestId);

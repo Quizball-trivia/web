@@ -328,6 +328,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   const userId = useAuthStore((st) => st.user?.id ?? null);
   // A sheet opened for another account (signed out or switched since) is closed: it never buys for the new one.
   const device = useDeviceStore();
+  const queryClient = useQueryClient();
   const pending = openSheet && userId === pendingOwner && (!nativeStore || device.price(openSheet.offer.slug)) ? openSheet : null;
   const [choice, setChoice] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -377,6 +378,8 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
       if (nativeStore) {
         const result = await buyNative(pending.offer.slug, picked.quoteHash, choice ?? undefined);
         if (!result.purchaseId) throw Error("Purchase incomplete");
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
         setStarting(false);
         setPending(null);
         if (useAuthStore.getState().user?.id === forAccount) {

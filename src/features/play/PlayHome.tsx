@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useAuthStore } from "@/stores/auth.store";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
 import { PlayModeScreen } from "@/features/play/PlayModeScreen";
@@ -16,8 +16,6 @@ import { useCategoriesList } from "@/lib/queries/categories.queries";
 import { useFeaturedCategories } from "@/lib/queries/featuredCategories.queries";
 import { useMatchStatsSummary } from "@/lib/queries/stats.queries";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
-import { useStoreWallet } from "@/lib/queries/store.queries";
-import { checkRankedEntry } from "@/features/store/tickets/checkRankedEntry";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import type { CategorySummary, GameQuestion } from "@/lib/domain";
@@ -48,7 +46,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
   const startSession = useGameSessionStore((state) => state.startSession);
   const resetRealtime = useRealtimeMatchStore((state) => state.reset);
   const queryClient = useQueryClient();
-  // Categories and the wallet only matter for starting a match; a signed-out
+  // Categories only matter for starting a match; a signed-out
   // visitor on the hub never gets there, so the guest page makes no such calls.
   const isGuest = useIsGuest();
   const { data: featuredData } = useFeaturedCategories({ enabled: !isGuest });
@@ -105,7 +103,6 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
     gridTrainingCompletion.markComplete();
     setGridTrainingSeen(true);
   };
-  const { data: storeWallet } = useStoreWallet();
   const { data: categoriesData } = useCategoriesList({
     limit: 100,
     page: 1,
@@ -114,14 +111,6 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
 
   const defaultCategory: CategorySummary | undefined =
     featuredData?.items[0]?.category ?? categoriesData?.items[0];
-
-  // Refresh the ticket balance whenever the Play screen opens so the ranked
-  // confirm modal shows the correct insufficient-tickets state up front (the
-  // cached wallet seeded from localStorage can otherwise be stale).
-  useEffect(() => {
-    if (isGuest) return;
-    void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
-  }, [queryClient, isGuest]);
 
   const fetchQuestions = async (categoryId?: string) => {
     const filters: ListQuestionsQuery = {
@@ -140,34 +129,11 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
   };
 
   const initialMode = searchParams.get("mode") === "ranked" ? "ranked" : undefined;
-  const checkingRanked = useRef<symbol | null>(null);
-  useEffect(() => () => { checkingRanked.current = null; }, [initialMode, authStatus]);
 
   const startMatch = async (params: {
-    rankedGame?: string;
     mode: "solo" | "ranked" | "quizball" | "buzzer";
     matchType?: "ranked" | "friendly";
-  }, onRankedBlocked?: (reason: "empty" | "unavailable") => void) => {
-    // A rejected start must leave the player's current room and pending invitations intact.
-    if (params.mode === "ranked") {
-      if (checkingRanked.current) return;
-      const request = Symbol();
-      checkingRanked.current = request;
-      const entry = await checkRankedEntry(queryClient, storeWallet);
-      if (checkingRanked.current !== request) return;
-      if (entry !== "ready") {
-        checkingRanked.current = null;
-        onRankedBlocked?.(entry);
-        if (entry === "unavailable") toast.error(t("modeConfirm.packsUnavailable"));
-        return;
-      }
-    }
-
-    checkingRanked.current = null;
-    if (params.rankedGame) {
-      router.push(params.rankedGame);
-      return;
-    }
+  }) => {
     // Clear stale realtime state only when opening a new game flow.
     const previousSessionState = useRealtimeMatchStore.getState().sessionState;
     resetRealtime();
@@ -245,11 +211,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
         <PlayModeScreen
           playHomeNotice={<><MobileVerificationReminderExperiment /><RecapPlayCard /></>}
           initialMode={initialMode}
-          onRankedGame={(rankedGame, onEmpty) => {
-            void startMatch({ mode: "ranked", rankedGame }, reason => { if (reason === "empty") onEmpty(); });
-          }}
-          onCancelRanked={() => { checkingRanked.current = null; }}
-          onSelectMode={(mode, onRankedBlocked) => {
+          onSelectMode={(mode) => {
             trackModeSelected(mode);
             if (mode === "solo") {
               void startMatch({ mode: "solo" });
@@ -261,12 +223,11 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
                 router.push("/ranked2");
                 return;
               }
-              void startMatch({ mode: "ranked", matchType: "ranked" }, onRankedBlocked);
+              void startMatch({ mode: "ranked", matchType: "ranked" });
               return;
             }
             void startMatch({ mode: "quizball", matchType: "friendly" });
           }}
-          ticketsRemaining={storeWallet?.tickets}
           matchStatsSummary={matchStatsSummary}
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { markSeason3Return } from '@/features/season3/season3.repo';
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MatchmakingMapScreen } from "@/components/match/MatchmakingMapScreen";
 import { ShowdownScreen } from "@/components/ShowdownScreen";
@@ -19,7 +18,7 @@ import { usePartyRewards } from "@/features/party/usePartyRewards";
 import { getSocket } from "@/lib/realtime/socket-client";
 import type { MatchFinalResultsPayload } from "@/lib/realtime/socket.types";
 import { logger } from "@/utils/logger";
-import { useGameStageTransitions, type RankedJoinRefusal } from "@/lib/match/useGameStageTransitions";
+import { useGameStageTransitions } from "@/lib/match/useGameStageTransitions";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { resolveAvatarUrl } from "@/lib/avatars";
@@ -34,10 +33,6 @@ import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { QUESTION_COUNT } from "@/lib/constants/game";
 import { useGameStageState } from "@/features/game/hooks/useGameStageState";
-import { useStoreWallet } from "@/lib/queries/store.queries";
-import { RankedTicketOffer } from "@/features/store/tickets/RankedTicketOffer";
-import { checkRankedEntry } from "@/features/store/tickets/checkRankedEntry";
-import { ticketsOff } from "@/lib/tickets";
 import {
   markExitToPlayPending,
   markRankedQueueIntent,
@@ -63,7 +58,7 @@ function isAiOpponentInfo(opponentInfo: { id?: string; isAiOpponent?: boolean } 
   return typeof opponentInfo.id === 'string' && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(opponentInfo.id);
 }
 
-/** A partner view (Freecroco) runs ranked here: its own exit and result screen, no tickets, store or rematch. */
+/** A partner view (Freecroco) runs ranked here: its own exit and result screen, no store or rematch. */
 export interface GameStageRouterPartnerMode {
   onExit: () => void;
   renderResult: (result: {
@@ -123,49 +118,15 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     stableProgression,
   } = useGameStageState();
 
-  // Ranked replay costs a ticket. match:final_results invalidates the wallet
-  // query, so while the refetch is in flight the cached count may be stale —
-  // we gray the button out during that window (without the "no tickets" hint,
-  // since the real count isn't known yet) and the click handler additionally
-  // revalidates against a live fetch before entering matchmaking.
-  const queryClient = useQueryClient();
-  const { data: storeWallet, isFetching: walletFetching } = useStoreWallet({ enabled: !partner });
-  const noTickets = ticketsOff(storeWallet);
-  const hasRankedTicket = noTickets || (storeWallet?.tickets ?? 0) >= 1;
-  const [ticketOfferOpen, setTicketOfferOpen] = useState(false);
-  if (ticketOfferOpen && stage === "matchmaking") setTicketOfferOpen(false);
   const startSession = useGameSessionStore(state => state.startSession);
-  const replayPending = useRef(false);
-  useEffect(() => () => { replayPending.current = false; }, [stage]);
-  const replayRanked = async () => {
-    if (replayPending.current) return;
-    replayPending.current = true;
-    try {
-      const entry = await checkRankedEntry(queryClient, storeWallet);
-      if (!replayPending.current) return;
-      if (entry === "unavailable") {
-        toast.error(t("modeConfirm.packsUnavailable"));
-        return;
-      }
-      if (entry === "empty") {
-        setTicketOfferOpen(true);
-        return;
-      }
-      markRankedQueueIntent("play_again");
-      resetRealtime();
-      clearRankedMatchmaking();
-      // Replayed results after a reload have no local session to advance.
-      if (!config) startSession({ mode: "ranked", matchType: "ranked", questionCount: QUESTION_COUNT });
-      else setStage("matchmaking");
-    } finally {
-      replayPending.current = false;
-    }
+  const replayRanked = () => {
+    markRankedQueueIntent("play_again");
+    resetRealtime();
+    clearRankedMatchmaking();
+    // Replayed results after a reload have no local session to advance.
+    if (!config) startSession({ mode: "ranked", matchType: "ranked", questionCount: QUESTION_COUNT });
+    else setStage("matchmaking");
   };
-  const playAgainDisabled = matchType === "ranked" && !noTickets && walletFetching;
-  const playAgainHint =
-    matchType === "ranked" && !walletFetching && storeWallet && !hasRankedTicket
-      ? t("modeConfirm.notEnoughTickets")
-      : null;
 
   const finalResults = realtimeMatch.finalResults;
   const resultMatchId = finalResults?.matchId ?? realtimeMatch.matchId ?? null;
@@ -267,11 +228,10 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
 
   // Declared before the hook so its ranked guard can leave matchmaking; exitToPlay is defined below.
   const exitToPlayRef = useRef<(source?: ExitToPlaySource) => void>(() => {});
-  const handleRankedBlocked = useCallback((reason: RankedJoinRefusal) => {
+  const handleRankedBlocked = useCallback(() => {
     // The search never started: leave the screen only. No queue/lobby leave — that would pull the player out of their room.
-    // The same refusal can reach both players. The ranked dialog checks this player’s wallet.
-    if (reason === "active_match") toast.error(t("matchmaking.alreadyInGame"));
-    exitToPlayRef.current(reason === "no_tickets" ? "ranked_no_tickets" : "ranked_blocked");
+    toast.error(t("matchmaking.alreadyInGame"));
+    exitToPlayRef.current("ranked_blocked");
   }, [t]);
 
   useGameStageTransitions({
@@ -288,7 +248,6 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
   const showdownType = matchType === "ranked" ? "ranked" : "friendly";
 
   const exitToPlay = useCallback((source: ExitToPlaySource = "generic") => {
-    replayPending.current = false;
     // The idle-stage fallback must not replace the chosen destination after reset.
     exitNavigationRef.current = true;
     const final = realtimeMatch.finalResults;
@@ -322,12 +281,8 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     resetRealtime();
     clearRankedMatchmaking();
     resetGameSession();
-    if (source === "ranked_no_tickets" && !partner) router.replace("/play?mode=ranked");
-    else if (source === "ranked_play_friends" && !partner) router.replace("/play/friend");
-    else leaveGame("push");
+    leaveGame("push");
   }, [
-    router,
-    partner,
     clearRankedMatchmaking,
     config?.matchType,
     config?.mode,
@@ -626,22 +581,12 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     return <>{partner.renderResult({ matchId: cancelledMatch.matchId, final: null, summary: null, cancelled: true })}</>;
   }
 
-  const ticketOffer = ticketOfferOpen && !hasRankedTicket && (
-    <RankedTicketOffer
-      onClose={() => setTicketOfferOpen(false)}
-      onPlayFriends={() => exitToPlay("ranked_play_friends")}
-    />
-  );
   if (cancelledMatch) {
     return (
-      <>
-        {ticketOffer}
-        <CancelledMatchScreen
-          ticketRefunded={cancelledMatch.ticketRefunded && !noTickets}
-          onPlayAgain={matchType === "ranked" ? replayRanked : () => exitToPlay("generic")}
-          onReturnToPlay={() => exitToPlay("generic")}
-        />
-      </>
+      <CancelledMatchScreen
+        onPlayAgain={matchType === "ranked" ? replayRanked : () => exitToPlay("generic")}
+        onReturnToPlay={() => exitToPlay("generic")}
+      />
     );
   }
 
@@ -855,8 +800,6 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
       }
 
       return (
-        <>
-          {ticketOffer}
         <RealtimeResultsScreen
           afterActionsSlot={<ManualAdSlot placement="results" />}
           {...matchSummary}
@@ -869,22 +812,16 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
           preMatchRankedProfile={stableRankedProfile}
           preMatchProgression={stableProgression}
           unlockedAchievements={unlockedAchievements}
-          playAgainDisabled={playAgainDisabled}
-          playAgainHint={playAgainHint}
-          ticketsOff={noTickets}
           winStreakCount={
             winStreakExperimentVariant === 'test' ? eligibleWinStreakCount : null
           }
-          onPlayAgain={async () => {
+          onPlayAgain={() => {
             if (matchType === "ranked") {
               trackRankedPlayAgainClicked({
                 matchId: final?.matchId ?? realtimeMatch.matchId ?? null,
                 matchType,
                 mode: (realtimeMatch as { mode?: string | null }).mode ?? config?.mode ?? matchType,
                 stage,
-                cachedTickets: storeWallet?.tickets ?? null,
-                walletFetching,
-                playAgainDisabled,
                 winStreakExperimentVariant,
                 winStreakCount: eligibleWinStreakCount,
               });
@@ -904,7 +841,6 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
             exitToPlay("results_main_menu");
           }}
         />
-        </>
       );
     }
   }

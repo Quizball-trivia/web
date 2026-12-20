@@ -157,14 +157,13 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   expect(sky()).toHaveTextContent("playSeason3.startStreak");
   expect(sky()).toHaveTextContent("+100");
   expect(match()).toHaveTextContent("1v1");
-  expect(sky()).not.toHaveTextContent("playSeason3.extraRankedTickets");
+  expect(sky()).not.toHaveTextContent(/ticket/i);
   expect(match()).not.toHaveTextContent("%");
   rerender(page(true));
   expect(sky()).toHaveTextContent("playSeason3.streak");
   expect(sky()).toHaveTextContent("+300");
   expect(match()).toHaveTextContent("68%");
   expect(match()).toHaveTextContent("1v1");
-  expect(sky()).not.toHaveTextContent("playSeason3.extraRankedTickets");
   expect(match()).toHaveTextContent("1,840 leaderboard.colRP");
   expect(queryByRole("link", { name: "playSeason3.seeRanked" })).toBeNull();
   rerender(page("done"));

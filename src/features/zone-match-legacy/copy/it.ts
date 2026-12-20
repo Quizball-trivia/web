@@ -440,7 +440,7 @@ export const it: ZoneMatchCopy = {
     kickOff: "Si parte!",
     waitingFor: "In attesa di {name}…",
     revealedAtShowdown: "I suoi stili di gioco si svelano al duello · {s}s",
-    queueNotice: "Beta Classificata 2.0 — una coda di prova senza RP o ticket in palio. Se non c’è nessun altro in coda, giocherai contro il nostro bot di allenamento.",
+    queueNotice: "Beta Classificata 2.0 — una coda di prova senza RP in palio. Se non c’è nessun altro in coda, giocherai contro il nostro bot di allenamento.",
     notAvailable: "Classificata 2.0 non è ancora disponibile",
   },
   fullTime: {

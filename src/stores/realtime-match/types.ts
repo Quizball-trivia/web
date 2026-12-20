@@ -97,7 +97,8 @@ export interface PartyDropoutStatus extends MatchPartyDropoutPayload {
 
 export interface CancelledMatchStatus {
   matchId: string;
-  ticketRefunded: boolean;
+  /** Kept so Play Again still knows a ranked match after the match itself is cleared. */
+  mode?: 'friendly' | 'ranked';
 }
 
 export interface DevPossessionAnimation {
