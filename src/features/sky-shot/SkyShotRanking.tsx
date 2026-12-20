@@ -15,10 +15,16 @@ interface Props {
   empty: string;
   players: (n: number) => string;
   unit: string;
+  /** Guests cannot open a profile: their rows are not links. */
+  member: boolean;
 }
 
-/** The day's top ten as on the Rankings page: one framed list, a line between rows; your own row is lit, and added under the ten when you are lower down. */
-export function SkyShotRanking({ board, title, empty, players, unit }: Props) {
+/**
+ * The day's top ten as on the Rankings page: one framed list, a line between rows; your own row is lit, and added under
+ * the ten when you are lower down. No board yet (loading, or the request failed) shows placeholder rows, never "nobody
+ * has finished".
+ */
+export function SkyShotRanking({ board, title, empty, players, unit, member }: Props) {
   const router = useRouter();
   const { t } = useLocale();
   const me = board?.me ?? null;
@@ -28,17 +34,24 @@ export function SkyShotRanking({ board, title, empty, players, unit }: Props) {
 
   const row = (r: WordBoardRow) => {
     const mine = r.userId === me?.userId;
+    const look = cn("flex w-full items-center gap-4 px-4 py-3 text-left transition-colors", mine ? "bg-brand-blue" : member && "hover:bg-white/[0.08]");
+    const cells = (
+      <>
+        <span className="w-11 shrink-0 text-center text-xl font-black tabular-nums text-white" style={poppins}>#{r.rank}</span>
+        <span className="shrink-0">
+          <TierFrameAvatar tier={r.tier ?? ""} avatarCustomization={r.avatarCustomization} avatarFallback={r.avatarUrl || r.userId} countryCode={r.country} size="md" />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-base font-black uppercase text-white" style={poppins}>{r.username}</span>
+        <span className="shrink-0 text-lg font-bold tabular-nums text-white" style={poppins}>{r.score.toLocaleString()}</span>
+      </>
+    );
     return (
       <li key={r.userId}>
-        <button type="button" onClick={() => router.push(`/profile/${profileHandle(r.userId, r.username)}`)}
-          className={cn("flex w-full items-center gap-4 px-4 py-3 text-left transition-colors", mine ? "bg-brand-blue" : "hover:bg-white/[0.08]")}>
-          <span className="w-11 shrink-0 text-center text-xl font-black tabular-nums text-white" style={poppins}>#{r.rank}</span>
-          <span className="shrink-0">
-            <TierFrameAvatar tier={r.tier ?? ""} avatarCustomization={r.avatarCustomization} avatarFallback={r.avatarUrl || r.userId} countryCode={r.country} size="md" />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-base font-black uppercase text-white" style={poppins}>{r.username}</span>
-          <span className="shrink-0 text-lg font-bold tabular-nums text-white" style={poppins}>{r.score.toLocaleString()}</span>
-        </button>
+        {member ? (
+          <button type="button" onClick={() => router.push(`/profile/${profileHandle(r.userId, r.username)}`)} className={look}>{cells}</button>
+        ) : (
+          <div className={look}>{cells}</div>
+        )}
       </li>
     );
   };
@@ -55,10 +68,14 @@ export function SkyShotRanking({ board, title, empty, players, unit }: Props) {
           <span className="truncate">{t("leaderboard.contextNext", { gap: (ahead.score - me.score + 1).toLocaleString(), unit, name: ahead.username, rank: ahead.rank })}</span>
         </p>
       )}
-      {top.length ? (
+      {!board ? (
+        <ol aria-busy className="mt-3 divide-y divide-white/10 overflow-hidden rounded-[20px] border-2 border-white/20 bg-black/15">
+          {[0, 1, 2, 3, 4].map((i) => <li key={i} className="flex items-center gap-4 px-4 py-3"><span className="h-12 w-full animate-pulse rounded-xl bg-white/[0.06]" /></li>)}
+        </ol>
+      ) : top.length || me ? (
         <ol className="mt-3 divide-y divide-white/10 overflow-hidden rounded-[20px] border-2 border-white/20 bg-black/15">
           {top.map(row)}
-          {meBelow && <li aria-hidden className="py-1.5 text-center text-xs text-white/35">···</li>}
+          {meBelow && top.length > 0 && <li aria-hidden className="py-1.5 text-center text-xs text-white/35">···</li>}
           {meBelow && row(meBelow)}
         </ol>
       ) : (

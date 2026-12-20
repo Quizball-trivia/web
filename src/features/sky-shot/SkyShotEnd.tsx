@@ -45,19 +45,18 @@ function KickList({ results, copy, promptText }: { results: readonly SkyShotKick
       <h2 className="px-1 text-lg font-black text-white" style={poppins}>{copy.summary}</h2>
       <ul className="mt-2 space-y-0.5">
         {results.map((r, i) => {
-          const more = Boolean(r.obvious || r.rarest?.length);
-          const expanded = open === i && more;
+          const expanded = open === i;
           return (
             <li key={i}>
-              <button type="button" disabled={!more} aria-expanded={expanded} onClick={() => setOpen(expanded ? null : i)} className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left enabled:hover:bg-white/[0.06]">
+              <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : i)} className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-white/[0.06]">
                 <TierIcon tier={r.tier} size={40} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs text-white/55">{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</span>
-                  <span className={cn("block truncate text-base font-black", r.found ? "text-white" : "text-white/40")} style={poppins}>{r.found ?? copy.notFound}</span>
+                  <span className={cn("block text-xs text-white/55", !expanded && "truncate")}>{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</span>
+                  <span className={cn("block text-base font-black", !expanded && "truncate", r.found ? "text-white" : "text-white/40")} style={poppins}>{r.found ?? copy.notFound}</span>
                 </span>
                 <span className="shrink-0 text-lg font-black tabular-nums" style={{ ...poppins, color: r.points ? tierColour(r.tier) : "rgba(255,255,255,0.35)" }}>+{r.points}</span>
               </button>
-              {expanded && (
+              {expanded && (r.obvious || (r.rarest && r.rarest.length > 0)) && (
                 <div className="space-y-1 pb-3 pl-[60px] pr-2 text-xs">
                   {r.obvious && <p className="text-white/60"><span className="font-bold text-white/40">{copy.obvious}:</span> {r.obvious}</p>}
                   {r.rarest && r.rarest.length > 0 && <p className="text-white/75"><span className="font-bold" style={{ color: tierColour(4) }}>{copy.rarest}:</span> {r.rarest.join(" · ")}</p>}
@@ -100,10 +99,13 @@ export function SkyShotEnd(props: SkyShotEndProps) {
   const { locale, state, number, board, boardTitle, countdown, member, streak, practiceNote, todayMissing, signIn, copied, promptText, onShare, onArchive, onExit, exitLabel } = props;
   const g = skyShotCopy(locale);
   const d = wordDailyCopy(locale);
-  const percent = board ? betterThan(state.rank, board.players) : null;
+  // The board is read after the run, so its rank is the newer one once it is there.
+  const rank = state.ranked ? (board?.me?.rank ?? state.rank) : state.rank;
+  const percent = board ? betterThan(rank, board.players) : null;
+  const rankLabel = state.ranked && rank !== undefined ? d.rank(rank) : null;
   const streakDays = streak && streak.current > 0 ? streak.current : 0;
   const title = <>{g.endTitle}{number !== null && ` · #${number}`}</>;
-  const ranking = <SkyShotRanking board={board} title={boardTitle} empty={d.board.empty} players={d.board.players} unit={d.points} />;
+  const ranking = <SkyShotRanking board={board} title={boardTitle} empty={d.board.empty} players={d.board.players} unit={d.points} member={member} />;
   const kicks = <KickList results={state.results} copy={g} promptText={promptText} />;
   const badges = <div className="flex flex-wrap gap-1" aria-hidden>{state.results.map((r, i) => <TierIcon key={i} tier={r.tier} size={30} />)}</div>;
 
@@ -118,9 +120,9 @@ export function SkyShotEnd(props: SkyShotEndProps) {
             {state.score}<span className="ml-1.5 text-[0.32em] not-italic text-white/50">/{state.maxScore}</span>
           </p>
         </div>
-        {wide && <ChipStack altitude={altitudeOfScore(state.score)} rank={state.ranked && state.rank !== undefined ? d.rank(state.rank) : null} />}
+        {wide && <ChipStack altitude={altitudeOfScore(state.score)} rank={rankLabel} />}
       </div>
-      {!wide && <div className="mt-3 flex justify-center"><ChipStack altitude={altitudeOfScore(state.score)} rank={state.ranked && state.rank !== undefined ? d.rank(state.rank) : null} row /></div>}
+      {!wide && <div className="mt-3 flex justify-center"><ChipStack altitude={altitudeOfScore(state.score)} rank={rankLabel} row /></div>}
       <p className="mt-3 text-lg font-black leading-snug" style={poppins}>{g.verdicts[verdictOf(state.score)]}</p>
       {percent !== null && <p className="text-sm font-semibold text-white/70" data-sky-shot-percent>{g.betterThan(percent)}</p>}
       {!state.ranked && <p className="mt-2 text-xs text-white/60">{practiceNote}</p>}
@@ -174,10 +176,10 @@ export function SkyShotEnd(props: SkyShotEndProps) {
       <div className="hidden lg:block">
         <p className="pointer-events-none fixed left-[max(2rem,4vw)] top-6 flex h-12 items-center text-xs font-black uppercase tracking-[0.34em] text-white/75">{title}</p>
         <motion.section initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 220, damping: 28 }}
-          className="pointer-events-auto fixed bottom-6 left-[max(2rem,4vw)] top-20 flex w-[min(30rem,34vw)] flex-col gap-4">
+          className="pointer-events-auto fixed bottom-6 left-[max(2rem,4vw)] top-20 flex w-[min(30rem,34vw)] flex-col gap-4 overflow-y-auto">
           {todayMissing && <div>{todayMissing}</div>}
           <div className={cn(PANEL, "shrink-0 rounded-[28px] p-6")}>{result(true)}</div>
-          <div className={cn(PANEL, "min-h-0 flex-1 overflow-y-auto rounded-[28px] p-4")}>{kicks}</div>
+          <div className={cn(PANEL, "min-h-64 flex-1 overflow-y-auto rounded-[28px] p-4")}>{kicks}</div>
         </motion.section>
 
         <motion.aside initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 220, damping: 30, delay: 0.08 }}
