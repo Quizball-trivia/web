@@ -9,7 +9,7 @@ import "@/styles/application-utilities.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, CalendarDays, Flame, Share2, Trophy, X } from "lucide-react";
+import { ArrowUp, CalendarDays, Flame, Pause, Share2, Trophy, X } from "lucide-react";
 import { SignInLink } from "@/features/marketing/public/PublicLinks";
 import { asWordLocale, wordDailyCopy, wordSharedCopy } from "@/features/wordgames/copy";
 import type { WordBoard } from "@/features/wordgames/daily/wordDaily.api";
@@ -20,6 +20,7 @@ import { poppins } from "@/features/wordgames/ui";
 import { usePlayerAvatar } from "@/hooks/usePlayerAvatar";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { cn } from "@/lib/utils";
+import { AnswerCheck } from "./AnswerCheck";
 import { AltitudeGauge, Logo, Pips } from "./skyShot.hud";
 import { SkyShotBoard } from "./SkyShotBoard";
 import { skyShotCopy } from "./skyShot.copy";
@@ -81,7 +82,7 @@ const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-
 const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
 
 /** A clock that empties round its number. */
-function TimerRing({ seconds, share, urgent }: { seconds: number; share: number; urgent: boolean }) {
+function TimerRing({ seconds, share, urgent, paused }: { seconds: number; share: number; urgent: boolean; paused: boolean }) {
   const around = 2 * Math.PI * 20;
   return (
     <div className="relative size-14 shrink-0" role="timer" aria-label={`${seconds}`}>
@@ -89,7 +90,7 @@ function TimerRing({ seconds, share, urgent }: { seconds: number; share: number;
         <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="5" />
         <circle cx="24" cy="24" r="20" fill="none" stroke={urgent ? "#ff5d5d" : "#ffd24a"} strokeWidth="5" strokeLinecap="round" strokeDasharray={around} strokeDashoffset={around * (1 - Math.max(0, Math.min(1, share)))} />
       </svg>
-      <span className={cn("absolute inset-0 flex items-center justify-center text-lg font-black tabular-nums", urgent ? "text-brand-red-soft" : "text-white")} style={poppins}>{seconds}</span>
+      <span className={cn("absolute inset-0 flex items-center justify-center text-lg font-black tabular-nums", urgent ? "text-brand-red-soft" : "text-white")} style={poppins}>{paused ? <Pause className="size-5 animate-pulse fill-current motion-reduce:animate-none" aria-hidden /> : seconds}</span>
     </div>
   );
 }
@@ -222,9 +223,18 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     if (unsent.version === runVersion) setTyped((now) => (now.key === unsent.key && now.text === "" ? { key: unsent.key, text: unsent.text } : now));
     setUnsent(null);
   }, [unsent, runVersion, offline]);
-  const msLeft = state?.open && state.deadline ? Math.min(state.kickMs, Math.max(0, Date.parse(state.deadline) - now)) : 0;
+  // While an answer is being checked the clock stands still: the server gives that wait back.
+  const [sentAt, setSentAt] = useState(0);
+  const [sentText, setSentText] = useState("");
+  // Back on the page (a reload) while an answer is still being checked: the same card until the verdict is in, also
+  // while the run is being read again (that read is a server call too, so `busy`: the card must not blink with it).
+  const resumedCheck = !(busy && sentAt > 0) && Boolean(state?.open && state.checkingUntil);
+  const clock = busy && sentAt ? sentAt : resumedCheck && state ? Date.parse(state.serverNow) : now;
+  // Only a wait worth noticing turns the clock into a pause sign.
+  const pausedShown = resumedCheck || (busy && sentAt > 0 && now - sentAt > 400);
+  const msLeft = state?.open && state.deadline ? Math.min(state.kickMs, Math.max(0, Date.parse(state.deadline) - clock)) : 0;
   const lockLeft = state?.open && state.lockedUntil ? Math.max(0, Date.parse(state.lockedUntil) - now) : 0;
-  const note = lockLeft > 0 ? g.locked(Math.ceil(lockLeft / 1000)) : busy ? g.sending : daily.notice === "connection" ? d.notices.connection : null;
+  const note = lockLeft > 0 ? g.locked(Math.ceil(lockLeft / 1000)) : busy || resumedCheck ? g.sending : daily.notice === "connection" ? d.notices.connection : null;
   const canType = Boolean(state?.open) && note === null;
   useEffect(() => { if (canType) input.current?.focus({ preventScroll: true }); }, [canType, state?.kick]);
   const submit = () => {
@@ -233,7 +243,10 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     const version = run?.run.version;
     // An answer that never reached the server (the connection dropped) comes back into the box. Only when the run is
     // read back unchanged: a copy that moved on was judged, and a judged answer is not offered again.
-    void daily.answer(draft).then((result) => { if (result === null && version !== undefined) setUnsent({ ...sent, version }); }, () => undefined);
+    setSentAt(now);
+    setSentText(draft.trim());
+    void daily.answer(draft).then((result) => { if (result === null && version !== undefined) setUnsent({ ...sent, version }); }, () => undefined)
+      .finally(() => { setSentAt(0); setSentText(""); });
     setDraft("");
   };
 
@@ -299,7 +312,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           {state.open && (
             <motion.div key={`prompt-${state.kick}`} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 24 }}
               className={cn(GLASS, "mt-3 flex items-center gap-3 rounded-3xl p-3 shadow-2xl shadow-black/40")}>
-              <TimerRing seconds={Math.ceil(msLeft / 1000)} share={msLeft / state.kickMs} urgent={msLeft <= 5_000} />
+              <TimerRing seconds={Math.ceil(msLeft / 1000)} share={msLeft / state.kickMs} urgent={msLeft <= 5_000} paused={pausedShown} />
               <div className="min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-[0.22em] text-brand-yellow">{g.kick(state.kick + 1, state.totalKicks)}</p>
                 <p className="text-lg font-black leading-tight" style={poppins} data-sky-shot-prompt>{promptText(state.prompt)}</p>
@@ -336,17 +349,19 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <div className="pointer-events-auto">
             <div className="mb-2 min-h-6 text-center" aria-live="polite">
               <AnimatePresence mode="wait">
-                {state.last && state.last.kind !== "ok" && (
+                {(busy && sentAt) || resumedCheck ? (
+                  <AnswerCheck key="checking" text={busy && sentAt > 0 ? sentText : ""} copy={g} immediate={resumedCheck} notice={offline ? d.notices.connection : null} />
+                ) : state.last && state.last.kind !== "ok" && (
                   <motion.p key={state.last.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }}
-                    className="mx-auto w-fit rounded-full bg-brand-red-soft px-4 py-1 text-sm font-black text-white shadow-lg">
-                    {state.last.kind === "used" ? g.used(state.last.text) : g.wrong(state.last.text)}
+                    className={cn("mx-auto w-fit rounded-full px-4 py-1 text-sm font-black shadow-lg", state.last.kind === "unsure" ? "bg-brand-yellow text-black" : "bg-brand-red-soft text-white")}>
+                    {state.last.kind === "used" ? g.used(state.last.text) : state.last.kind === "unsure" ? g.unsure(state.last.text) : g.wrong(state.last.text)}
                   </motion.p>
                 )}
               </AnimatePresence>
             </div>
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className={cn(GLASS, "flex items-center gap-2 rounded-full p-2 shadow-2xl shadow-black/50")}>
               <input ref={input} value={draft} disabled={!canType} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
-                placeholder={note ?? g.placeholder} aria-label={g.placeholder}
+                placeholder={busy || resumedCheck ? "" : note ?? g.placeholder} aria-label={g.placeholder}
                 className="h-12 min-w-0 flex-1 bg-transparent px-4 text-lg font-bold text-white outline-none placeholder:text-white/45 disabled:opacity-60" style={poppins} />
               <button type="submit" disabled={!canType || !draft.trim()} aria-label={c.say}
                 className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-black shadow-[0_3px_0_#b98a00] transition-transform active:translate-y-0.5 disabled:opacity-40"><ArrowUp className="size-6" strokeWidth={3} /></button>
