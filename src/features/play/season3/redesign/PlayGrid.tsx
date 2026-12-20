@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowDown, Check, Clock3, Flame, Play } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { GAME_DURATIONS } from "../gameDurations";
@@ -275,27 +276,22 @@ export interface PlayCopy {
   ranked: string;
   friendly: string;
   hint: string;
-  create: string;
-  join: string;
 }
 export function PlayGrid({
   profile,
   sky,
   primary,
   more,
-  onCreate,
-  onJoin,
+  onFriendly,
   copy,
-  pending = false,
 }: {
   profile?: ReactNode;
   sky: ReactNode;
   primary: ReactNode;
   more: ReactNode;
-  onCreate: () => void;
-  onJoin: () => void;
+  /** Guests without friend rooms sign in first instead (the click is cancelled). */
+  onFriendly?: MouseEventHandler<HTMLAnchorElement>;
   copy: PlayCopy;
-  pending?: boolean;
 }) {
   const preview = useGridPreview();
   return (
@@ -305,20 +301,13 @@ export function PlayGrid({
       <h2 id="ranked-games" tabIndex={-1} className={s.rankedHeading}>{copy.ranked}</h2>
       <div className={s.main4}>
         {primary}
-        <div className={s.rk + " " + s.fr}>
+        {/* One tap to the rooms page: create, join by code or pick a public room there (owner 12-20). */}
+        <Link href="/play/friend" className={s.rk + " " + s.fr} data-play-card="friendly" onClick={onFriendly}>
           <span>
             <b>{copy.friendly}</b>
             <em>{copy.hint}</em>
           </span>
-          <div>
-            <button type="button" className={s.y} onClick={onCreate} disabled={pending}>
-              {copy.create}
-            </button>
-            <button type="button" className={s.w} onClick={onJoin} disabled={pending}>
-              {copy.join}
-            </button>
-          </div>
-        </div>
+        </Link>
       </div>
       {more}
     </PreviewContext.Provider>
