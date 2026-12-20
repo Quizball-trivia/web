@@ -132,7 +132,7 @@ export function GuessInput({ question, copy, locale, busy, onSubmit, autoFocus =
       </label>
       <div className="flex flex-col gap-2 min-[400px]:flex-row">
         <div className={cn("flex h-16 min-w-0 flex-1 items-center rounded-2xl border-[3px] bg-brand-blue transition-colors", invalid ? "border-brand-red-soft" : "border-brand-blue focus-within:border-white/60")}>
-          <input id="aproximado-guess" ref={ref} value={retry !== null ? formatValue(retry, "", question.precision, locale).trim() : text} onChange={(e) => { setText(e.target.value); setInvalid(false); }} inputMode="decimal" enterKeyHint="go"
+          <input id="aproximado-guess" ref={ref} value={retry !== null ? formatValue(retry, "", question.precision, locale, question.unit !== "").trim() : text} onChange={(e) => { setText(e.target.value); setInvalid(false); }} inputMode="decimal" enterKeyHint="go"
             autoComplete="off" placeholder="?" disabled={busy} readOnly={retry !== null} aria-invalid={invalid} aria-describedby="aproximado-question aproximado-unit aproximado-hint"
             className="h-full w-full bg-transparent px-4 text-center text-3xl font-black tabular-nums text-white placeholder:text-white/35 focus:outline-none disabled:opacity-60" style={poppins} />
         </div>

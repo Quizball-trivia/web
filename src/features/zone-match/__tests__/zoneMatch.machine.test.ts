@@ -488,3 +488,36 @@ describe('penalty shootout', () => {
   });
 });
 
+describe("the number question is about the round's category", () => {
+  // Invented: three categories with one question each and four made-up numbers of their own.
+  const ids = ['c0', 'c1', 'c2'];
+  const stat = (categoryId: string | undefined, n: number) => ({ ...SAMPLE_NUMERIC_QUESTIONS[0], id: `${categoryId ?? 'old'}-n${n}`, ...(categoryId ? { categoryId } : {}) });
+  const own = ids.flatMap((id) => [0, 1, 2, 3].map((n) => stat(id, n)));
+  /** Both answer the first question of `categoryId` right; where the engine goes next. */
+  const bothRight = (numerics: ReturnType<typeof stat>[], categoryId: string, usedNumericIds: string[] = []) => {
+    const pack: Content = { ...content, mcqByCategory: Object.fromEntries(ids.map((id, i) => [id, [{ ...questions[i], categoryId: id }]])), numerics };
+    let s: MatchState = { ...IDLE, stage: 'play', battleStep: 'category', categoryPool: categories, categories: { player: categories.slice(0, 5), opponent: categories.slice(5, 10) }, usedNumericIds, possession: { attacker: 'player', zone: 'centre' } };
+    s = reducer(s, { type: 'PICK_CATEGORY', side: 'player', categoryId, content: pack, now: 0 });
+    s = reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
+    const index = s.mcq!.question.correctIndex;
+    const opened = s.mcq!.startedAt;
+    s = reducer(s, { type: 'ANSWER', side: 'player', index, now: opened + 100 });
+    s = reducer(s, { type: 'ANSWER', side: 'opponent', index, now: opened + 200 });
+    s = reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
+    return reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
+  };
+
+  it('always comes from that category', () => {
+    for (const id of ids) for (let i = 0; i < 25; i += 1) expect(bothRight(own, id).numeric!.question.categoryId).toBe(id);
+  });
+
+  it("is settled by lot when the category has none left, never by another category's", () => {
+    const s = bothRight(own, 'c1', [0, 1, 2, 3].map((n) => `c1-n${n}`));
+    expect(s.numeric).toBeNull();
+    expect(s.outcomeNote).toBe('out-of-numerics');
+  });
+
+  it('plays on with numbers that have no category, as older packs do', () => {
+    expect(bothRight([stat(undefined, 1), stat(undefined, 2)], 'c0').numeric).not.toBeNull();
+  });
+});
