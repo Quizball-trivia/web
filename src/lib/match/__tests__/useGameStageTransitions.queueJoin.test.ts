@@ -152,7 +152,7 @@ describe('ranked matchmaking initial queue join', () => {
     }
   });
 
-  function renderWithBlockedHandler(socket: Socket, onRankedBlocked: (reason: string) => void, requestId: string) {
+  function renderWithBlockedHandler(socket: Socket, onRankedBlocked: (reason: 'active_match' | 'unavailable') => void, requestId: string) {
     window.sessionStorage.setItem(
       'quizball.ranked_queue.intent',
       JSON.stringify({ source: 'mode_select', clientRequestId: requestId, createdAtMs: Date.now() })
@@ -192,7 +192,7 @@ describe('ranked matchmaking initial queue join', () => {
     }
   });
 
-  it('leaves the search for good when the server refuses it for lack of tickets', async () => {
+  it('leaves the search for good when a rolled-back backend refuses it for tickets', async () => {
     vi.useFakeTimers();
     try {
       const socket = createSocket();
@@ -204,7 +204,7 @@ describe('ranked matchmaking initial queue join', () => {
           error: { code: 'INSUFFICIENT_TICKETS', message: 'Not enough tickets' } as never,
         });
       });
-      expect(onRankedBlocked).toHaveBeenCalledWith('no_tickets');
+      expect(onRankedBlocked).toHaveBeenCalledWith('unavailable');
       await vi.advanceTimersByTimeAsync(10_000);
       expect(emitted(socket, 'ranked:queue_join')).toBe(joinsBefore);
     } finally {

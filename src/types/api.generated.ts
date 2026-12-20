@@ -1821,7 +1821,7 @@ export interface paths {
                                 id: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                                type: "coin_pack" | "avatar" | "chance_card";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -1955,7 +1955,9 @@ export interface paths {
                         "application/json": {
                             wallet: {
                                 coins: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -2027,7 +2029,9 @@ export interface paths {
                     content: {
                         "application/json": {
                             coins: number;
+                            /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                             tickets: number;
+                            /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                             ticketPurchaseCooldown: {
                                 canBuy: boolean;
                                 /** Format: date-time */
@@ -2088,7 +2092,7 @@ export interface paths {
                                 productId: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                                type: "coin_pack" | "avatar" | "chance_card";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -2137,7 +2141,7 @@ export interface paths {
         put?: never;
         /**
          * Development-only self wallet grant
-         * @description Local development helper for quickly granting coins/tickets to the authenticated user.
+         * @description Local development helper for quickly granting coins to the authenticated user.
          */
         post: {
             parameters: {
@@ -2149,8 +2153,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        coinsDelta?: number;
-                        ticketsDelta?: number;
+                        coinsDelta: number;
                     };
                 };
             };
@@ -2164,7 +2167,9 @@ export interface paths {
                         "application/json": {
                             wallet: {
                                 coins: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -2228,7 +2233,8 @@ export interface paths {
                         /** Format: uuid */
                         userId: string;
                         coinsDelta?: number;
-                        ticketsDelta?: number;
+                        /** @enum {number} */
+                        ticketsDelta?: 0;
                         inventoryGrants?: {
                             productSlug: string;
                             /** @default 1 */
@@ -2252,7 +2258,9 @@ export interface paths {
                             applied: boolean;
                             wallet: {
                                 coins: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -2404,80 +2412,6 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/store/admin/reset-ticket-window": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reset a user ticket-purchase window
-         * @description Requires admin role. Voids the user's completed ticket-pack purchases inside the rolling 24h window so the per-day purchase cap no longer blocks them.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        userId: string;
-                        reason: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Reset result with refreshed wallet */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ResetTicketWindowResponse"];
-                    };
-                };
-                /** @description Not authenticated */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Insufficient permissions */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description User not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
         delete?: never;
         options?: never;
         head?: never;
@@ -6749,7 +6683,6 @@ export interface paths {
                             xpAwarded: number;
                             wallet?: {
                                 coins: number;
-                                tickets: number;
                             };
                         };
                     };
@@ -10113,7 +10046,7 @@ export interface components {
                 id: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                type: "coin_pack" | "avatar" | "chance_card";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -10131,7 +10064,9 @@ export interface components {
         };
         StoreWalletResponse: {
             coins: number;
+            /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
             tickets: number;
+            /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
             ticketPurchaseCooldown: {
                 canBuy: boolean;
                 /** Format: date-time */
@@ -10148,7 +10083,7 @@ export interface components {
                 productId: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card";
+                type: "coin_pack" | "avatar" | "chance_card";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -10172,7 +10107,9 @@ export interface components {
         PurchaseWithCoinsResponse: {
             wallet: {
                 coins: number;
+                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                 tickets: number;
+                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
                     /** Format: date-time */
@@ -10186,7 +10123,9 @@ export interface components {
             applied: boolean;
             wallet: {
                 coins: number;
+                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                 tickets: number;
+                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
                     /** Format: date-time */
@@ -10276,20 +10215,6 @@ export interface components {
             limit: number;
             total: number;
             totalPages: number;
-        };
-        ResetTicketWindowResponse: {
-            voided: number;
-            wallet: {
-                coins: number;
-                tickets: number;
-                ticketPurchaseCooldown: {
-                    canBuy: boolean;
-                    /** Format: date-time */
-                    nextAvailableAt: string | null;
-                    remainingSeconds: number;
-                    ticketsRemainingInWindow: number;
-                };
-            };
         };
         RoadToGoalStateResponse: {
             /** Format: uuid */
@@ -10670,7 +10595,6 @@ export interface components {
                 /** @enum {string|null} */
                 placement_status: "unplaced" | "in_progress" | "placed" | null;
                 coins: number;
-                tickets: number;
                 /** Format: date-time */
                 created_at: string;
                 is_banned: boolean;
@@ -11667,7 +11591,6 @@ export interface components {
             xpAwarded: number;
             wallet?: {
                 coins: number;
-                tickets: number;
             };
         };
         DailyComebackStateResponse: {
