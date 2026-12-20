@@ -389,10 +389,10 @@
   line-height: 1.3;
   font-weight: 600;
 }
-.fr > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
+a.fr {
+  min-height: 112px;
+  text-decoration: none;
+  cursor: pointer;
 }
 @container play (max-width:859px) {
   /* Any favourite can lead the row. Place its illustration beside the title. */
@@ -460,22 +460,6 @@
     mask-composite: intersect;
   }
 }
-.y,
-.w {
-  height: 44px;
-  border-radius: 11px;
-  text-align: center;
-  font-weight: 800;
-  font-size: 15px;
-}
-.y {
-  background: var(--yel);
-  color: #000;
-}
-.w {
-  background: #fff;
-  color: #000;
-}
 /* library */
 .lib {
   display: grid;
@@ -530,15 +514,14 @@
 
 .rk,
 .gc,
-.skyc,
-.fr button {
+.skyc {
   transition: filter 0.15s ease;
 }
 @media (hover: hover) {
   button.rk:hover:not(:has(.rankClip)),
+  a.fr:hover,
   .gc:hover:not(:has(.clip)),
-  button.skyc:hover,
-  .fr button:hover {
+  button.skyc:hover {
     filter: brightness(1.07);
   }
 }
@@ -573,7 +556,7 @@
   .body .rk[data-play-card="match"]::before { background-size: 111%; }
   .body .fr {
     padding: 16px;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
     gap: 0;
   }
   .body .fr b {
@@ -593,55 +576,9 @@
     background-position: center 49%;
     mask-image: linear-gradient(transparent, black 12%, black 82%, transparent);
   }
-  .body .fr > div {
-    grid-row: 3;
-    grid-template-columns: 1fr;
-  }
   .body .lib {
     grid-template-columns: repeat(5, 1fr);
     gap: 14px;
-  }
-}
-
-.joinDialog {
-  margin: auto;
-  width: min(400px, 92vw);
-  padding: 20px;
-  background: var(--color-brand-blue);
-  color: white;
-  border: 0;
-  border-radius: 22px;
-}
-.joinDialog::backdrop {
-  background: #000a;
-}
-.joinDialog form {
-  display: grid;
-  gap: 14px;
-}
-.joinDialog label {
-  font-size: 22px;
-  font-weight: 800;
-}
-.joinDialog input {
-  width: 100%;
-  border-radius: 12px;
-  background: white;
-  color: black;
-  padding: 12px 14px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-.joinDialog form > div {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: 1fr 1fr;
-}
-
-@container play (max-width:524px) {
-  .fr button {
-    overflow-wrap: anywhere;
-    line-height: 1.15;
   }
 }
 

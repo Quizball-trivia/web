@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
+import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { skyShotBoardQuery, skyShotStreakQuery } from "../gamePage/skyShotBoardQuery";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChartNoAxesColumnIncreasing, Clock3, Globe, Swords, Trophy, User, UsersRound } from "lucide-react";
@@ -15,12 +18,10 @@ import { usePlayStats } from "@/features/profile/season3/collection/api";
 import { playSlugOf, winRate } from "@/features/profile/season3/collection/playTime";
 import { GAME_DURATIONS } from "../gameDurations";
 import { useModeRank } from "./useModeRank";
-import { extractFriendInviteCode } from "@/lib/friend/inviteCode";
 import { useAuthStore } from "@/stores/auth.store";
 import { playPopularityKey } from "@/features/play/playCatalog";
 import { usePlayOrder } from "../../PlayOrderProvider";
 import { orderPlayList } from "../playLayout";
-import { useRoomEntry } from "../BandsPlay";
 import { type CardEnv, useCardPlay } from "../Season3Card";
 import type { Season3Card } from "../season3Cards";
 import { library, ranked, type GameArt } from "./art";
@@ -198,7 +199,7 @@ function Tile({
 }
 
 /** Board games: played across a board with friends or online, listed under the main list (owner 12-20). */
-const BOARD_GAMES = new Set(["football-codenames", "football-horserace", "football-treble", "football-chess"]);
+const BOARD_GAMES = new Set(["football-codenames", "football-horserace", "football-treble"]);
 
 function WaysToPlay() {
   const { t } = useLocale();
@@ -277,8 +278,7 @@ function MoreGames({
 
 export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[]; env: CardEnv; preview: Sample }) {
   const { t } = useLocale();
-  const { pending, code, setCode, enterRoom, join } = useRoomEntry(env.isGuest);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const openAuth = useAuthPromptStore((state) => state.open);
   const games = useRankGames();
   const bySlug = new Map(cards.map((card) => [card.slug, card]));
   const sky = bySlug.get("sky-shot");
@@ -301,44 +301,15 @@ export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[];
           ranked: t("playSeason3.rankedGames"),
           friendly: t("play.friendlyMatch"),
           hint: t("playSeason3.unrankedHint"),
-          create: t("playSeason3.createRoom"),
-          join: t("playSeason3.joinRoom"),
 
         }}
-        pending={pending}
-        onCreate={() => enterRoom()}
-        onJoin={() => dialog.current?.showModal()}
+        onFriendly={(event) => {
+          if (!env.isGuest || GUEST_LOBBIES_ENABLED) return;
+          event.preventDefault();
+          rememberPostAuthRedirect("/play/friend");
+          openAuth("social");
+        }}
       />
-      <dialog ref={dialog} className={s.joinDialog} aria-labelledby="join-room-title">
-        <form onSubmit={join}>
-          <label id="join-room-title" htmlFor="join-code">
-            {t("playSeason3.joinRoom")}
-          </label>
-          <input
-            id="join-code"
-            required
-            value={code}
-            onChange={(e) => {
-              const value = e.currentTarget.value;
-              const invite = extractFriendInviteCode(value);
-              e.currentTarget.setCustomValidity(
-                value && (!invite || invite === "NEW") ? t("friend.enterValidCode") : "",
-              );
-              setCode(value);
-            }}
-            autoCapitalize="characters"
-            placeholder={t("friend.roomCodePlaceholder")}
-          />
-          <div>
-            <button type="button" className={s.w} onClick={() => dialog.current?.close()}>
-              {t("common.cancel")}
-            </button>
-            <button type="submit" className={s.y} disabled={pending || !code.trim()}>
-              {t("friendPlay.join")}
-            </button>
-          </div>
-        </form>
-      </dialog>
     </section>
   );
 }

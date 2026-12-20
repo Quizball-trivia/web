@@ -32,7 +32,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   session.user = isGuest ? null : { id: "member" };
   const cards = buildSeason3Cards({
     online: [{ id: "auction", title: "Auction", description: "" }],
-    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
     dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
@@ -48,7 +48,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
     expect(badge).toHaveTextContent("875 leaderboard.colAP");
     expect(auction).toHaveTextContent("75%");
   }
-  for (const slug of ["auction", "football-chess"]) {
+  for (const slug of ["auction", "football-treble"]) {
     const button = container.querySelector<HTMLButtonElement>(`[data-play-card="${slug}"]`)!;
     act(() => button.focus());
     expect(button.querySelector("video")).toHaveAttribute("data-preview", slug);
@@ -65,11 +65,11 @@ it("sorts ranked cards and the library by weekly players only, whatever was pinn
       { id: "grid", title: "Tic Tac Toe", description: "" },
       { id: "auction", title: "Auction", description: "" },
     ],
-    pages: ["football-chess", "football-treble"].map(slug => ({ slug, title: slug, description: "", href: "/" + slug })),
+    pages: ["football-horserace", "football-treble"].map(slug => ({ slug, title: slug, description: "", href: "/" + slug })),
     dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
-  const weeklyPlayers = { auction: 32, match: 17, "mini-football-grid": 3, "football-chess": 80, "football-treble": 8 };
+  const weeklyPlayers = { auction: 32, match: 17, "mini-football-grid": 3, "football-horserace": 80, "football-treble": 8 };
   const page = (favs: string[]) => (
     <PlayOrderProvider value={{ weeklyPlayers, daily: null, coins: null, hot: null, newSlugs: [] }}>
       <IllustratedPlay cards={cards} preview={false} env={{
@@ -83,8 +83,8 @@ it("sorts ranked cards and the library by weekly players only, whatever was pinn
     expect(card.parentElement?.querySelector("[aria-pressed]")).toBeNull();
   }
   expect(container.querySelector("[aria-pressed]")).toBeNull();
-  const slugs = () => Array.from(container.querySelectorAll<HTMLElement>("[data-play-card]"), el => el.dataset.playCard);
-  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
+  const slugs = () => Array.from(container.querySelectorAll<HTMLElement>('[data-play-card]:not([data-play-card="friendly"])'), el => el.dataset.playCard);
+  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-horserace", "football-treble"]);
   for (const slug of ["match", "mini-football-grid"]) {
     expect(container.querySelector(`[data-play-card="${slug}"]`)).toHaveTextContent("1v1");
   }
@@ -101,18 +101,18 @@ it("sorts ranked cards and the library by weekly players only, whatever was pinn
   fireEvent.pointerLeave(kickOff);
   expect(container.querySelector("video")).toBeNull();
   rerender(page(["mini-football-grid", "football-treble"]));
-  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
+  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-horserace", "football-treble"]);
 });
 
 it("lists every game by weekly players with its line and count, board games in their own section, no search or filters", () => {
   session.user = { id: "member" };
   const cards = buildSeason3Cards({
     online: [{ id: "codenames", title: "Football Codenames", description: "Give clues, find your players" }],
-    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
     dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "pistas" || mode.slug === "tenable"), coinModes: [], newSlugs: [], locale: "en",
     isDailyCompleted: (mode) => mode.slug === "tenable", coinRewardFor: () => undefined,
   });
-  const weeklyPlayers = { "football-codenames": 2535, pistas: 1542, tenable: 5359, "football-chess": 12 };
+  const weeklyPlayers = { "football-codenames": 2535, pistas: 1542, tenable: 5359, "football-treble": 12 };
   const env = { isGuest: false, favs: ["pistas"], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
   const { container } = render(
     <PlayOrderProvider value={{ weeklyPlayers, daily: null, coins: null, hot: null, newSlugs: [] }}>
@@ -122,8 +122,8 @@ it("lists every game by weekly players with its line and count, board games in t
   expect(container.querySelector("[data-play-profile]")).toBeInTheDocument();
   expect(container.querySelector('input[type="search"]')).toBeNull();
   expect(container).toHaveTextContent("playSeason3.ways.title");
-  const slugs = Array.from(container.querySelectorAll<HTMLElement>("[data-play-card]"), el => el.dataset.playCard);
-  expect(slugs).toEqual(["tenable", "pistas", "football-codenames", "football-chess"]);
+  const slugs = Array.from(container.querySelectorAll<HTMLElement>('[data-play-card]:not([data-play-card="friendly"])'), el => el.dataset.playCard);
+  expect(slugs).toEqual(["tenable", "pistas", "football-codenames", "football-treble"]);
   const board = Array.from(container.querySelectorAll("h2")).find(h => h.textContent === "playSeason3.boardGames")!;
   expect(board.compareDocumentPosition(container.querySelector('[data-play-card="football-codenames"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(board.compareDocumentPosition(container.querySelector('[data-play-card="pistas"]')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
@@ -132,7 +132,7 @@ it("lists every game by weekly players with its line and count, board games in t
   expect(container.querySelector('[data-play-card="pistas"]')).toHaveTextContent("playSeason3.dailyBadgeNew");
   expect(container.querySelector('[data-play-card="tenable"]')).toHaveTextContent("playSeason3.weekly");
   // Too few players to show a count.
-  expect(container.querySelector('[data-play-card="football-chess"]')).not.toHaveTextContent("playSeason3.weekly");
+  expect(container.querySelector('[data-play-card="football-treble"]')).not.toHaveTextContent("playSeason3.weekly");
 });
 
 it("moves from the daily challenge to ranked games only after Longshot is complete", () => {
@@ -180,14 +180,14 @@ it("only previews a settled pointer, and cancels pending or open clips when brow
   session.user = null;
   const cards = buildSeason3Cards({
     online: [{ id: "auction", title: "Auction", description: "" }],
-    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
     dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
     isDailyCompleted: () => false, coinRewardFor: () => undefined,
   });
   const env = { isGuest: true, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
   const { container } = render(<IllustratedPlay cards={cards} env={env} preview={false} />);
   const auction = container.querySelector<HTMLButtonElement>('[data-play-card="auction"]')!;
-  const chess = container.querySelector<HTMLButtonElement>('[data-play-card="football-chess"]')!;
+  const treble = container.querySelector<HTMLButtonElement>('[data-play-card="football-treble"]')!;
   const move = (button: HTMLButtonElement, clientX: number) => fireEvent.pointerMove(button, { pointerType: "mouse", clientX, clientY: 50 });
   const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
   const clip = () => container.querySelector("video");
@@ -195,15 +195,15 @@ it("only previews a settled pointer, and cancels pending or open clips when brow
   move(auction, 12);
   wait(300);
   fireEvent.pointerLeave(auction);
-  move(chess, 20);
+  move(treble, 20);
   wait(400);
   expect(clip()).toBeNull();
-  move(chess, 70);
+  move(treble, 70);
   wait(400);
   expect(clip()).toBeNull();
-  move(chess, 72);
+  move(treble, 72);
   wait(160);
-  expect(clip()).toHaveAttribute("data-preview", "football-chess");
+  expect(clip()).toHaveAttribute("data-preview", "football-treble");
   fireEvent.keyDown(window, { key: "Escape" });
   expect(clip()).toBeNull();
 
@@ -262,4 +262,22 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
     if (id === "b") expect(container).toHaveTextContent("100 km · 400/700 pts");
     else expect(container).not.toHaveTextContent("400/700");
   }
+});
+
+it("opens the rooms page from the whole Friendly card, with no buttons on it, and lists no Football Chess", () => {
+  session.user = { id: "member" };
+  const cards = buildSeason3Cards({
+    online: [{ id: "ranked", title: "Kick Off", description: "" }],
+    pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
+    dailyModes: [], coinModes: [], newSlugs: [], locale: "en",
+    isDailyCompleted: () => false, coinRewardFor: () => undefined,
+  });
+  const env = { isGuest: false, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const { container } = render(<IllustratedPlay cards={cards} env={env} preview={false} />);
+  const friendly = container.querySelector('[data-play-card="friendly"]')!;
+  expect(friendly.tagName).toBe("A");
+  expect(friendly).toHaveAttribute("href", "/play/friend");
+  expect(friendly.querySelector("button")).toBeNull();
+  expect(container.querySelector("dialog")).toBeNull();
+  expect(container.querySelector('[data-play-card="football-chess"]')).toBeNull();
 });

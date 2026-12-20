@@ -30,7 +30,6 @@ export const library: GameArt[] = [
   { slug: "daily-statSniper", title: "Closest Wins", image: "closest-wins.webp", color: "#E63946" },
   { slug: "football-codenames", title: "Football Codenames", image: "football-codenames.webp", color: "#2A9D8F" },
   { slug: "football-treble", title: "Football Treble", image: "football-treble.webp", color: "#00B4D8" },
-  { slug: "football-chess", title: "Football Chess", image: "football-chess.webp", color: "#E85D75" },
   { slug: "daily-careerPath", title: "Career Path", image: "career-path.webp", color: "#FF9F1C" },
   { slug: "daily-cardDetective", title: "Card Detective", image: "card-detective.webp", color: "#06D6A0" },
   { slug: "daily-passChain", title: "Pass Chain", image: "pass-chain.webp", color: "#FFBE0B" },
