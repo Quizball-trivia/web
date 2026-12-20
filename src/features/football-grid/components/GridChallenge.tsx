@@ -773,7 +773,7 @@ export function GridChallengeResult({ state, locale }: { state: FootballGridStat
           className="absolute inset-0 z-40 grid place-items-center px-4"
         >
           <div className="w-full max-w-sm overflow-hidden rounded-[24px] bg-surface-page shadow-2xl">
-            <div className={cn('flex flex-col items-center px-4 pb-4 pt-5 text-white', passed ? 'bg-[#38B60E]' : 'bg-[#FB3101]')}>
+            <div className={cn('flex flex-col items-center px-4 pb-4 pt-5 text-white', passed ? 'bg-brand-green' : 'bg-brand-red')}>
               <motion.span
                 initial={{ scale: 0.4, rotate: -20 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -781,8 +781,8 @@ export function GridChallengeResult({ state, locale }: { state: FootballGridStat
                 className="grid size-12 place-items-center rounded-full bg-white"
               >
                 {passed
-                  ? <Check className="size-7 text-[#38B60E]" strokeWidth={3.5} />
-                  : <X className="size-7 text-[#FB3101]" strokeWidth={3.5} />}
+                  ? <Check className="size-7 text-brand-green" strokeWidth={3.5} />
+                  : <X className="size-7 text-brand-red" strokeWidth={3.5} />}
               </motion.span>
               <p className="mt-2 font-poppins text-2xl font-black uppercase leading-none tracking-wide">{verdict}</p>
               <p className="mt-1.5 font-poppins text-[13px] font-semibold text-white/90">{fill(passed ? copy.stands : copy.off, { name: resolved.playerName })}</p>
@@ -795,7 +795,7 @@ export function GridChallengeResult({ state, locale }: { state: FootballGridStat
                   const ok = picked !== null && picked === right;
                   return (
                     <div key={question.kind} className="flex items-center gap-3 py-3 text-left">
-                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', ok ? 'bg-[#38B60E]' : 'bg-[#FB3101]')}>
+                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', ok ? 'bg-brand-green' : 'bg-brand-red')}>
                         {ok ? <Check className="size-3.5 text-white" strokeWidth={3.5} /> : <X className="size-3.5 text-white" strokeWidth={3.5} />}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -803,7 +803,7 @@ export function GridChallengeResult({ state, locale }: { state: FootballGridStat
                         <p className="font-poppins text-[14px] font-black uppercase text-white">{challengeOptionLabel(question, question.options[right] ?? '', copy)}</p>
                       </div>
                       {!ok && (
-                        <span className="shrink-0 rounded-[10px] border-2 border-[#FB3101] px-2 py-1 font-poppins text-[11px] font-bold uppercase text-[#FB3101] line-through decoration-2">
+                        <span className="shrink-0 rounded-[10px] border-2 border-brand-red px-2 py-1 font-poppins text-[11px] font-bold uppercase text-brand-red line-through decoration-2">
                           {picked === null ? copy.noAnswer : challengeOptionLabel(question, question.options[picked] ?? '', copy)}
                         </span>
                       )}
