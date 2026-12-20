@@ -55,7 +55,7 @@ export function challengeTarget(state: FootballGridState, selfUserId: string | n
     return open.byUserId === selfUserId ? { cellIndex: open.cellIndex, playerName: challengePlayerName(state) } : null;
   }
   if (open?.status === 'quiz' || state.currentPlayerUserId !== selfUserId) return null;
-  const last = state.claims.find((claim) => claim.claimantUserId !== selfUserId && claim.turnNumber === state.turnNumber - 1);
+  const last = state.claims.find((claim) => claim.challengeable !== false && claim.claimantUserId !== selfUserId && claim.turnNumber === state.turnNumber - 1);
   return last ? { cellIndex: last.cellIndex, playerName: last.displayName ?? '' } : null;
 }
 
@@ -351,7 +351,8 @@ export function useRealtimeFootballGrid({
 
   const forfeit = useCallback(() => {
     const current = useFootballGridStore.getState();
-    if (!current.state || current.state.phase === 'terminal' || current.pendingCommandId) return false;
+    // A confirmed quit goes out even while another command waits: the player has already closed the game.
+    if (!current.state || current.state.phase === 'terminal') return false;
     const command = versionedCommand(current.state);
     current.markCommandPending(command.commandId);
     socket.emit('grid:forfeit', command);
@@ -392,15 +393,16 @@ export function useRealtimeFootballGrid({
     return true;
   }, [selfUserId, socket]);
 
-  /** The challenged player's answers, one option index per question (null = not answered). */
-  const answerChallenge = useCallback((picks: Array<number | null>) => {
+  /** The challenged player's answer to the next quiz question; the server judges it at once. */
+  const pickChallenge = useCallback((question: number, pick: number) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
     if (!snapshot || !selfUserId || current.pendingCommandId) return false;
     if (snapshot.challenge?.status !== 'quiz' || snapshot.challenge.targetUserId !== selfUserId) return false;
+    if ((snapshot.challenge.picks?.length ?? 0) !== question) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
-    socket.emit('grid:challenge_answer', { ...command, picks });
+    socket.emit('grid:challenge_pick', { ...command, question, pick });
     return true;
   }, [selfUserId, socket]);
 
@@ -492,7 +494,7 @@ export function useRealtimeFootballGrid({
       offerDraw,
       respondToDraw,
       callChallenge,
-      answerChallenge,
+      pickChallenge,
       waiveChallenge,
       reportMissingAnswer,
       requestReview,

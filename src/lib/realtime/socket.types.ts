@@ -1111,6 +1111,8 @@ export interface FootballGridSeriesInfo {
 }
 
 export interface FootballGridClaimState {
+  /** False when the clues and player record leave fewer than two quiz questions. */
+  challengeable?: boolean;
   cellIndex: number;
   footballPlayerId: string;
   displayName?: string;
@@ -1296,7 +1298,7 @@ export interface FootballGridCommandResultPayload {
   matchId: string;
   commandId: string;
   outcome: 'correct' | 'wrong' | 'ambiguous' | 'already_used' | 'pass' | 'draw_offered' | 'draw_accepted' | 'draw_declined'
-    | 'challenge_called' | 'challenge_answered' | 'challenge_waived';
+    | 'challenge_called' | 'challenge_answered' | 'challenge_picked' | 'challenge_waived';
   stateVersion: number;
   resolvedPlayerId: string | null;
   attemptId: string | null;
@@ -2043,6 +2045,8 @@ export interface ClientToServerEvents {
   'grid:draw_respond': (data: FootballGridVersionedCommandPayload & { accept: boolean }) => void;
   'grid:challenge_call': (data: FootballGridVersionedCommandPayload) => void;
   'grid:challenge_answer': (data: FootballGridVersionedCommandPayload & { picks: Array<number | null> }) => void;
+  /** "Prove it", one answer at a time: `question` is the next one, `pick` its option index. */
+  'grid:challenge_pick': (data: FootballGridVersionedCommandPayload & { question: number; pick: number }) => void;
   'grid:challenge_waive': (data: FootballGridVersionedCommandPayload) => void;
   'grid:resync': (data: { matchId: string }) => void;
   'grid:completed_ack': (data: { matchId: string; terminalStateVersion: number; ackToken: string }) => void;
