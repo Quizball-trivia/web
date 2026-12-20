@@ -368,7 +368,7 @@ export function useRealtimeFootballGrid({
 
   const forfeit = useCallback(() => {
     const current = useFootballGridStore.getState();
-    if (!current.state || current.state.phase === 'terminal' || commandBusy(current)) return false;
+    if (!current.state || current.state.phase === 'terminal' || current.pendingCommandId) return false;
     const command = versionedCommand(current.state);
     current.markCommandPending(command.commandId);
     socket.emit('grid:forfeit', command);
