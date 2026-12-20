@@ -133,7 +133,9 @@ export function useStickerActions() {
     if (useAuthStore.getState().user?.id === owner) {
       // A balance read sent before the purchase must not land on top of it.
       await queryClient.cancelQueries({ queryKey: queryKeys.store.wallet() });
-      queryClient.setQueryData(queryKeys.store.wallet(), toStoreWallet(out.wallet));
+      if (useAuthStore.getState().user?.id === owner) {
+        queryClient.setQueryData(queryKeys.store.wallet(), toStoreWallet(out.wallet));
+      }
     }
     refresh();
     return out;
