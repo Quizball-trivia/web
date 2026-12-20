@@ -292,6 +292,8 @@ export const ar: ZoneMatchCopy = {
     theirAttackOf: "هجومهم {n} من {total}",
     chooseCategory: "اختر فئة هجومك",
     isChoosing: "{name} يختار…",
+    youAttackWith: "تهاجم بفئة",
+    theirAttackWith: "{name} يهاجم بفئة",
     yourLastAttack: "هجومك الأخير",
     theirLastAttack: "هجومهم الأخير",
     glovesOn: "{who}: ارتدى القفازات",

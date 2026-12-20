@@ -211,6 +211,8 @@ export const en = {
     theirAttackOf: 'Their attack {n} of {total}',
     chooseCategory: 'Choose the category for your attack',
     isChoosing: '{name} is choosing…',
+    youAttackWith: 'You attack with',
+    theirAttackWith: '{name} attacks with',
     yourLastAttack: 'Your last attack',
     theirLastAttack: 'Their last attack',
     glovesOn: '{who}: gloves on',

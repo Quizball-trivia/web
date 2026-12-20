@@ -206,6 +206,8 @@ export const ka: ZoneMatchCopy = {
     theirAttackOf: 'მათი შეტევა: {n}/{total}',
     chooseCategory: 'აირჩიე კატეგორია შენი შეტევისთვის',
     isChoosing: 'მოთამაშე {name} ირჩევს…',
+    youAttackWith: 'შენ უტევ კატეგორიით',
+    theirAttackWith: '{name} უტევს კატეგორიით',
     yourLastAttack: 'შენი ბოლო შეტევა',
     theirLastAttack: 'მათი ბოლო შეტევა',
     glovesOn: '{who}: ხელთათმანები მზადაა',

@@ -30,11 +30,14 @@ import { CARD_BY_ID, FLOODLIGHT_MS, FREEZE_MS, type CardId, type CardPhase, type
 import {
   GLOVES_SAVE_NOTE,
   ATTACKS_EACH,
+  CATEGORY_SHOWN_MS,
   OVERLAY_IN_MS,
   activeCards,
   attackNumber,
   attacksLeft,
+  roundOpening,
   sabotageOn,
+  type Category,
   type CardEvent,
   type MatchState,
   type Mcq,
@@ -250,7 +253,8 @@ export function ZoneMatchStage({
   const [moment, setMoment] = useState<CardEvent | null>(null);
 
   const panelKey = `${state.duelNo}-${
-    state.battleStep === 'reveal' ? 'cards' : state.battleStep === 'mcqReveal' ? 'mcq' : state.battleStep
+    // The picked category is shown in the pick's own panel (its tile flies out of the row).
+    state.battleStep === 'reveal' ? 'cards' : state.battleStep === 'mcqReveal' ? 'mcq' : state.battleStep === 'categoryShown' ? 'category' : state.battleStep
   }`;
   const numericDark = useZoneTime((t) => numericLightsOut(state, t), now);
 
@@ -382,7 +386,7 @@ export function ZoneMatchStage({
                       exit={{ opacity: 0, y: -10, scale: 0.98 }}
                       transition={{ duration: 0.2, ease: 'easeOut' }}
                     >
-                      {state.battleStep === 'category' && <CategoryPick state={state} now={now} opponentName={opponent.name} onPick={onPickCategory} />}
+                      {roundOpening(state) && <CategoryPick state={state} now={now} opponentName={opponent.name} onPick={onPickCategory} />}
                       {(state.battleStep === 'cards' || state.battleStep === 'reveal') && (
                         <CardClash
                           state={state}
@@ -585,6 +589,9 @@ function CategoryPick({ state, now, opponentName, onPick }: { state: MatchState;
   const mine = attacker === 'player';
   const open = unusedCategories(state, attacker).map((c) => c.id);
   const lastAttack = attacksLeft(state, attacker) === 1;
+  // The pick is in (theirs, yours or the clock's): it is shown to both before the question opens.
+  const shown = state.battleStep === 'categoryShown' ? state.roundCategory : null;
+  if (shown) return <CategoryShown category={shown} side={attacker} opponentName={opponentName} />;
   return (
     <div className="flex flex-col gap-2.5" data-zm-category-pick={attacker}>
       <div className="rounded-[20px] px-4 py-3 text-center text-white" style={{ background: mine ? BLUE : RED }}>
@@ -623,6 +630,65 @@ function CategoryPick({ state, now, opponentName, onPick }: { state: MatchState;
             </motion.div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/** The category this attack is played with, shown big to both sides: its tile flies out of the row to the centre and
+ *  grows, with its name above it, so nobody meets the question without knowing its category. */
+function CategoryShown({ category, side, opponentName }: { category: Category; side: DuelSide; opponentName: string }) {
+  const { c } = useZoneCopy();
+  const mine = side === 'player';
+  useEffect(() => { playSfx('draftLand'); }, [category.id]);
+  return (
+    <div className="flex flex-col gap-2.5" data-zm-category-shown={category.id} aria-live="polite">
+      <div className="rounded-[20px] px-4 py-3 text-center text-white" style={{ background: mine ? BLUE : RED }}>
+        <div className="text-[11px] uppercase tracking-[0.18em] text-white/80" style={poppins}>
+          {mine ? c.stage.youAttackWith : fill(c.stage.theirAttackWith, { name: opponentName })}
+        </div>
+        <motion.div
+          className="mt-0.5 text-2xl uppercase leading-tight text-brand-yellow drop-shadow-[0_2px_0_rgba(0,0,0,0.35)] sm:text-3xl"
+          style={poppins}
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: [0.6, 1.12, 1] }}
+          transition={{ duration: 0.45, delay: 0.15, ease: 'easeOut' }}
+        >
+          {category.name}
+        </motion.div>
+      </div>
+      <div className="relative grid place-items-center overflow-hidden py-2">
+        {/* Behind the card: turning rays, a flash, then a ring going out from it. */}
+        <motion.span
+          aria-hidden
+          className="absolute aspect-square h-[260%] rounded-full"
+          style={{
+            background: 'repeating-conic-gradient(rgba(255,214,10,0.3) 0deg 9deg, transparent 9deg 18deg)',
+            maskImage: 'radial-gradient(circle, #000 12%, transparent 58%)',
+            WebkitMaskImage: 'radial-gradient(circle, #000 12%, transparent 58%)',
+          }}
+          initial={{ opacity: 0, rotate: 0, scale: 0.5 }}
+          animate={{ opacity: 1, rotate: 50, scale: 1 }}
+          transition={{ opacity: { duration: 0.35, delay: 0.1 }, scale: { duration: 0.5, ease: 'easeOut' }, rotate: { duration: CATEGORY_SHOWN_MS / 1000 + 0.6, ease: 'linear' } }}
+        />
+        <motion.span
+          aria-hidden
+          className="absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(255,214,10,0.5) 0%, rgba(255,214,10,0.16) 38%, transparent 68%)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 1, 0.7] }}
+          transition={{ duration: 0.7, ease: 'easeOut' }}
+        />
+        <motion.span
+          aria-hidden
+          className="absolute aspect-square h-[70%] rounded-full border-[3px] border-brand-yellow"
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: [0, 0.9, 0], scale: [0.5, 1.2, 2.1] }}
+          transition={{ duration: 0.9, delay: 0.3, ease: 'easeOut' }}
+        />
+        <div className="relative w-[clamp(96px,30%,150px)]">
+          <CategoryTile category={category} side={side} selected layoutId={`zm-cat-${category.id}`} />
+        </div>
       </div>
     </div>
   );
@@ -677,7 +743,7 @@ function StandingEffects({ state, opponentName }: { state: MatchState; opponentN
     if (state.gloves[side]) chips.push({ key: `g-${side}`, card: 'goalkeeper-gloves', label: fill(c.stage.glovesOn, { who }), side });
     if (state.tiki[side] > 0) chips.push({ key: `t-${side}`, card: 'tiki-taka', label: fill(c.stage.tikiRun, { who, n: state.tiki[side] }), side });
     // During a round's category pick the next duel is the one that counts.
-    const duel = state.battleStep === 'category' ? state.duelNo + 1 : state.duelNo;
+    const duel = roundOpening(state) ? state.duelNo + 1 : state.duelNo;
     if (state.yellowThrough[side] > 0 && duel <= state.yellowThrough[side]) chips.push({ key: `y-${side}`, card: 'yellow-card', label: fill(c.stage.noCards, { who }), side });
   }
   if (chips.length === 0) return null;

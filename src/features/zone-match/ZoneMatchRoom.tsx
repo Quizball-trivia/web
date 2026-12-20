@@ -47,7 +47,7 @@ import { canAnswer } from './zoneMatch.answer';
 import { createZoneClock, useClockValue, useZoneTime, ZoneClockContext, ZoneNow, type ZoneClock } from './zoneMatch.clock';
 import type { CardId } from './zoneMatch.cards';
 import type { HelplineWallet } from './ZoneMatchHandUI';
-import { DRAFT_BANS, draftBans, type Category, type MatchState } from './zoneMatch.machine';
+import { DRAFT_BANS, draftBans, roundOpening, type Category, type MatchState } from './zoneMatch.machine';
 
 /** The server's view of the match for this seat (backend zone-match.engine viewOf). */
 export interface ZoneMatchServerView {
@@ -321,10 +321,13 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
       && open(pendingGuess)) {
       m = { ...m, numeric: { ...m.numeric, guesses: { ...m.numeric.guesses, player: { value: pendingGuess.value, lockedAtMs: null } } } };
     }
-    // The attacker's category tap: the tile grays at once (the component derives tiles from usedCategories).
-    if (m.battleStep === 'category' && pendingCategory?.round === m.round && open(pendingCategory)
-      && !m.usedCategories.player.includes(pendingCategory.id)) {
-      m = { ...m, usedCategories: { ...m.usedCategories, player: [...m.usedCategories.player, pendingCategory.id] } };
+    // The attacker's category tap: the picked category shows at once (the server's own "shown" step follows it).
+    const tapped = m.battleStep === 'category' && pendingCategory?.round === m.round && open(pendingCategory)
+      && !m.usedCategories.player.includes(pendingCategory.id)
+      ? m.categories.player.find((category) => category.id === pendingCategory.id)
+      : undefined;
+    if (tapped) {
+      m = { ...m, battleStep: 'categoryShown', roundCategory: tapped, usedCategories: { ...m.usedCategories, player: [...m.usedCategories.player, tapped.id] } };
     }
     // The blind pick: the hand closes at once (the hand shows while choice.player is undefined).
     if (m.battleStep === 'cards' && m.choice.player === undefined && pendingCard?.duel === m.duelNo && open(pendingCard)) {
@@ -369,7 +372,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
     return () => window.removeEventListener(ZONE_3D_PAINTED, on);
   }, []);
   const webgl = useWebGL();
-  const coverKickoff = tossSeen && webgl === true && state.stage === 'play' && state.round === 0 && state.battleStep === 'category'
+  const coverKickoff = tossSeen && webgl === true && state.stage === 'play' && state.round === 0 && roundOpening(state)
     && !scenePainted && playAt !== null && tick.cover;
   // The coin toss, in one place from its own stage through the cover (the same toss, not a second one starting over).
   const tossLayer = state.stage === 'lineup' || coverKickoff;
