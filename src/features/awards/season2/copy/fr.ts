@@ -176,6 +176,13 @@ export const fr: SeasonCopy = {
     watchUntil: "À revoir jusqu’au {date}",
     watch: "Revoir",
   },
+  card: {
+    watchLine: "Revois ta saison et récupère tes récompenses.",
+    claimLine: "Tes récompenses t’attendent.",
+    watch: "Voir et récupérer",
+    claim: "Récupérer mes récompenses",
+    hide: "Masquer",
+  },
   team: {
     title: "Équipe de la saison · S{season}",
     intro: "Chaque jeu est un poste dans l’équipe : le onze de départ, sept remplaçants et l’entraîneur. Chaque poste revient à l’un des meilleurs de ce jeu sur la saison.",

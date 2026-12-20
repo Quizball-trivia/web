@@ -190,6 +190,13 @@ export const it: SeasonCopy = {
     watchUntil: "Puoi rivederlo fino al {date}",
     watch: "Guarda",
   },
+  card: {
+    watchLine: "Guarda la tua stagione e riscatta i tuoi premi.",
+    claimLine: "I tuoi premi ti aspettano.",
+    watch: "Guarda e riscatta",
+    claim: "Riscatta i premi",
+    hide: "Nascondi",
+  },
   team: {
     title: "Squadra della stagione · S{season}",
     intro: "Ogni partita assegna un posto in squadra: gli 11 titolari, sette in panchina e l’allenatore. Ogni posto va a uno dei migliori della stagione in quel gioco.",

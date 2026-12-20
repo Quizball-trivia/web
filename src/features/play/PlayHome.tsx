@@ -30,6 +30,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { logSocketDebug } from "@/lib/realtime/socket-client";
 import { MobileVerificationReminderExperiment } from "@/features/play/MobileVerificationReminderExperiment";
+import { RecapPlayCard } from "@/features/awards/season2/RecapPlayCard";
 import { useTrainingCompletion } from "@/features/training/hooks/useTrainingCompletion";
 
 /** The Play screen body, shared by /play (members) and the locale hubs (guests). */
@@ -242,7 +243,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
       <div className="relative z-10">
         {!introBelowGames && intro}
         <PlayModeScreen
-          playHomeNotice={<MobileVerificationReminderExperiment />}
+          playHomeNotice={<><MobileVerificationReminderExperiment /><RecapPlayCard /></>}
           initialMode={initialMode}
           onRankedGame={(rankedGame, onEmpty) => {
             void startMatch({ mode: "ranked", rankedGame }, reason => { if (reason === "empty") onEmpty(); });

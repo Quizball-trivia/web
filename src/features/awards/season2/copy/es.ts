@@ -176,6 +176,13 @@ export const es: SeasonCopy = {
     watchUntil: "Míralo de nuevo hasta el {date}",
     watch: "Ver",
   },
+  card: {
+    watchLine: "Mira tu temporada y reclama tus premios.",
+    claimLine: "Tus premios te esperan.",
+    watch: "Ver y reclamar",
+    claim: "Reclamar premios",
+    hide: "Ocultar",
+  },
   team: {
     title: "Equipo de la Temporada · T{season}",
     intro: "Cada juego es un puesto en el equipo: el once, siete suplentes y el entrenador. Cada puesto fue para uno de los mejores de ese juego en la temporada.",
