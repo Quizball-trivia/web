@@ -77,6 +77,8 @@
     "backOnline": "Kembali online"
   },
   "navigation": {
+    "friends": "Teman",
+    "rooms": "Room",
     "events": "Acara",
     "home": "Beranda",
     "leaderboard": "Papan Peringkat",

@@ -77,6 +77,8 @@
     "backOnline": "Снова в сети"
   },
   "navigation": {
+    "friends": "Друзья",
+    "rooms": "Комнаты",
     "events": "События",
     "home": "Главная",
     "leaderboard": "Рейтинг",

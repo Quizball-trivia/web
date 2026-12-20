@@ -77,6 +77,8 @@
     "backOnline": "De nuevo en línea"
   },
   "navigation": {
+    "friends": "Amigos",
+    "rooms": "Salas",
     "events": "Eventos",
     "home": "Inicio",
     "leaderboard": "Clasificación",

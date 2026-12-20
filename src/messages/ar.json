@@ -77,6 +77,8 @@
     "backOnline": "عادت الشبكة"
   },
   "navigation": {
+    "friends": "الأصدقاء",
+    "rooms": "الغرف",
     "events": "الفعاليات",
     "home": "الرئيسية",
     "leaderboard": "لوحة الصدارة",

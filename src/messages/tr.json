@@ -77,6 +77,8 @@
     "backOnline": "Tekrar çevrimiçi"
   },
   "navigation": {
+    "friends": "Arkadaşlar",
+    "rooms": "Odalar",
     "events": "Etkinlikler",
     "home": "Ana Sayfa",
     "leaderboard": "Sıralama",

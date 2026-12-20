@@ -77,6 +77,8 @@
     "backOnline": "Back online"
   },
   "navigation": {
+    "friends": "Friends",
+    "rooms": "Rooms",
     "events": "Events",
     "home": "Home",
     "leaderboard": "Leaderboard",
