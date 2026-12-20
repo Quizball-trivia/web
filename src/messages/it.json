@@ -3676,7 +3676,21 @@
     "library": "Raccolta",
     "roomAction": "Crea una stanza o entra",
     "roomHint": "Scegli il gioco. Invita tutti.",
-    "more": "Altro"
+    "more": "Altro",
+    "ways": {
+      "title": "Ogni gioco. A modo tuo.",
+      "solo": "Solo",
+      "soloLine": "Risolvi la sfida, batti il tuo record",
+      "online": "Online",
+      "onlineLine": "Gioca contro un avversario a caso",
+      "friends": "Con gli amici",
+      "friendsLine": "Apri una stanza, condividi il codice"
+    },
+    "weekly": "{n} questa settimana",
+    "dailyBadgeNew": "Giornaliero · Nuovo oggi",
+    "dailyBadgeDone": "Giornaliero · Fatto",
+    "boardGames": "Giochi da tavolo",
+    "boardGamesHint": "Giocate a turno sul tabellone, con amici o con un avversario online."
   },
   "footballChess": {
     "badge": "In arrivo",
@@ -4813,5 +4827,13 @@
     "busy": "La stanza è occupata. Riprova.",
     "notHost": "Solo l’host può scegliere un nuovo host.",
     "noOne": "Invita prima un amico: non c’è nessuno a cui passare la stanza."
+  },
+  "playProfile": {
+    "label": "Il tuo profilo",
+    "openProfile": "Apri il profilo di {name}",
+    "level": "Livello",
+    "xpLeft": "{n} XP al prossimo",
+    "customise": "Personalizza",
+    "store": "Negozio"
   }
 }
