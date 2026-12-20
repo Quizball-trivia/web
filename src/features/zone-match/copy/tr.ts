@@ -206,6 +206,8 @@ export const tr: ZoneMatchCopy = {
     theirAttackOf: '{total} hücumdan {n}. hücum',
     chooseCategory: 'Hücumun için bir kategori seç',
     isChoosing: '{name} seçiyor…',
+    youAttackWith: 'Hücum kategorin',
+    theirAttackWith: '{name} şu kategoriyle hücum ediyor',
     yourLastAttack: 'Son hücumun',
     theirLastAttack: 'Son hücumu',
     glovesOn: '{who}: eldivenler hazır',

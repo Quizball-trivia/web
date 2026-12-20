@@ -11,7 +11,7 @@ import type { SideCue, SideCues, StandTeams } from '@/features/stadium/Stadium3D
 import { getClub } from '@/lib/clubs';
 import { teamKit } from '@/lib/avatars/teamKits';
 import type { AvatarCustomization } from '@/types/game';
-import type { MatchState } from './zoneMatch.machine';
+import { roundOpening, type MatchState } from './zoneMatch.machine';
 import { MATCH_ROUNDS, otherZoneSide, type ZoneSide } from './zoneMatch.rules';
 import type { DirectorInput } from './zoneMatch3d.director';
 import { MATCHDAY_MIX, isMosaic, tifoScene } from './zoneMatch.tifos';
@@ -145,7 +145,7 @@ export function crowdInput(state: MatchState, teams: StandTeams, tifo: string | 
   const last = state.stage === 'play' && state.round === MATCH_ROUNDS - 1;
   const whistle = last && state.battleStep === 'outcome' && state.outcome?.roundOver === true && state.score.player !== state.score.opponent;
   const winner = whistle ? (state.score.player > state.score.opponent ? 'player' : 'opponent') : state.shootout?.winner ?? null;
-  const kickoff = (state.stage === 'play' && state.round === 0 && state.battleStep === 'category') || (state.stage === 'shootout' && (state.shootout?.kicks.length ?? 0) === 0);
+  const kickoff = (state.stage === 'play' && state.round === 0 && roundOpening(state)) || (state.stage === 'shootout' && (state.shootout?.kicks.length ?? 0) === 0);
   return {
     kickoff,
     teams,

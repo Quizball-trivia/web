@@ -12,6 +12,7 @@ import { CLUB, PLAYERS } from '@/features/playground/fixtures/universe';
 import { HELPLINES, type CardId } from '../zoneMatch.cards';
 import {
   CATEGORY_REVEAL_MS,
+  CATEGORY_SHOWN_MS,
   DRAFT_BAN_MS,
   DRAFT_BAN_REVEAL_MS,
   DRAFT_DEAL_MS,
@@ -195,11 +196,13 @@ export class MatchBuilder {
     return this.wait(LINEUP_MS).advance();
   }
 
-  /** The attacker takes their first unused category (the round's first question opens). */
-  pick(index = 0): this {
+  /** The attacker takes their first unused category: it is shown, then the round's first question opens
+   *  (`shown`: stop while the picked category is still on show). */
+  pick(index = 0, shown = false): this {
     const side = this.state.possession.attacker;
     const category = unusedCategories(this.state, side)[index] ?? unusedCategories(this.state, side)[0];
-    return this.run((now) => ({ type: 'PICK_CATEGORY', side, categoryId: category.id, content: this.content, now }));
+    this.run((now) => ({ type: 'PICK_CATEGORY', side, categoryId: category.id, content: this.content, now }));
+    return shown || this.state.battleStep !== 'categoryShown' ? this : this.wait(CATEGORY_SHOWN_MS).advance();
   }
 
   answer(side: DuelSide, right: boolean): this {

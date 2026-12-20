@@ -324,6 +324,8 @@ export const id: ZoneMatchCopy = {
     theirAttackOf: "Serangan mereka {n} dari {total}",
     chooseCategory: "Pilih kategori untuk seranganmu",
     isChoosing: "{name} sedang memilih…",
+    youAttackWith: "Kamu menyerang dengan",
+    theirAttackWith: "{name} menyerang dengan",
     yourLastAttack: "Serangan terakhirmu",
     theirLastAttack: "Serangan terakhir mereka",
     glovesOn: "{who}: sarung tangan terpasang",

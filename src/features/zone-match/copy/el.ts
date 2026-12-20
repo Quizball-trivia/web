@@ -201,6 +201,8 @@ export const el: ZoneMatchCopy = {
     theirAttackOf: 'Επίθεση {n} από {total} της άλλης πλευράς',
     chooseCategory: 'Επιλογή κατηγορίας επίθεσης',
     isChoosing: 'Επιλογή από {name}…',
+    youAttackWith: 'Επιτίθεσαι με',
+    theirAttackWith: 'Επίθεση από {name} με',
     yourLastAttack: 'Τελευταία επίθεση της μίας πλευράς',
     theirLastAttack: 'Τελευταία επίθεση της άλλης πλευράς',
     glovesOn: '{who}: γάντια έτοιμα',

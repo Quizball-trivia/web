@@ -206,6 +206,8 @@ export const de: ZoneMatchCopy = {
     theirAttackOf: 'Gegnerischer Angriff {n} von {total}',
     chooseCategory: 'Wähle die Kategorie für deinen Angriff',
     isChoosing: '{name} wählt …',
+    youAttackWith: 'Du greifst an mit',
+    theirAttackWith: '{name} greift an mit',
     yourLastAttack: 'Dein letzter Angriff',
     theirLastAttack: 'Letzter Angriff des Gegners',
     glovesOn: '{who}: Handschuhe an',

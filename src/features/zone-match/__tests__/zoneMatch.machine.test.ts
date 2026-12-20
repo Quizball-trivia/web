@@ -5,6 +5,8 @@ import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { CARD_BY_ID, HELPLINE_COINS, HELPLINES, LOADOUT_BUDGET, deckCost, randomDeck, type CardId } from '../zoneMatch.cards';
 import { MATCH_ROUNDS, otherZoneSide, type BattleOutcome } from '../zoneMatch.rules';
 import {
+  CATEGORY_PICK_MS,
+  CATEGORY_SHOWN_MS,
   IDLE,
   activeCards,
   cardBlocker,
@@ -167,7 +169,30 @@ describe('one continuous match of ten rounds', () => {
     const picked = reducer(s, { type: 'PICK_CATEGORY', side: s.kickoff, categoryId: chosen.id, content, now });
     expect(picked.roundCategory).toEqual(chosen);
     expect(picked.usedCategories[s.kickoff]).toEqual([chosen.id]);
-    expect(picked.battleStep).not.toBe('category');
+    // The pick is shown to both sides first; the duel (its cards or its question) opens after that.
+    expect(picked.battleStep).toBe('categoryShown');
+    expect(picked.advanceAt).toBe(now + CATEGORY_SHOWN_MS);
+    expect(picked.mcq).toBeNull();
+    expect(picked.duelNo).toBe(s.duelNo);
+    // No second pick while it is on show, from either side.
+    const other = s.categories[s.kickoff][0];
+    expect(reducer(picked, { type: 'PICK_CATEGORY', side: s.kickoff, categoryId: other.id, content, now: now + 100 })).toBe(picked);
+    const opened = reducer(picked, { type: 'ADVANCE', content, now: now + CATEGORY_SHOWN_MS });
+    expect(opened.roundCategory).toEqual(chosen);
+    expect(opened.duelNo).toBe(s.duelNo + 1);
+    expect(['cards', 'mcq']).toContain(opened.battleStep);
+  });
+
+  it("shows the clock's own pick the same way when the attacker lets the time run out", () => {
+    let now = 1_000;
+    let s = reducer(IDLE, { type: 'RESTART', categoryPool: categories, decks: { player: randomDeck(), opponent: randomDeck() }, windowMode: 'round', now });
+    while (s.stage !== 'play') s = reducer(s, { type: 'ADVANCE', content, now: (now += 20_000) });
+    expect(s.battleStep).toBe('category');
+    const timedOut = reducer(s, { type: 'ADVANCE', content, now: (now += CATEGORY_PICK_MS) });
+    expect(timedOut.battleStep).toBe('categoryShown');
+    expect(s.categories[s.kickoff]).toContainEqual(timedOut.roundCategory);
+    expect(timedOut.usedCategories[s.kickoff]).toEqual([timedOut.roundCategory!.id]);
+    expect(timedOut.advanceAt).toBe(now + CATEGORY_SHOWN_MS);
   });
 });
 
