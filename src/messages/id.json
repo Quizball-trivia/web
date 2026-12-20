@@ -3716,7 +3716,21 @@
         "you": "Kamu",
         "fullTable": "Peringkat lengkap"
       }
-    }
+    },
+    "ways": {
+      "title": "Semua game. Caramu sendiri.",
+      "solo": "Solo",
+      "soloLine": "Pecahkan teka-teki, kalahkan rekormu",
+      "online": "Online",
+      "onlineLine": "Lawan pemain acak",
+      "friends": "Dengan teman",
+      "friendsLine": "Buka room, bagikan kodenya"
+    },
+    "weekly": "{n} minggu ini",
+    "dailyBadgeNew": "Harian · Baru hari ini",
+    "dailyBadgeDone": "Harian · Selesai",
+    "boardGames": "Game papan",
+    "boardGamesHint": "Main bergiliran di papan dengan teman atau lawan online."
   },
   "footballChess": {
     "badge": "Segera hadir",
@@ -4817,5 +4831,13 @@
     "busy": "Room sedang sibuk. Coba lagi.",
     "notHost": "Hanya host yang bisa memilih host baru.",
     "noOne": "Undang teman dulu: tidak ada orang yang bisa menerima room ini."
+  },
+  "playProfile": {
+    "label": "Profilmu",
+    "openProfile": "Buka profil {name}",
+    "level": "Level",
+    "xpLeft": "{n} XP ke level berikutnya",
+    "customise": "Ubah gaya",
+    "store": "Toko"
   }
 }

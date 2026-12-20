@@ -3714,7 +3714,21 @@
         "you": "You",
         "fullTable": "Full table"
       }
-    }
+    },
+    "ways": {
+      "title": "Every game. Your way.",
+      "solo": "Solo",
+      "soloLine": "Beat the puzzle, beat your best",
+      "online": "Online",
+      "onlineLine": "Get matched with a random opponent",
+      "friends": "With friends",
+      "friendsLine": "Open a room, share the code"
+    },
+    "weekly": "{n} this week",
+    "dailyBadgeNew": "Daily · New today",
+    "dailyBadgeDone": "Daily · Done",
+    "boardGames": "Board games",
+    "boardGamesHint": "Take turns on the board with friends or an online opponent."
   },
   "footballChess": {
     "badge": "Coming soon",
@@ -4815,5 +4829,13 @@
     "busy": "The room is busy. Try again.",
     "notHost": "Only the host can choose a new host.",
     "noOne": "Invite a friend first: there's no one to hand the room to."
+  },
+  "playProfile": {
+    "label": "Your profile",
+    "openProfile": "Open {name}'s profile",
+    "level": "Level",
+    "xpLeft": "{n} XP to next",
+    "customise": "Customise",
+    "store": "Store"
   }
 }

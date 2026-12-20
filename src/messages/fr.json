@@ -3714,7 +3714,21 @@
         "you": "Toi",
         "fullTable": "Classement complet"
       }
-    }
+    },
+    "ways": {
+      "title": "Tous les jeux. À ta façon.",
+      "solo": "Solo",
+      "soloLine": "Résous l’énigme, bats ton record",
+      "online": "En ligne",
+      "onlineLine": "Affronte un adversaire au hasard",
+      "friends": "Entre amis",
+      "friendsLine": "Ouvre un salon, partage le code"
+    },
+    "weekly": "{n} cette semaine",
+    "dailyBadgeNew": "Quotidien · Nouveau",
+    "dailyBadgeDone": "Quotidien · Fait",
+    "boardGames": "Jeux de plateau",
+    "boardGamesHint": "Jouez chacun votre tour sur le plateau, entre amis ou en ligne."
   },
   "footballChess": {
     "badge": "Bientôt disponible",
@@ -4815,5 +4829,13 @@
     "busy": "Le salon est occupé. Réessaie.",
     "notHost": "Seul l’hôte peut choisir un nouvel hôte.",
     "noOne": "Invite d’abord un ami : il n’y a personne à qui confier le salon."
+  },
+  "playProfile": {
+    "label": "Ton profil",
+    "openProfile": "Ouvrir le profil de {name}",
+    "level": "Niveau",
+    "xpLeft": "{n} XP avant le suivant",
+    "customise": "Personnaliser",
+    "store": "Boutique"
   }
 }

@@ -3714,7 +3714,21 @@
         "you": "Sen",
         "fullTable": "Tüm tablo"
       }
-    }
+    },
+    "ways": {
+      "title": "Tüm oyunlar. Senin tarzında.",
+      "solo": "Solo",
+      "soloLine": "Bulmacayı çöz, rekorunu kır",
+      "online": "Online",
+      "onlineLine": "Rastgele bir rakiple eşleş",
+      "friends": "Arkadaşlarla",
+      "friendsLine": "Oda aç, kodu paylaş"
+    },
+    "weekly": "Bu hafta {n}",
+    "dailyBadgeNew": "Günlük · Bugün yeni",
+    "dailyBadgeDone": "Günlük · Tamam",
+    "boardGames": "Masa oyunları",
+    "boardGamesHint": "Tahtada sırayla oynayın, arkadaşlarınla ya da online rakiple."
   },
   "footballChess": {
     "badge": "Çok yakında",
@@ -4815,5 +4829,13 @@
     "busy": "Oda meşgul. Tekrar dene.",
     "notHost": "Yeni ev sahibini yalnızca ev sahibi seçebilir.",
     "noOne": "Önce bir arkadaşını davet et: odayı devredecek kimse yok."
+  },
+  "playProfile": {
+    "label": "Profilin",
+    "openProfile": "{name} profilini aç",
+    "level": "Seviye",
+    "xpLeft": "Sonrakine {n} XP",
+    "customise": "Özelleştir",
+    "store": "Mağaza"
   }
 }

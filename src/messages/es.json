@@ -3714,7 +3714,21 @@
         "you": "Tú",
         "fullTable": "Tabla completa"
       }
-    }
+    },
+    "ways": {
+      "title": "Todos los juegos. A tu manera.",
+      "solo": "Solo",
+      "soloLine": "Resuelve el reto y supera tu récord",
+      "online": "Online",
+      "onlineLine": "Juega contra un rival al azar",
+      "friends": "Con amigos",
+      "friendsLine": "Abre una sala y comparte el código"
+    },
+    "weekly": "{n} esta semana",
+    "dailyBadgeNew": "Diario · Nuevo hoy",
+    "dailyBadgeDone": "Diario · Hecho",
+    "boardGames": "Juegos de tablero",
+    "boardGamesHint": "Juega por turnos en el tablero con amigos o con un rival online."
   },
   "footballChess": {
     "badge": "Próximamente",
@@ -4815,5 +4829,13 @@
     "busy": "La sala está ocupada. Inténtalo de nuevo.",
     "notHost": "Solo el anfitrión puede elegir a otro anfitrión.",
     "noOne": "Invita primero a un amigo: no hay nadie a quien pasarle la sala."
+  },
+  "playProfile": {
+    "label": "Tu perfil",
+    "openProfile": "Abrir el perfil de {name}",
+    "level": "Nivel",
+    "xpLeft": "{n} XP para el siguiente",
+    "customise": "Personalizar",
+    "store": "Tienda"
   }
 }

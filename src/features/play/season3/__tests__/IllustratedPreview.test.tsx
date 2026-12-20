@@ -20,6 +20,7 @@ vi.mock("@/lib/queries/leaderboard.queries", () => ({ useBoardRank: () => ({ dat
 vi.mock("@/features/profile/season3/collection/api", () => ({
   usePlayStats: () => ({ data: { visible: true, games: [{ game: "auction", wins: 3, decided: 4 }] } }),
 }));
+vi.mock("../redesign/PlayProfile", () => ({ PlayProfile: () => <div data-play-profile /> }));
 vi.mock("../GameplayPreview", () => ({ GameplayPreview: ({ slug }: { slug: string }) => <video data-preview={slug} /> }));
 
 afterEach(() => {
@@ -56,7 +57,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   }
 });
 
-it("sorts featured and library cards independently by favourites then weekly players", () => {
+it("sorts ranked cards and the library by weekly players only, whatever was pinned", () => {
   session.user = null;
   const cards = buildSeason3Cards({
     online: [
@@ -81,7 +82,7 @@ it("sorts featured and library cards independently by favourites then weekly pla
     const card = container.querySelector(`[data-play-card="${slug}"]`)!;
     expect(card.parentElement?.querySelector("[aria-pressed]")).toBeNull();
   }
-  expect(container.querySelector('[data-play-card="football-chess"]')?.parentElement?.querySelector("[aria-pressed]")).toBeTruthy();
+  expect(container.querySelector("[aria-pressed]")).toBeNull();
   const slugs = () => Array.from(container.querySelectorAll<HTMLElement>("[data-play-card]"), el => el.dataset.playCard);
   expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
   for (const slug of ["match", "mini-football-grid"]) {
@@ -100,30 +101,38 @@ it("sorts featured and library cards independently by favourites then weekly pla
   fireEvent.pointerLeave(kickOff);
   expect(container.querySelector("video")).toBeNull();
   rerender(page(["mini-football-grid", "football-treble"]));
-  expect(slugs()).toEqual(["mini-football-grid", "auction", "match", "football-treble", "football-chess"]);
+  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
 });
 
-it("Online lists only games with an opponent search (a friends room alone is not one) and combines with favourites", () => {
-  session.user = null;
+it("lists every game by weekly players with its line and count, board games in their own section, no search or filters", () => {
+  session.user = { id: "member" };
   const cards = buildSeason3Cards({
-    online: [{ id: "codenames", title: "Football Codenames", description: "" }],
+    online: [{ id: "codenames", title: "Football Codenames", description: "Give clues, find your players" }],
     pages: [{ slug: "football-chess", title: "Football Chess", description: "", href: "/chess" }],
-    dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "pistas"), coinModes: [], newSlugs: [], locale: "en",
-    isDailyCompleted: () => false, coinRewardFor: () => undefined,
+    dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "pistas" || mode.slug === "tenable"), coinModes: [], newSlugs: [], locale: "en",
+    isDailyCompleted: (mode) => mode.slug === "tenable", coinRewardFor: () => undefined,
   });
-  const env = { isGuest: true, favs: ["football-chess"], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
-  // Preview: every ranked queue is open.
-  const { container, getByTitle } = render(<IllustratedPlay cards={cards} env={env} preview />);
-  const online = getByTitle("playSeason3.online");
-  expect(online).toHaveTextContent("1");
-  fireEvent.click(online);
-  expect(container.querySelector('[data-play-card="pistas"]')).toBeInTheDocument();
-  expect(container.querySelector('[data-play-card="football-codenames"]')).toBeNull();
-  expect(container.querySelector('[data-play-card="football-chess"]')).toBeNull();
-  fireEvent.click(getByTitle("playSeason3.favourites"));
-  expect(container.querySelector('[data-play-card="pistas"]')).toBeNull();
-  fireEvent.click(online);
-  expect(container.querySelector('[data-play-card="football-chess"]')).toBeInTheDocument();
+  const weeklyPlayers = { "football-codenames": 2535, pistas: 1542, tenable: 5359, "football-chess": 12 };
+  const env = { isGuest: false, favs: ["pistas"], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const { container } = render(
+    <PlayOrderProvider value={{ weeklyPlayers, daily: null, coins: null, hot: null, newSlugs: [] }}>
+      <IllustratedPlay cards={cards} env={env} preview={false} />
+    </PlayOrderProvider>,
+  );
+  expect(container.querySelector("[data-play-profile]")).toBeInTheDocument();
+  expect(container.querySelector('input[type="search"]')).toBeNull();
+  expect(container).toHaveTextContent("playSeason3.ways.title");
+  const slugs = Array.from(container.querySelectorAll<HTMLElement>("[data-play-card]"), el => el.dataset.playCard);
+  expect(slugs).toEqual(["tenable", "pistas", "football-codenames", "football-chess"]);
+  const board = Array.from(container.querySelectorAll("h2")).find(h => h.textContent === "playSeason3.boardGames")!;
+  expect(board.compareDocumentPosition(container.querySelector('[data-play-card="football-codenames"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(board.compareDocumentPosition(container.querySelector('[data-play-card="pistas"]')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  expect(container.querySelector('[data-play-card="football-codenames"]')).toHaveTextContent("Give clues, find your players");
+  expect(container.querySelector('[data-play-card="tenable"]')).toHaveTextContent("playSeason3.dailyBadgeDone");
+  expect(container.querySelector('[data-play-card="pistas"]')).toHaveTextContent("playSeason3.dailyBadgeNew");
+  expect(container.querySelector('[data-play-card="tenable"]')).toHaveTextContent("playSeason3.weekly");
+  // Too few players to show a count.
+  expect(container.querySelector('[data-play-card="football-chess"]')).not.toHaveTextContent("playSeason3.weekly");
 });
 
 it("moves from the daily challenge to ranked games only after Longshot is complete", () => {
@@ -148,14 +157,14 @@ it("moves from the daily challenge to ranked games only after Longshot is comple
   expect(sky()).toHaveTextContent("playSeason3.startStreak");
   expect(sky()).toHaveTextContent("+100");
   expect(match()).toHaveTextContent("1v1");
-  expect(sky()).toHaveTextContent("playSeason3.extraRankedTickets");
+  expect(sky()).not.toHaveTextContent("playSeason3.extraRankedTickets");
   expect(match()).not.toHaveTextContent("%");
   rerender(page(true));
   expect(sky()).toHaveTextContent("playSeason3.streak");
   expect(sky()).toHaveTextContent("+300");
   expect(match()).toHaveTextContent("68%");
   expect(match()).toHaveTextContent("1v1");
-  expect(sky()).toHaveTextContent("playSeason3.extraRankedTickets");
+  expect(sky()).not.toHaveTextContent("playSeason3.extraRankedTickets");
   expect(match()).toHaveTextContent("1,840 leaderboard.colRP");
   expect(queryByRole("link", { name: "playSeason3.seeRanked" })).toBeNull();
   rerender(page("done"));

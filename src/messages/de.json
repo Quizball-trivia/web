@@ -3714,7 +3714,21 @@
         "you": "Du",
         "fullTable": "Ganze Tabelle"
       }
-    }
+    },
+    "ways": {
+      "title": "Jedes Spiel. Wie du willst.",
+      "solo": "Solo",
+      "soloLine": "Knack das Rätsel, schlag deinen Rekord",
+      "online": "Online",
+      "onlineLine": "Gegen einen zufälligen Gegner",
+      "friends": "Mit Freunden",
+      "friendsLine": "Raum öffnen, Code teilen"
+    },
+    "weekly": "{n} diese Woche",
+    "dailyBadgeNew": "Täglich · Neu heute",
+    "dailyBadgeDone": "Täglich · Erledigt",
+    "boardGames": "Brettspiele",
+    "boardGamesHint": "Spielt abwechselnd auf dem Brett, mit Freunden oder online."
   },
   "footballChess": {
     "badge": "Demnächst verfügbar",
@@ -4815,5 +4829,13 @@
     "busy": "Der Raum ist gerade belegt. Versuch es noch mal.",
     "notHost": "Nur der Gastgeber kann einen neuen Gastgeber wählen.",
     "noOne": "Lade zuerst einen Freund ein: Es gibt niemanden, dem du den Raum übergeben kannst."
+  },
+  "playProfile": {
+    "label": "Dein Profil",
+    "openProfile": "Profil von {name} öffnen",
+    "level": "Level",
+    "xpLeft": "{n} XP bis zum nächsten",
+    "customise": "Anpassen",
+    "store": "Shop"
   }
 }

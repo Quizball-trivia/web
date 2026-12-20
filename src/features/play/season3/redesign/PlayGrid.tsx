@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowDown, Check, Clock3, Flame, Play, Star, Ticket } from "lucide-react";
+import { ArrowDown, Check, Clock3, Flame, Play } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { GAME_DURATIONS } from "../gameDurations";
 import { GameplayPreview } from "../GameplayPreview";
@@ -175,7 +175,6 @@ export function SkyBanner({
           {played && <Check size={15} aria-hidden />}
           {played && subtitle ? subtitle : caption}
           {!played && <span><Clock3 size={13} aria-hidden />{t("profileCollection.playStats.minutes", { m: Math.round(GAME_DURATIONS["sky-shot"].medianSec / 60) })}</span>}
-          {!played && <span className={s.tickets}><Ticket size={15} strokeWidth={2.4} aria-hidden />{t("playSeason3.extraRankedTickets")}</span>}
           {played && reset && <span>{reset}</span>}
         </span>
         {!played && <span className="sr-only">{subtitle}</span>}
@@ -215,12 +214,12 @@ export function SkyBanner({
 export function GameTile({
   game,
   primary,
-  favourite,
-  onFavourite,
   label,
+  description,
+  badge,
+  done,
   onClick,
-}: { game: GameArt; primary?: boolean; favourite?: boolean; onFavourite: () => void; label: ReactNode } & Action) {
-  const { t } = useLocale();
+}: { game: GameArt; primary?: boolean; label: ReactNode; description?: string; badge?: string | null; done?: boolean } & Action) {
   const { show, handlers } = usePreview(game.slug);
   if (primary)
     return (
@@ -245,19 +244,6 @@ export function GameTile({
         </button>
       </div>
     );
-  const starLabel = t(favourite ? "playSeason3.unpin" : "playSeason3.pin", { title: game.title });
-  const star = (
-    <button
-      className={s.star}
-      type="button"
-      aria-pressed={favourite}
-      title={starLabel}
-      aria-label={starLabel}
-      onClick={onFavourite}
-    >
-      <Star size={18} aria-hidden fill={favourite ? "currentColor" : "none"} />
-    </button>
-  );
   return (
     <div className={s.tile}>
       <button
@@ -270,6 +256,7 @@ export function GameTile({
       >
         <span className={s.pic}>
           <LibraryArt game={game} />
+          {badge && <span className={s.dailyBadge} data-done={done || undefined}>{done && <Check size={11} strokeWidth={3.4} aria-hidden />}{badge}</span>}
           {show && (
             <span className={s.clip}>
               <GameplayPreview slug={game.slug} glow={game.color} />
@@ -277,9 +264,9 @@ export function GameTile({
           )}
         </span>
         <b>{game.title}</b>
-        <small>{label}</small>
+        {description && <span className={s.desc}>{description}</span>}
+        {label && <small>{label}</small>}
       </button>
-      {star}
     </div>
   );
 }
@@ -290,10 +277,9 @@ export interface PlayCopy {
   hint: string;
   create: string;
   join: string;
-  more: string;
-  subtitle: string;
 }
 export function PlayGrid({
+  profile,
   sky,
   primary,
   more,
@@ -302,6 +288,7 @@ export function PlayGrid({
   copy,
   pending = false,
 }: {
+  profile?: ReactNode;
   sky: ReactNode;
   primary: ReactNode;
   more: ReactNode;
@@ -313,6 +300,7 @@ export function PlayGrid({
   const preview = useGridPreview();
   return (
     <PreviewContext.Provider value={preview}>
+      {profile}
       {sky}
       <h2 id="ranked-games" tabIndex={-1} className={s.rankedHeading}>{copy.ranked}</h2>
       <div className={s.main4}>
@@ -332,8 +320,6 @@ export function PlayGrid({
           </div>
         </div>
       </div>
-      <h2>{copy.more}</h2>
-      {copy.subtitle && <p className={s.sub}>{copy.subtitle}</p>}
       {more}
     </PreviewContext.Provider>
   );
