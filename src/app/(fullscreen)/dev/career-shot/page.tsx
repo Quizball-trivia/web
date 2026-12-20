@@ -12,7 +12,7 @@ const CareerShotScene = dynamic(() => import("@/features/sky-shot/career/CareerS
 
 const TIER_POINTS = [10, 30, 60, 85, 100];
 const RUNS: ReadonlyArray<{ name: string; kicks: number[] }> = [
-  { name: "Perfect · 700 (win the final)", kicks: [100, 100, 100, 100, 100, 100, 100] },
+  { name: "Perfect · 700 (Golden Ball gala)", kicks: [100, 100, 100, 100, 100, 100, 100] },
   { name: "Great · 520", kicks: [85, 100, 60, 100, 30, 85, 60] },
   { name: "Decent · 285", kicks: [30, 60, 10, 85, 10, 60, 30] },
   { name: "Obvious · 70", kicks: [10, 10, 10, 10, 10, 10, 10] },
@@ -79,7 +79,7 @@ function Lab() {
     <main className="fixed inset-0 overflow-hidden bg-black text-white">
       <CareerShotScene className="absolute inset-0" customization={avatarCustomization} seed={7} rest={rest} kick={kick} onVenue={onVenue} onLanded={setLanded} onWin={() => setWon(true)} />
 
-      {/* Progress: seven grounds, the one you have reached lit. */}
+      {/* Progress: the eight chapters, the ones you have reached lit. */}
       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
         <div className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-2 backdrop-blur" data-career-progress>
           {VENUES.map((v, i) => (
@@ -101,7 +101,7 @@ function Lab() {
         <div className="pointer-events-none absolute inset-x-0 top-[14%] flex justify-center" data-career-won>
           <div className="animate-in fade-in zoom-in-90 rounded-3xl bg-black/55 px-8 py-4 text-center backdrop-blur duration-700">
             <p className="text-[11px] font-black uppercase tracking-[0.35em] text-brand-yellow">700 · perfect run</p>
-            <p className="text-4xl font-black">World champion</p>
+            <p className="text-4xl font-black">Golden Ball winner</p>
           </div>
         </div>
       )}

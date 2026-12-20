@@ -1,13 +1,15 @@
 /**
- * Career Shot (prototype): Sky Shot played forward. Every 100 points carries the ball on to a bigger ground, from the
- * backyard to the World Cup final; a perfect run (700) ends in the final's net. The ground runs along -z: each venue is
- * centred on the road, its pitch's long axis along it, and the ball waits on its centre spot.
+ * Career Shot (prototype): Sky Shot played forward as a footballer's career. Every 100 points carries the ball on to the
+ * next chapter: street football, the academy's training ground, the reserves' bench, a first-team debut, the big move,
+ * a Champions night and the World Cup final; only a perfect run (700) reaches the Golden Ball gala, where the ball
+ * comes to rest in front of the stage. The road runs along -z: each venue is centred on it, its long axis along it, and
+ * the ball waits on its centre spot.
  */
 
 export const MAX_SCORE = 700;
 export const STEP = 100;
 
-export type VenueId = "backyard" | "park" | "town" | "local" | "league" | "champions" | "final";
+export type VenueId = "streets" | "academy" | "bench" | "debut" | "bigmove" | "champions" | "final" | "gala";
 
 export interface Venue {
   id: VenueId;
@@ -23,13 +25,14 @@ export interface Venue {
 
 const GAP = 12;
 const SPECS: ReadonlyArray<Omit<Venue, "z">> = [
-  { id: "backyard", name: "The backyard", hl: 6, hw: 4.5, depth: 2.5 },
-  { id: "park", name: "Park pitch", hl: 16, hw: 10, depth: 4 },
-  { id: "town", name: "Town ground", hl: 18, hw: 11.5, depth: 6 },
-  { id: "local", name: "Local stadium", hl: 21, hw: 13.5, depth: 9 },
-  { id: "league", name: "League stadium", hl: 25, hw: 16, depth: 15 },
+  { id: "streets", name: "Street football", hl: 8, hw: 5, depth: 2.5 },
+  { id: "academy", name: "Academy training ground", hl: 16, hw: 10, depth: 4 },
+  { id: "bench", name: "On the bench", hl: 18, hw: 11.5, depth: 6 },
+  { id: "debut", name: "First-team debut", hl: 21, hw: 13.5, depth: 9 },
+  { id: "bigmove", name: "The big move", hl: 25, hw: 16, depth: 15 },
   { id: "champions", name: "Champions night", hl: 27, hw: 17, depth: 19 },
   { id: "final", name: "World Cup final", hl: 29, hw: 18.5, depth: 22 },
+  { id: "gala", name: "Golden Ball gala", hl: 14, hw: 10, depth: 3 },
 ];
 
 export const VENUES: readonly Venue[] = (() => {
@@ -42,9 +45,9 @@ export const VENUES: readonly Venue[] = (() => {
   return out;
 })();
 
-const FINAL = VENUES[VENUES.length - 1];
-/** Where a perfect run ends: just inside the final's far goal. */
-export const GOAL_Z = FINAL.z - FINAL.hl - 0.8;
+const GALA = VENUES[VENUES.length - 1];
+/** Where a perfect run ends: on the gala's red carpet, in front of the stage. */
+export const GOAL_Z = GALA.z - GALA.hl * 0.35;
 
 /**
  * Stretches of road a ball may stop on between two centre spots, nearest first: this pitch's far half, the street
@@ -55,12 +58,16 @@ function landable(i: number): Array<[number, number]> {
   const a = VENUES[i];
   if (i === VENUES.length - 1) return [[a.z, GOAL_Z]];
   const b = VENUES[i + 1];
+  // From the final, anything short of perfect stops in the street outside the gala's doors.
+  if (i === VENUES.length - 2) return [[a.z, a.z - a.hl + 1], [a.z - a.hl - a.depth - 1, b.z + b.hl + b.depth + 1]];
   return [[a.z, a.z - a.hl + 1], [a.z - a.hl - a.depth - 1, b.z + b.hl + b.depth + 1], [b.z + b.hl - 1, b.z]];
 }
 
 /** The road position (z) a run with this score has reached. */
 export function zOfScore(score: number): number {
   const s = Math.max(0, Math.min(MAX_SCORE, score));
+  // Only a perfect run gets into the gala.
+  if (s >= MAX_SCORE) return GOAL_Z;
   const i = Math.min(VENUES.length - 1, Math.floor(s / STEP));
   const p = s / STEP - i;
   if (p <= 0) return VENUES[i].z;
