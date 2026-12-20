@@ -74,7 +74,7 @@ function Owned({ n }: { n: number }) {
   );
 }
 
-/** Today's store card (the ticket card's frame): title + subtitle, art in the middle, price pill (or `action` in its place). */
+/** Today's store card frame: title + subtitle, art in the middle, price pill (or `action` in its place). */
 export function StoreCard({ title, subtitle, art, price, onBuy, note, ribbon, compact, action, data, corner, cost }: {
   title: string; subtitle: string; art: ReactNode; price: number; onBuy: () => void; note?: ReactNode; ribbon?: string; compact?: boolean; action?: ReactNode; data?: string;
   /** Pinned to the card's top-left corner (the rarity dot). */
@@ -208,7 +208,7 @@ export function BagBar({ owned }: { owned: Record<HelplineId, number> }) {
 
 type Opt = "A" | "B" | "C" | "D";
 const OPTIONS: { id: Opt; name: string; what: string }[] = [
-  { id: "A", name: "Same cards", what: "Helplines and packs as store cards, exactly like tickets today" },
+  { id: "A", name: "Same cards", what: "Helplines and packs as today's store cards" },
   { id: "B", name: "Best pack on top", what: "One wide pack banner, then single helplines, then the other packs" },
   { id: "C", name: "Your bag + list", what: "What you own on top, packs as cards, singles as a compact list" },
   { id: "D", name: "Help vs attack", what: "Grouped: helplines that help you, ones that hit your rival, mixed packs" },
@@ -316,7 +316,7 @@ export function StoreHelplineOptions() {
       </div>
 
       <p className="-mt-4 mb-8 text-[12px] uppercase tracking-[0.04em] text-white/45" style={H}>
-        Option {opt}: {OPTIONS.find((o) => o.id === opt)!.what}. Shown where Tickets are today; the rest of the store is unchanged.
+        Option {opt}: {OPTIONS.find((o) => o.id === opt)!.what}. The rest of the store is unchanged.
       </p>
 
       <AnimatePresence mode="wait">
@@ -340,7 +340,7 @@ export function StoreHelplineOptions() {
 }
 
 /**
- * Season 3 store: the Helplines section that replaces Tickets in the real store. Prototype until the backend sells
+ * Season 3 store: the Helplines section in the real store. Prototype until the backend sells
  * helplines — the bag and its coins live in this browser (helplineBag), not on the account. The A–D switch is there so
  * the owner can compare layouts in place; drop it once one is chosen.
  */

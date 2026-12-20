@@ -98,7 +98,7 @@ vi.mock('@/stores/gameSession.store', () => ({
 }));
 
 vi.mock('@/lib/queries/store.queries', () => ({
-  useStoreWallet: () => ({ data: { coins: 1500, tickets: 7 } }),
+  useStoreWallet: () => ({ data: { coins: 1500 } }),
 }));
 
 vi.mock('@/lib/queries/social.queries', () => ({
@@ -648,10 +648,9 @@ describe('AppShell — logout dialog wiring', () => {
 });
 
 describe('AppShell — chrome details', () => {
-  it('renders the navbar coins and tickets from the wallet query', () => {
+  it('renders the navbar coins from the wallet query and no ticket pill', () => {
     renderShell();
     expect(screen.getAllByText('1,500').length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: /Tickets.*3/i }).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('3').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /ticket/i })).toBeNull();
   });
 });

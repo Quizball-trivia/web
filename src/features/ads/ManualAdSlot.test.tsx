@@ -3,9 +3,6 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ManualAdSlot } from './ManualAdSlot';
 
-const member = vi.hoisted(() => ({ active: false }));
-vi.mock('@/stores/auth.store', () => ({ useAuthStore: () => 'authenticated' }));
-vi.mock('@/lib/queries/store.queries', () => ({ useStoreWallet: () => ({data: {premium:member}, isFetchedAfterMount:true}) }));
 const route = vi.hoisted(() => ({ pathname: '/play' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 
@@ -112,17 +109,4 @@ describe('manual ad lifecycle', () => {
     if (typeof callback === 'function') callback();
     expect(showChoices).toHaveBeenCalledOnce();
   });
-});
-
-it('does not request ads for Premium players', () => {
-  vi.stubEnv('NEXT_PUBLIC_ADSENSE_ENABLED', 'true');
-  member.active = true;
-  route.pathname = '/play';
-  try {
-    const view = render(<ManualAdSlot placement="lobby" />);
-    expect(view.container).toBeEmptyDOMElement();
-  } finally {
-    member.active = false;
-    vi.unstubAllEnvs();
-  }
 });

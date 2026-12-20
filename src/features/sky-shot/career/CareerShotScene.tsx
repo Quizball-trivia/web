@@ -2,10 +2,11 @@
 /* eslint-disable react-hooks/immutability -- scene objects (fog, sky, lights, materials) are written every frame, outside React */
 
 /**
- * Career Shot (prototype): Sky Shot played forward. The camera stands behind the player's own avatar; each kick sends
- * the ball on down the road, over the stand and into the next, bigger ground, and the avatar jogs in to take the next
- * one from where it stopped. It gets later on the way: a sunny backyard, a golden afternoon, dusk, then floodlit nights
- * for the Champions night and the World Cup final, where a perfect run ends in the net and the trophy rises.
+ * Career Shot (prototype): Sky Shot played forward as a footballer's career. The camera stands behind the player's own
+ * avatar; each kick sends the ball on down the road into the next chapter, and the avatar jogs in to take the next one
+ * from where it stopped. It gets later on the way: a sunny street cage, the academy's training ground, the reserves'
+ * bench in the afternoon, the debut at dusk, then floodlit nights for the big move, a Champions night and the World Cup
+ * final. A perfect run carries the ball into the Golden Ball gala, where the Golden Ball rises beside you.
  */
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -48,6 +49,8 @@ const LIGHTING = [
   { horizon: "#ff8a5c", zenith: "#29308a", sun: 1.0, sunColor: "#ff9e6a", night: 0.55 },
   { horizon: "#283070", zenith: "#060a24", sun: 0.25, sunColor: "#8fa6ff", night: 1 },
   { horizon: "#3a1f66", zenith: "#07041a", sun: 0.2, sunColor: "#b38bff", night: 1 },
+  // The gala: indoors at night, warm light from the stage.
+  { horizon: "#1c1030", zenith: "#04020c", sun: 0.3, sunColor: "#ffd9a0", night: 1 },
 ].map((l) => ({ ...l, horizon: new THREE.Color(l.horizon), zenith: new THREE.Color(l.zenith), sunColor: new THREE.Color(l.sunColor) }));
 
 /** Which ground the camera is at, as a fraction between centre spots. */

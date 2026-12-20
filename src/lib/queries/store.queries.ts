@@ -1,5 +1,3 @@
-import { MAX_TICKETS, nextTicketMs, ticketsOff } from "@/lib/tickets";
-import { SEASON_3_ENABLED } from "@/lib/config";
 import { useQuery } from "@tanstack/react-query";
 import {
   getStoreInventory,
@@ -7,11 +5,11 @@ import {
   listStoreProducts,
   type StoreInventoryResponse,
   type StoreProductResponse,
-  type StoreWalletResponse,
 } from "@/lib/repositories/store.repo";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { storage, STORAGE_KEYS } from "@/utils/storage";
 import { useAuthStore } from "@/stores/auth.store";
+import { toStoreWallet, type StoreWallet } from "./storeWallet";
 
 export interface StoreProductDTO {
   id: string;
@@ -38,13 +36,10 @@ export interface StoreInventoryItemDTO {
 }
 
 function getDisplayAmount(type: StoreProductResponse["type"], metadata: unknown): number {
-  if (type !== "coin_pack" && type !== "ticket_pack") return 1;
+  if (type !== "coin_pack") return 1;
   if (typeof metadata !== "object" || metadata === null) return 0;
 
-  const value = type === "coin_pack"
-    ? (metadata as { coins?: unknown }).coins
-    : (metadata as { tickets?: unknown }).tickets;
-
+  const value = (metadata as { coins?: unknown }).coins;
   if (typeof value !== "number" || !Number.isFinite(value)) return 0;
   return Math.max(0, Math.trunc(value));
 }
@@ -91,43 +86,30 @@ const STORE_WALLET_QUERY_OPTIONS = {
   refetchOnWindowFocus: true,
 } as const;
 
-type CachedWallet = {
-  ownerId?: string;
-  coins: number;
-  tickets: number;
-  ticketPurchaseCooldown?: StoreWalletResponse["ticketPurchaseCooldown"];
-  ticketsEnabled?: false;
-  updatedAt: number;
-};
+export type { StoreWallet };
 
-function readCachedWallet(): CachedWallet | null {
-  const cached = storage.get<CachedWallet | null>(STORAGE_KEYS.STORE_WALLET, null);
-  if (!cached) return null;
-  if (
-    typeof cached.coins !== "number" ||
-    typeof cached.tickets !== "number" ||
-    typeof cached.updatedAt !== "number"
-  ) {
+type CachedWallet = { ownerId: string; coins: number; updatedAt: number };
+
+
+function readCachedWallet(): Omit<CachedWallet, "ownerId"> | null {
+  const cached = storage.get<Partial<CachedWallet> | null>(STORAGE_KEYS.STORE_WALLET, null);
+  if (!cached || typeof cached.coins !== "number" || typeof cached.updatedAt !== "number") {
     return null;
   }
   // One copy is shared by every tab and account of this browser: only the signed-in account's own balance may show.
-  if (!SEASON_3_ENABLED) return cached;
   const ownerId = currentOwnerId();
   if (!ownerId || cached.ownerId !== ownerId) return null;
-  return cached;
+  return { coins: cached.coins, updatedAt: cached.updatedAt };
 }
 
 function currentOwnerId(): string | null {
   return useAuthStore.getState().user?.id ?? null;
 }
 
-function writeCachedWallet(wallet: StoreWalletResponse, ownerId?: string): void {
+function writeCachedWallet(wallet: StoreWallet, ownerId: string): void {
   storage.set(STORAGE_KEYS.STORE_WALLET, {
-    ...(ownerId ? { ownerId } : {}),
+    ownerId,
     coins: wallet.coins,
-    tickets: wallet.tickets,
-    ticketPurchaseCooldown: wallet.ticketPurchaseCooldown,
-    ...(wallet.ticketsEnabled === false ? { ticketsEnabled: false as const } : {}),
     updatedAt: Date.now(),
   } satisfies CachedWallet);
 }
@@ -155,24 +137,17 @@ export function useStoreProducts(enabled = true) {
 
 export const getStoreWalletQuery = () => ({
   queryKey: queryKeys.store.wallet(),
-  queryFn: async (): Promise<StoreWalletResponse> => {
+  queryFn: async (): Promise<StoreWallet> => {
     const ownerId = currentOwnerId();
-    const wallet: StoreWalletResponse = await getStoreWallet();
+    const response = await getStoreWallet();
+    const wallet = toStoreWallet(response);
     // A balance read for an account that has since signed out of this tab must not seed the next one.
-    if (!SEASON_3_ENABLED) writeCachedWallet(wallet);
-    else if (ownerId && currentOwnerId() === ownerId) writeCachedWallet(wallet, ownerId);
+    if (ownerId && currentOwnerId() === ownerId) writeCachedWallet(wallet, ownerId);
     return wallet;
   },
-  initialData: ((): StoreWalletResponse | undefined => {
+  initialData: ((): StoreWallet | undefined => {
     const cached = readCachedWallet();
-    if (!cached) return undefined;
-    return {
-      coins: cached.coins,
-      tickets: Math.min(cached.tickets, MAX_TICKETS),
-      ticketPurchaseCooldown: { canBuy: false, nextAvailableAt: null, remainingSeconds: 0, ticketsRemainingInWindow: 0 },
-      // Season 3 without tickets: kept so the first paint (from this cache) shows no ticket gate either.
-      ...(cached.ticketsEnabled === false ? { ticketsEnabled: false as const } : {}),
-    };
+    return cached ? { coins: cached.coins } : undefined;
   })(),
   initialDataUpdatedAt: readCachedWallet()?.updatedAt,
   ...STORE_WALLET_QUERY_OPTIONS,
@@ -180,16 +155,8 @@ export const getStoreWalletQuery = () => ({
 
 export function useStoreWallet(options?: { enabled?: boolean }) {
   const authStatus = useAuthStore((state) => state.status);
-  return useQuery<StoreWalletResponse>({
+  return useQuery<StoreWallet>({
     ...getStoreWalletQuery(),
-    // Refresh after the scheduled grant commits, including on the ranked rematch screen.
-    refetchInterval: ({ state: { data } }) => {
-      if (data?.premium?.active && data.premium.paidUntil) {
-        return Math.max(1000, Math.min(300_000, Date.parse(data.premium.paidUntil) - Date.now() + 500));
-      }
-      if (data?.premium?.state === "pending") return 30_000;
-      return data && !ticketsOff(data) && data.tickets < MAX_TICKETS ? nextTicketMs(Date.now()) + 3000 : false;
-    },
     enabled: authStatus === "authenticated" && options?.enabled !== false,
   });
 }

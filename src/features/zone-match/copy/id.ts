@@ -488,7 +488,7 @@ export const id: ZoneMatchCopy = {
     kickOff: "Mulai!",
     waitingFor: "Menunggu {name}…",
     revealedAtShowdown: "Gaya bermain mereka akan terungkap saat duel · {s} dtk",
-    queueNotice: "Ranked 2.0 beta — antrean uji coba tanpa taruhan RP atau tiket. Jika tidak ada pemain lain yang mencari lawan, kamu akan melawan bot latihan kami.",
+    queueNotice: "Ranked 2.0 beta — antrean uji coba tanpa taruhan RP. Jika tidak ada pemain lain yang mencari lawan, kamu akan melawan bot latihan kami.",
     notAvailable: "Ranked 2.0 belum tersedia",
     idleWarning: "Masih di sana? Jawab atau pilih sesuatu agar tetap bermain · pertandingan akan dinyatakan kalah dalam {s} dtk",
     helplinesTitle: "Bantuan",

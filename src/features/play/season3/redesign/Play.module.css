@@ -110,8 +110,6 @@
   font-size: 13px;
   font-weight: 500;
 }
-.tickets { color: #ffe494; font-weight: 600; }
-.tickets svg { transform: rotate(-20deg); }
 .skyc svg, .skyBadges .coin { flex: none; }
 .skyBadges {
   flex-wrap: wrap;

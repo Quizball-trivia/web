@@ -4,17 +4,15 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { notFound, useSearchParams } from "next/navigation";
 
-import { StoreOffers } from "@/features/store/PremiumStoreOffer";
 import { RoadBall3D } from "@/features/season-road/art/RoadBall3D";
 
-import { openPassSheet } from "@/features/season-road/PassPanel";
 import { PassDevUrl } from "@/features/season-road/PassDev";
 import { RoadDevPanel } from "@/features/season-road/RoadDevPanel";
 import { SeasonRoad } from "@/features/season-road/SeasonRoad";
 import { SeasonRoadEntry } from "@/features/season-road/SeasonRoadEntry";
 
-// Both the fixture XP and locale are set in the browser. Mount together so the offer
-// doesn't remount under a player who opens the dialog during hydration.
+// Both the fixture XP and locale are set in the browser. Mount together so the store strip
+// doesn't remount under a player who opens its dialog during hydration.
 const RoadDevFixture = dynamic(() => import("@/features/season-road/RoadDevPanel").then(m => m.RoadDevFixture), { ssr: false });
 
 /** `?capture=1`: still balls whose canvases a script saves as the tile pictures (public/assets/season-road). */
@@ -33,8 +31,6 @@ function BallCaptures() {
 /** `?banners=1`: the store strip, member and guest. */
 function BannerPreview() {
   const params = useSearchParams();
-  const offers = params?.get("offers");
-  if (offers === "1" || offers === "premium") return <StoreOffers onPreview={openPassSheet} previewPlans={offers === "premium"} />;
   if (params?.get("banners") !== "1") return null;
   return (
     <div className="space-y-3" data-banner-option="a">

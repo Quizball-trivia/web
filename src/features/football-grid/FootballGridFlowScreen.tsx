@@ -12,7 +12,6 @@ import { FormEvent, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSt
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Check, LoaderCircle, UserRoundSearch } from 'lucide-react';
-import { RankedTicketOffer } from '@/features/store/tickets/RankedTicketOffer';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import { QuitMatchModal } from '@/components/match/QuitMatchModal';
@@ -2924,10 +2923,6 @@ export function FootballGridFlowScreen() {
     const timer = window.setTimeout(() => router.replace('/play/friend'), 2_500);
     return () => window.clearTimeout(timer);
   }, [guestIdle, router]);
-
-  if (grid.error?.code === 'INSUFFICIENT_TICKETS') {
-    return <RankedTicketOffer onClose={() => router.replace('/play')} />;
-  }
 
   // A guest arriving from a room is still resolving its principal for a moment.
   const guestResolving = authStatus === 'anonymous' && principal.kind === 'none' && guestStatus !== 'refused' && GUEST_LOBBIES_ENABLED;

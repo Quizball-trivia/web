@@ -5,8 +5,7 @@ import type { ReactElement } from 'react';
 
 import { GameStageRouter } from '../GameStageRouter';
 
-// GameStageRouter reads the store wallet (Play Again ticket gate) via
-// TanStack Query, so renders need a QueryClientProvider.
+// GameStageRouter's child hooks use TanStack Query, so renders need a QueryClientProvider.
 function render(ui: ReactElement) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -18,12 +17,6 @@ function render(ui: ReactElement) {
       view.rerender(<QueryClientProvider client={queryClient}>{nextUi}</QueryClientProvider>),
   };
 }
-
-vi.mock('@/features/store/tickets/RankedTicketOffer', () => ({
-  RankedTicketOffer: ({ onPlayFriends }: { onPlayFriends: () => void }) => (
-    <div>Ranked ticket offer<button onClick={onPlayFriends}>Play friends</button></div>
-  ),
-}));
 
 const router = {
   push: vi.fn(),
@@ -42,15 +35,7 @@ type RealtimeResultsScreenMockProps = {
   finalWinnerId?: string | null;
   onMainMenu?: () => void;
   onPlayAgain?: () => void | Promise<void>;
-  playAgainDisabled?: boolean;
-  playAgainHint?: string | null;
-  ticketsOff?: boolean;
 };
-
-const ticketState = vi.hoisted(() => ({
-  season3: false,
-  wallet: { tickets: 3 } as { tickets: number; ticketsEnabled?: false },
-}));
 
 const realtimeResultsRenderProps = vi.hoisted(() => [] as RealtimeResultsScreenMockProps[]);
 const analyticsMocks = vi.hoisted(() => ({
@@ -90,7 +75,7 @@ function createInitialRealtimeMatchState() {
       ],
     },
     error: null,
-    cancelledMatch: null as { matchId: string; ticketRefunded: boolean } | null,
+    cancelledMatch: null as { matchId: string } | null,
     sessionState: { state: 'READY' },
     selfUserId: 'self-1',
     exitCompletedMatchToLobby: vi.fn(),
@@ -202,21 +187,6 @@ vi.mock('@/lib/queries/ranked.queries', () => ({
   useRankedProfile: () => ({ data: rankedProfileData }),
 }));
 
-vi.mock('@/lib/queries/store.queries', () => ({
-  useStoreWallet: () => ({ data: ticketState.wallet, isFetching: false }),
-  getStoreWalletQuery: () => ({
-    queryKey: ['store', 'wallet', ticketState.wallet.tickets, ticketState.wallet.ticketsEnabled],
-    queryFn: async () => ticketState.wallet,
-  }),
-}));
-
-vi.mock('@/lib/config', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/config')>()),
-  get SEASON_3_ENABLED() {
-    return ticketState.season3;
-  },
-}));
-
 vi.mock('@/lib/avatars', () => ({
   resolveAvatarUrl: (value: string | null | undefined) => value ?? 'avatar-fallback',
 }));
@@ -252,10 +222,9 @@ vi.mock('@/features/game/RealtimeResultsScreen', () => ({
 }));
 
 vi.mock('@/features/game/CancelledMatchScreen', () => ({
-  CancelledMatchScreen: (props: { onPlayAgain: () => void; onReturnToPlay: () => void; ticketRefunded: boolean }) => (
+  CancelledMatchScreen: (props: { onPlayAgain: () => void; onReturnToPlay: () => void }) => (
     <div>
       <div>Match Cancelled</div>
-      <div>Ticket refunded: {String(props.ticketRefunded)}</div>
       <button type="button" onClick={props.onPlayAgain}>Play Again</button>
       <button type="button" onClick={props.onReturnToPlay}>Return to Play</button>
     </div>
@@ -296,8 +265,6 @@ describe('GameStageRouter', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     realtimeResultsRenderProps.length = 0;
-    ticketState.season3 = false;
-    ticketState.wallet = { tickets: 3 };
     Object.assign(gameSessionState, createInitialGameSessionState());
     Object.assign(realtimeMatchState, createInitialRealtimeMatchState());
     Object.assign(rankedMatchmakingState, createInitialRankedMatchmakingState());
@@ -324,10 +291,7 @@ describe('GameStageRouter', () => {
       categoryIcon: '⚽',
     };
     realtimeMatchState.match = null as never;
-    realtimeMatchState.cancelledMatch = {
-      matchId: 'match-abandoned',
-      ticketRefunded: true,
-    };
+    realtimeMatchState.cancelledMatch = { matchId: 'match-abandoned' };
 
     render(<GameStageRouter />);
     fireEvent.click(screen.getByRole('button', { name: 'Play Again' }));
@@ -337,45 +301,6 @@ describe('GameStageRouter', () => {
     expect(realtimeMatchState.reset).toHaveBeenCalledTimes(1);
     expect(rankedMatchmakingState.clearRankedMatchmaking).toHaveBeenCalledTimes(1);
     expect(gameSessionState.setStage).toHaveBeenCalledWith('matchmaking');
-  });
-
-  it('opens the ticket offer instead of requeueing a cancelled match with no balance', async () => {
-    gameSessionState.stage = 'playing';
-    gameSessionState.config.matchType = 'ranked';
-    realtimeMatchState.match = null as never;
-    realtimeMatchState.cancelledMatch = { matchId: 'match-x', ticketRefunded: false };
-    ticketState.wallet = { tickets: 0 };
-    render(<GameStageRouter />);
-    fireEvent.click(screen.getByRole('button', { name: 'Play Again' }));
-    expect(await screen.findByText('Ranked ticket offer')).toBeInTheDocument();
-    expect(gameSessionState.setStage).not.toHaveBeenCalledWith('matchmaking');
-    expect(realtimeMatchState.reset).not.toHaveBeenCalled();
-  });
-
-  it('ignores a replay wallet response after the player exits', async () => {
-    gameSessionState.stage = 'playing';
-    gameSessionState.config.matchType = 'ranked';
-    realtimeMatchState.match = null as never;
-    realtimeMatchState.cancelledMatch = { matchId: 'match-x', ticketRefunded: true };
-    render(<GameStageRouter />);
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Play Again' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Return to Play' }));
-    });
-    expect(router.push).toHaveBeenCalledWith('/play');
-    expect(gameSessionState.setStage).not.toHaveBeenCalledWith('matchmaking');
-  });
-
-  it('rechecks the current player’s balance on Play after a late ticket refusal', () => {
-    gameSessionState.stage = 'matchmaking';
-    gameSessionState.config.matchType = 'ranked';
-    realtimeMatchState.match = null as never;
-    const view = render(<GameStageRouter />);
-    act(() => transitionMock.mock.calls.at(-1)?.[0].onRankedBlocked('no_tickets'));
-    gameSessionState.stage = 'idle';
-    view.rerender(<GameStageRouter />);
-    expect(router.replace).toHaveBeenLastCalledWith('/play?mode=ranked');
-    expect(socket.emit).not.toHaveBeenCalledWith('lobby:leave');
   });
 
   it('returns a reloaded dead match stage to play when the server session is idle', async () => {
@@ -709,7 +634,7 @@ describe('GameStageRouter', () => {
     expect(router.replace).not.toHaveBeenCalledWith('/play');
   });
 
-  describe('Season 3 without tickets', () => {
+  describe('Play Again without tickets', () => {
     function rankedResults() {
       gameSessionState.stage = 'finalResults';
       gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
@@ -728,66 +653,36 @@ describe('GameStageRouter', () => {
       } as unknown as typeof realtimeMatchState.match;
     }
 
-    it('Play Again on a ranked result needs no ticket, shows no ticket hint and requeues', async () => {
-      ticketState.season3 = true;
-      ticketState.wallet = { tickets: 0, ticketsEnabled: false };
+    it('requeues a ranked result straight away with no ticket props or wallet check', async () => {
       rankedResults();
 
       render(<GameStageRouter />);
-      const props = realtimeResultsRenderProps.at(-1);
-      expect(props?.playAgainDisabled).toBe(false);
-      expect(props?.playAgainHint).toBeNull();
-      expect(props?.ticketsOff).toBe(true);
+      const props = realtimeResultsRenderProps.at(-1) as Record<string, unknown> | undefined;
+      expect(props).not.toHaveProperty('playAgainDisabled');
+      expect(props).not.toHaveProperty('playAgainHint');
+      expect(props).not.toHaveProperty('ticketsOff');
 
       await act(async () => {
-        await props?.onPlayAgain?.();
+        await realtimeResultsRenderProps.at(-1)?.onPlayAgain?.();
       });
       expect(toastMocks.error).not.toHaveBeenCalled();
+      expect(analyticsMocks.markRankedQueueIntent).toHaveBeenCalledWith('play_again');
+      expect(analyticsMocks.trackRankedPlayAgainClicked).toHaveBeenCalledWith(
+        expect.not.objectContaining({ cachedTickets: expect.anything() }),
+      );
       expect(gameSessionState.setStage).toHaveBeenCalledWith('matchmaking');
     });
 
-    it('a cancelled ranked match shows no ticket refund', () => {
-      ticketState.season3 = true;
-      ticketState.wallet = { tickets: 0, ticketsEnabled: false };
+    it('requeues a cancelled ranked match on Play Again', () => {
       gameSessionState.stage = 'playing';
       gameSessionState.config = { ...gameSessionState.config, matchType: 'ranked' };
       realtimeMatchState.match = null as never;
-      realtimeMatchState.cancelledMatch = { matchId: 'match-x', ticketRefunded: true };
+      realtimeMatchState.cancelledMatch = { matchId: 'match-x' };
 
       render(<GameStageRouter />);
-      expect(screen.getByText('Ticket refunded: false')).toBeInTheDocument();
-    });
-
-    it('keeps the ticket gate when the web flag is off, even if the server reports no tickets', async () => {
-      ticketState.season3 = false;
-      ticketState.wallet = { tickets: 0, ticketsEnabled: false };
-      rankedResults();
-
-      render(<GameStageRouter />);
-      const props = realtimeResultsRenderProps.at(-1);
-      expect(props?.playAgainDisabled).toBe(false);
-      expect(props?.ticketsOff).toBe(false);
-      await act(async () => {
-        await props?.onPlayAgain?.();
-      });
-      expect(screen.getByText('Ranked ticket offer')).toBeInTheDocument();
-      expect(gameSessionState.setStage).not.toHaveBeenCalledWith('matchmaking');
-    });
-
-    it('keeps the ticket gate when the wallet has no ticketsEnabled field', async () => {
-      ticketState.season3 = true;
-      ticketState.wallet = { tickets: 0 };
-      rankedResults();
-
-      render(<GameStageRouter />);
-      const props = realtimeResultsRenderProps.at(-1);
-      expect(props?.playAgainDisabled).toBe(false);
-      await act(async () => { await props?.onPlayAgain?.(); });
-      expect(screen.getByText('Ranked ticket offer')).toBeInTheDocument();
-      expect(gameSessionState.setStage).not.toHaveBeenCalledWith('matchmaking');
-      fireEvent.click(screen.getByRole('button', { name: 'Play friends' }));
-      expect(socket.emit).toHaveBeenCalledWith('match:final_results_ack', expect.objectContaining({ matchId: 'match-1' }));
-      expect(router.replace).toHaveBeenCalledWith('/play/friend');
+      fireEvent.click(screen.getByRole('button', { name: 'Play Again' }));
+      expect(gameSessionState.setStage).toHaveBeenCalledWith('matchmaking');
+      expect(router.replace).not.toHaveBeenCalled();
     });
   });
 });

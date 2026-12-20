@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { Bell, Check, ChevronRight, Flame, Target, Ticket } from "lucide-react";
+import { Bell, Check, ChevronRight, Flame, Target, Trophy } from "lucide-react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getWeekendLeagueCurrent } from "@/lib/api/endpoints";
@@ -510,7 +510,7 @@ export function DailyChallengeCompleteModalContent({
             <div className="flex items-center gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center text-brand-yellow">
                 {isWeekendLeagueQualified || isWeekendLeagueEntered ? (
-                  <Ticket className="size-6" aria-hidden />
+                  <Trophy className="size-6" aria-hidden />
                 ) : (
                   <Target className="size-6" aria-hidden />
                 )}

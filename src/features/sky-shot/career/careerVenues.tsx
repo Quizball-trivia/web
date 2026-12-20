@@ -76,28 +76,6 @@ function RoofRing({ hl, hw, reach, y, color, light = "#f4f8ff" }: { hl: number; 
 
 /* ── 1. the backyard ── */
 
-function Fence({ from, to, height = 1.8, color = "#a87a4d" }: { from: [number, number]; to: [number, number]; height?: number; color?: string }) {
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
-  const planks = Math.floor(length / 0.32);
-  return (
-    <group position={[from[0], 0, from[1]]} rotation={[0, yaw, 0]}>
-      {Array.from({ length: planks }, (_, i) => (
-        <mesh key={i} position={[(i + 0.5) * (length / planks), height / 2 + (i % 3 === 0 ? 0.04 : 0), 0]}>
-          <boxGeometry args={[length / planks - 0.03, height + (i % 3 === 0 ? 0.08 : 0), 0.06]} />
-          <meshStandardMaterial color={i % 2 ? color : "#b88a5a"} roughness={0.95} />
-        </mesh>
-      ))}
-      {[0.35, height - 0.3].map((y) => (
-        <mesh key={y} position={[length / 2, y, -0.06]}>
-          <boxGeometry args={[length, 0.1, 0.05]} />
-          <meshStandardMaterial color="#7d5634" roughness={1} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 function Tree({ x, z, scale = 1, color = "#3f8a3a" }: { x: number; z: number; scale?: number; color?: string }) {
   return (
     <group position={[x, 0, z]} scale={scale}>
@@ -115,119 +93,10 @@ function Tree({ x, z, scale = 1, color = "#3f8a3a" }: { x: number; z: number; sc
   );
 }
 
-const SHIRTS = ["#e63946", "#2f6fe0", "#ffd24a", "#ffffff", "#2a9d8f"];
-
-function WashingLine() {
-  const shirts = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    shirts.current?.children.forEach((shirt, i) => { shirt.rotation.x = Math.sin(clock.elapsedTime * 1.6 + i) * 0.18; });
-  });
-  return (
-    <group position={[-2.6, 0, -0.5]} rotation={[0, Math.PI / 2, 0]}>
-      {[-3.6, 3.6].map((x) => (
-        <group key={x} position={[x, 0, 0]}>
-          <mesh position={[0, 1.25, 0]}>
-            <cylinderGeometry args={[0.05, 0.05, 2.5, 6]} />
-            <meshStandardMaterial color="#c9ced6" metalness={0.5} roughness={0.4} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position={[0, 2.4, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.01, 0.01, 7.2, 4]} />
-        <meshBasicMaterial color="#e8e8e8" />
-      </mesh>
-      <group ref={shirts}>
-        {SHIRTS.map((color, i) => (
-          <group key={color + i} position={[-2.6 + i * 1.3, 2.4, 0]}>
-            <mesh position={[0, -0.38, 0]}>
-              <planeGeometry args={[0.62, 0.72]} />
-              <meshStandardMaterial color={color} side={THREE.DoubleSide} roughness={0.9} />
-            </mesh>
-            <mesh position={[0, -0.12, 0]}>
-              <planeGeometry args={[0.95, 0.22]} />
-              <meshStandardMaterial color={color} side={THREE.DoubleSide} roughness={0.9} />
-            </mesh>
-          </group>
-        ))}
-      </group>
-    </group>
-  );
-}
-
 /** Neighbours (and family) watching: fans standing on the ground. */
 function Watchers({ seats, atlas, seed, hype = 0.3 }: { seats: Seat[]; atlas: Atlas; seed: number; hype?: number }) {
   if (!atlas) return null;
   return <Crowd seats={seats} atlas={atlas} hype={hype} seed={seed} />;
-}
-
-function Backyard({ v, atlas }: { v: Venue; atlas: Atlas }) {
-  const { hl, hw, depth } = v;
-  const wallX = -(hw + 1.2);
-  const watchers = useMemo<Seat[]>(() => [
-    { x: hw + 1.55, y: 0.75, z: -3.5, yaw: -Math.PI / 2 },
-    { x: hw + 1.55, y: 0.75, z: -2.6, yaw: -Math.PI / 2 },
-    { x: wallX + 1.0, y: 0, z: 3.6, yaw: Math.PI / 2 },
-  ], [hw, wallX]);
-  return (
-    <group>
-      <Pitch hl={hl} hw={hw} style="lawn" margin={1.4} surround="#4f8a35" />
-      {/* The house along the left: a pale wall with windows and the back door. */}
-      <group position={[wallX - 1.2, 0, 0]}>
-        <mesh position={[0, 2.8, 0]}>
-          <boxGeometry args={[2.4, 5.6, 2 * hl + 6]} />
-          <meshStandardMaterial color="#eadcc0" roughness={0.95} />
-        </mesh>
-        <mesh position={[0.2, 6, 0]} rotation={[0, 0, 0.5]}>
-          <boxGeometry args={[3.2, 0.25, 2 * hl + 6.4]} />
-          <meshStandardMaterial color="#9c4a32" roughness={0.9} />
-        </mesh>
-        {[-5, -1.5, 2, 5.5].map((z) => (
-          <group key={z} position={[1.22, 0, z]}>
-            <mesh position={[0, 3.6, 0]}>
-              <boxGeometry args={[0.06, 1.2, 1.1]} />
-              <meshStandardMaterial color="#9fc6e8" roughness={0.2} metalness={0.3} emissive="#ffd9a0" emissiveIntensity={0.15} />
-            </mesh>
-            <mesh position={[0, 3.6, 0]}>
-              <boxGeometry args={[0.08, 1.35, 1.25]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.6} />
-            </mesh>
-          </group>
-        ))}
-        <mesh position={[1.22, 1.05, 3.6]}>
-          <boxGeometry args={[0.08, 2.1, 1.0]} />
-          <meshStandardMaterial color="#4a6b8a" roughness={0.7} />
-        </mesh>
-      </group>
-      {/* Fences: the neighbour's side and the far end the ball has to clear. */}
-      <Fence from={[hw + 1.2, hl + depth]} to={[hw + 1.2, -(hl + depth)]} />
-      <Fence from={[wallX, -(hl + depth)]} to={[hw + 1.2, -(hl + depth)]} />
-      <Goal z={-hl + 0.6} facing={1} w={2.4} h={1.25} depth={0.9} post={0.05} />
-      <WashingLine />
-      {/* The shed and the tree in the far corners, bushes along the fence. */}
-      <group position={[hw - 0.6, 0, -hl - 0.6]}>
-        <mesh position={[0, 1.1, 0]}>
-          <boxGeometry args={[2.2, 2.2, 2]} />
-          <meshStandardMaterial color="#7b5a3a" roughness={1} />
-        </mesh>
-        <mesh position={[0, 2.5, 0]} rotation={[0, Math.PI / 4, 0]}>
-          <coneGeometry args={[1.75, 0.9, 4]} />
-          <meshStandardMaterial color="#5a3d26" roughness={1} />
-        </mesh>
-        <mesh position={[-1.11, 0.9, 0.2]}>
-          <boxGeometry args={[0.04, 1.7, 0.8]} />
-          <meshStandardMaterial color="#5a3d26" roughness={1} />
-        </mesh>
-      </group>
-      <Tree x={wallX + 1.6} z={-hl - 0.4} scale={1.1} />
-      {[-4, -1, 2, 5].map((z) => (
-        <mesh key={z} position={[hw + 0.6, 0.4, z]}>
-          <icosahedronGeometry args={[0.55, 1]} />
-          <meshStandardMaterial color="#3d7d34" roughness={0.9} flatShading />
-        </mesh>
-      ))}
-      <Watchers seats={watchers} atlas={atlas} seed={3} />
-    </group>
-  );
 }
 
 /* ── 2. the park pitch ── */
@@ -517,52 +386,8 @@ function Fireworks({ hl, hw, height, boost }: { hl: number; hw: number; height: 
   );
 }
 
-const CUP = [[0, 0], [0.62, 0], [0.62, 0.22], [0.4, 0.3], [0.24, 0.42], [0.16, 0.7], [0.14, 1.0], [0.22, 1.12], [0.46, 1.3], [0.62, 1.6], [0.66, 1.95], [0.6, 2.1], [0.56, 2.06], [0.58, 1.92], [0.52, 1.62], [0.38, 1.38], [0, 1.3]]
-  .map(([x, y]) => new THREE.Vector2(x, y));
-
-/** The cup on its plinth, rising and turning once the run is won. */
 const GOLD = "#ffcf4a";
 const GOLD_GLOW = "#b87a12";
-
-export function Trophy({ z, won }: { z: number; won: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  const cup = useMemo(() => new THREE.LatheGeometry(CUP, 40), []);
-  useEffect(() => () => cup.dispose(), [cup]);
-  const risen = useRef(0);
-  useFrame(({ clock }, dt) => {
-    risen.current = THREE.MathUtils.damp(risen.current, won ? 1 : 0, 2.2, Math.min(dt, 0.1));
-    if (group.current) {
-      group.current.position.y = -2.6 + risen.current * 2.6;
-      group.current.rotation.y = clock.elapsedTime * 0.8;
-      group.current.visible = risen.current > 0.01;
-    }
-  });
-  return (
-    <group position={[-3.2, 0, z]}>
-      <group ref={group}>
-        <mesh position={[0, 0.45, 0]}>
-          <cylinderGeometry args={[0.7, 0.8, 0.9, 24]} />
-          <meshStandardMaterial color="#20243a" roughness={0.35} metalness={0.2} />
-        </mesh>
-        <mesh position={[0, 0.88, 0]}>
-          <cylinderGeometry args={[0.72, 0.72, 0.06, 24]} />
-          <meshStandardMaterial color={GOLD} emissive={GOLD_GLOW} emissiveIntensity={0.9} metalness={0.5} roughness={0.3} />
-        </mesh>
-        <mesh geometry={cup} position={[0, 1, 0]}>
-          <meshStandardMaterial color={GOLD} emissive={GOLD_GLOW} emissiveIntensity={0.9} metalness={0.5} roughness={0.3} />
-        </mesh>
-        <pointLight position={[1.6, 2.6, 2]} intensity={14} distance={7} color="#fff1c4" />
-        {[-1, 1].map((side) => (
-          <mesh key={side} position={[side * 0.68, 2.55, 0]} rotation={[0, 0, side * 0.2]}>
-            <torusGeometry args={[0.3, 0.06, 10, 24, Math.PI * 1.3]} />
-            <meshStandardMaterial color={GOLD} emissive={GOLD_GLOW} emissiveIntensity={0.9} metalness={0.5} roughness={0.3} />
-          </mesh>
-        ))}
-        <Glow position={[0, 2.4, 0]} size={5} color="#ffe08a" />
-      </group>
-    </group>
-  );
-}
 
 /** Gold and white confetti falling over the winner. */
 export function Confetti({ at, on }: { at: number; on: boolean }) {
@@ -614,6 +439,407 @@ function Final({ v, atlas, won }: { v: Venue; atlas: Atlas; won: boolean }) {
       <Tifo hl={v.hl} hw={v.hw} lines={["THE FINAL", "WRITE YOUR NAME"]} colors={["#7a1426", "#d4a63a", "#ffffff"]} />
       <Searchlights hl={v.hl} hw={v.hw} color="#ffe2a0" count={8} height={36} />
       <Fireworks hl={v.hl} hw={v.hw} height={30} boost={won} />
+    </group>
+  );
+}
+
+
+/* ── career set dressing ── */
+
+/** A painted board or screen: big text, an optional second line. */
+function Sign({ position, rotation = [0, 0, 0], w, h, text, sub, bg, fg, glow = false }: {
+  position: [number, number, number]; rotation?: [number, number, number]; w: number; h: number; text: string; sub?: string; bg: string; fg: string; glow?: boolean;
+}) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = Math.max(64, Math.round((1024 * h) / w));
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const big = Math.min(canvas.height * (sub ? 0.5 : 0.66), (canvas.width * 1.6) / Math.max(4, text.length));
+    ctx.font = `900 ${big}px sans-serif`;
+    ctx.fillText(text, canvas.width / 2, canvas.height * (sub ? 0.4 : 0.52));
+    if (sub) {
+      ctx.font = `800 ${big * 0.36}px sans-serif`;
+      ctx.fillText(sub, canvas.width / 2, canvas.height * 0.78);
+    }
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [w, h, text, sub, bg, fg]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <mesh position={position} rotation={rotation}>
+      <planeGeometry args={[w, h]} />
+      {glow ? <meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide} /> : <meshStandardMaterial map={texture} roughness={0.8} side={THREE.DoubleSide} />}
+    </mesh>
+  );
+}
+
+let wireTexture: THREE.Texture | null = null;
+function getWire() {
+  if (wireTexture) return wireTexture;
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  ctx.strokeStyle = "rgba(200,206,214,0.9)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(64, 64); ctx.moveTo(64, 0); ctx.lineTo(0, 64);
+  ctx.stroke();
+  wireTexture = new THREE.CanvasTexture(canvas);
+  wireTexture.wrapS = wireTexture.wrapT = THREE.RepeatWrapping;
+  return wireTexture;
+}
+
+/** One side of a chain-link cage: posts, a top rail and see-through wire. */
+function CageSide({ from, to, height }: { from: [number, number]; to: [number, number]; height: number }) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
+  const wire = useMemo(() => {
+    const t = getWire().clone();
+    t.repeat.set(length / 0.35, height / 0.35);
+    t.needsUpdate = true;
+    return t;
+  }, [length, height]);
+  useEffect(() => () => wire.dispose(), [wire]);
+  const posts = Math.max(1, Math.round(length / 2.5));
+  return (
+    <group position={[from[0], 0, from[1]]} rotation={[0, yaw, 0]}>
+      <mesh position={[length / 2, height / 2, 0]}>
+        <planeGeometry args={[length, height]} />
+        <meshStandardMaterial map={wire} transparent alphaTest={0.3} side={THREE.DoubleSide} metalness={0.6} roughness={0.5} />
+      </mesh>
+      {Array.from({ length: posts + 1 }, (_, i) => (
+        <mesh key={i} position={[(i * length) / posts, height / 2, 0]}>
+          <cylinderGeometry args={[0.05, 0.05, height, 6]} />
+          <meshStandardMaterial color="#7d8590" metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+      <mesh position={[length / 2, height, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.04, 0.04, length, 6]} />
+        <meshStandardMaterial color="#7d8590" metalness={0.6} roughness={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+/** A block of flats with lit windows (they light up as it gets dark). */
+function Flats({ x, z, w, d, h, color }: { x: number; z: number; w: number; d: number; h: number; color: string }) {
+  const windows = useMemo(() => {
+    const t = getWindows().clone();
+    t.repeat.set(Math.max(1, Math.round(d / 3)), Math.max(1, Math.round(h / 3)));
+    t.needsUpdate = true;
+    return t;
+  }, [d, h]);
+  useEffect(() => () => windows.dispose(), [windows]);
+  const material = useRef<THREE.MeshStandardMaterial>(null);
+  useFrame(() => { if (material.current) material.current.emissiveIntensity = 0.25 + nightness.value * 0.9; });
+  return (
+    <mesh position={[x, h / 2, z]}>
+      <boxGeometry args={[w, h, d]} />
+      <meshStandardMaterial ref={material} color={color} roughness={0.9} emissiveMap={windows} emissive="#ffffff" emissiveIntensity={0.25} />
+    </mesh>
+  );
+}
+
+function StreetLamp({ x, z, lean = 1 }: { x: number; z: number; lean?: 1 | -1 }) {
+  return (
+    <group position={[x, 0, z]}>
+      <mesh position={[0, 2.6, 0]}>
+        <cylinderGeometry args={[0.07, 0.09, 5.2, 6]} />
+        <meshStandardMaterial color="#2b2f36" metalness={0.5} roughness={0.5} />
+      </mesh>
+      <mesh position={[-lean * 0.5, 5.15, 0]}>
+        <boxGeometry args={[1.1, 0.12, 0.3]} />
+        <meshStandardMaterial color="#2b2f36" metalness={0.5} roughness={0.5} />
+      </mesh>
+      <Glow position={[-lean * 0.9, 5.0, 0]} size={2.4} color="#ffd9a0" />
+    </group>
+  );
+}
+
+/* ── 1. street football: the cage on the estate ── */
+
+function StreetCage({ v, atlas }: { v: Venue; atlas: Atlas }) {
+  const { hl, hw, depth } = v;
+  const cx = hw + 0.6;
+  const cz = hl + 0.6;
+  const kids = useMemo<Seat[]>(() => [
+    { x: cx + 0.7, y: 0, z: -4.2, yaw: -Math.PI / 2 },
+    { x: cx + 0.7, y: 0, z: -3.3, yaw: -Math.PI / 2 },
+    { x: cx + 0.7, y: 0, z: 2.5, yaw: -Math.PI / 2 },
+    { x: -(cx + 0.7), y: 0, z: -1.5, yaw: Math.PI / 2 },
+    { x: -(cx + 0.7), y: 0, z: -0.6, yaw: Math.PI / 2 },
+  ], [cx]);
+  return (
+    <group>
+      <Pitch hl={hl} hw={hw} style="street" margin={1.4} surround="#5a5d64" />
+      <CageSide from={[cx, cz]} to={[cx, -cz]} height={3.2} />
+      <CageSide from={[-cx, -cz]} to={[-cx, cz]} height={3.2} />
+      <CageSide from={[cx, -cz]} to={[-cx, -cz]} height={3.2} />
+      <Goal z={-hl + 0.4} facing={1} w={3} h={1.9} depth={0.6} color="#a6adb7" net={false} post={0.06} />
+      <Goal z={hl - 0.4} facing={-1} w={3} h={1.9} depth={0.6} color="#a6adb7" net={false} post={0.06} />
+      {/* The estate round it: flats on both sides, a painted wall behind the far end. */}
+      <Flats x={hw + 8} z={-2} w={7} d={2 * hl + 4} h={16} color="#b9a58f" />
+      <Flats x={-(hw + 8)} z={1} w={7} d={2 * hl + 2} h={13} color="#a89c8c" />
+      <Sign position={[0, 1.9, -(hl + depth + 0.4)]} w={2 * hw + 3} h={3.6} text="STREET 10" sub="NO RULES · NO REF · NEXT GOAL WINS" bg="#2d2f6b" fg="#ffd24a" />
+      <StreetLamp x={cx + 1.2} z={-hl} lean={1} />
+      <StreetLamp x={-(cx + 1.2)} z={hl * 0.2} lean={-1} />
+      <Watchers seats={kids} atlas={atlas} seed={4} hype={0.45} />
+    </group>
+  );
+}
+
+/* ── 2. the academy's training ground ── */
+
+function Cone({ x, z, color = "#ff7a1a" }: { x: number; z: number; color?: string }) {
+  return (
+    <mesh position={[x, 0.17, z]}>
+      <coneGeometry args={[0.13, 0.34, 10]} />
+      <meshStandardMaterial color={color} roughness={0.7} />
+    </mesh>
+  );
+}
+
+function Mannequin({ x, z }: { x: number; z: number }) {
+  return (
+    <group position={[x, 0, z]}>
+      <mesh position={[0, 0.8, 0]}>
+        <capsuleGeometry args={[0.2, 1.0, 4, 10]} />
+        <meshStandardMaterial color="#ffd23f" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 1.65, 0]}>
+        <sphereGeometry args={[0.16, 12, 10]} />
+        <meshStandardMaterial color="#ffd23f" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.06, 0]}>
+        <cylinderGeometry args={[0.32, 0.32, 0.12, 14]} />
+        <meshStandardMaterial color="#1d2a44" roughness={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
+function Academy({ v, atlas }: { v: Venue; atlas: Atlas }) {
+  const { hl, hw } = v;
+  const slalom = useMemo(() => Array.from({ length: 9 }, (_, i) => [i % 2 ? 3.2 : 4.4, hl - 3 - i * 1.6] as [number, number]), [hl]);
+  const grid = useMemo(() => {
+    const out: Array<[number, number, string]> = [];
+    for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) out.push([-3.4 - i * 1.4, -2 - j * 1.4, (i + j) % 2 ? "#ffd23f" : "#2f6fe0"]);
+    return out;
+  }, []);
+  return (
+    <group>
+      <Park v={v} atlas={atlas} />
+      {slalom.map(([x, z], i) => <Cone key={`s${i}`} x={x} z={z} />)}
+      {grid.map(([x, z, c], i) => <Cone key={`g${i}`} x={x} z={z} color={c} />)}
+      {[2.6, 3.4, 4.2, 5.0].map((x) => <Mannequin key={x} x={x} z={-hl * 0.55} />)}
+      {/* Two mini goals for the small-sided game, side by side off the road. */}
+      {[-6, 6].map((x) => (
+        <group key={x} position={[x, 0, -hl * 0.3]}>
+          <Goal z={0} facing={1} w={1.8} h={1.0} depth={0.7} post={0.04} />
+        </group>
+      ))}
+      {/* A net bag of balls by the halfway line. */}
+      {Array.from({ length: 7 }, (_, i) => (
+        <mesh key={i} position={[-(hw - 0.8) + (i % 3) * 0.26, 0.13 + Math.floor(i / 3) * 0.2, 1.5 + (i % 2) * 0.2]}>
+          <sphereGeometry args={[0.13, 12, 10]} />
+          <meshStandardMaterial color="#f4f6fa" roughness={0.5} />
+        </mesh>
+      ))}
+      <Sign position={[-(hw + 3.2), 1.6, hl * 0.25]} rotation={[0, Math.PI / 2, 0]} w={7} h={2.2} text="ACADEMY" sub="TRAINING GROUND · U18" bg="#0f3d2a" fg="#ffffff" />
+    </group>
+  );
+}
+
+/* ── 3. on the bench: the reserves' ground and its dugout ── */
+
+function Dugout({ x, z, atlas }: { x: number; z: number; atlas: Atlas }) {
+  const subs = useMemo<Seat[]>(() => Array.from({ length: 6 }, (_, i) => ({ x: x + 0.45, y: 0.15, z: z - 2.2 + i * 0.85, yaw: -Math.PI / 2 })), [x, z]);
+  return (
+    <group>
+      <group position={[x, 0, z]}>
+        <mesh position={[0.9, 1.1, 0]}>
+          <boxGeometry args={[0.15, 2.2, 6.2]} />
+          <meshStandardMaterial color="#1d3fd6" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.15, 2.15, 0]} rotation={[0, 0, -0.18]}>
+          <boxGeometry args={[1.7, 0.06, 6.2]} />
+          <meshStandardMaterial color="#cfe3ff" transparent opacity={0.45} roughness={0.1} />
+        </mesh>
+        {[-3.05, 3.05].map((dz) => (
+          <mesh key={dz} position={[0.15, 1.1, dz]}>
+            <boxGeometry args={[1.6, 2.2, 0.06]} />
+            <meshStandardMaterial color="#cfe3ff" transparent opacity={0.35} roughness={0.1} />
+          </mesh>
+        ))}
+        <mesh position={[0.55, 0.45, 0]}>
+          <boxGeometry args={[0.6, 0.12, 5.8]} />
+          <meshStandardMaterial color="#e8ecf4" roughness={0.6} />
+        </mesh>
+      </group>
+      <Watchers seats={subs} atlas={atlas} seed={12} hype={0.08} />
+      {/* The fourth official's board: your number, waiting to come on. */}
+      <Sign position={[x - 1.4, 1.5, z - 4]} rotation={[0, -Math.PI / 2 + 0.5, 0]} w={1.3} h={0.8} text="IN 23" bg="#101418" fg="#3ee07f" glow />
+    </group>
+  );
+}
+
+function Bench({ v, atlas }: { v: Venue; atlas: Atlas }) {
+  return (
+    <group>
+      <Town v={v} atlas={atlas} />
+      <Dugout x={5.2} z={-v.hl * 0.34} atlas={atlas} />
+      <Sign position={[-4.6, 0.55, -v.hl * 0.35]} rotation={[0, Math.PI / 2 - 0.5, 0]} w={5} h={0.8} text="RESERVES · SUNDAY 11:00" bg="#ffe500" fg="#0b1440" />
+    </group>
+  );
+}
+
+/* ── 4–5. the debut and the big move ── */
+
+function Debut({ v, atlas }: { v: Venue; atlas: Atlas }) {
+  return (
+    <group>
+      <Local v={v} atlas={atlas} />
+      <Tifo hl={v.hl} hw={v.hw} lines={["DEBUT DAY", "WELCOME TO THE FIRST TEAM"]} colors={["#c8102e", "#ffffff", "#0b1440"]} />
+    </group>
+  );
+}
+
+function BigMove({ v, atlas }: { v: Venue; atlas: Atlas }) {
+  return (
+    <group>
+      <League v={v} atlas={atlas} />
+      <Tifo hl={v.hl} hw={v.hw} lines={["NEW SIGNING", "THE NUMBER 10 IS YOURS"]} colors={["#1f4fb8", "#ffffff", "#ffd24a"]} />
+    </group>
+  );
+}
+
+/* ── 8. the Golden Ball gala ── */
+
+function Gala({ v, atlas, won }: { v: Venue; atlas: Atlas; won: boolean }) {
+  const { hl, hw, depth } = v;
+  const wallX = hw + depth;
+  const wallZ = hl + depth;
+  const guests = useMemo<Seat[]>(() => {
+    const out: Seat[] = [];
+    const random = seeded(88);
+    for (const side of [-1, 1]) for (let row = 0; row < 5; row += 1) for (let z = -hl + 8; z <= hl - 1; z += 1.05) {
+      if (random() < 0.88) out.push({ x: side * (4.6 + row * 1.15), y: 0.3 + row * 0.3, z, yaw: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+    }
+    return out;
+  }, [hl]);
+  const ropes = useMemo(() => {
+    const out: number[] = [];
+    for (let z = hl - 1; z > -hl + 7; z -= 2.2) out.push(z);
+    return out;
+  }, [hl]);
+  return (
+    <group>
+      {/* Polished floor, the red carpet down the middle, guests on raked rows either side. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
+        <planeGeometry args={[2 * wallX, 2 * wallZ]} />
+        <meshStandardMaterial color="#140d1c" roughness={0.25} metalness={0.5} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} receiveShadow>
+        <planeGeometry args={[3.2, 2 * wallZ]} />
+        <meshStandardMaterial color="#a3101f" roughness={0.9} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 7.1, 0.15, 1]}>
+          <boxGeometry args={[6.2, 0.3, 2 * hl - 4]} />
+          <meshStandardMaterial color="#1e1428" roughness={0.8} />
+        </mesh>
+      ))}
+      {ropes.map((z) => [-1, 1].map((side) => (
+        <group key={`${z}:${side}`} position={[side * 1.9, 0, z]}>
+          <mesh position={[0, 0.5, 0]}>
+            <cylinderGeometry args={[0.05, 0.08, 1, 8]} />
+            <meshStandardMaterial color="#e0b340" metalness={0.8} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.88, -1.1]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.03, 0.03, 2.2, 6]} />
+            <meshStandardMaterial color="#8e0f1c" roughness={0.6} />
+          </mesh>
+        </group>
+      )))}
+      <Watchers seats={guests} atlas={atlas} seed={81} hype={won ? 0.9 : 0.15} />
+      {/* The hall: dark walls, a doorway with the night's name over it, the stage and its screen at the far end. */}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * wallX, 5, 0]}>
+          <boxGeometry args={[0.4, 10, 2 * wallZ]} />
+          <meshStandardMaterial color="#1b1326" roughness={0.8} />
+        </mesh>
+      ))}
+      <mesh position={[0, 5, -wallZ]}>
+        <boxGeometry args={[2 * wallX, 10, 0.4]} />
+        <meshStandardMaterial color="#1b1326" roughness={0.8} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * (wallX + 5) / 2, 5, wallZ]}>
+          <boxGeometry args={[wallX - 5, 10, 0.4]} />
+          <meshStandardMaterial color="#1b1326" roughness={0.8} />
+        </mesh>
+      ))}
+      <mesh position={[0, 9, wallZ]}>
+        <boxGeometry args={[10, 2, 0.4]} />
+        <meshStandardMaterial color="#1b1326" roughness={0.8} />
+      </mesh>
+      <Sign position={[0, 9, wallZ + 0.22]} w={9.4} h={1.6} text="GOLDEN BALL GALA" bg="#120c18" fg="#f4c430" glow />
+      <mesh position={[0, 0.5, -hl + 3]}>
+        <boxGeometry args={[14, 1, 6]} />
+        <meshStandardMaterial color="#241a30" roughness={0.5} metalness={0.3} />
+      </mesh>
+      <mesh position={[0, 1.0, -hl + 6.02]}>
+        <boxGeometry args={[14, 0.08, 0.06]} />
+        <meshStandardMaterial color="#f4c430" emissive="#b87a12" emissiveIntensity={1} />
+      </mesh>
+      <Sign position={[0, 5.2, -wallZ + 0.25]} w={16} h={6.4} text="GOLDEN BALL" sub="THE BEST PLAYER IN THE WORLD" bg="#0d0814" fg="#f4c430" glow />
+      {[-6, 0, 6].map((z) => <Glow key={z} position={[0, 8.6, z]} size={4.5} color="#ffe2a8" />)}
+      <pointLight position={[0, 7, 2]} intensity={60} distance={28} color="#ffdca0" />
+      <pointLight position={[0, 6, -hl + 4]} intensity={50} distance={20} color="#ffe9c0" />
+      <Searchlights hl={hl - 10} hw={hw - 10} color="#ffd77a" count={6} height={11} />
+    </group>
+  );
+}
+
+/** The Golden Ball on its plinth, rising and turning once the run is won. */
+export function GoldenBallAward({ z, won }: { z: number; won: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const risen = useRef(0);
+  useFrame(({ clock }, dt) => {
+    risen.current = THREE.MathUtils.damp(risen.current, won ? 1 : 0, 2.2, Math.min(dt, 0.1));
+    if (group.current) {
+      group.current.position.y = -2.6 + risen.current * 2.6;
+      group.current.rotation.y = clock.elapsedTime * 0.8;
+      group.current.visible = risen.current > 0.01;
+    }
+  });
+  return (
+    <group position={[-3.2, 0, z]}>
+      <group ref={group}>
+        <mesh position={[0, 0.45, 0]}>
+          <cylinderGeometry args={[0.7, 0.8, 0.9, 24]} />
+          <meshStandardMaterial color="#20243a" roughness={0.35} metalness={0.2} />
+        </mesh>
+        <mesh position={[0, 0.95, 0]}>
+          <cylinderGeometry args={[0.18, 0.32, 0.2, 20]} />
+          <meshStandardMaterial color={GOLD} emissive={GOLD_GLOW} emissiveIntensity={0.9} metalness={0.6} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 1.5, 0]}>
+          <icosahedronGeometry args={[0.46, 2]} />
+          <meshStandardMaterial color={GOLD} emissive={GOLD_GLOW} emissiveIntensity={0.9} metalness={0.7} roughness={0.22} flatShading />
+        </mesh>
+        <pointLight position={[1.6, 2.6, 2]} intensity={14} distance={7} color="#fff1c4" />
+        <Glow position={[0, 1.5, 0]} size={3.6} color="#ffe08a" />
+      </group>
     </group>
   );
 }
@@ -764,16 +990,17 @@ function Streets() {
   );
 }
 
-/** Everything on the road: the ground, the streets, the town and the seven grounds. */
+/** Everything on the road: the ground, the streets, the town and the eight chapters of the career. */
 export function World({ atlas, won, visibleFrom }: { atlas: Atlas; won: boolean; visibleFrom: (z: number, reach: number) => boolean }) {
   const venues: Array<[Venue, ReactNode]> = [
-    [VENUES[0], <Backyard key="b" v={VENUES[0]} atlas={atlas} />],
-    [VENUES[1], <Park key="p" v={VENUES[1]} atlas={atlas} />],
-    [VENUES[2], <Town key="t" v={VENUES[2]} atlas={atlas} />],
-    [VENUES[3], <Local key="l" v={VENUES[3]} atlas={atlas} />],
-    [VENUES[4], <League key="g" v={VENUES[4]} atlas={atlas} />],
+    [VENUES[0], <StreetCage key="s" v={VENUES[0]} atlas={atlas} />],
+    [VENUES[1], <Academy key="a" v={VENUES[1]} atlas={atlas} />],
+    [VENUES[2], <Bench key="b" v={VENUES[2]} atlas={atlas} />],
+    [VENUES[3], <Debut key="d" v={VENUES[3]} atlas={atlas} />],
+    [VENUES[4], <BigMove key="m" v={VENUES[4]} atlas={atlas} />],
     [VENUES[5], <Champions key="c" v={VENUES[5]} atlas={atlas} />],
-    [VENUES[6], <Final key="f" v={VENUES[6]} atlas={atlas} won={won} />],
+    [VENUES[6], <Final key="f" v={VENUES[6]} atlas={atlas} won={false} />],
+    [VENUES[7], <Gala key="g" v={VENUES[7]} atlas={atlas} won={won} />],
   ];
   const groups = useRef<Array<THREE.Group | null>>([]);
   useFrame(() => {
@@ -795,7 +1022,7 @@ export function World({ atlas, won, visibleFrom }: { atlas: Atlas; won: boolean;
           {node}
         </group>
       ))}
-      <Trophy z={GOAL_Z + 7} won={won} />
+      <GoldenBallAward z={GOAL_Z + 7} won={won} />
       <Confetti at={GOAL_Z + 5} on={won} />
     </group>
   );

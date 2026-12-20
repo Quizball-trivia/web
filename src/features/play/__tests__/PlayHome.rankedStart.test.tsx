@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n/messages";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { PlayHome } from "../PlayHome";
 
-// Keep PlayHome, its mode flow, the real confirmation/offer, query cache and session store together.
+// Keep PlayHome, its mode flow, the real confirmation dialog, query cache and session store together.
 const mocks = vi.hoisted(() => ({
   guest: false,
   push: vi.fn(),
@@ -89,11 +89,9 @@ beforeEach(() => {
   mocks.guest = false;
   useAuthPromptStore.getState().close();
   mocks.search = new URLSearchParams();
-  mocks.wallet.mockResolvedValue({ coins: 0, tickets: 1 });
+  // A wallet from a backend that no longer sends any ticket field.
+  mocks.wallet.mockResolvedValue({ coins: 0 });
   useGameSessionStore.getState().reset();
-});
-afterEach(() => {
-  vi.unstubAllEnvs();
 });
 
 async function openPlay() {
@@ -108,56 +106,47 @@ async function openPlay() {
   return () => view.rerender(page());
 }
 
-it("opens the ticket sheet on an empty live balance and keeps the player's room intact", async () => {
-  vi.stubEnv("NODE_ENV", "development");
-  await openPlay();
-  mocks.wallet.mockResolvedValue({ coins: 0, tickets: 0 });
-  fireEvent.click(screen.getByText("Find opponent"));
-  expect(await screen.findByText(/out of tickets/i)).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Get Premium" }));
-  expect(screen.getByText(/Preview only/)).toBeVisible();
-  expect(mocks.reset).not.toHaveBeenCalled();
-  expect(mocks.push).not.toHaveBeenCalled();
-});
+const playButton = () => screen.getByRole("button", { name: /^play$/i });
 
 it("closes the ranked deep-link confirmation and prompts a signed-out visitor before starting", async () => {
   mocks.guest = true;
   mocks.search.set("mode", "ranked");
   await openPlay();
-  fireEvent.click(screen.getByRole("button", { name: /Play for/i }));
+  fireEvent.click(playButton());
   expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: true, intent: "signin" });
-  expect(screen.queryByRole("button", { name: /Play for/i })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^play$/i })).toBeNull();
   expect(mocks.reset).not.toHaveBeenCalled();
   expect(mocks.push).not.toHaveBeenCalled();
 });
 
-it.each(["close", "back"])("cancels a pending ranked start on %s", async (action) => {
+it("shows the ranked confirmation with a plain Play button and no ticket cost or balance", async () => {
+  mocks.search.set("mode", "ranked");
+  await openPlay();
+  expect(playButton()).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/ticket/i);
+  expect(screen.queryByRole("img", { name: /ticket/i })).toBeNull();
+});
+
+it.each(["close", "back"])("starts nothing when the ranked confirmation is dismissed by %s", async (action) => {
   const rerender = await openPlay();
   mocks.search.set("mode", "ranked");
   rerender();
-  let finish!: (wallet: { tickets: number; coins: number }) => void;
-  mocks.wallet.mockReturnValueOnce(
-    new Promise((resolve) => {
-      finish = resolve;
-    }),
-  );
-  fireEvent.click(screen.getByRole("button", { name: /Play for/i }));
+  expect(playButton()).toBeVisible();
   if (action === "close") {
     fireEvent.click(screen.getAllByRole("button", { name: /close/i })[0]);
   } else {
     mocks.search.delete("mode");
     rerender();
   }
-  await act(async () => finish({ tickets: 1, coins: 0 }));
+  await waitFor(() => expect(screen.queryByRole("button", { name: /^play$/i })).toBeNull());
   expect(mocks.reset).not.toHaveBeenCalled();
   expect(mocks.push).not.toHaveBeenCalled();
 });
 
-it("starts one ranked session after a refill even with a double click", async () => {
-  mocks.wallet.mockResolvedValue({ coins: 0, tickets: 0 });
+it("starts one ranked session even with a double click", async () => {
+  mocks.search.set("mode", "ranked");
   await openPlay();
-  mocks.wallet.mockResolvedValue({ coins: 0, tickets: 1 });
-  const button = screen.getByText("Find opponent");
+  const button = playButton();
   fireEvent.click(button);
   fireEvent.click(button);
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/game"));
@@ -165,25 +154,15 @@ it("starts one ranked session after a refill even with a double click", async ()
   expect(useGameSessionStore.getState().stage).toBe("matchmaking");
 });
 
-it.each(["Auction online", "Grid online", "Find opponent"])(
-  "offers test billing from %s at zero tickets",
-  async (button) => {
-    mocks.wallet.mockResolvedValue({ coins: 0, tickets: 0, premium: { active: false, state: "none" } });
-    await openPlay();
-    fireEvent.click(screen.getByText(button));
-    fireEvent.click(await screen.findByRole("button", { name: "Get Premium" }));
-    expect(screen.getByText(/Stripe test mode/)).toBeVisible();
-    expect(mocks.push).not.toHaveBeenCalled();
-  },
-);
-
 it.each([
   ["Auction online", "/auction"],
   ["Grid online", "/tic-tac-toe?source=matchmaking&pack=european"],
   ["Find opponent", "/game"],
-])("lets a subscriber play %s with no tickets", async (button, href) => {
-  mocks.wallet.mockResolvedValue({ coins: 0, tickets: 0, premium: { active: true, state: "active" } });
+])("starts %s straight away with a wallet that has no ticket field, without checking the wallet", async (button, href) => {
   await openPlay();
+  mocks.wallet.mockClear();
   fireEvent.click(screen.getByText(button));
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(href));
+  expect(mocks.push).toHaveBeenCalledTimes(1);
+  expect(mocks.wallet).not.toHaveBeenCalled();
 });

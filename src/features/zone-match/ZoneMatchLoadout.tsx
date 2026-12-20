@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, Check, CircleHelp, Eye, Info, Shuffle, Ticket, WandSparkles, X, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Check, CircleHelp, Eye, Info, Repeat1, Shuffle, WandSparkles, X, Zap, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   CARDS,
@@ -504,7 +504,7 @@ export function RuleChips() {
         <RuleChip Icon={Zap} color="#FFE500">
           {fill(l.budgetChip, { budget: LOADOUT_BUDGET, size: DECK_SIZE })}
         </RuleChip>
-        <RuleChip Icon={Ticket} color="#7FD6FF">{c.common.eachWorksOnce}</RuleChip>
+        <RuleChip Icon={Repeat1} color="#7FD6FF">{c.common.eachWorksOnce}</RuleChip>
         <RuleChip Icon={CARD_TYPE_THEME.sabotage.Icon} color={CARD_TYPE_THEME.sabotage.color}>
           {fill(l.maxSabotage, { max: MAX_SABOTAGE_IN_DECK })}
         </RuleChip>

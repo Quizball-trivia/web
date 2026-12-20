@@ -528,8 +528,6 @@
 @source "../features/stickers/packSticker.ts";
 @source "../features/stickers/stickers.api.ts";
 @source "../features/store-browse/ItemThumb.tsx";
-@source "../features/store/PremiumPreview.tsx";
-@source "../features/store/PremiumUnlock.tsx";
 @source "../features/store/ShelfFallback.tsx";
 @source "../features/store/coins/realMoney.ts";
 @source "../features/store/components/BuyButton.tsx";
@@ -541,17 +539,12 @@
 @source "../features/store/earn/earnLine.ts";
 @source "../features/store/localMatchCatalogue.ts";
 @source "../features/store/localStorePreview.ts";
-@source "../features/store/premiumBilling.tsx";
-@source "../features/store/premiumPreviewState.ts";
 @source "../features/store/rarity.tsx";
 @source "../features/store/search/StoreSearchProvider.tsx";
 @source "../features/store/search/concepts.ts";
 @source "../features/store/search/itemConcepts.ts";
 @source "../features/store/search/storeIndex.ts";
 @source "../features/store/search/storeSearch.ts";
-@source "../features/store/tickets/PremiumTicket.tsx";
-@source "../features/store/tickets/RankedTicketOffer.tsx";
-@source "../features/store/tickets/WinterMark.tsx";
 @source "../features/store/useLocalCosmetic.ts";
 @source "../features/streaks/ProfileStreakCard.tsx";
 @source "../features/streaks/StreakConfirm.tsx";
@@ -737,7 +730,6 @@
 @source "../lib/sounds/audioControl.ts";
 @source "../lib/sounds/gameSounds.ts";
 @source "../lib/sounds/useGameSounds.ts";
-@source "../lib/tickets.ts";
 @source "../lib/timeoutSignal.ts";
 @source "../lib/utils.ts";
 @source "../lib/utils/i18n.ts";

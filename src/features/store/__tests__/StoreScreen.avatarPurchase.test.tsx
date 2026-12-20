@@ -72,9 +72,10 @@ beforeEach(() => {
   mocks.wallet = { coins: 9_000, coinDebt: 0 };
 });
 
-it("ignores retired ticket packs even if the catalogue is stale", () => {
+it("ignores retired ticket packs even if the catalogue is stale, and offers no Premium", () => {
   const { container } = renderStore();
   expect(container.querySelector('[data-dressing-nav="tickets"]')).toBeNull();
+  expect(screen.queryByText(/ticket|premium/i)).toBeNull();
   expect(mocks.purchaseStoreWithCoins).not.toHaveBeenCalled();
 });
 

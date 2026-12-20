@@ -49,11 +49,10 @@ beforeEach(() => {
 });
 afterEach(() => act(() => closeStreakSheet()));
 
-it.each(["desktop", "mobile"] as const)("keeps the %s wallet limited to coins and tickets", (variant) => {
-  const { container } = wrap(<AppShellCurrencyPills variant={variant} coins={5000} tickets={3} showTickets />);
+it.each(["desktop", "mobile"] as const)("keeps the %s wallet limited to coins", (variant) => {
+  const { container } = wrap(<AppShellCurrencyPills variant={variant} coins={5000} />);
   expect(container.querySelectorAll("a")).toHaveLength(1);
-  expect(container.querySelectorAll("button")).toHaveLength(1);
-  expect(container.querySelector('button[aria-haspopup="dialog"]')).toHaveTextContent("3");
+  expect(container.querySelectorAll("button")).toHaveLength(0);
   expect(container.querySelector("[data-nav-streak]")).toBeNull();
   expect(container).not.toHaveTextContent("🔥");
 });
