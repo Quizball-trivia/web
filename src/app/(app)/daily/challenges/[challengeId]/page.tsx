@@ -20,7 +20,6 @@ import { PassChainGame } from "@/features/daily/PassChainGame";
 import { StatSniperGame } from "@/features/daily/StatSniperGame";
 import { QuitGameDialog } from "@/features/daily/QuitGameDialog";
 import { DailyChallengeIntro } from "@/features/daily/components/DailyChallengeIntro";
-import { DailyStartCard, hasStartCard } from "@/features/daily/components/DailyStartCard";
 import { consumeDailyChallengeSession } from "@/features/daily/dailyChallengeSessionPrefetch";
 import { CircleCheck } from "lucide-react";
 import { StatSniperLeaderboard } from "@/features/daily/StatSniperLeaderboard";
@@ -385,12 +384,9 @@ export default function ChallengePage() {
     );
   }
 
-  // The length and rules first (or, for a game with its own start card and a resumed run, the "get ready" intro); the game (and its timer) only mounts
-  // after it finishes, so the countdown never starts before the player is ready.
-  if (!introDone) {
-    if (hasStartCard(session)) return <DailyStartCard session={session} onStart={() => setIntroDone(true)} onBack={handleBack} />;
-    return <DailyChallengeIntro title={session.title} onDone={() => setIntroDone(true)} />;
-  }
+  // PLAY on the game page starts the run (owner 12-20: no Start card): the short "get ready" intro plays by itself and the
+  // game (and its timer) mounts after it, so the clock never runs before the first question is on screen.
+  if (!introDone) return <DailyChallengeIntro title={session.title} onDone={() => setIntroDone(true)} />;
 
   return (
     <>

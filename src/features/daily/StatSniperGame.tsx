@@ -3,7 +3,7 @@
 import { footballText } from '@/components/game/FootballText';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { Crosshair, Minus, Play, Plus, Target } from "lucide-react";
+import { Crosshair, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { Locale } from "@/lib/i18n/locale";
@@ -103,8 +103,8 @@ export function StatSniperGame({
   const [total, setTotal] = useState(() => verified?.pointsBefore(verified.startIndex) ?? 0);
   const [pending, setPending] = useState(false);
   const [last, setLast] = useState<{ points: number; diff: number; guess: number | null; offPercent: number } | null>(null);
-  // Explicit start: nothing ticks until the player has read the rules and tapped Start.
-  const [started, setStarted] = useState(false);
+  // Starts on its own (owner 12-20: no Start card); verified runs tick only once the first number has been served.
+  const [started, setStarted] = useState(() => !verified);
   const [showQuit, setShowQuit] = useState(false);
   const [done, setDone] = useState(false);
   const [boardKey, setBoardKey] = useState(0);
@@ -206,6 +206,22 @@ export function StatSniperGame({
     setTimeLeft(session.secondsPerQuestion);
   };
 
+  const [openFailed, setOpenFailed] = useState(false);
+  const openFirst = useCallback(() => {
+    if (!verified) return;
+    void verified.open(index).then((view) => {
+      const first = view.items[index] as StatSniperQuestion | null;
+      if (first) setGuess(midpoint(first));
+      setStarted(true);
+    }).catch(() => setOpenFailed(true));
+  }, [verified, index]);
+  const openRequested = useRef(false);
+  useEffect(() => {
+    if (openRequested.current) return;
+    openRequested.current = true;
+    openFirst();
+  }, [openFirst]);
+
   // Season 3: from Start to the last number the run plays on the show set (the start card and the board stay plain).
   const staged = SEASON_3_ENABLED && started && !done;
 
@@ -228,41 +244,11 @@ export function StatSniperGame({
               />
             </div>
             {!started ? (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-[24px] border border-white/10 bg-white/5 p-5 text-center text-white backdrop-blur-sm" data-testid="stat-sniper-start">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-cyan" style={poppins}>{t("statSniper.startHeading")}</p>
-                <p className="mt-1 text-xl font-black" style={poppins}>{session.title}</p>
-                <p className="mt-0.5 text-xs font-semibold text-white/55" style={poppins}>
-                  {t("statSniper.startMeta", { count: String(questions.length), seconds: String(session.secondsPerQuestion) })}
-                </p>
-                <p className="mt-4 text-sm font-semibold leading-snug text-white/85" style={poppins}>{t("statSniper.startRule")}</p>
-                <p className="mt-2 text-xs font-medium leading-snug text-white/65" style={poppins}>{t("statSniper.scoringRule")}</p>
-                {session.personalBest !== undefined && (
-                  <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-yellow/15 px-3 py-1.5 text-xs font-bold text-brand-yellow" style={poppins}>
-                    <Target className="size-3.5" aria-hidden />
-                    {session.personalBest === null
-                      ? t("dailyGames.personalBestFirstPill")
-                      : t("dailyGames.personalBestBeat", { value: `${session.personalBest}%` })}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  autoFocus
-                  onClick={() => {
-                    if (!verified) { setStarted(true); return; }
-                    // Verified: the first number is served (and its clock started) on Start.
-                    void verified.open(index).then((view) => {
-                      const first = view.items[index] as StatSniperQuestion | null;
-                      if (first) setGuess(midpoint(first));
-                      setStarted(true);
-                    }).catch(() => undefined);
-                  }}
-                  className="font-poppins mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep focus-visible:ring-2 focus-visible:ring-white/70"
-                  style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)" }}
-                >
-                  <Play className="size-4 fill-current" aria-hidden /> {t("statSniper.start")}
+              openFailed ? (
+                <button type="button" onClick={() => { setOpenFailed(false); openFirst(); }} className="font-poppins mx-auto flex h-12 w-full max-w-xs items-center justify-center rounded-[20px] bg-brand-green uppercase text-white">
+                  {t("common.tryAgain")}
                 </button>
-                <p className="mt-2 text-[11px] font-medium text-white/45" style={poppins}>{t("statSniper.timerNote")}</p>
-              </motion.div>
+              ) : null
             ) : (
             <>
             <div className="rounded-[24px] border border-white/10 bg-white/5 px-5 py-4 text-center text-white backdrop-blur-sm" style={{ ...poppins, fontWeight: 700, fontSize: "clamp(15px, 1.9vw, 22px)" }}>

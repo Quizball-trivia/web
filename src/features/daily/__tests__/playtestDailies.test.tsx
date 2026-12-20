@@ -26,8 +26,6 @@ const { CountdownGame } = await import("../CountdownGame");
 const { StatSniperGame } = await import("../StatSniperGame");
 const { MissingXiSoloGame } = await import("@/features/missing-xi/MissingXiSoloGame");
 const { personalBestOutcome } = await import("../components/PersonalBestNote");
-const { DailyStartCard, hasStartCard } = await import("../components/DailyStartCard");
-const { dailyStartCopy } = await import("../components/dailyStart.copy");
 
 const attempt = (over: Partial<DailyAttemptView> = {}): DailyAttemptView => ({
   id: "att-1", challengeType: "countdown", version: 0, state: "playing", itemCount: 2, index: -1,
@@ -118,7 +116,6 @@ describe("Closest Wins", () => {
 
   it("an untouched slider at zero is no guess, even when the answer is where it started", async () => {
     render(<StatSniperGame session={session as never} onBack={vi.fn()} onComplete={vi.fn()} practice />);
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     await run(11);
     expect(screen.getByText("No answer")).toBeInTheDocument();
     expect(screen.queryByText("Bullseye!")).toBeNull();
@@ -126,7 +123,6 @@ describe("Closest Wins", () => {
 
   it("a slider that was moved still counts at zero", async () => {
     render(<StatSniperGame session={session as never} onBack={vi.fn()} onComplete={vi.fn()} practice />);
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     fireEvent.change(screen.getByRole("slider"), { target: { value: "60" } });
     await run(11);
     expect(screen.getByText("You: 60")).toBeInTheDocument();
@@ -137,7 +133,6 @@ describe("Closest Wins", () => {
     transport.open.mockResolvedValue({ attempt: opened });
     transport.act.mockResolvedValue({ attempt: { ...opened, version: 2, resolved: [true], reveals: [{ value: 50, guess: null, points: 0 }], points: [0] }, stale: true });
     render(<StatSniperGame session={{ ...session, questions: [], attempt: attempt({ itemCount: 1, items: [null], resolved: [false], reveals: [null], points: [null] }) } as never} onBack={vi.fn()} onComplete={vi.fn()} practice />);
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     await tick(0);
     await run(11);
     expect(transport.act).toHaveBeenCalledWith("att-1", { index: 0, version: 1, action: { type: "timeout" } });
@@ -177,26 +172,3 @@ describe("Missing XI", () => {
   });
 });
 
-describe("the start card", () => {
-  const session = { challengeType: "missingXi", title: "Missing XI", secondsPerSquad: 120, attempt: attempt({ itemCount: 3 }) };
-
-  it("shows the length and the rule, and starts on Start", () => {
-    const onStart = vi.fn();
-    render(<DailyStartCard session={session as never} onStart={onStart} onBack={vi.fn()} />);
-    expect(screen.getByText("3 rounds · 120s each")).toBeInTheDocument();
-    expect(document.querySelector("[data-daily-rule]")).toHaveTextContent("three wrong names");
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect(onStart).toHaveBeenCalledOnce();
-  });
-
-  it("stays out of the way of a run whose clock is ticking, and of Closest Wins", () => {
-    expect(hasStartCard(session as never)).toBe(true);
-    expect(hasStartCard({ ...session, attempt: attempt({ index: 0 }) } as never)).toBe(false);
-    expect(hasStartCard({ challengeType: "statSniper", questions: [{}] } as never)).toBe(false);
-  });
-
-  it("is written in all ten languages", () => {
-    const rules = ["en", "es", "ka", "tr", "ru", "pt", "de", "fr", "el", "it"].map((locale) => dailyStartCopy(session as never, 3, locale)!.rule);
-    expect(new Set(rules).size).toBe(10);
-  });
-});
