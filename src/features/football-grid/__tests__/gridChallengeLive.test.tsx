@@ -149,6 +149,17 @@ describe('"Prove it" one answer at a time: the screens', () => {
     expect((option(/1970/) as HTMLElement).style.color).toBe('rgb(251, 49, 1)');
   });
 
+  it.each([[60_000, 3_000, false], [-60_000, 30_000, true]] as const)(
+    'uses server time for the result when the server offset is %i ms',
+    (offset, left, visible) => {
+      const done = state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] }));
+      done.turnDeadlineAt = new Date(Date.now() + offset + left).toISOString();
+      render(<GridChallengeResult state={done} locale="en" serverTimeOffsetMs={offset} />);
+      act(() => { vi.advanceTimersByTime(1_400); });
+      expect(Boolean(screen.queryByText('Not proved'))).toBe(visible);
+    },
+  );
+
   it('a result first seen late in the turn (a reload) does not cover the last seconds', () => {
     const late = state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] }));
     late.turnDeadlineAt = new Date(Date.now() + 3_000).toISOString();

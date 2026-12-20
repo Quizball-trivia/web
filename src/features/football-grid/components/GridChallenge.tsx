@@ -729,12 +729,12 @@ export function GridChallengeOverlay({ state, selfUserId, rivalName, remaining, 
   );
 }
 
-function msUntil(iso: string): number {
-  return Date.parse(iso) - Date.now();
+function msUntil(iso: string, serverTimeOffsetMs: number): number {
+  return Date.parse(iso) - (Date.now() + serverTimeOffsetMs);
 }
 
 /** The outcome of the last challenge, shown once to both players for a few seconds, after the deciding answer. */
-export function GridChallengeResult({ state, locale }: { state: FootballGridState; locale: string }) {
+export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: { state: FootballGridState; locale: string; serverTimeOffsetMs?: number }) {
   const copy = copyFor(locale);
   const resolved = state.challenge?.status === 'resolved' ? state.challenge : null;
   // One card per resolved challenge: the same result arrives again with every later state.
@@ -746,7 +746,7 @@ export function GridChallengeResult({ state, locale }: { state: FootballGridStat
   const [skipKey, setSkipKey] = useState<string | null>(null);
   if (key && key !== seenKey && state.phase !== 'paused') {
     setSeenKey(key);
-    if (state.phase === 'turn' && state.turnDeadlineAt && msUntil(state.turnDeadlineAt) < CHALLENGE_REVEAL_MS + 3_000) {
+    if (state.phase === 'turn' && state.turnDeadlineAt && msUntil(state.turnDeadlineAt, serverTimeOffsetMs) < CHALLENGE_REVEAL_MS + 3_000) {
       setSkipKey(key);
     }
   }
