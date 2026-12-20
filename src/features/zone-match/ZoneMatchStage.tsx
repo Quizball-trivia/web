@@ -1416,7 +1416,7 @@ function OutcomeFeed({ outcome, note, show, opponentName }: { outcome: BattleOut
 function NumericVerdict({ result, precision, unit, opponentName }: { result: NonNullable<NumericDuel['result']>; precision: number; unit: string; opponentName: string }) {
   const { c, locale } = useZoneCopy();
   const v = c.verdict;
-  const fmt = (value: number) => formatValue(value, '', precision, locale).trim();
+  const fmt = (value: number) => formatValue(value, '', precision, locale, unit !== '').trim();
   const row = (side: DuelSide, name: string) => {
     const guess = result.guesses[side];
     const diff = result.diffs[side];
