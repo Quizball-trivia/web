@@ -103,7 +103,7 @@ export function useFootballGridAnalytics(input: FootballGridAnalyticsInput): voi
       trackEvent('grid_draw_offered', { match_id: commandResult.matchId, mode: MODE });
     } else if (commandResult.outcome === 'draw_accepted' || commandResult.outcome === 'draw_declined') {
       trackEvent('grid_draw_responded', { match_id: commandResult.matchId, mode: MODE, accepted: commandResult.outcome === 'draw_accepted' });
-    } else if (commandResult.outcome === 'challenge_called' || commandResult.outcome === 'challenge_answered' || commandResult.outcome === 'challenge_waived') {
+    } else if (commandResult.outcome === 'challenge_called' || commandResult.outcome === 'challenge_answered' || commandResult.outcome === 'challenge_picked' || commandResult.outcome === 'challenge_waived') {
       // "Prove it" commands are not turn answers: they stay out of the answer tally.
     } else {
       if (commandResult.outcome !== 'pass') tally.answered += 1;

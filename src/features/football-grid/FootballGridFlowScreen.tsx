@@ -22,7 +22,7 @@ import { FootballGridPortrait } from './components/FootballGridPortrait';
 import { GridSeriesReview } from './GridSeriesReview';
 import { GRID_REVIEW_COPY } from './gridReview.copy';
 import { GridWinLine } from './components/GridWinLine';
-import { GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
+import { CHALLENGE_REVEAL_MS, GridChallengeOverlay, GridChallengeResult, ProveItButton } from './components/GridChallenge';
 import { SearchStage } from '@/features/search-stage/SearchStage';
 import { tttScene } from '@/features/search-stage/scenes/ttt';
 import { GRID_WIN_LINE_HOLD_MS, gridWinLine } from './winLine';
@@ -2713,12 +2713,16 @@ export function FootballGridFlowScreen() {
       : null
   ), [liveState]);
   const finishedMatchId = liveState?.phase === 'terminal' ? liveState.matchId : null;
+  const provedWin = liveState?.phase === 'terminal' && liveState.challenge?.status === 'resolved'
+    && liveState.challenge.pendingWin && liveState.challenge.outcome === 'passed';
   const showingWinLine = winLine !== null && finishedMatchId !== null && finishedMatchId === watchedMatchId && finishedMatchId !== lineShownMatchId;
   useEffect(() => {
     if (!showingWinLine || !finishedMatchId) return;
-    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), SEASON_3_ENABLED ? GRID_WALL_WIN_HOLD_MS : GRID_WIN_LINE_HOLD_MS);
+    const hold = SEASON_3_ENABLED ? GRID_WALL_WIN_HOLD_MS : GRID_WIN_LINE_HOLD_MS;
+    // A win that a "Prove it" quiz just upheld: the deciding answer and its result card are seen first.
+    const timer = window.setTimeout(() => setLineShownMatchId(finishedMatchId), provedWin ? Math.max(hold, CHALLENGE_REVEAL_MS) : hold);
     return () => window.clearTimeout(timer);
-  }, [finishedMatchId, showingWinLine]);
+  }, [finishedMatchId, showingWinLine, provedWin]);
 
   const grid = useRealtimeFootballGrid({
     holdCompletionAck: showingWinLine,
@@ -3228,7 +3232,7 @@ export function FootballGridFlowScreen() {
             pending={Boolean(grid.pendingCommandId)}
             onCall={() => { grid.actions.callChallenge(); }}
             onWaive={() => { grid.actions.waiveChallenge(); }}
-            onAnswer={(picks) => grid.actions.answerChallenge(picks)}
+            onPick={(question, pick) => grid.actions.pickChallenge(question, pick)}
           />
           <GridChallengeResult state={state} locale={locale} />
     </>

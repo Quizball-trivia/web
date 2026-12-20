@@ -373,15 +373,16 @@ export function useRealtimeFootballGrid({
     return true;
   }, [selfUserId, socket]);
 
-  /** The challenged player's answers, one option index per question (null = not answered). */
-  const answerChallenge = useCallback((picks: Array<number | null>) => {
+  /** The challenged player's answer to the next quiz question; the server judges it at once. */
+  const pickChallenge = useCallback((question: number, pick: number) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
     if (!snapshot || !selfUserId || current.pendingCommandId) return false;
     if (snapshot.challenge?.status !== 'quiz' || snapshot.challenge.targetUserId !== selfUserId) return false;
+    if ((snapshot.challenge.picks?.length ?? 0) !== question) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
-    socket.emit('grid:challenge_answer', { ...command, picks });
+    socket.emit('grid:challenge_pick', { ...command, question, pick });
     return true;
   }, [selfUserId, socket]);
 
@@ -472,7 +473,7 @@ export function useRealtimeFootballGrid({
       offerDraw,
       respondToDraw,
       callChallenge,
-      answerChallenge,
+      pickChallenge,
       waiveChallenge,
       reportMissingAnswer,
       requestReview,
