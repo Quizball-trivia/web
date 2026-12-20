@@ -283,7 +283,8 @@ export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[];
   const bySlug = new Map(cards.map((card) => [card.slug, card]));
   const sky = bySlug.get("sky-shot");
   const { weeklyPlayers } = usePlayOrder();
-  const primary = orderPlayList(ranked, env.favs, weeklyPlayers).map((game) => {
+  // No pins on Play any more (no way to unpin): ranked games follow weekly players too.
+  const primary = orderPlayList(ranked, [], weeklyPlayers).map((game) => {
     const card = bySlug.get(game.slug);
     return card ? (
       <Tile key={game.slug} game={game} card={card} env={env} primary preview={preview} games={games} />

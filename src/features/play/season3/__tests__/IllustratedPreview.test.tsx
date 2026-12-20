@@ -57,7 +57,7 @@ it.each([true, false])("previews ranked and library games on keyboard focus with
   }
 });
 
-it("sorts ranked cards by favourites then weekly players, and the library by weekly players only", () => {
+it("sorts ranked cards and the library by weekly players only, whatever was pinned", () => {
   session.user = null;
   const cards = buildSeason3Cards({
     online: [
@@ -101,7 +101,7 @@ it("sorts ranked cards by favourites then weekly players, and the library by wee
   fireEvent.pointerLeave(kickOff);
   expect(container.querySelector("video")).toBeNull();
   rerender(page(["mini-football-grid", "football-treble"]));
-  expect(slugs()).toEqual(["mini-football-grid", "auction", "match", "football-chess", "football-treble"]);
+  expect(slugs()).toEqual(["auction", "match", "mini-football-grid", "football-chess", "football-treble"]);
 });
 
 it("lists every game by weekly players with its line and count, board games in their own section, no search or filters", () => {

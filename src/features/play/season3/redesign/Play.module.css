@@ -792,11 +792,32 @@
   gap: 5px;
   font-size: 14px;
   font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.ways b svg {
+  flex: none;
 }
 .ways span {
   font-size: 12px;
   line-height: 1.35;
   color: #b9c3d3;
+  overflow-wrap: anywhere;
+}
+/* Narrow phones: one short line per way, so long words never push the page sideways. */
+@container play (max-width:480px) {
+  .ways ul {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .ways li,
+  .ways li:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    padding: 0 2px;
+    border: 0;
+  }
 }
 .body .boardHeading {
   margin-top: 30px;

@@ -32,7 +32,7 @@ function RankBadge({ slug, title, color, userId, games }: {
     <Link href={`/leaderboard?game=${slug}`} className={s.rank} style={{ "--c": color } as React.CSSProperties} data-profile-rank={slug}>
       <span className={s.cup} aria-hidden><Trophy size={14} strokeWidth={2.6} /></span>
       <span className={s.rankText}>
-        <b>{rank ? "#" + rank.toLocaleString(locale) : "–"}</b>
+        <b>{rank ? "#" + (rank >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact" }).format(rank) : rank.toLocaleString(locale)) : "–"}</b>
         <small>{title}</small>
         {points != null && <em>{points.toLocaleString(locale)} {unit}</em>}
       </span>
@@ -78,7 +78,9 @@ export function PlayProfile() {
   const move = profile?.cardAnimation;
   if (!userId) return null;
   const level = road?.level ?? player.level;
-  const fraction = progress?.nextLevel ? Math.max(0, Math.min(1, progress.nextLevel.fraction)) : 1;
+  const coins = wallet?.coins ?? 0;
+  // Max level: a full ring; no Road data yet: an empty one.
+  const fraction = !progress ? 0 : progress.nextLevel ? Math.max(0, Math.min(1, progress.nextLevel.fraction)) : 1;
   const ranks = ranked.map((game) => (
     <RankBadge key={game.slug} slug={game.slug} title={game.title} color={game.color} userId={userId} games={games} />
   ));
@@ -112,10 +114,14 @@ export function PlayProfile() {
         </Link>
         <Link href="/store#coins" className={s.coins}>
           <Image unoptimized width={20} height={20} src={ART + "coin.png"} alt="" />
-          <b>{(wallet?.coins ?? 0).toLocaleString(locale)}</b>
+          <b>{coins >= 100_000 ? new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(coins) : coins.toLocaleString(locale)}</b>
         </Link>
         {!!streak?.days && (
-          <span className={s.streak}><Flame size={15} fill="currentColor" aria-hidden />{t("playSeason3.streak", { count: streak.days })}</span>
+          <span className={s.streak} title={t("playSeason3.streak", { count: streak.days })}>
+            <Flame size={15} fill="currentColor" aria-hidden />
+            <span aria-hidden>{streak.days}</span>
+            <span className="sr-only">{t("playSeason3.streak", { count: streak.days })}</span>
+          </span>
         )}
       </div>
       <Link href="/profile" className={s.customise}><Shirt size={16} aria-hidden /><span>{t("playProfile.customise")}</span></Link>
