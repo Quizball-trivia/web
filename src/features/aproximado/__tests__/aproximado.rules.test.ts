@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatValue } from "../aproximado.copy";
 import { parseGuess } from "../aproximado.rules";
 
 describe("parseGuess (the first guess is final, so ambiguity is refused, never guessed)", () => {
@@ -20,5 +21,15 @@ describe("parseGuess (the first guess is final, so ambiguity is refused, never g
     expect(parseGuess("12", Number.NaN)).toBeNull();
     expect(parseGuess("1.234", Number.NaN)).toBeNull();
     expect(parseGuess("12", 400)).toBeNull();
+  });
+});
+
+describe("formatValue", () => {
+  it("writes a year without a thousands separator, and groups every other number", () => {
+    expect(formatValue(1994, "", 0, "en")).toBe("1994");
+    expect(formatValue(1994, "", 0, "de")).toBe("1994");
+    expect(formatValue(1994, "fans", 0, "en")).toBe("1,994 fans");
+    expect(formatValue(61500, "", 0, "en")).toBe("61,500");
+    expect(formatValue(1994, "", 0, "en", true)).toBe("1,994");
   });
 });

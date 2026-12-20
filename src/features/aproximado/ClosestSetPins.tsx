@@ -40,7 +40,7 @@ function CountUp({ view, locale, reduced }: { view: ClosestSetView; locale: stri
     return () => cancelAnimationFrame(frame);
   }, [answer, scale, reduced]);
   const value = reduced ? answer : shown;
-  return <>{value === null ? "…" : formatValue(value, "", precision, locale)}</>;
+  return <>{value === null ? "…" : formatValue(value, "", precision, locale, view.unit !== "")}</>;
 }
 
 export function ClosestSetPins({ view, order, locale, state }: { view: ClosestSetView; order: readonly number[]; locale: string; state: RefObject<ShowState<ClosestSetView>> }) {
@@ -58,8 +58,8 @@ export function ClosestSetPins({ view, order, locale, state }: { view: ClosestSe
   const wobble = (now: number) => (state.current.reduced ? 0 : jolt(now, state.current.hits));
   const alone = view.scores.length === 1;
   const mine = view.marks.find((m) => m.seat === view.mySeat);
-  const text = answer === null && alone && mine ? formatValue(mine.value, "", view.precision, locale) : "?";
-  const long = (answer !== null ? formatValue(answer, "", view.precision, locale) : text).length;
+  const text = answer === null && alone && mine ? formatValue(mine.value, "", view.precision, locale, view.unit !== "") : "?";
+  const long = (answer !== null ? formatValue(answer, "", view.precision, locale, view.unit !== "") : text).length;
   const unit = displayUnit(view.unit, locale);
   return (
     <>
@@ -84,7 +84,7 @@ export function ClosestSetPins({ view, order, locale, state }: { view: ClosestSe
           <SetPin key={`${view.round}-${m.seat}`} width={1.5} at={(now, out) => { out.x = at.x + wobble(now); out.y = SCALE_Y - (low ? 1.55 : 0.85); out.z = SHOW.z + 0.7 + (low ? 0 : 0.1); return true; }}>
             <motion.div data-closest-guess={index} initial={alone ? false : { scale: 0, y: -40 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 420, damping: 15, delay: alone ? 0 : 0.1 + index * 0.15 }} className="flex w-[150px] flex-col items-center font-poppins">
               <span aria-hidden className={cn("h-0 w-0 border-x-[16px] border-b-[18px] border-x-transparent", index === 0 ? "border-b-brand-green" : "border-b-brand-blue")} />
-              <span className={cn("max-w-[150px] truncate rounded-2xl border-4 border-white px-3 py-1.5 font-black leading-none tabular-nums text-white shadow-2xl", index === 0 ? "bg-brand-green" : "bg-brand-blue", formatValue(m.value, "", view.precision, locale).length > 6 ? "text-[24px]" : "text-[36px]")}>{formatValue(m.value, "", view.precision, locale)}</span>
+              <span className={cn("max-w-[150px] truncate rounded-2xl border-4 border-white px-3 py-1.5 font-black leading-none tabular-nums text-white shadow-2xl", index === 0 ? "bg-brand-green" : "bg-brand-blue", formatValue(m.value, "", view.precision, locale, view.unit !== "").length > 6 ? "text-[24px]" : "text-[36px]")}>{formatValue(m.value, "", view.precision, locale, view.unit !== "")}</span>
             </motion.div>
           </SetPin>
         );
