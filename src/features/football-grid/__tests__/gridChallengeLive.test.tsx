@@ -71,10 +71,10 @@ describe('"Prove it" one answer at a time: the screens', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  const overlay = (s: FootballGridState, self: string, onPick = vi.fn(() => true), pending = false) => (
+  const overlay = (s: FootballGridState, self: string, onPick = vi.fn(() => true), pending = false, remaining = 9_000) => (
     <div className="relative">
-      <GridChallengeOverlay state={s} selfUserId={self} rivalName="Rival Nine" remaining={9_000} locale="en" pending={pending} onCall={vi.fn()} onWaive={vi.fn()} onPick={onPick} />
-      <GridChallengeResult state={s} locale="en" />
+      <GridChallengeOverlay state={s} selfUserId={self} rivalName="Rival Nine" remaining={remaining} locale="en" pending={pending} onCall={vi.fn()} onWaive={vi.fn()} onPick={onPick} />
+      <GridChallengeResult state={s} locale="en" remaining={remaining} />
     </div>
   );
 
@@ -147,6 +147,12 @@ describe('"Prove it" one answer at a time: the screens', () => {
     view.rerender(overlay(state(challenge({ status: 'resolved', outcome: 'failed', picks: [0, 2], correct: [0, 1] }), 12), 'me'));
     expect(screen.getByText('Prove it · 2/2')).toBeTruthy();
     expect((option(/1970/) as HTMLElement).style.color).toBe('rgb(251, 49, 1)');
+  });
+
+  it('a result first seen late in the turn (a reload) does not cover the last seconds', () => {
+    render(overlay(state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] })), 'me', vi.fn(() => true), false, 3_000));
+    act(() => { vi.advanceTimersByTime(1_400); });
+    expect(screen.queryByText('Not proved')).toBeNull();
   });
 
   it('near the end of the clock the next question comes at once, and nothing can be picked at zero', () => {

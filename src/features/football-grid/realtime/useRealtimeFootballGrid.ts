@@ -332,7 +332,8 @@ export function useRealtimeFootballGrid({
 
   const forfeit = useCallback(() => {
     const current = useFootballGridStore.getState();
-    if (!current.state || current.state.phase === 'terminal' || current.pendingCommandId) return false;
+    // A confirmed quit goes out even while another command waits: the player has already closed the game.
+    if (!current.state || current.state.phase === 'terminal') return false;
     const command = versionedCommand(current.state);
     current.markCommandPending(command.commandId);
     socket.emit('grid:forfeit', command);

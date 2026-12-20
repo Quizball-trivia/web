@@ -3234,7 +3234,7 @@ export function FootballGridFlowScreen() {
             onWaive={() => { grid.actions.waiveChallenge(); }}
             onPick={(question, pick) => grid.actions.pickChallenge(question, pick)}
           />
-          <GridChallengeResult state={state} locale={locale} />
+          <GridChallengeResult state={state} locale={locale} remaining={remaining} />
     </>
   );
   const chrome = (

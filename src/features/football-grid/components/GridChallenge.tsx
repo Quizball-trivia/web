@@ -700,8 +700,8 @@ export function GridChallengeOverlay({ state, selfUserId, rivalName, remaining, 
               </div>
               <p className="mt-1 text-left font-poppins text-[12px] font-semibold text-white/70">{copy.windowBody}</p>
               <div className="mt-3 flex gap-2">
-                <button type="button" disabled={pending} onClick={onCall} className="h-11 flex-1 rounded-xl bg-brand-orange font-poppins text-xs font-black uppercase text-white hover:brightness-110 disabled:opacity-50">{copy.call}</button>
-                <button type="button" disabled={pending} onClick={onWaive} className="h-11 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase text-white/80 hover:bg-white/5 disabled:opacity-50">{copy.letStand}</button>
+                <button type="button" disabled={pending || remaining <= 0} onClick={onCall} className="h-11 flex-1 rounded-xl bg-brand-orange font-poppins text-xs font-black uppercase text-white hover:brightness-110 disabled:opacity-50">{copy.call}</button>
+                <button type="button" disabled={pending || remaining <= 0} onClick={onWaive} className="h-11 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase text-white/80 hover:bg-white/5 disabled:opacity-50">{copy.letStand}</button>
               </div>
             </Card>
           )}
@@ -730,21 +730,26 @@ export function GridChallengeOverlay({ state, selfUserId, rivalName, remaining, 
 }
 
 /** The outcome of the last challenge, shown once to both players for a few seconds, after the deciding answer. */
-export function GridChallengeResult({ state, locale }: { state: FootballGridState; locale: string }) {
+export function GridChallengeResult({ state, locale, remaining }: { state: FootballGridState; locale: string; remaining: number }) {
   const copy = copyFor(locale);
   const resolved = state.challenge?.status === 'resolved' ? state.challenge : null;
   // One card per resolved challenge: the same result arrives again with every later state.
   const key = resolved ? `${challengeKey(state.matchId, resolved)}:${resolved.outcome}` : null;
   const [seenKey, setSeenKey] = useState<string | null>(null);
   const [phase, setPhase] = useState<{ key: string; step: 'shown' | 'hidden' } | null>(null);
-  if (key && key !== seenKey) setSeenKey(key);
+  // Seen first late in the turn (a reload, say): the card would cover the last seconds of play, so it is skipped.
+  const [skipKey, setSkipKey] = useState<string | null>(null);
+  if (key && key !== seenKey) {
+    setSeenKey(key);
+    if (state.phase === 'turn' && remaining < CHALLENGE_REVEAL_MS + 3_000) setSkipKey(key);
+  }
   useEffect(() => {
     if (!seenKey) return;
     const show = window.setTimeout(() => setPhase({ key: seenKey, step: 'shown' }), LINGER_MS);
     const hide = window.setTimeout(() => setPhase({ key: seenKey, step: 'hidden' }), LINGER_MS + RESULT_SHOWN_MS);
     return () => { window.clearTimeout(show); window.clearTimeout(hide); };
   }, [seenKey]);
-  const visible = resolved && key === seenKey && phase?.key === key && phase.step === 'shown';
+  const visible = resolved && key === seenKey && key !== skipKey && phase?.key === key && phase.step === 'shown';
   const passed = resolved?.outcome === 'passed';
   const verdict = resolved?.outcome === 'passed' ? copy.proved : resolved?.outcome === 'timeout' ? copy.outOfTime : copy.notProved;
   return (
