@@ -246,7 +246,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     setSentAt(now);
     setSentText(draft.trim());
     void daily.answer(draft).then((result) => { if (result === null && version !== undefined) setUnsent({ ...sent, version }); }, () => undefined)
-      .finally(() => setSentAt(0));
+      .finally(() => { setSentAt(0); setSentText(""); });
     setDraft("");
   };
 
@@ -350,7 +350,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             <div className="mb-2 min-h-6 text-center" aria-live="polite">
               <AnimatePresence mode="wait">
                 {(busy && sentAt) || resumedCheck ? (
-                  <AnswerCheck key="checking" text={busy ? sentText : ""} copy={g} />
+                  <AnswerCheck key="checking" text={busy && sentAt > 0 ? sentText : ""} copy={g} immediate={resumedCheck} notice={offline ? d.notices.connection : null} />
                 ) : state.last && state.last.kind !== "ok" && (
                   <motion.p key={state.last.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }}
                     className={cn("mx-auto w-fit rounded-full px-4 py-1 text-sm font-black shadow-lg", state.last.kind === "unsure" ? "bg-brand-yellow text-black" : "bg-brand-red-soft text-white")}>
