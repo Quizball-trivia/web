@@ -74,7 +74,7 @@ describe('"Prove it" one answer at a time: the screens', () => {
   const overlay = (s: FootballGridState, self: string, onPick = vi.fn(() => true), pending = false, remaining = 9_000) => (
     <div className="relative">
       <GridChallengeOverlay state={s} selfUserId={self} rivalName="Rival Nine" remaining={remaining} locale="en" pending={pending} onCall={vi.fn()} onWaive={vi.fn()} onPick={onPick} />
-      <GridChallengeResult state={s} locale="en" remaining={remaining} />
+      <GridChallengeResult state={s} locale="en" />
     </div>
   );
 
@@ -150,7 +150,28 @@ describe('"Prove it" one answer at a time: the screens', () => {
   });
 
   it('a result first seen late in the turn (a reload) does not cover the last seconds', () => {
-    render(overlay(state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] })), 'me', vi.fn(() => true), false, 3_000));
+    const late = state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] }));
+    late.turnDeadlineAt = new Date(Date.now() + 3_000).toISOString();
+    render(overlay(late, 'me'));
+    act(() => { vi.advanceTimersByTime(1_400); });
+    expect(screen.queryByText('Not proved')).toBeNull();
+  });
+
+  it('a result that lands while the old quiz clock is low still shows: the new turn\'s deadline counts', () => {
+    const view = render(overlay(state(challenge()), 'me', vi.fn(() => true), false, 3_000));
+    const done = state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] }), 11);
+    done.turnDeadlineAt = new Date(Date.now() + 44_500).toISOString();
+    view.rerender(overlay(done, 'me', vi.fn(() => true), false, 3_000));
+    act(() => { vi.advanceTimersByTime(1_400); });
+    expect(screen.getByText('Not proved')).toBeTruthy();
+  });
+
+  it('a result first seen while paused waits for the resume to decide', () => {
+    const paused = state(challenge({ status: 'resolved', outcome: 'failed', picks: [2, null], correct: [0, 1] }));
+    paused.phase = 'paused';
+    const view = render(overlay(paused, 'me'));
+    const resumed = { ...paused, phase: 'turn' as const, stateVersion: 11, turnDeadlineAt: new Date(Date.now() + 3_000).toISOString() };
+    view.rerender(overlay(resumed, 'me'));
     act(() => { vi.advanceTimersByTime(1_400); });
     expect(screen.queryByText('Not proved')).toBeNull();
   });

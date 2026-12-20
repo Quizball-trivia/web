@@ -729,19 +729,26 @@ export function GridChallengeOverlay({ state, selfUserId, rivalName, remaining, 
   );
 }
 
+function msUntil(iso: string): number {
+  return Date.parse(iso) - Date.now();
+}
+
 /** The outcome of the last challenge, shown once to both players for a few seconds, after the deciding answer. */
-export function GridChallengeResult({ state, locale, remaining }: { state: FootballGridState; locale: string; remaining: number }) {
+export function GridChallengeResult({ state, locale }: { state: FootballGridState; locale: string }) {
   const copy = copyFor(locale);
   const resolved = state.challenge?.status === 'resolved' ? state.challenge : null;
   // One card per resolved challenge: the same result arrives again with every later state.
   const key = resolved ? `${challengeKey(state.matchId, resolved)}:${resolved.outcome}` : null;
   const [seenKey, setSeenKey] = useState<string | null>(null);
   const [phase, setPhase] = useState<{ key: string; step: 'shown' | 'hidden' } | null>(null);
-  // Seen first late in the turn (a reload, say): the card would cover the last seconds of play, so it is skipped.
+  // Seen first late in the turn (a reload, say): the card would cover the last seconds of play, so it is skipped. Judged
+  // by the state's own deadline (the new turn's), and only once the game is not paused.
   const [skipKey, setSkipKey] = useState<string | null>(null);
-  if (key && key !== seenKey) {
+  if (key && key !== seenKey && state.phase !== 'paused') {
     setSeenKey(key);
-    if (state.phase === 'turn' && remaining < CHALLENGE_REVEAL_MS + 3_000) setSkipKey(key);
+    if (state.phase === 'turn' && state.turnDeadlineAt && msUntil(state.turnDeadlineAt) < CHALLENGE_REVEAL_MS + 3_000) {
+      setSkipKey(key);
+    }
   }
   useEffect(() => {
     if (!seenKey) return;
