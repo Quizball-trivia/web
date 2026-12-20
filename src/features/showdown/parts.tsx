@@ -15,6 +15,7 @@ import { CountryFlag } from '@/components/CountryFlag';
 import type { ShowdownScreen } from '@/components/ShowdownScreen';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { useLocale } from '@/contexts/LocaleContext';
+import { FormMark } from '@/features/flair/FormPills';
 import { WovenTag, WovenTitleLabel, type TagFamily } from '@/features/awards/art/completion';
 import { TROPHIES } from '@/features/awards/art/trophies';
 import { HonourCard } from '@/features/awards/card/HonourCard';
@@ -312,11 +313,7 @@ export function FormPills({ s, size }: { s: Side; size: number }) {
   if (s.form.length === 0) return null;
   return (
     <span className="inline-flex" style={{ gap: size * 0.2 }} data-showdown-form>
-      {s.form.map((r, k) => (
-        <span key={k} title={r === 'W' ? 'Win' : r === 'L' ? 'Loss' : 'Draw'}
-          className={cn('flex items-center justify-center rounded-[5px] font-poppins font-semibold leading-none text-white', r === 'W' ? 'bg-brand-green' : r === 'L' ? 'bg-brand-red' : 'bg-brand-slate')}
-          style={{ width: size, height: size, fontSize: size * 0.55 }}>{r}</span>
-      ))}
+      {s.form.map((r, k) => <FormMark key={k} r={r} size={size} className="rounded-[5px]" />)}
     </span>
   );
 }

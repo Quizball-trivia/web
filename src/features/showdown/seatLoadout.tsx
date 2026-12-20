@@ -2,12 +2,13 @@
 
 /** What a real seat wears, as the showdown draws it: from the server's flair and items (nothing invented for a seat that has none). */
 
+import { useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
 import type { Flair } from '@/features/flair/api';
 import { useFlairCopy } from '@/features/flair/copy';
 import { badgeView, titleView } from '@/features/flair/display';
 import { useFrameResolver } from '@/features/flair/useCardFrame';
-import { TifoPatch } from '@/features/locker-games/art';
+import { TifoStunt } from '@/features/locker-games/art';
 import { tifoSignature } from '@/features/locker-games/items';
 import { SCENES, type StadiumId } from '@/features/stadiums/art/scenes';
 import { BALL_STYLES } from '@/features/zone-match/zoneMatch.ballSkin';
@@ -27,11 +28,13 @@ export interface SeatWear {
 /** The free kick-off scene is everybody's: only a tifo somebody chose is hung. */
 const shownTifo = (id: string | null | undefined) => (id && id !== MATCHDAY_MIX && tifoScene(id) ? id : null);
 
+/** The stand starts empty: two seconds in, the tifo goes up as a card stunt and comes down again. Reduced motion: none. */
 function StandTifo({ id }: { id: string }) {
   const sig = useMemo(() => tifoSignature(id, ['#1645FF', '#FFE500']), [id]);
+  if (useReducedMotion()) return null;
   return (
     <div className="absolute left-1/2 top-[46%] h-[21%] w-[40%] -translate-x-1/2">
-      <TifoPatch sig={sig} cols={sig.sprite ? 40 : 26} rows={sig.sprite ? 13 : 10} className="size-full" />
+      <TifoStunt sig={sig} cols={sig.sprite ? 40 : 26} rows={sig.sprite ? 13 : 10} className="size-full" />
     </div>
   );
 }
