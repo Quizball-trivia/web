@@ -190,6 +190,13 @@ export const id: SeasonCopy = {
     watchUntil: "Tonton lagi sampai {date}",
     watch: "Tonton",
   },
+  card: {
+    watchLine: "Tonton musimmu dan klaim hadiahmu.",
+    claimLine: "Hadiahmu sudah menunggu.",
+    watch: "Tonton & klaim",
+    claim: "Klaim hadiah",
+    hide: "Sembunyikan",
+  },
   team: {
     title: "Tim Terbaik Musim Ini · S{season}",
     intro: "Setiap game menyediakan satu tempat di tim: sebelas pemain inti, tujuh pemain pengganti, dan satu manajer. Setiap tempat diberikan kepada salah satu pemain terbaik di game tersebut selama musim ini.",

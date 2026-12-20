@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * The season recap on login (docs/season3/SEASON2-AWARDS-BUILD-PLAN.md v2): once per member and season, the first
- * time they open Quizball after the season's results are published; watched again from the profile while its window
- * is open. Everything is per account and season: a switch to another account never inherits a dismissal or a replay,
+ * The season recap (docs/season3/SEASON2-AWARDS-BUILD-PLAN.md v2), never on its own (owner 2026-12-20: no login
+ * pop-ups): it plays when the member taps the Play page card (RecapPlayCard) or "Watch again" on the profile while its
+ * window is open. Everything is per account and season: a switch to another account never inherits a dismissal or a replay,
  * and the acknowledgement names the account it is for. This host is light; the screens load only when they play.
  */
 import { useEffect, useMemo, useRef } from 'react';
@@ -55,9 +55,9 @@ export function SeasonRecapHost() {
     ack.mutate({ season: recap.season, owner: viewer, trophyIds });
   }, [ack, dataUpdatedAt, dismissed, key, recap, trophyIds, viewer]);
 
-  if (!recap || !me || !viewer || !key) return null;
-  const replaying = replay === key && recap.open && !!recap.story && (!recap.closesAt || now < Date.parse(recap.closesAt));
+  if (!recap || !me || !viewer || !key || replay !== key) return null;
   const firstTime = recap.shouldShow && !dismissed[key];
+  const replaying = !firstTime && recap.open && !!recap.story && (!recap.closesAt || now < Date.parse(recap.closesAt));
   if (!replaying && !firstTime) return null;
 
   const finish = () => {

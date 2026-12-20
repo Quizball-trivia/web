@@ -178,6 +178,13 @@ export const en = {
     watchUntil: "Watch it again until {date}",
     watch: "Watch",
   },
+  card: {
+    watchLine: "Watch your season and claim your rewards.",
+    claimLine: "Your rewards are waiting.",
+    watch: "Watch & claim",
+    claim: "Claim rewards",
+    hide: "Hide",
+  },
   team: {
     title: "Team of the Season · S{season}",
     intro: "Every game is a place in the team: the XI, seven on the bench and the manager. Each place went to one of that game's best of the season.",

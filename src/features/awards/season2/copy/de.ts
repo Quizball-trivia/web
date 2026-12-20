@@ -176,6 +176,13 @@ export const de: SeasonCopy = {
     watchUntil: "Noch mal ansehen bis {date}",
     watch: "Ansehen",
   },
+  card: {
+    watchLine: "Sieh dir deine Saison an und hol dir deine Belohnungen.",
+    claimLine: "Deine Belohnungen warten.",
+    watch: "Ansehen & abholen",
+    claim: "Belohnungen abholen",
+    hide: "Ausblenden",
+  },
   team: {
     title: "Team der Saison · S{season}",
     intro: "Jedes Spiel ist eine Position im Team: die Startelf, sieben auf der Bank und der Trainer. Jede Position ging an einen der Besten dieses Spiels in der Saison.",

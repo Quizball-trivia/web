@@ -176,6 +176,13 @@ export const pt: SeasonCopy = {
     watchUntil: "Reveja até {date}",
     watch: "Assistir",
   },
+  card: {
+    watchLine: "Veja sua temporada e resgate suas recompensas.",
+    claimLine: "Suas recompensas estão esperando.",
+    watch: "Ver e resgatar",
+    claim: "Resgatar recompensas",
+    hide: "Ocultar",
+  },
   team: {
     title: "Seleção da Temporada · T{season}",
     intro: "Cada jogo é uma posição no time: os 11 titulares, sete no banco e o técnico. Cada posição ficou com um dos melhores daquele jogo na temporada.",
