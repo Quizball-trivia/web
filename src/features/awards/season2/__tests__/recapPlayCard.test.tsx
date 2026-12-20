@@ -51,7 +51,7 @@ function Shell() {
 }
 
 const recap = (over: Record<string, unknown> = {}) => ({
-  season: 2, shouldShow: true, open: true, opensAt: null, closesAt: '2027-01-20T00:00:00Z', seasonFrom: '2026-07-20',
+  season: 2, shouldShow: true, open: true, opensAt: null, closesAt: new Date(Date.now() + 30 * 86_400_000).toISOString(), seasonFrom: '2026-07-20',
   seasonDays: 143, playersRounded: 21000, days: 40, plays: 300, tier: null, rp: null,
   story: { days: Array.from({ length: 24 }, (_, i) => i + 1), plays: 300, games: 4, top: [], streak: { len: 0, from: 0, to: 0 }, bigDay: { day: 1, plays: 3 }, topDaysPct: 50, topPlaysPct: 50, qm: null, hours: null, favHour: null, favDow: null, rival: null },
   awards: [
