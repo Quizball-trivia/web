@@ -2774,6 +2774,7 @@ export function FootballGridFlowScreen() {
   const latestStateRef = useRef(grid.state);
   const storedChecking = useFootballGridStore((current) => current.checking);
   const checking = liveCheckingFor(storedChecking, grid.state);
+  const commandBusy = Boolean(grid.pendingCommandId || checking);
   const remaining = useRemaining(
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     grid.serverTimeOffsetMs,
@@ -3163,7 +3164,7 @@ export function FootballGridFlowScreen() {
           remaining={remaining}
           isMyTurn={isMyTurn}
           copy={copy}
-          pendingCommand={Boolean(grid.pendingCommandId)}
+          pendingCommand={commandBusy}
           myOfferPending={state.drawOffer?.byUserId === selfUserId}
           onSkip={handlePass}
           onOfferDraw={() => { grid.actions.offerDraw(); }}
@@ -3172,7 +3173,7 @@ export function FootballGridFlowScreen() {
   const drawOffer = (
         <AnimatePresence>
           {state.drawOffer && state.drawOffer.byUserId !== selfUserId && state.phase === 'turn' && (
-            <DrawOfferPrompt key="draw-offer" copy={copy} pending={Boolean(grid.pendingCommandId)} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
+            <DrawOfferPrompt key="draw-offer" copy={copy} pending={commandBusy} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
           )}
         </AnimatePresence>
   );
@@ -3190,7 +3191,7 @@ export function FootballGridFlowScreen() {
             onAnswerChange={setAnswer}
             onSubmit={handleSubmit}
             onCancel={() => { setSelectedCell(null); setAnswer(''); }}
-            pending={Boolean(grid.pendingCommandId)}
+            pending={commandBusy}
             feedback={feedback}
             reportableAttempt={reportableAttempt}
             alreadyReported={alreadyReported}
@@ -3202,7 +3203,7 @@ export function FootballGridFlowScreen() {
               },
             } : undefined}
           />}
-          <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={Boolean(grid.pendingCommandId)} onCall={() => { grid.actions.callChallenge(); }} />
+          <ProveItButton state={state} selfUserId={selfUserId} locale={locale} pending={commandBusy} onCall={() => { grid.actions.callChallenge(); }} />
           <GridRulesPanel board={state.board} locale={locale} />
         {grid.error && <div className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-200">{grid.error.message}</div>}
     </>
@@ -3236,7 +3237,7 @@ export function FootballGridFlowScreen() {
             rivalName={grid.opponent?.username ?? copy.opponent}
             remaining={remaining}
             locale={locale}
-            pending={Boolean(grid.pendingCommandId)}
+            pending={commandBusy}
             onCall={() => { grid.actions.callChallenge(); }}
             onWaive={() => { grid.actions.waiveChallenge(); }}
             onAnswer={(picks) => grid.actions.answerChallenge(picks)}
