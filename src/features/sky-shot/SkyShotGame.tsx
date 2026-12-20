@@ -162,13 +162,16 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   // The day's ranking: for the end screen and for the lobby's ranking panel.
   const [panel, setPanel] = useState<"board" | null>(null);
   const [board, setBoard] = useState<{ day: string; data: WordBoard } | null>(null);
+  const [boardFailed, setBoardFailed] = useState(false);
+  const [boardTry, setBoardTry] = useState(0);
   const wantsBoard = Boolean(day) && (panel === "board" || (finished && view === "end"));
   useEffect(() => {
     if (!wantsBoard || !day) return;
     let cancelled = false;
-    void skyShotApi.leaderboard(day, locale).then((data) => { if (!cancelled) setBoard({ day, data }); }, () => undefined);
+    setBoardFailed(false);
+    void skyShotApi.leaderboard(day, locale).then((data) => { if (!cancelled) setBoard({ day, data }); }, () => { if (!cancelled) setBoardFailed(true); });
     return () => { cancelled = true; };
-  }, [wantsBoard, day, locale, daily.boardRefresh]);
+  }, [wantsBoard, day, locale, daily.boardRefresh, boardTry]);
   const dayBoard = board && board.day === day ? board.data : null;
 
   const promptText = (prompt: SkyShotPrompt | null) => (prompt ? prompt.question[lang] ?? prompt.question.en : "");
@@ -403,7 +406,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     );
   } else if (view === "end" && state?.done) {
     hud = (
-      <SkyShotEnd locale={locale} state={state} number={number} board={dayBoard} boardTitle={boardHeading(d.board.title, day, daily.today, locale)}
+      <SkyShotEnd locale={locale} state={state} number={number} board={dayBoard} onBoardRetry={boardFailed ? () => setBoardTry((n) => n + 1) : undefined} boardTitle={boardHeading(d.board.title, day, daily.today, locale)}
         countdown={countdown} member={member} streak={shownStreak} practiceNote={daily.guestOnPastBoard ? d.guestPast : d.practice}
         todayMissing={daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null} signIn={signIn} copied={copied} promptText={promptText}
         onShare={() => void share()} onArchive={() => daily.setView("archive")} onExit={onExit} exitLabel={c.exit} />

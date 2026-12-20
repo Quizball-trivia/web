@@ -17,6 +17,8 @@ interface Props {
   unit: string;
   /** Guests cannot open a profile: their rows are not links. */
   member: boolean;
+  /** Reading the board failed: a button to try again instead of the placeholder rows. */
+  failed?: { label: string; onRetry: () => void };
 }
 
 /**
@@ -24,7 +26,7 @@ interface Props {
  * the ten when you are lower down. No board yet (loading, or the request failed) shows placeholder rows, never "nobody
  * has finished".
  */
-export function SkyShotRanking({ board, title, empty, players, unit, member }: Props) {
+export function SkyShotRanking({ board, title, empty, players, unit, member, failed }: Props) {
   const router = useRouter();
   const { t } = useLocale();
   const me = board?.me ?? null;
@@ -68,7 +70,11 @@ export function SkyShotRanking({ board, title, empty, players, unit, member }: P
           <span className="truncate">{t("leaderboard.contextNext", { gap: (ahead.score - me.score + 1).toLocaleString(), unit, name: ahead.username, rank: ahead.rank })}</span>
         </p>
       )}
-      {!board ? (
+      {!board && failed ? (
+        <div className="mt-3 rounded-2xl bg-white/[0.05] px-4 py-6 text-center">
+          <button type="button" onClick={failed.onRetry} className="inline-flex h-10 items-center rounded-full border border-white/20 px-5 text-sm font-bold text-white hover:bg-white/[0.08]">{failed.label}</button>
+        </div>
+      ) : !board ? (
         <ol aria-busy className="mt-3 divide-y divide-white/10 overflow-hidden rounded-[20px] border-2 border-white/20 bg-black/15">
           {[0, 1, 2, 3, 4].map((i) => <li key={i} className="flex items-center gap-4 px-4 py-3"><span className="h-12 w-full animate-pulse rounded-xl bg-white/[0.06]" /></li>)}
         </ol>

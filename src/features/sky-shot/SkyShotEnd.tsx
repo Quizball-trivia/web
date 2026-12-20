@@ -75,6 +75,8 @@ export interface SkyShotEndProps {
   state: Pick<SkyShotState, "results" | "score" | "maxScore" | "rank" | "ranked">;
   number: number | null;
   board: WordBoard | null;
+  /** Set when reading the ranking failed: the ranking offers to try again. */
+  onBoardRetry?: () => void;
   boardTitle: string;
   countdown: string | null;
   member: boolean;
@@ -96,7 +98,7 @@ export interface SkyShotEndProps {
  * in the middle, the score and the flight log on the left and the day's ranking on the right.
  */
 export function SkyShotEnd(props: SkyShotEndProps) {
-  const { locale, state, number, board, boardTitle, countdown, member, streak, practiceNote, todayMissing, signIn, copied, promptText, onShare, onArchive, onExit, exitLabel } = props;
+  const { locale, state, number, board, onBoardRetry, boardTitle, countdown, member, streak, practiceNote, todayMissing, signIn, copied, promptText, onShare, onArchive, onExit, exitLabel } = props;
   const g = skyShotCopy(locale);
   const d = wordDailyCopy(locale);
   // The board is read after the run, so its rank is the newer one once it is there.
@@ -105,7 +107,7 @@ export function SkyShotEnd(props: SkyShotEndProps) {
   const rankLabel = state.ranked && rank !== undefined ? d.rank(rank) : null;
   const streakDays = streak && streak.current > 0 ? streak.current : 0;
   const title = <>{g.endTitle}{number !== null && ` · #${number}`}</>;
-  const ranking = <SkyShotRanking board={board} title={boardTitle} empty={d.board.empty} players={d.board.players} unit={d.points} member={member} />;
+  const ranking = <SkyShotRanking board={board} title={boardTitle} empty={d.board.empty} players={d.board.players} unit={d.points} member={member} failed={onBoardRetry && { label: d.retry, onRetry: onBoardRetry }} />;
   const kicks = <KickList results={state.results} copy={g} promptText={promptText} />;
   const badges = <div className="flex flex-wrap gap-1" aria-hidden>{state.results.map((r, i) => <TierIcon key={i} tier={r.tier} size={30} />)}</div>;
 
