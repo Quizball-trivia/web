@@ -144,11 +144,12 @@ describe('Season recap on the Play card', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Hide' }));
       for (let i = 0; i < 40; i++) await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
       const sent = fixture.ack.mock.calls.length;
-      expect(sent).toBeGreaterThan(0);
+      // More than one send's own retries (1 + 3): the host did resend after a fresh answer, and then stopped.
+      expect(sent).toBeGreaterThan(4);
       expect(sent).toBeLessThanOrEqual(MAX_ACK_SENDS * 4);
       for (let i = 0; i < 20; i++) await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
       expect(fixture.ack.mock.calls.length).toBe(sent);
-      expect(screen.queryByText('Season 2 is over')).toBeNull();
+      expect(screen.queryByText('Your Season 2, wrapped')).toBeNull();
       expect(screen.queryByRole('dialog')).toBeNull();
     } finally {
       vi.useRealTimers();

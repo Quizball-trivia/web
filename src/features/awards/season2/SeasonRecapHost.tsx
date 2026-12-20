@@ -28,20 +28,28 @@ export function useRecapReplay(): { play: (season: number, closesAt: string | nu
 
 /** Acknowledgements sent per `<viewer>:<season>` this page session (the first one plus resends). */
 export const MAX_ACK_SENDS = 4;
+/** One send with its own retries (1 + 2 + 4 s) is over well before this; a send that never settles stops blocking. */
+const ACK_IN_FLIGHT_MS = 30_000;
 const ackSends = new Map<string, number>();
-const acking = new Set<string>();
+const ackStartedAt = new Map<string, number>();
 
-function sendAck(key: string, send: () => Promise<unknown>) {
-  if (acking.has(key) || (ackSends.get(key) ?? 0) >= MAX_ACK_SENDS) return;
+/** False when nothing was sent (one is in flight, or this session's sends are used up). */
+function sendAck(key: string, send: () => Promise<unknown>): boolean {
+  const started = ackStartedAt.get(key);
+  if ((started !== undefined && Date.now() - started < ACK_IN_FLIGHT_MS) || (ackSends.get(key) ?? 0) >= MAX_ACK_SENDS) return false;
   ackSends.set(key, (ackSends.get(key) ?? 0) + 1);
-  acking.add(key);
-  send().catch(() => undefined).finally(() => acking.delete(key));
+  const at = Date.now();
+  ackStartedAt.set(key, at);
+  send().catch(() => undefined).finally(() => {
+    if (ackStartedAt.get(key) === at) ackStartedAt.delete(key);
+  });
+  return true;
 }
 
 /** Tests only: a fresh page session. */
 export function resetRecapAcks() {
   ackSends.clear();
-  acking.clear();
+  ackStartedAt.clear();
 }
 
 export function SeasonRecapHost() {
@@ -70,8 +78,7 @@ export function SeasonRecapHost() {
     if (!key || !recap || !viewer || !recap.shouldShow || !dismissed[key]) return;
     const attempt = `${key}:${dataUpdatedAt}`;
     if (resent.current === attempt) return;
-    resent.current = attempt;
-    sendAck(key, () => ack.mutateAsync({ season: recap.season, owner: viewer, trophyIds }));
+    if (sendAck(key, () => ack.mutateAsync({ season: recap.season, owner: viewer, trophyIds }))) resent.current = attempt;
   }, [ack, dataUpdatedAt, dismissed, key, recap, trophyIds, viewer]);
 
   if (!recap || !me || !viewer || !key || replay !== key) return null;
