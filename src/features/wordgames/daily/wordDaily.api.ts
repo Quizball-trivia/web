@@ -5,7 +5,11 @@ import { createDailyGameCall, DailyGameApiError, isNetworkFailure, type Identity
 export { DailyGameApiError, isNetworkFailure };
 
 /** What every word-game daily's run state has (the rest is the game's). */
-export interface WordRunStateBase { day: string; open: boolean; deadline: string | null; serverNow: string; done: boolean; score: number; ranked: boolean; rank?: number }
+export interface WordRunStateBase {
+  day: string; open: boolean; deadline: string | null; serverNow: string; done: boolean; score: number; ranked: boolean; rank?: number;
+  /** An answer sent before this copy was read is still being checked, until then at the latest: the clock decides nothing before it. */
+  checkingUntil?: string | null;
+}
 export interface WordRun<State extends WordRunStateBase> { run: { id: string; version: number }; state: State }
 
 export interface WordBoardRow {

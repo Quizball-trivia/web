@@ -29,6 +29,11 @@ const RESYNC_TIMEOUT_MS = 4_000;
 const OFFLINE_RETRY_MS = 5_000;
 /** The server keeps an answer valid this long past its deadline; after it, the clock has decided. */
 const GRACE_MS = 1_500;
+/** While the server is checking an answer this tab did not send (a reload in the middle of a check), it is read this often. */
+const CHECK_POLL_MS = 1_000;
+/** When the server has decided an open clock (or an answer it is still checking), and its copy is worth reading again. */
+const settlesAt = (s: WordRunStateBase): number =>
+  (!s.open ? Infinity : s.checkingUntil ? Date.parse(s.checkingUntil) : s.deadline ? Date.parse(s.deadline) + GRACE_MS : Infinity);
 
 /** Whether a response may replace the run on screen: another run, or a newer version of this one. A same-version reply
  * never takes back a day-close disclosure (a last guess answered after the midnight read would hide the answers again). */
@@ -345,7 +350,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     if (inFlightRef.current || !expiryDueRef.current) return;
     expiryDueRef.current = false;
     const s = runRef.current?.state;
-    if (s?.open && s.deadline && serverNow() >= Date.parse(s.deadline) + GRACE_MS) {
+    if (s && (serverNow() >= settlesAt(s) || (s.open && s.checkingUntil))) {
       void exclusive("sync", async () => { const { owner: o, day: d } = currentRef.current; if (d) await resync(o, d); });
     }
   };
@@ -409,15 +414,24 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   // The clock ran out (past the grace): the server settles it. Ask for its copy (after any move in flight).
-  const deadline = state?.open ? state.deadline : null;
+  const due = state ? settlesAt(state) : Infinity;
   useEffect(() => {
-    if (!deadline || !day) return;
-    const wait = Date.parse(deadline) + GRACE_MS + 250 - serverNow();
+    if (due === Infinity || !day) return;
+    const wait = due + 250 - serverNow();
     const timer = window.setTimeout(() => { expiryDueRef.current = true; pumpRef.current(); }, Math.max(0, wait));
     return () => window.clearTimeout(timer);
     // serverNow reads refs only.
      
-  }, [deadline, day, owner]);
+  }, [due, day, owner]);
+
+  // An answer is being checked and this tab is not the one waiting for it: read the run until the verdict is in (a
+  // failed read is simply tried again on the next tick), so the clock it gives back is never spent waiting here.
+  const checking = Boolean(state?.open && state.checkingUntil);
+  useEffect(() => {
+    if (!checking || !day) return;
+    const timer = window.setInterval(() => { expiryDueRef.current = true; pumpRef.current(); }, CHECK_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [checking, day, owner]);
 
   /** Opens (or re-opens) the run of the board on screen; resolves to it once the play view is up. */
   const play = useCallback(async (): Promise<WordRun<State> | null> => {

@@ -14,11 +14,11 @@ export interface SkyShotKickResult {
 export interface SkyShotState extends WordRunStateBase {
   kick: number; totalKicks: number; kickMs: number; tierPoints: number[]; maxScore: number;
   prompt: SkyShotPrompt | null; lockedUntil: string | null; attempt: number;
-  last: { n: number; kind: "ok" | "wrong" | "used"; text: string } | null;
+  last: { n: number; kind: "ok" | "wrong" | "used" | "unsure"; text: string } | null;
   settled: (SkyShotKickResult & { reason: "found" | "time" }) | null;
   results: SkyShotKickResult[];
 }
-export type SkyShotResult = "ok" | "wrong" | "used" | "locked" | "late";
+export type SkyShotResult = "ok" | "wrong" | "used" | "unsure" | "locked" | "late";
 export interface SkyShotStreak { current: number; best: number; playedToday: boolean }
 
 const BASE = "/api/v1/sky-shot";

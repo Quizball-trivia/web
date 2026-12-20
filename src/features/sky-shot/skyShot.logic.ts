@@ -1,7 +1,7 @@
 import type { WordDailyCalendar } from "@/features/wordgames/daily/wordDaily.logic";
 
 /** Same calendar as the backend (sky-shot.days.ts). */
-export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-13", rankedStart: "2026-12-20", publishedDays: "open" };
+export const SKY_SHOT_CALENDAR: WordDailyCalendar = { contentStart: "2026-12-13", rankedStart: "2026-12-21", publishedDays: "open" };
 
 /** One mark per rarity tier, most obvious first: the pips, the summary and the share row. */
 export const TIER_EMOJI = ["🥅", "🏟️", "☁️", "🎈", "🚀"] as const;
