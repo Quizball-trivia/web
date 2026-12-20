@@ -217,7 +217,7 @@ export function SideStand({ side, at, spec, atlas, hype }: { side: "+x" | "-x" |
 
 /* ── pitch ── */
 
-export type PitchStyle = "lawn" | "worn" | "stripes" | "final";
+export type PitchStyle = "lawn" | "worn" | "stripes" | "final" | "street";
 
 function pitchTexture(style: PitchStyle, hl: number, hw: number) {
   const H = 1024;
@@ -227,7 +227,38 @@ function pitchTexture(style: PitchStyle, hl: number, hw: number) {
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
   const random = seeded(style.length * 977 + Math.round(hl));
-  if (style === "lawn") {
+  if (style === "street") {
+    // A cage pitch on the estate: patched asphalt, faded paint, a chalked goal on the far wall.
+    ctx.fillStyle = "#3d4048";
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1400; i += 1) {
+      const g = 48 + Math.floor(random() * 40);
+      ctx.fillStyle = `rgba(${g},${g},${g + 6},0.55)`;
+      ctx.fillRect(random() * W, random() * H, 2 + random() * 3, 2 + random() * 3);
+    }
+    for (let i = 0; i < 14; i += 1) {
+      ctx.fillStyle = random() > 0.5 ? "rgba(30,32,38,0.6)" : "rgba(84,88,96,0.45)";
+      ctx.fillRect(random() * W, random() * H, 30 + random() * 90, 20 + random() * 60);
+    }
+    ctx.strokeStyle = "rgba(240,236,220,0.7)";
+    ctx.lineWidth = 6;
+    ctx.setLineDash([60, 14]);
+    ctx.strokeRect(20, 20, W - 40, H - 40);
+    ctx.beginPath();
+    ctx.moveTo(20, H / 2);
+    ctx.lineTo(W - 20, H / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, W * 0.16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,214,64,0.75)";
+    for (const y of [20, H - 20]) {
+      ctx.beginPath();
+      ctx.arc(W / 2, y, W * 0.22, y < H / 2 ? 0 : Math.PI, y < H / 2 ? Math.PI : Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (style === "lawn") {
     ctx.fillStyle = "#5c9a3c";
     ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 260; i += 1) {
