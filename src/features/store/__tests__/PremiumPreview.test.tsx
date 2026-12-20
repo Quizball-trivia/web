@@ -19,8 +19,9 @@ it("opens the plan dialog and replaces it with a compact status during the previ
   fireEvent.click(screen.getByRole("button", { name: /View plans/ }));
   const dialog = within(screen.getByRole("dialog", { name: "Quizball Premium" }));
   expect(dialog.queryByText(/Season Pass/i)).toBeNull();
-  expect(dialog.getByText("Unlimited tickets")).toBeVisible();
-  expect(dialog.getByText("Play as many ranked matches as you like.")).toBeVisible();
+  expect(dialog.getByText("Play without breaks")).toBeVisible();
+  expect(dialog.queryByText(/ticket/i)).toBeNull();
+  expect(dialog.getByText("No ads, and priority in the ranked queue.")).toBeVisible();
   expect(dialog.getByRole("button", { name: /Yearly/ })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(screen.getByText("Get Premium for $39.99"));
   expect(screen.getByText(/Premium preview active/)).toBeVisible();

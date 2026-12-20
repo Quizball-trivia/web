@@ -7,7 +7,7 @@ import { useState } from "react";
 import { usePremiumPreview } from "./premiumPreviewState";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { isFestiveSeason, PremiumTicket } from "./tickets/PremiumTicket";
-import { Ban, Check, Infinity as Unlimited, Zap, ChevronRight } from "lucide-react";
+import { Ban, Check, Zap, ChevronRight } from "lucide-react";
 
 export const monthlyEquivalent = "$3.33";
 const premiumPlans = [
@@ -35,8 +35,8 @@ export function PremiumPreview({ onChange, membership, onDemo }: { onDemo?: (pla
       <PremiumTicket compact>
         <div className={motion.stub}>
           <div>
-            <strong>Unlimited tickets</strong>
-            <p>Play as many ranked matches as you like.</p>
+            <strong>Play without breaks</strong>
+            <p>No ads, and priority in the ranked queue.</p>
           </div>
           <span aria-hidden key={plan.period} className={motion.barcode} />
         </div>
@@ -114,11 +114,11 @@ export function PremiumBanner({ membership, defaultOpen = false }: { membership?
       <DialogTrigger asChild>
         <button type="button" className={`${motion.banner} flex w-full flex-wrap items-center gap-x-5 gap-y-4 p-5 text-left font-poppins text-white sm:min-h-36 sm:p-7`}>
           {isFestiveSeason() && <span className={motion.snow} aria-hidden />}
-          <span aria-hidden className={motion.miniTicket}><Unlimited strokeWidth={3.1} /></span>
+          <span aria-hidden className={motion.miniTicket}><Zap strokeWidth={3.1} /></span>
           <span className="min-w-0 flex-1 basis-60">
             <span className="block text-[11px] font-extrabold uppercase tracking-[.15em] text-brand-yellow">Save 33% yearly</span>
             <span className="my-1 block text-[clamp(26px,3vw,38px)] font-black uppercase leading-none tracking-[-.045em]">Quizball Premium</span>
-            <span className="block text-sm font-semibold text-white/90">Unlimited tickets · No ads · Priority matchmaking</span>
+            <span className="block text-sm font-semibold text-white/90">No ads · Priority matchmaking</span>
           </span>
           <span className="flex w-full items-center justify-between gap-3 sm:w-auto sm:border-l sm:border-white/25 sm:pl-5">
             <span className="text-sm font-semibold">
