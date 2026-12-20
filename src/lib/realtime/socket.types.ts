@@ -2270,6 +2270,17 @@ export type WlAnswerAck =
   /** wrong / locked: Sky Shot only — type again once lock_ms has passed. */
   | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'locked'; lock_ms?: number };
 
+/** A typed Tic Tac Toe answer is being live-checked. `typed` is null for a rival who may not see wrong answers. */
+export interface GridCheckingPayload {
+  matchId: string;
+  actorUserId: string;
+  cellIndex: number;
+  typed: string | null;
+  turnNumber: number;
+  stateVersion: number;
+  until: string;
+}
+
 export interface ServerToClientEvents {
   'friends:changed': (event: { friendId: string; read?: boolean }) => void;
   'error': (data: ErrorPayload) => void;
@@ -2378,6 +2389,10 @@ export interface ServerToClientEvents {
   'grid:loading_state': (data: FootballGridStatePayload) => void;
   'grid:countdown': (data: FootballGridStatePayload & { countdownEndsAt: string }) => void;
   'grid:state': (data: FootballGridStatePayload) => void;
+  /** A typed answer is being live-checked; the next state ends it. */
+  'grid:checking': (data: GridCheckingPayload) => void;
+  /** No check is running for this state version (any shown one is over). */
+  'grid:checking_ended': (data: { matchId: string; stateVersion: number }) => void;
   'grid:command_result': (data: FootballGridCommandResultPayload) => void;
   'grid:turn_resolved': (data: FootballGridTurnResolvedPayload) => void;
   'grid:paused': (data: FootballGridStatePayload) => void;

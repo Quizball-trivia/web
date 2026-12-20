@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
-import { useFootballGridStore } from '@/stores/footballGrid.store';
+import { gridCommandBusy as commandBusy, useFootballGridStore } from '@/stores/footballGrid.store';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
 import { markGridMatchLeftBehind } from '@/lib/realtime/socket-handlers';
@@ -236,8 +236,25 @@ export function useRealtimeFootballGrid({
     return () => window.clearInterval(intervalId);
   }, [activeMatchId, activeMatchIsTerminal, enabled, handoffAcknowledged, socket]);
 
+  // A live answer check holds the command until its cutoff: the watchdog waits that long, plus the usual grace.
+  const checkingUntil = useFootballGridStore((current) => current.checking?.until ?? null);
+  // A check nothing ended by its cutoff (a lost event, a tab restored mid-check) is dropped and the state fetched again.
+  useEffect(() => {
+    if (!enabled || !checkingUntil) return;
+    const current = useFootballGridStore.getState();
+    const timerId = window.setTimeout(() => {
+      const latest = useFootballGridStore.getState();
+      if (latest.checking?.until !== checkingUntil) return;
+      latest.expireChecking(checkingUntil);
+      if (latest.state?.matchId) socket.emit('grid:resync', { matchId: latest.state.matchId });
+    }, Math.max(0, Date.parse(checkingUntil) + 3_000 - (Date.now() + current.serverTimeOffsetMs)));
+    return () => window.clearTimeout(timerId);
+  }, [checkingUntil, enabled, socket]);
   useEffect(() => {
     if (!enabled || !pendingCommandId) return;
+    const checkingLeftMs = checkingUntil
+      ? Date.parse(checkingUntil) - (Date.now() + useFootballGridStore.getState().serverTimeOffsetMs)
+      : 0;
     const timerId = window.setTimeout(() => {
       const latest = useFootballGridStore.getState();
       if (latest.pendingCommandId !== pendingCommandId) return;
@@ -245,9 +262,9 @@ export function useRealtimeFootballGrid({
       if (latest.state?.matchId) {
         socket.emit('grid:resync', { matchId: latest.state.matchId });
       }
-    }, PENDING_COMMAND_TIMEOUT_MS);
+    }, Math.max(PENDING_COMMAND_TIMEOUT_MS, checkingLeftMs + PENDING_COMMAND_TIMEOUT_MS));
     return () => window.clearTimeout(timerId);
-  }, [enabled, pendingCommandId, socket]);
+  }, [checkingUntil, enabled, pendingCommandId, socket]);
 
   // The terminal outbox is acknowledged only after React has committed the
   // full results payload. A reload before this effect simply causes the server
@@ -282,7 +299,7 @@ export function useRealtimeFootballGrid({
       snapshot.phase !== 'turn' ||
       challengeOpen(snapshot) ||
       snapshot.currentPlayerUserId !== selfUserId ||
-      current.pendingCommandId ||
+      commandBusy(current) ||
       snapshot.claims.some((claim) => claim.cellIndex === cellIndex) ||
       !text.trim()
     ) return false;
@@ -322,7 +339,7 @@ export function useRealtimeFootballGrid({
       snapshot.phase !== 'turn' ||
       challengeOpen(snapshot) ||
       snapshot.currentPlayerUserId !== selfUserId ||
-      current.pendingCommandId
+      commandBusy(current)
     ) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
@@ -332,7 +349,7 @@ export function useRealtimeFootballGrid({
 
   const forfeit = useCallback(() => {
     const current = useFootballGridStore.getState();
-    if (!current.state || current.state.phase === 'terminal' || current.pendingCommandId) return false;
+    if (!current.state || current.state.phase === 'terminal' || commandBusy(current)) return false;
     const command = versionedCommand(current.state);
     current.markCommandPending(command.commandId);
     socket.emit('grid:forfeit', command);
@@ -343,7 +360,7 @@ export function useRealtimeFootballGrid({
   const offerDraw = useCallback(() => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || !selfUserId || snapshot.phase !== 'turn' || challengeOpen(snapshot) || snapshot.drawOffer || current.pendingCommandId) return false;
+    if (!snapshot || !selfUserId || snapshot.phase !== 'turn' || challengeOpen(snapshot) || snapshot.drawOffer || commandBusy(current)) return false;
     const me = snapshot.players.find((player) => player.userId === selfUserId);
     if (me && (me.drawOfferLockedUntilTurn ?? 0) > snapshot.turnNumber) return false;
     const command = versionedCommand(snapshot);
@@ -355,7 +372,7 @@ export function useRealtimeFootballGrid({
   const respondToDraw = useCallback((accept: boolean) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || !selfUserId || !snapshot.drawOffer || snapshot.drawOffer.byUserId === selfUserId || current.pendingCommandId) return false;
+    if (!snapshot || !selfUserId || !snapshot.drawOffer || snapshot.drawOffer.byUserId === selfUserId || commandBusy(current)) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
     socket.emit('grid:draw_respond', { ...command, accept });
@@ -366,7 +383,7 @@ export function useRealtimeFootballGrid({
   const callChallenge = useCallback(() => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || current.pendingCommandId || !challengeTarget(snapshot, selfUserId)) return false;
+    if (!snapshot || commandBusy(current) || !challengeTarget(snapshot, selfUserId)) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
     socket.emit('grid:challenge_call', command);
@@ -377,7 +394,7 @@ export function useRealtimeFootballGrid({
   const answerChallenge = useCallback((picks: Array<number | null>) => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || !selfUserId || current.pendingCommandId) return false;
+    if (!snapshot || !selfUserId || commandBusy(current)) return false;
     if (snapshot.challenge?.status !== 'quiz' || snapshot.challenge.targetUserId !== selfUserId) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
@@ -389,7 +406,7 @@ export function useRealtimeFootballGrid({
   const waiveChallenge = useCallback(() => {
     const current = useFootballGridStore.getState();
     const snapshot = current.state;
-    if (!snapshot || !selfUserId || current.pendingCommandId) return false;
+    if (!snapshot || !selfUserId || commandBusy(current)) return false;
     if (snapshot.challenge?.status !== 'window' || snapshot.challenge.byUserId !== selfUserId) return false;
     const command = versionedCommand(snapshot);
     current.markCommandPending(command.commandId);
