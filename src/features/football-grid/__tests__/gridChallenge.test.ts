@@ -46,6 +46,9 @@ describe('"Prove it" on the client', () => {
     expect(challengeTarget(state({ turnNumber: 5 }), 'me')).toBeNull();
     expect(challengeTarget(state({ phase: 'terminal' }), 'me')).toBeNull();
     expect(challengeTarget(state(), null)).toBeNull();
+    const limited = state();
+    limited.claims[0].challengeable = false;
+    expect(challengeTarget(limited, 'me')).toBeNull();
   });
 
   it('a winning answer is offered to the rival only, with the name read off the square', () => {

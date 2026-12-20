@@ -55,7 +55,7 @@ export function challengeTarget(state: FootballGridState, selfUserId: string | n
     return open.byUserId === selfUserId ? { cellIndex: open.cellIndex, playerName: challengePlayerName(state) } : null;
   }
   if (open?.status === 'quiz' || state.currentPlayerUserId !== selfUserId) return null;
-  const last = state.claims.find((claim) => claim.claimantUserId !== selfUserId && claim.turnNumber === state.turnNumber - 1);
+  const last = state.claims.find((claim) => claim.challengeable !== false && claim.claimantUserId !== selfUserId && claim.turnNumber === state.turnNumber - 1);
   return last ? { cellIndex: last.cellIndex, playerName: last.displayName ?? '' } : null;
 }
 

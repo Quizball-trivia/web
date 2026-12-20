@@ -1111,6 +1111,8 @@ export interface FootballGridSeriesInfo {
 }
 
 export interface FootballGridClaimState {
+  /** False when the clues and player record leave fewer than two quiz questions. */
+  challengeable?: boolean;
   cellIndex: number;
   footballPlayerId: string;
   displayName?: string;
