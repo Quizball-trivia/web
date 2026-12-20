@@ -15,8 +15,7 @@ export const STORAGE_KEYS = {
   WALKTHROUGH_COMPLETE: 'quizball_walkthrough_complete',
   PLAYER_STATE: 'quizball_player_state',
   USER_PREFERENCES: 'quizball_user_preferences',
-  // v2: coins only; the v1 entry carried ranked tickets and is ignored.
-  STORE_WALLET: 'quizball_store_wallet_v2',
+  STORE_WALLET: 'quizball_store_wallet_v4',
   POST_AUTH_REDIRECT: 'quizball_post_auth_redirect',
   MOBILE_VERIFICATION_REMINDER_DISMISSALS: 'quizball_mobile_verification_reminder_dismissals',
 
@@ -42,6 +41,9 @@ const MIGRATIONS: Partial<Record<string, StorageKey>> = {
   'lastWheelSpin': STORAGE_KEYS.WHEEL_SPIN_TIMESTAMP,
 };
 
+// Older wallet caches are dropped, never imported: v1–v3 come from the ticket era and can hold a stale coin balance.
+const RETIRED_KEYS = ['quizball_store_wallet', 'quizball_store_wallet_v2', 'quizball_store_wallet_v3'];
+
 // Run migrations once eagerly rather than on every get() call
 let _migrated = false;
 function runMigrations() {
@@ -55,6 +57,7 @@ function runMigrations() {
         localStorage.removeItem(legacyKey);
       }
     }
+    for (const key of RETIRED_KEYS) localStorage.removeItem(key);
     _migrated = true;
   } catch {
     // Storage unavailable — will retry next call
