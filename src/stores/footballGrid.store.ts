@@ -271,9 +271,10 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
 
   setState: (payload) => set((current) => {
     if (shouldIgnoreSnapshot(current, payload)) return current;
+    const serverTimeOffsetMs = serverOffset(payload.serverNow);
     return {
       state: payload.state,
-      checking: liveCheckingFor(current.checking, payload.state, Date.now() + current.serverTimeOffsetMs),
+      checking: liveCheckingFor(current.checking, payload.state, Date.now() + serverTimeOffsetMs),
       supersededMatchIds: retireCurrentMatch(current, payload.matchId),
       series: payload.series ?? current.series,
       // The splash has done its job once the new game is actually being played.
@@ -283,7 +284,7 @@ export const useFootballGridStore = create<FootballGridStoreState>((set) => ({
       rematch: current.state?.matchId === payload.matchId ? current.rematch : null,
       pendingCommandId: current.state?.matchId === payload.matchId
         && payload.state.stateVersion <= current.state.stateVersion ? current.pendingCommandId : null,
-      serverTimeOffsetMs: serverOffset(payload.serverNow),
+      serverTimeOffsetMs,
     };
   }),
 

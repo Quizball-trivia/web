@@ -174,10 +174,18 @@ describe('Grid snapshot delivery ordering', () => {
 
 describe('Live answer check', () => {
   beforeEach(() => useFootballGridStore.getState().clear());
-  const payload = { matchId: 'match-1', serverNow: new Date().toISOString(), series: null };
+  const payload = { matchId: 'match-1', get serverNow() { return new Date().toISOString(); }, series: null };
   const checking = (overrides: Partial<{ stateVersion: number; until: string; matchId: string }> = {}) => ({
     matchId: 'match-1', actorUserId: 'self', cellIndex: 4, typed: 'Ivo Lumen', turnNumber: 1, stateVersion: 1,
     until: new Date(Date.now() + 10_000).toISOString(), ...overrides,
+  });
+
+  it('uses the corrected server clock to discard a check on a same-turn resync', () => {
+    const store = useFootballGridStore.getState();
+    store.setState({ ...payload, state: state() });
+    store.setChecking(checking());
+    store.setState({ ...payload, serverNow: new Date(Date.now() + 30_000).toISOString(), state: state() });
+    expect(useFootballGridStore.getState().checking).toBeNull();
   });
 
   it('holds only for the state version it was typed on', () => {

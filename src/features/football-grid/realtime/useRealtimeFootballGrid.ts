@@ -259,19 +259,18 @@ export function useRealtimeFootballGrid({
   // A check nothing ended by its cutoff (a lost event, a tab restored mid-check) is dropped and the state fetched again.
   useEffect(() => {
     if (!enabled || !checkingUntil) return;
-    const current = useFootballGridStore.getState();
     const timerId = window.setTimeout(() => {
       const latest = useFootballGridStore.getState();
       if (latest.checking?.until !== checkingUntil) return;
       latest.expireChecking(checkingUntil);
       if (latest.state?.matchId) socket.emit('grid:resync', { matchId: latest.state.matchId });
-    }, Math.max(0, Date.parse(checkingUntil) + 3_000 - (Date.now() + current.serverTimeOffsetMs)));
+    }, Math.max(0, Date.parse(checkingUntil) + 3_000 - (Date.now() + serverTimeOffsetMs)));
     return () => window.clearTimeout(timerId);
-  }, [checkingUntil, enabled, socket]);
+  }, [checkingUntil, enabled, serverTimeOffsetMs, socket]);
   useEffect(() => {
     if (!enabled || !pendingCommandId) return;
     const checkingLeftMs = checkingUntil
-      ? Date.parse(checkingUntil) - (Date.now() + useFootballGridStore.getState().serverTimeOffsetMs)
+      ? Date.parse(checkingUntil) - (Date.now() + serverTimeOffsetMs)
       : 0;
     const timerId = window.setTimeout(() => {
       const latest = useFootballGridStore.getState();
@@ -282,7 +281,7 @@ export function useRealtimeFootballGrid({
       }
     }, Math.max(PENDING_COMMAND_TIMEOUT_MS, checkingLeftMs + PENDING_COMMAND_TIMEOUT_MS));
     return () => window.clearTimeout(timerId);
-  }, [checkingUntil, enabled, pendingCommandId, socket]);
+  }, [checkingUntil, enabled, pendingCommandId, serverTimeOffsetMs, socket]);
 
   // The terminal outbox is acknowledged only after React has committed the
   // full results payload. A reload before this effect simply causes the server

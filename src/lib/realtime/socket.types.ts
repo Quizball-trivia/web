@@ -2272,6 +2272,7 @@ export type WlAnswerAck =
 
 /** A typed Tic Tac Toe answer is being live-checked. `typed` is null for a rival who may not see wrong answers. */
 export interface GridCheckingPayload {
+  startedAt?: string;
   matchId: string;
   actorUserId: string;
   cellIndex: number;

@@ -1546,8 +1546,11 @@ export function footballGridSeriesGames(format: FootballGridSeriesInfo['format']
   return format === 'bo3' ? 3 : 1;
 }
 
-function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number, frozen = false): number {
-  const [remaining, setRemaining] = useState(0);
+function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number, frozen = false, startedAt?: string): number {
+  const [remaining, setRemaining] = useState(() => {
+    const deadline = deadlineAt ? Date.parse(deadlineAt) : NaN;
+    return Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0;
+  });
   useEffect(() => {
     // A live answer check stops both clocks: the shown time stays where it was until the next state.
     if (frozen) return;
@@ -1559,6 +1562,11 @@ function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number, fro
     const interval = window.setInterval(update, 100);
     return () => window.clearInterval(interval);
   }, [deadlineAt, serverTimeOffsetMs, frozen]);
+  // Both players, including a rejoining tab, freeze at the server's original check time.
+  if (frozen && startedAt && deadlineAt) {
+    const left = Date.parse(deadlineAt) - Date.parse(startedAt);
+    if (Number.isFinite(left)) return Math.max(0, left);
+  }
   return remaining;
 }
 
@@ -2779,6 +2787,7 @@ export function FootballGridFlowScreen() {
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     grid.serverTimeOffsetMs,
     checking !== null,
+    checking?.startedAt,
   );
   // While a "Prove it" challenge is being decided nobody is on the clock to answer.
   const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId && !challengeOpen(grid.state));
