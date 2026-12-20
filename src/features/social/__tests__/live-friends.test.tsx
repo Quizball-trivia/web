@@ -283,10 +283,10 @@ it("uses a host's existing lobby and never creates a replacement", async () => {
   expect(screen.getByText("Sent")).toBeTruthy();
   expect(mock.push).not.toHaveBeenCalled();
 });
-it("shows unread alerts and opens Lobbies without leaving a panel behind", async () => {
+it("shows unread alerts and opens Rooms without leaving a panel behind", async () => {
   mount();
   fireEvent.click(await screen.findByLabelText("Friends, 2 online, 3 notifications"));
-  fireEvent.click(screen.getByText("Lobbies"));
+  fireEvent.click(screen.getByText("Rooms"));
   expect(mock.push).toHaveBeenCalledWith("/play/friend");
   expect(screen.queryByRole("dialog")).toBeNull();
 });

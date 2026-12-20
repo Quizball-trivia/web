@@ -77,6 +77,8 @@
     "backOnline": "Conexão restabelecida"
   },
   "navigation": {
+    "friends": "Amigos",
+    "rooms": "Salas",
     "events": "Eventos",
     "home": "Início",
     "leaderboard": "Ranking",

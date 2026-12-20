@@ -15,8 +15,9 @@ import type { MessageKey } from "@/lib/i18n/messages";
 
 const NAV_ITEMS = [
   { path: "/play", labelKey: "navigation.play" },
+  { path: "/play/friend", labelKey: "navigation.rooms" },
+  { path: "/social", labelKey: "navigation.friends" },
   { path: "/leaderboard", labelKey: "navigation.leaderboard" },
-  { path: "/play/friend", labelKey: "navigation.lobbies" },
   { path: "/events", labelKey: "navigation.events" },
   { path: "/store", labelKey: "navigation.store" },
   { path: "/profile", labelKey: "navigation.profile" },
@@ -67,7 +68,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
         <nav className="flex flex-col items-center space-y-3 px-5">
           {VISIBLE_NAV_ITEMS.map((item) => {
             const isActive = isPathActive(currentPath, item.path);
-            const showSocialBadge = item.path === "/play/friend" && socialBadgeCount > 0;
+            const showSocialBadge = item.path === "/social" && socialBadgeCount > 0;
 
             return (
               <Link

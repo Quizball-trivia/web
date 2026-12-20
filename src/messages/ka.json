@@ -821,6 +821,8 @@
     "backOnline": "კავშირი აღდგა"
   },
   "navigation": {
+    "friends": "მეგობრები",
+    "rooms": "ოთახები",
     "events": "ივენთები",
     "home": "მთავარი",
     "leaderboard": "ლიდერბორდი",

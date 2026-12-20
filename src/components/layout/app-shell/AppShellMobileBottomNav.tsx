@@ -21,10 +21,10 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border/50 bg-background"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <nav className="grid grid-cols-5 items-stretch px-1 py-1.5">
+      <nav className="grid grid-cols-6 items-stretch px-0.5 py-1.5">
         {MOBILE_NAV_ITEMS.map((item) => {
           const isActive = isPathActive(item.path, undefined);
-          const showSocialBadge = item.path === '/play/friend' && socialBadgeCount > 0;
+          const showSocialBadge = item.path === '/social' && socialBadgeCount > 0;
           return (
             <Link
               key={item.path}

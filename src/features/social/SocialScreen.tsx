@@ -1,7 +1,6 @@
 "use client";
 
 import { LobbyHubLayout } from "./LobbyHubLayout";
-import { SocialNavigation } from "./SocialNavigation";
 import { useFrameResolver } from "@/features/flair/useCardFrame";
 import { wlFramePlace } from "@/lib/avatars/frames";
 import { WlFrameAvatar } from "@/features/weekend-league/rewards/WlFrame";
@@ -524,7 +523,6 @@ export function SocialScreen() {
     : [];
   const incomingRequests = requestsQuery.data?.incoming ?? [];
   const outgoingRequests = requestsQuery.data?.outgoing ?? [];
-  const incomingCount = requestsQuery.data?.incomingCount ?? 0;
   const searchResults = searchQuery.data ?? [];
   const friendsLoading = friendsQuery.isLoading || requestsQuery.isLoading;
   const friendsError = friendsQuery.isError || requestsQuery.isError ? t("social.errorFriendsLoad") : null;
@@ -539,7 +537,7 @@ export function SocialScreen() {
     outgoingRequests.length === 0;
 
   return (
-    <LobbyHubLayout header={<SocialNavigation active="friends" incomingCount={incomingCount} />}>
+    <LobbyHubLayout header={<h1 className="py-4 font-poppins text-2xl font-bold uppercase text-white md:text-3xl">{t("navigation.friends")}</h1>}>
       <div className="mx-auto max-w-3xl pb-6 font-fun">
         <div className="relative w-full">
           <Search

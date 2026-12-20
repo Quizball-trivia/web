@@ -209,7 +209,7 @@ export function LiveFriendsLauncher({ viewer, requests }: { viewer: string; requ
       </button>
       <button className="requests lobbyShortcut" onClick={() => navigate("/play/friend")}>
         <Globe2 />
-        {t("navigation.lobbies")}
+        {t("navigation.rooms")}
         <ChevronRight />
       </button>
       <label className="roomSearch friendFilter">

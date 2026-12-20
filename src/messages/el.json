@@ -77,6 +77,8 @@
     "backOnline": "Πάλι online"
   },
   "navigation": {
+    "friends": "Φίλοι",
+    "rooms": "Δωμάτια",
     "events": "Εκδηλώσεις",
     "home": "Αρχική",
     "leaderboard": "Κατάταξη",

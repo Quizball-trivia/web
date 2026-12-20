@@ -62,7 +62,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     event.stopPropagation();
     // Return to what they asked for after sign-in (non-returnable paths fall through to /play).
     rememberPostAuthRedirect(href);
-    if (href.split(/[?#]/)[0] === "/play/friend") openAuthPrompt("social");
+    if (["/play/friend", "/social"].includes(href.split(/[?#]/)[0])) openAuthPrompt("social");
     else openAuthPrompt();
   };
   const signIn = () => {

@@ -77,6 +77,8 @@
     "backOnline": "Wieder online"
   },
   "navigation": {
+    "friends": "Freunde",
+    "rooms": "Räume",
     "events": "Events",
     "home": "Startseite",
     "leaderboard": "Rangliste",
