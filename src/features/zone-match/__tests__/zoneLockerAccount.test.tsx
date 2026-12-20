@@ -13,7 +13,7 @@ vi.mock("@/lib/api/client", () => api);
 vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
 
 const signIn = (id: string) => act(() => { useAuthStore.setState({ status: "authenticated", user: { id } as never }); });
-const lockerWith = (ball: string) => ({ enabled: true, helplines: {}, owned: { ball: [ball], tifo: [], celebration: [] }, equipped: { ball, tifo: "matchday-mix", celebration: "classic" } });
+const lockerWith = (ball: string) => ({ enabled: true, owned: { ball: [ball], tifo: [], celebration: [] }, equipped: { ball, tifo: "matchday-mix", celebration: "classic" } });
 
 function mount(enabled = true, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;

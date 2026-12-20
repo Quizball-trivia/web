@@ -18,7 +18,7 @@ const worn = vi.hoisted(() => ({
 /** Holds the Quiz Match locker reads sent while it is set; each answers with what was worn when it was sent. */
 const gate = vi.hoisted(() => ({ zone: null as Promise<void> | null }));
 const LOCKER_READS: Record<string, () => unknown> = {
-  "/api/v1/zone-match/locker": () => ({ enabled: true, helplines: {}, owned: { ball: [], tifo: [], celebration: [] }, equipped: { ...worn.zone } }),
+  "/api/v1/zone-match/locker": () => ({ enabled: true, owned: { ball: [], tifo: [], celebration: [] }, equipped: { ...worn.zone } }),
   "/api/v1/profile-items/loadout": () => ({
     enabled: true, badgesEnabled: true, pins: [], stadium: { equipped: null, owned: [] },
     frame: { equipped: worn.frame ? { item: worn.frame, kind: "store", stampRef: null } : null, owned: [] },
@@ -116,7 +116,7 @@ describe("Season Road page from the server's Road (invented data)", () => {
     api.apiFetch.mockResolvedValue(serverRoad());
     show();
     await waitFor(() => expect(document.querySelector("[data-road-equip]")?.getAttribute("data-road-equip")).toBe("ready"));
-    const after = { enabled: true, helplines: {}, owned: { ball: [], tifo: ["nebula-scarf"], celebration: [] }, equipped: { ball: "classic", tifo: "nebula-scarf", celebration: "classic" } };
+    const after = { enabled: true, owned: { ball: [], tifo: ["nebula-scarf"], celebration: [] }, equipped: { ball: "classic", tifo: "nebula-scarf", celebration: "classic" } };
     api.apiFetch.mockResolvedValueOnce(after);
     await act(async () => { fireEvent.click(document.querySelector("[data-road-equip]")!); });
     await waitFor(() => expect(document.querySelector("[data-road-equip]")!.getAttribute("data-road-equip")).toBe("done"));

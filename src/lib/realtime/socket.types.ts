@@ -1254,8 +1254,6 @@ export interface RankResultPayload {
 export interface ZoneMatchSearchStatePayload {
   state: 'idle' | 'searching' | 'matched';
   searchId: string | null;
-  /** 'searching' (Season 3): the helplines this search takes into its match, as the server kept them (owned only). */
-  helplines?: string[];
   queuedAt?: string;
   fallbackAt?: string;
   /** The start attempt this answers (a newer screen's own id): a screen acts only on its own attempt or search. */
@@ -2027,8 +2025,7 @@ export interface ClientToServerEvents {
   'rank:result_get': (data: { source: 'room'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
   /** `attemptId`: the screen's id for this start (older screens send nothing). */
-  /** `helplines`: Season 3 picks, sent only to a server whose zone:queue_info lists version 5. */
-  'zone:search_start': (data?: { attemptId: string; helplines?: string[] }) => void;
+  'zone:search_start': (data?: { attemptId: string }) => void;
   /** Which zone match versions the server's queue deals (answered with one zone:queue_info). */
   'zone:queue_info': () => void;
   /** `searchId` '*': whatever search the user has — or, with `attemptId`, only that attempt's. */

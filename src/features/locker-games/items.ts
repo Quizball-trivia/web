@@ -1,13 +1,13 @@
 /**
  * The shared locker items as each game reads them: one identity per item (its name, colours, motif, beat), expressed
- * differently by every game. The ids are the store's (play-redesign/helplines/locker.ts); this file only adds the
+ * differently by every game. The ids are the store's (play-redesign/cosmetics/locker.ts); this file only adds the
  * "signature" a game needs to draw an item its own way without a stadium.
  */
 
 import type { LucideIcon } from "lucide-react";
 import { ArrowUp, Baby, Bot, Ear, Flag, Flower2, Hand, Heart, Music, Phone, Plane, RotateCw, Sparkles, Target, Zap } from "lucide-react";
 
-import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, type CosmeticItem } from "@/features/play-redesign/helplines/locker";
+import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, type CosmeticItem } from "@/features/play-redesign/cosmetics/locker";
 import { findScene, recolorScene, type CrowdScene } from "@/features/stadium/crowd/scenes";
 import type { MosaicSprite } from "@/features/stadium/crowd/sprites";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";

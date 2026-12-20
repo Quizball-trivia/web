@@ -157,26 +157,6 @@ export const it: ZoneMatchCopy = {
       short: "Segna da centrocampo",
       effect: "Solo da centrocampo: se indovini, segni. Se sbagli, l’avversario recupera palla.",
     },
-    "ask-the-fans": {
-      name: "Chiedi ai tifosi",
-      short: "Sondaggio dei tifosi",
-      effect: "Scopri come hanno risposto i tifosi a questa domanda.",
-    },
-    "freeze-frame": {
-      name: "Ferma il tempo",
-      short: "+5 s per te",
-      effect: "Hai 5 secondi in più per rispondere a questa domanda.",
-    },
-    "crowd-noise": {
-      name: "Boato della curva",
-      short: "Risposte ballerine",
-      effect: "Le risposte dell’avversario tremano per 3 secondi.",
-    },
-    "shuffle-press": {
-      name: "Pressing a sorpresa",
-      short: "Risposte mescolate",
-      effect: "Alla prossima domanda, le risposte dell’avversario appariranno in un ordine diverso.",
-    },
   },
   cardTypes: { boost: "Potenziamento", sabotage: "Sabotaggio", defense: "Difesa", tactical: "Tattica" },
   phases: {
@@ -219,7 +199,6 @@ export const it: ZoneMatchCopy = {
     "they-answered": "Hanno già risposto",
     "already-used": "Già usata in questa partita",
     "no-window": "Nessuna finestra per giocare carte adesso",
-    "use-below": "Usala dagli aiuti sotto la domanda",
     "deck-full": "Mazzo completo — rimuovi prima uno stile di gioco",
     "deck-sabotage": "Massimo {max} stili di sabotaggio",
     "deck-budget": "Costa {cost}⚡ — te ne restano solo {left}⚡",
@@ -294,17 +273,6 @@ export const it: ZoneMatchCopy = {
     "first-touch-live": "Con due risposte giuste, la carta vince senza spareggio",
     "time-wasting-live": { mine: "Hanno 5 secondi in meno", theirs: "Hai 5 secondi in meno" },
     played: "Giocata",
-    "fans-on": { mine: "I tifosi hanno votato", theirs: "Hanno chiesto ai tifosi" },
-    "freeze-on": { mine: "+5 s sul tuo timer", theirs: "+5 s sul loro timer" },
-    "noise-on": { mine: "Le loro risposte tremano", theirs: "Le tue risposte tremano" },
-    "shuffle-on": {
-      mine: "Le loro prossime risposte saranno rimescolate",
-      theirs: "Le tue prossime risposte saranno rimescolate",
-    },
-    "second-ball-on": {
-      mine: "Risposta sbagliata? Hai un altro tentativo",
-      theirs: "Se sbagliano, avranno un altro tentativo",
-    },
   },
   tikiZoneLeft: "+1 zona ({n} rimaste)",
   pitch: {
@@ -320,10 +288,6 @@ export const it: ZoneMatchCopy = {
     round: "Round {n}/{total}",
     penaltyCounter: "Rigore {n}",
     secondBallTry: "Seconda palla · sbagliato · hai un altro tentativo",
-    freezePlus: "Fermo immagine · +{s}s sul tuo timer",
-    noiseOn: "Rumore dei tifosi! Le tue risposte tremano",
-    shuffled: "Pressing a tutto campo · le tue risposte sono rimescolate",
-    fansSay: "I tifosi dicono",
     numericTitle: "Entrambi corretti! Vince il duello chi si avvicina di più",
     typing: "Sta scrivendo…",
     thinking: "Sta pensando…",
@@ -434,12 +398,7 @@ export const it: ZoneMatchCopy = {
     },
   },
   hand: {
-    liveCard: "Aiuti",
-    helplineConfirm: "Usare {card} per {n} monete?",
-    helplinePrice: "{n} monete",
     notEnoughCoins: "Monete insufficienti",
-    signInForHelplines: "Accedi per usare gli aiuti",
-    helplineNotOwned: "Non hai più questo aiuto",
     playConfirm: "Giocare {card}?",
     confirmPlay: "Conferma: gioca {card}",
     yourCard: "La tua carta: {card}",
@@ -509,11 +468,8 @@ export const it: ZoneMatchCopy = {
     queueNotice: "Beta Classificata 2.0 — una coda di prova senza RP in palio. Se non c’è nessun altro in coda, giocherai contro il nostro bot di allenamento.",
     notAvailable: "Classificata 2.0 non è ancora disponibile",
     idleWarning: "Ci sei? Rispondi o scegli per restare · forfait tra {s}s",
-    helplinesTitle: "Aiuti",
-    helplinesBlurb: "Non hai stili di gioco da scegliere. Per ogni domanda puoi usare un aiuto, una volta a partita, pagando in monete.",
     idleCancelledTitle: "Partita annullata",
     idleCancelledText: "Nessuno ha giocato per troppo tempo.",
-    idleCancelledRefund: "Gli aiuti usati ti sono stati restituiti.",
   },
   fullTime: {
     victory: "Vittoria",
@@ -815,19 +771,6 @@ export const it: ZoneMatchCopy = {
     screamer: {
       mine: "Rispondi correttamente e segni. Se sbagli, l’avversario ti ruba la palla",
       theirs: "Se l’avversario risponde correttamente, segna. Se sbaglia, gli rubi la palla",
-    },
-    "ask-the-fans": { mine: "Vedi come hanno risposto i tifosi", theirs: "L’avversario vede come hanno risposto i tifosi" },
-    "freeze-frame": {
-      mine: "5 secondi in più sul tuo conto alla rovescia",
-      theirs: "5 secondi in più sul suo conto alla rovescia",
-    },
-    "crowd-noise": {
-      mine: "Le risposte dell’avversario tremano per 3 secondi",
-      theirs: "Le tue risposte tremano per 3 secondi",
-    },
-    "shuffle-press": {
-      mine: "Le prossime risposte dell’avversario appariranno in ordine casuale",
-      theirs: "Le tue prossime risposte appariranno in ordine casuale",
     },
   },
   fog: { wipe: "Fai swipe sulle risposte per togliere la nebbia" },

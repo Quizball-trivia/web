@@ -6,12 +6,10 @@
 
 import type { paths } from "@/types/api.generated";
 import {
-  ROAD_HELPLINES,
   ROAD_ITEM_ART,
   isItemReward,
   isRoadItemId,
   roadItem,
-  type RoadHelpline,
   type RoadProgress,
   type RoadReward,
   type RoadSlot,
@@ -57,11 +55,6 @@ export function presentReward(server: ServerReward): RoadReward {
   switch (server.kind) {
     case "coins":
       return { kind: "coins", amount: server.coins ?? 0 };
-    case "helpline":
-      if (server.swapped) return { kind: "coins", amount: server.coins ?? 0 };
-      return (ROAD_HELPLINES as readonly string[]).includes(server.helpline ?? "")
-        ? { kind: "helpline", id: server.helpline as RoadHelpline }
-        : { kind: "unknown", key: server.key, slot: null };
     case "skin":
     case "title":
     case "badge": {

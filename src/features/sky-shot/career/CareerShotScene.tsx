@@ -13,7 +13,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useMatchBallGeometry, useMatchBallTexture } from "@/features/mini-games/components/footballVisuals";
-import { useMyCosmetics } from "@/features/play-redesign/helplines/quizMatchItems";
+import { useMyCosmetics } from "@/features/play-redesign/cosmetics/quizMatchItems";
 import { BALL_STYLES, ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
 import { celebratePose, FULL_GROUND, FULL_H, FULL_W, idlePose, strikePose, type FullBodyPose } from "@/features/zone-match/zoneMatch.fullBody";

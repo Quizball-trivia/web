@@ -9,7 +9,6 @@ export type RewardReceiptKind = "first_finish" | "matchday" | "streak" | "streak
 export interface RewardReceipt {
   kind: RewardReceiptKind;
   coins: number;
-  helplines: number;
   game: string | null;
   detail: { base?: number; bonus?: number; kind?: string; step?: number; number?: number; days?: number };
 }
@@ -35,7 +34,7 @@ export interface StreakState {
   saved: { days: string[]; freezesLeft: number } | null;
   lost: { days: number; lostDay: string; canRepair: boolean; pending: boolean; repairCoins: number; repairUntil: string } | null;
   nextCelebration: number;
-  milestones: Array<{ days: number; coins: number; helplines: number; paid: boolean }>;
+  milestones: Array<{ days: number; coins: number; paid: boolean }>;
   every: { days: number; coins: number };
 }
 
@@ -59,8 +58,8 @@ export interface FinishRewards {
 export type NextGoal =
   | { kind: "placement"; left: number }
   | { kind: "matchday_today"; number: number; coins: number }
-  | { kind: "calendar"; number: number; step: number; coins: number; helplines: number }
-  | { kind: "streak"; days: number; coins: number; helplines: number; inDays: number };
+  | { kind: "calendar"; number: number; step: number; coins: number }
+  | { kind: "streak"; days: number; coins: number; inDays: number };
 
 export interface RewardsState {
   enabled: true;
@@ -68,7 +67,7 @@ export interface RewardsState {
   zoneSource: string;
   zoneChangeFrom: string | null;
   today: { day: string; counted: boolean; utcDay: string; gamesCounted: number; gamesCap: number; dailiesCounted: number; dailiesCap: number; coins: number };
-  calendar: { matchdays: number; steps: Array<{ step: number; coins: number; helplines: number; done: boolean; today: boolean }> };
+  calendar: { matchdays: number; steps: Array<{ step: number; coins: number; done: boolean; today: boolean }> };
   streak: StreakState;
   debut: { unlocked: boolean; at: string | null };
   finish: FinishRewards | null;

@@ -67,15 +67,10 @@ export interface RoadItem {
   grade?: number;
 }
 
-/** The Road's helplines: each appears once. */
-export const ROAD_HELPLINES = ["fifty", "fans", "freeze", "second"] as const;
-export type RoadHelpline = (typeof ROAD_HELPLINES)[number];
 
 export type RoadReward =
   | { kind: "item"; item: RoadItem }
   | { kind: "coins"; amount: number }
-  /** A Quiz Match helpline (a different one on each level). */
-  | { kind: "helpline"; id: RoadHelpline }
   /** A reward this web build has no art for (a newer server): a plain tile under its slot's name. */
   | { kind: "unknown"; key: string; slot: RoadSlot | null };
 

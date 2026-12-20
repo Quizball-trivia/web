@@ -25,11 +25,9 @@ describe("the server's Road as the web draws it", () => {
     expect(rewardsAt(road, 4)[0]).toEqual({ kind: "unknown", key: "nebula-scarf", slot: "tifo" });
     expect(rewardsAt(road, 8)[0]).toMatchObject({ kind: "item", item: { id: "road-badge", grade: 2 } });
     expect(rewardsAt(road, 3)[0]).toEqual({ kind: "coins", amount: 40 });
-    expect(rewardsAt(road, 6)[0]).toEqual({ kind: "helpline", id: "fifty" });
+    expect(rewardsAt(road, 6)[0]).toEqual({ kind: "coins", amount: 250 });
     // A known key sent in another slot is not drawn with the wrong art.
     expect(presentReward({ key: "road-ball", kind: "skin", slot: "frame", state: "locked", owed: false })).toEqual({ kind: "unknown", key: "road-ball", slot: "frame" });
-    // A helpline paid as coins (no Quiz Match this season) shows the coins.
-    expect(presentReward({ key: "helpline-fans", kind: "helpline", helpline: "fans", swapped: true, coins: 100, state: "earned", owed: false })).toEqual({ kind: "coins", amount: 100 });
   });
 
   it("has no Road when this season has none", () => {

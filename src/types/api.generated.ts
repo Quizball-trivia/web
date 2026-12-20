@@ -2308,7 +2308,7 @@ export interface paths {
                                 /** @enum {string|null} */
                                 duelGame: "buscaminas" | "pistas" | "ultimo" | "minuto" | null;
                                 /** @enum {string|null} */
-                                roomGame: "aproximado" | "shared_player" | "name_chain" | "tenable" | "football_race" | "codenames" | "dato_falso" | "conexiones" | "darts501" | "zone_match" | "draft" | "minuto" | "buscaminas" | "pistas" | "ultimo" | "countdown" | "career_path" | null;
+                                roomGame: "aproximado" | "shared_player" | "name_chain" | "tenable" | "football_race" | "codenames" | "dato_falso" | "conexiones" | "darts501" | "zone_match" | "draft" | "minuto" | "buscaminas" | "pistas" | "ultimo" | "countdown" | "career_path" | "football_treble" | null;
                                 isPublic: boolean;
                                 /** Format: date-time */
                                 createdAt: string;
@@ -2861,7 +2861,7 @@ export interface paths {
                                 id: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -3298,7 +3298,7 @@ export interface paths {
                             status: "pending" | "completed" | "failed" | "refunded";
                             productSlug: string;
                             /** @enum {string} */
-                            productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                            productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                             quote: {
                                 /** @enum {number} */
                                 v: 2;
@@ -3368,7 +3368,9 @@ export interface paths {
                             wallet: {
                                 coins: number;
                                 coinDebt?: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -3376,8 +3378,11 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
-                                /** @enum {boolean} */
-                                ticketsEnabled?: false;
+                                /**
+                                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                                 * @enum {boolean}
+                                 */
+                                ticketsEnabled: false;
                             };
                         };
                     };
@@ -3421,7 +3426,7 @@ export interface paths {
         put?: never;
         /**
          * Purchase non-coin-pack products with coin balance
-         * @description Game items (helpline, helpline_pack, cosmetic, cosmetic_bundle) require requestId: a retry with the same id returns the first receipt (replayed: true) and never charges twice. The Season Pass requires the quoted maxPrice and is limited to one claim per season. Legacy types ignore requestId.
+         * @description Game items (cosmetic, cosmetic_bundle) require requestId: a retry with the same id returns the first receipt (replayed: true) and never charges twice. The Season Pass requires the quoted maxPrice and is limited to one claim per season. Legacy types ignore requestId.
          */
         post: {
             parameters: {
@@ -3451,7 +3456,9 @@ export interface paths {
                             wallet: {
                                 coins: number;
                                 coinDebt?: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -3459,8 +3466,11 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
-                                /** @enum {boolean} */
-                                ticketsEnabled?: false;
+                                /**
+                                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                                 * @enum {boolean}
+                                 */
+                                ticketsEnabled: false;
                             };
                             receipt?: {
                                 /** Format: uuid */
@@ -3469,7 +3479,7 @@ export interface paths {
                                 requestId: string;
                                 productSlug: string;
                                 /** @enum {string} */
-                                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                                 coinsSpent: number;
                                 granted: {
                                     [key: string]: number;
@@ -3922,7 +3932,9 @@ export interface paths {
                             wallet: {
                                 coins: number;
                                 coinDebt?: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -3930,8 +3942,11 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
-                                /** @enum {boolean} */
-                                ticketsEnabled?: false;
+                                /**
+                                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                                 * @enum {boolean}
+                                 */
+                                ticketsEnabled: false;
                             };
                             receipt: {
                                 /** Format: uuid */
@@ -4046,7 +4061,9 @@ export interface paths {
                         "application/json": {
                             coins: number;
                             coinDebt?: number;
+                            /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                             tickets: number;
+                            /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                             ticketPurchaseCooldown: {
                                 canBuy: boolean;
                                 /** Format: date-time */
@@ -4054,8 +4071,11 @@ export interface paths {
                                 remainingSeconds: number;
                                 ticketsRemainingInWindow: number;
                             };
-                            /** @enum {boolean} */
-                            ticketsEnabled?: false;
+                            /**
+                             * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                             * @enum {boolean}
+                             */
+                            ticketsEnabled: false;
                         };
                     };
                 };
@@ -4109,7 +4129,7 @@ export interface paths {
                                 productId: string;
                                 slug: string;
                                 /** @enum {string} */
-                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                                 /** @default {} */
                                 name: {
                                     [key: string]: string;
@@ -4158,7 +4178,7 @@ export interface paths {
         put?: never;
         /**
          * Development-only self wallet grant
-         * @description Local development helper for quickly granting coins/tickets to the authenticated user.
+         * @description Local development helper for quickly granting coins to the authenticated user.
          */
         post: {
             parameters: {
@@ -4170,8 +4190,12 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        coinsDelta?: number;
-                        ticketsDelta?: number;
+                        coinsDelta: number;
+                        /**
+                         * @description Deprecated: tickets were removed. Only 0 is accepted.
+                         * @enum {number}
+                         */
+                        ticketsDelta?: 0;
                     };
                 };
             };
@@ -4186,7 +4210,9 @@ export interface paths {
                             wallet: {
                                 coins: number;
                                 coinDebt?: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -4194,8 +4220,11 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
-                                /** @enum {boolean} */
-                                ticketsEnabled?: false;
+                                /**
+                                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                                 * @enum {boolean}
+                                 */
+                                ticketsEnabled: false;
                             };
                         };
                     };
@@ -4252,7 +4281,11 @@ export interface paths {
                         /** Format: uuid */
                         userId: string;
                         coinsDelta?: number;
-                        ticketsDelta?: number;
+                        /**
+                         * @description Deprecated: tickets were removed. Only 0 is accepted.
+                         * @enum {number}
+                         */
+                        ticketsDelta?: 0;
                         inventoryGrants?: {
                             productSlug: string;
                             /** @default 1 */
@@ -4277,7 +4310,9 @@ export interface paths {
                             wallet: {
                                 coins: number;
                                 coinDebt?: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
+                                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                                 ticketPurchaseCooldown: {
                                     canBuy: boolean;
                                     /** Format: date-time */
@@ -4285,8 +4320,11 @@ export interface paths {
                                     remainingSeconds: number;
                                     ticketsRemainingInWindow: number;
                                 };
-                                /** @enum {boolean} */
-                                ticketsEnabled?: false;
+                                /**
+                                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                                 * @enum {boolean}
+                                 */
+                                ticketsEnabled: false;
                             };
                             inventoryApplied: {
                                 productSlug: string;
@@ -4596,7 +4634,7 @@ export interface paths {
                                 rewards: {
                                     key: string;
                                     /** @enum {string} */
-                                    kind: "skin" | "title" | "badge" | "coins" | "helpline";
+                                    kind: "skin" | "title" | "badge" | "coins";
                                     /** @enum {string} */
                                     state: "locked" | "earned" | "pass";
                                     owed: boolean;
@@ -4609,9 +4647,6 @@ export interface paths {
                                     titleId?: string;
                                     grade?: number;
                                     coins?: number;
-                                    /** @enum {string} */
-                                    helpline?: "fifty" | "fans" | "freeze" | "second";
-                                    swapped?: boolean;
                                     ref?: string | null;
                                     equip?: {
                                         /** @enum {string} */
@@ -5108,6 +5143,10 @@ export interface paths {
                         "application/json": {
                             day: string;
                             games: string[];
+                            ownDay?: {
+                                game: string;
+                                day: string;
+                            }[];
                         };
                     };
                 };
@@ -5347,7 +5386,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The caller's Quiz Match items (grants the starter helplines once when items are on) */
+        /** The caller's Quiz Match cosmetics: owned, defaults and equipped */
         get: {
             parameters: {
                 query?: never;
@@ -5365,16 +5404,6 @@ export interface paths {
                     content: {
                         "application/json": {
                             enabled: boolean;
-                            helplines: {
-                                fifty?: number;
-                                fans?: number;
-                                freeze?: number;
-                                second?: number;
-                                swap?: number;
-                                noise?: number;
-                                shuffle?: number;
-                                fog?: number;
-                            };
                             owned: {
                                 celebration: string[];
                                 ball: string[];
@@ -5390,7 +5419,6 @@ export interface paths {
                                 ball: string;
                                 tifo: string;
                             };
-                            starterGiftGranted: boolean;
                         };
                     };
                 };
@@ -5456,16 +5484,6 @@ export interface paths {
                     content: {
                         "application/json": {
                             enabled: boolean;
-                            helplines: {
-                                fifty?: number;
-                                fans?: number;
-                                freeze?: number;
-                                second?: number;
-                                swap?: number;
-                                noise?: number;
-                                shuffle?: number;
-                                fog?: number;
-                            };
                             owned: {
                                 celebration: string[];
                                 ball: string[];
@@ -5481,7 +5499,6 @@ export interface paths {
                                 ball: string;
                                 tifo: string;
                             };
-                            starterGiftGranted: boolean;
                         };
                     };
                 };
@@ -5549,7 +5566,7 @@ export interface paths {
                         "application/json": {
                             slug: string;
                             /** @enum {string} */
-                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                             listPrice: number;
                             price: number;
                             worth: number;
@@ -5588,7 +5605,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description A pack/bundle item is off sale (item_unavailable) */
+                /** @description A bundle item is off sale (item_unavailable) */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -5755,7 +5772,7 @@ export interface paths {
                         "application/json": {
                             slug: string;
                             /** @enum {string} */
-                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                             listPrice: number;
                             price: number;
                             worth: number;
@@ -11418,6 +11435,7 @@ export interface paths {
                             xpAwarded: number;
                             wallet?: {
                                 coins: number;
+                                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                                 tickets: number;
                             };
                         };
@@ -17446,7 +17464,7 @@ export interface components {
                 id: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -17505,7 +17523,9 @@ export interface components {
         StoreWalletResponse: {
             coins: number;
             coinDebt?: number;
+            /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
             tickets: number;
+            /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
             ticketPurchaseCooldown: {
                 canBuy: boolean;
                 /** Format: date-time */
@@ -17513,8 +17533,11 @@ export interface components {
                 remainingSeconds: number;
                 ticketsRemainingInWindow: number;
             };
-            /** @enum {boolean} */
-            ticketsEnabled?: false;
+            /**
+             * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+             * @enum {boolean}
+             */
+            ticketsEnabled: false;
         };
         StoreInventoryResponse: {
             items: {
@@ -17524,7 +17547,7 @@ export interface components {
                 productId: string;
                 slug: string;
                 /** @enum {string} */
-                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                 /** @default {} */
                 name: {
                     [key: string]: string;
@@ -17584,7 +17607,9 @@ export interface components {
             wallet: {
                 coins: number;
                 coinDebt?: number;
+                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                 tickets: number;
+                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
                     /** Format: date-time */
@@ -17592,8 +17617,11 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
-                /** @enum {boolean} */
-                ticketsEnabled?: false;
+                /**
+                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                 * @enum {boolean}
+                 */
+                ticketsEnabled: false;
             };
             receipt?: {
                 /** Format: uuid */
@@ -17602,7 +17630,7 @@ export interface components {
                 requestId: string;
                 productSlug: string;
                 /** @enum {string} */
-                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+                productType: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
                 coinsSpent: number;
                 granted: {
                     [key: string]: number;
@@ -17615,7 +17643,9 @@ export interface components {
             wallet: {
                 coins: number;
                 coinDebt?: number;
+                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                 tickets: number;
+                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
                     /** Format: date-time */
@@ -17623,8 +17653,11 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
-                /** @enum {boolean} */
-                ticketsEnabled?: false;
+                /**
+                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                 * @enum {boolean}
+                 */
+                ticketsEnabled: false;
             };
             inventoryApplied: {
                 productSlug: string;
@@ -17756,7 +17789,9 @@ export interface components {
             wallet: {
                 coins: number;
                 coinDebt?: number;
+                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                 tickets: number;
+                /** @description Deprecated: never buyable. Kept only for clients cached before tickets were removed. */
                 ticketPurchaseCooldown: {
                     canBuy: boolean;
                     /** Format: date-time */
@@ -17764,8 +17799,11 @@ export interface components {
                     remainingSeconds: number;
                     ticketsRemainingInWindow: number;
                 };
-                /** @enum {boolean} */
-                ticketsEnabled?: false;
+                /**
+                 * @description Deprecated: always false. Tells clients cached before tickets were removed to hide every ticket surface.
+                 * @enum {boolean}
+                 */
+                ticketsEnabled: false;
             };
             receipt: {
                 /** Format: uuid */
@@ -17849,23 +17887,6 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
             }[];
-        };
-        ResetTicketWindowResponse: {
-            voided: number;
-            wallet: {
-                coins: number;
-                coinDebt?: number;
-                tickets: number;
-                ticketPurchaseCooldown: {
-                    canBuy: boolean;
-                    /** Format: date-time */
-                    nextAvailableAt: string | null;
-                    remainingSeconds: number;
-                    ticketsRemainingInWindow: number;
-                };
-                /** @enum {boolean} */
-                ticketsEnabled?: false;
-            };
         };
         GameStanding: {
             game: string;
@@ -18037,16 +18058,6 @@ export interface components {
         };
         ZoneLockerResponse: {
             enabled: boolean;
-            helplines: {
-                fifty?: number;
-                fans?: number;
-                freeze?: number;
-                second?: number;
-                swap?: number;
-                noise?: number;
-                shuffle?: number;
-                fog?: number;
-            };
             owned: {
                 celebration: string[];
                 ball: string[];
@@ -18062,12 +18073,11 @@ export interface components {
                 ball: string;
                 tifo: string;
             };
-            starterGiftGranted: boolean;
         };
         ZoneQuoteResponse: {
             slug: string;
             /** @enum {string} */
-            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "helpline" | "helpline_pack" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack";
+            type: "coin_pack" | "ticket_pack" | "avatar" | "chance_card" | "cosmetic" | "cosmetic_bundle" | "chest" | "auction_pack" | "helpline" | "helpline_pack";
             listPrice: number;
             price: number;
             worth: number;
@@ -19011,6 +19021,7 @@ export interface components {
                 /** @enum {string|null} */
                 placement_status: "unplaced" | "in_progress" | "placed" | null;
                 coins: number;
+                /** @description Deprecated: always 0. Tickets were removed; kept only for admin clients that still read it. */
                 tickets: number;
                 /** Format: date-time */
                 created_at: string;
@@ -20030,6 +20041,7 @@ export interface components {
             xpAwarded: number;
             wallet?: {
                 coins: number;
+                /** @description Deprecated: always 5. Kept only for clients cached before tickets were removed. */
                 tickets: number;
             };
         };

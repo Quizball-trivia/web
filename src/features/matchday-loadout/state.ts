@@ -6,8 +6,8 @@
  */
 
 import { useCallback, useSyncExternalStore } from "react";
-import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, type CosmeticItem, type CosmeticKind, type Locker } from "@/features/play-redesign/helplines/locker";
-import { useMyCosmetics, useQuizMatchItems } from "@/features/play-redesign/helplines/quizMatchItems";
+import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, type CosmeticItem, type CosmeticKind, type Locker } from "@/features/play-redesign/cosmetics/locker";
+import { useMyCosmetics, useQuizMatchItems } from "@/features/play-redesign/cosmetics/quizMatchItems";
 import { ROAD_COPY } from "@/features/season-road/copy";
 import { ROAD_ITEM_ART, ROAD_ITEM_IDS } from "@/features/season-road/road";
 import { BALL_STYLES } from "@/features/zone-match/zoneMatch.ballSkin";

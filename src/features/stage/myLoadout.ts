@@ -8,7 +8,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useIdentityLoadout } from '@/features/flair/api';
-import { useMyCosmetics, useMyCosmeticsReady } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useMyCosmetics, useMyCosmeticsReady } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { STADIUMS, type HomeStadiumId } from '@/features/stadiums/catalog';
 import { stadiumLoadout } from '@/features/stadiums/store/StadiumsStoreSection';
 import { HOME_THEMES } from '@/features/stadiums/themes';

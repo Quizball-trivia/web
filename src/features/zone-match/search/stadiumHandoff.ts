@@ -1,16 +1,14 @@
 /**
  * Season 3: the search screen hands its stadium to the match room (/sala/<id>) it navigates to, so the room's first
- * paint carries on the same scene: your card with your helplines, the same "???" silhouette, the stands as full as they
+ * paint carries on the same scene: your card, the same "???" silhouette, the stands as full as they
  * got. Kept in memory only: a reload starts the room from its own state.
  */
 
-import type { HelplineId } from '@/features/play-redesign/helplines/helplineDefs';
 import type { FutSeat } from '../ZoneMatchFutCard';
 
 export interface StadiumHandoff {
   matchId: string;
   self: FutSeat;
-  helplines: HelplineId[];
   /** When the search started (Date.now clock): the stands keep filling from there. */
   startedAt: number;
   mystery: FutSeat;

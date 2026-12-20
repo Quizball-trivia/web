@@ -29,7 +29,7 @@ import type { AvatarCustomization } from '@/types/game';
 import { tierFromRp } from '@/utils/rankedTier';
 import { getTierAccent, getTierFrameSrc, getTierVisual } from '@/utils/tierVisuals';
 import { cn } from '@/lib/utils';
-import { CARD_BY_ID, DECK_SIZE, type CardId, type CardType } from './zoneMatch.cards';
+import { DECK_SIZE, type CardId, type CardType } from './zoneMatch.cards';
 import { CARD_TYPE_THEME, PlaystyleBadge } from './ZoneMatchCardFace';
 import {
   ARMBAND,
@@ -924,7 +924,7 @@ export const FutCard = memo(function FutCard({
                     disabled={!onSlotClick || blockedSlots?.[index] === true}
                     className={cn(blockedSlots?.[index] === true && 'opacity-35')}
                   >
-                    <PlaystyleBadge id={id} size={size} showName={false} showCost={!CARD_BY_ID[id].item} />
+                    <PlaystyleBadge id={id} size={size} showName={false} showCost />
                   </button>
                 ) : (
                   <div className={cn('size-full transition-opacity', emptyClosed && 'opacity-30')} style={{ clipPath: HEX, background: accent }}>

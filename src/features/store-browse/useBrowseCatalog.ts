@@ -42,7 +42,6 @@ export function useBrowseCatalog() {
     for (const f of loadout?.frame.owned ?? []) if (f.kind === "store") lockerOwned.add(`frame:${f.item}`);
     return {
       slugs: inventory.data ? new Set(inventory.data.items.map((i) => i.slug)) : null,
-      helplines: zone?.helplines ?? {},
       equipped: {
         customization,
         celebration: zone?.equipped.celebration ?? "classic",

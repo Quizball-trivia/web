@@ -37,9 +37,9 @@ describe("streak helpers", () => {
     const state = { streak: { ...base, countedToday: true, days: 7 }, finish: {
       source: "rank:room", ref: "r", game: "ranked:tenable", outcome: "counted", reason: null, coins: 400, matchday: null,
       streak: { day: "2026-12-03", days: 7, extended: true, milestone: 7, freezeEarned: true },
-      receipts: [{ kind: "streak", coins: 300, helplines: 1, game: null, detail: {} }, { kind: "first_finish", coins: 100, helplines: 0, game: null, detail: {} }],
+      receipts: [{ kind: "streak", coins: 300, game: null, detail: {} }, { kind: "first_finish", coins: 100, game: null, detail: {} }],
     } } as unknown as RewardsState;
-    expect(momentForFinish(state)).toMatchObject({ kind: "milestone", days: 7, revealDay: "2026-12-03", reward: { coins: 300, helplines: 1, freeze: true } });
+    expect(momentForFinish(state)).toMatchObject({ kind: "milestone", days: 7, revealDay: "2026-12-03", reward: { coins: 300, freeze: true } });
     expect(momentForFinish({ ...state, finish: { ...state.finish!, streak: { ...state.finish!.streak!, extended: false } } })).toBeNull();
   });
 });
@@ -65,7 +65,7 @@ describe("StreakMoment", () => {
   });
 
   it("nothing on screen says bot or opponent", () => {
-    const { baseElement: container } = render(<StreakMoment data={{ kind: "milestone", days: 7, rule: "win", week, freezes: 3, freezesMax: 3, reward: { coins: 300, helplines: 1, freeze: true } }} onClose={() => undefined} />);
+    const { baseElement: container } = render(<StreakMoment data={{ kind: "milestone", days: 7, rule: "win", week, freezes: 3, freezesMax: 3, reward: { coins: 300, freeze: true } }} onClose={() => undefined} />);
     expect(container.textContent).not.toMatch(/bot|opponent|computer/i);
   });
 });

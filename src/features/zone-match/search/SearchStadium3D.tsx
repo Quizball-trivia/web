@@ -4,7 +4,7 @@
  * The search screen (3D): the match's own stadium and avatar crowd under the evening lights, scarves twirling in the
  * stands, the camera drifting round. Your FUT card and a mystery player's card (a random
  * player in silhouette, "???") stand side by side, knocking a ball back and forth with street tricks (rallyPlays);
- * the helplines' tips rotate under them, the big screen counts the search. Found: the floodlights flare up, the stand
+ * the big screen counts the search. Found: the floodlights flare up, the stand
  * spells "VS <name>", the camera swoops in, the mystery card flips into the opponent's and the VS pops between them.
  */
 
@@ -17,7 +17,6 @@ import { StadiumPitch } from '@/features/stadium/StadiumLab';
 import { findScene } from '@/features/stadium/crowd/scenes';
 import { cn } from '@/lib/utils';
 import { FRAME_ASPECT, FutCard, cardStatsHeight, hasCardStats, type FutSeat } from '../ZoneMatchFutCard';
-import { HELPLINE_BY_ID, helplineArt, type HelplineId } from '@/features/play-redesign/helplines/helplineDefs';
 import { useMediaQuery } from '../ZoneMatchCards';
 import { CARD_BY_ID } from '../zoneMatch.cards';
 import { CancelButton, clockText, mysterySeat, useSearchSeconds, type SearchScreenProps } from './searchShared';
@@ -219,13 +218,11 @@ export function SearchStadium3D({
   startedAt,
   opponent,
   onCancel,
-  helplines,
   mystery: givenMystery,
   reveal = false,
   still,
   hidden = false,
 }: SearchScreenProps & {
-  helplines?: HelplineId[];
   /** The silhouette to rally with (the search hands its own to the room, so the same one carries on). */
   mystery?: FutSeat;
   /**
@@ -253,7 +250,7 @@ export function SearchStadium3D({
     if (painted && still) releaseStill(still);
   }, [painted, still]);
   const elapsed = useRef(0);
-  // A tip about one of your helplines (or playstyles), changing every few seconds.
+  // A tip about one of your playstyles, changing every few seconds.
   const tip = Math.floor(seconds / 4);
   const [viewport, boxRef] = useBoxSize();
   // Narrow by the screen's own width (it may sit in a narrower frame than the window), by the window until measured.
@@ -271,8 +268,7 @@ export function SearchStadium3D({
   const [mystery] = useState<FutSeat>(() => givenMystery ?? mysterySeat(self.rankPoints));
   // The two knock a ball about until someone is found (rallyPlays).
   const rally = useRally(!opponent && !hidden);
-  const naming = helplines?.length && !opponent ? helplines[tip % helplines.length] : null;
-  const tipCount = helplines ? helplines.length : deck.length;
+  const tipCount = deck.length;
 
   // Keyed to being found, not to the opponent's card: a later update of their form or club repaints the card only.
   const found = opponent !== null;
@@ -397,18 +393,8 @@ export function SearchStadium3D({
         <div className={cn('pointer-events-none absolute inset-x-0 flex justify-center px-4', phone ? 'bottom-[12%]' : 'bottom-[5%]')}>
           <AnimatePresence mode="wait">
             <motion.p key={tip} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className={cn('rounded-2xl bg-black/55 px-4 py-2 text-center backdrop-blur', phone ? 'max-w-full text-xs' : 'max-w-[46vw] text-sm')}>
-              {naming ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={helplineArt(naming)} alt="" className="mr-1.5 inline-block size-6 align-middle" />
-                  <b>{HELPLINE_BY_ID[naming].name}:</b> {HELPLINE_BY_ID[naming].what}
-                </>
-              ) : (
-                <>
                   <span className="mr-1">{CARD_BY_ID[deck[tip % deck.length]]?.icon}</span>
                   <b>{c.cards[deck[tip % deck.length]]?.name}:</b> {c.cards[deck[tip % deck.length]]?.effect}
-                </>
-              )}
             </motion.p>
           </AnimatePresence>
         </div>
@@ -424,14 +410,14 @@ export function SearchStadium3D({
  * The found → VS moment on its own (the room's kick-off, Season 3): the stadium full and lit, the mystery card flips
  * into the opponent's a moment in, and both cards fly to the VS — so the search and the match read as one scene.
  */
-export function StadiumVersus({ self, opponent, helplines }: { self: FutSeat; opponent: FutSeat; helplines?: HelplineId[] }) {
+export function StadiumVersus({ self, opponent }: { self: FutSeat; opponent: FutSeat }) {
   const [startedAt] = useState(() => Date.now() - 60_000);
   const [shown, setShown] = useState<FutSeat | null>(null);
   useEffect(() => {
     const id = window.setTimeout(() => setShown(opponent), 350);
     return () => window.clearTimeout(id);
   }, [opponent]);
-  return <SearchStadium3D self={self} deck={[]} helplines={helplines ?? []} startedAt={startedAt} opponent={shown} onCancel={NOOP} reveal />;
+  return <SearchStadium3D self={self} deck={[]} startedAt={startedAt} opponent={shown} onCancel={NOOP} reveal />;
 }
 
 const NOOP = () => {};

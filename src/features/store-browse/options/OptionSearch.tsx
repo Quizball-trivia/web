@@ -45,11 +45,11 @@ export function SlotGrid({ b, slot, onBack, onSelect }: { b: Browse; slot: SlotI
   const api = useFilters();
   const all = useMemo(() => (b.bySlot.get(slot) ?? []).filter((i) => !i.bundle), [b.bySlot, slot]);
   const list = useMemo(() => sortItems(applyFilters(all, api.filters, b.seen.isUnseen), "featured"), [all, api.filters, b.seen.isUnseen]);
-  const collectible = slot !== "coins" && slot !== "helplines";
+  const collectible = slot !== "coins";
   return (
     <div>
-      <MinHeader title={slotName(slot)} sub={collectible ? fill(c.ofOwned, progress(all)) : slot === "coins" ? c.coinsCashOff : c.helplinesNote} onBack={onBack} />
-      {(slot === "kit" || slot === "helplines") && <div className="mb-6"><SubChips slot={slot} items={all} api={api} /></div>}
+      <MinHeader title={slotName(slot)} sub={collectible ? fill(c.ofOwned, progress(all)) : c.coinsCashOff} onBack={onBack} />
+      {(slot === "kit") && <div className="mb-6"><SubChips slot={slot} items={all} api={api} /></div>}
       <MinGrid items={list} customization={b.look.customization} onSelect={onSelect} isUnseen={b.seen.isUnseen} />
     </div>
   );

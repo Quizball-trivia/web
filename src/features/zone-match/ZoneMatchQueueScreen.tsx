@@ -3,32 +3,24 @@
 /**
  * Ranked 2.0 (beta) queue: search and play whoever the server finds — another searching human, or (after the server's
  * random 10–20 s window) the practice bot. The match itself is an ordinary zone-match room at /sala/<matchId>.
- * Season 3: up to three owned helplines are picked before the search and sent with it — only to a server whose queue
- * deals the items match (zone:queue_info lists 5); otherwise every player has the paid HELPLINES, as before.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLocale } from '@/contexts/LocaleContext';
 import { useAuthStore } from '@/stores/auth.store';
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { SEASON_3_ENABLED } from '@/lib/config';
-import { HelplinePicker } from '@/features/play-redesign/helplines/HelplinePicker';
-import { QuizMatchShopSheet, type ShopSection } from '@/features/play-redesign/helplines/GameShops';
-import { LoadoutChips } from '@/features/play-redesign/helplines/CosmeticsShop';
-import { SINGLE_PRICE } from '@/features/play-redesign/helplines/helplineBag';
-import type { HelplineId } from '@/features/play-redesign/helplines/helplineDefs';
-import { LOCKER_ERROR, useQuizMatchItems } from '@/features/play-redesign/helplines/quizMatchItems';
-import { HELPLINE_IDS } from './api/zoneItems';
-import { cardsForPicks, readPicks, savePicks } from './zoneMatch.picks';
+import { QuizMatchShopSheet, type ShopSection } from '@/features/play-redesign/cosmetics/GameShops';
+import { LoadoutChips } from '@/features/play-redesign/cosmetics/CosmeticsShop';
+import { LOCKER_ERROR, useQuizMatchItems } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from '@/lib/realtime/realtime-principal';
 import { useRealtimeConnection } from '@/lib/realtime/useRealtimeConnection';
 import { getSocket } from '@/lib/realtime/socket-client';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
 import type { ZoneMatchSearchStatePayload } from '@/lib/realtime/socket.types';
-import { HELPLINE_COINS, HELPLINES } from './zoneMatch.cards';
-import { PlaystyleBadge } from './ZoneMatchCardFace';
 import { ScreenFrame } from './ZoneMatchPrototype';
 import { SearchStadium3D } from './search/SearchStadium3D';
 import { useWebGL } from './zoneMatch3d.webgl';
@@ -40,19 +32,16 @@ import { aproximadoCopy } from '@/features/aproximado/aproximado.copy';
 import { ZONE_QUEUED_MATCH_KEY } from './queuedMatch';
 export { ZONE_QUEUED_MATCH_KEY };
 
-/** How long the screen waits for zone:queue_info before treating the server as one without the items match. */
-const QUEUE_INFO_WAIT_MS = 2500;
-/** The match version with Season 3 items (owned helplines picked before the search): a queue that lists it takes the picks. */
-const ITEMS_QUEUE_VERSION = 7;
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
 /** Found, but still here after this long: the room route is stuck; offer it directly. */
 const FOUND_STALL_MS = 8000;
-/** The hidden stadium mounts this long after the picker (its own entrance first). */
+/** The hidden stadium mounts this long after the queue screen opens (its own entrance first). */
 const STADIUM_WARM_MS = 1200;
 
 export function ZoneMatchQueueScreen() {
   const router = useRouter();
+  const { t } = useLocale();
   const { c, locale } = useZoneCopy();
   // Guests may queue in the beta: without a principal the socket never connects — and the connection itself is
   // driven here (nothing else on this screen opens it).
@@ -84,10 +73,7 @@ export function ZoneMatchQueueScreen() {
   // The match this screen accepted (and when its search began): the found stadium stays until the room opens.
   const [found, setFound] = useState<{ matchId: string; startedAt: number } | null>(null);
   const [stalled, setStalled] = useState(false);
-  // What this screen's last Find sent (the saved picks may differ: a search made while the bag was unknown sends none).
-  const sentRef = useRef<HelplineId[] | null>(null);
   const acceptedRef = useRef<string | null>(null);
-  const [sent, setSent] = useState<HelplineId[] | null>(null);
   // Season 3: what the room's stadium carries on with when the match is found (the same silhouette, cards, stands).
   const [mystery] = useState(() => mysterySeat(null));
   const handoffRef = useRef<Omit<StadiumHandoff, 'matchId'> | null>(null);
@@ -108,12 +94,6 @@ export function ZoneMatchQueueScreen() {
   const routerRef = useRef(router);
   useEffect(() => { routerRef.current = router; }, [router]);
   const search = attempt?.searchId ? { searchId: attempt.searchId, startedAt: attempt.startedAt } : null;
-  // Season 3: whether the server on THIS connection deals the items match (version 5): 'asking' until it answers (or,
-  // an older server that never answers, until QUEUE_INFO_WAIT_MS); asked again on every new connection. And the picks
-  // the server kept for the search.
-  const [queueInfo, setQueueInfo] = useState<'asking' | 'items' | 'legacy'>(SEASON_3_ENABLED ? 'asking' : 'legacy');
-  const itemsQueue = queueInfo === 'items';
-  const [kept, setKept] = useState<HelplineId[] | null>(null);
 
   useEffect(() => {
     const socket = getSocket();
@@ -141,7 +121,7 @@ export function ZoneMatchQueueScreen() {
       // A search that matched in the same batch as its first answer (or a followed one) has no rendered stadium yet:
       // the room still starts from the player's card.
       const a = attemptRef.current;
-      const handoff = handoffRef.current ?? (selfRef.current ? { self: selfRef.current, helplines: sentRef.current ?? readPicks() ?? [], startedAt: a?.startedAt ?? Date.now(), mystery } : null);
+      const handoff = handoffRef.current ?? (selfRef.current ? { self: selfRef.current, startedAt: a?.startedAt ?? Date.now(), mystery } : null);
       if (SEASON_3_ENABLED && handoff) handOffStadium({ matchId, ...handoff });
       routerRef.current.push(`/sala/${matchId}`);
     };
@@ -153,12 +133,6 @@ export function ZoneMatchQueueScreen() {
         if (attemptRef.current) return;
         if (payload.state === 'searching' && payload.searchId) {
           setCard({ form: payload.form?.slice().reverse(), clubId: payload.clubId ?? null });
-          if (payload.helplines) {
-            const accepted = payload.helplines.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
-            // Synchronously too: a match in the same batch hands off what the server accepted.
-            sentRef.current = accepted;
-            setKept(accepted);
-          }
           setAttempt({ id: follow.id, searchId: payload.searchId, startedAt: payload.queuedAt ? Date.parse(payload.queuedAt) : Date.now(), sentOn: socket.id ?? null });
         } else if (payload.state === 'matched' && payload.matchId && (follow.fresh || payload.attemptId !== follow.id)) {
           // The server's answer about a session state left over from before may name a match long played; the match
@@ -172,11 +146,6 @@ export function ZoneMatchQueueScreen() {
       if (payload.state === 'searching' && payload.searchId) {
         followedRef.current.add(payload.searchId);
         setCard({ form: payload.form?.slice().reverse(), clubId: payload.clubId ?? null });
-        if (payload.helplines) {
-          const accepted = payload.helplines.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
-          sentRef.current = accepted;
-          setKept(accepted);
-        }
         setAttempt({ ...a, searchId: payload.searchId, startedAt: payload.queuedAt ? Date.parse(payload.queuedAt) : a.startedAt });
         return;
       }
@@ -202,33 +171,11 @@ export function ZoneMatchQueueScreen() {
       }
       socket.emit('zone:search_sync', { searchId: a.searchId, attemptId: a.id });
     };
-    // Season 3: ask what the queue deals (an older server never answers: picks are then not sent).
-    let infoTimer: number | undefined;
-    const onQueueInfo = (info: { versions: number[] }) => {
-      window.clearTimeout(infoTimer);
-      setQueueInfo(Array.isArray(info?.versions) && info.versions.includes(ITEMS_QUEUE_VERSION) ? 'items' : 'legacy');
-    };
-    const askQueue = () => {
-      if (!SEASON_3_ENABLED) return;
-      setQueueInfo('asking');
-      socket.emit('zone:queue_info');
-      window.clearTimeout(infoTimer);
-      infoTimer = window.setTimeout(() => setQueueInfo((q) => (q === 'asking' ? 'legacy' : q)), QUEUE_INFO_WAIT_MS);
-    };
-    const onDisconnect = () => setQueueInfo(SEASON_3_ENABLED ? 'asking' : 'legacy');
     socket.on('zone:search_state', onState);
     socket.on('connect', onConnect);
-    socket.on('zone:queue_info', onQueueInfo);
-    socket.on('connect', askQueue);
-    socket.on('disconnect', onDisconnect);
-    if (socket.connected) askQueue();
     return () => {
       socket.off('zone:search_state', onState);
       socket.off('connect', onConnect);
-      socket.off('zone:queue_info', onQueueInfo);
-      socket.off('connect', askQueue);
-      socket.off('disconnect', onDisconnect);
-      window.clearTimeout(infoTimer);
       // Leaving the page (back navigation, a different screen) must not leave the search running — unless we are
       // leaving BECAUSE a match was found. By attempt id: this screen's own search goes; one it only followed (another
       // tab started it) stays with that tab.
@@ -247,45 +194,24 @@ export function ZoneMatchQueueScreen() {
     followedRef.current.add(sessionSearchId);
     const id = createRealtimeCommandId();
     followRef.current = { id, searchId: sessionSearchId, fresh: sessionState !== openingSession };
-    // A followed search (another tab's) took whatever that tab picked: nothing from this tab's saved picks until the
-    // server says.
-    sentRef.current = [];
     socket.emit('zone:search_sync', { searchId: sessionSearchId, attemptId: id });
   }, [sessionSearchId, sessionState, openingSession, attempt]);
 
-  const findMatch = useCallback((helplines?: HelplineId[]) => {
+  const findMatch = useCallback(() => {
     const socket = getSocket();
     setFound(null);
     setStalled(false);
-    sentRef.current = helplines ?? [];
-    setSent(helplines ?? []);
     // A start still unanswered is replaced: it is cancelled first, so it can never queue behind this one.
     const previous = attemptRef.current;
     if (previous && !previous.searchId) socket.emit('zone:search_cancel', { searchId: '*', attemptId: previous.id });
     const id = createRealtimeCommandId();
     setAttempt({ id, searchId: null, startedAt: Date.now(), sentOn: socket.connected ? socket.id ?? null : null });
-    setKept(null);
-    socket.emit('zone:search_start', helplines ? { attemptId: id, helplines } : { attemptId: id });
+    socket.emit('zone:search_start', { attemptId: id });
   }, [setAttempt]);
 
-  // Season 3: before the search, take up to 3 helplines from your account's bag (last match's picks come back if you
-  // still have them). A guest has none: "Sign in to use helplines", and plays without.
-  const { owned } = items;
-  const [picks, setPicks] = useState<HelplineId[] | null>(null);
-  const picked = (picks ?? readPicks() ?? []).filter((id) => owned[id] > 0);
-  const prices = useMemo(
-    () => Object.fromEntries(HELPLINE_IDS.map((id) => [id, items.helplinePrice(id) ?? SINGLE_PRICE[id]])) as Record<HelplineId, number>,
-    [items],
-  );
   const [shopOpen, setShopOpen] = useState(false);
   const [shopFocus, setShopFocus] = useState<ShopSection>();
   // The categories are drafted in the match itself (ZoneMatchDraft), after the opponent is found.
-  const findWithPicks = useCallback(() => {
-    const sent = itemsQueue && items.signedIn ? picked : [];
-    // Picks made while the bag is unknown (locker read failed) are not saved over the real ones.
-    if (!items.failed) savePicks(sent);
-    findMatch(itemsQueue && items.signedIn ? sent : undefined);
-  }, [picked, findMatch, itemsQueue, items.signedIn, items.failed]);
 
   const cancel = useCallback(() => {
     // The screen keeps 'searching' until the server confirms idle: a cancel the server missed must not leave a
@@ -306,15 +232,15 @@ export function ZoneMatchQueueScreen() {
     selfRef.current = self;
   }, [self]);
   useEffect(() => {
-    handoffRef.current = searchStartedAt === null ? null : { self, helplines: kept ?? sentRef.current ?? readPicks() ?? [], startedAt: searchStartedAt, mystery };
-  }, [searchStartedAt, self, kept, mystery]);
+    handoffRef.current = searchStartedAt === null ? null : { self, startedAt: searchStartedAt, mystery };
+  }, [searchStartedAt, self, mystery]);
 
-  // Season 3: the stadium is mounted (hidden, one frame drawn) a moment after the picker shows, so Find opens on a scene
+  // Season 3: the stadium is mounted (hidden, one frame drawn) a moment after the queue screen opens shows, so Find opens on a scene
   // whose WebGL is already up instead of a second or so without stands.
   const [warm, setWarm] = useState(false);
   // Only where WebGL works (without it the search keeps its gradient; nothing to warm).
   const webgl = useWebGL();
-  const [pickerAt] = useState(() => Date.now());
+  const [openedAt] = useState(() => Date.now());
   useEffect(() => {
     if (!SEASON_3_ENABLED) return;
     const id = window.setTimeout(() => setWarm(true), STADIUM_WARM_MS);
@@ -322,20 +248,17 @@ export function ZoneMatchQueueScreen() {
   }, []);
 
   if (!SEASON_3_ENABLED && search) {
-    return <SearchStadium3D self={self} deck={[...HELPLINES]} startedAt={search.startedAt} opponent={null} onCancel={cancel} />;
+    return <SearchStadium3D self={self} deck={[]} startedAt={search.startedAt} opponent={null} onCancel={cancel} />;
   }
-  // Season 3: Find waits for the server's answer on what it deals, so picks are never silently dropped.
-  // A locker that could not be read leaves Find open (without helplines) rather than stuck.
-  const loading = principal.kind === 'none' || (!items.ready && !items.failed) || (items.signedIn && picked.length > 0 && queueInfo === 'asking');
+  const loading = principal.kind === 'none';
   if (SEASON_3_ENABLED) {
     // Found: the room may take a moment to open; the search stops counting and its Cancel goes (whatever the queue
     // says meanwhile: a late idle, a followed search's first answer).
     const searching = !!(search || found);
-    const taken = kept ?? sent ?? readPicks() ?? [];
     return (
       <>
         {(searching || (warm && webgl === true)) && (
-          <SearchStadium3D self={self} deck={cardsForPicks(taken)} helplines={taken} startedAt={found?.startedAt ?? search?.startedAt ?? pickerAt} opponent={null}
+          <SearchStadium3D self={self} deck={[]} startedAt={found?.startedAt ?? search?.startedAt ?? openedAt} opponent={null}
             mystery={mystery} onCancel={cancel} reveal={!!found} hidden={!searching} />
         )}
         {found && stalled && (
@@ -345,18 +268,16 @@ export function ZoneMatchQueueScreen() {
         )}
         {!searching && (
           <ScreenFrame wide>
-            <div data-zm-queue data-zm-pick>
-              <HelplinePicker picked={picked} owned={owned} unknown={!items.ready} prices={prices} onChange={setPicks} onGet={() => { setShopFocus(undefined); setShopOpen(true); }}
-                extra={<>
-                  <LoadoutChips onChange={(section) => { setShopFocus(section); setShopOpen(true); }} />
-                  {items.failed && (
-                    <p className="mt-3 font-poppins text-[13px] font-semibold text-brand-yellow" data-zm-locker-error>{LOCKER_ERROR}</p>
-                  )}
-                  {!items.signedIn && (
-                    <p className="mt-3 font-poppins text-[13px] font-semibold text-brand-yellow" data-zm-guest-helplines>{c.hand.signInForHelplines}</p>
-                  )}
-                </>}
-                onFindMatch={findWithPicks} findDisabled={loading} />
+            <div data-zm-queue className="mx-auto flex min-h-[65dvh] max-w-xl flex-col items-center justify-center gap-8 px-4 text-center">
+              <h1 className="text-4xl uppercase text-white" style={poppins}>{t('playSeason3.quizMatch')}</h1>
+              <LoadoutChips onChange={(section) => { setShopFocus(section); setShopOpen(true); }} />
+              {items.failed && (
+                <p className="mt-3 font-poppins text-[13px] font-semibold text-brand-yellow" data-zm-locker-error>{LOCKER_ERROR}</p>
+              )}
+              <button type="button" data-zm-find-match disabled={loading} onClick={findMatch} style={poppins}
+                className="flex h-14 w-full max-w-sm items-center justify-center gap-2 rounded-[14px] bg-brand-green uppercase text-white hover:bg-brand-green-deep disabled:opacity-50">
+                {loading ? c.common.loading : <>{c.common.findMatch} <ArrowRight className="size-5" strokeWidth={3} /></>}
+              </button>
             </div>
             <AnimatePresence>{shopOpen && <QuizMatchShopSheet focus={shopFocus} onClose={() => setShopOpen(false)} />}</AnimatePresence>
           </ScreenFrame>
@@ -372,28 +293,8 @@ export function ZoneMatchQueueScreen() {
         </div>
         <div className="flex flex-1 flex-col justify-center gap-4">
           <h1 className="text-center text-3xl uppercase text-white md:text-4xl" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800 }}>
-            {c.brand[0]} <span className="text-brand-green">{c.brand[1]}</span>
+            {t('playSeason3.quizMatch')}
           </h1>
-          <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-4" data-zm-helplines>
-            <h2 className="text-sm uppercase tracking-[0.12em] text-white/70" style={poppins}>{c.room.helplinesTitle}</h2>
-            <p className="mt-1 text-sm text-white/60">{c.room.helplinesBlurb}</p>
-            <ul className="mt-3 flex flex-col gap-2">
-              {HELPLINES.map((id) => (
-                <li key={id} className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-2" data-zm-helpline={id}>
-                  <PlaystyleBadge id={id} size={40} showName={false} showCost={false} playable />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm uppercase text-white" style={poppins}>{c.cards[id].name}</div>
-                    <div className="text-xs text-white/60">{c.cards[id].effect}</div>
-                  </div>
-                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-black/30 py-1 pl-1 pr-2 text-sm text-brand-yellow" style={poppins}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/assets/coin-1.png?v=2" alt="" className="size-5 object-contain" />
-                    {HELPLINE_COINS[id]}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
         <button
           type="button"

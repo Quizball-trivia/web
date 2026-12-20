@@ -9,7 +9,7 @@ import {
 } from "@/features/card-animations/catalog";
 import { STORE_FRAMES } from "@/features/flair/catalog";
 import { storeFrameName } from "@/features/flair/copy/frameName";
-import { cosmeticName } from "@/features/play-redesign/helplines/cosmeticNames";
+import { cosmeticName } from "@/features/play-redesign/cosmetics/cosmeticNames";
 import {
   BALL_ITEMS,
   BUNDLES,
@@ -17,7 +17,7 @@ import {
   TIFO_ITEMS,
   type CosmeticItem,
   type CosmeticKind,
-} from "@/features/play-redesign/helplines/locker";
+} from "@/features/play-redesign/cosmetics/locker";
 import { STADIUMS } from "@/features/stadiums/catalog";
 import type { ItemRarity } from "../rarity";
 
@@ -170,7 +170,7 @@ export function stadiumEntries(tr: StoreTranslators): StoreSearchEntry[] {
 }
 
 /** Quiz Match shop item keys: `<kind>:<id>` (celebration, tifo, ball, bundle; helplines are sold in the game only, owner 12-01). */
-export const quizMatchKey = (kind: "helpline" | "pack" | CosmeticKind | "bundle", id: string) => `${kind}:${id}`;
+export const quizMatchKey = (kind: CosmeticKind | "bundle", id: string) => `${kind}:${id}`;
 
 const COSMETIC_GROUP: Record<CosmeticKind, MessageKey> = {
   celebration: "cosmetics.celebrationsTitle",

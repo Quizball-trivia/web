@@ -17,14 +17,13 @@ import {
   type PurchaseFailure,
   type ZoneCatalogue,
 } from "@/features/zone-match/api/zoneItems";
-import { SINGLE_PRICE, bag, useHelplineBag, type HelplinePack } from "./helplineBag";
-import type { HelplineId } from "./helplineDefs";
+import { usePrototypeWallet } from "./prototypeWallet";
 import { useAuthStore } from "@/stores/auth.store";
 import { BALL_ITEMS, CELEBRATION_ITEMS, TIFO_ITEMS, findItem, itemPrice as listPrice, locker, useLocker, type CosmeticBundle, type CosmeticItem, type CosmeticKind, type Locker } from "./locker";
 
 /*
  * The Quiz Match shop's items, one shape for the screens. Season 3 on: the server (real coins, the account's locker,
- * purchases with request ids, equipping). Off: the browser prototype (helplineBag / locker) the dev pages still use.
+ * purchases with request ids, equipping). Off: the browser prototype (prototypeWallet / locker) the dev pages still use.
  */
 
 export type BuyResult = { ok: true; granted?: Record<string, number> } | { ok: false; reason: PurchaseFailure };
@@ -39,10 +38,7 @@ export interface QuizMatchItems {
   failed: boolean;
   /** Coins to spend (null: not known yet). */
   coins: number | null;
-  owned: Record<HelplineId, number>;
   my: Locker;
-  helplinePrice: (id: HelplineId) => number | null;
-  packPrice: (pack: HelplinePack) => number | null;
   itemPrice: (kind: CosmeticKind, item: CosmeticItem) => number | null;
   /** The bundle's product slug (server: the card asks the server for its exact quote). */
   bundleSlug: (bundle: CosmeticBundle) => string | null;
@@ -53,8 +49,6 @@ export interface QuizMatchItems {
   /** Whether the shop shows the bundle: it and every item in it on sale, or the catalogue still loading. */
   offersBundle: (bundle: CosmeticBundle) => boolean;
   /** `price`: what the confirm showed (the server refuses a higher one: price_changed, nothing charged). */
-  buyHelpline: (id: HelplineId, price?: number) => Promise<BuyResult>;
-  buyPack: (pack: HelplinePack, price?: number) => Promise<BuyResult>;
   buyItem: (kind: CosmeticKind, id: string, price?: number) => Promise<BuyResult>;
   /** `price`: what the confirm showed (the server refuses a higher one). */
   buyBundle: (bundle: CosmeticBundle, price: number) => Promise<BuyResult>;
@@ -127,7 +121,7 @@ export function useMyCosmetics(): Locker {
 
 export function useQuizMatchItems(): QuizMatchItems {
   const sandbox = useContext(QuizMatchItemsSandbox);
-  const proto = useHelplineBag();
+  const proto = usePrototypeWallet();
   const protoLocker = useLocker();
   const { my: serverMy, local, tifo, server: { signedIn, locker: server, failed } } = useMyCosmeticsState(sandbox);
   // Until sign-in has resolved, "not signed in" is not known yet: nothing is shown as the guest defaults.
@@ -147,10 +141,9 @@ export function useQuizMatchItems(): QuizMatchItems {
     if (!SEASON_3_ENABLED || sandbox) {
       const ok = (done: boolean): BuyResult => (done ? { ok: true } : { ok: false, reason: "insufficient_coins" });
       return {
-        server: false, signedIn, ready: true, failed: false, coins: proto.coins, owned: proto.owned, my: protoLocker,
-        helplinePrice: (id) => SINGLE_PRICE[id], packPrice: (pack) => pack.price, itemPrice: (_kind, item) => listPrice(item), bundleSlug: () => null,
+        server: false, signedIn, ready: true, failed: false, coins: proto.coins, my: protoLocker,
+        itemPrice: (_kind, item) => listPrice(item), bundleSlug: () => null,
         bundleListPrice: () => null, offers: (_kind, item) => !item.earned, offersBundle: () => true,
-        buyHelpline: async (id) => ok(bag.buySingle(id)), buyPack: async (pack) => ok(bag.buyPack(pack)),
         buyItem: async (kind, id) => ok(locker.buy(kind, id)), buyBundle: async (bundle) => ok(locker.buyBundle(bundle)),
         equip: async (kind, id) => locker.equip(kind, id), busy: false,
       };
@@ -162,18 +155,13 @@ export function useQuizMatchItems(): QuizMatchItems {
       ready: !authLoading && (!signedIn || server !== null),
       failed,
       coins,
-      owned: server?.helplines ?? { fifty: 0, fans: 0, freeze: 0, second: 0, swap: 0, noise: 0, shuffle: 0, fog: 0 },
       my: serverMy,
-      helplinePrice: (id) => catalogue.helpline[id]?.price ?? null,
-      packPrice: (pack) => catalogue.pack[pack.id]?.price ?? null,
       itemPrice: (kind, item) => cosmeticPrice(catalogue, kind, item.id)?.price ?? null,
       bundleSlug: (bundle) => catalogue.bundle[bundle.id]?.slug ?? null,
       bundleListPrice: (bundle) => catalogue.bundle[bundle.id]?.price ?? null,
       // Earned items show here once owned; until then the slot's Earn row lists them.
       offers: (kind, item) => (item.earned ? serverMy.owns(kind, item.id) : catalogueOffers(catalogue, kind, item.id, serverMy.owns(kind, item.id))),
       offersBundle: (bundle) => catalogueOffersBundle(catalogue, bundle),
-      buyHelpline: (id, price) => bySlug(catalogue.helpline[id]?.slug, price),
-      buyPack: (pack, price) => bySlug(catalogue.pack[pack.id]?.slug, price),
       buyItem: (kind, id, price) => bySlug(cosmeticPrice(catalogue, kind, id)?.slug, price),
       buyBundle: (bundle, price) => bySlug(catalogue.bundle[bundle.id]?.slug, price),
       equip: async (kind, id) => {

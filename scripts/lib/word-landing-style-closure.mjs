@@ -59,7 +59,7 @@ export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
   ].map((specifier) => boundary("src/components/layout/app-shell/shellChromeLoader.ts", specifier, "pre-play", "Explicit intent loads an original popup; include its complete styles, not just the first viewport.")),
   boundary("src/features/awards/season2/SeasonRecapHost.tsx", "./SeasonRecapPresenter", "pre-play", "A returning member can open the season recap before playing."),
   boundary("src/features/store/search/StoreSearchProvider.tsx", "./storeIndex", "pre-play", "The store search index contains no UI."),
-  boundary("src/features/play-redesign/helplines/CosmeticsShop.tsx", "./BallSpinCanvas", "pre-play", "The store preview can open before a match."),
+  boundary("src/features/play-redesign/cosmetics/CosmeticsShop.tsx", "./BallSpinCanvas", "pre-play", "The store preview can open before a match."),
   ...["./CollectionTab", "@/features/collection-layouts/ProfileCollectionPreview", "./PlayStatsTab"].map((specifier) => boundary("src/features/profile/season3/collection/ProfileTabs.tsx", specifier, "pre-play", "Restored members can view their collection and stats.")),
   boundary("src/features/profile/season3/ProfileSeason3.tsx", "./collection/CollectionTab", "pre-play", "The member profile renders the collection."),
   boundary("src/app/route-providers.tsx", "./providers", "pre-play", "Hub word routes render FullProviders immediately, including toast UI."),
@@ -76,7 +76,7 @@ export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
   boundary("src/components/layout/app-shell/DeferredShellRealtime.tsx", "./ShellRealtime", "pre-play", "Preserve the CSS-neutral member realtime boundary."),
   ...[
     "@/features/social/LiveFriendsLauncher", "@/features/streaks/StreakSheet",
-    "@/components/layout/ChallengeInvitePrompt", "@/components/layout/NotificationsDropdown",
+    "@/components/layout/LetterPrompt", "@/components/layout/ChallengeInvitePrompt", "@/components/layout/NotificationsDropdown",
     "@/components/shared/EventAwardCeremony", "@/features/awards/season2/SeasonRecapHost", "@/features/weekend-league/rewards/WlRewardCeremonyHost",
   ].map((specifier) => boundary("src/components/layout/AppShellFrame.tsx", specifier, "pre-play", "Member UI can render immediately on session restoration.")),
   ...["@/features/play-redesign/v2/Snippets", "./gamePage/ExtraPreview"].map((specifier) =>

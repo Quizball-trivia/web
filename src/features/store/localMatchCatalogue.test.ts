@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { BALL_STYLES } from "../zone-match/zoneMatch.ballSkin";
-import { useQuizMatchItems } from "../play-redesign/helplines/quizMatchItems";
-import { BALL_ITEMS, TIFO_ITEMS, CELEBRATION_ITEMS } from "../play-redesign/helplines/locker";
+import { useQuizMatchItems } from "../play-redesign/cosmetics/quizMatchItems";
+import { BALL_ITEMS, TIFO_ITEMS, CELEBRATION_ITEMS } from "../play-redesign/cosmetics/locker";
 import { withLocalRewards } from "./localMatchCatalogue";
 
 const equip = vi.hoisted(() => vi.fn());

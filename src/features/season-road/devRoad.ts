@@ -46,11 +46,11 @@ const ITEMS: Readonly<Record<number, Def[]>> = {
     { key: "road-finisher", kind: "title", titleId: "road_finisher", grade: 3 },
   ],
 };
-const HELPLINES: Readonly<Record<number, NonNullable<ServerReward["helpline"]>>> = { 12: "fifty", 22: "fans", 32: "freeze", 42: "second" };
+const BONUS_KEYS: Readonly<Record<number, string>> = { 12: "fifty", 22: "fans", 32: "freeze", 42: "second" };
 
 function defsAt(level: number): Def[] {
   if (ITEMS[level]) return ITEMS[level]!;
-  if (HELPLINES[level]) return [{ key: `helpline-${HELPLINES[level]}`, kind: "helpline", helpline: HELPLINES[level] }];
+  if (BONUS_KEYS[level]) return [{ key: `helpline-${BONUS_KEYS[level]}`, kind: "coins", coins: 250 }];
   return [{ key: "coins", kind: "coins", coins: 50 }];
 }
 

@@ -108,7 +108,7 @@ export function CategoryRow({ b, slot, onOpen }: { b: Browse; slot: SlotId; onOp
   const p = progress(items);
   const Icon = SLOT_ICON[slot];
   const peek = [...items].sort((a, z) => Number(z.owned) - Number(a.owned) || a.order - z.order).slice(0, 3);
-  const collectible = slot !== "coins" && slot !== "helplines";
+  const collectible = slot !== "coins";
   return (
     <button type="button" onClick={() => onOpen(slot)} className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-left transition-colors hover:bg-white/[0.05]" data-min-row={slot}>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06]"><Icon className="size-[18px] text-white/80" /></span>

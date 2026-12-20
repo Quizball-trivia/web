@@ -22,7 +22,6 @@ export interface SheetGame {
   playing: number;
   rank: { tier: TierName; rp: number; next: number; nextTier: string; world: number } | null;
   daily: { coins: number; done: boolean } | null;
-  helplines?: { name: string; coins: number }[];
   rules: string[];
 }
 
@@ -33,7 +32,6 @@ export const SHEET_GAMES: Record<string, SheetGame> = {
     playing: 1284,
     rank: { tier: "Rotation", rp: 1520, next: 1650, nextTier: "Starting XI", world: 1903 },
     daily: null,
-    helplines: [{ name: "50/50", coins: 100 }, { name: "Swap", coins: 100 }, { name: "Fog", coins: 150 }],
     rules: ["10 rounds, 5 attacks each", "Answer right to win the ball and move up the pitch", "Level after 10? Penalties decide it"],
   },
   tenable: {
@@ -145,14 +143,6 @@ export function SheetB({ game }: { game: SheetGame }) {
             <Playing n={game.playing} />
           </div>
         </div>
-        {game.helplines && (
-          <div className="mt-4 flex justify-center gap-1.5">
-            {game.helplines.map((h) => (
-              <span key={h.name} className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 font-poppins text-[10px] font-bold uppercase text-white">{h.name}<CoinIcon size={11} />{h.coins}</span>
-            ))}
-          </div>
-        )}
-        <Primary className="mt-5"><Swords className="size-5" />Kick off</Primary>
         <div className="mt-3 flex justify-center gap-5 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/60">
           <span className="inline-flex items-center gap-1"><Dumbbell className="size-3.5" />Training</span>
           <span className="inline-flex items-center gap-1"><Users className="size-3.5" />Play a friend</span>

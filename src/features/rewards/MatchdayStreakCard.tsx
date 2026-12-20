@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame, LifeBuoy } from "lucide-react";
+import { Flame } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
 import { MatchdayCalendar } from "./MatchdayCalendar";
@@ -11,11 +11,11 @@ const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as cons
 type Streak = RewardsState["streak"];
 
 /** The closest unpaid milestone above today's streak, else the next "every N days" multiple. */
-export function nextStreakBonus(streak: Streak): { days: number; coins: number; helplines: number } | null {
+export function nextStreakBonus(streak: Streak): { days: number; coins: number } | null {
   const milestone = streak.milestones.filter((m) => !m.paid && m.days > streak.days).sort((a, b) => a.days - b.days)[0];
-  if (milestone) return { days: milestone.days, coins: milestone.coins, helplines: milestone.helplines };
+  if (milestone) return { days: milestone.days, coins: milestone.coins };
   if (streak.every.days <= 0) return null;
-  return { days: (Math.floor(streak.days / streak.every.days) + 1) * streak.every.days, coins: streak.every.coins, helplines: 0 };
+  return { days: (Math.floor(streak.days / streak.every.days) + 1) * streak.every.days, coins: streak.every.coins };
 }
 
 /** Profile: the one streak number (Matchdays in a row), the calendar, and the next streak bonus. */
@@ -39,7 +39,6 @@ export function MatchdayStreakCard({ state, className }: { state: RewardsState; 
       {next && (
         <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/70" data-streak-next={next.days}>
           {tr("rewards.streakNext", { days: next.days, coins: next.coins })}
-          {next.helplines > 0 && <LifeBuoy className="size-3 text-brand-cyan" aria-hidden />}
         </p>
       )}
     </section>

@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ChevronRight, Search } from "lucide-react";
 
-import { BUNDLES } from "@/features/play-redesign/helplines/locker";
+import { BUNDLES } from "@/features/play-redesign/cosmetics/locker";
 import { progress, RARITY_RANK, SLOTS, sortItems, type BrowseItem, type SlotId } from "../catalog";
 import { fill, useBrowseCopy } from "../copy";
 import { DetailSheet } from "../ItemDetail";
@@ -25,7 +25,7 @@ interface Collection {
 function useCollections(b: Browse): Collection[] {
   const { c } = useBrowseCopy();
   return useMemo(() => {
-    const items = b.items.filter((i) => !i.bundle && i.acquire !== "cash" && i.slot !== "helplines");
+    const items = b.items.filter((i) => !i.bundle && i.acquire !== "cash");
     const world = BUNDLES.find((x) => x.id === "worldClassics");
     const vintage = BUNDLES.find((x) => x.id === "vintageClassics");
     const list: Collection[] = [

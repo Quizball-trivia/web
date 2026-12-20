@@ -9,7 +9,7 @@ import type { GameQuestion } from '@/lib/domain';
 import type { AvatarCustomization } from '@/types/game';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { CLUB, PLAYERS } from '@/features/playground/fixtures/universe';
-import { HELPLINES, type CardId } from '../zoneMatch.cards';
+import { type CardId } from '../zoneMatch.cards';
 import {
   CATEGORY_REVEAL_MS,
   CATEGORY_SHOWN_MS,
@@ -88,8 +88,7 @@ export const CONTENT: Content = {
   numerics: NUMERICS,
 };
 
-/** The room's deck: every seat holds the same three paid helplines (the engine's HELPLINES). */
-export const ROOM_DECK: CardId[] = [...HELPLINES];
+export const ROOM_DECK: CardId[] = [];
 
 export interface Frame {
   /** ms after the scene starts. */

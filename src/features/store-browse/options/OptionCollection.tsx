@@ -32,7 +32,7 @@ function Bar({ value, className }: { value: number; className?: string }) {
 export function OptionCollection({ b }: { b: Browse }) {
   const nav = usePageNav<{ slot: SlotId; group?: "rarity" | "set" }>();
   const page = nav.page;
-  if (page && (page.slot === "helplines" || page.slot === "coins")) return <PlainSlotPage b={b} slot={page.slot} onBack={nav.back} />;
+  if (page && (page.slot === "coins")) return <PlainSlotPage b={b} slot={page.slot} onBack={nav.back} />;
   if (page) return <Album key={page.slot} b={b} slot={page.slot} initialGroup={page.group} onBack={nav.back} onSlot={(slot) => nav.replace({ slot })} />;
   return <Overview b={b} open={(slot, group) => nav.open({ slot, group })} />;
 }
@@ -113,7 +113,7 @@ function Overview({ b, open }: { b: Browse; open: (s: SlotId, group?: "rarity" |
       )}
 
       <div className="grid grid-cols-2 gap-2 lg:max-w-[640px]">
-        {(["helplines", "coins"] as const).filter((s) => (b.bySlot.get(s) ?? []).length).map((s) => {
+        {(["coins"] as const).filter((s) => (b.bySlot.get(s) ?? []).length).map((s) => {
           const Icon = SLOT_ICON[s];
           return (
             <button key={s} type="button" onClick={() => open(s)} className="flex h-12 items-center gap-2 rounded-[12px] border border-white/10 px-3 text-left text-white/80 hover:border-white/30">

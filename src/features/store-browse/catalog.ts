@@ -10,9 +10,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { getAvatarPart, type AvatarPart } from "@/lib/avatars/parts";
 import { KIT_STORE_PARTS } from "@/lib/avatars/kit";
 import { WL_FRAME_PARTS } from "@/lib/avatars/frames";
-import { BALL_ITEMS, BUNDLES, CELEBRATION_ITEMS, TIFO_ITEMS, type Rarity } from "@/features/play-redesign/helplines/locker";
-import { HELPLINES, helplineArt, packArt, type HelplineId } from "@/features/play-redesign/helplines/helplineDefs";
-import { PACKS } from "@/features/play-redesign/helplines/helplineBag";
+import { BALL_ITEMS, BUNDLES, CELEBRATION_ITEMS, TIFO_ITEMS, type Rarity } from "@/features/play-redesign/cosmetics/locker";
 import { CARD_ANIMATIONS, CARD_ANIMATION_BUNDLE_ITEMS, CARD_ANIMATION_NAME_KEY, cardAnimationSlug, type CardAnimationId } from "@/features/card-animations/catalog";
 import { STORE_FRAMES, TIERS, tierLabel, type Tier } from "@/features/flair/catalog";
 import type { FrameRef } from "@/features/flair/FlairFrame";
@@ -23,16 +21,16 @@ import { chestsFrom, coinPacksFrom } from "@/features/store/coins/realMoney";
 import type { AvatarCustomization } from "@/types/game";
 import { fill, type BrowseCopy } from "./copy";
 
-export type SlotId = "frames" | "titles" | "celebrations" | "entrances" | "balls" | "cardAnimations" | "kit" | "helplines" | "coins";
+export type SlotId = "frames" | "titles" | "celebrations" | "entrances" | "balls" | "cardAnimations" | "kit" | "coins";
 
 /** Store order (SHARED-LOCKER §4): identity first, then match flair, kit, then the per-game and cash shelves. */
-export const SLOTS: SlotId[] = ["frames", "celebrations", "entrances", "balls", "cardAnimations", "kit", "helplines", "coins"];
+export const SLOTS: SlotId[] = ["frames", "celebrations", "entrances", "balls", "cardAnimations", "kit", "coins"];
 /** Slots a player wears (the dressing room's slot bar). */
 export const LOOK_SLOTS: SlotId[] = ["kit", "frames", "cardAnimations", "celebrations", "entrances", "balls"];
 
 export type ItemRarity = Rarity;
 export const RARITY_RANK: Record<ItemRarity, number> = { free: 0, starter: 1, common: 2, rare: 3, epic: 4, legendary: 5 };
-/** Locker colours (play-redesign/helplines/locker RARITY_COLOR), one set for every slot. */
+/** Locker colours (play-redesign/cosmetics/locker RARITY_COLOR), one set for every slot. */
 export const RARITY_HEX: Record<ItemRarity, string> = { free: "#9aa4b2", starter: "#E6EAF0", common: "#5cc8ff", rare: "#2fd27a", epic: "#c084fc", legendary: "#FFC93C" };
 
 export type Acquire = "buy" | "earn" | "free" | "cash";
@@ -83,7 +81,6 @@ export interface BrowseItem {
 export interface OwnedState {
   /** Inventory slugs (null: not known: signed out or loading). */
   slugs: Set<string> | null;
-  helplines: Partial<Record<HelplineId, number>>;
   equipped: {
     customization: AvatarCustomization;
     celebration: string;
@@ -102,7 +99,6 @@ export interface OwnedState {
 
 export const EMPTY_OWNED: OwnedState = {
   slugs: null,
-  helplines: {},
   equipped: { customization: {}, celebration: "classic", ball: "classic", tifo: MATCHDAY_MIX, cardAnimation: null, frame: null, title: null },
   earnedFrames: new Set(),
   titles: new Set(),
@@ -345,46 +341,6 @@ export function buildCatalog({ products, owned, t, flair, c, partName }: BuildIn
     });
   });
 
-  // Helplines: per-game consumables (Quiz Match only today), singles then packs.
-  HELPLINES.forEach((h, order) => {
-    const product = bySlug.get(`zm_helpline_${h.id}`);
-    if (ready && !product) return;
-    push({
-      slot: "helplines",
-      id: h.id,
-      sub: "zone_match",
-      name: h.name,
-      rarity: null,
-      acquire: "buy",
-      price: product?.priceCents ?? h.coins,
-      owned: false,
-      equipped: false,
-      quantity: owned.helplines[h.id] ?? 0,
-      isNew: false,
-      how: h.what,
-      art: { kind: "image", src: helplineArt(h.id), tint: [h.color, h.deep] },
-      order,
-    });
-  });
-  PACKS.forEach((pack, order) => {
-    const product = bySlug.get(`zm_pack_${pack.id.replace(/-/g, "_")}`) ?? list.find((p) => p.type === "helpline_pack" && (meta(p) as { packId?: string }).packId === pack.id);
-    if (ready && !product) return;
-    push({
-      slot: "helplines",
-      id: `pack-${pack.id}`,
-      sub: "zone_match",
-      name: pack.name,
-      rarity: null,
-      acquire: "buy",
-      price: product?.priceCents ?? pack.price,
-      owned: false,
-      equipped: false,
-      isNew: false,
-      how: pack.tagline,
-      art: { kind: "image", src: packArt(pack.id), tint: pack.colors as [string, string] },
-      order: 20 + order,
-    });
-  });
 
   // Cash offers: real-money packs and fixed-content chests (the cash switch is off: shown, not sold).
   coinPacksFrom(list).forEach((pack, order) => {
@@ -462,7 +418,7 @@ export function facets(items: BrowseItem[]) {
     rarity: items.some((i) => i.rarity && i.rarity !== "free"),
     earn: items.some((i) => i.acquire === "earn"),
     buy: items.some((i) => i.acquire === "buy"),
-    own: items.some((i) => i.acquire !== "cash" && i.slot !== "helplines"),
+    own: items.some((i) => i.acquire !== "cash"),
     isNew: items.some((i) => i.isNew),
     price: items.some((i) => i.price || i.cashCents),
   };
@@ -501,6 +457,6 @@ export function sortItems(items: BrowseItem[], sort: SortId, ownedFirst = false)
 
 /** Owned / total for progress, bundles and cash offers left out (they are not collectibles). */
 export function progress(items: BrowseItem[]) {
-  const real = items.filter((i) => !i.bundle && i.acquire !== "cash" && i.slot !== "helplines");
+  const real = items.filter((i) => !i.bundle && i.acquire !== "cash");
   return { owned: real.filter((i) => i.owned).length, total: real.length };
 }

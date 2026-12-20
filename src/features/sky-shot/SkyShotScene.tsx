@@ -14,7 +14,7 @@ import type { CardAnimationId } from "@/features/card-animations/catalog";
 import { headTopOf, usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { BALL_R, idleFrame, moveFor, PIVOT, type CardFrame, type Move } from "@/features/card-animations/moves";
 import { useMatchBallGeometry, useMatchBallTexture } from "@/features/mini-games/components/footballVisuals";
-import { useMyCosmetics } from "@/features/play-redesign/helplines/quizMatchItems";
+import { useMyCosmetics } from "@/features/play-redesign/cosmetics/quizMatchItems";
 import { Stadium3D } from "@/features/stadium/Stadium3D";
 import { StadiumPitch } from "@/features/stadium/StadiumLab";
 import { SCENES } from "@/features/stadium/crowd/scenes";

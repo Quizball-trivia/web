@@ -4,13 +4,13 @@ import { useSyncExternalStore } from "react";
 
 import { setBallStyle, useBallStyle, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { MATCHDAY_MIX, TIFOS } from "@/features/zone-match/zoneMatch.tifos";
-import { bag } from "./helplineBag";
+import { bag } from "./prototypeWallet";
 
 /* Season 3: the account's locker lives on the server (zone-match/api/zoneItems, play-redesign quizMatchItems); this
    browser locker is the dev pages' prototype. Prototype locker: the Kick Off cosmetics you own (goal celebrations, ball skins) and the one celebration you
-   equipped, kept in this browser and paid for with the helpline bag's test coins. The equipped ball is the 3D
+   equipped, kept in this browser and paid for with test coins. The equipped ball is the 3D
    ball store (zoneMatch.ballSkin), so the match, the 2D balls and the dev pickers all read one place. Replace with the
-   backend's products together with helplines. Prices: docs/season3/research/BALL-SKINS.md. */
+   backend's products for Kick Off. Prices: docs/season3/research/BALL-SKINS.md. */
 
 export type Rarity = "free" | "starter" | "common" | "rare" | "epic" | "legendary";
 

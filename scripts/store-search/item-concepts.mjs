@@ -30,10 +30,8 @@ const parts = await load("src/lib/avatars/parts.ts");
 const kit = await load("src/lib/avatars/kit.ts");
 const frames = await load("src/features/flair/catalog.ts");
 const stadiums = await load("src/features/stadiums/catalog.ts");
-const locker = await load("src/features/play-redesign/helplines/locker.ts");
+const locker = await load("src/features/play-redesign/cosmetics/locker.ts");
 const cards = await load("src/features/card-animations/catalog.ts");
-const helplines = await load("src/features/play-redesign/helplines/helplineDefs.ts");
-const bag = await load("src/features/play-redesign/helplines/helplineBag.ts");
 const { translatePartName } = await load("src/lib/avatars/partNames.ts");
 const { translateDictionary } = await load("src/lib/i18n/client-messages.ts");
 const { STORE_CONCEPTS } = await load("src/features/store/search/concepts.ts");
@@ -59,8 +57,6 @@ const items = [
   ...locker.BUNDLES.map((b) => ({ key: `bundle:${b.id}`, name: b.name })),
   ...cards.CARD_ANIMATIONS.map((d) => ({ key: d.id, name: d.id })),
   { key: "bundle", name: "Ball Skills" },
-  ...helplines.HELPLINES.map((h) => ({ key: `helpline:${h.id}`, name: h.name })),
-  ...bag.PACKS.map((p) => ({ key: `pack:${p.id}`, name: p.name })),
 ];
 
 /**
