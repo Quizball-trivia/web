@@ -8,7 +8,8 @@ import { helplineArt } from "@/features/play-redesign/helplines/helplineDefs";
 import { CardFigure } from "@/features/card-animations/CardFigure";
 import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { useTierLabel } from "@/hooks/useTierLabel";
-import { useRankedProfile } from "@/lib/queries/ranked.queries";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useOwnBestRank } from "@/features/profile/season3/useOwnBestRank";
 import { AvatarFullBody } from "@/features/zone-match/AvatarFullBody";
 import { FULL_H, FULL_W } from "@/features/zone-match/zoneMatch.fullBody";
 import { cn } from "@/lib/utils";
@@ -209,9 +210,9 @@ function Confetti() {
 /** The viewer's own card as the store's card-animation previews draw it: their tier (Academy while unranked). */
 function useOwnCard() {
   const tierLabel = useTierLabel();
-  const { data: ranked } = useRankedProfile();
-  const placed = ranked?.placementStatus === "placed";
-  return { tier: placed ? ranked!.tier : "Academy", label: placed ? tierLabel(ranked!.tier) : "", rp: placed ? `${ranked!.rp}RP` : undefined };
+  const { t } = useLocale();
+  const best = useOwnBestRank();
+  return { tier: best?.tier ?? "Academy", label: best ? tierLabel(best.tier) : "", rp: best ? `${best.rp} ${t("leaderboard.colRP")}` : undefined };
 }
 
 /** A card animation on the player's own card; the gold move adds a gold glow and sparks rising round the card. */

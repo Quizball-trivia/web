@@ -1178,6 +1178,7 @@
     "colRank": "Rango",
     "colPlayer": "Jugador",
     "colTier": "Nivel",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Se reinicia en",
     "season": "Temporada {n}",

@@ -9,6 +9,8 @@
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { useOwnBestRankState } from '@/features/profile/season3/useOwnBestRank';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useRankedProfile } from '@/lib/queries/ranked.queries';
 import { useLocale } from '@/contexts/LocaleContext';
 import {
@@ -49,7 +51,13 @@ export function AppShellProfileMenu({
   const isDesktop = variant === 'desktop';
   const align = isDesktop ? 'end' : 'start';
   const { data: rankedProfile } = useRankedProfile();
-  const tier = rankedProfile?.tier ?? 'Academy';
+  // Season 3: the best Elo of any ranked game (the one the player's card shows), nothing before the first rank.
+  const { best, known } = useOwnBestRankState();
+  const tier = (SEASON_3_ENABLED ? best?.tier : rankedProfile?.tier) ?? 'Academy';
+  const rp = SEASON_3_ENABLED ? best?.rp ?? null : playerStats.rankPoints ?? 0;
+  const unit = t('leaderboard.colRP');
+  // Until the standings are read the pill waits; "Unranked" only for a read that found no rank.
+  const waiting = SEASON_3_ENABLED && !known;
 
   const trigger = isDesktop ? (
     <button data-qb-profile-trigger="desktop" className="flex items-center gap-3 rounded-full px-1 py-1 hover:bg-white/5 transition-colors focus:outline-none">
@@ -66,7 +74,7 @@ export function AppShellProfileMenu({
           {playerStats.username}
         </div>
         <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">
-          {playerStats.rankPoints ?? 0}RP
+          {waiting ? '…' : rp === null ? t('profileScreen.unranked') : SEASON_3_ENABLED ? `${rp.toLocaleString('en-US')} ${unit}` : `${rp}RP`}
         </div>
       </div>
     </button>
@@ -86,8 +94,8 @@ export function AppShellProfileMenu({
           {playerStats.username}
         </div>
         <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black">
-          <span className="text-[12px] tabular-nums">{playerStats.rankPoints ?? 0}</span>
-          <span className="text-[9px] tracking-wide">RP</span>
+          <span className="text-[12px] tabular-nums">{waiting ? '…' : rp === null ? t('profileScreen.unranked') : SEASON_3_ENABLED ? rp.toLocaleString('en-US') : rp}</span>
+          {!waiting && rp !== null && <span className="text-[9px] tracking-wide">{SEASON_3_ENABLED ? unit : 'RP'}</span>}
         </div>
       </div>
     </button>
@@ -108,10 +116,7 @@ export function AppShellProfileMenu({
               {playerStats.username}
             </p>
             <p className="font-poppins text-xs font-medium leading-none text-white/70">
-              {t('accountMenu.levelAndRp', {
-                level: playerStats.level,
-                rp: playerStats.rankPoints ?? 0,
-              })}
+              {t('accountMenu.levelAndRp', { level: playerStats.level, rp: rp === null ? '–' : rp })}
             </p>
           </div>
         </DropdownMenuLabel>

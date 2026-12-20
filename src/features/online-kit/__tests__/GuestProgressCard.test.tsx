@@ -36,7 +36,7 @@ describe("GuestProgressCard", () => {
     expect(screen.queryByText("Checking your guest progress")).toBeNull();
     answer(json({ games: [{ game: "tenable", placed: true, placement: { played: 3, needed: 3 }, rp: 581, tier: "Reserve" }], coins: 300 }));
     await waitFor(() => expect(blocked).toHaveBeenLastCalledWith(false));
-    expect(screen.getByText(/Reserve · 581 RP · \+300 coins/)).toBeTruthy();
+    expect(screen.getByText(/Reserve · 581 Elo · \+300 coins/)).toBeTruthy();
     fireEvent.click(screen.getByText("Not mine — skip"));
     await waitFor(() => expect(retire).toHaveBeenCalledWith(token));
     expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/rank-progress/skip") && init?.method === "POST")).toBe(true);

@@ -13,8 +13,8 @@ import { useOpenOnlineSlugs } from "./useOpenOnlineGames";
 
 type Standings = Record<string, GameStanding | null>;
 
-/** Quiz Match and Tic Tac Toe, while the rank layer lists them: their rank-layer key by slug. */
-const REPLACED = ["match", "mini-football-grid"].map((slug) => leaderboardGame(slug));
+/** Quiz Match, Tic Tac Toe and Auction, while the rank layer lists them: their rank-layer key by slug. */
+const REPLACED = ["match", "mini-football-grid", "auction"].map((slug) => leaderboardGame(slug));
 
 const authorized = (token: string) => ({ headers: { Authorization: `Bearer ${token}` }, credentials: "include" as const });
 

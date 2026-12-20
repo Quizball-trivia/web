@@ -16,7 +16,7 @@
  * is behind every design. `onComplete` fires after 5 s.
  */
 
-import { useEffect, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import type { ShowdownScreen } from '@/components/ShowdownScreen';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
@@ -43,30 +43,30 @@ export interface ShowdownV2Props extends Omit<V1Props, 'renderCharacter'> {
   design?: Design;
   /** Phones: where the info panel sits (default strip). */
   mobilePanel?: MobilePanel;
-}
-
-function deriveAiPingMs(playerPingMs: number | null): number | null {
-  if (playerPingMs === null) return null;
-  return Math.max(12, Math.min(999, Math.round(playerPingMs + 8)));
+  /** Design a: what the match is worth, by the VS. */
+  stakes?: ReactNode;
 }
 
 export function ShowdownV2({
   playerUsername, playerAvatar, opponentUsername, opponentAvatar, matchType, onComplete, playerInfo, opponentInfo,
-  playerLoadout = {}, opponentLoadout = {}, gameMode, wrapperClassName = 'h-dvh', variant = 'auto', design = 'd', mobilePanel = 'strip',
+  playerLoadout = {}, opponentLoadout = {}, gameMode, wrapperClassName = 'h-dvh', variant = 'auto', design = 'd', mobilePanel = 'strip', stakes,
 }: ShowdownV2Props) {
   const { t } = useLocale();
   const { pingIndicatorEnabled } = useUserPreferences();
   const health = useRealtimeConnectionHealth();
   const [ref, box] = useBoxSize<HTMLDivElement>();
+  // One timer per showdown, also under a parent that redraws all the time.
+  const complete = useRef(onComplete);
+  useEffect(() => { complete.current = onComplete; }, [onComplete]);
   useEffect(() => {
-    const timer = setTimeout(() => onComplete(), 5000);
+    const timer = setTimeout(() => complete.current(), 5000);
     return () => clearTimeout(timer);
-  }, [onComplete]);
+  }, []);
 
   const layout: Layout | null = variant === 'auto' ? (box ? layoutFor(box.w, box.h) : null) : variant;
   const playerPing = playerInfo?.pingMs ?? health.rttMs;
   const youInfo: PlayerInfo = { ...playerInfo, username: playerUsername, avatar: playerAvatar, pingMs: playerPing };
-  const themInfo: PlayerInfo = { ...opponentInfo, username: opponentUsername, avatar: opponentAvatar, pingMs: opponentInfo?.pingMs ?? (opponentInfo?.isAi ? deriveAiPingMs(playerPing) : null) };
+  const themInfo: PlayerInfo = { ...opponentInfo, username: opponentUsername, avatar: opponentAvatar, pingMs: opponentInfo?.pingMs ?? null };
   const you = useSide(youInfo, playerLoadout, 'you', pingIndicatorEnabled, gameMode);
   const them = useSide(themInfo, opponentLoadout, 'opponent', pingIndicatorEnabled, gameMode);
   const ranked = matchType === 'ranked';
@@ -81,8 +81,9 @@ export function ShowdownV2({
       <AppBackground />
       {box && layout && (
         <UnitCtx.Provider value={u}>
-          <div className={cn('relative h-full', layout === 'vertical' ? 'mx-auto w-full max-w-[520px]' : 'w-full')}>
-            {Other ? <Other you={you} them={them} layout={layout} gameMode={gameMode} ranked={ranked} pingLabel={pingLabel} w={w} h={box.h} mobilePanel={mobilePanel} />
+          {/* The scene is drawn left to right in every language; text inside keeps its own direction. */}
+          <div dir="ltr" className={cn('relative h-full', layout === 'vertical' ? 'mx-auto w-full max-w-[520px]' : 'w-full')}>
+            {Other ? <Other you={you} them={them} layout={layout} gameMode={gameMode} ranked={ranked} pingLabel={pingLabel} w={w} h={box.h} mobilePanel={mobilePanel} stakes={stakes} />
               : <DesignD youSide={you} themSide={them} you={youInfo} them={themInfo} playerLoadout={playerLoadout} opponentLoadout={opponentLoadout} layout={layout} gameMode={gameMode} ranked={ranked} showPing={pingIndicatorEnabled} pingLabel={pingLabel} w={w} h={box.h} />}
           </div>
         </UnitCtx.Provider>

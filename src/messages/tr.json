@@ -1178,6 +1178,7 @@
     "colRank": "Sıra",
     "colPlayer": "Oyuncu",
     "colTier": "Kademe",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Yenilenme",
     "season": "Sezon {n}",

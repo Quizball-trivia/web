@@ -1178,6 +1178,7 @@
     "colRank": "Rang",
     "colPlayer": "Spieler",
     "colTier": "Stufe",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Zurücksetzung in",
     "season": "Saison {n}",

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { buildMatchScript, clockAt, scoreAt, type MatchScript } from '../matchSim';
 import { motion } from 'motion/react';
 import { Auction2TransferNews, Auction2TransferWindow } from './Auction2TransferWindow';
@@ -55,6 +55,8 @@ interface Auction2TournamentScreenProps {
   selfCustomization?: AvatarCustomization | null;
   /** Rewards for this player; arrives when the server closes the match. */
   finished: Auction2FinishedPayload | null;
+  /** What the table did to the player's Auction rank (Season 3). */
+  rankResult?: ReactNode;
   /** What this manager already picked in the change window, when the screen is reopened inside it. */
   pickedTactic?: Auction2Tactic | null;
   /** Change tactic in the window after the first matchday. */
@@ -85,6 +87,7 @@ export function Auction2TournamentScreen({
   serverOffsetMs,
   selfCustomization,
   finished,
+  rankResult = null,
   pickedTactic = null,
   onTactic,
   onTransfer,
@@ -353,7 +356,9 @@ export function Auction2TournamentScreen({
         {(stage.kind === 'awards' || stage.kind === 'done') && (
           // One closing screen: the podium, the final, the awards and the numbers. The buttons arrive when the match closes.
           <div className="flex flex-col gap-4">
-            <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} finished={finished} />
+            <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization}
+              finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
+            {rankResult}
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             <Awards state={state} tournament={tournament} />
             <Auction2GoalOfTournament state={state} tournament={tournament} />

@@ -18,6 +18,10 @@ import type { RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth.store';
+import { useFlairCopy } from '@/features/flair/copy';
+import { MatchShowdown, type ShowdownSeat } from '@/features/showdown/MatchShowdown';
+import { useMyLoadout } from '@/features/stage/myLoadout';
+import { isQueuedMatch } from './zoneMatch.queued';
 import { HELPLINE_IDS } from './api/zoneItems';
 import { SearchStadium3D } from './search/SearchStadium3D';
 import { mysterySeat } from './search/searchShared';
@@ -29,6 +33,8 @@ import { useZoneCopy } from './useZoneCopy';
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 800 } as const;
 /** The room's ready gate (s): the ring is full at its start. */
 const GATE_S = 20;
+/** The rival turning up in the stadium before the versus screen (the server's showdown is this plus five seconds). */
+const FOUND_MS = 1200;
 /** The scene fading away over the draft (s). */
 const FADE_S = 0.5;
 
@@ -103,6 +109,24 @@ function seatCard(seat: RoomStatePayload['seats'][number], ballId?: string | nul
   };
 }
 
+type Seat = RoomStatePayload['seats'][number];
+
+/** The versus screen over the stadium, until the draft (the server's clock ends it). */
+function Versus({ snapshot, mine, theirs, loadouts }: { snapshot: RoomStatePayload; mine: Seat; theirs: Seat; loadouts: ZoneMatchServerView['loadouts'] }) {
+  const [queued] = useState(() => isQueuedMatch(snapshot.matchId));
+  const gear = useMyLoadout(EMPTY_LOOK);
+  const gameName = useFlairCopy().copy.games.zone_match;
+  const seatOf = (seat: Seat): ShowdownSeat => ({
+    userId: seat.userId, name: seat.username, customization: seat.avatarCustomization, flair: seat.flair, clubId: seat.clubId, country: seat.country, form: seat.form,
+  });
+  return (
+    <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+      <MatchShowdown source="room" matchId={snapshot.matchId} rated={queued} gameName={gameName} onComplete={NOOP}
+        you={{ ...seatOf(mine), ball: gear.ball, tifo: loadouts?.you.tifo ?? gear.tifo }} them={{ ...seatOf(theirs), tifo: loadouts?.them.tifo }} />
+    </motion.div>
+  );
+}
+
 /** The room's backdrop: the search's stadium, the same scene from connecting to the VS, fading away over the draft. */
 export function ZoneMatchStadium({ matchId, snapshot, view, showing }: RoomBackdropProps<ZoneMatchServerView>) {
   const { c } = useZoneCopy();
@@ -134,14 +158,25 @@ export function ZoneMatchStadium({ matchId, snapshot, view, showing }: RoomBackd
   const opponent = useMemo(() => (oppKey ? (JSON.parse(oppKey) as FutSeat) : null), [oppKey]);
   const helplines = helplinesOf(view?.loadouts?.you.helplines) ?? handoff?.helplines ?? [];
 
+  // Found: the silhouette turns into the rival in the stadium, then the versus screen takes over until the draft.
+  const revealed = opponent !== null && snapshot?.status === 'active';
+  const [versus, setVersus] = useState(false);
+  useEffect(() => {
+    if (!revealed) return;
+    const id = window.setTimeout(() => setVersus(true), FOUND_MS);
+    return () => window.clearTimeout(id);
+  }, [revealed]);
+
   if (!mounted) return null;
   return (
     <motion.div className={cn('fixed inset-0', showing ? 'z-40' : 'pointer-events-none z-50')} initial={false}
       animate={{ opacity: showing ? 1 : 0 }} transition={{ duration: showing ? 0 : FADE_S, ease: 'easeOut' }} aria-hidden={!showing} inert={!showing}>
       <SearchStadium3D self={self} deck={[]} helplines={helplines} startedAt={startedAt} opponent={opponent}
         mystery={mystery} onCancel={NOOP} reveal still={handoff?.still ?? null} />
+      {versus && snapshot && mine && theirs && <Versus snapshot={snapshot} mine={mine} theirs={theirs} loadouts={view?.loadouts} />}
     </motion.div>
   );
 }
 
 const NOOP = () => {};
+const EMPTY_LOOK = {};

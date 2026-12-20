@@ -1,5 +1,7 @@
 "use client";
 
+import { SEASON_3_ENABLED } from "@/lib/config";
+
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
 import { STORE_FRAMES } from "@/features/flair/catalog";
@@ -64,6 +66,7 @@ import {
 import { useNicknameQuota } from "./useNicknameQuota";
 import { PrivacyCard } from "./collection/PrivacyCard";
 import { ProfileAlbumStrip, ProfileTabs } from "./collection/ProfileTabs";
+import { CrestDisc } from '@/components/shared/CrestDisc';
 
 const Hidden = dynamic(() => import("./collection/CollectionTab").then((m) => m.Hidden));
 
@@ -108,8 +111,7 @@ function ClubMark({ club }: { club: string }) {
   if (!c?.logo || failed === c.logo) return <span className="max-w-full [overflow-wrap:anywhere]">{c?.label ?? club}</span>;
   return (
     <span className="inline-flex items-center gap-1.5" title={c.label}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- remote club crest, small and fixed size */}
-      <img src={c.logo} onError={() => setFailed(c.logo)} alt={c.label} width={22} height={22} className="size-[22px] object-contain" loading="lazy" />
+      <CrestDisc src={c.logo} onError={() => setFailed(c.logo)} alt={c.label} className="size-[24px]" loading="lazy" />
       <span className="sr-only">{c.label}</span>
     </span>
   );
@@ -154,7 +156,8 @@ export function ProfileSeason3({
   const isDesktop = useIsDesktop();
   // Season 3 per-game ranks; another player's only as far as their Stats visibility lets the viewer see them.
   const { games: gameRanks, hidden: ranksHidden } = useProfileStandings(player.id, isSelf);
-  const ranks = useMemo(() => profileRanks(rankedProfile, globalRank, boards, gameRanks), [rankedProfile, globalRank, boards, gameRanks]);
+  // The same choice as the header: in Season 3 the old ranked points never stand in for an Elo.
+  const ranks = useMemo(() => profileRanks(SEASON_3_ENABLED ? null : rankedProfile, globalRank, boards, gameRanks), [rankedProfile, globalRank, boards, gameRanks]);
   const best = ranks.best;
   const customization = player.avatarCustomization ?? {};
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -292,7 +295,7 @@ export function ProfileSeason3({
       className="mt-2 flex w-full flex-col items-center rounded-xl py-1 text-center hover:bg-white/10"
       data-profile-best
     >
-      <PlayerRank tier={best.tier} label={tierLabel(best.tier)} rp={`${best.rp.toLocaleString(locale)} RP`} />
+      <PlayerRank tier={best.tier} label={tierLabel(best.tier)} rp={`${best.rp.toLocaleString(locale)} ${t("leaderboard.colRP")}`} />
       {form.length > 0 && <FormPills form={form} size={20} />}
     </Link>
   ) : (
@@ -396,7 +399,7 @@ export function ProfileSeason3({
 
       {isSelf && (
         <AvatarPicker open={pickerOpen} onOpenChange={setPickerOpen} currentCustomization={player.avatarCustomization ?? null} onSelect={handleAvatarSelect} isSaving={savingAvatar}
-          initialTab={pickerTab} card={{ tier: frame, tierLabel: best ? tierLabel(best.tier) : t("profileScreen.unranked"), rpLabel: best ? `${best.rp}RP` : undefined }} />
+          initialTab={pickerTab} card={{ tier: frame, tierLabel: best ? tierLabel(best.tier) : t("profileScreen.unranked"), rpLabel: best ? `${best.rp} ${t("leaderboard.colRP")}` : undefined }} />
       )}
     </div>
   );

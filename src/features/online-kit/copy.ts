@@ -20,6 +20,7 @@ export interface OnlineCopy {
     placement: (played: number, needed: number) => string;
     placementLeft: (left: number) => string;
     placed: string;
+    /** The rating's unit. */
     rp: string;
     coins: string;
     coinLimit: string;
@@ -41,6 +42,8 @@ export interface OnlineCopy {
     table: string;
     exit: string;
   };
+  /** What the match is worth, on the versus screen. */
+  stakes: { win: string; draw: string; loss: string; half: string; place: (n: number) => string; byPlace: string };
   guestProgress: { title: string; placement: (played: number, needed: number) => string; coins: (n: number) => string; skip: string; checking: string; failed: string; retry: string; without: string };
 }
 
@@ -76,7 +79,7 @@ const en: OnlineCopy = {
     placement: (played, needed) => `Placement match ${played} of ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 more match to get your rank" : `${left} more matches to get your rank`),
     placed: "You're ranked",
-    rp: "RP",
+    rp: "Elo",
     coins: "coins",
     coinLimit: "Daily coin limit reached — rank still counts",
     coinsPending: (n) => (n > 0 ? `+${n} · Coins pending a check` : "Coins pending a check"),
@@ -95,6 +98,7 @@ const en: OnlineCopy = {
     table: "Table",
     exit: "Exit",
   },
+  stakes: { win: "Win", draw: "Draw", loss: "Lose", half: "Half: same rival again", place: (n) => `${n}${["st", "nd", "rd"][n - 1] ?? "th"}`, byPlace: "Elo by finishing place" },
   guestProgress: { title: "Add your guest progress", placement: (p, n) => `Placement ${p} of ${n}`, coins: (n) => `+${n} coins`, skip: "Not mine — skip", checking: "Checking your guest progress", failed: "We couldn\u2019t load your guest progress.", retry: "Try again", without: "Continue without guest progress" },
 };
 
@@ -130,7 +134,7 @@ const es: OnlineCopy = {
     placement: (played, needed) => `Partida de clasificación ${played} de ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 partida más para tener tu rango" : `${left} partidas más para tener tu rango`),
     placed: "Ya tienes rango",
-    rp: "RP",
+    rp: "Elo",
     coins: "monedas",
     coinLimit: "Límite diario de monedas alcanzado — el rango sigue contando",
     coinsPending: (n) => (n > 0 ? `+${n} · Monedas pendientes de una comprobación` : "Monedas pendientes de una comprobación"),
@@ -149,6 +153,7 @@ const es: OnlineCopy = {
     table: "Tabla",
     exit: "Salir",
   },
+  stakes: { win: "Si ganas", draw: "Empate", loss: "Si pierdes", half: "La mitad: mismo rival", place: (n) => `${n}.º`, byPlace: "Elo según tu puesto final" },
   guestProgress: { title: "Añade tu progreso de invitado", placement: (p, n) => `Clasificación ${p} de ${n}`, coins: (n) => `+${n} monedas`, skip: "No es mío — omitir", checking: "Comprobando tu progreso de invitado", failed: "No pudimos cargar tu progreso de invitado.", retry: "Reintentar", without: "Continuar sin el progreso de invitado" },
 };
 
@@ -184,7 +189,7 @@ const ka: OnlineCopy = {
     placement: (played, needed) => `საკვალიფიკაციო მატჩი ${played} / ${needed}`,
     placementLeft: (left) => `რანგამდე კიდევ ${left} მატჩი`,
     placed: "რანგი მიიღე",
-    rp: "RP",
+    rp: "ელო",
     coins: "მონეტა",
     coinLimit: "მონეტების დღიური ლიმიტი ამოიწურა — რანგი მაინც ითვლება",
     coinsPending: (n) => (n > 0 ? `+${n} · მონეტები შემოწმების მოლოდინშია` : "მონეტები შემოწმების მოლოდინშია"),
@@ -203,6 +208,7 @@ const ka: OnlineCopy = {
     table: "ცხრილი",
     exit: "გასვლა",
   },
+  stakes: { win: "მოგება", draw: "ფრე", loss: "წაგება", half: "ნახევარი: იგივე მეტოქე", place: (n) => (n === 1 ? "1-ლი" : `მე-${n}`), byPlace: "ელო საბოლოო ადგილის მიხედვით" },
   guestProgress: { title: "დაამატე სტუმრის პროგრესი", placement: (p, n) => `კვალიფიკაცია ${p} / ${n}`, coins: (n) => `+${n} მონეტა`, skip: "ჩემი არ არის — გამოტოვება", checking: "ვამოწმებთ სტუმრის პროგრესს", failed: "სტუმრის პროგრესი ვერ ჩაიტვირთა.", retry: "ხელახლა ცდა", without: "გაგრძელება სტუმრის პროგრესის გარეშე" },
 };
 
@@ -238,7 +244,7 @@ const tr: OnlineCopy = {
     placement: (played, needed) => `Yerleştirme maçı ${played} / ${needed}`,
     placementLeft: (left) => `Dereceni almak için ${left} maç daha`,
     placed: "Derecen belli oldu",
-    rp: "RP",
+    rp: "Elo",
     coins: "jeton",
     coinLimit: "Günlük jeton sınırına ulaşıldı — derece yine sayılır",
     coinsPending: (n) => (n > 0 ? `+${n} · Jetonlar kontrol bekliyor` : "Jetonlar kontrol bekliyor"),
@@ -257,6 +263,7 @@ const tr: OnlineCopy = {
     table: "Tablo",
     exit: "Çık",
   },
+  stakes: { win: "Kazanırsan", draw: "Beraberlik", loss: "Kaybedersen", half: "Yarısı: aynı rakip", place: (n) => `${n}.`, byPlace: "Bitirdiğin sıraya göre Elo" },
   guestProgress: { title: "Misafir ilerlemeni ekle", placement: (p, n) => `Yerleştirme ${p} / ${n}`, coins: (n) => `+${n} jeton`, skip: "Benim değil — atla", checking: "Misafir ilerlemen kontrol ediliyor", failed: "Misafir ilerlemen yüklenemedi.", retry: "Tekrar dene", without: "Misafir ilerlemesi olmadan devam et" },
 };
 
@@ -292,7 +299,7 @@ const ru: OnlineCopy = {
     placement: (played, needed) => `Калибровочный матч ${played} из ${needed}`,
     placementLeft: (left) => `Ещё матчей до ранга: ${left}`,
     placed: "Ранг получен",
-    rp: "RP",
+    rp: "Эло",
     coins: "монет",
     coinLimit: "Дневной лимит монет исчерпан — ранг всё равно считается",
     coinsPending: (n) => (n > 0 ? `+${n} · Монеты ожидают проверки` : "Монеты ожидают проверки"),
@@ -311,6 +318,7 @@ const ru: OnlineCopy = {
     table: "Таблица",
     exit: "Выйти",
   },
+  stakes: { win: "Победа", draw: "Ничья", loss: "Поражение", half: "Половина: тот же соперник", place: (n) => `${n}-е`, byPlace: "Эло по итоговому месту" },
   guestProgress: { title: "Добавить прогресс гостя", placement: (p, n) => `Калибровка ${p} из ${n}`, coins: (n) => `+${n} монет`, skip: "Это не моё — пропустить", checking: "Проверяем прогресс гостя", failed: "Не удалось загрузить прогресс гостя.", retry: "Повторить", without: "Продолжить без прогресса гостя" },
 };
 
@@ -346,7 +354,7 @@ const pt: OnlineCopy = {
     placement: (played, needed) => `Partida de classificação ${played} de ${needed}`,
     placementLeft: (left) => (left === 1 ? "Falta 1 partida para ter seu rank" : `Faltam ${left} partidas para ter seu rank`),
     placed: "Você tem um rank",
-    rp: "RP",
+    rp: "Elo",
     coins: "moedas",
     coinLimit: "Limite diário de moedas atingido — o rank continua contando",
     coinsPending: (n) => (n > 0 ? `+${n} · Moedas aguardando uma verificação` : "Moedas aguardando uma verificação"),
@@ -365,6 +373,7 @@ const pt: OnlineCopy = {
     table: "Tabela",
     exit: "Sair",
   },
+  stakes: { win: "Vitória", draw: "Empate", loss: "Derrota", half: "Metade: mesmo rival", place: (n) => `${n}º`, byPlace: "Elo pela posição final" },
   guestProgress: { title: "Adicionar seu progresso de convidado", placement: (p, n) => `Classificação ${p} de ${n}`, coins: (n) => `+${n} moedas`, skip: "Não é meu — pular", checking: "Verificando seu progresso de convidado", failed: "Não foi possível carregar seu progresso de convidado.", retry: "Tentar de novo", without: "Continuar sem o progresso de convidado" },
 };
 
@@ -400,7 +409,7 @@ const de: OnlineCopy = {
     placement: (played, needed) => `Platzierungsspiel ${played} von ${needed}`,
     placementLeft: (left) => (left === 1 ? "Noch 1 Spiel bis zu deinem Rang" : `Noch ${left} Spiele bis zu deinem Rang`),
     placed: "Du hast einen Rang",
-    rp: "RP",
+    rp: "Elo",
     coins: "Münzen",
     coinLimit: "Tageslimit für Münzen erreicht — der Rang zählt weiter",
     coinsPending: (n) => (n > 0 ? `+${n} · Münzen warten auf eine Prüfung` : "Münzen warten auf eine Prüfung"),
@@ -419,6 +428,7 @@ const de: OnlineCopy = {
     table: "Tabelle",
     exit: "Beenden",
   },
+  stakes: { win: "Sieg", draw: "Remis", loss: "Niederlage", half: "Halb: gleicher Gegner", place: (n) => `${n}.`, byPlace: "Elo nach Endplatzierung" },
   guestProgress: { title: "Gast-Fortschritt übernehmen", placement: (p, n) => `Platzierung ${p} von ${n}`, coins: (n) => `+${n} Münzen`, skip: "Nicht meins — überspringen", checking: "Gast-Fortschritt wird geprüft", failed: "Dein Gast-Fortschritt konnte nicht geladen werden.", retry: "Erneut versuchen", without: "Ohne Gast-Fortschritt fortfahren" },
 };
 
@@ -454,7 +464,7 @@ const id: OnlineCopy = {
     placement: (played, needed) => `Pertandingan penentuan peringkat ${played} dari ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 pertandingan lagi untuk mendapatkan peringkatmu" : `${left} pertandingan lagi untuk mendapatkan peringkatmu`),
     placed: "Peringkatmu sudah ditentukan",
-    rp: "RP",
+    rp: "Elo",
     coins: "koin",
     coinLimit: "Batas koin harian tercapai — peringkat tetap dihitung",
     coinsPending: (n) => (n > 0 ? `+${n} · Koin menunggu pemeriksaan` : "Koin menunggu pemeriksaan"),
@@ -473,6 +483,7 @@ const id: OnlineCopy = {
     table: "Klasemen",
     exit: "Keluar",
   },
+  stakes: { win: "Menang", draw: "Seri", loss: "Kalah", half: "Setengah: lawan yang sama", place: (n) => `ke-${n}`, byPlace: "Elo menurut posisi akhir" },
   guestProgress: { title: "Tambahkan progres tamu", placement: (p, n) => `Penentuan peringkat ${p} dari ${n}`, coins: (n) => `+${n} koin`, skip: "Bukan milikku — lewati", checking: "Memeriksa progres tamumu", failed: "Progres tamumu gagal dimuat.", retry: "Coba lagi", without: "Lanjut tanpa progres tamu" },
 };
 
@@ -508,7 +519,7 @@ const ar: OnlineCopy = {
     placement: (played, needed) => `مباراة تحديد التصنيف ${played} من ${needed}`,
     placementLeft: (left) => (left === 1 ? "تبقّت مباراة واحدة لتحديد تصنيفك" : `تبقّت ${left} مباريات لتحديد تصنيفك`),
     placed: "تم تحديد تصنيفك",
-    rp: "RP",
+    rp: "إيلو",
     coins: "عملات",
     coinLimit: "وصلت إلى الحد اليومي للعملات — ما زالت تُحتسب في الترتيب",
     coinsPending: (n) => (n > 0 ? `+${n} · العملات بانتظار التحقق` : "العملات بانتظار التحقق"),
@@ -527,6 +538,7 @@ const ar: OnlineCopy = {
     table: "الجدول",
     exit: "خروج",
   },
+  stakes: { win: "فوز", draw: "تعادل", loss: "خسارة", half: "النصف: الخصم نفسه", place: (n) => ["الأول", "الثاني", "الثالث", "الرابع"][n - 1] ?? String(n), byPlace: "إيلو حسب المركز النهائي" },
   guestProgress: { title: "إضافة تقدمك كضيف إلى حسابك", placement: (p, n) => `مباراة تحديد التصنيف ${p} من ${n}`, coins: (n) => `+${n} عملة`, skip: "ليس حسابي — تخطَّ", checking: "جارٍ التحقق من تقدمك كضيف", failed: "تعذر تحميل تقدمك كضيف.", retry: "حاول مجددًا", without: "المتابعة دون تقدم الضيف" },
 };
 
@@ -562,7 +574,7 @@ const it: OnlineCopy = {
     placement: (played, needed) => `Partita di piazzamento ${played} di ${needed}`,
     placementLeft: (left) => (left === 1 ? "Ti manca 1 partita per ottenere il tuo grado" : `Ti mancano ancora ${left} partite per ottenere il tuo grado`),
     placed: "Sei in classifica",
-    rp: "RP",
+    rp: "Elo",
     coins: "monete",
     coinLimit: "Limite giornaliero di monete raggiunto — il risultato in classifica vale comunque",
     coinsPending: (n) => (n > 0 ? `+${n} · Monete in attesa di verifica` : "Monete in attesa di verifica"),
@@ -581,6 +593,7 @@ const it: OnlineCopy = {
     table: "Classifica",
     exit: "Esci",
   },
+  stakes: { win: "Vittoria", draw: "Pareggio", loss: "Sconfitta", half: "Metà: stesso avversario", place: (n) => `${n}º`, byPlace: "Elo in base al piazzamento finale" },
   guestProgress: { title: "Aggiungi i tuoi progressi da ospite", placement: (p, n) => `Posizione ${p} su ${n}`, coins: (n) => `+${n} monete`, skip: "Non sono i miei — salta", checking: "Verifica dei tuoi progressi da ospite", failed: "Non è stato possibile caricare i tuoi progressi da ospite.", retry: "Riprova", without: "Continua senza i progressi da ospite" },
 };
 
@@ -616,7 +629,7 @@ const fr: OnlineCopy = {
     placement: (played, needed) => `Match de placement ${played} sur ${needed}`,
     placementLeft: (left) => (left === 1 ? "Encore 1 match pour obtenir ton rang" : `Encore ${left} matchs pour obtenir ton rang`),
     placed: "Tu as un rang",
-    rp: "RP",
+    rp: "Elo",
     coins: "pièces",
     coinLimit: "Limite quotidienne de pièces atteinte — le rang compte toujours",
     coinsPending: (n) => (n > 0 ? `+${n} · Pièces en attente d’une vérification` : "Pièces en attente d’une vérification"),
@@ -635,6 +648,7 @@ const fr: OnlineCopy = {
     table: "Classement",
     exit: "Quitter",
   },
+  stakes: { win: "Victoire", draw: "Nul", loss: "Défaite", half: "Moitié : même adversaire", place: (n) => (n === 1 ? "1er" : `${n}e`), byPlace: "Elo selon ta place finale" },
   guestProgress: { title: "Ajouter ta progression d\u2019invité", placement: (p, n) => `Placement ${p} sur ${n}`, coins: (n) => `+${n} pièces`, skip: "Pas à moi — ignorer", checking: "Vérification de ta progression d\u2019invité", failed: "Impossible de charger ta progression d\u2019invité.", retry: "Réessayer", without: "Continuer sans la progression d\u2019invité" },
 };
 
@@ -670,7 +684,7 @@ const el: OnlineCopy = {
     placement: (played, needed) => `Αγώνας τοποθέτησης ${played} από ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 αγώνας ακόμη για την κατάταξή σου" : `${left} αγώνες ακόμη για την κατάταξή σου`),
     placed: "Έχεις κατάταξη",
-    rp: "RP",
+    rp: "Elo",
     coins: "νομίσματα",
     coinLimit: "Έφτασες το ημερήσιο όριο νομισμάτων — η κατάταξη μετράει κανονικά",
     coinsPending: (n) => (n > 0 ? `+${n} · Τα νομίσματα περιμένουν έλεγχο` : "Τα νομίσματα περιμένουν έλεγχο"),
@@ -689,6 +703,7 @@ const el: OnlineCopy = {
     table: "Πίνακας",
     exit: "Έξοδος",
   },
+  stakes: { win: "Νίκη", draw: "Ισοπαλία", loss: "Ήττα", half: "Μισό: ίδιος αντίπαλος", place: (n) => `${n}η`, byPlace: "Elo ανά τελική θέση" },
   guestProgress: { title: "Πρόσθεσε την πρόοδο επισκέπτη", placement: (p, n) => `Τοποθέτηση ${p} από ${n}`, coins: (n) => `+${n} νομίσματα`, skip: "Δεν είναι δικό μου — παράλειψη", checking: "Έλεγχος προόδου επισκέπτη", failed: "Δεν ήταν δυνατή η φόρτωση της προόδου επισκέπτη.", retry: "Δοκίμασε ξανά", without: "Συνέχεια χωρίς την πρόοδο επισκέπτη" },
 };
 

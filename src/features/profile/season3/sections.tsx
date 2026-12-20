@@ -98,7 +98,7 @@ function RankRowView({ row, open, onToggle, panel }: { row: RankRow; open?: bool
           <>
             <div className="mt-1 flex items-center justify-between gap-2">
               <TierTag tier={row.tier} className="text-[10px] text-white/80" size="size-3.5" />
-              <span className="shrink-0 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 tabular-nums">{row.rp.toLocaleString(locale)} RP</span>
+              <span className="shrink-0 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 tabular-nums">{row.rp.toLocaleString(locale)} {t("leaderboard.colRP")}</span>
             </div>
             <Progress pct={row.next ? row.progress : 100} className="mt-1.5" />
             <div className="mt-1 font-poppins text-[10px] font-semibold text-white/40">
@@ -234,7 +234,9 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
       ) : (
       <div className={cn(card, "p-1.5 md:p-2")}>
         {rows.map((row) => {
-          const game = seasonNumber !== null ? bySlug.get(row.slug) : undefined;
+          const record = seasonNumber !== null ? bySlug.get(row.slug) : undefined;
+          // (A legacy all-time table says nothing about a game the season ranks.)
+          const game = record?.kind === "points" && row.kind !== "points" ? undefined : record;
           if (!game) return <RankRowView key={row.slug} row={row} />;
           const open = openSlug === row.slug;
           return (
@@ -459,7 +461,7 @@ function SeasonGamePanel({ game, past, compact = false }: { game: SeasonGame; pa
     );
   }
 
-  const rp = game.rp === null ? null : `${game.rp.toLocaleString(locale)} RP`;
+  const rp = game.rp === null ? null : `${game.rp.toLocaleString(locale)} ${t("leaderboard.colRP")}`;
   const played = game.record ? game.record.gamesPlayed.toLocaleString(locale) : "–";
   return (
     <>

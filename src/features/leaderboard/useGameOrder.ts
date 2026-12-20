@@ -36,17 +36,19 @@ export function useLeaderboardGameOrder(enabled: boolean): string[] | null {
   const status = useAuthStore((state) => state.status);
   const userId = useAuthStore((state) => state.user?.id);
   const member = status === "authenticated" && !!userId;
-  // Quiz Match and Tic Tac Toe: the place on whichever table the leaderboard shows (the rank layer's once it is listed).
+  // The place on whichever table the leaderboard shows (the rank layer's once it is listed).
   const rankGames = useRankGames();
   const zone = rankLayerBoardOf(leaderboardGame("match"), rankGames);
   const grid = rankLayerBoardOf(leaderboardGame("mini-football-grid"), rankGames);
+  const auctionLayer = rankLayerBoardOf(leaderboardGame("auction"), rankGames);
   const look = enabled && member && rankGames !== null;
   const ranked = useBoardRank("ranked", WORLD, userId, undefined, look && !zone);
   const zoneRank = useRankLayerBoardRank(zone, WORLD, userId, look && !!zone);
   const ticTacToe = useBoardRank("ticTacToe", WORLD, userId, undefined, look && !grid);
   const gridRank = useRankLayerBoardRank(grid, WORLD, userId, look && !!grid);
-  const auction = useBoardRank("auction", WORLD, userId, undefined, enabled && member);
-  const lookups = [["ranked", zone ? zoneRank : ranked], ["ticTacToe", grid ? gridRank : ticTacToe], ["auction", auction]] as const;
+  const auction = useBoardRank("auction", WORLD, userId, undefined, look && !auctionLayer);
+  const auctionRank = useRankLayerBoardRank(auctionLayer, WORLD, userId, look && !!auctionLayer);
+  const lookups = [["ranked", zone ? zoneRank : ranked], ["ticTacToe", grid ? gridRank : ticTacToe], ["auction", auctionLayer ? auctionRank : auction]] as const;
   const ranksIn = rankGames !== null && lookups.every(([, query]) => settled(query));
 
   // What is being waited for: this member's lookups, or the session check. The deadline belongs to that wait only.

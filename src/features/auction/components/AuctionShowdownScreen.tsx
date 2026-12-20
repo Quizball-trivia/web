@@ -18,6 +18,7 @@ import type { AuctionPlayer } from '../types';
 
 import { formatMoney, STARTING_BUDGET } from '../data';
 import { poppins } from '../constants/auction.constants';
+import { CrestDisc } from '@/components/shared/CrestDisc';
 
 function FramedAvatar({
   avatarSeed,
@@ -87,14 +88,7 @@ function FramedAvatar({
           className="absolute right-[10%] top-[8%] z-20 flex items-center justify-center"
           style={{ width: Math.round(chipW * 1.25), height: Math.round(chipW * 1.25) }}
         >
-          <Image
-            src={club.logo}
-            alt={club.label}
-            width={80}
-            height={80}
-            unoptimized
-            className="h-full w-full object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]"
-          />
+          <CrestDisc src={club.logo} alt={club.label} className="size-full shadow-[0_1px_3px_rgba(0,0,0,0.5)]" />
         </div>
       )}
     </div>

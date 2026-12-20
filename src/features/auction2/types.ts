@@ -1,3 +1,4 @@
+import type { Flair } from '@/features/flair/api';
 import type { Auction2Manager } from './managers';
 import type { Auction2Position } from './positions';
 /**
@@ -49,6 +50,8 @@ export interface Auction2Seat {
   avatarCustomization: unknown | null;
   tier: string | null;
   rp: number | null;
+  /** Season 3, for the versus screen (absent: switched off, a guest, or not read). */
+  card?: { country: string | null; clubId: string | null; flair: Flair | null };
   budget: number;
   maxBid: number;
   emptySlots: number;

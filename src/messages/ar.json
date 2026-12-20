@@ -1178,6 +1178,7 @@
     "colRank": "الترتيب",
     "colPlayer": "اللاعب",
     "colTier": "المستوى",
+    "colElo": "إيلو",
     "colRP": "RP",
     "resetsIn": "إعادة التعيين خلال",
     "season": "الموسم {n}",

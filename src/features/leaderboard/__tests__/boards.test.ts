@@ -32,7 +32,7 @@ describe('board URLs', () => {
 
   it('orders the selector Kick Off first and Auction last, with today\'s three tables', () => {
     expect(LEADERBOARD_GAMES[0]).toEqual({ slug: 'match', board: 'ranked', rankLayer: 'zone_match' });
-    expect(LEADERBOARD_GAMES.at(-1)).toEqual({ slug: 'auction', board: 'auction' });
+    expect(LEADERBOARD_GAMES.at(-1)).toEqual({ slug: 'auction', board: 'auction', rankLayer: 'auction' });
     expect(LEADERBOARD_GAMES.filter((game) => game.board && !game.rankKey).map((game) => game.slug)).toEqual(['match', 'mini-football-grid', 'auction']);
     // Rank-layer tables (Season 3 ranked games): drawn only while the backend lists the game's ranked queue.
     expect(LEADERBOARD_GAMES.filter((game) => game.rankKey).map((game) => game.slug).sort()).toEqual(['buscaminas', 'conexiones-futboleras', 'daily-careerPath', 'daily-countdown', 'daily-statSniper', 'dato-falso-futbolero', 'football-darts-501', 'football-draft', 'football-horserace', 'minuto', 'name-chain', 'pistas', 'shared-player', 'tenable', 'ultimo']);
@@ -40,14 +40,15 @@ describe('board URLs', () => {
   });
 });
 
-describe('rank-layer tables replacing Kick Off and Tic Tac Toe', () => {
+describe('rank-layer tables replacing Kick Off, Tic Tac Toe and Auction', () => {
   const match = leaderboardGame('match');
   const grid = leaderboardGame('mini-football-grid');
 
-  it('only the two legacy tables can be replaced, each by its own rank-layer game', () => {
+  it('only the three legacy tables can be replaced, each by its own rank-layer game', () => {
     expect(LEADERBOARD_GAMES.filter((game) => game.rankLayer).map((game) => [game.slug, game.board, game.rankLayer])).toEqual([
       ['match', 'ranked', 'zone_match'],
       ['mini-football-grid', 'ticTacToe', 'football_grid'],
+      ['auction', 'auction', 'auction'],
     ]);
   });
 

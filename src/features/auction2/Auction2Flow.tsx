@@ -12,8 +12,13 @@ import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import type { AuctionPlayer } from '@/features/auction/types';
 import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
+import { Auction2Versus, VERSUS_MAX_SEATS, seatRank } from './components/Auction2Versus';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
+import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { useRankResult } from '@/features/online-kit/useRankResult';
+import { useRankStakes } from '@/features/online-kit/useRankStakes';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Host } from './host/useAuction2Host';
 import { useAuction2Audio } from './useAuction2Audio';
 import type { UseAuction2MatchResult } from './useAuction2Match';
@@ -70,10 +75,15 @@ export function Auction2Flow({
   const [takeBack, setTakeBack] = useState<{ at: number; formation: Auction2FormationName } | null>(null);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
+  const stakes = useRankStakes('auction', state.matchId, !state.friendly);
+  const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   useAuction2Host(state, selfSeatId, match.serverOffsetMs, preMatchStage);
   // The showdown and countdown are the existing auction screens; they only need who is at the table.
-  const tablePlayers = useMemo<AuctionPlayer[]>(() => state.seats.map((seat) => ({
+  const tablePlayers = useMemo<AuctionPlayer[]>(() => state.seats.map((seat) => {
+    // Season 3: only a confirmed rank of this table, never the old ladder's points as Elo.
+    const rank = SEASON_3_ENABLED ? seatRank(state.seats, seat, selfSeatId, stakes, !state.friendly) : { tier: seat.tier, elo: seat.rp };
+    return {
     id: seat.seatId,
     username: seat.displayName,
     ballId: seat.ballId,
@@ -81,15 +91,16 @@ export function Auction2Flow({
     avatarCustomization: (seat.avatarCustomization as AvatarCustomization | null)
       ?? (seat.seatId === selfSeatId ? selfCustomization ?? undefined : undefined)
       ?? randomBotAvatar(seat.seatId),
-    tier: seat.tier,
-    rp: seat.rp,
+    tier: rank?.tier ?? null,
+    rp: rank?.elo ?? null,
     budget: seat.budget,
     startingBudget: seat.budget,
     team: { formation: { name: state.formation, required: state.required, rows: [] }, slots: { GK: [], DEF: [], MID: [], FWD: [] } },
     // Never told apart on the client.
     isBot: false,
     isEliminated: false,
-  })), [selfCustomization, selfSeatId, state.formation, state.required, state.seats]);
+    };
+  }), [selfCustomization, selfSeatId, stakes, state.formation, state.friendly, state.required, state.seats]);
 
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
@@ -116,6 +127,7 @@ export function Auction2Flow({
 
   if (state.phase === 'created' && preMatchStage === 'lineup') return <>{lineup}</>;
   if (state.phase === 'created' && preMatchStage === 'showdown' && selfSeatId) {
+    if (SEASON_3_ENABLED && state.seats.length <= VERSUS_MAX_SEATS) return <Auction2Versus state={state} selfSeatId={selfSeatId} looks={tablePlayers} stakes={stakes} rated={!state.friendly} />;
     return (
       <AuctionShowdownScreen players={tablePlayers} humanPlayerId={selfSeatId} readyMode="seated" onComplete={() => {}} />
     );
@@ -197,6 +209,7 @@ export function Auction2Flow({
           transferSynced={match.own !== null}
           transferRefusedAt={error?.code === 'auction2_transfer_refused' ? error.at : null}
           finished={match.finished}
+          rankResult={rank && rank.state !== 'unrated' ? <RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /> : null}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}

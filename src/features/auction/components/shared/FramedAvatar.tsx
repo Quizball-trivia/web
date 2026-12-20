@@ -4,6 +4,7 @@ import { POSTER } from "@/features/card-animations/moves";
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { getTierFrameSrc } from '@/utils/tierVisuals';
 import { SEASON_3_ENABLED } from '@/lib/config';
+import { useLocale } from '@/contexts/LocaleContext';
 import type { AvatarCustomization } from '@/types/game';
 
 // Neutral default frame for players whose real tier isn't known yet on the
@@ -45,6 +46,7 @@ export function FramedAvatar({
   /** Ranked points, shown FUT-rating style in the frame's top-left. */
   rp?: number | null;
 }) {
+  const { t } = useLocale();
   const height = framedAvatarHeight(width);
   if (!filled) {
     return (
@@ -83,7 +85,7 @@ export function FramedAvatar({
             className="mt-0.5 font-bold uppercase tracking-wide text-white/80"
             style={{ fontSize: Math.round(width * 0.055) }}
           >
-            RP
+            {t('leaderboard.colRP')}
           </div>
         </div>
       )}

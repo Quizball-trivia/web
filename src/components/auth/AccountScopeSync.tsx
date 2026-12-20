@@ -8,7 +8,7 @@ import { isSessionOwnerChange, resetAccountScope } from "@/lib/auth/accountScope
 
 // Only account data can change on another device. Leave active game, room,
 // catalog and checkout queries alone when the player returns.
-const accountGroups = new Set(["ranked", "season-road", "rewards", "profile-items", "profile-s3", "badges", "stickers"]);
+const accountGroups = new Set(["ranked", "rank", "season-road", "rewards", "profile-items", "profile-s3", "badges", "stickers"]);
 
 function isAccountQuery([group, kind, detail]: readonly unknown[]) {
   if (group === "store") return kind === "wallet" || kind === "inventory";

@@ -63,7 +63,7 @@ function RankLabel({ slug, rank, points, rate, layer }: {
   slug: string; rank?: number; points?: number; rate: number | null; layer?: boolean;
 }) {
   const { t, locale } = useLocale();
-  const unit = slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  const unit = slug === "auction" && !layer ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
   if (!rank && rate === null) return <Format slug={slug} />;
   return (
     <>
@@ -89,7 +89,7 @@ function RankLabel({ slug, rank, points, rate, layer }: {
 function Rank({ slug, userId, games }: { slug: string; userId: string; games: readonly string[] | null }) {
   const mode = slug === "match" ? "ranked" : slug === "mini-football-grid" ? "ticTacToe" : "auction";
   const layer = rankLayerBoardOf(leaderboardGame(slug), games);
-  const legacy = useBoardRank(mode, world, userId, undefined, !layer && (games !== null || mode === "auction"));
+  const legacy = useBoardRank(mode, world, userId, undefined, !layer && games !== null);
   const current = useRankLayerBoardRank(layer, world, userId, !!layer);
   const entry = (layer ? current : legacy).data?.entry;
   // Reuse the profile's single account-scoped query for all three games.

@@ -1178,6 +1178,7 @@
     "colRank": "Rang",
     "colPlayer": "Joueur",
     "colTier": "Palier",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Réinitialisation dans",
     "season": "Saison {n}",

@@ -99,6 +99,8 @@ export interface ZoneMatchSeat {
   name: string;
   avatarCustomization: AvatarCustomization | null;
   rankPoints: number | null;
+  /** The server's tier for this seat (a rated match). */
+  tier?: string;
   /** The last Quiz Match results, oldest first (as the card draws them). */
   form?: FormResult[];
   clubId?: string | null;

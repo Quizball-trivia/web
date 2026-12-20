@@ -8,7 +8,7 @@
  */
 
 import { useLocale } from '@/contexts/LocaleContext';
-import { RankResultChip } from '@/features/online-kit/RankResultPanel';
+import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -20,7 +20,8 @@ import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
 import type { RoomConnection, RoomGameScreens } from '@/features/wordgames/RoomGameShell';
-import type { RoomStatePayload } from '@/lib/realtime/socket.types';
+import { useRankStakes } from '@/features/online-kit/useRankStakes';
+import type { RankStakesPayload, RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { tierFromRp } from '@/utils/rankedTier';
@@ -31,7 +32,7 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
-import { ZONE_QUEUED_MATCH_KEY } from './ZoneMatchQueueScreen';
+import { isQueuedMatch } from './zoneMatch.queued';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
@@ -146,12 +147,13 @@ const KICKOFF_COVER_MS = 2500;
 /** How long before an idle forfeit the warning shows. */
 const IDLE_WARNING_S = 45;
 
-function seatsOf(snapshot: RoomStatePayload, you: number): { player: ZoneMatchSeat; opponent: ZoneMatchSeat } {
+function seatsOf(snapshot: RoomStatePayload, you: number, stakes: RankStakesPayload | null): { player: ZoneMatchSeat; opponent: ZoneMatchSeat } {
   const at = (seat: number): ZoneMatchSeat => {
     const s = snapshot.seats.find((x) => x.seat === seat);
     // The server sends the form newest first; the card reads it oldest first.
     return {
-      name: s?.username ?? '—', avatarCustomization: s?.avatarCustomization ?? null, rankPoints: null, form: s?.form?.slice().reverse(), clubId: s?.clubId ?? null,
+      name: s?.username ?? '—', avatarCustomization: s?.avatarCustomization ?? null, rankPoints: null,
+      tier: (seat === you ? stakes?.tier : stakes?.rivals.find((r) => r.userId === s?.userId)?.tier) ?? undefined, form: s?.form?.slice().reverse(), clubId: s?.clubId ?? null,
       ...(s?.flair !== undefined ? { flair: s.flair } : {}),
     };
   };
@@ -240,7 +242,9 @@ export function useHelplineWallet(view: ZoneMatchServerView, error: string | nul
 export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null; walletOverride?: HelplineWallet }) {
   const { c } = useZoneCopy();
   const clock = useServerClock(room);
-  const seats = useMemo(() => seatsOf(snapshot, view.you), [snapshot, view.you]);
+  // (Always asked: a match reopened in another tab is as rated as before, and the server says when nothing is at stake.)
+  const stakes = useRankStakes('room', snapshot.matchId);
+  const seats = useMemo(() => seatsOf(snapshot, view.you, stakes), [snapshot, view.you, stakes]);
   const liveWallet = useHelplineWallet(view, error, snapshot.matchId, !walletOverride);
   const helplineWallet = walletOverride ?? liveWallet;
   const noCoins = error === 'insufficient_coins';
@@ -377,8 +381,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
   // The coin toss, in one place from its own stage through the cover (the same toss, not a second one starting over).
   const tossLayer = state.stage === 'lineup' || coverKickoff;
 
-  // The play screen has its own speaker button; every other screen with the soundtrack on shows this one.
-  const speaker = musicOn && (
+  // The play screen has its own speaker button; every other screen with the soundtrack on shows this one (not the versus screen: the rival's flag is there).
+  const speaker = musicOn && !(SEASON_3_ENABLED && state.stage === 'showdown') && (
     <MatchHudIconButton onClick={() => setMuted(toggleMute())} aria-label={muted ? c.stage.unmute : c.stage.mute} className="fixed left-3 top-3 z-[80] sm:left-4 sm:top-4" data-zm-mute>
       {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
     </MatchHudIconButton>
@@ -583,26 +587,23 @@ export function ZoneMatchBoard({ view, snapshot, room, error, walletOverride }: 
 
 function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; onRoom: () => void; onExit: () => void }) {
   const router = useRouter();
-  const seats = seatsOf(snapshot, view.you);
+  const [marked] = useState(() => isQueuedMatch(snapshot.matchId));
+  const stakes = useRankStakes('room', snapshot.matchId);
+  const seats = seatsOf(snapshot, view.you, stakes);
   // Version 5: the bag may have changed at the end (a cancelled match's items, an unused Shuffle Press, come back).
   const syncItems = useZoneItemsSync();
   useEffect(() => {
     if (view.items) syncItems();
   }, [view.items, syncItems]);
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
-  const queued = useMemo(() => {
-    try {
-      return sessionStorage.getItem(ZONE_QUEUED_MATCH_KEY) === snapshot.matchId;
-    } catch {
-      return false;
-    }
-  }, [snapshot.matchId]);
   // A queued match goes back into the queue; a friends room goes back to its room for a rematch.
   const toQueue = () => router.push('/ranked2');
   // Season 3: a queue match that was rated shows what it did to the player's Quiz Match rank. Nothing is drawn for an
   // unrated match (a friends room, or Quiz Match's ranked switch off: the server answers "unrated").
   const { locale } = useLocale();
-  const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED && queued);
+  const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED);
+  // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
+  const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
   const replayGoal = useMemo(() => {
     const { player: mine, opponent: theirs } = view.match.score;
@@ -617,8 +618,8 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
     <FullTime
       rankResult={rank && rank.state !== 'unrated' ? (
-        <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
-          <RankResultChip result={rank} locale={locale} returnTo="/ranked2" />
+        <div className="mx-auto w-full max-w-[498px]" data-zm-rank-result={rank.state}>
+          <RankResultPanel result={rank} locale={locale} returnTo="/ranked2" />
         </div>
       ) : null}
       state={view.match}
