@@ -37,8 +37,9 @@ import { handOffStadium, type StadiumHandoff } from './search/stadiumHandoff';
 import type { FutSeat } from './ZoneMatchFutCard';
 import { useZoneCopy } from './useZoneCopy';
 import { aproximadoCopy } from '@/features/aproximado/aproximado.copy';
+import { ZONE_QUEUED_MATCH_KEY } from './queuedMatch';
+export { ZONE_QUEUED_MATCH_KEY };
 
-export const ZONE_QUEUED_MATCH_KEY = 'zone-queued-match';
 /** How long the screen waits for zone:queue_info before treating the server as one without the items match. */
 const QUEUE_INFO_WAIT_MS = 2500;
 /** The match version with Season 3 items (owned helplines picked before the search): a queue that lists it takes the picks. */

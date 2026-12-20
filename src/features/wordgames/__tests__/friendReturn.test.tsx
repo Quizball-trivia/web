@@ -45,3 +45,19 @@ it.each([
   fireEvent.click(screen.getByText(label));
   expect(push).toHaveBeenLastCalledWith(dest);
 });
+
+it.each([
+  { queued: true, label: "Find new opponent", dest: "/ranked2" },
+  { queued: false, label: "Back to the room", dest: "/friend/room/QUEUE1?source=rematch" },
+])("a cancelled Kick Off match (queued: $queued) leads to $dest", ({ queued, label, dest }) => {
+  state.lobby = { lobbyId: "queue-lobby", inviteCode: "QUEUE1" };
+  sessionStorage.clear();
+  if (queued) sessionStorage.setItem("zone-queued-match", "m-cancelled");
+  const room = { snapshot: {
+    matchId: "m-cancelled", game: "zone_match", lobbyId: "queue-lobby", status: "cancelled", view: {}, me: { active: true, admitted: true }, seats: [],
+  } } as unknown as RoomConnection<never>;
+  const screens = { wide: () => false, Results: () => null, Board: () => null, brand: () => ["Kick", "Off"] } satisfies RoomGameScreens<object, never>;
+  render(<RoomGameShell room={room} screens={screens} />);
+  fireEvent.click(screen.getByText(label));
+  expect(push).toHaveBeenLastCalledWith(dest);
+});
