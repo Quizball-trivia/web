@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
 vi.mock("@/lib/realtime/useRealtimeConnection", () => ({ useRealtimeConnection: () => socket }));
 vi.mock("@/lib/realtime/realtime-principal", () => ({ useRealtimePrincipal: () => ({ kind: "member", userId: "u1" }), useEnsureGuestPrincipal: () => "idle" }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (k: string) => k }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (k: string) => k === "playSeason3.quizMatch" ? "Kick Off" : k }) }));
 vi.mock("../search/SearchStadium3D", () => ({ SearchStadium3D: ({ reveal }: { reveal?: boolean }) => <div data-searching data-found={reveal ? "yes" : "no"} /> }));
 vi.mock("../ZoneMatchPrototype", () => ({ ScreenFrame: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 vi.mock("../ZoneMatchCardFace", () => ({ PlaystyleBadge: () => null }));
@@ -31,7 +31,6 @@ vi.mock("@/features/play-redesign/cosmetics/quizMatchItems", () => ({
   LOCKER_ERROR: "Couldn't load your items",
   useQuizMatchItems: () => ({
     server: true, signedIn: account.signedIn, ready: !account.lockerFailed, failed: account.lockerFailed, coins: 500,
-    owned: account.signedIn && !account.lockerFailed ? { fifty: 1, fans: 2, freeze: 0, second: 0, swap: 1, noise: 0, shuffle: 0, fog: 0 } : { fifty: 0, fans: 0, freeze: 0, second: 0, swap: 0, noise: 0, shuffle: 0, fog: 0 },
   }),
 }));
 
@@ -47,6 +46,7 @@ describe("Kick Off queue (Season 3)", () => {
   it("searches immediately with only the attempt id", () => {
     render(<ZoneMatchQueueScreen />);
     expect(socket.emitted.some(([name]) => name === "zone:queue_info")).toBe(false);
+    expect(document.querySelector("h1")?.textContent).toBe("Kick Off");
     expect(document.querySelector("[data-helpline-card]")).toBeNull();
     find();
     expect(starts()).toEqual([{ attemptId: expect.any(String) }]);

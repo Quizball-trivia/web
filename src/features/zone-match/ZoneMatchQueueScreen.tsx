@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLocale } from '@/contexts/LocaleContext';
 import { useAuthStore } from '@/stores/auth.store';
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
@@ -40,6 +41,7 @@ const STADIUM_WARM_MS = 1200;
 
 export function ZoneMatchQueueScreen() {
   const router = useRouter();
+  const { t } = useLocale();
   const { c, locale } = useZoneCopy();
   // Guests may queue in the beta: without a principal the socket never connects — and the connection itself is
   // driven here (nothing else on this screen opens it).
@@ -267,7 +269,7 @@ export function ZoneMatchQueueScreen() {
         {!searching && (
           <ScreenFrame wide>
             <div data-zm-queue className="mx-auto flex min-h-[65dvh] max-w-xl flex-col items-center justify-center gap-8 px-4 text-center">
-              <h1 className="text-4xl uppercase text-white" style={poppins}>{c.brand[0]} <span className="text-brand-green">{c.brand[1]}</span></h1>
+              <h1 className="text-4xl uppercase text-white" style={poppins}>{t('playSeason3.quizMatch')}</h1>
               <LoadoutChips onChange={(section) => { setShopFocus(section); setShopOpen(true); }} />
               {items.failed && (
                 <p className="mt-3 font-poppins text-[13px] font-semibold text-brand-yellow" data-zm-locker-error>{LOCKER_ERROR}</p>
@@ -291,7 +293,7 @@ export function ZoneMatchQueueScreen() {
         </div>
         <div className="flex flex-1 flex-col justify-center gap-4">
           <h1 className="text-center text-3xl uppercase text-white md:text-4xl" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800 }}>
-            {c.brand[0]} <span className="text-brand-green">{c.brand[1]}</span>
+            {t('playSeason3.quizMatch')}
           </h1>
         </div>
         <button
