@@ -9,8 +9,7 @@ vi.mock('@/contexts/LocaleContext', () => ({
       const copy: Record<string, string> = {
         'possession.matchPaused': 'Match paused',
         'possession.opponentDisconnected': 'Opponent disconnected',
-        'possession.opponentDisconnectedCancelIfNotReturn': 'Match cancelled and ticket refunded',
-        'possession.opponentDisconnectedWinIfNotReturn': `Win if they do not return in ${vars?.seconds}s`,
+        'possession.opponentDisconnectedEndsIfNotReturn': `Match ends if they do not return in ${vars?.seconds}s`,
         'possession.leaveSafely': 'Leave safely',
         'possession.muteAudio': 'Mute audio',
         'possession.unmuteAudio': 'Unmute audio',
@@ -151,14 +150,13 @@ describe('RealtimePossessionMatchScreen pause overlay', () => {
     store.setMatchPaused({ graceMs: 8_000, remainingReconnects: 2 });
   });
 
-  it('promises cancellation and a ticket refund before any round is resolved', () => {
+  it('shows neutral end-of-match copy before any round is resolved', () => {
     render(<RealtimePossessionMatchScreen {...baseProps} />);
 
-    expect(screen.getByText('Match cancelled and ticket refunded')).toBeInTheDocument();
-    expect(screen.queryByText(/Win if they do not return/)).not.toBeInTheDocument();
+    expect(screen.getByText('Match ends if they do not return in 8s')).toBeInTheDocument();
   });
 
-  it('keeps the win copy after a round has been resolved', () => {
+  it('does not promise a win after a round has been resolved', () => {
     useRealtimeMatchStore.setState((state) => ({
       match: state.match
         ? {
@@ -188,8 +186,8 @@ describe('RealtimePossessionMatchScreen pause overlay', () => {
 
     render(<RealtimePossessionMatchScreen {...baseProps} />);
 
-    expect(screen.getByText('Win if they do not return in 8s')).toBeInTheDocument();
-    expect(screen.queryByText('Match cancelled and ticket refunded')).not.toBeInTheDocument();
+    expect(screen.getByText('Match ends if they do not return in 8s')).toBeInTheDocument();
+    expect(screen.queryByText(/win/i)).not.toBeInTheDocument();
   });
 
   it('uses kickoff ready badges instead of the ready overlay before ranked kickoff countdown starts', () => {

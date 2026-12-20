@@ -458,9 +458,6 @@ export function trackRankedPlayAgainClicked(props: {
   matchType?: string | null;
   mode?: string | null;
   stage?: string | null;
-  cachedTickets?: number | null;
-  walletFetching?: boolean;
-  playAgainDisabled?: boolean;
   winStreakExperimentVariant?: string | null;
   winStreakCount?: number | null;
 }): void {
@@ -469,9 +466,6 @@ export function trackRankedPlayAgainClicked(props: {
     match_type: props.matchType ?? null,
     mode: props.mode ?? null,
     stage: props.stage ?? null,
-    cached_tickets: props.cachedTickets ?? null,
-    wallet_fetching: Boolean(props.walletFetching),
-    play_again_disabled: Boolean(props.playAgainDisabled),
     win_streak_experiment_variant: props.winStreakExperimentVariant ?? null,
     win_streak_count: props.winStreakCount ?? null,
   });

@@ -17,7 +17,6 @@ import { useCategoriesList } from "@/lib/queries/categories.queries";
 import { useFeaturedCategories } from "@/lib/queries/featuredCategories.queries";
 import { useMatchStatsSummary } from "@/lib/queries/stats.queries";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
-import { useStoreWallet, getStoreWalletQuery } from "@/lib/queries/store.queries";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { useRankedMatchmakingStore } from "@/stores/rankedMatchmaking.store";
 import type { CategorySummary, GameQuestion } from "@/lib/domain";
@@ -31,9 +30,6 @@ import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { logSocketDebug } from "@/lib/realtime/socket-client";
 import { MobileVerificationReminderExperiment } from "@/features/play/MobileVerificationReminderExperiment";
 import { useTrainingCompletion } from "@/features/training/hooks/useTrainingCompletion";
-
-// Ranked entry costs 1 ticket — mirrors ModeConfirmModal's CONFIG.ranked.entryCost.
-const RANKED_TICKET_COST = 1;
 
 /** The Play screen body, shared by /play (members) and the locale hubs (guests). */
 export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
@@ -49,7 +45,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
   const startSession = useGameSessionStore((state) => state.startSession);
   const resetRealtime = useRealtimeMatchStore((state) => state.reset);
   const queryClient = useQueryClient();
-  // Categories and the wallet only matter for starting a match; a signed-out
+  // Categories only matter for starting a match; a signed-out
   // visitor on the hub never gets there, so the guest page makes no such calls.
   const isGuest = useIsGuest();
   const { data: featuredData } = useFeaturedCategories({ enabled: !isGuest });
@@ -106,7 +102,6 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
     gridTrainingCompletion.markComplete();
     setGridTrainingSeen(true);
   };
-  const { data: storeWallet } = useStoreWallet();
   const { data: categoriesData } = useCategoriesList({
     limit: 100,
     page: 1,
@@ -115,14 +110,6 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
 
   const defaultCategory: CategorySummary | undefined =
     featuredData?.items[0]?.category ?? categoriesData?.items[0];
-
-  // Refresh the ticket balance whenever the Play screen opens so the ranked
-  // confirm modal shows the correct insufficient-tickets state up front (the
-  // cached wallet seeded from localStorage can otherwise be stale).
-  useEffect(() => {
-    if (isGuest) return;
-    void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
-  }, [queryClient, isGuest]);
 
   const fetchQuestions = async (categoryId?: string) => {
     const filters: ListQuestionsQuery = {
@@ -161,34 +148,7 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
     // For ranked mode, start matchmaking without pre-fetching questions
     // Questions will be fetched after category blocking
     if (params.mode === "ranked") {
-      // Gate on the LIVE ticket balance before entering the search screen — the
-      // cached wallet (seeded from localStorage) can be stale and let a 0-ticket
-      // player into matchmaking, where the server then rejects the queue join and
-      // strands them on the searching map. Refetch fresh; if they can't afford it,
-      // bounce to the store instead of starting.
-      let liveTickets = storeWallet?.tickets ?? 0;
-      try {
-        const fresh = await queryClient.fetchQuery(getStoreWalletQuery());
-        liveTickets = fresh.tickets;
-      } catch {
-        // Network hiccup — fall back to the cached value rather than hard-blocking.
-      }
-      if (liveTickets < RANKED_TICKET_COST) {
-        logSocketDebug("ranked start blocked before navigation", {
-          cachedTickets: storeWallet?.tickets ?? null,
-          liveTickets,
-          requiredTickets: RANKED_TICKET_COST,
-        });
-        toast.error(t("modeConfirm.notEnoughTickets"));
-        router.push("/store");
-        return;
-      }
-
-      logSocketDebug("ranked start requested from play screen", {
-        cachedTickets: storeWallet?.tickets ?? null,
-        liveTickets,
-        requiredTickets: RANKED_TICKET_COST,
-      });
+      logSocketDebug("ranked start requested from play screen");
       markRankedQueueIntent("mode_select");
       startSession({
         ...params,
@@ -270,7 +230,6 @@ export function PlayHome({ beforeFooter }: { beforeFooter?: ReactNode } = {}) {
             }
             void startMatch({ mode: "quizball", matchType: "friendly" });
           }}
-          ticketsRemaining={storeWallet?.tickets}
           matchStatsSummary={matchStatsSummary}
           rankedProfile={rankedProfile ?? null}
           rankedProfileLoading={rankedProfileLoading}

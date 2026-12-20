@@ -216,7 +216,7 @@ function toNumber(value: unknown): number {
 }
 
 // A single signed delta chip. Negatives are red; positives are green and shown
-// larger / brighter (gains should pop). `icon` is an asset path (coins/tickets);
+// larger / brighter (gains should pop). `icon` is an asset path (coins);
 // `label` is used for non-currency deltas (XP/RP).
 function DeltaChip({
   value,
@@ -267,17 +267,19 @@ function NotificationRow({
   const title = getI18nText(item.title, locale);
   const data = (item.data ?? {}) as Record<string, unknown>;
   const coinsDelta = toNumber(data.coinsDelta);
-  const ticketsDelta = toNumber(data.ticketsDelta);
   const xpDelta = toNumber(data.xpDelta);
   const rpDelta = toNumber(data.rpDelta);
-  const hasDeltas = coinsDelta || ticketsDelta || xpDelta || rpDelta;
+  const hasDeltas = coinsDelta || xpDelta || rpDelta;
   // Fall back to the server body text only when there are no structured deltas
-  // to render as chips (keeps non-points notification types working).
+  // to render as chips (keeps non-points notification types working). Ticket
+  // chips are gone, so the stored body is the only thing that explains an old
+  // notification that also changed tickets.
   // A letter's body is long and opens as a pop-up, so the row shows the title
   // only and reopens the letter when tapped.
+  const hasHistoricalTickets = Boolean(toNumber(data.ticketsDelta));
   const isLetter = isLetterNotification(item);
   const reopenLetter = useLetterPromptStore((state) => state.reopen);
-  const body = !isLetter && !hasDeltas && item.body ? getI18nText(item.body, locale) : null;
+  const body = !isLetter && (!hasDeltas || hasHistoricalTickets) && item.body ? getI18nText(item.body, locale) : null;
 
   const created = new Date(item.createdAt);
   const relative = formatRelativeTime(item.createdAt);
@@ -319,7 +321,6 @@ function NotificationRow({
         {hasDeltas ? (
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <DeltaChip value={coinsDelta} icon="/assets/coin-1.png?v=2" />
-            <DeltaChip value={ticketsDelta} icon="/assets/ticket-r2.png" />
             <DeltaChip value={xpDelta} label="XP" />
             <DeltaChip value={rpDelta} label="RP" />
           </div>

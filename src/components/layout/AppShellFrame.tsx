@@ -79,7 +79,6 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     immersive,
     isPathActive,
     navbarCoins,
-    navbarTickets,
     socialBadgeCount,
     bellBadgeCount,
     showLobbyDebug,
@@ -132,7 +131,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
                 signInButton
               ) : (
                 <>
-                  <AppShellCurrencyPills variant="desktop" coins={navbarCoins} tickets={navbarTickets} />
+                  <AppShellCurrencyPills variant="desktop" coins={navbarCoins} />
 
                   <div className="h-6 w-px bg-border/50" />
 
@@ -172,13 +171,13 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
 
                   {/* No ping pill on mobile — it crowded the row / pushed the
                       card down. It stays on desktop and in-match. shrink-0 keeps
-                      coins/tickets/bell intact. */}
+                      coins/bell intact. */}
                   <div className="z-10 flex shrink-0 items-center gap-2">
                     {isGuest ? (
                       signInButton
                     ) : (
                       <>
-                        <AppShellCurrencyPills variant="mobile" coins={navbarCoins} tickets={navbarTickets} />
+                        <AppShellCurrencyPills variant="mobile" coins={navbarCoins} />
                         <NotificationsDropdown badgeCount={bellBadgeCount} />
                       </>
                     )}
