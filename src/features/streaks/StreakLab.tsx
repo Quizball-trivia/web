@@ -97,7 +97,7 @@ export function StreakLab() {
         <div className="mx-auto flex max-w-4xl justify-end gap-1 px-4 pt-6">
           {(["desktop", "mobile"] as const).map(variant => (
             <div key={variant} className={variant === "desktop" ? "hidden xl:flex" : "flex gap-1 xl:hidden"}>
-              <AppShellCurrencyPills variant={variant} coins={1200} tickets={3} showTickets />
+              <AppShellCurrencyPills variant={variant} coins={1200} />
             </div>
           ))}
         </div>

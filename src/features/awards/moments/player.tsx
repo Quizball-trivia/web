@@ -120,11 +120,9 @@ function RankUpPlayer({ onClose }: { onClose: () => void }) {
           t={t}
           avatarCustomization={you.look}
           showRankedRpCard
-          isCancelledNoContest={false}
           rpChange={NEW_RP - OLD_RP}
           coinsAwarded={40}
           qpAwarded={null}
-          refundedTickets={0}
           oldRP={OLD_RP}
           newRP={NEW_RP}
           rpTierInfo={getRankedTierProgress(NEW_RP)}

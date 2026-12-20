@@ -7,7 +7,6 @@ import { useFootballGridStore } from '@/stores/footballGrid.store';
 import { useFriendDuelHandoffStore } from '@/stores/friendDuelHandoff.store';
 import { useFriendRoomHandoffStore } from '@/stores/friendRoomHandoff.store';
 import { useActiveDuelStore } from '@/stores/activeDuel.store';
-import { useGameSessionStore } from '@/stores/gameSession.store';
 import { QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { logger } from '@/utils/logger';
@@ -362,17 +361,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       const current = useRealtimeMatchStore.getState();
       const matchId = current.match?.matchId ?? current.sessionState?.activeMatchId;
       if (matchId) {
-        const rejoinMode = current.rejoinMatch?.matchId === matchId
-          ? current.rejoinMatch.mode
-          : null;
-        const gameSession = useGameSessionStore.getState();
-        const sessionMode = gameSession.stage === 'playing'
-          ? gameSession.config?.matchType
-          : null;
-        current.setMatchCancelled({
-          matchId,
-          ticketRefunded: (current.match?.mode ?? rejoinMode ?? sessionMode) === 'ranked',
-        });
+        const rejoin = current.rejoinMatch?.matchId === matchId ? current.rejoinMatch : null;
+        const mode = current.match?.mode ?? rejoin?.mode;
+        current.setMatchCancelled(mode ? { matchId, mode } : { matchId });
         const qc = getQueryClient();
         if (qc) {
           void qc.invalidateQueries({ queryKey: queryKeys.store.wallet() });
@@ -384,8 +375,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     if (
       data.code === 'RANKED_QUEUE_BLOCKED' ||
       data.code === 'RANKED_QUEUE_UNAVAILABLE' ||
-      data.code === 'RANKED_QUEUE_BUSY' ||
-      data.code === 'INSUFFICIENT_TICKETS'
+      data.code === 'RANKED_QUEUE_BUSY'
     ) {
       logSocketDebug('ranked socket error', {
         code: data.code,
@@ -407,18 +397,6 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       }
     }
 
-    if (data.code === 'INSUFFICIENT_TICKETS') {
-      // Draft failure is broadcast to both players. The ranked modal checks
-      // each wallet individually, so only a personal refusal warrants this toast.
-      if (data.meta?.source !== 'ranked_ticket_check') {
-        const locale = normalizeLocale(storage.get<string>(STORAGE_KEYS.LOCALE, 'en'));
-        toast.error(translate(locale, 'errors.INSUFFICIENT_TICKETS'));
-      }
-      const qc = getQueryClient();
-      if (qc) {
-        void qc.invalidateQueries({ queryKey: queryKeys.store.wallet() });
-      }
-    }
     store.setError(data);
   });
 

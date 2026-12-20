@@ -54,8 +54,6 @@ export interface PlayerStats {
   profileBackground?: 'bronze' | 'silver' | 'gold' | 'icon'; // FIFA-style profile backgrounds
   ownedBackgrounds?: string[]; // Unlocked profile backgrounds
   coins: number;
-  tickets?: number; // Daily tickets for ranked play (10 per day)
-  lastTicketReset?: string; // ISO date string for daily reset
   lastSpinDate?: string; // ISO date string for last rewards wheel spin
   level: number;
   xp: number;

@@ -8,7 +8,7 @@ export interface BundleProps {
   amount: number;
   bonus?: number;
   price: string;
-  currencyType: "coins" | "tickets";
+  currencyType: "coins";
   imageSrc?: string;
   isPopular?: boolean;
   onBuy?: () => void;

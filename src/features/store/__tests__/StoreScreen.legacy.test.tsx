@@ -3,9 +3,9 @@ import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StoreScreen } from "../StoreScreen";
 
-// Season 3 off (production today): the store must render as before Season 3, coin-priced ticket packs included.
+// Season 3 off (production today): the store must render as before Season 3; a stale catalogue's ticket packs stay hidden.
 const mocks = vi.hoisted(() => ({
-  wallet: { coins: 2_890, tickets: 0 },
+  wallet: { coins: 2_890 },
   updateMe: vi.fn(async (body: Record<string, unknown>) => ({ ...body })),
   purchaseStoreWithCoins: vi.fn(),
   createStoreCheckout: vi.fn(),
@@ -70,7 +70,7 @@ function renderStore() {
 describe.runIf(!SEASON_3)("StoreScreen with Season 3 off (the legacy store)", () => {
   it("hides retired ticket offers, even for a stale catalogue", () => {
     renderStore();
-    expect(screen.queryByText("store.ticketsTitle")).toBeNull();
+    expect(screen.queryByText(/ticket/i)).toBeNull();
     expect(screen.getByText("store.jerseysTitle")).toBeVisible();
   });
 

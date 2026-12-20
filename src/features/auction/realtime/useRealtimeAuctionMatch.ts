@@ -783,13 +783,6 @@ export function useRealtimeAuctionMatch({
     };
 
     const onError = (payload: AuctionErrorPayload) => {
-      if (payload.code === 'INSUFFICIENT_TICKETS') {
-        autoStartConsumedRef.current = true;
-        startRequestedRef.current = false;
-        setSearchValue(null);
-        setError(payload.code);
-        return;
-      }
       if (payload.code === 'auction_rejoin_unavailable') {
         // The rejoin prompt expired (grace ran out / match ended before the
         // tap). Drop the blocking prompt + countdown and fall through to the

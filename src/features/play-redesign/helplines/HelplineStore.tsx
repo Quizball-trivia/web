@@ -13,7 +13,7 @@ import { HELPLINES, HELPLINE_BY_ID, packArt, type HelplineId } from "./helplineD
 import { HelplineBadge } from "./HelplinePicker";
 import { PACKS, SINGLE_PRICE, bag, packCount, packWorth, useHelplineBag, type HelplinePack } from "./helplineBag";
 
-/* Prototype: the Season 3 store with helplines instead of tickets. Prices are placeholders. */
+/* Prototype: the Season 3 store with helplines. Prices are placeholders. */
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 
@@ -266,7 +266,7 @@ export function HelplineStore() {
 
       {tab !== "helplines" && (
         <div className="rounded-[20px] bg-white/[0.04] p-8 text-center font-poppins text-[13px] text-white/60 ring-1 ring-white/10">
-          {tab === "avatar" ? "Jerseys, hair, glasses and the rest stay as they are today — restyled to match once the helplines tab is approved." : "Coin packs stay as today. Tickets are gone in Season 3."}
+          {tab === "avatar" ? "Jerseys, hair, glasses and the rest stay as they are today — restyled to match once the helplines tab is approved." : "Coin packs stay as today."}
         </div>
       )}
 

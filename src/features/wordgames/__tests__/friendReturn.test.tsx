@@ -45,3 +45,37 @@ it.each([
   fireEvent.click(screen.getByText(label));
   expect(push).toHaveBeenLastCalledWith(dest);
 });
+
+it.each([
+  { queued: true, label: "Find new opponent", dest: "/ranked2" },
+  { queued: false, label: "Back to the room", dest: "/friend/room/QUEUE1?source=rematch" },
+])("a cancelled Kick Off match (queued: $queued) leads to $dest", ({ queued, label, dest }) => {
+  state.lobby = { lobbyId: "queue-lobby", inviteCode: "QUEUE1" };
+  sessionStorage.clear();
+  if (queued) sessionStorage.setItem("zone-queued-match", "m-cancelled");
+  const room = { snapshot: {
+    matchId: "m-cancelled", game: "zone_match", lobbyId: "queue-lobby", status: "cancelled", view: {}, me: { active: true, admitted: true }, seats: [],
+  } } as unknown as RoomConnection<never>;
+  const screens = { wide: () => false, Results: () => null, Board: () => null, brand: () => ["Kick", "Off"] } satisfies RoomGameScreens<object, never>;
+  render(<RoomGameShell room={room} screens={screens} />);
+  fireEvent.click(screen.getByText(label));
+  expect(push).toHaveBeenLastCalledWith(dest);
+});
+
+it("a cancelled queued Kick Off match leads back to the queue in the native app too (Ranked 2.0 web flag off)", async () => {
+  vi.resetModules();
+  vi.doMock("@/lib/config", async load => ({
+    ...await load<typeof import("@/lib/config")>(), SEASON_3_ENABLED: true, RANKED_V2_ENABLED: false, ZONE_BOT_ENABLED: true,
+  }));
+  const { RoomGameShell: Shell } = await import("../RoomGameShell");
+  state.lobby = null;
+  sessionStorage.setItem("zone-queued-match", "m-native");
+  const room = { snapshot: {
+    matchId: "m-native", game: "zone_match", lobbyId: "queue-lobby", status: "cancelled", view: {}, me: { active: true, admitted: true }, seats: [],
+  } } as unknown as RoomConnection<never>;
+  const screens = { wide: () => false, Results: () => null, Board: () => null, brand: () => ["Kick", "Off"] } satisfies RoomGameScreens<object, never>;
+  render(<Shell room={room} screens={screens} />);
+  fireEvent.click(screen.getByText("Find new opponent"));
+  expect(push).toHaveBeenLastCalledWith("/ranked2");
+  vi.doUnmock("@/lib/config");
+});

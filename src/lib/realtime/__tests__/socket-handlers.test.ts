@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { toast } from 'sonner';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
 import { useRankedMatchmakingStore } from '@/stores/rankedMatchmaking.store';
@@ -108,21 +107,6 @@ describe('registerSocketHandlers', () => {
     __setSocketOverride(null);
   });
 
-  it('only warns about the player’s own ticket shortage, not a shared draft refusal', () => {
-    registerSocketHandlers();
-    const warning = vi.spyOn(toast, 'error').mockImplementation(() => 'test');
-    try {
-      const error = { code: 'INSUFFICIENT_TICKETS', message: 'Ticket check failed' };
-      mockSocket.fire('error', { ...error, meta: { source: 'ranked_ticket_check' } });
-      expect(warning).not.toHaveBeenCalled();
-      expect(useRealtimeMatchStore.getState().error?.code).toBe(error.code);
-      mockSocket.fire('error', { ...error, meta: { source: 'ranked_queue_join_preflight', tickets: 0 } });
-      expect(warning).toHaveBeenCalledTimes(1);
-    } finally {
-      warning.mockRestore();
-    }
-  });
-
   // A partner ranked entry rebuilds the socket (token source); leaving and entering again must not leave the new
   // socket without listeners, while the same socket never gets duplicates.
   it('registers once per socket instance: enter → exit → enter gets listeners on the rebuilt socket', () => {
@@ -177,7 +161,7 @@ describe('registerSocketHandlers', () => {
     expect(draft!.turnUserId).toBe('user-123');
   });
 
-  it('turns MATCH_ABANDONED into a cancelled terminal state and refreshes the refunded wallet', () => {
+  it('turns MATCH_ABANDONED into a cancelled terminal state and refreshes wallet + ranked profile', () => {
     const queryClient = {
       invalidateQueries: vi.fn(),
     };
@@ -198,10 +182,7 @@ describe('registerSocketHandlers', () => {
 
     const state = useRealtimeMatchStore.getState();
     expect(state.match).toBeNull();
-    expect(state.cancelledMatch).toEqual({
-      matchId: 'match-abandoned',
-      ticketRefunded: true,
-    });
+    expect(state.cancelledMatch).toEqual({ matchId: 'match-abandoned', mode: 'ranked' });
     expect(state.error).toBeNull();
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: queryKeys.store.wallet(),
@@ -211,7 +192,20 @@ describe('registerSocketHandlers', () => {
     });
   });
 
-  it('preserves the ranked refund on the rehydrated active-match fallback', () => {
+  it('keeps the ranked mode of a reloaded match that is cancelled before it is loaded again', () => {
+    registerSocketHandlers();
+    useRealtimeMatchStore.setState({
+      match: null,
+      rejoinMatch: { matchId: 'match-reloaded', mode: 'ranked' } as never,
+      sessionState: { state: 'IN_MATCH', activeMatchId: 'match-reloaded' } as never,
+    });
+
+    mockSocket.fire('error', { code: 'MATCH_ABANDONED', message: 'Match abandoned' });
+
+    expect(useRealtimeMatchStore.getState().cancelledMatch).toEqual({ matchId: 'match-reloaded', mode: 'ranked' });
+  });
+
+  it('cancels the rehydrated active match when no live match is loaded', () => {
     registerSocketHandlers();
     useGameSessionStore.getState().startSession({
       mode: 'ranked',
@@ -234,10 +228,7 @@ describe('registerSocketHandlers', () => {
       message: 'Match abandoned because it could not be resolved from active progress',
     });
 
-    expect(useRealtimeMatchStore.getState().cancelledMatch).toEqual({
-      matchId: 'match-rehydrated',
-      ticketRefunded: true,
-    });
+    expect(useRealtimeMatchStore.getState().cancelledMatch).toEqual({ matchId: 'match-rehydrated' });
   });
 
   it('ignores ranked lobby state that arrives after local matchmaking cancel', () => {

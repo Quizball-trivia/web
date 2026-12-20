@@ -108,24 +108,22 @@ export function useRealtimeFootballGrid({
   const error = useFootballGridStore((current) => current.error);
   const serverTimeOffsetMs = useFootballGridStore((current) => current.serverTimeOffsetMs);
   const autoStartAttemptedRef = useRef(false);
+  const autoStartTimerRef = useRef<number | null>(null);
   const searchSuppressedRef = useRef(false);
   const barrierCommandRef = useRef<{ key: string; commandId: string } | null>(null);
   const acknowledgedCompletionTokenRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    if (error?.code === 'INSUFFICIENT_TICKETS') {
-      startPendingRef.current = false;
-      searchSuppressedRef.current = true;
-    }
-  }, [error]);
-
-  useEffect(() => () => {
-    const current = useFootballGridStore.getState();
-    if (current.error?.code === 'INSUFFICIENT_TICKETS') current.setError(null);
+  // A pending stale-result start; true when one was cancelled before it ran.
+  const cancelAutoStartTimer = useCallback(() => {
+    if (autoStartTimerRef.current === null) return false;
+    window.clearTimeout(autoStartTimerRef.current);
+    autoStartTimerRef.current = null;
+    return true;
   }, []);
 
   const startSearch = useCallback(() => {
     if (!enabled) return;
+    cancelAutoStartTimer();
     searchSuppressedRef.current = false;
     autoStartAttemptedRef.current = true;
     // Mark BEFORE the reset: beginFreshSearch() nulls the match, so this is the
@@ -133,34 +131,54 @@ export function useRealtimeFootballGrid({
     markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
     useFootballGridStore.getState().beginFreshSearch();
     emitStart();
-  }, [emitStart, enabled]);
+  }, [cancelAutoStartTimer, emitStart, enabled]);
 
   useEffect(() => {
-    if (!enabled || !autoStart || autoStartAttemptedRef.current || searchSuppressedRef.current) return;
+    if (!enabled || !autoStart || searchSuppressedRef.current) {
+      // A start that never ran may run once the screen asks again.
+      if (cancelAutoStartTimer()) autoStartAttemptedRef.current = false;
+      return;
+    }
+    if (autoStartAttemptedRef.current) return;
+    // Opening onto a live match resumes it. That is not a request for a new
+    // search, not even after that match ends.
+    if (state && state.phase !== 'terminal') {
+      autoStartAttemptedRef.current = true;
+      return;
+    }
     // A terminal state does NOT block auto-start: setCompleted writes both
-    // `completed` and a terminal `state`, so guarding on `state` alone made the
-    // stale-result branch below unreachable and stranded the player on an old
-    // results screen instead of starting the search they asked for.
-    if ((state && state.phase !== 'terminal') || search.state !== 'idle') return;
+    // `completed` and a terminal `state`. A `matched` search left over from a
+    // finished match is not a live search either; searching/pairing are.
+    if (search.state === 'searching' || search.state === 'pairing') return;
+    autoStartAttemptedRef.current = true;
     if (completed) {
       // A redelivered result from a match that terminated while the user was
       // away (e.g. a disconnect forfeit) landed just as they pressed PLAY.
       // Let the ack effect commit it first (rAF), then clear it and start the
       // fresh search — ranked/auction parity: the PLAY intent always wins
-      // over a stale result screen. The guard is set now, not in the timer:
-      // any store write inside the 250ms window re-runs this effect, and the
-      // cleanup would otherwise cancel and re-arm the timer indefinitely.
-      autoStartAttemptedRef.current = true;
-      const timerId = window.setTimeout(() => {
-        markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
-        useFootballGridStore.getState().beginFreshSearch();
+      // over a stale result screen. The timer lives in a ref so a redelivery
+      // inside the window cannot cancel it; it re-checks the store when it fires.
+      autoStartTimerRef.current = window.setTimeout(() => {
+        autoStartTimerRef.current = null;
+        const latest = useFootballGridStore.getState();
+        if (latest.state && latest.state.phase !== 'terminal') return;
+        if (latest.search.state === 'searching' || latest.search.state === 'pairing') return;
+        markGridMatchLeftBehind(latest.state?.matchId);
+        latest.beginFreshSearch();
         emitStart();
       }, 250);
-      return () => window.clearTimeout(timerId);
+      return;
     }
-    autoStartAttemptedRef.current = true;
+    if (search.state === 'matched') {
+      markGridMatchLeftBehind(useFootballGridStore.getState().state?.matchId);
+      useFootballGridStore.getState().beginFreshSearch();
+    }
     emitStart();
-  }, [autoStart, completed, emitStart, enabled, search.state, state]);
+  }, [autoStart, cancelAutoStartTimer, completed, emitStart, enabled, search.state, state]);
+
+  useEffect(() => () => {
+    if (cancelAutoStartTimer()) autoStartAttemptedRef.current = false;
+  }, [cancelAutoStartTimer]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -268,10 +286,11 @@ export function useRealtimeFootballGrid({
   const cancelSearch = useCallback(() => {
     searchSuppressedRef.current = true;
     startPendingRef.current = false;
+    cancelAutoStartTimer();
     const current = useFootballGridStore.getState();
     current.requestSearchCancellation();
     if (current.search.searchId) socket.emit('grid:search_cancel', { searchId: current.search.searchId });
-  }, [socket]);
+  }, [cancelAutoStartTimer, socket]);
 
   const submitAnswer = useCallback((cellIndex: number, text: string, optionPlayerId?: string) => {
     const current = useFootballGridStore.getState();
@@ -431,8 +450,9 @@ export function useRealtimeFootballGrid({
 
   const clear = useCallback(() => {
     searchSuppressedRef.current = true;
+    cancelAutoStartTimer();
     useFootballGridStore.getState().clear();
-  }, []);
+  }, [cancelAutoStartTimer]);
 
   const clearCommandFeedback = useCallback(() => {
     useFootballGridStore.getState().clearCommandFeedback();

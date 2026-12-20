@@ -21,6 +21,7 @@ import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 import { cn } from "@/lib/utils";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
+import { isZoneQueuedMatch } from "@/features/zone-match/queuedMatch";
 import type { WordSeat } from "./party";
 import { ROOM_STAGE_MAX_SEATS, RoomStage, type RoomStageSpec } from "./RoomStage";
 import { Brand, Frame, poppins } from "./ui";
@@ -107,8 +108,13 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
   // A queue match has no joinable friend room: its way back is the Ranked 2.0 queue — when the queue is on.
   // A ranked table of the online queue (Season 3; no lobby behind it): back to that game's search.
   const online = SEASON_3_ENABLED && snapshot && snapshot.lobbyId === null ? onlineGameById(snapshot.game) : null;
-  const fallbackPath = online ? onlineQueuePath(online) : snapshot?.lobbyId === null && snapshot.game === "zone_match" && RANKED_V2_ENABLED && ZONE_BOT_ENABLED ? "/ranked2" : "/play/friend";
-  const roomPath = snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : fallbackPath;
+  // A Kick Off match found by the Ranked 2.0 queue (web or the native app's) has a lobby behind it, but its way back is
+  // still that queue: the queue screen marked it, so the queue is open here.
+  const zoneQueued = snapshot?.game === "zone_match" && isZoneQueuedMatch(snapshot.matchId);
+  const fallbackPath = online ? onlineQueuePath(online)
+    : zoneQueued || (snapshot?.lobbyId === null && snapshot.game === "zone_match" && RANKED_V2_ENABLED && ZONE_BOT_ENABLED) ? "/ranked2"
+    : "/play/friend";
+  const roomPath = !zoneQueued && snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : fallbackPath;
   const view = (snapshot?.view ?? null) as V | null;
   // Out of a live match (left it, or left out at the gate): the room screen shows the room, not a "preparing" hand-off.
   const setSittingOut = useFriendRoomHandoffStore((state) => state.setSittingOut);
@@ -148,7 +154,7 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     if (error) setLeavingGate(false);
   }
   const toRoom = () => router.push(roomPath);
-  const roomLabel = online ? onlineCopy(locale).result[online.table ? "findTable" : "findNew"] : undefined;
+  const roomLabel = online ? onlineCopy(locale).result[online.table ? "findTable" : "findNew"] : fallbackPath === "/ranked2" ? onlineCopy(locale).result.findNew : undefined;
   const exit = () => router.push("/play");
   const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
 

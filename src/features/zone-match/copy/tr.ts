@@ -365,7 +365,7 @@ export const tr: ZoneMatchCopy = {
     kickOff: 'Başlama vuruşu!',
     waitingFor: '{name} bekleniyor…',
     revealedAtShowdown: 'Oyun stilleri yüzleşmede açığa çıkar · {s} sn',
-    queueNotice: 'Ranked 2.0 beta — RP veya bilet riski olmayan bir deneme sırası. Başka kimse aramıyorsa antrenman botumuzla oynarsın.',
+    queueNotice: 'Ranked 2.0 beta — RP riski olmayan bir deneme sırası. Başka kimse aramıyorsa antrenman botumuzla oynarsın.',
     notAvailable: 'Ranked 2.0 henüz kullanılamıyor',
     idleWarning: 'Orada mısın? Kalmak için cevap ver ya da seç · {s} sn içinde hükmen mağlubiyet',
     helplinesTitle: 'Jokerler',

@@ -192,26 +192,6 @@ describe('ranked matchmaking initial queue join', () => {
     }
   });
 
-  it('leaves the search for good when the server refuses it for lack of tickets', async () => {
-    vi.useFakeTimers();
-    try {
-      const socket = createSocket();
-      const onRankedBlocked = vi.fn();
-      renderWithBlockedHandler(socket, onRankedBlocked, 'client-request-no-tickets');
-      const joinsBefore = emitted(socket, 'ranked:queue_join');
-      act(() => {
-        useRealtimeMatchStore.setState({
-          error: { code: 'INSUFFICIENT_TICKETS', message: 'Not enough tickets' } as never,
-        });
-      });
-      expect(onRankedBlocked).toHaveBeenCalledWith('no_tickets');
-      await vi.advanceTimersByTimeAsync(10_000);
-      expect(emitted(socket, 'ranked:queue_join')).toBe(joinsBefore);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it('keeps a forming ranked lobby (IN_WAITING_LOBBY, no refusal) in matchmaking', async () => {
     vi.useFakeTimers();
     try {
