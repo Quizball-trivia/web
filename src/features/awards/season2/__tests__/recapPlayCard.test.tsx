@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const fixture = vi.hoisted(() => ({
   recap: null as Record<string, unknown> | null,
   ack: vi.fn(),
+  /** Replaces the server's answer to an acknowledgement (default: accepted, the recap is seen from then on). */
+  ackReply: null as null | (() => Promise<{ acknowledged: boolean }>),
 }));
 
 vi.mock('next/dynamic', () => ({
@@ -26,6 +28,7 @@ vi.mock('@/lib/repositories/seasonRecap.repo', () => ({
   getMySeasonRecap: async () => ({ enabled: true, recap: fixture.recap }),
   ackSeasonRecap: async (...args: unknown[]) => {
     fixture.ack(...args);
+    if (fixture.ackReply) return fixture.ackReply();
     if (fixture.recap) fixture.recap = { ...fixture.recap, shouldShow: false };
     return { acknowledged: true };
   },
@@ -36,7 +39,7 @@ vi.mock('../SeasonRecapPresenter', () => ({
   ),
 }));
 
-import { SeasonRecapHost } from '../SeasonRecapHost';
+import { MAX_ACK_SENDS, SeasonRecapHost, resetRecapAcks } from '../SeasonRecapHost';
 import { RecapPlayCard } from '../RecapPlayCard';
 import { useRecapState } from '@/lib/queries/seasonRecap.queries';
 import { useAuthStore } from '@/stores/auth.store';
@@ -75,6 +78,8 @@ const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)
 
 describe('Season recap on the Play card', () => {
   beforeEach(() => {
+    resetRecapAcks();
+    fixture.ackReply = null;
     fixture.recap = recap();
     useAuthStore.setState({ status: 'authenticated', user: { id: 'member', nickname: 'Nick' } } as never);
     window.localStorage.clear();
@@ -129,6 +134,41 @@ describe('Season recap on the Play card', () => {
     mount();
     await settle();
     expect(screen.queryByText('Your Season 2, wrapped')).toBeNull();
+  });
+
+  it('a failing acknowledgement is retried a bounded number of times, not forever', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fixture.ackReply = () => Promise.reject(new Error('server down'));
+      mount();
+      fireEvent.click(await screen.findByRole('button', { name: 'Hide' }));
+      for (let i = 0; i < 40; i++) await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+      const sent = fixture.ack.mock.calls.length;
+      expect(sent).toBeGreaterThan(0);
+      expect(sent).toBeLessThanOrEqual(MAX_ACK_SENDS * 4);
+      for (let i = 0; i < 20; i++) await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+      expect(fixture.ack.mock.calls.length).toBe(sent);
+      expect(screen.queryByText('Season 2 is over')).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('an acknowledgement still in flight is not sent again when the shell remounts', async () => {
+    let release: (v: { acknowledged: boolean }) => void = () => {};
+    fixture.ackReply = () => new Promise((resolve) => { release = resolve; });
+    const first = mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide' }));
+    await settle();
+    expect(fixture.ack).toHaveBeenCalledTimes(1);
+    first.unmount();
+    mount();
+    await settle();
+    expect(fixture.ack).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Your Season 2, wrapped')).toBeNull();
+    fixture.recap = { ...fixture.recap!, shouldShow: false };
+    await act(async () => { release({ acknowledged: true }); });
   });
 
   it('a playback asked for before a sign-out does not open by itself after signing back in', async () => {

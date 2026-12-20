@@ -26,6 +26,24 @@ export function useRecapReplay(): { play: (season: number, closesAt: string | nu
   };
 }
 
+/** Acknowledgements sent per `<viewer>:<season>` this page session (the first one plus resends). */
+export const MAX_ACK_SENDS = 4;
+const ackSends = new Map<string, number>();
+const acking = new Set<string>();
+
+function sendAck(key: string, send: () => Promise<unknown>) {
+  if (acking.has(key) || (ackSends.get(key) ?? 0) >= MAX_ACK_SENDS) return;
+  ackSends.set(key, (ackSends.get(key) ?? 0) + 1);
+  acking.add(key);
+  send().catch(() => undefined).finally(() => acking.delete(key));
+}
+
+/** Tests only: a fresh page session. */
+export function resetRecapAcks() {
+  ackSends.clear();
+  acking.clear();
+}
+
 export function SeasonRecapHost() {
   const user = useAuthStore((s) => (s.status === 'authenticated' ? s.user : null));
   const viewer = user?.id ?? null;
@@ -45,14 +63,15 @@ export function SeasonRecapHost() {
 
   const trophyIds = useMemo(() => (recap?.boardTrophies ?? []).map((t) => t.id), [recap]);
   // Dismissed here but a fresh server answer still says "show": the acknowledgement was lost; send it again, once per
-  // answer and never while one is in flight.
+  // answer, a few times at most this session, and never while one is in flight (counted per account and season outside
+  // this host, so a remount does not start over).
   const resent = useRef<string | null>(null);
   useEffect(() => {
-    if (!key || !recap || !viewer || !recap.shouldShow || !dismissed[key] || ack.isPending) return;
+    if (!key || !recap || !viewer || !recap.shouldShow || !dismissed[key]) return;
     const attempt = `${key}:${dataUpdatedAt}`;
     if (resent.current === attempt) return;
     resent.current = attempt;
-    ack.mutate({ season: recap.season, owner: viewer, trophyIds });
+    sendAck(key, () => ack.mutateAsync({ season: recap.season, owner: viewer, trophyIds }));
   }, [ack, dataUpdatedAt, dismissed, key, recap, trophyIds, viewer]);
 
   if (!recap || !me || !viewer || !key || replay !== key) return null;
@@ -65,7 +84,7 @@ export function SeasonRecapHost() {
       // The answer this dismissal is based on counts as already tried (the call below is that attempt).
       resent.current = `${key}:${dataUpdatedAt}`;
       dismiss(key, trophyIds);
-      ack.mutate({ season: recap.season, owner: viewer, trophyIds });
+      sendAck(key, () => ack.mutateAsync({ season: recap.season, owner: viewer, trophyIds }));
     } else stop(key);
   };
   return <SeasonRecapPresenter key={key} recap={recap} viewer={viewer} me={me} replay={replaying && !firstTime} onDone={finish} />;
