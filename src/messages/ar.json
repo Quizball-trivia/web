@@ -4491,7 +4491,7 @@
       "notOwned": "غير مملوك",
       "yourProgress": "تقدمك",
       "inYourCollection": "في مجموعتك",
-      "collectibles": "المقتنيات: ⁦{owned} / {total}⁩",
+      "collectibles": "المقتنيات: \u2066{owned} / {total}\u2069",
       "toEarn": "متبقي {n} لاكتسابها",
       "youOwnIt": "تملكه",
       "earned": "مكتسب"
