@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Season 3: Quiz Match items on the server (backend store + zone-items). The locker (helpline counts, owned cosmetics,
+ * Season 3: Quiz Match items on the server (backend store + zone-items). The locker (owned cosmetics,
  * equipped), the catalogue prices, coin purchases with a request id kept across retries (a retry never charges twice),
  * and equipping. Every change tells this tab's caches and the other tabs (BroadcastChannel); the locker and the wallet
  * are refetched on focus and reconnect too. Guests have no locker: everything reads as empty and buying asks to sign in.
@@ -18,17 +18,13 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import { useAuthStore } from "@/stores/auth.store";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { setBallStyle, BALL_STYLES, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
-import type { HelplineId } from "@/features/play-redesign/helplines/helplineDefs";
-import type { CosmeticKind } from "@/features/play-redesign/helplines/locker";
+import type { CosmeticKind } from "@/features/play-redesign/cosmetics/locker";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 
-export const HELPLINE_IDS: readonly HelplineId[] = ["fifty", "fans", "freeze", "second", "swap", "noise", "shuffle", "fog"];
-const EMPTY_BAG = Object.fromEntries(HELPLINE_IDS.map((id) => [id, 0])) as Record<HelplineId, number>;
 export const FREE_DEFAULTS: Record<CosmeticKind, string> = { celebration: "classic", ball: "classic", tifo: "matchday-mix" };
 
 export interface ZoneLocker {
   enabled: boolean;
-  helplines: Record<HelplineId, number>;
   owned: Record<CosmeticKind, string[]>;
   equipped: Record<CosmeticKind, string>;
 }
@@ -38,9 +34,8 @@ export const LOCKER_KEY = ["zone-match", "locker"] as const;
 export const lockerKey = (viewer: string) => [...LOCKER_KEY, viewer] as const;
 
 /** The locker as the server sends it (GET /locker, and the full answer of PUT /loadout), as this app keeps it. */
-export const toZoneLocker = (data: { enabled: boolean; helplines: Partial<Record<HelplineId, number>>; owned: ZoneLocker["owned"]; equipped: ZoneLocker["equipped"] }): ZoneLocker => ({
+export const toZoneLocker = (data: { enabled: boolean; owned: ZoneLocker["owned"]; equipped: ZoneLocker["equipped"] }): ZoneLocker => ({
   enabled: data.enabled,
-  helplines: { ...EMPTY_BAG, ...data.helplines },
   owned: data.owned,
   equipped: data.equipped,
 });
@@ -136,8 +131,6 @@ export function useOwnedBall(enabled = true): string | null {
 
 /** Catalogue prices per web id (from the store's products: slug zm_<kind>_<id>, the exact web id in the metadata). */
 export interface ZoneCatalogue {
-  helpline: Partial<Record<HelplineId, { slug: string; price: number }>>;
-  pack: Record<string, { slug: string; price: number }>;
   cosmetic: Record<string, { slug: string; price: number }>;
   bundle: Record<string, { slug: string; price: number }>;
   /** The store's products have loaded: a missing entry now means off sale, not "not known yet". */
@@ -149,14 +142,12 @@ const cosmeticKey = (kind: CosmeticKind, id: string) => `${kind}:${id}`;
 export function useZoneCatalogue(): ZoneCatalogue {
   const products = useStoreProducts();
   return useMemo(() => {
-    const out: ZoneCatalogue = { helpline: {}, pack: {}, cosmetic: {}, bundle: {}, ready: products.isSuccess };
+    const out: ZoneCatalogue = { cosmetic: {}, bundle: {}, ready: products.isSuccess };
     for (const p of products.data?.items ?? []) {
-      const m = (p.metadata ?? {}) as { game?: string; helplineId?: HelplineId; packId?: string; slot?: CosmeticKind; itemId?: string; bundleId?: string };
+      const m = (p.metadata ?? {}) as { game?: string; slot?: CosmeticKind; itemId?: string; bundleId?: string };
       if (m.game !== "zone_match") continue;
       const entry = { slug: p.slug, price: p.priceCents };
-      if (p.type === "helpline" && m.helplineId) out.helpline[m.helplineId] = entry;
-      else if (p.type === "helpline_pack" && m.packId) out.pack[m.packId] = entry;
-      else if (p.type === "cosmetic" && m.slot && m.itemId) out.cosmetic[cosmeticKey(m.slot, m.itemId)] = entry;
+      if (p.type === "cosmetic" && m.slot && m.itemId) out.cosmetic[cosmeticKey(m.slot, m.itemId)] = entry;
       else if (p.type === "cosmetic_bundle" && m.bundleId) out.bundle[m.bundleId] = entry;
     }
     return out;

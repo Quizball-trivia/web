@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, LifeBuoy } from "lucide-react";
+import { Check } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
@@ -42,8 +42,6 @@ export function MatchdayCalendar({ calendar, countedToday, compact = false, clas
             {s.done && <span className="sr-only">{t("rewards.paid")}</span>}
             {s.done ? (
               <Check className={cn("text-brand-green-light", compact ? "size-3.5" : "size-4")} aria-hidden />
-            ) : s.helplines > 0 ? (
-              <LifeBuoy className={cn("text-brand-cyan", compact ? "size-3.5" : "size-4")} aria-hidden />
             ) : (
               <CoinIcon size={compact ? 12 : 14} />
             )}

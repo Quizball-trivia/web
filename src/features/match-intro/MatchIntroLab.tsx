@@ -22,7 +22,6 @@ import { PRESETS, infoOf, loadoutOf, type SideSetup } from '@/features/showdown/
 import { ShowdownV2 } from '@/features/showdown/ShowdownV2';
 import { SearchStadium3D } from '@/features/zone-match/search/SearchStadium3D';
 import type { FutSeat } from '@/features/zone-match/ZoneMatchFutCard';
-import { HELPLINES } from '@/features/zone-match/zoneMatch.cards';
 import { cn } from '@/lib/utils';
 import type { AvatarCustomization } from '@/types/game';
 
@@ -155,7 +154,7 @@ function SearchFor({ game, found, startedAt, you, opp, youLook, oppLook }: {
   }
   if (game.kind === 'quiz') {
     const seat = (s: SideSetup, look: AvatarCustomization): FutSeat => ({ name: s.name, avatarCustomization: look, rankPoints: s.rp, form: formOf(s), clubId: null, flair: null, ballId: s.ball });
-    return <SearchStadium3D self={seat(you, youLook)} deck={[...HELPLINES]} startedAt={startedAt} opponent={found ? seat(opp, oppLook) : null} onCancel={() => undefined} />;
+    return <SearchStadium3D self={seat(you, youLook)} deck={[]} startedAt={startedAt} opponent={found ? seat(opp, oppLook) : null} onCancel={() => undefined} />;
   }
   const c = onlineCopy(locale);
   return (

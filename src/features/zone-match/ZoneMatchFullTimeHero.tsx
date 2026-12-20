@@ -10,7 +10,7 @@ import { fitTitle } from '@/lib/fitTitle';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
-import { useEquippedCelebration } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useEquippedCelebration } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { useZoneLoadouts } from './zoneMatch.loadouts';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { FutCard, type FormResult, type FutReaction, type FutSeat } from './ZoneMatchFutCard';

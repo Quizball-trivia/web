@@ -17,7 +17,7 @@ export function serverRoad(over: Partial<RoadView> = {}): RoadView {
     { level: 3, xp: 220, rewards: [r({ key: "coins", kind: "coins", coins: 40, state: at(3) })] },
     { level: 4, xp: 360, rewards: [r({ key: "nebula-scarf", kind: "skin", game: "zone_match", slot: "tifo", itemId: "nebula-scarf", state: at(4), equip: ZONE_EQUIP("tifo", "nebula-scarf") })] },
     { level: 5, xp: 520, rewards: [r({ key: "season-regular", kind: "title", titleId: "season_regular", grade: 1, state: at(5), owed: true })] },
-    { level: 6, xp: 700, rewards: [r({ key: "helpline-fifty", kind: "helpline", helpline: "fifty", state: at(6) })] },
+    { level: 6, xp: 700, rewards: [r({ key: "helpline-fifty", kind: "coins", coins: 250, state: at(6) })] },
     { level: 7, xp: 900, rewards: [r({ key: "road-tifo-live", kind: "skin", game: "zone_match", slot: "tifo", itemId: "road-tifo-live", state: level >= 7 ? "earned" : "pass", equip: ZONE_EQUIP("tifo", "road-tifo-live") })] },
     { level: 8, xp: 1120, rewards: [r({ key: "road-badge", kind: "badge", grade: 2, state: at(8) })] },
     { level: 9, xp: 1360, rewards: [r({ key: "coins", kind: "coins", coins: 40, state: at(9) })] },

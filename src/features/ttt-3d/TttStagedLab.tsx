@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom';
 import { MotionConfig } from 'motion/react';
 import { Shirt, Smartphone } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import { useLocker } from '@/features/play-redesign/helplines/locker';
+import { useLocker } from '@/features/play-redesign/cosmetics/locker';
 import { MATCHDAY_MIX } from '@/features/zone-match/zoneMatch.tifos';
 import type { BallStyle } from '@/features/zone-match/zoneMatch.ballSkin';
 import { CriterionHeader, FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, MatchBoard, completionTitle } from '@/features/football-grid/FootballGridFlowScreen';
@@ -38,7 +38,7 @@ import { useTttGame, type TttDemo } from './useTttGame';
 import { RIVAL_INFO, rosterOf, SELF_ID, gridSeries, gridState } from './ttt3d.grid';
 import { Ttt3DLockerPanel, type TttItems, type TttOwned } from './Ttt3DLockerPanel';
 import { DEFAULT_BALL, TRICK_LABEL, ballFor, boughtCelebrations, celebrationFor, seedOf, stageTifoFor, trickFor, tricksOf } from '@/features/locker-games/shuffle';
-import { useMyCosmetics } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { stageTifo } from '@/features/stage/myLoadout';
 import { useCardAnimationLocker } from '@/features/card-animations/api';
 

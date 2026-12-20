@@ -13,7 +13,7 @@ import type { LabItems, LabShooter, LabTarget, StageLabSink } from '@/features/s
 import { KICK_KINDS, type KickKind } from '@/features/stage/kicks';
 import { devPicks, useDevPicks, type DevPicks } from '@/features/stage/myLoadout';
 import { BALLS, CELEBRATIONS, ENTRANCES } from '@/features/locker-games/items';
-import type { CosmeticItem } from '@/features/play-redesign/helplines/locker';
+import type { CosmeticItem } from '@/features/play-redesign/cosmetics/locker';
 import { StageLabContext } from '@/features/stage/lab/stageLab';
 import type { CalloutWord } from '@/features/stage/set/Callout';
 import type { ShowHitKind } from '@/features/stage/set/show';

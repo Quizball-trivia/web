@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { Award, Coins, Flag, Frame, LifeBuoy, PartyPopper, Search, Shirt, SlidersHorizontal, Sparkles, Volleyball, X, type LucideIcon } from "lucide-react";
+import { Award, Coins, Flag, Frame, PartyPopper, Search, Shirt, SlidersHorizontal, Sparkles, Volleyball, X, type LucideIcon } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { useFlairCopy } from "@/features/flair/copy";
@@ -21,7 +21,6 @@ export const SLOT_ICON: Record<SlotId, LucideIcon> = {
   balls: Volleyball,
   cardAnimations: Sparkles,
   kit: Shirt,
-  helplines: LifeBuoy,
   coins: Coins,
 };
 
@@ -81,7 +80,7 @@ export function SubChips({ slot, items, api }: { slot: SlotId; items: BrowseItem
   const { t } = useLocale();
   const { c } = useBrowseCopy();
   const { copy: flair } = useFlairCopy();
-  if (slot !== "kit" && slot !== "helplines") return null;
+  if (slot !== "kit") return null;
   const subs =
     slot === "kit"
       ? KIT_SUBS.filter((s) => items.some((i) => i.sub === s.id)).map((s) => ({ id: s.id, label: s.id === "boots" ? c.bootsKit : t(s.title), n: items.filter((i) => i.sub === s.id).length }))
@@ -97,12 +96,6 @@ export function SubChips({ slot, items, api }: { slot: SlotId; items: BrowseItem
           {s.label} <span className="opacity-60">{s.n}</span>
         </Chip>
       ))}
-      {slot === "helplines" && (
-        <>
-          <Chip className="opacity-40">{flair.games.tenable} · {c.coinsSoon}</Chip>
-          <Chip className="opacity-40">{flair.games.auction} · {c.coinsSoon}</Chip>
-        </>
-      )}
     </div>
   );
 }

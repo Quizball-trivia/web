@@ -25,7 +25,6 @@ const SLOT_WORDS: Partial<Record<SlotId, string>> = {
   balls: "ball balls football",
   cardAnimations: "animation trick skill card moves",
   kit: "kit avatar",
-  helplines: "helpline helplines lifeline boost",
   coins: "coins chest pack money",
 };
 
@@ -112,7 +111,7 @@ export function useItemSearch(b: Browse) {
           i.bundle ? `${c.bundles} ${en.bundles}` : "",
           i.acquire === "earn" ? `${c.earnOnly} ${en.earnOnly}` : "",
         ].join(" ");
-        const terms = [i.name, i.set ?? "", slotTerms.get(i.slot), SLOT_WORDS[i.slot] ?? "", i.art.kind === "kit" ? PART_WORDS[i.art.part.slot] ?? "" : "", gameTerms.get(i.slot), rarity, state, countries.get(i.id) ?? "", i.how && i.slot === "helplines" ? i.how : ""].join(" ");
+        const terms = [i.name, i.set ?? "", slotTerms.get(i.slot), SLOT_WORDS[i.slot] ?? "", i.art.kind === "kit" ? PART_WORDS[i.art.part.slot] ?? "" : "", gameTerms.get(i.slot), rarity, state, countries.get(i.id) ?? ""].join(" ");
         return [i.key, normalizeSearch(terms).split(" ").filter(Boolean)];
       }),
     );

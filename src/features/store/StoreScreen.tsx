@@ -47,7 +47,7 @@ import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { CardAnimationsStoreSection } from "@/features/card-animations/CardAnimationsStore";
-import { CosmeticsSections } from "@/features/play-redesign/helplines/CosmeticsShop";
+import { CosmeticsSections } from "@/features/play-redesign/cosmetics/CosmeticsShop";
 import { FramesStoreSection } from "@/features/flair/store/FramesStoreSection";
 import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSection";
 import type { StoreSectionId } from "./search/storeSearch";

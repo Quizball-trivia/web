@@ -10,7 +10,7 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Gauge, Shirt } from 'lucide-react';
-import { useLocker } from '@/features/play-redesign/helplines/locker';
+import { useLocker } from '@/features/play-redesign/cosmetics/locker';
 import { standTeams } from '@/features/zone-match/zoneMatch.crowd';
 import { celebrationOf } from '@/features/locker-games/items';
 import { MATCHDAY_MIX } from '@/features/zone-match/zoneMatch.tifos';

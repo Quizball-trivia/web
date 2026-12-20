@@ -159,8 +159,6 @@ export function ItemDetail({
           {!minimal && item.isNew && <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase text-black">{c.isNew}</span>}
         </div>
         <h3 className="mt-2 font-poppins text-[20px] font-bold leading-tight text-white">{item.name}</h3>
-        {item.slot === "helplines" && item.how && <p className="mt-1 text-[13px] text-white/70">{item.how}</p>}
-        {item.slot === "helplines" && <p className="mt-1 text-[12px] text-white/50">{c.helplinesNote}{item.quantity ? ` · ${fill(c.youHave, { n: item.quantity })}` : ""}</p>}
       </div>
 
       {item.bundle && (

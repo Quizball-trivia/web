@@ -5,7 +5,7 @@ vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t
 vi.mock('@/features/zone-match/zoneMatch3d.webgl', () => ({ useWebGL: () => false }));
 vi.mock('@/lib/sounds/useGameSounds', () => ({ useGameSounds: () => ({ playSfx: () => {} }) }));
 vi.mock('@/lib/preferences/userPreferences', () => ({ useUserPreferences: () => ({ soundEnabled: false }) }));
-vi.mock('@/features/play-redesign/helplines/quizMatchItems', () => ({ useMyCosmetics: () => ({ ball: null }) }));
+vi.mock('@/features/play-redesign/cosmetics/quizMatchItems', () => ({ useMyCosmetics: () => ({ ball: null }) }));
 vi.mock('../components/AuctionSearchScene', () => ({ default: () => null }));
 
 import { Auction2Search } from '../components/Auction2Search';

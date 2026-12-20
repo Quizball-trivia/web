@@ -68,7 +68,7 @@ export function OptionCatalog({ b, initialSlot = "frames" }: { b: Browse; initia
                 <Icon className="size-4 shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-poppins text-[14px] font-semibold">{slotName(s)}</span>
-                  {s !== "coins" && s !== "helplines" && <span className="block text-[11px] text-white/45">{fill(c.ownedCount, p)}</span>}
+                  {s !== "coins" && <span className="block text-[11px] text-white/45">{fill(c.ownedCount, p)}</span>}
                 </span>
                 {unseen > 0 && <span className="rounded-full bg-brand-yellow px-1.5 text-[10px] font-extrabold text-black">{newBadge(unseen)}</span>}
               </button>
@@ -116,7 +116,7 @@ export function OptionCatalog({ b, initialSlot = "frames" }: { b: Browse; initia
       <div className="space-y-3 pt-2">
         <div className="flex items-baseline justify-between">
           <h2 className="font-poppins text-[20px] font-bold text-white">{slotName(slot)}</h2>
-          {slot !== "coins" && slot !== "helplines" && <span className="text-[12px] text-white/50">{fill(c.ownedCount, progress(all))}</span>}
+          {slot !== "coins" && <span className="text-[12px] text-white/50">{fill(c.ownedCount, progress(all))}</span>}
         </div>
         {slot === "coins" && <p className="text-[13px] text-white/60">{c.coinsCashOff}</p>}
         <SubChips slot={slot} items={all} api={api} />

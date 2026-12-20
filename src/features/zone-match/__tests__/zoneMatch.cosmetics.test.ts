@@ -8,10 +8,10 @@ import { DEFAULT_CELEBRATIONS } from '@/features/locker-games/shuffle';
 import { NO_CARDS } from '../zoneMatch3d.fx';
 import { CELEBRATION_LIST } from '../zoneMatch.celebrations';
 import { BALL_STYLES, setBallStyle } from '../zoneMatch.ballSkin';
-import { bag } from '@/features/play-redesign/helplines/helplineBag';
-import { BALL_ITEMS, BUNDLES, CELEBRATION_ITEMS, TIFO_ITEMS, bundlePrice, itemPrice, locker, ownsIn } from '@/features/play-redesign/helplines/locker';
+import { bag } from '@/features/play-redesign/cosmetics/prototypeWallet';
+import { BALL_ITEMS, BUNDLES, CELEBRATION_ITEMS, TIFO_ITEMS, bundlePrice, itemPrice, locker, ownsIn } from '@/features/play-redesign/cosmetics/locker';
 import { MATCHDAY_MIX, TIFOS, tifoScene } from '../zoneMatch.tifos';
-import { catalogueOffers, catalogueOffersBundle } from '@/features/play-redesign/helplines/quizMatchItems';
+import { catalogueOffers, catalogueOffersBundle } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import type { ZoneCatalogue } from '../api/zoneItems';
 import { SCENES } from '@/features/stadium/crowd/scenes';
 
@@ -90,8 +90,6 @@ describe('cosmetics catalogue', () => {
 describe('shop offers (server catalogue)', () => {
   const entry = (slug: string, price: number) => ({ slug, price });
   const catalogue = (ready: boolean): ZoneCatalogue => ({
-    helpline: {},
-    pack: {},
     cosmetic: { 'ball:leather': entry('zm_ball_leather', 5000), 'ball:zigzag54': entry('zm_ball_zigzag54', 5000), 'ball:amber66': entry('zm_ball_amber66', 5000) },
     bundle: { vintageClassics: entry('zm_bundle_vintage_classics', 12375) },
     ready,
@@ -127,7 +125,7 @@ describe('locker (prototype)', () => {
     const winter = BALL_ITEMS.find((i) => i.id === 'winter')!;
     expect(locker.equip('ball', 'winter')).toBe(false);
     expect(locker.buy('ball', 'winter')).toBe(true);
-    expect(JSON.parse(window.localStorage.getItem('qb.proto.helplineBag.v2')!).coins).toBe(5000 - itemPrice(winter));
+    expect(JSON.parse(window.localStorage.getItem('qb.proto.prototypeWallet.v2')!).coins).toBe(5000 - itemPrice(winter));
     expect(locker.buy('ball', 'winter')).toBe(false);
     expect(locker.equip('ball', 'winter')).toBe(true);
     expect(window.localStorage.getItem('zm-ball-style')).toBe('winter');

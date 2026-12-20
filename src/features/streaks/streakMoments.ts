@@ -16,7 +16,7 @@ export function momentForFinish(state: RewardsState): StreakMomentData | null {
     freezes: state.streak.freezes,
     freezesMax: state.streak.freezesMax,
     reward: streak.milestone
-      ? { coins: paid.reduce((n, r) => n + r.coins, 0), helplines: paid.reduce((n, r) => n + r.helplines, 0), freeze: streak.freezeEarned }
+      ? { coins: paid.reduce((n, r) => n + r.coins, 0), freeze: streak.freezeEarned }
       : null,
   };
 }

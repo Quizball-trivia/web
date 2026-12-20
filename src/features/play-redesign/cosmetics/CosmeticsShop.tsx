@@ -33,7 +33,7 @@ import {
   type CosmeticKind,
   type Locker,
 } from "./locker";
-import { GRID, H, PURPLE, PricePill, SectionHeader, StoreCard } from "./StoreHelplineOptions";
+import { GRID, H, PURPLE, PricePill, SectionHeader, StoreCard } from "./CosmeticControls";
 import { SearchGroup, SearchItem } from "@/features/store/search/StoreSearchProvider";
 import { RarityDot, asItemRarity } from "@/features/store/rarity";
 import { ROAD_COPY } from "@/features/season-road/copy";
@@ -294,7 +294,7 @@ function BundlePreview({ bundle }: { bundle: CosmeticBundle }) {
 type Pending = { kind: CosmeticKind; item: CosmeticItem } | { bundle: CosmeticBundle; price: number };
 
 /**
- * Celebrations, Balls and their bundles for the Quiz Match shop sheet (after Helplines and Packs). `canvasHost`: a
+ * Celebrations, Balls and their bundles for the Quiz Match shop sheet. `canvasHost`: a
  * positioned box exactly round the sheet's scrolling area, for the spinning balls' canvas (none: still ball pictures).
  * `onBusy`: a confirm is open (Escape closes it, not the sheet). `match`: only the items whose `<kind>:<id>` it
  * accepts (the store's search); sections left empty are left out.

@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Fixed local sprites (ball, helpline badges) inside a scaled stage. */
+/* eslint-disable @next/next/no-img-element -- Fixed local sprites (ball) inside a scaled stage. */
 
 import { memo, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -28,7 +28,7 @@ import { Presence, useSnippetFrame } from "./snippetFrame";
 
 /*
  * Quiz Match on the 320×200 snippet stage: the night stadium, the two full-body cut-outs face to face, the attack's
- * category, a question with the three helplines of the loadout (the 50/50 played), the pitch zones with the ball on their
+ * category, a question, the pitch zones with the ball on their
  * side (a duel won from there is a goal), the shot and a celebration. One rAF loop (~30 fps, only while on screen) poses the
  * figures and moves the ball with transforms; React re-renders only on the dozen beats below.
  * The question is invented — quiz content never goes in code.
@@ -42,7 +42,7 @@ const BEATS = [0, T.banner, T.card, T.tap, T.cut, T.pick, T.reveal, T.out, T.goa
 const B = { idle: 0, banner: 1, card: 2, tap: 3, cut: 4, pick: 5, reveal: 6, out: 7, goal: 8, calm: 9 } as const;
 /** Reduced motion: the reveal, held. */
 const STILL_BEAT = B.reveal;
-/** The Play page's snapshot: the reveal (seconds into the loop): question, 50/50, right answer, the rival's miss, score. */
+/** The Play page's snapshot: the reveal (seconds into the loop): question, right answer, the rival's miss, score. */
 export const QUIZ_MATCH_SNAPSHOT_T = 4.2;
 const beatAt = (t: number) => {
   let b = 0;
@@ -56,7 +56,6 @@ const RIVAL: AvatarCustomization = { skin: "skin_male_dark", jersey: "jersey_red
 const OPTIONS = ["1998", "2003", "2007", "2011"];
 const RIGHT = 1;
 const RIVAL_PICK = 2;
-const CUT = [0, 3];
 
 /* Stage-only colours (the stylised night stadium and its signage), not brand palette. */
 const STAGE = { gridLine: "rgb(42 74 138 / 0.5)", windowFrame: "#1a2340", windowLit: "#f4faff", ticker: "#ff7a1a", trophyInk: "#0b1638", youTagInk: "#0b1020", rivalTag: "#080c1c" } as const;
@@ -251,16 +250,14 @@ function Banner() {
 }
 
 function Answer({ text, i, beat }: { text: string; i: number; beat: number }) {
-  const cut = beat >= B.cut && CUT.includes(i);
   const mine = beat >= B.pick && i === RIGHT;
   const right = beat >= B.reveal && i === RIGHT;
   const theirs = beat >= B.reveal && i === RIVAL_PICK;
   return (
-    <motion.div animate={{ opacity: cut ? 0.28 : 1, scale: cut ? 0.94 : 1, backgroundColor: right ? "#38B60E" : theirs ? "rgba(224,66,66,0.85)" : mine ? "rgba(255,229,0,0.2)" : "rgba(255,255,255,0.05)" }}
+    <motion.div animate={{ backgroundColor: right ? "#38B60E" : theirs ? "rgba(224,66,66,0.85)" : mine ? "rgba(255,229,0,0.2)" : "rgba(255,255,255,0.05)" }}
       transition={{ duration: 0.25 }}
       className={cn("relative flex h-[27px] items-center justify-center rounded-[8px] border-[1.5px] text-[11.5px] font-black text-white", right || theirs ? "border-transparent" : "border-brand-yellow/80")}>
       {text}
-      {cut && <motion.span className="absolute inset-x-[10%] top-1/2 h-[2.5px] origin-left -rotate-[10deg] rounded-full bg-brand-red-soft" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.3, delay: 0.1 }} />}
       {mine && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-[5px] left-1 rounded-full bg-white px-1 text-[6px] font-black uppercase leading-[9px]" style={{ color: STAGE.youTagInk }}>You{right ? " ✓" : ""}</motion.span>}
       {theirs && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-[5px] right-1 rounded-full px-1 text-[6px] font-black uppercase leading-[9px] text-white ring-1 ring-white/50" style={{ backgroundColor: STAGE.rivalTag }}>Rival ✗</motion.span>}
     </motion.div>
@@ -279,25 +276,6 @@ function QuestionCard({ beat, still }: { beat: number; still: boolean }) {
       </div>
       <div className="grid grid-cols-2 gap-[5px] pt-[2px]">
         {OPTIONS.map((o, i) => <Answer key={o} text={o} i={i} beat={beat} />)}
-      </div>
-      <div className="flex items-center justify-center gap-1.5 border-t border-white/10 pt-[5px]">
-        <span className="text-[6px] font-bold uppercase tracking-[0.12em] text-white/45">Helplines</span>
-        <span className={cn("relative flex h-[17px] items-center gap-[3px] rounded-full border-[1.5px] pl-[1px] pr-1.5 text-[8px] font-black uppercase text-white transition-opacity",
-          beat >= B.cut ? "border-white/15 opacity-45" : "border-brand-yellow/70 bg-white/[0.06]")}>
-          <img src="/assets/helplines/fifty.webp" alt="" className="size-[13px]" draggable={false} />50/50
-          {beat === B.tap && (
-            <>
-              <motion.span className="absolute inset-0 rounded-full ring-2 ring-brand-yellow" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 1.6, opacity: 0 }} transition={{ duration: 0.3, repeat: 1 }} />
-              <motion.span className="absolute left-1/2 top-1/2 size-[11px] rounded-full bg-white/85 shadow" initial={{ x: 14, y: 16, opacity: 0 }} animate={{ x: -2, y: -2, opacity: [0, 1, 1], scale: [1, 1, 0.75] }} transition={{ duration: 0.28 }} />
-            </>
-          )}
-        </span>
-        {/* The other two helplines of the loadout, still in hand. */}
-        {["fans", "freeze"].map((id) => (
-          <span key={id} className="grid size-[17px] place-items-center rounded-full border-[1.5px] border-brand-yellow/70 bg-white/[0.06]">
-            <img src={`/assets/helplines/${id}.webp`} alt="" className="size-[13px]" draggable={false} />
-          </span>
-        ))}
       </div>
     </motion.div>
   );

@@ -203,7 +203,6 @@ export const TYPES: readonly ConceptDef[] = [
   def("type:stadium", "stadium|stadiums|ground|arena|home stadium|estadio|estadios|cancha|stade|stades|estadio|estádio|estádios|stadion|stadien|stadyum|stadyumlar|стадион|стадионы|γηπεδο|γήπεδο|σταδιο|στάδιο|სტადიონი|სტადიონები"),
   def("type:ball", "ball|balls|football|soccer ball|balon|balón|pelota|ballon|bola|fussball|fußball|top|топ|мяч|мячи|μπαλα|μπάλα|ბურთი|ბურთები"),
   def("type:card-animation", "card animation|animation|animations|trick|tricks|skill|skills|skill move|freestyle|juggling|animacion|animación|truco|trucos|regate|animacao|animação|truque|truques|geste technique|geste|trick|tricks|kunststuck|kunststück|animasyon|hareket|numara|анимация|трюк|трюки|финт|финты|κολπο|κολπα|ντριμπλα|ანიმაცია|ილეთი|ტრიუკი"),
-  def("type:helpline", "helpline|helplines|lifeline|lifelines|power up|powerup|boost|boosts|hint|comodin|comodín|comodines|ayuda|joker|jokers|aide|bonus|ajuda|curinga|hilfe|yardim|yardım|подсказка|подсказки|помощь|βοηθεια|βοήθεια|μπόνους|მინიშნება|დახმარება|ჯოკერი"),
   def("type:pack", "pack|packs|bundle|bundles|set|sets|paquete|paquetes|lote|pacote|pacotes|paket|paketi|набор|наборы|пак|πακετο|πακέτο|ნაკრები|პაკეტი"),
 ];
 

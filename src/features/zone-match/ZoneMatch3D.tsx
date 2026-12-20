@@ -28,7 +28,7 @@ import { useWebGL } from './zoneMatch3d.webgl';
 import type { SceneClock } from './zoneMatch3d.clock';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import { useZoneCopy } from './useZoneCopy';
-import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import type { StandTeams } from '@/features/stadium/Stadium3D';

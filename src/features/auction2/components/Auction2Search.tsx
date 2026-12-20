@@ -15,7 +15,7 @@ import { ARM, FULL_GROUND, FULL_W, armJoints, idlePose, mixArms } from '@/featur
 import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
 import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
-import { useMyCosmetics } from '@/features/play-redesign/helplines/quizMatchItems';
+import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { matchBallImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import { ARMS_BID, BASE_H, BASE_W, Paddle, paddleRaise } from './AuctionRoom';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type WallRect } from './AuctionRoomScene';

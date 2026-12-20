@@ -65,7 +65,7 @@ export function OptionProfileShop({ b }: { b: Browse }) {
     <div className="min-w-0 flex-1 space-y-6">
       <h2 className="hidden font-poppins text-[28px] font-semibold text-white lg:block">{slotName(slot)}</h2>
       {toolbar}
-      {(slot === "kit" || slot === "helplines") && <SubChips slot={slot} items={all} api={api} />}
+      {(slot === "kit") && <SubChips slot={slot} items={all} api={api} />}
       <MinGrid items={list} customization={b.look.customization} onSelect={detail.open} showRarity />
     </div>
   );

@@ -17,8 +17,8 @@ import { CARD_ANIMATIONS, CARD_ANIMATION_NAME_KEY, type CardAnimationId } from "
 import { moveFor, playFrame } from "@/features/card-animations/moves";
 import { STORE_FRAMES, type StoreFrameDef } from "@/features/flair/catalog";
 import { RowFlairAvatar } from "@/features/flair/FlairCards";
-import { CELEBRATION_ITEMS } from "@/features/play-redesign/helplines/locker";
-import { CelebrationFigure } from "@/features/play-redesign/helplines/CosmeticsShop";
+import { CELEBRATION_ITEMS } from "@/features/play-redesign/cosmetics/locker";
+import { CelebrationFigure } from "@/features/play-redesign/cosmetics/CosmeticsShop";
 import { RankFrameCard } from "@/features/profile/components/RankFrameCard";
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from "@/features/zone-match/AvatarFullBody";
 import { CELEBRATION_LIST } from "@/features/zone-match/zoneMatch.celebrations";

@@ -13,12 +13,10 @@ import { Check, Loader2, X } from 'lucide-react';
 import { aproximadoCopy } from '@/features/aproximado/aproximado.copy';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { RoomBackdropProps, RoomReadyGateProps } from '@/features/wordgames/RoomGameShell';
-import type { HelplineId } from '@/features/play-redesign/helplines/helplineDefs';
 import type { RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth.store';
-import { HELPLINE_IDS } from './api/zoneItems';
 import { SearchStadium3D } from './search/SearchStadium3D';
 import { mysterySeat } from './search/searchShared';
 import { retireStadiumHandoff, stadiumHandoff } from './search/stadiumHandoff';
@@ -91,8 +89,6 @@ export function zoneStadiumShows(matchId: string | null, snapshot: RoomStatePayl
   return view.phase === 'match' && (view.match.stage === 'showdown' || view.match.stage === 'idle');
 }
 
-const helplinesOf = (ids: readonly string[] | undefined): HelplineId[] | undefined =>
-  ids?.filter((id): id is HelplineId => (HELPLINE_IDS as readonly string[]).includes(id));
 
 function seatCard(seat: RoomStatePayload['seats'][number], ballId?: string | null): FutSeat {
   // The server sends the form newest first; the card reads it oldest first.
@@ -104,7 +100,7 @@ function seatCard(seat: RoomStatePayload['seats'][number], ballId?: string | nul
 }
 
 /** The room's backdrop: the search's stadium, the same scene from connecting to the VS, fading away over the draft. */
-export function ZoneMatchStadium({ matchId, snapshot, view, showing }: RoomBackdropProps<ZoneMatchServerView>) {
+export function ZoneMatchStadium({ matchId, snapshot, showing }: RoomBackdropProps<ZoneMatchServerView>) {
   const { c } = useZoneCopy();
   const authUser = useAuthStore((st) => st.user);
   const [handoff] = useState(() => stadiumHandoff(matchId));
@@ -132,13 +128,12 @@ export function ZoneMatchStadium({ matchId, snapshot, view, showing }: RoomBackd
   const oppKey = theirs && (snapshot?.lobbyId || snapshot?.status === 'active' || snapshot?.status === 'completed') ? JSON.stringify(seatCard(theirs)) : null;
   const self = useMemo(() => JSON.parse(selfKey) as FutSeat, [selfKey]);
   const opponent = useMemo(() => (oppKey ? (JSON.parse(oppKey) as FutSeat) : null), [oppKey]);
-  const helplines = helplinesOf(view?.loadouts?.you.helplines) ?? handoff?.helplines ?? [];
 
   if (!mounted) return null;
   return (
     <motion.div className={cn('fixed inset-0', showing ? 'z-40' : 'pointer-events-none z-50')} initial={false}
       animate={{ opacity: showing ? 1 : 0 }} transition={{ duration: showing ? 0 : FADE_S, ease: 'easeOut' }} aria-hidden={!showing} inert={!showing}>
-      <SearchStadium3D self={self} deck={[]} helplines={helplines} startedAt={startedAt} opponent={opponent}
+      <SearchStadium3D self={self} deck={[]} startedAt={startedAt} opponent={opponent}
         mystery={mystery} onCancel={NOOP} reveal still={handoff?.still ?? null} />
     </motion.div>
   );

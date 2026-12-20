@@ -282,11 +282,6 @@ export const DUETS: Record<CardId, Duet> = {
       { kind: 'icon', card: 'goalkeeper-gloves', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 },
     ],
   },
-  // Season 3 helplines: an icon over the owner, a hop from the rival (no duet of their own yet).
-  'ask-the-fans': { line: 'You turn to the stands — the crowd shouts its answer.', owner: { card: 'ask-the-fans', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'ask-the-fans', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
-  'freeze-frame': { line: 'You freeze the frame — five more seconds to think.', owner: { card: 'freeze-frame', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'freeze-frame', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
-  'crowd-noise': { line: 'The crowd roars — their answers shake.', owner: { card: 'crowd-noise', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'crowd-noise', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
-  'shuffle-press': { line: 'You press high — their next answers come scrambled.', owner: { card: 'shuffle-press', at: 0 }, rival: { move: 'hesitate', at: 0 }, props: [{ kind: 'icon', card: 'shuffle-press', at: 0.15, dur: 1.2, from: O(440, -10), size: 170 }] },
 
 };
 
