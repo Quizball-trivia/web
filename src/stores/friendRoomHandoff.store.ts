@@ -18,6 +18,44 @@ export const roomReceiptMark = () => receipts;
 /** Matches already over in this tab: a late or repeated `room:found` for one of them is ignored. */
 const ENDED_LIMIT = 20;
 
+/**
+ * A live room match remembered in the browser too: a guest has no connection outside game and room pages, so a reopened
+ * tab needs a reason to resolve one. Only a hint; the server's answer decides whether anything shows.
+ */
+const HINT_KEY = "qb.room.live";
+const HINT_MAX_AGE_MS = 60 * 60 * 1000;
+
+function readHint(): { matchId: string; seenAt: number } | null {
+  try {
+    const raw = window.localStorage.getItem(HINT_KEY);
+    return raw ? (JSON.parse(raw) as { matchId: string; seenAt: number }) : null;
+  } catch {
+    return null;
+  }
+}
+
+function keepHint(matchId: string): void {
+  try {
+    window.localStorage.setItem(HINT_KEY, JSON.stringify({ matchId, seenAt: Date.now() }));
+  } catch {
+    // storage unavailable (private mode): this tab still has the pointer
+  }
+}
+
+function dropHint(matchId?: string): void {
+  try {
+    if (!matchId || readHint()?.matchId === matchId) window.localStorage.removeItem(HINT_KEY);
+  } catch {
+    // storage unavailable: nothing was kept
+  }
+}
+
+/** Whether this browser was in a room match recently (so a guest identity is worth resolving). */
+export function remembersRoomMatch(): boolean {
+  const hint = readHint();
+  return !!hint && Date.now() - hint.seenAt < HINT_MAX_AGE_MS;
+}
+
 interface FriendRoomHandoffState {
   found: FriendRoomHandoff | null;
   /**
@@ -32,7 +70,9 @@ interface FriendRoomHandoffState {
   lastAnswerLive: boolean;
   /** Database time of the read behind the latest answer (null from older servers). */
   lastAnswerAsOf: number | null;
-  answered: (live: boolean, asOf?: number | null) => void;
+  /** The match the latest answer pointed at: it says nothing about any other one. */
+  lastAnswerMatchId: string | null;
+  answered: (live: boolean, asOf?: number | null, matchId?: string | null) => void;
   /** Identity changed (sign-in / sign-out): nothing about the previous player's room may steer the new one. */
   reset: () => void;
   setFound: (payload: RoomFoundPayload) => void;
@@ -45,23 +85,28 @@ interface FriendRoomHandoffState {
   setSittingOut: (value: { matchId: string; lobbyId: string } | null) => void;
 }
 
-const initial = { found: null, sittingOut: null, endedIds: [] as string[], answers: 0, lastAnswerLive: false, lastAnswerAsOf: null };
+const initial = { found: null, sittingOut: null, endedIds: [] as string[], answers: 0, lastAnswerLive: false, lastAnswerAsOf: null, lastAnswerMatchId: null };
 
 export const useFriendRoomHandoffStore = create<FriendRoomHandoffState>()((set) => ({
   ...initial,
-  answered: (live, asOf = null) => set((state) => ({ answers: state.answers + 1, lastAnswerLive: live, lastAnswerAsOf: asOf })),
+  answered: (live, asOf = null, matchId = null) => set((state) => ({ answers: state.answers + 1, lastAnswerLive: live, lastAnswerAsOf: asOf, lastAnswerMatchId: matchId })),
   // `answers` keeps counting up: a screen waiting for "an answer after I asked" must not see the counter go back.
-  reset: () => set((state) => ({ ...initial, answers: state.answers })),
+  reset: () => {
+    dropHint();
+    set((state) => ({ ...initial, answers: state.answers }));
+  },
   setFound: (payload) => set((state) => {
     if (state.endedIds.includes(payload.matchId)) return state;
     const sittingOut = state.sittingOut?.matchId === payload.matchId ? state.sittingOut : null;
     receipts += 1;
+    if (!sittingOut) keepHint(payload.matchId);
     // A confirmation of the same match (room:active) keeps the start time its room:found carried.
     const startedAt = payload.startedAt ?? (state.found?.matchId === payload.matchId ? state.found.startedAt : undefined);
     return { found: { ...payload, startedAt, receivedAt: Date.now(), seq: receipts }, sittingOut };
   }),
   consume: (matchId) => set((state) => (state.found?.matchId === matchId ? { found: null } : state)),
   ended: (matchId) => set((state) => {
+    dropHint(matchId);
     const clearsSittingOut = Boolean(matchId && state.sittingOut?.matchId === matchId);
     return {
       found: !matchId || state.found?.matchId === matchId ? null : state.found,
@@ -72,6 +117,7 @@ export const useFriendRoomHandoffStore = create<FriendRoomHandoffState>()((set) 
   setSittingOut: (value) => set((state) => {
     if (value && state.endedIds.includes(value.matchId)) return state;
     if (state.sittingOut?.matchId === value?.matchId) return state;
+    if (value) dropHint(value.matchId);
     return { sittingOut: value };
   }),
 }));

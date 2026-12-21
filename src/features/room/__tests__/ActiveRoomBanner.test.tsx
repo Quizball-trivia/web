@@ -2,13 +2,15 @@ import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import en from "@/messages/en.json";
+import { useAuthStore } from "@/stores/auth.store";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
 import { ActiveRoomBanner } from "../ActiveRoomBanner";
 
-const env = vi.hoisted(() => ({ path: "/play", connected: true, emit: vi.fn() }));
+const env = vi.hoisted(() => ({ path: "/play", connected: true, owner: "u1" as string | null, emit: vi.fn(), guest: vi.fn() }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), usePathname: () => env.path }));
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => ({ emit: env.emit }) }));
 vi.mock("@/lib/realtime/connection-health", () => ({ useRealtimeConnectionHealth: () => ({ connected: env.connected }) }));
+vi.mock("@/lib/realtime/realtime-principal", () => ({ useRealtimePrincipal: () => ({ userId: env.owner }), ensureGuestPrincipal: env.guest }));
 
 const store = () => useFriendRoomHandoffStore.getState();
 const found = (matchId: string) => store().setFound({ matchId, game: "zone_match", lobbyId: "l1" } as never);
@@ -18,7 +20,9 @@ describe("the way back into a running room match", () => {
   beforeEach(() => {
     store().reset();
     useFriendRoomHandoffStore.setState({ endedIds: [] });
-    env.path = "/play"; env.connected = true; env.emit.mockClear();
+    window.localStorage.clear();
+    useAuthStore.setState({ status: "authenticated" });
+    env.path = "/play"; env.connected = true; env.owner = "u1"; env.emit.mockClear(); env.guest.mockClear();
   });
 
   it("asks the server first and shows the link only on its word", () => {
@@ -26,7 +30,7 @@ describe("the way back into a running room match", () => {
     render(<ActiveRoomBanner />);
     expect(env.emit).toHaveBeenCalledWith("room:pointer");
     expect(link()).toBeNull();
-    act(() => { found("m1"); store().answered(true, 1); });
+    act(() => { found("m1"); store().answered(true, 1, "m1"); });
     expect(link()).toHaveAttribute("href", "/sala/m1");
     act(() => store().ended("m1"));
     expect(link()).toBeNull();
@@ -51,7 +55,60 @@ describe("the way back into a running room match", () => {
     found("m1");
     store().setSittingOut({ matchId: "m1", lobbyId: "l1" });
     render(<ActiveRoomBanner />);
-    act(() => store().answered(true, 1));
+    act(() => store().answered(true, 1, "m1"));
     expect(link()).toBeNull();
+  });
+
+  it("an answer about another live match does not vouch for this one", () => {
+    found("m1");
+    render(<ActiveRoomBanner />);
+    act(() => store().answered(true, 1, "minuto-2"));
+    expect(link()).toBeNull();
+  });
+
+  it("goes while offline and after sign-out, and asks again on the way back", () => {
+    found("m1");
+    const { rerender } = render(<ActiveRoomBanner />);
+    act(() => store().answered(true, 1, "m1"));
+    expect(link()).not.toBeNull();
+    env.connected = false; rerender(<ActiveRoomBanner />);
+    expect(link()).toBeNull();
+    env.connected = true; rerender(<ActiveRoomBanner />);
+    expect(link()).toBeNull();
+    expect(env.emit).toHaveBeenCalledTimes(2);
+    act(() => store().answered(true, 2, "m1"));
+    expect(link()).not.toBeNull();
+    env.owner = null; rerender(<ActiveRoomBanner />);
+    expect(link()).toBeNull();
+  });
+
+  it("an unanswered question is asked again, a few times at most, and never after an answer", () => {
+    vi.useFakeTimers();
+    try {
+      found("m1");
+      const first = render(<ActiveRoomBanner />);
+      act(() => { vi.advanceTimersByTime(60_000); });
+      expect(env.emit).toHaveBeenCalledTimes(4);
+      first.unmount(); env.emit.mockClear();
+      render(<ActiveRoomBanner />);
+      act(() => store().answered(true, 1, "m1"));
+      act(() => { vi.advanceTimersByTime(60_000); });
+      expect(env.emit).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("a guest who reopens the site mid-match gets an identity back; one who was in no match, or whose match ended, does not", () => {
+    useAuthStore.setState({ status: "anonymous" });
+    env.owner = null;
+    const none = render(<ActiveRoomBanner />);
+    expect(env.guest).not.toHaveBeenCalled();
+    none.unmount();
+    found("m1");
+    const running = render(<ActiveRoomBanner />);
+    expect(env.guest).toHaveBeenCalledTimes(1);
+    running.unmount(); env.guest.mockClear();
+    act(() => store().ended("m1"));
+    render(<ActiveRoomBanner />);
+    expect(env.guest).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { wordSharedCopy } from "@/features/wordgames/copy";
@@ -10,7 +11,7 @@ const health = vi.hoisted(() => ({ phase: "connected" }));
 vi.mock("@/lib/realtime/connection-health", async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => health }));
 vi.mock("@/features/online-kit/useRankStakes", () => ({ useRankStakes: () => null }));
 vi.mock("@/lib/sounds/gameSounds", () => ({ isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn(), toggleMute: () => true }));
-vi.mock("../ZoneMatchStage", () => ({ ZoneMatchStage: ({ onQuit }: { onQuit: () => void }) => <button type="button" onClick={onQuit}>x</button> }));
+vi.mock("../ZoneMatchStage", () => ({ ZoneMatchStage: ({ onQuit, notice }: { onQuit: () => void; notice?: ReactNode }) => <><button type="button" onClick={onQuit}>x</button>{notice}</> }));
 vi.mock("../ZoneMatchShootout", () => ({ ZoneMatchShootout: ({ onQuit }: { onQuit: () => void }) => <button type="button" onClick={onQuit}>x</button> }));
 vi.mock("../zoneMatch.replay", () => ({ noteGoal: vi.fn(), goalsOf: () => [] }));
 
@@ -56,11 +57,25 @@ describe("leaving a Kick Off match", () => {
     expect(leave).not.toHaveBeenCalled();
   });
 
-  it("says so when the connection is lost", async () => {
-    const { rerender } = render(board("play", vi.fn()));
+  it("a yes tapped while the question fades out after the deciding kick does not leave", () => {
+    const leave = vi.fn();
+    const { rerender } = render(board("shootout", leave, { winner: null }));
+    fireEvent.click(screen.getByText("x"));
+    const yes = screen.getByRole("button", { name: copy.leaveYes });
+    // Radix keeps the closing dialog mounted while its animation runs.
+    const styles = vi.spyOn(window, "getComputedStyle").mockImplementation(() => ({ animationName: yes.closest("[data-state=closed]") ? "exit" : "enter", display: "block", getPropertyValue: () => "" }) as never);
+    rerender(board("shootout", leave, { winner: "player" }));
+    expect(yes.isConnected).toBe(true);
+    fireEvent.click(yes);
+    styles.mockRestore();
+    expect(leave).not.toHaveBeenCalled();
+  });
+
+  it.each([["play", undefined], ["shootout", { winner: null }]])("says so when the connection is lost in %s", async (stage, shootout) => {
+    const { rerender } = render(board(stage, vi.fn(), shootout));
     expect(screen.queryByText(en.common.offlineReconnecting)).toBeNull();
     health.phase = "reconnecting";
-    rerender(board("play", vi.fn()));
+    rerender(board(stage, vi.fn(), shootout));
     expect(await screen.findByText(en.common.offlineReconnecting, undefined, { timeout: 3_000 })).toBeInTheDocument();
   });
 });

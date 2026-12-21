@@ -321,6 +321,14 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     && !scenePainted && playAt !== null && tick.cover;
   // The coin toss, in one place from its own stage through the cover (the same toss, not a second one starting over).
   const tossLayer = state.stage === 'lineup' || coverKickoff;
+  // On the board the notices sit under its HUD, whose height changes with the playstyles and effects.
+  const noticeInStage = state.stage === 'play' && !tossLayer;
+  const notices = (
+    <div className="flex flex-col items-center gap-2 px-4">
+      <GameConnectionIndicator inline />
+      <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
+    </div>
+  );
 
   // The play screen has its own speaker button; every other screen with the soundtrack on shows this one (not the versus screen: the rival's flag is there).
   const speaker = musicOn && !(SEASON_3_ENABLED && state.stage === 'showdown') && (
@@ -427,6 +435,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       <>
       <ZoneMatchStage
         opponentAnswered={view.opponentAnswered}
+        notice={noticeInStage ? notices : null}
         state={state}
         player={seats.player}
         opponent={seats.opponent}
@@ -502,12 +511,14 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           }}</ZoneNow>
         </div>
       )}
-      {/* Below the header, clear of the score and the clock; above the coin toss. */}
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[75] flex flex-col items-center gap-2 px-4">
-        <GameConnectionIndicator inline />
-        <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
-      </div>
-      <ZoneMatchLeaveDialog open={leaving} onOpenChange={(open) => setLeaveAsked(open ? state.stage : null)} onLeave={room.leave} />
+      {/* Clear of the score and the clock (in penalties also of the pips and who shoots); above the coin toss. */}
+      {!noticeInStage && (
+        <div className={cn('pointer-events-none fixed inset-x-0 z-[75]', state.stage === 'shootout' ? 'top-[calc(env(safe-area-inset-top,0px)+144px)]' : 'top-[calc(env(safe-area-inset-top,0px)+76px)]')}>
+          {notices}
+        </div>
+      )}
+      {/* The dialog stays clickable while it fades out: a yes given after the question closed must not leave. */}
+      <ZoneMatchLeaveDialog open={leaving} onOpenChange={(open) => setLeaveAsked(open ? state.stage : null)} onLeave={() => { if (leaving) room.leave(); }} />
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>

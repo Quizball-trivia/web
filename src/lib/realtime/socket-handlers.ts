@@ -289,7 +289,7 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
       handoff.ended();
     }
     if (lastActiveRead) lastActiveRead.accepted = true;
-    useFriendRoomHandoffStore.getState().answered(Boolean(data), meta?.asOf ?? null);
+    useFriendRoomHandoffStore.getState().answered(Boolean(data), meta?.asOf ?? null, data?.matchId ?? null);
   });
   // Sent on every connect: the server's word on whether this player sits out their room's running match.
   socket.on('room:sitting_out', (data: RoomSittingOutPayload | null, meta?: RoomPointerMeta) => {
@@ -310,8 +310,14 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     }
   });
   socket.on('room:state', (data: RoomStatePayload) => {
-    if (data.status !== 'completed' && data.status !== 'cancelled') return;
     const handoff = useFriendRoomHandoffStore.getState();
+    if (data.status !== 'completed' && data.status !== 'cancelled') {
+      // Left on another device while the others play on: this tab may be on a page without the match screen.
+      if (data.lobbyId && data.me?.active === false && handoff.found?.matchId === data.matchId) {
+        handoff.setSittingOut({ matchId: data.matchId, lobbyId: data.lobbyId });
+      }
+      return;
+    }
     const firstEnd = !handoff.endedIds.includes(data.matchId);
     // A newer match of the same room is known (started after this one): this end says nothing about the room now.
     const newer = [handoff.found, handoff.sittingOut].some((p) => p && p.lobbyId === data.lobbyId && p.matchId !== data.matchId);

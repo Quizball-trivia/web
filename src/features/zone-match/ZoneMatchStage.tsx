@@ -125,6 +125,7 @@ export function ZoneMatchStage({
   onHomeCategory,
   onPickCategory,
   opponentAnswered = false,
+  notice = null,
 }: {
   state: MatchState;
   /** The clock to count down against; omitted, the room's (ZoneClockContext), read only by the parts that count. */
@@ -144,6 +145,8 @@ export function ZoneMatchStage({
   onPickCategory: (categoryId: string) => void;
   /** Online: the other side has answered the open question (their answer itself stays hidden). */
   opponentAnswered?: boolean;
+  /** Connection and inactivity notices, right under the HUD whatever its height. */
+  notice?: ReactNode;
 }) {
   const { locale } = useLocale();
   const { c } = useZoneCopy();
@@ -332,6 +335,7 @@ export function ZoneMatchStage({
             <StandingEffects state={state} opponentName={opponent.name} />
           </div>
         </div>
+        {notice}
       </div>
 
       {/* The step overlay: over the 3D view, under the HUD; it fades in for each step, cross-fades between the steps

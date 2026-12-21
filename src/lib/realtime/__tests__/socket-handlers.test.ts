@@ -554,6 +554,17 @@ describe('registerSocketHandlers', () => {
     expect(useFriendRoomHandoffStore.getState().found?.matchId).toBe('NEW');
   });
 
+  it('a live snapshot of a match this player left elsewhere marks it as left; another match or an active seat does not', () => {
+    registerSocketHandlers();
+    const store = () => useFriendRoomHandoffStore.getState();
+    store().setFound({ matchId: 'F1', game: 'darts', lobbyId: 'L20' } as never);
+    const snap = (matchId: string, active: boolean) => mockSocket.fire('room:state' as never, { matchId, lobbyId: 'L20', status: 'active', serverNow: ENDED_AT, me: { active } } as never);
+    snap('F1', true); snap('F0', false);
+    expect(store().sittingOut).toBeNull();
+    snap('F1', false);
+    expect(store().sittingOut).toEqual({ matchId: 'F1', lobbyId: 'L20' });
+  });
+
   it('review round 5 (#4): the sitting-out half of an ignored (older) reply changes nothing', () => {
     registerSocketHandlers();
     mockSocket.fire('room:active' as never, null as never, { asOf: 20_000 } as never);
