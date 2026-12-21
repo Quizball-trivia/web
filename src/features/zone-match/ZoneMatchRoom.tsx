@@ -480,7 +480,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       {state.stage !== 'play' && speaker}
       {tossLayer && (
         // The whole screen, outside the room shell's column (owner 2026-12-21); the speaker stays above it.
-        <div className={cn('fixed inset-0 z-[70] overflow-hidden', state.stage !== 'lineup' && 'bg-surface-page')} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
+        <div className={cn('fixed inset-0 z-[70] overflow-y-auto overflow-x-hidden', state.stage !== 'lineup' && 'bg-surface-page')} data-zm-kickoff-cover={state.stage === 'lineup' ? undefined : true}>
           <ZoneNow>{(now) => {
             const lineup = state.stage === 'lineup';
             const msLeft = state.advanceAt === null ? null : state.advanceAt - now;

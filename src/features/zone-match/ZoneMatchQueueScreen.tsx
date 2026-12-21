@@ -39,7 +39,7 @@ export function ZoneMatchQueueScreen() {
   const { c, locale } = useZoneCopy();
   // Guests may queue in the beta: without a principal the socket never connects — and the connection itself is
   // driven here (nothing else on this screen opens it).
-  useEnsureGuestPrincipal(locale);
+  const guestStatus = useEnsureGuestPrincipal(locale);
   const principal = useRealtimePrincipal();
   const items = useQuizMatchItems();
   const ballId = items.signedIn && items.my?.balls.includes(items.my.ball) ? items.my.ball : null;
@@ -66,6 +66,8 @@ export function ZoneMatchQueueScreen() {
   const [resumeChecked, setResumeChecked] = useState(false);
   const started = useRef(false);
   const matchedRef = useRef(false);
+  // The player pressed Cancel and is on the way out: nothing the queue says afterwards moves this screen.
+  const leftRef = useRef(false);
   // The match this screen accepted (and when its search began): the found stadium stays until the room opens.
   const [found, setFound] = useState<{ matchId: string; startedAt: number } | null>(null);
   const [stalled, setStalled] = useState(false);
@@ -105,7 +107,7 @@ export function ZoneMatchQueueScreen() {
     };
     const toMatch = (matchId: string) => {
       // The same match delivered again (another tab, a resync): already on its way.
-      if (acceptedRef.current === matchId) return;
+      if (acceptedRef.current === matchId || leftRef.current) return;
       acceptedRef.current = matchId;
       matchedRef.current = true;
       const a0 = attemptRef.current;
@@ -128,6 +130,7 @@ export function ZoneMatchQueueScreen() {
       if (SEASON_3_ENABLED && !matchedRef.current) routerRef.current.replace('/play');
     };
     const onState = (payload: ZoneMatchSearchStatePayload) => {
+      if (leftRef.current) return;
       const follow = followRef.current;
       if (follow && (payload.attemptId === follow.id || (!!payload.searchId && payload.searchId === follow.searchId))) {
         followRef.current = null;
@@ -140,9 +143,12 @@ export function ZoneMatchQueueScreen() {
           // The server's answer about a session state left over from before may name a match long played; the match
           // announced live (not this screen's question) is the search becoming one now.
           toMatch(payload.matchId);
-        } else if (SEASON_3_ENABLED) {
-          // A stale session no longer has a search to follow. Start our own.
+        } else if (SEASON_3_ENABLED && payload.attemptId === follow.id) {
+          // The server's answer to this screen's question: the session named a search that is gone. Start our own.
           setResumeChecked(true);
+        } else if (SEASON_3_ENABLED) {
+          // The followed search ended elsewhere (cancelled in another tab): the player left it, so this screen goes too.
+          exitSearch();
         }
         return;
       }
@@ -176,11 +182,25 @@ export function ZoneMatchQueueScreen() {
       }
       socket.emit('zone:search_sync', { searchId: a.searchId, attemptId: a.id });
     };
+    // The server refused this screen's start (queue off, an outdated client, a busy or rate-limited session, a match or
+    // a search elsewhere): it never answers with 'idle', and nothing was queued to show.
+    const onRefused = () => {
+      const a = attemptRef.current;
+      if (!a || a.searchId || matchedRef.current || leftRef.current) return;
+      socket.emit('zone:search_cancel', { searchId: '*', attemptId: a.id });
+      exitSearch();
+    };
+    const onError = (e: { code?: string }) => { if (e.code?.startsWith('ZONE_')) onRefused(); };
+    const onBlocked = (b: { operation?: string }) => { if (b.operation === 'zone:search_start') onRefused(); };
     socket.on('zone:search_state', onState);
     socket.on('connect', onConnect);
+    socket.on('error', onError);
+    socket.on('session:blocked', onBlocked);
     return () => {
       socket.off('zone:search_state', onState);
       socket.off('connect', onConnect);
+      socket.off('error', onError);
+      socket.off('session:blocked', onBlocked);
       // Leaving the page (back navigation, a different screen) must not leave the search running — unless we are
       // leaving BECAUSE a match was found. By attempt id: this screen's own search goes; one it only followed (another
       // tab started it) stays with that tab.
@@ -215,25 +235,60 @@ export function ZoneMatchQueueScreen() {
   }, [setAttempt]);
 
   const loading = principal.kind === 'none';
+  /**
+   * Season 3 starts the search by itself, but only once this connection's session state is in: a search or a match
+   * the account already has (a reload, another tab, a reconnect) is followed instead of a second start. No session
+   * state within a moment of connecting (an older server, a lost message): the screen does not wait for ever.
+   */
+  const [sessionReady, setSessionReady] = useState(false);
+  useEffect(() => {
+    if (!SEASON_3_ENABLED) return;
+    const socket = getSocket();
+    let timer = 0;
+    const ready = (after: number) => { window.clearTimeout(timer); timer = window.setTimeout(() => setSessionReady(true), after); };
+    const onSession = () => ready(0);
+    const onConnect = () => ready(1500);
+    const onDisconnect = () => { window.clearTimeout(timer); setSessionReady(false); };
+    socket.on('session:state', onSession);
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    if (socket.connected) ready(useRealtimeMatchStore.getState().sessionState ? 0 : 1500);
+    return () => {
+      window.clearTimeout(timer);
+      socket.off('session:state', onSession);
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+    };
+  }, []);
+  // No guest identity to play under (the server refused one): there is nothing to search with.
+  useEffect(() => {
+    if (SEASON_3_ENABLED && loading && guestStatus === 'refused') routerRef.current.replace('/play');
+  }, [loading, guestStatus]);
   // Play online is the confirmation. Defer the emit until the route is mounted
   // so a Strict Mode mount/cleanup or a quick Back cannot leave a queued start.
   useEffect(() => {
-    if (!SEASON_3_ENABLED || loading || attempt || found) return;
+    if (!SEASON_3_ENABLED || loading || !sessionReady || attempt || found) return;
     const timer = window.setTimeout(() => {
-      if (started.current || attemptRef.current || matchedRef.current || followRef.current) return;
+      if (started.current || leftRef.current || attemptRef.current || matchedRef.current || followRef.current) return;
       started.current = true;
       findMatch();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [loading, attempt, found, resumeChecked, findMatch]);
+  }, [loading, sessionReady, attempt, found, resumeChecked, findMatch]);
 
   const cancel = useCallback(() => {
     // The screen keeps 'searching' until the server confirms idle: a cancel the server missed must not leave a
     // hidden search that pairs behind the player's back.
     const a = attemptRef.current;
     if (!a?.searchId && SEASON_3_ENABLED) {
-      // Unmount cleanup cancels an unanswered start by attempt id.
+      // No search id yet (the start is unanswered, or a followed search is still being asked about): cancelled now,
+      // by attempt id (fenced, so it can never queue) or by the followed search's id, and nothing after moves us.
+      leftRef.current = true;
       started.current = true;
+      const socket = getSocket();
+      const f = followRef.current;
+      if (a) socket.emit('zone:search_cancel', { searchId: '*', attemptId: a.id });
+      else if (f) socket.emit('zone:search_cancel', { searchId: f.searchId, attemptId: f.id });
       routerRef.current.replace('/play');
       return;
     }

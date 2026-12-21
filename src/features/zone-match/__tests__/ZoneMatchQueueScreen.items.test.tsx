@@ -38,12 +38,24 @@ vi.mock("@/features/play-redesign/cosmetics/quizMatchItems", () => ({
 
 import { ZoneMatchQueueScreen } from "../ZoneMatchQueueScreen";
 import { retireStadiumHandoff, stadiumHandoff } from "../search/stadiumHandoff";
+import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 
 const starts = () => socket.emitted.filter(([name]) => name === "zone:search_start").map(([, p]) => p!);
-const searching = () => waitFor(() => expect(starts()).toHaveLength(1));
+const cancels = () => socket.emitted.filter(([name]) => name === "zone:search_cancel").map(([, p]) => p!);
+// The search starts once this connection's session state is in.
+const searching = async () => {
+  act(() => socket.fire("session:state", {}));
+  await waitFor(() => expect(starts()).toHaveLength(1));
+};
+const followSession = (queueSearchId: string) =>
+  act(() => useRealtimeMatchStore.setState({ sessionState: { queueSearchId } as never }));
 
 describe("Kick Off queue (Season 3)", () => {
-  beforeEach(() => { socket.reset(); replace.mockClear(); account.signedIn = true; account.lockerFailed = false; sessionStorage.clear(); });
+  beforeEach(() => {
+    socket.reset(); replace.mockClear(); account.signedIn = true; account.lockerFailed = false; sessionStorage.clear();
+    socket.connected = true;
+    useRealtimeMatchStore.setState({ sessionState: null });
+  });
 
   it("searches immediately with only the attempt id", async () => {
     render(<StrictMode><ZoneMatchQueueScreen /></StrictMode>);
@@ -84,13 +96,63 @@ describe("Kick Off queue (Season 3)", () => {
     expect(starts()).toHaveLength(1);
   });
 
-  it("cancels a pending start when leaving before the first answer", async () => {
-    const { unmount } = render(<ZoneMatchQueueScreen />);
+  it("cancels a pending start at once and ignores what the queue says after", async () => {
+    render(<ZoneMatchQueueScreen />);
     await searching();
+    const attemptId = starts()[0].attemptId;
     fireEvent.click(document.querySelector("[data-searching]")!);
     expect(replace).toHaveBeenCalledWith("/play");
-    unmount();
-    expect(socket.emitted).toContainEqual(["zone:search_cancel", { searchId: "*", attemptId: starts()[0].attemptId }]);
+    expect(cancels()).toEqual([{ searchId: "*", attemptId }]);
+    act(() => socket.fire("zone:search_state", { state: "matched", searchId: "s1", attemptId, matchId: "m1" }));
+    expect(replace).not.toHaveBeenCalledWith("/sala/m1");
+  });
+
+  it("does not start before this connection's session state is in", async () => {
+    render(<ZoneMatchQueueScreen />);
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(starts()).toHaveLength(0);
+    await searching();
+  });
+
+  it.each([
+    ["error", { code: "ZONE_QUEUE_UNAVAILABLE", message: "off" }],
+    ["session:blocked", { reason: "ACTIVE_MATCH", message: "busy", operation: "zone:search_start" }],
+  ])("leaves when the server refuses the start (%s)", async (event, payload) => {
+    render(<ZoneMatchQueueScreen />);
+    await searching();
+    act(() => socket.fire(event, payload));
+    expect(replace).toHaveBeenCalledWith("/play");
+    expect(cancels()).toEqual([{ searchId: "*", attemptId: starts()[0].attemptId }]);
+  });
+
+  it("ignores a refusal of another operation", async () => {
+    render(<ZoneMatchQueueScreen />);
+    await searching();
+    act(() => socket.fire("session:blocked", { reason: "ACTIVE_MATCH", message: "busy", operation: "lobby:create" }));
+    act(() => socket.fire("error", { code: "MATCH_ABANDONED", message: "x" }));
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("follows the account's search, and starts its own when the server says it is gone", async () => {
+    render(<ZoneMatchQueueScreen />);
+    followSession("s9");
+    act(() => socket.fire("session:state", {}));
+    const sync = socket.emitted.find(([name]) => name === "zone:search_sync")?.[1];
+    expect(sync).toMatchObject({ searchId: "s9" });
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(starts()).toHaveLength(0);
+    act(() => socket.fire("zone:search_state", { state: "idle", searchId: "s9", attemptId: sync!.attemptId }));
+    await waitFor(() => expect(starts()).toHaveLength(1));
+  });
+
+  it("leaves when the followed search is cancelled in another tab", async () => {
+    render(<ZoneMatchQueueScreen />);
+    followSession("s9");
+    act(() => socket.fire("session:state", {}));
+    act(() => socket.fire("zone:search_state", { state: "idle", searchId: "s9" }));
+    expect(replace).toHaveBeenCalledWith("/play");
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(starts()).toHaveLength(0);
   });
 
   it("a guest plays without helplines", async () => {

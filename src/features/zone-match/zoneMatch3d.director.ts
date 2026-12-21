@@ -1334,8 +1334,8 @@ const KEEPER_ARMS_FLARE: ArmPose = { L: reachArm('L', 16, 120, 200, 'glove'), R:
 /** Set: elbows low by the sides, forearms up and out, gloves open at chest height with the fingers up and the wrists
  *  straight (owner 2026-12-21: the old hands-on-hips set read wrong). Angles: 0 points down the body, 180 up. */
 const KEEPER_ARMS_SET: ArmPose = {
-  L: { upper: -28, fore: 208, hand: 196, shape: 'glove' },
-  R: { upper: 28, fore: 152, hand: 164, shape: 'glove' },
+  L: { upper: -12, fore: 232, hand: 200, shape: 'glove' },
+  R: { upper: 12, fore: 128, hand: 160, shape: 'glove' },
 };
 /** Gloves worn outside a dive: set and ready in goal (palms out at the waist), or carried by the sides elsewhere. */
 export const GLOVED_ARMS: Record<'ready' | 'down', ArmPose> = {

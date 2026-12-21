@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { FutReaction } from '../ZoneMatchFutCard';
-import { Prop, duetAnchorPoint, duetArtScale, toReaction } from '../duets/DuetStage';
+import { FUT_CUTOUT_AREA, Prop, duetAnchorPoint, duetArtScale, toReaction } from '../duets/DuetStage';
 import type { DuetAnchor } from '../zoneMatch.duets';
 import { RALLY, rallyPlayLength, type RallyPlay } from './rallyPlays';
 
@@ -42,7 +42,7 @@ export function useRally(active: boolean): { reactions: Record<DuelSide, FutReac
 /** The ball's flights between two cards `width` wide, `gap` apart (laid over them, same box). */
 export function RallyFlights({ play, width, gap }: { play: LivePlay | null; width: number; gap: number }) {
   if (!play) return null;
-  const point = (a: DuetAnchor) => duetAnchorPoint(a, play.owner, width, gap);
+  const point = (a: DuetAnchor) => duetAnchorPoint(a, play.owner, width, gap, FUT_CUTOUT_AREA);
   const scale = duetArtScale(width);
   return (
     <div key={play.key} className="pointer-events-none absolute inset-0" style={{ zIndex: 20 }}>
