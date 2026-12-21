@@ -64,8 +64,8 @@ const nextConfig: NextConfig = {
   // Next inlines a NEXT_PUBLIC_ variable only when it is set. This one is inlined unset too, so the bundler can drop
   // the hidden game's page texts (src/lib/seo/season3-game-pages.ts).
   env: { NEXT_PUBLIC_S3_FOOTBALL_CHESS: process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS ?? "" },
-  // Keep the preview webpack worker within Vercel’s memory limit. Production retains source maps.
-  productionBrowserSourceMaps: process.env.VERCEL_ENV !== "preview",
+  // Off everywhere: with source maps the Season 3 app no longer builds within Vercel's 8 GB (production OOM 2026-12-21).
+  productionBrowserSourceMaps: false,
   // A custom webpack hook (the staging experiments below) turns Next's separate build worker off by default, so the
   // client, server and edge compiles share one heap: the Season 3 app no longer fits in it (staging OOM 2026-12-11).
   ...(startupRequestLimitEnabled(process.env) || deferredShellChromeEnabled(process.env)
