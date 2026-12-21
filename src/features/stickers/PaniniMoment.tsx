@@ -41,7 +41,7 @@ type Step = { grant: StickerGrant; preview?: boolean };
 /**
  * After a finish, over the game's own result screen: each Panini card that dropped falls in face down, turns over
  * and shines; each pack earned (rank tier, Road level) can be opened on the spot or kept for the album. Nothing new:
- * closes at once and the reward sheet follows.
+ * closes at once.
  */
 export function PaniniMoment({ onClose, forcePreview = false }: { onClose: () => void; forcePreview?: boolean }) {
   const { t } = useLocale();

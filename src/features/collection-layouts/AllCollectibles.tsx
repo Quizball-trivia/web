@@ -18,7 +18,7 @@ import type { AvatarCustomization } from "@/types/game";
 import { FAMILY, FAMILY_ORDER, SLOT_NAME, byClosest, countOwned, nextUp, type Collectible, type Family } from "./model";
 import { OwnSwitcher, PreviewProvider } from "./ProfileCollectionPreview";
 import { asTabLayout, COLLECTION_LAYOUT_PREVIEW, profileHref } from "./preview";
-import { Bar, Lock, Tap, Thing, TierTag, albumCount, useKindWord, useHow, useLab } from "./shared";
+import { Bar, Lock, Tap, Thing, TierTag, albumCount, newFirst, useHow, useIsNew, useKindWord, useLab } from "./shared";
 
 type View = "type" | "source";
 type Filter = "all" | "earned" | "locked";
@@ -48,7 +48,8 @@ export function AllCollectiblesPage() {
   const album = usePlayerAlbum(ownerId, isSelf ? user?.country ?? null : visited.data?.country ?? null);
   if (!ownerId) return <div className="mx-auto mt-10 h-40 max-w-[1240px] animate-pulse rounded-[18px] bg-white/[0.04]" />;
   return (
-    <PreviewProvider layout={layout} owner={{ id: ownerId, name, customization: customization ?? null, album, isSelf }}>
+    // One group, the album or only what is still to earn would hide what is new: those views leave it waiting.
+    <PreviewProvider layout={layout} owner={{ id: ownerId, name, customization: customization ?? null, album, isSelf }} takeNew={!params.get("group") && params.get("filter") !== "locked"}>
       {(data) => (
         <>
           <Catalogue back={profileHref(layout, isSelf ? null : ownerId)} loading={data.loading} />
@@ -209,7 +210,8 @@ const PREVIEW_ROWS = 3;
 
 function Group({ def, items, filter, preview, onAll, headed }: { def: GroupDef; items: Collectible[]; filter: Filter; preview: boolean; onAll: () => void; headed: boolean }) {
   const { t } = useLocale();
-  const earned = items.filter((c) => c.owned).sort(byClosest);
+  const isNew = useIsNew();
+  const earned = newFirst(items.filter((c) => c.owned).sort(byClosest), isNew);
   const locked = items.filter((c) => !c.owned).sort(byClosest);
   const rows = preview ? locked.slice(0, PREVIEW_ROWS) : locked;
   const cards = preview ? earned.slice(0, 6) : earned;

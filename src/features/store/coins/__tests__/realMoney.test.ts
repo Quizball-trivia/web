@@ -145,6 +145,41 @@ describe("real-money store views", () => {
     expect(checkoutSessionFromParams(new URLSearchParams("purchase=success&session=cs_../x"))).toBeNull();
   });
 
+  describe("a jersey in a bundle (an avatar part, not a game cosmetic)", () => {
+    const JERSEY = product("avatar_jersey_gold_champion", "avatar", 10000, { avatarPartId: "jersey_gold_champion", slot: "jersey", assetUrl: "/assets/store/collection/jersey_gold_champion.webp", rarity: "legendary" }, "Gold Champion");
+    const WITH_JERSEY = [...CATALOGUE, JERSEY].map((p) =>
+      p.slug === "s3_season_set" ? { ...p, metadata: { ...(p.metadata as object), contents: [...(p.metadata as { contents: unknown[] }).contents, { slug: JERSEY.slug, quantity: 1 }] } } : p);
+
+    it("draws from the catalogue: its part id, its own picture, its catalogue name", () => {
+      const set = chestsFrom(WITH_JERSEY).find((c) => c.slug === "s3_season_set")!;
+      expect(set.lines.at(-1)).toEqual({
+        kind: "jersey", slug: "avatar_jersey_gold_champion", itemId: "jersey_gold_champion", rarity: "legendary",
+        asset: "/assets/store/collection/jersey_gold_champion.webp", name: expect.objectContaining({ en: "Gold Champion" }),
+      });
+    });
+
+    it("draws from the offer: the part id comes as itemId, the picture from the catalogue, else by the part id", () => {
+      const offered = (assetInCatalogue: boolean) => {
+        const list = assetInCatalogue ? WITH_JERSEY : WITH_JERSEY.filter((p) => p.slug !== JERSEY.slug);
+        const contents = [
+          ...(list.find((p) => p.slug === "s3_season_set")!.metadata as { contents: Array<{ slug: string }> }).contents
+            .filter((c) => c.slug !== JERSEY.slug)
+            .map((c) => { const child = list.find((p) => p.slug === c.slug)!; const meta = child.metadata as Record<string, string>; return { slug: c.slug, line: "fixed", type: child.type, name: { en: c.slug }, game: meta.game, slot: meta.slot, itemId: meta.itemId, rarity: meta.rarity }; }),
+          { slug: JERSEY.slug, line: "fixed", type: "avatar", name: { en: "Gold Champion", ka: "ოქროს ჩემპიონი" }, game: null, slot: "jersey", itemId: "jersey_gold_champion", rarity: "legendary" },
+        ];
+        const offers = new Map([["s3_season_set", { slug: "s3_season_set", quote: {}, quoteHash: "h", choices: null, contents } as unknown as RealMoneyOffer]]);
+        return chestsFrom(list, offers).find((c) => c.slug === "s3_season_set")!.lines.at(-1);
+      };
+      expect(offered(true)).toMatchObject({ kind: "jersey", itemId: "jersey_gold_champion", asset: "/assets/store/collection/jersey_gold_champion.webp", name: { en: "Gold Champion", ka: "ოქროს ჩემპიონი" } });
+      expect(offered(false)).toMatchObject({ kind: "jersey", asset: "/assets/store/collection/jersey_gold_champion.webp" });
+    });
+
+    it("any other avatar part is not a bundle line: the bundle is not drawn rather than drawn wrong", () => {
+      const boots = WITH_JERSEY.map((p) => (p.slug === JERSEY.slug ? { ...p, metadata: { ...(p.metadata as object), slot: "boots" } } : p));
+      expect(chestsFrom(boots).map((c) => c.slug)).toEqual(["s3_starter_kit"]);
+    });
+  });
+
   it("maps the quote's owned items to their coins", () => {
     expect(ownedConversions(undefined).size).toBe(0);
     const quote = { converted: [{ slug: "zm_ball_moonrock", productId: "x", coins: 2250 }] } as Parameters<typeof ownedConversions>[0];
