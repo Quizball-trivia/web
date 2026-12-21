@@ -48,8 +48,9 @@ export function ActiveRoomBanner({ className }: { className?: string }) {
   const confirmed = useFriendRoomHandoffStore((state) => (state.lastAnswerLive ? state.lastAnswerMatchId : null));
   const ownScreen = OWN_SCREENS.test(pathname);
   const reachable = Boolean(owner && connected && !ownScreen);
-  // The answer count when this connection last asked; none while nothing has been asked on it.
-  const [askedAt, setAskedAt] = useState<number | null>(null);
+  // Who is connected here, and how many answers there were before: only a later one vouches for a match.
+  const [since, setSince] = useState<{ owner: string; answers: number } | null>(null);
+  const answered = since !== null && since.owner === owner && answers > since.answers;
 
   // Guests resolve their identity on game and room pages only; one who was in a match gets it back here too.
   useEffect(() => {
@@ -59,17 +60,23 @@ export function ActiveRoomBanner({ className }: { className?: string }) {
     return repeatWhileOpen(resolve, () => false);
   }, [owner, ownScreen, authStatus, locale]);
 
+  useEffect(() => {
+    if (!reachable || !owner) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the mark belongs to the moment this connection starts
+    setSince({ owner, answers: useFriendRoomHandoffStore.getState().answers });
+    return () => setSince(null);
+  }, [reachable, owner]);
+
   // A reopened tab knows no match yet, only that there was one: it asks too, in case the connect's own answer is lost.
   useEffect(() => {
-    if (!reachable || (!matchId && !remembersRoomMatch())) return;
-    const mark = useFriendRoomHandoffStore.getState().answers;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the mark must be taken with the request it belongs to
-    setAskedAt(mark);
-    const stop = repeatWhileOpen(() => getSocket().emit("room:pointer"), () => useFriendRoomHandoffStore.getState().answers > mark);
-    return () => { stop(); setAskedAt(null); };
-  }, [reachable, matchId, owner]);
+    if (!since || (!matchId && !remembersRoomMatch())) return;
+    const now = useFriendRoomHandoffStore.getState();
+    // The answer that named this match is enough; it is not asked for twice.
+    if (matchId && now.answers > since.answers && now.lastAnswerLive && now.lastAnswerMatchId === matchId) return;
+    return repeatWhileOpen(() => getSocket().emit("room:pointer"), () => useFriendRoomHandoffStore.getState().answers > now.answers);
+  }, [since, matchId]);
 
-  if (!reachable || !matchId || confirmed !== matchId || askedAt === null || answers <= askedAt) return null;
+  if (!reachable || !matchId || !answered || confirmed !== matchId) return null;
   return (
     <div className={className} data-active-room>
       <div className="flex items-center gap-3 rounded-2xl border-2 border-brand-blue/70 bg-brand-blue/20 px-3 py-3 sm:px-4">

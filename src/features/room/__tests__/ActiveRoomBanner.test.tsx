@@ -136,10 +136,20 @@ describe("the way back into a running room match", () => {
       render(<ActiveRoomBanner />);
       act(() => { vi.advanceTimersByTime(5_000); });
       expect(env.emit).toHaveBeenCalledTimes(2);
-      act(() => { found("m1"); store().answered(true, 1, "m1"); });
-      act(() => store().answered(true, 2, "m1"));
+      act(() => { found("m1"); store().answered(true, 1, "m1"); }); // one answer is enough, and ends the asking
       expect(link()).toHaveAttribute("href", "/sala/m1");
+      act(() => { vi.advanceTimersByTime(60_000); });
+      expect(env.emit).toHaveBeenCalledTimes(2);
     } finally { vi.useRealTimers(); }
+  });
+
+  it("another player signed in on this connection never sees the first one's link", () => {
+    found("m1");
+    const { rerender } = render(<ActiveRoomBanner />);
+    act(() => store().answered(true, 1, "m1"));
+    expect(link()).not.toBeNull();
+    env.owner = "u2"; rerender(<ActiveRoomBanner />);
+    expect(link()).toBeNull();
   });
 
   it("no match remembered: the server is not asked", () => {
