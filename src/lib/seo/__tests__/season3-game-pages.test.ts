@@ -38,7 +38,9 @@ describe("Season 3 game pages — flag off", () => {
 
 describe("Season 3 game pages — Football Chess hidden", () => {
   it("publishes the other two games and nothing of Football Chess", async () => {
-    const { pages, games, hub } = await load(true, false);
+    const { pages, games, details, hub } = await load(true, false);
+    expect(details.GAME_PAGE_DETAILS["football-chess"]).toBeUndefined();
+    expect(details.GAME_PAGE_DETAILS["football-treble"]).toBeDefined();
     expect(pages.SEASON3_GAME_PAGES.map((page) => page.slug)).toEqual(["quiz-match", "football-treble"]);
     expect(games.findPublicGameByModeId("chess")).toBeNull();
     expect(games.findPublishedGame("en", "football-games", "football-chess")).toBeNull();

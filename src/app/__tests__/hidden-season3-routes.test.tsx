@@ -42,6 +42,41 @@ describe("hidden Season 3 features opened by their address", () => {
   });
 });
 
+describe("the server answers hidden addresses with a 404", () => {
+  const PATHS = [
+    ["/football-chess", "NEXT_PUBLIC_S3_FOOTBALL_CHESS"],
+    ["/play/game/football-chess", "NEXT_PUBLIC_S3_FOOTBALL_CHESS"],
+    ["/play/game/%66ootball-chess", "NEXT_PUBLIC_S3_FOOTBALL_CHESS"],
+    ["/stickers", "NEXT_PUBLIC_S3_STICKERS"],
+    ["/stickers/", "NEXT_PUBLIC_S3_STICKERS"],
+    ["/store/road", "NEXT_PUBLIC_S3_SEASON_ROAD"],
+  ] as const;
+  const statusOf = async (path: string) => {
+    const { middleware } = await import("@/middleware");
+    const { NextRequest } = await import("next/server");
+    return (await middleware(new NextRequest(`http://localhost${path}`))).status;
+  };
+
+  it.each(PATHS)("%s, unless %s is on", async (path, variable) => {
+    season3(variable, false);
+    expect(await statusOf(path)).toBe(404);
+    season3(variable, true);
+    expect(await statusOf(path)).toBe(200);
+  });
+
+  it.each(["/store", "/play", "/play/game/football-treble", "/football-treble"])("%s is untouched", async (path) => {
+    season3("NEXT_PUBLIC_S3_FOOTBALL_CHESS", false);
+    expect(await statusOf(path)).toBe(200);
+  });
+});
+
+describe("Football Chess's page title", () => {
+  it.each([[false, undefined], [true, "Football Chess · Quizball"]])("switch %s: %s", async (on, title) => {
+    season3("NEXT_PUBLIC_S3_FOOTBALL_CHESS", on);
+    expect((await import("@/app/(fullscreen)/football-chess/page")).metadata.title).toBe(title);
+  });
+});
+
 describe("Football Chess on the Play page and in search", () => {
   it.each([[false, false], [true, true]])("switch %s: its card is listed %s; Football Treble always is", async (on, listed) => {
     season3("NEXT_PUBLIC_S3_FOOTBALL_CHESS", on);

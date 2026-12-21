@@ -1,5 +1,3 @@
-"use client";
-
 import { notFound } from "next/navigation";
 
 import { PaniniAlbumPage } from "@/features/stickers/PaniniAlbumPage";

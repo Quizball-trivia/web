@@ -1,5 +1,5 @@
 import type { SeoPageLocale } from "./game-pages";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { FOOTBALL_CHESS_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
 import { SEASON3_PAGE_DETAILS } from "./season3-game-pages";
 
 /**
@@ -2115,5 +2115,5 @@ const LIVE_GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, strin
 
 /** Season 3 page bodies join only with the flag on (see SEASON3_GAME_PAGES). */
 export const GAME_PAGE_DETAILS: Record<string, Partial<Record<SeoPageLocale, string[]>>> = SEASON_3_ENABLED
-  ? { ...LIVE_GAME_PAGE_DETAILS, ...SEASON3_PAGE_DETAILS }
+  ? { ...LIVE_GAME_PAGE_DETAILS, ...Object.fromEntries(Object.entries(SEASON3_PAGE_DETAILS).filter(([slug]) => FOOTBALL_CHESS_ENABLED || slug !== "football-chess")) }
   : LIVE_GAME_PAGE_DETAILS;
