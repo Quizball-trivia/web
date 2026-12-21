@@ -409,12 +409,19 @@
   }
 }
 @container (max-width: 325px) {
+  /* Badge above the text, so the rank and points get the tile's full width. */
+  .rank {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 6px 8px;
+  }
   .emblem {
     width: 22px;
     height: 22px;
   }
-  .rank {
-    padding: 6px 8px;
+  .rankText {
+    width: 100%;
   }
 }
 

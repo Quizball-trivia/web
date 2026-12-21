@@ -156,13 +156,17 @@ it("keeps Customise shut while a save is on its way, and a save that lands after
   expect(store).toHaveFocus();
 });
 
-it("closes the picker when another account signs in", async () => {
+it("closes the picker when another account signs in, and does not reopen it on switching back", async () => {
   session.user = { id: "member" };
   const { container, rerender } = render(<PlayProfile />);
   fireEvent.click(screen.getByRole("button", { name: "playProfile.customise" }));
   await waitFor(() => expect(container.querySelector("[data-avatar-picker]")).toBeInTheDocument());
   session.user = { id: "other" };
   rerender(<PlayProfile />);
+  expect(container.querySelector("[data-avatar-picker]")).toBeNull();
+  session.user = { id: "member" };
+  rerender(<PlayProfile />);
+  await act(async () => {});
   expect(container.querySelector("[data-avatar-picker]")).toBeNull();
 });
 

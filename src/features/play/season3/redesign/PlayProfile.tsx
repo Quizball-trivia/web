@@ -172,6 +172,12 @@ function GuestPitch() {
  * with an account prompt in place of the ranks.
  */
 export function PlayProfile() {
+  const userId = useAuthStore((state) => state.user?.id);
+  // A fresh hero per account: nothing (an open picker, a draft) carries over to the next one.
+  return <AccountHero key={userId ?? "guest"} />;
+}
+
+function AccountHero() {
   const { t, locale } = useLocale();
   const userId = useAuthStore((state) => state.user?.id);
   const country = useAuthStore((state) => state.user?.country);
