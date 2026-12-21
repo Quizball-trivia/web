@@ -3060,6 +3060,12 @@
     "noAnswer": "nessuna risposta"
   },
   "auction2": {
+    "semiFinals": "Semifinali",
+    "watchSemisTitle": "Prossimo: le semifinali",
+    "watchSemisHint": "Non sei in semifinale. Guarda {a} e {b}.",
+    "otherSemi": "L'altra semifinale",
+    "semiWinnersHint": "Le vincenti giocano la finale.",
+    "semifinalists": "Le prime quattro giocano le semifinali",
     "title": "Asta",
     "starting": "L'asta sta per iniziare",
     "lotProgress": "Lotto {current} · te ne restano {remaining} da acquistare",

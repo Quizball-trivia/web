@@ -3088,6 +3088,12 @@
     "noAnswer": "χωρίς απάντηση"
   },
   "auction2": {
+    "semiFinals": "Ημιτελικοί",
+    "watchSemisTitle": "Επόμενο: οι ημιτελικοί",
+    "watchSemisHint": "Δεν είσαι στους ημιτελικούς. Δες {a} και {b}.",
+    "otherSemi": "Ο άλλος ημιτελικός",
+    "semiWinnersHint": "Οι νικητές παίζουν τον τελικό.",
+    "semifinalists": "Οι τέσσερις πρώτοι παίζουν στους ημιτελικούς",
     "title": "Δημοπρασία",
     "starting": "Η δημοπρασία ξεκινά σε λίγο",
     "lotProgress": "Παρτίδα {current} · απομένουν {remaining}",

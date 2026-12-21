@@ -3088,6 +3088,12 @@
     "noAnswer": "პასუხი არ არის"
   },
   "auction2": {
+    "semiFinals": "ნახევარფინალები",
+    "watchSemisTitle": "შემდეგი: ნახევარფინალები",
+    "watchSemisHint": "ნახევარფინალში არ ხარ. უყურე: {a} და {b}.",
+    "otherSemi": "მეორე ნახევარფინალი",
+    "semiWinnersHint": "გამარჯვებულები ფინალში ითამაშებენ.",
+    "semifinalists": "პირველი ოთხი ნახევარფინალში თამაშობს",
     "title": "აუქციონი",
     "starting": "აუქციონი იწყება",
     "lotProgress": "ლოტი {current} · დარჩა {remaining}",

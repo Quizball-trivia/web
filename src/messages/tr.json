@@ -3088,6 +3088,12 @@
     "noAnswer": "cevap yok"
   },
   "auction2": {
+    "semiFinals": "Yarı finaller",
+    "watchSemisTitle": "Sıradaki: yarı finaller",
+    "watchSemisHint": "Yarı finalde değilsin. {a} ve {b} maçlarını izle.",
+    "otherSemi": "Diğer yarı final",
+    "semiWinnersHint": "Kazananlar finalde oynar.",
+    "semifinalists": "İlk dört yarı finalde oynar",
     "title": "Açık artırma",
     "starting": "Açık artırma başlamak üzere",
     "lotProgress": "Lot {current} · kalan {remaining}",

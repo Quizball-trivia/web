@@ -3088,6 +3088,12 @@
     "noAnswer": "no answer"
   },
   "auction2": {
+    "semiFinals": "Semi-finals",
+    "watchSemisTitle": "Up next: the semi-finals",
+    "watchSemisHint": "You're not in the semi-finals. Watch {a} and {b}.",
+    "otherSemi": "The other semi-final",
+    "semiWinnersHint": "The winners play the final.",
+    "semifinalists": "The top four play the semi-finals",
     "title": "Auction",
     "starting": "The auction is about to start",
     "lotProgress": "Lot {current} · {remaining} to sign",

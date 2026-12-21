@@ -95,7 +95,7 @@ const devOffer = (index: number): Auction2TransferOffer => ({
   ],
 });
 
-const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
+const TIMELINE = { introMs: 8000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
   const [penalties, setPenalties] = useState(false);
@@ -191,12 +191,14 @@ export default function DevAuction2MatchPage() {
   const me = Math.min(selfIndex, seatCount - 1);
   const matchdays = leagueMatchdays(tournament);
   // A team talk follows every matchday's table.
-  // The January window opens only in a home-and-away league (up to four managers); elsewhere every talk is a plain one.
-  const hasWindow = matchdays > TIMELINE.transferAfterMatchday && table.seats.length <= 4;
+  // The January window opens only in a home-and-away league (up to six managers), after its first round; elsewhere every talk is a plain one.
+  const hasWindow = table.seats.length <= 6;
+  const windowAfter = table.seats.length % 2 === 0 ? table.seats.length - 1 : table.seats.length;
+  const semiMs = tournament.semis?.length ? TIMELINE.semiMs : 0;
   const timeline = useMemo(() => {
-    if (hasWindow) return TIMELINE;
+    if (hasWindow) return { ...TIMELINE, transferAfterMatchday: windowAfter };
     return { ...TIMELINE, transferAfterMatchday: undefined, transferMs: undefined };
-  }, [hasWindow]);
+  }, [hasWindow, windowAfter]);
   // Where matchday `n` starts: every earlier matchday and table, and the talk (or the January window) after each.
   const startOf = (n: number) => timeline.introMs + (n - 1) * (timeline.matchdayMs + timeline.tableMs)
     + Array.from({ length: n - 1 }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
@@ -219,10 +221,10 @@ export default function DevAuction2MatchPage() {
       // A preview of the title chances shown when the squads are done: falling with the squad's overall.
       titleChances: Object.fromEntries(table.seats.map((seat, index, all) => [seat.seatId, Math.round((100 * 2 ** (all.length - index - 1)) / (2 ** all.length - 1))])),
     },
-    transferWindow: hasWindow ? { matchday: TIMELINE.transferAfterMatchday, offers: Object.fromEntries(table.seats.map((seat, index) => [seat.seatId, devOffer(index)])), deals: null } : null,
+    transferWindow: hasWindow ? { matchday: windowAfter, offers: Object.fromEntries(table.seats.map((seat, index) => [seat.seatId, devOffer(index)])), deals: null } : null,
     tournamentStartedAt: new Date(startedAt).toISOString(), tournamentTimeline: timeline,
     rankings: null, createdAt: '', updatedAt: '',
-  }), [startedAt, table, tournament, hasWindow, timeline]);
+  }), [startedAt, table, tournament, hasWindow, timeline, windowAfter]);
 
   if (process.env.NODE_ENV !== 'development') {
     return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;
@@ -281,12 +283,13 @@ export default function DevAuction2MatchPage() {
     ['Squads', 0],
     ...Array.from({ length: matchdays }, (_, index): [string, number] => [`Matchday ${index + 1}`, startOf(index + 1)]),
     ['Team talk', startOf(1) + TIMELINE.matchdayMs + TIMELINE.tableMs],
-    ...(hasWindow ? [['Transfer window', startOf(TIMELINE.transferAfterMatchday) + TIMELINE.matchdayMs + TIMELINE.tableMs] as [string, number]] : []),
+    ...(hasWindow ? [['Transfer window', startOf(windowAfter) + TIMELINE.matchdayMs + TIMELINE.tableMs] as [string, number]] : []),
     ['Table', league - TIMELINE.changeMs - TIMELINE.tableMs],
-    ['Final talk', league - TIMELINE.changeMs],
-    ['Final', league],
-    ...(penalties ? [['Shootout', league + TIMELINE.finalMs] as [string, number]] : []),
-    ['Awards', league + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
+    [semiMs ? 'Semis talk' : 'Final talk', league - TIMELINE.changeMs],
+    ...(semiMs ? [['Semi-finals', league] as [string, number]] : []),
+    ['Final', league + semiMs],
+    ...(penalties ? [['Shootout', league + semiMs + TIMELINE.finalMs] as [string, number]] : []),
+    ['Awards', league + semiMs + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
   ];
 
   return (

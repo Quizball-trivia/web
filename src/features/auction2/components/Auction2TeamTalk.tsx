@@ -127,6 +127,18 @@ export function OpponentScout({ state, tournament, fixture, selfSeatId, complete
 }
 
 /** Before the final, for a manager who is not in it: nothing to choose, the final is next. */
+/** After the league, for a manager who did not make the semi-finals: the two ties he is about to watch. */
+export function WatchSemisNote({ state, semis }: { state: Auction2State; semis: readonly Auction2Fixture[] }) {
+  const { t } = useLocale();
+  const name = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';
+  const tie = (fixture: Auction2Fixture) => `${name(fixture.homeSeatId)} v ${name(fixture.awaySeatId)}`;
+  return (
+    <p className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-center text-sm text-white/80" style={poppins} role="status">
+      {t('auction2.watchSemisHint', { a: semis[0] ? tie(semis[0]) : '', b: semis[1] ? tie(semis[1]) : '' })}
+    </p>
+  );
+}
+
 export function WatchFinalNote({ state, tournament }: { state: Auction2State; tournament: Auction2Tournament }) {
   const { t } = useLocale();
   const name = (seatId: string) => seatOf(state, seatId)?.displayName ?? '';

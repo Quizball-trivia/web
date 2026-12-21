@@ -3090,6 +3090,12 @@
     "noAnswer": "tanpa jawaban"
   },
   "auction2": {
+    "semiFinals": "Semifinal",
+    "watchSemisTitle": "Berikutnya: semifinal",
+    "watchSemisHint": "Kamu tidak masuk semifinal. Tonton {a} dan {b}.",
+    "otherSemi": "Semifinal lainnya",
+    "semiWinnersHint": "Pemenangnya main di final.",
+    "semifinalists": "Empat teratas main di semifinal",
     "title": "Lelang Pemain",
     "starting": "Lelang akan segera dimulai",
     "lotProgress": "Lot {current} · {remaining} lagi untuk direkrut",

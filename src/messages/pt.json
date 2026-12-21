@@ -3088,6 +3088,12 @@
     "noAnswer": "sem resposta"
   },
   "auction2": {
+    "semiFinals": "Meias-finais",
+    "watchSemisTitle": "A seguir: as meias-finais",
+    "watchSemisHint": "Não estás nas meias-finais. Vê {a} e {b}.",
+    "otherSemi": "A outra meia-final",
+    "semiWinnersHint": "Os vencedores jogam a final.",
+    "semifinalists": "Os quatro primeiros jogam as meias-finais",
     "title": "Leilão",
     "starting": "O leilão está prestes a começar",
     "lotProgress": "Lote {current} · faltam {remaining}",
