@@ -6,7 +6,6 @@ export type LocalSeat = 1 | 2;
 export const LOCAL_ROUNDS = ['bo1', 'bo3', 'bo5', 'bo7'] as const;
 export const LOCAL_TURN_SECONDS = [20, 40, 60, 0] as const;
 export const LOCAL_DIFFICULTIES = ['mixed', 'easy', 'normal', 'hard'] as const;
-export const LOCAL_ANSWERS = ['type', 'choice'] as const;
 export const LOCAL_STEALS = [0, 3] as const;
 export const LOCAL_SUSPENSIONS = 3;
 /** Total turns before a game with nobody able to finish it is called a draw. */
@@ -17,7 +16,7 @@ export interface LocalSettings {
   rounds: (typeof LOCAL_ROUNDS)[number];
   /** 0 = no clock. */
   turnSeconds: (typeof LOCAL_TURN_SECONDS)[number];
-  answers: (typeof LOCAL_ANSWERS)[number];
+  answers: 'type';
   /** Steals each player may make in one game: taking a cell the other holds by naming a different footballer. */
   steals: (typeof LOCAL_STEALS)[number];
   /** Before the first game each player rules out three footballers for the other. */

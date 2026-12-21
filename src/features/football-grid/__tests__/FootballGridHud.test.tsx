@@ -2,11 +2,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FootballGridState } from '@/lib/realtime/socket.types';
-import { FOOTBALL_GRID_COPY, GridHud, GridResultHero, gridFriendTarget } from '../FootballGridFlowScreen';
+import { FOOTBALL_GRID_COPY, FootballGridTurnPanel, GridHud, GridResultHero, gridFriendTarget } from '../FootballGridFlowScreen';
 
 vi.mock('@/components/AvatarDisplay', () => ({ AvatarDisplay: () => <div data-testid="avatar" /> }));
 vi.mock('@/features/possession/components/MatchHudPrimitives', () => ({ MatchHudAvatar: () => <div data-testid="avatar" /> }));
 vi.mock('@/lib/football-grid/assets', () => ({
+  footballGridClubLogoUrl: () => null,
   footballGridAssetUrl: (path: string) => path,
   resolveGridAvatarAsset: (key: string) => key,
   FOOTBALL_GRID_CDN_BASE_URL: '',
@@ -105,4 +106,13 @@ describe('matchmade grid results', () => {
       { ...completed, players: [completed.players[0], { ...completed.players[1], isBot: true }] as FootballGridState['players'] },
     ]) expect(gridFriendTarget(state, opponent, 'me', true)).toBeUndefined();
   });
+});
+
+it('only shows the typing field even on a legacy choice board', async () => {
+  const state = turnState({ settings: { answerMode: 'choice', turnMs: 40000, boardDifficulty: null } });
+  render(<FootballGridTurnPanel state={state} locale="en" isMyTurn selectedCell={0} roster={[]}
+    answer="" onAnswerChange={vi.fn()} onSubmit={vi.fn()} />);
+  await waitFor(() => expect(document.querySelector('[data-grid-anchor="answer-input"]')).toBeVisible());
+  expect(document.querySelector('[data-grid-anchor="options"]')).toBeNull();
+  expect(screen.queryByText(/show four|pick from four/i)).toBeNull();
 });

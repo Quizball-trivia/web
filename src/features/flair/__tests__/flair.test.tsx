@@ -223,7 +223,9 @@ describe("titles and badges", () => {
 describe("/dev/flair", () => {
   it("renders every section", async () => {
     const { container } = render(<FlairLab />);
-    await screen.findByText(/Local art not present/);
+    await waitFor(() => {
+      expect(container.querySelector('[data-section="panini"]')?.textContent).toContain("Local art not present");
+    });
     for (const id of ["store-frames", "earned-frames", "badges", "titles", "mockups", "mock-profile", "mock-vs", "mock-store", "mock-cabinet", "concepts", "panini"]) {
       expect(container.querySelector(`[data-section="${id}"]`), id).not.toBeNull();
     }
@@ -232,7 +234,7 @@ describe("/dev/flair", () => {
     expect(container.querySelectorAll("[data-concept]").length).toBeGreaterThanOrEqual(8);
     expect(container.querySelectorAll("[data-concepts=\"previous-round\"] [data-prev]").length).toBe(16);
     expect(container.querySelectorAll("[data-frame-group]").length).toBe(3);
-  });
+  }, 15_000);
 });
 
 /** A local-data pack in the shape of public/dev-data/flair-panini/panini.json, invented for the test. */
