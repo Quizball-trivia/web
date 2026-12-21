@@ -122,7 +122,9 @@ export type ChestLine =
   | { kind: "coins"; coins: number }
   | ({ kind: "cosmetic"; slot: CosmeticKind } & ItemLineBase)
   | ({ kind: "frame" } & ItemLineBase)
-  | ({ kind: "cardAnimation" } & ItemLineBase);
+  | ({ kind: "cardAnimation" } & ItemLineBase)
+  /** An avatar jersey (`itemId`: its avatar part id); `asset`: its flat picture. */
+  | ({ kind: "jersey"; asset: string } & ItemLineBase);
 
 export type ItemLine = Exclude<ChestLine, { kind: "coins" }>;
 
@@ -143,6 +145,13 @@ const TIERS: readonly ChestTier[] = ["starter_kit", "season_set"];
 /** `unrated`: the tier to show when the line has none (the offer's lines may be unrated); none: not drawable. */
 export function lineOf(slug: string, type: unknown, meta: Record<string, unknown>, name?: Record<string, string>, unrated?: Rarity): ItemLine | null {
   const rarity = typeof meta.rarity === "string" ? (meta.rarity as Rarity) : unrated;
+  if (type === "avatar") {
+    // The one avatar part a bundle holds: a jersey, known by its part id (the offer sends it as `itemId`).
+    const partId = typeof meta.itemId === "string" ? meta.itemId : typeof meta.avatarPartId === "string" ? meta.avatarPartId : null;
+    if (meta.slot !== "jersey" || !partId || !rarity) return null;
+    const asset = typeof meta.assetUrl === "string" && meta.assetUrl ? meta.assetUrl : `/assets/store/collection/${partId}.webp`;
+    return { kind: "jersey", asset, slug, itemId: partId, rarity, ...(name ? { name } : {}) };
+  }
   if (type !== "cosmetic" || typeof meta.itemId !== "string" || !rarity) return null;
   const base: ItemLineBase = { slug, itemId: meta.itemId, rarity, ...(name ? { name } : {}) };
   if (meta.slot === "card_animation") return { kind: "cardAnimation", ...base };
@@ -152,7 +161,9 @@ export function lineOf(slug: string, type: unknown, meta: Record<string, unknown
 }
 
 function itemLine(child: StoreProductDTO | undefined): ItemLine | null {
-  return child && isRecord(child.metadata) ? lineOf(child.slug, child.type, child.metadata) : null;
+  if (!child || !isRecord(child.metadata)) return null;
+  // A jersey has no name list in the web: it carries the catalogue's own name.
+  return lineOf(child.slug, child.type, child.metadata, child.type === "avatar" && isRecord(child.name) ? (child.name as Record<string, string>) : undefined);
 }
 
 /** A bundle line as the offer describes it (the server lists every line, sold on its own or not). */
@@ -204,10 +215,12 @@ export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<str
       const described = offer ? offerContents(offer) : null;
       // An offer that lists no lines for a bundle with contents says nothing: the catalogue then.
       if (described && (described.length > 0 || metadata.contents.length === 0)) {
+        // A jersey's picture is its catalogue product's (the offer names the part, not the file).
+        const assetOf = (child: StoreProductDTO | undefined) => (child && isRecord(child.metadata) && typeof child.metadata.assetUrl === "string" ? child.metadata.assetUrl : undefined);
         // A line the offer can't describe falls back to its catalogue product; an unrated one shows as Common.
         const fromOffer = (c: OfferContentLine) =>
           itemLine(bySlug.get(c.slug)) && !c.rarity ? itemLine(bySlug.get(c.slug))
-            : lineOf(c.slug, c.type, { slot: c.slot, itemId: c.itemId, rarity: c.rarity }, c.name, "common") ?? itemLine(bySlug.get(c.slug));
+            : lineOf(c.slug, c.type, { slot: c.slot, itemId: c.itemId, rarity: c.rarity, assetUrl: assetOf(bySlug.get(c.slug)) }, c.name, "common") ?? itemLine(bySlug.get(c.slug));
         const lines: ItemLine[] = [];
         for (const c of described.filter((c) => c.line === "fixed")) {
           const line = fromOffer(c);
