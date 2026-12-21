@@ -35,7 +35,7 @@ import type {
 } from '@/lib/realtime/socket.types';
 import type { FootballGridLastGameResult } from '@/stores/footballGrid.store';
 import { liveCheckingFor, useFootballGridStore } from '@/stores/footballGrid.store';
-import { AnswerCheck } from './AnswerCheck';
+import { AnswerCheck, CheckStatus } from './AnswerCheck';
 import { liveCheckCopy } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
@@ -2034,6 +2034,7 @@ export function FootballGridTurnPanel({
   prefersTyping: givenPrefersTyping,
   onPrefersTypingChange,
   sheetNotice,
+  checkMessage,
 }: {
   state: FootballGridState;
   locale: Locale;
@@ -2060,6 +2061,7 @@ export function FootballGridTurnPanel({
   onPrefersTypingChange?: (value: boolean) => void;
   /** Said inside the open sheet, where the player is looking (a name that could be several footballers). */
   sheetNotice?: string | null;
+  checkMessage?: string;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
   // The player may always type instead; the choice is remembered for the rest of the match.
@@ -2198,6 +2200,7 @@ export function FootballGridTurnPanel({
         )}
       </AnimatePresence>
 
+      {checkMessage && !(isMyTurn && cellPicked) && <CheckStatus message={checkMessage} />}
       {/* Player search sheet — slides up from the bottom once a cell is picked
           (Tiki-Taka-Toe style): criteria recap, search box, inline suggestions,
           cancel + submit. Closes when the turn resolves or the player cancels. */}
@@ -2229,6 +2232,7 @@ export function FootballGridTurnPanel({
                 feedback === 'wrong' || feedback === 'already_used' ? 'border-brand-red/70' : 'border-white/15',
               )}
             >
+              {checkMessage && <CheckStatus message={checkMessage} />}
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
               {/* Both criteria in full: logo on a light chip, label wrapping to two lines. */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -2790,6 +2794,7 @@ export function FootballGridFlowScreen() {
   const latestStateRef = useRef(grid.state);
   const storedChecking = useFootballGridStore((current) => current.checking);
   const checking = liveCheckingFor(storedChecking, grid.state);
+  const checkCopy = checking ? liveCheckCopy(locale, checking.actorUserId === selfUserId) : null;
   const commandBusy = Boolean(grid.pendingCommandId || checking);
   const remaining = useRemaining(
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
@@ -3195,6 +3200,7 @@ export function FootballGridFlowScreen() {
             state={state}
             locale={locale}
             isMyTurn={isMyTurn}
+            checkMessage={checkCopy ? [checkCopy.sending, checkCopy.clockPaused].join(' ') : undefined}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
             answer={answer}
             onAnswerChange={setAnswer}
@@ -3228,10 +3234,10 @@ export function FootballGridFlowScreen() {
           <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
           {/* A typed answer the list did not know is being checked: both players see it, both clocks wait. */}
           <AnimatePresence>
-            {checking && (
+            {checking && checkCopy && (
               // Above the answer sheet (z-[100]): the mover's sheet stays open while the answer is checked.
               <div key="live-check" className="pointer-events-none fixed inset-0 z-[110] grid place-items-center px-4">
-                <AnswerCheck text={checking.typed ?? ''} copy={liveCheckCopy(locale, checking.actorUserId === selfUserId)} />
+                <AnswerCheck text={checking.typed ?? ''} copy={checkCopy} />
               </div>
             )}
           </AnimatePresence>
