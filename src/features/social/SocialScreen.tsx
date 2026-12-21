@@ -397,6 +397,7 @@ function FriendRow({
   const name = player.nickname ?? "Unknown";
   const presence = presenceKnown ? { kind, text: presenceText(activity, t, now) } : undefined;
   const joinable = kind === "join";
+  const unread = activity?.unread?.count ?? 0;
 
   return (
     <CardShell
@@ -435,12 +436,21 @@ function FriendRow({
         {CHAT_AVAILABLE && (
           <button
             type="button"
+            data-friend-chat={player.id}
             onClick={() => openFriendChat(player.id)}
-            aria-label={t("friendsPanel.chat", { name })}
+            aria-label={t("friendsPanel.chat", { name }) + (unread ? " · " + unread : "")}
             title={t("socialScreen.message")}
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
           >
             <MessageCircle className="size-4" />
+            {unread > 0 && (
+              <span
+                data-testid="friend-chat-unread"
+                className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black leading-none text-white"
+              >
+                {unread > 9 ? "9+" : unread}
+              </span>
+            )}
           </button>
         )}
 
