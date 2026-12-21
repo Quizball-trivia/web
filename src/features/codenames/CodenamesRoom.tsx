@@ -26,7 +26,7 @@ function TeamPill({ c, players, left, mine, active, label, bot }: { c: Codenames
         <p className="truncate text-[11px] font-black uppercase tracking-wide text-white/70">{label}</p>
         <p className={cn("text-2xl font-black leading-none tabular-nums", mine ? "text-brand-green-light" : "text-white")} style={poppins} aria-label={c.left(left)}>{left}</p>
       </div>
-      <div className="mt-1.5 flex flex-wrap gap-0.5">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
         {bot && (
           <span className="relative mr-1 flex size-6 items-center justify-center rounded-full bg-white/15 ring-2 ring-surface-page-alt" title={c.botScout}>
             <Bot className="size-3.5 text-white" aria-hidden />
@@ -34,9 +34,12 @@ function TeamPill({ c, players, left, mine, active, label, bot }: { c: Codenames
           </span>
         )}
         {players.map((p) => (
-          <span key={p.seat} className={cn("relative", p.status !== "in" && "opacity-40")} title={p.name}>
-            <DuelAvatar flair={p.flair} customization={p.avatar} size="xs" />
-            {p.scout && <Eye className="absolute -bottom-1 -right-1 size-3.5 rounded-full bg-white p-0.5 text-black" aria-label={c.scout} />}
+          <span key={p.seat} className={cn("flex min-w-0 items-center gap-1", p.status !== "in" && "opacity-40")}>
+            <span className="relative shrink-0">
+              <DuelAvatar flair={p.flair} customization={p.avatar} size="xs" />
+              {p.scout && <Eye className="absolute -bottom-1 -right-1 size-3.5 rounded-full bg-white p-0.5 text-black" aria-label={c.scout} />}
+            </span>
+            <span className="max-w-[5.5rem] truncate text-[10px] font-bold text-white/80">{p.name}</span>
           </span>
         ))}
       </div>

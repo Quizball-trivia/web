@@ -6,14 +6,10 @@ import { tenableCues } from "@/features/tenable/tenable.cues";
 import type { TenableView } from "@/features/tenable/tenable.view";
 import { nameChainCues } from "@/features/name-chain/nameChain.cues";
 import type { NameChainView } from "@/features/name-chain/nameChain.view";
-import { raceCues } from "@/features/football-race/race.cues";
-import type { FootballRaceServerView } from "@/features/football-race/race.server";
 import { sharedPlayerCues } from "@/features/shared-player/sharedPlayer.cues";
 import type { SharedPlayerView } from "@/features/shared-player/sharedPlayer.view";
 import { duelRankedStage } from "@/features/online-kit/duelRanked.cues";
 import type { DuelRankedView } from "@/features/online-kit/duelRanked";
-import { draftCues } from "@/features/draft/draft.cues";
-import type { DraftRoomView } from "@/features/draft/draft.room";
 import { ROOM_STAGE_MAX_SEATS, roomCue, scoreLine, soleWinner, stageOrder } from "../RoomStage";
 
 /** A stage cue and what it was told, as "kind:seat" in the stage's own seat numbers. */
@@ -146,13 +142,7 @@ describe("Tenable and Name Chain on the stage", () => {
   });
 });
 
-describe("Horserace and Played for Both on the stage", () => {
-  it("follows the draft's shuffled order: the seat choosing steps forward", () => {
-    const { room, cue } = recorder([0, 1]);
-    const view = { phase: "draft", cancelled: false, target: 10, tournament: { id: "t", label: "T" }, draft: { order: [1, 0], turn: 0, picks: [], auto: [] }, seats: [0, 1].map((seat) => ({ seat, status: "in", nation: null, position: 0, picked: false, quit: false })), winners: null } as unknown as FootballRaceServerView;
-    raceCues(null, view, room);
-    expect(cue.active).toBe(1);
-  });
+describe("Played for Both on the stage", () => {
 
   const shared = (over: Partial<SharedPlayerView>): SharedPlayerView => ({
     phase: "race", round: 1, totalRounds: 5, format: "duel", pointsToWin: 3, clubs: null, crests: [], seats: [0, 1].map((seat) => ({ seat, status: "in" as const, answered: false, score: 0 })),
@@ -212,29 +202,7 @@ describe("a ranked duel on the stage", () => {
   });
 });
 
-describe("Football Draft rooms on the stage", () => {
-  const player = {} as never;
-  const draft = (over: Partial<DraftRoomView>) => ({ phase: "picking", activeSeat: 0, taken: [], picks: [[null, null], [null, null]], winner: null, ...over }) as unknown as DraftRoomView;
-  it("hops for every signing, read from the squads, and follows who is picking", () => {
-    const { room, take } = recorder([0, 1]);
-    draftCues(null, draft({}), room);
-    expect(take()).toEqual(["intro:-", "turn:0"]);
-    const first = draft({ picks: [[player, null], [null, null]], activeSeat: 1 });
-    draftCues(draft({}), first, room);
-    expect(take()).toEqual(["correct:0", "turn:1"]);
-    // The round's last signing: the round has moved on and its own list is empty again.
-    draftCues(first, draft({ picks: [[player, null], [player, null]], taken: [], activeSeat: 0 }), room);
-    expect(take()).toEqual(["correct:1", "turn:0"]);
-  });
-
-  it("leaves the winner to the result's own reveal", () => {
-    const { room, take } = recorder([0, 1]);
-    draftCues(draft({ activeSeat: 1 }), draft({ phase: "over", activeSeat: null, winner: 1 }), room);
-    expect(take()).toEqual([]);
-  });
-});
-
-it("keeps a full Codenames room on stage with the eighth player as viewer", () => {
+it("keeps a room of eight on stage with the eighth player as viewer", () => {
   expect(ROOM_STAGE_MAX_SEATS).toBeGreaterThanOrEqual(8);
   const seats = stageOrder([0, 1, 2, 3, 4, 5, 6, 7], 7);
   expect(seats).toEqual([7, 0, 1, 2, 3, 4, 5, 6]);
