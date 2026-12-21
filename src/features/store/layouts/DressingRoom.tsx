@@ -21,17 +21,19 @@ const SPLIT_TITLE: Record<string, MessageKey> = {
   earwear: "store.earringsTitle", armwear: "store.armbandsTitle", wristwear: "store.wristbandsTitle", facePaint: "store.facePaintTitle",
 };
 
-/** The list, in this order (owner 12-05): Cup Draw (and Shmanini packs) while they are on, four football groups, Coins. */
+/**
+ * The list, in this order (owner 12-05): Cup Draw (and Shmanini packs) while they are on, then four football groups.
+ * Coins are not in it (owner 12-21): what is sold for real money is always on top of the page.
+ */
 const GROUPS: ReadonlyArray<{ id: string; title: MessageKey | null; ids: readonly string[] }> = [
   { id: "draw", title: null, ids: ["crates", "stickers"] },
   { id: "kitBag", title: "store.dressingRoom.kitBag", ids: ["jerseys", "shorts", "socks", "boots"] },
   { id: "look", title: "store.dressingRoom.look", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"] },
   { id: "playerCard", title: "store.dressingRoom.playerCard", ids: ["frames", "card-animations"] },
   { id: "matchDay", title: "store.dressingRoom.matchDay", ids: ["balls", "celebrations", "tifos", "stadiums"] },
-  { id: "coins", title: null, ids: ["coins"] },
 ];
 
-const outsideSearch = new Set(["crates", "stickers", "coins"]);
+const outsideSearch = new Set(["crates", "stickers"]);
 
 interface Props {
   /** Every block of the page by id (STORE_ORDER's and the split slots'). */
