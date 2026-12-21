@@ -6,7 +6,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { demoText, findDemoMode } from "@/features/demos/demoModes";
 import { DAILY_CHALLENGE_MODES, inOrder, useDailyCompletion } from "@/features/play/playCards";
 import { usePlayOrder } from "@/features/play/PlayOrderProvider";
-import { SEASON_3_ENABLED } from "@/lib/config";
+import { FOOTBALL_CHESS_ENABLED, SEASON_3_ENABLED } from "@/lib/config";
 import { buildSeason3Cards, type OnlineCardInput, type PageCardInput } from "./season3Cards";
 
 /** Off the Season 3 Play page (owner 12-06; may come back). Their pages still open by link. */
@@ -29,7 +29,7 @@ export function useSeason3Cards() {
     // Season 3's new games, both against the computer: Football Treble and Football Chess.
     const pages: PageCardInput[] = SEASON_3_ENABLED ? [
       { slug: "football-treble", title: t("playSeason3.treble.title"), description: t("playSeason3.treble.description"), href: "/football-treble" },
-      { slug: "football-chess", title: t("playSeason3.chess.title"), description: t("playSeason3.chess.description"), href: "/football-chess" },
+      ...(FOOTBALL_CHESS_ENABLED ? [{ slug: "football-chess", title: t("playSeason3.chess.title"), description: t("playSeason3.chess.description"), href: "/football-chess" }] : []),
     ] : [];
     const rewardByType = new Map(dailyChallenges.map((challenge) => [challenge.challengeType, challenge.coinReward]));
     return buildSeason3Cards({

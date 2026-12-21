@@ -1,16 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { notFound } from "next/navigation";
 
 import { PaniniAlbumPage } from "@/features/stickers/PaniniAlbumPage";
 import { STICKERS_ENABLED } from "@/lib/config";
 
-/** The Shmanini album. While stickers are off (lib/config) the address only sends back to the Store. */
+/** The Shmanini album. No such page while stickers are off (lib/config). */
 export default function StickersPage() {
-  const router = useRouter();
-  useEffect(() => {
-    if (!STICKERS_ENABLED) router.replace("/store");
-  }, [router]);
-  return STICKERS_ENABLED ? <PaniniAlbumPage /> : null;
+  if (!STICKERS_ENABLED) notFound();
+  return <PaniniAlbumPage />;
 }

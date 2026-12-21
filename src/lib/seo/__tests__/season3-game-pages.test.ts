@@ -5,9 +5,10 @@ import { SEASON3_PAGE_COPY, SEASON3_PAGE_DETAILS, type Season3PageSlug } from "@
 const SLUGS: Season3PageSlug[] = ["quiz-match", "football-treble", "football-chess"];
 const MODES = ["quizMatch", "treble", "chess"];
 
-async function load(flag: boolean) {
+async function load(flag: boolean, chess = flag) {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_SEASON_3", flag ? "1" : "");
+  vi.stubEnv("NEXT_PUBLIC_S3_FOOTBALL_CHESS", chess ? "1" : "");
   const pages = await import("@/lib/seo/game-pages");
   const games = await import("@/lib/seo/public-games");
   const details = await import("@/lib/seo/game-page-details");
@@ -31,6 +32,30 @@ describe("Season 3 game pages — flag off", () => {
     }
     expect(games.PUBLISHED_PUBLIC_GAMES.some((game) => MODES.includes(game.modeId))).toBe(false);
     expect(hub.isGuestAllowedPath("/football-treble")).toBe(false);
+    expect(hub.isGuestAllowedPath("/football-chess")).toBe(false);
+  });
+});
+
+describe("Season 3 game pages — Football Chess hidden", () => {
+  it("publishes the other two games and nothing of Football Chess", async () => {
+    const { pages, games, hub } = await load(true, false);
+    expect(pages.SEASON3_GAME_PAGES.map((page) => page.slug)).toEqual(["quiz-match", "football-treble"]);
+    expect(games.findPublicGameByModeId("chess")).toBeNull();
+    expect(games.findPublishedGame("en", "football-games", "football-chess")).toBeNull();
+    expect(games.findPublishedGame("es", "juegos-de-futbol", "ajedrez-futbolero")).toBeNull();
+    expect(games.guestCardHref({ slug: "football-chess" }, "en")).toBeNull();
+    expect(hub.isGuestAllowedPath("/football-chess")).toBe(false);
+    expect(hub.isGuestAllowedPath("/football-treble")).toBe(true);
+    for (const game of games.PUBLISHED_PUBLIC_GAMES) {
+      const related = games.relatedPublishedGames(game);
+      expect(related, game.modeId).toHaveLength(3);
+      expect(related.map((g) => g.modeId)).not.toContain("chess");
+    }
+  });
+
+  it("stays off when only its own variable is set (Season 3 off)", async () => {
+    const { games, hub } = await load(false, true);
+    expect(games.findPublicGameByModeId("chess")).toBeNull();
     expect(hub.isGuestAllowedPath("/football-chess")).toBe(false);
   });
 });
