@@ -9,6 +9,7 @@
 import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
+import { SEASON_3_ENABLED } from "@/lib/config";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { useGameStandings } from "@/features/online-kit/useGameStandings";
@@ -70,8 +71,8 @@ export function FramesStoreSection() {
   if ((!local && loadout?.enabled === false) || frames.length === 0) return null;
 
   // The same card the profile shows: the best tier held in any game, else unranked.
-  const best = profileRanks(ranked ?? null, null, null, standings).best;
-  const card = { ballId, tier: best?.tier ?? "Academy", tierLabel: best ? tierLabel(best.tier) : t("profileScreen.unranked"), rpLabel: best ? `${best.rp}RP` : undefined };
+  const best = profileRanks(SEASON_3_ENABLED ? null : ranked ?? null, null, null, standings).best;
+  const card = { ballId, tier: best?.tier ?? "Academy", tierLabel: best ? tierLabel(best.tier) : t("profileScreen.unranked"), rpLabel: best ? `${best.rp} ${t("leaderboard.colRP")}` : undefined };
   const customization: AvatarCustomization = user?.avatar_customization ?? {};
   const coins = (n: number) => n.toLocaleString(locale);
   const preview = (def: StoreFrameDef, width: string) => (

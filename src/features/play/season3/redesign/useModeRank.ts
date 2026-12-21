@@ -10,7 +10,7 @@ const world = { kind: "global" } as const;
 export function useModeRank(slug: string, userId: string | undefined, games: readonly string[] | null, enabled = true) {
   const mode = slug === "match" ? "ranked" : slug === "mini-football-grid" ? "ticTacToe" : "auction";
   const layer = rankLayerBoardOf(leaderboardGame(slug), games);
-  const legacy = useBoardRank(mode, world, userId ?? "", undefined, enabled && !!userId && !layer && (games !== null || mode === "auction"));
+  const legacy = useBoardRank(mode, world, userId ?? "", undefined, enabled && !!userId && !layer && games !== null);
   const current = useRankLayerBoardRank(layer, world, userId, enabled && !!userId && !!layer);
   const entry = (layer ? current : legacy).data?.entry;
   // The legacy Tic Tac Toe and Auction tables send the player's Kick Off tier, not one of their own.

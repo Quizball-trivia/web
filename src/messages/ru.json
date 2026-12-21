@@ -1154,6 +1154,7 @@
     "colRank": "Место",
     "colPlayer": "Игрок",
     "colTier": "Тир",
+    "colElo": "Эло",
     "colRP": "RP",
     "resetsIn": "Сброс через",
     "season": "Сезон: {n}",

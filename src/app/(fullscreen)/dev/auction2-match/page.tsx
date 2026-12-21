@@ -10,6 +10,7 @@
  * Guarded by NODE_ENV.
  */
 
+import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { useEffect, useMemo, useState } from 'react';
 import { setPitchLimbs } from '@/features/auction2/components/MatchPitch';
 import { AuctionEntrance, ENTRANCE_MS } from '@/features/auction2/components/AuctionEntrance';
@@ -26,6 +27,8 @@ import type { Auction2Seat, Auction2State, Auction2Tournament, Auction2TransferO
 import type { Auction2Position } from '@/features/auction2/positions';
 import { useAuction2Audio } from '@/features/auction2/useAuction2Audio';
 import { useAuction2Host } from '@/features/auction2/host/useAuction2Host';
+
+const DEMO_STAKES = { source: 'auction', matchId: 'demo', game: 'auction', state: 'rated', elo: 1240, tier: 'Starting11', stakes: [20, 7, -7, -20], rivals: [{ userId: 'a', elo: 1310, tier: 'Starting11' }, { userId: 'b', elo: 1180, tier: 'Rotation' }, { userId: 'c' }] } as const satisfies RankStakesPayload;
 
 /** The same sound a real match has: bids, folds, the last seconds, the hammer, and (in Georgian) the host. */
 function PreviewAudio({ state }: { state: Auction2State }) {
@@ -315,7 +318,7 @@ export default function DevAuction2MatchPage() {
         </div>
       ) : <Auction2SearchDemo fx={fx} wall={wall} holdAt={holdAt} />)}
       {screen === 'entrance' && (
-        <AuctionEntrance key={openedAt} endsAt={openedAt + ENTRANCE_MS} ranked self={state.seats[me]?.seatId}
+        <AuctionEntrance key={openedAt} endsAt={openedAt + ENTRANCE_MS} stakes={DEMO_STAKES} self={state.seats[me]?.seatId}
           seats={state.seats.slice(0, 4).map((seat, i) => ({
             ...seat, budget: 300_000_000,
             ballId: ['classic', 'goldflow26', 'goldwaves22', 'goldfinal10'][i],

@@ -1154,6 +1154,7 @@
     "colRank": "Θέση",
     "colPlayer": "Παίκτης",
     "colTier": "Κατηγορία",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Επαναφορά σε",
     "season": "Σεζόν {n}",

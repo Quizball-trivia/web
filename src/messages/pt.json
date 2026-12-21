@@ -1154,6 +1154,7 @@
     "colRank": "Posição",
     "colPlayer": "Jogador",
     "colTier": "Categoria",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Reinicia em",
     "season": "Temporada {n}",
