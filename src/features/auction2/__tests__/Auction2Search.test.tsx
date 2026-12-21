@@ -46,6 +46,8 @@ describe('walking in to the search room', () => {
     pass(100);
     // The later ones' seats stay empty until they walk in.
     expect(screen.getAllByText('auctionGame.waitingBidder')).toHaveLength(2);
+    // Nor does the status line give the full table away.
+    expect(screen.getByRole('status').textContent).toBe('auctionGame.searchStatusStep2');
     pass(1500);
     expect(onBoard(container)).toBe('2');
     pass(900);

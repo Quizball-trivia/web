@@ -549,7 +549,8 @@ export function Auction2Search({
   useEffect(() => { stage.current.onFrame = onFrame; }, [onFrame]);
 
   const tip = TIP_KEYS[Math.floor(elapsed / TIP_SECONDS) % TIP_KEYS.length];
-  const status = t(statusKey(Math.min(visibleJoined, seats - 1), seats));
+  // Told by who has walked in, like the count: a table filled at once must not read as nearly full before anyone shows.
+  const status = t(statusKey(Math.min(slots.filter(Boolean).length, seats - 1), seats));
 
   return (
     <div ref={root} className="@container relative isolate h-[var(--auction-h,100dvh)] overflow-hidden bg-[#040818] text-white">
@@ -597,7 +598,7 @@ export function Auction2Search({
 
       {/* No room to stand in: the lineup as a plain row of names. */}
       {!room && (
-        <div className="absolute inset-x-0 top-[44%] flex flex-wrap items-start justify-center gap-3 px-4" style={{ '--u': '0.85px' } as CSSProperties}>
+        <div className="absolute inset-x-0 top-[44%] flex flex-wrap items-start justify-center gap-3 px-4" style={{ '--u': 'min(0.85px, calc((100cqw - 46px) / 400))' } as CSSProperties}>
           {Array.from({ length: seats }, (_, index) => {
             const slot = slots[index];
             if (slot && showdown) return <SeatCard key={index} number={index + 1} info={slot} color={colors[index]} ranked={showRank} />;
@@ -688,7 +689,7 @@ export function Auction2Search({
       )}
 
       <div className={`pointer-events-none absolute inset-x-0 z-40 px-4 text-center ${phone ? 'top-[max(14px,env(safe-area-inset-top))]' : 'top-6'}`}>
-        {!(full && showdownOn) && <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow sm:text-xs" style={poppins}>{t('auctionGame.searchMode')}</p>}
+        {!(called && showdownOn) && <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow sm:text-xs" style={poppins}>{t('auctionGame.searchMode')}</p>}
       </div>
 
       {called && showRank && showdown?.stakes?.state === 'rated' && (
