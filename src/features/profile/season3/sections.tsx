@@ -266,7 +266,6 @@ export function RecentMatchesSection({ matches, loading, error, isSelf }: { matc
   const { t } = useLocale();
   const router = useRouter();
   const letter = useResultLetter();
-  const gameName = useGameName();
   const [expanded, setExpanded] = useState(false);
   const capped = matches.slice(0, MAX_MATCHES_COUNT);
   const visible = expanded ? capped : capped.slice(0, COLLAPSED_MATCHES_COUNT);
@@ -302,35 +301,34 @@ export function RecentMatchesSection({ matches, loading, error, isSelf }: { matc
         <div className="space-y-1.5">
           {visible.map((m) => {
             const nav = buildProfileNavTarget(router, m.opponentId, m.opponentIsAi, m.opponent);
-            const auction = m.game === "auction";
-            const competition = auction ? null
-              : m.competition === "friendly" ? t("profileScreen.modeFriendly")
-              : m.competition === "placement" ? t("profileScreen.modePlacement")
-              : t("profileScreen.modeRanked");
-            const showRp = (m.competition === "ranked" || m.competition === "placement") && m.rpDelta !== null;
-            const showAp = auction && m.apDelta !== null && m.apDelta > 0;
+            const slug = m.competition === "auction" ? "auction" : "match";
+            const competition = m.competition === "friendly"
+              ? t("profileScreen.modeFriendly")
+              : m.competition === "placement"
+                ? t("profileScreen.modePlacement")
+                : m.competition === "auction"
+                  ? t("play.auctionTitle")
+                  : t("profileScreen.modeRanked");
+            const showRp = m.competition === "ranked" && m.rpDelta !== null;
             return (
               <div key={m.id} {...nav.handlers} className={cn("relative flex items-center gap-3 overflow-hidden rounded-[12px] bg-white/[0.035] py-2.5 pl-4 pr-3", nav.className)} data-profile-match>
                 <span className={cn("absolute inset-y-0 left-0 w-1", RESULT_BG[m.result])} />
-                <Thumb slug={m.game} className="size-9 rounded-[8px]" />
+                <Thumb slug={slug} className="size-9 rounded-[8px]" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-poppins text-[12px] font-bold uppercase text-white">{t("profileScreen.vsOpponent", { opponent: m.opponent })}</div>
-                  <div className="truncate font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/45" data-profile-match-game={m.game}>
-                    {[gameName(m.game), competition, m.time].filter(Boolean).join(" · ")}
-                  </div>
+                  <div className="truncate font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/45">{competition} · {m.time}</div>
                 </div>
-                {/* An auction has places, not a score. */}
-                <span className="shrink-0 text-[15px] tabular-nums text-white" style={poppins} data-profile-match-score>
-                  {auction ? (m.placement ? `#${m.placement}` : "–") : m.scoreFormatted.score}
-                  {!auction && m.scoreFormatted.suffix && <span className="ml-1 text-[10px] text-white/60">{m.scoreFormatted.suffix}</span>}
+                <span className="shrink-0 text-[15px] tabular-nums text-white" style={poppins}>
+                  {m.scoreFormatted.score}
+                  {m.scoreFormatted.suffix && <span className="ml-1 text-[10px] text-white/60">{m.scoreFormatted.suffix}</span>}
                 </span>
                 {(m.scoreFormatted.badge || m.scoreFormatted.badgeI18nKey) && (
                   <span className={cn("shrink-0 rounded-[6px] px-1.5 py-0.5 font-poppins text-[9px] font-semibold uppercase", m.scoreFormatted.badgeVariant === "red" ? "bg-brand-red-rust-deep text-brand-red-light" : "bg-white/10 text-white/70")}>
                     {m.scoreFormatted.badgeI18nKey ? t(m.scoreFormatted.badgeI18nKey) : m.scoreFormatted.badge}
                   </span>
                 )}
-                <span className={cn("min-w-11 shrink-0 text-right font-poppins text-[12px] font-black tabular-nums", showAp ? "text-brand-yellow" : !showRp ? "text-white/30" : m.rpDelta! > 0 ? "text-brand-green-light" : m.rpDelta! < 0 ? "text-brand-red-light" : "text-white/50")} data-profile-match-delta>
-                  {showAp ? t("auction2.auctionPoints", { count: m.apDelta! }) : showRp ? (m.rpDelta! > 0 ? `+${m.rpDelta}` : m.rpDelta) : "–"}
+                <span className={cn("w-11 shrink-0 text-right font-poppins text-[12px] font-black tabular-nums", !showRp ? "text-white/30" : m.rpDelta! > 0 ? "text-brand-green-light" : m.rpDelta! < 0 ? "text-brand-red-light" : "text-white/50")}>
+                  {showRp ? (m.rpDelta! > 0 ? `+${m.rpDelta}` : m.rpDelta) : "–"}
                 </span>
               </div>
             );

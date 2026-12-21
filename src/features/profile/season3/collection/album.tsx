@@ -83,7 +83,7 @@ function extrasPage(pages: PaniniPage[], name: string): PaniniPage {
 
 export function usePlayerAlbum(userId: string, country: string | null): PlayerAlbum | null {
   const { t, locale } = useLocale();
-  const { source, data } = usePaniniData(PROFILE_ALBUM_ENABLED && !nativeAlbum);
+  const { source, data } = usePaniniData();
   const viewer = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id ?? null : null));
   const self = !!userId && userId === viewer;
   const server = useStickerAlbum(PROFILE_ALBUM_ENABLED && self);

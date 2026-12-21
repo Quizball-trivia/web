@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MatchStage, groundTarget, setFootReserve, type StageSeat } from '../MatchStage';
+import { MatchStage, footStandsBeside, groundTarget, setFootMax, setFootReserve, type StageSeat } from '../MatchStage';
 import { createStageCue } from '../stageCue';
 
 const SEATS: StageSeat[] = [
@@ -57,12 +57,24 @@ describe('MatchStage', () => {
   });
 });
 
-describe('setFootReserve', () => {
-  it('keeps the whole docked foot clear of the set (Tic Tac Toe at 1440×900: the hint bar covered the bottom row)', () => {
-    expect(setFootReserve(100, 186, 900)).toBe(186);
+describe('the docked foot under a set', () => {
+  it('keeps the whole foot clear of the set (Tic Tac Toe at 1440×900: the hint bar covered the bottom row)', () => {
+    const max = setFootMax(900, 164);
+    expect(max).toBe(405);
+    expect(setFootReserve(100, 126.4, max)).toBe(127);
+    expect(setFootReserve(100, 0, max)).toBe(100);
   });
-  it('never reserves less than the floor, nor more than the foot can be (it scrolls past 45%)', () => {
-    expect(setFootReserve(100, 0, 900)).toBe(100);
-    expect(setFootReserve(138, 600, 700)).toBe(315);
+  it('caps the foot by what the header leaves, so the set always has room (rules open at 320×568)', () => {
+    const max = setFootMax(568, 180);
+    expect(max).toBe(238);
+    expect(setFootReserve(138, 429, max)).toBe(238);
+    expect(568 - 180 - max).toBeGreaterThanOrEqual(150);
+  });
+  it('stands the foot beside the set on a phone on its side only', () => {
+    expect(footStandsBeside(667, 375)).toBe(true);
+    expect(footStandsBeside(932, 430)).toBe(true);
+    expect(footStandsBeside(390, 844)).toBe(false);
+    expect(footStandsBeside(320, 568)).toBe(false);
+    expect(footStandsBeside(1440, 900)).toBe(false);
   });
 });

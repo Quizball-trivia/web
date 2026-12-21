@@ -1194,11 +1194,6 @@ export interface paths {
                             items: {
                                 /** Format: uuid */
                                 matchId: string;
-                                /**
-                                 * @default match
-                                 * @enum {string}
-                                 */
-                                game: "match" | "mini-football-grid" | "auction";
                                 /** @enum {string} */
                                 mode: "friendly" | "ranked" | "auction";
                                 /** @enum {string} */
@@ -1220,8 +1215,6 @@ export interface paths {
                                 /** @default false */
                                 cancelledNoContest: boolean;
                                 rpDelta: number | null;
-                                /** @default null */
-                                apDelta: number | null;
                                 placement: number | null;
                                 /** @default 2 */
                                 playerCount: number;
@@ -17267,11 +17260,6 @@ export interface components {
             items: {
                 /** Format: uuid */
                 matchId: string;
-                /**
-                 * @default match
-                 * @enum {string}
-                 */
-                game: "match" | "mini-football-grid" | "auction";
                 /** @enum {string} */
                 mode: "friendly" | "ranked" | "auction";
                 /** @enum {string} */
@@ -17293,8 +17281,6 @@ export interface components {
                 /** @default false */
                 cancelledNoContest: boolean;
                 rpDelta: number | null;
-                /** @default null */
-                apDelta: number | null;
                 placement: number | null;
                 /** @default 2 */
                 playerCount: number;

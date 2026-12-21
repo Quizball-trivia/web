@@ -25,14 +25,10 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
         {MOBILE_NAV_ITEMS.map((item) => {
           const isActive = isPathActive(item.path, undefined);
           const showSocialBadge = item.path === '/social' && socialBadgeCount > 0;
-          const label = t(item.labelKey as MessageKey);
-          const fullLabel = 'fullLabelKey' in item ? t(item.fullLabelKey as MessageKey) : label;
           return (
             <Link
               key={item.path}
               aria-current={isActive ? 'page' : undefined}
-              aria-label={fullLabel !== label ? fullLabel : undefined}
-              title={fullLabel !== label ? fullLabel : undefined}
               href={item.path === '/play' ? homeHref : item.path}
               prefetch={prefetchRoutes ? undefined : false}
               className={cn(
@@ -41,7 +37,7 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
               )}
             >
               <item.icon className="size-5 shrink-0" />
-              <span className="block max-w-full truncate px-0.5 text-center text-[clamp(9px,2.6vw,11px)] leading-tight">{label}</span>
+              <span className="block max-w-full truncate px-0.5 text-center text-[clamp(9px,2.6vw,11px)] leading-tight">{t(item.labelKey as MessageKey)}</span>
               {showSocialBadge && (
                 <span className="absolute right-1 top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black text-white">
                   {socialBadgeCount > 99 ? '99+' : socialBadgeCount}

@@ -141,15 +141,29 @@ export interface GroundUpright {
 /** The space kept under a ground board for the game's controls (px). */
 const GROUND_FOOT_PHONE = 138;
 const GROUND_FOOT_WIDE = 100;
-/** A docked foot is capped at this share of the stage (`max-h-[45%]`): past it, the panel scrolls. */
+/** A docked foot is capped at this share of the stage; past its cap, the panel scrolls. */
 const SET_FOOT_MAX_SHARE = 0.45;
+/** What a short screen keeps for the set between the header and the foot (px; the camera never frames less than 90). */
+const SET_MIN_OPEN = 150;
+/** The foot stays this tall whatever is left: one row of the game's controls. */
+const SET_FOOT_MIN = 72;
 
-/** The space the camera keeps under a set for its docked foot: the panel as tall as it has been, never under the floor. */
-export function setFootReserve(floor: number, peak: number, stageH: number): number {
-  return Math.max(floor, Math.min(peak, Math.round(stageH * SET_FOOT_MAX_SHARE)));
+/** A phone on its side: under the header there is no height for a set and its foot, so the foot stands beside the set. */
+export function footStandsBeside(stageW: number, stageH: number): boolean {
+  return stageW >= 560 && stageW > stageH && stageH < 480;
 }
 
-/** The tallest a value has been since `key` last changed (the stage's size). */
+/** The tallest a docked foot may be: its share of the stage, less where that would leave the set no room. */
+export function setFootMax(stageH: number, headH: number): number {
+  return Math.max(SET_FOOT_MIN, Math.min(Math.round(stageH * SET_FOOT_MAX_SHARE), Math.floor(stageH - headH - SET_MIN_OPEN)));
+}
+
+/** The space the camera keeps under a set for its docked foot: the panel as tall as it has been, never under the floor (nor over the cap). */
+export function setFootReserve(floor: number, peak: number, max: number): number {
+  return Math.min(max, Math.max(floor, Math.ceil(peak)));
+}
+
+/** The tallest a value has been since `key` last changed (the stage's size, a fold opened or closed). */
 function usePeak(value: number, key: string): number {
   const [peak, setPeak] = useState({ key, value });
   if (peak.key !== key) setPeak({ key, value });
@@ -216,6 +230,25 @@ function useBox(): [{ w: number; h: number }, (el: HTMLElement | null) => void] 
     observer.current.observe(el);
   }, []);
   return [box, attach];
+}
+
+/** A docked foot's height, and whether a fold (`<details>`) in it is open: read together, so neither is ever stale to the other. */
+function useFoot(): [{ h: number; open: boolean }, (el: HTMLElement | null) => void] {
+  const [foot, setFoot] = useState({ h: 0, open: false });
+  const observer = useRef<ResizeObserver | null>(null);
+  const attach = useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    if (!el) return;
+    const read = () => {
+      const h = el.getBoundingClientRect().height;
+      const open = el.querySelector('details[open]') !== null;
+      setFoot((f) => (f.h === h && f.open === open ? f : { h, open }));
+    };
+    read();
+    observer.current = new ResizeObserver(read);
+    observer.current.observe(el);
+  }, []);
+  return [foot, attach];
 }
 
 /** The colour swell: a seat's half of the screen lit in their colour for a moment (DOM, so the 2D tier gets it too). */
@@ -321,7 +354,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
 
   const [root, rootRef] = useBox();
   const [head, headRef] = useBox();
-  const [foot, footRef] = useBox();
+  const [foot, footRef] = useFoot();
   const [board, boardRef, boardEl] = useOffsetSize();
   const [front, setFront] = useState<HTMLDivElement | null>(null);
   // The uprights' elements and their anchors in the board, matched after each render (the board re-renders with the game).
@@ -354,11 +387,16 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const bandPx = band <= 1 ? Math.round(root.h * band) : band;
   const bandH = wings ? 0 : root.w > 900 ? Math.max(bandPx, Math.round(root.h * 0.24)) : bandPx;
 
-  const sideSet = onSet && set?.dock === 'side' && root.w >= 900;
+  const footBeside = onSet && set?.dock === 'foot' && footStandsBeside(root.w, root.h);
+  const sideSet = footBeside || (onSet && set?.dock === 'side' && root.w >= 900);
+  const sideW = footBeside ? Math.min(column, Math.round(root.w * 0.36)) : column;
+  const footSet = onSet && set?.dock === 'foot' && !footBeside;
   const footFloor = root.w > 640 ? GROUND_FOOT_WIDE : GROUND_FOOT_PHONE;
-  // The camera follows the foot only when it grows (a prompt or the rules open), never back down every turn.
-  const footPeak = usePeak(foot.h, `${root.w}x${root.h}`);
-  const footH = sideSet || !onSet ? 0 : set?.dock === 'foot' ? setFootReserve(footFloor, footPeak, root.h) : 0;
+  const footMax = setFootMax(root.h, head.h);
+  // The camera follows the foot as it grows (a prompt), not back down every turn; opening or closing a fold (the rules)
+  // starts over, so the set is full size again once they are closed.
+  const footPeak = usePeak(foot.h, `${root.w}x${root.h}:${foot.open}`);
+  const footH = footSet ? setFootReserve(footFloor, footPeak, footMax) : 0;
   const mode = onSet ? 'set' : onGround ? 'ground' : wings ? 'wings' : 'band';
   useEffect(() => onMode?.(mode, { reduced }), [mode, reduced, onMode]);
 
@@ -377,17 +415,20 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
 
   const setOpen = onSet && set
     ? (() => {
-        const right = sideSet ? column + 24 : 0;
+        const right = sideSet ? sideW + 24 : 0;
         const share = set.layout(true).share ?? 0.44;
         // With a phone keyboard open the clue and answer controls need more
         // than half the remaining height. Keep the camera aligned with the
         // smaller visible stage and let the panel scroll on very short screens.
         const available = Math.max(0, root.h - head.h);
         const needed = root.w <= 640 && available < 600 ? Math.min(385, Math.max(0, available - 76)) : 0;
-        const bottom = set.dock === 'foot' ? footH : sideSet ? 0 : Math.max(needed, Math.round(available * (1 - share)));
-        return { right, bottom, layout: set.layout((root.w - right) / Math.max(1, root.h - head.h - bottom) < 1) };
+        const bottom = footSet ? footH : sideSet ? 0 : Math.max(needed, Math.round(available * (1 - share)));
+        const tall = (root.w - right) / Math.max(1, root.h - head.h - bottom) < 1;
+        return { right, bottom, tall, layout: set.layout(tall) };
       })()
     : null;
+  // On a small screen with the figures beside the set, a nameplate would lie over its squares: the header names them.
+  const plateless = onSet && (seats.length > 2 || (set?.dock === 'foot' && root.w < 900 && setOpen?.tall === false));
   const layout: StageLayout = setOpen
     ? { width: root.w, height: root.h, top: head.h, bottom: setOpen.bottom, left: 0, right: setOpen.right, clear: 0 }
     : onGround
@@ -426,7 +467,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene namesOnScores={onSet && seats.length > 2} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
+          <StageScene namesOnScores={plateless} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />
@@ -441,24 +482,25 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
           {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />}
           {!onSet && !wings && <Scoreboard cue={cue} className="absolute left-1/2 z-20 max-w-[60%] -translate-x-1/2 truncate" top={head.h + bandH - 34} />}
           <div
-            ref={onSet && set.dock === 'foot' ? footRef : undefined}
+            ref={footSet ? footRef : undefined}
             className={cn(
               'absolute z-20 flex flex-col overflow-y-auto overscroll-contain',
-              onSet && set.dock === 'foot' ? 'inset-x-0 bottom-0 max-h-[45%]'
+              footSet ? 'inset-x-0 bottom-0'
                 : sideSet ? 'bottom-3 right-3 rounded-[24px] border border-white/10'
                 : !onSet && wings ? 'bottom-3 rounded-[24px] border border-white/10'
                 : 'inset-x-0 bottom-0 rounded-t-[24px] border-t border-white/10',
               clearBody && 'stage-clear-body',
             )}
             // A full game screen's fixed frame is held inside the panel (a transform makes the panel its containing block).
-            style={onSet && set.dock === 'foot' ? { background: FOOT_FADE } : {
-              ...(sideSet ? { width: column, top: head.h + 12 } : onSet ? { height: setOpen?.bottom } : wings ? { width: column, top: head.h, left: `calc(50% - ${column / 2}px)` } : { top: head.h + bandH }),
+            style={footSet ? { background: FOOT_FADE, maxHeight: footMax } : {
+              ...(sideSet ? { width: sideW, top: head.h + (footBeside ? 4 : 12) } : onSet ? { height: setOpen?.bottom } : wings ? { width: column, top: head.h, left: `calc(50% - ${column / 2}px)` } : { top: head.h + bandH }),
               background: PANEL_BG,
-              backdropFilter: shownTier === 'high' ? 'blur(10px)' : undefined,
+              // No blur on a foot beside the set: it would hold the game's full-screen answer sheet inside the panel.
+              backdropFilter: shownTier === 'high' && !footBeside ? 'blur(10px)' : undefined,
               transform: clearBody ? 'translateZ(0)' : undefined,
             }}
-            data-stage-body={onSet && set.dock === 'foot' ? undefined : ''}
-            data-stage-foot={onSet && set.dock === 'foot' ? '' : undefined}
+            data-stage-body={footSet ? undefined : ''}
+            data-stage-foot={footSet ? '' : undefined}
           >
             {!onSet && set.flat}
             <div className="mx-auto flex w-full flex-auto flex-col" style={{ maxWidth: set.dock === 'foot' ? column : undefined }}>{children}</div>

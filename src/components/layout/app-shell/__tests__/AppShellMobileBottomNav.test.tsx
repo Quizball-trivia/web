@@ -17,6 +17,15 @@ describe("AppShellMobileBottomNav labels", () => {
     }
   });
 
+  it("is announced by the label it shows (Spanish shows \"Ranking\")", () => {
+    render(
+      <FixedLocaleProvider locale="es">
+        <AppShellMobileBottomNav isPathActive={() => false} socialBadgeCount={0} />
+      </FixedLocaleProvider>,
+    );
+    for (const link of screen.getAllByRole("link")) expect(link).toHaveAccessibleName(link.querySelector("span")?.textContent ?? "");
+  });
+
   it("never breaks a label mid-word: one line, cut with an ellipsis if it must be", () => {
     render(
       <FixedLocaleProvider locale="en">
