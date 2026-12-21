@@ -247,7 +247,7 @@ export function HonourCard({ frame, frameOverride, look, tierLabel, rpLabel, cou
       </div>
       {crest && (
         <Shoulder side="right" label={crest.label} data="data-card-club">
-          <BoardBadge kind="club" value={crest.id} className="size-[72%]" />
+          <BoardBadge kind="club" value={crest.id} className="size-[84%]" />
         </Shoulder>
       )}
       {flag && (

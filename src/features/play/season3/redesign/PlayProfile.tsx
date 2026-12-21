@@ -102,7 +102,7 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
   const { rank, points, tier, layer } = useModeRank(slug, userId, games);
   const ranked = tier && Object.hasOwn(EMBLEM, tier) ? (tier as keyof typeof EMBLEM) : null;
   const badgeLabel = ranked ? tierLabel(ranked) : t("profileScreen.unranked");
-  const unit = slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  const unit = layer ? t("leaderboard.colRP") : slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const rankText = rank ? "#" + (rank >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact" }).format(rank) : rank.toLocaleString(locale)) : "–";
   return (
     <Link href={`/leaderboard?game=${slug}`} className={s.rank} data-profile-rank={slug}>

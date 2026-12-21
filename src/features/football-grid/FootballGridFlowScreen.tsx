@@ -58,10 +58,11 @@ import { AuctionAudioControl } from '@/features/auction/components/shared/Auctio
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
+import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
+import { HideRankProvider } from '@/contexts/HideRankContext';
 import { GridShowdown } from './GridShowdown';
-import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { cn } from '@/lib/utils';
 import {
   trackFootballGridEngagementEnded,
@@ -1720,7 +1721,8 @@ export function gridFriendTarget(
   if (!allowed || !opponent || opponent.isAiOpponent || opponent.id === selfId) return;
   if (state.phase !== 'terminal' || state.status === 'cancelled' || state.completionReason === 'loading_no_show'
       || state.completionReason === 'administrative_cancel') return;
-  return state.players.find((player) => player.userId === opponent.id && !player.isBot)?.userId;
+  // Computer players included, like Auction: a button only people get would give them away.
+  return state.players.find((player) => player.userId === opponent.id)?.userId;
 }
 
 /** Results hero — title, why-it-ended note, avatars and the claims/series score (shared with the training results). */
@@ -2587,9 +2589,10 @@ export function FootballGridFlowScreen() {
   const [showQuit, setShowQuit] = useState(false);
   // The match this player has already seen the showdown intro for.
   // Grid settles once per series, under its series id, even for a one-board series.
-  const finishedSeries = grid.completed?.series ?? grid.series;
-  const gridRank = useRankResult(grid.completed && (!finishedSeries || finishedSeries.finished)
-    ? finishedSeries?.seriesId ?? grid.completed.matchId : null, SEASON_3_ENABLED && source === 'matchmaking', 'grid');
+  // Asked by the board id (the server finds its series); a completion without its series still gets its result.
+  const finishedSeries = grid.completed?.series;
+  const gridRank = useRankResult(grid.completed && (!finishedSeries || finishedSeries.finished) ? grid.completed.matchId : null,
+    SEASON_3_ENABLED && source === 'matchmaking', 'grid', finishedSeries?.seriesId ?? null);
   const [showdownMatchId, setShowdownMatchId] = useState<string | null>(null);
   const viewedRef = useRef(false);
   const engagementEndedRef = useRef(false);
@@ -2688,6 +2691,10 @@ export function FootballGridFlowScreen() {
     if (!grid.completed) return;
     completedMatchIdsRef.current.add(grid.completed.matchId);
   }, [grid.completed]);
+
+  // A match that moved the player's Elo shows that, and not the old Tic Tac Toe points beside it.
+  const rated = !!gridRank && gridRank.state !== 'unrated';
+  const eloGate = SEASON_3_ENABLED && source === 'matchmaking';
 
   useEffect(() => {
     if (!grid.commandResult) return;
@@ -2838,7 +2845,9 @@ export function FootballGridFlowScreen() {
             </div>
           </div>
         )}
-        {/* Ranked's kickoff gate: tier-framed avatars with ready ticks, 5 s puck. */}
+        {/* Ranked's kickoff gate: tier-framed avatars with ready ticks, 5 s puck. Season 3 rates each game by Elo
+            (shown on the versus screen), so the Season 2 points stay off this gate. */}
+        <HideRankScope on={eloGate}>
         <KickoffCountdownOverlay
           countdownDisplay={grid.state.phase === 'countdown' ? gateSeconds : 5}
           phase="kickoff"
@@ -2852,8 +2861,8 @@ export function FootballGridFlowScreen() {
           opponentAvatarBase={grid.opponent?.avatarUrl ?? undefined}
           playerAvatarCustomization={player.avatarCustomization}
           opponentAvatarCustomization={grid.opponent?.avatarCustomization ?? null}
-          playerRankPoints={player.rankPoints ?? null}
-          opponentRankPoints={grid.opponent?.rp ?? null}
+          playerRankPoints={eloGate ? null : player.rankPoints ?? null}
+          opponentRankPoints={eloGate ? null : grid.opponent?.rp ?? null}
           playerReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId === selfUserId)?.ready)}
           opponentReady={grid.state.phase === 'countdown' || Boolean(grid.state.players.find((p) => p.userId !== selfUserId)?.ready)}
           className={cn(
@@ -2861,6 +2870,7 @@ export function FootballGridFlowScreen() {
             SEASON_3_ENABLED && stagePlayers.length === 2 ? "h-full min-h-0" : "h-dvh min-h-dvh",
           )}
         />
+        </HideRankScope>
       </FriendlyStage>
     );
   }
@@ -2917,7 +2927,7 @@ export function FootballGridFlowScreen() {
           {grid.completed.rewards && (
             <GridRewardChips
               xp={grid.completed.rewards.xp}
-              tp={grid.completed.rewards.tp ?? 0}
+              tp={rated ? 0 : grid.completed.rewards.tp ?? 0}
               coins={gridRank?.state === 'settled' && gridRank.coins ? 0 : grid.completed.rewards.coins}
             />
           )}
@@ -3107,4 +3117,8 @@ export function FootballGridFlowScreen() {
       {chrome}
     </>
   );
+}
+
+function HideRankScope({ on, children }: { on: boolean; children: ReactNode }) {
+  return on ? <HideRankProvider>{children}</HideRankProvider> : <>{children}</>;
 }

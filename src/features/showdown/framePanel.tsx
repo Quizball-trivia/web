@@ -14,7 +14,7 @@
  * woven-label nameplate, round stitched patches and the family's woven tag).
  */
 
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { CountryFlag } from '@/components/CountryFlag';
 import { ALBUM_RED, CREAM } from '@/features/awards/art/completion/shared';
@@ -22,7 +22,7 @@ import { Shield } from 'lucide-react';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
 import { cn } from '@/lib/utils';
 import { FrameSkin, skinInsets, skinKey, skinSpec } from './frameSkin';
-import { ClubSlot, FormPills, FrameMark, Medals, NameSlot, PingPill, ShowcaseRows, WEAVE, px, rowHeight, showSize, useU, type RowKey, type ShowSize, type Side } from './parts';
+import { ClubSlot, FormPills, FrameMark, Medals, NameSlot, PingPill, ShowcaseRows, WEAVE, px, rankNeedsTwoLines, rowHeight, showSize, useU, type RowKey, type ShowSize, type Side } from './parts';
 
 type Skin = 'metal' | 'earned' | 'cloth';
 const skinOf = (s: Side): Skin => (s.palette.cloth ? 'cloth' : s.frame.kind === 'season' || s.frame.kind === 'wl' ? 'earned' : 'metal');
@@ -72,7 +72,7 @@ export function CornerMedallions({ s, size, end, delay, reduce }: { s: Side; siz
       style={{ gap: size * 0.32 }}
       data-showdown-corner={s.side}
     >
-      <span data-showdown-flag><Medallion s={s} skin={skin} size={size}><FlagFace s={s} /></Medallion></span>
+      {s.flag && <span data-showdown-flag><Medallion s={s} skin={skin} size={size}><FlagFace s={s} /></Medallion></span>}
       <span data-showdown-crest><Medallion s={s} skin={skin} size={size}><CrestFace s={s} skin={skin} /></Medallion></span>
     </motion.div>
   );
@@ -81,12 +81,12 @@ export function CornerMedallions({ s, size, end, delay, reduce }: { s: Side; siz
 export type PanelSize = 'lg' | 'sm';
 export type PanelOrient = 'wide' | 'tall' | 'strip';
 
-const COLS: Record<'wide' | 'tall', RowKey[][]> = { wide: [['rank', 'title', 'award'], ['badges', 'form', 'club']], tall: [['rank', 'title', 'award', 'badges', 'form', 'club']] };
-/** Whether this side has anything for row `k` (empty rows take no room). */
+const COLS: Record<'wide' | 'tall', RowKey[][]> = { wide: [['rank', 'title', 'award'], ['club', 'badges', 'form']], tall: [['rank', 'title', 'award', 'badges', 'form', 'club']] };
+/** Whether this side has anything for row `k` (empty rows take no room). Wide: the club leads the inner column, so both sides' clubs share a line. */
 const has = (s: Side, k: RowKey) =>
-  k === 'rank' ? s.ranked : k === 'title' ? !!s.loadout.title : k === 'award' ? !!s.award : k === 'badges' ? s.badges.length > 0 : k === 'club' ? !!s.club : true;
+  k === 'rank' ? s.ranked : k === 'title' ? !!s.loadout.title : k === 'award' ? !!s.award : k === 'badges' ? s.badges.length > 0 : k === 'form' ? s.form.length > 0 || s.ping !== null : k === 'club' ? !!s.club : true;
 const stack = (s: Side, keys: RowKey[], z: ShowSize, extra: number[] = []) => {
-  const hs = [...keys.filter((k) => has(s, k)).map((k) => rowHeight(k, z)), ...extra];
+  const hs = [...keys.filter((k) => has(s, k)).map((k) => rowHeight(k, z, s)), ...extra];
   return hs.reduce((a, b) => a + b, 0) + z.gap * Math.max(0, hs.length - 1);
 };
 /** The strip's chips line (badges and form) and its club line (club and ping). */
@@ -140,16 +140,63 @@ export function panelMetrics(u: number, size: PanelSize, orient: PanelOrient, si
 const hasMark = (s: Side) => /^(tier|season|wl):/.test(skinKey(s));
 
 /** `end`: items aligned to the right (the panel sits right of its figure, or on the opponent's side). */
-export function FramePanel({ s, pair, w, size, orient, pingLabel, end, delay, reduce, medallions = true }: {
+/** The width of the rank row inside a panel `w` wide whose frame band is `L`. */
+function rankRowWidth(u: number, w: number, L: number, size: PanelSize, orient: PanelOrient) {
+  const lg = size === 'lg';
+  if (orient === 'strip') return (w - 2 * (L + px(u, 8)) - px(u, 10)) / 2;
+  const inner = w - 2 * (L + px(u, lg ? 14 : 8));
+  return orient === 'tall' ? inner : ((inner - px(u, lg ? 18 : 10)) * 1.3) / 2.3;
+}
+
+/**
+ * `align` (panels side by side line up): its nameplate at least `top` down and the panel at least `height` tall;
+ * `onMetrics` reports its own (and whether its rank needs two lines; `align.lines` 2 gives every panel two, so the rows
+ * under it line up too). `center`: the rows centred under the nameplate (tall panels).
+ */
+export function FramePanel({ s: side, pair: pairSide, w, size, orient, pingLabel, end, delay, reduce, medallions = true, center = false, align, onMetrics }: {
   s: Side; pair?: Side; w: number; size: PanelSize; orient: PanelOrient; pingLabel: string; end: boolean; delay: number; reduce: boolean; medallions?: boolean;
+  center?: boolean; align?: { top: number; height: number; lines?: 1 | 2 }; onMetrics?: (m: { top: number; height: number; lines: 1 | 2 }) => void;
 }) {
   const u = useU();
+  // The Elo is never dropped: when "tier · Elo" doesn't fit on one line it takes a second (measured once laid out).
+  const [lines, setLines] = useState<[1 | 2, 1 | 2]>([1, 1]);
+  const s = lines[0] === 2 || (align?.lines === 2 && side.ranked) ? { ...side, rankLines: 2 as const } : side;
+  const pair = pairSide && lines[1] === 2 ? { ...pairSide, rankLines: 2 as const } : pairSide;
+  const base = panelMetrics(u, size, orient, pairSide ? [side, pairSide] : [side], medallions);
+  const rowW = rankRowWidth(u, w, base.L, size, orient);
+  const rankKey = (sd?: Side) => (sd ? `${sd.ranked}|${sd.tierLabel}|${sd.rp}|${sd.rpText}|${sd.unit}` : '');
+  // Measured again once the web fonts are in: the fallback font may fit where Poppins does not.
+  const [fontTick, setFontTick] = useState(0);
+  useEffect(() => {
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    if (!fonts) return;
+    let live = true;
+    const bump = () => { if (live) setFontTick((n) => n + 1); };
+    void fonts.ready.then(bump);
+    fonts.addEventListener('loadingdone', bump);
+    return () => { live = false; fonts.removeEventListener('loadingdone', bump); };
+  }, []);
+  const sideKey = rankKey(side);
+  const pairKey = rankKey(pairSide);
+  useLayoutEffect(() => {
+    const two = (sd: Side | undefined): 1 | 2 => (sd && rankNeedsTwoLines(sd, base.z.pill, rowW) ? 2 : 1);
+    const next: [1 | 2, 1 | 2] = [two(side), two(pairSide)];
+    setLines((was) => (was[0] === next[0] && was[1] === next[1] ? was : next));
+    // (The sides are new objects every render; their rank text is what matters.)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sideKey, pairKey, base.z.pill, rowW, fontTick]);
   const p = s.palette;
   const skin = skinOf(s);
   const light = isLight(p.base);
   const tall = orient === 'tall';
   const lg = size === 'lg';
-  const { z, B, L, M, NP, markSize, medTop, top, winTop, bottom, height: h } = panelMetrics(u, size, orient, pair ? [s, pair] : [s], medallions);
+  const metrics = panelMetrics(u, size, orient, pair ? [s, pair] : [s], medallions);
+  const shift = Math.max(0, (align?.top ?? 0) - metrics.top);
+  const { z, B, L, M, NP, markSize, medTop, bottom } = metrics;
+  const top = metrics.top + shift;
+  const winTop = metrics.winTop + shift;
+  const h = Math.max(metrics.height + shift, align?.height ?? 0);
+  useLayoutEffect(() => { onMetrics?.({ top: metrics.top, height: metrics.height, lines: lines[0] }); }, [onMetrics, metrics.top, metrics.height, lines]);
   const own = skinInsets(skinSpec(s), B, lg ? 'lg' : 'sm');
   const R = px(u, lg ? 16 : 12);
   const inX = L + px(u, lg ? 8 : 5);
@@ -215,7 +262,7 @@ export function FramePanel({ s, pair, w, size, orient, pingLabel, end, delay, re
         <div className={cn('absolute grid', end && !tall && '[direction:rtl]')} style={{ left: L + px(u, lg ? 14 : 8), right: L + px(u, lg ? 14 : 8), top: winTop, bottom, columnGap: px(u, lg ? 18 : 10), gridTemplateColumns: tall ? 'minmax(0, 1fr)' : 'minmax(0, 1.3fr) minmax(0, 1fr)' }}>
           {cols.map((keys, i) => (
             <div key={i} className="min-w-0 [direction:ltr]">
-              <ShowcaseRows s={s} z={z} end={tall ? end : i === 0 ? end : !end} pingLabel={pingLabel} delay={delay + i * 0.12} step={0.06} reduce={reduce} keys={keys} />
+              <ShowcaseRows s={s} z={z} end={tall ? end : i === 0 ? end : !end} center={tall && center} pingLabel={pingLabel} delay={delay + i * 0.12} step={0.06} reduce={reduce} keys={keys} />
             </div>
           ))}
         </div>

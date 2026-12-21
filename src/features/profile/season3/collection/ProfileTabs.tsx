@@ -11,6 +11,8 @@ import { isProfileOff, useCollectionHead } from "./api";
 import { OwnerClubContext } from "./ItemThumb";
 import { AlbumStrip, usePlayerAlbum, type PlayerAlbum } from "./album";
 import { COLLECTION_LAYOUT_PREVIEW, asTabLayout } from "@/features/collection-layouts/preview";
+import { useHasNewUnlocks, useOpenCollectionRequest } from "@/features/unlock/newUnlocks";
+import { NewDot } from "@/features/unlock/NewDot";
 
 const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
 
@@ -60,6 +62,9 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
   const head = useCollectionHead(ownerId);
   const layout = asTabLayout(params.get("collectionLayout"));
   const albumData = usePlayerAlbum(ownerId, ownerCountry);
+  const hasNew = useHasNewUnlocks() && isSelf;
+  // A dotted Profile link tapped while this profile is already open: the URL changes but the tab is local state.
+  useOpenCollectionRequest(isSelf, () => setTab("collection"));
   const off = head.isError && isProfileOff(head.error);
   if (off) return <div className="mt-6 lg:mt-8">{overview}</div>;
 
@@ -111,6 +116,7 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
               tab === id ? "border-brand-yellow text-white" : "border-transparent text-white/55 hover:text-white")}
             style={H}>
             {t(`profileCollection.tabs.${id}`)}
+            {id === "collection" && hasNew && <NewDot className="ml-1.5 inline-block align-middle" />}
           </button>
         ))}
       </div>

@@ -25,17 +25,8 @@ export function momentForFinish(state: RewardsState): StreakMomentData | null {
   };
 }
 
-/** A Play-page notice to show once: a freeze just saved the streak, or the streak was lost. */
+/** A Play-page notice to show once: a freeze just saved the streak (a lost streak shows none, owner 12-21). */
 export function noticeFor(streak: StreakState): { key: string; data: StreakMomentData } | null {
-  if (streak.lost && streak.days === 0) {
-    return {
-      key: `lost:${streak.lost.lostDay}`,
-      data: {
-        kind: "lost", days: streak.lost.days, rule: streak.rule, week: streak.week, freezes: streak.freezes, freezesMax: streak.freezesMax,
-        until: streak.lost.repairUntil, lost: { canRepair: streak.lost.canRepair, pending: streak.lost.pending, repairCoins: streak.lost.repairCoins },
-      },
-    };
-  }
   if (streak.saved && streak.days > 0) {
     return {
       key: `saved:${streak.saved.days.join(",")}`,

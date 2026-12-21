@@ -14,7 +14,7 @@ import { RarityDot, asItemRarity } from "@/features/store/rarity";
 import afford from "@/features/store/afford.module.css";
 import { SearchGroup, SearchItem } from "@/features/store/search/StoreSearchProvider";
 import { useTierLabel } from "@/hooks/useTierLabel";
-import { useRankedProfile } from "@/lib/queries/ranked.queries";
+import { useOwnBestRank } from "@/features/profile/season3/useOwnBestRank";
 import { useStoreWallet } from "@/lib/queries/store.queries";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
@@ -59,15 +59,15 @@ type Pending = { kind: "item"; def: CardAnimationDef; slug: string; price: numbe
 function usePreviewCard() {
   const tierLabel = useTierLabel();
   const user = useAuthStore((s) => s.user);
-  const { data: ranked } = useRankedProfile();
-  const placed = ranked?.placementStatus === "placed";
+  const { t } = useLocale();
+  const best = useOwnBestRank();
   const customization: AvatarCustomization = user?.avatar_customization ?? {};
   return {
     customization,
-    tier: placed ? ranked!.tier : "Academy",
+    tier: best?.tier ?? "Academy",
     // Unranked: no label, so a grid of previews doesn't repeat "Unranked" on every card.
-    label: placed ? tierLabel(ranked!.tier) : "",
-    rp: placed ? `${ranked!.rp}RP` : undefined,
+    label: best ? tierLabel(best.tier) : "",
+    rp: best ? `${best.rp} ${t("leaderboard.colRP")}` : undefined,
   };
 }
 

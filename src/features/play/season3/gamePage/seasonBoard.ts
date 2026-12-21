@@ -46,7 +46,7 @@ export function useGameSeasonBoard(slug: string, userId: string | undefined) {
   const data: WordBoard | null = rows.data && !waitingForRank
     ? { day: "season", players: mine?.total ?? 0, top: rows.data.slice(0, 10).map(toRow), me: mine ? toRow(mine) : null }
     : null;
-  const unit = mode === "auction" ? t("leaderboard.colAP") : mode === "ticTacToe" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  const unit = mode === "auction" && !layer ? t("leaderboard.colAP") : mode === "ticTacToe" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
   return {
     exists,
     data,

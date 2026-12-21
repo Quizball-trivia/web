@@ -12,6 +12,8 @@ import { isPathActive } from "./app-shell/appShell.helpers";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { openOwnCollection, useHasNewUnlocks, useRefreshNewUnlocksOnBrowse } from "@/features/unlock/newUnlocks";
+import { NewDot } from "@/features/unlock/NewDot";
 
 const NAV_ITEMS = [
   { path: "/play", labelKey: "navigation.play" },
@@ -41,6 +43,8 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
   const trophy = useRef<HTMLDivElement>(null);
   const { SocialLinks, ContactModal } = footerChrome;
   const { t } = useLocale();
+  const hasNew = useHasNewUnlocks();
+  useRefreshNewUnlocksOnBrowse();
 
   return (
     <aside
@@ -68,12 +72,17 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
           {VISIBLE_NAV_ITEMS.map((item) => {
             const isActive = isPathActive(currentPath, item.path);
             const showSocialBadge = item.path === "/social" && socialBadgeCount > 0;
+            const showNew = item.path === "/profile" && hasNew;
 
             return (
               <Link
                 key={item.path}
                 aria-current={isActive ? "page" : undefined}
-                href={item.path === "/play" ? homeHref : item.path}
+                href={item.path === "/play" ? homeHref : showNew ? "/profile?tab=collection" : item.path}
+                onClick={showNew ? (event) => {
+                  // A new tab or window opens its own Collection; this one stays where it is.
+                  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) openOwnCollection();
+                } : undefined}
                 prefetch={prefetchRoutes ? undefined : false}
                 className={cn(
                   "relative inline-flex items-center justify-center py-2.5 px-4 text-sm uppercase tracking-wide transition-all",
@@ -93,6 +102,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
                     {socialBadgeCount}
                   </span>
                 )}
+                {showNew && <NewDot className="absolute -right-4 top-1/2 -translate-y-1/2" />}
               </Link>
             );
           })}

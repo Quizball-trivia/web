@@ -375,6 +375,7 @@
 @source "../features/numeric-question/numericDuel.ts";
 @source "../features/onboarding/ClubSelect.tsx";
 @source "../features/online-kit/GuestProgressCard.tsx";
+@source "../features/online-kit/ResultSeats.tsx";
 @source "../features/online-kit/copy.ts";
 @source "../features/online-kit/onlineGames.ts";
 @source "../features/online-kit/useGameStandings.ts";
@@ -488,6 +489,7 @@
 @source "../features/season-road/useRoad.ts";
 @source "../features/sky-shot/skyShot.game.ts";
 @source "../features/social/LiveFriendsLauncher.tsx";
+@source "../features/social/friendPresence.ts";
 @source "../features/social/hooks/useFriendRequestMutations.ts";
 @source "../features/social/useLiveFriends.ts";
 @source "../features/stadium/crowd/famous-tifos.ts";
@@ -508,6 +510,7 @@
 @source "../features/stadiums/art/kit.tsx";
 @source "../features/stadiums/art/scenes.tsx";
 @source "../features/stadiums/catalog.ts";
+@source "../features/stadiums/stadiumNames.ts";
 @source "../features/stadiums/store/StadiumsStoreSection.tsx";
 @source "../features/stadiums/themes.ts";
 @source "../features/stadiums/useStadiumPreview.ts";
@@ -555,9 +558,15 @@
 @source "../features/streaks/streakMoments.ts";
 @source "../features/streaks/streakSheetStore.ts";
 @source "../features/streaks/streakTime.ts";
+@source "../features/streaks/usePageVisible.ts";
 @source "../features/streaks/useStreakPurchase.ts";
 @source "../features/tenable/tenable.copy.ts";
 @source "../features/tenable/tenable.game.ts";
+@source "../features/unlock/NewDot.tsx";
+@source "../features/unlock/newUnlocks.ts";
+@source "../features/unlock/unlockRoutes.ts";
+@source "../features/unlock/unlocks.api.ts";
+@source "../features/unlock/useUnlockFeed.ts";
 @source "../features/weekend-league/rewards/WlFrame.tsx";
 @source "../features/weekend-league/rewards/WlRewardCeremony.tsx";
 @source "../features/weekend-league/rewards/WlRewardCeremonyHost.tsx";
@@ -703,6 +712,7 @@
 @source "../lib/realtime/command-id.ts";
 @source "../lib/realtime/connection-health.ts";
 @source "../lib/realtime/friend-chat.types.ts";
+@source "../lib/realtime/presenceIdle.ts";
 @source "../lib/realtime/realtime-principal.ts";
 @source "../lib/realtime/serverClock.ts";
 @source "../lib/realtime/socket-client.ts";

@@ -66,7 +66,7 @@ function GameRankStrip({ game }: { game: OnlineGameEntry }) {
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand-yellow" style={{ width: `${progress}%` }} /></div>
       <div className="mt-1 flex justify-between gap-2 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55">
-        <span className="tabular-nums">{standing.rp.toLocaleString()} RP</span>
+        <span className="tabular-nums">{standing.rp.toLocaleString()} {t("leaderboard.colRP")}</span>
         <span>{next ? t("playSeason3.dialog.rpToNext", { rp: (next.minRp - standing.rp).toLocaleString(), tier: tierLabel(next.tier) }) : t("playSeason3.dialog.topTier")}</span>
       </div>
     </div>
