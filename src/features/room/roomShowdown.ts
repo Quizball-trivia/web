@@ -3,7 +3,7 @@ import { SEASON_3_ENABLED } from "@/lib/config";
 import type { RoomStatePayload } from "@/lib/realtime/socket.types";
 
 /**
- * Season 3: a 1v1 room match opens on the showdown (design F, no ranks) while its ready gate is open. The seat holds
+ * Season 3: a 1v1 room match opens on the showdown (design F, ranks only for confirmed ranked matches) while its ready gate is open. The seat holds
  * its ready until the showdown has played, so the server's gate (20 s) stays open for it and the game's clock starts
  * after it: no game loses play time. Kick Off draws its own showdown (its server has a showdown stage).
  */

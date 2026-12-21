@@ -40,8 +40,8 @@ export interface RoomQueue {
   ready: boolean;
 }
 
-/** How long the "found" moment plays before the room screen opens. */
-export const FOUND_MS = 2_400;
+/** The room now introduces the opponent. Multi-seat queues pass their own reveal time. */
+export const FOUND_MS = 0;
 /** How long a failure the server has not confirmed waits for a match that is just starting before it is shown. */
 export const SETTLE_MS = 4_000;
 /** A server that does not answer is asked this many times before the failure is shown anyway. */

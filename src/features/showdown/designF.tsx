@@ -11,6 +11,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { CountryFlag } from '@/components/CountryFlag';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
 import { useLocale } from '@/contexts/LocaleContext';
+import './duel.css';
 import { EMBLEM } from './emblems';
 import { cn } from '@/lib/utils';
 import type { StadiumId } from '@/features/stadiums/art/scenes';
@@ -53,8 +54,8 @@ function useCountryName(code: string | null) {
   }
 }
 
-/** One player's info, no panel, shown at once: name, country · club, rank (patch, name, Elo), up to two achievements. */
-export function BigInfo({ s, z, align, w, stack = false, style }: { s: Side; z: InfoScale; align: 'start' | 'center' | 'end'; w: number; stack?: boolean; style?: CSSProperties }) {
+/** One player's info, shown at once: name, country · club, rank (patch, name, Elo), up to two achievements. */
+export function BigInfo({ s, z, align, w, stack = false, style, stakes }: { stakes?: React.ReactNode; s: Side; z: InfoScale; align: 'start' | 'center' | 'end'; w: number; stack?: boolean; style?: CSSProperties }) {
   const country = useCountryName(s.flag);
   const justify = { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align];
   const items = { start: 'items-start', center: 'items-center', end: 'items-end' }[align];
@@ -91,8 +92,10 @@ export function BigInfo({ s, z, align, w, stack = false, style }: { s: Side; z: 
             <span className="max-w-full truncate font-poppins font-extrabold uppercase leading-none text-white" style={{ fontSize: tierSize }} data-showdown-tier>{s.tierLabel}</span>
             {s.rpText && <span className="font-poppins font-extrabold uppercase leading-none tabular-nums text-brand-yellow" style={{ fontSize: z.elo }} data-showdown-elo>{s.rpText}</span>}
           </span>
+          {!stack && stakes}
         </div>
       )}
+      {(stack || !s.ranked) && stakes}
       {achievements.length > 0 && (
         <div className={cn('flex w-full flex-wrap items-center', justify)} style={{ gap: z.gap * 0.7 }}>
           {s.award && <SpecialChip award={s.award} h={z.chip} text={z.chipText} />}
@@ -154,7 +157,7 @@ export function DesignF({ you, them, layout, gameMode, ranked, w, h, stakes, bac
   const bug = (
     <div className="absolute inset-x-0 flex justify-center" style={{ top: px(u, phone ? 12 : 16), padding: `0 ${px(u, 24)}px` }}>
       <span className="max-w-full truncate rounded-[8px] bg-surface-page/90 px-3 py-1.5 font-poppins font-semibold uppercase leading-none text-white" style={{ fontSize: bugSize, boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
-        {gameMode && <span>{gameMode} · </span>}<span className="text-white/65">{plain ? <bdi className="text-brand-blue-light">1v1</bdi> : kind}</span>
+        {gameMode && <span>{gameMode} · </span>}<span className={ranked ? "text-brand-yellow" : "text-white/65"}>{plain ? <bdi className="text-brand-blue-light">1v1</bdi> : kind}</span>
       </span>
     </div>
   );
@@ -168,15 +171,13 @@ export function DesignF({ you, them, layout, gameMode, ranked, w, h, stakes, bac
     // Phones: one player per half, you on top, them below. Each half: the player on one side, their info on the other
     // (mirrored for the bottom half). The versus line runs across the middle with the VS on it.
     const mid = h * 0.5;
-    // The stakes sit under the game's line; the top player's text and figure start below them.
-    const reserve = stakes ? px(u, 52) : 0;
-    // The text shrinks on a short screen until the top half (under the line and stakes, above the VS) holds it.
+    const extra = stakes ? 32 : 0;
     const scaled = (k: number) => ({ ...infoScale(u, k), chip: px(u, 28 * (k / 0.62)), chipText: px(u, 11 * (k / 0.62)) });
-    const room = mid - px(u, 34) - px(u, 58) - reserve;
+    const room = Math.min(mid - px(u, 92), mid - px(u, 54) - extra);
     const full = scaled(0.62);
     const fullH = infoHeight(full, [you, them], true) + full.chip + full.gap * 0.7;
     const z = fullH > room ? scaled(Math.max(0.42, (0.62 * room) / fullH)) : full;
-    const figH = Math.min(mid - px(u, 70) - reserve, (w * 0.44 * 840) / 496);
+    const figH = Math.min(mid - px(u, 70), (w * 0.44 * 840) / 496);
     const cx = w * 0.25;
     const colL = w * 0.47;
     const colW = w - colL - px(u, 12);
@@ -185,10 +186,10 @@ export function DesignF({ you, them, layout, gameMode, ranked, w, h, stakes, bac
     const topFeet = mid - px(u, 18);
     const bottomFeet = h - px(u, 14);
     // Each player's text centred in the free part of their half: below the bug / above the line, and below the line.
-    const topInfo = Math.max(px(u, 58) + reserve, (px(u, 58) + reserve + mid - px(u, 34) - ih) / 2);
-    const bottomInfo = Math.max(mid + px(u, 40), (mid + px(u, 40) + bottomFeet - ih) / 2);
+    const topInfo = Math.max(px(u, 58), (px(u, 58) + mid - px(u, 34) - ih) / 2);
+    const bottomInfo = Math.max(mid + px(u, 40), (mid + px(u, 40) + bottomFeet - ih - extra) / 2);
     return (
-      <div className="relative h-full w-full overflow-hidden" data-design="f" data-showdown-backdrop={backdrop} data-showdown-layout="stacked">
+      <div className="relative h-full w-full overflow-hidden" data-design="f" data-duel-panels data-showdown-backdrop={backdrop} data-showdown-layout="stacked">
         {backdrop === 'kickoff' && <ShowdownStadium3D phone />}
         {backdrop === 'flat' && <FlatStadium arena={arena} ground={bottomFeet - figH * 0.12} h={h} />}
         <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(6,12,24,0.55), rgba(6,12,24,0.35) 40%, rgba(6,12,24,0.3) 60%, rgba(6,12,24,0.6))' }} aria-hidden />
@@ -196,9 +197,8 @@ export function DesignF({ you, them, layout, gameMode, ranked, w, h, stakes, bac
         <Figure s={you} h={figH} x={`${cx}px`} feet={topFeet} />
         <Figure s={them} h={figH} x={`${w - cx}px`} feet={bottomFeet} />
         <BigInfo s={you} z={z} align="start" w={colW} stack style={{ left: colL, top: topInfo }} />
-        <BigInfo s={them} z={z} align="start" w={colW} stack style={{ left: px(u, 16), top: bottomInfo }} />
+        <BigInfo stakes={stakes} s={them} z={z} align="start" w={colW} stack style={{ left: px(u, 16), top: bottomInfo }} />
         {bug}
-        {stakes && <div className="absolute inset-x-0 flex justify-center" style={{ top: px(u, 44), padding: `0 ${px(u, 12)}px` }} data-showdown-stakes>{stakes}</div>}
         {vsDisc(mid)}
       </div>
     );
@@ -223,7 +223,7 @@ export function DesignF({ you, them, layout, gameMode, ranked, w, h, stakes, bac
   const line: [[number, number], [number, number]] = [[50 + at, 0], [40 + at, 100]];
 
   return (
-    <div className="relative h-full w-full overflow-hidden" data-design="f" data-showdown-backdrop={backdrop}>
+    <div className="relative h-full w-full overflow-hidden" data-design="f" data-duel-panels data-showdown-backdrop={backdrop}>
       {backdrop === 'kickoff' && <ShowdownStadium3D phone={false} />}
       {backdrop === 'flat' && <FlatStadium arena={arena} ground={ground} h={h} />}
       {/* Dark behind the text at the top, and a little at the bottom to ground the players. */}
@@ -233,9 +233,8 @@ export function DesignF({ you, them, layout, gameMode, ranked, w, h, stakes, bac
       <Figure s={you} h={figH} x={`${cx}px`} feet={feet} />
       <Figure s={them} h={figH} x={`${w - cx}px`} feet={feet} />
       <BigInfo s={you} z={z} align="center" w={colW} style={{ left: cx - colW / 2, top }} />
-      <BigInfo s={them} z={z} align="center" w={colW} style={{ left: w - cx - colW / 2, top }} />
+      <BigInfo stakes={stakes} s={them} z={z} align="center" w={colW} style={{ left: w - cx - colW / 2, top }} />
       {bug}
-      {stakes && <div className="absolute inset-x-0 flex justify-center" style={{ bottom: px(u, 22) }} data-showdown-stakes>{stakes}</div>}
       {vsDisc(vsY)}
     </div>
   );
