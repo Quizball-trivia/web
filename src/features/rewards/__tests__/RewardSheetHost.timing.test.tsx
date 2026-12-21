@@ -14,7 +14,7 @@ vi.mock("../rewards.api", () => api);
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
 const streak = vi.hoisted(() => ({ earned: true, seen: new Set<string>() }));
 vi.mock("@/features/streaks/streakMoments", () => ({ momentForFinish: (state: unknown) => (streak.earned ? state : null), seen: (key: string) => streak.seen.has(key), markSeen: vi.fn() }));
-vi.mock("@/features/streaks/StreakMoment", () => ({ StreakMoment: ({ data, onClose }: { data: { finish: { ref: string } }; onClose: () => void }) => <button data-sheet={data.finish.ref} onClick={onClose} /> }));
+vi.mock("@/features/streaks/StreakMoment", () => ({ StreakMoment: ({ data, onClose }: { data: { finish: { ref: string }; pay?: unknown }; onClose: () => void }) => <button data-sheet={data.finish.ref} data-pay={data.pay ? "yes" : "no"} onClick={onClose} /> }));
 
 const { RewardSheetHost } = await import("../RewardSheetHost");
 const { FINISH_EVENT } = await import("../finishEvents");
@@ -183,6 +183,16 @@ describe("when a reward opens", () => {
     await act(async () => { answer({ enabled: true, finish: { source: "minuto", ref: "r3" } }); });
     await pass(3_000);
     expect(shown()).toBeNull();
+  });
+
+  it("a Longshot streak missed in the game plays here as the plain animation: its coins stay with Longshot", async () => {
+    nav.path = "/play";
+    api.fetchRewards.mockImplementation(async (key?: { ref: string }) => (key ? { enabled: true, finish: { source: "sky_shot", ref: key.ref }, pay: { coins: 300 } } : null));
+    render(tree());
+    finish("run-1");
+    await pass(3_000);
+    expect(shown()).toBe("run-1");
+    expect(sheet()!.dataset.pay).toBe("no");
   });
 
   it("a guest's finish shows nothing (no sign-up tray) and asks the server nothing", async () => {

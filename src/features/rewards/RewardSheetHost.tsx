@@ -101,7 +101,9 @@ export function RewardSheetHost() {
         // What this finish unlocked shows as the "New" dot on Profile.
         void queryClient.invalidateQueries({ queryKey: unlockPendingKey(owner) });
         const seenKey = `finish:${state.finish.source}:${state.finish.ref}`;
-        const moment = seen(seenKey) ? null : momentForFinish(state);
+        const found = seen(seenKey) ? null : momentForFinish(state);
+        // The day's coins and their ladder belong to Longshot's own moment; here (missed there) it is the animation.
+        const moment = found ? { ...found, pay: null } : null;
         if (!moment) return doneWaiting({ owner, ...key });
         setQueue((list) => [...list, { owner, key, seenKey, moment }]);
         return;

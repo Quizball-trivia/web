@@ -137,6 +137,27 @@ describe("StreakMoment", () => {
     }
   });
 
+  it("a dialog that opened under it (a trophy below its layer) does not hold it open", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const original = document.elementFromPoint;
+    try {
+      const onClose = vi.fn();
+      const { baseElement, unmount } = render(<StreakMoment data={{ kind: "extended", days: 4, rule: "win", week, revealDay: null, freezes: 0, freezesMax: 3 }} onClose={onClose} />);
+      const root = baseElement.querySelector<HTMLElement>("[data-streak-animation]")!;
+      document.elementFromPoint = () => root;
+      const trophy = document.createElement("div");
+      trophy.setAttribute("aria-modal", "true");
+      document.body.appendChild(trophy);
+      act(() => { vi.advanceTimersByTime(2_300); });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      trophy.remove();
+      unmount();
+    } finally {
+      document.elementFromPoint = original;
+      vi.useRealTimers();
+    }
+  });
+
   it("an open Radix menu (role=menu, no aria-modal) keeps focus too", () => {
     const { unmount } = render(<StreakMoment data={{ kind: "saved", days: 2, rule: "win", week, revealDay: null, freezes: 1, freezesMax: 3, savedCount: 1 }} onClose={() => undefined} />);
     const menu = document.createElement("div");

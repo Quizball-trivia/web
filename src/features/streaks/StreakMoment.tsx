@@ -117,10 +117,10 @@ const AUTO_CLOSE_REDUCED_MS = 1600;
 export function StreakMoment(props: StreakMomentProps) {
   // Longshot's own moment with the day's coins (web#1023) keeps its full form until the owner decides on it.
   const animated = props.data.kind in AUTO_CLOSE_MS && !props.data.pay;
-  return animated ? <StreakAnimation data={props.data} onClose={props.onClose} /> : <StreakMomentFull {...props} />;
+  return animated ? <StreakAnimation data={props.data} onClose={props.onClose} over={props.over} /> : <StreakMomentFull {...props} />;
 }
 
-function StreakAnimation({ data, onClose }: { data: StreakMomentData; onClose: () => void }) {
+function StreakAnimation({ data, onClose, over = "page" }: { data: StreakMomentData; onClose: () => void; over?: "page" | "scene" }) {
   const onTop = useShowingMoment("moment");
   const { t } = useLocale();
   const tr = t as unknown as Tr;
@@ -161,14 +161,14 @@ function StreakAnimation({ data, onClose }: { data: StreakMomentData; onClose: (
     if (!present) return;
     // Covered by a dialog that opened meanwhile (a letter, a ceremony): it ends only once it can be seen again.
     const end = () => {
-      if (otherDialogOpen(rootRef.current)) timer = window.setTimeout(end, 500);
+      if (coveredByOther(rootRef.current)) timer = window.setTimeout(end, 500);
       else close();
     };
     let timer = window.setTimeout(end, reduced ? AUTO_CLOSE_REDUCED_MS : AUTO_CLOSE_MS[data.kind]);
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || !onTop()) return;
       // A dialog opened over the animation (not a moment layer) owns its Escape.
-      if (otherDialogOpen(rootRef.current)) return;
+      if (coveredByOther(rootRef.current)) return;
       close();
     };
     window.addEventListener("keydown", onKey);
@@ -182,7 +182,7 @@ function StreakAnimation({ data, onClose }: { data: StreakMomentData; onClose: (
     <motion.div
       ref={rootRef}
       tabIndex={-1}
-      className="fixed inset-0 z-[95] flex flex-col bg-surface-page text-white outline-none"
+      className={cn("fixed inset-0 z-[95] flex flex-col text-white outline-none", over === "scene" ? "bg-skyshot-night/85 backdrop-blur-md" : "bg-surface-page")}
       role="dialog" aria-modal="true" aria-label={streakTitle(data, tr)}
       onKeyDown={(event) => {
         if (event.key === "Tab") event.preventDefault();
@@ -209,6 +209,13 @@ function streakTitle(data: StreakMomentData, tr: Tr): string {
     : tr("streak.extendedTitle");
   return `${title} · ${data.days} ${tr("streak.dayStreak")}`;
 }
+
+/** Another dialog is up and actually over the animation (one that opened under it must not hold it open). */
+const coveredByOther = (root: HTMLElement | null) => {
+  if (!root || !otherDialogOpen(root)) return false;
+  const top = document.elementFromPoint?.(window.innerWidth / 2, window.innerHeight / 2);
+  return !top || !root.contains(top);
+};
 
 const otherDialogOpen = (root: HTMLElement | null) =>
   [...document.querySelectorAll(OPEN_DIALOG)].some((el) => el !== root && !root?.contains(el));
