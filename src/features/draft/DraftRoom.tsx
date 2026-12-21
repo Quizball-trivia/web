@@ -15,7 +15,6 @@ import { onlineCopy } from "@/features/online-kit/copy";
 import { onlineGameById } from "@/features/online-kit/onlineGames";
 import { RankResultPanel } from "@/features/online-kit/RankResultPanel";
 import { useRankResult } from "@/features/online-kit/useRankResult";
-import { draftStage } from "./draft.cues";
 
 function useSecondsLeft(deadline: number, nowMs: () => number, live: boolean): number | null {
   const [now, setNow] = useState<number | null>(null);
@@ -95,5 +94,4 @@ export const draftScreens: RoomGameScreens<DraftRoomView, DraftRoomCommand> = {
   Board,
   Results,
   wide: () => true,
-  stage: draftStage,
 };

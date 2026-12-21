@@ -3,6 +3,9 @@ import { expect, it, vi } from "vitest";
 import type { DuelStatePayload } from "@/lib/realtime/socket.types";
 import { DuelStage } from "../DuelStage";
 import { codenamesScreens } from "@/features/codenames/CodenamesRoomScreens";
+import { conexionesScreens } from "@/features/conexiones/ConexionesRoom";
+import { draftScreens } from "@/features/draft/DraftRoom";
+import { footballRaceScreens } from "@/features/football-race/FootballRaceRoom";
 
 vi.mock("@/lib/config", async (load) => ({ ...await load<typeof import("@/lib/config")>(), SEASON_3_ENABLED: true }));
 vi.mock("@/features/wordgames/RoomStage", async (load) => ({
@@ -17,6 +20,6 @@ it.each(["ultimo", "pistas", "minuto", "buscaminas"])("stages %s with the rival'
   render(<DuelStage snapshot={snapshot} locale="en">fallback</DuelStage>);
   expect(screen.getByTestId("stage").textContent).toBe("winter");
 });
-it("gives Codenames rooms stage cues", () => {
-  expect(codenamesScreens.stage?.cues).toBeTypeOf("function");
+it.each([["Codenames", codenamesScreens], ["Draft", draftScreens], ["Horserace", footballRaceScreens], ["Connections", conexionesScreens]])("%s stays 2D: no stadium behind it (owner, 2026-12-22)", (_, screens) => {
+  expect((screens as { stage?: unknown }).stage).toBeUndefined();
 });
