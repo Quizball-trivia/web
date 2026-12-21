@@ -179,7 +179,8 @@
     "levelAndRp": "Level {level} · {rp} RP",
     "logOut": "Keluar",
     "logOutQuestion": "Keluar?",
-    "logOutDescription": "Yakin ingin keluar dari akunmu?"
+    "logOutDescription": "Yakin ingin keluar dari akunmu?",
+    "open": "Menu akun"
   },
   "dailyQuit": {
     "title": "Keluar dari Game?",
@@ -1154,6 +1155,7 @@
     "colRank": "Peringkat",
     "colPlayer": "Pemain",
     "colTier": "Tingkat",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Reset dalam",
     "season": "Musim {n}",

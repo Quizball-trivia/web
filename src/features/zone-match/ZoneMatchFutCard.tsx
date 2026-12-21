@@ -15,7 +15,7 @@ import { animate, motion, useMotionValue, useSpring, useTransform } from 'motion
 import { AvatarFullBody, KeeperGloves, applyFullBodyPose, type FullBodyEls } from './AvatarFullBody';
 import { celebratePose, crouchPose, divePose, idlePose, keeperSetPose, mixPose, stepOverPose, strikePose } from './zoneMatch.fullBody';
 import type { AvatarCustomization } from '@/types/game';
-import { tierFromRp } from '@/utils/rankedTier';
+import { tierFromRp, type RankedTier } from '@/utils/rankedTier';
 import { getTierAccent, getTierVisual } from '@/utils/tierVisuals';
 import { cn } from '@/lib/utils';
 import { DECK_SIZE, type CardId, type CardType } from './zoneMatch.cards';
@@ -75,9 +75,9 @@ const CORNER_Y = 0.153;
 const CARD_TEXT = '#FFFFFF';
 const CARD_TEXT_SHADOW = '0 1px 2px rgba(0,0,0,0.55), 0 0 6px rgba(0,0,0,0.25)';
 
-/** Tier and accent for the player's labels and glow. */
-function tierLook(rankPoints: number | null) {
-  const tier = tierFromRp(rankPoints ?? 0);
+/** Tier and accent for the player's labels and glow: the tier the seat was sent (Season 3 Elo), else read from its points. */
+function tierLook(rankPoints: number | null, known?: string) {
+  const tier = (known as RankedTier | undefined) ?? tierFromRp(rankPoints ?? 0);
   return { tier, accent: getTierAccent(tier) };
 }
 
@@ -87,6 +87,8 @@ export interface FutSeat {
   name: string;
   avatarCustomization: AvatarCustomization | null;
   rankPoints: number | null;
+  /** The server's tier for this seat (a rated match); otherwise read from the points. */
+  tier?: string;
   /** The last Quiz Match results, oldest first (up to 3). */
   form?: FormResult[];
   /** The favourite club: its crest goes top right on the card. */
@@ -771,7 +773,7 @@ export const FutCard = memo(function FutCard({
     [hasGoldBoot, hasArmband, hasBalls, hasMud, hasFog, hasYellow, hasFlag, hasGloves, hasBus, hasScarf, hasPads],
   );
   const { t } = useLocale();
-  const { tier, accent } = tierLook(seat.rankPoints);
+  const { tier, accent } = tierLook(seat.rankPoints, seat.tier);
   const { Icon: RankIcon } = getTierVisual(tier);
   const tierName = t(`tiers.${tier}`);
   const { copy: flairCopy, locale: flairLocale } = useFlairCopy();

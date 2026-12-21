@@ -695,7 +695,7 @@ export function FullTime({
           ? `${fill(playerWon ? c.fullTime.wonPens : c.fullTime.lostPens, { a: pens.player, b: pens.opponent })}${state.shootout?.decidedBy ? ` · ${state.shootout.decidedBy === 'coin' ? c.fullTime.byCoin : c.fullTime.byFaster}` : ''}`
           : c.common.fullTime;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-surface-page-alt p-3 md:p-6">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overflow-x-hidden bg-surface-page-alt p-3 md:p-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" />
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 my-auto w-full max-w-[1280px] space-y-4 font-poppins md:space-y-6">
         {SEASON_3_ENABLED ? (
@@ -740,6 +740,7 @@ export function FullTime({
             <span className="min-w-0 truncate text-right text-white/80">{opponent.name}</span>
           </div>
         )}
+        {rankResult}
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-1 text-center" data-zm-ft-summary>
           <div className="text-sm font-semibold text-white/70">
             {c.fullTime.answersRight} <span className="text-white">{c.common.you} {correct('player')}</span>

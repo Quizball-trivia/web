@@ -21,6 +21,7 @@ import {
   addDays, addMonths, buildModel, daysBetween, groupByMonth, isDone, isFiltering, matchesFilter, monthOf, nextDrop, NO_FILTER, playerStats,
   type CalDay, type CalModel, type DayFilter, type MyResult,
 } from "./d501.days.model";
+import { CrestDisc } from "@/components/shared/CrestDisc";
 
 const KIND_DOT: Record<D501BoardKind, string> = {
   apps: "bg-brand-cyan", goals: "bg-brand-green-light", cl: "bg-brand-blue", nt: "bg-brand-yellow",
@@ -73,8 +74,7 @@ function useCountdown(f: Formats) {
 function Crest({ name, className }: { name: string; className?: string }) {
   const crest = resolveClubCrestByName(name);
   if (!crest) return <span className={cn("flex items-center justify-center rounded-full bg-white/10 text-[10px] font-black text-white/70", className)} style={poppins}>{name.slice(0, 2).toUpperCase()}</span>;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={crest.logo} alt="" loading="lazy" draggable={false} className={cn("object-contain", className)} />;
+  return <CrestDisc src={crest.logo} loading="lazy" className={className} />;
 }
 
 function FlagImg({ code, className }: { code: string; className?: string }) {
@@ -93,7 +93,7 @@ function BoardArt({ day, size = "md" }: { day: CalDay; size?: "sm" | "md" | "lg"
   if (!day.closed) art = <span className={cn("font-black text-white/50", size === "lg" ? "text-2xl" : "text-base")} style={poppins}>?</span>;
   else if (day.crests?.length) art = (
     <span className="relative flex items-center">
-      {day.crests.map((c, i) => <span key={c} className={cn(i > 0 && "-ml-2.5")}><Crest name={c} className={size === "lg" ? "size-7" : "size-[18px]"} /></span>)}
+      {day.crests.map((c, i) => <span key={c} className={cn(i > 0 && "-ml-1")}><Crest name={c} className={size === "lg" ? "size-7" : "size-[18px]"} /></span>)}
     </span>
   );
   else if (day.flag) art = <FlagImg code={day.flag} className={flag} />;

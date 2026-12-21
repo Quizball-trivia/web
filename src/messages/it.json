@@ -179,7 +179,8 @@
     "levelAndRp": "Livello {level} · {rp} RP",
     "logOut": "Esci",
     "logOutQuestion": "Uscire?",
-    "logOutDescription": "Vuoi davvero uscire dal tuo account?"
+    "logOutDescription": "Vuoi davvero uscire dal tuo account?",
+    "open": "Menu account"
   },
   "dailyQuit": {
     "title": "Abbandonare la partita?",
@@ -1117,6 +1118,7 @@
     "colRank": "Posizione",
     "colPlayer": "Giocatore",
     "colTier": "Livello",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Reset tra",
     "season": "Stagione {n}",

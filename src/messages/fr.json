@@ -4,9 +4,9 @@
   },
   "season3": {
     "eyebrow": "SAISON 3 · TA VOIX",
-    "ideaQuestion": "Que penses-tu de la saison 3 pour le moment ?",
-    "update": "On espère que tu t’amuses ! On peaufine les menus et on corrige quelques petits bugs. D’autres mises à jour arrivent dans les prochains jours.",
-    "placeholder": "Qu’est-ce qui t’a plu ? Que pourrait-on améliorer ?",
+    "ideaQuestion": "Que penses-tu de la saison 3 pour le moment ?",
+    "update": "On espère que tu t’amuses ! On peaufine les menus et on corrige quelques petits bugs. D’autres mises à jour arrivent dans les prochains jours.",
+    "placeholder": "Qu’est-ce qui t’a plu ? Que pourrait-on améliorer ?",
     "send": "Envoyer ma réponse",
     "sending": "Enregistrement…",
     "thanks": "Merci pour ton avis !",
@@ -179,7 +179,8 @@
     "levelAndRp": "Niveau {level} · {rp} RP",
     "logOut": "Se déconnecter",
     "logOutQuestion": "Se déconnecter ?",
-    "logOutDescription": "Tu veux vraiment te déconnecter de ton compte ?"
+    "logOutDescription": "Tu veux vraiment te déconnecter de ton compte ?",
+    "open": "Menu du compte"
   },
   "dailyQuit": {
     "title": "Quitter la partie ?",
@@ -1154,6 +1155,7 @@
     "colRank": "Rang",
     "colPlayer": "Joueur",
     "colTier": "Palier",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Réinitialisation dans",
     "season": "Saison {n}",

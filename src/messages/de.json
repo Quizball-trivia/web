@@ -179,7 +179,8 @@
     "levelAndRp": "Level {level} · {rp} RP",
     "logOut": "Abmelden",
     "logOutQuestion": "Abmelden?",
-    "logOutDescription": "Möchtest du dich wirklich von deinem Konto abmelden?"
+    "logOutDescription": "Möchtest du dich wirklich von deinem Konto abmelden?",
+    "open": "Kontomenü"
   },
   "dailyQuit": {
     "title": "Spiel beenden?",
@@ -1154,6 +1155,7 @@
     "colRank": "Rang",
     "colPlayer": "Spieler",
     "colTier": "Stufe",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Zurücksetzung in",
     "season": "Saison {n}",

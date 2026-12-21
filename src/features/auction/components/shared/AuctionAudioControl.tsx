@@ -67,6 +67,7 @@ function AudioPreferenceRow({ checked, description, icon: Icon, label, onChecked
  * Compact in-match audio controls. Mobile uses a split HUD (leave on the left,
  * audio on the right) so the controls never crowd the auction ribbon. Desktop
  * keeps the familiar side-by-side controls on the left.
+ * Hidden on a versus screen, where the corners hold the players' flags and clubs.
  */
 export function AuctionAudioControl() {
   const { t } = useLocale();
@@ -95,7 +96,7 @@ export function AuctionAudioControl() {
   return (
     <div
       data-testid="auction-audio-control"
-      className="fixed right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)]"
+      className="fixed [body:has([data-auction-versus],[data-showdown-v2])_&]:hidden right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)]"
     >
       <Popover>
         <PopoverTrigger asChild>

@@ -137,6 +137,11 @@ vi.mock('@/lib/realtime/useRealtimeConnection', () => ({
 }));
 
 const launcher = vi.hoisted(() => ({ released: true }));
+const config = vi.hoisted(() => ({ season3: false }));
+vi.mock('@/lib/config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/config')>()),
+  get SEASON_3_ENABLED() { return config.season3; },
+}));
 vi.mock('@/components/layout/app-shell/appShell.helpers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/components/layout/app-shell/appShell.helpers')>()),
   get FRIENDS_LAUNCHER_RELEASED() { return launcher.released; },
@@ -696,6 +701,23 @@ describe('AppShell — logout dialog wiring', () => {
     await Promise.resolve();
     expect(logoutSpy).toHaveBeenCalledTimes(1);
     expect(routerReplaceMock).toHaveBeenCalledWith('/play');
+  });
+});
+
+describe('AppShell — Season 3 header', () => {
+  // Owner 12-21: the avatar, name and RP leave the header; Profile, Settings and Log out live on the Play hero.
+  it('shows no avatar or account menu in either header, but keeps coins and the bell', () => {
+    config.season3 = true;
+    try {
+      pathnameMock.mockReturnValue('/leaderboard');
+      const { container } = renderShell();
+      expect(container.querySelector('[data-qb-profile-trigger]')).toBeNull();
+      expect(screen.queryByText(/accountMenu.logOut$/)).toBeNull();
+      expect(screen.getAllByText('1,500').length).toBeGreaterThan(0);
+      expect(screen.getAllByTestId('notifications').length).toBeGreaterThan(0);
+    } finally {
+      config.season3 = false;
+    }
   });
 });
 

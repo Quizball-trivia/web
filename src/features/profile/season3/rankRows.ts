@@ -14,7 +14,7 @@ export interface ProfileBoards {
   auction: BoardPlace | null;
 }
 
-/** One game the player has a place in. Quiz Match has tiers (RP); Tic Tac Toe and Auction only points and a place. */
+/** One game the player has a place in: tiers and points, or (a legacy table) only points and a place. */
 export type RankRow =
   | {
       kind: "tiered";
@@ -41,6 +41,7 @@ export interface ProfileRanks {
 
 const QUIZ_MATCH = "match";
 const TIC_TAC_TOE = "mini-football-grid";
+const AUCTION = "auction";
 
 function nextBand(maxRpExclusive: number | null) {
   return maxRpExclusive === null ? null : RANKED_TIER_BANDS.find((band) => band.minRp === maxRpExclusive) ?? null;
@@ -57,7 +58,7 @@ export interface GameRankStanding {
 }
 export type ProfileGameRanks = Record<string, GameRankStanding | null>;
 
-/** Kick Off and Tic Tac Toe use their Season 3 standing when available, otherwise their legacy table. */
+/** Kick Off, Tic Tac Toe and Auction use their Season 3 standing when available, otherwise their legacy table. */
 export function profileRanks(ranked: RankedProfileResponse | null, globalRank: RankPosition | null, boards: ProfileBoards | null, games: ProfileGameRanks = {}): ProfileRanks {
   const rows: RankRow[] = [];
   let best: ProfileRanks["best"] = null;
@@ -92,16 +93,16 @@ export function profileRanks(ranked: RankedProfileResponse | null, globalRank: R
         progress: next ? Math.round(Math.min(100, Math.max(0, ((standing.rp - from) / (next.minRp - from)) * 100))) : 100,
         next: next ? { tier: next.tier as RankedTier, rpToGo: Math.max(0, next.minRp - standing.rp) } : null,
       });
-      // The card's frame is the highest tier held in any game (tiers share one ladder of names).
+      // The card's frame is the highest tier held in any game (tiers share one ladder of names), then the higher number.
       const order = (name: RankedTier) => RANKED_TIER_BANDS.findIndex((band) => band.tier === name);
-      if (!best || order(tier) > order(best.tier)) best = { tier, rp: standing.rp, slug: game.slug, rank: standing.rank ?? null };
+      if (!best || order(tier) > order(best.tier) || (tier === best.tier && standing.rp > best.rp)) best = { tier, rp: standing.rp, slug: game.slug, rank: standing.rank ?? null };
     } else if (standing.placement.played > 0) {
       rows.push({ kind: "placement", slug: game.slug, played: standing.placement.played, required: Math.max(1, standing.placement.needed) });
     }
   }
   const pointRows: RankRow[] = [];
   if (boards?.ticTacToe && !(TIC_TAC_TOE in games)) pointRows.push({ kind: "points", slug: TIC_TAC_TOE, points: boards.ticTacToe.points, rank: boards.ticTacToe.rank });
-  if (boards?.auction) pointRows.push({ kind: "points", slug: "auction", points: boards.auction.points, rank: boards.auction.rank });
+  if (boards?.auction && !(AUCTION in games)) pointRows.push({ kind: "points", slug: AUCTION, points: boards.auction.points, rank: boards.auction.rank });
   pointRows.sort((a, b) => (a.kind === "points" && b.kind === "points" ? a.rank - b.rank : 0));
   rows.push(...pointRows);
   const shown = new Set(rows.map((row) => row.slug));

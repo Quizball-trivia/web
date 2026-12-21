@@ -34,6 +34,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { AvatarCustomization } from "@/types/game";
 import { ranked } from "./art";
 import { useModeRank } from "./useModeRank";
+import { HeroAccountMenu, HeroName } from "./PlayProfileAccount";
 import s from "./PlayProfile.module.css";
 
 /** The Play screen's own flat illustrations for the ranked games. */
@@ -102,7 +103,7 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
   const { rank, points, tier, layer } = useModeRank(slug, userId, games);
   const ranked = tier && Object.hasOwn(EMBLEM, tier) ? (tier as keyof typeof EMBLEM) : null;
   const badgeLabel = ranked ? tierLabel(ranked) : t("profileScreen.unranked");
-  const unit = slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  const unit = layer ? t("leaderboard.colRP") : slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const rankText = rank ? "#" + (rank >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact" }).format(rank) : rank.toLocaleString(locale)) : "–";
   return (
     <Link href={`/leaderboard?game=${slug}`} className={s.rank} data-profile-rank={slug}>
@@ -168,8 +169,8 @@ function GuestPitch() {
 
 /**
  * The player's own hero at the top of Play (owner 12-21, design "A2 home ground, blue"): the avatar juggling on their
- * home stadium, then name, favourite club crest, level, ranked places, Customise (the avatar picker) and Store. Guests see the default player
- * with an account prompt in place of the ranks.
+ * home stadium, then name (with a quick rename), favourite club crest, the account menu, level, ranked places, Customise
+ * (the avatar picker) and Store. Guests see the default player with an account prompt in place of the ranks.
  */
 export function PlayProfile() {
   const userId = useAuthStore((state) => state.user?.id);
@@ -257,6 +258,7 @@ function AccountHero() {
     </>
   );
   const name = guest ? t("settings.guest") : player.username;
+  const sub = tierLabel(tier) + (ground ? " · " + ground : "");
   const motionLabel = motion ? t("friend.gridPause") : t("friend.gridPlay");
   const figure = (
     <>
@@ -291,14 +293,22 @@ function AccountHero() {
 
         <div className={s.info}>
           <div className={s.head}>
-            <div className={s.id}>
-              <span className={s.name}>
-                {!guest && country && <CountryFlag code={country} className={s.flag} />}
-                <span className={s.nameText}>{name}</span>
+            {guest ? (
+              <div className={s.id}>
+                <span className={s.name}>
+                  <span className={s.nameText}>{name}</span>
+                </span>
+                <span className={s.sub}>{sub}</span>
+              </div>
+            ) : (
+              <HeroName name={name} sub={sub} flag={country ? <CountryFlag code={country} className={s.flag} /> : null} />
+            )}
+            {!guest && (
+              <span className={s.headEnd}>
+                <ClubCrest club={club} />
+                <HeroAccountMenu name={name} level={level} />
               </span>
-              <span className={s.sub}>{tierLabel(tier)}{ground ? " · " + ground : ""}</span>
-            </div>
-            {!guest && <ClubCrest club={club} />}
+            )}
           </div>
 
           {guest || !SEASON_ROAD_ENABLED

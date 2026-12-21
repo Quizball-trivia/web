@@ -16,8 +16,9 @@ export interface FormattedMatchScore {
 export function formatMatchScore(match: Pick<
   RecentMatchSummary,
   "status" | "playerGoals" | "opponentGoals" | "playerPenaltyGoals" | "opponentPenaltyGoals" | "winnerDecisionMethod"
->): FormattedMatchScore {
-  const goalScore = `${match.playerGoals}-${match.opponentGoals}`;
+> & Partial<Pick<RecentMatchSummary, "game">>): FormattedMatchScore {
+  // Tic Tac Toe has no goals: a line wins it, so the result says it all.
+  const goalScore = match.game === "football_grid" ? "" : `${match.playerGoals}-${match.opponentGoals}`;
 
   if (match.status === "abandoned") {
     return { score: goalScore, suffix: null, badge: null, badgeI18nKey: "recentMatches.cancelled", badgeVariant: "muted" };
@@ -29,7 +30,7 @@ export function formatMatchScore(match: Pick<
 
   // A ranked shootout that ended level is decided as "draw"; it still went to
   // penalties, so keep the (P x-x) suffix.
-  if (match.winnerDecisionMethod === "penalty_goals" || match.winnerDecisionMethod === "draw") {
+  if (match.game !== "football_grid" && (match.winnerDecisionMethod === "penalty_goals" || match.winnerDecisionMethod === "draw")) {
     const penaltyScore = `${match.playerPenaltyGoals}-${match.opponentPenaltyGoals}`;
     return { score: goalScore, suffix: `(P ${penaltyScore})`, badge: null, badgeI18nKey: null, badgeVariant: null };
   }

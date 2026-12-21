@@ -155,6 +155,8 @@ export interface StageItemsPayload {
 export interface OpponentInfo {
   ballId?: string;
   items?: StageItemsPayload;
+  /** Season 3 Tic Tac Toe: frame, title, badges and home stadium. */
+  flair?: Flair | null;
   id: string;
   username: string;
   avatarUrl: string | null;
@@ -1226,16 +1228,37 @@ export interface RoomSearchStatePayload {
   reason?: 'expired' | 'cancelled' | 'unavailable' | 'no_opponent' | 'offline' | 'claimed' | 'other_queue';
 }
 
+export type RatedSource = 'room' | 'grid' | 'zone' | 'auction';
+
+/** What a rated match is worth to the player asking, fixed when the table formed. Nothing here tells what the others stand to win or lose. */
+export interface RankStakesPayload {
+  source: RatedSource;
+  matchId: string;
+  game: string;
+  state: 'rated' | 'unrated';
+  /** In placement: no Elo and no stakes yet. */
+  placement?: { played: number; needed: number };
+  elo?: number;
+  tier?: string;
+  /** One value per finishing place, first to last. */
+  stakes?: number[];
+  draw?: number;
+  /** Meeting the same player again and again: worth half. */
+  half?: boolean;
+  rivals: Array<{ userId: string; elo?: number; tier?: string }>;
+}
+
 /** A rated match's result for the player asking: still being worked out, no contest, or the player's own change. */
 export interface RankResultPayload {
-  source: 'room' | 'grid' | 'zone';
+  source: RatedSource;
   matchId: string;
   game: string;
   state: 'pending' | 'no_contest' | 'settled' | 'unrated';
   cause?: string;
   result?: 'win' | 'loss' | 'draw';
   forfeit?: boolean;
-  placement?: { played: number; needed: number };
+  /** `waiting`: other placement matches still being played (one left early that plays on). */
+  placement?: { played: number; needed: number; waiting?: number };
   placed?: boolean;
   rp?: number;
   deltaRp?: number;
@@ -1863,7 +1886,6 @@ export interface DuelFoundPayload {
 export type RoomStatus = 'ready' | 'active' | 'completed' | 'cancelled';
 
 export interface RoomSeatPayload {
-  country?: string | null;
   /** The admitted seat (0..n-1), null until the ready gate closes (and for a player left out). */
   seat: number | null;
   /** Join order in the room. */
@@ -1882,6 +1904,8 @@ export interface RoomSeatPayload {
   form?: Array<'W' | 'D' | 'L'>;
   /** Quiz Match only: the seat's favourite club (catalogue id, see getClub), null when none. */
   clubId?: string | null;
+  /** Quiz Match only: the seat's country (two letters), null when none. */
+  country?: string | null;
   /** Season 3: frame + stamp, earned title, pin 1 (absent: not read yet, or switched off). */
   flair?: Flair | null;
   /** Season 3: what the seat wears on a 3D set (absent: not read yet, switched off, or only free items). */
@@ -2027,7 +2051,8 @@ export interface ClientToServerEvents {
   'room:search_cancel': (data: { searchId: string | null }) => void;
   'room:search_sync': () => void;
   'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
-  'rank:result_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
+  'rank:result_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
+  'rank:stakes_get': (data: { source: 'room' | 'grid' | 'auction'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
   /** `attemptId`: the screen's id for this start (older screens send nothing). */
   'zone:search_start': (data?: { attemptId: string }) => void;
@@ -2389,6 +2414,7 @@ export interface ServerToClientEvents {
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;
+  'rank:stakes': (data: RankStakesPayload) => void;
   'room:command_result': (data: DuelCommandResultPayload) => void;
   'room:error': (data: ErrorPayload & { matchId?: string }) => void;
   'grid:match_found': (data: FootballGridMatchFoundPayload) => void;

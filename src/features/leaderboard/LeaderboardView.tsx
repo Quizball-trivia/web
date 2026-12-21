@@ -107,12 +107,13 @@ export function LeaderboardView(props: LeaderboardViewProps) {
   } = props;
   const { t, locale } = useLocale();
 
-  const isAuction = mode === "auction";
+  const isAuction = mode === "auction" && !rankLayer;
   const isTicTacToe = mode === "ticTacToe" && !rankLayer;
   const isRanked = mode === "ranked";
   // A per-game ranked table (Season 3): RP and tiers like Quiz Match's, no season picker yet.
   const isGame = rankLayer || isGameBoard(mode);
-  const pointsUnit = isAuction ? t("leaderboard.colAP") : isTicTacToe ? t("leaderboard.colTP") : t("leaderboard.colRP");
+  // An archived season was played for ranked points (the profile says RP for it too); only the live layer is Elo.
+  const pointsUnit = isAuction ? t("leaderboard.colAP") : isTicTacToe ? t("leaderboard.colTP") : isArchivedView ? "RP" : t("leaderboard.colRP");
   const subtitle = subtitleOverride ?? (modeTabs ? null : isAuction ? t("leaderboard.auctionSubtitle") : isTicTacToe ? t("leaderboard.ticTacToeSubtitle") : t("leaderboard.subtitle"));
   const accentHex = isEventMode ? "#FF6C0A" : undefined;
 

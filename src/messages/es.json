@@ -179,7 +179,8 @@
     "levelAndRp": "Nivel {level} · {rp} RP",
     "logOut": "Cerrar sesión",
     "logOutQuestion": "¿Cerrar sesión?",
-    "logOutDescription": "¿Estás seguro de que quieres cerrar sesión en tu cuenta?"
+    "logOutDescription": "¿Estás seguro de que quieres cerrar sesión en tu cuenta?",
+    "open": "Menú de la cuenta"
   },
   "dailyQuit": {
     "title": "¿Salir del juego?",
@@ -1154,6 +1155,7 @@
     "colRank": "Rango",
     "colPlayer": "Jugador",
     "colTier": "Nivel",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Se reinicia en",
     "season": "Temporada {n}",
