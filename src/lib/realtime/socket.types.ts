@@ -2105,8 +2105,8 @@ export type WlAnswerAck =
   /** carry: money-drop only — the amount that survived this question. */
   /** answer_id: the option the server accepted (one-tap kinds), which a retry or second tab may not have tapped. */
   | { accepted: true; correct: boolean; points: number; elapsedMs: number; carry?: number; answer_id?: string; correct_id?: string; sky?: { name: Record<string, string>; tier: number } }
-  /** wrong / locked: Sky Shot only — type again once lock_ms has passed. */
-  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'locked'; lock_ms?: number };
+  /** wrong / unsure (the live check could not confirm it) / locked: Sky Shot only — type again once lock_ms has passed. */
+  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'locked'; lock_ms?: number };
 
 export interface ServerToClientEvents {
   'error': (data: ErrorPayload) => void;

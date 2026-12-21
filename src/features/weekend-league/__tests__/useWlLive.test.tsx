@@ -466,4 +466,94 @@ describe('useWlLive', () => {
     act(() => fakeSocket.releaseSubscribeAck());
     expect(result.current.score).toBe(0);
   });
+
+  describe('a typed answer that is checked live (sky_shot)', () => {
+    const sky = (over: Partial<WlDispatchEventPayload> = {}) => dispatch(1, { kind: 'sky_shot', question: { prompt: { en: 'Q' } }, evaluation: {}, ...over });
+    const row = (points: number) => ({ user_id: 'me', nickname: 'Me', points, time_ms_total: 1_000, rank: 1 });
+    const snapshot = (over: Partial<WlSubscribeSnapshot> = {}): WlSubscribeSnapshot => ({
+      status: 'game_live', server_now: Date.now(), game_index: 0, attempt: null, your_answer: null, your_last_answer: null, score: 0, snapshot_seq: 1, board: [], ...over,
+    } as WlSubscribeSnapshot);
+
+    it('keeps the question over a foreground after the whistle, and the late verdict still counts', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      act(() => fakeSocket.fire('wl:dispatch', sky({ deadlineAt: Date.now() - 500 })));
+      act(() => result.current.submitAnswer('someone'));
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: snapshot() };
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      expect(result.current.screen.kind).toBe('question');
+      act(() => fakeSocket.answerSends[0]!.cb(null, { accepted: true, correct: true, points: 60, elapsedMs: 900 }));
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('points a snapshot already holds are not added again by the late reply', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky({ deadlineAt: Date.now() - 500 });
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('someone'));
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: snapshot({ score: 60, your_last_answer: { attempt_id: live.attempt_id, correct: true, points: 60, elapsedMs: 900 } }) };
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      act(() => fakeSocket.answerSends[0]!.cb(null, { accepted: true, correct: true, points: 60, elapsedMs: 900 }));
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('a reconnect during the reveal brings the verdict the dropped reply had', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('someone'));
+      act(() => fakeSocket.fire('disconnect', undefined));
+      act(() => fakeSocket.fire('wl:reveal', { type: 'reveal', tournamentId: TID, seq: 2, serverNowAtEmit: Date.now(), attempt_id: live.attempt_id, evaluation: {}, board: [row(60)] }));
+      fakeSocket.subscribeAck = { ok: true, seq: 2, snapshot: snapshot({ score: 60, your_last_answer: { attempt_id: live.attempt_id, correct: true, points: 60, elapsedMs: 900 } }) };
+      act(() => fakeSocket.fire('connect', undefined));
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('a foreground does not open the box while an answer is still being checked', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('first'));
+      const nonce = result.current.retryNonce;
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: snapshot({ attempt: live as unknown as WlSubscribeSnapshot['attempt'] }) };
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      act(() => result.current.submitAnswer('second'));
+      expect(fakeSocket.answerSends).toHaveLength(1);
+      expect(result.current.retryNonce).toBe(nonce);
+    });
+
+    it('a reply to an answer given up on at a disconnect does not speak for the next one', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      act(() => fakeSocket.fire('wl:dispatch', sky()));
+      act(() => result.current.submitAnswer('first'));
+      act(() => fakeSocket.fire('disconnect', undefined));
+      act(() => result.current.submitAnswer('second'));
+      act(() => fakeSocket.answerSends[0]!.cb(null, { accepted: false, reason: 'unsure' }));
+      expect(result.current.lastAck).toBeNull();
+      act(() => fakeSocket.answerSends[1]!.cb(null, { accepted: true, correct: true, points: 30, elapsedMs: 900 }));
+      expect(result.current.score).toBe(30);
+    });
+
+    it('a reveal that beats the reply already has the points, and the reply does not add them twice', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('someone'));
+      act(() => fakeSocket.fire('wl:reveal', { type: 'reveal', tournamentId: TID, seq: 2, serverNowAtEmit: Date.now(), attempt_id: live.attempt_id, evaluation: {}, board: [row(60)] }));
+      expect(result.current.score).toBe(60);
+      act(() => fakeSocket.answerSends[0]!.cb(null, { accepted: true, correct: true, points: 60, elapsedMs: 900 }));
+      expect(result.current.score).toBe(60);
+    });
+
+    it('sends nothing again once the show is left', () => {
+      const { result, unmount } = renderHook(() => useWlLive(TID, 'player'));
+      act(() => fakeSocket.fire('wl:dispatch', sky()));
+      act(() => result.current.submitAnswer('someone'));
+      unmount();
+      fakeSocket.answerSends[0]!.cb(new Error('timeout'));
+      expect(fakeSocket.answerSends).toHaveLength(1);
+    });
+  });
 });

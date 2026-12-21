@@ -3,7 +3,8 @@
 /**
  * /dev/orshabatoba-live?s=<state>: the ორშაბათობა show stage driven by a fake WL live stream, one frozen moment per
  * state, so every screen can be eyeballed (and screenshotted) without a server. States: lobby, host, countdown, tf,
- * mcq, zoom, evo, odd, fake, reveal, intro, final, spectator.
+ * mcq, zoom, evo, odd, fake, reveal, intro, final, spectator, sky, sky-ask (type an
+ * answer: it stays with the check), sky-reveal.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -48,6 +49,15 @@ const QUESTIONS: Record<string, { round: number; kind: 'mcq' | 'true_false'; que
 };
 
 const NAMES = ['Talakha', 'FleetChamp1', 'gio_10', 'nino', 'luka.k', 'sandro', 'tatia', 'beqa', 'mari', 'dato', 'ana', 'levani'];
+/** Sky Shot shows the top 20: a field longer than that, with you (u0) in fourth place. Points are show points (10 kicks). */
+const SKY_NAMES = [...NAMES, 'irakli', 'keti', 'shota', 'nika_b', 'eka', 'zura', 'temo', 'salome', 'gela', 'tamo', 'rati', 'lizi'];
+const SKY_POINTS = [720, 540, 400, 330, 300, 260, 240, 200, 190, 160, 140, 130, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 10];
+/** ?me=<place> puts you elsewhere on the board (default 4th; past 20 shows your pinned row). */
+const skyBoard = (me: number): WlBoardRow[] => SKY_NAMES.map((n, i) => ({ user_id: i === me - 1 ? 'u0' : i === 0 ? `u${me - 1}` : `u${i}`, nickname: i === me - 1 ? 'შენ' : n, points: SKY_POINTS[i]!, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
+/** Sky Shot opens the dev show (its board then reads in metres). */
+const SKY_ROUND = 0;
+const SKY_ROUNDS: ShowRound[] = [{ kind: 'sky_shot', count: 10 }];
+
 const BOARD: WlBoardRow[] = NAMES.map((n, i) => ({ user_id: `u${i}`, nickname: n, points: 2100 - i * 140, time_ms_total: 30_000 + i * 900, rank: i + 1 }));
 
 function dispatch(key: string, now: number, playableIn: number): WlDispatchEventPayload {
@@ -61,7 +71,7 @@ function dispatch(key: string, now: number, playableIn: number): WlDispatchEvent
 }
 
 
-/** ?s=demo: the whole flow, clickable. Register → registered → host Start → countdown (?cd=seconds, default 60) → every
+/** ?s=demo: the whole flow, clickable. Register → registered → host Start → countdown (?cd=seconds, default 30) → every
  *  round type with a reveal after each → final. Everything is local; nothing touches the server. */
 const DEMO_STEPS = ['tf', 'mcq', 'zoom', 'evo', 'odd', 'fake'] as const;
 const DEMO_LEAD_MS = 2_500;
@@ -74,7 +84,7 @@ function DemoFlow() {
   const copy = liveEventCopy('ka');
   const [cdMs] = useState(() => {
     const v = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('cd'));
-    return (Number.isFinite(v) && v > 0 ? v : 60) * 1000;
+    return (Number.isFinite(v) && v > 0 ? v : 30) * 1000;
   });
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -166,6 +176,10 @@ function DevOrshabatobaLive() {
     const w = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('w'));
     return Number.isFinite(w) && w > 0 ? w : null;
   });
+  const [skyMe] = useState(() => {
+    const v = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('me'));
+    return Number.isInteger(v) && v >= 1 && v <= SKY_NAMES.length ? v : 4;
+  });
   const [full] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('full') === '1');
   const [t0] = useState(() => Date.now());
   const [now, setNow] = useState(t0);
@@ -188,10 +202,26 @@ function DevOrshabatobaLive() {
         evaluation: { correct_id: 'a' }, answered: 240, distribution: { a: 150, b: 40, c: 30, d: 20 }, board: BOARD } as unknown as WlRevealEventPayload;
       screen = { kind: 'reveal', attempt, reveal, answer: { accepted: true, correct: true, points: 90, elapsedMs: 2100 } };
     } else if (s === 'final') screen = { kind: 'final_result', result: { type: 'final_result', tournamentId: 'dev', seq: 99, board: BOARD, champion_user_id: 'u0' } as never, champion: true };
+    else if (s === 'sky' || s === 'sky-ask' || s === 'sky-reveal') {
+      const attempt = {
+        ...dispatch('tf', t0 - 4_000, 0), attempt_id: 'att-sky', kind: 'sky_shot', round_index: SKY_ROUND, question_index: 3,
+        question: { prompt: ka('დაასახელეთ კლუბები, რომლებიც ჩრდილოეთის ლიგის ფინალში თამაშობდნენ'), show: { kind: 'sky_shot' } },
+      } as unknown as WlDispatchEventPayload;
+      const answer = { accepted: true, correct: true, points: 30, elapsedMs: 2_000, sky: { tier: 1, name: ka('რეალ ბრიზა') } } as never;
+      if (s === 'sky-ask') screen = { kind: 'question', attempt: { ...attempt, deadlineAt: t0 + 60_000, question: { prompt: ka('დაასახელე ჩრდილოეთის ან სამხრეთის ლიგის მოთამაშე, რომელიც ფინალში რეალ ბრიზას ან პუერტო აზულის კაპიტანი ყოფილა') } }, answer: null };
+      else if (s === 'sky') screen = { kind: 'question', attempt, answer };
+      else {
+        const row = (id: string, name: string, tier: number, count: number) => ({ id, name: ka(name), tier, points: [10, 30, 60, 85, 100][tier], count });
+        const reveal = { type: 'reveal', tournamentId: 'dev', seq: 11, attempt_id: attempt.attempt_id, game_index: 0, round_index: SKY_ROUND, question_index: 3, kind: 'sky_shot',
+          evaluation: { sky_found: [row('0', 'რეალ ბრიზა', 0, 120), row('1', 'პუერტო აზული', 1, 40)], sky_missed: [row('7', 'დეპორტივო ნუბე', 4, 0)] },
+          answered: 240, distribution: {}, board: skyBoard(skyMe) } as unknown as WlRevealEventPayload;
+        screen = { kind: 'reveal', attempt, reveal, answer };
+      }
+    }
     else if (s === 'spectator') { canAnswer = false; screen = { kind: 'question', attempt: dispatch('tf', t0, 0), answer: null }; }
     else if (QUESTIONS[s]) screen = { kind: 'question', attempt: dispatch(s, t0 - (s === 'zoom' || s === 'evo' ? 4_500 : 1_000), 0), answer: null };
     return { phase, screen, kickoff, canAnswer };
-  }, [s, t0]);
+  }, [s, t0, skyMe]);
 
   if (s.startsWith('card-')) {
     const kind = s.slice(5);
@@ -224,13 +254,13 @@ function DevOrshabatobaLive() {
       kickoffMs={kickoff}
       registered={248}
       screen={screen}
-      board={s === 'lobby' || s === 'host' || s === 'countdown' ? [] : BOARD}
-      score={s === 'final' ? 2100 : 1240}
+      board={s === 'lobby' || s === 'host' || s === 'countdown' ? [] : s.startsWith('sky') ? skyBoard(skyMe) : BOARD}
+      score={s === 'final' ? 2100 : s.startsWith('sky') ? SKY_POINTS[skyMe - 1]! : 1240}
       selfUserId="u0"
       canAnswer={canAnswer}
       onAnswer={() => {}}
       retryNonce={0}
-      rounds={ROUNDS}
+      rounds={s.startsWith('sky') ? SKY_ROUNDS : ROUNDS}
       lobbyLine={copy.startsWhenHostsSay}
       pregamePanel={(
         <EventLobby
