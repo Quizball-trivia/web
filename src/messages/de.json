@@ -3088,6 +3088,12 @@
     "noAnswer": "keine Antwort"
   },
   "auction2": {
+    "semiFinals": "Halbfinale",
+    "watchSemisTitle": "Als Nächstes: die Halbfinals",
+    "watchSemisHint": "Du bist nicht im Halbfinale. Schau {a} und {b}.",
+    "otherSemi": "Das andere Halbfinale",
+    "semiWinnersHint": "Die Sieger spielen das Finale.",
+    "semifinalists": "Die ersten vier spielen das Halbfinale",
     "title": "Auktion",
     "starting": "Die Auktion beginnt gleich",
     "lotProgress": "Los {current} · noch {remaining}",

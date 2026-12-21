@@ -3088,6 +3088,12 @@
     "noAnswer": "لا إجابة"
   },
   "auction2": {
+    "semiFinals": "نصف النهائي",
+    "watchSemisTitle": "التالي: نصف النهائي",
+    "watchSemisHint": "لست في نصف النهائي. شاهد {a} و{b}.",
+    "otherSemi": "نصف النهائي الآخر",
+    "semiWinnersHint": "الفائزان يلعبان النهائي.",
+    "semifinalists": "الأربعة الأوائل يلعبون نصف النهائي",
     "title": "مزاد اللاعبين",
     "starting": "المزاد على وشك أن يبدأ",
     "lotProgress": "اللاعب {current} · متبقٍ للتعاقد مع {remaining}",

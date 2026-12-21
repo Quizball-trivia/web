@@ -3088,6 +3088,12 @@
     "noAnswer": "нет ответа"
   },
   "auction2": {
+    "semiFinals": "Полуфиналы",
+    "watchSemisTitle": "Далее: полуфиналы",
+    "watchSemisHint": "Ты не в полуфинале. Смотри {a} и {b}.",
+    "otherSemi": "Другой полуфинал",
+    "semiWinnersHint": "Победители играют в финале.",
+    "semifinalists": "Первая четвёрка играет полуфиналы",
     "title": "Аукцион",
     "starting": "Аукцион вот-вот начнётся",
     "lotProgress": "Лот {current} · осталось {remaining}",

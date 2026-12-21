@@ -55,6 +55,8 @@ export type TournamentStage =
   | { kind: 'table'; matchday: number }
   /** The pause after a matchday's table in which the managers may change their tactic. */
   | { kind: 'change'; matchday: number; remainingMs: number }
+  /** Both semi-finals at once (five or six managers), after the league and before the final. */
+  | { kind: 'semis'; progress: number; elapsedMs: number }
   | { kind: 'final'; progress: number; elapsedMs: number }
   | { kind: 'shootout'; progress: number; elapsedMs: number }
   | { kind: 'awards'; progress: number }
@@ -76,14 +78,15 @@ export function changeMsAfter(timeline: Auction2Timeline, matchday: number, matc
 
 /**
  * Where the replay is, from the server's start time and timetable:
- * intro, then each matchday followed by the table, the final, a shootout when
- * the final ended level, and the awards.
+ * intro, then each matchday followed by the table, the semi-finals (when the tournament has them), the final, a
+ * shootout when the final ended level, and the awards.
  */
 export function tournamentStageAt(
   elapsedMs: number,
   timeline: Auction2Timeline,
   matchdays: number,
-  finalOnPenalties = false
+  finalOnPenalties = false,
+  semis = false
 ): TournamentStage {
   let at = Math.max(0, elapsedMs);
   if (at < timeline.introMs) return { kind: 'intro', progress: at / timeline.introMs };
@@ -97,6 +100,9 @@ export function tournamentStageAt(
     if (at < changeMs) return { kind: 'change', matchday, remainingMs: changeMs - at };
     at -= changeMs;
   }
+  const semiMs = semis ? timeline.semiMs ?? timeline.matchdayMs : 0;
+  if (at < semiMs) return { kind: 'semis', progress: at / semiMs, elapsedMs: at };
+  at -= semiMs;
   if (at < timeline.finalMs) return { kind: 'final', progress: at / timeline.finalMs, elapsedMs: at };
   at -= timeline.finalMs;
   const shootoutMs = finalOnPenalties ? timeline.shootoutMs ?? 0 : 0;
@@ -216,7 +222,7 @@ const SPECTACULAR_STYLES = ['bicycle', 'solo', 'chip', 'screamer'];
  */
 export function goalOfTournament(tournament: Auction2Tournament): { fixture: Auction2Fixture; goal: Auction2MatchEvent } | null {
   let best: { fixture: Auction2Fixture; goal: Auction2MatchEvent; points: number } | null = null;
-  for (const fixture of [...tournament.league, tournament.final]) {
+  for (const fixture of [...tournament.league, ...(tournament.semis ?? []), tournament.final]) {
     let home = 0, away = 0;
     for (const event of fixture.events ?? []) {
       if (event.type !== 'goal') continue;
@@ -228,7 +234,7 @@ export function goalOfTournament(tournament: Auction2Tournament): { fixture: Auc
       const notLost = isHome ? fixture.homeGoals >= fixture.awayGoals : fixture.awayGoals >= fixture.homeGoals;
       const points = (event.keeperUp ? 10 : event.style && SPECTACULAR_STYLES.includes(event.style) ? 5 : event.how === 'long_shot' || event.how === 'free_kick' ? 3 : event.style === 'header' ? 1 : 0)
         + (event.minute >= 88 && (lead === 1 || lead === 0) && notLost ? 3 : 0)
-        + (fixture.stage === 'final' ? 2 : 0);
+        + (fixture.stage === 'final' ? 2 : fixture.stage === 'semi' ? 1 : 0);
       if (!best || points > best.points) best = { fixture, goal: event, points };
     }
   }
@@ -259,9 +265,9 @@ export interface TournamentStats {
   mostGoals: Auction2Fixture | null;
 }
 
-/** The whole tournament in numbers: every league game and the final (its 90 minutes; the shootout does not count). */
+/** The whole tournament in numbers: every league game, the semi-finals and the final (90 minutes each; shootouts do not count). */
 export function tournamentStats(tournament: Auction2Tournament): TournamentStats {
-  const fixtures = [...tournament.league, tournament.final];
+  const fixtures = [...tournament.league, ...(tournament.semis ?? []), tournament.final];
   const rows = new Map<string, TeamTournamentStats>(tournament.table.map((row) => [row.seatId, {
     seatId: row.seatId, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, cleanSheets: 0,
     shots: 0, shotsOnTarget: 0, possession: 0, expectedGoals: 0, yellowCards: 0,
@@ -364,13 +370,16 @@ export function leagueRounds(tournament: Auction2Tournament): { rounds: 1 | 2; p
 export const roundOfMatchday = (matchday: number, perRound: number): number => Math.max(1, Math.ceil(matchday / Math.max(1, perRound)));
 
 /**
- * A manager's next game once `completed` matchdays have been shown: the league fixture of the next matchday, or the
- * final after the last one (null when he is not in it, or rests that matchday).
+ * A manager's next game once `completed` matchdays have been shown: the league fixture of the next matchday, or after
+ * the last one his semi-final (when the tournament has them) or the final (null when he is not in it, or rests that matchday).
  */
 export function nextMatchOf(tournament: Auction2Tournament, seatId: string | null, completed: number): Auction2Fixture | null {
   if (!seatId) return null;
   const has = (fixture: Auction2Fixture) => fixture.homeSeatId === seatId || fixture.awaySeatId === seatId;
-  if (completed >= leagueMatchdays(tournament)) return has(tournament.final) ? tournament.final : null;
+  if (completed >= leagueMatchdays(tournament)) {
+    if (tournament.semis?.length) return tournament.semis.find(has) ?? null;
+    return has(tournament.final) ? tournament.final : null;
+  }
   return tournament.league.find((fixture) => fixture.matchday === completed + 1 && has(fixture)) ?? null;
 }
 
