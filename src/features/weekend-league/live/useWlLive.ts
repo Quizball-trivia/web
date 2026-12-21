@@ -62,6 +62,8 @@ export interface WlLiveState {
   retryNonce: number;
   /** Snapshot-restored money-drop budget for a specific attempt (reconnects). */
   snapshotMoneyBudget: { attemptId: string; budget: number } | null;
+  /** The attempt whose typed answer lost its reply to a disconnect and is being asked about again. */
+  recovering: string | null;
 }
 
 /** How long a typed Sky Shot answer may wait for its reply: the server's live check (6 s) and the network. */
@@ -82,6 +84,12 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
   const [gameIndex, setGameIndex] = useState(0);
   const [lastAck, setLastAck] = useState<WlAnswerAck | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
+  const [recovering, setRecoveringState] = useState<string | null>(null);
+  const recoveringRef = useRef<string | null>(null);
+  const setRecovering = useCallback((attemptId: string | null) => {
+    recoveringRef.current = attemptId;
+    setRecoveringState(attemptId);
+  }, []);
 
   const lastSeqRef = useRef(-1);
   const screenRef = useRef<WlLiveScreen>({ kind: 'waiting' });
@@ -89,6 +97,12 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
   const currentAttemptRef = useRef<WlDispatchEventPayload | null>(null);
   const answeredRef = useRef<WlAnswerAck | null>(null);
   const inFlightRef = useRef<string | null>(null);
+  const inFlightAnswerRef = useRef<unknown>(null);
+  /** Sky Shot: a reply for this question was lost (disconnect, timeout), so the server may hold a scored answer this
+      client never heard of. Kept until an accepted answer or the next question; the reveal always settles it, since a
+      closed question gives back the stored answer whatever is sent. */
+  const lostRef = useRef<{ attemptId: string; answer: unknown; askedAtReveal: boolean } | null>(null);
+  const deliverRef = useRef<(attempt: WlDispatchEventPayload, answer: unknown) => void>(() => {});
   /** The latest send: a reply to an earlier one no longer speaks for the player. */
   const requestRef = useRef(0);
   /** attempt_id → points credited to the local score (for void refunds). */
@@ -128,6 +142,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
     currentAttemptRef.current = null;
     answeredRef.current = null;
     inFlightRef.current = null;
+    lostRef.current = null;
+    setRecovering(null);
     scoredRef.current = new Map();
     lastGameIndexRef.current = null;
     screenRef.current = { kind: 'waiting' };
@@ -163,6 +179,32 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       setScreen(next);
     };
 
+    const forgetLost = () => {
+      lostRef.current = null;
+      setRecovering(null);
+    };
+
+    /** Asks again for a lost answer's verdict: at once while the clock runs (a resend waits for the running check), and
+        at the reveal, when the stored answer is final. */
+    const recover = () => {
+      const lost = lostRef.current;
+      if (!lost || !socket.connected) return;
+      const attempt = currentAttemptRef.current;
+      if (!attempt || attempt.attempt_id !== lost.attemptId || answeredRef.current != null) {
+        forgetLost();
+        return;
+      }
+      const cur = screenRef.current;
+      if (cur.kind === 'reveal' && cur.reveal.attempt_id === lost.attemptId) {
+        if (lost.askedAtReveal) return;
+        lost.askedAtReveal = true;
+        setRecovering(lost.attemptId);
+        deliverRef.current(attempt, lost.answer);
+      } else if (recoveringRef.current === lost.attemptId && inFlightRef.current == null && serverNow() < attempt.deadlineAt) {
+        deliverRef.current(attempt, lost.answer);
+      }
+    };
+
     const showQuestion = (attempt: WlDispatchEventPayload) => {
       if (disposed || currentAttemptRef.current?.attempt_id !== attempt.attempt_id) return;
       apply({ kind: 'question', attempt, answer: answeredRef.current });
@@ -192,6 +234,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       if (!sameAttempt) {
         answeredRef.current = null;
         inFlightRef.current = null;
+        forgetLost();
         setLastAck(null);
       }
       setGameIndex(attempt.game_index);
@@ -214,13 +257,19 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         // The attempt is over — a pending timer must not resurrect its
         // (now expired) question screen over this reveal.
         clearPendingQuestion();
-        // The board is absolute: a Sky Shot answer whose ack is late (its check ended at the whistle) is in it already.
+        // The board is absolute: a Sky Shot answer whose ack is late (its check ended at the whistle) is in it already,
+        // and so is one a reconnect's snapshot missed.
         const mine = attempt.kind === 'sky_shot' && selfUserId != null ? (event.board ?? []).find((r) => r.user_id === selfUserId) : undefined;
-        if (mine && !scoredRef.current.has(attempt.attempt_id)) {
-          scoredRef.current.set(attempt.attempt_id, 0);
+        if (mine) {
+          if (!scoredRef.current.has(attempt.attempt_id)) scoredRef.current.set(attempt.attempt_id, 0);
           setScore(mine.points);
         }
+        // A reply still on its way may never come, and the next question would drop it: ask for the stored answer now.
+        if (attempt.kind === 'sky_shot' && inFlightRef.current === attempt.attempt_id && lostRef.current == null) {
+          lostRef.current = { attemptId: attempt.attempt_id, answer: inFlightAnswerRef.current, askedAtReveal: false };
+        }
         apply({ kind: 'reveal', attempt, reveal: event, answer: answeredRef.current });
+        recover();
       }
     };
 
@@ -240,6 +289,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         currentAttemptRef.current = null;
         answeredRef.current = null;
         inFlightRef.current = null;
+        forgetLost();
         clearPendingQuestion();
         apply({ kind: 'waiting' });
       }
@@ -255,6 +305,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         : undefined;
       if (mine) setScore(mine.points);
       currentAttemptRef.current = null;
+      forgetLost();
       clearPendingQuestion();
       const eliminated =
         selfUserId != null && (event.eliminated_user_ids ?? []).includes(selfUserId);
@@ -265,6 +316,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       if (!accept(event)) return;
       setBoard(event.board ?? []);
       currentAttemptRef.current = null;
+      forgetLost();
       clearPendingQuestion();
       apply({
         kind: 'final_result',
@@ -279,6 +331,9 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
 
     const onCancellation = (event: WlEventPayload) => {
       if (!accept(event)) return;
+      currentAttemptRef.current = null;
+      inFlightRef.current = null;
+      forgetLost();
       clearPendingQuestion();
       apply({ kind: 'cancelled' });
     };
@@ -345,8 +400,10 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         ) {
           // The attempt froze before the snapshot was built — the persisted
           // answer still carries the verdict for the reveal on screen.
-          scoredRef.current.set(cur.reveal.attempt_id, snapshot.your_last_answer.points);
-          apply({ ...cur, answer: { accepted: true, ...snapshot.your_last_answer } });
+          const recovered: WlAnswerAck = { accepted: true, ...snapshot.your_last_answer };
+          scoredRef.current.set(cur.reveal.attempt_id, recovered.points);
+          if (curAttempt?.attempt_id === cur.reveal.attempt_id) answeredRef.current = recovered;
+          apply({ ...cur, answer: recovered });
         }
         return;
       }
@@ -371,9 +428,13 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
           seq: lastSeqRef.current,
           serverNowAtEmit: snapshot.server_now,
         };
+        // A snapshot read before the answer was stored never takes back an answer already accepted here.
+        const known = currentAttemptRef.current?.attempt_id === attempt.attempt_id ? answeredRef.current : null;
+        const kept = !snapshot.your_answer && known?.accepted ? known : null;
+        if (kept) setScore(snapshot.score + kept.points);
         const priorAck: WlAnswerAck | null = snapshot.your_answer
           ? { accepted: true, ...snapshot.your_answer }
-          : null;
+          : kept;
         // An answer still waiting for its ack on this socket keeps waiting: it resolves or times out by itself (a
         // disconnect has already dropped it). Reopening the box here let a second answer take the first one's reply.
         const waiting = inFlightRef.current === attempt.attempt_id && !priorAck;
@@ -435,6 +496,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         setDenied(null);
         setSubscribed(true);
         if (result.snapshot) hydrate(result.snapshot);
+        if (answeredRef.current != null) forgetLost();
+        recover();
       });
     };
 
@@ -448,9 +511,16 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       // (the backend dedupes and returns the stored result idempotently).
       // The choice UI holds its pick until retryNonce bumps; without this an
       // unanswered question stays functionally locked after the reconnect.
+      // A typed Sky Shot answer may already be scored, or still be checked: its verdict is asked for again on reconnect
+      // and the box stays shut meanwhile. Unlocking it showed a miss at the reveal while the board counted the points.
+      const attempt = currentAttemptRef.current;
+      if (attempt?.kind === 'sky_shot' && inFlightRef.current === attempt.attempt_id && answeredRef.current == null) {
+        lostRef.current = { attemptId: attempt.attempt_id, answer: inFlightAnswerRef.current, askedAtReveal: false };
+        setRecovering(attempt.attempt_id);
+      }
       inFlightRef.current = null;
       requestRef.current += 1;
-      if (answeredRef.current == null && currentAttemptRef.current != null) {
+      if (answeredRef.current == null && attempt != null && recoveringRef.current !== attempt.attempt_id) {
         setRetryNonce((n) => n + 1);
       }
       setConnected(false);
@@ -484,6 +554,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       disposed = true;
       // Nothing is sent again once the show is left.
       inFlightRef.current = null;
+      lostRef.current = null;
+      recoveringRef.current = null;
       requestRef.current += 1;
       clearPendingQuestion();
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -502,26 +574,29 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tournamentId, role, selfUserId]);
 
-  const submitAnswer = useCallback(
-    (answer: unknown) => {
-      const attempt = currentAttemptRef.current;
-      if (!attempt || role !== 'player') return;
-      // Single-flight per attempt: no resubmits while an ack is pending, no
-      // resubmits after an ACCEPTED ack. Rejections other than `duplicate`
-      // (e.g. `closed` from a too-early click) unlock so the player can try
-      // again inside the window.
-      if (inFlightRef.current === attempt.attempt_id) return;
-      const prior = answeredRef.current;
-      if (prior && (prior.accepted || prior.reason === 'duplicate')) return;
+  /** Sends an answer and settles its ack. */
+  const deliver = useCallback(
+    (attempt: WlDispatchEventPayload, answer: unknown) => {
       const attemptId = attempt.attempt_id;
       inFlightRef.current = attemptId;
+      inFlightAnswerRef.current = answer;
       const request = ++requestRef.current;
+      const sky = attempt.kind === 'sky_shot';
+      const isRevealed = () => {
+        const cur = screenRef.current;
+        return cur.kind === 'reveal' && cur.reveal.attempt_id === attemptId;
+      };
+      /** The whistle went without a verdict, and a check may still score: the reveal asks for it. */
+      const waitForReveal = () => {
+        inFlightRef.current = null;
+        setRecovering(attemptId);
+      };
 
       const send = (retriesLeft: number) => {
         // socket.timeout() rewrites ack callbacks to (err, res); our manual
         // event map doesn't model that transform, hence the local cast.
         // Sky Shot: the reply can wait for the live answer check.
-        const emitter = connectSocket().timeout(attempt.kind === 'sky_shot' ? SKY_ACK_MS : 4_000) as unknown as {
+        const emitter = connectSocket().timeout(sky && !isRevealed() ? SKY_ACK_MS : 4_000) as unknown as {
           emit: (
             event: 'wl:answer',
             data: { tournament_id: string; attempt_id: string; answer: unknown },
@@ -541,6 +616,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
             // Only an accepted answer still counts once this send was given up on (a disconnect): anything else would
             // speak for the answer typed after it.
             if (requestRef.current !== request && !ack?.accepted) return;
+            const cur = screenRef.current;
+            const revealed = isRevealed();
             if (err || !ack) {
               // Timed out / dropped. The backend accepts duplicates
               // idempotently (returns the stored result), so retrying while
@@ -548,25 +625,34 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
               // still held (a disconnect clears it and may have already
               // allowed a fresh manual submit).
               if (inFlightRef.current !== attemptId) return;
-              if (retriesLeft > 0 && attempt.deadlineAt > serverNow()) {
+              if (sky && lostRef.current == null) lostRef.current = { attemptId, answer, askedAtReveal: false };
+              if (sky && !revealed && attempt.deadlineAt <= serverNow()) {
+                waitForReveal();
+                return;
+              }
+              if (retriesLeft > 0 && (attempt.deadlineAt > serverNow() || (sky && revealed))) {
                 send(retriesLeft - 1);
                 return;
               }
               inFlightRef.current = null;
+              setRecovering(null);
               // Give up: unlock the choice UI so the player can try again.
               setRetryNonce((n) => n + 1);
               return;
             }
+            if (sky && lostRef.current?.attemptId === attemptId && !ack.accepted && ack.reason === 'closed' && !revealed) {
+              waitForReveal();
+              return;
+            }
             inFlightRef.current = null;
+            setRecovering(null);
             setLastAck(ack);
-            const cur = screenRef.current;
             // A reveal can race ahead of the ack — the late ack must still
             // land on the reveal screen so the personal verdict shows.
-            const onThisQuestion =
-              (cur.kind === 'question' && cur.attempt.attempt_id === attemptId)
-              || (cur.kind === 'reveal' && cur.reveal.attempt_id === attemptId);
+            const onThisQuestion = (cur.kind === 'question' && cur.attempt.attempt_id === attemptId) || revealed;
             if (ack.accepted || ack.reason === 'duplicate') {
               answeredRef.current = ack;
+              lostRef.current = null;
               if (ack.accepted && !scoredRef.current.has(attemptId)) {
                 scoredRef.current.set(attemptId, ack.points);
                 setScore((s) => s + ack.points);
@@ -593,9 +679,26 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
           },
         );
       };
-      send(attempt.kind === 'sky_shot' ? 1 : 2);
+      send(sky ? 1 : 2);
     },
-    [tournamentId, role, serverNow],
+    [tournamentId, serverNow, setRecovering],
+  );
+  useEffect(() => { deliverRef.current = deliver; }, [deliver]);
+
+  const submitAnswer = useCallback(
+    (answer: unknown) => {
+      const attempt = currentAttemptRef.current;
+      if (!attempt || role !== 'player') return;
+      // Single-flight per attempt: no resubmits while an ack is pending (or
+      // a lost one is being asked for again), no resubmits after an ACCEPTED
+      // ack. Rejections other than `duplicate` (e.g. `closed` from a
+      // too-early click) unlock so the player can try again inside the window.
+      if (inFlightRef.current === attempt.attempt_id || recoveringRef.current === attempt.attempt_id) return;
+      const prior = answeredRef.current;
+      if (prior && (prior.accepted || prior.reason === 'duplicate')) return;
+      deliver(attempt, answer);
+    },
+    [role, deliver],
   );
 
   return useMemo(
@@ -612,7 +715,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       lastAck,
       retryNonce,
       snapshotMoneyBudget,
+      recovering,
     }),
-    [connected, subscribed, denied, screen, board, score, gameIndex, serverNow, submitAnswer, lastAck, retryNonce, snapshotMoneyBudget],
+    [connected, subscribed, denied, screen, board, score, gameIndex, serverNow, submitAnswer, lastAck, retryNonce, snapshotMoneyBudget, recovering],
   );
 }

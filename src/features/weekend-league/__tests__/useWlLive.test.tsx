@@ -524,16 +524,178 @@ describe('useWlLive', () => {
       expect(result.current.retryNonce).toBe(nonce);
     });
 
-    it('a reply to an answer given up on at a disconnect does not speak for the next one', () => {
-      const { result } = renderHook(() => useWlLive(TID, 'player'));
-      act(() => fakeSocket.fire('wl:dispatch', sky()));
-      act(() => result.current.submitAnswer('first'));
-      act(() => fakeSocket.fire('disconnect', undefined));
+    const hit: WlAnswerAck = { accepted: true, correct: true, points: 60, elapsedMs: 900 };
+    const closed: WlAnswerAck = { accepted: false, reason: 'closed' };
+    const reveal = (attempt: WlDispatchEventPayload, points: number) =>
+      ({ type: 'reveal', tournamentId: TID, seq: 2, serverNowAtEmit: Date.now(), attempt_id: attempt.attempt_id, evaluation: {}, board: [row(points)] });
+    const drop = () => act(() => fakeSocket.fire('disconnect', undefined));
+    const back = (snap = snapshot()) => {
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: snap };
+      act(() => fakeSocket.fire('connect', undefined));
+    };
+    const open = (over: Partial<WlDispatchEventPayload> = {}) => {
+      const hook = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky(over);
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => hook.result.current.submitAnswer('first'));
+      return { ...hook, live, snap: snapshot({ attempt: live as unknown as WlSubscribeSnapshot['attempt'] }) };
+    };
+
+    it('an answer cut off mid-check is asked about again after the reconnect, with the box shut meanwhile', () => {
+      const { result, live, snap } = open();
+      const nonce = result.current.retryNonce;
+      drop();
+      expect(result.current.recovering).toBe(live.attempt_id);
       act(() => result.current.submitAnswer('second'));
-      act(() => fakeSocket.answerSends[0]!.cb(null, { accepted: false, reason: 'unsure' }));
-      expect(result.current.lastAck).toBeNull();
-      act(() => fakeSocket.answerSends[1]!.cb(null, { accepted: true, correct: true, points: 30, elapsedMs: 900 }));
-      expect(result.current.score).toBe(30);
+      expect(fakeSocket.answerSends).toHaveLength(1);
+      back(snap);
+      expect(fakeSocket.answerSends).toHaveLength(2);
+      expect(fakeSocket.answerSends[1]!.data).toEqual(fakeSocket.answerSends[0]!.data);
+      expect(result.current.retryNonce).toBe(nonce);
+      // The dropped send's own callback fails later: it no longer speaks for the player.
+      act(() => fakeSocket.answerSends[0]!.cb(new Error('disconnected')));
+      expect(result.current.recovering).toBe(live.attempt_id);
+      act(() => fakeSocket.answerSends[1]!.cb(null, hit));
+      expect(result.current.recovering).toBeNull();
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('a wrong answer cut off mid-check opens the box again once the verdict is back', () => {
+      const { result, snap } = open();
+      drop();
+      back(snap);
+      act(() => fakeSocket.answerSends[1]!.cb(null, { accepted: false, reason: 'wrong', lock_ms: 0 }));
+      expect(result.current.recovering).toBeNull();
+      act(() => result.current.submitAnswer('second'));
+      expect(fakeSocket.answerSends[2]!.data.answer).toBe('second');
+    });
+
+    it('"closed" before the reveal is not a verdict: the reveal asks once more and the points are counted once', () => {
+      const { result, live, snap } = open();
+      drop();
+      back(snap);
+      act(() => fakeSocket.answerSends[1]!.cb(null, closed));
+      expect(result.current.recovering).toBe(live.attempt_id);
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      expect(result.current.recovering).toBe(live.attempt_id);
+      act(() => fakeSocket.answerSends[2]!.cb(null, hit));
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+      expect(result.current.recovering).toBeNull();
+    });
+
+    it('a reconnect after the whistle waits for the reveal, and "closed" there is final', () => {
+      const { result, live, snap } = open({ deadlineAt: Date.now() - 500 });
+      const nonce = result.current.retryNonce;
+      drop();
+      back(snap);
+      expect(fakeSocket.answerSends).toHaveLength(1);
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 0)));
+      expect(fakeSocket.answerSends).toHaveLength(2);
+      act(() => fakeSocket.answerSends[1]!.cb(null, closed));
+      expect(result.current.recovering).toBeNull();
+      expect(result.current.retryNonce).toBe(nonce + 1);
+    });
+
+    it('a reply lost without a disconnect is asked for at the reveal too', () => {
+      const { result, live } = open({ deadlineAt: Date.now() - 500 });
+      act(() => fakeSocket.answerSends[0]!.cb(new Error('timeout')));
+      expect(result.current.recovering).toBe(live.attempt_id);
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      act(() => fakeSocket.answerSends[1]!.cb(null, hit));
+      expect(result.current.score).toBe(60);
+      expect(result.current.recovering).toBeNull();
+    });
+
+    it('two timeouts open the box again, and the reveal still brings the verdict the server had', () => {
+      const { result, live } = open();
+      act(() => fakeSocket.answerSends[0]!.cb(new Error('timeout')));
+      act(() => fakeSocket.answerSends[1]!.cb(new Error('timeout')));
+      expect(result.current.recovering).toBeNull();
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      expect(result.current.recovering).toBe(live.attempt_id);
+      act(() => fakeSocket.answerSends[2]!.cb(null, hit));
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('a doubt that comes back for a resend is not final: the reveal asks for the stored answer', () => {
+      const { result, live, snap } = open();
+      drop();
+      back(snap);
+      act(() => fakeSocket.answerSends[1]!.cb(null, { accepted: false, reason: 'unsure', lock_ms: 0 }));
+      expect(result.current.recovering).toBeNull();
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      act(() => fakeSocket.answerSends[2]!.cb(null, hit));
+      expect(result.current.screen.kind === 'reveal' && result.current.screen.answer?.accepted).toBe(true);
+    });
+
+    it('a reply still missing at the reveal is asked for at once, not after its timeout', () => {
+      const { result, live } = open();
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      expect(fakeSocket.answerSends).toHaveLength(2);
+      act(() => fakeSocket.answerSends[1]!.cb(null, hit));
+      act(() => fakeSocket.answerSends[0]!.cb(null, hit));
+      expect(result.current.score).toBe(60);
+      expect(result.current.recovering).toBeNull();
+    });
+
+    it('a snapshot read before the answer was stored does not take the recovered answer back', () => {
+      const { result, snap } = open();
+      drop();
+      back(snap);
+      fakeSocket.deferSubscribeAck = true;
+      act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      act(() => fakeSocket.answerSends[1]!.cb(null, hit));
+      act(() => fakeSocket.releaseSubscribeAck());
+      expect(result.current.score).toBe(60);
+      expect(result.current.screen.kind === 'question' && result.current.screen.answer?.accepted).toBe(true);
+      act(() => result.current.submitAnswer('second'));
+      expect(fakeSocket.answerSends).toHaveLength(2);
+    });
+
+    it('nothing is sent again once the snapshot brought the answer, or after a cancellation', () => {
+      const first = open();
+      drop();
+      fakeSocket.subscribeAck = { ok: true, seq: 2, snapshot: snapshot({ score: 60, your_last_answer: { attempt_id: first.live.attempt_id, correct: true, points: 60, elapsedMs: 900 } }) };
+      fakeSocket.deferSubscribeAck = true;
+      act(() => fakeSocket.fire('connect', undefined));
+      act(() => fakeSocket.fire('wl:reveal', reveal(first.live, 60)));
+      act(() => fakeSocket.releaseSubscribeAck());
+      const sent = fakeSocket.answerSends.length;
+      drop();
+      act(() => fakeSocket.fire('connect', undefined));
+      act(() => fakeSocket.releaseSubscribeAck());
+      expect(fakeSocket.answerSends).toHaveLength(sent);
+      first.unmount();
+
+      fakeSocket = new FakeSocket();
+      const second = open();
+      drop();
+      back(second.snap);
+      act(() => fakeSocket.fire('wl:cancellation', { type: 'cancellation', tournamentId: TID, seq: 5, serverNowAtEmit: Date.now() }));
+      act(() => fakeSocket.answerSends[1]!.cb(new Error('timeout')));
+      expect(fakeSocket.answerSends).toHaveLength(2);
+      expect(second.result.current.screen.kind).toBe('cancelled');
+    });
+
+    it('the next question ends the wait for a lost verdict', () => {
+      const { result } = open();
+      drop();
+      act(() => fakeSocket.fire('wl:dispatch', { ...sky(), seq: 3, attempt_id: 'attempt-3', question_index: 1 }));
+      expect(result.current.recovering).toBeNull();
+      back();
+      expect(fakeSocket.answerSends).toHaveLength(1);
+    });
+
+    it('the reveal corrects a snapshot whose score was read before the answer was stored', () => {
+      const { result, live } = open({ deadlineAt: Date.now() - 500 });
+      drop();
+      back(snapshot({ score: 0, your_last_answer: { attempt_id: live.attempt_id, correct: true, points: 60, elapsedMs: 900 } }));
+      expect(result.current.score).toBe(0);
+      act(() => fakeSocket.fire('wl:reveal', reveal(live, 60)));
+      expect(result.current.score).toBe(60);
     });
 
     it('a reveal that beats the reply already has the points, and the reply does not add them twice', () => {

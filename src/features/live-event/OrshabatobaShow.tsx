@@ -79,6 +79,7 @@ export function OrshabatobaShow({
       onAnswer={(answer) => live.submitAnswer(answer)}
       retryNonce={live.retryNonce}
       lastAck={live.lastAck}
+      recovering={live.recovering}
       rounds={rounds}
       pregamePanel={pregamePanel}
       countdownPanel={countdownPanel}
