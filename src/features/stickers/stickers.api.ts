@@ -2,7 +2,7 @@ import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { API_BASE_URL, SEASON_3_ENABLED } from "@/lib/config";
+import { API_BASE_URL, STICKERS_ENABLED } from "@/lib/config";
 import { getSupabaseAccessToken } from "@/lib/auth/supabase";
 import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import { timeoutSignal } from "@/lib/timeoutSignal";
@@ -100,7 +100,7 @@ export function useStickerAlbum(enabled = true) {
   const owner = useStickerOwner();
   return useQuery({
     queryKey: albumKey(owner),
-    enabled: SEASON_3_ENABLED && enabled && !!owner,
+    enabled: STICKERS_ENABLED && enabled && !!owner,
     staleTime: 30_000,
     retry: false,
     queryFn: async () => {
@@ -156,7 +156,7 @@ export function useNewStickers(enabled: boolean) {
   const owner = useStickerOwner();
   const query = useQuery({
     queryKey: newKey(owner),
-    enabled: SEASON_3_ENABLED && enabled && !!owner,
+    enabled: STICKERS_ENABLED && enabled && !!owner,
     staleTime: 0,
     retry: false,
     queryFn: () => call<{ grants: StickerGrant[]; stickers: StickerView[] }>("/me/new", owner!).catch(() => ({ grants: [], stickers: [] })),

@@ -40,6 +40,8 @@ export function howLine(entry: CollectionEntry, t: T, locale: string): string {
   const path = entry.path;
   if (path?.source === "season_tier") return t("profileCollection.collection.seasonTier");
   if (path?.source === "event") return t("profileCollection.collection.eventPodium");
+  // Season Road off (lib/config): its items are not offered anywhere (the server lists only the ones already held).
+  if (path?.source === "road" && !SEASON_ROAD_ENABLED) return t("profileCollection.collection.offSale");
   if (path && (path.source === "badge" || path.source === "road" || path.source === "ranked_wins")) {
     return earnLine({ path: { ...path, source: path.source }, buyVia: null } as unknown as EarnItem, t);
   }

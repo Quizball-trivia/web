@@ -79,6 +79,17 @@ it("ignores retired ticket packs even if the catalogue is stale, and offers no P
   expect(mocks.purchaseStoreWithCoins).not.toHaveBeenCalled();
 });
 
+// Owner 12-21: Cup Draw, Shmanini packs and the Season Pass stay out of the Store until finished (their own switches).
+it("lists no Cup Draw, no Shmanini packs and no Season Pass while their switches are off", () => {
+  const { container } = renderStore();
+  expect(container.querySelector('[data-dressing-nav="crates"]')).toBeNull();
+  expect(container.querySelector('[data-dressing-nav="stickers"]')).toBeNull();
+  expect(container.querySelector("[data-store-stickers]")).toBeNull();
+  expect(container.querySelector("[data-season-road-entry]")).toBeNull();
+  expect(screen.queryByText(/crates\.|stickers\./)).toBeNull();
+  expect(container.querySelector('[data-dressing-nav="coins"]')).not.toBeNull();
+});
+
 it("starts store groups collapsed and toggles Kit Bag", () => {
   const { container } = renderStore();
   const group = container.querySelector('[data-store-group="kitBag"]')!;

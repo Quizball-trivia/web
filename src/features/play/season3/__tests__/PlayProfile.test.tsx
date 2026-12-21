@@ -10,19 +10,23 @@ const rankMock = vi.hoisted(() => ({ layer: false }));
 const redirect = vi.hoisted(() => ({ remembered: [] as string[] }));
 const figure = vi.hoisted(() => ({ animations: [] as (string | null)[], customizations: [] as unknown[], reduce: false }));
 const locker = vi.hoisted(() => ({ value: null as { enabled: boolean; on: boolean; equipped: string } | null }));
-const player = vi.hoisted(() => ({ avatarCustomization: null as Record<string, string> | null }));
+const player = vi.hoisted(() => ({ avatarCustomization: null as Record<string, string> | null, xp: undefined as number | undefined, xpToNextLevel: undefined as number | undefined }));
+const roadFlag = vi.hoisted(() => ({ on: true }));
 
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
 vi.mock("@/stores/authPrompt.store", () => ({ useAuthPromptStore: (select: (s: typeof auth) => unknown) => select(auth) }));
 vi.mock("@/contexts/LocaleContext", () => ({
   useLocale: () => ({ locale: "en", t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${JSON.stringify(values)}` : key) }),
 }));
-vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { username: "striker9", level: 4, avatar: "a1", avatarCustomization: player.avatarCustomization } }) }));
+vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { username: "striker9", level: 4, avatar: "a1", avatarCustomization: player.avatarCustomization, xp: player.xp, xpToNextLevel: player.xpToNextLevel } }) }));
+vi.mock("@/features/season-road/flag", () => ({ get SEASON_ROAD_ENABLED() { return roadFlag.on; }, SEASON_ROAD_ROUTE: "/store/road" }));
 vi.mock("@/features/card-animations/api", () => ({ useCardAnimationLocker: () => ({ locker: locker.value }) }));
 vi.mock("@/lib/queries/ranked.queries", () => ({ useRankedProfile: () => ({ data: { tier: "Champion" } }) }));
 vi.mock("@/lib/queries/users.queries", () => ({ usePublicProfile: () => ({ data: { cardAnimation: "keepy-ups", flair: null } }) }));
 vi.mock("@/features/zone-match/api/zoneItems", () => ({ useOwnedBall: () => null }));
-vi.mock("@/features/season-road/useRoad", () => ({ useRoad: () => ({ road: { level: 26 }, progress: { nextLevel: { fraction: 0.5, xpLeft: 120 } } }) }));
+vi.mock("@/features/season-road/useRoad", () => ({
+  useRoad: () => (roadFlag.on ? { road: { level: 26 }, progress: { nextLevel: { fraction: 0.5, xpLeft: 120 } } } : { road: null, progress: null }),
+}));
 vi.mock("@/features/streaks/usePlayerStreak", () => ({
   usePlayerStreak: (enabled: boolean) => {
     streak.enabled.push(enabled);
@@ -62,6 +66,9 @@ beforeEach(() => {
   figure.reduce = false;
   locker.value = null;
   player.avatarCustomization = null;
+  player.xp = undefined;
+  player.xpToNextLevel = undefined;
+  roadFlag.on = true;
 });
 
 afterEach(cleanup);
@@ -170,4 +177,18 @@ it("hides the pause button under reduced motion and keeps the saved choice", () 
   expect(screen.queryByRole("button", { name: "friend.gridPause" })).toBeNull();
   expect(screen.queryByRole("button", { name: "friend.gridPlay" })).toBeNull();
   expect(localStorage.getItem("qb-profile-motion")).toBeNull();
+});
+
+// Owner 12-21: the Season Road is hidden until finished. The hero keeps a level, the player's own, and opens no Road.
+it("with the Season Road off, shows the player's own level and XP and links to no Road", () => {
+  roadFlag.on = false;
+  session.user = { id: "member", country: "GE" };
+  player.xp = 30;
+  player.xpToNextLevel = 120;
+  const { container } = render(<PlayProfile />);
+  const level = container.querySelector('[data-profile-level="4"]')!;
+  expect(level.tagName).toBe("DIV");
+  expect(container.querySelector('a[href="/store/road"]')).toBeNull();
+  expect(level).toHaveTextContent('playProfile.xpLeft {"n":"90"}');
+  expect(level.querySelector("span > span[style]")).toHaveStyle({ width: "25%" });
 });

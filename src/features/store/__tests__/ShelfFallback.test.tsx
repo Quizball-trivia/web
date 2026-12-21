@@ -4,6 +4,7 @@ import { afterEach, it, expect, vi } from "vitest";
 import { StoreStickers } from "@/features/stickers/StoreStickers";
 import { CoinsSection } from "../coins/CoinsSection";
 
+vi.mock("@/lib/config", async (orig) => ({ ...(await orig<typeof import("@/lib/config")>()), STICKERS_ENABLED: true }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}), usePathname: () => "/store", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreProducts: () => ({ data: { items: [] } }) }));

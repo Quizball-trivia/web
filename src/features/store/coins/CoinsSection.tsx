@@ -3,7 +3,7 @@
 import { nativeStore, useDeviceStore, buyNative } from "@/features/store/nativeBilling";
 import { ShelfFallback } from "@/features/store/ShelfFallback";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 import { REWARDS_QUERY_KEY } from "@/features/rewards/useRewards";
 import { useLocale } from "@/contexts/LocaleContext";
-import { SEASON_ROAD_ENABLED } from "@/features/season-road/flag";
+import { SEASON_ROAD_ENABLED, SEASON_ROAD_ROUTE } from "@/features/season-road/flag";
 import { ApiError } from "@/lib/api/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
@@ -309,8 +309,12 @@ const PassStrip = dynamic(() => import("@/features/season-road/SeasonRoadBanners
  */
 const OFF_SCREEN_SKIP = "[&>*]:[content-visibility:auto] [&>*]:[overflow-clip-margin:24px]";
 
-/** Season 3 store: the Starter Kit and Season Set, the coin packs and the Season Pass, for real money (Stripe Checkout). */
-export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: boolean } = {}) {
+/**
+ * The Store's real-money shop: the catalogue (coin packs, the Starter Kit and Season Set), the one purchase in progress
+ * (pick, confirm, checkout) and the way back from Stripe. One per page (`RealMoneyShop`), so the bundle strip on top of
+ * the Store and the Coins section sell through the same sheet and a payment is reported once.
+ */
+function useShop() {
   const { t, locale } = useLocale();
   const signedIn = useAuthStore((s) => s.status === "authenticated");
   const productsQuery = useStoreProducts();
@@ -461,7 +465,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
   const result = purchase?.status === "completed" && productsLoaded && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
   const router = useRouter();
   useEffect(() => {
-    if (passReturn && returnSession) router.replace(`/store/road?purchase=success&session=${encodeURIComponent(returnSession)}`);
+    if (SEASON_ROAD_ENABLED && passReturn && returnSession) router.replace(`${SEASON_ROAD_ROUTE}?purchase=success&session=${encodeURIComponent(returnSession)}`);
   }, [passReturn, returnSession, router]);
   const paidChest = result && purchase?.productType === "chest" ? chests.find((c) => c.slug === purchase.productSlug) ?? null : null;
   const finish = () => {
@@ -504,8 +508,43 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
     </>
   );
 
-  // The paid-purchase return works even while a search hides the catalogue or the products went off sale.
-  if (catalogueHidden) return overlays;
+  /** A signed-in buyer this account or device has no offer for: shown, not sold. */
+  const unavailable = (slug: string) => signedIn && (!offerBySlug.has(slug) || (nativeStore && !device.price(slug)));
+  return { signedIn, packs, chests, offers, offerBySlug, buyLabel, unavailable, open, isLoading, products, productsQuery, offersQuery, device, wallet, overlays };
+}
+
+export type RealMoneyShopState = Omit<ReturnType<typeof useShop>, "overlays">;
+const ShopContext = createContext<RealMoneyShopState | null>(null);
+/** The page's shop, or null outside a `RealMoneyShop`. */
+export const useRealMoneyShop = () => useContext(ShopContext);
+
+/**
+ * Mounts the shop for everything inside it. Its sheets and the Stripe return live here, not in a section, so they work
+ * whichever section of the Store is open (and while a search hides the catalogue or the products went off sale).
+ */
+export function RealMoneyShop({ children }: { children: ReactNode }) {
+  const { overlays, ...shop } = useShop();
+  return <ShopContext.Provider value={shop}>{children}{overlays}</ShopContext.Provider>;
+}
+
+interface CoinsSectionProps {
+  /** A search is on: the catalogue steps aside. */
+  catalogueHidden?: boolean;
+  /** Off where the bundles are shown elsewhere on the page (`StoreBundles`): the section is the coin packs alone. */
+  bundles?: boolean;
+}
+
+/** Season 3 store: the coin packs (and the bundles, unless shown on top) for real money. Brings its own shop when the page has none. */
+export function CoinsSection(props: CoinsSectionProps = {}) {
+  return useContext(ShopContext) ? <CoinsCatalogue {...props} /> : <RealMoneyShop><CoinsCatalogue {...props} /></RealMoneyShop>;
+}
+
+function CoinsCatalogue({ catalogueHidden = false, bundles = true }: CoinsSectionProps) {
+  const { t, locale } = useLocale();
+  const shop = useContext(ShopContext)!;
+  const { signedIn, packs, offers, offerBySlug, buyLabel, unavailable, open, isLoading, products, productsQuery, offersQuery, device, wallet } = shop;
+  const chests = bundles ? shop.chests : [];
+  if (catalogueHidden) return null;
   if (nativeStore && signedIn && !packs.length && !chests.length) {
     const loading = productsQuery.isFetching || offersQuery.isFetching || device.loading;
     return (
@@ -527,12 +566,10 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
           </button>
         </div>
         {SEASON_ROAD_ENABLED && <PassStrip />}
-        {overlays}
       </section>
     );
   }
   if (!packs.length && !chests.length) return (
-    <>
       <ShelfFallback title={t("store.coinsTitle")} loading={isLoading}>
         {process.env.NODE_ENV === "development" && products && (
           <div className="grid grid-cols-3 gap-2 pt-2 sm:gap-4">
@@ -546,8 +583,6 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
           </div>
         )}
       </ShelfFallback>
-      {overlays}
-    </>
   );
 
   return (
@@ -562,7 +597,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
           {chests.map((chest) => {
             const offer = offerBySlug.get(chest.slug);
             return (
-              <BundleCard key={chest.slug} chest={chest} offer={offer} buyLabel={buyLabel(chest.slug, chest.priceCents)} disabled={signedIn && (!offer || (nativeStore && !device.price(chest.slug)))}
+              <BundleCard key={chest.slug} chest={chest} offer={offer} buyLabel={buyLabel(chest.slug, chest.priceCents)} disabled={unavailable(chest.slug)}
                 onBuy={() => open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null)} />
             );
           })}
@@ -574,7 +609,7 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
         {packs.map((pack) => {
           const offer = offerBySlug.get(pack.slug);
           return (
-            <PackCard key={pack.slug} pack={pack} buyLabel={buyLabel(pack.slug, pack.priceCents)} disabled={signedIn && (!offer || (nativeStore && !device.price(pack.slug)))}
+            <PackCard key={pack.slug} pack={pack} buyLabel={buyLabel(pack.slug, pack.priceCents)} disabled={unavailable(pack.slug)}
               onBuy={() => open(offer ? { kind: "pack", pack, offer } : null)} />
           );
         })}
@@ -582,7 +617,6 @@ export function CoinsSection({ catalogueHidden = false }: { catalogueHidden?: bo
 
       {SEASON_ROAD_ENABLED && <PassStrip />}
 
-      {overlays}
     </section>
   );
 }
