@@ -1831,6 +1831,7 @@
     "getReady": "استعد",
     "waitingForReconnect": "بانتظار إعادة اتصال الخصم",
     "opponentDisconnectedCancelIfNotReturn": "إذا لم يعد الخصم، فستُلغى المباراة",
+    "opponentDisconnectedEndsIfNotReturn": "تنتهي المباراة إذا لم يعد خلال {seconds}ث",
     "opponentDisconnectedWinIfNotReturn": "تفوز إذا لم يعد الخصم خلال {seconds}ث",
     "opponentRestoringMatch": "الخصم يعيد الاتصال… جارٍ استعادة المباراة",
     "safeLeaveWinIn": "تفوز بعد {seconds}ث إذا لم يعد الخصم",

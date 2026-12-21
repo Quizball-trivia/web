@@ -1831,6 +1831,7 @@
     "getReady": "Get Ready",
     "waitingForReconnect": "Waiting for them to reconnect",
     "opponentDisconnectedCancelIfNotReturn": "If they don't return, the match will be cancelled",
+    "opponentDisconnectedEndsIfNotReturn": "The match ends if they don't return in {seconds}s",
     "opponentDisconnectedWinIfNotReturn": "You win if they don't return in {seconds}s",
     "opponentRestoringMatch": "Opponent reconnecting… restoring match",
     "safeLeaveWinIn": "You win in {seconds}s if they don't return",

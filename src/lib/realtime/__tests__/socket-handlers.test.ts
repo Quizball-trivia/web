@@ -231,6 +231,16 @@ describe('registerSocketHandlers', () => {
     expect(useRealtimeMatchStore.getState().cancelledMatch).toEqual({ matchId: 'match-rehydrated' });
   });
 
+  it('leaves the ranked search when a rolled-back backend refuses it for tickets', () => {
+    registerSocketHandlers();
+    const setRankedQueueLeft = vi.spyOn(useRankedMatchmakingStore.getState(), 'setRankedQueueLeft');
+
+    mockSocket.fire('error', { code: 'INSUFFICIENT_TICKETS', message: 'Not enough tickets' });
+
+    expect(setRankedQueueLeft).toHaveBeenCalledWith('socket_error');
+    setRankedQueueLeft.mockRestore();
+  });
+
   it('ignores ranked lobby state that arrives after local matchmaking cancel', () => {
     registerSocketHandlers();
     useRankedMatchmakingStore.getState().markRankedCancelRequested();

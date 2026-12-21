@@ -375,7 +375,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     if (
       data.code === 'RANKED_QUEUE_BLOCKED' ||
       data.code === 'RANKED_QUEUE_UNAVAILABLE' ||
-      data.code === 'RANKED_QUEUE_BUSY'
+      data.code === 'RANKED_QUEUE_BUSY' ||
+      // Only a backend rolled back to the ticket era still refuses this way; leave the search instead of spinning.
+      data.code === 'INSUFFICIENT_TICKETS'
     ) {
       logSocketDebug('ranked socket error', {
         code: data.code,

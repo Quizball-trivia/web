@@ -1831,6 +1831,7 @@
     "getReady": "Prepárate",
     "waitingForReconnect": "Esperando a que se reconecte",
     "opponentDisconnectedCancelIfNotReturn": "Si no vuelve, el partido se cancelará",
+    "opponentDisconnectedEndsIfNotReturn": "El partido termina si no vuelve en {seconds} s",
     "opponentDisconnectedWinIfNotReturn": "Ganarás si no vuelve en {seconds} s",
     "opponentRestoringMatch": "Oponente reconectando... restaurando partido",
     "safeLeaveWinIn": "Ganarás en {seconds} s si no vuelve",

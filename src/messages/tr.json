@@ -1831,6 +1831,7 @@
     "getReady": "Hazır ol",
     "waitingForReconnect": "Yeniden bağlanmalarını bekliyor",
     "opponentDisconnectedCancelIfNotReturn": "Geri dönmezse maç iptal edilecek",
+    "opponentDisconnectedEndsIfNotReturn": "{seconds} saniye içinde geri dönmezse maç sona erer",
     "opponentDisconnectedWinIfNotReturn": "{seconds} saniye içinde geri dönmezse maçı sen kazanırsın",
     "opponentRestoringMatch": "Rakip yeniden bağlanıyor… maçı kurtarıyor",
     "safeLeaveWinIn": "Geri dönmezse {seconds} saniye içinde sen kazanırsın",

@@ -1831,6 +1831,7 @@
     "getReady": "Mach dich bereit",
     "waitingForReconnect": "Warte, bis der Gegner wieder verbunden ist",
     "opponentDisconnectedCancelIfNotReturn": "Wenn der Gegner nicht zurückkommt, wird das Match abgebrochen",
+    "opponentDisconnectedEndsIfNotReturn": "Das Match endet, wenn der Gegner nicht innerhalb von {seconds}s zurückkommt",
     "opponentDisconnectedWinIfNotReturn": "Du gewinnst, wenn der Gegner nicht innerhalb von {seconds}s zurückkommt",
     "opponentRestoringMatch": "Gegner verbindet sich wieder … Match wird wiederhergestellt",
     "safeLeaveWinIn": "Du gewinnst in {seconds}s, wenn der Gegner nicht zurückkommt",

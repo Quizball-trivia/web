@@ -1831,6 +1831,7 @@
     "getReady": "Bersiap",
     "waitingForReconnect": "Menunggu mereka terhubung kembali",
     "opponentDisconnectedCancelIfNotReturn": "Jika mereka tidak kembali, pertandingan akan dibatalkan",
+    "opponentDisconnectedEndsIfNotReturn": "Pertandingan berakhir jika lawan tidak kembali dalam {seconds} detik",
     "opponentDisconnectedWinIfNotReturn": "Kamu menang jika mereka tidak kembali dalam {seconds} dtk",
     "opponentRestoringMatch": "Lawan menghubungkan kembali… memulihkan pertandingan",
     "safeLeaveWinIn": "Kamu menang dalam {seconds} dtk jika mereka tidak kembali",
