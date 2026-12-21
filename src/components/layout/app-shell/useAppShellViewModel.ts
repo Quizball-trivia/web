@@ -42,6 +42,7 @@ import {
   navPathOf,
   showsHeader,
 } from './appShell.helpers';
+import { useLogOut } from '@/lib/auth/useLogOut';
 
 export function useAppShellViewModel() {
   const pathname = usePathname();
@@ -54,7 +55,7 @@ export function useAppShellViewModel() {
   const unreadNotificationCount = useUnreadNotificationCount();
   const authUser = useAuthStore((state) => state.user);
   const authStatus = useAuthStore((state) => state.status);
-  const logout = useAuthStore((state) => state.logout);
+  const handleLogout = useLogOut();
   const lobby = useRealtimeMatchStore((state) => state.lobby);
   const draft = useRealtimeMatchStore((state) => state.draft);
   const matchBanner = useRealtimeMatchStore(useShallow((s) => ({
@@ -246,12 +247,6 @@ export function useAppShellViewModel() {
       window.clearInterval(intervalId);
     };
   }, [isAuthenticated]);
-
-  const handleLogout = async () => {
-    await logout();
-    // Land on the guest Play page — the landing no longer exists.
-    router.replace('/play');
-  };
 
   const isPathActive = (path: string, exact?: boolean) => isPathActiveHelper(navPath, path, exact);
 

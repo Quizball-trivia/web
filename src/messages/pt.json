@@ -183,7 +183,8 @@
     "levelAndRp": "Nível {level} · {rp} RP",
     "logOut": "Sair",
     "logOutQuestion": "Sair da conta?",
-    "logOutDescription": "Tem certeza de que quer sair da sua conta?"
+    "logOutDescription": "Tem certeza de que quer sair da sua conta?",
+    "open": "Menu da conta"
   },
   "dailyQuit": {
     "title": "Sair do jogo?",

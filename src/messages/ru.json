@@ -183,7 +183,8 @@
     "levelAndRp": "Уровень {level} · {rp} RP",
     "logOut": "Выйти",
     "logOutQuestion": "Выйти из аккаунта?",
-    "logOutDescription": "Ты уверен, что хочешь выйти из своего аккаунта?"
+    "logOutDescription": "Ты уверен, что хочешь выйти из своего аккаунта?",
+    "open": "Меню аккаунта"
   },
   "dailyQuit": {
     "title": "Выйти из игры?",

@@ -40,6 +40,7 @@ const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rew
 /** One unchanged frame/controller, shared by the two client entry bundles. */
 export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: ShellChromeComponents }) {
   const { LanguageSwitcher, InPlaceLanguageSwitcher, AppShellProfileMenu, AppShellLogoutDialog } = chrome;
+  // Season 3: the account menu lives on the Play hero (owner 12-21); the header keeps coins and the bell.
   const vm = useAppShellViewModel();
   const friendsLauncher = FRIENDS_LAUNCHER_RELEASED && process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && !!vm.friendsViewer;
   const { t, locale } = useLocale();
@@ -151,12 +152,14 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
 
                   <NotificationsDropdown badgeCount={bellBadgeCount} />
 
-                  <AppShellProfileMenu
-                    variant="desktop"
-                    playerStats={playerStats}
-                    authUserCountry={authUser?.country}
-                    onRequestLogout={() => setShowLogoutConfirm(true)}
-                  />
+                  {!SEASON_3_ENABLED && (
+                    <AppShellProfileMenu
+                      variant="desktop"
+                      playerStats={playerStats}
+                      authUserCountry={authUser?.country}
+                      onRequestLogout={() => setShowLogoutConfirm(true)}
+                    />
+                  )}
                 </>
               )}
             </div>
@@ -176,7 +179,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
                   {/* min-w-0 lets a long username truncate rather than push the
                       right cluster (incl. the bell) off-screen on narrow phones. */}
                   <div className={`z-10 flex min-w-0 items-center gap-2 ${playHub ? "max-md:order-last max-md:shrink-0" : ""}`}>
-                    {!isGuest && (
+                    {!isGuest && !SEASON_3_ENABLED && (
                       <>
                         <AppShellProfileMenu
                           variant="mobile"

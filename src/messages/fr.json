@@ -183,7 +183,8 @@
     "levelAndRp": "Niveau {level} · {rp} RP",
     "logOut": "Se déconnecter",
     "logOutQuestion": "Se déconnecter ?",
-    "logOutDescription": "Tu veux vraiment te déconnecter de ton compte ?"
+    "logOutDescription": "Tu veux vraiment te déconnecter de ton compte ?",
+    "open": "Menu du compte"
   },
   "dailyQuit": {
     "title": "Quitter la partie ?",

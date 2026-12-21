@@ -133,6 +133,7 @@
 @source "../components/layout/SidebarWinter.tsx";
 @source "../components/layout/WordAppShell.tsx";
 @source "../components/layout/WordAppShellEntry.tsx";
+@source "../components/layout/app-shell/AccountMenuContent.tsx";
 @source "../components/layout/app-shell/AppShellBanners.tsx";
 @source "../components/layout/app-shell/AppShellCurrencyPills.tsx";
 @source "../components/layout/app-shell/AppShellLobbyDebugBadge.tsx";
@@ -375,6 +376,7 @@
 @source "../features/numeric-question/numericDuel.ts";
 @source "../features/onboarding/ClubSelect.tsx";
 @source "../features/online-kit/GuestProgressCard.tsx";
+@source "../features/online-kit/ResultSeats.tsx";
 @source "../features/online-kit/copy.ts";
 @source "../features/online-kit/onlineGames.ts";
 @source "../features/online-kit/useGameStandings.ts";
@@ -488,6 +490,7 @@
 @source "../features/season-road/useRoad.ts";
 @source "../features/sky-shot/skyShot.game.ts";
 @source "../features/social/LiveFriendsLauncher.tsx";
+@source "../features/social/friendPresence.ts";
 @source "../features/social/hooks/useFriendRequestMutations.ts";
 @source "../features/social/useLiveFriends.ts";
 @source "../features/stadium/crowd/famous-tifos.ts";
@@ -508,6 +511,7 @@
 @source "../features/stadiums/art/kit.tsx";
 @source "../features/stadiums/art/scenes.tsx";
 @source "../features/stadiums/catalog.ts";
+@source "../features/stadiums/stadiumNames.ts";
 @source "../features/stadiums/store/StadiumsStoreSection.tsx";
 @source "../features/stadiums/themes.ts";
 @source "../features/stadiums/useStadiumPreview.ts";
@@ -636,6 +640,7 @@
 @source "../lib/auth/tokenStorage.ts";
 @source "../lib/auth/useGeorgianPhoneAuthAvailability.ts";
 @source "../lib/auth/useIsGuest.ts";
+@source "../lib/auth/useLogOut.ts";
 @source "../lib/auth/validation.ts";
 @source "../lib/avatars.ts";
 @source "../lib/avatars/assetUrl.ts";
@@ -703,6 +708,7 @@
 @source "../lib/realtime/command-id.ts";
 @source "../lib/realtime/connection-health.ts";
 @source "../lib/realtime/friend-chat.types.ts";
+@source "../lib/realtime/presenceIdle.ts";
 @source "../lib/realtime/realtime-principal.ts";
 @source "../lib/realtime/serverClock.ts";
 @source "../lib/realtime/socket-client.ts";

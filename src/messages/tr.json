@@ -183,7 +183,8 @@
     "levelAndRp": "Seviye {level} · {rp} RP",
     "logOut": "Oturumu Kapat",
     "logOutQuestion": "Oturumu kapat?",
-    "logOutDescription": "Hesabından çıkmak istediğine emin misin?"
+    "logOutDescription": "Hesabından çıkmak istediğine emin misin?",
+    "open": "Hesap menüsü"
   },
   "dailyQuit": {
     "title": "Oyundan Çıkılsın Mı?",

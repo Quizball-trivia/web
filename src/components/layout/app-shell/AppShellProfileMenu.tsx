@@ -7,18 +7,11 @@
  */
 
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
-import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useRankedProfile } from '@/lib/queries/ranked.queries';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AccountMenuContent } from './AccountMenuContent';
 import { useLocale } from '@/contexts/LocaleContext';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { LogOut, Settings, User, Users } from 'lucide-react';
 import type { PlayerStats } from '@/types/game';
 
 // Signed-out headers never render this menu, so they do not need the avatar
@@ -43,9 +36,8 @@ export function AppShellProfileMenu({
   authUserCountry,
   onRequestLogout,
 }: AppShellProfileMenuProps) {
-  const router = useRouter();
   const ballId = useOwnedBall();
-  const { t } = useLocale();
+  const { locale } = useLocale();
   const isDesktop = variant === 'desktop';
   const align = isDesktop ? 'end' : 'start';
   const { data: rankedProfile } = useRankedProfile();
@@ -94,56 +86,15 @@ export function AppShellProfileMenu({
   );
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent
-        className="w-64 rounded-[20px] border-0 p-3 text-white font-poppins shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
-        style={{ backgroundColor: '#1645FF' }}
+      <AccountMenuContent
+        username={playerStats.username}
+        level={playerStats.level}
+        rankPoints={playerStats.rankPoints ?? 0}
         align={align}
-        forceMount
-      >
-        <DropdownMenuLabel className="font-normal px-2 pb-3">
-          <div className="flex flex-col space-y-1">
-            <p className="font-poppins text-base font-semibold uppercase tracking-[0.03em] leading-none text-white">
-              {playerStats.username}
-            </p>
-            <p className="font-poppins text-xs font-medium leading-none text-white/70">
-              {t('accountMenu.levelAndRp', {
-                level: playerStats.level,
-                rp: playerStats.rankPoints ?? 0,
-              })}
-            </p>
-          </div>
-        </DropdownMenuLabel>
-        <DropdownMenuItem
-          className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
-          onClick={() => router.push('/profile')}
-        >
-          <User className="mr-2 h-4 w-4 text-brand-yellow" />
-          <span>{t('navigation.profile')}</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
-          onClick={() => router.push('/settings')}
-        >
-          <Settings className="mr-2 h-4 w-4 text-brand-yellow" />
-          <span>{t('navigation.settings')}</span>
-        </DropdownMenuItem>
-        {process.env.NEXT_PUBLIC_NATIVE_APP === "1" && <DropdownMenuItem
-          className="rounded-[12px] px-3 py-2.5 font-poppins text-sm font-semibold text-white focus:bg-white/15 focus:text-white"
-          onClick={() => router.push('/social')}
-        >
-          <Users className="me-2 size-4 text-brand-yellow" />
-          <span>{t('navigation.social')}</span>
-        </DropdownMenuItem>}
-        <DropdownMenuItem
-          onClick={onRequestLogout}
-          className="mt-2 justify-center rounded-[16px] bg-brand-red-soft px-3 py-3 font-poppins text-sm font-semibold uppercase text-white transition-colors focus:bg-brand-red-deep focus:text-white hover:bg-brand-red-deep"
-        >
-          <LogOut className="mr-2 h-4 w-4 text-white" />
-          <span>{t('accountMenu.logOut')}</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
+        onRequestLogout={onRequestLogout}
+      />
     </DropdownMenu>
   );
 }

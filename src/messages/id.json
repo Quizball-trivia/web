@@ -183,7 +183,8 @@
     "levelAndRp": "Level {level} · {rp} RP",
     "logOut": "Keluar",
     "logOutQuestion": "Keluar?",
-    "logOutDescription": "Yakin ingin keluar dari akunmu?"
+    "logOutDescription": "Yakin ingin keluar dari akunmu?",
+    "open": "Menu akun"
   },
   "dailyQuit": {
     "title": "Keluar dari Game?",

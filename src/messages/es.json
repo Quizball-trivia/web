@@ -183,7 +183,8 @@
     "levelAndRp": "Nivel {level} · {rp} RP",
     "logOut": "Cerrar sesión",
     "logOutQuestion": "¿Cerrar sesión?",
-    "logOutDescription": "¿Estás seguro de que quieres cerrar sesión en tu cuenta?"
+    "logOutDescription": "¿Estás seguro de que quieres cerrar sesión en tu cuenta?",
+    "open": "Menú de la cuenta"
   },
   "dailyQuit": {
     "title": "¿Salir del juego?",

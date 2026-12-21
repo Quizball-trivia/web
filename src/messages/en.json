@@ -183,7 +183,8 @@
     "levelAndRp": "Level {level} · {rp} RP",
     "logOut": "Log out",
     "logOutQuestion": "Log out?",
-    "logOutDescription": "Are you sure you want to log out of your account?"
+    "logOutDescription": "Are you sure you want to log out of your account?",
+    "open": "Account menu"
   },
   "dailyQuit": {
     "title": "Quit Game?",
