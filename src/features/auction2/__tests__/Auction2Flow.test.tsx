@@ -11,7 +11,6 @@ vi.mock('@/contexts/LocaleContext', () => ({
 }));
 vi.mock('@/components/AvatarPreview', () => ({ AvatarPreview: () => null }));
 vi.mock('@/components/match/QuitMatchModal', () => ({ QuitMatchModal: () => null }));
-vi.mock('../components/AuctionEntrance', () => ({ AuctionEntrance: () => <div>showdown</div> }));
 vi.mock('@/features/auction/components/shared/ScreenBackdrop', () => ({
   ScreenBackdrop: () => null,
   SCREEN_GLOW: { bidding: '', win: '' },
@@ -56,23 +55,21 @@ function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> 
   };
 }
 
-const flow = (state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) => (
-  <Auction2Flow match={result} state={state} preMatchStage={preMatchStage} countdownEndsAtMs={null} onPlayAgain={vi.fn()} onExit={vi.fn()} />
+const flow = (state: Auction2State, result: UseAuction2MatchResult) => (
+  <Auction2Flow match={result} state={state} onPlayAgain={vi.fn()} onExit={vi.fn()} />
 );
-function renderFlowView(state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) {
-  return render(flow(state, result, preMatchStage));
+function renderFlowView(state: Auction2State, result: UseAuction2MatchResult) {
+  return render(flow(state, result));
 }
-function rerenderFlow(view: ReturnType<typeof render>, state: Auction2State, result: UseAuction2MatchResult, preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null) {
-  view.rerender(flow(state, result, preMatchStage));
+function rerenderFlow(view: ReturnType<typeof render>, state: Auction2State, result: UseAuction2MatchResult) {
+  view.rerender(flow(state, result));
 }
 
-function renderFlow(state: Auction2State, result = match(state), preMatchStage: 'lineup' | 'showdown' | 'countdown' | 'done' | null = null) {
+function renderFlow(state: Auction2State, result = match(state)) {
   render(
     <Auction2Flow
       match={result}
       state={state}
-      preMatchStage={preMatchStage}
-      countdownEndsAtMs={null}
       onPlayAgain={vi.fn()}
       onExit={vi.fn()}
     />,
@@ -111,21 +108,8 @@ describe('Auction2Flow', () => {
     expect(screen.queryByLabelText('auction2.ratingHidden')).toBeNull();
   });
 
-  it('plays the shared pre-match sequence before the first lot', () => {
-    const state = baseState({ phase: 'created', currentLot: null });
-    const result = match(state);
-    const view = renderFlowView(state, result, 'lineup');
-    const room = screen.getByText('showdown');
-    for (const phase of ['showdown', 'countdown'] as const) {
-      rerenderFlow(view, state, result, phase);
-      expect(screen.getByText('showdown')).toBe(room);
-    }
-    rerenderFlow(view, state, result, 'done');
-    expect(screen.queryByText('showdown')).toBeNull();
-  });
-
   it('lets the manager pick a formation in the seconds before the first lot', () => {
-    const result = renderFlow(baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() }), undefined, 'done');
+    const result = renderFlow(baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() }));
     fireEvent.click(screen.getByRole('radio', { name: /3-5-2/ }));
     expect(result.setFormation).toHaveBeenCalledWith('3-5-2', false);
     // Ready locks the shape in: the auction can start without waiting for the clock.
@@ -144,13 +128,13 @@ describe('Auction2Flow', () => {
   it('puts the formation screen back to ready when the server refuses taking Ready back', () => {
     const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
     const result = match(state);
-    const view = renderFlowView(state, result, 'done');
+    const view = renderFlowView(state, result);
     fireEvent.click(screen.getByRole('radio', { name: /3-5-2/ }));
     fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
     fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
     expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
     // Everyone was ready already: the server says no, and the screen shows what the server holds (ready, locked).
-    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready', at: Date.now() } }, 'done');
+    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready', at: Date.now() } });
     expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
   });
@@ -158,13 +142,13 @@ describe('Auction2Flow', () => {
   it('treats a Ready held from before a rejoin as one to take back, and a late refusal still puts it back', () => {
     const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
     const result = match(state, { own: { formation: '3-5-2', formationReady: true } as UseAuction2MatchResult['own'] });
-    const view = renderFlowView(state, result, 'done');
+    const view = renderFlowView(state, result);
     expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
     expect(result.setFormation).toHaveBeenLastCalledWith('3-5-2', false);
     expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
     // However long the answer took, a refusal because the table is complete restores Ready on the shape held.
-    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready: the auction is starting', at: Date.now() + 10_000 } }, 'done');
+    rerenderFlow(view, state, { ...result, error: { code: 'auction2_invalid_action', message: 'Every manager is ready: the auction is starting', at: Date.now() + 10_000 } });
     expect(screen.getByRole('radio', { name: /4-4-2/ })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /3-5-2/ }).getAttribute('aria-checked')).toBe('true');
   });
@@ -172,10 +156,10 @@ describe('Auction2Flow', () => {
   it('keeps the shapes open when an error has nothing to do with a take-back', () => {
     const state = baseState({ phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 10_000).toISOString() });
     const result = match(state);
-    const view = renderFlowView(state, result, 'done');
+    const view = renderFlowView(state, result);
     fireEvent.click(screen.getByRole('button', { name: 'auction2.ready' }));
     fireEvent.click(screen.getByRole('button', { name: 'auction2.unready' }));
-    rerenderFlow(view, state, { ...result, error: { code: 'auction_action_failed', message: 'Something else', at: Date.now() } }, 'done');
+    rerenderFlow(view, state, { ...result, error: { code: 'auction_action_failed', message: 'Something else', at: Date.now() } });
     expect(screen.getByRole('radio', { name: /4-4-2/ })).not.toBeDisabled();
   });
 

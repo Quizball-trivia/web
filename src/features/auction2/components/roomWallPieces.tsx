@@ -311,7 +311,7 @@ function shuffled(count: number): number[] {
 }
 
 /** Framed shirts. Every few seconds one turns round on its hook and comes back as a different shirt. */
-export function ShirtFrames({ level }: { level?: RefObject<number> }) {
+export function ShirtFrames({ level, stillWithin = 0 }: { level?: RefObject<number>; /** Frames this near the middle stay put: something hangs in front of them, and a turning frame would come through it. */ stillWithin?: number }) {
   const textures = useMemo(() => shirtTextures(), []);
   useEffect(() => () => { for (const texture of textures) texture.dispose(); }, [textures]);
   const groups = useRef<(THREE.Group | null)[]>([]);
@@ -333,7 +333,8 @@ export function ShirtFrames({ level }: { level?: RefObject<number> }) {
     const k = level ? level.current : 1;
     for (const face of faces.current) face?.color.lerpColors(dim, white, k);
     if (!state.flip && now >= state.next) {
-      const frame = SHOWCASE[Math.floor(Math.random() * SHOWCASE.length)];
+      const turning = SHOWCASE.filter((index) => Math.abs(GALLERY_FRAMES[index][0]) >= stillWithin);
+      const frame = turning[Math.floor(Math.random() * turning.length)];
       const free = KITS.map((_, i) => i).filter((i) => !state.showing.includes(i));
       const kit = free[Math.floor(Math.random() * free.length)] ?? (state.showing[frame] + 1) % KITS.length;
       state.flip = { frame, kit, start: now, swapped: false };
