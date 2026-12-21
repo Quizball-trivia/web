@@ -17,10 +17,7 @@ import type { DuelSide } from '@/features/numeric-question/numericDuel';
 
 const other = (side: DuelSide): DuelSide => (side === 'player' ? 'opponent' : 'player');
 /** The figure's art box on the card (FutCard's cut-out area, then the art inside it). */
-const AREA = { left: 0.27, top: 0.13, width: 0.66, height: 0.6 };
-/** FutCard's own cut-out (centred, 0.065 widths down): the search rally's bare figures stand exactly there. */
-export const FUT_CUTOUT_AREA = { left: 0.17, top: 0.065, width: 0.66, height: 0.6 };
-export type DuetArea = typeof AREA;
+const AREA = { left: 0.17, top: 0.065, width: 0.66, height: 0.6 };
 const ART = { left: 0.1207, width: 0.7585, top: 0.12, height: 0.88 };
 
 export function toReaction(actor: DuetActor, key: number, duet: boolean): FutReaction {
@@ -113,15 +110,15 @@ export function DuetStage({
 export const duetArtScale = (width: number) => (width * AREA.width * ART.width) / 496;
 
 /** An anchor → px on a stage of two cards `width` wide, `gap` apart (the player's card on the left). */
-export function duetAnchorPoint(a: DuetAnchor, owner: DuelSide, width: number, gap: number, area: DuetArea = AREA): [number, number] {
+export function duetAnchorPoint(a: DuetAnchor, owner: DuelSide, width: number, gap: number): [number, number] {
   const height = Math.round(width * FRAME_ASPECT);
-  const y = width * area.top + height * area.height * (ART.top + (a.y / 840) * ART.height);
+  const y = width * AREA.top + height * AREA.height * (ART.top + (a.y / 840) * ART.height);
   if (a.on === 'mid') return [width + gap / 2 + a.x * duetArtScale(width), y];
   const side = a.on === 'owner' ? owner : other(owner);
   const left = side === 'player' ? 0 : width + gap;
   // The right-hand card is mirrored: its figure faces left.
   const x = side === 'player' ? a.x : 496 - a.x;
-  return [left + width * area.left + width * area.width * (ART.left + (x / 496) * ART.width), y];
+  return [left + width * AREA.left + width * AREA.width * (ART.left + (x / 496) * ART.width), y];
 }
 
 const STEPS = 14;

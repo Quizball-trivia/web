@@ -63,7 +63,6 @@ export function ZoneMatchQueueScreen() {
     attemptRef.current = next;
     setAttemptState(next);
   }, []);
-  const [resumeChecked, setResumeChecked] = useState(false);
   const started = useRef(false);
   const matchedRef = useRef(false);
   // The player pressed Cancel and is on the way out: nothing the queue says afterwards moves this screen.
@@ -143,11 +142,9 @@ export function ZoneMatchQueueScreen() {
           // The server's answer about a session state left over from before may name a match long played; the match
           // announced live (not this screen's question) is the search becoming one now.
           toMatch(payload.matchId);
-        } else if (SEASON_3_ENABLED && payload.attemptId === follow.id) {
-          // The server's answer to this screen's question: the session named a search that is gone. Start our own.
-          setResumeChecked(true);
         } else if (SEASON_3_ENABLED) {
-          // The followed search ended elsewhere (cancelled in another tab): the player left it, so this screen goes too.
+          // The search the session named is gone: cancelled in another tab, or already over. The server answers both
+          // the same way, so this screen never starts a new one behind the player's back: back to Play.
           exitSearch();
         }
         return;
@@ -185,8 +182,15 @@ export function ZoneMatchQueueScreen() {
     // The server refused this screen's start (queue off, an outdated client, a busy or rate-limited session, a match or
     // a search elsewhere): it never answers with 'idle', and nothing was queued to show.
     const onRefused = () => {
+      if (matchedRef.current || leftRef.current) return;
+      // A question about the account's search that failed (busy, rate limited): nothing to follow, back to Play.
+      if (followRef.current && !attemptRef.current) {
+        followRef.current = null;
+        exitSearch();
+        return;
+      }
       const a = attemptRef.current;
-      if (!a || a.searchId || matchedRef.current || leftRef.current) return;
+      if (!a || a.searchId) return;
       socket.emit('zone:search_cancel', { searchId: '*', attemptId: a.id });
       exitSearch();
     };
@@ -274,7 +278,7 @@ export function ZoneMatchQueueScreen() {
       findMatch();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [loading, sessionReady, attempt, found, resumeChecked, findMatch]);
+  }, [loading, sessionReady, attempt, found, findMatch]);
 
   const cancel = useCallback(() => {
     // The screen keeps 'searching' until the server confirms idle: a cancel the server missed must not leave a
@@ -289,6 +293,9 @@ export function ZoneMatchQueueScreen() {
       const f = followRef.current;
       if (a) socket.emit('zone:search_cancel', { searchId: '*', attemptId: a.id });
       else if (f) socket.emit('zone:search_cancel', { searchId: f.searchId, attemptId: f.id });
+      // Already cancelled: the unmount cleanup has nothing left to send.
+      attemptRef.current = null;
+      followRef.current = null;
       routerRef.current.replace('/play');
       return;
     }

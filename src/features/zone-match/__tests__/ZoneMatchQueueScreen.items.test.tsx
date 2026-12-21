@@ -96,8 +96,8 @@ describe("Kick Off queue (Season 3)", () => {
     expect(starts()).toHaveLength(1);
   });
 
-  it("cancels a pending start at once and ignores what the queue says after", async () => {
-    render(<ZoneMatchQueueScreen />);
+  it("cancels a pending start at once (once) and ignores what the queue says after", async () => {
+    const { unmount } = render(<ZoneMatchQueueScreen />);
     await searching();
     const attemptId = starts()[0].attemptId;
     fireEvent.click(document.querySelector("[data-searching]")!);
@@ -105,6 +105,8 @@ describe("Kick Off queue (Season 3)", () => {
     expect(cancels()).toEqual([{ searchId: "*", attemptId }]);
     act(() => socket.fire("zone:search_state", { state: "matched", searchId: "s1", attemptId, matchId: "m1" }));
     expect(replace).not.toHaveBeenCalledWith("/sala/m1");
+    unmount();
+    expect(cancels()).toHaveLength(1);
   });
 
   it("does not start before this connection's session state is in", async () => {
@@ -133,7 +135,7 @@ describe("Kick Off queue (Season 3)", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("follows the account's search, and starts its own when the server says it is gone", async () => {
+  it("follows the account's search, and goes back to Play (no new search) when the server says it is gone", async () => {
     render(<ZoneMatchQueueScreen />);
     followSession("s9");
     act(() => socket.fire("session:state", {}));
@@ -142,7 +144,27 @@ describe("Kick Off queue (Season 3)", () => {
     await act(() => new Promise((r) => setTimeout(r, 20)));
     expect(starts()).toHaveLength(0);
     act(() => socket.fire("zone:search_state", { state: "idle", searchId: "s9", attemptId: sync!.attemptId }));
-    await waitFor(() => expect(starts()).toHaveLength(1));
+    expect(replace).toHaveBeenCalledWith("/play");
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(starts()).toHaveLength(0);
+  });
+
+  it("goes back to Play when the question about the account's search fails", async () => {
+    render(<ZoneMatchQueueScreen />);
+    followSession("s9");
+    act(() => socket.fire("session:state", {}));
+    act(() => socket.fire("error", { code: "ZONE_SEARCH_BUSY", message: "busy" }));
+    expect(replace).toHaveBeenCalledWith("/play");
+    expect(starts()).toHaveLength(0);
+  });
+
+  it("follows a search the account already has to its match", async () => {
+    render(<ZoneMatchQueueScreen />);
+    followSession("s9");
+    act(() => socket.fire("session:state", {}));
+    act(() => socket.fire("zone:search_state", { state: "matched", searchId: "s9", matchId: "m9" }));
+    expect(replace).toHaveBeenCalledWith("/sala/m9");
+    expect(starts()).toHaveLength(0);
   });
 
   it("leaves when the followed search is cancelled in another tab", async () => {
