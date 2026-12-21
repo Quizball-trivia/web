@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
+import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import type { paths } from "@/types/api.generated";
 
 type UpdateMeBody =
@@ -10,10 +11,12 @@ export function getMe() {
   return apiFetch("get", "/api/v1/users/me");
 }
 
-export function updateMe(payload: UpdateMeBody, signal?: AbortSignal) {
+/** `expectedUser`: the account the change is for; the server refuses (409 account_mismatch) if another one signs it. */
+export function updateMe(payload: UpdateMeBody, signal?: AbortSignal, expectedUser?: string) {
   return apiFetch("put", "/api/v1/users/me", {
     body: payload,
     signal,
+    ...(expectedUser ? { headers: expectedUserHeaders(expectedUser) } : {}),
   });
 }
 
