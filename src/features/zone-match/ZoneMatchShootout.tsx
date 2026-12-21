@@ -33,8 +33,8 @@ const TIMES_AT = 600;
 const slotFor = (goal: 'left' | 'right'): DuelSide => (goal === 'right' ? 'player' : 'opponent');
 const swapSide = (side: DuelSide) => otherZoneSide(side);
 
-/** What the open question takes of a phone's screen: the 2D pitch stays above it. */
-const FLAT_QUESTION_PX = 400;
+/** What the open question (four long answers stacked) takes below the 2D pitch, leaving a short screen a strip of it. */
+const flatQuestionPx = () => Math.min(530, window.innerHeight - 270);
 
 /** The match state as the 3D scene must see it: the shooter in the slot that attacks the shootout's goal. */
 function sceneState(state: MatchState, swap: boolean): MatchState {
@@ -128,7 +128,7 @@ export function ZoneMatchShootout({
           insets={insets}
           moment={null}
           swapSides={swap}
-          fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={showQuestion ? FLAT_QUESTION_PX : 0} beside={desktop} />}
+          fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={showQuestion && !desktop ? flatQuestionPx() : 0} beside={desktop} />}
         />
       </div>
 

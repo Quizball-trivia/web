@@ -85,6 +85,8 @@ export type ZoneMatchCommand =
   | { type: 'answer'; key: number; index: number }
   | { type: 'guess'; key: number; value: number };
 
+const answerSlot = (a: { key: number; index: number }) => `answer:${a.key}:${a.index}`;
+
 /**
  * One command per moment: settled once the view shows it or the moment has passed. An answer's slot carries the option,
  * so a Second Ball retry (a different option for the same question) is its own command.
@@ -190,7 +192,11 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // time-bound: a command the server never confirmed must not pin the controls — after the window the player can
   // simply tap again (the connection's own retry keeps the first command safe from double counting).
   const OPTIMISTIC_MS = 4_000;
-  const [pendingAnswer, setPendingAnswer] = useState<{ key: number; index: number; at: number } | null>(null);
+  /** A refused answer lets go of the board after this blink at the latest. */
+  const REFUSAL_BLINK_MS = 600;
+  /** Closer to the deadline than this, an answer may reach the server too late: no result is shown before its own. */
+  const INSTANT_MARGIN_MS = 1_000;
+  const [pendingAnswer, setPendingAnswer] = useState<{ key: number; index: number; at: number; instant: boolean } | null>(null);
   const [pendingGuess, setPendingGuess] = useState<{ key: number; value: number; at: number } | null>(null);
   // Every other button gets the same instant feedback: a tap patches the view the way the server is about to, and
   // the snapshot takes over a round-trip later. All keyed to their moment and time-bound like the answer overlay.
@@ -228,7 +234,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const taps = [pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, ...pendingBans];
   const tick = useClockValue(clock, (now) => {
     return {
-      answer: pendingAnswer !== null && now - pendingAnswer.at < OPTIMISTIC_MS,
+      // Your first tap stands for as long as the connection holds it: a second one would show another result for an
+      // answer the server may already have taken. Refused, it is let go.
+      answer: pendingAnswer !== null && (room.isSlotPending(answerSlot(pendingAnswer)) || now - pendingAnswer.at < REFUSAL_BLINK_MS),
       // The other taps' windows are read where the patched view below is derived, on the half second (as it always
       // was), and only while one of them can still be open.
       half: taps.some((tap) => tap !== null && now - tap.at < OPTIMISTIC_MS + 500) ? Math.floor(now / 500) : null,
@@ -256,7 +264,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       m = { ...m, deck: { player: [], opponent: [] }, played: { player: [], opponent: [] }, used: { player: [], opponent: [] }, cardEvents: [] };
     }
     if (m.mcq && answerPending && pendingAnswer && !m.mcq.hidden.player.includes(pendingAnswer.index)) {
-      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, mine: instantResult(view.answerCheck, m.mcq.key, pendingAnswer.index) } };
+      m = { ...m, mcq: { ...m.mcq, answers: { ...m.mcq.answers, player: pendingAnswer.index }, mine: pendingAnswer.instant ? instantResult(view.answerCheck, m.mcq.key, pendingAnswer.index) : undefined } };
     }
     if (m.numeric && !m.numeric.result && m.numeric.guesses.player.value === null && pendingGuess?.key === m.numeric.key
       && open(pendingGuess)) {
@@ -296,6 +304,21 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   }, [view.match, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
+  const answer = (index: number, questionId: string) => {
+    if (state.mcq?.question.id !== questionId) return;
+    // A tap after the first only sends that first one again, when its reply never came.
+    if (answerPending && pendingAnswer) {
+      if (!room.isSlotBusy(answerSlot(pendingAnswer))) room.resendRetained();
+      return;
+    }
+    // Nor while one is in flight or locked (the server would refuse it).
+    if (!canAnswer(state.mcq, index)) return;
+    const { key, deadline, squeeze } = state.mcq;
+    const at = clock.now();
+    // In the last moments the answer may arrive too late to count: then the server speaks first.
+    setPendingAnswer({ key, index, at, instant: at < deadline - (squeeze?.player ?? 0) - INSTANT_MARGIN_MS });
+    send({ type: 'answer', key, index });
+  };
   // The leave question belongs to the stage it was asked in, and goes once penalties are won: a yes to it then would
   // turn a finished match into a forfeit.
   const [leaveAsked, setLeaveAsked] = useState<MatchState['stage'] | null>(null);
@@ -426,11 +449,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         player={seats.player}
         opponent={seats.opponent}
         onQuit={askToLeave}
-        onAnswer={(index, questionId) => {
-          if (state.mcq?.question.id !== questionId || answerPending || !canAnswer(state.mcq, index)) return;
-          setPendingAnswer({ key: state.mcq.key, index, at: clock.now() });
-          send({ type: 'answer', key: state.mcq.key, index });
-        }}
+        onAnswer={answer}
       />
     );
   } else if (state.stage === 'play') {
@@ -445,13 +464,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         muted={muted}
         onToggleMute={() => setMuted(toggleMute())}
         onQuit={askToLeave}
-        onAnswer={(index, questionId) => {
-          // A second tap while the first is in flight or locked is ignored (the server would refuse it); a Second Ball
-          // retry, or an unconfirmed tap past the window, goes through.
-          if (state.mcq?.question.id !== questionId || answerPending || !canAnswer(state.mcq, index)) return;
-          setPendingAnswer({ key: state.mcq.key, index, at: clock.now() });
-          send({ type: 'answer', key: state.mcq.key, index });
-        }}
+        onAnswer={answer}
         onGuess={(value) => {
           if (!state.numeric || state.numeric.guesses.player.value !== null) return;
           setPendingGuess({ key: state.numeric.key, value, at: clock.now() });

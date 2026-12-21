@@ -71,13 +71,20 @@ const CRAWL_FOR_MS = 6_000;
 /** A longer gap is a hidden tab or a loading step, not a frame. */
 const PAUSE_MS = 4_000;
 
+/** Tab switches so far: a frame that spans one says nothing about the device. */
+let tabSwitches = 0;
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { tabSwitches += 1; });
+
 /** Counts drawn frames; true once the scene has crawled for too long. One per canvas and per stretch of continuous drawing. */
 export function crawlWatch(): (frameMs: number) => boolean {
   let crawled = 0;
   let frames = 0;
+  let seen = tabSwitches;
   return (ms) => {
+    const switched = seen !== tabSwitches;
+    seen = tabSwitches;
     // A hidden tab is slowed down on purpose.
-    if (ms > PAUSE_MS || ms < CRAWL_MS || document.visibilityState === "hidden") {
+    if (switched || ms > PAUSE_MS || ms < CRAWL_MS || document.visibilityState === "hidden") {
       crawled = 0;
       frames = 0;
       return false;
