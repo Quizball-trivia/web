@@ -31,7 +31,6 @@ import {
   canPickLocalCell,
   claimLocalCell,
   DEFAULT_LOCAL_SETTINGS,
-  LOCAL_ANSWERS,
   LOCAL_DIFFICULTIES,
   LOCAL_ROUNDS,
   LOCAL_STEALS,
@@ -79,7 +78,7 @@ function readStoredSettings(): LocalSettings {
       difficulty: LOCAL_DIFFICULTIES.find((value) => value === raw.difficulty) ?? DEFAULT_LOCAL_SETTINGS.difficulty,
       rounds: LOCAL_ROUNDS.find((value) => value === raw.rounds) ?? DEFAULT_LOCAL_SETTINGS.rounds,
       turnSeconds: LOCAL_TURN_SECONDS.find((value) => value === raw.turnSeconds) ?? DEFAULT_LOCAL_SETTINGS.turnSeconds,
-      answers: LOCAL_ANSWERS.find((value) => value === raw.answers) ?? DEFAULT_LOCAL_SETTINGS.answers,
+      answers: 'type',
       steals: LOCAL_STEALS.find((value) => value === raw.steals) ?? DEFAULT_LOCAL_SETTINGS.steals,
       suspensions: raw.suspensions === true,
     };
@@ -118,9 +117,6 @@ function gridStateOf(deal: GridSoloBoard, game: LocalGame, locale: Locale): Foot
     completionReason: null,
   };
 }
-
-const optionsKey = (deal: GridSoloBoard, gameIndex: number, turnNumber: number, cell: number): string =>
-  `${deal.board.boardId}:g${gameIndex}t${turnNumber}:${cell}`;
 
 function endNote(reason: LocalEndReason | null, copy: GridLocalCopy): string | null {
   if (reason === 'board_dead') return copy.noteDead;
@@ -202,12 +198,9 @@ export function GridLocalScreen() {
   const [feedback, setFeedback] = useState<Feedback>(undefined);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [options, setOptions] = useState<{ key: string; items: FootballGridOption[] | null } | null>(null);
   /** The running turn's clock, kept with the turn it belongs to so the two can never be read apart. */
   const [clock, setClock] = useState<LocalSnapshot['deadline']>(null);
   const [confirmDraw, setConfirmDraw] = useState(false);
-  /** typing[seat]: that player chose "type it instead" in a pick-from-four series. */
-  const [typing, setTyping] = useState<Record<LocalSeat, boolean>>({ 1: false, 2: false });
   const playedBoardIds = useRef<string[]>([]);
   /** Who moves first on the board being dealt: a retry after a failed deal asks for the same game. */
   const dealMover = useRef<LocalSeat>(1);
@@ -216,8 +209,6 @@ export function GridLocalScreen() {
   const pendingRef = useRef(false);
   /** Changes whenever the game on screen is replaced or left: an answer still on its way to an older game is dropped. */
   const gameToken = useRef(0);
-  /** The options request the sheet is waiting for; an older one arriving late is ignored. */
-  const optionsWanted = useRef<string | null>(null);
 
   useEffect(() => {
     setSettings(readStoredSettings());
@@ -232,7 +223,6 @@ export function GridLocalScreen() {
     setSeries(saved.series);
     setOpener(saved.opener);
     setBlocked(saved.blocked);
-    setTyping(saved.typing);
     setStage(saved.stage);
   }, []);
   const updateSettings = (change: Partial<LocalSettings>) => {
@@ -248,13 +238,11 @@ export function GridLocalScreen() {
   const dealBoard = useCallback(async (firstMover: LocalSeat) => {
     const token = ++gameToken.current;
     dealMover.current = firstMover;
-    optionsWanted.current = null;
     setStage('loading');
     setSelectedCell(null);
     setAnswer('');
     setFeedback(undefined);
     setNotice(null);
-    setOptions(null);
     setConfirmDraw(false);
     try {
       const next = await gridSoloApi.dealBoard({ difficulty: settings.difficulty, excludeBoardIds: playedBoardIds.current.slice(-20) });
@@ -271,7 +259,6 @@ export function GridLocalScreen() {
   /** Back to the settings: whatever was in flight for the game being left no longer applies. */
   const backToSetup = () => {
     gameToken.current += 1;
-    optionsWanted.current = null;
     restoredDeadline.current = null;
     forgetSnapshot();
     setStage('setup');
@@ -282,7 +269,6 @@ export function GridLocalScreen() {
     setOpener(first);
     setSeries(newLocalSeries());
     setBlocked({ 1: [], 2: [] });
-    setTyping({ 1: false, 2: false });
     restoredDeadline.current = null;
     forgetSnapshot();
     if (settings.suspensions) {
@@ -306,7 +292,6 @@ export function GridLocalScreen() {
     setGame(next);
     setSelectedCell(null);
     setAnswer('');
-    setOptions(null);
     setConfirmDraw(false);
     if (next.endReason !== 'line') {
       if (next.endReason) finishGame(next);
@@ -332,14 +317,14 @@ export function GridLocalScreen() {
   }, [settings.turnSeconds, turnKey]);
   useEffect(() => {
     const snapshot = localSnapshotOf({
-      stage, settings, names, deal, game, series, opener, blocked, typing,
+      stage, settings, names, deal, game, series, opener, blocked,
       played: playedBoardIds.current,
       // Between a turn ending and the next clock being set, the clock on hand is the old turn's: it is not kept.
       deadline: clock && clock.turn === turnKey ? clock : null,
     });
     if (!snapshot) return;
     try { window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(snapshot)); } catch { /* storage blocked: a reload starts over */ }
-  }, [blocked, clock, deal, game, names, opener, series, settings, stage, turnKey, typing]);
+  }, [blocked, clock, deal, game, names, opener, series, settings, stage, turnKey]);
 
   const expireTurn = useCallback((current: LocalGame) => {
     setFeedback(undefined);
@@ -354,29 +339,15 @@ export function GridLocalScreen() {
   }, [deadline, expireTurn, game, stage]);
   const remainingMs = useTurnRemaining(stage === 'play' ? deadline : null, handleExpire);
 
-  const usedForOptions = useMemo(
-    () => (game ? [...game.usedPlayerIds, ...blocked[game.current].map((player) => player.playerId)] : []),
-    [blocked, game],
-  );
-
   const selectCell = (cell: number) => {
     if (!game || !deal || !canPickLocalCell(game, cell) || pending) return;
     setSelectedCell(cell);
     setAnswer('');
     setFeedback(undefined);
     setNotice(null);
-    if (settings.answers !== 'choice') return;
-    const optionSeed = `g${series.gameIndex}t${game.turnNumber}`;
-    const key = optionsKey(deal, series.gameIndex, game.turnNumber, cell);
-    optionsWanted.current = key;
-    if (options?.key === key) return;
-    setOptions(null);
-    const keep = (items: FootballGridOption[] | null) => { if (optionsWanted.current === key) setOptions({ key, items }); };
-    void gridSoloApi.options({ boardId: deal.board.boardId, ticket: deal.ticket, cellIndex: cell, usedPlayerIds: usedForOptions, optionSeed })
-      .then(keep, () => keep(null));
   };
 
-  const submit = async (text: string, picked: FootballGridOption | null) => {
+  const submit = async (text: string) => {
     if (!game || !deal || selectedCell === null || pendingRef.current || !text.trim()) return;
     // The clock's own tick can be late (a tab in the background): an answer sent after time is up is not an answer.
     if (deadline !== null && Date.now() >= deadline) { expireTurn(game); return; }
@@ -397,7 +368,6 @@ export function GridLocalScreen() {
         cellIndex: cell,
         text: text.trim(),
         usedPlayerIds: game.usedPlayerIds,
-        ...(picked && { optionPlayerId: picked.playerId }),
       });
       if (token !== gameToken.current) return;
       if (verdict.outcome === 'ambiguous') {
@@ -467,8 +437,6 @@ export function GridLocalScreen() {
             <ChipRow name="turnSeconds" legend={copy.turnTime} values={LOCAL_TURN_SECONDS} value={settings.turnSeconds}
               label={(value) => (value === 0 ? copy.noClock : fillLocal(copy.seconds, { n: value }))}
               onChange={(turnSeconds) => updateSettings({ turnSeconds })} />
-            <ChipRow name="answers" legend={copy.answers} values={LOCAL_ANSWERS} value={settings.answers}
-              label={(value) => (value === 'type' ? copy.typeName : copy.pickFour)} onChange={(answers) => updateSettings({ answers })} />
             <ChipRow name="steals" legend={copy.steals} help={copy.stealsHelp} values={LOCAL_STEALS} value={settings.steals}
               label={(value) => (value === 0 ? copy.stealsOff : fillLocal(copy.stealsEach, { n: value }))}
               onChange={(steals) => updateSettings({ steals })} />
@@ -609,7 +577,6 @@ export function GridLocalScreen() {
   const takeableCells = game.stealsLeft[mover] > 0
     ? game.claims.filter((claim) => claim.seat !== mover).map((claim) => claim.cellIndex)
     : null;
-  const cellOptions = selectedCell !== null && options?.key === optionsKey(deal, series.gameIndex, game.turnNumber, selectedCell) ? options.items : undefined;
   const wonLine = game.endReason === 'line' ? localWinningLine(game.claims) : null;
   return (
     <>
@@ -689,7 +656,6 @@ export function GridLocalScreen() {
           </div>
           {notice && <p role="status" data-local-notice className="mt-3 text-center font-poppins text-xs font-bold text-brand-yellow">{notice}</p>}
           {!game.endReason && <FootballGridTurnPanel
-            // One panel per player: "type it instead" is that player's choice, not the next one's.
             key={mover}
             state={state}
             locale={locale}
@@ -697,13 +663,10 @@ export function GridLocalScreen() {
             selectedCell={selectedCell}
             answer={answer}
             onAnswerChange={setAnswer}
-            onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); void submit(answer, null); }}
+            onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); void submit(answer); }}
             onCancel={() => { setSelectedCell(null); setAnswer(''); }}
             pending={pending}
             feedback={feedback}
-            choice={settings.answers === 'choice' ? { options: cellOptions, onPick: (option) => { void submit(option.name, option); } } : undefined}
-            prefersTyping={typing[mover]}
-            onPrefersTypingChange={(value) => setTyping((current) => ({ ...current, [mover]: value }))}
             sheetNotice={feedback === 'ambiguous' ? gridCopy.ambiguous : null}
           />}
           <GridRulesPanel board={deal.board} locale={locale} />
