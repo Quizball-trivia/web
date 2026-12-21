@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { useLocale } from '@/contexts/LocaleContext';
 import { formatRejoinCopy } from './appShell.helpers';
 import { ActiveDuelBanner } from '@/features/duel/ActiveDuelBanner';
+import { RejoinCard } from '@/features/room/RejoinCard';
 import type { useAppShellViewModel } from './useAppShellViewModel';
 
 type AppShellViewModel = ReturnType<typeof useAppShellViewModel>;
@@ -66,7 +67,6 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
     showDraftBanner,
     showRejoinBanner,
     showAuctionRejoinBanner,
-    handleRejoinAuction,
     showCompletedMatchBanner,
     showForfeitPendingBanner,
     showPartyDropoutBanner,
@@ -258,30 +258,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
       )}
 
       {showAuctionRejoinBanner && (
-        <div className={pad}>
-          <div className={`rounded-2xl border-2 border-brand-yellow bg-brand-yellow/10 ${card}`}>
-            <div className={`flex ${rowLayout}`}>
-              <div className="flex items-center gap-3">
-                <div className={`${iconSize} rounded-full bg-brand-yellow/20 text-brand-yellow flex items-center justify-center`}>
-                  <Gamepad2 className={iconGlyph} />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    {t('appShell.auctionStillOn')}
-                  </p>
-                  <p className="text-xs text-white/70">{t(auctionDescKey)}</p>
-                </div>
-              </div>
-              <Button
-                size="sm"
-                className={`${btnH} bg-brand-yellow text-surface-page hover:bg-brand-yellow-deep`}
-                onClick={handleRejoinAuction}
-              >
-                {t(rejoinLabel)} {isDesktop && arrow}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <RejoinCard className={pad} href="/auction" title={t('appShell.auctionStillOn')} detail={t(auctionDescKey)} action={t('appShell.rejoin')} />
       )}
 
       {showLobbyBanner && (

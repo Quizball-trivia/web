@@ -2002,7 +2002,7 @@
     "returnToMatchmakingOrLeave": "عُد إلى البحث عن مباراة أو غادر الردهة المصنفة.",
     "returnToMatchmakingOrLeaveShort": "عُد إلى البحث عن مباراة أو غادر.",
     "matchStillActiveAgainst": "المباراة ما زالت جارية ضد {name}",
-    "returnToLiveMatch": "العودة إلى المباراة المباشرة",
+    "returnToLiveMatch": "العودة إلى المباراة الجارية",
     "auctionStillOn": "المزاد ما زال جاريًا",
     "returnToLiveAuction": "العودة إلى المزاد المباشر",
     "completedByForfeit": "تم بلوغ حد إعادة الاتصال. النتيجة النهائية جاهزة.",

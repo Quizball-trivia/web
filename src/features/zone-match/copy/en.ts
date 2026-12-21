@@ -353,6 +353,7 @@ export const en = {
     revealedAtShowdown: 'Their playstyles are revealed at the showdown · {s}s',
     queueNotice: "Ranked 2.0 beta — a test queue with no RP at stake. If nobody else is searching, you'll play our practice bot.",
     notAvailable: 'Ranked 2.0 is not available yet',
+    leaveConfirm: 'Leave now and you lose the match. You can’t come back.',
     idleWarning: 'Still there? Answer or pick to stay in · forfeit in {s}s',
     idleCancelledTitle: 'Match called off',
     idleCancelledText: 'Nobody played for too long.',

@@ -11,12 +11,13 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { cn } from '@/lib/utils';
 import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
 import type { RoomConnection, RoomGameScreens } from '@/features/wordgames/RoomGameShell';
+import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator';
 import { useRankStakes } from '@/features/online-kit/useRankStakes';
 import type { RankStakesPayload, RoomStatePayload } from '@/lib/realtime/socket.types';
 import { SEASON_3_ENABLED } from '@/lib/config';
@@ -28,6 +29,7 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
+import { ZoneMatchLeaveDialog } from './ZoneMatchLeaveDialog';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -166,10 +168,8 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
   });
   if (left === null) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+76px)] z-[60] flex justify-center px-4" data-zm-idle-warning>
-      <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }}>
-        {fill(text, { s: left })}
-      </div>
+    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning>
+      {fill(text, { s: left })}
     </div>
   );
 }
@@ -293,6 +293,13 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   }, [view.match, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
+  // The leave question belongs to the stage it was asked in, and goes once penalties are won: a yes to it then would
+  // turn a finished match into a forfeit.
+  const [leaveAsked, setLeaveAsked] = useState<MatchState['stage'] | null>(null);
+  const decided = !!state.shootout?.winner;
+  const leaving = leaveAsked === state.stage && !decided;
+  const stage = state.stage;
+  const askToLeave = useCallback(() => { if (!decided) setLeaveAsked(stage); }, [decided, stage]);
 
   // Round one opens on the 3D pitch, not on an empty field while its scene starts: after a coin toss seen here, the
   // toss stays up until the scene has drawn (capped), then the board shows.
@@ -314,6 +321,14 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     && !scenePainted && playAt !== null && tick.cover;
   // The coin toss, in one place from its own stage through the cover (the same toss, not a second one starting over).
   const tossLayer = state.stage === 'lineup' || coverKickoff;
+  // On the board the notices sit under its HUD, whose height changes with the playstyles and effects.
+  const noticeInStage = state.stage === 'play' && !tossLayer;
+  const notices = (
+    <div className="flex flex-col items-center gap-2 px-4">
+      <GameConnectionIndicator inline />
+      <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
+    </div>
+  );
 
   // The play screen has its own speaker button; every other screen with the soundtrack on shows this one (not the versus screen: the rival's flag is there).
   const speaker = musicOn && !(SEASON_3_ENABLED && state.stage === 'showdown') && (
@@ -407,7 +422,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         state={state}
         player={seats.player}
         opponent={seats.opponent}
-        onQuit={() => room.leave()}
+        onQuit={askToLeave}
         onAnswer={(index, questionId) => {
           if (state.mcq?.question.id !== questionId || answerPending || !canAnswer(state.mcq, index)) return;
           setPendingAnswer({ key: state.mcq.key, index, at: clock.now() });
@@ -420,12 +435,13 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       <>
       <ZoneMatchStage
         opponentAnswered={view.opponentAnswered}
+        notice={noticeInStage ? notices : null}
         state={state}
         player={seats.player}
         opponent={seats.opponent}
         muted={muted}
         onToggleMute={() => setMuted(toggleMute())}
-        onQuit={() => room.leave()}
+        onQuit={askToLeave}
         onAnswer={(index, questionId) => {
           // A second tap while the first is in flight or locked is ignored (the server would refuse it); a Second Ball
           // retry, or an unconfirmed tap past the window, goes through.
@@ -495,7 +511,20 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           }}</ZoneNow>
         </div>
       )}
-      <IdleWarning at={view.idleForfeitAt} text={c.room.idleWarning} />
+      {/* Above the coin toss, clear of the score and the clock. In penalties: under the pips and who shoots while a
+          question is open, out of sight for the few seconds of the speed verdict, at the foot for the kick itself. */}
+      {!noticeInStage && (
+        <div className={cn('pointer-events-none fixed inset-x-0 z-[75]',
+          state.stage !== 'shootout' ? 'top-[calc(env(safe-area-inset-top,0px)+76px)]'
+            : state.shootout?.step === 'mcq' ? 'top-[calc(env(safe-area-inset-top,0px)+144px)]'
+              : state.shootout?.step === 'battle' ? 'invisible top-0'
+                : 'bottom-[calc(env(safe-area-inset-bottom,0px)+16px)]')}
+        >
+          {notices}
+        </div>
+      )}
+      {/* The dialog stays clickable while it fades out: a yes given after the question closed must not leave. */}
+      <ZoneMatchLeaveDialog open={leaving} onOpenChange={(open) => setLeaveAsked(open ? state.stage : null)} onLeave={() => { if (leaving) room.leave(); }} />
     </div>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>

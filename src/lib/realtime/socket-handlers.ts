@@ -268,7 +268,9 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
   // A friend room's room game started (or a reconnect points back at a live one): the room screen hands off to /sala.
   socket.on('room:found', (data: RoomFoundPayload) => {
     logger.info('Socket event room:found', data);
-    if (data.lobbyId) useFriendRoomHandoffStore.getState().setFound(data);
+    const handoff = useFriendRoomHandoffStore.getState();
+    if (data.lobbyId) handoff.setFound(data);
+    else handoff.setLive(data);
     // A new match in that room: an earlier match's end says nothing about it any more.
     if (pendingRoomReopen && data.lobbyId === pendingRoomReopen.lobbyId) pendingRoomReopen = null;
   });
@@ -280,16 +282,18 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     // Answers only move forward: one read earlier than an answer already taken (a slower replica) says nothing new,
     // and one read before the start this tab knows of cannot speak about that room any more (live or not).
     if (meta?.asOf != null && handoff.lastAnswerAsOf != null && meta.asOf < handoff.lastAnswerAsOf) return;
-    const fence = handoff.found;
-    if (meta?.asOf != null && fence?.startedAt != null && meta.asOf < fence.startedAt && data?.matchId !== fence.matchId) return;
+    const asOf = meta?.asOf;
+    if (asOf != null && [handoff.found, handoff.live].some((fence) => fence?.startedAt != null && asOf < fence.startedAt && data?.matchId !== fence.matchId)) return;
     if (data?.lobbyId) {
       handoff.setFound(data);
       if (pendingRoomReopen && data.lobbyId === pendingRoomReopen.lobbyId) pendingRoomReopen = null;
-    } else if (!data) {
+    } else if (data) {
+      handoff.setLive(data);
+    } else {
       handoff.ended();
     }
     if (lastActiveRead) lastActiveRead.accepted = true;
-    useFriendRoomHandoffStore.getState().answered(Boolean(data), meta?.asOf ?? null);
+    useFriendRoomHandoffStore.getState().answered(Boolean(data), meta?.asOf ?? null, data?.matchId ?? null);
   });
   // Sent on every connect: the server's word on whether this player sits out their room's running match.
   socket.on('room:sitting_out', (data: RoomSittingOutPayload | null, meta?: RoomPointerMeta) => {
@@ -310,8 +314,15 @@ export function registerSocketHandlers(queryClient?: QueryClient): void {
     }
   });
   socket.on('room:state', (data: RoomStatePayload) => {
-    if (data.status !== 'completed' && data.status !== 'cancelled') return;
     const handoff = useFriendRoomHandoffStore.getState();
+    if (data.status !== 'completed' && data.status !== 'cancelled') {
+      // Left on another device while the others play on: this tab may be on a page without the match screen.
+      if (data.me?.active === false) {
+        if (!data.lobbyId) handoff.leftLive(data.matchId);
+        else if (handoff.live?.matchId === data.matchId) handoff.setSittingOut({ matchId: data.matchId, lobbyId: data.lobbyId });
+      }
+      return;
+    }
     const firstEnd = !handoff.endedIds.includes(data.matchId);
     // A newer match of the same room is known (started after this one): this end says nothing about the room now.
     const newer = [handoff.found, handoff.sittingOut].some((p) => p && p.lobbyId === data.lobbyId && p.matchId !== data.matchId);
