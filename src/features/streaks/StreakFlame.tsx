@@ -29,10 +29,12 @@ const tone: Record<FlameMood, { outer: string; inner: string }> = {
  * The streak mark: a flat football with a flame rising out of it. `play`: the mood's own motion (flicker, ice
  * forming, flame going out); off under reduced motion, where the final frame shows at once.
  */
-export function StreakFlame({ mood = "lit", size = 48, play = true, className, title }: {
+export function StreakFlame({ mood = "lit", size = 48, play = true, rich = false, className, title }: {
   mood?: FlameMood;
   size?: number;
   play?: boolean;
+  /** The big flame of a moment: a wider, redder flame licking behind it and a white-hot core (lit and gold only). */
+  rich?: boolean;
   className?: string;
   title?: string;
 }) {
@@ -40,12 +42,26 @@ export function StreakFlame({ mood = "lit", size = 48, play = true, className, t
   const reduced = useReducedMotion() ?? false;
   const animate = play && !reduced;
   const c = tone[mood];
+  const burning = rich && (mood === "lit" || mood === "gold");
   const flicker = mood === "dim"
     ? { scaleY: [1, 0.86, 0.97, 0.8, 1], scaleX: [1, 1.04, 0.98, 1.05, 1], opacity: [1, 0.7, 0.95, 0.6, 1] }
     : { scaleY: [1, 1.06, 0.97, 1.03, 1], scaleX: [1, 0.97, 1.02, 0.98, 1], opacity: 1 };
   return (
     <svg viewBox="-6 -8 76 96" width={size} height={size * (96 / 76)} className={cn("shrink-0 overflow-visible", className)} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} data-flame={mood}>
       {title && <title>{title}</title>}
+      {burning && (
+        <motion.g
+          style={{ originX: "32px", originY: "70px" }}
+          initial={false}
+          animate={animate
+            ? { scaleY: [1.14, 1.3, 1.1, 1.24, 1.14], scaleX: [1.2, 1.1, 1.24, 1.14, 1.2], rotate: [-2.5, 3, -3.5, 2, -2.5] }
+            : { scaleY: 1.18, scaleX: 1.16, rotate: 0 }}
+          transition={{ duration: 1.25, repeat: Infinity, ease: "easeInOut" }}
+          data-flame-back
+        >
+          <path d={OUTER} className={mood === "gold" ? "fill-brand-yellow/45" : "fill-brand-red-soft/75"} />
+        </motion.g>
+      )}
       <motion.g
         style={{ originX: "32px", originY: "70px" }}
         initial={false}
@@ -58,6 +74,15 @@ export function StreakFlame({ mood = "lit", size = 48, play = true, className, t
       >
         <path d={OUTER} className={c.outer} />
         <path d={INNER} className={c.inner} />
+        {burning && (
+          <motion.path
+            d={INNER} className="fill-white/85"
+            style={{ originX: "32px", originY: "64px" }}
+            initial={false}
+            animate={animate ? { scale: [0.5, 0.58, 0.46, 0.54, 0.5], opacity: [0.9, 1, 0.75, 1, 0.9] } : { scale: 0.5, opacity: 0.9 }}
+            transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+          />
+        )}
         {mood === "frozen" && (
           <>
             <defs>

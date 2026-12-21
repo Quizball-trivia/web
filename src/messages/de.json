@@ -4333,7 +4333,7 @@
     "receiptStreakEvery": "{days} Tage in Folge",
     "receiptDebut": "Abzeichen freigeschaltet: Debüt",
     "outcomeReplay": "Für dieses Spiel gab es heute schon eine Auszahlung. Dein Spieltag zählt trotzdem.",
-    "outcomeGamesCap": "Die 6 Spiele mit Auszahlung für heute sind durch. Dein Spieltag zählt trotzdem.",
+    "outcomeGamesCap": "Die 4 Spiele mit Auszahlung für heute sind durch. Dein Spieltag zählt trotzdem.",
     "outcomeDailiesCap": "Die 3 Dailys mit Auszahlung für heute sind durch. Dein Spieltag zählt trotzdem.",
     "outcomeNotEligible": "Dieses Spiel hat nicht gezählt: Es muss richtig gespielt werden.",
     "outcomeLeft": "Dieses Spiel hat nicht gezählt, weil du es verlassen hast.",
@@ -4381,7 +4381,13 @@
       "resetIn": "Neue Challenges in {time}",
       "nextBonus": "Nächster: {days} Tage",
       "perNewGame": "pro neuem Spiel"
-    }
+    },
+    "receiptStreakDay": "Longshot-Serie: Tag {days}",
+    "receiptRanked": "Ranglistenspiel",
+    "outcomeRankedLimit": "Die 3 Ranglistenspiele mit Auszahlung für heute sind durch. Dieses zählt trotzdem für deinen Rang.",
+    "goalStreakToday": "Spiel das heutige Longshot: Tag {days} deiner Serie bringt {coins} Münzen",
+    "goalStreakNext": "Halte deine Serie: Tag {days} bringt {coins} Münzen",
+    "goalStreakKeep": "Komm morgen wieder: Longshot bringt wieder {coins} Münzen"
   },
   "profileCollection": {
     "shelf": {
@@ -4588,7 +4594,14 @@
       "today": "Heute"
     },
     "cancel": "Abbrechen",
-    "repairConfirmBody": "Stelle deine Serie über die verpassten Tage hinweg wieder her. Schließe Longshot täglich ab, um deine Serie zu halten."
+    "repairConfirmBody": "Stelle deine Serie über die verpassten Tage hinweg wieder her. Schließe Longshot täglich ab, um deine Serie zu halten.",
+    "startedTitle": "Serie gestartet",
+    "payEarned": "Heute verdient",
+    "payDay": "Tag {days} deiner Serie",
+    "payNext": "Tag {days} bringt {coins} Münzen",
+    "payTop": "Höchste Stufe: jeden Tag {coins} Münzen",
+    "payGrows": "Bringt mit jedem Tag deiner Serie mehr, bis zu {coins}",
+    "payTomorrow": "Morgen"
   },
   "crates": {
     "title": "Pokal-Auslosung",

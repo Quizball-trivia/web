@@ -125,6 +125,8 @@
   padding-inline-start: 16px;
 }
 .bonus strong { color: #ffdf58; font-weight: 800; }
+/* Its own line under the badges; `width: 0` keeps a long note from widening the badges column (it wraps instead). */
+.payNote { flex-basis: 100%; width: 0; min-width: 100%; color: #c5d4f4; font-size: .9em; font-weight: 500; line-height: 1.25; }
 .dailyPlay {
   justify-content: center;
   gap: 7px;
@@ -147,6 +149,17 @@
   text-underline-offset: 3px;
 }
 .rankedHeading { scroll-margin-top: 90px; }
+/* Played: the streak and tomorrow's coins sit under the result, so the title keeps its width beside the two actions. */
+@container play (max-width: 1180px) {
+  .skyc[data-complete] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "info action" "badges action";
+    row-gap: 6px;
+  }
+  .skyc[data-complete] .dailyCopy { grid-area: info; }
+  .skyc[data-complete] .skyBadges { grid-area: badges; }
+  .skyc[data-complete] .skyActions { grid-area: action; }
+}
 @container play (max-width: 859px) {
   .skyc {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -22,6 +22,7 @@ vi.mock("../RewardSheet", async () => {
     RewardSheet: ({ state }: { state: RewardsState & { who: string } }) => (
       <motion.div data-sheet={state.who} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 10 } }} />
     ),
+    sheetHasContent: () => true,
   };
 });
 

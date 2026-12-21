@@ -9,7 +9,6 @@ import { StreakFlame } from "@/features/streaks/StreakFlame";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { cn } from "@/lib/utils";
-import { MatchdayCalendar } from "./MatchdayCalendar";
 import type { RewardReceipt, RewardsState } from "./rewards.api";
 import { nextGoalText } from "./useRewards";
 import { useShowingMoment } from "@/stores/moment.store";
@@ -20,20 +19,34 @@ type Row = { key: string; label: string; coins: number; icon: "coin" | "flame" |
 
 function receiptRows(receipts: RewardReceipt[], tr: (key: string, params?: Record<string, string | number>) => string): Row[] {
   const rows: Row[] = [];
-  // R5 order: coins for the result → Matchday → streak → badges.
-  const order: Record<RewardReceipt["kind"], number> = { first_finish: 0, matchday: 1, streak: 2, streak_30: 3, debut: 4 };
-  const sorted = [...receipts].sort((a, b) => order[a.kind] - order[b.kind]);
+  // Order: the streak day's coins → coins for the result → streak marks → badges.
+  const order = (r: RewardReceipt) => (r.kind === "streak" && r.detail.daily ? 0 : r.kind === "first_finish" ? 1 : r.kind === "matchday" ? 2 : r.kind === "streak" ? 3 : r.kind === "streak_30" ? 4 : 5);
+  const sorted = [...receipts].sort((a, b) => order(a) - order(b));
   for (const [i, r] of sorted.entries()) {
-    if (r.kind === "matchday") rows.push({ key: `m${i}`, label: tr("rewards.receiptMatchday", { step: r.detail.step ?? 1 }), coins: r.coins, icon: "coin" });
-    else if (r.kind === "first_finish") {
+    if (r.kind === "matchday") {
+      // The Matchday calendar no longer pays: a receipt from before that still shows what it paid.
+      if (r.coins > 0) rows.push({ key: `m${i}`, label: tr("rewards.receiptMatchday", { step: r.detail.step ?? 1 }), coins: r.coins, icon: "coin" });
+    } else if (r.kind === "first_finish") {
+      const ranked = r.detail.kind === "ranked_game";
       const daily = r.detail.kind === "daily";
-      rows.push({ key: `f${i}`, label: tr(daily ? "rewards.receiptDaily" : "rewards.receiptFirstFinish"), coins: r.detail.base ?? r.coins, icon: "coin" });
+      rows.push({ key: `f${i}`, label: tr(ranked ? "rewards.receiptRanked" : daily ? "rewards.receiptDaily" : "rewards.receiptFirstFinish"), coins: r.detail.base ?? r.coins, icon: "coin" });
       if ((r.detail.bonus ?? 0) > 0) rows.push({ key: `g${i}`, label: tr(daily ? "rewards.receiptPerfect" : "rewards.receiptGood"), coins: r.detail.bonus!, icon: "coin" });
-    } else if (r.kind === "streak") rows.push({ key: `s${i}`, label: tr("rewards.receiptStreak", { days: r.detail.days ?? 0 }), coins: r.coins, icon: "flame" });
-    else if (r.kind === "streak_30") rows.push({ key: `e${i}`, label: tr("rewards.receiptStreakEvery", { days: r.detail.days ?? 30 }), coins: r.coins, icon: "flame" });
-    else if (r.kind === "debut") rows.push({ key: `d${i}`, label: tr("rewards.receiptDebut"), coins: 0, icon: "award" });
+    } else if (r.kind === "streak") {
+      // The day's own coins, or a streak length reached (a mark with no coins since the day's pay grows instead).
+      if (r.detail.daily) rows.push({ key: `s${i}`, label: tr("rewards.receiptStreakDay", { days: r.detail.days ?? 1 }), coins: r.coins, icon: "flame" });
+      else if (r.coins > 0) rows.push({ key: `s${i}`, label: tr("rewards.receiptStreak", { days: r.detail.days ?? 0 }), coins: r.coins, icon: "flame" });
+    } else if (r.kind === "streak_30") {
+      if (r.coins > 0) rows.push({ key: `e${i}`, label: tr("rewards.receiptStreakEvery", { days: r.detail.days ?? 30 }), coins: r.coins, icon: "flame" });
+    } else if (r.kind === "debut") rows.push({ key: `d${i}`, label: tr("rewards.receiptDebut"), coins: 0, icon: "award" });
   }
   return rows;
+}
+
+/** Whether a finish has anything to tell on a sheet: a row, or a reason it was not paid. A ranked result, paid by its own result screen, has neither. */
+export function sheetHasContent(state: RewardsState, tr: (key: string, params?: Record<string, string | number>) => string): boolean {
+  const finish = state.finish;
+  if (!finish) return false;
+  return receiptRows(finish.receipts, tr).length > 0 || outcomeNote(finish, tr) !== null;
 }
 
 function outcomeNote(finish: NonNullable<RewardsState["finish"]>, tr: (key: string) => string): string | null {
@@ -44,14 +57,14 @@ function outcomeNote(finish: NonNullable<RewardsState["finish"]>, tr: (key: stri
     return tr("rewards.outcomeNotEligible");
   }
   if (finish.reason === "replay") return tr("rewards.outcomeReplay");
-  if (finish.reason === "games_cap") return tr("rewards.outcomeGamesCap");
-  if (finish.reason === "dailies_cap") return tr("rewards.outcomeDailiesCap");
+  if (finish.reason === "games_cap" || finish.reason === "dailies_cap") return tr("rewards.outcomeGamesCap");
+  if (finish.reason === "ranked_limit") return tr("rewards.outcomeRankedLimit");
   return null;
 }
 
 /**
- * One reward sheet after a result (PROGRESSION R5): what this finish counted for (Matchday, coins, streak, badge),
- * the calendar, and one next goal. Skippable; reduced motion respected.
+ * One reward sheet after a result (PROGRESSION R5): what this finish counted for (coins, streak, badge) and one next
+ * goal. Skippable; reduced motion respected.
  */
 export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: () => void }) {
   const onTop = useShowingMoment("result");
@@ -63,7 +76,7 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
   const rows = finish ? receiptRows(finish.receipts, tr) : [];
   const total = finish?.coins ?? 0;
   const note = finish ? outcomeNote(finish, tr) : null;
-  const matchday = finish?.matchday ?? null;
+  const goal = nextGoalText(t as never, state.nextGoal);
   // The server's unlock feed, when on, announces new badges itself (never both).
   const unlockFeed = useUnlockFeedEnabled();
 
@@ -114,15 +127,13 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
           <div className="min-w-0">
             <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.16em] text-brand-yellow">{tr("rewards.sheetTitle")}</p>
             <h2 id="reward-sheet-title" className="mt-1 text-2xl uppercase leading-tight" style={poppins}>
-              {matchday ? tr("rewards.matchdayTitle", { number: matchday.number }) : tr("rewards.calendarTitle")}
+              {tr("rewards.today.title")}
             </h2>
           </div>
           <button type="button" onClick={onClose} className="-mr-1 rounded-full p-1.5 text-white/60 hover:bg-white/10 hover:text-white" aria-label={tr("rewards.close")}>
             <X className="size-5" aria-hidden />
           </button>
         </div>
-
-        <MatchdayCalendar calendar={state.calendar} countedToday={state.today.counted} className="mt-4" />
 
         {rows.length > 0 && (
           <ul className="mt-4 divide-y divide-white/[0.06] rounded-2xl bg-white/[0.04]" data-reward-rows>
@@ -174,10 +185,12 @@ export function RewardSheet({ state, onClose }: { state: RewardsState; onClose: 
           )}
         </div>
 
-        <p className="mt-4 flex items-start gap-2 rounded-xl border border-brand-yellow/25 bg-brand-yellow/[0.07] px-3 py-2.5 text-[13px] leading-snug text-white" data-next-goal={state.nextGoal.kind}>
-          <Target className="mt-0.5 size-4 shrink-0 text-brand-yellow" aria-hidden />
-          <span><span className="sr-only">{tr("rewards.nextGoal")}: </span>{nextGoalText(t as never, state.nextGoal)}</span>
-        </p>
+        {goal && (
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-brand-yellow/25 bg-brand-yellow/[0.07] px-3 py-2.5 text-[13px] leading-snug text-white" data-next-goal={state.nextGoal.kind}>
+            <Target className="mt-0.5 size-4 shrink-0 text-brand-yellow" aria-hidden />
+            <span><span className="sr-only">{tr("rewards.nextGoal")}: </span>{goal}</span>
+          </p>
+        )}
 
         <button
           ref={closeRef}

@@ -153,7 +153,8 @@ export function SkyBanner({
   reset,
   cta,
   streakLabel,
-  bonus,
+  pay,
+  payNote,
   guest,
 }: {
   played: boolean;
@@ -164,7 +165,10 @@ export function SkyBanner({
   cta: string;
   /** Null while the streak is still unknown, so it never asks a player with a streak to start one. */
   streakLabel: string | null;
-  bonus: { days: number; coins: number } | null;
+  /** What Longshot pays: today's coins before it is played, tomorrow's after (`label` says which). */
+  pay: { label: string; coins: number } | null;
+  /** One line on how the pay grows with the streak (the next step, or that it grows at all for a streak not started). */
+  payNote: string | null;
   guest: boolean;
 } & Action) {
   const { t, locale } = useLocale();
@@ -185,14 +189,15 @@ export function SkyBanner({
         {(guest || streakLabel) && (
           <em><Flame size={17} fill="currentColor" aria-hidden />{guest ? <><Coin />{t("playSeason3.memberPerks")}</> : streakLabel}</em>
         )}
-        {bonus && bonus.coins > 0 && (
-          <span className={s.bonus}>
-            {t("rewards.calendarStep", { step: bonus.days })}
+        {pay && pay.coins > 0 && (
+          <span className={s.bonus} data-sky-pay={pay.coins}>
+            {pay.label}
             <Coin />
-            <strong aria-hidden>+{bonus.coins.toLocaleString(locale)}</strong>
-            <span className="sr-only">{t("rewards.guestTrayCoins", { count: bonus.coins })}</span>
+            <strong aria-hidden>+{pay.coins.toLocaleString(locale)}</strong>
+            <span className="sr-only">{t("rewards.guestTrayCoins", { count: pay.coins })}</span>
           </span>
         )}
+        {payNote && <span className={s.payNote} data-sky-pay-note>{payNote}</span>}
       </span>
     </>
   );

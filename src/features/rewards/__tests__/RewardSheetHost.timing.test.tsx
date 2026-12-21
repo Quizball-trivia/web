@@ -16,7 +16,11 @@ vi.mock("../GuestTraySheet", () => ({ GuestTraySheet: ({ onClose }: { onClose: (
 vi.mock("@/features/stickers/PaniniMoment", () => ({ PaniniMoment: ({ onClose }: { onClose: () => void }) => { queueMicrotask(onClose); return null; } }));
 vi.mock("@/features/streaks/StreakMoment", () => ({ StreakMoment: () => null }));
 vi.mock("@/features/streaks/streakMoments", () => ({ momentForFinish: () => null, seen: () => true, markSeen: vi.fn() }));
-vi.mock("../RewardSheet", () => ({ RewardSheet: ({ state, onClose }: { state: { finish: { ref: string } }; onClose: () => void }) => <button data-sheet={state.finish.ref} onClick={onClose} /> }));
+vi.mock("../RewardSheet", () => ({
+  RewardSheet: ({ state, onClose }: { state: { finish: { ref: string } }; onClose: () => void }) => <button data-sheet={state.finish.ref} onClick={onClose} />,
+  // The real rule (a row or a note to show) is the sheet's own; here a finish says it with `empty`.
+  sheetHasContent: (state: { finish: { empty?: boolean } }) => !state.finish.empty,
+}));
 
 const { RewardSheetHost } = await import("../RewardSheetHost");
 const { FINISH_EVENT } = await import("../finishEvents");
@@ -65,6 +69,16 @@ describe("when a reward opens", () => {
     expect(shown()).toBe("second");
     act(() => sheet()!.click());
     await pass(3_000);
+    expect(shown()).toBeNull();
+    expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toEqual([]);
+  });
+
+  it("a finish with nothing to tell (a ranked result, paid on its own result screen) opens no sheet and is not kept waiting", async () => {
+    nav.path = "/play";
+    api.fetchRewards.mockImplementation(async (key?: { ref: string }) => (key ? { enabled: true, finish: { source: "rank:zone", ref: key.ref, empty: true } } : null));
+    render(tree());
+    finish("ranked-1");
+    await pass(8_000);
     expect(shown()).toBeNull();
     expect(JSON.parse(window.sessionStorage.getItem("quizball:rewards:waiting")!)).toEqual([]);
   });

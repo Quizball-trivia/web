@@ -87,7 +87,9 @@ it("lists no Cup Draw, no Shmanini packs and no Season Pass while their switches
   expect(container.querySelector("[data-store-stickers]")).toBeNull();
   expect(container.querySelector("[data-season-road-entry]")).toBeNull();
   expect(screen.queryByText(/crates\.|stickers\./)).toBeNull();
-  expect(container.querySelector('[data-dressing-nav="coins"]')).not.toBeNull();
+  // What is sold for real money is on top of the page, never a row of the list.
+  expect(container.querySelector('[data-dressing-nav="coins"]')).toBeNull();
+  expect(container.querySelector('[data-store-group="kitBag"]')).not.toBeNull();
 });
 
 it("starts store groups collapsed and toggles Kit Bag", () => {

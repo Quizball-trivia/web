@@ -19,17 +19,24 @@ const STATES = [...MOMENTS, "week"] as const;
 type LabState = (typeof STATES)[number];
 
 const MONDAY = "2026-11-30";
+const TIERS = [{ from: 1, coins: 300 }, { from: 3, coins: 400 }, { from: 7, coins: 500 }, { from: 14, coins: 650 }, { from: 30, coins: 800 }, { from: 60, coins: 1000 }];
+/** The streak's coins for a day count, as the server sends them. */
+const payFor = (days: number) => {
+  const coins = TIERS.reduce((at, tier) => (days >= tier.from ? tier.coins : at), 300);
+  const next = TIERS.find((tier) => tier.from > days);
+  return { coins, today: coins, todayDays: days, next: next ? { days: next.from, coins: next.coins, inDays: next.from - days } : null, tiers: TIERS };
+};
 const day = (i: number) => new Date(Date.parse(`${MONDAY}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10);
 const week = (states: StreakDayState[]) => states.map((state, i) => ({ day: day(i), state }));
 
 /** `freezes`: what the saved / warning moments say is left (0 shows their "buy a freeze" button). */
-function fixture(kind: StreakMomentKind, freezes: number | null): StreakMomentData {
+function fixture(kind: StreakMomentKind, freezes: number | null, days: number | null, pay: boolean): StreakMomentData {
   const inHours = (h: number) => new Date(Date.now() + h * 3_600_000 + 12 * 60_000).toISOString();
   switch (kind) {
     case "extended":
-      return { kind, days: 12, rule: "sky_shot", week: week(["win", "win", "freeze", "win", "win", "future", "future"]), revealDay: day(4), freezes: 2, freezesMax: 3 };
+      return { kind, days: days ?? 12, rule: "sky_shot", week: week(days === 1 ? ["before", "before", "before", "before", "win", "future", "future"] : ["win", "win", "freeze", "win", "win", "future", "future"]), revealDay: day(4), freezes: 2, freezesMax: 3, pay: pay ? payFor(days ?? 12) : null };
     case "milestone":
-      return { kind, days: 7, rule: "sky_shot", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: 300, freeze: true } };
+      return { kind, days: days ?? 7, rule: "sky_shot", week: week(["win", "win", "win", "win", "win", "win", "win"]), revealDay: day(6), freezes: 3, freezesMax: 3, reward: { coins: pay ? 0 : 300, freeze: true }, pay: pay ? payFor(days ?? 7) : null };
     case "saved":
       return { kind, days: 9, rule: "sky_shot", week: week(["win", "win", "freeze", "today", "future", "future", "future"]), revealDay: day(2), freezes: freezes ?? 1, freezesMax: 3, freezeCoins: 500, savedCount: 1 };
     case "warning":
@@ -43,12 +50,13 @@ const storeFixture = (): StreakState => ({
   rule: "sky_shot", days: 12, countedToday: false, best: 31, freezes: 0, freezesMax: 3, freezeCoins: 500,
   todayEndsAt: new Date(Date.now() + 3 * 3_600_000 + 12 * 60_000).toISOString(),
   week: week(["win", "win", "freeze", "win", "today", "future", "future"]), saved: null, lost: null, nextCelebration: 14,
-  milestones: [], every: { days: 30, coins: 1500 },
+  milestones: [], every: { days: 30, coins: 0 }, pay: payFor(13),
 });
 
 /**
  * Dev only: every streak moment and surface on invented data, `?state=…&replay=1` loops the animation, `&freezes=0`
- * shows the saved moment with none left (its buy button). `?state=week&sheet=view|freeze|full|repair` opens the sheet.
+ * shows the saved moment with none left (its buy button). `&pay=1` shows extended / milestone as Longshot plays them
+ * (the day's coins and the ladder; `&days=N` picks the streak length, `&over=scene` the in-game backdrop). `?state=week&sheet=view|freeze|full|repair` opens the sheet.
  */
 export function StreakLab() {
   const params = useSearchParams();
@@ -57,6 +65,10 @@ export function StreakLab() {
   const replay = params.get("replay") === "1";
   const freezesParam = params.get("freezes");
   const freezes = freezesParam != null && Number.isFinite(Number(freezesParam)) ? Number(freezesParam) : null;
+  const withPay = params.get("pay") === "1";
+  const daysParam = Number(params.get("days"));
+  const labDays = Number.isInteger(daysParam) && daysParam > 0 ? daysParam : null;
+  const over = params.get("over") === "scene" ? "scene" : "page";
   const [sheetStreak] = useState(storeFixture);
   const [repairUntil] = useState(() => new Date(Date.now() + 30 * 3_600_000).toISOString());
   const variants = useMemo(() => ({
@@ -78,7 +90,7 @@ export function StreakLab() {
   }, [state, sheetParam]); // eslint-disable-line react-hooks/exhaustive-deps
   const [run, setRun] = useState(0);
   const [closed, setClosed] = useState(false);
-  const data = useMemo(() => (state === "week" ? null : fixture(state, freezes)), [state, run, freezes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const data = useMemo(() => (state === "week" ? null : fixture(state, freezes, labDays, withPay)), [state, run, freezes, labDays, withPay]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!replay || state === "week") return;
@@ -88,7 +100,7 @@ export function StreakLab() {
 
   const go = (next: LabState) => {
     setClosed(false);
-    router.replace(`/dev/streak?state=${next}${replay ? "&replay=1" : ""}${freezes != null ? `&freezes=${freezes}` : ""}`);
+    router.replace(`/dev/streak?state=${next}${replay ? "&replay=1" : ""}${freezes != null ? `&freezes=${freezes}` : ""}${withPay ? "&pay=1" : ""}${labDays ? `&days=${labDays}` : ""}${over === "scene" ? "&over=scene" : ""}`);
   };
 
   return (
@@ -106,7 +118,7 @@ export function StreakLab() {
         <AnimatePresence mode="wait">
           {data && !closed && (
             <StreakMoment
-              key={`${state}:${run}`} data={data} onClose={() => setClosed(true)} onRepair={() => setClosed(true)} onPlay={() => setClosed(true)}
+              key={`${state}:${run}`} data={data} over={over} onClose={() => setClosed(true)} onRepair={() => setClosed(true)} onPlay={() => setClosed(true)}
               onBuyFreeze={() => { setClosed(true); openSheet("freeze"); }}
             />
           )}
