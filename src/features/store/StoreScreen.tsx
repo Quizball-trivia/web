@@ -53,10 +53,10 @@ import { StadiumsStoreSection } from "@/features/stadiums/store/StadiumsStoreSec
 import type { StoreSectionId } from "./search/storeSearch";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { SearchGroup, SearchItem, SearchSlot, StoreSearchProvider } from "./search/StoreSearchProvider";
-import { SearchAwareCoins, StoreSearchHeader } from "./search/StoreSearchParts";
+import { StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
 import { RealMoneyShop } from "./coins/CoinsSection";
-import { StoreBundles } from "./coins/StoreBundles";
+import { StoreOffers } from "./coins/StoreBundles";
 import { DressingRoom } from "./layouts/DressingRoom";
 import { asItemRarity, type ItemRarity } from "./rarity";
 
@@ -70,14 +70,14 @@ type StoreBlockId =
  * The Season 3 store's blocks. Since 12-05 the store is the Dressing room (layouts/DressingRoom.tsx), whose list sets
  * the order; this array says which blocks exist (`kit` and `accessories` are shown split per slot there). Helplines are
  * sold inside Quiz Match only, never here (owner 12-01). Cup Draw, Shmanini packs and the Season Pass are in the list
- * only while their own switch is on (lib/config; owner 12-21: hidden until finished), the bundles sit on top instead.
+ * only while their own switch is on (lib/config; owner 12-21: hidden until finished). Everything sold for real money
+ * (the bundles, the coin packs) sits on top of the page, never in the list (`bundles`; the legacy store keeps `coins`).
  */
 const UNFINISHED: Partial<Record<StoreBlockId, boolean>> = { crates: CUP_DRAW_ENABLED, stickers: STICKERS_ENABLED };
 const STORE_ORDER: readonly StoreBlockId[] = ([
   "new", "seasonRoad", "bundles", "crates", "stickers",
   "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
   "glasses", "facialHair", "accessories", "headwear", "kit",
-  "coins",
 ] as const).filter((id) => UNFINISHED[id] !== false);
 
 /** The store without Season 3 (and the local preview): unchanged. */
@@ -537,10 +537,10 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const sections: Record<StoreBlockId, ReactNode> = {
     new: null,
     seasonRoad: searchEnabled && <SeasonRoadEntry />,
-    bundles: searchEnabled && <StoreBundles />,
+    bundles: searchEnabled && <StoreOffers />,
     crates: searchEnabled && CUP_DRAW_ENABLED && <StoreCrates />,
     stickers: searchEnabled && STICKERS_ENABLED && <StoreStickers />,
-    coins: <>{searchEnabled && <SearchAwareCoins />}</>,
+    coins: null,
     stripeCoins: <>{STRIPE_PURCHASES_ENABLED && (
             <motion.section
               initial={{ opacity: 0, y: 20 }}

@@ -66,11 +66,11 @@ vi.mock("../coins/realMoney", async (orig) => ({
 }));
 
 const { CoinsSection, RealMoneyShop } = await import("../coins/CoinsSection");
-const { StoreBundles } = await import("../coins/StoreBundles");
+const { StoreOffers } = await import("../coins/StoreBundles");
 
 const renderStore = () => render(
   <QueryClientProvider client={new QueryClient()}>
-    <RealMoneyShop><StoreBundles /><CoinsSection bundles={false} /></RealMoneyShop>
+    <RealMoneyShop><StoreOffers /></RealMoneyShop>
   </QueryClientProvider>,
 );
 
@@ -82,7 +82,7 @@ beforeEach(() => {
   mocks.purchase = null;
 });
 
-it("shows both bundles on top with their price, and the Coins section keeps only the coin packs", () => {
+it("shows every real-money offer on top: both bundles with their price, then the coin packs", () => {
   const { container } = renderStore();
   const strip = container.querySelector("[data-store-bundles]")!;
   const rows = [...strip.querySelectorAll("[data-store-bundle]")];
@@ -93,9 +93,12 @@ it("shows both bundles on top with their price, and the Coins section keeps only
   expect(rows[0]).toHaveTextContent("$1.99");
   expect(rows[1]).toHaveTextContent("store.rm.seasonSet");
   expect(rows[1]).toHaveTextContent("$7.99");
-  const coins = container.querySelector("[data-store-coins]")!;
-  expect(coins.querySelector('[data-rm-pack="s3_coins_8500"]')).not.toBeNull();
-  expect(coins.querySelector("[data-rm-chest]")).toBeNull();
+  const offers = container.querySelector("[data-store-offers]")!;
+  expect(offers.id).toBe("coins"); // the header's coin pill (/store#coins) lands on it
+  const pack = offers.querySelector('[data-store-pack="s3_coins_8500"]')!;
+  expect(pack).toHaveTextContent("8,500");
+  expect(pack).toHaveTextContent("$4.99");
+  expect(container.querySelector("[data-store-coins]")).toBeNull();
   // The Season Pass strip stays out while the Road's switch is off (the default).
   expect(container.querySelector("[data-pass-strip]")).toBeNull();
 });
@@ -123,15 +126,23 @@ it("a bundle already claimed is shown as claimed and opens nothing", () => {
   expect(container.querySelector('[data-store-bundle="s3_season_set"]')).toBeEnabled();
 });
 
+it("a coin pack opens the same sheet with its price", () => {
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector('[data-store-pack="s3_coins_8500"]')!);
+  const sheets = document.querySelectorAll<HTMLElement>('[data-rm-confirm="s3_coins_8500"]');
+  expect(sheets).toHaveLength(1);
+  expect(within(sheets[0]!).getByRole("button", { name: /store\.rm\.continue · \$4\.99/ })).toBeEnabled();
+});
+
 it("steps aside while searching", () => {
   mocks.search = "ball";
   const { container } = renderStore();
-  expect(container.querySelector("[data-store-bundles]")).toBeNull();
+  expect(container.querySelector("[data-store-offers]")).toBeNull();
 });
 
 it("outside a shop it shows nothing, and the Coins section alone still sells the bundles", () => {
-  const { container } = render(<QueryClientProvider client={new QueryClient()}><StoreBundles /><CoinsSection /></QueryClientProvider>);
-  expect(container.querySelector("[data-store-bundles]")).toBeNull();
+  const { container } = render(<QueryClientProvider client={new QueryClient()}><StoreOffers /><CoinsSection /></QueryClientProvider>);
+  expect(container.querySelector("[data-store-offers]")).toBeNull();
   expect(screen.getAllByText("store.rm.starterKit").length).toBeGreaterThan(0);
   expect(container.querySelectorAll("[data-rm-chest]")).toHaveLength(2);
 });

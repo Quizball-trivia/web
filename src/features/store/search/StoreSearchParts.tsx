@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useLocale } from "@/contexts/LocaleContext";
-import { CoinsSection } from "@/features/store/coins/CoinsSection";
 import { SEARCH_DEBOUNCE_MS, StoreSearchBar, useStoreSections, type StoreSearchBarHandle } from "./StoreSearchBar";
 import { useStoreSearchQuery } from "./StoreSearchProvider";
 
@@ -44,13 +43,4 @@ export function StoreSearchHeader({ root, chips = true }: { root: HTMLElement | 
       )}
     </>
   );
-}
-
-/**
- * Coins: their catalogue steps aside while searching (re-rendered only when that changes, not per query). The coin
- * packs alone: the Store shows the bundles on top (`StoreBundles`).
- */
-export function SearchAwareCoins() {
-  const searching = Boolean(useStoreSearchQuery()?.applied);
-  return useMemo(() => <CoinsSection catalogueHidden={searching} bundles={false} />, [searching]);
 }
