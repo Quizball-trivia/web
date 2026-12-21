@@ -165,7 +165,7 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
       3.2 - zoom * 0.9 + Math.sin(t * 0.31) * 0.1 + Math.cos(t * 80) * 0.04 * knock,
       distance,
     );
-    camera.lookAt(0, (tall ? 3.9 : 2.3) + zoom * (tall ? -1.4 : -0.4), 0);
+    camera.lookAt(0, (tall ? 3.9 : 2.3) + zoom * (tall ? -0.1 : -0.4), 0);
     camera.updateMatrixWorld();
 
     if (gavel.current) gavel.current.rotation.z = !isFull && s.fx.walkIn ? gavelTap((now - s.arrivals.reduce((last, at) => (at <= now && at > last ? at : last), 0)) / 1000) : gavelAngle(sinceFull);
@@ -258,7 +258,7 @@ export default function AuctionSearchScene({ stage, wall }: { stage: RefObject<S
     >
       <color attach="background" args={['#040818']} />
       <fog attach="fog" args={['#040818', 16, 36]} />
-      <Room level={level} wall={wall} />
+      <Room level={level} wall={wall} stillWithin={4} />
       <Rig stage={stage} levelRef={level} />
     </Canvas>
   );

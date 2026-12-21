@@ -103,7 +103,7 @@ function SeatCard({ number, info, color, ranked }: { number: number; info: Searc
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {tier && <img src={`/dev-emblems/patch/${EMBLEM[tier]}.webp`} alt="" className="shrink-0 object-contain" style={{ width: u(42), height: u(42) }} />}
           <div className="min-w-0 text-left">
-            {tier && <div className="truncate">{t(`tiers.${tier}`)}</div>}
+            {tier && <div className="truncate leading-normal">{t(`tiers.${tier}`)}</div>}
             {info.rp != null && <b className="block text-[#ffdf23]" style={{ fontSize: u(16) }}>{info.rp.toLocaleString(locale)} {onlineCopy(locale).result.rp}</b>}
           </div>
         </div>
@@ -352,11 +352,12 @@ export function Auction2Search({
   useEffect(() => {
     if (!full || !showdownOn) { stage.current.zoomAt = undefined; stage.current.gatherAt = undefined; return; }
     const { gatherAt, zoomAt, doneAt } = showdownSchedule(stage.current.fullAt);
-    stage.current.gatherAt = gatherAt;
-    stage.current.zoomAt = zoomAt;
+    // Reduced motion: the cards alone, for as long.
+    stage.current.gatherAt = reduced ? undefined : gatherAt;
+    stage.current.zoomAt = reduced ? undefined : zoomAt;
     const id = window.setTimeout(() => onShowdownDone.current?.(), Math.max(0, doneAt - performance.now()));
     return () => window.clearTimeout(id);
-  }, [full, showdownOn]);
+  }, [full, showdownOn, reduced]);
   // Without the room there is nothing to show the cards in: the auction takes over once the table is full.
   useEffect(() => {
     if (!full || !showdown || room) return;
@@ -499,7 +500,7 @@ export function Auction2Search({
           cardY = top.y - (rows - 1 - Math.floor(index / 2)) * (CARD_H + 14) * cardScale;
         }
         // Pops up out of his lamp's light: a little past full size, then settles.
-        const pop = reveal >= 1 ? 1 : 0.6 + 0.4 * (1 + 2.2 * (reveal - 1) ** 3 + 1.2 * (reveal - 1) ** 2);
+        const pop = reveal >= 1 || !effects.walkIn ? 1 : 0.6 + 0.4 * (1 + 2.2 * (reveal - 1) ** 3 + 1.2 * (reveal - 1) ** 2);
         // Laid out at its real size, on whole screen pixels: scaled text goes soft.
         const unit = Math.round(cardScale * 50) / 50;
         const unitText = `${unit}px`;
