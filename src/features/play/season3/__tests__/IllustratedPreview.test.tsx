@@ -12,7 +12,7 @@ import { buildSeason3Cards } from "../season3Cards";
 const session = vi.hoisted(() => ({ user: null as { id: string } | null, get status() { return this.user ? "authenticated" : "anonymous"; } }));
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (select: (s: typeof session) => unknown) => select(session) }));
 vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: { title?: string }) => key === "playSeason3.longshotTitle" ? `The Daily ${values?.title}` : key }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: { title?: string; count?: number }) => key === "playSeason3.longshotTitle" ? `The Daily ${values?.title}` : key === "playSeason3.streak" ? `${key}:${values?.count}` : key }) }));
 vi.mock("../BandsPlay", () => ({ useRoomEntry: () => ({ code: "" }) }));
 vi.mock("../Season3Card", () => ({ useCardPlay: () => vi.fn() }));
 vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [], useRankLayerBoardRank: () => ({}) }));
@@ -236,6 +236,7 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveAccessibleName(/The Daily Longshot/);
   expect(container).toHaveTextContent("playSeason3.memberPerks");
   expect(container).not.toHaveTextContent("rewards.calendarStep");
+  expect(container).not.toHaveTextContent(/playSeason3\.(startS|s)treak/);
   const streak = { rule: "sky_shot", today: releaseDay(), days: 2, countedToday: false, milestones: [
     { days: 3, coins: 100, paid: true }, { days: 7, coins: 325, paid: false },
   ] };
@@ -244,6 +245,15 @@ it("uses the account's next unpaid bonus and today's own altitude only in the re
   rerender(page("a"));
   expect(container).toHaveTextContent("+325");
   expect(container).not.toHaveTextContent("+100");
+  expect(container.querySelector('[data-play-card="sky-shot"]')).toHaveTextContent("playSeason3.streak:2");
+  // A member whose streak is not known yet sees no streak line, not "start a streak".
+  client.setQueryData(rewardsQueryKey("unknown"), null);
+  client.setQueryData(skyShotStreakQuery("unknown", "en").queryKey, null);
+  rerender(page("unknown"));
+  expect(container.querySelector('[data-play-card="sky-shot"] em')).toBeNull();
+  client.setQueryData(skyShotStreakQuery("unknown", "en").queryKey, { current: 0, playedToday: false });
+  rerender(page("unknown"));
+  expect(container.querySelector('[data-play-card="sky-shot"] em')).toHaveTextContent("playSeason3.startStreak");
   const refresh = vi.spyOn(client, "invalidateQueries").mockResolvedValue(undefined);
   client.setQueryData(rewardsQueryKey("stale"), { streak: { ...streak, today: addDays(releaseDay(), -1), countedToday: true } });
   client.setQueryData(skyShotStreakQuery("stale", "en").queryKey, { current: 2, playedToday: false });

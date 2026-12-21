@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type CSSProperties } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { Flame, LogIn, Pause, Play, Shirt, ShoppingBag, UserPlus } from "lucide-react";
+import { LogIn, Pause, Play, Shirt, ShoppingBag, UserPlus } from "lucide-react";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { CountryFlag } from "@/components/CountryFlag";
@@ -12,14 +13,16 @@ import { useCardAnimationLocker } from "@/features/card-animations/api";
 import { CARD_ANIMATION_FREE_DEFAULT, isCardMoveId, type CardMoveId } from "@/features/card-animations/catalog";
 import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
 import { SEASON_ROAD_ENABLED, SEASON_ROAD_ROUTE } from "@/features/season-road/flag";
+import { EMBLEM } from "@/features/showdown/emblems";
 import { useRoad } from "@/features/season-road/useRoad";
 import { useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
 import { StadiumPicture } from "@/features/stadiums/StadiumPicture";
 import type { HomeStadiumId } from "@/features/stadiums/catalog";
 import { localStadiumName, useStadiumCatalogue } from "@/features/stadiums/stadiumNames";
 import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
-import { usePlayerStreak } from "@/features/streaks/usePlayerStreak";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
+import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
+import { getClub } from "@/lib/clubs";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { usePublicProfile } from "@/lib/queries/users.queries";
@@ -39,6 +42,9 @@ const GAME_ICON: Record<string, string> = {
   "mini-football-grid": "/assets/play-redesign/matchday/flat/tic-tac-toe.webp",
   auction: "/assets/play-redesign/matchday/flat/auction.webp",
 };
+
+// The profile's own avatar picker, loaded only once a player opens it from Play.
+const AvatarPicker = dynamic(() => import("@/features/profile/components/AvatarPicker").then((m) => m.AvatarPicker));
 
 const MOTION_KEY = "qb-profile-motion";
 const motionListeners = new Set<() => void>();
@@ -92,20 +98,44 @@ const GAME_TITLE_KEY = {
 
 function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; userId: string; games: readonly string[] | null }) {
   const { t, locale } = useLocale();
-  const { rank, points, layer } = useModeRank(slug, userId, games);
+  const tierLabel = useTierLabel();
+  const { rank, points, tier, layer } = useModeRank(slug, userId, games);
+  const ranked = tier && Object.hasOwn(EMBLEM, tier) ? (tier as keyof typeof EMBLEM) : null;
+  const badgeLabel = ranked ? tierLabel(ranked) : t("profileScreen.unranked");
   const unit = slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const rankText = rank ? "#" + (rank >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact" }).format(rank) : rank.toLocaleString(locale)) : "–";
   return (
     <Link href={`/leaderboard?game=${slug}`} className={s.rank} data-profile-rank={slug}>
-      <span className={s.gameIcon} aria-hidden>
-        <Image unoptimized width={48} height={48} src={GAME_ICON[slug]} alt="" />
-      </span>
+      {/* The game's rank badge (owner 12-21); no rank yet: the first badge, faded. */}
+      <Image
+        unoptimized
+        width={64}
+        height={64}
+        src={`/dev-emblems/patch/${EMBLEM[ranked ?? "Academy"]}.webp`}
+        alt={badgeLabel}
+        title={badgeLabel}
+        className={s.emblem + (ranked ? "" : " " + s.emblemOff)}
+        data-profile-emblem={ranked ?? "unranked"}
+      />
       <span className={s.rankText}>
         <b>{rankText}</b>
         <small>{t(GAME_TITLE_KEY[slug])}</small>
         {points != null && <em>{points.toLocaleString(locale)} {unit}</em>}
       </span>
     </Link>
+  );
+}
+
+/** The player's favourite club as its crest; nothing when they have none or it has no crest. */
+function ClubCrest({ club }: { club: string | null | undefined }) {
+  const c = club ? getClub(club) : undefined;
+  const [failed, setFailed] = useState<string>();
+  if (!c?.logo || failed === c.logo) return null;
+  return (
+    <span className={s.crest} title={c.label} data-profile-club={c.label}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- remote club crest, small and fixed size */}
+      <img src={c.logo} onError={() => setFailed(c.logo)} alt={c.label} width={40} height={40} loading="lazy" />
+    </span>
   );
 }
 
@@ -138,20 +168,26 @@ function GuestPitch() {
 
 /**
  * The player's own hero at the top of Play (owner 12-21, design "A2 home ground, blue"): the avatar juggling on their
- * home stadium, then name, the one streak, level, ranked places, Customise and Store. Guests see the default player
+ * home stadium, then name, favourite club crest, level, ranked places, Customise (the avatar picker) and Store. Guests see the default player
  * with an account prompt in place of the ranks.
  */
 export function PlayProfile() {
+  const userId = useAuthStore((state) => state.user?.id);
+  // A fresh hero per account: nothing (an open picker, a draft) carries over to the next one.
+  return <AccountHero key={userId ?? "guest"} />;
+}
+
+function AccountHero() {
   const { t, locale } = useLocale();
   const userId = useAuthStore((state) => state.user?.id);
   const country = useAuthStore((state) => state.user?.country);
+  const club = useAuthStore((state) => state.user?.favorite_club);
   const openAuth = useOpenAuth();
   const { player } = usePlayer();
   const { data: rankedProfile } = useRankedProfile();
   const { data: profile } = usePublicProfile(userId);
   const ballId = useOwnedBall();
   const { road, progress } = useRoad();
-  const { days: streak, known: streakKnown } = usePlayerStreak(!!userId);
   const games = useRankGames();
   const tierLabel = useTierLabel();
   const ownStadium = useHomeStadium(true, profile?.flair);
@@ -160,6 +196,26 @@ export function PlayProfile() {
   const { locker } = useCardAnimationLocker(!!userId);
   const reduce = usePrefersReducedMotion();
   const [motionOn, setMotion] = useHeroMotion();
+  const saveAvatar = useSaveAvatar();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  // The account the picker was opened for: it is never shown to another one (a switch closes it).
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const [savingAvatar, setSavingAvatar] = useState(false);
+  const openRef = useRef(false);
+  const customiseRef = useRef<HTMLButtonElement>(null);
+  const showPicker = (open: boolean) => {
+    openRef.current = open;
+    setPickerOpen(open);
+  };
+  const openPicker = () => {
+    setPickerFor(userId ?? null);
+    showPicker(true);
+  };
+  const closePicker = () => {
+    showPicker(false);
+    // The picker is not a Radix trigger's dialog, so focus is handed back to Customise by hand.
+    requestAnimationFrame(() => customiseRef.current?.focus());
+  };
   const motion = motionOn && !reduce;
   const guest = !userId;
   const avatar = player.avatarCustomization;
@@ -186,6 +242,8 @@ export function PlayProfile() {
   const fraction = ownLevel ? Math.max(0, Math.min(1, player.xp / player.xpToNextLevel))
     : guest || !progress ? 0 : progress.nextLevel ? Math.max(0, Math.min(1, progress.nextLevel.fraction)) : 1;
   const xpLeft = ownLevel ? Math.max(0, Math.ceil(player.xpToNextLevel - player.xp)) : guest ? null : progress?.nextLevel?.xpLeft ?? null;
+  // No "XP to next" line: the bar sits level with the badge's middle.
+  const levelClass = s.level + (xpLeft === null ? " " + s.levelBare : "");
   const levelBar = (
     <>
       <span className={s.levelNum}>
@@ -240,17 +298,12 @@ export function PlayProfile() {
               </span>
               <span className={s.sub}>{tierLabel(tier)}{ground ? " · " + ground : ""}</span>
             </div>
-            {!guest && streakKnown && (
-              <span className={s.streak + (streak ? "" : " " + s.streakOff)} data-profile-streak={streak}>
-                <Flame size={18} fill={streak ? "currentColor" : "none"} aria-hidden />
-                <b>{streak ? t("playSeason3.streak", { count: streak }) : t("playSeason3.startStreak")}</b>
-              </span>
-            )}
+            {!guest && <ClubCrest club={club} />}
           </div>
 
           {guest || !SEASON_ROAD_ENABLED
-            ? <div className={s.level} data-profile-level={level}>{levelBar}</div>
-            : <Link href={SEASON_ROAD_ROUTE} className={s.level} data-profile-level={level}>{levelBar}</Link>}
+            ? <div className={levelClass} data-profile-level={level}>{levelBar}</div>
+            : <Link href={SEASON_ROAD_ROUTE} className={levelClass} data-profile-level={level}>{levelBar}</Link>}
 
           {guest ? (
             <GuestPitch />
@@ -276,10 +329,11 @@ export function PlayProfile() {
               </>
             ) : (
               <>
-                <Link href="/profile" className={s.btnGreen}>
+                {/* Not reopened mid-save: a picker seeded before the save lands would offer to undo it. */}
+                <button ref={customiseRef} type="button" className={s.btnGreen} onClick={openPicker} disabled={savingAvatar} aria-haspopup="dialog" data-profile-customise>
                   <Shirt size={16} aria-hidden />
                   <span>{t("playProfile.customise")}</span>
-                </Link>
+                </button>
                 <Link href="/store" className={s.btnYellow}>
                   <ShoppingBag size={16} aria-hidden />
                   <span>{t("playProfile.store")}</span>
@@ -289,6 +343,23 @@ export function PlayProfile() {
           </div>
         </div>
       </div>
+      {!guest && pickerFor === userId && (
+        <AvatarPicker
+          open={pickerOpen}
+          onOpenChange={(next) => (next ? showPicker(true) : closePicker())}
+          currentCustomization={avatar ?? null}
+          isSaving={savingAvatar}
+          initialTab="animation"
+          card={{ tier, tierLabel: tierLabel(tier) }}
+          onSelect={async (url) => {
+            setSavingAvatar(true);
+            const saved = await saveAvatar(url);
+            setSavingAvatar(false);
+            // Dismissed meanwhile: already closed, and focus stays wherever the player has moved it.
+            if (saved && openRef.current) closePicker();
+          }}
+        />
+      )}
     </section>
   );
 }

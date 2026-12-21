@@ -110,7 +110,7 @@ function Sky({ card, env, preview }: CardProps) {
   const play = useCardPlay(card, env);
   const client = useQueryClient();
   const id = useAuthStore((state) => state.user?.id);
-  const { day, member: memberStreak, days, playedToday } = usePlayerStreak(!preview && !env.isGuest);
+  const { day, member: memberStreak, days, known, playedToday } = usePlayerStreak(!preview && !env.isGuest);
   const sample = preview ? dailySamples[preview === true ? "returning" : preview] : null;
   const played = sample ? sample.score !== null : card.dailyDone || playedToday;
   const streak = sample?.streak ?? days;
@@ -136,7 +136,7 @@ function Sky({ card, env, preview }: CardProps) {
       played={played}
       bonus={played ? null : bonus}
       subtitle={played ? result : copy.tag}
-      streakLabel={!preview ? null : streak ? t("playSeason3.streak", { count: streak }) : played ? t("playSeason3.dailyDone") : t("playSeason3.startStreak")}
+      streakLabel={!preview && !known ? null : streak ? t("playSeason3.streak", { count: streak }) : played ? t("playSeason3.dailyDone") : t("playSeason3.startStreak")}
       caption={played ? t("playSeason3.dailyDone") : t("playSeason3.questionsToday")}
       reset={played && reset ? t("playSeason3.newIn") + " " + reset : ""}
       cta={played ? t("playSeason3.table") : t("playSeason3.play")}

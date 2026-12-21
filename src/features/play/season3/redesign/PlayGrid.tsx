@@ -162,7 +162,7 @@ export function SkyBanner({
   caption: string;
   reset: string;
   cta: string;
-  /** Null when the profile hero above already shows the streak. */
+  /** Null while the streak is still unknown, so it never asks a player with a streak to start one. */
   streakLabel: string | null;
   bonus: { days: number; coins: number } | null;
   guest: boolean;

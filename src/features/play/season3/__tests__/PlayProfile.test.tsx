@@ -1,11 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PlayProfile } from "../redesign/PlayProfile";
 import { CARD_ANIMATION_FREE_DEFAULT } from "@/features/card-animations/catalog";
 
-const session = vi.hoisted(() => ({ user: null as { id: string; country?: string } | null }));
+const session = vi.hoisted(() => ({ user: null as { id: string; country?: string; favorite_club?: string } | null }));
 const auth = vi.hoisted(() => ({ open: vi.fn() }));
-const streak = vi.hoisted(() => ({ days: 0, known: true, enabled: [] as boolean[] }));
+const picker = vi.hoisted(() => ({ save: vi.fn(), props: [] as { open: boolean; card?: unknown; initialTab?: string; onSelect: (url: string) => Promise<void> }[] }));
 const rankMock = vi.hoisted(() => ({ layer: false }));
 const redirect = vi.hoisted(() => ({ remembered: [] as string[] }));
 const figure = vi.hoisted(() => ({ animations: [] as (string | null)[], customizations: [] as unknown[], reduce: false }));
@@ -27,11 +27,15 @@ vi.mock("@/features/zone-match/api/zoneItems", () => ({ useOwnedBall: () => null
 vi.mock("@/features/season-road/useRoad", () => ({
   useRoad: () => (roadFlag.on ? { road: { level: 26 }, progress: { nextLevel: { fraction: 0.5, xpLeft: 120 } } } : { road: null, progress: null }),
 }));
-vi.mock("@/features/streaks/usePlayerStreak", () => ({
-  usePlayerStreak: (enabled: boolean) => {
-    streak.enabled.push(enabled);
-    return { days: enabled ? streak.days : 0, known: enabled && streak.known };
+vi.mock("@/features/profile/useSaveAvatar", () => ({ useSaveAvatar: () => picker.save }));
+vi.mock("@/features/profile/components/AvatarPicker", () => ({
+  AvatarPicker: (props: { open: boolean; card?: unknown; onSelect: (url: string) => Promise<void> }) => {
+    picker.props.push(props);
+    return props.open ? <div data-avatar-picker /> : null;
   },
+}));
+vi.mock("@/lib/clubs", () => ({
+  getClub: (id: string) => (id === "dinamo" ? { label: "Dinamo Tbilisi", logo: "https://example.test/dinamo.png" } : id === "plain" ? { label: "Plain FC", logo: "" } : undefined),
 }));
 vi.mock("@/features/leaderboard/rankLayerBoards", () => ({ useRankGames: () => [] }));
 vi.mock("@/hooks/useTierLabel", () => ({ useTierLabel: () => (tier: string) => `tier:${tier}` }));
@@ -49,16 +53,16 @@ vi.mock("@/features/card-animations/CardFigure", () => ({
 }));
 vi.mock("../redesign/useModeRank", () => ({
   useModeRank: (slug: string) => (slug === "auction" ? { rank: 5, points: 505, layer: rankMock.layer }
-    : slug === "mini-football-grid" ? { rank: 8888, points: 40, layer: rankMock.layer } : { rank: null, points: null, layer: rankMock.layer }),
+    : slug === "mini-football-grid" ? { rank: 8888, points: 40, tier: "Captain", layer: rankMock.layer }
+    : { rank: null, points: null, tier: "Not-a-tier", layer: rankMock.layer }),
 }));
 vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberPostAuthRedirect: (path: string) => redirect.remembered.push(path) }));
 
 beforeEach(() => {
   localStorage.clear();
   auth.open.mockReset();
-  streak.days = 0;
-  streak.known = true;
-  streak.enabled = [];
+  picker.save.mockReset();
+  picker.props = [];
   rankMock.layer = false;
   redirect.remembered = [];
   figure.animations = [];
@@ -73,39 +77,97 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-it("shows a member their player, the one streak, level, ranks, Customise and Store, without coins", () => {
-  session.user = { id: "member", country: "GE" };
-  streak.days = 3;
+it("shows a member their player, club crest, level, ranks, Customise and Store, without coins or a streak", () => {
+  session.user = { id: "member", country: "GE", favorite_club: "dinamo" };
   const { container } = render(<PlayProfile />);
   expect(container.querySelector('[data-play-profile="member"]')).toBeInTheDocument();
   expect(screen.getByText("striker9")).toBeInTheDocument();
-  expect(container.querySelector("[data-profile-streak]")).toHaveTextContent('playSeason3.streak {"count":3}');
+  expect(container.querySelector("[data-profile-club]")).toHaveAttribute("data-profile-club", "Dinamo Tbilisi");
+  expect(screen.getByRole("img", { name: "Dinamo Tbilisi" })).toHaveAttribute("src", "https://example.test/dinamo.png");
+  expect(container).not.toHaveTextContent(/playSeason3\.(startS|s)treak/);
   expect(container.querySelector('[data-profile-level="26"]')).toBeInTheDocument();
   expect(container.querySelector('[data-profile-rank="auction"]')).toHaveTextContent("#5");
   expect(container.querySelector('[data-profile-rank="auction"]')).toHaveTextContent("505 leaderboard.colAP");
   expect(container.querySelector('[data-profile-rank="auction"]')).toHaveTextContent("auction2.title");
   expect(container.querySelector('[data-profile-rank="mini-football-grid"]')).toHaveTextContent("leaderboard.tabTicTacToe");
   expect(container.querySelector('[data-profile-rank="mini-football-grid"]')).toHaveTextContent("40 leaderboard.colTP");
+  expect(container.querySelector('[data-profile-rank="mini-football-grid"] img[data-profile-emblem]')).toHaveAttribute("src", "/dev-emblems/patch/08-captain.webp");
+  expect(screen.getByRole("img", { name: "tier:Captain" })).toBeInTheDocument();
+  // No tier (Auction points) or a tier without an emblem: the first badge, marked unranked.
+  for (const slug of ["auction", "match"]) {
+    const badge = container.querySelector(`[data-profile-rank="${slug}"] img[data-profile-emblem]`);
+    expect(badge).toHaveAttribute("data-profile-emblem", "unranked");
+    expect(badge).toHaveAttribute("src", "/dev-emblems/patch/01-academy.webp");
+    expect(badge).toHaveAccessibleName("profileScreen.unranked");
+  }
   expect(container.querySelector('a[href="/store/road"]')).toBeInTheDocument();
   expect(container.querySelector("[data-stadium]")).toHaveAttribute("data-stadium", "tbilisi");
   expect(screen.getByText("tier:Champion · ground:tbilisi")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "playProfile.customise" })).toHaveAttribute("href", "/profile");
+  expect(screen.getByRole("button", { name: "playProfile.customise" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "playProfile.store" })).toHaveAttribute("href", "/store");
   expect(container.querySelector('a[href="/store#coins"]')).toBeNull();
-  expect(streak.enabled.every(Boolean)).toBe(true);
 });
 
-it("asks a member with no streak yet to start one", () => {
-  session.user = { id: "member" };
-  const { container } = render(<PlayProfile />);
-  expect(container.querySelector("[data-profile-streak]")).toHaveTextContent("playSeason3.startStreak");
+it("shows no crest when the member has no club or the club has no crest", () => {
+  for (const favorite_club of [undefined, "plain", "unknown"]) {
+    session.user = { id: "member", favorite_club };
+    const { container, unmount } = render(<PlayProfile />);
+    expect(container.querySelector("[data-profile-club]")).toBeNull();
+    unmount();
+  }
 });
 
-it("shows no streak while it is unknown, rather than asking to start one", () => {
+it("opens the avatar picker from Customise and closes it once the look is saved", async () => {
   session.user = { id: "member" };
-  streak.known = false;
   const { container } = render(<PlayProfile />);
-  expect(container.querySelector("[data-profile-streak]")).toBeNull();
+  expect(picker.props).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "playProfile.customise" }));
+  await waitFor(() => expect(container.querySelector("[data-avatar-picker]")).toBeInTheDocument());
+  expect(picker.props.at(-1)?.card).toEqual({ tier: "Champion", tierLabel: "tier:Champion" });
+  expect(picker.props.at(-1)?.initialTab).toBe("animation");
+  picker.save.mockResolvedValueOnce(false);
+  await act(() => picker.props.at(-1)!.onSelect("look-1"));
+  expect(picker.save).toHaveBeenLastCalledWith("look-1");
+  expect(picker.props.at(-1)?.open).toBe(true);
+  expect(container.querySelector("[data-avatar-picker]")).toBeInTheDocument();
+  picker.save.mockResolvedValueOnce(true);
+  await act(() => picker.props.at(-1)!.onSelect("look-2"));
+  expect(picker.props.at(-1)?.open).toBe(false);
+  expect(container.querySelector("[data-avatar-picker]")).toBeNull();
+  await waitFor(() => expect(screen.getByRole("button", { name: "playProfile.customise" })).toHaveFocus());
+});
+
+it("keeps Customise shut while a save is on its way, and a save that lands after a dismissal leaves focus alone", async () => {
+  session.user = { id: "member" };
+  render(<PlayProfile />);
+  const customise = screen.getByRole("button", { name: "playProfile.customise" });
+  fireEvent.click(customise);
+  await waitFor(() => expect(picker.props.at(-1)?.open).toBe(true));
+  let finish!: (saved: boolean) => void;
+  picker.save.mockReturnValueOnce(new Promise<boolean>((resolve) => { finish = resolve; }));
+  let pending!: Promise<void>;
+  act(() => { pending = picker.props.at(-1)!.onSelect("look-1"); });
+  expect(customise).toBeDisabled();
+  act(() => (picker.props.at(-1) as unknown as { onOpenChange: (open: boolean) => void }).onOpenChange(false));
+  const store = screen.getByRole("link", { name: "playProfile.store" });
+  store.focus();
+  await act(async () => { finish(true); await pending; await new Promise((r) => requestAnimationFrame(r)); });
+  expect(customise).not.toBeDisabled();
+  expect(store).toHaveFocus();
+});
+
+it("closes the picker when another account signs in, and does not reopen it on switching back", async () => {
+  session.user = { id: "member" };
+  const { container, rerender } = render(<PlayProfile />);
+  fireEvent.click(screen.getByRole("button", { name: "playProfile.customise" }));
+  await waitFor(() => expect(container.querySelector("[data-avatar-picker]")).toBeInTheDocument());
+  session.user = { id: "other" };
+  rerender(<PlayProfile />);
+  expect(container.querySelector("[data-avatar-picker]")).toBeNull();
+  session.user = { id: "member" };
+  rerender(<PlayProfile />);
+  await act(async () => {});
+  expect(container.querySelector("[data-avatar-picker]")).toBeNull();
 });
 
 it("shows Tic Tac Toe in RP once its rank layer table is in use", () => {
@@ -115,7 +177,7 @@ it("shows Tic Tac Toe in RP once its rank layer table is in use", () => {
   expect(container.querySelector('[data-profile-rank="mini-football-grid"]')).toHaveTextContent("40 leaderboard.colRP");
 });
 
-it("shows guests the default player and account buttons instead of ranks and the streak", () => {
+it("shows guests the default player and account buttons instead of ranks, crest and Customise", () => {
   session.user = null;
   player.avatarCustomization = { base: "saved-guest-look", shirt: "red" };
   const { container } = render(<PlayProfile />);
@@ -124,9 +186,9 @@ it("shows guests the default player and account buttons instead of ranks and the
   expect(container.querySelector("[data-stadium]")).toHaveAttribute("data-stadium", "local");
   expect(screen.getByText("tier:Academy")).toBeInTheDocument();
   expect(container.querySelector('[data-profile-level="1"]')).toBeInTheDocument();
-  expect(container.querySelector("[data-profile-streak]")).toBeNull();
+  expect(container.querySelector("[data-profile-club]")).toBeNull();
   expect(container.querySelector("[data-profile-rank]")).toBeNull();
-  expect(streak.enabled.some(Boolean)).toBe(false);
+  expect(screen.queryByRole("button", { name: "playProfile.customise" })).toBeNull();
   expect(container.querySelector('a[href="/store/road"]')).toBeNull();
   expect(figure.customizations.at(-1)).toEqual({ base: "skin_male_white" });
   fireEvent.click(screen.getByRole("button", { name: "welcome.signInTab" }));
