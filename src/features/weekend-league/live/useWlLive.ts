@@ -345,6 +345,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
         ) {
           // The attempt froze before the snapshot was built — the persisted
           // answer still carries the verdict for the reveal on screen.
+          scoredRef.current.set(cur.reveal.attempt_id, snapshot.your_last_answer.points);
           apply({ ...cur, answer: { accepted: true, ...snapshot.your_last_answer } });
         }
         return;
