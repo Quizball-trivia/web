@@ -23,6 +23,7 @@ import { useTierLabel } from "@/hooks/useTierLabel";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { usePublicProfile } from "@/lib/queries/users.queries";
 import { useAuthStore } from "@/stores/auth.store";
+import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { DEFAULT_AVATAR_PRIMARY } from "@/lib/avatars";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -90,8 +91,8 @@ const GAME_TITLE_KEY = {
 
 function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; userId: string; games: readonly string[] | null }) {
   const { t, locale } = useLocale();
-  const { rank, points } = useModeRank(slug, userId, games);
-  const unit = slug === "auction" ? t("leaderboard.colAP") : t("leaderboard.colRP");
+  const { rank, points, layer } = useModeRank(slug, userId, games);
+  const unit = slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" && !layer ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const rankText = rank ? "#" + (rank >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact" }).format(rank) : rank.toLocaleString(locale)) : "–";
   return (
     <Link href={`/leaderboard?game=${slug}`} className={s.rank} data-profile-rank={slug}>
@@ -108,9 +109,18 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
 }
 
 /** Guests: the ranked games they could climb, and why an account matters. Opens sign-up. */
+/** Sign-in from the hero stays on Play, replacing any page an earlier, dismissed prompt remembered. */
+function useOpenAuth() {
+  const open = useAuthPromptStore((state) => state.open);
+  return (intent: "signin" | "signup") => {
+    rememberPostAuthRedirect("/play");
+    open(intent);
+  };
+}
+
 function GuestPitch() {
   const { t } = useLocale();
-  const open = useAuthPromptStore((state) => state.open);
+  const open = useOpenAuth();
   return (
     <button type="button" className={s.guestPitch} onClick={() => open("signup")}>
       <span className={s.guestIcons} aria-hidden>
@@ -134,13 +144,13 @@ export function PlayProfile() {
   const { t, locale } = useLocale();
   const userId = useAuthStore((state) => state.user?.id);
   const country = useAuthStore((state) => state.user?.country);
-  const openAuth = useAuthPromptStore((state) => state.open);
+  const openAuth = useOpenAuth();
   const { player } = usePlayer();
   const { data: rankedProfile } = useRankedProfile();
   const { data: profile } = usePublicProfile(userId);
   const ballId = useOwnedBall();
   const { road, progress } = useRoad();
-  const { days: streak } = usePlayerStreak(!!userId);
+  const { days: streak, known: streakKnown } = usePlayerStreak(!!userId);
   const games = useRankGames();
   const tierLabel = useTierLabel();
   const ownStadium = useHomeStadium(true, profile?.flair);
@@ -213,7 +223,7 @@ export function PlayProfile() {
               </span>
               <span className={s.sub}>{tierLabel(tier)}{ground ? " · " + ground : ""}</span>
             </div>
-            {!guest && (
+            {!guest && streakKnown && (
               <span className={s.streak + (streak ? "" : " " + s.streakOff)} data-profile-streak={streak}>
                 <Flame size={18} fill={streak ? "currentColor" : "none"} aria-hidden />
                 <b>{streak ? t("playSeason3.streak", { count: streak }) : t("playSeason3.startStreak")}</b>

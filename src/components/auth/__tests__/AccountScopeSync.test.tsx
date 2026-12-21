@@ -176,8 +176,8 @@ describe("AccountScopeSync", () => {
     vi.stubEnv("NEXT_PUBLIC_NATIVE_APP", "1");
     const client = renderApp();
     await waitFor(() => expect(screen.getByTestId("header").textContent).toBe("42450|250"));
-    const stale = [["store", "inventory"], ["stickers", "album", "u-a"], ["profile-items", "loadout"], ["auction", "packs", "mine"]];
-    const untouched = [["auction", "packs", "purchase"], ["zone-match", "game"], ["store", "products"]];
+    const stale = [["store", "inventory"], ["stickers", "album", "u-a"], ["profile-items", "loadout"], ["auction", "packs", "mine"], ["sky-shot", "streak", "u-a"]];
+    const untouched = [["auction", "packs", "purchase"], ["zone-match", "game"], ["store", "products"], ["sky-shot", "daily-board", "u-a"]];
     for (const key of [...stale, ...untouched]) client.setQueryData(key, {});
     server.wallets["u-a"] = 42150;
     server.ranks["u-a"] = 255;

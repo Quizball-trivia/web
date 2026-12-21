@@ -28,10 +28,12 @@ export function usePlayerStreak(enabled = true) {
     if (staleDay && id) void client.invalidateQueries({ queryKey: rewardsQueryKey(id) }, { cancelRefetch: false });
   }, [client, day, id, staleDay]);
   const member = staleDay ? null : cached;
+  // A finished Longshot can reach the Longshot endpoint before the rewards state catches up, so the higher count wins.
   return {
     day,
     member,
-    days: on ? member?.days ?? sky?.current ?? 0 : 0,
+    known: on && (!!member || !!sky),
+    days: on ? Math.max(member?.days ?? 0, sky?.current ?? 0) : 0,
     playedToday: !!sky?.playedToday || (member?.today === day && !!member.countedToday),
   };
 }
