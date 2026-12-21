@@ -103,7 +103,8 @@ function OpenQueue({ game, brand }: { game: OnlineGameEntry; brand: readonly str
       headline={headline}
       elapsedMs={elapsed}
       me={{ label: c.you, sub: me.name === c.you ? null : me.name, customization: seatAvatar(me), ballId: found && queue.selfFlair ? queue.selfFlair.ball : ballId, flair: found ? queue.selfFlair : null }}
-      opponent={found && queue.opponent ? { name: queue.opponent.username, customization: seatAvatar(queue.opponent), flair: queue.opponent.flair } : null}
+      // The room handles the reveal. Keep the search still while navigation completes.
+      opponent={null}
       onExit={exit}
       onCancel={queue.cancel}
       onRetry={phase === "idle" && !queue.settling && queue.ready && queue.attempts > 0 ? queue.start : undefined}

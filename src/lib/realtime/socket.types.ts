@@ -2025,6 +2025,7 @@ export interface ClientToServerEvents {
   'room:search_start': (data: { game: string; searchId: string; locale?: string }) => void;
   'room:search_cancel': (data: { searchId: string | null }) => void;
   'room:search_sync': () => void;
+  'rank:preview_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'rank:result_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
   /** `attemptId`: the screen's id for this start (older screens send nothing). */
@@ -2385,6 +2386,7 @@ export interface ServerToClientEvents {
   'room:sitting_out': (data: RoomSittingOutPayload | null, meta?: RoomPointerMeta) => void;
   'room:state': (data: RoomStatePayload) => void;
   'room:search_state': (data: RoomSearchStatePayload) => void;
+  'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;
   'room:command_result': (data: DuelCommandResultPayload) => void;
   'room:error': (data: ErrorPayload & { matchId?: string }) => void;
@@ -2411,4 +2413,11 @@ export interface ServerToClientEvents {
   'warmup:over': (data: WarmupOverPayload) => void;
   'warmup:restarted': (data: WarmupRestartedPayload) => void;
   'warmup:scores': (data: WarmupScoresPayload) => void;
+}
+
+export interface RankPreviewPayload {
+  source: 'room' | 'grid';
+  matchId: string;
+  game: string;
+  deltas?: { win: number; loss: number; draw?: number };
 }

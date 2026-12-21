@@ -117,7 +117,7 @@ function Versus({ snapshot, mine, theirs, loadouts }: { snapshot: RoomStatePaylo
   });
   return (
     <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
-      <MatchShowdown source="room" matchId={snapshot.matchId} rated={queued} gameName={gameName} onComplete={NOOP}
+      <MatchShowdown source="room" matchId={snapshot.matchId} rated={queued || snapshot.lobbyId === null} gameName={gameName} onComplete={NOOP}
         you={{ ...seatOf(mine), ball: gear.ball, tifo: loadouts?.you.tifo ?? gear.tifo }} them={{ ...seatOf(theirs), tifo: loadouts?.them.tifo }} />
     </motion.div>
   );
