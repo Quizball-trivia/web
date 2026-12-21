@@ -511,9 +511,15 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           }}</ZoneNow>
         </div>
       )}
-      {/* Clear of the score and the clock (in penalties also of the pips and who shoots); above the coin toss. */}
+      {/* Above the coin toss, clear of the score and the clock. In penalties: under the pips and who shoots while a
+          question is open, out of sight for the few seconds of the speed verdict, at the foot for the kick itself. */}
       {!noticeInStage && (
-        <div className={cn('pointer-events-none fixed inset-x-0 z-[75]', state.stage === 'shootout' ? 'top-[calc(env(safe-area-inset-top,0px)+144px)]' : 'top-[calc(env(safe-area-inset-top,0px)+76px)]')}>
+        <div className={cn('pointer-events-none fixed inset-x-0 z-[75]',
+          state.stage !== 'shootout' ? 'top-[calc(env(safe-area-inset-top,0px)+76px)]'
+            : state.shootout?.step === 'mcq' ? 'top-[calc(env(safe-area-inset-top,0px)+144px)]'
+              : state.shootout?.step === 'battle' ? 'invisible top-0'
+                : 'bottom-[calc(env(safe-area-inset-bottom,0px)+16px)]')}
+        >
           {notices}
         </div>
       )}

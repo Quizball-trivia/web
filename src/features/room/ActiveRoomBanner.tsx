@@ -7,6 +7,7 @@ import { Swords } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { getSocket } from "@/lib/realtime/socket-client";
 import { useRealtimeConnectionHealth } from "@/lib/realtime/connection-health";
+import { peekGuestToken } from "@/lib/guest/guestSession";
 import { ensureGuestPrincipal, useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useAuthStore } from "@/stores/auth.store";
 import { remembersRoomMatch, useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
@@ -15,6 +16,21 @@ import { remembersRoomMatch, useFriendRoomHandoffStore } from "@/stores/friendRo
 const OWN_SCREENS = /^\/(sala|friend\/room)(\/|$)/;
 const ASK_RETRY_MS = 5_000;
 const ASK_TRIES = 4;
+
+/** Runs `ask` now and a few more times, until `done` or the returned stop. */
+function repeatWhileOpen(ask: () => void, done: () => boolean): () => void {
+  let tries = 1;
+  ask();
+  const timer = window.setInterval(() => {
+    if (tries >= ASK_TRIES || done()) {
+      window.clearInterval(timer);
+      return;
+    }
+    tries += 1;
+    ask();
+  }, ASK_RETRY_MS);
+  return () => window.clearInterval(timer);
+}
 
 /**
  * Anywhere on the site, a player whose room match (Kick Off's ranked match) is still running gets one tap back to it:
@@ -31,35 +47,29 @@ export function ActiveRoomBanner({ className }: { className?: string }) {
   const answers = useFriendRoomHandoffStore((state) => state.answers);
   const confirmed = useFriendRoomHandoffStore((state) => (state.lastAnswerLive ? state.lastAnswerMatchId : null));
   const ownScreen = OWN_SCREENS.test(pathname);
-  const askable = Boolean(matchId && owner && connected && !ownScreen);
-  const [asked, setAsked] = useState<{ matchId: string; owner: string; answers: number } | null>(null);
+  const reachable = Boolean(owner && connected && !ownScreen);
+  // The answer count when this connection last asked; none while nothing has been asked on it.
+  const [askedAt, setAskedAt] = useState<number | null>(null);
 
-  // Guests resolve their identity on game and room pages only; a guest who was in a match resolves it here too.
+  // Guests resolve their identity on game and room pages only; one who was in a match gets it back here too.
   useEffect(() => {
-    if (owner || ownScreen || authStatus !== "anonymous" || !remembersRoomMatch()) return;
-    void ensureGuestPrincipal(locale);
+    if (owner || ownScreen || authStatus !== "anonymous") return;
+    // Only an existing guest: a visitor (or a member who signed out) never becomes one for this.
+    const resolve = () => { if (peekGuestToken() && remembersRoomMatch()) void ensureGuestPrincipal(locale); };
+    return repeatWhileOpen(resolve, () => false);
   }, [owner, ownScreen, authStatus, locale]);
 
+  // A reopened tab knows no match yet, only that there was one: it asks too, in case the connect's own answer is lost.
   useEffect(() => {
-    if (!askable || !matchId || !owner) return;
+    if (!reachable || (!matchId && !remembersRoomMatch())) return;
     const mark = useFriendRoomHandoffStore.getState().answers;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the mark must be taken with the request it belongs to
-    setAsked({ matchId, owner, answers: mark });
-    getSocket().emit("room:pointer");
-    let tries = 1;
-    const timer = window.setInterval(() => {
-      if (tries >= ASK_TRIES || useFriendRoomHandoffStore.getState().answers > mark) {
-        window.clearInterval(timer);
-        return;
-      }
-      tries += 1;
-      getSocket().emit("room:pointer");
-    }, ASK_RETRY_MS);
-    return () => window.clearInterval(timer);
-  }, [askable, matchId, owner]);
+    setAskedAt(mark);
+    const stop = repeatWhileOpen(() => getSocket().emit("room:pointer"), () => useFriendRoomHandoffStore.getState().answers > mark);
+    return () => { stop(); setAskedAt(null); };
+  }, [reachable, matchId, owner]);
 
-  const answered = asked !== null && asked.matchId === matchId && asked.owner === owner && answers > asked.answers;
-  if (!askable || !answered || confirmed !== matchId) return null;
+  if (!reachable || !matchId || confirmed !== matchId || askedAt === null || answers <= askedAt) return null;
   return (
     <div className={className} data-active-room>
       <div className="flex items-center gap-3 rounded-2xl border-2 border-brand-blue/70 bg-brand-blue/20 px-3 py-3 sm:px-4">

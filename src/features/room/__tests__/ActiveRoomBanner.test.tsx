@@ -6,11 +6,12 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useFriendRoomHandoffStore } from "@/stores/friendRoomHandoff.store";
 import { ActiveRoomBanner } from "../ActiveRoomBanner";
 
-const env = vi.hoisted(() => ({ path: "/play", connected: true, owner: "u1" as string | null, emit: vi.fn(), guest: vi.fn() }));
+const env = vi.hoisted(() => ({ path: "/play", connected: true, owner: "u1" as string | null, emit: vi.fn(), guest: vi.fn(), token: "g" as string | null }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), usePathname: () => env.path }));
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => ({ emit: env.emit }) }));
 vi.mock("@/lib/realtime/connection-health", () => ({ useRealtimeConnectionHealth: () => ({ connected: env.connected }) }));
 vi.mock("@/lib/realtime/realtime-principal", () => ({ useRealtimePrincipal: () => ({ userId: env.owner }), ensureGuestPrincipal: env.guest }));
+vi.mock("@/lib/guest/guestSession", async (original) => ({ ...(await original<object>()), peekGuestToken: () => env.token }));
 
 const store = () => useFriendRoomHandoffStore.getState();
 const found = (matchId: string) => store().setFound({ matchId, game: "zone_match", lobbyId: "l1" } as never);
@@ -22,7 +23,7 @@ describe("the way back into a running room match", () => {
     useFriendRoomHandoffStore.setState({ endedIds: [] });
     window.localStorage.clear();
     useAuthStore.setState({ status: "authenticated" });
-    env.path = "/play"; env.connected = true; env.owner = "u1"; env.emit.mockClear(); env.guest.mockClear();
+    env.path = "/play"; env.connected = true; env.owner = "u1"; env.token = "g"; env.emit.mockClear(); env.guest.mockClear();
   });
 
   it("asks the server first and shows the link only on its word", () => {
@@ -107,8 +108,42 @@ describe("the way back into a running room match", () => {
     const running = render(<ActiveRoomBanner />);
     expect(env.guest).toHaveBeenCalledTimes(1);
     running.unmount(); env.guest.mockClear();
+    env.token = null; // a member who signed out: their match never makes a new guest
+    render(<ActiveRoomBanner />).unmount();
+    env.token = "g";
     act(() => store().ended("m1"));
     render(<ActiveRoomBanner />);
     expect(env.guest).not.toHaveBeenCalled();
+  });
+
+  it("a failed guest identity is tried again a few times", () => {
+    vi.useFakeTimers();
+    try {
+      useAuthStore.setState({ status: "anonymous" });
+      env.owner = null;
+      found("m1");
+      render(<ActiveRoomBanner />);
+      act(() => { vi.advanceTimersByTime(60_000); });
+      expect(env.guest).toHaveBeenCalledTimes(4);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("a reopened tab that only remembers a match asks until answered, then shows the way back", () => {
+    vi.useFakeTimers();
+    try {
+      found("m1");
+      useFriendRoomHandoffStore.setState({ found: null }); // a new tab: the browser's memory is all it has
+      render(<ActiveRoomBanner />);
+      act(() => { vi.advanceTimersByTime(5_000); });
+      expect(env.emit).toHaveBeenCalledTimes(2);
+      act(() => { found("m1"); store().answered(true, 1, "m1"); });
+      act(() => store().answered(true, 2, "m1"));
+      expect(link()).toHaveAttribute("href", "/sala/m1");
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("no match remembered: the server is not asked", () => {
+    render(<ActiveRoomBanner />);
+    expect(env.emit).not.toHaveBeenCalled();
   });
 });
