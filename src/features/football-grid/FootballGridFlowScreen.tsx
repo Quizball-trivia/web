@@ -34,7 +34,9 @@ import type {
   FootballGridSeriesInfo,
 } from '@/lib/realtime/socket.types';
 import type { FootballGridLastGameResult } from '@/stores/footballGrid.store';
-import { useFootballGridStore } from '@/stores/footballGrid.store';
+import { liveCheckingFor, useFootballGridStore } from '@/stores/footballGrid.store';
+import { AnswerCheck, CheckStatus } from './AnswerCheck';
+import { liveCheckCopy } from './liveCheck.copy';
 import { useFootballGridAnalytics } from './hooks/useFootballGridAnalytics';
 import { useFootballGridAudio } from './hooks/useFootballGridAudio';
 import { useFootballGridBoardPreload } from './hooks/useFootballGridBoardPreload';
@@ -1531,9 +1533,14 @@ export function footballGridSeriesGames(format: FootballGridSeriesInfo['format']
   return format === 'bo3' ? 3 : 1;
 }
 
-function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number): number {
-  const [remaining, setRemaining] = useState(0);
+function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number, frozen = false, startedAt?: string): number {
+  const [remaining, setRemaining] = useState(() => {
+    const deadline = deadlineAt ? Date.parse(deadlineAt) : NaN;
+    return Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0;
+  });
   useEffect(() => {
+    // A live answer check stops both clocks: the shown time stays where it was until the next state.
+    if (frozen) return;
     const update = () => {
       const deadline = deadlineAt ? Date.parse(deadlineAt) : Number.NaN;
       setRemaining(Number.isFinite(deadline) ? Math.max(0, deadline - (Date.now() + serverTimeOffsetMs)) : 0);
@@ -1541,7 +1548,12 @@ function useRemaining(deadlineAt: string | null, serverTimeOffsetMs: number): nu
     update();
     const interval = window.setInterval(update, 100);
     return () => window.clearInterval(interval);
-  }, [deadlineAt, serverTimeOffsetMs]);
+  }, [deadlineAt, serverTimeOffsetMs, frozen]);
+  // Both players, including a rejoining tab, freeze at the server's original check time.
+  if (frozen && startedAt && deadlineAt) {
+    const left = Date.parse(deadlineAt) - Date.parse(startedAt);
+    if (Number.isFinite(left)) return Math.max(0, left);
+  }
   return remaining;
 }
 
@@ -2022,6 +2034,7 @@ export function FootballGridTurnPanel({
   prefersTyping: givenPrefersTyping,
   onPrefersTypingChange,
   sheetNotice,
+  checkMessage,
 }: {
   state: FootballGridState;
   locale: Locale;
@@ -2048,6 +2061,7 @@ export function FootballGridTurnPanel({
   onPrefersTypingChange?: (value: boolean) => void;
   /** Said inside the open sheet, where the player is looking (a name that could be several footballers). */
   sheetNotice?: string | null;
+  checkMessage?: string;
 }) {
   const copy = FOOTBALL_GRID_COPY[locale];
   // The player may always type instead; the choice is remembered for the rest of the match.
@@ -2186,6 +2200,7 @@ export function FootballGridTurnPanel({
         )}
       </AnimatePresence>
 
+      {checkMessage && !(isMyTurn && cellPicked) && <CheckStatus message={checkMessage} />}
       {/* Player search sheet — slides up from the bottom once a cell is picked
           (Tiki-Taka-Toe style): criteria recap, search box, inline suggestions,
           cancel + submit. Closes when the turn resolves or the player cancels. */}
@@ -2217,6 +2232,7 @@ export function FootballGridTurnPanel({
                 feedback === 'wrong' || feedback === 'already_used' ? 'border-brand-red/70' : 'border-white/15',
               )}
             >
+              {checkMessage && <CheckStatus message={checkMessage} />}
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
               {/* Both criteria in full: logo on a light chip, label wrapping to two lines. */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -2776,9 +2792,15 @@ export function FootballGridFlowScreen() {
   const handledTurnResolutionsRef = useRef(new Set<string>());
   const statsRef = useRef({ selections: 0, answers: 0, correct: 0, wrong: 0, passes: 0, timeouts: 0 });
   const latestStateRef = useRef(grid.state);
+  const storedChecking = useFootballGridStore((current) => current.checking);
+  const checking = liveCheckingFor(storedChecking, grid.state);
+  const checkCopy = checking ? liveCheckCopy(locale, checking.actorUserId === selfUserId) : null;
+  const commandBusy = Boolean(grid.pendingCommandId || checking);
   const remaining = useRemaining(
     grid.state?.turnDeadlineAt ?? grid.state?.phaseDeadlineAt ?? grid.state?.reconnectDeadlineAt ?? null,
     grid.serverTimeOffsetMs,
+    checking !== null,
+    checking?.startedAt,
   );
   const isMyTurn = Boolean(grid.state?.phase === 'turn' && grid.state.currentPlayerUserId === selfUserId);
 
@@ -3159,14 +3181,14 @@ export function FootballGridFlowScreen() {
           remaining={remaining}
           isMyTurn={isMyTurn}
           copy={copy}
-          pendingCommand={Boolean(grid.pendingCommandId)}
+          pendingCommand={commandBusy}
           myOfferPending={state.drawOffer?.byUserId === selfUserId}
           onSkip={handlePass}
           onOfferDraw={() => { grid.actions.offerDraw(); }}
         />
         <AnimatePresence>
           {state.drawOffer && state.drawOffer.byUserId !== selfUserId && state.phase === 'turn' && (
-            <DrawOfferPrompt key="draw-offer" copy={copy} pending={Boolean(grid.pendingCommandId)} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
+            <DrawOfferPrompt key="draw-offer" copy={copy} pending={commandBusy} onRespond={(accept) => { grid.actions.respondToDraw(accept); }} />
           )}
         </AnimatePresence>
         <div className="mt-3" />
@@ -3178,12 +3200,13 @@ export function FootballGridFlowScreen() {
             state={state}
             locale={locale}
             isMyTurn={isMyTurn}
+            checkMessage={checkCopy ? [checkCopy.sending, checkCopy.clockPaused].join(' ') : undefined}
             selectedCell={selectedCellIsClaimed ? null : selectedCell}
             answer={answer}
             onAnswerChange={setAnswer}
             onSubmit={handleSubmit}
             onCancel={() => { setSelectedCell(null); setAnswer(''); }}
-            pending={Boolean(grid.pendingCommandId)}
+            pending={commandBusy}
             feedback={feedback}
             reportableAttempt={reportableAttempt}
             alreadyReported={alreadyReported}
@@ -3209,6 +3232,15 @@ export function FootballGridFlowScreen() {
             </div>
           )}
           <PhaseOverlay state={state} remaining={remaining} copy={copy} selfDisconnected={connectionDegraded} />
+          {/* A typed answer the list did not know is being checked: both players see it, both clocks wait. */}
+          <AnimatePresence>
+            {checking && checkCopy && (
+              // Above the answer sheet (z-[100]): the mover's sheet stays open while the answer is checked.
+              <div key="live-check" className="pointer-events-none fixed inset-0 z-[110] grid place-items-center px-4">
+                <AnswerCheck text={checking.typed ?? ''} copy={checkCopy} />
+              </div>
+            )}
+          </AnimatePresence>
         </div>
       </MiniGameShell>
       <AuctionLeaveControl ariaLabel={copy.quit} onClick={() => setShowQuit(true)} />
