@@ -44,9 +44,9 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
       const isAuction = match.mode === 'auction';
       const modeLabel = isAuction
         ? t('recentMatches.modeAuction')
-        : match.mode === 'ranked'
-          ? t('recentMatches.modeRanked')
-          : t('recentMatches.modeFriendly');
+        : match.competition === 'friendly'
+          ? t('recentMatches.modeFriendly')
+          : t('recentMatches.modeRanked');
       return {
         id: match.matchId,
         result: match.result,
@@ -58,7 +58,6 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
         opponentTier: match.opponent.tier,
         isAuction,
         modeLabel,
-        modeKind: match.mode,
         placement: match.placement,
         playerCount: match.playerCount,
         opponents: match.opponents,
@@ -151,7 +150,7 @@ export function HomeRecentMatches({ collapsedOnly = false }: HomeRecentMatchesPr
               <div className="mt-1.5 flex items-center gap-1.5 font-poppins text-[11px] md:text-[12px] font-bold leading-none tracking-[0.06em] text-white/85 uppercase">
                 {match.isAuction ? (
                   <Gavel className="size-3.5 text-brand-yellow" />
-                ) : match.modeKind === 'ranked' ? (
+                ) : match.competition !== 'friendly' ? (
                   <Trophy className="size-3.5 text-brand-yellow" />
                 ) : null}
                 <span>{match.modeLabel}</span>

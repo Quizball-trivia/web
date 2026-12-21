@@ -19,6 +19,8 @@ export interface OnlineCopy {
     pending: string;
     placement: (played: number, needed: number) => string;
     placementLeft: (left: number) => string;
+    /** Every placement match played, one still being finished by the others: the rank comes when it ends. */
+    placementWaiting: string;
     placed: string;
     /** The rating's unit. */
     rp: string;
@@ -78,6 +80,7 @@ const en: OnlineCopy = {
     pending: "Working out your rank",
     placement: (played, needed) => `Placement match ${played} of ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 more match to get your rank" : `${left} more matches to get your rank`),
+    placementWaiting: "Your rank comes when your other match ends",
     placed: "You're ranked",
     rp: "Elo",
     coins: "coins",
@@ -133,6 +136,7 @@ const es: OnlineCopy = {
     pending: "Calculando tu rango",
     placement: (played, needed) => `Partida de clasificación ${played} de ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 partida más para tener tu rango" : `${left} partidas más para tener tu rango`),
+    placementWaiting: "Tu rango llega cuando termine tu otra partida",
     placed: "Ya tienes rango",
     rp: "Elo",
     coins: "monedas",
@@ -188,6 +192,7 @@ const ka: OnlineCopy = {
     pending: "ვითვლით შენს რანგს",
     placement: (played, needed) => `საკვალიფიკაციო მატჩი ${played} / ${needed}`,
     placementLeft: (left) => `რანგამდე კიდევ ${left} მატჩი`,
+    placementWaiting: "რანგს მიიღებ, როცა შენი მეორე მატჩი დასრულდება",
     placed: "რანგი მიიღე",
     rp: "ელო",
     coins: "მონეტა",
@@ -243,6 +248,7 @@ const tr: OnlineCopy = {
     pending: "Derecen hesaplanıyor",
     placement: (played, needed) => `Yerleştirme maçı ${played} / ${needed}`,
     placementLeft: (left) => `Dereceni almak için ${left} maç daha`,
+    placementWaiting: "Diğer maçın bitince derecen belli olacak",
     placed: "Derecen belli oldu",
     rp: "Elo",
     coins: "jeton",
@@ -298,6 +304,7 @@ const ru: OnlineCopy = {
     pending: "Считаем твой ранг",
     placement: (played, needed) => `Калибровочный матч ${played} из ${needed}`,
     placementLeft: (left) => `Ещё матчей до ранга: ${left}`,
+    placementWaiting: "Ранг появится, когда закончится твой другой матч",
     placed: "Ранг получен",
     rp: "Эло",
     coins: "монет",
@@ -353,6 +360,7 @@ const pt: OnlineCopy = {
     pending: "Calculando seu rank",
     placement: (played, needed) => `Partida de classificação ${played} de ${needed}`,
     placementLeft: (left) => (left === 1 ? "Falta 1 partida para ter seu rank" : `Faltam ${left} partidas para ter seu rank`),
+    placementWaiting: "Seu rank sai quando sua outra partida terminar",
     placed: "Você tem um rank",
     rp: "Elo",
     coins: "moedas",
@@ -408,6 +416,7 @@ const de: OnlineCopy = {
     pending: "Dein Rang wird berechnet",
     placement: (played, needed) => `Platzierungsspiel ${played} von ${needed}`,
     placementLeft: (left) => (left === 1 ? "Noch 1 Spiel bis zu deinem Rang" : `Noch ${left} Spiele bis zu deinem Rang`),
+    placementWaiting: "Dein Rang kommt, sobald dein anderes Spiel endet",
     placed: "Du hast einen Rang",
     rp: "Elo",
     coins: "Münzen",
@@ -463,6 +472,7 @@ const id: OnlineCopy = {
     pending: "Menentukan peringkatmu",
     placement: (played, needed) => `Pertandingan penentuan peringkat ${played} dari ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 pertandingan lagi untuk mendapatkan peringkatmu" : `${left} pertandingan lagi untuk mendapatkan peringkatmu`),
+    placementWaiting: "Peringkatmu muncul saat pertandinganmu yang lain selesai",
     placed: "Peringkatmu sudah ditentukan",
     rp: "Elo",
     coins: "koin",
@@ -518,6 +528,7 @@ const ar: OnlineCopy = {
     pending: "جارٍ تحديد تصنيفك",
     placement: (played, needed) => `مباراة تحديد التصنيف ${played} من ${needed}`,
     placementLeft: (left) => (left === 1 ? "تبقّت مباراة واحدة لتحديد تصنيفك" : `تبقّت ${left} مباريات لتحديد تصنيفك`),
+    placementWaiting: "سيظهر تصنيفك عند انتهاء مباراتك الأخرى",
     placed: "تم تحديد تصنيفك",
     rp: "إيلو",
     coins: "عملات",
@@ -573,6 +584,7 @@ const it: OnlineCopy = {
     pending: "Stiamo calcolando il tuo grado",
     placement: (played, needed) => `Partita di piazzamento ${played} di ${needed}`,
     placementLeft: (left) => (left === 1 ? "Ti manca 1 partita per ottenere il tuo grado" : `Ti mancano ancora ${left} partite per ottenere il tuo grado`),
+    placementWaiting: "Il tuo grado arriva quando finisce l’altra tua partita",
     placed: "Sei in classifica",
     rp: "Elo",
     coins: "monete",
@@ -628,6 +640,7 @@ const fr: OnlineCopy = {
     pending: "Calcul de ton rang",
     placement: (played, needed) => `Match de placement ${played} sur ${needed}`,
     placementLeft: (left) => (left === 1 ? "Encore 1 match pour obtenir ton rang" : `Encore ${left} matchs pour obtenir ton rang`),
+    placementWaiting: "Ton rang arrive quand ton autre match se termine",
     placed: "Tu as un rang",
     rp: "Elo",
     coins: "pièces",
@@ -683,6 +696,7 @@ const el: OnlineCopy = {
     pending: "Υπολογίζουμε την κατάταξή σου",
     placement: (played, needed) => `Αγώνας τοποθέτησης ${played} από ${needed}`,
     placementLeft: (left) => (left === 1 ? "1 αγώνας ακόμη για την κατάταξή σου" : `${left} αγώνες ακόμη για την κατάταξή σου`),
+    placementWaiting: "Η κατάταξή σου έρχεται όταν τελειώσει ο άλλος σου αγώνας",
     placed: "Έχεις κατάταξη",
     rp: "Elo",
     coins: "νομίσματα",

@@ -1198,6 +1198,8 @@ export interface paths {
                                 mode: "friendly" | "ranked" | "auction";
                                 /** @enum {string} */
                                 competition: "friendly" | "placement" | "ranked" | "auction";
+                                /** @enum {string|null} */
+                                game?: "football_grid" | null;
                                 /** @enum {string} */
                                 status: "completed" | "abandoned";
                                 /** @enum {string} */
@@ -17368,6 +17370,8 @@ export interface components {
                 mode: "friendly" | "ranked" | "auction";
                 /** @enum {string} */
                 competition: "friendly" | "placement" | "ranked" | "auction";
+                /** @enum {string|null} */
+                game?: "football_grid" | null;
                 /** @enum {string} */
                 status: "completed" | "abandoned";
                 /** @enum {string} */

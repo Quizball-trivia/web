@@ -1255,7 +1255,8 @@ export interface RankResultPayload {
   cause?: string;
   result?: 'win' | 'loss' | 'draw';
   forfeit?: boolean;
-  placement?: { played: number; needed: number };
+  /** `waiting`: other placement matches still being played (one left early that plays on). */
+  placement?: { played: number; needed: number; waiting?: number };
   placed?: boolean;
   rp?: number;
   deltaRp?: number;

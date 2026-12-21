@@ -71,7 +71,7 @@ export function RankResultPanel({ result, locale, returnTo, className }: { resul
             {Array.from({ length: placement.needed }, (_, i) => <span key={i} className={cn("h-2 flex-1 rounded-full", i < placement.played ? "bg-brand-yellow" : "bg-white/15")} />)}
           </div>
           {delta !== null && <p className="mt-3 flex justify-center"><DeltaPill delta={delta} unit={c.rp} /></p>}
-          <p className="mt-3 text-sm text-white/75">{c.placementLeft(placement.needed - placement.played)}</p>
+          <p className="mt-3 text-sm text-white/75">{placement.waiting && placement.played >= placement.needed ? c.placementWaiting : c.placementLeft(Math.max(1, placement.needed - placement.played))}</p>
         </>
       )}
       {result.placed && result.tier && result.rp !== undefined && (

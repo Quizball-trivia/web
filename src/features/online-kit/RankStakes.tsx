@@ -29,7 +29,7 @@ export function StakesPills({ stakes, locale, size = 12, className }: { stakes: 
       data-rank-stakes={stakes.placement ? "placement" : "rated"}>
       {!priced ? (
         <span className="min-w-0 whitespace-normal rounded-full bg-brand-yellow px-[1em] py-[0.35em] text-center font-extrabold leading-[1.15] text-surface-page" dir="auto">
-          {copy.result.placement(stakes.placement!.played + 1, stakes.placement!.needed)}
+          {copy.result.placement(Math.min(stakes.placement!.played + 1, stakes.placement!.needed), stakes.placement!.needed)}
         </span>
       ) : (
         <span className="grid min-w-0 overflow-hidden rounded-[0.75em] bg-surface-page/90 ring-1 ring-white/15" style={{ gridTemplateColumns: `auto repeat(${cells.length}, auto)` }} role="group" aria-label={copy.result.rp}>

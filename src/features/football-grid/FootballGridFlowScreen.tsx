@@ -1757,7 +1757,8 @@ export function gridFriendTarget(
   if (!allowed || !opponent || opponent.isAiOpponent || opponent.id === selfId) return;
   if (state.phase !== 'terminal' || state.status === 'cancelled' || state.completionReason === 'loading_no_show'
       || state.completionReason === 'administrative_cancel') return;
-  return state.players.find((player) => player.userId === opponent.id && !player.isBot)?.userId;
+  // Computer players included, like Auction: a button only people get would give them away.
+  return state.players.find((player) => player.userId === opponent.id)?.userId;
 }
 
 /** Results hero — title, why-it-ended note, avatars and the claims/series score (shared with the training results). */

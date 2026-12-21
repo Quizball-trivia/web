@@ -61,6 +61,7 @@ export interface ProfileRecentMatch {
   id: string | number;
   mode: string;
   competition: "friendly" | "placement" | "ranked" | "auction";
+  game: RecentMatchSummary["game"];
   result: 'Win' | 'Loss' | 'Draw';
   time: string;
   rpDelta: number | null;
@@ -78,6 +79,7 @@ export function toProfileRecentMatch(match: RecentMatchSummary): ProfileRecentMa
     id: match.matchId,
     mode: match.mode === "ranked" ? "ranked" : "friendly",
     competition: match.competition,
+    game: match.game,
     result: match.result === "win" ? "Win" : match.result === "loss" ? "Loss" : "Draw",
     time: match.timeLabel,
     rpDelta: match.rpDelta,

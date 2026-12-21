@@ -8,6 +8,9 @@ import type { RankResultPayload } from "@/lib/realtime/socket.types";
 
 /** Ask again while the result is still being worked out (the server also pushes it once it is in). */
 const RETRY_MS = [600, 1_200, 2_000, 3_000, 5_000, 8_000, 12_000];
+/** A placement result waiting on another match (one left early that plays on): asked again until that one is in. */
+const WAITING_MS = 15_000;
+const WAITING_ASKS = 40;
 
 /**
  * The player's own result of a rated match: asked over the socket (guests have no HTTP identity for it), pushed
@@ -24,10 +27,20 @@ export function useRankResult(matchId: string | null, enabled = true, source: "r
     let done = false;
     let attempt = 0;
     let timer: number | null = null;
+    let waits = 0;
+    let waiting = false;
     const ask = () => { if (s.connected) s.emit("rank:result_get", { source, matchId }); };
     const again = () => {
       if (done || attempt >= RETRY_MS.length) return;
       timer = window.setTimeout(() => { attempt += 1; ask(); again(); }, RETRY_MS[attempt]);
+    };
+    // Runs on its own clock: an ask that gets no answer (an error, a rate limit) never ends it.
+    const waitTick = () => {
+      timer = null;
+      if (!waiting || waits >= WAITING_ASKS) return;
+      waits += 1;
+      ask();
+      timer = window.setTimeout(waitTick, WAITING_MS);
     };
     const onResult = (pushed: RankResultPayload) => {
       if (pushed.matchId !== matchId && (!alsoId || pushed.matchId !== alsoId)) return;
@@ -35,7 +48,15 @@ export function useRankResult(matchId: string | null, enabled = true, source: "r
       // A late "still working" answer never replaces a result that is already in.
       if (done && p.state === "pending") return;
       setResult(p);
-      if (p.state !== "pending") { done = true; if (timer !== null) window.clearTimeout(timer); }
+      if (p.state !== "pending") {
+        done = true;
+        const nowWaiting = p.state === "settled" && !p.placed && !!p.placement?.waiting;
+        if (!nowWaiting || !waiting) {
+          if (timer !== null) window.clearTimeout(timer);
+          timer = nowWaiting ? window.setTimeout(waitTick, WAITING_MS) : null;
+        }
+        waiting = nowWaiting;
+      }
       if (p.state === "settled") void queryClient?.invalidateQueries({ queryKey: OWN_BEST_RANK_KEY });
     };
     s.on("rank:result", onResult);

@@ -179,7 +179,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
   const tierKey = `tiers.${info.tier}` as MessageKey;
   const placing = !info.tier && !!info.placement && !hideRank;
   const ranked = (!!info.tier && !hideRank) || placing;
-  const placementLabel = placing ? onlineCopy(locale).guestProgress.placement(info.placement!.played + 1, info.placement!.needed) : '';
+  const placementLabel = placing ? onlineCopy(locale).guestProgress.placement(Math.min(info.placement!.played + 1, info.placement!.needed), info.placement!.needed) : '';
   const frame = loadout.frame ?? { kind: 'tier' as const, tier };
   // The game alone: "Quiz Match · Ranked" → "Quiz Match".
   const game = mode?.split(' · ')[0];

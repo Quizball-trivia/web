@@ -303,7 +303,7 @@ export function RecentMatchesSection({ matches, loading, error, isSelf }: { matc
         <div className="space-y-1.5">
           {visible.map((m) => {
             const nav = buildProfileNavTarget(router, m.opponentId, m.opponentIsAi, m.opponent);
-            const slug = m.competition === "auction" ? "auction" : "match";
+            const slug = m.competition === "auction" ? "auction" : m.game === "football_grid" ? "mini-football-grid" : "match";
             const competition = m.competition === "friendly"
               ? t("profileScreen.modeFriendly")
               : m.competition === "placement"

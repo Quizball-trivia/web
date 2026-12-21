@@ -285,7 +285,7 @@ export function ProfileSeason3({
 
   // RecentMatch only identifies ranked Kick Off results. Never attach those to another game's rank.
   const form = best?.slug === "match" && !ranksHidden && !recentMatchesLoading && !recentMatchesError
-    ? recentMatches.filter((match) => match.competition === "ranked").slice(0, 3).reverse()
+    ? recentMatches.filter((match) => match.mode === "ranked" && match.competition === "ranked").slice(0, 3).reverse()
         .map((match): FormResult => match.result === "Win" ? "W" : match.result === "Loss" ? "L" : "D")
     : [];
   const bestChip = ranksHidden || rankedProfileLoading ? null : best ? (
