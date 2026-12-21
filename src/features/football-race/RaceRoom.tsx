@@ -108,7 +108,7 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
                     {/* Scoreboard codes on phones (the lane is narrow); the full name on desktop and in every reveal. */}
                     <span className="block text-xs font-black uppercase leading-tight lg:hidden" style={poppins}>{s.nation.code ?? s.nation.id}</span>
                     <span className="hidden text-[11px] font-black uppercase leading-tight break-words lg:block" style={poppins}>{name}</span>
-                    {me && <span className="block text-[10px] font-bold leading-tight text-brand-yellow">{copy.you}</span>}
+                    <span className={cn("block truncate text-[10px] font-bold leading-tight", me ? "text-brand-yellow" : "text-white/80")}>{me ? copy.you : s.name}</span>
                     {s.status && <span className={cn("block text-[10px] font-bold leading-tight", s.status === "left" ? "text-brand-red-light" : "text-white/70")}>{s.status === "left" ? copy.seatLeft : copy.seatAway}</span>}
                   </span>
                 </div>
