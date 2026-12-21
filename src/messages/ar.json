@@ -4332,7 +4332,7 @@
     "receiptStreakEvery": "{days} أيام متتالية",
     "receiptDebut": "تم فتح شارة: الظهور الأول",
     "outcomeReplay": "سبق الدفع مقابل هذه اللعبة اليوم. لا يزال يوم المباراة يُحتسب.",
-    "outcomeGamesCap": "اكتملت الألعاب المدفوعة الست لليوم. لا يزال يوم المباراة يُحتسب.",
+    "outcomeGamesCap": "اكتملت الألعاب المدفوعة الأربع لليوم. لا يزال يوم المباراة يُحتسب.",
     "outcomeDailiesCap": "اكتملت التحديات اليومية المدفوعة الثلاثة لليوم. لا يزال يوم المباراة يُحتسب.",
     "outcomeNotEligible": "لم تُحتسب هذه اللعبة: يجب لعبها كما ينبغي.",
     "outcomeLeft": "لم تُحتسب هذه المباراة لأنك غادرتها.",
@@ -4380,7 +4380,13 @@
       "resetIn": "تتجدد التحديات اليومية خلال {time}",
       "nextBonus": "التالي: بعد {days} أيام",
       "perNewGame": "لكل لعبة جديدة"
-    }
+    },
+    "receiptStreakDay": "سلسلة Longshot: اليوم {days}",
+    "receiptRanked": "مباراة تصنيف",
+    "outcomeRankedLimit": "اكتملت مباريات التصنيف المدفوعة الثلاث لليوم. هذه المباراة ما زالت تُحتسب في تصنيفك.",
+    "goalStreakToday": "العب Longshot اليوم: اليوم {days} من سلسلتك يمنحك {coins} عملة",
+    "goalStreakNext": "حافظ على سلسلتك: اليوم {days} يمنحك {coins} عملة",
+    "goalStreakKeep": "عد غدًا: Longshot يمنحك {coins} عملة مجددًا"
   },
   "profileCollection": {
     "shelf": {
@@ -4462,7 +4468,7 @@
       "notOwned": "غير مملوك",
       "yourProgress": "تقدمك",
       "inYourCollection": "في مجموعتك",
-      "collectibles": "المقتنيات: \u2066{owned} / {total}\u2069",
+      "collectibles": "المقتنيات: ⁦{owned} / {total}⁩",
       "toEarn": "متبقي {n} لاكتسابها",
       "youOwnIt": "تملكه",
       "earned": "مكتسب"
@@ -4587,7 +4593,14 @@
       "today": "اليوم"
     },
     "cancel": "إلغاء",
-    "repairConfirmBody": "استعد سلسلتك عن الأيام التي فاتتك. أكمِل Longshot كل يوم للحفاظ عليها."
+    "repairConfirmBody": "استعد سلسلتك عن الأيام التي فاتتك. أكمِل Longshot كل يوم للحفاظ عليها.",
+    "startedTitle": "بدأت السلسلة",
+    "payEarned": "ربحت اليوم",
+    "payDay": "اليوم {days} من سلسلتك",
+    "payNext": "اليوم {days} يمنحك {coins} عملة",
+    "payTop": "أعلى مستوى: {coins} عملة كل يوم",
+    "payGrows": "كلما طالت سلسلتك زادت العملات: حتى {coins} في اليوم",
+    "payTomorrow": "غدًا"
   },
   "crates": {
     "title": "سحب الكأس",

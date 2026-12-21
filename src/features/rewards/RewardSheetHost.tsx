@@ -9,7 +9,8 @@ import { FINISH_EVENT } from "./finishEvents";
 import { ACCOUNT_MISMATCH, fetchGuestTray, fetchRewards, reportTimeZone, type FinishKey, type GuestTray, type RewardsState } from "./rewards.api";
 import { GuestTraySheet } from "./GuestTraySheet";
 import { peekGuestToken } from "@/lib/guest/guestSession";
-import { RewardSheet } from "./RewardSheet";
+import { RewardSheet, sheetHasContent } from "./RewardSheet";
+import { useLocale } from "@/contexts/LocaleContext";
 import { REWARDS_QUERY_KEY, rewardsQueryKey } from "./useRewards";
 import { useRewardOpening } from "./useRewardOpening";
 import { doneWaiting, dropWaitingOf, keepWaiting, waitingRewards } from "./waitingRewards";
@@ -46,6 +47,7 @@ export function RewardSheetHost() {
   const authStatus = useAuthStore((state) => state.status);
   const viewer = useAuthStore((state) => (state.status === "authenticated" ? state.user?.id ?? null : null));
   const queryClient = useQueryClient();
+  const { t } = useLocale();
   // One sheet at a time: a second finish while one is open waits for it to close. Each result is the account's that
   // finished it: only the signed-in viewer's are shown, and a sign-out or another account clears the rest.
   const [queue, setQueue] = useState<Array<{ owner: string; key: FinishKey; state: RewardsState }>>([]);
@@ -98,6 +100,8 @@ export function RewardSheetHost() {
       if (signedInAccount() !== owner) return; // another account signed in meanwhile: not its finish
       if (state.finish) {
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
+        // Nothing to tell at all (a rated result with no streak moment, and no sticker check to run): not queued.
+        if (!STICKERS_ENABLED && !sheetHasContent(state, (label) => label) && momentForFinish(state) === null) return doneWaiting({ owner, ...key });
         if (alive.current) setQueue((list) => [...list, { owner, key, state }]);
         return;
       }
@@ -194,6 +198,7 @@ export function RewardSheetHost() {
 
   const sheetKey = sheet ? `${sheet.finish?.source}:${sheet.finish?.ref}` : "";
   const open = useRewardOpening(tray && guest ? "tray" : entry ? `${entry.owner}:${sheetKey}` : null);
+  const moment = sheet && !momentDone.has(sheetKey) && !seen(`finish:${sheetKey}`) ? momentForFinish(sheet) : null;
   if (tray && guest) {
     const closeTray = () => { for (const key of tray.keys) doneWaiting({ owner: "guest", ...key }); setTray(null); };
     return <AnimatePresence>{open && <GuestTraySheet key="tray" tray={tray.tray} onClose={closeTray} />}</AnimatePresence>;
@@ -202,17 +207,21 @@ export function RewardSheetHost() {
     if (entry) doneWaiting({ owner: entry.owner, ...entry.key });
     setQueue((list) => list.filter((e) => e !== entry));
   };
-  const moment = sheet && !momentDone.has(sheetKey) && !seen(`finish:${sheetKey}`) ? momentForFinish(sheet) : null;
+  // A finish with nothing to tell on a sheet (a rated result: its own result screen showed its coins) still has its
+  // turn, for the streak moment and the Panini cards it may have brought; then it is done, with no empty sheet.
+  const nothingToTell = !!sheet && !sheetHasContent(sheet, t as unknown as (key: string, params?: Record<string, string | number>) => string);
   const closeMoment = () => {
     markSeen(`finish:${sheetKey}`);
-    setMomentDone((done) => new Set(done).add(sheetKey));
+    // The moment was all this finish had (no sheet to follow, no sticker check): it is done.
+    if (nothingToTell && !STICKERS_ENABLED) closeSheet();
+    else setMomentDone((done) => new Set(done).add(sheetKey));
   };
   // Keyed by viewer: on an account change the last account's sheet goes at once, without an exit animation.
   return (
     <AnimatePresence key={viewer ?? "none"} mode="wait">
       {!open ? null : moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
-        : sheet && STICKERS_ENABLED && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => setPaniniDone((done) => new Set(done).add(sheetKey))} />
-        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={closeSheet} />}
+        : sheet && STICKERS_ENABLED && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => (nothingToTell ? closeSheet() : setPaniniDone((done) => new Set(done).add(sheetKey)))} />
+        : sheet && !nothingToTell && <RewardSheet key={sheetKey} state={sheet} onClose={closeSheet} />}
     </AnimatePresence>
   );
 }

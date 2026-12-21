@@ -4332,7 +4332,7 @@
     "receiptStreakEvery": "{days} dias seguidos",
     "receiptDebut": "Insígnia desbloqueada: Estreia",
     "outcomeReplay": "Este jogo já foi pago hoje. Seu dia de jogo continua contando.",
-    "outcomeGamesCap": "As 6 partidas pagas de hoje já acabaram. Seu dia de jogo continua contando.",
+    "outcomeGamesCap": "As 4 partidas pagas de hoje já acabaram. Seu dia de jogo continua contando.",
     "outcomeDailiesCap": "Os 3 desafios diários pagos de hoje já acabaram. Seu dia de jogo continua contando.",
     "outcomeNotEligible": "Esta partida não contou: ela precisa ser jogada direito.",
     "outcomeLeft": "Esta partida não contou porque você saiu dela.",
@@ -4380,7 +4380,13 @@
       "resetIn": "Novos desafios em {time}",
       "nextBonus": "Próximo: {days} dias",
       "perNewGame": "por jogo novo"
-    }
+    },
+    "receiptStreakDay": "Sequência do Longshot: dia {days}",
+    "receiptRanked": "Jogo ranqueado",
+    "outcomeRankedLimit": "Os 3 jogos ranqueados pagos de hoje já acabaram. Este ainda conta para o seu ranking.",
+    "goalStreakToday": "Jogue o Longshot de hoje: o dia {days} da sua sequência paga {coins} moedas",
+    "goalStreakNext": "Mantenha a sequência: o dia {days} paga {coins} moedas",
+    "goalStreakKeep": "Volte amanhã: o Longshot paga {coins} moedas de novo"
   },
   "profileCollection": {
     "shelf": {
@@ -4587,7 +4593,14 @@
       "today": "Hoje"
     },
     "cancel": "Cancelar",
-    "repairConfirmBody": "Recupere sua sequência cobrindo os dias perdidos. Conclua o Longshot todos os dias para manter sua sequência."
+    "repairConfirmBody": "Recupere sua sequência cobrindo os dias perdidos. Conclua o Longshot todos os dias para manter sua sequência.",
+    "startedTitle": "Sequência iniciada",
+    "payEarned": "Ganho hoje",
+    "payDay": "Dia {days} da sua sequência",
+    "payNext": "O dia {days} paga {coins} moedas",
+    "payTop": "Nível máximo: {coins} moedas todos os dias",
+    "payGrows": "Paga mais a cada dia que você mantém a sequência, até {coins}",
+    "payTomorrow": "Amanhã"
   },
   "crates": {
     "title": "Sorteio da Copa",

@@ -4332,7 +4332,7 @@
     "receiptStreakEvery": "{days} jours d’affilée",
     "receiptDebut": "Badge débloqué : Débuts",
     "outcomeReplay": "Ce jeu a déjà été payé aujourd’hui. Ta journée compte quand même.",
-    "outcomeGamesCap": "Les 6 parties payées d’aujourd’hui sont terminées. Ta journée compte quand même.",
+    "outcomeGamesCap": "Les 4 parties payées d’aujourd’hui sont terminées. Ta journée compte quand même.",
     "outcomeDailiesCap": "Les 3 défis quotidiens payés d’aujourd’hui sont terminés. Ta journée compte quand même.",
     "outcomeNotEligible": "Cette partie n’a pas compté : il faut la jouer pour de vrai.",
     "outcomeLeft": "Cette partie n’a pas compté parce que tu l’as quittée.",
@@ -4380,7 +4380,13 @@
       "resetIn": "Nouveaux défis dans {time}",
       "nextBonus": "Prochain : {days} jours",
       "perNewGame": "par nouveau jeu"
-    }
+    },
+    "receiptStreakDay": "Série Longshot: jour {days}",
+    "receiptRanked": "Partie classée",
+    "outcomeRankedLimit": "Les 3 parties classées payées d’aujourd’hui sont terminées. Celle-ci compte quand même pour ton rang.",
+    "goalStreakToday": "Joue le Longshot du jour: le jour {days} de ta série rapporte {coins} pièces",
+    "goalStreakNext": "Garde ta série: le jour {days} rapporte {coins} pièces",
+    "goalStreakKeep": "Reviens demain: Longshot rapporte encore {coins} pièces"
   },
   "profileCollection": {
     "shelf": {
@@ -4587,7 +4593,14 @@
       "today": "Aujourd’hui"
     },
     "cancel": "Annuler",
-    "repairConfirmBody": "Rétablis ta série en couvrant les jours manqués. Termine Longshot chaque jour pour garder ta série."
+    "repairConfirmBody": "Rétablis ta série en couvrant les jours manqués. Termine Longshot chaque jour pour garder ta série.",
+    "startedTitle": "Série lancée",
+    "payEarned": "Gagné aujourd’hui",
+    "payDay": "Jour {days} de ta série",
+    "payNext": "Le jour {days} rapporte {coins} pièces",
+    "payTop": "Niveau maximum: {coins} pièces chaque jour",
+    "payGrows": "Rapporte plus chaque jour où tu gardes ta série, jusqu’à {coins}",
+    "payTomorrow": "Demain"
   },
   "crates": {
     "title": "Tirage de la Coupe",

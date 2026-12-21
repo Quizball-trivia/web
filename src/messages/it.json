@@ -4295,7 +4295,7 @@
     "receiptStreakEvery": "{days} giorni consecutivi",
     "receiptDebut": "Distintivo sbloccato: Esordio",
     "outcomeReplay": "Hai già ricevuto la ricompensa per questo gioco oggi. La tua giornata vale comunque.",
-    "outcomeGamesCap": "Hai completato le 6 partite con ricompensa di oggi. La tua giornata vale comunque.",
+    "outcomeGamesCap": "Hai completato le 4 partite con ricompensa di oggi. La tua giornata vale comunque.",
     "outcomeDailiesCap": "Hai completato i 3 giochi giornalieri con ricompensa di oggi. La tua giornata vale comunque.",
     "outcomeNotEligible": "Questa partita non è valida: devi giocarla correttamente.",
     "outcomeLeft": "Questa partita non vale perché l’hai abbandonata.",
@@ -4343,7 +4343,13 @@
       "resetIn": "Nuove missioni giornaliere tra {time}",
       "nextBonus": "Prossimo bonus: tra {days} giorni",
       "perNewGame": "per ogni nuovo gioco"
-    }
+    },
+    "receiptStreakDay": "Serie di Longshot: giorno {days}",
+    "receiptRanked": "Partita classificata",
+    "outcomeRankedLimit": "Hai completato le 3 classificate con ricompensa di oggi. Questa vale comunque per la tua classifica.",
+    "goalStreakToday": "Gioca lo Longshot di oggi: il giorno {days} della tua serie vale {coins} monete",
+    "goalStreakNext": "Mantieni la serie: il giorno {days} vale {coins} monete",
+    "goalStreakKeep": "Torna domani: Longshot vale di nuovo {coins} monete"
   },
   "profileCollection": {
     "shelf": {
@@ -4550,7 +4556,14 @@
     "skyDone": "Longshot completato",
     "skyHint": "Completa tutti e 7 i tiri di Longshot oggi per aggiungere un giorno alla serie. Il punteggio non conta.",
     "skyTitle": "Serie Longshot",
-    "freezePack": "3 protezioni della serie"
+    "freezePack": "3 protezioni della serie",
+    "startedTitle": "Serie iniziata",
+    "payEarned": "Guadagnato oggi",
+    "payDay": "Giorno {days} della tua serie",
+    "payNext": "Il giorno {days} vale {coins} monete",
+    "payTop": "Livello massimo: {coins} monete ogni giorno",
+    "payGrows": "Vale di più ogni giorno che mantieni la serie, fino a {coins}",
+    "payTomorrow": "Domani"
   },
   "crates": {
     "title": "Estrazione della Coppa",

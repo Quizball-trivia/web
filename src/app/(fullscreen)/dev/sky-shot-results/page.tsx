@@ -10,6 +10,13 @@ import { wordDailyCopy } from "@/features/wordgames/copy";
 import { SkyShotEnd, useWideScreen } from "@/features/sky-shot/SkyShotEnd";
 import type { SkyShotKickResult, SkyShotPrompt } from "@/features/sky-shot/skyShot.game";
 
+/** What the streak pays at a day count, as the server sends it (the real ladder). */
+const PAY_TIERS = [{ from: 1, coins: 300 }, { from: 3, coins: 400 }, { from: 7, coins: 500 }, { from: 14, coins: 650 }, { from: 30, coins: 800 }, { from: 60, coins: 1000 }];
+function payFor(days: number) {
+  const next = PAY_TIERS.find((tier) => tier.from > days);
+  return { today: PAY_TIERS.reduce((coins, tier) => (days >= tier.from ? tier.coins : coins), 300), todayDays: days, next: next ? { days: next.from, coins: next.coins, inDays: next.from - days } : null, tiers: PAY_TIERS };
+}
+
 const SkyShotScene = dynamic(() => import("@/features/sky-shot/SkyShotScene").then((m) => m.SkyShotScene), { ssr: false });
 
 // Invented-universe fixtures only (no real questions, answers or players: the web repo is public).
@@ -85,7 +92,7 @@ function Lab() {
       <div className="pointer-events-none absolute inset-0">
         <div className="relative mx-auto flex h-full max-w-lg flex-col px-4 pb-4 pt-3">
           <SkyShotEnd locale={locale} state={state} number={9} board={board} boardTitle={d.board.title} countdown={countdown ? "09:41:27" : null}
-            member={member} streak={member ? { current: streak, best: Math.max(streak, 9), playedToday: true } : null} practiceNote={d.practice}
+            member={member} streak={member ? { current: streak, best: Math.max(streak, 9), playedToday: true } : null} pay={member ? payFor(Math.max(1, streak)) : null} practiceNote={d.practice}
             signIn={(_placement, className, label) => <a href="#" className={className}>{label}</a>} copied={copied} promptText={(p) => (p ? p.question.en : "")}
             onShare={() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }} onArchive={() => undefined} onExit={() => undefined} exitLabel="Close" />
         </div>

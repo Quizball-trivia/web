@@ -36,17 +36,20 @@ export function useRewardsState(): RewardsState | null {
 
 type Translate = (key: never, params?: Record<string, string | number>) => string;
 
-/** The one next-goal line (PROGRESSION §2.3). */
-export function nextGoalText(t: Translate, goal: NextGoal): string {
+/** The one next-goal line: placement left, then today's Longshot, then the next streak day that pays more. */
+export function nextGoalText(t: Translate, goal: NextGoal): string | null {
   const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
   switch (goal.kind) {
     case "placement":
       return tr("rewards.goalPlacement", { count: goal.left });
-    case "matchday_today":
-      return tr("rewards.goalMatchdayToday", { number: goal.number, coins: goal.coins });
-    case "calendar":
-      return tr("rewards.goalCalendar", { number: goal.number, coins: goal.coins });
-    case "streak":
-      return tr("rewards.goalStreak", { days: goal.days, coins: goal.coins });
+    case "streak_today":
+      return tr("rewards.goalStreakToday", { days: goal.days, coins: goal.coins });
+    case "streak_next":
+      return tr("rewards.goalStreakNext", { days: goal.days, coins: goal.coins });
+    case "streak_keep":
+      return tr("rewards.goalStreakKeep", { coins: goal.coins });
+    default:
+      // A goal from a backend of before the streak paid by the day: its numbers no longer hold, so nothing is said.
+      return null;
   }
 }
