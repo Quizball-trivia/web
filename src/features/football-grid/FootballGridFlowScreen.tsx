@@ -57,6 +57,9 @@ import { AuctionAudioControl } from '@/features/auction/components/shared/Auctio
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { KickoffCountdownOverlay } from '@/features/possession/components/KickoffCountdownOverlay';
 import { MatchHudAvatar } from '@/features/possession/components/MatchHudPrimitives';
+import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { useRankResult } from '@/features/online-kit/useRankResult';
+import { GridShowdown } from './GridShowdown';
 import { ShowdownScreen } from '@/components/ShowdownScreen';
 import { cn } from '@/lib/utils';
 import {
@@ -2771,6 +2774,10 @@ export function FootballGridFlowScreen() {
   const [answer, setAnswer] = useState('');
   const [showQuit, setShowQuit] = useState(false);
   // The match this player has already seen the showdown intro for.
+  // Grid settles once per series, under its series id, even for a one-board series.
+  const finishedSeries = grid.completed?.series ?? grid.series;
+  const gridRank = useRankResult(grid.completed && (!finishedSeries || finishedSeries.finished)
+    ? finishedSeries?.seriesId ?? grid.completed.matchId : null, SEASON_3_ENABLED && source === 'matchmaking', 'grid');
   const [showdownMatchId, setShowdownMatchId] = useState<string | null>(null);
   const viewedRef = useRef(false);
   const engagementEndedRef = useRef(false);
@@ -2986,6 +2993,10 @@ export function FootballGridFlowScreen() {
     if (firstGame && grid.opponent && showdownMatchId !== grid.state.matchId) {
       const opponent = grid.opponent;
       const matchId = grid.state.matchId;
+      if (SEASON_3_ENABLED) return (
+        <GridShowdown matchId={matchId} rated={source === 'matchmaking'} selfUserId={selfUserId} opponent={opponent}
+          selfName={player.username} selfLook={player.avatarCustomization ?? { base: player.avatar }} onComplete={() => setShowdownMatchId(matchId)} />
+      );
       return (
         <ShowdownScreen
           matchType={source === 'matchmaking' ? 'ranked' : 'friendly'}
@@ -3111,11 +3122,12 @@ export function FootballGridFlowScreen() {
             myScore={myClaims}
             theirScore={theirClaims}
           />
+          {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
             <GridRewardChips
               xp={grid.completed.rewards.xp}
               tp={grid.completed.rewards.tp ?? 0}
-              coins={grid.completed.rewards.coins}
+              coins={gridRank?.state === 'settled' && gridRank.coins ? 0 : grid.completed.rewards.coins}
             />
           )}
           </div>

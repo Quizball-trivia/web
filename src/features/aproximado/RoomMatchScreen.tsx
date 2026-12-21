@@ -26,6 +26,8 @@ import { RoomConnecting } from "@/features/room/RoomConnecting";
 import { MotionConfig } from "motion/react";
 import { RoomStage } from "@/features/wordgames/RoomStage";
 import { SEASON_3_ENABLED } from "@/lib/config";
+import { useRoomShowdown } from "@/features/room/roomShowdown";
+import { RoomShowdown } from "@/features/showdown/RoomShowdown";
 import { closestStage } from "./closest.stage";
 import { roomClosestView } from "./closest.view";
 
@@ -78,6 +80,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
   const rank = useRankResult(snapshot?.matchId ?? "", Boolean(online) && snapshot?.status === "completed");
   const roomPath = snapshot?.lobbyId && lobby?.lobbyId === snapshot.lobbyId && lobby.inviteCode ? `/friend/room/${lobby.inviteCode}?source=rematch` : online ? onlineQueuePath(online) : "/play/friend";
   const view = useMemo(() => (snapshot ? toRoomView(snapshot) : null), [snapshot]);
+  const showdownOn = useRoomShowdown(snapshot, Boolean(fatal || error));
   // Out of a live match (left it, or left out at the gate): the room screen shows the room, not a "preparing" hand-off.
   const setSittingOut = useFriendRoomHandoffStore((state) => state.setSittingOut);
   const sittingOut = Boolean(snapshot && snapshot.lobbyId && (snapshot.status === "ready" || snapshot.status === "active") && !snapshot.me.active);
@@ -135,6 +138,8 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     return <OnlineMatchEnded snapshot={snapshot} locale={locale} onFindNew={toRoom} onExit={exit} />;
   } else if (snapshot.status === "cancelled") {
     body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
+  } else if (showdownOn) {
+    return <RoomShowdown snapshot={snapshot} fallbackName={`${copy.brandA} ${copy.brandB}`} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
   } else if (snapshot.status === "ready") {

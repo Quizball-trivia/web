@@ -15,6 +15,7 @@ import { CountryFlag } from '@/components/CountryFlag';
 import type { ShowdownScreen } from '@/components/ShowdownScreen';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { useLocale } from '@/contexts/LocaleContext';
+import { FormPills as SharedFormPills } from '@/features/flair/FormPills';
 import { WovenTag, WovenTitleLabel, type TagFamily } from '@/features/awards/art/completion';
 import { TROPHIES } from '@/features/awards/art/trophies';
 import { HonourCard } from '@/features/awards/card/HonourCard';
@@ -27,6 +28,7 @@ import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import { METAL as FRAME_METAL } from '@/features/flair/art/flatFrames';
 import { TIERS, seasonMetal, type Tier } from '@/features/flair/catalog';
 import { clubOf } from '@/features/leaderboard/boards';
+import { onlineCopy } from '@/features/online-kit/copy';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
 import { HZ } from '@/features/stadiums/art/kit';
 import { StadiumArt } from '@/features/stadiums/art/StadiumArt';
@@ -39,9 +41,9 @@ import { isCompletion, specialAward, specialLabel, tagFamily, type ShowdownLoado
 import { MOVE_LOOP, MovingFigure } from './moves';
 
 type V1Props = ComponentProps<typeof ShowdownScreen>;
-export type PlayerInfo = NonNullable<V1Props['playerInfo']>;
+export type PlayerInfo = NonNullable<V1Props['playerInfo']> & { placement?: { played: number; needed: number } };
 export type Layout = 'horizontal' | 'vertical';
-export type Design = 'a' | 'b' | 'c' | 'd' | 'e';
+export type Design = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 export const DESIGNS: { id: Design; name: string }[] = [
   { id: 'a', name: 'A · Panorama' },
   { id: 'b', name: 'B · Line-up' },
@@ -103,6 +105,10 @@ export interface Side {
   tierLabel: string;
   ranked: boolean;
   rp?: number;
+  /** The rating as shown, in the player's language: "1.240 Elo" in German. */
+  rpText?: string;
+  /** The rating's unit ("Elo"). */
+  unit: string;
   flag: string | null;
   club: ReturnType<typeof clubOf>;
   clubId: string | null;
@@ -121,6 +127,8 @@ export interface Side {
   rankText: string;
   rankGame: string;
   badgeCount: number;
+  /** 2: the tier and the Elo on two lines, when both don't fit on one (set by the panel that measured it). */
+  rankLines?: 1 | 2;
 }
 
 const isTier = (t: string | undefined): t is Tier => !!t && (TIERS as readonly string[]).includes(t);
@@ -165,11 +173,13 @@ function paletteOf(frame: FrameRef, frameId: string | undefined): { palette: Pal
 }
 
 export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' | 'opponent', showPing: boolean, mode?: string): Side {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const hideRank = useHideRank();
   const tier: Tier = isTier(info.tier) ? info.tier : 'Academy';
   const tierKey = `tiers.${info.tier}` as MessageKey;
-  const ranked = !!info.tier && !hideRank;
+  const placing = !info.tier && !!info.placement && !hideRank;
+  const ranked = (!!info.tier && !hideRank) || placing;
+  const placementLabel = placing ? onlineCopy(locale).guestProgress.placement(Math.min(info.placement!.played + 1, info.placement!.needed), info.placement!.needed) : '';
   const frame = loadout.frame ?? { kind: 'tier' as const, tier };
   // The game alone: "Quiz Match · Ranked" → "Quiz Match".
   const game = mode?.split(' · ')[0];
@@ -179,9 +189,11 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
     name: info.username,
     look: info.avatarCustomization ?? { base: info.avatar || 'avatar-1' },
     tier,
-    tierLabel: ranked ? (t(tierKey) === tierKey ? info.tier! : t(tierKey)) : '',
+    tierLabel: placing ? placementLabel : ranked ? (t(tierKey) === tierKey ? info.tier! : t(tierKey)) : '',
     ranked,
-    rp: ranked ? info.rankPoints : undefined,
+    rp: ranked && !placing ? info.rankPoints : undefined,
+    rpText: ranked && !placing && info.rankPoints !== undefined ? `${new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).format(info.rankPoints)} ${onlineCopy(locale).result.rp}` : undefined,
+    unit: onlineCopy(locale).result.rp,
     flag: normalizeCountryCode(info.countryCode ?? info.country),
     club: clubOf(clubId),
     clubId,
@@ -195,7 +207,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
     night: loadout.night ?? true,
     ball: loadout.ball ?? 'classic',
     ...paletteOf(frame, loadout.frameId),
-    rankText: ranked ? [t(tierKey) === tierKey ? info.tier! : t(tierKey), game].filter(Boolean).join(' · ') : '',
+    rankText: placing ? placementLabel : ranked ? [t(tierKey) === tierKey ? info.tier! : t(tierKey), game].filter(Boolean).join(' · ') : '',
     rankGame: game ?? '',
     badgeCount: Math.max(loadout.badgeCount ?? 0, (loadout.badges ?? []).length),
   };
@@ -248,7 +260,7 @@ export function TitleSlot({ s, size }: { s: Side; size: number }) {
 export function ClubSlot({ s, size, crest = true }: { s: Side; size: number; crest?: boolean }) {
   return (
     <span className="flex min-w-0 items-center" style={{ gap: size * 0.45 }} data-showdown-club={s.club?.id ?? 'none'}>
-      {crest && <span className="flex shrink-0 items-center justify-center" style={{ width: size * 1.4, height: size * 1.4 }}><BoardBadge kind="club" value={s.club?.id ?? ''} className="size-full" /></span>}
+      {crest && s.club && <span className="flex shrink-0 items-center justify-center" style={{ width: size * 1.4, height: size * 1.4 }}><BoardBadge kind="club" value={s.club?.id ?? ''} className="size-full" /></span>}
       {s.club && <span className="min-w-0 truncate font-poppins font-semibold leading-none text-white/80" style={{ fontSize: size }}>{s.club.label}</span>}
     </span>
   );
@@ -301,11 +313,7 @@ export function FormPills({ s, size }: { s: Side; size: number }) {
   if (s.form.length === 0) return null;
   return (
     <span className="inline-flex" style={{ gap: size * 0.2 }} data-showdown-form>
-      {s.form.map((r, k) => (
-        <span key={k} title={r === 'W' ? 'Win' : r === 'L' ? 'Loss' : 'Draw'}
-          className={cn('flex items-center justify-center rounded-[5px] font-poppins font-semibold leading-none text-white', r === 'W' ? 'bg-brand-green' : r === 'L' ? 'bg-brand-red' : 'bg-brand-slate')}
-          style={{ width: size, height: size, fontSize: size * 0.55 }}>{r}</span>
-      ))}
+      <SharedFormPills form={s.form} size={size} />
     </span>
   );
 }
@@ -327,14 +335,20 @@ const GAME_SHORT: Record<string, string> = {
   'Closest Wins': 'Closest', 'Name Chain': 'Chain', 'Football Grid': 'Grid',
 };
 
-/** The rank in this game, never cut: tier · game · RP when it fits, else tier · short game · RP, tier · RP, tier. */
-export function TierPill({ s, h }: { s: Side; h: number }) {
+/** The rank in this game, never cut: tier · game · Elo when it fits, else tier · short game · Elo, tier · Elo; on two lines (`rankLines`) the Elo has its own. */
+export function TierPill({ s, h, align = 'start' }: { s: Side; h: number; align?: 'start' | 'center' | 'end' }) {
   const wrap = useRef<HTMLSpanElement>(null);
   const measure = useRef<HTMLSpanElement>(null);
   const [step, setStep] = useState(0);
+  // A tier too long even alone (a long word at 320 px) is set a little smaller rather than cut.
+  const [shrink, setShrink] = useState(1);
   const short = GAME_SHORT[s.rankGame] ?? s.rankGame;
-  const rp = s.rp !== undefined ? `${s.rp.toLocaleString('en-US')} RP` : '';
-  const steps = [[s.tierLabel, s.rankGame, rp], [s.tierLabel, short, rp], [s.tierLabel, rp], [s.tierLabel]]
+  const rp = ratingText(s);
+  // Two lines: the Elo under the tier. A card with no Elo to show keeps the second line empty, level with its neighbours'.
+  const two = s.rankLines === 2;
+  const split = two && !!rp;
+  const top = split ? '' : rp;
+  const steps = [[s.tierLabel, s.rankGame, top], [s.tierLabel, short, top], [s.tierLabel, top], [s.tierLabel]]
     .map((p) => p.filter(Boolean).join(' · '));
   const key = steps.join('|');
   useLayoutEffect(() => {
@@ -342,8 +356,11 @@ export function TierPill({ s, h }: { s: Side; h: number }) {
     const m = measure.current;
     if (!box || !m) return;
     const fit = () => {
-      const i = [...m.children].findIndex((k) => (k as HTMLElement).offsetWidth <= box.clientWidth + 0.5);
-      setStep(i < 0 ? m.children.length - 1 : i);
+      const kids = [...m.children] as HTMLElement[];
+      const i = kids.findIndex((k) => k.offsetWidth <= box.clientWidth + 0.5);
+      setStep(i < 0 ? kids.length - 1 : i);
+      const pad = 20;
+      setShrink(i < 0 ? Math.max(0.72, (box.clientWidth - pad - 1) / Math.max(1, kids[kids.length - 1].offsetWidth - pad)) : 1);
     };
     const ro = new ResizeObserver(fit);
     ro.observe(box);
@@ -351,15 +368,35 @@ export function TierPill({ s, h }: { s: Side; h: number }) {
   }, [key]);
   if (!s.ranked) return null;
   const pill = cn(pillCls, 'bg-brand-yellow px-2.5 text-surface-page');
-  const style = { height: h, fontSize: Math.max(11, h * 0.46) };
+  const style = { height: h, fontSize: rankFont(h) };
   return (
-    <span ref={wrap} className="relative flex min-w-0 max-w-full overflow-hidden">
+    <span ref={wrap} className={cn('relative flex min-w-0 max-w-full overflow-hidden', two && 'flex-col', two && { start: 'items-start', center: 'items-center', end: 'items-end' }[align])} style={two ? { gap: RANK_LINE_GAP } : undefined}>
       <span ref={measure} className="pointer-events-none invisible absolute left-0 top-0 flex w-max flex-col items-start" aria-hidden>
         {steps.map((t, i) => <span key={i} className={pill} style={style}>{t}</span>)}
       </span>
-      <span className={cn(pill, 'min-w-0 max-w-full')} style={style} data-showdown-rp data-rank-step={step}>{steps[step]}</span>
+      <span className={cn(pill, 'min-w-0 max-w-full')} style={shrink < 1 ? { ...style, fontSize: rankFont(h) * shrink } : style} data-showdown-rp data-rank-step={step}>{steps[step]}</span>
+      {split ? <span className={cn(pillCls, 'max-w-full border border-brand-yellow/70 bg-surface-page/80 px-2.5 text-brand-yellow')} style={style} data-showdown-elo>{rp}</span>
+        : two && <span style={{ height: h }} aria-hidden />}
     </span>
   );
+}
+
+const RANK_LINE_GAP = 3;
+const rankFont = (h: number) => Math.max(11, h * 0.46);
+
+/** Whether "tier · Elo" needs two lines in a rank row `width` wide (the pill's own font, measured in the page). */
+const ratingText = (s: Side) => (s.rp === undefined ? '' : s.rpText ?? `${s.rp.toLocaleString('en-US')} ${s.unit}`);
+
+export function rankNeedsTwoLines(s: Side, pillH: number, width: number): boolean {
+  if (!s.ranked || s.rp === undefined || width <= 0 || typeof document === 'undefined') return false;
+  const probe = document.createElement('span');
+  probe.className = cn(pillCls, 'bg-brand-yellow px-2.5 font-poppins');
+  Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', left: '-9999px', top: '0', height: `${pillH}px`, fontSize: `${rankFont(pillH)}px` });
+  probe.textContent = [s.tierLabel, ratingText(s)].join(' · ');
+  document.body.appendChild(probe);
+  const wide = probe.offsetWidth;
+  probe.remove();
+  return wide > width + 0.5;
 }
 
 /** A fixed-height slot row: its content truncates, an empty slot keeps the height. */
@@ -424,7 +461,7 @@ export function SideCard({ s, scene, figure = true, mirror = false, className }:
   const frameOverride = cloth ? <>{inBox(cloth, fill)}{l.frameOverride}</> : l.frameOverride;
   return (
     <HonourCard frame={s.frame} frameOverride={frameOverride} scene={cloth ? undefined : fill} look={s.look} tierLabel={s.tierLabel}
-      rpLabel={s.ranked && s.rp !== undefined ? `${s.rp}RP` : undefined} country={s.flag} club={figure || l.hold ? s.clubId : null} hold={l.hold}
+      rpLabel={s.ranked && s.rp !== undefined ? ratingText(s) : undefined} country={s.flag} club={figure || l.hold ? s.clubId : null} hold={l.hold}
       boots={l.boots} gloves={l.gloves} armband={l.armband} kit={l.kit} mirror={mirror}
       sleeve={figure ? <Fig s={s} className="absolute inset-0" /> : undefined}
       className={cn(figure ? '[&_[data-card-figure]>:first-child]:invisible' : '[&_[data-card-figure]]:hidden [&_[data-card-hold]]:hidden', className)} />
@@ -563,12 +600,11 @@ export function AppBackground() {
   );
 }
 
-/** "Ranked 1v1" and "Kickoff", localised. */
 /** The match kind ("Ranked 1v1", or just "1v1" when the mode already says it) and the kickoff word. */
 export function useKind(ranked: boolean, mode?: string) {
   const { t } = useLocale();
   const named = !!mode && mode.includes(' · ');
-  return { kind: <span>{!named && <>{ranked ? t('showdown.ranked') : t('showdown.friendly')} </>}<span className="text-brand-blue-light">1v1</span></span>, kickoff: t('showdown.kickoff') };
+  return { kind: <span>{!named && <>{ranked ? t('showdown.ranked') : t('showdown.friendly')} </>}<bdi className="text-brand-blue-light">1v1</bdi></span>, kickoff: t('showdown.kickoff') };
 }
 
 /** The VS disc (flat, a ring in the page colour). */
@@ -632,6 +668,8 @@ export interface DesignProps {
   h: number;
   /** Phones: the info panel as a low strip on the half's bottom edge, or a compact card in a lower corner. */
   mobilePanel?: MobilePanel;
+  /** What the match is worth to you (design a). */
+  stakes?: ReactNode;
 }
 export type MobilePanel = 'strip' | 'corner';
 
@@ -663,10 +701,10 @@ export const showSize = (u: number, k: Partial<ShowSize> = {}): ShowSize => ({
 });
 
 /** The content of one showcase row. */
-export function ShowItem({ s, k, z, end = false, pingLabel }: { s: Side; k: RowKey; z: ShowSize; end?: boolean; pingLabel: string }): ReactNode {
+export function ShowItem({ s, k, z, end = false, center = false, pingLabel }: { s: Side; k: RowKey; z: ShowSize; end?: boolean; center?: boolean; pingLabel: string }): ReactNode {
   switch (k) {
     case 'name': return <NameSlot s={s} size={z.name} className={end ? 'flex-row-reverse' : undefined} />;
-    case 'rank': return s.ranked ? <TierPill s={s} h={z.pill} /> : null;
+    case 'rank': return s.ranked ? <TierPill s={s} h={z.pill} align={center ? 'center' : end ? 'end' : 'start'} /> : null;
     case 'title': return <TitleSlot s={s} size={z.text} />;
     case 'award': return <SpecialSlot s={s} h={z.chip} text={Math.max(11, z.chip * 0.42)} />;
     case 'badges': return s.badges.length ? <Medals s={s} size={z.medal} /> : null;
@@ -675,20 +713,20 @@ export function ShowItem({ s, k, z, end = false, pingLabel }: { s: Side; k: RowK
   }
 }
 
-export const rowHeight = (k: RowKey, z: ShowSize) =>
-  k === 'name' ? Math.round(z.name * 1.25) : k === 'award' || k === 'title' ? z.chip + 2 : k === 'badges' ? Math.max(z.medal, z.row) + 2 : k === 'form' || k === 'rank' ? Math.max(z.pill, z.row) + 2 : z.row;
+export const rowHeight = (k: RowKey, z: ShowSize, s?: Side) =>
+  k === 'rank' && s?.rankLines === 2 ? (Math.max(z.pill, z.row) + 2) * 2 + RANK_LINE_GAP : k === 'name' ? Math.round(z.name * 1.25) : k === 'award' || k === 'title' ? z.chip + 2 : k === 'badges' ? Math.max(z.medal, z.row) + 2 : k === 'form' || k === 'rank' ? Math.max(z.pill, z.row) + 2 : z.row;
 
 /**
  * The showcase rows, stacked (or in two columns after the name). Every row keeps its height when empty. Rows tick in
  * from `delay`, `step` apart, so both sides fill in step.
  */
-export function ShowcaseRows({ s, z, end = false, pingLabel, keys = ALL_ROWS, delay = 1, step = 0.07, reduce = false, columns = 1, className }: {
-  s: Side; z: ShowSize; end?: boolean; pingLabel: string; keys?: RowKey[]; delay?: number; step?: number; reduce?: boolean; columns?: 1 | 2; className?: string;
+export function ShowcaseRows({ s, z, end = false, center = false, pingLabel, keys = ALL_ROWS, delay = 1, step = 0.07, reduce = false, columns = 1, className }: {
+  s: Side; z: ShowSize; end?: boolean; center?: boolean; pingLabel: string; keys?: RowKey[]; delay?: number; step?: number; reduce?: boolean; columns?: 1 | 2; className?: string;
 }) {
   const row = (k: RowKey, i: number) => (
     <motion.div key={k} initial={reduce ? { opacity: 0 } : { opacity: 0, x: end ? 10 : -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: delay + i * step, duration: 0.24 }}
-      className={cn('flex w-full min-w-0 items-center overflow-hidden', end && 'justify-end')} style={{ height: rowHeight(k, z) }} data-showdown-row={k}>
-      <ShowItem s={s} k={k} z={z} end={end} pingLabel={pingLabel} />
+      className={cn('flex w-full min-w-0 items-center overflow-hidden', center ? 'justify-center' : end && 'justify-end')} style={{ height: rowHeight(k, z, s) }} data-showdown-row={k}>
+      <ShowItem s={s} k={k} z={z} end={end} center={center} pingLabel={pingLabel} />
     </motion.div>
   );
   if (columns === 2) {
@@ -707,7 +745,7 @@ export function ShowcaseRows({ s, z, end = false, pingLabel, keys = ALL_ROWS, de
     );
   }
   return (
-    <div className={cn('flex min-w-0 flex-col', end ? 'items-end' : 'items-start', className)} style={{ gap: z.gap }} data-showdown-rows data-align={end ? 'end' : 'start'}>
+    <div className={cn('flex min-w-0 flex-col', center ? 'items-center' : end ? 'items-end' : 'items-start', className)} style={{ gap: z.gap }} data-showdown-rows data-align={center ? 'center' : end ? 'end' : 'start'}>
       {keys.map(row)}
     </div>
   );

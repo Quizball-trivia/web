@@ -24,6 +24,8 @@ import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import { isZoneQueuedMatch } from "@/features/zone-match/queuedMatch";
 import type { WordSeat } from "./party";
 import { ROOM_STAGE_MAX_SEATS, RoomStage, type RoomStageSpec } from "./RoomStage";
+import { useRoomShowdown } from "@/features/room/roomShowdown";
+import { RoomShowdown } from "@/features/showdown/RoomShowdown";
 import { Brand, Frame, poppins } from "./ui";
 
 export type RoomConnection<C> = ReturnType<typeof useRoomConnection<C>>;
@@ -158,6 +160,9 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
   const exit = () => router.push("/play");
   const quiet = "h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase";
 
+  // Season 3: a 1v1 opens on the showdown while the gate is open (the seat says ready after it: see roomShowdown).
+  const showdownOn = useRoomShowdown(snapshot, Boolean(fatal || error || screens.ReadyGate));
+
   const backdrop = screens.backdrop;
   const sceneOn = !!backdrop && !fatal && backdrop.shows(matchId ?? snapshot?.matchId ?? null, snapshot, view);
 
@@ -197,6 +202,8 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null }: { room: R
     body = <AproximadoNotice kind="cancelled" locale={locale} onRoom={toRoom} roomLabel={roomLabel} message={view && screens.cancelled ? screens.cancelled(view, locale, snapshot) : null} />;
   } else if (snapshot.status === "ready" && !snapshot.me.active) {
     body = <AproximadoNotice kind="left" locale={locale} onRoom={toRoom} roomLabel={roomLabel} />;
+  } else if (showdownOn) {
+    results = <RoomShowdown snapshot={snapshot} fallbackName={screens.brand(locale).join(" ")} />;
   } else if (snapshot.status === "ready" && screens.ReadyGate) {
     body = (
       <screens.ReadyGate snapshot={snapshot} seconds={screens.clockless ? null : gateSeconds} error={error ? copy.errors[error] ?? copy.errors.default : null}

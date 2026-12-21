@@ -12,7 +12,7 @@ const RETRY_MS = [600, 1_200, 2_000, 3_000, 5_000, 8_000, 12_000];
  * by the server when the settlement lands, and asked again a few times in between. Null until the first answer;
  * `unrated` for a match that was never ranked (a friend room).
  */
-export function useRankResult(matchId: string | null, enabled = true): RankResultPayload | null {
+export function useRankResult(matchId: string | null, enabled = true, source: "room" | "grid" = "room"): RankResultPayload | null {
   const [result, setResult] = useState<RankResultPayload | null>(null);
   useEffect(() => {
     if (!matchId || !enabled) return;
@@ -20,13 +20,13 @@ export function useRankResult(matchId: string | null, enabled = true): RankResul
     let done = false;
     let attempt = 0;
     let timer: number | null = null;
-    const ask = () => { if (s.connected) s.emit("rank:result_get", { source: "room", matchId }); };
+    const ask = () => { if (s.connected) s.emit("rank:result_get", { source, matchId }); };
     const again = () => {
       if (done || attempt >= RETRY_MS.length) return;
       timer = window.setTimeout(() => { attempt += 1; ask(); again(); }, RETRY_MS[attempt]);
     };
     const onResult = (p: RankResultPayload) => {
-      if (p.matchId !== matchId) return;
+      if (p.source !== source || p.matchId !== matchId) return;
       // A late "still working" answer never replaces a result that is already in.
       if (done && p.state === "pending") return;
       setResult(p);
@@ -42,6 +42,6 @@ export function useRankResult(matchId: string | null, enabled = true): RankResul
       s.off("rank:result", onResult);
       s.off("connect", ask);
     };
-  }, [matchId, enabled]);
-  return result?.matchId === matchId ? result : null;
+  }, [matchId, enabled, source]);
+  return enabled && result?.source === source && result.matchId === matchId ? result : null;
 }

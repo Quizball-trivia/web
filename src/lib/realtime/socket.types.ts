@@ -1863,6 +1863,7 @@ export interface DuelFoundPayload {
 export type RoomStatus = 'ready' | 'active' | 'completed' | 'cancelled';
 
 export interface RoomSeatPayload {
+  country?: string | null;
   /** The admitted seat (0..n-1), null until the ready gate closes (and for a player left out). */
   seat: number | null;
   /** Join order in the room. */
@@ -2024,7 +2025,7 @@ export interface ClientToServerEvents {
   'room:search_start': (data: { game: string; searchId: string; locale?: string }) => void;
   'room:search_cancel': (data: { searchId: string | null }) => void;
   'room:search_sync': () => void;
-  'rank:result_get': (data: { source: 'room'; matchId: string }) => void;
+  'rank:result_get': (data: { source: 'room' | 'grid'; matchId: string }) => void;
   'grid:search_start': (data?: FootballGridSearchStartPayload) => void;
   /** `attemptId`: the screen's id for this start (older screens send nothing). */
   'zone:search_start': (data?: { attemptId: string }) => void;

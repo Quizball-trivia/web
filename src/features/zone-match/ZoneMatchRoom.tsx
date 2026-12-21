@@ -8,7 +8,7 @@
  */
 
 import { useLocale } from '@/contexts/LocaleContext';
-import { RankResultChip } from '@/features/online-kit/RankResultPanel';
+import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -531,7 +531,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <FullTime
       rankResult={rank && rank.state !== 'unrated' ? (
         <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
-          <RankResultChip result={rank} locale={locale} returnTo="/ranked2" />
+          <RankResultPanel className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
         </div>
       ) : null}
       state={view.match}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { markSeason3Return } from '@/features/season3/season3.repo';
 import { toast } from "sonner";
 import { MatchmakingMapScreen } from "@/components/match/MatchmakingMapScreen";
-import { ShowdownScreen } from "@/components/ShowdownScreen";
+import { QuizMatchShowdown } from "@/features/showdown/QuizMatchShowdown";
 import { RankedCategoryBlockingScreen } from "@/features/play/RankedCategoryBlockingScreen";
 import { RealtimeResultsScreen } from "./RealtimeResultsScreen";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
@@ -859,7 +859,7 @@ export function GameStageRouter({ partner }: { partner?: GameStageRouterPartnerM
     const oppCountry = oppInfo?.country ?? oppGeo?.country ?? oppGeo?.countryName ?? oppGeo?.country_name;
     const oppCountryCode = oppInfo?.countryCode ?? oppGeo?.countryCode ?? oppGeo?.country_code;
     return (
-      <ShowdownScreen
+      <QuizMatchShowdown
         matchType={showdownType}
         playerUsername={player.username}
         playerAvatar={playerGameAvatar}

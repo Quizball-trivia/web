@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ShowdownScreen } from '@/components/ShowdownScreen';
+import { QuizMatchShowdown } from '@/features/showdown/QuizMatchShowdown';
 import { Volume2, VolumeX } from 'lucide-react';
 import { isMuted as getIsMuted, toggleMute } from '@/lib/sounds/gameSounds';
 import { useRealtimeMatchStore } from '@/stores/realtimeMatch.store';
@@ -511,7 +511,7 @@ export function RankedCategoryBlockingScreen() {
 
   if (showShowdown) {
     return (
-      <ShowdownScreen
+      <QuizMatchShowdown
         matchType="ranked"
         playerUsername={player.username}
         playerAvatar={playerResolvedAvatar}
