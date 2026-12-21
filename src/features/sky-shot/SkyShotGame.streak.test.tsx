@@ -96,6 +96,19 @@ describe("Longshot: the streak moment plays before the result", () => {
     expect(seenKeys.has("finish:sky_shot:run-1")).toBe(true);
   });
 
+  it("the moment goes with its run: another account's run arriving under it brings the HUD back, never an empty stadium", async () => {
+    const view = await lastKick();
+    fireEvent.click(finishButton()!);
+    expect(moment()).not.toBeNull();
+    // Signed out in another tab: the page now holds a guest's own unfinished run.
+    daily.current = { ...hook(false, "guest"), run: { run: { id: "run-2", version: 1 } } };
+    view.rerender(<SkyShotGame locale="en" onExit={() => undefined} />);
+    await flush(50);
+    expect(moment()).toBeNull();
+    expect(document.querySelector("[data-daily-score]")).not.toBeNull();
+    expect(setView).not.toHaveBeenCalled();
+  });
+
   it("a finish that did not add a streak day (a second run, an old day) goes straight to the result", async () => {
     api.fetchRewards.mockResolvedValue(rewards(false));
     await lastKick();

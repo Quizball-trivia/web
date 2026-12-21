@@ -178,7 +178,9 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   const owner = daily.owner;
   const justFinished = member && finished && runId !== null && liveRun === runId;
   const [streakMoment, setStreakMoment] = useState<{ run: string; data: StreakMomentData } | null>(null);
-  const [momentOpen, setMomentOpen] = useState(false);
+  // The run whose moment is on screen. Kept by run: if that run is no longer this page's (another account signed in
+  // in another tab) the moment is gone with it and the HUD is back, never an empty stadium with no way out.
+  const [momentRun, setMomentRun] = useState<string | null>(null);
   useEffect(() => {
     if (!justFinished || !runId) return;
     const key = `finish:sky_shot:${runId}`;
@@ -201,9 +203,10 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     return () => { cancelled = true; };
   }, [justFinished, runId, owner]);
   const readyMoment = streakMoment && streakMoment.run === runId ? streakMoment.data : null;
+  const momentOpen = momentRun !== null && momentRun === runId && readyMoment !== null;
   const closeMoment = () => {
     if (runId) markSeen(`finish:sky_shot:${runId}`);
-    setMomentOpen(false);
+    setMomentRun(null);
     setStreakMoment(null);
     daily.setView("end");
   };
@@ -446,7 +449,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
                 )}
                 {settled.total !== null && <p className="mt-3 text-xs text-white/50">{g.answers(settled.total)}</p>}
                 {flash && <p className="mt-1 text-xs text-white/50">{flash}</p>}
-                <button type="button" disabled={busy} onClick={() => (state.done ? (readyMoment ? setMomentOpen(true) : daily.setView("end")) : void daily.next())} className={cn(CTA, "mt-5")} style={poppins} data-sky-shot-finish={state.done ? "" : undefined}>{lastKick ? g.finish : g.nextKick}</button>
+                <button type="button" disabled={busy} onClick={() => (state.done ? (readyMoment ? setMomentRun(runId) : daily.setView("end")) : void daily.next())} className={cn(CTA, "mt-5")} style={poppins} data-sky-shot-finish={state.done ? "" : undefined}>{lastKick ? g.finish : g.nextKick}</button>
               </div>
             </Sheet>
           )}

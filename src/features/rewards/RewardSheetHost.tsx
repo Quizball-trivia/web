@@ -59,9 +59,6 @@ export function RewardSheetHost() {
   const [paniniDone, setPaniniDone] = useState<Set<string>>(() => new Set());
   const shown = useRef(new Set<string>());
   const alive = useRef(true);
-  // The lookup outlives renders (it waits and retries): it reads the copy function of the render it finishes in.
-  const tRef = useRef(t as unknown as (key: string, params?: Record<string, string | number>) => string);
-  useEffect(() => { tRef.current = t as unknown as (key: string, params?: Record<string, string | number>) => string; }, [t]);
   const active = authStatus === "authenticated";
   const guest = authStatus === "anonymous";
 
@@ -102,9 +99,6 @@ export function RewardSheetHost() {
       if (signedInAccount() !== owner) return; // another account signed in meanwhile: not its finish
       if (state.finish) {
         queryClient.setQueryData(rewardsQueryKey(owner), { ...state, finish: null });
-        // A finish with nothing to tell (a ranked result: its own result screen showed its coins) opens no sheet.
-        const worthShowing = sheetHasContent(state, tRef.current) || momentForFinish(state) !== null;
-        if (!worthShowing) return doneWaiting({ owner, ...key });
         if (alive.current) setQueue((list) => [...list, { owner, key, state }]);
         return;
       }
@@ -201,6 +195,7 @@ export function RewardSheetHost() {
 
   const sheetKey = sheet ? `${sheet.finish?.source}:${sheet.finish?.ref}` : "";
   const open = useRewardOpening(tray && guest ? "tray" : entry ? `${entry.owner}:${sheetKey}` : null);
+  const moment = sheet && !momentDone.has(sheetKey) && !seen(`finish:${sheetKey}`) ? momentForFinish(sheet) : null;
   if (tray && guest) {
     const closeTray = () => { for (const key of tray.keys) doneWaiting({ owner: "guest", ...key }); setTray(null); };
     return <AnimatePresence>{open && <GuestTraySheet key="tray" tray={tray.tray} onClose={closeTray} />}</AnimatePresence>;
@@ -209,7 +204,9 @@ export function RewardSheetHost() {
     if (entry) doneWaiting({ owner: entry.owner, ...entry.key });
     setQueue((list) => list.filter((e) => e !== entry));
   };
-  const moment = sheet && !momentDone.has(sheetKey) && !seen(`finish:${sheetKey}`) ? momentForFinish(sheet) : null;
+  // A finish with nothing to tell on a sheet (a rated result: its own result screen showed its coins) still has its
+  // turn, for the streak moment and the Panini cards it may have brought; then it is done, with no empty sheet.
+  const nothingToTell = !!sheet && !sheetHasContent(sheet, t as unknown as (key: string, params?: Record<string, string | number>) => string);
   const closeMoment = () => {
     markSeen(`finish:${sheetKey}`);
     setMomentDone((done) => new Set(done).add(sheetKey));
@@ -218,8 +215,8 @@ export function RewardSheetHost() {
   return (
     <AnimatePresence key={viewer ?? "none"} mode="wait">
       {!open ? null : moment ? <StreakMoment key={`moment:${sheetKey}`} data={moment} onClose={closeMoment} />
-        : sheet && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => setPaniniDone((done) => new Set(done).add(sheetKey))} />
-        : sheet && <RewardSheet key={sheetKey} state={sheet} onClose={closeSheet} />}
+        : sheet && !paniniDone.has(sheetKey) ? <PaniniMoment key={`panini:${sheetKey}`} onClose={() => (nothingToTell ? closeSheet() : setPaniniDone((done) => new Set(done).add(sheetKey)))} />
+        : sheet && !nothingToTell && <RewardSheet key={sheetKey} state={sheet} onClose={closeSheet} />}
     </AnimatePresence>
   );
 }
