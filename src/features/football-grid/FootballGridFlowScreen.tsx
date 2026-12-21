@@ -2592,7 +2592,7 @@ export function FootballGridFlowScreen() {
   // Asked by the board id (the server finds its series); a completion without its series still gets its result.
   const finishedSeries = grid.completed?.series;
   const gridRank = useRankResult(grid.completed && (!finishedSeries || finishedSeries.finished) ? grid.completed.matchId : null,
-    SEASON_3_ENABLED && source === 'matchmaking', 'grid', finishedSeries?.seriesId ?? grid.series?.seriesId ?? null);
+    SEASON_3_ENABLED && source === 'matchmaking', 'grid', finishedSeries?.seriesId ?? null);
   const [showdownMatchId, setShowdownMatchId] = useState<string | null>(null);
   const viewedRef = useRef(false);
   const engagementEndedRef = useRef(false);

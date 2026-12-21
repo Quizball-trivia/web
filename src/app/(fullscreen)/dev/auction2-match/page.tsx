@@ -28,7 +28,7 @@ import type { Auction2Position } from '@/features/auction2/positions';
 import { useAuction2Audio } from '@/features/auction2/useAuction2Audio';
 import { useAuction2Host } from '@/features/auction2/host/useAuction2Host';
 
-const DEMO_STAKES = { source: 'auction', matchId: 'demo', game: 'auction', state: 'rated', elo: 1240, tier: 'Gold', stakes: [20, 7, -7, -20], rivals: [{ userId: 'a', elo: 1310, tier: 'Gold' }, { userId: 'b', elo: 1180, tier: 'Silver' }, { userId: 'c' }] } as const satisfies RankStakesPayload;
+const DEMO_STAKES = { source: 'auction', matchId: 'demo', game: 'auction', state: 'rated', elo: 1240, tier: 'Starting11', stakes: [20, 7, -7, -20], rivals: [{ userId: 'a', elo: 1310, tier: 'Starting11' }, { userId: 'b', elo: 1180, tier: 'Rotation' }, { userId: 'c' }] } as const satisfies RankStakesPayload;
 
 /** The same sound a real match has: bids, folds, the last seconds, the hammer, and (in Georgian) the host. */
 function PreviewAudio({ state }: { state: Auction2State }) {

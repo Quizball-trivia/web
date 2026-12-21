@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { ARMS_BID } from '../components/AuctionRoom';
 import { entranceJuggle, paddleTrick } from '../components/searchFx';
 import { AuctionEntrance, entranceTime } from '../components/AuctionEntrance';
+import { onlineCopy } from '@/features/online-kit/copy';
 import type { Auction2Seat } from '../types';
 import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 
@@ -43,6 +44,20 @@ it('renders all managers and the Elo pinned at admission, never the old points, 
   expect(screen.queryByText('ranked')).toBeNull();
   expect(screen.queryByText('2,840 Elo')).toBeNull();
   expect(view.container.querySelector('[data-rank-stakes]')).toBeNull();
+});
+
+it('says which placement game this is, or that the rank waits for another table', () => {
+  const seat: Auction2Seat = {
+    seatId: '1', displayName: 'Me', userId: 'u1', avatarUrl: null, avatarCustomization: null, tier: null, rp: 1000,
+    budget: 1, maxBid: 1, emptySlots: 11, forfeited: false, squad: { GK: [], DEF: [], MID: [], FWD: [] }, paid: {},
+  };
+  const at = (played: number) => stakes({ elo: undefined, tier: undefined, placement: { played, needed: 3 } });
+  const copy = onlineCopy('en').result;
+  const view = render(<AuctionEntrance seats={[seat]} self="1" stakes={at(0)} endsAt={Date.now() + 1000} />);
+  expect(screen.getByText(copy.placement(1, 3))).toBeTruthy();
+  view.rerender(<AuctionEntrance seats={[seat]} self="1" stakes={at(3)} endsAt={Date.now() + 1000} />);
+  expect(screen.queryByText(copy.placement(3, 3))).toBeNull();
+  expect(screen.getByText(copy.placementWaiting)).toBeTruthy();
 });
 
 it('shows a roster bot its own flag and club from its card', () => {

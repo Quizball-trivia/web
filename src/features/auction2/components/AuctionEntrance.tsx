@@ -121,7 +121,9 @@ function Manager({ seat, index, mine, rank, endsAt, fallback }: {
           {tier && <img src={`/dev-emblems/patch/${EMBLEM[tier]}.webp`} alt="" />}
           <div>{tier && t(`tiers.${tier}`)}{rank.elo != null
             ? <b>{rank.elo.toLocaleString(locale)} {onlineCopy(locale).result.rp}</b>
-            : rank.placement && <b>{onlineCopy(locale).result.placement(Math.min(rank.placement.played + 1, rank.placement.needed), rank.placement.needed)}</b>}</div>
+            : rank.placement && <b className={styles.placement}>{rank.placement.played >= rank.placement.needed
+              ? onlineCopy(locale).result.placementWaiting
+              : onlineCopy(locale).result.placement(rank.placement.played + 1, rank.placement.needed)}</b>}</div>
         </div>}
         <div className={styles.budget}>{t('auctionGame.budgetLabel')} <b>{formatMoney(seat.budget)}</b></div>
       </div>

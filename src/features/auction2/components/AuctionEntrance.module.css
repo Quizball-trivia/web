@@ -56,6 +56,7 @@
 .club img { width: 1.65em; height: 1.65em; padding: .1em; border-radius: 50%; object-fit: contain; background: white; }
 .rank img { width: 3.15em; height: 3.15em; object-fit: contain; }
 .rank b { display: block; color: #ffdf23; font-size: 1.2em; margin-top: .15em; }
+.rank .placement { white-space: normal; font-size: 1em; }
 .budget { margin-top: .7em; padding-top: .6em; border-top: 1px solid #ffffff24; color: #bdc8df; font-size: .8em; }
 .budget b { color: #91f8bb; font-size: 1.25em; }
 .figure { position: relative; opacity: 0; height: 48%; aspect-ratio: 496 / 840; max-width: 90%; filter: drop-shadow(0 .5cqh .4cqh #0006); display: flex; flex-direction: column; justify-content: flex-end; }
