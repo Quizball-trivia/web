@@ -20,6 +20,8 @@ import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSki
 import { CountryFlag } from '@/components/CountryFlag';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { onlineCopy } from '@/features/online-kit/copy';
+import { StakesByPlace } from '@/features/online-kit/RankStakes';
+import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { formatMoney } from '@/features/auction/data';
 import { TIERS } from '@/features/flair/catalog';
 import { EMBLEM } from '@/features/showdown/emblems';
@@ -85,6 +87,8 @@ function SeatCard({ number, info, color, ranked }: { number: number; info: Searc
   const { t, locale } = useLocale();
   const club = info.favoriteClub ? getClub(info.favoriteClub) : null;
   const tier = ranked ? TIERS.find((value) => value === info.tier) : undefined;
+  const copy = onlineCopy(locale).result;
+  const { placement } = info;
   return (
     <div className="relative bg-gradient-to-br from-[#122444] to-[#070e21] text-center uppercase leading-tight shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
       style={{ ...poppins, width: u(CARD_W), padding: `${u(12)} ${u(8)} ${u(8)}`, borderRadius: u(16), borderTop: `${u(5)} solid ${color}` }}>
@@ -98,13 +102,15 @@ function SeatCard({ number, info, color, ranked }: { number: number; info: Searc
           {club && <><img src={club.logo} alt="" className="shrink-0 rounded-full bg-white object-contain" style={{ width: u(20), height: u(20), padding: 1 }} /><span className="truncate">{club.label}</span></>}
         </div>
       )}
-      {ranked && (tier || info.rp != null) && (
+      {ranked && (tier || info.rp != null || placement) && (
         <div className="flex items-center justify-center" style={{ fontSize: u(13), marginTop: u(5), gap: u(6) }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {tier && <img src={`/dev-emblems/patch/${EMBLEM[tier]}.webp`} alt="" className="shrink-0 object-contain" style={{ width: u(42), height: u(42) }} />}
           <div className="min-w-0 text-left">
             {tier && <div className="truncate leading-normal">{t(`tiers.${tier}`)}</div>}
-            {info.rp != null && <b className="block text-[#ffdf23]" style={{ fontSize: u(16) }}>{info.rp.toLocaleString(locale)} {onlineCopy(locale).result.rp}</b>}
+            {info.rp != null
+              ? <b className="block text-[#ffdf23]" style={{ fontSize: u(16) }}>{info.rp.toLocaleString(locale)} {copy.rp}</b>
+              : placement && <b className="block text-center normal-case text-[#ffdf23]" style={{ fontSize: u(12) }}>{placement.played >= placement.needed ? copy.placementWaiting : copy.placement(placement.played + 1, placement.needed)}</b>}
           </div>
         </div>
       )}
@@ -233,12 +239,13 @@ export function Auction2Search({
   fx?: SearchFx;
   wall?: WallStyle;
   /** Each manager's card comes up over his head as he arrives; with the table full the camera moves in, holds, then `onDone`. */
-  showdown?: { ranked: boolean; onDone?: () => void };
+  showdown?: { ranked: boolean; stakes?: RankStakesPayload | null; onDone?: () => void };
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const reduced = useReducedMotion();
   const fx = reduced ? NO_FX : chosenFx;
   const hideRank = useHideRank();
+  const showRank = Boolean(showdown?.ranked) && !hideRank;
   const { playSfx } = useGameSounds();
   const { soundEnabled } = useUserPreferences();
   // The room needs WebGL; where the browser has none the screen falls back to a plain lineup.
@@ -593,7 +600,7 @@ export function Auction2Search({
         <div className="absolute inset-x-0 top-[44%] flex flex-wrap items-start justify-center gap-3 px-4" style={{ '--u': '0.85px' } as CSSProperties}>
           {Array.from({ length: seats }, (_, index) => {
             const slot = slots[index];
-            if (slot && showdown) return <SeatCard key={index} number={index + 1} info={slot} color={colors[index]} ranked={showdown.ranked && !hideRank} />;
+            if (slot && showdown) return <SeatCard key={index} number={index + 1} info={slot} color={colors[index]} ranked={showRank} />;
             return (
               <span
                 key={index}
@@ -665,7 +672,7 @@ export function Auction2Search({
         if (!slot) return null;
         return (
           <div key={index} ref={(el) => { cards.current[index] = el; }} className="pointer-events-none absolute bottom-0 left-0 z-30 origin-bottom opacity-0">
-            <SeatCard number={index + 1} info={slot} color={colors[index]} ranked={Boolean(showdown?.ranked) && !hideRank} />
+            <SeatCard number={index + 1} info={slot} color={colors[index]} ranked={showRank} />
           </div>
         );
       })}
@@ -683,6 +690,16 @@ export function Auction2Search({
       <div className={`pointer-events-none absolute inset-x-0 z-40 px-4 text-center ${phone ? 'top-[max(14px,env(safe-area-inset-top))]' : 'top-6'}`}>
         {!(full && showdownOn) && <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow sm:text-xs" style={poppins}>{t('auctionGame.searchMode')}</p>}
       </div>
+
+      {called && showRank && showdown?.stakes?.state === 'rated' && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className={`pointer-events-none absolute inset-x-0 z-40 flex justify-center px-3 ${phone ? 'bottom-[max(18px,env(safe-area-inset-bottom))]' : 'bottom-[3%]'}`}
+        >
+          <StakesByPlace stakes={showdown.stakes} locale={locale} />
+        </motion.div>
+      )}
 
       {/* What the new auction is, a line at a time, while the table fills. */}
       {!called && total > 3 && (
@@ -715,6 +732,8 @@ export function Auction2Search({
   );
 }
 
+/** Invented numbers. */
+const DEMO_STAKES: RankStakesPayload = { source: 'auction', matchId: 'demo', game: 'auction', state: 'rated', elo: 9320, tier: 'GOAT', stakes: [20, 7, -7, -20], rivals: [] };
 const DEMO_NAMES = ['You', 'Giorgi_10', 'ElTitan', 'Panenka'];
 /** Rivals' equipped balls in the preview; the last has none and plays with the free one. */
 const DEMO_BALLS = [null, 'waves22', 'neon', null];
@@ -787,7 +806,7 @@ export function Auction2SearchShowdownDemo({ selfAvatarCustomization, wall, rank
       selfDisplayName="You"
       selfAvatarCustomization={selfAvatarCustomization}
       wall={wall}
-      showdown={{ ranked, onDone }}
+      showdown={{ ranked, stakes: DEMO_STAKES, onDone }}
     />
   );
 }

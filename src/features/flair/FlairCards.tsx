@@ -6,6 +6,7 @@
  * Each frame leaves the same space for the figure.
  */
 
+import { useLocale } from "@/contexts/LocaleContext";
 import { CardRig } from "@/features/card-animations/CardFigure";
 import { PORTRAIT_POSE } from "@/features/card-animations/moves";
 import { cn } from "@/lib/utils";
@@ -68,20 +69,21 @@ export function MatchFlairCard({ frame, tier, rp, name, title, badge, ballId, cu
   animate?: boolean;
   width: number;
 }) {
+  const { t } = useLocale();
   const custom = frame.kind !== "tier";
   const height = Math.round(width * CARD_ASPECT);
   const s = (f: number) => Math.round(width * f);
   const accent = getTierAccent(tier);
   const figureW = MATCH_FIGURE.width;
   return (
-    <div className="relative shrink-0 select-none" style={{ width, height }} data-flair-card="match" role="group" aria-label={`${name}, ${tierLabel(tier)}, ${rp} RP`}>
+    <div className="relative shrink-0 select-none" style={{ width, height }} data-flair-card="match" role="group" aria-label={`${name}, ${tierLabel(tier)}, ${rp} ${t("leaderboard.colRP")}`}>
       <FlairFrame playerCard frame={frame} animate={animate} words labelled />
       <div className="absolute" style={{ left: s(MATCH_FIGURE.left), top: Math.round(height * MATCH_FIGURE.top), width: s(figureW) }}>
         <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: s(figureW) }} className={cn(mirror && "-scale-x-100")} />
       </div>
       <div className="absolute flex flex-col items-center font-poppins leading-none text-white" style={{ left: s(custom ? 0.15 : 0.11), top: s(0.24), textShadow: TEXT_SHADOW }}>
         <span className="font-black tracking-tight tabular-nums" style={{ fontSize: s(rp >= 1000 ? 0.095 : 0.12) }}>{rp}</span>
-        <span className="font-extrabold opacity-90" style={{ fontSize: s(0.055) }}>RP</span>
+        <span className="font-extrabold opacity-90" style={{ fontSize: s(0.055) }}>{t("leaderboard.colRP")}</span>
         <span className="mt-1 h-0.5 w-full rounded-full" style={{ background: accent }} />
         <span className="mt-1 max-w-[5.5em] rounded-md bg-black/35 px-1 py-px text-center font-extrabold uppercase" style={{ fontSize: s(0.042) }}>{tierLabel(tier)}</span>
         {badge && (

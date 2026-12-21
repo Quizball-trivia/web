@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getSocket } from "@/lib/realtime/socket-client";
+import { OWN_BEST_RANK_KEY } from "@/features/profile/season3/ownBestRankKey";
 import { useAuthStore } from "@/stores/auth.store";
 import { FINISH_EVENT } from "./finishEvents";
 import { ACCOUNT_MISMATCH, fetchRewards, reportTimeZone, type FinishKey } from "./rewards.api";
@@ -120,7 +121,12 @@ export function RewardSheetHost() {
     };
     window.addEventListener(FINISH_EVENT, onFinish);
     const socket = getSocket();
-    const onRank = (p: { source: string; matchId: string; state: string }) => { if (p.state === "settled") void lookUp({ source: `rank:${p.source}`, ref: p.matchId }, signedInAccount()); };
+    const onRank = (p: { source: string; matchId: string; state: string }) => {
+      if (p.state !== "settled") return;
+      // The header's best Elo, even when the result screen is already gone.
+      void queryClient.invalidateQueries({ queryKey: OWN_BEST_RANK_KEY });
+      void lookUp({ source: `rank:${p.source}`, ref: p.matchId }, signedInAccount());
+    };
     const onGrid = (p: { matchId: string }) => void lookUp({ source: "ttt", ref: p.matchId }, signedInAccount());
     const onAuction = (p: { matchId: string }) => void lookUp({ source: "auction", ref: p.matchId }, signedInAccount());
     socket.on("rank:result", onRank);
@@ -132,7 +138,7 @@ export function RewardSheetHost() {
       socket.off("grid:completed", onGrid);
       socket.off("auction:match_finished", onAuction);
     };
-  }, [active, lookUp]);
+  }, [active, lookUp, queryClient]);
 
   // Not played before a reload: asked for again. Another account or a sign-out: the last one's are dropped for good.
   const lastOwner = useRef<string | null>(null);

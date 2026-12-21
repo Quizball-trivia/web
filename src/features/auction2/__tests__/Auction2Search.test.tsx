@@ -8,7 +8,10 @@ vi.mock('@/lib/preferences/userPreferences', () => ({ useUserPreferences: () => 
 vi.mock('@/features/play-redesign/cosmetics/quizMatchItems', () => ({ useMyCosmetics: () => ({ ball: null }) }));
 vi.mock('../components/AuctionSearchScene', () => ({ default: () => null }));
 
+import { onlineCopy } from '@/features/online-kit/copy';
+import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { Auction2Search } from '../components/Auction2Search';
+import { seatRank } from '../seatRank';
 
 const table = ['a', 'b', 'c', 'd'].map((userId) => ({ userId, displayName: userId }));
 const screenFor = (players: typeof table, key: string) => (
@@ -69,5 +72,47 @@ describe('walking in to the search room', () => {
     pass(6000);
     const { container } = render(screenFor(table.slice(0, 1), 'search'));
     expect(onBoard(container)).toBe('0');
+  });
+});
+
+const stakes = (over: Partial<RankStakesPayload> = {}): RankStakesPayload => ({
+  source: 'auction', matchId: 'm', game: 'auction', state: 'rated', elo: 1500, tier: 'Legend', stakes: [20, 7, -7, -20],
+  rivals: [{ userId: 'x', elo: 1100 }, { userId: 'c', elo: 2840, tier: 'Legend' }, { userId: 'd' }], ...over,
+});
+
+describe('the rank on the cards', () => {
+  const seats = ['a', 'b', 'c', 'd'].map((id) => ({ seatId: `seat-${id}`, userId: id === 'b' ? null : id }));
+
+  it('is the Elo the table was admitted at, by id, then by place, and none at an unrated table', () => {
+    expect(seats.map((seat) => seatRank(seats, seat, 'seat-a', stakes())?.elo)).toEqual([1500, 1100, 2840, undefined]);
+    expect(seatRank(seats, seats[2], 'seat-a', stakes({ state: 'unrated' }))).toBeNull();
+    expect(seatRank(seats, seats[2], 'seat-a', null)).toBeNull();
+  });
+
+  it('shows the Elo or the placement game, only at a ranked table', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const copy = onlineCopy('en').result;
+    const players = [
+      { ...table[0], placement: { played: 0, needed: 3 } }, { ...table[1], placement: { played: 3, needed: 3 } }, { ...table[2], tier: 'Legend', rp: 2840 },
+    ];
+    const show = (ranked: boolean) => <Auction2Search joined={3} total={4} players={players} selfUserId="a" selfDisplayName="a" fx={{}} showdown={{ ranked }} />;
+    const view = render(show(true));
+    expect(screen.getByText(copy.placement(1, 3))).toBeTruthy();
+    expect(screen.getByText(copy.placementWaiting)).toBeTruthy();
+    expect(screen.getByText('2,840 Elo')).toBeTruthy();
+    view.rerender(show(false));
+    expect(screen.queryByText('2,840 Elo')).toBeNull();
+    expect(screen.queryByText(copy.placement(1, 3))).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows what each place is worth once the table is called', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const show = (answer: RankStakesPayload) => <Auction2Search joined={4} total={4} players={table} selfUserId="a" selfDisplayName="a" fx={{}} showdown={{ ranked: true, stakes: answer }} />;
+    const { container, rerender } = render(show(stakes()));
+    expect(container.querySelector('[data-rank-stakes="places"]')).toBeTruthy();
+    rerender(show(stakes({ state: 'unrated' })));
+    expect(container.querySelector('[data-rank-stakes]')).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

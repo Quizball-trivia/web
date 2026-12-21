@@ -121,7 +121,7 @@ export function AvatarPicker({
   const ranked = card || localPreview ? undefined : rankedData;
   const previewCard: AvatarPickerCard = card
     ?? (ranked?.placementStatus === "placed"
-      ? { tier: ranked.tier, tierLabel: tierLabelOf(ranked.tier), rpLabel: `${ranked.rp}RP` }
+      ? { tier: ranked.tier, tierLabel: tierLabelOf(ranked.tier), rpLabel: `${ranked.rp} ${t("leaderboard.colRP")}` }
       : { tier: "Academy", tierLabel: localPreview ? "" : t("profileScreen.unranked") });
   const { locker, failed: lockerFailed, signedIn } = useCardAnimationLocker(!localPreview);
   // Season 3, signed in, and not switched off on the server (shown while the locker loads).

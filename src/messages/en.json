@@ -1154,6 +1154,7 @@
     "colRank": "Rank",
     "colPlayer": "Player",
     "colTier": "Tier",
+    "colElo": "Elo",
     "colRP": "RP",
     "resetsIn": "Resets in",
     "season": "Season {n}",

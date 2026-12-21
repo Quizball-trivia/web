@@ -20,6 +20,8 @@ type SearchPlayer = {
   favoriteClub?: string | null;
   tier?: string | null;
   rp?: number | null;
+  /** Placement games behind them, while their rank is hidden. */
+  placement?: { played: number; needed: number } | null;
   budget?: number;
 };
 
@@ -67,6 +69,8 @@ export interface SearchSlot {
   favoriteClub?: string | null;
   tier?: string | null;
   rp?: number | null;
+  /** Placement games behind them, while their rank is hidden. */
+  placement?: { played: number; needed: number } | null;
   budget?: number;
 }
 

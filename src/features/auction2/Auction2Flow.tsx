@@ -10,6 +10,9 @@ import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
+import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
+import { useRankResult } from '@/features/online-kit/useRankResult';
+import { SEASON_3_ENABLED } from '@/lib/config';
 import { useAuction2Audio } from './useAuction2Audio';
 import type { UseAuction2MatchResult } from './useAuction2Match';
 
@@ -56,6 +59,7 @@ export function Auction2Flow({
   const [takeBack, setTakeBack] = useState<{ at: number; formation: Auction2FormationName } | null>(null);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
+  const rank = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && state.phase === 'finished', 'auction');
   useAuction2Audio(state, selfSeatId, match.serverOffsetMs);
   // The server refuses a take-back only once the whole table is ready (the auction is starting): told by its reason, never by how long it took.
   const unreadyRefused = error !== null && takeBack !== null && error.at >= takeBack.at && state.phase === 'created' && /every manager is ready/i.test(error.message);
@@ -147,6 +151,7 @@ export function Auction2Flow({
           transferSynced={match.own !== null}
           transferRefusedAt={error?.code === 'auction2_transfer_refused' ? error.at : null}
           finished={match.finished}
+          rankResult={rank && rank.state !== 'unrated' ? <RankResultPanel result={rank} locale={locale} returnTo="/auction" className="mx-auto mt-4 w-full max-w-md" /> : null}
           rematchStatus={rematchStatus}
           onCreateRoom={onCreateRoom}
           onPlayAgain={onPlayAgain}
