@@ -35,7 +35,7 @@ const shown = () => screen.getByTestId("shown").textContent;
 const tap = (i: number) => fireEvent.click(screen.getByText(`option ${i}`));
 
 describe("an answer in Kick Off, before the server has replied", () => {
-  beforeEach(() => { vi.useFakeTimers({ now: NOW }); held.clear(); lost.now = false; room.send.mockClear(); room.resendRetained.mockClear(); });
+  beforeEach(() => { vi.useFakeTimers({ now: NOW }); held.clear(); lost.now = false; room.send.mockClear(); room.resendRetained.mockReset(); });
   afterEach(() => vi.useRealTimers());
 
   it("shows right or wrong at once", () => {
@@ -54,15 +54,19 @@ describe("an answer in Kick Off, before the server has replied", () => {
     expect(room.send).toHaveBeenCalledTimes(1);
   });
 
-  it("an answer whose reply never came is sent again by itself, about once a second", () => {
-    render(board(NOW + 12_000));
+  it("an answer whose reply never came is sent again by itself, with a pause even when every try fails at once", () => {
+    render(board(NOW + 60_000));
     tap(0);
     act(() => { vi.advanceTimersByTime(4_000); });
     expect(room.resendRetained).not.toHaveBeenCalled();
-    lost.now = true; // the connection gave up waiting
-    for (let i = 0; i < 25; i += 1) act(() => { vi.advanceTimersByTime(100); });
-    expect(room.resendRetained.mock.calls.length).toBeGreaterThanOrEqual(2);
-    expect(room.resendRetained.mock.calls.length).toBeLessThanOrEqual(4);
+    // The connection gave up waiting; from here each try is busy for a moment and comes straight back as an error.
+    lost.now = true;
+    const tries: number[] = [];
+    room.resendRetained.mockImplementation(() => { tries.push(performance.now()); lost.now = false; window.setTimeout(() => { lost.now = true; }, 50); });
+    for (let i = 0; i < 200; i += 1) act(() => { vi.advanceTimersByTime(50); });
+    expect(tries.length).toBeGreaterThanOrEqual(4);
+    expect(tries.length).toBeLessThanOrEqual(7);
+    expect(Math.min(...tries.slice(1).map((at, i) => at - tries[i]))).toBeGreaterThanOrEqual(1_500);
     expect(shown()).toBe("0:wrong");
   });
 
