@@ -582,9 +582,10 @@ function CoinsCatalogue({ catalogueHidden = false, bundles = true }: CoinsSectio
         {process.env.NODE_ENV === "development" && products && (
           <div className="grid grid-cols-3 gap-2 pt-2 sm:gap-4">
             {coinPacksFrom([
-              { slug: "s3_coins_8500", priceCents: 499, type: "coin_pack", metadata: { season: 3, coins: 8500 } },
-              { slug: "s3_coins_18000", priceCents: 999, type: "coin_pack", metadata: { season: 3, coins: 18000 } },
-              { slug: "s3_coins_38000", priceCents: 1999, type: "coin_pack", metadata: { season: 3, coins: 38000 } },
+              // The packs as the catalogue has them: a slug is an id and keeps its first amount.
+              { slug: "s3_coins_8500", priceCents: 499, type: "coin_pack", metadata: { season: 3, coins: 10000 } },
+              { slug: "s3_coins_18000", priceCents: 999, type: "coin_pack", metadata: { season: 3, coins: 22000 } },
+              { slug: "s3_coins_38000", priceCents: 1999, type: "coin_pack", metadata: { season: 3, coins: 50000 } },
             ]).map((pack) => (
               <PackCard key={pack.slug} pack={pack} buyLabel={`$${(pack.priceCents / 100).toFixed(2)}`} disabled onBuy={() => {}} />
             ))}

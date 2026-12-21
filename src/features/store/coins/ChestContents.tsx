@@ -82,6 +82,13 @@ export function LineIcon({ line, size }: { line: ChestLine; size: number }) {
           {line.slot === "celebration" ? <CelebrationGlyph color={RARITY_COLOR[line.rarity]} size={size * 0.7} /> : <TifoGlyph color={RARITY_COLOR[line.rarity]} size={size * 0.72} />}
         </span>
       );
+    case "jersey":
+      return (
+        <span className="flex items-center justify-center rounded-[10px]" style={{ width: size, height: size, background: `${RARITY_COLOR[line.rarity]}26` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- flat jersey art, as the store shows it. */}
+          <img src={line.asset} alt="" draggable={false} style={{ width: size * 0.84, height: size * 0.84 }} className="object-contain" />
+        </span>
+      );
     case "cardAnimation":
       return (
         <span className="flex items-center justify-center rounded-[10px]" style={{ width: size, height: size, background: `${RARITY_COLOR[line.rarity]}26` }}>
@@ -132,6 +139,8 @@ export function useLineText() {
           name: isCardAnimationId(line.itemId) ? t(CARD_ANIMATION_NAME_KEY[line.itemId]) : serverName(line),
           kind: t("store.rm.kindCardAnimation"),
         };
+      case "jersey":
+        return { name: serverName(line), kind: t("profile.avatarPicker.tabJersey") };
     }
   };
 }

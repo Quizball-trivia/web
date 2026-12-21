@@ -8,6 +8,8 @@ import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
 import type { LobbyState } from "@/lib/realtime/socket.types";
 import { ChallengeInvitePrompt } from "@/components/layout/ChallengeInvitePrompt";
 import { LiveFriendsLauncher } from "../LiveFriendsLauncher";
+import { openFriendChat } from "../friendPresence";
+import { useUnreadFriendMessages } from "../useLiveFriends";
 import type { FriendMessage, FriendsCommand } from "@/lib/realtime/friend-chat.types";
 
 const mock = vi.hoisted(() => ({
@@ -99,7 +101,7 @@ afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
 });
-function mount(code: keyof typeof messages = "en") {
+function mount(code: keyof typeof messages = "en", chatOnly = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: 60000, refetchOnWindowFocus: false } },
   });
@@ -107,7 +109,7 @@ function mount(code: keyof typeof messages = "en") {
   return render(
     <FixedLocaleProvider locale={code}>
       <QueryClientProvider client={client}>
-        <LiveFriendsLauncher viewer="me" requests={2} />
+        <LiveFriendsLauncher viewer="me" requests={2} chatOnly={chatOnly} />
       </QueryClientProvider>
     </FixedLocaleProvider>,
   );
@@ -309,4 +311,205 @@ it.each(LOCALES)("filters the floating roster across both tabs in $code", async 
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "gio" } });
   expect(screen.getByText("Giorgi")).toBeTruthy();
   expect(screen.queryByText("Nika")).toBeNull();
+});
+
+it("chat-only mode has no floating button and opens straight on the friend the Message button picked", async () => {
+  mount("en", true);
+  expect(screen.queryByRole("button", { expanded: false })).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  act(() => openFriendChat("one"));
+  expect(await screen.findByRole("log", { name: /Chat with Nika/ })).toBeTruthy();
+  expect(screen.queryByText("Rooms")).toBeNull();
+  expect(screen.queryByLabelText("Back to friends")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Close friends"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("chat-only mode shows a closable loading panel and returns focus to the Message button", async () => {
+  mock.socket.connected = false;
+  const { container } = mount("en", true);
+  const message = document.createElement("button");
+  message.dataset.friendChat = "one";
+  container.appendChild(message);
+  message.focus();
+  act(() => openFriendChat("one"));
+  expect(await screen.findByRole("dialog", { name: "Loading..." })).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Close friends"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(document.activeElement).toBe(message));
+});
+
+it("chat-only Message buttons toggle the chat: same friend closes it, another friend switches to theirs", async () => {
+  const { container } = mount("en", true);
+  const bubble = (id: string) => {
+    const button = document.createElement("button");
+    button.dataset.friendChat = id;
+    button.addEventListener("click", () => openFriendChat(id));
+    container.appendChild(button);
+    return button;
+  };
+  const nika = bubble("one");
+  const giorgi = bubble("two");
+  const press = (button: HTMLElement) => {
+    fireEvent.pointerDown(button);
+    fireEvent.click(button);
+  };
+  press(nika);
+  expect(await screen.findByRole("log", { name: /Chat with Nika/ })).toBeTruthy();
+  press(giorgi);
+  expect(await screen.findByRole("log", { name: /Chat with Giorgi/ })).toBeTruthy();
+  press(giorgi);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  press(giorgi);
+  expect(await screen.findByRole("log", { name: /Chat with Giorgi/ })).toBeTruthy();
+});
+
+it("counts unread friend messages for the Friends tab and refreshes when a message arrives", async () => {
+  let unread = 1;
+  mock.socket.emitWithAck.mockImplementation(async (_, cmd: FriendsCommand) =>
+    cmd.op === "list"
+      ? {
+          ok: true,
+          friends: [
+            { friendId: "one", status: "online", unread: { count: unread, last: "again" } },
+            { friendId: "two", status: "offline", unread: { count: 2, last: "game" } },
+            { friendId: "three", status: "online" },
+          ],
+        }
+      : { ok: true, updated: true },
+  );
+  function Badge() {
+    return <output>{useUnreadFriendMessages("me")}</output>;
+  }
+  const client = new QueryClient();
+  render(
+    <QueryClientProvider client={client}>
+      <Badge />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("3"));
+  unread = 4;
+  notify("friends:changed", { friendId: "one" });
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("6"));
+});
+
+it("one message refreshes the shared presence once, and a message during a refresh is not lost", async () => {
+  let unread = 1;
+  const answers: Array<() => void> = [];
+  const lists = () => mock.socket.emitWithAck.mock.calls.filter(([, cmd]) => (cmd as FriendsCommand).op === "list").length;
+  mock.socket.emitWithAck.mockImplementation((_, cmd: FriendsCommand) => {
+    if (cmd.op !== "list") return Promise.resolve({ ok: true, messages: [] });
+    const count = unread;
+    return new Promise((resolve) =>
+      answers.push(() => resolve({ ok: true, friends: [{ friendId: "one", status: "online", unread: { count, last: "again" } }] })),
+    );
+  });
+  function Badge() {
+    return <output>{useUnreadFriendMessages("me")}</output>;
+  }
+  const client = new QueryClient();
+  render(
+    <QueryClientProvider client={client}>
+      <FixedLocaleProvider locale="en">
+        <Badge />
+        <LiveFriendsLauncher viewer="me" requests={0} chatOnly />
+      </FixedLocaleProvider>
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(answers.length).toBeGreaterThan(0));
+  act(() => answers.splice(0).forEach((answer) => answer()));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("1"));
+  const before = lists();
+  notify("friends:changed", { friendId: "one" });
+  await waitFor(() => expect(lists()).toBe(before + 1));
+  await new Promise((done) => setTimeout(done, 300));
+  expect(lists()).toBe(before + 1);
+  // A second message lands while that refresh is still unanswered.
+  unread = 2;
+  notify("friends:changed", { friendId: "one" });
+  await waitFor(() => expect(lists()).toBe(before + 2));
+  act(() => answers.splice(0).forEach((answer) => answer()));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2"));
+});
+
+it("a message during the very first unread load is not lost", async () => {
+  let unread = 1;
+  const answers: Array<() => void> = [];
+  mock.socket.emitWithAck.mockImplementation(() => {
+    const count = unread;
+    return new Promise((resolve) =>
+      answers.push(() => resolve({ ok: true, friends: [{ friendId: "one", status: "online", unread: { count, last: "again" } }] })),
+    );
+  });
+  function Badge() {
+    return <output>{useUnreadFriendMessages("me")}</output>;
+  }
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Badge />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(answers.length).toBe(1));
+  unread = 2;
+  notify("friends:changed", { friendId: "one" });
+  await waitFor(() => expect(answers.length).toBe(2));
+  act(() => answers.splice(0).forEach((answer) => answer()));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2"));
+});
+
+it("chat-only lifts the friend's Message button above the panel when the panel would cover it", async () => {
+  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  // jsdom's animation frames stop after an earlier test's fake timers; run the frame on a plain timeout.
+  vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => setTimeout(() => run(0), 0));
+  vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
+  const rect = (top: number, left: number, height: number, width: number) =>
+    ({ top, left, bottom: top + height, right: left + width, height, width, x: left, y: top, toJSON() {} }) as DOMRect;
+  const { container } = mount("en", true);
+  const bubble = document.createElement("button");
+  bubble.dataset.friendChat = "one";
+  bubble.getBoundingClientRect = () => rect(715, 325, 36, 36);
+  container.appendChild(bubble);
+  const panelRect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains("friendsList") ? rect(414, 58, 432, 356) : rect(0, 0, 0, 0);
+  });
+  try {
+    act(() => openFriendChat("one"));
+    await screen.findByRole("log", { name: /Chat with Nika/ });
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ top: 715 + 36 + 12 - 414, behavior: "smooth" }));
+  } finally {
+    panelRect.mockRestore();
+    scrollBy.mockRestore();
+  }
+});
+
+it("chat-only lifts the button inside the scrolling column on wide desktops", async () => {
+  vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => setTimeout(() => run(0), 0));
+  vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
+  const windowScroll = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  const rect = (top: number, left: number, height: number, width: number) =>
+    ({ top, left, bottom: top + height, right: left + width, height, width, x: left, y: top, toJSON() {} }) as DOMRect;
+  const { container } = mount("en", true);
+  const column = document.createElement("div");
+  column.style.overflowY = "auto";
+  Object.defineProperty(column, "scrollHeight", { value: 2400 });
+  Object.defineProperty(column, "clientHeight", { value: 800 });
+  const columnScroll = vi.fn();
+  column.scrollBy = columnScroll as unknown as typeof column.scrollBy;
+  const bubble = document.createElement("button");
+  bubble.dataset.friendChat = "one";
+  bubble.getBoundingClientRect = () => rect(700, 1100, 36, 36);
+  column.appendChild(bubble);
+  container.appendChild(column);
+  const panelRect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains("friendsList") ? rect(300, 1060, 476, 356) : rect(0, 0, 0, 0);
+  });
+  try {
+    act(() => openFriendChat("one"));
+    await screen.findByRole("log", { name: /Chat with Nika/ });
+    await waitFor(() => expect(columnScroll).toHaveBeenCalledWith({ top: 700 + 36 + 12 - 300, behavior: "smooth" }));
+    expect(windowScroll).not.toHaveBeenCalled();
+  } finally {
+    panelRect.mockRestore();
+    windowScroll.mockRestore();
+  }
 });
