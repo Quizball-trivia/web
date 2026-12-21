@@ -1877,6 +1877,7 @@
     "getReady": "მოემზადე",
     "waitingForReconnect": "ველოდებით მის დაბრუნებას",
     "opponentDisconnectedCancelIfNotReturn": "თუ არ დაბრუნდა, მატჩი გაუქმდება",
+    "opponentDisconnectedEndsIfNotReturn": "თუ {seconds} წამში არ დაბრუნდა, მატჩი დასრულდება",
     "opponentDisconnectedWinIfNotReturn": "თუ არ დაბრუნდა, მოიგებ {seconds} წამში",
     "opponentRestoringMatch": "მოწინააღმდეგე ბრუნდება… მატჩი აღდგება",
     "safeLeaveWinIn": "თუ არ დაბრუნდა, მოიგებ {seconds} წამში",

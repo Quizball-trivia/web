@@ -1829,6 +1829,7 @@
     "getReady": "Приготовься",
     "waitingForReconnect": "Ожидание переподключения соперника",
     "opponentDisconnectedCancelIfNotReturn": "Если соперник не вернется, матч будет отменен",
+    "opponentDisconnectedEndsIfNotReturn": "Если соперник не вернется через {seconds} сек., матч завершится",
     "opponentDisconnectedWinIfNotReturn": "Ты победишь, если соперник не вернется через {seconds} сек.",
     "opponentRestoringMatch": "Соперник переподключается… восстановление матча",
     "safeLeaveWinIn": "Победа через {seconds} сек., если соперник не вернется",

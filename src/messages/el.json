@@ -1829,6 +1829,7 @@
     "getReady": "Ετοιμάσου",
     "waitingForReconnect": "Αναμονή για την επανασύνδεσή του",
     "opponentDisconnectedCancelIfNotReturn": "Αν δεν επιστρέψει, ο αγώνας ακυρώνεται",
+    "opponentDisconnectedEndsIfNotReturn": "Ο αγώνας τελειώνει αν δεν επιστρέψει σε {seconds}s",
     "opponentDisconnectedWinIfNotReturn": "Κερδίζεις αν δεν επιστρέψει σε {seconds}s",
     "opponentRestoringMatch": "Ο αντίπαλος επανασυνδέεται… επαναφορά αγώνα",
     "safeLeaveWinIn": "Κερδίζεις σε {seconds}s αν δεν επιστρέψει",
